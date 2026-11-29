@@ -1,5 +1,11 @@
 # @lcabrera/eslint-plugin
 
+## 0.4.2
+
+### Patch Changes
+
+- b547ba3: The `@typescript-eslint/utils` dependency moves from `^8.73.0` to `^8.74.0`.
+
 ## 0.4.1
 
 ### Patch Changes
