@@ -89,9 +89,7 @@ const duplicateFindings = (homes, grandfathered = GRANDFATHERED_DUPLICATES) => {
     uses.set(number, [...(uses.get(number) ?? []), path]);
   }
   return [...uses]
-    .filter(([number, at]) =>
-      grandfathered.has(number) ? at.length > 2 : at.length > 1,
-    )
+    .filter(([number, at]) => at.length > (grandfathered.has(number) ? 2 : 1))
     .map(
       ([number, at]) =>
         `ADR-${pad(number)} is used by ${at.length} documents: ${at.join(', ')}. A number identifies one ADR; take the next free one.`,

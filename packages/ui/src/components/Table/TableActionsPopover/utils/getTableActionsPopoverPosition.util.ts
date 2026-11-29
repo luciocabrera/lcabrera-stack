@@ -23,9 +23,7 @@ export const getTableActionsPopoverPosition = ({
   const spaceAbove = triggerRect.top - containerRect.top;
   const requiredSpace = menuRect.height + viewportPaddingPx + menuGapPx;
 
-  const shouldOpenAbove =
-    (spaceBelow < requiredSpace && spaceAbove >= requiredSpace) ||
-    (spaceBelow < requiredSpace && spaceAbove > spaceBelow);
+  const shouldOpenAbove = spaceBelow < requiredSpace && spaceAbove > spaceBelow;
 
   const nextTop = shouldOpenAbove
     ? triggerRect.top - menuRect.height - menuGapPx

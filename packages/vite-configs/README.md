@@ -187,6 +187,12 @@ export const runConfig = createReactRouterRunConfig({
 stopped, so it has no finished run to replay, and Vite Task tracks a cached
 task through files in the OS temp dir that a signal stop leaves behind.
 
+A task cannot share its name with a `package.json` script. If a project keeps a
+`build`, `start`, `test` or `test:coverage` script after adopting these tasks,
+`vp run` fails to load the task graph: "Task …#test:coverage conflicts with a
+package.json script of the same name". Delete the script, or move its
+command into the task by overriding that task in the config.
+
 ## Peer dependencies
 
 The peer list is long on purpose: this package composes other people's ESLint
