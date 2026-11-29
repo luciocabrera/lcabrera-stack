@@ -23,6 +23,6 @@ build(deps): move eslint-plugin-unicorn to 80
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: fixes, tests and changesets committed; full gate running
 - Blockers: none
 - Next:

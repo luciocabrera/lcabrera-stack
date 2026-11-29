@@ -114,6 +114,15 @@ describe('adrFindings', () => {
     ).toEqual([]);
   });
 
+  it('passes a grandfathered number used once', () => {
+    expect(
+      findings({
+        grandfathered: new Set([5]),
+        homes: [home('docs/decisions', ['ADR-005-a.md'])],
+      }),
+    ).toEqual([]);
+  });
+
   it('fails a grandfathered number used a third time', () => {
     const result = findings({
       grandfathered: new Set([5]),

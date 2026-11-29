@@ -26,7 +26,11 @@ export const toTableEmptyStateNotice = ({
           : `Grouping by ${columnName} was refused`,
     };
 
-  return error.kind === 'db-canceled'
-    ? { message: error.message, title: 'This query took too long' }
-    : { message: error.message, title: 'This table could not be loaded' };
+  return {
+    message: error.message,
+    title:
+      error.kind === 'db-canceled'
+        ? 'This query took too long'
+        : 'This table could not be loaded',
+  };
 };
