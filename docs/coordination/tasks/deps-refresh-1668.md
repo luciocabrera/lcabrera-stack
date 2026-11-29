@@ -27,4 +27,4 @@ The in-range catalog refresh from `vp run deps:refresh`, plus Vite+ 1.7.0 → 1.
 
 ## Next
 
-Held for their own PRs: Babel 8 (`@babel/core`, `@babel/preset-typescript`), `eslint-plugin-unicorn` 80, Biome 2.6 (#1541), and `@opentelemetry/api` 1.10, which react-doctor's `@sentry/node` line still peers below.
+Held for their own PRs: Babel 8 (`@babel/core`, `@babel/preset-typescript`), `eslint-plugin-unicorn` 80, Biome 2.6 (#1541), fallow 3.50 (#1669), and `@opentelemetry/api` 1.10, which react-doctor's `@sentry/node` line still peers below.
