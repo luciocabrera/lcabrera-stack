@@ -2,7 +2,7 @@
 id: unicorn-80
 title: build(deps): move eslint-plugin-unicorn to 80
 owner: agent:claude
-status: active
+status: review
 branch: build/1673-unicorn-80
 area:
   - pnpm-workspace.yaml
@@ -23,6 +23,6 @@ build(deps): move eslint-plugin-unicorn to 80
 
 ## Status / next
 
-- Current step: fixes, tests and changesets committed; full gate running
+- Current step: gate green, PR ready for review
 - Blockers: none
 - Next:
