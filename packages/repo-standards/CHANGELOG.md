@@ -1,5 +1,17 @@
 # @lcabrera/repo-standards
 
+## 0.12.0
+
+### Minor Changes
+
+- f69d0b8: `runGh` takes an optional second argument, `{ input }`, which it writes to `gh`'s stdin. Without it, stdin stays closed as before. The coverage, merged-coverage and lint-report scripts produce the same output as before.
+
+### Patch Changes
+
+- e0d2f2a: `repo-plan-release` now counts a version as released when its `<name>@<version>` git tag exists, whatever the registry answers. The tag is created only after npm accepts the publish, while npm's CDN can serve an older packument for minutes afterwards. A run started in that window used to plan the same versions again, and its publish failed with 409.
+- 5156280: `repo-verify-attw` now checks the built packages concurrently instead of one after another. Its report does not change.
+- d7852c8: The duplicate-ADR check in `adr-registry.mjs` is rewritten to satisfy `eslint-plugin-unicorn` 80. It reports the same findings as before.
+
 ## 0.11.0
 
 ### Minor Changes

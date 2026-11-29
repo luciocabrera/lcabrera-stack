@@ -1,5 +1,17 @@
 # @lcabrera/ui
 
+## 0.15.0
+
+### Minor Changes
+
+- 5156280: Three optional members whose type allowed `undefined` now accept only defined values: `NavbarLinkConfig['variant']` and `Sorting['direction']` (reached through `SortingState`) in `@lcabrera/ui`, and `TableLoaderPageArgs['totalsPlacement']` in `@lcabrera/server`. The defined values each member accepts are unchanged. A consumer compiling with `exactOptionalPropertyTypes` can no longer pass an explicit `undefined` to any of them. Leave the member out instead.
+
+### Patch Changes
+
+- d7852c8: Two Table helpers are rewritten to satisfy `eslint-plugin-unicorn` 80. The actions popover's open-above check loses a clause that could never decide the result: it now opens above when the space below is short and there is more space above than below, which is what it did before. The empty-state notice builds its title with one conditional instead of two return objects. Neither changes behaviour.
+- @lcabrera/api@0.6.1
+  - @lcabrera/utils@0.4.0
+
 ## 0.14.0
 
 ### Minor Changes

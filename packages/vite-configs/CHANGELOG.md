@@ -1,5 +1,24 @@
 # @lcabrera/vite-config
 
+## 0.12.0
+
+### Minor Changes
+
+- d7852c8: The `eslint-plugin-unicorn` peer moves to `^80.0.0`. In 80, `unicorn/prefer-minimal-ternary` and `unicorn/prefer-simplified-conditions` flag more patterns than they did in 79. Both are in the recommended set that the shared ESLint config enables, so a project's ESLint pass can report new findings after the upgrade.
+
+  **This is the breaking part:** a consumer on 79 gets an unmet peer until it moves to 80.
+
+  The README now says that a `build`, `start`, `test` or `test:coverage` script in `package.json` stops `vp run` from loading the tasks `./run` defines.
+
+- b547ba3: The `vite-plus` peer moves to `1.8.0`, the version this package is now exercised against. The lint and React Router peers raise their floors to the versions it is tested with: `eslint` `^10.16.0`, `typescript-eslint` `^8.74.0`, `eslint-config-prettier` `^10.1.9`, `eslint-plugin-react-dom` and `eslint-plugin-react-x` `^5.30.7`, and `@react-router/dev` `^8.5.3`.
+
+  **This is the breaking part:** `vite-plus` is pinned exactly, so a consumer on 1.7.0 gets an unmet peer until it moves to 1.8.0.
+
+### Patch Changes
+
+- Updated dependencies [b547ba3]
+  - @lcabrera/eslint-plugin@0.4.2
+
 ## 0.11.0
 
 ### Minor Changes

@@ -1,5 +1,16 @@
 # @lcabrera/server
 
+## 0.10.0
+
+### Minor Changes
+
+- 5156280: Three optional members whose type allowed `undefined` now accept only defined values: `NavbarLinkConfig['variant']` and `Sorting['direction']` (reached through `SortingState`) in `@lcabrera/ui`, and `TableLoaderPageArgs['totalsPlacement']` in `@lcabrera/server`. The defined values each member accepts are unchanged. A consumer compiling with `exactOptionalPropertyTypes` can no longer pass an explicit `undefined` to any of them. Leave the member out instead.
+
+### Patch Changes
+
+- @lcabrera/api@0.6.1
+  - @lcabrera/utils@0.4.0
+
 ## 0.9.1
 
 ### Patch Changes
