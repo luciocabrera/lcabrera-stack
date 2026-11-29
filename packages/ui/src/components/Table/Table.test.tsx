@@ -25,29 +25,25 @@ const { useGetTablePersistenceKeyMock } = vi.hoisted(() => ({
   useGetTablePersistenceKeyMock: vi.fn(() => 'orders'),
 }));
 
-const MockTableContent = vi.hoisted(() => {
-  return function MockTableContent({ onLoadMore }: MockTableContentProps) {
-    return (
-      <div
-        data-has-load-more={String(Boolean(onLoadMore))}
-        data-testid='content'
-      />
-    );
-  };
-});
+const MockTableContent = ({ onLoadMore }: MockTableContentProps) => {
+  return (
+    <div
+      data-has-load-more={String(Boolean(onLoadMore))}
+      data-testid='content'
+    />
+  );
+};
 
-const MockTableDataProvider = vi.hoisted(() => {
-  return function MockTableDataProvider({
-    children,
-    dataState,
-  }: MockTableDataProviderProps) {
-    return (
-      <div data-state={JSON.stringify(dataState)} data-testid='provider'>
-        {children}
-      </div>
-    );
-  };
-});
+const MockTableDataProvider = ({
+  children,
+  dataState,
+}: MockTableDataProviderProps) => {
+  return (
+    <div data-state={JSON.stringify(dataState)} data-testid='provider'>
+      {children}
+    </div>
+  );
+};
 
 vi.mock('./contexts', () => ({
   TableCellRenderingProvider: ({
@@ -55,7 +51,9 @@ vi.mock('./contexts', () => ({
   }: {
     readonly children: ReactNode;
   }) => children,
-  TableDataProvider: MockTableDataProvider,
+  get TableDataProvider() {
+    return MockTableDataProvider;
+  },
 }));
 
 vi.mock('./contexts/TableConfig/meta/selectors', () => ({
@@ -63,7 +61,9 @@ vi.mock('./contexts/TableConfig/meta/selectors', () => ({
 }));
 
 vi.mock('./TableContent', () => ({
-  TableContent: MockTableContent,
+  get TableContent() {
+    return MockTableContent;
+  },
 }));
 
 afterEach(cleanup);

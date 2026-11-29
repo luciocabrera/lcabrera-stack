@@ -101,6 +101,20 @@ const titledPath = ({ container, name }: TitledPathArgs) =>
     (title) => title.textContent === name,
   )?.parentElement;
 
+const LinkedLatencyRoute = () => (
+  <LineChart
+    series={[
+      {
+        ...LATENCY,
+        points: [{ label: 'First', to: '/requests/1', x: 0, y: 1 }],
+      },
+    ]}
+    title='Request latency'
+  />
+);
+
+const RequestOneRoute = () => <p>Request one</p>;
+
 describe('LineChart', () => {
   describe('roles and names', () => {
     it('is a figure named by the title the plot draws', () => {
@@ -412,21 +426,8 @@ describe('LineChart', () => {
 
     it('navigates through the router when a linked point is followed', async () => {
       const Stub = createRoutesStub([
-        {
-          Component: () => (
-            <LineChart
-              series={[
-                {
-                  ...LATENCY,
-                  points: [{ label: 'First', to: '/requests/1', x: 0, y: 1 }],
-                },
-              ]}
-              title='Request latency'
-            />
-          ),
-          path: '/',
-        },
-        { Component: () => <p>Request one</p>, path: '/requests/1' },
+        { Component: LinkedLatencyRoute, path: '/' },
+        { Component: RequestOneRoute, path: '/requests/1' },
       ]);
 
       render(<Stub initialEntries={['/']} />);

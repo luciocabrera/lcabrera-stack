@@ -44,8 +44,8 @@ const createStub = () =>
 
 describe('Select and TextInput in a router GET form', () => {
   it('render named native controls that submit without any script', () => {
-    const { Stub } = createStub();
-    const container = renderServerMarkup(<Stub initialEntries={['/']} />);
+    const { tree } = createStub();
+    const container = renderServerMarkup(tree);
     const form = container.querySelector('form') as HTMLFormElement;
 
     expect(getFormQuery(form)).toBe('a=closed&branch=main');
@@ -59,8 +59,7 @@ describe('Select and TextInput in a router GET form', () => {
   });
 
   it('submit ?a=<value>&branch=<text> through the router once hydrated', async () => {
-    const { resultsLoader, Stub } = createStub();
-    const tree = <Stub initialEntries={['/']} />;
+    const { resultsLoader, tree } = createStub();
     const { onRecoverableError, unmount } = await hydrateServerMarkup({
       container: renderServerMarkup(tree),
       tree,
@@ -85,7 +84,7 @@ describe('Select and TextInput in a router GET form', () => {
   });
 
   it('hydrate the generated label ids without a mismatch when no id is passed', async () => {
-    const { Stub } = createGetFormRoutesStub({
+    const { tree } = createGetFormRoutesStub({
       fields: (
         <>
           <Select
@@ -97,7 +96,6 @@ describe('Select and TextInput in a router GET form', () => {
         </>
       ),
     });
-    const tree = <Stub initialEntries={['/']} />;
     const container = renderServerMarkup(tree);
     const serverIds = [...container.querySelectorAll('select, input')].map(
       (control) => control.id,

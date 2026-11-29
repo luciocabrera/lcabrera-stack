@@ -9,11 +9,11 @@ afterEach(cleanup);
 
 describe('createGetFormRoutesStub', () => {
   it('renders the fields in a GET form that submits to /results', () => {
-    const { Stub } = createGetFormRoutesStub({
+    const { tree } = createGetFormRoutesStub({
       fields: <input defaultValue='one' name='a' />,
     });
 
-    render(<Stub initialEntries={['/']} />);
+    render(tree);
 
     const form = screen.getByRole('textbox').closest('form');
 
@@ -23,11 +23,11 @@ describe('createGetFormRoutesStub', () => {
   });
 
   it('shows the query the results loader received', async () => {
-    const { resultsLoader, Stub } = createGetFormRoutesStub({
+    const { resultsLoader, tree } = createGetFormRoutesStub({
       fields: <input defaultValue='one two' name='a' />,
     });
 
-    render(<Stub initialEntries={['/']} />);
+    render(tree);
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     const result = await screen.findByRole('status');

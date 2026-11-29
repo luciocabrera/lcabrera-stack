@@ -23,40 +23,40 @@ type MockNavLinkProps = {
   readonly to?: string;
 };
 
-const MockButton = vi.hoisted(() => {
-  return function MockButton({
-    'aria-label': ariaLabel,
-    children,
-    isDisabled,
-    isIconOnly,
-    onClick,
-  }: MockButtonProps) {
-    return (
-      <button
-        aria-label={ariaLabel}
-        data-icon-only={isIconOnly}
-        disabled={isDisabled}
-        onClick={onClick}
-        type='button'
-      >
-        {children}
-      </button>
-    );
-  };
-});
+const MockButton = ({
+  'aria-label': ariaLabel,
+  children,
+  isDisabled,
+  isIconOnly,
+  onClick,
+}: MockButtonProps) => {
+  return (
+    <button
+      aria-label={ariaLabel}
+      data-icon-only={isIconOnly}
+      disabled={isDisabled}
+      onClick={onClick}
+      type='button'
+    >
+      {children}
+    </button>
+  );
+};
 
-const MockNavLink = vi.hoisted(() => {
-  return function MockNavLink({ children, to }: MockNavLinkProps) {
-    return <a href={to}>{children}</a>;
-  };
-});
+const MockNavLink = ({ children, to }: MockNavLinkProps) => {
+  return <a href={to}>{children}</a>;
+};
 
 vi.mock('#ui/components/Button', () => ({
-  Button: MockButton,
+  get Button() {
+    return MockButton;
+  },
 }));
 
 vi.mock('#ui/components/NavLink', () => ({
-  NavLink: MockNavLink,
+  get NavLink() {
+    return MockNavLink;
+  },
 }));
 
 describe('NavbarItem', () => {

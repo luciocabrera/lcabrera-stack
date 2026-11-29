@@ -49,73 +49,65 @@ const {
   useGetTableToggledGroupPathsMock: vi.fn(),
 }));
 
-const MockTableBodyCell = vi.hoisted(() => {
-  return function MockTableBodyCell({
-    children,
-    label,
-    value,
-  }: MockTableBodyCellProps) {
-    return (
-      <td>
-        {children ??
-          `${formatMockCellValue(label)}:${formatMockCellValue(value)}`}
-      </td>
-    );
+const MockTableBodyCell = ({
+  children,
+  label,
+  value,
+}: MockTableBodyCellProps) => {
+  return (
+    <td>
+      {children ??
+        `${formatMockCellValue(label)}:${formatMockCellValue(value)}`}
+    </td>
+  );
+};
+
+const MockTableRow = ({
+  children,
+  ...rest
+}: {
+  readonly children: ReactNode;
+}) => {
+  return <tr {...rest}>{children}</tr>;
+};
+
+const MockTableGroupKeyCell = ({
+  columnKey,
+  groupingKeys,
+  isCarried,
+  summary,
+}: {
+  readonly columnKey: string;
+  readonly groupingKeys: readonly string[];
+  readonly isCarried: boolean;
+  readonly summary: {
+    readonly count: number;
+    readonly path: readonly {
+      readonly columnKey: string;
+      readonly label: string;
+    }[];
   };
-});
+}) => {
+  const entry = summary.path.find((level) => level.columnKey === columnKey);
 
-const MockTableRow = vi.hoisted(() => {
-  return function MockTableRow({
-    children,
-    ...rest
-  }: {
-    readonly children: ReactNode;
-  }) {
-    return <tr {...rest}>{children}</tr>;
-  };
-});
+  if (entry === undefined) {
+    return summary.path.length === 0 && groupingKeys[0] === columnKey
+      ? `key:${columnKey}:grand`
+      : `key:${columnKey}:absent`;
+  }
 
-const MockTableGroupKeyCell = vi.hoisted(() => {
-  return function MockTableGroupKeyCell({
-    columnKey,
-    groupingKeys,
-    isCarried,
-    summary,
-  }: {
-    readonly columnKey: string;
-    readonly groupingKeys: readonly string[];
-    readonly isCarried: boolean;
-    readonly summary: {
-      readonly count: number;
-      readonly path: readonly {
-        readonly columnKey: string;
-        readonly label: string;
-      }[];
-    };
-  }) {
-    const entry = summary.path.find((level) => level.columnKey === columnKey);
+  return isCarried
+    ? `key:${columnKey}:carried:${entry.label}`
+    : `key:${columnKey}:${entry.label}:${summary.count}`;
+};
 
-    if (entry === undefined) {
-      return summary.path.length === 0 && groupingKeys[0] === columnKey
-        ? `key:${columnKey}:grand`
-        : `key:${columnKey}:absent`;
-    }
-
-    return isCarried
-      ? `key:${columnKey}:carried:${entry.label}`
-      : `key:${columnKey}:${entry.label}:${summary.count}`;
-  };
-});
-
-const MockTableGroupAggregate = vi.hoisted(() => {
-  return function MockTableGroupAggregate({
-    columnKey,
-  }: {
-    readonly columnKey: string;
-  }) {
-    return `agg:${columnKey}`;
-  };
-});
+const MockTableGroupAggregate = ({
+  columnKey,
+}: {
+  readonly columnKey: string;
+}) => {
+  return `agg:${columnKey}`;
+};
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
   useGetColumns: useGetColumnsMock,
@@ -125,19 +117,27 @@ vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
 }));
 
 vi.mock('#ui/components/Table/TableBodyCell', () => ({
-  TableBodyCell: MockTableBodyCell,
+  get TableBodyCell() {
+    return MockTableBodyCell;
+  },
 }));
 
 vi.mock('#ui/components/Table/TableRow', () => ({
-  TableRow: MockTableRow,
+  get TableRow() {
+    return MockTableRow;
+  },
 }));
 
 vi.mock('#ui/components/Table/TableGroupKeyCell', () => ({
-  TableGroupKeyCell: MockTableGroupKeyCell,
+  get TableGroupKeyCell() {
+    return MockTableGroupKeyCell;
+  },
 }));
 
 vi.mock('#ui/components/Table/TableGroupAggregate', () => ({
-  TableGroupAggregate: MockTableGroupAggregate,
+  get TableGroupAggregate() {
+    return MockTableGroupAggregate;
+  },
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/grouping/selectors', () => ({

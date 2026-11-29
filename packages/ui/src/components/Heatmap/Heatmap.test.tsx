@@ -141,6 +141,17 @@ const normalise = (html: string) => {
     .replaceAll(ID_PATTERN, (id) => `id-${String(ids.indexOf(id))}`);
 };
 
+const LinkedGridRoute = () => (
+  <Heatmap
+    cells={[linkedCell({ at: [1, 1] })]}
+    columns={COLUMNS}
+    rows={ROWS}
+    title='Grid'
+  />
+);
+
+const ArrivedRoute = () => <p>Arrived</p>;
+
 describe('Heatmap', () => {
   describe('the root', () => {
     it('is a figure named by the title the plot draws', () => {
@@ -599,18 +610,8 @@ describe('Heatmap', () => {
 
     it('navigate through the router on a click', async () => {
       const Stub = createRoutesStub([
-        {
-          Component: () => (
-            <Heatmap
-              cells={[linkedCell({ at: [1, 1] })]}
-              columns={COLUMNS}
-              rows={ROWS}
-              title='Grid'
-            />
-          ),
-          path: '/',
-        },
-        { Component: () => <p>Arrived</p>, path: '/cells/1/1' },
+        { Component: LinkedGridRoute, path: '/' },
+        { Component: ArrivedRoute, path: '/cells/1/1' },
       ]);
 
       render(<Stub initialEntries={['/']} />);

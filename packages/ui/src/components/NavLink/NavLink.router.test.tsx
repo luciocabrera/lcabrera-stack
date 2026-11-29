@@ -18,26 +18,50 @@ import { linkItemStyles } from './NavLink.stylex';
 
 afterEach(cleanup);
 
+const DocsPage = () => <p>Docs page</p>;
+
+const GuidePage = () => <p>Guide page</p>;
+
+const InlineLinksPage = () => (
+  <p>
+    Read the{' '}
+    <NavLink to='/docs' variant='inline'>
+      docs
+    </NavLink>{' '}
+    or the{' '}
+    <NavLink to='/guide' variant='inline'>
+      guide
+    </NavLink>
+    .
+  </p>
+);
+
+const UntabbableDocsLink = () => (
+  <NavLink tabIndex={-1} to='/docs' variant='inline'>
+    docs
+  </NavLink>
+);
+
+const ForcedActiveLink = () => (
+  <NavLink isActive to='/elsewhere' variant='inline'>
+    elsewhere
+  </NavLink>
+);
+
+const MatchOptionsLink = () => (
+  <NavLink caseSensitive end isActive={false} to='/docs' variant='inline'>
+    docs
+  </NavLink>
+);
+
 const renderInlineLinks = async (path: string) => {
   const Stub = createRoutesStub([
     {
       children: [
-        { Component: () => <p>Docs page</p>, path: 'docs' },
-        { Component: () => <p>Guide page</p>, path: 'guide' },
+        { Component: DocsPage, path: 'docs' },
+        { Component: GuidePage, path: 'guide' },
       ],
-      Component: () => (
-        <p>
-          Read the{' '}
-          <NavLink to='/docs' variant='inline'>
-            docs
-          </NavLink>{' '}
-          or the{' '}
-          <NavLink to='/guide' variant='inline'>
-            guide
-          </NavLink>
-          .
-        </p>
-      ),
+      Component: InlineLinksPage,
       path: '/',
     },
   ]);
@@ -79,11 +103,7 @@ describe('NavLink inline under a data router', () => {
   it('can leave the tab order when a containing cell holds the single tab stop', async () => {
     const Stub = createRoutesStub([
       {
-        Component: () => (
-          <NavLink tabIndex={-1} to='/docs' variant='inline'>
-            docs
-          </NavLink>
-        ),
+        Component: UntabbableDocsLink,
         path: '/',
       },
     ]);
@@ -198,11 +218,7 @@ describe('NavLink isActive under a data router', () => {
   it('marks a link the router would not match when the override says so', async () => {
     const Stub = createRoutesStub([
       {
-        Component: () => (
-          <NavLink isActive to='/elsewhere' variant='inline'>
-            elsewhere
-          </NavLink>
-        ),
+        Component: ForcedActiveLink,
         path: '/here',
       },
     ]);
@@ -217,17 +233,7 @@ describe('NavLink isActive under a data router', () => {
   it('keeps the router match options off the rendered anchor', async () => {
     const Stub = createRoutesStub([
       {
-        Component: () => (
-          <NavLink
-            caseSensitive
-            end
-            isActive={false}
-            to='/docs'
-            variant='inline'
-          >
-            docs
-          </NavLink>
-        ),
+        Component: MatchOptionsLink,
         path: '/docs',
       },
     ]);

@@ -4,8 +4,14 @@
 
 import type { ReactNode } from 'react';
 
-import { createRoutesStub, Form, useLoaderData } from 'react-router';
+import { createRoutesStub } from 'react-router';
 import { vi } from 'vite-plus/test';
+
+import {
+  GetFormFieldsProvider,
+  GetFormResultsRoute,
+  GetFormRoute,
+} from './getFormRoutes.util';
 
 type CreateGetFormRoutesStubArgs = {
   readonly fields: ReactNode;
@@ -18,21 +24,18 @@ export const createGetFormRoutesStub = ({
     ({ request }: { readonly request: Request }) => new URL(request.url).search,
   );
   const Stub = createRoutesStub([
+    { Component: GetFormRoute, path: '/' },
     {
-      Component: () => (
-        <Form action='/results' method='get'>
-          {fields}
-          <button type='submit'>Apply</button>
-        </Form>
-      ),
-      path: '/',
-    },
-    {
-      Component: () => <output>{useLoaderData<string>()}</output>,
+      Component: GetFormResultsRoute,
       loader: resultsLoader,
       path: '/results',
     },
   ]);
+  const tree = (
+    <GetFormFieldsProvider fields={fields}>
+      <Stub initialEntries={['/']} />
+    </GetFormFieldsProvider>
+  );
 
-  return { resultsLoader, Stub };
+  return { resultsLoader, tree };
 };

@@ -18,65 +18,65 @@ type MockVirtualSelectProps = {
   readonly selected?: readonly string[];
 };
 
-const MockVirtualSelect = vi.hoisted(() => {
-  return function MockVirtualSelect({
-    customStylex,
-    onChange,
-    onOpenChange,
-    options,
-    placeholder,
-    selected,
-  }: MockVirtualSelectProps) {
-    return (
-      <div>
-        <span data-testid='has-custom-stylex'>
-          {String(customStylex !== undefined)}
-        </span>
-        <span data-testid='placeholder'>{placeholder}</span>
-        <span data-testid='selected'>{(selected ?? []).join('|')}</span>
-        <span data-testid='options'>{options.join('|')}</span>
-        {options.map((option) => (
-          <button
-            key={option}
-            onClick={() => {
-              onChange([option]);
-            }}
-            type='button'
-          >
-            {`pick:${option}`}
-          </button>
-        ))}
+const MockVirtualSelect = ({
+  customStylex,
+  onChange,
+  onOpenChange,
+  options,
+  placeholder,
+  selected,
+}: MockVirtualSelectProps) => {
+  return (
+    <div>
+      <span data-testid='has-custom-stylex'>
+        {String(customStylex !== undefined)}
+      </span>
+      <span data-testid='placeholder'>{placeholder}</span>
+      <span data-testid='selected'>{(selected ?? []).join('|')}</span>
+      <span data-testid='options'>{options.join('|')}</span>
+      {options.map((option) => (
         <button
+          key={option}
           onClick={() => {
-            onChange([]);
+            onChange([option]);
           }}
           type='button'
         >
-          pick-none
+          {`pick:${option}`}
         </button>
-        <button
-          onClick={() => {
-            onChange(['Not a real operator']);
-          }}
-          type='button'
-        >
-          pick-unknown
-        </button>
-        <button
-          onClick={() => {
-            onOpenChange?.(true);
-          }}
-          type='button'
-        >
-          toggle-open
-        </button>
-      </div>
-    );
-  };
-});
+      ))}
+      <button
+        onClick={() => {
+          onChange([]);
+        }}
+        type='button'
+      >
+        pick-none
+      </button>
+      <button
+        onClick={() => {
+          onChange(['Not a real operator']);
+        }}
+        type='button'
+      >
+        pick-unknown
+      </button>
+      <button
+        onClick={() => {
+          onOpenChange?.(true);
+        }}
+        type='button'
+      >
+        toggle-open
+      </button>
+    </div>
+  );
+};
 
 vi.mock('#ui/components/VirtualSelect', () => ({
-  VirtualSelect: MockVirtualSelect,
+  get VirtualSelect() {
+    return MockVirtualSelect;
+  },
 }));
 
 const renderOperatorSelect = ({

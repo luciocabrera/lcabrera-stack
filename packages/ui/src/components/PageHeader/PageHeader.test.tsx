@@ -34,6 +34,12 @@ const reportsHandle: BreadcrumbHandle = {
   breadcrumb: () => ({ label: 'Reports' }),
 };
 
+const ReportsHeader = () => <PageHeader title='Reports' />;
+
+const TrailLabelledReportsHeader = () => (
+  <PageHeader breadcrumbLabel='Trail' title='Reports' />
+);
+
 describe('PageHeader', () => {
   it('renders exactly one h1, a plain level-1 Title holding the title', () => {
     renderInMemoryRouter({
@@ -176,7 +182,7 @@ describe('PageHeader', () => {
       {
         children: [
           {
-            Component: () => <PageHeader title='Reports' />,
+            Component: ReportsHeader,
             handle: reportsHandle,
             path: 'reports',
           },
@@ -202,9 +208,7 @@ describe('PageHeader', () => {
       {
         children: [
           {
-            Component: () => (
-              <PageHeader breadcrumbLabel='Trail' title='Reports' />
-            ),
+            Component: TrailLabelledReportsHeader,
             handle: reportsHandle,
             path: 'reports',
           },
@@ -256,7 +260,7 @@ describe('PageHeader', () => {
       {
         children: [
           {
-            Component: () => <PageHeader title='Reports' />,
+            Component: ReportsHeader,
             handle: reportsHandle,
             path: 'reports',
           },

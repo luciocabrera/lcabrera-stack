@@ -29,6 +29,12 @@ type RenderInMemoryRouterArgs = {
   readonly label?: string;
 };
 
+const SettingsRoute = () => (
+  <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Settings' }]} />
+);
+
+const HomeRoute = () => <p>Home page</p>;
+
 const renderInMemoryRouter = ({ items, label }: RenderInMemoryRouterArgs) =>
   render(
     <MemoryRouter>
@@ -150,15 +156,8 @@ describe('Breadcrumbs', () => {
 
   it('navigates through a router Link under a data router', async () => {
     const Stub = createRoutesStub([
-      {
-        Component: () => (
-          <Breadcrumbs
-            items={[{ label: 'Home', to: '/' }, { label: 'Settings' }]}
-          />
-        ),
-        path: '/settings',
-      },
-      { Component: () => <p>Home page</p>, path: '/' },
+      { Component: SettingsRoute, path: '/settings' },
+      { Component: HomeRoute, path: '/' },
     ]);
 
     render(<Stub initialEntries={['/settings']} />);

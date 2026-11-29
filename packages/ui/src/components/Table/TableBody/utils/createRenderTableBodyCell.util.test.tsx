@@ -19,17 +19,17 @@ type MockTableBodyCellProps = {
   readonly value?: unknown;
 };
 
-const { MockTableBodyCell } = vi.hoisted(() => ({
-  MockTableBodyCell: ({ children, value }: MockTableBodyCellProps) => (
-    <td data-testid='mock-table-body-cell'>
-      {children ??
-        (typeof value === 'number' ? value : ((value as ReactNode) ?? ''))}
-    </td>
-  ),
-}));
+const MockTableBodyCell = ({ children, value }: MockTableBodyCellProps) => (
+  <td data-testid='mock-table-body-cell'>
+    {children ??
+      (typeof value === 'number' ? value : ((value as ReactNode) ?? ''))}
+  </td>
+);
 
 vi.mock('#ui/components/Table/TableBodyCell', () => ({
-  TableBodyCell: MockTableBodyCell,
+  get TableBodyCell() {
+    return MockTableBodyCell;
+  },
 }));
 
 import { TABLE_CELL_NEUTRAL_TONE } from '#ui/components/Table/cellRenderers/cellRenderers.constants';

@@ -5,6 +5,7 @@
 **Amended:** 2026-07-18 — §7 adds the phased rule-hardening beyond the `recommended` preset.
 **Amended:** 2026-09-08 — §4 reverses the check-only decision: Biome writes in the pre-commit hook, under the one glob every fixer shares, with a format-only pass last.
 **Amended:** 2026-10-19 — §7 adds Phase 5, the opt-in rules the tree was already clean on.
+**Amended:** 2026-11-29 — §7 moves the rules Biome 2.6 graduated out of `nursery` to their stable groups, and corrects why the Playwright rules are named one by one.
 
 ## Context
 
@@ -155,7 +156,7 @@ and the one sanctioned `logger.util.ts` are exempt via an override),
 `noDeprecatedImports`, `noTsIgnore`, `noImplicitCoercions`, `noParameterAssign`,
 `useUniqueElementIds` (React; **off for test files**, where fixtures legitimately
 hard-code ids to assert on them), and the test rules `useConsistentTestIt` +
-`noIdenticalTestTitle` (nursery). Plus **agreeing safety-net duplicates** — rules
+`noIdenticalTestTitle`. Plus **agreeing safety-net duplicates** — rules
 another engine already owns and enforces in the _same direction_, kept as
 redundant nets (0 findings): `useConsistentTypeDefinitions` (`style: "type"`,
 matches ESLint `consistent-type-definitions`), `noNamespace` / `noTsIgnore`
@@ -170,7 +171,7 @@ removed rather than fought into place:
 - `noMisplacedAssertion` — flags `expect()` outside an `it`/`test` body, but cannot
   see through a helper. This repo uses the custom-assertion-helper pattern
   (`expectLoginRedirect`, controller helpers) which is good test hygiene, so the
-  rule false-positives on a pattern worth keeping. The nursery `useExpect` stays
+  rule false-positives on a pattern worth keeping. `useExpect` stays
   off for the same reason: it has no option naming assertion helpers. Oxlint's
   `vitest` plugin owns both checks in test files, with `expect*` helpers
   counted as assertions
@@ -277,11 +278,15 @@ off until a change of its own clears it.
 - `useExhaustiveSwitchCases` (`nursery`) — a `switch` over a union that
   misses a member and has no `default`.
 - The Playwright rules, on `apps/showcase/e2e/**` only. The override sets the
-  `playwright` domain to `recommended` **and names each rule at `error`**,
-  because every Playwright rule is still in `nursery` and a domain preset
-  enables no nursery rule: with the domain alone, even at `all`, a planted
-  `page.pause()` passes the gate. The domain key is kept so a rule that
-  graduates out of `nursery` is picked up without an edit.
+  `playwright` domain to `recommended` **and names each rule at `error`**.
+  Biome 2.6 moved them out of `nursery` into `style`, `suspicious`,
+  `correctness` and `complexity`, but none of them joined the recommended
+  set, so the domain at `recommended` enables none of them: with the names
+  removed, a planted `page.pause()`, `page.waitForTimeout()` or `page.$()`
+  passes the gate. The domain at `all` does enable them, but it also takes
+  whatever Biome adds to the domain later, unmeasured; naming each rule keeps
+  the set to the rules measured at zero. A new Playwright rule is therefore not
+  picked up without an edit.
 
 `noMisusedPromises` (`nursery`) was a candidate and was not at zero on the
 day: it reported a promise used as a condition in the prefetch cache helper of
@@ -291,8 +296,12 @@ where a boolean is expected, such as an `if`, a ternary or an `&&` operand.
 
 **Nursery rules carry an upgrade duty.** Every rule `biome.jsonc` enables under
 a `nursery` key can be renamed, change behaviour, or graduate
-to another group on a Biome minor bump. Biome is pinned (via the
-`pnpm-workspace.yaml` catalog and the `$schema` URL); on every upgrade, re-run the
+to another group on a Biome minor bump. Biome 2.6 graduated every such rule in
+the overrides (`noInlineStyles`, the test rules and the Playwright rules) and
+left `noFloatingPromises`, `noMisusedPromises` and `useExhaustiveSwitchCases`
+in `nursery`; a graduated rule left under `nursery` stops the config from
+parsing. Biome's version is declared in the `pnpm-workspace.yaml` catalog and
+the `$schema` URL, which move together; on every upgrade, re-run the
 per-rule `--only` sweep for each nursery rule before trusting a green gate.
 
 ## Consequences

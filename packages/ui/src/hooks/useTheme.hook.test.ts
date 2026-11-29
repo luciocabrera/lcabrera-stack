@@ -26,23 +26,20 @@ type WrapperProps = {
   readonly children: ReactNode;
 };
 
-const createWrapper = (value: ThemeContextValue) => {
-  return function ThemeContextWrapper({ children }: WrapperProps) {
-    return createElement(ThemeContext, { value }, children);
-  };
+const contextValue: ThemeContextValue = {
+  isDarkMode: true,
+  setTheme: vi.fn(),
+  theme: 'dark',
+  toggleTheme: vi.fn(),
 };
+
+const ThemeContextWrapper = ({ children }: WrapperProps) =>
+  createElement(ThemeContext, { value: contextValue }, children);
 
 describe('useTheme', () => {
   it('returns the current ThemeContext value', () => {
-    const contextValue: ThemeContextValue = {
-      isDarkMode: true,
-      setTheme: vi.fn(),
-      theme: 'dark',
-      toggleTheme: vi.fn(),
-    };
-
     const { result } = renderHook(() => useTheme(), {
-      wrapper: createWrapper(contextValue),
+      wrapper: ThemeContextWrapper,
     });
 
     expect(result.current).toBe(contextValue);

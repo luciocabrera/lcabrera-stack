@@ -10,10 +10,21 @@ import type { TStore } from './useStore.hook';
 import { useStore } from './useStore.hook';
 import { useStoreSelector } from './useStoreSelector.hook';
 
+type ProbeProps = {
+  readonly store: TStore<TestState>;
+};
+
 type TestState = {
   readonly count: number;
   readonly label: string;
 };
+
+const Probe = ({ store }: ProbeProps) =>
+  createElement(
+    'span',
+    undefined,
+    useStoreSelector({ selector: (state) => state.count, store }),
+  );
 
 const renderStoreSelector = <TSelected>(
   selector: (state: TestState) => TSelected,
@@ -90,14 +101,7 @@ describe('useStoreSelector', () => {
       subscribe: vi.fn(() => vi.fn()),
     };
 
-    const Probe = () =>
-      createElement(
-        'span',
-        undefined,
-        useStoreSelector({ selector: (state) => state.count, store }),
-      );
-
-    expect(renderToString(createElement(Probe))).toContain('7');
+    expect(renderToString(createElement(Probe, { store }))).toContain('7');
     expect(getServerSnapshot).toHaveBeenCalled();
   });
 });

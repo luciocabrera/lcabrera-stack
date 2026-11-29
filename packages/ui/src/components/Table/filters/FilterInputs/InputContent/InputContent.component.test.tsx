@@ -23,53 +23,58 @@ type MockTypedInputProps = {
   readonly operator: string;
 };
 
-const { MockDateFilterInput, MockNumberFilterInput, MockTextOrSelect } =
-  vi.hoisted(() => ({
-    MockDateFilterInput: ({ filter, operator }: MockTypedInputProps) => (
-      <div data-testid='date-input'>
-        <span data-testid='date-input-operator'>{operator}</span>
-        <span data-testid='date-input-filter'>
-          {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
-        </span>
-      </div>
-    ),
-    MockNumberFilterInput: ({ filter, operator }: MockTypedInputProps) => (
-      <div data-testid='number-input'>
-        <span data-testid='number-input-operator'>{operator}</span>
-        <span data-testid='number-input-filter'>
-          {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
-        </span>
-      </div>
-    ),
-    MockTextOrSelect: ({
-      filter,
-      hasFetchableOptions,
-      listMaxHeight,
-      operator,
-      shouldFillHeight,
-    }: MockTextOrSelectProps) => (
-      <div data-testid='text-or-select-input'>
-        <span data-testid='text-or-select-input-operator'>{operator}</span>
-        <span data-testid='text-or-select-input-filter'>
-          {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
-        </span>
-        <span data-testid='text-or-select-input-flags'>
-          {`fetchable:${String(hasFetchableOptions)}|maxHeight:${String(listMaxHeight)}|fill:${String(shouldFillHeight)}`}
-        </span>
-      </div>
-    ),
-  }));
+const MockDateFilterInput = ({ filter, operator }: MockTypedInputProps) => (
+  <div data-testid='date-input'>
+    <span data-testid='date-input-operator'>{operator}</span>
+    <span data-testid='date-input-filter'>
+      {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
+    </span>
+  </div>
+);
+
+const MockNumberFilterInput = ({ filter, operator }: MockTypedInputProps) => (
+  <div data-testid='number-input'>
+    <span data-testid='number-input-operator'>{operator}</span>
+    <span data-testid='number-input-filter'>
+      {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
+    </span>
+  </div>
+);
+
+const MockTextOrSelect = ({
+  filter,
+  hasFetchableOptions,
+  listMaxHeight,
+  operator,
+  shouldFillHeight,
+}: MockTextOrSelectProps) => (
+  <div data-testid='text-or-select-input'>
+    <span data-testid='text-or-select-input-operator'>{operator}</span>
+    <span data-testid='text-or-select-input-filter'>
+      {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
+    </span>
+    <span data-testid='text-or-select-input-flags'>
+      {`fetchable:${String(hasFetchableOptions)}|maxHeight:${String(listMaxHeight)}|fill:${String(shouldFillHeight)}`}
+    </span>
+  </div>
+);
 
 vi.mock('../../DateFilterInput', () => ({
-  DateFilterInput: MockDateFilterInput,
+  get DateFilterInput() {
+    return MockDateFilterInput;
+  },
 }));
 
 vi.mock('../../NumberFilterInput', () => ({
-  NumberFilterInput: MockNumberFilterInput,
+  get NumberFilterInput() {
+    return MockNumberFilterInput;
+  },
 }));
 
 vi.mock('./TextOrSelectFilterInput/TextOrSelectFilterInput.component', () => ({
-  TextOrSelectFilterInput: MockTextOrSelect,
+  get TextOrSelectFilterInput() {
+    return MockTextOrSelect;
+  },
 }));
 
 type Row = { readonly amount: number };

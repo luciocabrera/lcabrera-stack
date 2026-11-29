@@ -20,28 +20,26 @@ type MockNavLinkProps = {
   readonly to?: string;
 };
 
-const MockButton = vi.hoisted(() => {
-  return function MockButton({ children, onClick }: MockButtonProps) {
-    return (
-      <button onClick={onClick} type='button'>
-        {children}
-      </button>
-    );
-  };
-});
+const MockButton = ({ children, onClick }: MockButtonProps) => (
+  <button onClick={onClick} type='button'>
+    {children}
+  </button>
+);
 
-const MockNavLink = vi.hoisted(() => {
-  return function MockNavLink({ children, to }: MockNavLinkProps) {
-    return <a href={to}>{children}</a>;
-  };
-});
+const MockNavLink = ({ children, to }: MockNavLinkProps) => (
+  <a href={to}>{children}</a>
+);
 
 vi.mock('#ui/components/Button', () => ({
-  Button: MockButton,
+  get Button() {
+    return MockButton;
+  },
 }));
 
 vi.mock('#ui/components/NavLink', () => ({
-  NavLink: MockNavLink,
+  get NavLink() {
+    return MockNavLink;
+  },
 }));
 
 describe('Navbar', () => {
