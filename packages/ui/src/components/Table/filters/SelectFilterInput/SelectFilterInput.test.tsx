@@ -30,36 +30,34 @@ const {
   fetchMoreMock: vi.fn(),
 }));
 
-const MockVirtualSelect = vi.hoisted(() => {
-  return function MockVirtualSelect({
-    onFetchInitial,
-    onFetchMore,
-  }: {
-    readonly onFetchInitial?: (signal: AbortSignal) => Promise<void> | void;
-    readonly onFetchMore?: () => Promise<void> | void;
-  }) {
-    return (
-      <div>
-        <button
-          onClick={() => {
-            void onFetchInitial?.(new AbortController().signal);
-          }}
-          type='button'
-        >
-          trigger-initial
-        </button>
-        <button
-          onClick={() => {
-            void onFetchMore?.();
-          }}
-          type='button'
-        >
-          trigger-more
-        </button>
-      </div>
-    );
-  };
-});
+const MockVirtualSelect = ({
+  onFetchInitial,
+  onFetchMore,
+}: {
+  readonly onFetchInitial?: (signal: AbortSignal) => Promise<void> | void;
+  readonly onFetchMore?: () => Promise<void> | void;
+}) => {
+  return (
+    <div>
+      <button
+        onClick={() => {
+          void onFetchInitial?.(new AbortController().signal);
+        }}
+        type='button'
+      >
+        trigger-initial
+      </button>
+      <button
+        onClick={() => {
+          void onFetchMore?.();
+        }}
+        type='button'
+      >
+        trigger-more
+      </button>
+    </div>
+  );
+};
 
 vi.mock('@lcabrera/api/distinct/fetch-distinct-values.util', () => ({
   fetchDistinctValues: fetchDistinctValuesMock,
@@ -92,7 +90,9 @@ vi.mock('#ui/components/Table/contexts/FiltersData/filters/actions', () => ({
 }));
 
 vi.mock('#ui/components/VirtualSelect', () => ({
-  VirtualSelect: MockVirtualSelect,
+  get VirtualSelect() {
+    return MockVirtualSelect;
+  },
 }));
 
 const renderWithColumn = (column: TableColumn<Row>) => {

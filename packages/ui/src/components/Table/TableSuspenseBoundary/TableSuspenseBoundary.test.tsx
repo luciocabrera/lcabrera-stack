@@ -4,14 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { TableSuspenseBoundary } from './TableSuspenseBoundary.component';
 
-const MockTableSkeleton = vi.hoisted(() => {
-  return function MockTableSkeleton() {
-    return <div>Loading table skeleton</div>;
-  };
-});
+const MockTableSkeleton = () => {
+  return <div>Loading table skeleton</div>;
+};
 
 vi.mock('../TableSkeleton', () => ({
-  TableSkeleton: MockTableSkeleton,
+  get TableSkeleton() {
+    return MockTableSkeleton;
+  },
 }));
 
 afterEach(() => {

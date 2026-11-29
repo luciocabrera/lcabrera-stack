@@ -8,18 +8,13 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { ShowcasePage } from './ShowcasePage.component';
 
 const renderPage = (initialTheme: 'dark' | 'light') => {
-  const Stub = createRoutesStub([
-    {
-      Component: () => (
-        <ThemeProvider initialTheme={initialTheme}>
-          <ShowcasePage />
-        </ThemeProvider>
-      ),
-      path: '/',
-    },
-  ]);
+  const Stub = createRoutesStub([{ Component: ShowcasePage, path: '/' }]);
 
-  return render(<Stub initialEntries={['/']} />);
+  return render(
+    <ThemeProvider initialTheme={initialTheme}>
+      <Stub initialEntries={['/']} />
+    </ThemeProvider>,
+  );
 };
 
 afterEach(() => {

@@ -47,8 +47,7 @@ catalogs:
     vite-plugin-babel: ^1.7.3
     vite-plus: 1.8.0
   lint:
-    # Held on 2.5 until #1541: Biome 2.6 fails the Biome pass on this tree.
-    '@biomejs/biome': ~2.5.15
+    '@biomejs/biome': ^2.6.9
     '@eslint/js': ^10.0.1
     '@typescript-eslint/rule-tester': ^8.74.0
     '@typescript-eslint/utils': ^8.74.0

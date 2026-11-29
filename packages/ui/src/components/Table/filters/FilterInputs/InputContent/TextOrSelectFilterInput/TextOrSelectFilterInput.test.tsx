@@ -14,47 +14,47 @@ const selectFixture = vi.hoisted(() => ({
   value: 'alpha',
 }));
 
-const MockSelectFilterInput = vi.hoisted(() => {
-  return function MockSelectFilterInput({
-    onChange,
-  }: {
-    readonly onChange: (filter?: unknown) => void;
-  }) {
-    return (
-      <div>
-        <button
-          onClick={() => {
-            onChange(selectFixture);
-          }}
-          type='button'
-        >
-          pick-option
-        </button>
-        <button
-          onClick={() => {
-            onChange();
-          }}
-          type='button'
-        >
-          clear-option
-        </button>
-      </div>
-    );
-  };
-});
+const MockSelectFilterInput = ({
+  onChange,
+}: {
+  readonly onChange: (filter?: unknown) => void;
+}) => {
+  return (
+    <div>
+      <button
+        onClick={() => {
+          onChange(selectFixture);
+        }}
+        type='button'
+      >
+        pick-option
+      </button>
+      <button
+        onClick={() => {
+          onChange();
+        }}
+        type='button'
+      >
+        clear-option
+      </button>
+    </div>
+  );
+};
 
-const MockTextFilterInput = vi.hoisted(() => {
-  return function MockTextFilterInput() {
-    return <input aria-label='text-filter' />;
-  };
-});
+const MockTextFilterInput = () => {
+  return <input aria-label='text-filter' />;
+};
 
 vi.mock('../../../SelectFilterInput', () => ({
-  SelectFilterInput: MockSelectFilterInput,
+  get SelectFilterInput() {
+    return MockSelectFilterInput;
+  },
 }));
 
 vi.mock('../../../TextFilterInput', () => ({
-  TextFilterInput: MockTextFilterInput,
+  get TextFilterInput() {
+    return MockTextFilterInput;
+  },
 }));
 
 type Row = { readonly name: string };

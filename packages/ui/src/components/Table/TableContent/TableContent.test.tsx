@@ -41,43 +41,25 @@ const {
   useToogleTableIsTableSettingsOpenMock: vi.fn(() => vi.fn()),
 }));
 
-const MockTableBase = vi.hoisted(() => {
-  return function MockTableBase({
-    children,
-  }: {
-    readonly children: ReactNode;
-  }) {
-    return <table>{children}</table>;
-  };
-});
+const MockTableBase = ({ children }: { readonly children: ReactNode }) => {
+  return <table>{children}</table>;
+};
 
-const MockTableBody = vi.hoisted(() => {
-  return function MockTableBody() {
-    return <tbody data-testid='table-body' />;
-  };
-});
+const MockTableBody = () => {
+  return <tbody data-testid='table-body' />;
+};
 
-const MockTableDrawersSection = vi.hoisted(() => {
-  return function MockTableDrawersSection() {
-    return <div data-testid='table-drawers' />;
-  };
-});
+const MockTableDrawersSection = () => {
+  return <div data-testid='table-drawers' />;
+};
 
-const MockTableHeader = vi.hoisted(() => {
-  return function MockTableHeader() {
-    return <thead data-testid='table-header' />;
-  };
-});
+const MockTableHeader = () => {
+  return <thead data-testid='table-header' />;
+};
 
-const MockTableTitle = vi.hoisted(() => {
-  return function MockTableTitle({
-    actions,
-  }: {
-    readonly actions?: ReactNode;
-  }) {
-    return <div data-testid='table-title'>{actions}</div>;
-  };
-});
+const MockTableTitle = ({ actions }: { readonly actions?: ReactNode }) => {
+  return <div data-testid='table-title'>{actions}</div>;
+};
 
 vi.mock('../contexts/TableConfig/grouping/actions', () => ({
   useSyncColumnAxisColumns: vi.fn(),
@@ -115,23 +97,33 @@ vi.mock('../hooks', async (importOriginal) => ({
 }));
 
 vi.mock('../TableBase', () => ({
-  TableBase: MockTableBase,
+  get TableBase() {
+    return MockTableBase;
+  },
 }));
 
 vi.mock('../TableBody', () => ({
-  TableBody: MockTableBody,
+  get TableBody() {
+    return MockTableBody;
+  },
 }));
 
 vi.mock('../TableDrawersSection', () => ({
-  TableDrawersSection: MockTableDrawersSection,
+  get TableDrawersSection() {
+    return MockTableDrawersSection;
+  },
 }));
 
 vi.mock('../TableHeader', () => ({
-  TableHeader: MockTableHeader,
+  get TableHeader() {
+    return MockTableHeader;
+  },
 }));
 
 vi.mock('../TableTitle', () => ({
-  TableTitle: MockTableTitle,
+  get TableTitle() {
+    return MockTableTitle;
+  },
 }));
 
 type ReadClosestElementArgs = {

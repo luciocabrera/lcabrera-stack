@@ -58,162 +58,146 @@ const {
   useTableWrapperRefMock: vi.fn(),
 }));
 
-const MockButton = vi.hoisted(() => {
-  return function MockButton({ children, onClick }: MockButtonProps) {
-    return (
-      <button onClick={onClick} type='button'>
-        {children}
+const MockButton = ({ children, onClick }: MockButtonProps) => {
+  return (
+    <button onClick={onClick} type='button'>
+      {children}
+    </button>
+  );
+};
+
+const MockDetailsSection = () => {
+  return <div>Details</div>;
+};
+
+const MockFilterSection = () => {
+  return <div>Filter</div>;
+};
+
+const MockGeneralSection = () => {
+  return <div>General</div>;
+};
+
+const MockPinningSection = () => {
+  return <div>Pinning</div>;
+};
+
+const MockSettingsIcon = () => {
+  return <span>settings-icon</span>;
+};
+
+const MockSidePanel = ({
+  children,
+  onClose,
+  onWidthReset,
+}: MockSidePanelProps) => {
+  return (
+    <div data-testid='side-panel'>
+      <button onClick={onClose} type='button'>
+        SidePanel Close
       </button>
-    );
-  };
-});
+      <button onClick={onWidthReset} type='button'>
+        SidePanel Width Reset
+      </button>
+      {children}
+    </div>
+  );
+};
 
-const MockDetailsSection = vi.hoisted(() => {
-  return function MockDetailsSection() {
-    return <div>Details</div>;
-  };
-});
+const MockSidePanelBody = ({ children }: MockSidePanelProps) => {
+  return <div>{children}</div>;
+};
 
-const MockFilterSection = vi.hoisted(() => {
-  return function MockFilterSection() {
-    return <div>Filter</div>;
-  };
-});
+const MockSidePanelFooter = ({ children }: MockSidePanelProps) => {
+  return <div>{children}</div>;
+};
 
-const MockGeneralSection = vi.hoisted(() => {
-  return function MockGeneralSection() {
-    return <div>General</div>;
-  };
-});
+const MockSidePanelHeader = ({
+  actions,
+  children,
+}: MockSidePanelHeaderProps) => {
+  return (
+    <div>
+      {actions}
+      {children}
+    </div>
+  );
+};
 
-const MockPinningSection = vi.hoisted(() => {
-  return function MockPinningSection() {
-    return <div>Pinning</div>;
-  };
-});
+const MockSidePanelHeaderToolbar = ({
+  onClose,
+  onTogglePin,
+}: MockSidePanelHeaderToolbarProps) => {
+  return (
+    <div>
+      <button onClick={onTogglePin} type='button'>
+        Toggle pin
+      </button>
+      <button onClick={onClose} type='button'>
+        Close
+      </button>
+    </div>
+  );
+};
 
-const MockSettingsIcon = vi.hoisted(() => {
-  return function MockSettingsIcon() {
-    return <span>settings-icon</span>;
-  };
-});
+const MockSidePanelTitle = ({ children, icon }: MockTitleProps) => {
+  return (
+    <h2>
+      {icon}
+      {children}
+    </h2>
+  );
+};
 
-const MockSidePanel = vi.hoisted(() => {
-  return function MockSidePanel({
-    children,
-    onClose,
-    onWidthReset,
-  }: MockSidePanelProps) {
-    return (
-      <div data-testid='side-panel'>
-        <button onClick={onClose} type='button'>
-          SidePanel Close
-        </button>
-        <button onClick={onWidthReset} type='button'>
-          SidePanel Width Reset
-        </button>
-        {children}
-      </div>
-    );
-  };
-});
+const MockSortingSection = () => {
+  return <div>Sorting</div>;
+};
 
-const MockSidePanelBody = vi.hoisted(() => {
-  return function MockSidePanelBody({ children }: MockSidePanelProps) {
-    return <div>{children}</div>;
-  };
-});
+const MockTabs = ({ tabs }: MockTabsProps) => {
+  return (
+    <div data-testid='tabs'>{tabs.map((tab) => tab.header).join('|')}</div>
+  );
+};
 
-const MockSidePanelFooter = vi.hoisted(() => {
-  return function MockSidePanelFooter({ children }: MockSidePanelProps) {
-    return <div>{children}</div>;
-  };
-});
+const MockUseBatchSetColumnDrawerSettings = () => {
+  return batchSetColumnDrawerSettingsMock;
+};
 
-const MockSidePanelHeader = vi.hoisted(() => {
-  return function MockSidePanelHeader({
-    actions,
-    children,
-  }: MockSidePanelHeaderProps) {
-    return (
-      <div>
-        {actions}
-        {children}
-      </div>
-    );
-  };
-});
-
-const MockSidePanelHeaderToolbar = vi.hoisted(() => {
-  return function MockSidePanelHeaderToolbar({
-    onClose,
-    onTogglePin,
-  }: MockSidePanelHeaderToolbarProps) {
-    return (
-      <div>
-        <button onClick={onTogglePin} type='button'>
-          Toggle pin
-        </button>
-        <button onClick={onClose} type='button'>
-          Close
-        </button>
-      </div>
-    );
-  };
-});
-
-const MockSidePanelTitle = vi.hoisted(() => {
-  return function MockSidePanelTitle({ children, icon }: MockTitleProps) {
-    return (
-      <h2>
-        {icon}
-        {children}
-      </h2>
-    );
-  };
-});
-
-const MockSortingSection = vi.hoisted(() => {
-  return function MockSortingSection() {
-    return <div>Sorting</div>;
-  };
-});
-
-const MockTabs = vi.hoisted(() => {
-  return function MockTabs({ tabs }: MockTabsProps) {
-    return (
-      <div data-testid='tabs'>{tabs.map((tab) => tab.header).join('|')}</div>
-    );
-  };
-});
-
-const MockUseBatchSetColumnDrawerSettings = vi.hoisted(() => {
-  return function MockUseBatchSetColumnDrawerSettings() {
-    return batchSetColumnDrawerSettingsMock;
-  };
-});
-
-const MockUseResetAllColumnDrawerSettings = vi.hoisted(() => {
-  return function MockUseResetAllColumnDrawerSettings() {
-    return resetAllColumnDrawerSettingsMock;
-  };
-});
+const MockUseResetAllColumnDrawerSettings = () => {
+  return resetAllColumnDrawerSettingsMock;
+};
 
 vi.mock('#ui/components/Button', () => ({
-  Button: MockButton,
+  get Button() {
+    return MockButton;
+  },
 }));
 
 vi.mock('#ui/components/Icons', () => ({
-  SettingsIcon: MockSettingsIcon,
+  get SettingsIcon() {
+    return MockSettingsIcon;
+  },
 }));
 
 vi.mock('#ui/components/SidePanel', () => ({
-  SidePanel: MockSidePanel,
-  SidePanelBody: MockSidePanelBody,
-  SidePanelFooter: MockSidePanelFooter,
-  SidePanelHeader: MockSidePanelHeader,
-  SidePanelHeaderToolbar: MockSidePanelHeaderToolbar,
-  SidePanelTitle: MockSidePanelTitle,
+  get SidePanel() {
+    return MockSidePanel;
+  },
+  get SidePanelBody() {
+    return MockSidePanelBody;
+  },
+  get SidePanelFooter() {
+    return MockSidePanelFooter;
+  },
+  get SidePanelHeader() {
+    return MockSidePanelHeader;
+  },
+  get SidePanelHeaderToolbar() {
+    return MockSidePanelHeaderToolbar;
+  },
+  get SidePanelTitle() {
+    return MockSidePanelTitle;
+  },
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
@@ -247,32 +231,48 @@ vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
 }));
 
 vi.mock('#ui/components/Tabs', () => ({
-  Tabs: MockTabs,
+  get Tabs() {
+    return MockTabs;
+  },
 }));
 
 vi.mock('./ColumnDrawerContext/actions', () => ({
-  useBatchSetColumnDrawerSettings: MockUseBatchSetColumnDrawerSettings,
-  useResetAllColumnDrawerSettings: MockUseResetAllColumnDrawerSettings,
+  get useBatchSetColumnDrawerSettings() {
+    return MockUseBatchSetColumnDrawerSettings;
+  },
+  get useResetAllColumnDrawerSettings() {
+    return MockUseResetAllColumnDrawerSettings;
+  },
 }));
 
 vi.mock('./DetailsSection', () => ({
-  DetailsSection: MockDetailsSection,
+  get DetailsSection() {
+    return MockDetailsSection;
+  },
 }));
 
 vi.mock('./FilterSection', () => ({
-  FilterSection: MockFilterSection,
+  get FilterSection() {
+    return MockFilterSection;
+  },
 }));
 
 vi.mock('./GeneralSection', () => ({
-  GeneralSection: MockGeneralSection,
+  get GeneralSection() {
+    return MockGeneralSection;
+  },
 }));
 
 vi.mock('./PinningSection', () => ({
-  PinningSection: MockPinningSection,
+  get PinningSection() {
+    return MockPinningSection;
+  },
 }));
 
 vi.mock('./SortingSection', () => ({
-  SortingSection: MockSortingSection,
+  get SortingSection() {
+    return MockSortingSection;
+  },
 }));
 
 afterEach(() => {

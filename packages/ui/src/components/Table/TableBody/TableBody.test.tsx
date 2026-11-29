@@ -37,34 +37,30 @@ type MockTableBodyRowsProps = {
   readonly startIndex: number;
 };
 
-const MockSpacerRow = vi.hoisted(() => {
-  return function MockSpacerRow({ colSpan, height }: MockSpacerRowProps) {
-    return (
-      <tr data-height={height} data-testid='spacer-row'>
-        <td colSpan={colSpan} />
-      </tr>
-    );
-  };
-});
+const MockSpacerRow = ({ colSpan, height }: MockSpacerRowProps) => {
+  return (
+    <tr data-height={height} data-testid='spacer-row'>
+      <td colSpan={colSpan} />
+    </tr>
+  );
+};
 
-const MockTableBodyRows = vi.hoisted(() => {
-  return function MockTableBodyRows({
-    endIndex,
-    isLoadingState,
-    startIndex,
-  }: MockTableBodyRowsProps) {
-    return (
-      <tr
-        data-end-index={endIndex}
-        data-is-loading={isLoadingState}
-        data-start-index={startIndex}
-        data-testid='table-body-rows'
-      >
-        <td>rows</td>
-      </tr>
-    );
-  };
-});
+const MockTableBodyRows = ({
+  endIndex,
+  isLoadingState,
+  startIndex,
+}: MockTableBodyRowsProps) => {
+  return (
+    <tr
+      data-end-index={endIndex}
+      data-is-loading={isLoadingState}
+      data-start-index={startIndex}
+      data-testid='table-body-rows'
+    >
+      <td>rows</td>
+    </tr>
+  );
+};
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnPartition: useGetPinnedColumnPartitionMock,
@@ -76,11 +72,15 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
 }));
 
 vi.mock('#ui/components/Table/SpacerRow', () => ({
-  SpacerRow: MockSpacerRow,
+  get SpacerRow() {
+    return MockSpacerRow;
+  },
 }));
 
 vi.mock('#ui/components/Table/TableBodyRows', () => ({
-  TableBodyRows: MockTableBodyRows,
+  get TableBodyRows() {
+    return MockTableBodyRows;
+  },
 }));
 
 vi.mock('#ui/components/Table/TableEmptyState', () => ({

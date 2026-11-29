@@ -16,24 +16,21 @@ type WrapperProps = {
   readonly children: ReactNode;
 };
 
-const createWrapper = (value: TableWrapperContextValue) => {
-  return function Wrapper({ children }: WrapperProps) {
-    return createElement(TableWrapperContext, { value }, children);
-  };
+const contextValue: TableWrapperContextValue = {
+  containerRef: createRef<HTMLDivElement>(),
+  wrapperRef: createRef<HTMLDivElement>(),
 };
+
+const Wrapper = ({ children }: WrapperProps) =>
+  createElement(TableWrapperContext, { value: contextValue }, children);
 
 describe('TableWrapper hooks', () => {
   it('returns the wrapper and container refs from context', () => {
-    const contextValue: TableWrapperContextValue = {
-      containerRef: createRef<HTMLDivElement>(),
-      wrapperRef: createRef<HTMLDivElement>(),
-    };
-
     const wrapperRefResult = renderHook(() => useTableWrapperRef(), {
-      wrapper: createWrapper(contextValue),
+      wrapper: Wrapper,
     });
     const containerRefResult = renderHook(() => useTableContainerRef(), {
-      wrapper: createWrapper(contextValue),
+      wrapper: Wrapper,
     });
 
     expect(wrapperRefResult.result.current).toBe(contextValue.wrapperRef);

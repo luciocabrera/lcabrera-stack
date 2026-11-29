@@ -11,69 +11,68 @@ afterEach(cleanup);
 
 type Row = { readonly status: string };
 
-const { MockBooleanFilterInput, MockInputContent, MockOperatorSelect } =
-  vi.hoisted(() => ({
-    MockBooleanFilterInput: ({ filter }: { readonly filter?: unknown }) => (
-      <div data-testid='boolean-input'>
-        {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
-      </div>
-    ),
-    MockInputContent: ({
-      dataType,
-      filter,
-      hasFetchableOptions,
-      listMaxHeight,
-      operator,
-      shouldFillHeight,
-    }: {
-      readonly dataType?: string;
-      readonly filter?: unknown;
-      readonly hasFetchableOptions: boolean;
-      readonly listMaxHeight?: string;
-      readonly operator: string;
-      readonly shouldFillHeight?: boolean;
-    }) => (
-      <div data-testid='input-content'>
-        <span data-testid='input-content-operator'>{operator}</span>
-        <span data-testid='input-content-props'>
-          {`dataType:${String(dataType)}|fetchable:${String(hasFetchableOptions)}|maxHeight:${String(listMaxHeight)}|fill:${String(shouldFillHeight)}`}
-        </span>
-        <span data-testid='input-content-filter'>
-          {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
-        </span>
-      </div>
-    ),
-    MockOperatorSelect: ({
-      attachedEdge = 'none',
-      dataType,
-      onOpenChange,
-    }: {
-      readonly attachedEdge?: string;
-      readonly dataType?: string;
-      readonly onOpenChange: (isOpen: boolean) => void;
-    }) => (
-      <div data-testid='operator-select'>
-        <span data-testid='operator-select-attached'>{attachedEdge}</span>
-        <span data-testid='operator-select-datatype'>{String(dataType)}</span>
-        <button
-          onClick={() => {
-            onOpenChange(true);
-          }}
-          type='button'
-        >
-          open-operators
-        </button>
-        <button
-          onClick={() => {
-            onOpenChange(false);
-          }}
-          type='button'
-        >
-          close-operators
-        </button>
-      </div>
-    ),
-  }));
+const MockBooleanFilterInput = ({ filter }: { readonly filter?: unknown }) => (
+  <div data-testid='boolean-input'>
+    {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
+  </div>
+);
+
+const MockInputContent = ({
+  dataType,
+  filter,
+  hasFetchableOptions,
+  listMaxHeight,
+  operator,
+  shouldFillHeight,
+}: {
+  readonly dataType?: string;
+  readonly filter?: unknown;
+  readonly hasFetchableOptions: boolean;
+  readonly listMaxHeight?: string;
+  readonly operator: string;
+  readonly shouldFillHeight?: boolean;
+}) => (
+  <div data-testid='input-content'>
+    <span data-testid='input-content-operator'>{operator}</span>
+    <span data-testid='input-content-props'>
+      {`dataType:${String(dataType)}|fetchable:${String(hasFetchableOptions)}|maxHeight:${String(listMaxHeight)}|fill:${String(shouldFillHeight)}`}
+    </span>
+    <span data-testid='input-content-filter'>
+      {filter === undefined ? 'no-filter' : JSON.stringify(filter)}
+    </span>
+  </div>
+);
+
+const MockOperatorSelect = ({
+  attachedEdge = 'none',
+  dataType,
+  onOpenChange,
+}: {
+  readonly attachedEdge?: string;
+  readonly dataType?: string;
+  readonly onOpenChange: (isOpen: boolean) => void;
+}) => (
+  <div data-testid='operator-select'>
+    <span data-testid='operator-select-attached'>{attachedEdge}</span>
+    <span data-testid='operator-select-datatype'>{String(dataType)}</span>
+    <button
+      onClick={() => {
+        onOpenChange(true);
+      }}
+      type='button'
+    >
+      open-operators
+    </button>
+    <button
+      onClick={() => {
+        onOpenChange(false);
+      }}
+      type='button'
+    >
+      close-operators
+    </button>
+  </div>
+);
 
 const { useGetDeclaredColumnMock } = vi.hoisted(() => ({
   useGetDeclaredColumnMock: vi.fn(),
@@ -87,15 +86,21 @@ vi.mock(
 );
 
 vi.mock('../BooleanFilterInput', () => ({
-  BooleanFilterInput: MockBooleanFilterInput,
+  get BooleanFilterInput() {
+    return MockBooleanFilterInput;
+  },
 }));
 
 vi.mock('./InputContent', () => ({
-  InputContent: MockInputContent,
+  get InputContent() {
+    return MockInputContent;
+  },
 }));
 
 vi.mock('./OperatorSelect/OperatorSelect.component', () => ({
-  OperatorSelect: MockOperatorSelect,
+  get OperatorSelect() {
+    return MockOperatorSelect;
+  },
 }));
 
 const renderFilterInputs = ({

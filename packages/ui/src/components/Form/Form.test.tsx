@@ -7,6 +7,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { createContext, use } from 'react';
 import { createRoutesStub } from 'react-router';
 import {
   afterEach,
@@ -84,6 +85,37 @@ const buildFields = (): readonly FieldNode<Values>[] => [
   },
 ];
 
+type FormUnderTestProps = {
+  readonly fields: readonly FieldNode<Values>[];
+  readonly initialValues?: Partial<Values>;
+  readonly mode: FormMode;
+};
+
+const FormUnderTestContext = createContext<FormUnderTestProps>({
+  fields: buildFields(),
+  mode: 'create',
+});
+
+const FormUnderTest = () => {
+  const { fields, initialValues, mode } = use(FormUnderTestContext);
+
+  return (
+    <Form<Values>
+      cancelTo='/list'
+      fields={fields}
+      initialValues={initialValues}
+      mode={mode}
+      submitLabel='Save'
+    />
+  );
+};
+
+const ListPage = () => <p>List Page</p>;
+
+const DefaultLabelForm = () => (
+  <Form<Values> cancelTo='/list' fields={buildFields()} mode='create' />
+);
+
 const renderForm = ({
   action,
   fields = buildFields(),
@@ -96,23 +128,15 @@ const renderForm = ({
   readonly mode: FormMode;
 }) => {
   const Stub = createRoutesStub([
-    {
-      action,
-      Component: () => (
-        <Form<Values>
-          cancelTo='/list'
-          fields={fields}
-          initialValues={initialValues}
-          mode={mode}
-          submitLabel='Save'
-        />
-      ),
-      path: '/',
-    },
-    { Component: () => <p>List Page</p>, path: '/list' },
+    { action, Component: FormUnderTest, path: '/' },
+    { Component: ListPage, path: '/list' },
   ]);
 
-  return render(<Stub initialEntries={['/']} />);
+  return render(
+    <FormUnderTestContext value={{ fields, initialValues, mode }}>
+      <Stub initialEntries={['/']} />
+    </FormUnderTestContext>,
+  );
 };
 
 describe('Form', () => {
@@ -266,9 +290,7 @@ describe('Form', () => {
   it('defaults the submit button label to "Accept" when submitLabel is not provided', () => {
     const Stub = createRoutesStub([
       {
-        Component: () => (
-          <Form<Values> cancelTo='/list' fields={buildFields()} mode='create' />
-        ),
+        Component: DefaultLabelForm,
         path: '/',
       },
     ]);

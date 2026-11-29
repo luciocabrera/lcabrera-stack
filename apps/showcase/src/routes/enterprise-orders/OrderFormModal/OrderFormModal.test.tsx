@@ -3,6 +3,7 @@
 import { ThemeProvider } from '@lcabrera/ui/contexts/ThemeContext';
 import { mockDialogElement } from '@lcabrera/ui/utils/tests/mockDialogElement.util';
 import { cleanup, render, screen } from '@testing-library/react';
+import { createContext, use } from 'react';
 import { createRoutesStub } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 
@@ -23,17 +24,29 @@ afterEach(() => {
   dialogRef.current.restore();
 });
 
+const ModalUnderTestContext = createContext<React.ReactNode>(undefined);
+
+const ModalRoute = () => (
+  <ThemeProvider appId='test'>{use(ModalUnderTestContext)}</ThemeProvider>
+);
+
+const ListRoute = () => <p>List</p>;
+
 const renderModal = (node: React.ReactNode) => {
   const Stub = createRoutesStub([
     {
       action: vi.fn(),
-      Component: () => <ThemeProvider appId='test'>{node}</ThemeProvider>,
+      Component: ModalRoute,
       path: '/enterprise-orders/new',
     },
-    { Component: () => <p>List</p>, path: '/enterprise-orders' },
+    { Component: ListRoute, path: '/enterprise-orders' },
   ]);
 
-  return render(<Stub initialEntries={['/enterprise-orders/new']} />);
+  return render(
+    <ModalUnderTestContext value={node}>
+      <Stub initialEntries={['/enterprise-orders/new']} />
+    </ModalUnderTestContext>,
+  );
 };
 
 it('renders the create Form inside the modal with its tabs and submit action', () => {

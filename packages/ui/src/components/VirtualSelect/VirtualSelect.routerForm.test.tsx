@@ -57,10 +57,9 @@ const StateField = () => {
 
 describe('VirtualSelect in a router GET form', () => {
   it('submits ?a=<value> through the router once hydrated', async () => {
-    const { resultsLoader, Stub } = createGetFormRoutesStub({
+    const { resultsLoader, tree } = createGetFormRoutesStub({
       fields: <StateField />,
     });
-    const tree = <Stub initialEntries={['/']} />;
     const container = renderServerMarkup(tree);
 
     expect(

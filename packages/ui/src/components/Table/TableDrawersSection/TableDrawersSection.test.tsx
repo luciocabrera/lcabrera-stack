@@ -29,64 +29,60 @@ const {
 const columnSettingsDrawerPropsSpy = vi.hoisted(() => vi.fn());
 const tableSettingsDrawerPropsSpy = vi.hoisted(() => vi.fn());
 
-const MockColumnDrawerProvider = vi.hoisted(() => {
-  return function MockColumnDrawerProvider({
-    children,
-  }: ColumnDrawerProviderProps) {
-    return (
-      <div
-        data-column-key={useGetTableColumnSelectedKeyMock()}
-        data-testid='column-drawer-provider'
-      >
-        {children}
-      </div>
-    );
-  };
-});
+const MockColumnDrawerProvider = ({ children }: ColumnDrawerProviderProps) => {
+  return (
+    <div
+      data-column-key={useGetTableColumnSelectedKeyMock()}
+      data-testid='column-drawer-provider'
+    >
+      {children}
+    </div>
+  );
+};
 
-const MockColumnSettingsDrawer = vi.hoisted(() => {
-  return function MockColumnSettingsDrawer() {
-    const columnKey = useGetTableColumnSelectedKeyMock();
+const MockColumnSettingsDrawer = () => {
+  const columnKey = useGetTableColumnSelectedKeyMock();
 
-    columnSettingsDrawerPropsSpy({ columnKey });
-    return <div>Column Settings Drawer: {columnKey}</div>;
-  };
-});
+  columnSettingsDrawerPropsSpy({ columnKey });
+  return <div>Column Settings Drawer: {columnKey}</div>;
+};
 
-const MockTableDrawerProvider = vi.hoisted(() => {
-  return function MockTableDrawerProvider({
-    children,
-  }: TableDrawerProviderProps) {
-    return <div data-testid='table-drawer-provider'>{children}</div>;
-  };
-});
+const MockTableDrawerProvider = ({ children }: TableDrawerProviderProps) => {
+  return <div data-testid='table-drawer-provider'>{children}</div>;
+};
 
-const MockTableSettingsDrawer = vi.hoisted(() => {
-  return function MockTableSettingsDrawer() {
-    tableSettingsDrawerPropsSpy({});
-    return <div>Table Settings Drawer</div>;
-  };
-});
+const MockTableSettingsDrawer = () => {
+  tableSettingsDrawerPropsSpy({});
+  return <div>Table Settings Drawer</div>;
+};
 
 vi.mock('#ui/components/Table/TableSettingsDrawer', () => ({
-  TableSettingsDrawer: MockTableSettingsDrawer,
+  get TableSettingsDrawer() {
+    return MockTableSettingsDrawer;
+  },
 }));
 
 vi.mock(
   '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/TableDrawerContext.provider',
   () => ({
-    TableDrawerProvider: MockTableDrawerProvider,
+    get TableDrawerProvider() {
+      return MockTableDrawerProvider;
+    },
   }),
 );
 
 vi.mock('../ColumnSettingsDrawer', () => ({
-  ColumnSettingsDrawer: MockColumnSettingsDrawer,
+  get ColumnSettingsDrawer() {
+    return MockColumnSettingsDrawer;
+  },
 }));
 
 vi.mock(
   '../ColumnSettingsDrawer/ColumnDrawerContext/ColumnDrawerContext.provider',
   () => ({
-    ColumnDrawerProvider: MockColumnDrawerProvider,
+    get ColumnDrawerProvider() {
+      return MockColumnDrawerProvider;
+    },
   }),
 );
 

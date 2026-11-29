@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -162,11 +162,7 @@
             "useComponentExportOnlyModules": "error",
             "useSelfClosingElements": "error", // <div></div> -> <div/>
             "useFragmentSyntax": "error", // <React.Fragment> -> <>
-          },
-          "nursery": {
-            // Enforces StyleX-only (Rule 2): bans inline `style={{…}}`. NURSERY —
-            // re-check on any Biome upgrade (see ADR-035 §Rule hardening).
-            "noInlineStyles": "error",
+            "noInlineStyles": "error", // Enforces StyleX-only (Rule 2): bans inline `style={{…}}`
           },
         },
       },
@@ -186,6 +182,8 @@
             // The rule stays ON and clean for every source file, where it
             // enforces the one-component bundle.
             "useComponentExportOnlyModules": "off",
+            "useTestHooksOnTop": "error", // before/after hooks grouped at top of block
+            "useConsistentTestIt": "error", // Phase 2: consistent it()/test()
           },
           "correctness": {
             // Test fixtures legitimately hard-code element ids so the test can
@@ -208,39 +206,39 @@
             // the pair. Test-scope shadowing is low-stakes; the rule stays ON for
             // source (3 genuine shadows there were fixed, not silenced).
             "noShadow": "off",
+            "noIdenticalTestTitle": "error", // Phase 2: no duplicate test titles
           },
           "complexity": {
             "noExcessiveNestedTestSuites": "error", // cap describe() nesting depth
-          },
-          "nursery": {
-            // NURSERY — re-check on any Biome upgrade (see ADR-035 §Rule hardening).
-            "useTestHooksOnTop": "error", // before/after hooks grouped at top of block
-            "useConsistentTestIt": "error", // Phase 2: consistent it()/test() (nursery)
-            "noIdenticalTestTitle": "error", // Phase 2: no duplicate test titles (nursery)
           },
         },
       },
     },
     {
-      // Phase 5 (ADR-035 §7). Every Playwright rule is NURSERY, and a domain
-      // preset enables no nursery rule, so each is named — re-check on any
-      // Biome upgrade.
+      // Phase 5 (ADR-035 §7). The `playwright` domain preset alone enables
+      // none of these rules, so each is named.
       "includes": ["apps/showcase/e2e/**"],
       "linter": {
         "domains": { "playwright": "recommended" },
         "rules": {
-          "nursery": {
+          "style": {
             "noPlaywrightElementHandle": "error",
             "noPlaywrightEval": "error",
+            "noPlaywrightWaitForSelector": "error",
+          },
+          "suspicious": {
             "noPlaywrightForceOption": "error",
-            "noPlaywrightMissingAwait": "error",
             "noPlaywrightNetworkidle": "error",
             "noPlaywrightPagePause": "error",
-            "noPlaywrightUselessAwait": "error",
             "noPlaywrightWaitForNavigation": "error",
-            "noPlaywrightWaitForSelector": "error",
             "noPlaywrightWaitForTimeout": "error",
+          },
+          "correctness": {
+            "noPlaywrightMissingAwait": "error",
             "usePlaywrightValidDescribeCallback": "error",
+          },
+          "complexity": {
+            "noPlaywrightUselessAwait": "error",
           },
         },
       },
