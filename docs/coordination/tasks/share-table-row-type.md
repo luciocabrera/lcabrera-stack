@@ -24,6 +24,6 @@ share the table row-or-group union through @lcabrera/ui
 
 ## Status / next
 
-- Current step: TableRow added, both routes adopt it, gate running
+- Current step: TableGridRow added, both routes adopt it, gate running
 - Blockers: none
 - Next: review and merge #1679

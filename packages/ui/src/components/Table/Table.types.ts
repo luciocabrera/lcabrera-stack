@@ -397,6 +397,10 @@ export type TableFocusState = {
   readonly rowKey: string | undefined;
 };
 
+export type TableGridRow<TData> =
+  | (TableGroupRow & { readonly [K in keyof TData]?: never })
+  | (TData & { readonly tableGroup?: never });
+
 export type TableGroupAggregateValue = {
   readonly alias?: string;
   readonly axis?: { readonly value: unknown };
@@ -580,10 +584,6 @@ export type TableResponseError =
       readonly reason: TableQueryRefusalReason;
     }
   | { readonly kind: 'unexpected'; readonly message: string };
-
-export type TableRow<TData> =
-  | (TableGroupRow & { readonly [K in keyof TData]?: never })
-  | (TData & { readonly tableGroup?: never });
 
 export type TableRowsSource<TData> = {
   readonly dataErrorSelector?: never;

@@ -1,5 +1,5 @@
 import type { TablePage } from '@lcabrera/server/table-page/table-page.types';
-import type { TableRow } from '@lcabrera/ui/components/Table/Table.types';
+import type { TableGridRow } from '@lcabrera/ui/components/Table/Table.types';
 
 import type { ENTERPRISE_ORDER_LIST_COLUMNS } from './enterpriseOrders.constants';
 
@@ -77,7 +77,7 @@ export type EnterpriseOrdersResponse = Omit<
   readonly data: readonly EnterpriseOrderTableRow[];
 };
 
-export type EnterpriseOrderTableRow = TableRow<EnterpriseOrderListRow>;
+export type EnterpriseOrderTableRow = TableGridRow<EnterpriseOrderListRow>;
 
 export type EnterpriseOrderValues = {
   readonly balance_due: number;
