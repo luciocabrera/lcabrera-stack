@@ -31,7 +31,7 @@ const TARGET = {
   table: CAR_SALES_TABLE,
 } as const;
 
-export type SelectCarSalesPageArgs = {
+type SelectCarSalesPageArgs = {
   readonly limit: number;
   readonly offset: number;
   readonly sorting: readonly ColumnSort[];
@@ -63,7 +63,7 @@ export const selectCarSalesPage = async ({
   return { data, hasMore: offset + data.length < total, total };
 };
 
-export type ReadCarSalesPageArgs = {
+type ReadCarSalesPageArgs = {
   readonly limit: number;
   readonly requestUrl: string;
   readonly skip: number;

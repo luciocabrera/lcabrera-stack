@@ -13,8 +13,6 @@ import { maybePrefetchFilterPage } from './maybePrefetchFilterPage.util';
 import { setFilterSlice } from './setFilterSlice.util';
 import { shouldSkipInitialFetch } from './shouldSkipInitialFetch.util';
 
-export type { FetchFilterDataActionArgs } from './useFetchFilterData.types';
-
 export const fetchInitialFilterData = <TData, TResponse>({
   columnKey,
   filtersDataStore,

@@ -26,5 +26,3 @@ export const resolveFetchMoreState = <TData, TResponse>({
     totalRows,
   };
 };
-
-export type { ResolveFetchMoreStateArgs };

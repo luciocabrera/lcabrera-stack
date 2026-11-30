@@ -23,8 +23,6 @@ export type AdjudicationCasesProps = Pick<
   'cases' | 'reopened'
 >;
 
-export type AdjudicationsData = Awaited<ReturnType<typeof loader>>;
-
 export type AdjudicationSpendProps = Pick<
   AdjudicationsData,
   'builders' | 'costs' | 'rules'
@@ -49,3 +47,5 @@ export type RuleRateRow = AdjudicationsData['rules'][number];
 export type ScoredVerdict = ReturnType<typeof scoredVerdicts>[number];
 
 export type TrendModel = AdjudicationsData['trend'][number];
+
+type AdjudicationsData = Awaited<ReturnType<typeof loader>>;

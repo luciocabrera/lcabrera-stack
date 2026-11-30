@@ -21,8 +21,6 @@ export type ChartFeatures = {
   readonly settings?: boolean;
 };
 
-export type ChartSettingsLayout = 'block' | 'inline';
-
 export type ChartSettingsProps = {
   readonly initialSettings: ChartSettingsValues;
   readonly label: string;
@@ -53,3 +51,5 @@ export type ChartToggleKey =
   | 'hasMarkerLabels'
   | 'isConnected'
   | 'isDataTableVisible';
+
+type ChartSettingsLayout = 'block' | 'inline';

@@ -11,7 +11,7 @@ import { RadioField } from '#ui/components/Form/fields/RadioField/RadioField.com
 import { SelectField } from '#ui/components/Form/fields/SelectField/SelectField.component';
 import { TextField } from '#ui/components/Form/fields/TextField/TextField.component';
 
-export type AnyFieldComponent = (props: {
+type AnyFieldComponent = (props: {
   readonly field: LeafFieldDef<Record<string, unknown>>;
 }) => ReactNode;
 

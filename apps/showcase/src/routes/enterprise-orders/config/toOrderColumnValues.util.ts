@@ -4,7 +4,7 @@ import type { EnterpriseOrderInput } from './enterpriseOrders.schema';
 
 import { deriveOrderTotals } from './deriveOrderTotals.util';
 
-export type ToOrderColumnValuesArgs = {
+type ToOrderColumnValuesArgs = {
   readonly input: EnterpriseOrderInput;
 };
 

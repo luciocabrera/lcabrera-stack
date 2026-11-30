@@ -6,14 +6,6 @@ import type {
   TableTotalsPlacement,
 } from '#ui/components/Table/Table.types';
 
-export type TableRouteFetchPageArgs<TData extends Record<string, unknown>> = {
-  readonly effectiveSorting: SortingState<TData>;
-  readonly filters: ColumnFiltersState<TData>;
-  readonly grouping: TableGroupingState;
-  readonly request: Request;
-  readonly totalsPlacement: TableTotalsPlacement;
-};
-
 export type TableRouteLoaderSourceArgs<
   TData extends Record<string, unknown>,
   TResponse,
@@ -50,4 +42,12 @@ export type TableRouteSource<
   >;
   readonly schemaName?: string;
   readonly tableName: string;
+};
+
+type TableRouteFetchPageArgs<TData extends Record<string, unknown>> = {
+  readonly effectiveSorting: SortingState<TData>;
+  readonly filters: ColumnFiltersState<TData>;
+  readonly grouping: TableGroupingState;
+  readonly request: Request;
+  readonly totalsPlacement: TableTotalsPlacement;
 };

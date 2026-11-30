@@ -1,6 +1,6 @@
 import type { ListFilterMode } from '../VirtualList.types';
 
-export type IsClientFilterActiveArgs = {
+type IsClientFilterActiveArgs = {
   readonly listFilterMode: ListFilterMode;
   readonly searchTerm: string;
 };

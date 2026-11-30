@@ -24,6 +24,6 @@ export type TableActionsPopoverProps = {
   readonly label: ReactNode;
 };
 
-export type TableActionsPopoverRenderProps = {
+type TableActionsPopoverRenderProps = {
   readonly closeMenu: () => void;
 };

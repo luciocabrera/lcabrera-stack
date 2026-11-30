@@ -4,7 +4,7 @@ import type { ButtonProps } from '../Button.types';
 
 import { buttonStyles } from '../Button.stylex';
 
-export type ButtonElementArgs = Omit<
+type ButtonElementArgs = Omit<
   ButtonProps,
   'tooltipContent' | 'tooltipPlacement'
 >;

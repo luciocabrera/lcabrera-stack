@@ -3,9 +3,4 @@ export type StatusBadgeProps = {
   readonly tone: StatusBadgeTone;
 };
 
-export type StatusBadgeTone =
-  | 'error'
-  | 'info'
-  | 'neutral'
-  | 'success'
-  | 'warning';
+type StatusBadgeTone = 'error' | 'info' | 'neutral' | 'success' | 'warning';

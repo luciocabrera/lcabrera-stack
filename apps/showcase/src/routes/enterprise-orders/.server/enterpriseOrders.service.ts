@@ -92,7 +92,7 @@ export const getNextOrderId = async () => {
   return max + 1;
 };
 
-export type InsertOrderArgs = {
+type InsertOrderArgs = {
   readonly values: Readonly<Record<string, unknown>>;
 };
 
@@ -102,7 +102,7 @@ export const insertOrder = async ({ values }: InsertOrderArgs) => {
   return rows[0];
 };
 
-export type UpdateOrderArgs = {
+type UpdateOrderArgs = {
   readonly orderId: number;
   readonly values: Readonly<Record<string, unknown>>;
 };

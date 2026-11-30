@@ -11,7 +11,7 @@ import {
   setupObservedContainer,
 } from '#ui/hooks/utils';
 
-export type UseVirtualizationArgs = {
+type UseVirtualizationArgs = {
   readonly containerRef: RefObject<HTMLElement | null | undefined>;
   readonly defaultContainerHeight?: number;
   readonly itemHeight: number;

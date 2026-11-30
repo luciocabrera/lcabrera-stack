@@ -66,10 +66,6 @@ export type EnterpriseOrder = {
   readonly weight_kg: string;
 };
 
-export type EnterpriseOrderGroupRow = TableGroupRow & {
-  readonly [K in keyof EnterpriseOrderListRow]?: never;
-};
-
 export type EnterpriseOrderListRow = Pick<
   EnterpriseOrder,
   (typeof ENTERPRISE_ORDER_LIST_COLUMNS)[number]
@@ -147,4 +143,8 @@ export type EnterpriseOrderValues = {
   readonly volume_m3: number;
   readonly warehouse_location: string;
   readonly weight_kg: number;
+};
+
+type EnterpriseOrderGroupRow = TableGroupRow & {
+  readonly [K in keyof EnterpriseOrderListRow]?: never;
 };

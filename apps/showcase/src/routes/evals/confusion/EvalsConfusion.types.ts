@@ -1,8 +1,5 @@
 import type { loader } from './evals-confusion.loader';
 
-export type ConfusionCell =
-  ConfusionMatrixData['rows'][number]['cells'][number];
-
 export type ConfusionCellProps = {
   readonly cell: ConfusionCell | undefined;
 };
@@ -25,5 +22,7 @@ export type ConfusionTableRow = Readonly<
   readonly expected: string;
   readonly trials: number;
 };
+
+type ConfusionCell = ConfusionMatrixData['rows'][number]['cells'][number];
 
 type LoaderData = Awaited<ReturnType<typeof loader>>;

@@ -6,7 +6,7 @@ import type { VirtualSelectMode } from '../VirtualSelect.types';
 
 import { countVisibleTags } from '../utils';
 
-export type UseVirtualSelectTagOverflowArgs = {
+type UseVirtualSelectTagOverflowArgs = {
   readonly mode: VirtualSelectMode;
   readonly selected: readonly string[];
   readonly triggerRef: RefObject<

@@ -11,4 +11,4 @@ export type ColumnPinningButtonProps<TData> = {
   readonly target: ColumnPinningTarget;
 };
 
-export type ColumnPinningTarget = 'clear' | 'left' | 'right';
+type ColumnPinningTarget = 'clear' | 'left' | 'right';

@@ -4,7 +4,7 @@ import type { VirtualSelectMode } from '../VirtualSelect.types';
 
 import { resolveSingleModeChange } from './resolveSingleModeChange.util';
 
-export type ResolveVirtualSelectChangeArgs = {
+type ResolveVirtualSelectChangeArgs = {
   readonly filter?: SelectFilter;
   readonly getValueFromLabel: (label: string) => string;
   readonly mode: VirtualSelectMode;

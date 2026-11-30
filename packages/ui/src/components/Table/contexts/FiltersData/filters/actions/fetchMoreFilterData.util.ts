@@ -8,8 +8,6 @@ import type {
 import { executeFetchMoreFilterData } from './executeFetchMoreFilterData.util';
 import { handleFetchMoreFilterDataError } from './handleFetchMoreFilterDataError.util';
 
-export type { FetchFilterDataActionArgs } from './useFetchFilterData.types';
-
 export const fetchMoreFilterData = <TData, TResponse>({
   columnKey,
   filtersDataStore,

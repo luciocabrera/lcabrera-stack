@@ -10,17 +10,17 @@ import {
 const UNFILTERABLE_PAGE_MESSAGE =
   'This table cannot apply a column filter on the server, so no rows were read.';
 
-export type ServeTablePageRequestArgs = {
-  readonly fallbackSort: readonly ColumnSort[];
-  readonly maxLimit: number;
-  readonly request: Request;
-  readonly selectPage: (window: TablePageWindow) => Promise<unknown>;
-};
-
 export type TablePageWindow = {
   readonly limit: number;
   readonly offset: number;
   readonly sorting: readonly ColumnSort[];
+};
+
+type ServeTablePageRequestArgs = {
+  readonly fallbackSort: readonly ColumnSort[];
+  readonly maxLimit: number;
+  readonly request: Request;
+  readonly selectPage: (window: TablePageWindow) => Promise<unknown>;
 };
 
 export const serveTablePageRequest = async ({

@@ -2,7 +2,7 @@
 id: take-fallow-3-51
 title: take fallow 3.51 and resolve its unused-types findings
 owner: agent:claude
-status: active
+status: review
 branch: build/1669-take-fallow-3-51
 area:
   - pnpm-workspace.yaml
@@ -14,7 +14,7 @@ area:
 started: 2026-11-30
 updated: 2026-11-30
 plan: (none)
-pr: (none)
+pr: #1676
 issue: #1669
 ---
 
@@ -24,6 +24,6 @@ take fallow 3.51 and resolve its unused-types findings
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: catalog on fallow 3.51, 56 unused-types resolved, gate green
 - Blockers: none
-- Next:
+- Next: review and merge #1676
