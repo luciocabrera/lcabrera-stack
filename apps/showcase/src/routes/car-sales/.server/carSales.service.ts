@@ -1,4 +1,3 @@
-import type { ColumnSort } from '@lcabrera/server/sort/sort.types';
 import type { SortingState } from '@lcabrera/ui/components/Table';
 
 import { getRowsCount } from '@lcabrera/server/db/get-rows-count.util';
@@ -6,6 +5,7 @@ import { selectRows } from '@lcabrera/server/db/select-rows.util';
 import { resolveQuerySort } from '@lcabrera/server/sort/resolve-query-sort.util';
 import { sanitizeSorting } from '@lcabrera/ui/routing/shared/sanitizeSorting.util';
 
+import type { TablePageWindow } from '@/routes/api/.server/serveTablePageRequest.service';
 import type { CarSale } from '@/services';
 
 import { fetchCarSalesPage } from '@/services';
@@ -31,17 +31,11 @@ const TARGET = {
   table: CAR_SALES_TABLE,
 } as const;
 
-type SelectCarSalesPageArgs = {
-  readonly limit: number;
-  readonly offset: number;
-  readonly sorting: readonly ColumnSort[];
-};
-
 export const selectCarSalesPage = async ({
   limit,
   offset,
   sorting,
-}: SelectCarSalesPageArgs) => {
+}: TablePageWindow) => {
   const boundedSorting = sorting.slice(0, MAX_CAR_SALES_SORT_RULES);
 
   const [rows, total] = await Promise.all([

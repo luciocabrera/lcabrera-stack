@@ -16,6 +16,7 @@ import { toSerializableDbError } from '@lcabrera/server/errors/to-serializable-d
 import { resolveQuerySort } from '@lcabrera/server/sort/resolve-query-sort.util';
 import { sanitizeSorting } from '@lcabrera/ui/routing/shared/sanitizeSorting.util';
 
+import type { TablePageWindow } from '@/routes/api/.server/serveTablePageRequest.service';
 import type { WideAlltypes150 } from '@/services';
 
 import { fetchWideAlltypes150Page } from '@/services';
@@ -121,11 +122,8 @@ export const selectWideAlltypes150GroupingCapabilities = async () =>
     table: WIDE_ALLTYPES_TABLE,
   });
 
-type SelectWideAlltypes150PageArgs = {
+type SelectWideAlltypes150PageArgs = TablePageWindow & {
   readonly grouping?: TableGroupingState;
-  readonly limit: number;
-  readonly offset: number;
-  readonly sorting: readonly ColumnSort[];
 };
 
 export const selectWideAlltypes150Page = async ({

@@ -1,4 +1,5 @@
 import { expect, it } from 'vite-plus/test';
+import { z } from 'zod';
 
 import { buildValidOrderFormFields } from './enterpriseOrders.fixtures';
 import { enterpriseOrderSchema } from './enterpriseOrders.schema';
@@ -40,4 +41,30 @@ it('defaults omitted optional fields to empty strings', () => {
   expect(values.tracking_number).toBe('');
   expect(values.order_notes).toBe('');
   expect(values.payment_date).toBe('');
+});
+
+it('reads every schema field from the form field of the same name', () => {
+  const fields = Object.entries(enterpriseOrderSchema.shape);
+  const formData = new FormData();
+  for (const [name, field] of fields) {
+    formData.set(
+      name,
+      field instanceof z.ZodBoolean ? 'on' : `value of ${name}`,
+    );
+  }
+
+  const values = readOrderFormValues({ formData });
+
+  for (const [name, field] of fields) {
+    expect(values[name]).toBe(
+      field instanceof z.ZodBoolean ? true : `value of ${name}`,
+    );
+  }
+  expect(
+    Object.keys(values).toSorted((left, right) => left.localeCompare(right)),
+  ).toEqual(
+    fields
+      .map(([name]) => name)
+      .toSorted((left, right) => left.localeCompare(right)),
+  );
 });
