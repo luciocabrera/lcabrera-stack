@@ -24,6 +24,6 @@ take fallow 3.51 and resolve its unused-types findings
 
 ## Status / next
 
-- Current step: catalog on fallow 3.51, 56 unused-types resolved, gate green
+- Current step: catalog on fallow 3.51, unused-types findings resolved (see #1676)
 - Blockers: none
 - Next: review and merge #1676
