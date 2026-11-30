@@ -1,4 +1,4 @@
-export type ResolveContentModeArgs = {
+type ResolveContentModeArgs = {
   readonly filteredOptionsCount: number;
   readonly isInitialLoading: boolean;
 };

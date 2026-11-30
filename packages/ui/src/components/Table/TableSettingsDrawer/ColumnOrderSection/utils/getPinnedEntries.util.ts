@@ -1,11 +1,11 @@
 import type { ColumnPinningState } from '#ui/components/Table/Table.types';
 
-export type PinnedEntry = {
+export type PinSide = 'left' | 'right';
+
+type PinnedEntry = {
   readonly key: string;
   readonly originalSide: PinSide;
 };
-
-export type PinSide = 'left' | 'right';
 
 export const getPinnedEntries = ({
   columnPinning,

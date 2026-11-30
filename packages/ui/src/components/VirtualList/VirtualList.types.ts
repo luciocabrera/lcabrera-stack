@@ -2,16 +2,6 @@ import type { SelectFilter } from '#ui/types/filterOperators.types';
 
 export type ListFilterMode = 'all' | 'selected' | 'unselected';
 
-export type VirtualListConfigState = {
-  readonly hasCheckboxes: boolean;
-  readonly hasFetchInitial: boolean;
-  readonly hasFetchMore: boolean;
-  readonly hasSelectAll: boolean;
-  readonly listMaxHeight: string;
-  readonly name?: string;
-  readonly shouldFillHeight: boolean;
-};
-
 export type VirtualListContentMode = 'empty' | 'list' | 'loading';
 
 export type VirtualListDataState = {
@@ -55,4 +45,14 @@ export type VirtualListUiState = {
   readonly isTopAttached: boolean;
   readonly listFilterMode: ListFilterMode;
   readonly searchTerm: string;
+};
+
+type VirtualListConfigState = {
+  readonly hasCheckboxes: boolean;
+  readonly hasFetchInitial: boolean;
+  readonly hasFetchMore: boolean;
+  readonly hasSelectAll: boolean;
+  readonly listMaxHeight: string;
+  readonly name?: string;
+  readonly shouldFillHeight: boolean;
 };

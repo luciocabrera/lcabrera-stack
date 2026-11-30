@@ -16,7 +16,7 @@ import {
 import { isClientFilterActive } from '../../utils/isClientFilterActive.util';
 import { SCROLL_THRESHOLD } from '../../VirtualList.constants';
 
-export type UseVirtualListInfiniteScrollArgs = {
+type UseVirtualListInfiniteScrollArgs = {
   readonly rootRef: RefObject<HTMLElement | null>;
   readonly sentinelRef: RefObject<HTMLElement | null>;
 };

@@ -2,7 +2,7 @@ import type { VirtualSelectOption } from '../VirtualSelect.types';
 
 import { toOptionEntry } from './toOptionEntry.util';
 
-export type ResolveVirtualSelectOptionsArgs = {
+type ResolveVirtualSelectOptionsArgs = {
   readonly options: readonly (string | VirtualSelectOption)[];
   readonly selected: readonly string[];
 };

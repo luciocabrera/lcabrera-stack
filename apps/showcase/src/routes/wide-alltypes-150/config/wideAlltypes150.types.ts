@@ -4,10 +4,6 @@ import type { TableGroupRow } from '@lcabrera/ui/components/Table/Table.types';
 
 import type { WideAlltypes150 } from '@/services';
 
-export type WideAlltypes150GroupRow = TableGroupRow & {
-  readonly [K in keyof WideAlltypes150]?: never;
-};
-
 export type WideAlltypes150TableResponse = {
   readonly data: readonly WideAlltypes150TableRow[];
   readonly error?: SerializableDbError;
@@ -16,6 +12,10 @@ export type WideAlltypes150TableResponse = {
   readonly total?: number;
 };
 
-export type WideAlltypes150TableRow =
+type WideAlltypes150GroupRow = TableGroupRow & {
+  readonly [K in keyof WideAlltypes150]?: never;
+};
+
+type WideAlltypes150TableRow =
   | (WideAlltypes150 & { readonly tableGroup?: never })
   | WideAlltypes150GroupRow;

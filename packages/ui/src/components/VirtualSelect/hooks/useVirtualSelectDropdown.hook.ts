@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export type UseVirtualSelectDropdownArgs = {
+type UseVirtualSelectDropdownArgs = {
   readonly isAlwaysOpen: boolean;
   readonly isInert: boolean;
   readonly onOpenChange?: (isOpen: boolean) => void;

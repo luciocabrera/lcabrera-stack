@@ -4,4 +4,4 @@ import type { modelPricesSchema } from './modelPrices.schema.ts';
 
 export type ModelPrice = ModelPrices['prices'][number];
 
-export type ModelPrices = z.infer<typeof modelPricesSchema>;
+type ModelPrices = z.infer<typeof modelPricesSchema>;

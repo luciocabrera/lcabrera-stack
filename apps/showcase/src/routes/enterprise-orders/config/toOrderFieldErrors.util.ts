@@ -4,7 +4,7 @@ import type { ZodError } from 'zod';
 import type { EnterpriseOrderInput } from './enterpriseOrders.schema';
 import type { EnterpriseOrderValues } from './enterpriseOrders.types';
 
-export type ToOrderFieldErrorsArgs = {
+type ToOrderFieldErrorsArgs = {
   readonly error: ZodError<EnterpriseOrderInput>;
 };
 

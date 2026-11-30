@@ -7,6 +7,6 @@ export type AppDocumentProps = {
   readonly stylexCssHref: string;
 };
 
-export type AppDocumentRootData = {
+type AppDocumentRootData = {
   readonly cspNonce?: string;
 };

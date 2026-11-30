@@ -1,4 +1,4 @@
-export type ResolveSingleModeChangeArgs = {
+type ResolveSingleModeChangeArgs = {
   readonly selected: readonly string[];
   readonly selectedValues: readonly string[];
 };

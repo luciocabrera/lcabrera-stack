@@ -1,12 +1,12 @@
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
-export type TableHeaderBand<TData> = {
-  readonly columns: readonly TableColumn<TData>[];
-  readonly label?: string;
-};
-
 type ResolveHeaderBandsArgs<TData> = {
   readonly columns: readonly TableColumn<TData>[];
+};
+
+type TableHeaderBand<TData> = {
+  readonly columns: readonly TableColumn<TData>[];
+  readonly label?: string;
 };
 
 export const resolveHeaderBands = <TData>({

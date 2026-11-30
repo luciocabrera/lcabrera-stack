@@ -1,7 +1,7 @@
 import { isCheckboxChecked } from '@lcabrera/utils/forms/is-checkbox-checked.util';
 import { readFormString } from '@lcabrera/utils/forms/read-form-string.util';
 
-export type ReadOrderFormValuesArgs = {
+type ReadOrderFormValuesArgs = {
   readonly formData: FormData;
 };
 

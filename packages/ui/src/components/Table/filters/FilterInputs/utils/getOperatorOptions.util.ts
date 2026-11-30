@@ -7,7 +7,7 @@ import {
   TEXT_OPERATORS,
 } from '#ui/constants/filterOperators.constants';
 
-export type GetOperatorOptionsParams = {
+type GetOperatorOptionsParams = {
   readonly dataType?: TableColumnDataType;
 };
 

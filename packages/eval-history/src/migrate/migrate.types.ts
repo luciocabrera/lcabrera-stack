@@ -11,11 +11,6 @@ export type ExposedRole = {
   readonly role: EvalsRole;
 };
 
-export type LackingPrivilege = {
-  readonly object: string;
-  readonly privilege: string;
-};
-
 export type Migration = {
   readonly name: string;
   readonly sha256: string;
@@ -68,4 +63,9 @@ export type RoleGrant = {
 export type UngrantedRole = {
   readonly lacking: readonly LackingPrivilege[];
   readonly role: EvalsRole;
+};
+
+type LackingPrivilege = {
+  readonly object: string;
+  readonly privilege: string;
 };

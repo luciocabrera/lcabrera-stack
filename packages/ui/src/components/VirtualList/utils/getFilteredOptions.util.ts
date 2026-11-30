@@ -1,6 +1,6 @@
 import type { ListFilterMode } from '../VirtualList.types';
 
-export type GetFilteredOptionsArgs = {
+type GetFilteredOptionsArgs = {
   readonly listFilterMode: ListFilterMode;
   readonly options: readonly string[];
   readonly searchTerm: string;

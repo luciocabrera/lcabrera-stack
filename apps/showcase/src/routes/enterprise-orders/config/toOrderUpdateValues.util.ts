@@ -2,7 +2,7 @@ import type { EnterpriseOrderInput } from './enterpriseOrders.schema';
 
 import { toOrderColumnValues } from './toOrderColumnValues.util';
 
-export type ToOrderUpdateValuesArgs = {
+type ToOrderUpdateValuesArgs = {
   readonly actor: string;
   readonly input: EnterpriseOrderInput;
   readonly now: Date;

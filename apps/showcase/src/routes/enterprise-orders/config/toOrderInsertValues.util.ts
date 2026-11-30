@@ -3,7 +3,7 @@ import type { EnterpriseOrderInput } from './enterpriseOrders.schema';
 import { formatOrderNumber } from './formatOrderNumber.util';
 import { toOrderColumnValues } from './toOrderColumnValues.util';
 
-export type ToOrderInsertValuesArgs = {
+type ToOrderInsertValuesArgs = {
   readonly actor: string;
   readonly input: EnterpriseOrderInput;
   readonly now: Date;

@@ -1,6 +1,6 @@
 import type { VirtualSelectMode } from '../VirtualSelect.types';
 
-export type ResolveTagOverflowArgs = {
+type ResolveTagOverflowArgs = {
   readonly mode: VirtualSelectMode;
   readonly selectedLabels: readonly string[];
   readonly visibleTagCount: number;

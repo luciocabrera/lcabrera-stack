@@ -10,12 +10,6 @@ export type CardColor =
   | 'success'
   | 'warning';
 
-export type CardElevation = 'flat' | 'lg' | 'md' | 'sm' | 'xl';
-
-export type CardInteractive = 'clickable' | 'hoverable' | 'static';
-
-export type CardPadding = 'lg' | 'md' | 'none' | 'sm' | 'xl';
-
 export type CardProps = ComponentPropsWithoutRef<'div'> & {
   readonly color?: CardColor;
   readonly customStylex?: StyleXStyles;
@@ -23,3 +17,9 @@ export type CardProps = ComponentPropsWithoutRef<'div'> & {
   readonly interactive?: CardInteractive;
   readonly padding?: CardPadding;
 };
+
+type CardElevation = 'flat' | 'lg' | 'md' | 'sm' | 'xl';
+
+type CardInteractive = 'clickable' | 'hoverable' | 'static';
+
+type CardPadding = 'lg' | 'md' | 'none' | 'sm' | 'xl';

@@ -11,4 +11,4 @@ export type TableCellTextProps = {
   readonly weight?: TableCellTextWeight;
 };
 
-export type TableCellTextWeight = 'bold' | 'regular';
+type TableCellTextWeight = 'bold' | 'regular';

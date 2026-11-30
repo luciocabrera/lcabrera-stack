@@ -2,7 +2,7 @@ import { roundToCents } from '@lcabrera/utils/numbers/round-to-cents.util';
 
 const TAX_RATE = 0.08;
 
-export type DeriveOrderTotalsArgs = {
+type DeriveOrderTotalsArgs = {
   readonly discountPercentage: number;
   readonly paidAmount: number;
   readonly quantity: number;
@@ -10,7 +10,7 @@ export type DeriveOrderTotalsArgs = {
   readonly unitPrice: number;
 };
 
-export type OrderTotals = {
+type OrderTotals = {
   readonly balance_due: number;
   readonly discount_amount: number;
   readonly subtotal: number;

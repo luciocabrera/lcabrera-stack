@@ -1,6 +1,6 @@
 import { isTrailingTriggerChild } from './isTrailingTriggerChild.util';
 
-export type CountVisibleTagsArgs = {
+type CountVisibleTagsArgs = {
   readonly totalCount: number;
   readonly trigger: HTMLElement;
 };

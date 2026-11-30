@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 
 import { useEffect, useRef } from 'react';
 
-export type UseInfiniteScrollObserverArgs = {
+type UseInfiniteScrollObserverArgs = {
   readonly isEnabled: boolean;
   readonly onReachEnd: () => void;
   readonly rootRef: RefObject<HTMLElement | null>;

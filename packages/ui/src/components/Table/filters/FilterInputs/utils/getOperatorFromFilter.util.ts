@@ -1,7 +1,7 @@
 import type { TableColumnDataType } from '#ui/components/Table/Table.types';
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
-export type GetOperatorFromFilterParams = {
+type GetOperatorFromFilterParams = {
   readonly dataType?: TableColumnDataType;
   readonly filter: ColumnFilter | undefined;
 };

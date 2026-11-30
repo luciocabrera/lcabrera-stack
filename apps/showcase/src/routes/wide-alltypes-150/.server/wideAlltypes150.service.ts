@@ -121,7 +121,7 @@ export const selectWideAlltypes150GroupingCapabilities = async () =>
     table: WIDE_ALLTYPES_TABLE,
   });
 
-export type SelectWideAlltypes150PageArgs = {
+type SelectWideAlltypes150PageArgs = {
   readonly grouping?: TableGroupingState;
   readonly limit: number;
   readonly offset: number;
@@ -167,7 +167,7 @@ export const selectWideAlltypes150Page = async ({
   return { data, hasMore: offset + data.length < total, total };
 };
 
-export type ReadWideAlltypes150PageArgs = {
+type ReadWideAlltypes150PageArgs = {
   readonly grouping?: TableGroupingState;
   readonly limit: number;
   readonly requestUrl: string;

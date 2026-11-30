@@ -7,13 +7,13 @@
  * merge re-opens that alert.
  */
 
-export type ParsedAuthToken = {
-  readonly payload: string;
-  readonly signature: string;
-};
-
 type ParseAuthTokenArgs = {
   readonly token: string;
+};
+
+type ParsedAuthToken = {
+  readonly payload: string;
+  readonly signature: string;
 };
 
 export const parseAuthToken = ({
