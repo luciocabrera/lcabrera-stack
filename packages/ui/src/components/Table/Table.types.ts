@@ -397,6 +397,10 @@ export type TableFocusState = {
   readonly rowKey: string | undefined;
 };
 
+export type TableGridRow<TData> =
+  | (TableGroupRow & { readonly [K in keyof TData]?: never })
+  | (TData & { readonly tableGroup?: never });
+
 export type TableGroupAggregateValue = {
   readonly alias?: string;
   readonly axis?: { readonly value: unknown };

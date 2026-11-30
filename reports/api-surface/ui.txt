@@ -434,6 +434,7 @@ TableDensitySpacing [type] 'md' | 'sm' | 'xs' | 'xxs'
 TableDensityStep [type] { /** A `typography` token name. */ readonly bodyFontSize: TableDensityFontSize; readonly headerBandFontSize: TableDensityFontSize; readonly headerFontSize: TableDensityFontSize; /** A `spacing` token name. */ readonly paddingInline: TableDensitySpacing; readonly rowHeight: number; }
 TableFeatures [type] { readonly columnMenu?: boolean; readonly resize?: boolean; /** The settings button and the drawers it opens. */ readonly settings?: boolean; /** The title bar. */ readonly toolbar?: boolean; }
 TableFocusState [type] { readonly columnKey: string | undefined; /** Bumped so re-entering the cell that already holds focus is still a change. */ readonly focusRequestId: number; /** Written from the container's focus/blur, not inferred from the DOM. */ readonly isGridFocused: boolean; readonly rowIndex: number | undefined; readonly rowKey: string | undefined; }
+TableGridRow [type] | (TableGroupRow & { readonly [K in keyof TData]?: never }) | (TData & { readonly tableGroup?: never })
 TableGroupAggregateValue [type] { readonly alias?: string; readonly axis?: { readonly value: unknown }; readonly columnKey: string; readonly fn: TableAggregateFn; readonly value: unknown; }
 TableGroupExpansionState [type] { readonly defaultFold: TableGroupFold; /** The groups folded the other way from `defaultFold`, and only those; path keys, never row indexes. */ readonly toggledGroupPaths: ReadonlySet<string>; }
 TableGroupFold [type] 'collapsed' | 'expanded'

@@ -1,6 +1,5 @@
-import type { GroupCardinalityWarning } from '@lcabrera/server/db/group-query-builder/group-query-builder.types';
-import type { SerializableDbError } from '@lcabrera/server/errors/errors.types';
-import type { TableGroupRow } from '@lcabrera/ui/components/Table/Table.types';
+import type { TablePage } from '@lcabrera/server/table-page/table-page.types';
+import type { TableGridRow } from '@lcabrera/ui/components/Table/Table.types';
 
 import type { ENTERPRISE_ORDER_LIST_COLUMNS } from './enterpriseOrders.constants';
 
@@ -71,17 +70,14 @@ export type EnterpriseOrderListRow = Pick<
   (typeof ENTERPRISE_ORDER_LIST_COLUMNS)[number]
 >;
 
-export type EnterpriseOrdersResponse = {
+export type EnterpriseOrdersResponse = Omit<
+  TablePage<EnterpriseOrderListRow>,
+  'data'
+> & {
   readonly data: readonly EnterpriseOrderTableRow[];
-  readonly error?: SerializableDbError;
-  readonly groupingWarning?: GroupCardinalityWarning;
-  readonly hasMore: boolean;
-  readonly total?: number;
 };
 
-export type EnterpriseOrderTableRow =
-  | EnterpriseOrderGroupRow
-  | (EnterpriseOrderListRow & { readonly tableGroup?: never });
+export type EnterpriseOrderTableRow = TableGridRow<EnterpriseOrderListRow>;
 
 export type EnterpriseOrderValues = {
   readonly balance_due: number;
@@ -143,8 +139,4 @@ export type EnterpriseOrderValues = {
   readonly volume_m3: number;
   readonly warehouse_location: string;
   readonly weight_kg: number;
-};
-
-type EnterpriseOrderGroupRow = TableGroupRow & {
-  readonly [K in keyof EnterpriseOrderListRow]?: never;
 };
