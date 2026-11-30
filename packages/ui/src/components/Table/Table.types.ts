@@ -581,6 +581,10 @@ export type TableResponseError =
     }
   | { readonly kind: 'unexpected'; readonly message: string };
 
+export type TableRow<TData> =
+  | (TableGroupRow & { readonly [K in keyof TData]?: never })
+  | (TData & { readonly tableGroup?: never });
+
 export type TableRowsSource<TData> = {
   readonly dataErrorSelector?: never;
   readonly dataSelector?: never;
