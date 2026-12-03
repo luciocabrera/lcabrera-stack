@@ -203,6 +203,15 @@ overrides:
   # a major for it as well. Keyed `glob@13`, the only line in the tree. Drop once
   # that plugin accepts 14.
   glob@13: ^14.0.2
+  # GHSA-x3ff-w252-2g7j — Ed25519 signature malleability (no `S < L` check) in
+  # @stablelib/ed25519, patched in 2.1.0 with no 1.x backport. Reached only
+  # through `standardwebhooks` (`^1.0.3`), under `@anthropic-ai/sdk`, under the
+  # dev-only `@anthropic-ai/claude-agent-sdk`, so this crosses a major for it.
+  # 2.x is ESM-only and standardwebhooks `require()`s it; Node's require(esm)
+  # loads it, and a WebhookAsymmetric sign/verify round-trip in this install
+  # proves it. Keyed `@stablelib/ed25519@1`, the only line in the tree. Drop once
+  # standardwebhooks accepts 2.
+  '@stablelib/ed25519@1': ^2.1.1
   vite@*: catalog:build
   vitest@*: catalog:test
 
