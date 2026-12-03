@@ -32,7 +32,7 @@ minimumReleaseAgeExclude:
   - '@voidzero-dev/vite-plus-darwin-*'
   - '@voidzero-dev/vite-plus-linux-*'
   - '@voidzero-dev/vite-plus-win32-*'
-  - '@yuku-core/binding-*'
+  - '@yuku-toolchain/*'
   - lightningcss-android-*
   - lightningcss-darwin-*
   - lightningcss-freebsd-*
