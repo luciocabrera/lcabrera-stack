@@ -8,7 +8,8 @@
  * Exit 0 only when every artifact under `.github/skills`, `.claude/rules`,
  * `.claude/agents` and each root `gates.harness.additionalRoots` adds satisfies its frontmatter contract, every path it names
  * resolves, every description says when to use it, and nothing under a root,
- * at any depth, is a symbolic link.
+ * at any depth, is a symbolic link. `.claude/skills` and `.agents/skills` are
+ * checked for links too when they are not one of those roots.
  */
 
 const { checkConformance } = require('./conformance-check.cjs');

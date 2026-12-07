@@ -92,6 +92,60 @@ describe('conformance — artifacts linked in from outside the repository', () =
     ]);
   });
 
+  it('names a SKILL.md linked to a directory instead of reading it', () => {
+    const messages = messagesAfter((repoRoot) => {
+      mkdirSync(join(repoRoot, '.github/skills/dirlink'));
+      mkdirSync(join(repoRoot, 'node_modules/dep/skills/folder'), {
+        recursive: true,
+      });
+      symlinkSync(
+        join(repoRoot, 'node_modules/dep/skills/folder'),
+        join(repoRoot, '.github/skills/dirlink/SKILL.md'),
+      );
+    });
+
+    expect(messages).toEqual([
+      expect.stringContaining(
+        'Symbolic link in .github/skills/dirlink/SKILL.md:',
+      ),
+    ]);
+  });
+
+  it.each(['.claude/skills', '.agents/skills'])(
+    'names a link pnpm makes in a real %s directory',
+    (dir) => {
+      const messages = messagesAfter((repoRoot) => {
+        outside(repoRoot, 'dep/skills/linked/SKILL.md', SKILL);
+        mkdirSync(join(repoRoot, dir), { recursive: true });
+        symlinkSync(
+          join(repoRoot, 'node_modules/dep/skills/linked'),
+          join(repoRoot, dir, 'linked'),
+        );
+      });
+
+      expect(messages).toHaveLength(1);
+      expect(messages[0]).toMatch(`Symbolic link in ${dir}/linked:`);
+      expect(messages[0]).toContain("pnpm approve '!<package>'");
+    },
+  );
+
+  it('reports a link once when .claude/skills resolves to the skill root', () => {
+    const messages = messagesAfter((repoRoot) => {
+      symlinkSync(
+        join(repoRoot, '.github/skills'),
+        join(repoRoot, '.claude/skills'),
+      );
+      symlinkSync(
+        join(repoRoot, 'node_modules/missing'),
+        join(repoRoot, '.github/skills/linked'),
+      );
+    });
+
+    expect(messages).toEqual([
+      expect.stringContaining('Symbolic link in .github/skills/linked:'),
+    ]);
+  });
+
   it('reports a linked directory once without reading inside it', () => {
     const messages = messagesAfter((repoRoot) => {
       outside(repoRoot, 'dep/skills/deep/inner/SKILL.md', SKILL);
@@ -141,6 +195,16 @@ describe('conformance — artifacts linked in from outside the repository', () =
       'Symbolic link in .github/skills/alpha',
       'Symbolic link in .github/skills/beta',
       'Symbolic link in .github/skills/omega',
+    ]);
+  });
+
+  it('still names a skill directory with no SKILL.md at all', () => {
+    const messages = messagesAfter((repoRoot) => {
+      mkdirSync(join(repoRoot, '.github/skills/empty'));
+    });
+
+    expect(messages).toEqual([
+      expect.stringContaining('Missing SKILL.md in .github/skills/empty'),
     ]);
   });
 

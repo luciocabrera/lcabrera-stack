@@ -1,7 +1,9 @@
 /**
  * The agent-facing artifact roster, enumerated from disk: every skill under
  * `.github/skills`, every path rule under `.claude/rules`, every subagent
- * under `.claude/agents`, and every artifact under a root the repository adds.
+ * under `.claude/agents`, and every artifact under a root the repository adds,
+ * plus any symbolic link under `.claude/skills` or `.agents/skills`, where pnpm
+ * links a dependency's skills, when either is not one of those roots.
  *
  * Why: a roster written down anywhere but the filesystem stops covering an
  * artifact the day one is added, and reports the same clean pass either way.
@@ -89,7 +91,13 @@ const collectSkills = (repoRoot, dir) => {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .toSorted(byName)
-    .map((name) => ({ filePath: path.join(root, name, 'SKILL.md'), name }));
+    .map((name) => ({ filePath: path.join(root, name, 'SKILL.md'), name }))
+    .filter(
+      (entry) =>
+        !fs
+          .lstatSync(entry.filePath, { throwIfNoEntry: false })
+          ?.isSymbolicLink(),
+    );
 
   const present = directories.filter((entry) => fs.existsSync(entry.filePath));
   const missing = directories.filter((entry) => !fs.existsSync(entry.filePath));
@@ -135,11 +143,6 @@ const linkedPaths = (directory, label) =>
       : [];
   });
 
-const SKILL_LINK_REMEDY =
-  "pnpm links a dependency's skills here once they are approved; deny them with pnpm approve '!<package>', or commit the file itself.";
-
-const FILE_LINK_REMEDY = 'Commit the file itself, or remove the link.';
-
 /**
  * @param {string} repoRoot
  * @param {{ kind: string, dir: string }} root
@@ -150,7 +153,11 @@ const linkFindings = (repoRoot, root) =>
     .map((label) => ({
       kind: root.kind,
       label,
-      message: `Symbolic link in ${label}: an agent loads what it points to, which is not part of this repository and can change without a commit here. ${root.kind === 'skill' ? SKILL_LINK_REMEDY : FILE_LINK_REMEDY}`,
+      message: `Symbolic link in ${label}: an agent loads what it points to, which is not part of this repository and can change without a commit here. ${
+        root.kind === 'skill'
+          ? "pnpm links a dependency's skills here once they are approved; deny them with pnpm approve '!<package>', or commit the file itself."
+          : 'Commit the file itself, or remove the link.'
+      }`,
     }));
 
 /**
@@ -195,19 +202,39 @@ const DEFAULT_ROOTS = ['skill', 'rule', 'subagent'].map((kind) => ({
 }));
 
 /**
+ * @param {string} repoRoot
+ * @param {readonly { kind: string, dir: string }[]} roots
+ */
+const linkOnlyFindings = (repoRoot, roots) => {
+  const scanned = new Set(
+    roots
+      .map((root) => path.join(repoRoot, root.dir))
+      .filter((dir) => fs.existsSync(dir))
+      .map((dir) => fs.realpathSync(dir)),
+  );
+
+  return ['.claude/skills', '.agents/skills']
+    .filter((dir) => fs.existsSync(path.join(repoRoot, dir)))
+    .filter((dir) => !scanned.has(fs.realpathSync(path.join(repoRoot, dir))))
+    .flatMap((dir) => linkFindings(repoRoot, { dir, kind: 'skill' }));
+};
+
+/**
  * @param {{
  *   repoRoot: string;
  *   additionalRoots?: readonly { kind: 'rule' | 'skill' | 'subagent', dir: string }[];
  * }} args
  */
 const collectArtifacts = ({ additionalRoots = [], repoRoot }) => {
-  const collected = [...DEFAULT_ROOTS, ...additionalRoots].map((root) =>
-    collectRoot(repoRoot, root),
-  );
+  const roots = [...DEFAULT_ROOTS, ...additionalRoots];
+  const collected = roots.map((root) => collectRoot(repoRoot, root));
 
   return {
     artifacts: collected.flatMap((entry) => entry.artifacts),
-    findings: collected.flatMap((entry) => entry.findings),
+    findings: [
+      ...collected.flatMap((entry) => entry.findings),
+      ...linkOnlyFindings(repoRoot, roots),
+    ],
     skippedDirectories: collected.flatMap((entry) => entry.skippedDirectories),
     unreadableNames: collected.flatMap((entry) => entry.unreadableNames),
   };

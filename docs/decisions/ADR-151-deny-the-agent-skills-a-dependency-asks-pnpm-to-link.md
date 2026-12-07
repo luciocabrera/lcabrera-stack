@@ -62,12 +62,21 @@ adapted.
 The conformance scan in `@lcabrera/repo-standards` reports every symbolic link
 under a skill, rule or subagent root, at any depth, and does not follow a linked
 directory. An agent loads what such a link points to, which is not part of
-the repository and can change without a commit here. Some links are also
-skipped by the other checks: a linked skill directory or a linked rule file is
-never collected, while a `SKILL.md` linked into a real skill directory is read
-through the link. `vp run harness:verify` fails on
-a link in any of those roots, whether it came from an approval or was made by
-hand. `vp run skills:validate` keeps only skill findings, so it fails on a link
+the repository and can change without a commit here. No other check reads
+through a link: a linked skill directory, a linked `SKILL.md` and a linked rule
+or subagent file are all left out of the frontmatter, reference and trigger
+checks, so a link that points at a directory cannot crash the scan before it is
+reported.
+
+pnpm also links into `.claude/skills` and `.agents/skills`. When either exists
+and does not resolve to a root already scanned, the scan reports the links
+under it too, and checks nothing else there. In this repository `.claude/skills`
+is a link to `.github/skills`, so it is not scanned twice. The layout devkit
+creates has no such link, so an approval there makes `.claude/skills` a real
+directory, and this is what catches it.
+
+`vp run harness:verify` fails on a link in any of those places, whether it came
+from an approval or was made by hand. `vp run skills:validate` keeps only skill findings, so it fails on a link
 in the skill root alone. Only a link in a skill root names the pnpm command,
 since pnpm links nothing into the rule or subagent roots.
 
