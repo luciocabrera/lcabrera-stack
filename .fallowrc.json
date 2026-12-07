@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-  "entry": [
+  "entry": ["docs/index.html", "docs/packages.html", "docs/workflow.html"],
+  "supportEntry": [
     ".pnpmfile.cjs",
     "scripts/build-review-payload.mjs",
     "scripts/claude-autofix.mjs",
@@ -19,43 +20,17 @@
     "packages/devkit/assets/workspace/packages/typescript-config/generate.ts",
     "apps/showcase/lighthouse.config.js",
     "apps/showcase/config/*.ts",
-    "packages/ui/config/*.ts",
-    "docs/index.html",
-    "docs/packages.html",
-    "docs/workflow.html"
+    "packages/ui/config/*.ts"
   ],
   "ignorePatterns": [
     "**/build/**",
     "**/.react-router/**",
     "**/.tmp/**",
-    "**/coverage/**",
     "packages/devkit/assets/workspace/apps/**",
     "packages/devkit/assets/full/apps/**",
     "reports/**"
   ],
-  "ignoreDependencies": [
-    "@arethetypeswrong/core",
-    "@babel/preset-typescript",
-    "@eslint/js",
-    "@stylexjs/eslint-plugin",
-    "@stylexjs/unplugin",
-    "@typescript-eslint/utils",
-    "babel-plugin-react-compiler",
-    "eslint-config-prettier",
-    "eslint-plugin-local-rules",
-    "eslint-plugin-perfectionist",
-    "eslint-plugin-react-dom",
-    "eslint-plugin-react-hooks",
-    "eslint-plugin-react-refresh",
-    "eslint-plugin-react-x",
-    "eslint-plugin-security",
-    "eslint-plugin-unicorn",
-    "globals",
-    "react-doctor",
-    "ts-morph",
-    "vite-plugin-babel",
-    "typescript-eslint"
-  ],
+  "ignoreDependencies": ["react-doctor"],
   "ignoreExports": [
     {
       "file": "apps/showcase/src/features/showcase/ShowcasePage/ShowcasePage.stylex.ts",
@@ -162,17 +137,7 @@
     "ignoreImports": true,
     "ignoreDefaults": false,
     "threshold": 0.001,
-    "ignore": [
-      "**/.next/**",
-      "**/.nuxt/**",
-      "**/.svelte-kit/**",
-      "**/.turbo/**",
-      "**/.parcel-cache/**",
-      "**/.vite/**",
-      "**/.cache/**",
-      "**/out/**",
-      "**/storybook-static/**"
-    ]
+    "ignore": ["**/out/**", "**/storybook-static/**"]
   },
   "audit": {
     "gate": "new-only",
