@@ -19,8 +19,7 @@ name: Grok PR Review
 #   gh secret set GROK_AUTH_JSON < ~/.grok/auth.json
 #
 # Do not commit the file and do not echo it in a log. It is a live login.
-# When a run says the session expired, run `grok login` again and replace
-# the secret. Do not add XAI_API_KEY here: the CLI falls back to an API key
+# A run whose session has expired passes without posting a review. Do not add XAI_API_KEY here: the CLI falls back to an API key
 # only when no session is active, and this job must not take that path.
 #
 # The CLI is pinned by version and SHA-256 of the linux-x86_64 binary.
@@ -159,7 +158,15 @@ jobs:
           umask 077
           printf '%s\n' "${GROK_AUTH_JSON}" > "${HOME}/.grok/auth.json"
 
+      # The session expires and the subscription runs out, and this
+      # repository does not renew either. The pinned CLI then exits 1
+      # before the model runs, with a first line starting "Not signed in.".
+      # The step records signed_in=false and exits 0, so the check is not
+      # red and no review is posted. Only the first line is matched: later
+      # lines carry the model's turns over the diff, which can quote the
+      # phrase. Re-check that line when GROK_VERSION moves.
       - name: Run the Grok subscription review
+        id: subscription
         env:
           GH_TOKEN: ''
           GITHUB_TOKEN: ''
@@ -176,6 +183,7 @@ jobs:
             cat .github/workflows/grok-pr-review.prompt.md
           } > grok-subscription-prompt.md
 
+          set +e
           grok --prompt-file grok-subscription-prompt.md \
             --model grok-4.7 \
             --always-approve \
@@ -190,7 +198,16 @@ jobs:
             --tools 'read_file,grep,list_dir,search_replace' \
             --max-turns 60 \
             --cwd "$GITHUB_WORKSPACE" \
-            --no-alt-screen
+            --no-alt-screen 2>&1 | tee grok-subscription-cli.log
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ] && head -n 1 grok-subscription-cli.log | grep -q '^Not signed in\.'; then
+            echo 'signed_in=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::The Grok session is not signed in, so this check does not fail. No review is posted.'
+            exit 0
+          fi
+          echo 'signed_in=true' >> "$GITHUB_OUTPUT"
+          exit "$status"
 
       - name: Remove the session file
         if: always()
@@ -200,6 +217,7 @@ jobs:
       # this run was triggered for. A run that produced no review body fails
       # in submit-pr-review.mjs.
       - name: Submit the review against the head this run was triggered for
+        if: steps.subscription.outputs.signed_in == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

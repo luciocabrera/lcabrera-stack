@@ -83,6 +83,21 @@ describe('the subscription review does not use an API key', () => {
     expect(step).not.toContain('run_terminal_command');
   });
 
+  it('does not fail the job when the CLI reports it is not signed in', () => {
+    const source = yaml();
+    const step = stepBlock(source, RUN_STEP);
+    expect(step).toContain('id: subscription');
+    expect(step).toContain('set -euo pipefail');
+    expect(step).toContain(
+      "head -n 1 grok-subscription-cli.log | grep -q '^Not signed in\\.'",
+    );
+    expect(step).toContain('signed_in=false');
+    expect(step).toContain('signed_in=true');
+    expect(stepBlock(source, SUBMIT_STEP)).toContain(
+      "if: steps.subscription.outputs.signed_in == 'true'",
+    );
+  });
+
   it('posts from submit-pr-review.mjs with GITHUB_TOKEN', () => {
     const step = stepBlock(yaml(), SUBMIT_STEP);
     expect(step).toBeDefined();
