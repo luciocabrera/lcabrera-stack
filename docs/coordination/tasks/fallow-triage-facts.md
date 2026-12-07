@@ -5,7 +5,8 @@ owner: agent:claude
 status: review
 branch: docs/1694-fallow-triage-facts
 area:
-  - .github/skills/fallow-code-checker/**
+  - .github/skills/fallow-code-checker/SKILL.md
+  - .github/skills/fallow-code-checker/TRIAGE.md
 started: 2026-12-07
 updated: 2026-12-07
 plan: (none)
