@@ -10,7 +10,13 @@
  * Governed by .claude/rules/scripts.md.
  */
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vite-plus/test';
@@ -165,8 +171,8 @@ describe('a signed-out CLI does not fail the job', () => {
     const source = yaml();
     const step = stepBlock(source, RUN_STEP);
     expect(step).toContain('id: subscription');
-    expect(step).toContain(`--deny "Read(\${log_dir}/**)"`);
-    expect(step).toContain(`--deny "Edit(\${log_dir}/**)"`);
+    expect(step).toContain("--deny 'Read(**/grok-subscription-cli/**)'");
+    expect(step).toContain("--deny 'Edit(**/grok-subscription-cli/**)'");
     expect(stepBlock(source, SUBMIT_STEP)).toContain(
       "if: steps.subscription.outputs.signed_in == 'true'",
     );
@@ -208,7 +214,9 @@ describe('the model step, run against a stub CLI', () => {
     const run = runStep({ exitCode: 1, output: 'Not signed in.\n' });
     expect(run.logs).toHaveLength(1);
     expect(run.logs[0].startsWith(`${run.runnerTemp}/`)).toBe(true);
+    expect(run.logs[0].endsWith('/grok-subscription-cli/cli.log')).toBe(true);
     expect(existsSync(run.logs[0])).toBe(false);
+    expect(readdirSync(run.runnerTemp)).toEqual([]);
   });
 
   it('fails without recording a sign-out when tee cannot write the log', () => {

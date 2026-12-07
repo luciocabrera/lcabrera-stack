@@ -167,9 +167,11 @@ jobs:
       # red and no review is posted. Only the first line is matched: later
       # lines carry the model's turns over the diff, which can quote the
       # phrase. Re-check that line when GROK_VERSION moves.
-      # The log is written to a fresh directory under RUNNER_TEMP, outside
-      # the model's --cwd, and Read/Edit are denied on it, so the model
-      # cannot rewrite the line this step decides on. The status read is
+      # The log is written to a directory named grok-subscription-cli
+      # inside a fresh mktemp directory under RUNNER_TEMP, outside the
+      # model's --cwd. Read/Edit are denied on it in the **/<name>/** shape
+      # ADR-135's probe showed refuses an absolute path outside --cwd, so
+      # the model cannot rewrite the line this step decides on. The status read is
       # grok's own, from PIPESTATUS; a tee failure fails the step.
       - name: Run the Grok subscription review
         id: subscription
@@ -189,8 +191,10 @@ jobs:
             cat .github/workflows/grok-pr-review.prompt.md
           } > grok-subscription-prompt.md
 
-          log_dir=$(mktemp -d "${RUNNER_TEMP}/grok-subscription-cli.XXXXXX")
-          trap 'rm -rf "$log_dir"' EXIT
+          run_dir=$(mktemp -d "${RUNNER_TEMP}/grok-subscription.XXXXXX")
+          trap 'rm -rf "$run_dir"' EXIT
+          log_dir="${run_dir}/grok-subscription-cli"
+          mkdir "$log_dir"
 
           set +e
           grok --prompt-file grok-subscription-prompt.md \
@@ -202,8 +206,8 @@ jobs:
             --deny 'Edit(~/.grok/**)' \
             --deny 'Edit(**/scripts/**)' \
             --deny 'Edit(**/packages/**)' \
-            --deny "Read(${log_dir}/**)" \
-            --deny "Edit(${log_dir}/**)" \
+            --deny 'Read(**/grok-subscription-cli/**)' \
+            --deny 'Edit(**/grok-subscription-cli/**)' \
             --no-subagents \
             --disable-web-search \
             --tools 'read_file,grep,list_dir,search_replace' \
