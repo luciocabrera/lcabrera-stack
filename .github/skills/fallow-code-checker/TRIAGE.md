@@ -48,6 +48,11 @@ A clean result is evidence only when nothing below applies.
 - **An entry file.** Every export of an entry file counts as used; see the
   entry policy in [CONFIGURATION.md](CONFIGURATION.md#configuration).
 - **`-w`.** It filters the findings reported, not the graph analysed.
+- **The configuration.** `ignoreExports`, `ignorePatterns` and
+  `ignoreDependencies` in `.fallowrc.json` drop exports, files and dependencies
+  from every scan, and a rule set to `off` in an `overrides` entry stops it for
+  the files that entry matches. Read the current `.fallowrc.json` before
+  trusting a clean result on a path any of them covers.
 
 ## Remedies fallow suggests that this repository does not take
 
@@ -61,8 +66,9 @@ Fallow's documentation offers these. A scan applies none of them.
 - `--save-baseline` rewrites what the audit gate compares against. The
   baselines are tracked for that reason, and the public packages never take
   one.
-- `dynamicallyLoaded`, `publicPackages`, `keepExportTags` and `entry` in
-  `.fallowrc.json` change what fallow treats as used across the whole
+- A new `ignoreExports`, `ignorePatterns`, `ignoreDependencies`, `entry`,
+  `dynamicallyLoaded`, `publicPackages` or `keepExportTags` value, or a rule
+  turned `off` in `overrides`, changes what fallow reports across the whole
   repository. A report can propose one, with the trace that motivates it;
   the change itself follows the entry policy in
   [CONFIGURATION.md](CONFIGURATION.md#configuration).
