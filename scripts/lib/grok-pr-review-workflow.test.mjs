@@ -92,21 +92,6 @@ describe('the subscription review does not use an API key', () => {
     expect(step).not.toContain('run_terminal_command');
   });
 
-  it('does not fail the job when the CLI reports it is not signed in', () => {
-    const source = yaml();
-    const step = stepBlock(source, RUN_STEP);
-    expect(step).toContain('id: subscription');
-    expect(step).toContain('set -euo pipefail');
-    expect(step).toContain(
-      `head -n 1 "\${log_dir}/cli.log" | grep -q '^Not signed in\\.'`,
-    );
-    expect(step).toContain(`--deny "Read(\${log_dir}/**)"`);
-    expect(step).toContain(`--deny "Edit(\${log_dir}/**)"`);
-    expect(stepBlock(source, SUBMIT_STEP)).toContain(
-      "if: steps.subscription.outputs.signed_in == 'true'",
-    );
-  });
-
   it('posts from submit-pr-review.mjs with GITHUB_TOKEN', () => {
     const step = stepBlock(yaml(), SUBMIT_STEP);
     expect(step).toBeDefined();
@@ -174,6 +159,23 @@ const runStep = ({ exitCode, output, teeExit = 0 }) => {
     status: result.status,
   };
 };
+
+describe('a signed-out CLI does not fail the job', () => {
+  it('does not fail the job when the CLI reports it is not signed in', () => {
+    const source = yaml();
+    const step = stepBlock(source, RUN_STEP);
+    expect(step).toContain('id: subscription');
+    expect(step).toContain('set -euo pipefail');
+    expect(step).toContain(
+      `head -n 1 "\${log_dir}/cli.log" | grep -q '^Not signed in\\.'`,
+    );
+    expect(step).toContain(`--deny "Read(\${log_dir}/**)"`);
+    expect(step).toContain(`--deny "Edit(\${log_dir}/**)"`);
+    expect(stepBlock(source, SUBMIT_STEP)).toContain(
+      "if: steps.subscription.outputs.signed_in == 'true'",
+    );
+  });
+});
 
 describe('the model step, run against a stub CLI', () => {
   it('passes and records signed_in=false when the first line is the sign-in error', () => {
