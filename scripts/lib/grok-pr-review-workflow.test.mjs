@@ -9,8 +9,23 @@
  *
  * Governed by .claude/rules/scripts.md.
  */
-import { describe, expect, it } from 'vite-plus/test';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+} from 'node:fs';
+import { join } from 'node:path';
 
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { parse } from 'yaml';
+
+import {
+  createFixtureRoots,
+  writeIn,
+} from '../../packages/repo-standards/scripts/repo-fixtures.mjs';
 import { readRepoFile, stepBlock, stepEnvValue } from './workflow-inspect.mjs';
 
 const WORKFLOW = '.github/workflows/grok-pr-review.yml';
@@ -91,6 +106,140 @@ describe('the subscription review does not use an API key', () => {
   });
 });
 
+const runScript = () =>
+  parse(yaml()).jobs.review.steps.find((step) => step.name === RUN_STEP).run;
+
+const roots = createFixtureRoots('grok-pr-review-step-');
+
+afterEach(() => {
+  roots.removeAll();
+});
+
+const STUB_GROK = `#!/usr/bin/env bash
+printf '%s' "$STUB_OUTPUT"
+exit "$STUB_EXIT"
+`;
+
+const STUB_TEE = `#!/usr/bin/env bash
+printf '%s\\n' "$1" >> "$TEE_RECORD"
+PATH="\${PATH#*:}" tee "$@"
+exit "$STUB_TEE_EXIT"
+`;
+
+const runStep = ({ exitCode, output, teeExit = 0 }) => {
+  const root = roots.make();
+  const write = writeIn(root);
+  const workspace = join(root, 'workspace');
+  const runnerTemp = join(root, 'runner-temp');
+  mkdirSync(runnerTemp);
+  write('workspace/.github/workflows/grok-pr-review.prompt.md', 'prompt\n');
+  write('bin/grok', STUB_GROK);
+  write('bin/tee', STUB_TEE);
+  write('github-output', '');
+  write('tee-record', '');
+  chmodSync(join(root, 'bin', 'grok'), 0o755);
+  chmodSync(join(root, 'bin', 'tee'), 0o755);
+  const result = spawnSync('bash', ['-c', runScript()], {
+    cwd: workspace,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      GITHUB_OUTPUT: join(root, 'github-output'),
+      GITHUB_WORKSPACE: workspace,
+      PATH: `${join(root, 'bin')}:${process.env.PATH}`,
+      PR_NUMBER: '1',
+      REPOSITORY: 'owner/repo',
+      RUNNER_TEMP: runnerTemp,
+      STUB_EXIT: String(exitCode),
+      STUB_OUTPUT: output,
+      STUB_TEE_EXIT: String(teeExit),
+      TEE_RECORD: join(root, 'tee-record'),
+    },
+  });
+  return {
+    logs: readFileSync(join(root, 'tee-record'), 'utf8')
+      .split('\n')
+      .filter(Boolean),
+    output: readFileSync(join(root, 'github-output'), 'utf8'),
+    runnerTemp,
+    status: result.status,
+  };
+};
+
+describe('a signed-out CLI does not fail the job', () => {
+  it('denies the model the log and gates the submit step on the result', () => {
+    const source = yaml();
+    const step = stepBlock(source, RUN_STEP);
+    expect(step).toContain('id: subscription');
+    expect(step).toContain("--deny 'Read(**/grok-subscription-cli/**)'");
+    expect(step).toContain("--deny 'Edit(**/grok-subscription-cli/**)'");
+    expect(stepBlock(source, SUBMIT_STEP)).toContain(
+      "if: steps.subscription.outputs.signed_in == 'true'",
+    );
+  });
+});
+
+describe('the model step, run against a stub CLI', () => {
+  it('passes and records signed_in=false when the first line is the sign-in error', () => {
+    const run = runStep({
+      exitCode: 1,
+      output: 'Not signed in. To authenticate without a browser, run:\n',
+    });
+    expect(run.status).toBe(0);
+    expect(run.output).toBe('signed_in=false\n');
+  });
+
+  it('keeps a non-zero status when the phrase is on a later line', () => {
+    const run = runStep({
+      exitCode: 1,
+      output: 'Reviewing the diff\nNot signed in. quoted from the diff\n',
+    });
+    expect(run.status).toBe(1);
+    expect(run.output).toBe('signed_in=true\n');
+  });
+
+  it('propagates any other failure status', () => {
+    const run = runStep({ exitCode: 3, output: 'Error: quota exceeded\n' });
+    expect(run.status).toBe(3);
+    expect(run.output).toBe('signed_in=true\n');
+  });
+
+  it('passes and records signed_in=true when the CLI succeeds', () => {
+    const run = runStep({ exitCode: 0, output: 'Not signed in.\n' });
+    expect(run.status).toBe(0);
+    expect(run.output).toBe('signed_in=true\n');
+  });
+
+  it('writes the log under RUNNER_TEMP and removes it', () => {
+    const run = runStep({ exitCode: 1, output: 'Not signed in.\n' });
+    expect(run.logs).toHaveLength(1);
+    expect(run.logs[0].startsWith(`${run.runnerTemp}/`)).toBe(true);
+    expect(run.logs[0].endsWith('/grok-subscription-cli/cli.log')).toBe(true);
+    expect(existsSync(run.logs[0])).toBe(false);
+    expect(readdirSync(run.runnerTemp)).toEqual([]);
+  });
+
+  it('fails without recording a sign-out when tee cannot write the log', () => {
+    const run = runStep({
+      exitCode: 0,
+      output: 'Not signed in.\n',
+      teeExit: 1,
+    });
+    expect(run.status).toBe(1);
+    expect(run.output).toBe('');
+  });
+
+  it('returns the tee status when grok also reports a sign-out', () => {
+    const run = runStep({
+      exitCode: 1,
+      output: 'Not signed in.\n',
+      teeExit: 2,
+    });
+    expect(run.status).toBe(2);
+    expect(run.output).toBe('');
+  });
+});
+
 describe('the CLI is pinned', () => {
   it('names a version and a linux-x86_64 digest', () => {
     const source = yaml();
@@ -121,7 +270,7 @@ describe('runs are bounded', () => {
   it('cancels a superseded run without cancelling the catalog review', () => {
     const source = yaml();
     expect(source).toContain(
-      'group: grok-pr-review-${{ github.event.pull_request.number }}',
+      `group: grok-pr-review-${expr('github.event.pull_request.number')}`,
     );
     expect(source).toContain('cancel-in-progress: true');
     expect(source).not.toContain('group: grok-review-');

@@ -19,9 +19,10 @@ name: Grok PR Review
 #   gh secret set GROK_AUTH_JSON < ~/.grok/auth.json
 #
 # Do not commit the file and do not echo it in a log. It is a live login.
-# When a run says the session expired, run `grok login` again and replace
-# the secret. Do not add XAI_API_KEY here: the CLI falls back to an API key
-# only when no session is active, and this job must not take that path.
+# A run whose session has expired passes without posting a review.
+# To turn the review back on, run `grok login` and replace the secret.
+# Do not add XAI_API_KEY here: the CLI falls back to an API key only
+# when no session is active, and this job must not take that path.
 #
 # The CLI is pinned by version and SHA-256 of the linux-x86_64 binary.
 # The install script's latest pointer is not used. ADR-116 rejected a
@@ -159,7 +160,21 @@ jobs:
           umask 077
           printf '%s\n' "${GROK_AUTH_JSON}" > "${HOME}/.grok/auth.json"
 
+      # The session expires and the subscription runs out, and this
+      # repository does not renew either. The pinned CLI then exits 1
+      # before the model runs, with a first line starting "Not signed in.".
+      # The step records signed_in=false and exits 0, so the check is not
+      # red and no review is posted. Only the first line is matched: later
+      # lines carry the model's turns over the diff, which can quote the
+      # phrase. Re-check that line when GROK_VERSION moves.
+      # The log is written to a directory named grok-subscription-cli
+      # inside a fresh mktemp directory under RUNNER_TEMP, outside the
+      # model's --cwd. Read/Edit are denied on it in the **/<name>/** shape
+      # ADR-135's probe showed refuses an absolute path outside --cwd, so
+      # the model cannot rewrite the line this step decides on. The status read is
+      # grok's own, from PIPESTATUS; a tee failure fails the step.
       - name: Run the Grok subscription review
+        id: subscription
         env:
           GH_TOKEN: ''
           GITHUB_TOKEN: ''
@@ -176,6 +191,12 @@ jobs:
             cat .github/workflows/grok-pr-review.prompt.md
           } > grok-subscription-prompt.md
 
+          run_dir=$(mktemp -d "${RUNNER_TEMP}/grok-subscription.XXXXXX")
+          trap 'rm -rf "$run_dir"' EXIT
+          log_dir="${run_dir}/grok-subscription-cli"
+          mkdir "$log_dir"
+
+          set +e
           grok --prompt-file grok-subscription-prompt.md \
             --model grok-4.7 \
             --always-approve \
@@ -185,12 +206,28 @@ jobs:
             --deny 'Edit(~/.grok/**)' \
             --deny 'Edit(**/scripts/**)' \
             --deny 'Edit(**/packages/**)' \
+            --deny 'Read(**/grok-subscription-cli/**)' \
+            --deny 'Edit(**/grok-subscription-cli/**)' \
             --no-subagents \
             --disable-web-search \
             --tools 'read_file,grep,list_dir,search_replace' \
             --max-turns 60 \
             --cwd "$GITHUB_WORKSPACE" \
-            --no-alt-screen
+            --no-alt-screen 2>&1 | tee "${log_dir}/cli.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          status=${statuses[0]}
+          if [ "${statuses[1]}" -ne 0 ]; then
+            echo "::error::tee could not write the CLI log (exit ${statuses[1]}), so the sign-in check has nothing to read."
+            exit "${statuses[1]}"
+          fi
+          if [ "$status" -ne 0 ] && head -n 1 "${log_dir}/cli.log" | grep -q '^Not signed in\.'; then
+            echo 'signed_in=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::The Grok session is not signed in, so this check does not fail. No review is posted.'
+            exit 0
+          fi
+          echo 'signed_in=true' >> "$GITHUB_OUTPUT"
+          exit "$status"
 
       - name: Remove the session file
         if: always()
@@ -200,6 +237,7 @@ jobs:
       # this run was triggered for. A run that produced no review body fails
       # in submit-pr-review.mjs.
       - name: Submit the review against the head this run was triggered for
+        if: steps.subscription.outputs.signed_in == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
