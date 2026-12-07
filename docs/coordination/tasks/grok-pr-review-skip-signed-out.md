@@ -2,7 +2,7 @@
 id: grok-pr-review-skip-signed-out
 title: ci(grok): skip the subscription review when the CLI is not signed in
 owner: agent:claude
-status: active
+status: review
 branch: ci/1688-grok-pr-review-skip-signed-out
 area:
   - .github/workflows/grok-pr-review.yml
