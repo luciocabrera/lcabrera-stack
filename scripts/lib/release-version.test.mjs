@@ -161,6 +161,24 @@ describe('release-version', () => {
     );
   });
 
+  it('names the raised floors in the devkit release the changesets already wrote', () => {
+    const root = workspaceWith(
+      "---\n'@lcabrera/ui': minor\n'@lcabrera/devkit': minor\n---\n\nA change.\n",
+    );
+    const run = release(root);
+    const changelog = changelogOf(root);
+    const section = changelog.slice(changelog.indexOf('## 0.7.0'));
+
+    expect(run.status, run.stderr).toBe(0);
+    expect(section).toContain('A change.');
+    expect(section).toContain(
+      '`@lcabrera/ui` `>=0.9.0 <1.0.0` (was `>=0.8.1 <1.0.0`) in the application manifest',
+    );
+    expect(
+      existsSync(join(root, '.changeset', 'devkit-shipped-floors.md')),
+    ).toBe(false);
+  });
+
   it('versions nothing and exits 0 when no changeset is queued', () => {
     const root = workspaceWith();
     const run = release(root);

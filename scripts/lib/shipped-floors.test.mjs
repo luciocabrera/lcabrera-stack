@@ -5,7 +5,11 @@
  */
 import { describe, expect, it } from 'vite-plus/test';
 
-import { withRaisedFloors, raisedRange } from './shipped-floors.mjs';
+import {
+  raisedRange,
+  withFloorsInChangelog,
+  withRaisedFloors,
+} from './shipped-floors.mjs';
 import {
   catalogRanges,
   constantRanges,
@@ -253,5 +257,58 @@ describe('withRaisedFloors', () => {
         versions: VERSIONS,
       }),
     ).toThrow('holds 0 literal entries for `@lcabrera/vite-config`');
+  });
+});
+
+describe('withFloorsInChangelog', () => {
+  const RAISED = [
+    {
+      from: '>=0.8.1 <1.0.0',
+      kind: 'manifest',
+      name: '@lcabrera/ui',
+      to: '>=0.9.0 <1.0.0',
+    },
+  ];
+  const CHANGELOG = [
+    '# @lcabrera/devkit',
+    '',
+    '## 0.7.0',
+    '',
+    '### Minor Changes',
+    '',
+    '- abc1234: A change.',
+    '',
+    '## 0.6.0',
+    '',
+    '### Patch Changes',
+    '',
+    '- def5678: An older change.',
+    '',
+  ].join('\n');
+
+  it('adds the floors to the end of the named version and leaves the older one alone', () => {
+    const next = withFloorsInChangelog({
+      changelog: CHANGELOG,
+      raised: RAISED,
+      version: '0.7.0',
+    });
+    const [current, older] = next.split('## 0.6.0');
+
+    expect(current).toContain('- abc1234: A change.');
+    expect(current).toContain(
+      '  - `@lcabrera/ui` `>=0.9.0 <1.0.0` (was `>=0.8.1 <1.0.0`) in the application manifest\n',
+    );
+    expect(current.endsWith('pnpm install`.\n\n')).toBe(true);
+    expect(older).toBe(CHANGELOG.split('## 0.6.0')[1]);
+  });
+
+  it('refuses a version the changelog has no section for', () => {
+    expect(() =>
+      withFloorsInChangelog({
+        changelog: CHANGELOG,
+        raised: RAISED,
+        version: '0.8.0',
+      }),
+    ).toThrow('no `## 0.8.0` section');
   });
 });

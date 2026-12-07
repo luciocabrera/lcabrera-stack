@@ -190,12 +190,15 @@ versions. Every raised floor sits in a file `@lcabrera/devkit` ships, so it
 reaches nobody until devkit publishes. When the changesets did not move devkit,
 the release writes a devkit patch changeset that names each raised floor and
 versions again, so devkit publishes with them and its changelog says why
-([#1226](https://github.com/luciocabrera/lcabrera-stack/issues/1226)). When no
+([#1226](https://github.com/luciocabrera/lcabrera-stack/issues/1226)). When the
+changesets did move devkit, the same note goes into the devkit changelog
+section they wrote, so a consumer reading that release learns its floors moved
+([#1690](https://github.com/luciocabrera/lcabrera-stack/issues/1690)). When no
 floor moved, devkit is not versioned. Both gates read state in which this does
 not show: `shipped-ranges:verify` reads the checkout, where the floor is
 already right, and the registry gate installs with the delay lifted. So
 `scripts/lib/release-version.test.mjs` runs the release step in a scratch
-workspace and checks both outcomes.
+workspace and checks each outcome.
 
 The kit's own entry in `TOOLCHAIN_RANGES` is not raised: it is computed from the
 kit's manifest when `create` runs, so whatever release of the kit creates a

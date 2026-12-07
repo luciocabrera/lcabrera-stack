@@ -4,6 +4,8 @@
  * versions they produced. A raised floor reaches nobody until `devkit`
  * publishes, so when the changesets did not move devkit this writes a devkit
  * patch changeset naming the raised floors and versions once more (#1226).
+ * When they did, the same note goes into the devkit CHANGELOG section they
+ * wrote, so the release that carries the floors also names them.
  * An empty queue is not an error: nothing is versioned, and the floors are
  * still raised to the versions the tree already holds.
  *
@@ -21,7 +23,10 @@ import process from 'node:process';
 
 import { getReleasePlan } from '@changesets/get-release-plan';
 
-import { floorChangeset } from './lib/shipped-floors.mjs';
+import {
+  floorChangeset,
+  withFloorsInChangelog,
+} from './lib/shipped-floors.mjs';
 import { raiseShippedFloors } from './lib/shipped-range-sources.mjs';
 
 const ROOT = process.cwd();
@@ -31,6 +36,8 @@ const DEVKIT_PACKAGE = '@lcabrera/devkit';
 const DEVKIT_MANIFEST = join(ROOT, 'packages', 'devkit', 'package.json');
 
 const FLOOR_CHANGESET = join(ROOT, '.changeset', 'devkit-shipped-floors.md');
+
+const DEVKIT_CHANGELOG = join(ROOT, 'packages', 'devkit', 'CHANGELOG.md');
 
 const CHANGESET_BIN = createRequire(import.meta.url).resolve(
   '@changesets/cli/bin.js',
@@ -69,6 +76,17 @@ const publishRaisedFloors = (raised) => {
   }
 };
 
+const noteRaisedFloors = (raised) => {
+  writeFileSync(
+    DEVKIT_CHANGELOG,
+    withFloorsInChangelog({
+      changelog: readFileSync(DEVKIT_CHANGELOG, 'utf8'),
+      raised,
+      version: devkitVersion(),
+    }),
+  );
+};
+
 const main = async () => {
   const before = devkitVersion();
   if (await hasQueuedChangesets()) {
@@ -80,6 +98,8 @@ const main = async () => {
   const raised = raiseShippedFloors(ROOT);
   if (raised.length > 0 && devkitVersion() === before) {
     publishRaisedFloors(raised);
+  } else if (raised.length > 0) {
+    noteRaisedFloors(raised);
   }
 
   process.stdout.write(
