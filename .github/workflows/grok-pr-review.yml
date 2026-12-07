@@ -20,6 +20,7 @@ name: Grok PR Review
 #
 # Do not commit the file and do not echo it in a log. It is a live login.
 # A run whose session has expired passes without posting a review.
+# To turn the review back on, run `grok login` and replace the secret.
 # Do not add XAI_API_KEY here: the CLI falls back to an API key only
 # when no session is active, and this job must not take that path.
 #

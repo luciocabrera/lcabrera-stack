@@ -222,6 +222,16 @@ describe('the model step, run against a stub CLI', () => {
     expect(run.status).toBe(1);
     expect(run.output).toBe('');
   });
+
+  it('returns the tee status when grok also reports a sign-out', () => {
+    const run = runStep({
+      exitCode: 1,
+      output: 'Not signed in.\n',
+      teeExit: 2,
+    });
+    expect(run.status).toBe(2);
+    expect(run.output).toBe('');
+  });
 });
 
 describe('the CLI is pinned', () => {
@@ -254,7 +264,7 @@ describe('runs are bounded', () => {
   it('cancels a superseded run without cancelling the catalog review', () => {
     const source = yaml();
     expect(source).toContain(
-      `group: grok-pr-review-\${{ github.event.pull_request.number }}`,
+      `group: grok-pr-review-${expr('github.event.pull_request.number')}`,
     );
     expect(source).toContain('cancel-in-progress: true');
     expect(source).not.toContain('group: grok-review-');
