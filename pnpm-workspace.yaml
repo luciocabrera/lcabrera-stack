@@ -2,6 +2,11 @@ packages:
   - apps/*
   - packages/*
 
+# A dependency's agent skills are denied, not linked into .github/skills (ADR-151).
+permissions:
+  fallow:
+    skills: false
+
 # Supply chain security (https://pnpm.io/supply-chain-security)
 blockExoticSubdeps: true
 

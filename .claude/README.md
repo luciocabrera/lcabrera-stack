@@ -120,7 +120,11 @@ skill-name/
 
 **Frontmatter contract** (enforced by `vp run harness:verify`): every
 directory under `.github/skills/` must have a `SKILL.md` unless it is on the
-explicit support allowlist (`code-smell-shared`). `name` (must match folder) and
+explicit support allowlist (`code-smell-shared`), and nothing under a skill,
+rule or subagent root, at any depth, may be a symbolic link, nor anything
+under `.claude/skills` or `.agents/skills`; a root reached through a link
+passes only when it resolves to another scanned root, as `.claude/skills` does
+here (ADR-151). `name` (must match folder) and
 `description` are required, and the description must say **when** to use the
 skill — it drives auto-invocation, so a label that names no situation never
 triggers, and one that claims any task ("any task", "anything else", "at all")
