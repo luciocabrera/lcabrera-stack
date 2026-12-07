@@ -1,5 +1,17 @@
 # @lcabrera/ui
 
+## 0.16.0
+
+### Minor Changes
+
+- d558e7c: `TableGridRow<TData>` is exported from `./components/Table/Table.types`. It is the row a grouped grid renders: either a data row with no `tableGroup` field, or a `TableGroupRow` that carries none of the data row's fields. Checking `row.tableGroup === undefined` narrows it to the data arm. A grid that groups rows no longer has to declare the union itself.
+
+### Patch Changes
+
+- 2aff7bc: Types that only their own module's declarations use are no longer exported from that module. These are argument and option types, prop-value unions and return types. No entry point in `exports` named any of them, so nothing a consumer can import changes, and the public API surface is identical.
+- @lcabrera/api@0.6.1
+  - @lcabrera/utils@0.4.0
+
 ## 0.15.0
 
 ### Minor Changes
