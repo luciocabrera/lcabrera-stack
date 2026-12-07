@@ -123,6 +123,22 @@ const collectSkills = (repoRoot, dir) => {
  * @param {string} repoRoot
  * @param {{ kind: string, dir: string }} root
  */
+const linkFindings = (repoRoot, root) =>
+  fs
+    .readdirSync(path.join(repoRoot, root.dir), { withFileTypes: true })
+    .filter((entry) => entry.isSymbolicLink())
+    .map((entry) => entry.name)
+    .toSorted(byName)
+    .map((name) => ({
+      kind: root.kind,
+      label: `${root.dir}/${name}`,
+      message: `Symbolic link in ${root.dir}/${name}: an agent loads it, but it is not part of this repository and no check reads it. pnpm links a dependency's skills here once they are approved; deny them with pnpm approve '!<package>'`,
+    }));
+
+/**
+ * @param {string} repoRoot
+ * @param {{ kind: string, dir: string }} root
+ */
 const collectRoot = (repoRoot, root) => {
   if (!fs.existsSync(path.join(repoRoot, root.dir))) {
     return {
@@ -139,14 +155,20 @@ const collectRoot = (repoRoot, root) => {
     };
   }
 
-  return root.kind === 'skill'
-    ? collectSkills(repoRoot, root.dir)
-    : {
-        artifacts: collectFlatKind(repoRoot, root),
-        findings: [],
-        skippedDirectories: [],
-        unreadableNames: [],
-      };
+  const collected =
+    root.kind === 'skill'
+      ? collectSkills(repoRoot, root.dir)
+      : {
+          artifacts: collectFlatKind(repoRoot, root),
+          findings: [],
+          skippedDirectories: [],
+          unreadableNames: [],
+        };
+
+  return {
+    ...collected,
+    findings: [...collected.findings, ...linkFindings(repoRoot, root)],
+  };
 };
 
 const DEFAULT_ROOTS = ['skill', 'rule', 'subagent'].map((kind) => ({
