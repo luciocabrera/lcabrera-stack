@@ -103,10 +103,10 @@ describe('the subscription review does not use an API key', () => {
     expect(step).toContain('id: subscription');
     expect(step).toContain('set -euo pipefail');
     expect(step).toContain(
-      'head -n 1 "${log_dir}/cli.log" | grep -q \'^Not signed in\\.\'',
+      `head -n 1 "\${log_dir}/cli.log" | grep -q '^Not signed in\\.'`,
     );
-    expect(step).toContain('--deny "Read(${log_dir}/**)"');
-    expect(step).toContain('--deny "Edit(${log_dir}/**)"');
+    expect(step).toContain(`--deny "Read(\${log_dir}/**)"`);
+    expect(step).toContain(`--deny "Edit(\${log_dir}/**)"`);
     expect(stepBlock(source, SUBMIT_STEP)).toContain(
       "if: steps.subscription.outputs.signed_in == 'true'",
     );
@@ -248,7 +248,7 @@ describe('runs are bounded', () => {
   it('cancels a superseded run without cancelling the catalog review', () => {
     const source = yaml();
     expect(source).toContain(
-      'group: grok-pr-review-${{ github.event.pull_request.number }}',
+      `group: grok-pr-review-\${{ github.event.pull_request.number }}`,
     );
     expect(source).toContain('cancel-in-progress: true');
     expect(source).not.toContain('group: grok-review-');
