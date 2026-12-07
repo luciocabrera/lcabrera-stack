@@ -10,21 +10,16 @@
  * Governed by .claude/rules/scripts.md.
  */
 import { spawnSync } from 'node:child_process';
-import {
-  chmodSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { parse } from 'yaml';
 
+import {
+  createFixtureRoots,
+  writeIn,
+} from '../../packages/repo-standards/scripts/repo-fixtures.mjs';
 import { readRepoFile, stepBlock, stepEnvValue } from './workflow-inspect.mjs';
 
 const WORKFLOW = '.github/workflows/grok-pr-review.yml';
@@ -123,59 +118,59 @@ describe('the subscription review does not use an API key', () => {
 const runScript = () =>
   parse(yaml()).jobs.review.steps.find((step) => step.name === RUN_STEP).run;
 
-const sandboxes = [];
+const roots = createFixtureRoots('grok-pr-review-step-');
 
 afterEach(() => {
-  for (const dir of sandboxes.splice(0)) {
-    rmSync(dir, { force: true, recursive: true });
-  }
+  roots.removeAll();
 });
 
-const runStep = ({ exitCode, output }) => {
-  const root = mkdtempSync(join(tmpdir(), 'grok-pr-review-step-'));
-  sandboxes.push(root);
-  const bin = join(root, 'bin');
+const STUB_GROK = `#!/usr/bin/env bash
+printf '%s' "$STUB_OUTPUT"
+exit "$STUB_EXIT"
+`;
+
+const STUB_TEE = `#!/usr/bin/env bash
+printf '%s\\n' "$1" >> "$TEE_RECORD"
+PATH="\${PATH#*:}" tee "$@"
+exit "$STUB_TEE_EXIT"
+`;
+
+const runStep = ({ exitCode, output, teeExit = 0 }) => {
+  const root = roots.make();
+  const write = writeIn(root);
   const workspace = join(root, 'workspace');
   const runnerTemp = join(root, 'runner-temp');
-  for (const dir of [
-    bin,
-    runnerTemp,
-    join(workspace, '.github', 'workflows'),
-  ]) {
-    mkdirSync(dir, { recursive: true });
-  }
-  writeFileSync(
-    join(workspace, '.github', 'workflows', 'grok-pr-review.prompt.md'),
-    'prompt\n',
-  );
-  writeFileSync(
-    join(bin, 'grok'),
-    `#!/usr/bin/env bash\nprintf '%s' "$STUB_OUTPUT"\nexit "$STUB_EXIT"\n`,
-  );
-  chmodSync(join(bin, 'grok'), 0o755);
-  const githubOutput = join(root, 'github-output');
-  writeFileSync(githubOutput, '');
+  mkdirSync(runnerTemp);
+  write('workspace/.github/workflows/grok-pr-review.prompt.md', 'prompt\n');
+  write('bin/grok', STUB_GROK);
+  write('bin/tee', STUB_TEE);
+  write('github-output', '');
+  write('tee-record', '');
+  chmodSync(join(root, 'bin', 'grok'), 0o755);
+  chmodSync(join(root, 'bin', 'tee'), 0o755);
   const result = spawnSync('bash', ['-c', runScript()], {
     cwd: workspace,
     encoding: 'utf8',
     env: {
       ...process.env,
-      GITHUB_OUTPUT: githubOutput,
+      GITHUB_OUTPUT: join(root, 'github-output'),
       GITHUB_WORKSPACE: workspace,
-      PATH: `${bin}:${process.env.PATH}`,
+      PATH: `${join(root, 'bin')}:${process.env.PATH}`,
       PR_NUMBER: '1',
       REPOSITORY: 'owner/repo',
       RUNNER_TEMP: runnerTemp,
       STUB_EXIT: String(exitCode),
       STUB_OUTPUT: output,
+      STUB_TEE_EXIT: String(teeExit),
+      TEE_RECORD: join(root, 'tee-record'),
     },
   });
   return {
-    leftInRunnerTemp: readdirSync(runnerTemp),
-    leftInWorkspace: readdirSync(workspace).filter(
-      (name) => !['.github', 'grok-subscription-prompt.md'].includes(name),
-    ),
-    output: readFileSync(githubOutput, 'utf8'),
+    logs: readFileSync(join(root, 'tee-record'), 'utf8')
+      .split('\n')
+      .filter(Boolean),
+    output: readFileSync(join(root, 'github-output'), 'utf8'),
+    runnerTemp,
     status: result.status,
   };
 };
@@ -211,10 +206,21 @@ describe('the model step, run against a stub CLI', () => {
     expect(run.output).toBe('signed_in=true\n');
   });
 
-  it('writes the log outside the checkout and removes it', () => {
+  it('writes the log under RUNNER_TEMP and removes it', () => {
     const run = runStep({ exitCode: 1, output: 'Not signed in.\n' });
-    expect(run.leftInWorkspace).toEqual([]);
-    expect(run.leftInRunnerTemp).toEqual([]);
+    expect(run.logs).toHaveLength(1);
+    expect(run.logs[0].startsWith(`${run.runnerTemp}/`)).toBe(true);
+    expect(existsSync(run.logs[0])).toBe(false);
+  });
+
+  it('fails without recording a sign-out when tee cannot write the log', () => {
+    const run = runStep({
+      exitCode: 0,
+      output: 'Not signed in.\n',
+      teeExit: 1,
+    });
+    expect(run.status).toBe(1);
+    expect(run.output).toBe('');
   });
 });
 

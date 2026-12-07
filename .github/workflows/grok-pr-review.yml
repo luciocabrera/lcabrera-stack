@@ -168,7 +168,8 @@ jobs:
       # phrase. Re-check that line when GROK_VERSION moves.
       # The log is written to a fresh directory under RUNNER_TEMP, outside
       # the model's --cwd, and Read/Edit are denied on it, so the model
-      # cannot rewrite the line this step decides on.
+      # cannot rewrite the line this step decides on. The status read is
+      # grok's own, from PIPESTATUS; a tee failure fails the step.
       - name: Run the Grok subscription review
         id: subscription
         env:
@@ -208,8 +209,13 @@ jobs:
             --max-turns 60 \
             --cwd "$GITHUB_WORKSPACE" \
             --no-alt-screen 2>&1 | tee "${log_dir}/cli.log"
-          status=$?
+          statuses=("${PIPESTATUS[@]}")
           set -e
+          status=${statuses[0]}
+          if [ "${statuses[1]}" -ne 0 ]; then
+            echo "::error::tee could not write the CLI log (exit ${statuses[1]}), so the sign-in check has nothing to read."
+            exit "${statuses[1]}"
+          fi
           if [ "$status" -ne 0 ] && head -n 1 "${log_dir}/cli.log" | grep -q '^Not signed in\.'; then
             echo 'signed_in=false' >> "$GITHUB_OUTPUT"
             echo '::notice::The Grok session is not signed in, so this check does not fail. No review is posted.'
