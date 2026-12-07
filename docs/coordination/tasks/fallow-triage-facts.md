@@ -2,7 +2,7 @@
 id: fallow-triage-facts
 title: docs(skills): teach fallow-code-checker what fallow resolves and what hides a finding
 owner: agent:claude
-status: active
+status: review
 branch: docs/1694-fallow-triage-facts
 area:
   - .github/skills/fallow-code-checker/**
