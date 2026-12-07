@@ -27,8 +27,12 @@ export const scriptInvocationsIn = (text) => [
   ),
 ];
 
-export const readFallowEntries = (text) =>
-  JSON.parse(stripJsoncComments(text)).entry;
+export const readFallowEntries = (text) => {
+  const { entry = [], supportEntry = [] } = JSON.parse(
+    stripJsoncComments(text),
+  );
+  return [...entry, ...supportEntry];
+};
 
 export const isExactPath = (entry) => !GLOB_CHARACTER.test(entry);
 

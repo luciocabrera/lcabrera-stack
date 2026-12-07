@@ -191,6 +191,18 @@ const PLACES = {
 
 const placeOf = (kind) => PLACES[kind] ?? 'a shipped workspace file';
 
+const FLOOR_LEAD =
+  'A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:';
+
+const RELEASE_AGE_NOTE =
+  "Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.";
+
+const floorLines = (raised) =>
+  raised.map(
+    ({ from, kind, name, to }) =>
+      `- \`${name}\` \`${to}\` (was \`${from}\`) in ${placeOf(kind)}`,
+  );
+
 /**
  * @param {{ packageName: string, raised: readonly { from: string, kind: string,
  *           name: string, to: string }[] }} args
@@ -202,13 +214,48 @@ export const floorChangeset = ({ packageName, raised }) =>
     `'${packageName}': patch`,
     '---',
     '',
-    'A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:',
+    FLOOR_LEAD,
     '',
-    ...raised.map(
-      ({ from, kind, name, to }) =>
-        `- \`${name}\` \`${to}\` (was \`${from}\`) in ${placeOf(kind)}`,
-    ),
+    ...floorLines(raised),
     '',
-    "Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.",
+    RELEASE_AGE_NOTE,
     '',
   ].join('\n');
+
+const lastFilledIndex = (lines) =>
+  lines.findLastIndex((line) => line.trim() !== '');
+
+/**
+ * @param {{ changelog: string, raised: readonly { from: string, kind: string,
+ *           name: string, to: string }[], version: string }} args
+ * @returns {string}
+ */
+export const withFloorsInChangelog = ({ changelog, raised, version }) => {
+  const lines = changelog.split('\n');
+  const start = lines.indexOf(`## ${version}`);
+  if (start === -1) {
+    throw new Error(
+      `the changelog has no \`## ${version}\` section to name the raised floors in`,
+    );
+  }
+  const following = lines.findIndex(
+    (line, index) => index > start && line.startsWith('## '),
+  );
+  const end = following === -1 ? lines.length : following;
+  const section = lines.slice(start, end);
+  const entry = [
+    '',
+    `- ${FLOOR_LEAD}`,
+    '',
+    ...floorLines(raised).map((line) => `  ${line}`),
+    '',
+    `  ${RELEASE_AGE_NOTE}`,
+    '',
+  ];
+  return [
+    ...lines.slice(0, start),
+    ...section.slice(0, lastFilledIndex(section) + 1),
+    ...entry,
+    ...lines.slice(end),
+  ].join('\n');
+};

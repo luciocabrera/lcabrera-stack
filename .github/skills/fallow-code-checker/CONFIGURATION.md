@@ -13,8 +13,10 @@ Scope any command's output with `-w`, e.g.
 **Entry policy.** Fallow derives most entry points itself: every file a
 `package.json` `scripts` block runs with `node` or `bash`, and every package's
 `bin`. `vp run fallow:full list --entry-points` prints the resolved roster
-(no `--` before `list`; fallow rejects it as an argument). `entry` in
-`.fallowrc.json` names only what fallow cannot see:
+(no `--` before `list`; fallow rejects it as an argument). `.fallowrc.json`
+names only what fallow cannot see, split by whether the file runs in
+production. `entry` holds the ones that do: the static docs pages. Everything
+else is tooling and goes in `supportEntry`:
 
 - a script that a workflow, a Claude hook (`.claude/settings.json`) or a shell
   script under `scripts/` runs with `node`, one line per file;
@@ -23,6 +25,12 @@ Scope any command's output with `-w`, e.g.
   `packages/utils/src` and not the `.test.mjs` planted beside it;
 - the Vite config fragments in `config/` directories and the Lighthouse config,
   which a tool reads rather than imports.
+
+The two keys read the same in a default run. The difference is
+`dev-dependency-in-production`: fallow treats an `entry` file as production
+code, so a root devDependency that a tooling script imports was reported as
+one that production needs. Put a new tooling file in `entry` and that warning
+comes back.
 
 Never a glob over a source tree. An entry file's exports are all marked used,
 so `scripts/**/*.mjs` made every unused export under `scripts/` invisible and
@@ -33,8 +41,8 @@ changed is that the library modules beside them are read like any other code.
 `scripts/lib/fallow-entries.test.mjs` keeps the hand-listed part honest from
 disk. Every `node scripts/...` invocation in a workflow, the Claude hooks or a
 root shell script must be a root `package.json` script (fallow sees it) or an
-exact `entry`; every exact `entry` under `scripts/` must exist and be invoked
-that way; every pattern must name test files or config fragments. Fallow does
+exact `entry` or `supportEntry`; every exact one under `scripts/` must exist and
+be invoked that way; every pattern must name test files or config fragments. Fallow does
 not warn about an entry that matches nothing (probed with a path that does not
 exist), so that test is the only thing that catches a stale line.
 
@@ -226,8 +234,14 @@ says nothing about tests, so the exclusion was found by probe, not by
 reading: an identical block in two `*.test.mjs` files reports no clone group
 with the default and one with the switch off, while the clean tree reports the
 same source-file groups either way. `.fallowrc.json` sets the switch off and
-restates the documented globs under `duplicates.ignore`, so what is excluded
-is written where it can be read. An earlier version of this section
+writes the output globs it still needs under `duplicates.ignore`, so what is
+excluded can be read there. Those are `**/out/**` and `**/storybook-static/**`
+only. The dot-directory globs in the documented list (`**/.next/**`,
+`**/.vite/**` and the rest) are left out, because source discovery skips a
+dot-directory anyway: a copy of a source file planted in a `.next` directory
+reports no clone group, and the same copy in an `out` directory reports one
+(the pull request for #1690). fallow notes the two kept globs as unmatched
+until something writes those directories. An earlier version of this section
 said no key included test files; the fail→pass pair in the pull request for
 #1095 is what corrected it.
 

@@ -5,7 +5,12 @@
  */
 import { describe, expect, it } from 'vite-plus/test';
 
-import { withRaisedFloors, raisedRange } from './shipped-floors.mjs';
+import {
+  floorChangeset,
+  raisedRange,
+  withFloorsInChangelog,
+  withRaisedFloors,
+} from './shipped-floors.mjs';
 import {
   catalogRanges,
   constantRanges,
@@ -253,5 +258,103 @@ describe('withRaisedFloors', () => {
         versions: VERSIONS,
       }),
     ).toThrow('holds 0 literal entries for `@lcabrera/vite-config`');
+  });
+});
+
+describe('withFloorsInChangelog', () => {
+  const RAISED = [
+    {
+      from: '>=0.8.1 <1.0.0',
+      kind: 'manifest',
+      name: '@lcabrera/ui',
+      to: '>=0.9.0 <1.0.0',
+    },
+  ];
+  const NOTE_LINES = floorChangeset({ packageName: 'x', raised: RAISED })
+    .split('\n')
+    .filter((line) => line !== '');
+  const [, , , LEAD, FLOOR, AGE] = NOTE_LINES;
+  const ENTRY = ['', `- ${LEAD}`, '', `  ${FLOOR}`, '', `  ${AGE}`, ''];
+  const CHANGELOG = [
+    '# @lcabrera/devkit',
+    '',
+    '## 0.7.0',
+    '',
+    '### Minor Changes',
+    '',
+    '- abc1234: A change.',
+    '',
+    '',
+    '## 0.6.0',
+    '',
+    '### Patch Changes',
+    '',
+    '- def5678: An older change.',
+    '',
+  ].join('\n');
+
+  it('appends the floors to a section another one follows, dropping its trailing blank lines', () => {
+    expect(
+      withFloorsInChangelog({
+        changelog: CHANGELOG,
+        raised: RAISED,
+        version: '0.7.0',
+      }),
+    ).toBe(
+      [
+        '# @lcabrera/devkit',
+        '',
+        '## 0.7.0',
+        '',
+        '### Minor Changes',
+        '',
+        '- abc1234: A change.',
+        ...ENTRY,
+        '## 0.6.0',
+        '',
+        '### Patch Changes',
+        '',
+        '- def5678: An older change.',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('appends the floors to the last section, past a heading that comes before it', () => {
+    expect(
+      withFloorsInChangelog({
+        changelog: CHANGELOG,
+        raised: RAISED,
+        version: '0.6.0',
+      }),
+    ).toBe(
+      [
+        '# @lcabrera/devkit',
+        '',
+        '## 0.7.0',
+        '',
+        '### Minor Changes',
+        '',
+        '- abc1234: A change.',
+        '',
+        '',
+        '## 0.6.0',
+        '',
+        '### Patch Changes',
+        '',
+        '- def5678: An older change.',
+        ...ENTRY,
+      ].join('\n'),
+    );
+  });
+
+  it('refuses a version the changelog has no section for', () => {
+    expect(() =>
+      withFloorsInChangelog({
+        changelog: CHANGELOG,
+        raised: RAISED,
+        version: '0.8.0',
+      }),
+    ).toThrow('no `## 0.8.0` section');
   });
 });
