@@ -45,8 +45,9 @@ A clean result is evidence only when nothing below applies.
   `.ts` files, so a tagged export that nothing imports passes dead-code
   silently. `--trace` reports the tag in `kept_by_tag`. A line comment such as
   `// @internal` does not count.
-- **An entry file.** Every export of an entry file counts as used; see the
-  entry policy in [CONFIGURATION.md](CONFIGURATION.md#configuration).
+- **An entry file.** Every export of a file that `entry` or `supportEntry`
+  matches counts as used in a default run; see the entry policy in
+  [CONFIGURATION.md](CONFIGURATION.md#configuration).
 - **`-w`.** It filters the findings reported, not the graph analysed.
 - **The configuration.** `ignoreExports`, `ignorePatterns` and
   `ignoreDependencies` in `.fallowrc.json` drop exports, files and dependencies
@@ -67,7 +68,7 @@ Fallow's documentation offers these. A scan applies none of them.
   baselines are tracked for that reason, and the public packages never take
   one.
 - A new `ignoreExports`, `ignorePatterns`, `ignoreDependencies`, `entry`,
-  `dynamicallyLoaded`, `publicPackages` or `keepExportTags` value, or a rule
+  `supportEntry`, `dynamicallyLoaded`, `publicPackages` or `keepExportTags` value, or a rule
   turned `off` in `overrides`, changes what fallow reports across the whole
   repository. A report can propose one, with the trace that motivates it;
   the change itself follows the entry policy in
