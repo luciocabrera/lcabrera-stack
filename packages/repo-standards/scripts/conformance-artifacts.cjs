@@ -147,18 +147,28 @@ const linkedPaths = (directory, label) =>
  * @param {string} repoRoot
  * @param {{ kind: string, dir: string }} root
  */
+/**
+ * @param {string} kind
+ * @param {string} label
+ */
+const linkFinding = (kind, label) => ({
+  kind,
+  label,
+  message: `Symbolic link in ${label}: an agent loads what it points to, which is not part of this repository and can change without a commit here. ${
+    kind === 'skill'
+      ? "pnpm links a dependency's skills here once they are approved; deny them with pnpm approve '!<package>', or commit the file itself."
+      : 'Commit the file itself, or remove the link.'
+  }`,
+});
+
+/**
+ * @param {string} repoRoot
+ * @param {{ kind: string, dir: string }} root
+ */
 const linkFindings = (repoRoot, root) =>
   linkedPaths(path.join(repoRoot, root.dir), root.dir)
     .toSorted(byName)
-    .map((label) => ({
-      kind: root.kind,
-      label,
-      message: `Symbolic link in ${label}: an agent loads what it points to, which is not part of this repository and can change without a commit here. ${
-        root.kind === 'skill'
-          ? "pnpm links a dependency's skills here once they are approved; deny them with pnpm approve '!<package>', or commit the file itself."
-          : 'Commit the file itself, or remove the link.'
-      }`,
-    }));
+    .map((label) => linkFinding(root.kind, label));
 
 /**
  * @param {string} repoRoot
@@ -203,21 +213,37 @@ const DEFAULT_ROOTS = ['skill', 'rule', 'subagent'].map((kind) => ({
 
 /**
  * @param {string} repoRoot
- * @param {readonly { kind: string, dir: string }[]} roots
+ * @param {{ kind: string, dir: string }} root
  */
-const linkOnlyFindings = (repoRoot, roots) => {
-  const scanned = new Set(
-    roots
-      .map((root) => path.join(repoRoot, root.dir))
-      .filter((dir) => fs.existsSync(dir))
-      .map((dir) => fs.realpathSync(dir)),
-  );
-
-  return ['.claude/skills', '.agents/skills']
-    .filter((dir) => fs.existsSync(path.join(repoRoot, dir)))
-    .filter((dir) => !scanned.has(fs.realpathSync(path.join(repoRoot, dir))))
-    .flatMap((dir) => linkFindings(repoRoot, { dir, kind: 'skill' }));
+const placeRoot = (repoRoot, root) => {
+  const full = path.join(repoRoot, root.dir);
+  if (!fs.existsSync(full)) {
+    return { exists: false, linked: false, real: full, root };
+  }
+  const real = fs.realpathSync(full);
+  return {
+    exists: true,
+    linked: real !== path.join(fs.realpathSync(repoRoot), root.dir),
+    real,
+    root,
+  };
 };
+
+const EMPTY = {
+  artifacts: [],
+  findings: [],
+  skippedDirectories: [],
+  unreadableNames: [],
+};
+
+/**
+ * @param {ReturnType<typeof placeRoot>} placed
+ * @param {ReadonlySet<string>} direct
+ */
+const linkedRootFindings = (placed, direct) =>
+  direct.has(placed.real)
+    ? []
+    : [linkFinding(placed.root.kind, placed.root.dir)];
 
 /**
  * @param {{
@@ -226,14 +252,33 @@ const linkOnlyFindings = (repoRoot, roots) => {
  * }} args
  */
 const collectArtifacts = ({ additionalRoots = [], repoRoot }) => {
-  const roots = [...DEFAULT_ROOTS, ...additionalRoots];
-  const collected = roots.map((root) => collectRoot(repoRoot, root));
+  const placed = [...DEFAULT_ROOTS, ...additionalRoots].map((root) =>
+    placeRoot(repoRoot, root),
+  );
+  const direct = new Set(
+    placed
+      .filter((entry) => entry.exists && !entry.linked)
+      .map((entry) => entry.real),
+  );
+  const collected = placed.map((entry) =>
+    entry.linked
+      ? { ...EMPTY, findings: linkedRootFindings(entry, direct) }
+      : collectRoot(repoRoot, entry.root),
+  );
+  const pnpmFindings = ['.claude/skills', '.agents/skills']
+    .map((dir) => placeRoot(repoRoot, { dir, kind: 'skill' }))
+    .filter((entry) => entry.exists && !direct.has(entry.real))
+    .flatMap((entry) =>
+      entry.linked
+        ? linkedRootFindings(entry, direct)
+        : linkFindings(repoRoot, entry.root),
+    );
 
   return {
     artifacts: collected.flatMap((entry) => entry.artifacts),
     findings: [
       ...collected.flatMap((entry) => entry.findings),
-      ...linkOnlyFindings(repoRoot, roots),
+      ...pnpmFindings,
     ],
     skippedDirectories: collected.flatMap((entry) => entry.skippedDirectories),
     unreadableNames: collected.flatMap((entry) => entry.unreadableNames),

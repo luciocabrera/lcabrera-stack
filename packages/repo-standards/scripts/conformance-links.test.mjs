@@ -1,4 +1,4 @@
-import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
@@ -8,8 +8,8 @@ import { RULE, SKILL, withConformanceRepo } from './conformance-fixtures.mjs';
 const require = createRequire(import.meta.url);
 const { checkConformance } = require('./conformance-check.cjs');
 
-const messagesAfter = (plant) =>
-  withConformanceRepo({}, (repoRoot) => {
+const messagesAfter = (plant, files = {}) =>
+  withConformanceRepo(files, (repoRoot) => {
     plant(repoRoot);
     return checkConformance({ repoRoot }).findings.map(
       (found) => found.message,
@@ -143,6 +143,115 @@ describe('conformance — artifacts linked in from outside the repository', () =
 
     expect(messages).toEqual([
       expect.stringContaining('Symbolic link in .github/skills/linked:'),
+    ]);
+  });
+
+  it('names .claude/skills when it links into a dependency', () => {
+    const messages = messagesAfter((repoRoot) => {
+      outside(repoRoot, 'dep/skills/linked/SKILL.md', SKILL);
+      symlinkSync(
+        join(repoRoot, 'node_modules/dep/skills'),
+        join(repoRoot, '.claude/skills'),
+      );
+    });
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch('Symbolic link in .claude/skills:');
+    expect(messages[0]).toContain("pnpm approve '!<package>'");
+  });
+
+  it('names a skill folder reached through a linked parent', () => {
+    const messages = messagesAfter((repoRoot) => {
+      outside(repoRoot, 'dep/agents/skills/linked/SKILL.md', SKILL);
+      symlinkSync(
+        join(repoRoot, 'node_modules/dep/agents'),
+        join(repoRoot, '.agents'),
+      );
+    });
+
+    expect(messages).toEqual([
+      expect.stringContaining('Symbolic link in .agents/skills:'),
+    ]);
+  });
+
+  it('names a linked root and reads nothing through it', () => {
+    const messages = messagesAfter((repoRoot) => {
+      outside(repoRoot, 'dep/rules/broken.md', '# no frontmatter\n');
+      rmSync(join(repoRoot, '.claude/rules'), { recursive: true });
+      symlinkSync(
+        join(repoRoot, 'node_modules/dep/rules'),
+        join(repoRoot, '.claude/rules'),
+      );
+    });
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch('Symbolic link in .claude/rules:');
+    expect(messages[0]).toContain(
+      'Commit the file itself, or remove the link.',
+    );
+  });
+
+  it('names a linked skill root and reads no skill through it', () => {
+    const messages = messagesAfter((repoRoot) => {
+      outside(repoRoot, 'dep/skills/bad/SKILL.md', '# no frontmatter\n');
+      rmSync(join(repoRoot, '.github/skills'), { recursive: true });
+      symlinkSync(
+        join(repoRoot, 'node_modules/dep/skills'),
+        join(repoRoot, '.github/skills'),
+      );
+    });
+
+    expect(messages).toEqual([
+      expect.stringContaining('Symbolic link in .github/skills:'),
+    ]);
+  });
+
+  it('accepts a root that links to a root the repository adds', () => {
+    const messages = messagesAfter(
+      (repoRoot) => {
+        rmSync(join(repoRoot, '.github/skills'), { recursive: true });
+        symlinkSync(
+          join(repoRoot, 'shipped/skills'),
+          join(repoRoot, '.github/skills'),
+        );
+      },
+      {
+        'devkit.config.json': JSON.stringify({
+          gates: {
+            harness: {
+              additionalRoots: [{ dir: 'shipped/skills', kind: 'skill' }],
+            },
+          },
+        }),
+        'shipped/skills/demo/SKILL.md': SKILL,
+      },
+    );
+
+    expect(messages).toEqual([]);
+  });
+
+  it('reports a link once when the repository adds .claude/skills itself', () => {
+    const messages = messagesAfter(
+      (repoRoot) => {
+        symlinkSync(
+          join(repoRoot, 'node_modules/missing'),
+          join(repoRoot, '.claude/skills/linked'),
+        );
+      },
+      {
+        '.claude/skills/demo/SKILL.md': SKILL,
+        'devkit.config.json': JSON.stringify({
+          gates: {
+            harness: {
+              additionalRoots: [{ dir: '.claude/skills', kind: 'skill' }],
+            },
+          },
+        }),
+      },
+    );
+
+    expect(messages).toEqual([
+      expect.stringContaining('Symbolic link in .claude/skills/linked:'),
     ]);
   });
 

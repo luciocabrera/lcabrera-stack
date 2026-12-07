@@ -61,7 +61,9 @@ adapted.
 
 The conformance scan in `@lcabrera/repo-standards` reports every symbolic link
 under a skill, rule or subagent root, at any depth, and does not follow a linked
-directory. An agent loads what such a link points to, which is not part of
+directory. A root is checked the same way: one whose real path differs from its
+place in the repository, because the folder or a parent is a link, is reported
+and nothing is read through it, unless it resolves to a root scanned directly. An agent loads what such a link points to, which is not part of
 the repository and can change without a commit here. No other check reads
 through a link: a linked skill directory, a linked `SKILL.md` and a linked rule
 or subagent file are all left out of the frontmatter, reference and trigger
