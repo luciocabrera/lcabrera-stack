@@ -2,7 +2,7 @@
 id: deps-refresh-1681
 title: 'build(deps): refresh the catalog and take Vite+ 1.9'
 owner: agent:claude
-status: active
+status: review
 branch: build/1681-deps-refresh
 area:
   - pnpm-workspace.yaml
@@ -15,7 +15,7 @@ area:
   - .changeset/raise-the-vite-config-peers-to-vite-plus-1-9.md
   - .changeset/devkit-node-26-14-pnpm-12-26-vite-plus-1-9.md
 started: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-07
 plan: (none)
 pr: '#1682'
 issue: #1681
