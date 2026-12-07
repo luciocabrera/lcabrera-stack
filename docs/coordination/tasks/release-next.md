@@ -2,7 +2,7 @@
 id: release-next
 title: chore(release): version the queued changesets
 owner: agent:claude
-status: active
+status: review
 branch: chore/1686-release-next
 area:
   - .changeset/**
@@ -13,16 +13,16 @@ area:
 started: 2026-12-07
 updated: 2026-12-07
 plan: (none)
-pr: (none)
+pr: '#1687'
 issue: #1686
 ---
 
 ## What
 
-chore(release): version the queued changesets
+`vp run release:version` over the four queued changesets: `@lcabrera/devkit`, `@lcabrera/ui`, `@lcabrera/vite-config` and `create-lcabrera-stack` publish on merge.
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
-- Next:
+- Next: after merge, confirm each new version is on npm and tagged
