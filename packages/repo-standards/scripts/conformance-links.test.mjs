@@ -255,6 +255,24 @@ describe('conformance — artifacts linked in from outside the repository', () =
     ]);
   });
 
+  it.each(['.claude/skills', '.agents/skills', '.claude/rules'])(
+    'names %s when it links to nothing',
+    (dir) => {
+      const messages = messagesAfter((repoRoot) => {
+        rmSync(join(repoRoot, dir), { force: true, recursive: true });
+        mkdirSync(join(repoRoot, dir, '..'), { recursive: true });
+        symlinkSync(
+          join(repoRoot, 'node_modules/missing'),
+          join(repoRoot, dir),
+        );
+      });
+
+      expect(messages).toEqual([
+        expect.stringContaining(`Symbolic link in ${dir}:`),
+      ]);
+    },
+  );
+
   it('reports a linked directory once without reading inside it', () => {
     const messages = messagesAfter((repoRoot) => {
       outside(repoRoot, 'dep/skills/deep/inner/SKILL.md', SKILL);

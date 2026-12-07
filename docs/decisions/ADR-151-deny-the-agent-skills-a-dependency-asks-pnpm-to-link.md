@@ -70,8 +70,8 @@ or subagent file are all left out of the frontmatter, reference and trigger
 checks, so a link that points at a directory cannot crash the scan before it is
 reported.
 
-pnpm also links into `.claude/skills` and `.agents/skills`. When either exists
-and does not resolve to a root already scanned, the scan reports the links
+pnpm also links into `.claude/skills` and `.agents/skills`. When either exists,
+or is a link that leads nowhere, and does not resolve to a root already scanned, the scan reports the links
 under it too, and checks nothing else there. In this repository `.claude/skills`
 is a link to `.github/skills`, so it is not scanned twice. The layout devkit
 creates has no such link, so an approval there makes `.claude/skills` a real

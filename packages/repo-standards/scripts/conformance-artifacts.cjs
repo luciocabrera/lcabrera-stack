@@ -144,10 +144,6 @@ const linkedPaths = (directory, label) =>
   });
 
 /**
- * @param {string} repoRoot
- * @param {{ kind: string, dir: string }} root
- */
-/**
  * @param {string} kind
  * @param {string} label
  */
@@ -218,7 +214,14 @@ const DEFAULT_ROOTS = ['skill', 'rule', 'subagent'].map((kind) => ({
 const placeRoot = (repoRoot, root) => {
   const full = path.join(repoRoot, root.dir);
   if (!fs.existsSync(full)) {
-    return { exists: false, linked: false, real: full, root };
+    return {
+      exists: false,
+      linked: Boolean(
+        fs.lstatSync(full, { throwIfNoEntry: false })?.isSymbolicLink(),
+      ),
+      real: full,
+      root,
+    };
   }
   const real = fs.realpathSync(full);
   return {
@@ -267,7 +270,9 @@ const collectArtifacts = ({ additionalRoots = [], repoRoot }) => {
   );
   const pnpmFindings = ['.claude/skills', '.agents/skills']
     .map((dir) => placeRoot(repoRoot, { dir, kind: 'skill' }))
-    .filter((entry) => entry.exists && !direct.has(entry.real))
+    .filter(
+      (entry) => (entry.exists || entry.linked) && !direct.has(entry.real),
+    )
     .flatMap((entry) =>
       entry.linked
         ? linkedRootFindings(entry, direct)
