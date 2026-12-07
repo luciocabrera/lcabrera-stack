@@ -9,7 +9,21 @@
  *
  * Governed by .claude/rules/scripts.md.
  */
-import { describe, expect, it } from 'vite-plus/test';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { parse } from 'yaml';
 
 import { readRepoFile, stepBlock, stepEnvValue } from './workflow-inspect.mjs';
 
@@ -89,10 +103,10 @@ describe('the subscription review does not use an API key', () => {
     expect(step).toContain('id: subscription');
     expect(step).toContain('set -euo pipefail');
     expect(step).toContain(
-      "head -n 1 grok-subscription-cli.log | grep -q '^Not signed in\\.'",
+      'head -n 1 "${log_dir}/cli.log" | grep -q \'^Not signed in\\.\'',
     );
-    expect(step).toContain('signed_in=false');
-    expect(step).toContain('signed_in=true');
+    expect(step).toContain('--deny "Read(${log_dir}/**)"');
+    expect(step).toContain('--deny "Edit(${log_dir}/**)"');
     expect(stepBlock(source, SUBMIT_STEP)).toContain(
       "if: steps.subscription.outputs.signed_in == 'true'",
     );
@@ -103,6 +117,104 @@ describe('the subscription review does not use an API key', () => {
     expect(step).toBeDefined();
     expect(step).toContain('scripts/submit-pr-review.mjs');
     expect(stepEnvValue(step, 'GH_TOKEN')).toBe(expr('secrets.GITHUB_TOKEN'));
+  });
+});
+
+const runScript = () =>
+  parse(yaml()).jobs.review.steps.find((step) => step.name === RUN_STEP).run;
+
+const sandboxes = [];
+
+afterEach(() => {
+  for (const dir of sandboxes.splice(0)) {
+    rmSync(dir, { force: true, recursive: true });
+  }
+});
+
+const runStep = ({ exitCode, output }) => {
+  const root = mkdtempSync(join(tmpdir(), 'grok-pr-review-step-'));
+  sandboxes.push(root);
+  const bin = join(root, 'bin');
+  const workspace = join(root, 'workspace');
+  const runnerTemp = join(root, 'runner-temp');
+  for (const dir of [
+    bin,
+    runnerTemp,
+    join(workspace, '.github', 'workflows'),
+  ]) {
+    mkdirSync(dir, { recursive: true });
+  }
+  writeFileSync(
+    join(workspace, '.github', 'workflows', 'grok-pr-review.prompt.md'),
+    'prompt\n',
+  );
+  writeFileSync(
+    join(bin, 'grok'),
+    `#!/usr/bin/env bash\nprintf '%s' "$STUB_OUTPUT"\nexit "$STUB_EXIT"\n`,
+  );
+  chmodSync(join(bin, 'grok'), 0o755);
+  const githubOutput = join(root, 'github-output');
+  writeFileSync(githubOutput, '');
+  const result = spawnSync('bash', ['-c', runScript()], {
+    cwd: workspace,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      GITHUB_OUTPUT: githubOutput,
+      GITHUB_WORKSPACE: workspace,
+      PATH: `${bin}:${process.env.PATH}`,
+      PR_NUMBER: '1',
+      REPOSITORY: 'owner/repo',
+      RUNNER_TEMP: runnerTemp,
+      STUB_EXIT: String(exitCode),
+      STUB_OUTPUT: output,
+    },
+  });
+  return {
+    leftInRunnerTemp: readdirSync(runnerTemp),
+    leftInWorkspace: readdirSync(workspace).filter(
+      (name) => !['.github', 'grok-subscription-prompt.md'].includes(name),
+    ),
+    output: readFileSync(githubOutput, 'utf8'),
+    status: result.status,
+  };
+};
+
+describe('the model step, run against a stub CLI', () => {
+  it('passes and records signed_in=false when the first line is the sign-in error', () => {
+    const run = runStep({
+      exitCode: 1,
+      output: 'Not signed in. To authenticate without a browser, run:\n',
+    });
+    expect(run.status).toBe(0);
+    expect(run.output).toBe('signed_in=false\n');
+  });
+
+  it('keeps a non-zero status when the phrase is on a later line', () => {
+    const run = runStep({
+      exitCode: 1,
+      output: 'Reviewing the diff\nNot signed in. quoted from the diff\n',
+    });
+    expect(run.status).toBe(1);
+    expect(run.output).toBe('signed_in=true\n');
+  });
+
+  it('propagates any other failure status', () => {
+    const run = runStep({ exitCode: 3, output: 'Error: quota exceeded\n' });
+    expect(run.status).toBe(3);
+    expect(run.output).toBe('signed_in=true\n');
+  });
+
+  it('passes and records signed_in=true when the CLI succeeds', () => {
+    const run = runStep({ exitCode: 0, output: 'Not signed in.\n' });
+    expect(run.status).toBe(0);
+    expect(run.output).toBe('signed_in=true\n');
+  });
+
+  it('writes the log outside the checkout and removes it', () => {
+    const run = runStep({ exitCode: 1, output: 'Not signed in.\n' });
+    expect(run.leftInWorkspace).toEqual([]);
+    expect(run.leftInRunnerTemp).toEqual([]);
   });
 });
 

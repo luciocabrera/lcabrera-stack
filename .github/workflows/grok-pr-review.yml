@@ -19,8 +19,9 @@ name: Grok PR Review
 #   gh secret set GROK_AUTH_JSON < ~/.grok/auth.json
 #
 # Do not commit the file and do not echo it in a log. It is a live login.
-# A run whose session has expired passes without posting a review. Do not add XAI_API_KEY here: the CLI falls back to an API key
-# only when no session is active, and this job must not take that path.
+# A run whose session has expired passes without posting a review.
+# Do not add XAI_API_KEY here: the CLI falls back to an API key only
+# when no session is active, and this job must not take that path.
 #
 # The CLI is pinned by version and SHA-256 of the linux-x86_64 binary.
 # The install script's latest pointer is not used. ADR-116 rejected a
@@ -165,6 +166,9 @@ jobs:
       # red and no review is posted. Only the first line is matched: later
       # lines carry the model's turns over the diff, which can quote the
       # phrase. Re-check that line when GROK_VERSION moves.
+      # The log is written to a fresh directory under RUNNER_TEMP, outside
+      # the model's --cwd, and Read/Edit are denied on it, so the model
+      # cannot rewrite the line this step decides on.
       - name: Run the Grok subscription review
         id: subscription
         env:
@@ -183,6 +187,9 @@ jobs:
             cat .github/workflows/grok-pr-review.prompt.md
           } > grok-subscription-prompt.md
 
+          log_dir=$(mktemp -d "${RUNNER_TEMP}/grok-subscription-cli.XXXXXX")
+          trap 'rm -rf "$log_dir"' EXIT
+
           set +e
           grok --prompt-file grok-subscription-prompt.md \
             --model grok-4.7 \
@@ -193,15 +200,17 @@ jobs:
             --deny 'Edit(~/.grok/**)' \
             --deny 'Edit(**/scripts/**)' \
             --deny 'Edit(**/packages/**)' \
+            --deny "Read(${log_dir}/**)" \
+            --deny "Edit(${log_dir}/**)" \
             --no-subagents \
             --disable-web-search \
             --tools 'read_file,grep,list_dir,search_replace' \
             --max-turns 60 \
             --cwd "$GITHUB_WORKSPACE" \
-            --no-alt-screen 2>&1 | tee grok-subscription-cli.log
+            --no-alt-screen 2>&1 | tee "${log_dir}/cli.log"
           status=$?
           set -e
-          if [ "$status" -ne 0 ] && head -n 1 grok-subscription-cli.log | grep -q '^Not signed in\.'; then
+          if [ "$status" -ne 0 ] && head -n 1 "${log_dir}/cli.log" | grep -q '^Not signed in\.'; then
             echo 'signed_in=false' >> "$GITHUB_OUTPUT"
             echo '::notice::The Grok session is not signed in, so this check does not fail. No review is posted.'
             exit 0

@@ -11,7 +11,7 @@ area:
 started: 2026-12-07
 updated: 2026-12-07
 plan: (none)
-pr: (none)
+pr: "#1689"
 issue: #1688
 ---
 
@@ -21,6 +21,6 @@ ci(grok): skip the subscription review when the CLI is not signed in
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: review comments addressed, awaiting merge
 - Blockers: none
-- Next:
+- Next: merge, then delete this file
