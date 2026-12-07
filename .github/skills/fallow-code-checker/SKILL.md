@@ -84,10 +84,14 @@ Also capture one verbatim human summary line (including timing when present), fo
 
 4. Apply false-positive triage.
 
+Read [TRIAGE.md](TRIAGE.md) first. It lists what fallow already resolves,
+such as barrel re-exports, which is no reason to doubt a finding, and what
+hides a finding from a scan. Trace a finding before labelling it.
+
 Mark as potential false positive when any is true:
 
-- symbol is used via dynamic import, framework convention, or runtime reflection
-- usage appears only through barrels or generated code boundaries
+- symbol is used via an `import()` with no static prefix, a framework convention, or runtime reflection
+- usage appears only across a generated code boundary
 - command/script binaries are invoked through npx wrappers
 - project config shows explicit keep rationale
 
