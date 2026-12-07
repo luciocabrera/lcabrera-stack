@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
+  floorChangeset,
   raisedRange,
   withFloorsInChangelog,
   withRaisedFloors,
@@ -269,6 +270,11 @@ describe('withFloorsInChangelog', () => {
       to: '>=0.9.0 <1.0.0',
     },
   ];
+  const NOTE_LINES = floorChangeset({ packageName: 'x', raised: RAISED })
+    .split('\n')
+    .filter((line) => line !== '');
+  const [, , , LEAD, FLOOR, AGE] = NOTE_LINES;
+  const ENTRY = ['', `- ${LEAD}`, '', `  ${FLOOR}`, '', `  ${AGE}`, ''];
   const CHANGELOG = [
     '# @lcabrera/devkit',
     '',
@@ -278,6 +284,7 @@ describe('withFloorsInChangelog', () => {
     '',
     '- abc1234: A change.',
     '',
+    '',
     '## 0.6.0',
     '',
     '### Patch Changes',
@@ -286,20 +293,59 @@ describe('withFloorsInChangelog', () => {
     '',
   ].join('\n');
 
-  it('adds the floors to the end of the named version and leaves the older one alone', () => {
-    const next = withFloorsInChangelog({
-      changelog: CHANGELOG,
-      raised: RAISED,
-      version: '0.7.0',
-    });
-    const [current, older] = next.split('## 0.6.0');
-
-    expect(current).toContain('- abc1234: A change.');
-    expect(current).toContain(
-      '  - `@lcabrera/ui` `>=0.9.0 <1.0.0` (was `>=0.8.1 <1.0.0`) in the application manifest\n',
+  it('appends the floors to a section another one follows, dropping its trailing blank lines', () => {
+    expect(
+      withFloorsInChangelog({
+        changelog: CHANGELOG,
+        raised: RAISED,
+        version: '0.7.0',
+      }),
+    ).toBe(
+      [
+        '# @lcabrera/devkit',
+        '',
+        '## 0.7.0',
+        '',
+        '### Minor Changes',
+        '',
+        '- abc1234: A change.',
+        ...ENTRY,
+        '## 0.6.0',
+        '',
+        '### Patch Changes',
+        '',
+        '- def5678: An older change.',
+        '',
+      ].join('\n'),
     );
-    expect(current.endsWith('pnpm install`.\n\n')).toBe(true);
-    expect(older).toBe(CHANGELOG.split('## 0.6.0')[1]);
+  });
+
+  it('appends the floors to the last section, past a heading that comes before it', () => {
+    expect(
+      withFloorsInChangelog({
+        changelog: CHANGELOG,
+        raised: RAISED,
+        version: '0.6.0',
+      }),
+    ).toBe(
+      [
+        '# @lcabrera/devkit',
+        '',
+        '## 0.7.0',
+        '',
+        '### Minor Changes',
+        '',
+        '- abc1234: A change.',
+        '',
+        '',
+        '## 0.6.0',
+        '',
+        '### Patch Changes',
+        '',
+        '- def5678: An older change.',
+        ...ENTRY,
+      ].join('\n'),
+    );
   });
 
   it('refuses a version the changelog has no section for', () => {
