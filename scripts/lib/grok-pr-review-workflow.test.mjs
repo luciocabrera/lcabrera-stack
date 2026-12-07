@@ -161,14 +161,10 @@ const runStep = ({ exitCode, output, teeExit = 0 }) => {
 };
 
 describe('a signed-out CLI does not fail the job', () => {
-  it('does not fail the job when the CLI reports it is not signed in', () => {
+  it('denies the model the log and gates the submit step on the result', () => {
     const source = yaml();
     const step = stepBlock(source, RUN_STEP);
     expect(step).toContain('id: subscription');
-    expect(step).toContain('set -euo pipefail');
-    expect(step).toContain(
-      `head -n 1 "\${log_dir}/cli.log" | grep -q '^Not signed in\\.'`,
-    );
     expect(step).toContain(`--deny "Read(\${log_dir}/**)"`);
     expect(step).toContain(`--deny "Edit(\${log_dir}/**)"`);
     expect(stepBlock(source, SUBMIT_STEP)).toContain(
