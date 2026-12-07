@@ -61,9 +61,10 @@ adapted.
 
 The conformance scan in `@lcabrera/repo-standards` reports every symbolic link
 in a skill, rule or subagent root. An agent loads such a link, but it is not
-part of the repository and no check reads it. So `skills:validate` and the
-harness gate fail when anything gets linked in, whether through an approval or
-by hand.
+part of the repository and no check reads it. `vp run harness:verify` fails on
+a link in any of those roots, whether it came from an approval or was made by
+hand. `vp run skills:validate` keeps only skill findings, so it fails on a link
+in the skill root alone.
 
 ## Consequences
 

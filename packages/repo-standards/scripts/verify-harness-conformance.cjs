@@ -7,7 +7,8 @@
  * Usage: `repo-verify-harness`.
  * Exit 0 only when every artifact under `.github/skills`, `.claude/rules`,
  * `.claude/agents` and each root `gates.harness.additionalRoots` adds satisfies its frontmatter contract, every path it names
- * resolves, and every description says when to use it.
+ * resolves, every description says when to use it, and no entry in a root is
+ * a symbolic link.
  */
 
 const { checkConformance } = require('./conformance-check.cjs');

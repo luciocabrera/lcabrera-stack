@@ -8,8 +8,12 @@ area:
   - pnpm-workspace.yaml
   - packages/repo-standards/scripts/conformance-artifacts.cjs
   - packages/repo-standards/scripts/conformance-links.test.mjs
-  - .changeset/deny-dependency-skills*.md
-  - docs/decisions/ADR-151-*
+  - packages/repo-standards/scripts/verify-harness-conformance.cjs
+  - packages/repo-standards/README.md
+  - COMMANDS.md
+  - .claude/README.md
+  - .changeset/deny-dependency-skills.md
+  - docs/decisions/ADR-151-deny-the-agent-skills-a-dependency-asks-pnpm-to-link.md
 started: 2026-12-07
 updated: 2026-12-07
 plan: (none)

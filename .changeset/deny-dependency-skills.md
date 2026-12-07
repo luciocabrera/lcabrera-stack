@@ -2,4 +2,4 @@
 '@lcabrera/repo-standards': minor
 ---
 
-The harness conformance check now reports any symbolic link in a skill, rule or subagent root. It used to list skill directories with a test that a symlink fails, so a skill linked in from elsewhere, such as one pnpm links into `.github/skills` once a dependency's skills are approved, was loaded by agents and never checked. A repository with such a link now fails `skills:validate` and the harness gate, and the message names `pnpm approve '!<package>'` as the way to deny the skills.
+`repo-verify-harness` now fails on any symbolic link in a skill, path rule or subagent root. It used to list skill directories with a test that a symlink does not pass, so a skill linked in from outside the repository was loaded by agents and never checked. pnpm creates such links in `.github/skills` and `.claude/skills` when a dependency's skills are approved. The message names `pnpm approve '!<package>'`, which denies them.
