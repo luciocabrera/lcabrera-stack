@@ -150,7 +150,7 @@ const linkFindings = (repoRoot, root) =>
     .map((label) => ({
       kind: root.kind,
       label,
-      message: `Symbolic link in ${label}: an agent loads it, but it is not part of this repository and no check reads it. ${root.kind === 'skill' ? SKILL_LINK_REMEDY : FILE_LINK_REMEDY}`,
+      message: `Symbolic link in ${label}: an agent loads what it points to, which is not part of this repository and can change without a commit here. ${root.kind === 'skill' ? SKILL_LINK_REMEDY : FILE_LINK_REMEDY}`,
     }));
 
 /**
