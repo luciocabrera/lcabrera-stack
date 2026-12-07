@@ -72,6 +72,78 @@ describe('conformance — artifacts linked in from outside the repository', () =
     ]);
   });
 
+  it('names a linked SKILL.md inside a real skill directory', () => {
+    const messages = messagesAfter((repoRoot) => {
+      mkdirSync(join(repoRoot, '.github/skills/nested'));
+      symlinkSync(
+        outside(
+          repoRoot,
+          'dep/skills/nested/SKILL.md',
+          SKILL.replace('name: demo', 'name: nested'),
+        ),
+        join(repoRoot, '.github/skills/nested/SKILL.md'),
+      );
+    });
+
+    expect(messages).toEqual([
+      expect.stringContaining(
+        'Symbolic link in .github/skills/nested/SKILL.md:',
+      ),
+    ]);
+  });
+
+  it('reports a linked directory once without reading inside it', () => {
+    const messages = messagesAfter((repoRoot) => {
+      outside(repoRoot, 'dep/skills/deep/inner/SKILL.md', SKILL);
+      symlinkSync(
+        join(repoRoot, 'node_modules/dep/skills/deep'),
+        join(repoRoot, '.github/skills/deep'),
+      );
+    });
+
+    expect(messages).toHaveLength(1);
+  });
+
+  it('names pnpm only for a link in the skill root', () => {
+    const messages = messagesAfter((repoRoot) => {
+      outside(repoRoot, 'dep/skills/linked/SKILL.md', SKILL);
+      symlinkSync(
+        join(repoRoot, 'node_modules/dep/skills/linked'),
+        join(repoRoot, '.github/skills/linked'),
+      );
+      symlinkSync(
+        outside(repoRoot, 'dep/rules/linked.md', RULE),
+        join(repoRoot, '.claude/rules/linked.md'),
+      );
+    });
+
+    expect(messages).toEqual([
+      expect.stringMatching(
+        /^Symbolic link in \.github\/skills\/linked:.*pnpm approve/,
+      ),
+      expect.stringMatching(
+        /^Symbolic link in \.claude\/rules\/linked\.md:.*Commit the file itself, or remove the link\.$/,
+      ),
+    ]);
+  });
+
+  it('lists the links in a root in name order', () => {
+    const messages = messagesAfter((repoRoot) => {
+      for (const name of ['alpha', 'omega', 'beta']) {
+        symlinkSync(
+          join(repoRoot, 'node_modules/missing', name),
+          join(repoRoot, '.github/skills', name),
+        );
+      }
+    });
+
+    expect(messages.map((message) => message.split(':', 1)[0])).toEqual([
+      'Symbolic link in .github/skills/alpha',
+      'Symbolic link in .github/skills/beta',
+      'Symbolic link in .github/skills/omega',
+    ]);
+  });
+
   it('names a link whose target is gone', () => {
     const messages = messagesAfter((repoRoot) => {
       symlinkSync(

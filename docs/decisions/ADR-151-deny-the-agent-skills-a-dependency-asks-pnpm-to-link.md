@@ -60,11 +60,13 @@ skill is copied into a skill this repository owns, where it gets reviewed and
 adapted.
 
 The conformance scan in `@lcabrera/repo-standards` reports every symbolic link
-in a skill, rule or subagent root. An agent loads such a link, but it is not
+under a skill, rule or subagent root, at any depth, and does not follow a linked
+directory. An agent loads such a link, but it is not
 part of the repository and no check reads it. `vp run harness:verify` fails on
 a link in any of those roots, whether it came from an approval or was made by
 hand. `vp run skills:validate` keeps only skill findings, so it fails on a link
-in the skill root alone.
+in the skill root alone. Only a link in a skill root names the pnpm command,
+since pnpm links nothing into the rule or subagent roots.
 
 ## Consequences
 

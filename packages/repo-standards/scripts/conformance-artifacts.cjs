@@ -120,19 +120,37 @@ const collectSkills = (repoRoot, dir) => {
 };
 
 /**
+ * @param {string} directory
+ * @param {string} label
+ * @returns {readonly string[]}
+ */
+const linkedPaths = (directory, label) =>
+  fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const entryLabel = `${label}/${entry.name}`;
+    if (entry.isSymbolicLink()) {
+      return [entryLabel];
+    }
+    return entry.isDirectory()
+      ? linkedPaths(path.join(directory, entry.name), entryLabel)
+      : [];
+  });
+
+const SKILL_LINK_REMEDY =
+  "pnpm links a dependency's skills here once they are approved; deny them with pnpm approve '!<package>', or commit the file itself.";
+
+const FILE_LINK_REMEDY = 'Commit the file itself, or remove the link.';
+
+/**
  * @param {string} repoRoot
  * @param {{ kind: string, dir: string }} root
  */
 const linkFindings = (repoRoot, root) =>
-  fs
-    .readdirSync(path.join(repoRoot, root.dir), { withFileTypes: true })
-    .filter((entry) => entry.isSymbolicLink())
-    .map((entry) => entry.name)
+  linkedPaths(path.join(repoRoot, root.dir), root.dir)
     .toSorted(byName)
-    .map((name) => ({
+    .map((label) => ({
       kind: root.kind,
-      label: `${root.dir}/${name}`,
-      message: `Symbolic link in ${root.dir}/${name}: an agent loads it, but it is not part of this repository and no check reads it. pnpm links a dependency's skills here once they are approved; deny them with pnpm approve '!<package>'`,
+      label,
+      message: `Symbolic link in ${label}: an agent loads it, but it is not part of this repository and no check reads it. ${root.kind === 'skill' ? SKILL_LINK_REMEDY : FILE_LINK_REMEDY}`,
     }));
 
 /**
