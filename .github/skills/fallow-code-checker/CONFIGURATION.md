@@ -238,10 +238,10 @@ writes the output globs it still needs under `duplicates.ignore`, so what is
 excluded can be read there. Those are `**/out/**` and `**/storybook-static/**`
 only. The dot-directory globs in the documented list (`**/.next/**`,
 `**/.vite/**` and the rest) are left out, because source discovery skips a
-dot-directory anyway: a copy of a source file planted in `apps/showcase/.next/`
-reports no clone group, and the same copy in `apps/showcase/out/` reports one.
-fallow notes the two kept globs as unmatched until something writes those
-directories. An earlier version of this section
+dot-directory anyway: a copy of a source file planted in a `.next` directory
+reports no clone group, and the same copy in an `out` directory reports one
+(the pull request for #1690). fallow notes the two kept globs as unmatched
+until something writes those directories. An earlier version of this section
 said no key included test files; the fail→pass pair in the pull request for
 #1095 is what corrected it.
 
