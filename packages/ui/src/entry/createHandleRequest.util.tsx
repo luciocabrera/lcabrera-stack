@@ -13,7 +13,8 @@ import { buildShellStreamResponse } from './buildShellStreamResponse.util';
 import { getStreamTimeout } from './getStreamTimeout.util';
 
 type CreateHandleRequestArgs = {
-  readonly stylexCssHref: string;
+  /** Omit it when the stylesheet is linked with `precedence`; passing it adds a second preload to the `Link` header. */
+  readonly stylexCssHref?: string;
 };
 
 type HandleRequest = (
@@ -25,7 +26,7 @@ type HandleRequest = (
 
 export const createHandleRequest = ({
   stylexCssHref,
-}: CreateHandleRequestArgs) => {
+}: CreateHandleRequestArgs = {}) => {
   const streamTimeout = getStreamTimeout();
   const abortDelay = streamTimeout + 1000;
 
@@ -45,7 +46,9 @@ export const createHandleRequest = ({
     }
 
     const cspNonce = getRequestCspNonce(request);
-    addPreloadHeaders({ responseHeaders, stylexCssHref });
+    if (stylexCssHref !== undefined) {
+      addPreloadHeaders({ responseHeaders, stylexCssHref });
+    }
 
     let statusCode = responseStatusCode;
 
@@ -77,6 +80,11 @@ export const createHandleRequest = ({
           statusCode = 500;
           if (isShellRendered) {
             console.error(toError(error));
+          }
+        },
+        onHeaders({ Link: link }) {
+          if (link !== undefined) {
+            responseHeaders.append('Link', link);
           }
         },
         onShellError(error: unknown) {

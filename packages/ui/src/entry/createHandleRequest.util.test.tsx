@@ -96,6 +96,50 @@ describe('createHandleRequest', () => {
     expect(streamHarness.pipe).toHaveBeenCalledTimes(1);
   });
 
+  it('forwards the Link header React reports through onHeaders, with no stylesheet href configured', async () => {
+    const { handleRequest } = createHandleRequest();
+
+    const responsePromise = handleRequest(
+      streamedRequest('Mozilla/5.0 (a normal browser)'),
+      200,
+      new Headers(),
+      stubRouterContext(),
+    );
+
+    const options = streamHarness.options;
+
+    options?.onHeaders?.({
+      Link: '</assets/index-abc.css>; rel=preload; as="style"',
+    });
+    options?.onShellReady?.();
+
+    const response = await responsePromise;
+
+    expect(response.headers.get('Link')).toBe(
+      '</assets/index-abc.css>; rel=preload; as="style"',
+    );
+  });
+
+  it('sends no Link header when React reports no resource hints and no stylesheet href is configured', async () => {
+    const { handleRequest } = createHandleRequest();
+
+    const responsePromise = handleRequest(
+      streamedRequest('Mozilla/5.0 (a normal browser)'),
+      200,
+      new Headers(),
+      stubRouterContext(),
+    );
+
+    const options = streamHarness.options;
+
+    options?.onHeaders?.({});
+    options?.onShellReady?.();
+
+    const response = await responsePromise;
+
+    expect(response.headers.get('Link')).toBeNull();
+  });
+
   it('waits for all content (onAllReady) when the user agent is a bot', () => {
     const { handleRequest } = createHandleRequest({
       stylexCssHref: '/stylex.css',

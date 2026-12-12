@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.mock('#ui/components/DevStyleXInject', () => ({
-  DevStyleXInject: ({ cssHref }: { readonly cssHref: string }) => (
+  DevStyleXInject: ({ cssHref }: { readonly cssHref?: string }) => (
     <link data-testid='stylex-css' href={cssHref} rel='stylesheet' />
   ),
 }));

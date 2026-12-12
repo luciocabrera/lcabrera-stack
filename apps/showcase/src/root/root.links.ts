@@ -4,5 +4,5 @@ import appCssHref from '../index.css?url';
 
 export const links: Route.LinksFunction = () => [
   { href: '/favicon.ico', rel: 'icon' },
-  { href: appCssHref, rel: 'stylesheet' },
+  { href: appCssHref, precedence: 'default', rel: 'stylesheet' },
 ];
