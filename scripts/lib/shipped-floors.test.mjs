@@ -261,6 +261,31 @@ describe('withRaisedFloors', () => {
   });
 });
 
+describe('floorChangeset', () => {
+  const UI_RAISE = {
+    from: '>=0.16.0 <1.0.0',
+    kind: 'manifest',
+    name: '@lcabrera/ui',
+    to: '>=0.17.0 <1.0.0',
+  };
+  const floorBullets = (raises) =>
+    floorChangeset({ packageName: 'x', raised: raises })
+      .split('\n')
+      .filter((line) => line.startsWith('- '));
+
+  it('states a raise two manifests share once', () => {
+    expect(floorBullets([UI_RAISE, UI_RAISE])).toStrictEqual([
+      '- `@lcabrera/ui` `>=0.17.0 <1.0.0` (was `>=0.16.0 <1.0.0`) in the application manifest',
+    ]);
+  });
+
+  it('keeps raises that differ', () => {
+    expect(
+      floorBullets([UI_RAISE, { ...UI_RAISE, kind: 'catalog' }]),
+    ).toHaveLength(2);
+  });
+});
+
 describe('withFloorsInChangelog', () => {
   const RAISED = [
     {

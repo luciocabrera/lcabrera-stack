@@ -1,5 +1,19 @@
 # @lcabrera/ui
 
+## 0.17.0
+
+### Minor Changes
+
+- 519721f: The table body grid now packs its rows at the top (`align-content: start`). It has a fixed height, and while a server-rendered page was still being parsed, the rows received so far were stretched across that height and then jumped into place, which counted as layout shift.
+
+  `stylexCssHref` is now optional on `AppDocument` and `createHandleRequest`. Link the app stylesheet from a route `links` descriptor with `precedence` instead. Without the href, production renders no second stylesheet link and sends no hand-built preload header. `createHandleRequest` now forwards the `Link` header React reports through `onHeaders`, which names a `precedence` stylesheet when the shell is still waiting on data.
+
+  A workspace `devkit` creates no longer ships an empty `stylex.css`: StyleX output lands in `index.css`, which `root.links.ts` links with `precedence: 'default'`.
+
+### Patch Changes
+
+- fdfb8b1: The `info` cell tone now pairs its fill with dark text. White text on that fill measured 2.7:1, below the WCAG AA 4.5:1 that body text needs. The `infoText` colour token changes in both themes, and `info` itself is unchanged. A column with `isHeaderHidden` now keeps its `label` as visually hidden text, so its `columnheader` has an accessible name and assistive technology can associate the cells beneath it. Before this change the header was empty, including the row-actions column's.
+
 ## 0.16.0
 
 ### Minor Changes
