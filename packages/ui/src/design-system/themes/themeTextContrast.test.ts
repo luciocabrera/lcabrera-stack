@@ -55,16 +55,7 @@ const STATUS_PAIRS = THEMES.flatMap((theme) =>
   }),
 );
 
-const SOLID_STATUS_PAIRS = THEMES.flatMap((theme) =>
-  STATUS_TONES.map((tone) => ({
-    background: tone,
-    surface: 'backgroundPrimary' as const,
-    text: `${tone}Text` as const,
-    theme,
-  })),
-);
-
-const PAIRS = [...NEUTRAL_PAIRS, ...STATUS_PAIRS, ...SOLID_STATUS_PAIRS];
+const PAIRS = [...NEUTRAL_PAIRS, ...STATUS_PAIRS];
 
 const THEME_COLORS = THEMES.flatMap((theme) =>
   readThemeColors(theme).map((color) => ({ ...color, theme })),
