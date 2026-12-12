@@ -9,6 +9,7 @@ area:
   - packages/*/package.json
   - packages/*/CHANGELOG.md
   - packages/devkit/assets/**
+  - packages/devkit/scripts/create.mjs
 started: 2026-12-12
 updated: 2026-12-12
 plan: (none)

@@ -1,5 +1,18 @@
 # @lcabrera/devkit
 
+## 0.11.4
+
+### Patch Changes
+
+- 7bd227a: A repository devkit creates now pins Node 26.15.0 in `.node-version` and pnpm 12.29.0 in the root manifest's `packageManager`. The `workspace` blueprint pins Vite+ 1.10.0 with its `vite` alias on `@voidzero-dev/vite-plus-core@8.4.2000`, the core that Vite+ release depends on. `vitest` stays on 5.1.2, the Vitest it bundles. The CI workflow a created repository gets pins `voidzero-dev/setup-vp` to the v1.22.1 commit.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/vite-config` `>=0.14.0 <1.0.0` (was `>=0.13.0 <1.0.0`) in the workspace catalog
+  - `@lcabrera/repo-standards` `>=0.13.0 <1.0.0` (was `>=0.12.0 <1.0.0`) in the toolchain ranges `devkit create` writes
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+
 ## 0.11.3
 
 ### Patch Changes

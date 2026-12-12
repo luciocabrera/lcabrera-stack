@@ -1,5 +1,11 @@
 # @lcabrera/eslint-plugin
 
+## 0.4.3
+
+### Patch Changes
+
+- 7bd227a: The `@typescript-eslint/utils` dependency raises its floor to `^8.75.0`.
+
 ## 0.4.2
 
 ### Patch Changes
