@@ -638,7 +638,7 @@ sanitizeSorting [const] <TData extends Record<string, unknown>>(sorting: Sorting
 toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuerySortArgs<TData>) => { column: keyof TData & string; direction: "desc" | "asc"; }[]
 
 ## ./server
-createHandleRequest [const] ({ stylexCssHref, }: CreateHandleRequestArgs) => { handleRequest: HandleRequest; streamTimeout: number; }
+createHandleRequest [const] ({ stylexCssHref, }?: CreateHandleRequestArgs) => { handleRequest: HandleRequest; streamTimeout: number; }
 
 ## ./types/filterOperators.types
 BooleanFilter [type] { readonly type: 'boolean'; readonly value: boolean; }

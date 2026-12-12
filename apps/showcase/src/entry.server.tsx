@@ -1,10 +1,6 @@
 import { createHandleRequest } from '@lcabrera/ui/server';
 
-import stylexCssHref from './stylex.css?url';
-
-const { handleRequest, streamTimeout } = createHandleRequest({
-  stylexCssHref,
-});
+const { handleRequest, streamTimeout } = createHandleRequest();
 
 export { streamTimeout };
 export default handleRequest;

@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
   body: (height: number) => ({
+    alignContent: 'start',
     display: 'grid',
     position: 'relative',
     height,
