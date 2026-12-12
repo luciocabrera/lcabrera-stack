@@ -63,7 +63,7 @@ export const REVIEW_V2 = asRestReview(BODIES.reviewedV2);
 
 export const REVIEW_V2_WITH_THREE_SUPPRESSED = asRestReview({
   ...BODIES.reviewedV2,
-  body: `${BODIES.reviewedV2.body}\n${detailsSection(BODIES.withThreeSuppressed.body)}\n`,
+  body: `${BODIES.reviewedV2.body}\n${detailsSection(BODIES.withThreeSuppressed.body).replace(/<summary>(.*?)<\/summary>/u, '<summary><strong>$1</strong></summary>')}\n`,
 });
 
 export const REVIEW_DECLINED_FOR_QUOTA = asRestReview(BODIES.declinedQuota);

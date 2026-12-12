@@ -282,21 +282,28 @@ groups those by file and line.
 The reader identifies a Copilot review body by one anchor per shape. A body with
 none of them is `could NOT be read`.
 
-| Shape              | Anchor                                                            | Read as                                                       |
-| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------- |
-| the first overview | a `Pull request overview` heading                                 | reviewed, and its `Suppressed comments (N)` blocks are parsed |
-| the v2 overview    | the `<!-- ccr-overview-v2 -->` marker                             | reviewed                                                      |
-| a refusal          | "Copilot wasn't able to review" or "Copilot was unable to review" | declined: too many files, or no review quota left             |
+| Shape                | Anchor                                | Read as                                                                                    |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------ |
+| the first overview   | a `Pull request overview` heading     | reviewed, and its `Suppressed comments (N)` blocks are parsed                              |
+| the v2 overview      | the `<!-- ccr-overview-v2 -->` marker | reviewed                                                                                   |
+| a file-count refusal | "Copilot wasn't able to review"       | declined; seen here for too many files, where the remedy is a smaller pull request         |
+| a quota refusal      | "Copilot was unable to review"        | declined; seen here for no quota left, where it is a lower effort level or another account |
 
 A v2 review files every finding as a review thread, Low severity included, so
 conversation resolution covers it and the reader reports `none`. Its collapsed
 sections ("open issues", "resolved since last review", "file not reviewed") are
-not about suppression, and the reader skips them. A `Suppressed comments (N)`
-block in a v2 body is parsed as before, and a section whose label mentions
-suppression without matching is still `could NOT be read`. The marker is matched
-exactly, so a later format version reads as unrecognised and does not pass as v2.
+not about suppression, and the reader skips them. No v2 body seen here has had a
+`Suppressed comments (N)` block. v2 wraps each section label in `<strong>`, so
+the reader drops inline tags from a label before matching it, and a block in
+that shape is parsed as before. A section whose label mentions suppression
+without matching is still `could NOT be read`. The marker is matched exactly,
+so a later format version reads as unrecognised and does not pass as v2.
+
+Both refusals name their reason in the body, and the reason decides the remedy.
 A refusal finds nothing, which is not the same as finding nothing wrong, and the
-report says how many reviews Copilot declined.
+report says how many reviews Copilot declined. The `Copilot review complete`
+status counts a refusal as a review too, so a pull request whose only Copilot
+review is a refusal passes both, by design (ADR-078).
 
 ### Finding one whose line has moved
 

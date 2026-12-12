@@ -25,6 +25,7 @@ import { isCopilotReviewer, reviewerLogin } from './copilot-review.mjs';
 const SUMMARY_OPEN = '<summary>';
 const SUMMARY_CLOSE = '</summary>';
 const DETAILS_CLOSE = '</details>';
+const INLINE_TAG = /<\/?[a-z][a-z\d]*(?:\s[^>]*)?>/giu;
 
 const DECLARED_LABEL = /^Suppressed comments \((\d+)\)$/i;
 
@@ -50,7 +51,10 @@ const summarySections = (body) => {
     }
     const start = close + SUMMARY_CLOSE.length;
     sections.push({
-      label: body.slice(open + SUMMARY_OPEN.length, close).trim(),
+      label: body
+        .slice(open + SUMMARY_OPEN.length, close)
+        .replaceAll(INLINE_TAG, '')
+        .trim(),
       start,
     });
     open = body.indexOf(SUMMARY_OPEN, start);

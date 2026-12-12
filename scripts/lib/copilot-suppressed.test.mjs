@@ -302,7 +302,10 @@ describe('collecting the suppressed comments on a pull request', () => {
     expect(report.declined).toBe(1);
   });
 
-  it('still reads a suppressed block that a v2 review carries', () => {
+  it('reads a suppressed block whose label has the v2 bold markup', () => {
+    expect(REVIEW_V2_WITH_THREE_SUPPRESSED.body).toContain(
+      '<summary><strong>Suppressed comments (3)</strong></summary>',
+    );
     const report = collectSuppressedComments([REVIEW_V2_WITH_THREE_SUPPRESSED]);
     expect(report.state).toBe('found');
     expect(report.comments).toHaveLength(3);
