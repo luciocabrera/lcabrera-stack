@@ -277,6 +277,27 @@ whose label does not match.
 still-open suppressed comment on every re-review, in fresh wording, and the report
 groups those by file and line.
 
+### The review bodies it recognises
+
+The reader identifies a Copilot review body by one anchor per shape. A body with
+none of them is `could NOT be read`.
+
+| Shape              | Anchor                                                            | Read as                                                       |
+| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| the first overview | a `Pull request overview` heading                                 | reviewed, and its `Suppressed comments (N)` blocks are parsed |
+| the v2 overview    | the `<!-- ccr-overview-v2 -->` marker                             | reviewed                                                      |
+| a refusal          | "Copilot wasn't able to review" or "Copilot was unable to review" | declined: too many files, or no review quota left             |
+
+A v2 review files every finding as a review thread, Low severity included, so
+conversation resolution covers it and the reader reports `none`. Its collapsed
+sections ("open issues", "resolved since last review", "file not reviewed") are
+not about suppression, and the reader skips them. A `Suppressed comments (N)`
+block in a v2 body is parsed as before, and a section whose label mentions
+suppression without matching is still `could NOT be read`. The marker is matched
+exactly, so a later format version reads as unrecognised and does not pass as v2.
+A refusal finds nothing, which is not the same as finding nothing wrong, and the
+report says how many reviews Copilot declined.
+
 ### Finding one whose line has moved
 
 **Search for the quoted source, not the line number.** Each finding is printed

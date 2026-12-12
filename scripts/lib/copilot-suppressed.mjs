@@ -31,7 +31,8 @@ const DECLARED_LABEL = /^Suppressed comments \((\d+)\)$/i;
 const SUPPRESSION_WORD = /suppress/i;
 
 const OVERVIEW_ANCHOR = /^#{1,6} +Pull request overview *$/im;
-const DECLINED_ANCHOR = /Copilot wasn['’]t able to review/i;
+const OVERVIEW_V2_MARKER = '<!-- ccr-overview-v2 -->';
+const DECLINED_ANCHOR = /Copilot (?:wasn['’]t able|was unable) to review/i;
 
 const HEADING = /^\*\*([^\n*]+)\*\*$/m;
 const PATH_AND_LINE = /^(.+):(\d+)$/;
@@ -120,7 +121,7 @@ export const classifyReviewBody = (body) => {
   if (text === '') {
     return 'empty';
   }
-  if (OVERVIEW_ANCHOR.test(text)) {
+  if (OVERVIEW_ANCHOR.test(text) || text.includes(OVERVIEW_V2_MARKER)) {
     return 'reviewed';
   }
   return DECLINED_ANCHOR.test(text) ? 'declined' : 'unrecognised';
