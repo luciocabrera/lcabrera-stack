@@ -2,7 +2,7 @@
 id: release-table-fixes
 title: chore(release): version the queued changesets
 owner: agent:claude
-status: active
+status: review
 branch: chore/1707-release-table-fixes
 area:
   - .changeset/**
@@ -13,7 +13,7 @@ area:
 started: 2026-12-12
 updated: 2026-12-12
 plan: (none)
-pr: (none)
+pr: #1708
 issue: #1707
 ---
 
