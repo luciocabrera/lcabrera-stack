@@ -13,7 +13,7 @@ import { buildShellStreamResponse } from './buildShellStreamResponse.util';
 import { getStreamTimeout } from './getStreamTimeout.util';
 
 type CreateHandleRequestArgs = {
-  /** Omit it when the stylesheet is linked with `precedence`: React then names it in the `Link` header. */
+  /** Omit it when the stylesheet is linked with `precedence`; passing it adds a second preload to the `Link` header. */
   readonly stylexCssHref?: string;
 };
 
