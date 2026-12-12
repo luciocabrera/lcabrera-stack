@@ -12,6 +12,7 @@ area:
   - .github/workflows/**
   - packages/devkit/assets/workspace/**
   - packages/devkit/scripts/workspace.mjs
+  - packages/devkit/scripts/init.mjs
   - scripts/deps-refresh.sh
   - COMMANDS.md
   - AGENTS.md

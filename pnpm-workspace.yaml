@@ -171,6 +171,9 @@ minimumReleaseAgeExclude:
   - vite-plus
 
   - '@anthropic-ai/claude-agent-sdk-*'
+  # The SDK itself, which the glob above does not match. It pins each platform
+  # package to its own version, so the two must be listed together.
+  - '@anthropic-ai/claude-agent-sdk'
 
 # Redirect every `vite`/`vitest` edge to the toolchain catalog so the workspace
 # resolves a single Vite+ instance (see the `build` catalog note above). The

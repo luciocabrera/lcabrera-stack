@@ -146,7 +146,7 @@ Full pre-push quality gate ran against the bumped tree (\`vp check\`, typecheck 
 
 ## Impact Analysis
 
-${impact} A moved range that a published package ships needs a changeset for that package; \`vp run changesets:verify\` names each one.${node_note}
+${impact} A moved range that a published package ships needs a changeset for that package. \`vp run changesets:verify\` cannot see a range that moved only in the catalog, so list each non-private manifest's \`dependencies\` and \`peerDependencies\` entries for the moved names.${node_note}
 
 ## Test Coverage
 
