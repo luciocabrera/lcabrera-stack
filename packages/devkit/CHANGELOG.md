@@ -1,5 +1,22 @@
 # @lcabrera/devkit
 
+## 0.11.5
+
+### Patch Changes
+
+- 519721f: The table body grid now packs its rows at the top (`align-content: start`). It has a fixed height, and while a server-rendered page was still being parsed, the rows received so far were stretched across that height and then jumped into place, which counted as layout shift.
+
+  `stylexCssHref` is now optional on `AppDocument` and `createHandleRequest`. Link the app stylesheet from a route `links` descriptor with `precedence` instead. Without the href, production renders no second stylesheet link and sends no hand-built preload header. `createHandleRequest` now forwards the `Link` header React reports through `onHeaders`, which names a `precedence` stylesheet when the shell is still waiting on data.
+
+  A workspace `devkit` creates no longer ships an empty `stylex.css`: StyleX output lands in `index.css`, which `root.links.ts` links with `precedence: 'default'`.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/ui` `>=0.17.0 <1.0.0` (was `>=0.16.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.17.0 <1.0.0` (was `>=0.16.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+
 ## 0.11.4
 
 ### Patch Changes
