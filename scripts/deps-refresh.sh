@@ -41,13 +41,11 @@
 # commit message) and `node_note` (the PR body) below.
 #
 # Two things here are deliberate and worth knowing before editing:
-#   - It reaches for pnpm and taze DIRECTLY. The repo rule is "use vp, not pnpm",
-#     but that rule is about commands vp wraps (install/dev/build/lint). `pnpm
-#     clean` and catalog updating have no vp equivalent, so there is nothing to
-#     route through vp. The general policy nuance is tracked in issue #334.
-#   - TypeScript is pinned (EXCLUDE below) — a known compatibility issue keeps it
-#     at its current major until #334-adjacent work clears it. taze --exclude
-#     holds it while everything else moves.
+#   - It reaches for `pnpm clean` DIRECTLY. The repo rule is "use vp, not pnpm",
+#     but that rule is about commands vp wraps (install/dev/build/lint), and vp
+#     has no clean. taze runs through `vp dlx`, not npx, so pnpm's policy applies
+#     to it: no lifecycle scripts, and the minimum release age. The general policy
+#     nuance is tracked in issue #334.
 #
 # It STOPS and hands off rather than papering over trouble: a failing quality gate
 # (run by the pre-push hook) aborts the push, leaving the branch for a human; it
@@ -64,10 +62,6 @@
 # Exit codes: 0 = PR opened or nothing to update; non-zero = a step failed (the
 # gate, network, or git/gh). Every failure names what broke.
 set -euo pipefail
-
-# Held back on purpose. TypeScript stays pinned for a known compatibility issue;
-# extend this list (with a reason) when another package must be frozen.
-EXCLUDE=(typescript)
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
   echo "deps-refresh: not in a git repository" >&2
@@ -134,7 +128,7 @@ Review those separately from the version bumps — they are code, not versions."
   pr_body="$(cat <<BODY
 ## What
 
-Refresh everything updatable — the vp CLI, pnpm (the pinned \`packageManager\`), and the pnpm catalog + package.json versions to their latest in-range releases, TypeScript held. Automated by \`vp run deps:refresh\`.
+Refresh everything updatable — the vp CLI, pnpm (the pinned \`packageManager\`), and the pnpm catalog + package.json versions to their latest in-range releases. Automated by \`vp run deps:refresh\`.
 
 Moved:
 
@@ -152,7 +146,7 @@ Full pre-push quality gate ran against the bumped tree (\`vp check\`, typecheck 
 
 ## Impact Analysis
 
-${impact} No changeset: a dependency/toolchain refresh carries no consumer-facing package change (consistent with prior refreshes). TypeScript held at its pin for a known compatibility issue.${node_note}
+${impact} A moved range that a published package ships needs a changeset for that package. \`vp run changesets:verify\` cannot see a range that moved only in the catalog, so list each non-private manifest's \`dependencies\` and \`peerDependencies\` entries for the moved names.${node_note}
 
 ## Test Coverage
 
@@ -173,10 +167,6 @@ BODY
   )"
   gh pr create --title "build(deps): refresh the catalog" --body "$pr_body" --base "$base" --head "$branch"
 }
-
-# taze's exclude flag takes one -x per package.
-taze_exclude=()
-for pkg in "${EXCLUDE[@]}"; do taze_exclude+=(--exclude "$pkg"); done
 
 # `vp run` prepends node_modules/.bin to PATH, so a bare `vp` inside this script
 # resolves to the LOCAL vite-plus shim — which has no `upgrade` subcommand (a
@@ -248,12 +238,11 @@ git fetch -q origin "$base"
 # --- dry run: show what taze would move, touch nothing ------------------------
 if [[ "$dry" == 1 ]]; then
   log "Dry run — previewing catalog + package.json updates (no changes written)"
-  npx --yes taze@latest -r "${taze_exclude[@]}"
+  "$vp_global" dlx -s taze@latest -r
   echo ""
   pnpm_current="$(grep -oE 'pnpm@[0-9][0-9.]*' package.json | head -1 || true)"
   pnpm_latest="$(npm view pnpm version 2>/dev/null || echo '?')"
   echo "pnpm (packageManager): ${pnpm_current:-?}  →  latest pnpm@${pnpm_latest}"
-  echo "Held back: ${EXCLUDE[*]}"
   exit 0
 fi
 
@@ -271,10 +260,10 @@ package_manager_pin() {
 }
 pnpm_before="$(package_manager_pin || true)"
 
-log "Updating the pnpm catalog + package.json versions (taze), holding ${EXCLUDE[*]}"
+log "Updating the pnpm catalog + package.json versions (taze)"
 taze_log="$(mktemp)"
 trap 'rm -f "$taze_log"' EXIT
-npx --yes taze@latest -r --write "${taze_exclude[@]}" | tee "$taze_log"
+"$vp_global" dlx -s taze@latest -r --write | tee "$taze_log"
 
 # biome.jsonc's `$schema` pins the same version the catalog holds, and taze does
 # not read it, so it only moves if something moves it here. A stale pin is not a
@@ -366,7 +355,7 @@ Routine dependency currency: the pnpm catalog and package.json versions drift be
 
 ## 2. Objective / Desired Outcome
 
-Refresh all dependencies to their latest in-range versions (TypeScript held for a known compatibility issue), verified by the quality gate, landed as one small build(deps) PR.
+Refresh all dependencies to their latest in-range versions, verified by the quality gate, landed as one small build(deps) PR.
 
 ## 3. Context & Background
 
@@ -386,11 +375,11 @@ Not a bug — routine maintenance.
 
 ### Out of Scope
 
-- TypeScript (pinned), and any source change to accommodate a bump — that stops the run for a human.
+- Any source change to accommodate a bump — that stops the run for a human.
 
 ## 6. Acceptance Criteria
 
-- [ ] Dependencies refreshed; TypeScript unchanged.
+- [ ] Dependencies refreshed.
 - [ ] Full quality gate green.
 - [ ] Landed as a single build(deps) PR.
 BODY
@@ -428,7 +417,6 @@ Refresh everything updatable via \`vp run deps:refresh\`: the vp CLI, pnpm
 (the pinned \`packageManager\`), and the pnpm catalog + workspace
 package.json versions to their latest in-range releases (taze, which also
 bumps the \`vite-plus\` dep and its bundled vite/rolldown/vitest/oxlint).
-TypeScript is held at its pinned version for a known compatibility issue.
 
 Moved:
 ${moved}

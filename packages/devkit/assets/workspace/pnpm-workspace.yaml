@@ -54,9 +54,9 @@ catalogs:
     # instance; the `overrides` below redirect every `vite` edge here. Without
     # it the graph splits across separate Vite+, Vite and Vitest copies. Keep it
     # on the core version the pinned `vite-plus` depends on.
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
     vite-plugin-babel: ^1.7.3
-    vite-plus: 1.9.0
+    vite-plus: 1.10.0
 
   lint:
     '@biomejs/biome': ^2.5.11
