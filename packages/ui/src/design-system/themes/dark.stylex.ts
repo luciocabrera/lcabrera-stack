@@ -83,7 +83,7 @@ export const darkTheme = stylex.createTheme(colors, {
   infoBackground: 'oklch(92% 0.03 220 / 0.32)',
   infoCardText: 'oklch(91% 0.05 230)',
   infoHover: 'oklch(from info l+0.10 c+0.03 h)',
-  infoText: 'oklch(100% 0 0)',
+  infoText: 'oklch(20% 0.03 231.5)',
 
   /* --- Neutral System for Dark UI --- */
   backgroundPrimary: 'lab(9.51012% -.812642 -2.82544)', //'oklch(14% 0 0)', // base dark surface

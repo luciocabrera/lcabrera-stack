@@ -69,7 +69,7 @@ export const lightTheme = stylex.createTheme(colors, {
   infoBackground: 'oklch(92% 0.03 220 / 0.32)',
   infoCardText: 'oklch(40% 0.07 230)',
   infoHover: 'oklch(from info l-0.10 c+0.03 h)',
-  infoText: 'oklch(100% 0 0)',
+  infoText: 'oklch(20% 0.03 231.5)',
 
   /* Neutral scale (unified grey ramp for typography & surfaces) */
   backgroundPrimary: 'oklch(99% 0 0)', // white

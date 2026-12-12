@@ -5,7 +5,10 @@ import { TablePresentationContext } from '#ui/components/Table/contexts/TableCon
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { resolveColumnMinWidth } from '#ui/components/Table/utils/resolveColumnMinWidth.util';
 import { resolveColumnStartWidth } from '#ui/components/Table/utils/resolveColumnStartWidth.util';
-import { skeleton } from '#ui/design-system/tokens/commons.stylex';
+import {
+  accessibility,
+  skeleton,
+} from '#ui/design-system/tokens/commons.stylex';
 
 import type { TableHeaderCellProps } from './TableHeaderCell.types';
 
@@ -75,7 +78,9 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
           <div {...stylex.props(skeleton.shimmerWave)} />
         </div>
       )}
-      {!isHeaderHidden && (
+      {isHeaderHidden ? (
+        <span {...stylex.props(accessibility.visuallyHidden)}>{label}</span>
+      ) : (
         <div {...stylex.props(tableHeaderCellStyles.row)}>
           <span
             data-testid='table-header-label'
