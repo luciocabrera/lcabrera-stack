@@ -1,0 +1,27 @@
+---
+id: table-badge-contrast-headers
+title: fix(ui): give table badges AA contrast and name hidden column headers
+owner: agent:claude
+status: active
+branch: fix/1700-table-badge-contrast-headers
+area:
+  - packages/ui/src/components/Table/TableHeaderCell/**
+  - packages/ui/src/design-system/themes/**
+  - apps/showcase/src/routes/cellPalette.contrast.test.ts
+  - .changeset/table-a11y-contrast-header.md
+started: 2026-12-12
+updated: 2026-12-12
+plan: (none)
+pr: (none)
+issue: #1700
+---
+
+## What
+
+fix(ui): give table badges AA contrast and name hidden column headers
+
+## Status / next
+
+- Current step: just claimed
+- Blockers: none
+- Next:
