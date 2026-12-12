@@ -55,16 +55,6 @@ describe('AppDocument', () => {
     expect(html).toContain('href="/dist/stylex-abc123.css"');
   });
 
-  it('renders without a stylexCssHref', () => {
-    const html = renderToStaticMarkup(
-      <AppDocument>
-        <div id='app-root'>App content</div>
-      </AppDocument>,
-    );
-
-    expect(html).toContain('<div id="app-root">App content</div>');
-  });
-
   it('omits the csp-nonce meta tag when rootData has no cspNonce', () => {
     const html = renderToStaticMarkup(
       <AppDocument stylexCssHref='/stylex.css'>

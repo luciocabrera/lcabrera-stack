@@ -18,7 +18,7 @@ area:
 started: 2026-12-12
 updated: 2026-12-12
 plan: (none)
-pr: "#1705"
+pr: #1705
 issue: #1704
 ---
 
