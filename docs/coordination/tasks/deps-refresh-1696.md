@@ -2,7 +2,7 @@
 id: deps-refresh-1696
 title: 'build(deps): refresh the catalog and take Vite+ 1.10'
 owner: agent:claude
-status: active
+status: review
 branch: build/1696-deps-refresh
 area:
   - pnpm-workspace.yaml
@@ -20,7 +20,7 @@ area:
 started: 2026-12-12
 updated: 2026-12-12
 plan: (none)
-pr: (none)
+pr: '#1697'
 issue: #1696
 ---
 
