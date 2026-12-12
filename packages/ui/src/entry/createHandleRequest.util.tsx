@@ -13,7 +13,7 @@ import { buildShellStreamResponse } from './buildShellStreamResponse.util';
 import { getStreamTimeout } from './getStreamTimeout.util';
 
 type CreateHandleRequestArgs = {
-  /** @deprecated React adds a stylesheet linked with `precedence` to the `Link` header itself. */
+  /** Omit it when the stylesheet is linked with `precedence`: React then names it in the `Link` header. */
   readonly stylexCssHref?: string;
 };
 
