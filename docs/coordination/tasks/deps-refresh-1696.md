@@ -14,6 +14,7 @@ area:
   - packages/devkit/scripts/workspace.mjs
   - scripts/deps-refresh.sh
   - COMMANDS.md
+  - AGENTS.md
   - .changeset/raise-the-vite-config-peers-to-vite-plus-1-10.md
   - .changeset/eslint-plugin-typescript-eslint-utils-8-75.md
   - .changeset/devkit-node-26-15-pnpm-12-29-vite-plus-1-10.md

@@ -329,10 +329,10 @@ hook, which must work offline — the same reason `deps:audit` stays out of it.
 
 `deps:refresh` (`scripts/deps-refresh.sh`) bumps the pnpm catalog and every
 `package.json` to their latest in-range versions, then opens the issue, branch
-and PR. It reaches for `pnpm clean` and `taze` directly — commands vp does not
-wrap — and it stops rather than auto-merging: a failing quality gate leaves the
-branch for a human. `-- --dry-run` previews what would move without changing
-anything. The pnpm-direct policy nuance is tracked in issue #334.
+and PR. It reaches for `pnpm clean` directly, a command vp does not wrap, runs
+taze through `vp dlx`, and it stops rather than auto-merging: a failing quality
+gate leaves the branch for a human. `-- --dry-run` previews what would move
+without changing anything. The pnpm-direct policy nuance is tracked in issue #334.
 
 **It moves `.node-version` too**, and the commit and PR say so rather than listing
 it among the packages. CI resolves the runtime from that pin, so the gate runs on

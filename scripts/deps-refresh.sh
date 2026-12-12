@@ -41,10 +41,11 @@
 # commit message) and `node_note` (the PR body) below.
 #
 # Two things here are deliberate and worth knowing before editing:
-#   - It reaches for pnpm and taze DIRECTLY. The repo rule is "use vp, not pnpm",
-#     but that rule is about commands vp wraps (install/dev/build/lint). `pnpm
-#     clean` and catalog updating have no vp equivalent, so there is nothing to
-#     route through vp. The general policy nuance is tracked in issue #334.
+#   - It reaches for `pnpm clean` DIRECTLY. The repo rule is "use vp, not pnpm",
+#     but that rule is about commands vp wraps (install/dev/build/lint), and vp
+#     has no clean. taze runs through `vp dlx`, not npx, so pnpm's policy applies
+#     to it: no lifecycle scripts, and the minimum release age. The general policy
+#     nuance is tracked in issue #334.
 #
 # It STOPS and hands off rather than papering over trouble: a failing quality gate
 # (run by the pre-push hook) aborts the push, leaving the branch for a human; it
@@ -237,7 +238,7 @@ git fetch -q origin "$base"
 # --- dry run: show what taze would move, touch nothing ------------------------
 if [[ "$dry" == 1 ]]; then
   log "Dry run — previewing catalog + package.json updates (no changes written)"
-  npx --yes taze@latest -r
+  "$vp_global" dlx -s taze@latest -r
   echo ""
   pnpm_current="$(grep -oE 'pnpm@[0-9][0-9.]*' package.json | head -1 || true)"
   pnpm_latest="$(npm view pnpm version 2>/dev/null || echo '?')"
@@ -262,7 +263,7 @@ pnpm_before="$(package_manager_pin || true)"
 log "Updating the pnpm catalog + package.json versions (taze)"
 taze_log="$(mktemp)"
 trap 'rm -f "$taze_log"' EXIT
-npx --yes taze@latest -r --write | tee "$taze_log"
+"$vp_global" dlx -s taze@latest -r --write | tee "$taze_log"
 
 # biome.jsonc's `$schema` pins the same version the catalog holds, and taze does
 # not read it, so it only moves if something moves it here. A stale pin is not a
