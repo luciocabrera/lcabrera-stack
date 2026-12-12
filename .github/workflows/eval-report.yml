@@ -15,7 +15,8 @@ jobs:
       group: eval-report-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'evals' && github.run_id || 'report' }}
       cancel-in-progress: true
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository && (github.event.action != 'labeled' || github.event.label.name == 'evals')
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'evals')
     runs-on: ubuntu-latest
     permissions:
       actions: read
