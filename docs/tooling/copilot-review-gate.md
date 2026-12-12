@@ -293,9 +293,9 @@ A v2 review files every finding as a review thread, Low severity included, so
 conversation resolution covers it and the reader reports `none`. Its collapsed
 sections ("open issues", "resolved since last review", "file not reviewed") are
 not about suppression, and the reader skips them. No v2 body seen here has had a
-`Suppressed comments (N)` block. v2 wraps each section label in `<strong>`, so
-the reader drops inline tags from a label before matching it, and a block in
-that shape is parsed as before. A section whose label mentions suppression
+`Suppressed comments (N)` block. v2 wraps each section label in `<strong>`, and
+the reader accepts a `Suppressed comments (N)` label with or without that one
+wrapper, so a block in that shape is parsed as before. A section whose label mentions suppression
 without matching is still `could NOT be read`. The marker is matched exactly,
 so a later format version reads as unrecognised and does not pass as v2.
 

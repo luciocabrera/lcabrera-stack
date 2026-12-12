@@ -119,6 +119,28 @@ describe('parsing one suppressed block', () => {
     expect(block.comments).toHaveLength(1);
   });
 
+  it('matches the declared label whole, bare or bold, with any count', () => {
+    const block = (label) =>
+      `<details>\n<summary>${label}</summary>\n\n</details>\n`;
+    expect(
+      parseSuppressedBlocks(block('Suppressed comments (12)')).map(
+        (found) => found.declared,
+      ),
+    ).toEqual([12]);
+    expect(
+      parseSuppressedBlocks(
+        block('<strong>Suppressed comments (12)</strong>'),
+      ).map((found) => found.declared),
+    ).toEqual([12]);
+    for (const label of [
+      'Two more Suppressed comments (1)',
+      'Suppressed comments (1) and others',
+    ]) {
+      expect(parseSuppressedBlocks(block(label))).toEqual([]);
+      expect(unreadableLabels(block(label))).toEqual([label]);
+    }
+  });
+
   it('reports a suppression label it cannot read, rather than nothing', () => {
     const body = REVIEW_WITH_ONE_SUPPRESSED.body.replace(
       'Suppressed comments (1)',
