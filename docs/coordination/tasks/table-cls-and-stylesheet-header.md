@@ -2,7 +2,7 @@
 id: table-cls-and-stylesheet-header
 title: fix(ui): stop table rows shifting on load and let React preload the stylesheet
 owner: agent:claude
-status: active
+status: review
 branch: fix/1704-table-cls-and-stylesheet-header
 area:
   - packages/ui/src/components/Table/TableBody/**
@@ -18,7 +18,7 @@ area:
 started: 2026-12-12
 updated: 2026-12-12
 plan: (none)
-pr: (none)
+pr: "#1705"
 issue: #1704
 ---
 
@@ -28,6 +28,6 @@ fix(ui): stop table rows shifting on load and let React preload the stylesheet
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: PR #1705 in review
 - Blockers: none
 - Next:
