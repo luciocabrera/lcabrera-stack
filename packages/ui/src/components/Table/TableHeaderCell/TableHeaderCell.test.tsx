@@ -174,7 +174,7 @@ describe('TableHeaderCell', () => {
     expect(container.querySelector(':scope th > div')).not.toBeNull();
   });
 
-  it('renders nothing but the skeleton when isHeaderHidden is true', () => {
+  it('keeps a hidden header named for assistive technology while rendering no visible label or controls', () => {
     useGetColumnWidthMock.mockReturnValue(undefined);
     useGetPinnedColumnInfoMock.mockReturnValue(undefined);
     useGetNormalizedColumnMock.mockReturnValue(
@@ -183,7 +183,8 @@ describe('TableHeaderCell', () => {
 
     renderCell();
 
-    expect(screen.queryByText('Name')).toBeNull();
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toBeDefined();
+    expect(screen.queryByTestId('table-header-label')).toBeNull();
     expect(MockResizeHandle).not.toHaveBeenCalled();
     expect(MockTableHeaderActionsMenu).not.toHaveBeenCalled();
   });
