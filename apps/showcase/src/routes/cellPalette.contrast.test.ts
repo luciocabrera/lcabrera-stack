@@ -1,6 +1,7 @@
 /**
- * Holds every table cell palette a route declares to WCAG AA body-text contrast,
- * in both themes. Discovery is by glob, so a palette added to any route is gated.
+ * Holds each `CELL_PALETTE` exported from a `*.constants` module under
+ * `routes/` to WCAG AA body-text contrast, in both themes. A palette declared
+ * anywhere else, or under another name, is not found.
  */
 
 import type { TableCellPalette } from '@lcabrera/ui/components/Table/Table.types';
