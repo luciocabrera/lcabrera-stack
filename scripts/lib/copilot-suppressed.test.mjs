@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import {
   REVIEW_DECLINED,
+  REVIEW_DECLINED_FOR_QUOTA,
+  REVIEW_V2,
+  REVIEW_V2_WITH_THREE_SUPPRESSED,
   REVIEW_WITH_NESTED_FENCE,
   REVIEW_WITH_NO_SUPPRESSED,
   REVIEW_WITH_ONE_SUPPRESSED,
@@ -38,6 +41,19 @@ describe('recognising Copilot review bodies', () => {
     );
     expect(classifyReviewBody(REVIEW_WITH_NO_SUPPRESSED.body)).toBe('reviewed');
     expect(classifyReviewBody(REVIEW_DECLINED.body)).toBe('declined');
+  });
+
+  it('reads the v2 overview as reviewed and the quota refusal as declined', () => {
+    expect(classifyReviewBody(REVIEW_V2.body)).toBe('reviewed');
+    expect(classifyReviewBody(REVIEW_DECLINED_FOR_QUOTA.body)).toBe('declined');
+  });
+
+  it('does not take a later overview marker for the v2 one', () => {
+    expect(
+      classifyReviewBody(
+        REVIEW_V2.body.replace('ccr-overview-v2', 'ccr-overview-v3'),
+      ),
+    ).toBe('unrecognised');
   });
 
   it('calls an unfamiliar body unrecognised rather than empty', () => {
@@ -101,6 +117,28 @@ describe('parsing one suppressed block', () => {
     const [block] = parseSuppressedBlocks(body);
     expect(block.declared).toBe(2);
     expect(block.comments).toHaveLength(1);
+  });
+
+  it('matches the declared label whole, bare or bold, with any count', () => {
+    const block = (label) =>
+      `<details>\n<summary>${label}</summary>\n\n</details>\n`;
+    expect(
+      parseSuppressedBlocks(block('Suppressed comments (12)')).map(
+        (found) => found.declared,
+      ),
+    ).toEqual([12]);
+    expect(
+      parseSuppressedBlocks(
+        block('<strong>Suppressed comments (12)</strong>'),
+      ).map((found) => found.declared),
+    ).toEqual([12]);
+    for (const label of [
+      'Two more Suppressed comments (1)',
+      'Suppressed comments (1) and others',
+    ]) {
+      expect(parseSuppressedBlocks(block(label))).toEqual([]);
+      expect(unreadableLabels(block(label))).toEqual([label]);
+    }
   });
 
   it('reports a suppression label it cannot read, rather than nothing', () => {
@@ -268,6 +306,42 @@ describe('collecting the suppressed comments on a pull request', () => {
     expect(report.problems.join(' ')).toContain(
       'no known Copilot review shape',
     );
+  });
+
+  it('reports none for a v2 review, whose findings are all threads', () => {
+    const report = collectSuppressedComments([REVIEW_V2]);
+    expect(report.state).toBe('none');
+    expect(report.problems).toEqual([]);
+    expect(report.reviewsRead).toBe(1);
+  });
+
+  it('reports none, not unreadable, when Copilot ran out of quota', () => {
+    const report = collectSuppressedComments([
+      REVIEW_DECLINED_FOR_QUOTA,
+      REVIEW_V2,
+    ]);
+    expect(report.state).toBe('none');
+    expect(report.declined).toBe(1);
+  });
+
+  it('reads a suppressed block whose label has the v2 bold markup', () => {
+    expect(REVIEW_V2_WITH_THREE_SUPPRESSED.body).toContain(
+      '<summary><strong>Suppressed comments (3)</strong></summary>',
+    );
+    const report = collectSuppressedComments([REVIEW_V2_WITH_THREE_SUPPRESSED]);
+    expect(report.state).toBe('found');
+    expect(report.comments).toHaveLength(3);
+  });
+
+  it('is unreadable when a v2 review has a suppression section it cannot parse', () => {
+    const report = collectSuppressedComments([
+      {
+        ...REVIEW_V2,
+        body: `${REVIEW_V2.body}\n<details>\n<summary><strong>2 suppressed findings</strong></summary>\n\n- something\n</details>\n`,
+      },
+    ]);
+    expect(report.state).toBe('unreadable');
+    expect(report.problems.join(' ')).toContain('is about suppression');
   });
 
   it('is unreadable when the block is left unclosed', () => {
