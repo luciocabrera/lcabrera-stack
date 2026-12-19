@@ -94,6 +94,17 @@ and adds `parserOpts: { plugins: ['jsx'] }`, because that option does not enable
 JSX. It also installs the newer `@babel/core`, which leaves `vite-plugin-babel`'s
 peer unmet.
 
+The package has a CSS reset. With `useCSSLayers` on, import it into a layer of its
+own, and load this file before the StyleX styles:
+
+```css
+@import '@lcabrera/ui/design-system/reset.css' layer(reset);
+```
+
+The StyleX styles are in layers then, and CSS outside a layer wins over all of
+them, so without `layer(reset)` the reset takes away the margins and paddings the
+components set.
+
 If that is more build surface than you want, take the package as a reference
 implementation rather than a dependency — the source is the documentation. A
 leaf component's contract is its types; how a whole system is wired is written
