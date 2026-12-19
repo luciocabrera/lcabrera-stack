@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { HTMLInputAutoCompleteAttribute, ReactNode } from 'react';
 
 export type BooleanFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
@@ -125,6 +125,8 @@ export type TabFieldNode<TValues extends Record<string, unknown>> = {
 
 export type TextFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
+    /** Left out, a single-line input asks browsers and password managers not to fill it. */
+    readonly autoComplete?: HTMLInputAutoCompleteAttribute;
     readonly type: 'email' | 'password' | 'text' | 'textarea';
   };
 
