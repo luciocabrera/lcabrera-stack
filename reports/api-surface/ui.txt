@@ -3,6 +3,8 @@
 # One line per export: <name> <signature>. Do not edit by hand.
 
 ## .
+AppBackground [const] ({ children, shouldFillViewport, }: AppBackgroundProps) => JSX.Element
+AppBackgroundProps [type] { readonly children?: ReactNode; /** As tall as the screen by default, and it cuts off what does not fit. `false` takes the height of the parent. */ readonly shouldFillViewport?: boolean; }
 AppDocument [const] ({ children, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
 AppProviders [const] ({ appId, children, defaultTheme, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
@@ -172,11 +174,11 @@ GroupFieldNode [type] { readonly collapsible?: boolean; readonly defaultCollapse
 LeafFieldDef [type] | BooleanFieldDef<TValues> | CurrencyFieldDef<TValues> | CustomFieldDef<TValues> | DateFieldDef<TValues> | NumberFieldDef<TValues> | RadioFieldDef<TValues> | SelectFieldDef<TValues> | TextFieldDef<TValues>
 NumberFieldDef [type] BaseFieldDef<TValues> & { readonly type: 'number'; }
 RadioFieldDef [type] BaseFieldDef<TValues> & { readonly options: readonly FieldOption[]; readonly type: 'radio'; }
-RenderFieldArgs [type] { readonly error?: string; readonly isDisabled: boolean; readonly onChange: (value: unknown) => void; readonly value: unknown; }
+RenderFieldArgs [type] { readonly error?: string; /** The id the field's label points at. Put it on the control. */ readonly fieldId: string; readonly isDisabled: boolean; readonly onChange: (value: unknown) => void; readonly value: unknown; }
 RowFieldNode [type] { readonly fields: readonly FieldNode<TValues>[]; readonly spans?: readonly number[]; readonly type: 'row'; }
 SelectFieldDef [type] BaseFieldDef<TValues> & { readonly mode?: 'multi' | 'single'; readonly options: readonly FieldOption[]; readonly type: 'select'; }
 TabFieldNode [type] { readonly tabs: readonly { readonly fields: readonly FieldNode<TValues>[]; readonly label: string; }[]; readonly type: 'tab'; }
-TextFieldDef [type] BaseFieldDef<TValues> & { readonly type: 'email' | 'password' | 'text' | 'textarea'; }
+TextFieldDef [type] BaseFieldDef<TValues> & { /** Left out, a single-line input asks browsers and password managers not to fill it. */ readonly autoComplete?: HTMLInputAutoCompleteAttribute; readonly type: 'email' | 'password' | 'text' | 'textarea'; }
 
 ## ./components/Heatmap
 Heatmap [const] ({ density, features, ...props }: HeatmapProps) => JSX.Element

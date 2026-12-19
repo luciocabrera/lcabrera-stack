@@ -117,11 +117,11 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
+`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
 `Heatmap`, `JsonExplorer`, `LineChart`, `NavLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
-`useNotifyOnError`, `useRouteBreadcrumbs`, plus the `BreadcrumbHandle`,
+`useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `FieldNode`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
@@ -449,6 +449,21 @@ export const themeOverrides = { light: [brandColors, brandTypography] };
   themeOverrides={themeOverrides}
 />
 ```
+
+`RootComponent` puts the theme on the page through `AppShell`. A page outside the
+shell, such as a sign-in page, wraps its content in `AppBackground`, inside
+`AppProviders`, and gets the same theme and background:
+
+```tsx
+import { AppBackground } from '@lcabrera/ui';
+
+export const SignInLayout = ({ children }: SignInLayoutProps) => (
+  <AppBackground>{children}</AppBackground>
+);
+```
+
+It is as tall as the screen and does not scroll, so give long content its own
+scrolling element.
 
 `gradientOpacityPrimary: '0'` turns off the gradient behind the app. Pass at most
 one theme per token group in a list; the last one wins. Setting a

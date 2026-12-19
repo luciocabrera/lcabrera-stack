@@ -1,3 +1,5 @@
+export { AppBackground } from './components/AppBackground/AppBackground.component';
+export type { AppBackgroundProps } from './components/AppBackground/AppBackground.types';
 export { AppDocument } from './components/AppDocument/AppDocument.component';
 export { AppProviders } from './components/AppProviders/AppProviders.component';
 export { AppShell } from './components/AppShell/AppShell.component';
