@@ -6,6 +6,7 @@ import type { ThemeMode, ThemeOverrides } from '#ui/types/theme.types';
 
 export type AppProvidersLoaderData = {
   readonly globalSettings?: GlobalSettingsState;
+  readonly language?: string;
   readonly theme?: ThemeMode;
 };
 

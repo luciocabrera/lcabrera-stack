@@ -10,6 +10,7 @@ hooks/
 ├── useClickOutside.hook.ts               → Detect mousedown outside a DOM element
 ├── useElementSize.hook.ts                → Track a ref element's client size via ResizeObserver (SSR-safe)
 ├── useInfiniteScrollObserver.hook.ts     → IntersectionObserver sentinel trigger for infinite scroll
+├── useLanguage.hook.ts                   → The reader's language, and a setter that saves it in a cookie
 ├── useNotifyOnError.hook.ts              → Fire error toast whenever error identity changes
 ├── useResizeObserver.hook.ts             → Low-level ResizeObserver lifecycle (lazy target, deferred initial measure, SSR-safe)
 ├── useStore.hook.ts                      → Lightweight external store (useSyncExternalStore-compatible)
@@ -34,6 +35,7 @@ hooks/
 | `useStore`                  | State mgmt    | `TStore<TData>`                        | `useRef`, `isShallowEqual`                   |
 | `useStoreSelector`          | State mgmt    | `TSelected`                            | `useSyncExternalStore`, `TStore`             |
 | `useTranslations`           | Context       | `Translations`                         | `TranslationsContext`, `use()`               |
+| `useLanguage`               | Context       | `{ language, setLanguage }`            | `LanguageContext`, `usePersistCookieAction`  |
 | `useTheme`                  | Context       | `ThemeContextValue`                    | `ThemeContext`, `use()`                      |
 | `useVirtualization`         | Layout/scroll | `{ startIndex, endIndex, offsetY, … }` | `ResizeObserver` + RAF-batched scroll events |
 | `useBackNavigate`           | Navigation    | `(fallbackTo: string) => void`         | `useNavigate`, `history.state.idx`           |

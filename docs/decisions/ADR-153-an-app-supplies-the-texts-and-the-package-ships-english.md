@@ -27,6 +27,11 @@ provider, so a component works on its own as before.
 
 - A provider inside another adds to it, so one part of a tree can change a text
   and keep the language around it.
+- `getRootLoaderData` answers the reader's `language`: the saved one when the app
+  offers it, else the app's default. `useLanguage` saves another in a cookie and
+  has every loader run again, also a route that skips the other cookie writes. The
+  language is never client state, so the document, the texts and the loaders'
+  data cannot disagree.
 - A text with a value in it is a function of that value.
 - A pure utility takes the texts it needs as a required argument. A caller that
   forgets them does not compile.

@@ -1,13 +1,14 @@
 import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
 
 import { DevStyleXInject } from '#ui/components/DevStyleXInject';
+import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
 
 import type { AppDocumentProps } from './AppDocument.types';
 
 export const AppDocument = ({
   children,
-  lang = 'en',
   rootData,
+  lang = rootData?.language ?? DEFAULT_LANGUAGE,
   stylexCssHref,
 }: AppDocumentProps) => {
   const cspNonce = rootData?.cspNonce;

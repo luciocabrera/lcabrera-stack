@@ -45,6 +45,21 @@ describe('shouldRevalidatePersistCookieAction', () => {
     expect(result).toBe(false);
   });
 
+  it('returns default behavior for a persist-cookie submission that asks for it', () => {
+    const formData = new FormData();
+    formData.set('revalidate', 'true');
+
+    const result = shouldRevalidatePersistCookieAction(
+      buildArgs({
+        actionStatus: 204,
+        formAction: '/_action/persist-cookie',
+        formData,
+      }),
+    );
+
+    expect(result).toBe(true);
+  });
+
   it('returns default behavior for non-204 persist-cookie responses', () => {
     const result = shouldRevalidatePersistCookieAction(
       buildArgs({

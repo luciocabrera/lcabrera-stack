@@ -390,15 +390,34 @@ not overwrite each other's preferences.
 
 ### Your own language and theme
 
-`AppDocument` takes the document's language as `lang`, a BCP 47 tag. It defaults
-to `en`. It sets the attribute only; the text the components render comes from
-`translations`, below.
+Tell the root loader which languages a reader can pick, and which one a reader
+gets who has not picked any. Both are BCP 47 tags, and the default is `en`.
+
+```ts
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  getRootLoaderData({
+    appId: 'my-app',
+    defaultLanguage: 'es',
+    languages: ['es', 'nl'],
+    request,
+  });
+```
+
+The loader returns the reader's `language`. `AppDocument` puts it on `<html lang>`
+when you pass `rootData`; a `lang` prop wins over it. The text the components render
+comes from `translations`, below.
+
+`useLanguage` gives the language and saves another one in a cookie:
 
 ```tsx
-<AppDocument lang='es' rootData={rootData}>
-  {children}
-</AppDocument>
+import { useLanguage } from '@lcabrera/ui';
+
+const { language, setLanguage } = useLanguage();
 ```
+
+After `setLanguage` the loaders run again, so the new language reaches the document,
+your `translations` and any text a loader returns at the same time. It needs the
+`/_action/persist-cookie` route, as the theme does.
 
 `RootComponent` and `AppProviders` take `themeOverrides`, one entry per mode.
 Each entry is a `stylex.createTheme` result, or a list of them for several token
@@ -466,9 +485,6 @@ different object changes the texts on screen. Build each language's object once,
 the top of a module: a new object on every render makes every component that
 shows a text render again.
 
-Your app decides the default language. Pass it as `lang` and choose its
-`translations` when the reader has not picked another.
-
 With several languages, load only the reader's. Keep the loaded objects in a
 module, and fill it before the app renders on the server and in the browser:
 
@@ -499,8 +515,13 @@ hydrateApp();
 ```
 
 In `entry.server.tsx`, load every language once at start-up. Then pass
-`translations={getTranslations(language)}`. To change the language without a page
-load, await `loadTranslations` before you change it.
+`translations={getTranslations(language)}`, with `language` from the root loader. When
+the reader picks another, load its file first:
+
+```ts
+await loadTranslations('nl');
+setLanguage('nl');
+```
 
 Within one operator list (`textOperators`, `numberOperators`, `dateOperators`,
 each together with `emptyOperators`), give every operator a different text.

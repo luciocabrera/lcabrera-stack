@@ -1,9 +1,11 @@
 import { useLoaderData } from 'react-router';
 
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
+import { LanguageContext } from '#ui/contexts/LanguageContext';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { ThemeProvider } from '#ui/contexts/ThemeContext';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
+import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
 
 import type {
   AppProvidersLoaderData,
@@ -30,9 +32,13 @@ export const AppProviders = ({
         appId={appId}
         initialSettings={rootData?.globalSettings}
       >
-        <TranslationsProvider translations={translations}>
-          <NotificationProvider>{children}</NotificationProvider>
-        </TranslationsProvider>
+        <LanguageContext
+          value={{ appId, language: rootData?.language ?? DEFAULT_LANGUAGE }}
+        >
+          <TranslationsProvider translations={translations}>
+            <NotificationProvider>{children}</NotificationProvider>
+          </TranslationsProvider>
+        </LanguageContext>
       </GlobalSettingsProvider>
     </ThemeProvider>
   );

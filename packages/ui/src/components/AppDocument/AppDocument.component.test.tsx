@@ -65,6 +65,25 @@ describe('AppDocument', () => {
     expect(html).toContain('<html lang="es">');
   });
 
+  it("declares the root loader's language, unless the app passes one", () => {
+    const rootData = { language: 'nl' };
+
+    expect(
+      renderToStaticMarkup(
+        <AppDocument rootData={rootData}>
+          <div />
+        </AppDocument>,
+      ),
+    ).toContain('<html lang="nl">');
+    expect(
+      renderToStaticMarkup(
+        <AppDocument lang='es' rootData={rootData}>
+          <div />
+        </AppDocument>,
+      ),
+    ).toContain('<html lang="es">');
+  });
+
   it('passes stylexCssHref through to DevStyleXInject', () => {
     const html = renderToStaticMarkup(
       <AppDocument stylexCssHref='/dist/stylex-abc123.css'>
