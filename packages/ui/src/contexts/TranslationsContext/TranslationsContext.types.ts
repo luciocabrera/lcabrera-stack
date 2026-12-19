@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { DEFAULT_TRANSLATIONS } from './TranslationsContext.constants';
 
-/** One language's texts. A text left out stays in English. */
+/** One language's texts. A text left out keeps the surrounding provider's, or English without one. */
 export type TranslationOverrides = {
   readonly [Section in keyof Translations]?: Partial<Translations[Section]>;
 };

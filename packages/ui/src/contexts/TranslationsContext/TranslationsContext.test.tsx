@@ -38,4 +38,16 @@ describe('TranslationsProvider', () => {
 
     expect(screen.getByText('Akkoord / Cancel')).toBeDefined();
   });
+
+  it('adds to the texts of the provider around it', () => {
+    render(
+      <TranslationsProvider translations={{ common: { accept: 'Aceptar' } }}>
+        <TranslationsProvider translations={{ common: { cancel: 'Volver' } }}>
+          <Probe />
+        </TranslationsProvider>
+      </TranslationsProvider>,
+    );
+
+    expect(screen.getByText('Aceptar / Volver')).toBeDefined();
+  });
 });

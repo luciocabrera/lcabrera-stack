@@ -26,6 +26,8 @@ measure column's label ("Average") is stored with the table's columns.
 text by text. `useTranslations` reads the result and answers English when there is no
 provider, so a component works on its own as before.
 
+- A provider inside another adds to it, so one part of a tree can change a text
+  and keep the language around it.
 - A text with a value in it is a function of that value.
 - A pure utility takes the texts it needs as a required argument. A caller that
   forgets them does not compile.

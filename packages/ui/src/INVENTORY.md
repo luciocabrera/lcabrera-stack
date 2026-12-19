@@ -979,10 +979,10 @@ inventory and is not backfilled here.
 
 ### Translations
 
-| Function                 | Location                                                         | Description                                                                                 |
-| ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `resolveTranslations`    | `contexts/TranslationsContext/utils/resolveTranslations.util.ts` | Lay one language's texts over the English ones; a missing or `undefined` text stays English |
-| `withOptionTranslations` | `utils/withOptionTranslations.util.ts`                           | Put the active label and description on each option of a radio list, by its value           |
+| Function                 | Location                                                         | Description                                                                                              |
+| ------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `resolveTranslations`    | `contexts/TranslationsContext/utils/resolveTranslations.util.ts` | Lay one language's texts over a base, English by default; a missing or `undefined` text keeps the base's |
+| `withOptionTranslations` | `utils/withOptionTranslations.util.ts`                           | Put the active label and description on each option of a radio list, by its value                        |
 
 ### `src/utils/theme/`
 

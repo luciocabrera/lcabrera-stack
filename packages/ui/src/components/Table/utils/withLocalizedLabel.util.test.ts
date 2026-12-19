@@ -6,8 +6,10 @@ import { ACTIONS_COLUMN_KEY } from '../Table.constants';
 import { withLocalizedLabel } from './withLocalizedLabel.util';
 
 const translations = resolveTranslations({
-  aggregates: { sum: 'Suma' },
-  table: { actions: 'Acciones' },
+  overrides: {
+    aggregates: { sum: 'Suma' },
+    table: { actions: 'Acciones' },
+  },
 });
 
 const toActionsLabel = (label: string) =>

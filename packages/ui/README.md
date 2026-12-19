@@ -468,7 +468,8 @@ each together with `emptyOperators`), give every operator a different text.
 Column labels, titles and field labels are yours already, as are the messages
 your server sends. The Settings page, the navigation and the charts are still in
 English. To set translations for part of a tree, or without `AppProviders`, wrap it in
-`TranslationsProvider`.
+`TranslationsProvider`. A provider inside another adds to it: a text it leaves out keeps the
+outer provider's.
 
 ### Virtualization on its own
 
