@@ -602,7 +602,6 @@ useBackNavigate [const] () => (fallbackTo: string) => void
 useClickOutside [const] ({ onClickOutside, ref, }: UseClickOutsideArgs) => void
 useElementSize [const] ({ ref }: UseElementSizeArgs) => ElementSize
 useInfiniteScrollObserver [const] ({ isEnabled, onReachEnd, rootRef, sentinelRef, shouldFetchToFill, threshold, }: UseInfiniteScrollObserverArgs) => void
-useLanguage [const] () => { language: string; setLanguage: (newLanguage: string) => void; }
 useNotifyOnError [const] (error: unknown) => void
 usePersistCookieAction [const] ({ fetcherKey, shouldRevalidate, }: UsePersistCookieActionArgs) => (entries: readonly PersistCookieEntry[]) => void
 useResizeObserver [const] ({ getTarget, onMeasure, }: UseResizeObserverArgs) => void
