@@ -40,7 +40,7 @@ Form/
 │       ├── useFieldsStore.hook.ts     → Shared useSyncExternalStore wrapper over fieldsStore (mirrors Table's useColumnsStore/useFiltersStore)
 │       ├── useMetaStore.hook.ts       → Shared useSyncExternalStore wrapper over metaStore (mirrors Table's useMetaStore)
 │       ├── actions/
-│       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore
+│       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore and drops that field's error (+ .test)
 │       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (mode + leafFields) + fieldsStore, dirty-check + validateFields
 │       ├── selectors/
 │       │   ├── useGetFieldError.hook.ts   → useFieldsStore((s) => s.errors[accessor])

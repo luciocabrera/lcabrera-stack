@@ -1,3 +1,5 @@
+import type { FieldErrors } from '#ui/components/Form/Form.types';
+
 import { useFormContextValue } from '#ui/components/Form/contexts/FormContext/useFormContextValue.hook';
 
 type SetFieldValueArgs<TValues extends Record<string, unknown>> = {
@@ -10,8 +12,12 @@ export const useSetFieldValue = <TValues extends Record<string, unknown>>() => {
 
   return ({ accessor, value }: SetFieldValueArgs<TValues>) => {
     const state = fieldsStore.get();
-    const values = { ...state?.values, [accessor]: value } as TValues;
+    const errors = {
+      ...state.errors,
+      [accessor]: undefined,
+    } as FieldErrors<TValues>;
+    const values = { ...state.values, [accessor]: value } as TValues;
 
-    fieldsStore.set({ values });
+    fieldsStore.set({ errors, values });
   };
 };
