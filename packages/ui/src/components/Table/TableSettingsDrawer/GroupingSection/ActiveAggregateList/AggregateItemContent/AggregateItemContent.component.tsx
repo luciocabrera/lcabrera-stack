@@ -3,7 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Button } from '#ui/components/Button';
 import { MenuCloseIcon } from '#ui/components/Icons';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AggregateItemContentProps } from './AggregateItemContent.types';
 
@@ -15,7 +15,7 @@ export const AggregateItemContent = ({
   isBusy,
   item: { columnKey, fn, label },
 }: AggregateItemContentProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const removeColumnAggregate = useRemoveColumnAggregate();
 
   const handleRemove = () => {
@@ -35,12 +35,12 @@ export const AggregateItemContent = ({
           label={label}
         />
         <Button
-          aria-label={labels.grouping.remove(label)}
+          aria-label={translations.grouping.remove(label)}
           icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
           isBusy={isBusy}
           onClick={handleRemove}
           size='mini'
-          tooltipContent={labels.grouping.remove(label)}
+          tooltipContent={translations.grouping.remove(label)}
           variant='ghost'
         />
       </div>

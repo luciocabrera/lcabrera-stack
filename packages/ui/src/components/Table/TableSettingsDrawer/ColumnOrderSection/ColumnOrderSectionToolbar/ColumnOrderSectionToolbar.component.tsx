@@ -14,7 +14,7 @@ import {
   useGetColumnsSorting,
   useGetColumnVisibility,
 } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/selectors';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SectionToolbarButton } from '../../SectionToolbar';
 import type { ColumnOrderSectionToolbarProps } from './ColumnOrderSectionToolbar.types';
@@ -26,7 +26,7 @@ export const ColumnOrderSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: ColumnOrderSectionToolbarProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const sorting = useGetColumnsSorting();
   const columnOrder = useGetColumnOrder();
   const pinning = useGetColumnPinning();
@@ -49,18 +49,18 @@ export const ColumnOrderSectionToolbar = ({
     {
       icon: ColumnsOrderIcon,
       isDisabled: !hasSorting,
-      label: labels.tableSettings.columnOrderBySorting,
+      label: translations.tableSettings.columnOrderBySorting,
       onClick: orderBySorting,
     },
     {
       icon: EraserIcon,
       isDisabled: !hasClearableState,
-      label: labels.tableSettings.columnOrderClear,
+      label: translations.tableSettings.columnOrderClear,
       onClick: clearColumnOrderSection,
     },
     {
       icon: RefreshIcon,
-      label: labels.tableSettings.columnOrderReset,
+      label: translations.tableSettings.columnOrderReset,
       onClick: resetColumnOrderAndVisibility,
     },
   ];

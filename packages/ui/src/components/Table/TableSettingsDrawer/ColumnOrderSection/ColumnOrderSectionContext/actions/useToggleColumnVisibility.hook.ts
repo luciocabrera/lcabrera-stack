@@ -11,7 +11,7 @@ import { useTableDrawerContextValue } from '#ui/components/Table/TableSettingsDr
 import { resolveDeclaredGroupingKeys } from '#ui/components/Table/utils/resolveDeclaredGroupingKeys.util';
 import { resolveGroupingRefusalMessage } from '#ui/components/Table/utils/resolveGroupingRefusalMessage.util';
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import {
   isColumnNamedByGrouping,
@@ -25,7 +25,7 @@ type UseToggleColumnVisibilityArgs = {
 };
 
 export const useToggleColumnVisibility = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { columnsStore: tableColumnsStore } = useTableConfigContextValue();
   const { columnsStore: drawerColumnsStore } = useTableDrawerContextValue();
   const { modalsStore } = useColumnOrderSectionContextValue();
@@ -61,17 +61,19 @@ export const useToggleColumnVisibility = () => {
           capability: capabilities[columnKey],
           column,
           groupingKeys,
-          labels,
+          translations,
         },
       );
 
       if (options.length === 0) {
         notify({
           message: resolveGroupingRefusalMessage({
-            labels: labels.columnGroupingRefusals,
             refusal,
+            translations: translations.columnGroupingRefusals,
           }),
-          title: labels.grouping.notInGrouping(column?.label ?? columnKey),
+          title: translations.grouping.notInGrouping(
+            column?.label ?? columnKey,
+          ),
           variant: 'warning',
         });
         return;

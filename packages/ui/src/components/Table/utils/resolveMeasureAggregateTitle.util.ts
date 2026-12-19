@@ -1,19 +1,19 @@
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type ResolveMeasureAggregateTitleArgs = {
   readonly isMeasure: boolean;
-  readonly labels: Labels['table'];
   readonly target: 'clear' | 'function';
+  readonly translations: Translations['table'];
 };
 
 export const resolveMeasureAggregateTitle = ({
   isMeasure,
-  labels,
   target,
+  translations,
 }: ResolveMeasureAggregateTitleArgs) => {
   if (!isMeasure) return;
 
   return target === 'clear'
-    ? labels.clearsWholeBand(labels.measureScope)
-    : labels.wholeBand(labels.measureScope);
+    ? translations.clearsWholeBand(translations.measureScope)
+    : translations.wholeBand(translations.measureScope);
 };

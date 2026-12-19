@@ -1,7 +1,7 @@
 import { InfoBox } from '#ui/components/InfoBox';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 export const GeneralSectionBody = () => {
-  const labels = useLabels();
-  return <InfoBox>{labels.columnSettings.widthHint}</InfoBox>;
+  const translations = useTranslations();
+  return <InfoBox>{translations.columnSettings.widthHint}</InfoBox>;
 };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { formatFieldDisplayValue } from './formatFieldDisplayValue.util';
 
@@ -19,21 +19,21 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: true,
       }),
     ).toBe('Yes');
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: false,
       }),
     ).toBe('No');
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: undefined,
       }),
     ).toBe('No');
@@ -49,14 +49,14 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: 1234.5,
       }),
     ).toBe('1,234.5');
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: '42',
       }),
     ).toBe('42');
@@ -72,7 +72,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: 1234.5,
       }),
     ).toContain('1,234.50');
@@ -88,7 +88,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: '2026-07-19',
       }),
     ).toContain('2026');
@@ -108,7 +108,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field: selectField,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: 'ups',
       }),
     ).toBe('UPS');
@@ -124,21 +124,21 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: 'Ada',
       }),
     ).toBe('Ada');
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: '',
       }),
     ).toBe('');
     expect(
       formatFieldDisplayValue({
         field,
-        labels: DEFAULT_LABELS.common,
+        translations: DEFAULT_TRANSLATIONS.common,
         value: undefined,
       }),
     ).toBe('');

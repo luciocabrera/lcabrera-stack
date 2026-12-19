@@ -9,7 +9,7 @@ import {
 } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/selectors';
 import { resolveDeclaredGroupingKeys } from '#ui/components/Table/utils/resolveDeclaredGroupingKeys.util';
 import { withLocalizedLabel } from '#ui/components/Table/utils/withLocalizedLabel.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ColumnOrderSectionBodyProps } from './ColumnOrderSectionBody.types';
 
@@ -26,7 +26,7 @@ import { ColumnOrderItemContent } from './ColumnOrderItemContent/ColumnOrderItem
 export const ColumnOrderSectionBody = ({
   isBusy = false,
 }: ColumnOrderSectionBodyProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const columns = useGetColumns();
   const columnsOrder = useGetColumnOrder();
   const columnPinning = useGetColumnPinning();
@@ -39,7 +39,7 @@ export const ColumnOrderSectionBody = ({
     groupingKeys,
   });
   const settingsColumns = filterSettingsColumns(columns).map((column) =>
-    withLocalizedLabel({ column, labels }),
+    withLocalizedLabel({ column, translations }),
   );
   const allOrderedColumns = hoistRenderedColumns({
     columns: buildAllOrderedColumns({ columns: settingsColumns, columnsOrder }),

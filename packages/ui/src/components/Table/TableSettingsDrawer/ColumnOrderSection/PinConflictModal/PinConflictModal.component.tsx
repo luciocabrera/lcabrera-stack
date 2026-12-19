@@ -1,7 +1,7 @@
 import { ChoiceModal } from '#ui/components/ChoiceModal';
 import { PIN_CONFLICT_OPTIONS } from '#ui/constants/pinningPreferences.constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
-import { withOptionLabels } from '#ui/utils/withOptionLabels.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { withOptionTranslations } from '#ui/utils/withOptionTranslations.util';
 
 import {
   useAcceptPinConflict,
@@ -10,26 +10,26 @@ import {
 import { useGetConflictModal } from '../ColumnOrderSectionContext/selectors';
 
 export const PinConflictModal = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { columnLabel, isOpen, side } = useGetConflictModal();
   const acceptPinConflict = useAcceptPinConflict();
   const cancelPinConflict = useCancelPinConflict();
 
-  const options = withOptionLabels({
-    labels: {
-      ...labels.pinConflictOptions,
+  const options = withOptionTranslations({
+    options: PIN_CONFLICT_OPTIONS,
+    translations: {
+      ...translations.pinConflictOptions,
       'move-column': {
-        ...labels.pinConflictOptions['move-column'],
-        label: labels.pinning.moveNextTo(side),
+        ...translations.pinConflictOptions['move-column'],
+        label: translations.pinning.moveNextTo(side),
       },
     },
-    options: PIN_CONFLICT_OPTIONS,
   });
 
   return (
     <ChoiceModal
       defaultValue='move-column'
-      description={labels.pinning.pinConflictPrompt({
+      description={translations.pinning.pinConflictPrompt({
         column: columnLabel,
         side,
       })}
@@ -38,7 +38,7 @@ export const PinConflictModal = () => {
       onCancel={cancelPinConflict}
       options={options}
       radioName='pin-conflict-resolution'
-      title={labels.pinning.pinConflictTitle}
+      title={translations.pinning.pinConflictTitle}
     />
   );
 };

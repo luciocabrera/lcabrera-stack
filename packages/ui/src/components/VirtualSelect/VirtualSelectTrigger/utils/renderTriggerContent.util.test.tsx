@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { renderTriggerContent } from './renderTriggerContent.util';
 
@@ -14,12 +14,12 @@ describe('renderTriggerContent', () => {
     render(
       renderTriggerContent({
         hasSelection: false,
-        labels: DEFAULT_LABELS.select,
         mode: 'single',
         onRemoveTag: vi.fn(),
         overflowCount: 0,
         placeholder: 'Pick one',
         selected: [],
+        translations: DEFAULT_TRANSLATIONS.select,
         visibleTags: [],
       }),
     );
@@ -31,12 +31,12 @@ describe('renderTriggerContent', () => {
     render(
       renderTriggerContent({
         hasSelection: true,
-        labels: DEFAULT_LABELS.select,
         mode: 'single',
         onRemoveTag: vi.fn(),
         overflowCount: 0,
         placeholder: 'Pick one',
         selected: ['Alpha'],
+        translations: DEFAULT_TRANSLATIONS.select,
         visibleTags: ['Visible Alpha'],
       }),
     );
@@ -50,12 +50,12 @@ describe('renderTriggerContent', () => {
     render(
       renderTriggerContent({
         hasSelection: true,
-        labels: DEFAULT_LABELS.select,
         mode: 'multi',
         onRemoveTag,
         overflowCount: 2,
         placeholder: 'Pick one',
         selected: ['Alpha', 'Bravo'],
+        translations: DEFAULT_TRANSLATIONS.select,
         visibleTags: ['Alpha'],
       }),
     );

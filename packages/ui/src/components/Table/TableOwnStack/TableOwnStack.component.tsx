@@ -1,4 +1,4 @@
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableOwnStackProps } from './TableOwnStack.types';
 
@@ -15,14 +15,17 @@ export const TableOwnStack = <TData extends Record<string, unknown>>({
   hasChrome,
   title,
 }: TableOwnStackProps<TData>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const marked = <TableOwnStackContext value>{children}</TableOwnStackContext>;
 
   return (
     <TablePersistenceContext value={undefined}>
       <TableConfigProvider<TData>
         columnsState={{ columns: [...columns] }}
-        metaState={toOwnStackMetaState({ singular: labels.table.row, title })}
+        metaState={toOwnStackMetaState({
+          singular: translations.table.row,
+          title,
+        })}
       >
         <TableFocusProvider>
           {hasChrome ? (

@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { InfoBox } from '#ui/components/InfoBox';
 import { SidePanelSectionHeader } from '#ui/components/SidePanel';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ActiveFiltersListProps } from './ActiveFiltersList.types';
 
@@ -14,7 +14,7 @@ import { FilterItem } from './FilterItem';
 export const ActiveFiltersList = ({
   isBusy = false,
 }: ActiveFiltersListProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const filters = useGetColumnFilters();
 
   const filterKeys = Object.keys(filters);
@@ -23,7 +23,7 @@ export const ActiveFiltersList = ({
   return (
     <div {...stylex.props(styles.container)}>
       <SidePanelSectionHeader
-        title={labels.tableSettings.activeFilters(filterKeys.length)}
+        title={translations.tableSettings.activeFilters(filterKeys.length)}
         toolbar={<FiltersSectionToolbar isBusy={isBusy} variant='toolbar' />}
       />
       {hasFilters ? (
@@ -33,7 +33,7 @@ export const ActiveFiltersList = ({
           ))}
         </div>
       ) : (
-        <InfoBox>{labels.tableSettings.filtersEmpty}</InfoBox>
+        <InfoBox>{translations.tableSettings.filtersEmpty}</InfoBox>
       )}
     </div>
   );

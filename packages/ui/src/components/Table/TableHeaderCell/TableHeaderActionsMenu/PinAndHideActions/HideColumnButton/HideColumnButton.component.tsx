@@ -4,7 +4,7 @@ import { Button } from '#ui/components/Button';
 import { EyeOffIcon } from '#ui/components/Icons';
 import { useSetColumnVisibility } from '#ui/components/Table/contexts/TableConfig/columns/actions';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { HideColumnButtonProps } from './HideColumnButton.types';
 
@@ -13,7 +13,7 @@ export const HideColumnButton = <TData,>({
   layoutLock,
   onClose,
 }: HideColumnButtonProps<TData>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const setColumnVisibility = useSetColumnVisibility<TData>();
   const isGroupKey = layoutLock === 'group-key';
 
@@ -32,14 +32,16 @@ export const HideColumnButton = <TData,>({
       }
       isDisabled={isGroupKey}
       {...(isGroupKey && {
-        title: labels.table.cannotHide(labels.columnLayoutLocks['group-key']),
+        title: translations.table.cannotHide(
+          translations.columnLayoutLocks['group-key'],
+        ),
       })}
       onClick={handleHideColumn}
       orientation='horizontal'
       size='mini'
       variant='ghost'
     >
-      {labels.commands.hideColumn}
+      {translations.commands.hideColumn}
     </Button>
   );
 };

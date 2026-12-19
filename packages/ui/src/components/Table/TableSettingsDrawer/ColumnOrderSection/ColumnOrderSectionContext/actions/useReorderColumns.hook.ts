@@ -8,14 +8,14 @@ import {
 } from '#ui/components/Table/TableSettingsDrawer/ColumnOrderSection/utils';
 import { useTableDrawerContextValue } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/useTableDrawerContextValue.hook';
 import { useGetGlobalOrderConflictResolutionPreference } from '#ui/contexts/GlobalSettingsContext/selectors';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { useColumnOrderSectionContextValue } from '../useColumnOrderSectionContextValue.hook';
 import { useAcceptOrderConflict } from './useAcceptOrderConflict.hook';
 import { resolveOrderConflictUpdate } from './utils/resolveOrderConflictUpdate.util';
 
 export const useReorderColumns = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { columnsStore: tableColumnsStore } = useTableConfigContextValue();
   const { columnsStore: drawerColumnsStore } = useTableDrawerContextValue();
   const { modalsStore } = useColumnOrderSectionContextValue();
@@ -48,7 +48,7 @@ export const useReorderColumns = () => {
 
     const resolvedUpdate = resolveOrderConflictUpdate({
       columnPinning: recalculatedPinning,
-      conflictDescription: labels.pinning.orderConflictDragged,
+      conflictDescription: translations.pinning.orderConflictDragged,
       newOrder: finalOrder,
       orderConflictResolutionPreference,
       staticKeys,

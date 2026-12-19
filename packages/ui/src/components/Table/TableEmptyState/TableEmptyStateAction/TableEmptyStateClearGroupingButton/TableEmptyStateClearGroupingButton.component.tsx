@@ -1,14 +1,14 @@
 import { Button } from '#ui/components/Button';
 import { useClearTableGrouping } from '#ui/components/Table/contexts/TableConfig/grouping/actions';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 export const TableEmptyStateClearGroupingButton = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const clearGrouping = useClearTableGrouping();
 
   return (
     <Button onClick={clearGrouping} variant='primary'>
-      {labels.table.clearGrouping}
+      {translations.table.clearGrouping}
     </Button>
   );
 };

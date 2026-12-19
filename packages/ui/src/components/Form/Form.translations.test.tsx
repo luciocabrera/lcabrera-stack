@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { createRoutesStub } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import { LabelsProvider } from '#ui/contexts/LabelsContext';
+import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
 
 import type { FieldNode } from './Form.types';
@@ -24,7 +24,7 @@ const BilingualForm = () => {
   const [isSpanish, setIsSpanish] = useState(false);
 
   return (
-    <LabelsProvider labels={isSpanish ? spanish : undefined}>
+    <TranslationsProvider translations={isSpanish ? spanish : undefined}>
       <button
         onClick={() => {
           setIsSpanish(true);
@@ -34,7 +34,7 @@ const BilingualForm = () => {
         Español
       </button>
       <Form<Values> cancelTo='/list' fields={fields} mode='create' />
-    </LabelsProvider>
+    </TranslationsProvider>
   );
 };
 
@@ -49,7 +49,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Form labels', () => {
+describe('Form translations', () => {
   it('follows a language change and keeps what was typed', () => {
     const Stub = createRoutesStub([{ Component: BilingualForm, path: '/' }]);
     render(<Stub />);

@@ -11,7 +11,7 @@ import {
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
 import { resolveAggregateColumnLabel } from '#ui/components/Table/utils/resolveAggregateColumnLabel.util';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SortItem } from '../SortingSection.types';
 import type { ActiveSortListProps } from './ActiveSortList.types';
@@ -24,7 +24,7 @@ import { styles } from './ActiveSortList.stylex';
 import { SortItemContent } from './SortItemContent';
 
 export const ActiveSortList = ({ isBusy = false }: ActiveSortListProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const columns = useGetColumns();
   const sorting = useGetColumnsSorting();
   const onSortChange = useSetColumnsSortings();
@@ -43,13 +43,14 @@ export const ActiveSortList = ({ isBusy = false }: ActiveSortListProps) => {
       resolveAggregateColumnLabel({
         columnKey: sort.columnKey,
         columns,
-        labels,
+        translations,
       }) ??
       sort.columnKey,
   });
 
   const isMeasure = (columnKey: string) =>
-    resolveAggregateColumnLabel({ columnKey, columns, labels }) !== undefined;
+    resolveAggregateColumnLabel({ columnKey, columns, translations }) !==
+    undefined;
 
   const scopedSorting = sorting.filter((sort) => isInSortScope(sort.columnKey));
   const unscopedSorting = sorting.filter(
@@ -102,11 +103,11 @@ export const ActiveSortList = ({ isBusy = false }: ActiveSortListProps) => {
   return (
     <SidePanelSection>
       <SidePanelSectionHeader
-        title={labels.tableSettings.sortOrder(sortItems.length)}
+        title={translations.tableSettings.sortOrder(sortItems.length)}
         toolbar={<SortingSectionToolbar isBusy={isBusy} variant='toolbar' />}
       />
       {sortItems.length === 0 ? (
-        <InfoBox>{labels.tableSettings.sortingEmpty}</InfoBox>
+        <InfoBox>{translations.tableSettings.sortingEmpty}</InfoBox>
       ) : (
         <div {...stylex.props(styles.sortList)}>
           <DraggableList

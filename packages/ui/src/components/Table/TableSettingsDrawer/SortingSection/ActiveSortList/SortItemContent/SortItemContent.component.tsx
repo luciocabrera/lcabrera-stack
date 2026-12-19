@@ -3,7 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Button } from '#ui/components/Button';
 import { MenuCloseIcon, SortAscIcon, SortDescIcon } from '#ui/components/Icons';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SortItemContentProps } from './SortItemContent.types';
 
@@ -15,7 +15,7 @@ export const SortItemContent = ({
   onRemove,
   onToggleDirection,
 }: SortItemContentProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const handleRemove = () => {
     onRemove(item.columnKey);
   };
@@ -29,7 +29,7 @@ export const SortItemContent = ({
       </span>
       <div {...stylex.props(styles.sortItemControls)}>
         <Button
-          aria-label={labels.tableSettings.sortBy({
+          aria-label={translations.tableSettings.sortBy({
             column: item.label,
             direction: item.direction ?? 'desc',
           })}
@@ -43,19 +43,19 @@ export const SortItemContent = ({
           isBusy={isBusy}
           onClick={handleToggleDirection}
           size='mini'
-          tooltipContent={labels.tableSettings.sortBy({
+          tooltipContent={translations.tableSettings.sortBy({
             column: item.label,
             direction: item.direction ?? 'desc',
           })}
           variant='ghost'
         />
         <Button
-          aria-label={labels.tableSettings.removeSort(item.label)}
+          aria-label={translations.tableSettings.removeSort(item.label)}
           icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
           isBusy={isBusy}
           onClick={handleRemove}
           size='mini'
-          tooltipContent={labels.tableSettings.removeSort(item.label)}
+          tooltipContent={translations.tableSettings.removeSort(item.label)}
           variant='ghost'
         />
       </div>

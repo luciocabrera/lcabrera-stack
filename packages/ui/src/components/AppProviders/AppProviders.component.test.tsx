@@ -86,11 +86,11 @@ vi.mock('#ui/contexts/NotificationContext', () => ({
   ),
 }));
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { AppProviders } from './AppProviders.component';
 
-const AcceptLabel = () => <p>{useLabels().common.accept}</p>;
+const AcceptLabel = () => <p>{useTranslations().common.accept}</p>;
 
 const globalSettings: GlobalSettingsState = {
   grouping: {},
@@ -162,9 +162,9 @@ describe('AppProviders', () => {
     );
   });
 
-  it('hands its labels to the tree below', () => {
+  it('hands its translations to the tree below', () => {
     render(
-      <AppProviders labels={{ common: { accept: 'Aceptar' } }}>
+      <AppProviders translations={{ common: { accept: 'Aceptar' } }}>
         <AcceptLabel />
       </AppProviders>,
     );

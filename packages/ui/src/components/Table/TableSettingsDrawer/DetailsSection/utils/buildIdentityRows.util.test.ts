@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { buildIdentityRows } from './buildIdentityRows.util';
 
-const labels = DEFAULT_LABELS.tableSettings;
+const translations = DEFAULT_TRANSLATIONS.tableSettings;
 
 describe('buildIdentityRows', () => {
   it('gives every row its own key', () => {
     expect(
       buildIdentityRows({
-        labels,
         schemaName: 'public',
         tableName: 'orders',
         title: 'Orders',
+        translations,
       }).map(({ key, value }) => [key, value]),
     ).toEqual([
       ['title', 'Orders'],
@@ -23,6 +23,6 @@ describe('buildIdentityRows', () => {
   });
 
   it('leaves out a row with no value', () => {
-    expect(buildIdentityRows({ labels })).toEqual([]);
+    expect(buildIdentityRows({ translations })).toEqual([]);
   });
 });

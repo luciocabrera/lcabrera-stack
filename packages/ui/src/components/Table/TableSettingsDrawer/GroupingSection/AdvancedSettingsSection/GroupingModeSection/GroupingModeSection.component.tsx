@@ -5,7 +5,7 @@ import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { useGetTableIsGroupingLocked } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TABLE_GROUPING_MODES } from '#ui/components/Table/Table.constants';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { GroupingModeSectionProps } from './GroupingModeSection.types';
 
@@ -16,7 +16,7 @@ import { styles } from './GroupingModeSection.stylex';
 export const GroupingModeSection = ({
   isBusy = false,
 }: GroupingModeSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const mode = useGetGroupingMode();
   const isGroupingLocked = useGetTableIsGroupingLocked();
   const setGroupingMode = useSetGroupingMode();
@@ -24,7 +24,7 @@ export const GroupingModeSection = ({
   if (isGroupingLocked) return;
 
   const options = TABLE_GROUPING_MODES.map((value) => ({
-    label: labels.groupingModes[value],
+    label: translations.groupingModes[value],
     value,
   }));
 
@@ -35,9 +35,9 @@ export const GroupingModeSection = ({
       data-testid='grouping-mode-section'
     >
       <legend {...stylex.props(accessibility.visuallyHidden)}>
-        {labels.grouping.totals}
+        {translations.grouping.totals}
       </legend>
-      <SidePanelSectionHeader title={labels.grouping.totals} />
+      <SidePanelSectionHeader title={translations.grouping.totals} />
       <RadioOptionGroup
         name='table-grouping-mode'
         onChange={setGroupingMode}

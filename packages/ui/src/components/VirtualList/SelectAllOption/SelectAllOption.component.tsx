@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { Checkbox } from '#ui/components/Checkbox';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SelectAllOptionProps } from './SelectAllOption.types';
 
@@ -12,7 +12,7 @@ export const SelectAllOption = ({
   isLoading,
   onSelectAll,
 }: SelectAllOptionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
 
   return (
     <label {...stylex.props(styles.option, isLoading && styles.optionDisabled)}>
@@ -22,7 +22,9 @@ export const SelectAllOption = ({
         onChange={onSelectAll}
       />
       <span {...stylex.props(styles.label)}>
-        {isAllSelected ? labels.select.deselectAll : labels.select.selectAll}
+        {isAllSelected
+          ? translations.select.deselectAll
+          : translations.select.selectAll}
       </span>
       {Boolean(isLoading) && (
         <div {...stylex.props(skeletonStyles.loadingOverlay)}>

@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type {
   NumberFilterInputProps,
@@ -17,7 +17,7 @@ export const NumberFilterInput = <TData,>({
   onChange,
   operator,
 }: NumberFilterInputProps<TData>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const initialValue = computeInitialValue(filter);
   const initialMaxValue = computeInitialMaxValue(filter);
 
@@ -64,18 +64,18 @@ export const NumberFilterInput = <TData,>({
           <input
             {...NO_AUTOFILL_INPUT_PROPS}
             onChange={handleValueChange}
-            placeholder={labels.filters.min}
+            placeholder={translations.filters.min}
             type='number'
             value={value}
             {...stylex.props(styles.input)}
           />
           <span {...stylex.props(styles.separator)}>
-            {labels.filters.rangeSeparator}
+            {translations.filters.rangeSeparator}
           </span>
           <input
             {...NO_AUTOFILL_INPUT_PROPS}
             onChange={handleMaxValueChange}
-            placeholder={labels.filters.max}
+            placeholder={translations.filters.max}
             type='number'
             value={maxValue}
             {...stylex.props(styles.input)}
@@ -85,7 +85,7 @@ export const NumberFilterInput = <TData,>({
         <input
           {...NO_AUTOFILL_INPUT_PROPS}
           onChange={handleValueChange}
-          placeholder={labels.filters.numberPlaceholder}
+          placeholder={translations.filters.numberPlaceholder}
           type='number'
           value={value}
           {...stylex.props(styles.input)}

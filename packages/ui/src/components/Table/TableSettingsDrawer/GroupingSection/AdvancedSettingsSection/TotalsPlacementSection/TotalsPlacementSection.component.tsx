@@ -4,7 +4,7 @@ import { RadioOptionGroup } from '#ui/components/RadioOptionGroup';
 import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { TABLE_TOTALS_PLACEMENTS } from '#ui/components/Table/Table.constants';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TotalsPlacementSectionProps } from './TotalsPlacementSection.types';
 
@@ -18,7 +18,7 @@ import { styles } from './TotalsPlacementSection.stylex';
 export const TotalsPlacementSection = ({
   isBusy = false,
 }: TotalsPlacementSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const mode = useGetGroupingMode();
   const totalsPlacement = useGetTotalsPlacement();
   const setTotalsPlacement = useSetTotalsPlacement();
@@ -26,7 +26,7 @@ export const TotalsPlacementSection = ({
   if (mode !== 'rollup') return;
 
   const options = TABLE_TOTALS_PLACEMENTS.map((value) => ({
-    label: labels.totalsPlacements[value],
+    label: translations.totalsPlacements[value],
     value,
   }));
 
@@ -37,9 +37,9 @@ export const TotalsPlacementSection = ({
       data-testid='totals-placement-section'
     >
       <legend {...stylex.props(accessibility.visuallyHidden)}>
-        {labels.grouping.totalsPlacement}
+        {translations.grouping.totalsPlacement}
       </legend>
-      <SidePanelSectionHeader title={labels.grouping.totalsPlacement} />
+      <SidePanelSectionHeader title={translations.grouping.totalsPlacement} />
       <RadioOptionGroup
         name='table-totals-placement'
         onChange={setTotalsPlacement}

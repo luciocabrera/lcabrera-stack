@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type {
   DateFilterInputProps,
@@ -17,7 +17,7 @@ export const DateFilterInput = ({
   onChange,
   operator,
 }: DateFilterInputProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const initialValue = computeInitialValue(filter);
   const initialEndDate = computeInitialEndDate(filter);
 
@@ -65,7 +65,7 @@ export const DateFilterInput = ({
             {...stylex.props(styles.input)}
           />
           <span {...stylex.props(styles.separator)}>
-            {labels.filters.rangeSeparator}
+            {translations.filters.rangeSeparator}
           </span>
           <input
             {...NO_AUTOFILL_INPUT_PROPS}

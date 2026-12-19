@@ -5,12 +5,12 @@ import { InfoBox } from '#ui/components/InfoBox';
 import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { useGetTableLockedFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_SM } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { styles } from './LockedFiltersList.stylex';
 
 export const LockedFiltersList = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const lockedFilters = useGetTableLockedFilters();
 
   if (lockedFilters === undefined) return;
@@ -20,7 +20,7 @@ export const LockedFiltersList = () => {
   return (
     <div {...stylex.props(styles.container)} data-testid='locked-filters-list'>
       <SidePanelSectionHeader
-        title={labels.tableSettings.lockedFilters(entries.length)}
+        title={translations.tableSettings.lockedFilters(entries.length)}
       />
       {entries.length > 0 ? (
         <ul {...stylex.props(styles.list)}>
@@ -41,7 +41,7 @@ export const LockedFiltersList = () => {
         </ul>
       ) : (
         <InfoBox>
-          {refusal ?? labels.tableSettings.lockedFiltersUnreadable}
+          {refusal ?? translations.tableSettings.lockedFiltersUnreadable}
         </InfoBox>
       )}
     </div>

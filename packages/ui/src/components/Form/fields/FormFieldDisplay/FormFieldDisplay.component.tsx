@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { useGetFieldValue } from '#ui/components/Form/contexts/FormContext/selectors';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FormFieldDisplayProps } from './FormFieldDisplay.types';
 
@@ -11,11 +11,11 @@ import { formatFieldDisplayValue } from './utils';
 export const FormFieldDisplay = <TValues extends Record<string, unknown>>({
   field,
 }: FormFieldDisplayProps<TValues>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const value = useGetFieldValue<TValues>(field.accessor);
   const displayValue = formatFieldDisplayValue({
     field,
-    labels: labels.common,
+    translations: translations.common,
     value,
   });
 

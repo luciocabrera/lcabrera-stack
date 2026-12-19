@@ -4,7 +4,7 @@ import {
   SidePanelSectionHeader,
   SidePanelSectionMain,
 } from '#ui/components/SidePanel';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FilterSectionProps } from './FilterSection.types';
 
@@ -18,7 +18,7 @@ export const FilterSection = <TData,>({
   columnKey,
   isBusy = false,
 }: FilterSectionProps<TData>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const columnFilter = useGetColumnFilter();
   const setColumnFilter = useSetColumnFilter();
 
@@ -26,7 +26,7 @@ export const FilterSection = <TData,>({
     <SidePanelSectionMain>
       <div {...stylex.props(styles.section)}>
         <SidePanelSectionHeader
-          title={labels.columnSettings.filter}
+          title={translations.columnSettings.filter}
           toolbar={<FilterSectionToolbar isBusy={isBusy} variant='toolbar' />}
         />
         <FilterInputs

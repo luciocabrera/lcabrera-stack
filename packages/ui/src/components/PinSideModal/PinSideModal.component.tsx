@@ -1,7 +1,7 @@
 import { ChoiceModal } from '#ui/components/ChoiceModal';
 import { PIN_SIDE_OPTIONS } from '#ui/constants/pinningPreferences.constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
-import { withOptionLabels } from '#ui/utils/withOptionLabels.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { withOptionTranslations } from '#ui/utils/withOptionTranslations.util';
 
 import type { PinSideModalProps } from './PinSideModal.types';
 
@@ -11,21 +11,21 @@ export const PinSideModal = ({
   onAccept,
   onCancel,
 }: PinSideModalProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
 
   return (
     <ChoiceModal
       defaultValue='closest-edge'
-      description={labels.pinning.sidePrompt(columnLabel)}
+      description={translations.pinning.sidePrompt(columnLabel)}
       isOpen={isOpen}
       onAccept={onAccept}
       onCancel={onCancel}
-      options={withOptionLabels({
-        labels: labels.pinSideOptions,
+      options={withOptionTranslations({
         options: PIN_SIDE_OPTIONS,
+        translations: translations.pinSideOptions,
       })}
       radioName='pin-side-selection'
-      title={labels.pinning.sideTitle}
+      title={translations.pinning.sideTitle}
     />
   );
 };

@@ -1,7 +1,7 @@
 import { Button } from '#ui/components/Button';
 import { MaximizeIcon, MinimizeIcon, RefreshIcon } from '#ui/components/Icons';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ColumnWidthPresetButtonsProps } from './ColumnWidthPresetButtons.types';
 
@@ -17,7 +17,7 @@ export const ColumnWidthPresetButtons = ({
   onToggleMin,
   selectedPreset,
 }: ColumnWidthPresetButtonsProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
 
   return (
     <>
@@ -29,7 +29,7 @@ export const ColumnWidthPresetButtons = ({
         size='sm'
         variant={selectedPreset === 'min' ? 'primary' : 'outline'}
       >
-        {minLabel ?? labels.columnSettings.widthToMin}
+        {minLabel ?? translations.columnSettings.widthToMin}
       </Button>
       <Button
         disabled={isMaxDisabled}
@@ -39,7 +39,7 @@ export const ColumnWidthPresetButtons = ({
         size='sm'
         variant={selectedPreset === 'max' ? 'primary' : 'outline'}
       >
-        {maxLabel ?? labels.columnSettings.widthToMax}
+        {maxLabel ?? translations.columnSettings.widthToMax}
       </Button>
       <Button
         icon={<RefreshIcon size={ICON_SIZE_MD} />}
@@ -48,7 +48,7 @@ export const ColumnWidthPresetButtons = ({
         size='sm'
         variant={selectedPreset === 'default' ? 'primary' : 'outline'}
       >
-        {defaultLabel ?? labels.columnSettings.widthReset}
+        {defaultLabel ?? translations.columnSettings.widthReset}
       </Button>
     </>
   );

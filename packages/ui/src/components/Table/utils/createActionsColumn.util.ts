@@ -1,4 +1,4 @@
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import type { TableColumn } from '../Table.types';
 
@@ -17,7 +17,7 @@ export const createActionsColumn = <TData extends Record<string, unknown>>(
     isResizable: false,
     isSortable: false,
     isStatic: true,
-    label: DEFAULT_LABELS.table.actions,
+    label: DEFAULT_TRANSLATIONS.table.actions,
     maxWidth: 32,
     minWidth: 32,
     ...overrides,

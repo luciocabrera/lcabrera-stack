@@ -10,7 +10,7 @@ import { TABLE_GROUP_NO_AGGREGATE_GLYPH } from '#ui/components/Table/Table.const
 import { renderCellContent } from '#ui/components/Table/TableBodyCell/utils/renderCellContent.util';
 import { toTableAggregateToken } from '#ui/components/Table/utils/tableAggregateToken.util';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableGroupAggregateProps } from './TableGroupAggregate.types';
 
@@ -22,7 +22,7 @@ export const TableGroupAggregate = ({
   columnKey,
   summary,
 }: TableGroupAggregateProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const aggregate = summary.aggregates.find(
     (entry) =>
       entry.alias === columnKey || toTableAggregateToken(entry) === columnKey,
@@ -41,7 +41,7 @@ export const TableGroupAggregate = ({
       >
         <span aria-hidden='true'>{TABLE_GROUP_NO_AGGREGATE_GLYPH}</span>
         <span {...stylex.props(accessibility.visuallyHidden)}>
-          {labels.grouping.noAggregate}
+          {translations.grouping.noAggregate}
         </span>
       </span>
     );
@@ -74,11 +74,11 @@ export const TableGroupAggregate = ({
         <span
           {...stylex.props(tableGroupAggregateStyles.filterIndicator)}
           data-testid='table-group-aggregate-filtered'
-          title={labels.grouping.filteredAggregate}
+          title={translations.grouping.filteredAggregate}
         >
           <FilterIcon size={12} />
           <span {...stylex.props(accessibility.visuallyHidden)}>
-            {labels.grouping.filteredAggregate}
+            {translations.grouping.filteredAggregate}
           </span>
         </span>
       )}

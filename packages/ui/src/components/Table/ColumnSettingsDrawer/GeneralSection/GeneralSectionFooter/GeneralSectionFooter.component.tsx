@@ -5,7 +5,7 @@ import {
   SidePanelSectionHeader,
 } from '#ui/components/SidePanel';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { GeneralSectionFooterProps } from './GeneralSectionFooter.types';
 
@@ -18,23 +18,23 @@ import { styles } from './GeneralSectionFooter.stylex';
 export const GeneralSectionFooter = ({
   isBusy = false,
 }: GeneralSectionFooterProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const clearAllSettings = useClearAllColumnDrawerSettings();
   const resetAllSettings = useResetAllColumnDrawerSettings();
 
   return (
     <SidePanelSection>
-      <SidePanelSectionHeader title={labels.common.allSettings} />
+      <SidePanelSectionHeader title={translations.common.allSettings} />
       <ActionButtons
         actions={[
           {
             icon: <EraserIcon size={ICON_SIZE_MD} />,
-            label: labels.common.clearAllSettings,
+            label: translations.common.clearAllSettings,
             onClick: clearAllSettings,
           },
           {
             icon: <RefreshIcon size={ICON_SIZE_MD} />,
-            label: labels.common.resetAllSettings,
+            label: translations.common.resetAllSettings,
             onClick: resetAllSettings,
           },
         ]}

@@ -1,7 +1,7 @@
 import { Select } from '#ui/components/Select';
 import { useGetTableColumnGroupingCapability } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { isTableGroupPeriod } from '#ui/components/Table/utils/isTableGroupPeriod.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { GroupKeyPeriodSelectProps } from './GroupKeyPeriodSelect.types';
 
@@ -16,7 +16,7 @@ export const GroupKeyPeriodSelect = ({
   isBusy,
   label,
 }: GroupKeyPeriodSelectProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const capability = useGetTableColumnGroupingCapability(columnKey);
   const periods = useGetGroupingPeriods();
   const setGroupKeyPeriod = useSetGroupKeyPeriod();
@@ -36,14 +36,14 @@ export const GroupKeyPeriodSelect = ({
 
   return (
     <Select
-      aria-label={labels.grouping.period(label)}
+      aria-label={translations.grouping.period(label)}
       customStylex={styles.periodSelect}
       disabled={isBusy}
       onChange={handleChange}
       options={[
-        { label: labels.grouping.periodRaw, value: RAW_VALUE },
+        { label: translations.grouping.periodRaw, value: RAW_VALUE },
         ...available.map((period) => ({
-          label: labels.groupPeriods[period],
+          label: translations.groupPeriods[period],
           value: period,
         })),
       ]}

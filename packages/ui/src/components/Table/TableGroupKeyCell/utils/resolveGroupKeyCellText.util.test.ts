@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableGroupRowSummary } from '#ui/components/Table/Table.types';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { resolveGroupKeyCellText } from './resolveGroupKeyCellText.util';
 
@@ -32,8 +32,8 @@ const resolve = ({ columnKey, summary }: ResolveArgs) =>
   resolveGroupKeyCellText({
     columnKey,
     groupingKeys: GROUPING_KEYS,
-    labels: DEFAULT_LABELS.grouping,
     summary,
+    translations: DEFAULT_TRANSLATIONS.grouping,
   });
 
 const FULL_PATH = [

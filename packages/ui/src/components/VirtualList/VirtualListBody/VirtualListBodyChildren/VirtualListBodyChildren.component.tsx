@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { InfoBox } from '#ui/components/InfoBox';
 import { useVirtualization } from '#ui/hooks';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { VirtualListBodyChildrenProps } from './VirtualListBodyChildren.types';
 
@@ -21,7 +21,7 @@ import { styles } from './VirtualListBodyChildren.stylex';
 export const VirtualListBodyChildren = ({
   scrollContainerRef,
 }: VirtualListBodyChildrenProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const contentMode = useGetContentMode();
   const totalItems = useGetTotalItems();
 
@@ -41,7 +41,7 @@ export const VirtualListBodyChildren = ({
   if (contentMode === 'empty') {
     return (
       <div {...stylex.props(styles.noResults)}>
-        <InfoBox>{labels.select.empty}</InfoBox>
+        <InfoBox>{translations.select.empty}</InfoBox>
       </div>
     );
   }

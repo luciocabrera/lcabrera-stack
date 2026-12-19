@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { buildTechnicalRows } from './buildTechnicalRows.util';
 
@@ -16,12 +16,12 @@ describe('buildTechnicalRows', () => {
         initialPageSize: 50,
         isBordered: false,
         isStriped: true,
-        labels: DEFAULT_LABELS,
         loadMorePageSize: 25,
         overscan: 5,
         persistenceKey: 'orders',
         rowHeight: 32,
         threshold: 10,
+        translations: DEFAULT_TRANSLATIONS,
       }).map(({ key, value }) => [key, value]),
     ).toEqual([
       ['density', 'Compact'],

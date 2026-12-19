@@ -10,7 +10,7 @@ import { TABLE_NESTED_URL_STATE_PREFIX } from '#ui/components/Table/Table.consta
 import { serializeStateSlice } from '#ui/components/Table/utils';
 import { MAX_COOKIE_ENTRY_VALUE_LENGTH } from '#ui/constants/globalSettings.constants';
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 type PersistTableStateArgs =
   | readonly TablePersistenceEntry[]
@@ -42,7 +42,7 @@ const readPersistRequest = (args: PersistTableStateArgs) => {
 };
 
 export const usePersistTableStateAction = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { metaStore } = useTableConfigContextValue();
   const persistence = use(TablePersistenceContext);
   const notify = useNotifyAction();
@@ -95,8 +95,8 @@ export const usePersistTableStateAction = () => {
     if (entriesString.length > MAX_COOKIE_ENTRY_VALUE_LENGTH) {
       notify({
         durationMs: 10_000,
-        message: labels.table.stateTooLarge,
-        title: labels.table.stateTooLargeTitle,
+        message: translations.table.stateTooLarge,
+        title: translations.table.stateTooLargeTitle,
         variant: 'error' as const,
       });
       return false;
@@ -107,8 +107,8 @@ export const usePersistTableStateAction = () => {
 
     notify({
       durationMs: 10_000,
-      message: labels.table.stateSaved,
-      title: labels.table.stateSavedTitle,
+      message: translations.table.stateSaved,
+      title: translations.table.stateSavedTitle,
       variant: 'success' as const,
     });
 

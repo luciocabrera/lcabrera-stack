@@ -1,6 +1,6 @@
 import { ActionButtons } from '#ui/components/ActionButtons';
 import { Modal } from '#ui/components/Modal';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ConfirmDialogProps } from './ConfirmDialog.types';
 
@@ -13,7 +13,7 @@ export const ConfirmDialog = ({
   onConfirm,
   title,
 }: ConfirmDialogProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
 
   return (
     <Modal
@@ -21,12 +21,12 @@ export const ConfirmDialog = ({
         <ActionButtons
           actions={[
             {
-              label: confirmLabel ?? labels.common.confirm,
+              label: confirmLabel ?? translations.common.confirm,
               onClick: onConfirm,
               variant: 'error',
             },
             {
-              label: cancelLabel ?? labels.common.cancel,
+              label: cancelLabel ?? translations.common.cancel,
               onClick: onCancel,
               variant: 'outline',
             },

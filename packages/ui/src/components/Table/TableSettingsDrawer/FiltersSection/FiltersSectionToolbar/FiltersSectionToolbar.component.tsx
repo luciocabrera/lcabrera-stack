@@ -6,7 +6,7 @@ import {
 } from '#ui/components/Icons';
 import { useSetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import { useGetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SectionToolbarButton } from '../../SectionToolbar';
 import type { FiltersSectionToolbarProps } from './FiltersSectionToolbar.types';
@@ -23,7 +23,7 @@ export const FiltersSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: FiltersSectionToolbarProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const filters = useGetColumnFilters();
   const expandedFilters = useGetTableSettingsExpandedFilters();
 
@@ -54,24 +54,24 @@ export const FiltersSectionToolbar = ({
     {
       icon: EraserIcon,
       isDisabled: !hasFilters,
-      label: labels.tableSettings.filtersClear,
+      label: translations.tableSettings.filtersClear,
       onClick: handleClear,
     },
     {
       icon: RefreshIcon,
-      label: labels.tableSettings.filtersReset,
+      label: translations.tableSettings.filtersReset,
       onClick: resetFilters,
     },
     {
       icon: ExpandAllIcon,
       isDisabled: isExpandAllDisabled,
-      label: labels.tableSettings.filtersExpandAll,
+      label: translations.tableSettings.filtersExpandAll,
       onClick: handleExpandAll,
     },
     {
       icon: CollapseAllIcon,
       isDisabled: !hasExpandedFilters,
-      label: labels.tableSettings.filtersCollapseAll,
+      label: translations.tableSettings.filtersCollapseAll,
       onClick: handleCollapseAll,
     },
   ];

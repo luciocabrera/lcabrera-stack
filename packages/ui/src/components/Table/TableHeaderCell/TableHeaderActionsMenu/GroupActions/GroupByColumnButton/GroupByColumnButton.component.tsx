@@ -15,7 +15,7 @@ import {
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
 import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { GroupByColumnButtonProps } from './GroupByColumnButton.types';
 
@@ -23,7 +23,7 @@ export const GroupByColumnButton = <TData,>({
   columnKey,
   onClose,
 }: GroupByColumnButtonProps<TData>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const toggleGroupKey = useToggleTableGroupKey();
   const groupingKeys = useGetTableGroupingKeys();
   const column = useGetNormalizedColumn<TData>(columnKey);
@@ -44,10 +44,12 @@ export const GroupByColumnButton = <TData,>({
   });
 
   const resolveTitle = () => {
-    if (isApplied) return labels.table.groupedByColumn;
+    if (isApplied) return translations.table.groupedByColumn;
     if (refusal === undefined || isEnabled) return;
 
-    return labels.table.cannotGroup(labels.groupKeyRefusals[refusal]);
+    return translations.table.cannotGroup(
+      translations.groupKeyRefusals[refusal],
+    );
   };
 
   const title = resolveTitle();
@@ -73,7 +75,7 @@ export const GroupByColumnButton = <TData,>({
       {...(title !== undefined && { title })}
       variant={isActive ? 'primary' : 'ghost'}
     >
-      {labels.commands.groupByColumn}
+      {translations.commands.groupByColumn}
     </Button>
   );
 };

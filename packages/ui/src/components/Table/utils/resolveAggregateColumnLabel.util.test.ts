@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { resolveAggregateColumnLabel } from './resolveAggregateColumnLabel.util';
 
@@ -20,7 +20,7 @@ const run = (columnKey: string) =>
   resolveAggregateColumnLabel<Row>({
     columnKey,
     columns,
-    labels: DEFAULT_LABELS,
+    translations: DEFAULT_TRANSLATIONS,
   });
 
 describe('resolveAggregateColumnLabel', () => {
@@ -51,7 +51,7 @@ describe('resolveAggregateColumnLabel', () => {
           ...columns,
           { key: 'total_amount:min' as never, label: 'Odd' },
         ],
-        labels: DEFAULT_LABELS,
+        translations: DEFAULT_TRANSLATIONS,
       }),
     ).toBeUndefined();
   });

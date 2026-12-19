@@ -11,7 +11,7 @@ import {
 } from '#ui/components/Table/contexts/TableConfig/grouping/actions';
 import { useGetTableGroupingAggregates } from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AggregateButtonProps } from './AggregateButton.types';
 
@@ -21,7 +21,7 @@ export const AggregateButton = ({
   onClose,
   title,
 }: AggregateButtonProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const addColumnAggregate = useAddTableColumnAggregate();
   const removeColumnAggregate = useRemoveTableColumnAggregate();
   const applied = useGetTableGroupingAggregates();
@@ -59,7 +59,7 @@ export const AggregateButton = ({
       size='mini'
       variant={isActive ? 'primary' : 'ghost'}
     >
-      {labels.aggregates[fn]}
+      {translations.aggregates[fn]}
     </Button>
   );
 };

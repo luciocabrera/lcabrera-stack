@@ -1,5 +1,5 @@
 import { SidePanel } from '#ui/components/SidePanel';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import {
   useResetTableSettingsPanelWidth,
@@ -20,7 +20,7 @@ import { TableSettingsDrawerFooter } from './TableSettingsDrawerFooter/TableSett
 import { TableSettingsDrawerHeader } from './TableSettingsDrawerHeader/TableSettingsDrawerHeader.component';
 
 export const TableSettingsDrawer = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isPinned = useGetTableIsTableSettingsPinned();
@@ -42,7 +42,7 @@ export const TableSettingsDrawer = () => {
       onWidthCommit={syncPanelWidth}
       onWidthReset={resetPanelWidth}
       position='right'
-      resizeLabel={labels.tableSettings.resize}
+      resizeLabel={translations.tableSettings.resize}
       size='md'
       {...(panelWidth !== undefined && { width: panelWidth })}
     >

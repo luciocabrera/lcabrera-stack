@@ -9,7 +9,7 @@ import { useSetColumnSorting } from '#ui/components/Table/contexts/TableConfig/c
 import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ClearSortingButtonProps } from './ClearSortingButton.types';
 
@@ -18,7 +18,7 @@ export const ClearSortingButton = <TData,>({
   onClose,
   sortDirection,
 }: ClearSortingButtonProps<TData>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const setSorting = useSetColumnSorting<TData>();
   const column = useGetNormalizedColumn<TData>(columnKey);
   const { isSortable } = resolveColumnCapabilities(column);
@@ -48,7 +48,7 @@ export const ClearSortingButton = <TData,>({
       size='mini'
       variant='ghost'
     >
-      {labels.commands.clearSorting}
+      {translations.commands.clearSorting}
     </Button>
   );
 };

@@ -4,7 +4,7 @@ import type {
   TableColumnAggregate,
   TableColumnGroupingCapability,
 } from '#ui/components/Table/Table.types';
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
@@ -21,7 +21,7 @@ type ResolveColumnGroupingChoicesArgs<TData> = {
   readonly capability: TableColumnGroupingCapability | undefined;
   readonly column: TableColumn<TData> | undefined;
   readonly groupingKeys: readonly string[];
-  readonly labels: Pick<Labels, 'aggregates' | 'grouping'>;
+  readonly translations: Pick<Translations, 'aggregates' | 'grouping'>;
 };
 
 type ResolveColumnGroupingChoicesResult = {
@@ -34,7 +34,7 @@ export const resolveColumnGroupingChoices = <TData>({
   capability,
   column,
   groupingKeys,
-  labels,
+  translations,
 }: ResolveColumnGroupingChoicesArgs<TData>): ResolveColumnGroupingChoicesResult => {
   if (column === undefined) return { options: [], refusal: 'not-offered' };
 
@@ -52,21 +52,23 @@ export const resolveColumnGroupingChoices = <TData>({
       capability,
       columnKey,
       isGroupKey,
-      labels: labels.aggregates,
+      translations: translations.aggregates,
     });
 
   const options: readonly RadioOption<ColumnGroupingChoice>[] = [
     ...(canAddGroupKey
       ? [
           {
-            description: labels.grouping.choiceKeyDescription,
-            label: labels.grouping.choiceKey,
+            description: translations.grouping.choiceKeyDescription,
+            label: translations.grouping.choiceKey,
             value: 'group-key' as const,
           },
         ]
       : []),
     ...aggregateOptions.map((option) => ({
-      description: labels.grouping.choiceAggregateDescription(option.label),
+      description: translations.grouping.choiceAggregateDescription(
+        option.label,
+      ),
       label: option.label,
       value: option.value,
     })),

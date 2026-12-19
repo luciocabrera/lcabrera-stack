@@ -2,7 +2,7 @@ import { use } from 'react';
 
 import { TableDensityContext } from '#ui/components/Table/contexts/TableConfig/TableDensityContext.context';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TitleBarDensitySectionProps } from './TitleBarDensitySection.types';
 
@@ -14,7 +14,7 @@ import { toFollowsRowsLabel } from '../utils/toFollowsRowsLabel.util';
 export const TitleBarDensitySection = ({
   isBusy = false,
 }: TitleBarDensitySectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const defaults = use(TableDensityContext);
   const { features } = use(TablePresentationContext);
   const titleDensity = useGetTitleDensity();
@@ -26,12 +26,12 @@ export const TitleBarDensitySection = ({
     <DensitySection
       defaultLabel={toFollowsRowsLabel({
         defaultDensity: defaults.titleDensity,
-        labels,
+        translations,
       })}
       isBusy={isBusy}
       name='table-title-density'
       onChange={setTitleDensity}
-      title={labels.tableSettings.densityTitle}
+      title={translations.tableSettings.densityTitle}
       value={titleDensity}
     />
   );

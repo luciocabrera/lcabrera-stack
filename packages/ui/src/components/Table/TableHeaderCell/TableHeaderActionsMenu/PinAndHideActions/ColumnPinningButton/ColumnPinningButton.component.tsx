@@ -7,7 +7,7 @@ import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfi
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { resolveColumnPinningTitle } from '#ui/components/Table/utils/resolveColumnPinningTitle.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ColumnPinningButtonProps } from './ColumnPinningButton.types';
 
@@ -20,7 +20,7 @@ export const ColumnPinningButton = <TData,>({
   pinSide,
   target,
 }: ColumnPinningButtonProps<TData>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const setColumnPinning = useSetColumnPinning<TData>();
   const column = useGetNormalizedColumn<TData>(columnKey);
   const { isStatic } = resolveColumnCapabilities(column);
@@ -35,7 +35,7 @@ export const ColumnPinningButton = <TData,>({
     target: side,
   });
 
-  const title = resolveColumnPinningTitle({ labels, layoutLock });
+  const title = resolveColumnPinningTitle({ layoutLock, translations });
 
   const handleClick = () => {
     setColumnPinning({ columnKey, side: isActive ? undefined : side });
@@ -58,7 +58,7 @@ export const ColumnPinningButton = <TData,>({
       size='mini'
       variant={isActive ? 'primary' : 'ghost'}
     >
-      {labels.commands[labelKey]}
+      {translations.commands[labelKey]}
     </Button>
   );
 };

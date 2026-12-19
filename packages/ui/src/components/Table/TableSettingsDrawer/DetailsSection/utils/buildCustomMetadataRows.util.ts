@@ -1,5 +1,5 @@
 import type { TableMetadataValue } from '#ui/components/Table/Table.types';
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import type { DetailsRow } from '../DetailsSection.types';
 
@@ -8,12 +8,12 @@ import { formatMetadataValue } from './formatMetadataValue.util';
 
 type BuildCustomMetadataRowsArgs = {
   readonly additionalMetadata: Record<string, unknown> | undefined;
-  readonly labels: Labels['common'];
+  readonly translations: Translations['common'];
 };
 
 export const buildCustomMetadataRows = ({
   additionalMetadata,
-  labels,
+  translations,
 }: BuildCustomMetadataRowsArgs): readonly DetailsRow[] => {
   return Object.entries(additionalMetadata ?? {})
     .filter(([, value]) => value !== null && value !== undefined)
@@ -21,7 +21,7 @@ export const buildCustomMetadataRows = ({
       key: `metadata-${key}`,
       label: formatMetadataLabel(key),
       value: formatMetadataValue({
-        labels,
+        translations,
         value: value as TableMetadataValue,
       }),
     }));

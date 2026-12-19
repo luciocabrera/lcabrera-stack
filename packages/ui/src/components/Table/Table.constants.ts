@@ -2,7 +2,7 @@ import { OLAP_GROUP_ROW_FIELD } from '@lcabrera/api/olap/olap.constants';
 
 import type { TitleSize } from '#ui/components/Title/Title.types';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import type {
   TableAggregateFn,
@@ -43,7 +43,7 @@ export const TABLE_DENSITY_LEVELS = [
 ] as const satisfies readonly TableDensity[];
 
 export const TABLE_DENSITY_LABELS: Readonly<Record<TableDensity, string>> =
-  DEFAULT_LABELS.densities;
+  DEFAULT_TRANSLATIONS.densities;
 
 export const TABLE_DENSITY_SCALE = {
   comfortable: {
@@ -142,7 +142,7 @@ export const MAX_TABLE_GROUP_KEYS = 4;
 export const MAX_TABLE_COUNT_DISTINCT_AGGREGATES = 1;
 
 export const TABLE_AGGREGATE_LABELS: Record<TableAggregateFn, string> =
-  DEFAULT_LABELS.aggregates;
+  DEFAULT_TRANSLATIONS.aggregates;
 
 export const TABLE_AGGREGATE_FNS: readonly TableAggregateFn[] = [
   'count',
@@ -163,17 +163,17 @@ export const TABLE_GROUPING_MODES: readonly TableGroupingMode[] = [
 ];
 
 export const TABLE_GROUPING_MODE_LABELS: Record<TableGroupingMode, string> =
-  DEFAULT_LABELS.groupingModes;
+  DEFAULT_TRANSLATIONS.groupingModes;
 
 export const TABLE_GROUP_KEY_REFUSAL_LABELS: Record<
   TableGroupKeyRefusalReason,
   string
-> = DEFAULT_LABELS.groupKeyRefusals;
+> = DEFAULT_TRANSLATIONS.groupKeyRefusals;
 
 export const TABLE_COLUMN_LAYOUT_LOCK_LABELS: Record<
   TableColumnLayoutLock,
   string
-> = DEFAULT_LABELS.columnLayoutLocks;
+> = DEFAULT_TRANSLATIONS.columnLayoutLocks;
 
 export const TABLE_TOTALS_PLACEMENTS: readonly TableTotalsPlacement[] = [
   'last',
@@ -183,7 +183,7 @@ export const TABLE_TOTALS_PLACEMENTS: readonly TableTotalsPlacement[] = [
 export const TABLE_TOTALS_PLACEMENT_LABELS: Record<
   TableTotalsPlacement,
   string
-> = DEFAULT_LABELS.totalsPlacements;
+> = DEFAULT_TRANSLATIONS.totalsPlacements;
 
 export const TABLE_GROUP_FOLDS: readonly TableGroupFold[] = [
   'expanded',

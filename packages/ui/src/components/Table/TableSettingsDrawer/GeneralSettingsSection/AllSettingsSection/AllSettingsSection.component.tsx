@@ -5,7 +5,7 @@ import {
   SidePanelSectionHeader,
 } from '#ui/components/SidePanel';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AllSettingsSectionProps } from './AllSettingsSection.types';
 
@@ -18,23 +18,23 @@ import { styles } from './AllSettingsSection.stylex';
 export const AllSettingsSection = ({
   isBusy = false,
 }: AllSettingsSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const clearAllSettings = useClearAllSettings();
   const resetTableSettings = useResetTableSettings();
 
   return (
     <SidePanelSection>
-      <SidePanelSectionHeader title={labels.common.allSettings} />
+      <SidePanelSectionHeader title={translations.common.allSettings} />
       <ActionButtons
         actions={[
           {
             icon: <EraserIcon size={ICON_SIZE_MD} />,
-            label: labels.common.clearAllSettings,
+            label: translations.common.clearAllSettings,
             onClick: clearAllSettings,
           },
           {
             icon: <RefreshIcon size={ICON_SIZE_MD} />,
-            label: labels.common.resetAllSettings,
+            label: translations.common.resetAllSettings,
             onClick: resetTableSettings,
           },
         ]}

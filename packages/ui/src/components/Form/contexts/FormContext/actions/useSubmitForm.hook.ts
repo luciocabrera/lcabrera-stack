@@ -1,10 +1,10 @@
 import { useFormContextValue } from '#ui/components/Form/contexts/FormContext/useFormContextValue.hook';
 import { isFormDirty } from '#ui/components/Form/utils/isFormDirty.util';
 import { validateFields } from '#ui/components/Form/utils/validateFields.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 export const useSubmitForm = <TValues extends Record<string, unknown>>() => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { fieldsStore, metaStore } = useFormContextValue<TValues>();
 
   return () => {
@@ -25,7 +25,11 @@ export const useSubmitForm = <TValues extends Record<string, unknown>>() => {
       if (!dirty) return false;
     }
 
-    const errors = validateFields({ labels: labels.form, leafFields, values });
+    const errors = validateFields({
+      leafFields,
+      translations: translations.form,
+      values,
+    });
     fieldsStore.set({ errors });
 
     return Object.keys(errors).length === 0;

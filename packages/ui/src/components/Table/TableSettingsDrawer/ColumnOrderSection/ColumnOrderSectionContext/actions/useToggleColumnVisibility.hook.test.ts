@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { resolveGroupingRefusalMessage } from '#ui/components/Table/utils/resolveGroupingRefusalMessage.util';
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { useToggleColumnVisibility } from './useToggleColumnVisibility.hook';
 
@@ -374,8 +374,8 @@ describe('useToggleColumnVisibility', () => {
     expect(notify).toHaveBeenCalledTimes(1);
     expect(readNotification()?.message).toBe(
       resolveGroupingRefusalMessage({
-        labels: DEFAULT_LABELS.columnGroupingRefusals,
         refusal: 'not-offered',
+        translations: DEFAULT_TRANSLATIONS.columnGroupingRefusals,
       }),
     );
   });
@@ -399,8 +399,8 @@ describe('useToggleColumnVisibility', () => {
     expect(notify).toHaveBeenCalledTimes(1);
     expect(readNotification()?.message).toBe(
       resolveGroupingRefusalMessage({
-        labels: DEFAULT_LABELS.columnGroupingRefusals,
         refusal: 'key-cap-reached',
+        translations: DEFAULT_TRANSLATIONS.columnGroupingRefusals,
       }),
     );
   });

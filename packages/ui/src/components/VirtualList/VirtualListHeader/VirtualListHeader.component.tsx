@@ -5,7 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Button } from '#ui/components/Button';
 import { MenuCloseIcon } from '#ui/components/Icons';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { useClearSearch, useSetSearchTerm } from '../contexts/list/actions';
 import {
@@ -16,7 +16,7 @@ import {
 import { styles } from './VirtualListHeader.stylex';
 
 export const VirtualListHeader = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const isTopAttached = useGetIsTopAttached();
   const name = useGetSearchInputName();
   const searchTerm = useGetSearchTerm();
@@ -39,7 +39,7 @@ export const VirtualListHeader = () => {
         data-np-ignore='1'
         name={name}
         onChange={handleSearchChange}
-        placeholder={labels.select.searchPlaceholder}
+        placeholder={translations.select.searchPlaceholder}
         type='text'
         value={searchTerm}
         {...stylex.props(
@@ -51,7 +51,7 @@ export const VirtualListHeader = () => {
       />
       {searchTerm && (
         <Button
-          aria-label={labels.select.clearSearch}
+          aria-label={translations.select.clearSearch}
           customStylex={styles.clearButton}
           icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
           onClick={clearSearch}

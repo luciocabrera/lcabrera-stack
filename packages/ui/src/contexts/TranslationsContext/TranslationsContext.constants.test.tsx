@@ -3,13 +3,13 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
-import { DEFAULT_LABELS } from './LabelsContext.constants';
+import { DEFAULT_TRANSLATIONS } from './TranslationsContext.constants';
 
-const { grouping, select, table, tableSettings } = DEFAULT_LABELS;
+const { grouping, select, table, tableSettings } = DEFAULT_TRANSLATIONS;
 
 afterEach(cleanup);
 
-describe('DEFAULT_LABELS', () => {
+describe('DEFAULT_TRANSLATIONS', () => {
   it('names the record in the row actions', () => {
     expect([
       table.view('Order'),

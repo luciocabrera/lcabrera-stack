@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import type { PrefetchCache } from '#ui/types/ui.types';
 
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FetchMoreDataArgs } from './fetchMoreData.types';
 
@@ -11,7 +11,7 @@ import { useTableDataContextValue } from '../useTableDataContextValue.hook';
 import { executeFetchMore } from './executeFetchMore.util';
 
 export const useFetchMoreData = <TData, TResponse>() => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { dataStore } = useTableDataContextValue<TData>();
   const { metaStore } = useTableConfigContextValue<TData>();
   const isFetchingRef = useRef(false);
@@ -25,7 +25,7 @@ export const useFetchMoreData = <TData, TResponse>() => {
     executeFetchMore({
       args,
       dataStore,
-      errorFallback: labels.table.loadMoreFailed,
+      errorFallback: translations.table.loadMoreFailed,
       isFetchingRef,
       metaStore,
       prefetchRef,

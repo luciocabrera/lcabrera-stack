@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableColumnGroupingCapability } from '#ui/components/Table/Table.types';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { resolveAddableAggregates } from './resolveAddableAggregates.util';
 
@@ -48,7 +48,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({
       gap: undefined,
@@ -67,7 +67,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'sum']);
   });
@@ -79,7 +79,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['sum', 'avg']);
   });
@@ -94,7 +94,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'sum', 'avg']);
   });
@@ -110,7 +110,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'column-exhausted', options: [] });
   });
@@ -122,7 +122,7 @@ describe('resolveAddableAggregates', () => {
         capability: unsupportedCapability,
         columnKey: 'doc',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: undefined, options: [] });
   });
@@ -134,7 +134,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: true,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: undefined, options: [] });
   });
@@ -146,7 +146,7 @@ describe('resolveAddableAggregates', () => {
         capability: undefined,
         columnKey: '',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: undefined, options: [] });
   });
@@ -158,7 +158,7 @@ describe('resolveAddableAggregates', () => {
         capability: textCapability,
         columnKey: 'order_status',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'min', 'max']);
   });
@@ -170,7 +170,7 @@ describe('resolveAddableAggregates', () => {
         capability: textCapability,
         columnKey: 'order_status',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'countDistinct', 'min', 'max']);
   });
@@ -185,7 +185,7 @@ describe('resolveAddableAggregates', () => {
         capability: countOnlyCapability,
         columnKey: 'order_status',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'count-distinct-spent', options: [] });
   });
@@ -200,7 +200,7 @@ describe('resolveAddableAggregates', () => {
         capability: countOnlyCapability,
         columnKey: 'order_status',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'column-exhausted', options: [] });
   });
@@ -217,7 +217,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
-        labels: DEFAULT_LABELS.aggregates,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'column-exhausted', options: [] });
   });

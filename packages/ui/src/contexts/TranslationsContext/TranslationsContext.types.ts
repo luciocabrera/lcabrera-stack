@@ -1,0 +1,20 @@
+import type { ReactNode } from 'react';
+
+import type { DEFAULT_TRANSLATIONS } from './TranslationsContext.constants';
+
+/** One language's texts. A text left out stays in English. */
+export type TranslationOverrides = {
+  readonly [Section in keyof Translations]?: Partial<Translations[Section]>;
+};
+
+/** Every text the package renders on its own, by section. */
+export type Translations = {
+  readonly [Section in keyof typeof DEFAULT_TRANSLATIONS]: Readonly<
+    (typeof DEFAULT_TRANSLATIONS)[Section]
+  >;
+};
+
+export type TranslationsProviderProps = {
+  readonly children: ReactNode;
+  readonly translations?: TranslationOverrides;
+};

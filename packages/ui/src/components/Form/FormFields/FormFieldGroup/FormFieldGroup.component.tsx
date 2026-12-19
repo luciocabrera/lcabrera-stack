@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { useFormFieldsRendererContext } from '#ui/components/Form/FormFields/contexts/FormFieldsRendererContext/useFormFieldsRendererContext.hook';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FormFieldGroupProps } from './FormFieldGroup.types';
 
@@ -13,7 +13,7 @@ import { styles } from './FormFieldGroup.stylex';
 export const FormFieldGroup = <TValues extends Record<string, unknown>>({
   field,
 }: FormFieldGroupProps<TValues>) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const renderFields = useFormFieldsRendererContext();
   const bodyId = useId();
   const [isCollapsed, setIsCollapsed] = useState(
@@ -32,7 +32,7 @@ export const FormFieldGroup = <TValues extends Record<string, unknown>>({
         <button
           aria-controls={bodyId}
           aria-expanded={isOpen}
-          aria-label={field.label ? undefined : labels.form.toggleSection}
+          aria-label={field.label ? undefined : translations.form.toggleSection}
           onClick={handleToggle}
           type='button'
           {...stylex.props(

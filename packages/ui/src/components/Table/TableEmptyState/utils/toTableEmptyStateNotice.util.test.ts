@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { toTableEmptyStateNotice } from './toTableEmptyStateNotice.util';
 
@@ -9,8 +9,8 @@ describe('toTableEmptyStateNotice', () => {
     const notice = toTableEmptyStateNotice({
       columnName: undefined,
       error: undefined,
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('Order');
@@ -27,8 +27,8 @@ describe('toTableEmptyStateNotice', () => {
           'Column "total_amount" is not a legal group key: too-many-distinct.',
         reason: 'column-not-groupable',
       },
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('Grouping by Total Amount was refused');
@@ -48,8 +48,8 @@ describe('toTableEmptyStateNotice', () => {
           'This grouping is estimated to return 73600 rows, past the 50000 ceiling. Column "delivery_date" is the widest group key at 736 distinct values — drop it or filter it down.',
         reason: 'estimate-too-large',
       },
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('This grouping was refused');
@@ -67,8 +67,8 @@ describe('toTableEmptyStateNotice', () => {
           '"sum" is not legal for column "order_notes" (text); the catalogue offers count, countDistinct.',
         reason: 'aggregate-not-legal',
       },
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('This grouping was refused');
@@ -83,8 +83,8 @@ describe('toTableEmptyStateNotice', () => {
         message: 'A grouped query takes at most 4 group keys; got 5.',
         reason: 'too-many-keys',
       },
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('This grouping was refused');
@@ -97,14 +97,14 @@ describe('toTableEmptyStateNotice', () => {
     const canceled = toTableEmptyStateNotice({
       columnName: undefined,
       error: { kind: 'db-canceled', message: 'The query was cancelled.' },
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
     const failed = toTableEmptyStateNotice({
       columnName: undefined,
       error: { kind: 'db-failed', message: 'The database rejected the read.' },
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(canceled.title).toBe('This query took too long');
@@ -120,8 +120,8 @@ describe('toTableEmptyStateNotice', () => {
         kind: 'unexpected',
         message: 'The request could not be completed.',
       },
-      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.message).not.toMatch(/No records match the current view/);

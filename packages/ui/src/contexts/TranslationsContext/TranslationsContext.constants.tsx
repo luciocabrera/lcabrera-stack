@@ -12,7 +12,7 @@ type ToCountArgs = {
 const toCount = ({ count, limit }: ToCountArgs) =>
   limit === undefined ? `(${count})` : `(${count}/${limit})`;
 
-export const DEFAULT_LABELS = {
+export const DEFAULT_TRANSLATIONS = {
   aggregates: {
     avg: 'Average',
     boolAnd: 'All True',

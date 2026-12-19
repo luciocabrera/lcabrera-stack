@@ -1,5 +1,5 @@
 import { EraserIcon, ListOrderedIcon, RefreshIcon } from '#ui/components/Icons';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SectionToolbarButton } from '../../SectionToolbar';
 import type { SortingSectionToolbarProps } from './SortingSectionToolbar.types';
@@ -16,7 +16,7 @@ export const SortingSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: SortingSectionToolbarProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const sorting = useGetColumnsSorting();
 
   const sortByColumnOrder = useSortByColumnOrder();
@@ -28,18 +28,18 @@ export const SortingSectionToolbar = ({
   const buttons: readonly SectionToolbarButton[] = [
     {
       icon: ListOrderedIcon,
-      label: labels.tableSettings.sortByColumnOrder,
+      label: translations.tableSettings.sortByColumnOrder,
       onClick: sortByColumnOrder,
     },
     {
       icon: EraserIcon,
       isDisabled: !hasSorting,
-      label: labels.tableSettings.sortingClear,
+      label: translations.tableSettings.sortingClear,
       onClick: clearSorting,
     },
     {
       icon: RefreshIcon,
-      label: labels.tableSettings.sortingReset,
+      label: translations.tableSettings.sortingReset,
       onClick: resetSorting,
     },
   ];

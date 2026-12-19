@@ -5,7 +5,7 @@ import type { TabItem } from '#ui/components/Tabs';
 import { SidePanelSectionMain } from '#ui/components/SidePanel';
 import { useGetTableIsGroupingLocked } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { Tabs } from '#ui/components/Tabs';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { GroupingSectionProps } from './GroupingSection.types';
 
@@ -20,7 +20,7 @@ import { GroupingSectionToolbar } from './GroupingSectionToolbar';
 import { GroupKeysSubsection } from './GroupKeysSubsection';
 
 export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const hasAdvancedSettings = useHasAdvancedSettings();
   const isGroupingLocked = useGetTableIsGroupingLocked();
 
@@ -29,7 +29,7 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
         {
           children: <AdvancedSettingsSection isBusy={isBusy} />,
           hasPadding: false,
-          header: labels.grouping.advancedTab,
+          header: translations.grouping.advancedTab,
           key: GROUPING_SUBTAB_KEYS.advanced,
         },
       ]
@@ -39,13 +39,13 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
     {
       children: <GroupKeysSubsection isBusy={isBusy} />,
       hasPadding: false,
-      header: labels.grouping.keysTab,
+      header: translations.grouping.keysTab,
       key: GROUPING_SUBTAB_KEYS.keys,
     },
     {
       children: <AggregatesSubsection isBusy={isBusy} />,
       hasPadding: false,
-      header: labels.grouping.aggregatesTab,
+      header: translations.grouping.aggregatesTab,
       key: GROUPING_SUBTAB_KEYS.aggregates,
     },
     ...advancedTabs,
@@ -56,7 +56,7 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
       <Tabs
         defaultSelectedTab={GROUPING_SUBTAB_KEYS.keys}
         isBusy={isBusy}
-        label={labels.grouping.tabs}
+        label={translations.grouping.tabs}
         tabs={tabs}
       />
       {!isGroupingLocked && (

@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { FloatingParticles } from './FloatingParticles';
 import { MagnifyingGlass } from './MagnifyingGlass';
@@ -10,7 +10,7 @@ import { PulseHalo } from './PulseHalo';
 import { TableSheet } from './TableSheet';
 
 export const NoDataDescriptive = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const titleId = useId();
   const descId = useId();
 
@@ -24,8 +24,8 @@ export const NoDataDescriptive = () => {
       width='100%'
       xmlns='http://www.w3.org/2000/svg'
     >
-      <title id={titleId}>{labels.table.emptyImageTitle}</title>
-      <desc id={descId}>{labels.table.emptyImageDescription}</desc>
+      <title id={titleId}>{translations.table.emptyImageTitle}</title>
+      <desc id={descId}>{translations.table.emptyImageDescription}</desc>
 
       <PulseHalo />
       <TableSheet />

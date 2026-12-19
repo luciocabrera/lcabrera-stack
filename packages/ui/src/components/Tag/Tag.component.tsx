@@ -3,28 +3,28 @@ import * as stylex from '@stylexjs/stylex';
 import { Button } from '#ui/components/Button';
 import { MenuCloseIcon } from '#ui/components/Icons';
 import { ICON_SIZE_XS } from '#ui/design-system/constants/iconSizes.constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TagProps } from './Tag.types';
 
 import { styles } from './Tag.stylex';
 
 export const Tag = ({ label, onRemove }: TagProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
 
   return (
     <span {...stylex.props(styles.tag)}>
       <span {...stylex.props(styles.label)}>{label}</span>
       {onRemove !== undefined && (
         <Button
-          aria-label={labels.common.remove(label)}
+          aria-label={translations.common.remove(label)}
           icon={<MenuCloseIcon size={ICON_SIZE_XS} />}
           onClick={(e) => {
             e.stopPropagation();
             onRemove();
           }}
           size='embedded'
-          tooltipContent={labels.common.remove(label)}
+          tooltipContent={translations.common.remove(label)}
           variant='ghost'
         />
       )}

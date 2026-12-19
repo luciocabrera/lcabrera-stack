@@ -7,7 +7,7 @@ import {
 } from '#ui/components/SidePanel';
 import { TableDensityContext } from '#ui/components/Table/contexts/TableConfig/TableDensityContext.context';
 import { resolveTableDensity } from '#ui/components/Table/utils/resolveTableDensity.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { DisplaySettingsSectionProps } from './DisplaySettingsSection.types';
 
@@ -28,7 +28,7 @@ export const DisplaySettingsSection = ({
   isBusy = false,
   ...props
 }: DisplaySettingsSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const defaults = use(TableDensityContext);
   const density = useGetDensity();
   const headerDensity = useGetHeaderDensity();
@@ -40,32 +40,32 @@ export const DisplaySettingsSection = ({
     <SidePanelSectionMain {...props}>
       <ColumnWidthsSection isBusy={isBusy} />
 
-      <InfoBox>{labels.tableSettings.widthHint}</InfoBox>
+      <InfoBox>{translations.tableSettings.widthHint}</InfoBox>
 
-      <SidePanelSectionHeader title={labels.tableSettings.density} />
+      <SidePanelSectionHeader title={translations.tableSettings.density} />
 
       <DensitySection
-        defaultLabel={labels.tableSettings.densityDefault(
-          labels.densities[defaultDensity],
+        defaultLabel={translations.tableSettings.densityDefault(
+          translations.densities[defaultDensity],
         )}
-        describeHeight={labels.tableSettings.densityRowsHeight}
+        describeHeight={translations.tableSettings.densityRowsHeight}
         isBusy={isBusy}
         name='table-density'
         onChange={setDensity}
-        title={labels.tableSettings.densityRows}
+        title={translations.tableSettings.densityRows}
         value={density}
       />
 
       <DensitySection
         defaultLabel={toFollowsRowsLabel({
           defaultDensity: defaults.headerDensity,
-          labels,
+          translations,
         })}
-        describeHeight={labels.tableSettings.densityHeadersHeight}
+        describeHeight={translations.tableSettings.densityHeadersHeight}
         isBusy={isBusy}
         name='table-header-density'
         onChange={setHeaderDensity}
-        title={labels.tableSettings.densityHeaders}
+        title={translations.tableSettings.densityHeaders}
         value={headerDensity}
       />
 

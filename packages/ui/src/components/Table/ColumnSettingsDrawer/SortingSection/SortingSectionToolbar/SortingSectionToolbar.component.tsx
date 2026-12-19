@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { ClearResetToolbarButtons } from '#ui/components/Table/ColumnSettingsDrawer/ClearResetToolbarButtons/ClearResetToolbarButtons.component';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SortingSectionToolbarProps } from './SortingSectionToolbar.types';
 
@@ -16,7 +16,7 @@ export const SortingSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: SortingSectionToolbarProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const sortDirection = useGetColumnSorting();
   const setColumnSorting = useSetColumnSorting();
   const resetColumnSorting = useResetColumnSorting();
@@ -34,12 +34,12 @@ export const SortingSectionToolbar = ({
       )}
     >
       <ClearResetToolbarButtons
-        clearLabel={labels.columnSettings.sortingClear}
+        clearLabel={translations.columnSettings.sortingClear}
         hasValue={hasSorting}
         isBusy={isBusy}
         onClear={handleClear}
         onReset={resetColumnSorting}
-        resetLabel={labels.columnSettings.sortingReset}
+        resetLabel={translations.columnSettings.sortingReset}
         variant={variant}
       />
     </div>

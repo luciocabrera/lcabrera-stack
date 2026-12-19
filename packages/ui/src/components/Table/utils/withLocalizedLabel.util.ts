@@ -1,6 +1,6 @@
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import type { TableColumnMeasure } from '../Table.types';
 
@@ -15,17 +15,17 @@ type LabelledColumn = {
 
 type WithLocalizedLabelArgs<TColumn> = {
   readonly column: TColumn;
-  readonly labels: Pick<Labels, 'aggregates' | 'table'>;
+  readonly translations: Pick<Translations, 'aggregates' | 'table'>;
 };
 
 /** Columns carry the English text in state; the reader's language is applied when a column is read. */
 export const withLocalizedLabel = <TColumn extends LabelledColumn | undefined>({
   column,
-  labels,
+  translations,
 }: WithLocalizedLabelArgs<TColumn>): TColumn => {
   if (column?.measure !== undefined) {
     const label = resolveMeasureLabel({
-      aggregates: labels.aggregates,
+      aggregates: translations.aggregates,
       measure: column.measure,
     });
 
@@ -33,7 +33,7 @@ export const withLocalizedLabel = <TColumn extends LabelledColumn | undefined>({
   }
 
   return column?.key === ACTIONS_COLUMN_KEY &&
-    column.label === DEFAULT_LABELS.table.actions
-    ? { ...column, label: labels.table.actions }
+    column.label === DEFAULT_TRANSLATIONS.table.actions
+    ? { ...column, label: translations.table.actions }
     : column;
 };

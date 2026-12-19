@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SidePanelResizeHandleProps } from './SidePanelResizeHandle.types';
 
@@ -18,7 +18,7 @@ export const SidePanelResizeHandle = ({
   position,
   width,
 }: SidePanelResizeHandleProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const handleRef = useRef<HTMLButtonElement>(null);
   const hostWidth = useSidePanelHostWidth({ ref: handleRef });
   const currentWidth =
@@ -35,12 +35,12 @@ export const SidePanelResizeHandle = ({
 
   return (
     <button
-      aria-label={label ?? labels.sidePanel.resize}
+      aria-label={label ?? translations.sidePanel.resize}
       aria-orientation='vertical'
       aria-valuemax={Math.round(bounds.maxWidth)}
       aria-valuemin={bounds.minWidth}
       aria-valuenow={Math.round(currentWidth)}
-      aria-valuetext={labels.common.pixels(Math.round(currentWidth))}
+      aria-valuetext={translations.common.pixels(Math.round(currentWidth))}
       data-testid='side-panel-resize-handle'
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}

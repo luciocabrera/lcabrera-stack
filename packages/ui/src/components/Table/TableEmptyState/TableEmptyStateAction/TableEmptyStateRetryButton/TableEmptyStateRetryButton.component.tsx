@@ -1,15 +1,15 @@
 import { useRevalidator } from 'react-router';
 
 import { Button } from '#ui/components/Button';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 export const TableEmptyStateRetryButton = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { revalidate } = useRevalidator();
 
   return (
     <Button onClick={revalidate} variant='primary'>
-      {labels.table.retry}
+      {translations.table.retry}
     </Button>
   );
 };

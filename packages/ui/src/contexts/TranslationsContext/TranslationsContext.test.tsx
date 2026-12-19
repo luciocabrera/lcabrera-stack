@@ -2,19 +2,19 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
-import { LabelsProvider } from './LabelsContext.provider';
+import { TranslationsProvider } from './TranslationsContext.provider';
 
 const Probe = () => {
-  const { common } = useLabels();
+  const { common } = useTranslations();
 
   return <p>{`${common.accept} / ${common.cancel}`}</p>;
 };
 
 afterEach(cleanup);
 
-describe('LabelsProvider', () => {
+describe('TranslationsProvider', () => {
   it('leaves a component in English without a provider', () => {
     render(<Probe />);
 
@@ -23,17 +23,17 @@ describe('LabelsProvider', () => {
 
   it('replaces the texts it is given and follows a language change', () => {
     const { rerender } = render(
-      <LabelsProvider labels={{ common: { accept: 'Aceptar' } }}>
+      <TranslationsProvider translations={{ common: { accept: 'Aceptar' } }}>
         <Probe />
-      </LabelsProvider>,
+      </TranslationsProvider>,
     );
 
     expect(screen.getByText('Aceptar / Cancel')).toBeDefined();
 
     rerender(
-      <LabelsProvider labels={{ common: { accept: 'Akkoord' } }}>
+      <TranslationsProvider translations={{ common: { accept: 'Akkoord' } }}>
         <Probe />
-      </LabelsProvider>,
+      </TranslationsProvider>,
     );
 
     expect(screen.getByText('Akkoord / Cancel')).toBeDefined();

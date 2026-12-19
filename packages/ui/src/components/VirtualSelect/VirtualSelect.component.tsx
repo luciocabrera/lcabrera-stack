@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { VirtualSelectProps } from './VirtualSelect.types';
 
@@ -35,7 +35,7 @@ export const VirtualSelect = ({
   selected,
   shouldFillHeight = false,
 }: VirtualSelectProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { containerRef, selectedLabels, ...shell } = useVirtualSelect({
     dataState,
     isAlwaysOpen,
@@ -76,7 +76,7 @@ export const VirtualSelect = ({
         mode,
         onCloseDropdown: shell.closeDropdown,
         onToggleDropdown: shell.toggleDropdown,
-        placeholder: placeholder ?? labels.select.placeholder,
+        placeholder: placeholder ?? translations.select.placeholder,
         placement,
       }}
     >

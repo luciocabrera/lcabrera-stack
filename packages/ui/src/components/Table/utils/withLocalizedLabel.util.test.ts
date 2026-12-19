@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { resolveLabels } from '#ui/contexts/LabelsContext/utils/resolveLabels.util';
+import { resolveTranslations } from '#ui/contexts/TranslationsContext/utils/resolveTranslations.util';
 
 import { ACTIONS_COLUMN_KEY } from '../Table.constants';
 import { withLocalizedLabel } from './withLocalizedLabel.util';
 
-const labels = resolveLabels({
+const translations = resolveTranslations({
   aggregates: { sum: 'Suma' },
   table: { actions: 'Acciones' },
 });
@@ -13,7 +13,7 @@ const labels = resolveLabels({
 const toActionsLabel = (label: string) =>
   withLocalizedLabel({
     column: { key: ACTIONS_COLUMN_KEY, label },
-    labels,
+    translations,
   }).label;
 
 describe('withLocalizedLabel', () => {
@@ -25,7 +25,7 @@ describe('withLocalizedLabel', () => {
           label: 'Sum',
           measure: { fn: 'sum' as const },
         },
-        labels,
+        translations,
       }).label,
     ).toBe('Suma');
   });
@@ -38,7 +38,7 @@ describe('withLocalizedLabel', () => {
           label: 'Sum · 2026',
           measure: { axisHeader: '2026', fn: 'sum' as const },
         },
-        labels,
+        translations,
       }).label,
     ).toBe('Suma · 2026');
   });
@@ -51,7 +51,9 @@ describe('withLocalizedLabel', () => {
   it('leaves every other column alone', () => {
     const column = { key: 'name', label: 'Nombre' };
 
-    expect(withLocalizedLabel({ column, labels })).toBe(column);
-    expect(withLocalizedLabel({ column: undefined, labels })).toBeUndefined();
+    expect(withLocalizedLabel({ column, translations })).toBe(column);
+    expect(
+      withLocalizedLabel({ column: undefined, translations }),
+    ).toBeUndefined();
   });
 });

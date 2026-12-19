@@ -4,12 +4,12 @@ import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfi
 import { useGetTableTitleSingular } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { useGetTableDataError } from '#ui/components/Table/contexts/TableData/data/selectors';
 import { toTableEmptyStateNotice } from '#ui/components/Table/TableEmptyState/utils/toTableEmptyStateNotice.util';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { styles } from './TableEmptyStateMessage.stylex';
 
 export const TableEmptyStateMessage = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const error = useGetTableDataError();
   const titleSingular = useGetTableTitleSingular();
 
@@ -22,8 +22,8 @@ export const TableEmptyStateMessage = () => {
   const { message, title } = toTableEmptyStateNotice({
     columnName: refusedColumn?.label ?? refusedColumnKey,
     error,
-    labels: labels.table,
     titleSingular,
+    translations: translations.table,
   });
 
   return (

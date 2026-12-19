@@ -6,7 +6,7 @@ import type {
 } from '#ui/components/Table/Table.types';
 
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { resolveColumnGroupingChoices } from './resolveColumnGroupingChoices.util';
 
@@ -33,18 +33,20 @@ const capability = (
 
 type ChoiceValuesArgs<TData> = Omit<
   Parameters<typeof resolveColumnGroupingChoices<TData>>[0],
-  'labels'
+  'translations'
 >;
 
 const choiceValues = <TData>(args: ChoiceValuesArgs<TData>) =>
   resolveColumnGroupingChoices<TData>({
     ...args,
-    labels: DEFAULT_LABELS,
+    translations: DEFAULT_TRANSLATIONS,
   }).options.map((choice) => choice.value);
 
 const refusalOf = <TData>(args: ChoiceValuesArgs<TData>) =>
-  resolveColumnGroupingChoices<TData>({ ...args, labels: DEFAULT_LABELS })
-    .refusal;
+  resolveColumnGroupingChoices<TData>({
+    ...args,
+    translations: DEFAULT_TRANSLATIONS,
+  }).refusal;
 
 const cappedKeys = Array.from(
   { length: MAX_TABLE_GROUP_KEYS },
@@ -92,7 +94,7 @@ describe('resolveColumnGroupingChoices', () => {
         capability: capability({ aggregates: [] }),
         column: { ...amount, isGroupable: false },
         groupingKeys: ['region'],
-        labels: DEFAULT_LABELS,
+        translations: DEFAULT_TRANSLATIONS,
       }),
     ).toStrictEqual({ options: [], refusal: 'not-offered' });
   });
@@ -104,7 +106,7 @@ describe('resolveColumnGroupingChoices', () => {
         capability: capability(),
         column: undefined,
         groupingKeys: ['region'],
-        labels: DEFAULT_LABELS,
+        translations: DEFAULT_TRANSLATIONS,
       }),
     ).toStrictEqual({ options: [], refusal: 'not-offered' });
   });

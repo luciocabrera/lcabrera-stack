@@ -1,21 +1,21 @@
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import type { TableColumnLayoutLock } from '../Table.types';
 
 type ResolveColumnPinningTitleArgs = {
-  readonly labels: Pick<Labels, 'columnLayoutLocks' | 'table'>;
   readonly layoutLock: TableColumnLayoutLock | undefined;
+  readonly translations: Pick<Translations, 'columnLayoutLocks' | 'table'>;
 };
 
 export const resolveColumnPinningTitle = ({
-  labels,
   layoutLock,
+  translations,
 }: ResolveColumnPinningTitleArgs) => {
   if (layoutLock === undefined) return;
 
-  const reason = labels.columnLayoutLocks[layoutLock];
+  const reason = translations.columnLayoutLocks[layoutLock];
 
   return layoutLock === 'group-key'
-    ? labels.table.cannotPin(reason)
-    : labels.table.wholeBand(reason);
+    ? translations.table.cannotPin(reason)
+    : translations.table.wholeBand(reason);
 };

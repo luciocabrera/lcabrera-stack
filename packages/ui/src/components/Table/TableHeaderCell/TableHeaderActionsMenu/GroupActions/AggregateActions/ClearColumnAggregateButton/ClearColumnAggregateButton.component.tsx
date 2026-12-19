@@ -8,7 +8,7 @@ import {
 import { useRemoveTableColumnAggregate } from '#ui/components/Table/contexts/TableConfig/grouping/actions';
 import { useGetTableGroupingAggregates } from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ClearColumnAggregateButtonProps } from './ClearColumnAggregateButton.types';
 
@@ -17,7 +17,7 @@ export const ClearColumnAggregateButton = ({
   onClose,
   title,
 }: ClearColumnAggregateButtonProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const removeColumnAggregate = useRemoveTableColumnAggregate();
   const applied = useGetTableGroupingAggregates();
   const { icon: ClearAggregateCommandIcon } = CLEAR_COLUMN_AGGREGATE_COMMAND;
@@ -48,7 +48,7 @@ export const ClearColumnAggregateButton = ({
       size='mini'
       variant='ghost'
     >
-      {labels.commands.clearAggregate}
+      {translations.commands.clearAggregate}
     </Button>
   );
 };

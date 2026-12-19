@@ -15,7 +15,7 @@ import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfi
 import { useGetTableColumnSelectedKey } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SortingSectionProps } from './SortingSection.types';
 
@@ -25,7 +25,7 @@ import { styles } from './SortingSection.stylex';
 import { SortingSectionToolbar } from './SortingSectionToolbar';
 
 export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const sortDirection = useGetColumnSorting();
   const setColumnSorting = useSetColumnSorting();
   const columnKey = useGetTableColumnSelectedKey();
@@ -59,7 +59,7 @@ export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
     <SidePanelSectionMain>
       <SidePanelSection>
         <SidePanelSectionHeader
-          title={labels.columnSettings.sorting}
+          title={translations.columnSettings.sorting}
           toolbar={<SortingSectionToolbar isBusy={isBusy} variant='toolbar' />}
         />
         <div {...stylex.props(styles.list)}>
@@ -71,7 +71,7 @@ export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
             size='sm'
             variant={isAscending ? 'primary' : 'outline'}
           >
-            {labels.commands.sortAscending}
+            {translations.commands.sortAscending}
           </Button>
           <Button
             icon={<SortDescendingCommandIcon size={ICON_SIZE_MD} />}
@@ -81,7 +81,7 @@ export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
             size='sm'
             variant={isDescending ? 'primary' : 'outline'}
           >
-            {labels.commands.sortDescending}
+            {translations.commands.sortDescending}
           </Button>
         </div>
       </SidePanelSection>

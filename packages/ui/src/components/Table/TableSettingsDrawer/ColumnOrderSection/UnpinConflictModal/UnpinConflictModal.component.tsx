@@ -1,7 +1,7 @@
 import { ChoiceModal } from '#ui/components/ChoiceModal';
 import { UNPIN_CONFLICT_OPTIONS } from '#ui/constants/pinningPreferences.constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
-import { withOptionLabels } from '#ui/utils/withOptionLabels.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { withOptionTranslations } from '#ui/utils/withOptionTranslations.util';
 
 import {
   useAcceptUnpinConflict,
@@ -10,7 +10,7 @@ import {
 import { useGetUnpinConflictModal } from '../ColumnOrderSectionContext/selectors';
 
 export const UnpinConflictModal = () => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { columnLabel, isOpen, side } = useGetUnpinConflictModal();
   const acceptUnpinConflict = useAcceptUnpinConflict();
   const cancelUnpinConflict = useCancelUnpinConflict();
@@ -18,19 +18,19 @@ export const UnpinConflictModal = () => {
   return (
     <ChoiceModal
       defaultValue='unpin-beyond'
-      description={labels.pinning.unpinConflictPrompt({
+      description={translations.pinning.unpinConflictPrompt({
         column: columnLabel,
         side,
       })}
       isOpen={isOpen}
       onAccept={acceptUnpinConflict}
       onCancel={cancelUnpinConflict}
-      options={withOptionLabels({
-        labels: labels.unpinConflictOptions,
+      options={withOptionTranslations({
         options: UNPIN_CONFLICT_OPTIONS,
+        translations: translations.unpinConflictOptions,
       })}
       radioName='unpin-conflict-resolution'
-      title={labels.pinning.unpinConflictTitle}
+      title={translations.pinning.unpinConflictTitle}
     />
   );
 };

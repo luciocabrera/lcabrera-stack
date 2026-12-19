@@ -1,9 +1,9 @@
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import type { TableColumnMeasure } from '../Table.types';
 
 type ResolveMeasureLabelArgs = {
-  readonly aggregates: Labels['aggregates'];
+  readonly aggregates: Translations['aggregates'];
   readonly measure: TableColumnMeasure;
 };
 

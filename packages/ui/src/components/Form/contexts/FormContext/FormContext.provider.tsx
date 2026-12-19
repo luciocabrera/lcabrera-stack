@@ -1,7 +1,7 @@
 import { useEffect, useId } from 'react';
 
 import { useStore } from '#ui/hooks';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 import { syncStoreFromProps } from '#ui/hooks/utils/syncStoreFromProps.util';
 
@@ -28,9 +28,9 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   submission,
   submitLabel,
 }: FormProviderProps<TValues>) => {
-  const labels = useLabels();
-  const resolvedCancelLabel = cancelLabel ?? labels.form.cancel;
-  const resolvedSubmitLabel = submitLabel ?? labels.form.submit;
+  const translations = useTranslations();
+  const resolvedCancelLabel = cancelLabel ?? translations.form.cancel;
+  const resolvedSubmitLabel = submitLabel ?? translations.form.submit;
   const formId = useId();
   const leafFields = flattenFields(fields);
 

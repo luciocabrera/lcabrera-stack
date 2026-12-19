@@ -1,4 +1,4 @@
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import {
   MAX_TABLE_COUNT_DISTINCT_AGGREGATES,
@@ -6,23 +6,23 @@ import {
 } from '../Table.constants';
 
 type ResolveGroupingRefusalMessageArgs = {
-  readonly labels: Labels['columnGroupingRefusals'];
-  readonly refusal: keyof Labels['columnGroupingRefusals'];
+  readonly refusal: keyof Translations['columnGroupingRefusals'];
+  readonly translations: Translations['columnGroupingRefusals'];
 };
 
 export const resolveGroupingRefusalMessage = ({
-  labels,
   refusal,
+  translations,
 }: ResolveGroupingRefusalMessageArgs) => {
   switch (refusal) {
     case 'count-distinct-spent': {
-      return labels[refusal](MAX_TABLE_COUNT_DISTINCT_AGGREGATES);
+      return translations[refusal](MAX_TABLE_COUNT_DISTINCT_AGGREGATES);
     }
     case 'key-cap-reached': {
-      return labels[refusal](MAX_TABLE_GROUP_KEYS);
+      return translations[refusal](MAX_TABLE_GROUP_KEYS);
     }
     default: {
-      return labels[refusal];
+      return translations[refusal];
     }
   }
 };

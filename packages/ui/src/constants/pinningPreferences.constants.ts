@@ -9,20 +9,20 @@ import type {
 } from '#ui/types/pinningPreferences.types';
 import type { PinConflictResolution, PinSide } from '#ui/types/ui.types';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 export const ORDER_CONFLICT_OPTIONS: readonly RadioOption<OrderConflictResolution>[] =
   [
     {
-      ...DEFAULT_LABELS.orderConflictOptions['remove-conflicting-pins'],
+      ...DEFAULT_TRANSLATIONS.orderConflictOptions['remove-conflicting-pins'],
       value: 'remove-conflicting-pins',
     },
     {
-      ...DEFAULT_LABELS.orderConflictOptions['reset-all-pins'],
+      ...DEFAULT_TRANSLATIONS.orderConflictOptions['reset-all-pins'],
       value: 'reset-all-pins',
     },
     {
-      ...DEFAULT_LABELS.orderConflictOptions['pin-to-match-order'],
+      ...DEFAULT_TRANSLATIONS.orderConflictOptions['pin-to-match-order'],
       value: 'pin-to-match-order',
     },
   ];
@@ -38,9 +38,12 @@ export const ORDER_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<OrderConfli
   ];
 
 export const PIN_SIDE_OPTIONS: readonly RadioOption<PinSide>[] = [
-  { ...DEFAULT_LABELS.pinSideOptions['closest-edge'], value: 'closest-edge' },
-  { ...DEFAULT_LABELS.pinSideOptions.left, value: 'left' },
-  { ...DEFAULT_LABELS.pinSideOptions.right, value: 'right' },
+  {
+    ...DEFAULT_TRANSLATIONS.pinSideOptions['closest-edge'],
+    value: 'closest-edge',
+  },
+  { ...DEFAULT_TRANSLATIONS.pinSideOptions.left, value: 'left' },
+  { ...DEFAULT_TRANSLATIONS.pinSideOptions.right, value: 'right' },
 ];
 
 export const PIN_SIDE_PREFERENCE_OPTIONS: readonly RadioOption<PinSidePreferenceOption>[] =
@@ -56,14 +59,17 @@ export const PIN_SIDE_PREFERENCE_OPTIONS: readonly RadioOption<PinSidePreference
 export const PIN_CONFLICT_OPTIONS: readonly RadioOption<PinConflictResolution>[] =
   [
     {
-      ...DEFAULT_LABELS.pinConflictOptions['move-column'],
+      ...DEFAULT_TRANSLATIONS.pinConflictOptions['move-column'],
       value: 'move-column',
     },
     {
-      ...DEFAULT_LABELS.pinConflictOptions['pin-all-between'],
+      ...DEFAULT_TRANSLATIONS.pinConflictOptions['pin-all-between'],
       value: 'pin-all-between',
     },
-    { ...DEFAULT_LABELS.pinConflictOptions['pin-only'], value: 'pin-only' },
+    {
+      ...DEFAULT_TRANSLATIONS.pinConflictOptions['pin-only'],
+      value: 'pin-only',
+    },
   ];
 
 export const PIN_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<PinConflictResolutionPreferenceOption>[] =
@@ -79,11 +85,11 @@ export const PIN_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<PinConflictRe
 export const UNPIN_CONFLICT_OPTIONS: readonly RadioOption<UnpinConflictResolution>[] =
   [
     {
-      ...DEFAULT_LABELS.unpinConflictOptions['unpin-beyond'],
+      ...DEFAULT_TRANSLATIONS.unpinConflictOptions['unpin-beyond'],
       value: 'unpin-beyond',
     },
     {
-      ...DEFAULT_LABELS.unpinConflictOptions['reorder-to-fill'],
+      ...DEFAULT_TRANSLATIONS.unpinConflictOptions['reorder-to-fill'],
       value: 'reorder-to-fill',
     },
   ];

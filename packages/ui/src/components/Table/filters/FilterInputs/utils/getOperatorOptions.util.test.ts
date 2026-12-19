@@ -8,7 +8,7 @@ import {
   NUMBER_OPERATORS,
   TEXT_OPERATORS,
 } from '#ui/constants/filterOperators.constants';
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { getOperatorOptions } from './getOperatorOptions.util';
 
@@ -16,14 +16,17 @@ describe('getOperatorOptions', () => {
   it('offers the number operators for number and currency columns', () => {
     for (const dataType of ['currency', 'number'] as const) {
       expect(
-        getOperatorOptions({ dataType, labels: DEFAULT_LABELS }),
+        getOperatorOptions({ dataType, translations: DEFAULT_TRANSLATIONS }),
       ).toStrictEqual([...NUMBER_OPERATORS, ...EMPTY_OPERATORS]);
     }
   });
 
   it('offers the date operators for date columns', () => {
     expect(
-      getOperatorOptions({ dataType: 'date', labels: DEFAULT_LABELS }),
+      getOperatorOptions({
+        dataType: 'date',
+        translations: DEFAULT_TRANSLATIONS,
+      }),
     ).toStrictEqual([...DATE_OPERATORS, ...EMPTY_OPERATORS]);
   });
 
@@ -36,7 +39,7 @@ describe('getOperatorOptions', () => {
 
     for (const dataType of fallbackTypes) {
       expect(
-        getOperatorOptions({ dataType, labels: DEFAULT_LABELS }),
+        getOperatorOptions({ dataType, translations: DEFAULT_TRANSLATIONS }),
       ).toStrictEqual([...TEXT_OPERATORS, ...EMPTY_OPERATORS]);
     }
   });
@@ -53,7 +56,7 @@ describe('getOperatorOptions', () => {
     for (const dataType of dataTypes) {
       const values = getOperatorOptions({
         dataType,
-        labels: DEFAULT_LABELS,
+        translations: DEFAULT_TRANSLATIONS,
       }).map((op) => op.value);
 
       expect(values).toContain('isEmpty');

@@ -1,6 +1,6 @@
 import { ConfirmDialog } from '#ui/components/ConfirmDialog';
 import { useGetFormMode } from '#ui/components/Form/contexts/FormContext/selectors';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FormFooterProps } from './FormFooter.types';
 
@@ -8,7 +8,7 @@ import { FormFooterActions } from './FormFooterActions';
 import { useFormDiscardConfirm } from './hooks';
 
 export const FormFooter = ({ children }: FormFooterProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const mode = useGetFormMode();
   const {
     handleAcceptConfirm,
@@ -27,13 +27,13 @@ export const FormFooter = ({ children }: FormFooterProps) => {
         {children}
       </FormFooterActions>
       <ConfirmDialog
-        cancelLabel={labels.form.discardCancel}
-        confirmLabel={labels.form.discardConfirm}
-        description={labels.form.discardDescription}
+        cancelLabel={translations.form.discardCancel}
+        confirmLabel={translations.form.discardConfirm}
+        description={translations.form.discardDescription}
         isOpen={isConfirmDiscardOpen}
         onCancel={handleCancelConfirm}
         onConfirm={handleAcceptConfirm}
-        title={labels.form.discardTitle}
+        title={translations.form.discardTitle}
       />
     </>
   );

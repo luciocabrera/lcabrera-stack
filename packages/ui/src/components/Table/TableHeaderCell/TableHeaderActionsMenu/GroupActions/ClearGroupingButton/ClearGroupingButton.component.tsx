@@ -12,12 +12,12 @@ import {
   useGetTableIsGroupingLocked,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ClearGroupingButtonProps } from './ClearGroupingButton.types';
 
 export const ClearGroupingButton = ({ onClose }: ClearGroupingButtonProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const clearGrouping = useClearTableGrouping();
   const groupingKeys = useGetTableGroupingKeys();
   const isGroupingEnabled = useGetTableIsGroupingEnabled();
@@ -50,7 +50,7 @@ export const ClearGroupingButton = ({ onClose }: ClearGroupingButtonProps) => {
       size='mini'
       variant='ghost'
     >
-      {labels.commands.clearGrouping}
+      {translations.commands.clearGrouping}
     </Button>
   );
 };

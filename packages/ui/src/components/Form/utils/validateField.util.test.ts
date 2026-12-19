@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
 
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { validateField } from './validateField.util';
 
@@ -17,7 +17,11 @@ describe('validateField', () => {
     };
 
     expect(
-      validateField({ field, labels: DEFAULT_LABELS.form, value: '' }),
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: '',
+      }),
     ).toBeUndefined();
   });
 
@@ -30,7 +34,11 @@ describe('validateField', () => {
     };
 
     expect(
-      validateField({ field, labels: DEFAULT_LABELS.form, value: '' }),
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: '',
+      }),
     ).toBe('Name is required.');
   });
 
@@ -43,7 +51,11 @@ describe('validateField', () => {
     };
 
     expect(
-      validateField({ field, labels: DEFAULT_LABELS.form, value: [] }),
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: [],
+      }),
     ).toBe('Name is required.');
   });
 
@@ -56,7 +68,11 @@ describe('validateField', () => {
     };
 
     expect(
-      validateField({ field, labels: DEFAULT_LABELS.form, value: '' }),
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: '',
+      }),
     ).toBeUndefined();
   });
 
@@ -69,7 +85,11 @@ describe('validateField', () => {
     };
 
     expect(
-      validateField({ field, labels: DEFAULT_LABELS.form, value: 'ab' }),
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: 'ab',
+      }),
     ).toBe('Name is invalid.');
   });
 
@@ -82,7 +102,11 @@ describe('validateField', () => {
     };
 
     expect(
-      validateField({ field, labels: DEFAULT_LABELS.form, value: 5 }),
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: 5,
+      }),
     ).toBe('Age is invalid.');
   });
 
@@ -98,7 +122,11 @@ describe('validateField', () => {
     };
 
     expect(
-      validateField({ field, labels: DEFAULT_LABELS.form, value: 'ab' }),
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: 'ab',
+      }),
     ).toBe('Name must be at least 3 chars');
   });
 });

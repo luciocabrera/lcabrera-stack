@@ -17,7 +17,7 @@ import type {
 
 import { MAX_TABLE_COUNT_DISTINCT_AGGREGATES } from '#ui/components/Table/Table.constants';
 import { resolveGroupingRefusalMessage } from '#ui/components/Table/utils/resolveGroupingRefusalMessage.util';
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 const {
   aggregatesRef,
@@ -326,15 +326,15 @@ describe('AddAggregateSection', () => {
     expect(
       screen.getByText(
         resolveGroupingRefusalMessage({
-          labels: DEFAULT_LABELS.columnGroupingRefusals,
           refusal: 'count-distinct-spent',
+          translations: DEFAULT_TRANSLATIONS.columnGroupingRefusals,
         }),
       ),
     ).not.toBeNull();
     expect(
       resolveGroupingRefusalMessage({
-        labels: DEFAULT_LABELS.columnGroupingRefusals,
         refusal: 'count-distinct-spent',
+        translations: DEFAULT_TRANSLATIONS.columnGroupingRefusals,
       }),
     ).toContain(String(MAX_TABLE_COUNT_DISTINCT_AGGREGATES));
     expect(screen.queryByText(/already applied/)).toBeNull();

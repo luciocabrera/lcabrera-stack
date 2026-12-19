@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TabsProps } from './Tabs.types';
 
@@ -18,7 +18,7 @@ export const Tabs = ({
   tabs,
   ...props
 }: TabsProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const [uncontrolledActiveTab, setUncontrolledActiveTab] = useState(
     defaultSelectedTab ?? tabs[0]?.key ?? '',
   );
@@ -43,7 +43,7 @@ export const Tabs = ({
       <TabsHeader
         activeTab={activeTab}
         isBusy={isBusy}
-        label={label ?? labels.common.settingsTabs}
+        label={label ?? translations.common.settingsTabs}
         onSelectTab={handleSelectTab}
         tabs={tabs}
       />

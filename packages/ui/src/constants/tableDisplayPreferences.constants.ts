@@ -6,7 +6,7 @@ import {
   TABLE_DENSITY_LEVELS,
   TABLE_DENSITY_SCALE,
 } from '#ui/components/Table/Table.constants';
-import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 export const SAME_AS_ROWS_PREFERENCE = 'same-as-rows';
 
@@ -22,7 +22,7 @@ const toDensityLevelOptions = (
   }));
 
 export const TABLE_DENSITY_PREFERENCE_OPTIONS = toDensityLevelOptions(
-  DEFAULT_LABELS.tableSettings.densityRowsHeight,
+  DEFAULT_TRANSLATIONS.tableSettings.densityRowsHeight,
 );
 
 export const TABLE_HEADER_DENSITY_PREFERENCE_OPTIONS: readonly RadioOption<
@@ -33,7 +33,9 @@ export const TABLE_HEADER_DENSITY_PREFERENCE_OPTIONS: readonly RadioOption<
     label: 'Same as rows',
     value: SAME_AS_ROWS_PREFERENCE,
   },
-  ...toDensityLevelOptions(DEFAULT_LABELS.tableSettings.densityHeadersHeight),
+  ...toDensityLevelOptions(
+    DEFAULT_TRANSLATIONS.tableSettings.densityHeadersHeight,
+  ),
 ];
 
 export const TABLE_TITLE_DENSITY_PREFERENCE_OPTIONS: readonly RadioOption<

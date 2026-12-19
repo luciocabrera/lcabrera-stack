@@ -1,19 +1,19 @@
 import { formatNumber } from '@lcabrera/utils/formatters/format-number.util';
 
 import type { TableMetadataValue } from '#ui/components/Table/Table.types';
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type FormatMetadataValueArgs = {
-  readonly labels: Pick<Labels['common'], 'no' | 'yes'>;
+  readonly translations: Pick<Translations['common'], 'no' | 'yes'>;
   readonly value: TableMetadataValue;
 };
 
 export const formatMetadataValue = ({
-  labels,
+  translations,
   value,
 }: FormatMetadataValueArgs) => {
   if (typeof value === 'boolean') {
-    return value ? labels.yes : labels.no;
+    return value ? translations.yes : translations.no;
   }
 
   return typeof value === 'number'

@@ -20,24 +20,24 @@ measure column's label ("Average") is stored with the table's columns.
 
 ## Decision
 
-`DEFAULT_LABELS` holds every text in English, in flat sections. An app passes
-`labels`, a partial object of the same shape, through `RootComponent`,
-`AppProviders` or `LabelsProvider`. `resolveLabels` lays it over the English,
-text by text. `useLabels` reads the result and answers English when there is no
+`DEFAULT_TRANSLATIONS` holds every text in English, in flat sections. An app passes
+`translations`, a partial object of the same shape, through `RootComponent`,
+`AppProviders` or `TranslationsProvider`. `resolveTranslations` lays it over the English,
+text by text. `useTranslations` reads the result and answers English when there is no
 provider, so a component works on its own as before.
 
 - A text with a value in it is a function of that value.
-- A pure utility takes the labels it needs as a required argument. A caller that
+- A pure utility takes the texts it needs as a required argument. A caller that
   forgets them does not compile.
 - A derived measure carries its function as `measure`. Its stored label stays
   English, and `useGetNormalizedColumn` writes the reader's when it is read.
-- The public `TABLE_*_LABELS` records take their values from `DEFAULT_LABELS`.
+- The public `TABLE_*_LABELS` records take their values from `DEFAULT_TRANSLATIONS`.
 
 ## Consequences
 
-- The type of `labels` comes from `DEFAULT_LABELS`, so a misspelled key is a type
+- The type of `translations` comes from `DEFAULT_TRANSLATIONS`, so a misspelled key is a type
   error, and a text added later shows in English until the app translates it.
-- `labels` holds functions, so it cannot cross a loader. An app sends the language
+- `translations` holds functions, so it cannot cross a loader. An app sends the language
   and picks the object where it renders.
 - A column label read straight from the store, without `useGetNormalizedColumn` or
   `withLocalizedLabel`, is English.

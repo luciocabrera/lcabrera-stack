@@ -1,5 +1,5 @@
 import type { TableColumnDataType } from '#ui/components/Table/Table.types';
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 import type { OperatorOption } from '#ui/types/filterOperators.types';
 
 import {
@@ -11,32 +11,32 @@ import {
 
 type GetOperatorOptionsParams = {
   readonly dataType?: TableColumnDataType;
-  readonly labels: OperatorLabels;
+  readonly translations: OperatorLabels;
 };
 
 type OperatorLabels = Pick<
-  Labels,
+  Translations,
   'dateOperators' | 'emptyOperators' | 'numberOperators' | 'textOperators'
 >;
 
 type WithLabelsArgs<TOperator extends string> = {
-  readonly labels: Readonly<Record<TOperator, string>>;
   readonly options: readonly OperatorOption<TOperator>[];
+  readonly translations: Readonly<Record<TOperator, string>>;
 };
 
 const withLabels = <TOperator extends string>({
-  labels,
   options,
+  translations,
 }: WithLabelsArgs<TOperator>) =>
-  options.map(({ value }) => ({ label: labels[value], value }));
+  options.map(({ value }) => ({ label: translations[value], value }));
 
 export const getOperatorOptions = ({
   dataType,
-  labels,
+  translations,
 }: GetOperatorOptionsParams) => {
   const emptyOptions = withLabels({
-    labels: labels.emptyOperators,
     options: EMPTY_OPERATORS,
+    translations: translations.emptyOperators,
   });
 
   switch (dataType) {
@@ -44,8 +44,8 @@ export const getOperatorOptions = ({
     case 'number': {
       return [
         ...withLabels({
-          labels: labels.numberOperators,
           options: NUMBER_OPERATORS,
+          translations: translations.numberOperators,
         }),
         ...emptyOptions,
       ];
@@ -53,8 +53,8 @@ export const getOperatorOptions = ({
     case 'date': {
       return [
         ...withLabels({
-          labels: labels.dateOperators,
           options: DATE_OPERATORS,
+          translations: translations.dateOperators,
         }),
         ...emptyOptions,
       ];
@@ -62,8 +62,8 @@ export const getOperatorOptions = ({
     default: {
       return [
         ...withLabels({
-          labels: labels.textOperators,
           options: TEXT_OPERATORS,
+          translations: translations.textOperators,
         }),
         ...emptyOptions,
       ];

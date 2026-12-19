@@ -1,6 +1,6 @@
 import { EraserIcon, RefreshIcon } from '#ui/components/Icons';
 import { useGetTableIsGroupingLocked } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SectionToolbarButton } from '../../SectionToolbar';
 import type { GroupingSectionToolbarProps } from './GroupingSectionToolbar.types';
@@ -24,7 +24,7 @@ export const GroupingSectionToolbar = ({
   scope = 'grouping',
   variant = 'footer',
 }: GroupingSectionToolbarProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const groupingKeys = useGetGroupingKeys();
   const aggregates = useGetGroupingAggregates();
   const isGroupingLocked = useGetTableIsGroupingLocked();
@@ -41,24 +41,24 @@ export const GroupingSectionToolbar = ({
   const scoped = {
     aggregates: {
       clear: clearColumnAggregates,
-      clearLabel: labels.grouping.aggregatesClear,
+      clearLabel: translations.grouping.aggregatesClear,
       isEmpty: aggregates.length === 0,
       reset: resetColumnAggregates,
-      resetLabel: labels.grouping.aggregatesReset,
+      resetLabel: translations.grouping.aggregatesReset,
     },
     grouping: {
       clear: clearGrouping,
-      clearLabel: labels.grouping.clear,
+      clearLabel: translations.grouping.clear,
       isEmpty: groupingKeys.length === 0 && aggregates.length === 0,
       reset: resetGrouping,
-      resetLabel: labels.grouping.reset,
+      resetLabel: translations.grouping.reset,
     },
     keys: {
       clear: clearGroupKeys,
-      clearLabel: labels.grouping.keysClear,
+      clearLabel: translations.grouping.keysClear,
       isEmpty: groupingKeys.length === 0,
       reset: resetGroupKeys,
-      resetLabel: labels.grouping.keysReset,
+      resetLabel: translations.grouping.keysReset,
     },
   }[scope];
 

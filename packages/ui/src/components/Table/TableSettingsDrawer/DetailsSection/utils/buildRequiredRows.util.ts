@@ -1,36 +1,36 @@
-import type { Labels } from '#ui/contexts/LabelsContext';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import type { DetailsRow } from '../DetailsSection.types';
 
 type BuildRequiredRowsArgs = {
   readonly columnCount: number;
   readonly formatInteger: (value: number) => string;
-  readonly labels: Labels['tableSettings'];
   readonly totalLoadedRows: number;
   readonly totalRows: number;
+  readonly translations: Translations['tableSettings'];
 };
 
 export const buildRequiredRows = ({
   columnCount,
   formatInteger,
-  labels,
   totalLoadedRows,
   totalRows,
+  translations,
 }: BuildRequiredRowsArgs): readonly DetailsRow[] => {
   return [
     {
       key: 'total-records',
-      label: labels.totalRecords,
+      label: translations.totalRecords,
       value: formatInteger(totalRows),
     },
     {
       key: 'total-loaded',
-      label: labels.totalLoaded,
+      label: translations.totalLoaded,
       value: formatInteger(totalLoadedRows),
     },
     {
       key: 'number-of-columns',
-      label: labels.numberOfColumns,
+      label: translations.numberOfColumns,
       value: formatInteger(columnCount),
     },
   ];

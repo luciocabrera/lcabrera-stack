@@ -6,7 +6,7 @@ import {
   TABLE_DENSITY_LEVELS,
   TABLE_DENSITY_SCALE,
 } from '#ui/components/Table/Table.constants';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type {
   DensityChoice,
@@ -26,10 +26,10 @@ export const DensitySection = ({
   title,
   value,
 }: DensitySectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const hasExplicitRowHeight = useGetTableHasExplicitRowHeight();
   const levelOptions = TABLE_DENSITY_LEVELS.map((level) => ({
-    label: labels.densities[level],
+    label: translations.densities[level],
     value: level,
     ...(describeHeight !== undefined &&
       !hasExplicitRowHeight && {

@@ -10,7 +10,7 @@ import {
 import { orderSettingsTabs } from '#ui/components/Table/utils/orderSettingsTabs.util';
 import { resolveSettingsTabOrder } from '#ui/components/Table/utils/resolveSettingsTabOrder.util';
 import { Tabs } from '#ui/components/Tabs';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableSettingsDrawerBodyProps } from './TableSettingsDrawerBody.types';
 
@@ -26,7 +26,7 @@ import { SortingSection } from '../SortingSection';
 export const TableSettingsDrawerBody = ({
   isBusy = false,
 }: TableSettingsDrawerBodyProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const selectedTab = useGetTableSettingsSelectedTab();
   const setSelectedTab = useSetTableSettingsSelectedTab();
   const isGroupingEnabled = useGetTableIsGroupingEnabled();
@@ -37,7 +37,7 @@ export const TableSettingsDrawerBody = ({
         {
           children: <GroupingSection isBusy={isBusy} />,
           hasPadding: false,
-          header: labels.tableSettings.groupingTab,
+          header: translations.tableSettings.groupingTab,
           key: 'grouping',
         },
       ]
@@ -48,33 +48,33 @@ export const TableSettingsDrawerBody = ({
     tabs: [
       {
         children: <GeneralSettingsSection isBusy={isBusy} />,
-        header: labels.tableSettings.generalTab,
+        header: translations.tableSettings.generalTab,
         key: 'general',
       },
       {
         children: <ColumnOrderSection isBusy={isBusy} />,
-        header: labels.tableSettings.columnsTab,
+        header: translations.tableSettings.columnsTab,
         key: 'columns',
       },
       {
         children: <FiltersSection isBusy={isBusy} />,
-        header: labels.tableSettings.filtersTab,
+        header: translations.tableSettings.filtersTab,
         key: 'filters',
       },
       {
         children: <SortingSection isBusy={isBusy} />,
-        header: labels.tableSettings.sortingTab,
+        header: translations.tableSettings.sortingTab,
         key: 'sorting',
       },
       ...groupingTabs,
       {
         children: <DetailsSection isBusy={isBusy} />,
-        header: labels.tableSettings.detailsTab,
+        header: translations.tableSettings.detailsTab,
         key: 'details',
       },
       {
         children: <DisplaySettingsSection isBusy={isBusy} />,
-        header: labels.tableSettings.displayTab,
+        header: translations.tableSettings.displayTab,
         key: 'display',
       },
     ],

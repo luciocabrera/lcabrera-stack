@@ -4,14 +4,14 @@ import { Button } from '#ui/components/Button';
 import { EXPAND_ALL_GROUPS_COMMAND } from '#ui/components/Table/commands';
 import { useTableGroupFoldAll } from '#ui/components/Table/hooks';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ExpandAllGroupsButtonProps } from './ExpandAllGroupsButton.types';
 
 export const ExpandAllGroupsButton = ({
   onClose,
 }: ExpandAllGroupsButtonProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const { isExpandAllEnabled, setAllGroupsExpanded } = useTableGroupFoldAll();
   const { icon: ExpandAllGroupsCommandIcon } = EXPAND_ALL_GROUPS_COMMAND;
 
@@ -34,7 +34,7 @@ export const ExpandAllGroupsButton = ({
       size='mini'
       variant='ghost'
     >
-      {labels.commands.expandAllGroups}
+      {translations.commands.expandAllGroups}
     </Button>
   );
 };

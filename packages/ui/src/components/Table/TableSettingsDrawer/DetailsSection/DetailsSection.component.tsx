@@ -5,7 +5,7 @@ import {
   SidePanelSectionHeader,
   SidePanelSectionMain,
 } from '#ui/components/SidePanel';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { DetailsSectionProps } from './DetailsSection.types';
 
@@ -13,13 +13,13 @@ import { busyStyles, styles } from './DetailsSection.stylex';
 import { useDetailsRows } from './hooks/useDetailsRows.hook';
 
 export const DetailsSection = ({ isBusy = false }: DetailsSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const rows = useDetailsRows();
 
   return (
     <SidePanelSectionMain>
       <SidePanelSection>
-        <SidePanelSectionHeader title={labels.tableSettings.details} />
+        <SidePanelSectionHeader title={translations.tableSettings.details} />
         <dl {...stylex.props(styles.rows)}>
           {rows.map((row) => (
             <div key={row.key} {...stylex.props(styles.row)}>

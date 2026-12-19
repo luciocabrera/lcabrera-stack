@@ -7,7 +7,7 @@ import {
   useGetTableIsGroupingEnabled,
   useGetTableIsGroupingLocked,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import { useLabels } from '#ui/hooks/useLabels.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { GeneralSettingsSectionProps } from './GeneralSettingsSection.types';
 
@@ -21,30 +21,32 @@ export const GeneralSettingsSection = ({
   isBusy = false,
   ...props
 }: GeneralSettingsSectionProps) => {
-  const labels = useLabels();
+  const translations = useTranslations();
   const isGroupingEnabled = useGetTableIsGroupingEnabled();
   const isGroupingLocked = useGetTableIsGroupingLocked();
 
   return (
     <SidePanelSectionMain {...props}>
       <SidePanelSection>
-        <SidePanelSectionHeader title={labels.tableSettings.filtersTab} />
+        <SidePanelSectionHeader title={translations.tableSettings.filtersTab} />
         <FiltersSectionToolbar isBusy={isBusy} />
       </SidePanelSection>
 
       <SidePanelSection>
-        <SidePanelSectionHeader title={labels.tableSettings.sortingTab} />
+        <SidePanelSectionHeader title={translations.tableSettings.sortingTab} />
         <SortingSectionToolbar isBusy={isBusy} />
       </SidePanelSection>
 
       <SidePanelSection>
-        <SidePanelSectionHeader title={labels.tableSettings.columnsTab} />
+        <SidePanelSectionHeader title={translations.tableSettings.columnsTab} />
         <ColumnOrderSectionToolbar isBusy={isBusy} />
       </SidePanelSection>
 
       {isGroupingEnabled && !isGroupingLocked && (
         <SidePanelSection>
-          <SidePanelSectionHeader title={labels.tableSettings.groupingTab} />
+          <SidePanelSectionHeader
+            title={translations.tableSettings.groupingTab}
+          />
           <GroupingSectionToolbar isBusy={isBusy} />
         </SidePanelSection>
       )}
