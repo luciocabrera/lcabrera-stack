@@ -34,10 +34,10 @@
 
 import { doesProfileIncludeRung } from './config.mjs';
 
-export const NODE_VERSION = '26.15.0';
+export const NODE_VERSION = '26.15.1';
 
 export const PACKAGE_MANAGER =
-  'pnpm@12.29.0+sha256.4548a52aa9ffc6cfe0e6c4f9cb3cd21a551743f2e9462bab8eb53de67a89c8d6';
+  'pnpm@12.30.1+sha256.a9b3e7fecaed8b0948da2739d81946ad9b01576b615970eef267e3e7f6432104';
 
 export const TSCONFIG_WORKSPACE = '@repo/typescript-config';
 
