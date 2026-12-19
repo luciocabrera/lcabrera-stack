@@ -358,30 +358,32 @@ works for a page that does not come from one table.
 
 ### The app shell
 
-`AppShell` renders the navigation chrome and the routed outlet; it takes the
-navigation items from your app rather than owning them. `AppProviders` supplies
-theme and global-settings state, seeded from the root loader so SSR and the
-browser agree on the first paint.
+`RootComponent` renders the navigation and the routed outlet, and takes the
+navigation items from your app. It reads the theme and the global settings from
+the root loader, so the server and the browser agree on the first paint.
+
+```ts
+// app/root.loader.ts
+import { getRootLoaderData } from '@lcabrera/ui/routing/shared/getRootLoaderData.util';
+
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  getRootLoaderData({ appId: 'my-app', request });
+```
 
 ```tsx
-import { AppProviders, AppShell } from '@lcabrera/ui';
-import { useLoaderData } from 'react-router';
+import { RootComponent } from '@lcabrera/ui';
 
-export const Root = () => {
-  const { globalSettings, theme } = useLoaderData<typeof rootLoader>();
-
-  return (
-    <AppProviders
-      appId='my-app'
-      defaultTheme='light'
-      globalSettings={globalSettings}
-      initialTheme={theme}
-    >
-      <AppShell getNavigationItems={getNavigationItems} />
-    </AppProviders>
-  );
-};
+export const Root = () => (
+  <RootComponent
+    appId='my-app'
+    defaultTheme='dark'
+    getNavigationItems={getNavigationItems}
+  />
+);
 ```
+
+`defaultTheme` is the theme of a reader who has not picked one, and is `light`
+when you leave it out. The theme a reader picks is saved in a cookie and wins.
 
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
@@ -435,8 +437,8 @@ brand colour does not recompute its hover, active or text tokens, so name those
 too when the brand colour changes.
 
 `RootComponent` and `AppProviders` take `translations`, the texts the components write
-themselves: the table, its filters and settings drawers, the dropdowns and the
-form. The package ships English only. Pass the texts for the reader's language
+themselves, from the table and the form to the Settings page, the navigation, the
+charts and the error pages. The package ships English only. Pass the texts for the reader's language
 and leave out any you do not want to change; those stay in English.
 
 ```ts
@@ -460,14 +462,68 @@ export const translationsEs: TranslationOverrides = {
 A text with a name or a number in it is a function, so each language sets its own
 word order. Because of those functions the object cannot be returned from a
 loader: return the language, and choose the object where you render. Passing a
-different object changes the texts on screen.
+different object changes the texts on screen. Build each language's object once, at
+the top of a module: a new object on every render makes every component that
+shows a text render again.
+
+Your app decides the default language. Pass it as `lang` and choose its
+`translations` when the reader has not picked another.
+
+With several languages, load only the reader's. Keep the loaded objects in a
+module, and fill it before the app renders on the server and in the browser:
+
+```ts
+// app/i18n/translations.ts
+import type { TranslationOverrides } from '@lcabrera/ui';
+
+const files: Readonly<Record<string, () => Promise<TranslationOverrides>>> = {
+  es: async () => (await import('./translations.es')).translationsEs,
+  nl: async () => (await import('./translations.nl')).translationsNl,
+};
+
+const loaded = new Map<string, TranslationOverrides>();
+
+export const loadTranslations = async (language: string) => {
+  const translations = await files[language]?.();
+
+  if (translations) loaded.set(language, translations);
+};
+
+export const getTranslations = (language: string) => loaded.get(language);
+```
+
+```tsx
+// app/entry.client.tsx
+await loadTranslations(document.documentElement.lang);
+hydrateApp();
+```
+
+In `entry.server.tsx`, load every language once at start-up. Then pass
+`translations={getTranslations(language)}`. To change the language without a page
+load, await `loadTranslations` before you change it.
 
 Within one operator list (`textOperators`, `numberOperators`, `dateOperators`,
 each together with `emptyOperators`), give every operator a different text.
 
 Column labels, titles and field labels are yours already, as are the messages
-your server sends. The Settings page, the navigation and the charts are still in
-English. To set translations for part of a tree, or without `AppProviders`, wrap it in
+your server sends. Dates and numbers do not follow `translations`: set
+`format.locale` on a column, which is `en-US` when you leave it out. The page title in the Settings route's `meta` is English
+too, so export your own `meta` there.
+
+React Router renders the root `ErrorBoundary` in place of your root component, so
+`RootErrorBoundary` is outside the provider. Wrap it, or it shows English:
+
+```tsx
+export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => (
+  <TranslationsProvider translations={getTranslations(language)}>
+    <RootErrorBoundary error={error} />
+  </TranslationsProvider>
+);
+```
+
+The root loader may be what failed, so read `language` there with a fallback.
+
+To set translations for part of a tree, or without `AppProviders`, wrap it in
 `TranslationsProvider`. A provider inside another adds to it: a text it leaves out keeps the
 outer provider's.
 

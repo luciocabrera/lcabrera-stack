@@ -9,8 +9,7 @@ governs:
 
 ## Context
 
-The table, its drawers, the dropdowns and the form wrote their own English:
-about 300 texts, as literals in components, in constants and in pure utilities.
+The components wrote their own English, as literals in components, in constants and in pure utilities.
 An app in another language had no way to replace them. `lang` on `AppDocument`
 (ADR-152) only sets the document attribute.
 
@@ -45,10 +44,17 @@ provider, so a component works on its own as before.
   `withLocalizedLabel`, is English.
 - `OperatorSelect` finds an operator by its text, so the texts within one operator
   list have to differ.
-- The Settings page, the navigation and the charts still write English.
+- `RootErrorBoundary` renders in place of the root component, outside the provider.
+  It reads `useTranslations` like any other component, and the app wraps it in
+  `TranslationsProvider`. It has no prop of its own for the texts.
+- `translations` covers texts only. A column sets the locale of its own dates and numbers.
+- The Settings route's `meta` runs outside React and stays English; an app exports
+  its own.
 
 ## Alternatives considered
 
+- **Depend on an i18n library.** Every app would install it and follow its way of
+  loading files. An app that uses one can pass functions that call it.
 - **Ship translations in the package.** Every language would be the package's to
   write and correct, and an app would still need a way to change the wording.
 - **Message strings with placeholders.** They could cross a loader, but need a

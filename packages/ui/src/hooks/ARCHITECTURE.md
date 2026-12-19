@@ -30,7 +30,7 @@ hooks/
 | `useElementSize`            | Layout        | `{ height, width }`                    | `useResizeObserver` on the ref element       |
 | `useResizeObserver`         | Layout        | `void`                                 | `ResizeObserver` on a lazily-resolved target |
 | `useInfiniteScrollObserver` | Layout/scroll | `void`                                 | `IntersectionObserver` on a sentinel element |
-| `useNotifyOnError`          | Notification  | `void`                                 | `useNotifyAction`, `useEffect`               |
+| `useNotifyOnError`          | Notification  | `void`                                 | `useNotifyAction`, `useTranslations`         |
 | `useStore`                  | State mgmt    | `TStore<TData>`                        | `useRef`, `isShallowEqual`                   |
 | `useStoreSelector`          | State mgmt    | `TSelected`                            | `useSyncExternalStore`, `TStore`             |
 | `useTranslations`           | Context       | `Translations`                         | `TranslationsContext`, `use()`               |
