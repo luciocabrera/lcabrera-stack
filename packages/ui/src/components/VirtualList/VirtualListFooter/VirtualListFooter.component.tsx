@@ -6,6 +6,7 @@ import {
   ListUncheckedIcon,
 } from '#ui/components/Icons';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import {
   useGetIsLoading,
@@ -21,6 +22,7 @@ import { styles } from './VirtualListFooter.stylex';
 const MODES = ['all', 'selected', 'unselected'] as const;
 
 export const VirtualListFooter = () => {
+  const labels = useLabels();
   const hasCheckboxes = useGetHasCheckboxes();
   const isLoading = useGetIsLoading();
   const isLoadingMore = useGetIsLoadingMore();
@@ -33,26 +35,29 @@ export const VirtualListFooter = () => {
     all: {
       count: loadedCount,
       icon: <ListAllIcon size={ICON_SIZE_MD} />,
-      tooltip: 'Show all options',
+      tooltip: labels.select.showAll,
     },
     selected: {
       count: selectedCount,
       icon: <ListCheckedIcon size={ICON_SIZE_MD} />,
-      tooltip: 'Show only selected options',
+      tooltip: labels.select.showSelected,
     },
     unselected: {
       count: loadedCount - selectedCount,
       icon: <ListUncheckedIcon size={ICON_SIZE_MD} />,
-      tooltip: 'Show only unselected options',
+      tooltip: labels.select.showUnselected,
     },
   } as const;
   return (
     <div {...stylex.props(styles.footer)}>
       <p {...stylex.props(styles.loadedCount)}>
-        Loaded: {loadedCount}
-        {totalCount && Number.isFinite(totalCount) ? ` / ${totalCount}` : ''}
-        {isLoading && ' — Loading...'}
-        {isLoadingMore && ' — Loading more...'}
+        {labels.select.loaded({
+          count: loadedCount,
+          ...(totalCount &&
+            Number.isFinite(totalCount) && { total: totalCount }),
+        })}
+        {isLoading && ` — ${labels.select.loading}`}
+        {isLoadingMore && ` — ${labels.select.loadingMore}`}
       </p>
       {hasCheckboxes && (
         <div {...stylex.props(styles.listFilterGroup)}>

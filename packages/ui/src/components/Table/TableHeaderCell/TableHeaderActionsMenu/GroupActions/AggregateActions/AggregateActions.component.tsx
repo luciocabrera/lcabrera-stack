@@ -8,6 +8,7 @@ import { useGetTableColumnGroupingCapability } from '#ui/components/Table/contex
 import { TableActionsPopoverSeparator } from '#ui/components/Table/TableActionsPopover';
 import { resolveAffordableAggregates } from '#ui/components/Table/utils/resolveAffordableAggregates.util';
 import { resolveMeasureAggregateTitle } from '#ui/components/Table/utils/resolveMeasureAggregateTitle.util';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { AggregateActionsProps } from './AggregateActions.types';
 
@@ -18,6 +19,7 @@ export const AggregateActions = <TData,>({
   columnKey,
   onClose,
 }: AggregateActionsProps<TData>) => {
+  const labels = useLabels();
   const columns = useGetColumns<TData>();
   const key = String(toDeclaredColumnKey<TData>({ columnKey, columns }));
   const capability = useGetTableColumnGroupingCapability(key);
@@ -35,10 +37,12 @@ export const AggregateActions = <TData,>({
   const isMeasure = key !== String(columnKey);
   const functionTitle = resolveMeasureAggregateTitle({
     isMeasure,
+    labels: labels.table,
     target: 'function',
   });
   const clearTitle = resolveMeasureAggregateTitle({
     isMeasure,
+    labels: labels.table,
     target: 'clear',
   });
 

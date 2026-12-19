@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
 import { toTableEmptyStateNotice } from './toTableEmptyStateNotice.util';
 
 describe('toTableEmptyStateNotice', () => {
@@ -7,6 +9,7 @@ describe('toTableEmptyStateNotice', () => {
     const notice = toTableEmptyStateNotice({
       columnName: undefined,
       error: undefined,
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
 
@@ -24,6 +27,7 @@ describe('toTableEmptyStateNotice', () => {
           'Column "total_amount" is not a legal group key: too-many-distinct.',
         reason: 'column-not-groupable',
       },
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
 
@@ -44,6 +48,7 @@ describe('toTableEmptyStateNotice', () => {
           'This grouping is estimated to return 73600 rows, past the 50000 ceiling. Column "delivery_date" is the widest group key at 736 distinct values — drop it or filter it down.',
         reason: 'estimate-too-large',
       },
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
 
@@ -62,6 +67,7 @@ describe('toTableEmptyStateNotice', () => {
           '"sum" is not legal for column "order_notes" (text); the catalogue offers count, countDistinct.',
         reason: 'aggregate-not-legal',
       },
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
 
@@ -77,6 +83,7 @@ describe('toTableEmptyStateNotice', () => {
         message: 'A grouped query takes at most 4 group keys; got 5.',
         reason: 'too-many-keys',
       },
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
 
@@ -90,11 +97,13 @@ describe('toTableEmptyStateNotice', () => {
     const canceled = toTableEmptyStateNotice({
       columnName: undefined,
       error: { kind: 'db-canceled', message: 'The query was cancelled.' },
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
     const failed = toTableEmptyStateNotice({
       columnName: undefined,
       error: { kind: 'db-failed', message: 'The database rejected the read.' },
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
 
@@ -111,6 +120,7 @@ describe('toTableEmptyStateNotice', () => {
         kind: 'unexpected',
         message: 'The request could not be completed.',
       },
+      labels: DEFAULT_LABELS.table,
       titleSingular: 'Order',
     });
 

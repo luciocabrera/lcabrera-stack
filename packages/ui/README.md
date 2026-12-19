@@ -389,8 +389,8 @@ not overwrite each other's preferences.
 ### Your own language and theme
 
 `AppDocument` takes the document's language as `lang`, a BCP 47 tag. It defaults
-to `en`. It sets the attribute only: the text the components render is not
-translated by it.
+to `en`. It sets the attribute only; the text the components render comes from
+`labels`, below.
 
 ```tsx
 <AppDocument lang='es' rootData={rootData}>
@@ -433,6 +433,42 @@ export const themeOverrides = { light: [brandColors, brandTypography] };
 one theme per token group in a list; the last one wins. Setting a
 brand colour does not recompute its hover, active or text tokens, so name those
 too when the brand colour changes.
+
+`RootComponent` and `AppProviders` take `labels`, the texts the components write
+themselves: the table, its filters and settings drawers, the dropdowns and the
+form. The package ships English only. Pass the texts for the reader's language
+and leave out any you do not want to change; those stay in English.
+
+```ts
+// app/i18n/labels.es.ts
+import type { LabelOverrides } from '@lcabrera/ui';
+
+export const labelsEs: LabelOverrides = {
+  common: { accept: 'Aceptar', cancel: 'Cancelar' },
+  form: { required: (field) => `${field} es obligatorio.` },
+  table: { create: (record) => `Crear ${record.toLowerCase()}` },
+};
+```
+
+```tsx
+<RootComponent
+  getNavigationItems={getNavigationItems}
+  labels={language === 'es' ? labelsEs : undefined}
+/>
+```
+
+A text with a name or a number in it is a function, so each language sets its own
+word order. Because of those functions the object cannot be returned from a
+loader: return the language, and choose the object where you render. Passing a
+different object changes the texts on screen.
+
+Within one operator list (`textOperators`, `numberOperators`, `dateOperators`,
+each together with `emptyOperators`), give every operator a different text.
+
+Column labels, titles and field labels are yours already, as are the messages
+your server sends. The Settings page, the navigation and the charts are still in
+English. To set labels for part of a tree, or without `AppProviders`, wrap it in
+`LabelsProvider`.
 
 ### Virtualization on its own
 

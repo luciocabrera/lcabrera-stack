@@ -1,13 +1,21 @@
-import type { TableColumnLayoutLock } from '#ui/components/Table/Table.types';
+import type { Labels } from '#ui/contexts/LabelsContext';
 
-import { TABLE_COLUMN_LAYOUT_LOCK_LABELS } from '#ui/components/Table/Table.constants';
+import type { TableColumnLayoutLock } from '../Table.types';
 
-export const resolveColumnPinningTitle = (
-  layoutLock: TableColumnLayoutLock | undefined,
-) => {
+type ResolveColumnPinningTitleArgs = {
+  readonly labels: Pick<Labels, 'columnLayoutLocks' | 'table'>;
+  readonly layoutLock: TableColumnLayoutLock | undefined;
+};
+
+export const resolveColumnPinningTitle = ({
+  labels,
+  layoutLock,
+}: ResolveColumnPinningTitleArgs) => {
   if (layoutLock === undefined) return;
 
+  const reason = labels.columnLayoutLocks[layoutLock];
+
   return layoutLock === 'group-key'
-    ? `Cannot pin this column: ${TABLE_COLUMN_LAYOUT_LOCK_LABELS['group-key']}.`
-    : `Applies to the whole band: ${TABLE_COLUMN_LAYOUT_LOCK_LABELS.measure}.`;
+    ? labels.table.cannotPin(reason)
+    : labels.table.wholeBand(reason);
 };

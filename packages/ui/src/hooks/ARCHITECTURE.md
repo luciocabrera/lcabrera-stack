@@ -14,6 +14,7 @@ hooks/
 ├── useResizeObserver.hook.ts             → Low-level ResizeObserver lifecycle (lazy target, deferred initial measure, SSR-safe)
 ├── useStore.hook.ts                      → Lightweight external store (useSyncExternalStore-compatible)
 ├── useStoreSelector.hook.ts              → Subscribe to a slice of a useStore store (shared useSyncExternalStore wiring)
+├── useLabels.hook.ts                     → Access LabelsContext via React 19 use(); English without a provider
 ├── useTheme.hook.ts                      → Access ThemeContext via React 19 use()
 ├── useVirtualization.hook.ts             → Vertical virtual-scroll geometry computation (ResizeObserver-based)
 └── utils/
@@ -32,6 +33,7 @@ hooks/
 | `useNotifyOnError`          | Notification  | `void`                                 | `useNotifyAction`, `useEffect`               |
 | `useStore`                  | State mgmt    | `TStore<TData>`                        | `useRef`, `isShallowEqual`                   |
 | `useStoreSelector`          | State mgmt    | `TSelected`                            | `useSyncExternalStore`, `TStore`             |
+| `useLabels`                 | Context       | `Labels`                               | `LabelsContext`, `use()`                     |
 | `useTheme`                  | Context       | `ThemeContextValue`                    | `ThemeContext`, `use()`                      |
 | `useVirtualization`         | Layout/scroll | `{ startIndex, endIndex, offsetY, … }` | `ResizeObserver` + RAF-batched scroll events |
 | `useBackNavigate`           | Navigation    | `(fallbackTo: string) => void`         | `useNavigate`, `history.state.idx`           |

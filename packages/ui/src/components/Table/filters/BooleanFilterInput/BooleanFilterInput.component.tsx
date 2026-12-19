@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { Button } from '#ui/components/Button';
 import { EMPTY_OPERATORS } from '#ui/constants/filterOperators.constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { BooleanFilterInputProps } from './BooleanFilterInput.types';
 
@@ -11,6 +12,7 @@ export const BooleanFilterInput = ({
   filter,
   onChange,
 }: BooleanFilterInputProps) => {
+  const labels = useLabels();
   const getSelectedValue = () => {
     if (!filter) return 'all';
     if (filter.type === 'empty') return filter.operator;
@@ -30,23 +32,23 @@ export const BooleanFilterInput = ({
         size='sm'
         variant={selectedValue === 'all' ? 'primary' : 'outline'}
       >
-        All
+        {labels.filters.all}
       </Button>
       <Button
         onClick={handleSelectTrue}
         size='sm'
         variant={selectedValue === 'true' ? 'primary' : 'outline'}
       >
-        True
+        {labels.filters.true}
       </Button>
       <Button
         onClick={handleSelectFalse}
         size='sm'
         variant={selectedValue === 'false' ? 'primary' : 'outline'}
       >
-        False
+        {labels.filters.false}
       </Button>
-      {EMPTY_OPERATORS.map(({ label, value }) => (
+      {EMPTY_OPERATORS.map(({ value }) => (
         <Button
           key={value}
           onClick={() => {
@@ -55,7 +57,7 @@ export const BooleanFilterInput = ({
           size='sm'
           variant={selectedValue === value ? 'primary' : 'outline'}
         >
-          {label}
+          {labels.emptyOperators[value]}
         </Button>
       ))}
     </div>

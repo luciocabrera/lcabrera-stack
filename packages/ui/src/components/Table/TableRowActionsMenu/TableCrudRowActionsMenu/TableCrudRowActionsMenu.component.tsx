@@ -1,6 +1,7 @@
 import { useFetcher } from 'react-router';
 
 import { TableActionsPopover } from '#ui/components/Table/TableActionsPopover';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { TableCrudRowActionsMenuProps } from './TableCrudRowActionsMenu.types';
 
@@ -10,31 +11,30 @@ import {
 } from '../../contexts/TableConfig/meta/selectors';
 import { TableActionMenu } from '../TableActionMenu';
 
-const DEFAULT_TITLE_SINGULAR = 'Record';
-
 export const TableCrudRowActionsMenu = ({
   crud,
   customActions,
   isLoadingState,
   rowId,
 }: TableCrudRowActionsMenuProps) => {
+  const labels = useLabels();
   const deleteActionPath = useGetTableDeleteActionPath();
   const fetcher = useFetcher();
   const resolvedTitleSingular =
-    useGetTableTitleSingular() ?? DEFAULT_TITLE_SINGULAR;
+    useGetTableTitleSingular() ?? labels.table.record;
 
   return (
     <TableActionsPopover
-      ariaLabel='Row actions'
+      ariaLabel={labels.table.rowActions}
       isDisabled={isLoadingState}
-      label='Row actions'
+      label={labels.table.rowActions}
     >
       {({ closeMenu }) => {
         const handleDelete = () => {
           if (!deleteActionPath) return;
 
           const shouldDelete = globalThis.confirm(
-            `Are you sure you want to delete this ${resolvedTitleSingular.toLowerCase()}?`,
+            labels.table.deleteConfirm(resolvedTitleSingular),
           );
 
           if (!shouldDelete) return;

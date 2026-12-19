@@ -4,15 +4,16 @@ import { Button } from '#ui/components/Button';
 import { COLLAPSE_ALL_GROUPS_COMMAND } from '#ui/components/Table/commands';
 import { useTableGroupFoldAll } from '#ui/components/Table/hooks';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { CollapseAllGroupsButtonProps } from './CollapseAllGroupsButton.types';
 
 export const CollapseAllGroupsButton = ({
   onClose,
 }: CollapseAllGroupsButtonProps) => {
+  const labels = useLabels();
   const { isCollapseAllEnabled, setAllGroupsExpanded } = useTableGroupFoldAll();
-  const { icon: CollapseAllGroupsCommandIcon, label } =
-    COLLAPSE_ALL_GROUPS_COMMAND;
+  const { icon: CollapseAllGroupsCommandIcon } = COLLAPSE_ALL_GROUPS_COMMAND;
 
   const handleCollapseAll = () => {
     setAllGroupsExpanded(false);
@@ -33,7 +34,7 @@ export const CollapseAllGroupsButton = ({
       size='mini'
       variant='ghost'
     >
-      {label}
+      {labels.commands.collapseAllGroups}
     </Button>
   );
 };

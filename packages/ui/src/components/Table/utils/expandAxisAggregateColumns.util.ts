@@ -68,7 +68,10 @@ export const expandAxisAggregateColumns = <TData>({
         : `${TABLE_AGGREGATE_LABELS[entry.fn]} · ${header}`,
       maxWidth,
       minWidth,
-      ...(!isSingleMeasure && { headerGroupLabel: source.label }),
+      ...(!isSingleMeasure && {
+        headerGroupLabel: source.label,
+        measure: { axisHeader: header, fn: entry.fn },
+      }),
       ...(source.format !== undefined && { format: source.format }),
     } satisfies TableColumn<TData>;
 

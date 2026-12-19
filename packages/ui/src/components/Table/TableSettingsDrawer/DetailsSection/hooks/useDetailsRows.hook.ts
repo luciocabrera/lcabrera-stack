@@ -5,6 +5,7 @@ import {
   useGetTableTotalLoadedRows,
   useGetTableTotalRows,
 } from '#ui/components/Table/contexts/TableData/data/selectors';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { DetailsRow } from '../DetailsSection.types';
 
@@ -17,6 +18,7 @@ import { useDetailsConfigMeta } from './useDetailsConfigMeta.hook';
 import { useDetailsIdentityMeta } from './useDetailsIdentityMeta.hook';
 
 export const useDetailsRows = (): readonly DetailsRow[] => {
+  const labels = useLabels();
   const columns = useGetColumns();
   const totalLoadedRows = useGetTableTotalLoadedRows();
   const totalRows = useGetTableTotalRows();
@@ -32,11 +34,22 @@ export const useDetailsRows = (): readonly DetailsRow[] => {
     ...buildRequiredRows({
       columnCount: columns.length,
       formatInteger,
+      labels: labels.tableSettings,
       totalLoadedRows,
       totalRows,
     }),
-    ...buildIdentityRows({ schemaName, tableName, title }),
-    ...buildTechnicalRows({ ...config, formatInteger }),
-    ...buildCustomMetadataRows(additionalMetadata),
+    ...buildIdentityRows({
+      labels: labels.tableSettings,
+      schemaName,
+      tableName,
+      title,
+    }),
+    ...buildTechnicalRows({
+      ...config,
+      density: labels.densities[config.density],
+      formatInteger,
+      labels,
+    }),
+    ...buildCustomMetadataRows({ additionalMetadata, labels: labels.common }),
   ];
 };

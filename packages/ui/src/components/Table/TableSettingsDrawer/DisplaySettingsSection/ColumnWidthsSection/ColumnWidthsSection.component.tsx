@@ -9,6 +9,7 @@ import {
   ColumnWidthPresetButtons,
   useColumnWidthPresetToggle,
 } from '#ui/components/Table/shared/ColumnWidthPresetButtons';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { ColumnWidthsSectionProps } from './ColumnWidthsSection.types';
 
@@ -19,6 +20,7 @@ import { styles } from './ColumnWidthsSection.stylex';
 export const ColumnWidthsSection = ({
   isBusy = false,
 }: ColumnWidthsSectionProps) => {
+  const labels = useLabels();
   const columns = useGetColumns();
   const setColumnsSizing = useSetColumnsSizing();
 
@@ -37,15 +39,15 @@ export const ColumnWidthsSection = ({
 
   return (
     <SidePanelSection>
-      <SidePanelSectionHeader title='Column Widths' />
+      <SidePanelSectionHeader title={labels.tableSettings.columnWidths} />
       <div {...stylex.props(styles.buttonGroup)}>
         <ColumnWidthPresetButtons
-          defaultLabel='Reset to Default Widths'
+          defaultLabel={labels.tableSettings.widthsReset}
           isBusy={isBusy}
           isMaxDisabled={!hasMaxWidthsConfigured}
           isMinDisabled={!hasMinWidthsConfigured}
-          maxLabel='Set All to Max Width'
-          minLabel='Set All to Min Width'
+          maxLabel={labels.tableSettings.widthsToMax}
+          minLabel={labels.tableSettings.widthsToMin}
           onToggleDefault={handleToggleDefault}
           onToggleMax={handleToggleMax}
           onToggleMin={handleToggleMin}

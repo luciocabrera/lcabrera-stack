@@ -63,6 +63,7 @@ const runFetchMore = async ({
   await executeFetchMore({
     args: { dataSelector, dataTotalSelector, onLoadMore },
     dataStore: dataStore as never,
+    errorFallback: 'Failed to load more data',
     isFetchingRef: fetchingRef,
     metaStore: metaStore as never,
     prefetchRef: makePrefetchRef(),
@@ -115,6 +116,7 @@ describe('executeFetchMore', () => {
     await executeFetchMore({
       args: { dataSelector, dataTotalSelector, onLoadMore },
       dataStore: dataStore as never,
+      errorFallback: 'Failed to load more data',
       isFetchingRef: fetchingRef,
       metaStore: metaStore as never,
       prefetchRef,
@@ -131,6 +133,7 @@ describe('executeFetchMore', () => {
     await executeFetchMore({
       args: { dataSelector, dataTotalSelector, onLoadMore },
       dataStore: dataStore as never,
+      errorFallback: 'Failed to load more data',
       isFetchingRef: fetchingRef,
       metaStore: metaStore as never,
       prefetchRef,
@@ -149,6 +152,7 @@ describe('executeFetchMore', () => {
     await executeFetchMore({
       args: { dataSelector, dataTotalSelector, onLoadMore },
       dataStore: dataStore as never,
+      errorFallback: 'Failed to load more data',
       isFetchingRef: fetchingRef,
       metaStore: metaStore as never,
       prefetchRef,
@@ -170,6 +174,7 @@ describe('executeFetchMore', () => {
     await executeFetchMore({
       args: { dataSelector, dataTotalSelector, onLoadMore },
       dataStore: dataStore as never,
+      errorFallback: 'Failed to load more data',
       isFetchingRef: fetchingRef,
       metaStore: metaStore as never,
       prefetchRef,
@@ -190,6 +195,7 @@ describe('executeFetchMore', () => {
     const firstFetch = executeFetchMore({
       args: { dataSelector, dataTotalSelector, onLoadMore },
       dataStore: dataStore as never,
+      errorFallback: 'Failed to load more data',
       isFetchingRef: fetchingRef,
       metaStore: metaStore as never,
       prefetchRef,
@@ -198,6 +204,7 @@ describe('executeFetchMore', () => {
     const secondFetch = executeFetchMore({
       args: { dataSelector, dataTotalSelector, onLoadMore },
       dataStore: dataStore as never,
+      errorFallback: 'Failed to load more data',
       isFetchingRef: fetchingRef,
       metaStore: metaStore as never,
       prefetchRef,

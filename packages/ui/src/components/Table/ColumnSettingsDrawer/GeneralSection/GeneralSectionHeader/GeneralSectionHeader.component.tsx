@@ -9,6 +9,7 @@ import {
   ColumnWidthPresetButtons,
   useColumnWidthPresetToggle,
 } from '#ui/components/Table/shared/ColumnWidthPresetButtons';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { GeneralSectionHeaderProps } from './GeneralSectionHeader.types';
 
@@ -20,6 +21,7 @@ export const GeneralSectionHeader = <TData,>({
   columnKey,
   isBusy = false,
 }: GeneralSectionHeaderProps<TData>) => {
+  const labels = useLabels();
   const column = useGetNormalizedColumn<TData>(columnKey);
   const setDraftColumnSizing = useSetDraftColumnSizing();
 
@@ -44,7 +46,7 @@ export const GeneralSectionHeader = <TData,>({
 
   return (
     <SidePanelSection>
-      <SidePanelSectionHeader title='Column Width' />
+      <SidePanelSectionHeader title={labels.columnSettings.width} />
       <div {...stylex.props(styles.buttonGroup)}>
         <ColumnWidthPresetButtons
           isBusy={isBusy}

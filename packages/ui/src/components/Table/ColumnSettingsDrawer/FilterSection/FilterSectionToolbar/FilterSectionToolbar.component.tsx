@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { ClearResetToolbarButtons } from '#ui/components/Table/ColumnSettingsDrawer/ClearResetToolbarButtons/ClearResetToolbarButtons.component';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { FilterSectionToolbarProps } from './FilterSectionToolbar.types';
 
@@ -11,15 +12,11 @@ import {
 import { useGetColumnFilter } from '../../ColumnDrawerContext/selectors';
 import { styles } from './FilterSectionToolbar.stylex';
 
-const FILTER_TOOLBAR = {
-  clear: { label: 'Clear Filter' },
-  reset: { label: 'Reset Filter' },
-} as const;
-
 export const FilterSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: FilterSectionToolbarProps) => {
+  const labels = useLabels();
   const columnFilter = useGetColumnFilter();
 
   const setColumnFilter = useSetColumnFilter();
@@ -38,12 +35,12 @@ export const FilterSectionToolbar = ({
       )}
     >
       <ClearResetToolbarButtons
-        clearLabel={FILTER_TOOLBAR.clear.label}
+        clearLabel={labels.columnSettings.filterClear}
         hasValue={hasFilter}
         isBusy={isBusy}
         onClear={handleClear}
         onReset={resetColumnFilter}
-        resetLabel={FILTER_TOOLBAR.reset.label}
+        resetLabel={labels.columnSettings.filterReset}
         variant={variant}
       />
     </div>

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
 
+import type { Labels } from '#ui/contexts/LabelsContext';
+
 import { Tag } from '#ui/components/Tag';
 
 import type { VirtualSelectMode } from '../../VirtualSelect.types';
@@ -10,6 +12,7 @@ import { styles } from '../VirtualSelectTrigger.stylex';
 
 type RenderTriggerContentArgs = {
   readonly hasSelection: boolean;
+  readonly labels: Labels['select'];
   readonly mode: VirtualSelectMode;
   readonly onRemoveTag: (option: string) => void;
   readonly overflowCount: number;
@@ -20,6 +23,7 @@ type RenderTriggerContentArgs = {
 
 export const renderTriggerContent = ({
   hasSelection,
+  labels,
   mode,
   onRemoveTag,
   overflowCount,
@@ -54,7 +58,7 @@ export const renderTriggerContent = ({
       ))}
       {overflowCount > 0 && (
         <span data-overflow {...stylex.props(styles.overflowTag)}>
-          +{overflowCount} more
+          {labels.overflow(overflowCount)}
         </span>
       )}
     </>

@@ -3,12 +3,14 @@ import { formatDate } from '@lcabrera/utils/formatters/format-date.util';
 import { formatNumber } from '@lcabrera/utils/formatters/format-number.util';
 
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
+import type { Labels } from '#ui/contexts/LabelsContext';
 
 import { resolveOptionLabels } from './resolveOptionLabels.util';
 import { stringifyLeafValue } from './stringifyLeafValue.util';
 
 type FormatFieldDisplayValueArgs<TValues extends Record<string, unknown>> = {
   readonly field: LeafFieldDef<TValues>;
+  readonly labels: Labels['common'];
   readonly value: unknown;
 };
 
@@ -16,10 +18,11 @@ export const formatFieldDisplayValue = <
   TValues extends Record<string, unknown>,
 >({
   field,
+  labels,
   value,
 }: FormatFieldDisplayValueArgs<TValues>) => {
   if (field.type === 'boolean') {
-    return value ? 'Yes' : 'No';
+    return value ? labels.yes : labels.no;
   }
 
   if (value === undefined || value === '') {

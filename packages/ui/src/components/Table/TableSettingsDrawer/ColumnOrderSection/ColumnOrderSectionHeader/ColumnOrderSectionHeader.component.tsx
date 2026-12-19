@@ -1,5 +1,6 @@
 import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { ColumnOrderSectionHeaderProps } from './ColumnOrderSectionHeader.types';
 
@@ -10,6 +11,7 @@ import { filterSettingsColumns } from '../utils';
 export const ColumnOrderSectionHeader = ({
   isBusy = false,
 }: ColumnOrderSectionHeaderProps) => {
+  const labels = useLabels();
   const columns = useGetColumns();
   const renderedColumnKeys = useGetRenderedColumnKeys();
 
@@ -21,7 +23,10 @@ export const ColumnOrderSectionHeader = ({
 
   return (
     <SidePanelSectionHeader
-      title={`Column Order & Visibility (${visibleCount}/${settingsColumns.length})`}
+      title={labels.tableSettings.columnOrder({
+        total: settingsColumns.length,
+        visible: visibleCount,
+      })}
       toolbar={<ColumnOrderSectionToolbar isBusy={isBusy} variant='toolbar' />}
     />
   );

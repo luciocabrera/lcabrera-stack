@@ -8,6 +8,7 @@ import { getFetchMoreRuntime } from './getFetchMoreRuntime.util';
 export const executeFetchMore = async <TData, TResponse>({
   args,
   dataStore,
+  errorFallback,
   isFetchingRef,
   metaStore,
   prefetchRef,
@@ -57,6 +58,7 @@ export const executeFetchMore = async <TData, TResponse>({
     commitFetchMoreError({
       dataStore,
       error,
+      fallback: errorFallback,
     });
   } finally {
     isFetchingRef.current = false;

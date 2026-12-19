@@ -108,6 +108,11 @@ export type {
   TrendSparklineProps,
   TrendSparklineTone,
 } from './components/TrendSparkline/TrendSparkline.types';
+export { LabelsProvider } from './contexts/LabelsContext/LabelsContext.provider';
+export type {
+  LabelOverrides,
+  LabelsProviderProps,
+} from './contexts/LabelsContext/LabelsContext.types';
 export { hydrateApp } from './entry/hydrateApp.util';
 export { useNotifyOnError } from './hooks/useNotifyOnError.hook';
 export { useTableRoutePage } from './hooks/useTableRoutePage.hook';

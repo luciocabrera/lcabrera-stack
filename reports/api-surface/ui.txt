@@ -4,7 +4,7 @@
 
 ## .
 AppDocument [const] ({ children, lang, rootData, stylexCssHref, }: AppDocumentProps) => JSX.Element
-AppProviders [const] ({ appId, children, defaultTheme, themeOverrides, }: AppProvidersProps) => JSX.Element
+AppProviders [const] ({ appId, children, defaultTheme, labels, themeOverrides, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
@@ -44,6 +44,9 @@ InfoBox [const] ({ tone, ...rest }: InfoBoxProps) => JSX.Element
 InfoBoxProps [type] Omit< ComponentPropsWithoutRef<'div'>, 'className' | 'style' > & { readonly tone?: InfoBoxTone; }
 InfoBoxTone [type] 'error' | 'info' | 'neutral' | 'success' | 'warning'
 JsonExplorer [const] ({ sections }: JsonExplorerProps) => JSX.Element
+LabelOverrides [type] { readonly [Section in keyof Labels]?: Partial<Labels[Section]>; }
+LabelsProvider [const] ({ children, labels }: LabelsProviderProps) => JSX.Element
+LabelsProviderProps [type] { readonly children: ReactNode; readonly labels?: LabelOverrides; }
 LayoutProps [type] { readonly children: ReactNode; }
 LineBandPoint [type] { readonly lower: number; readonly upper: number; readonly x: ChartX; }
 LineChart [const] ({ density, features, hasMarkerLabels, points, ...props }: LineChartProps) => JSX.Element
@@ -56,8 +59,8 @@ NavLinkVariant [type] NonNullable<NavLinkProps['variant']>
 PageHeader [const] ({ actions, breadcrumbLabel, breadcrumbs, description, title, }: PageHeaderProps) => JSX.Element
 PageHeaderProps [type] { readonly actions?: ReactNode; /** The accessible name of the breadcrumb `nav`. Defaults to `Breadcrumbs`' own `'Breadcrumb'`. */ readonly breadcrumbLabel?: string; /** Defaults to the matched routes' `handle.breadcrumb` entries, which needs a data router. */ readonly breadcrumbs?: readonly BreadcrumbItem[]; readonly description?: ReactNode; readonly title: string; }
 Pagination [type] { /** The anchor a keyset data source resumes from. */ readonly lastRow?: TData; readonly limit: number; readonly skip: number; }
-RootComponent [const] ({ appId, defaultTheme, getNavigationItems, isAuthEnabled, logoutRoute, themeOverrides, }: RootComponentProps) => JSX.Element
-RootComponentProps [type] { readonly appId?: string; readonly defaultTheme?: ThemeMode; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; readonly logoutRoute?: string; readonly themeOverrides?: ThemeOverrides; }
+RootComponent [const] ({ appId, defaultTheme, getNavigationItems, isAuthEnabled, labels, logoutRoute, themeOverrides, }: RootComponentProps) => JSX.Element
+RootComponentProps [type] { readonly appId?: string; readonly defaultTheme?: ThemeMode; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** The texts for the reader's language. Anything left out stays in English. */ readonly labels?: LabelOverrides; readonly logoutRoute?: string; readonly themeOverrides?: ThemeOverrides; }
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
 RouteErrorBoundary [const] ({ defaultMessage, error, icon, title, }: RouteErrorBoundaryProps) => JSX.Element
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
@@ -315,7 +318,7 @@ ColumnSizingState [type] Record< DataKey<TData>, number >
 ColumnVisibilityState [type] Set< DataKey<TData> >
 SortingState [type] Sorting<TData>[]
 Table [const] <TData extends Record<string, unknown>, TResponse>(props: TableProps<TData, TResponse>) => JSX.Element
-TableColumn [type] { /** Unset aligns as the `dataType` gives. */ readonly align?: TableColumnAlign; /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */ readonly cell?: TableCellCall; readonly dataType?: TableColumnDataType; /** Never a function: columns must cross the loader serialization boundary. */ readonly filterOptionsDescriptor?: FilterOptionsDescriptor; readonly format?: TableColumnFormat; /** Band label; set only by `withAggregateColumns` on a derived measure. */ readonly headerGroupLabel?: string; readonly isFilterable?: boolean; readonly isGroupable?: boolean; readonly isHeaderHidden?: boolean; /** Identifies the row for CRUD; always appended to the query sort for stable pagination. */ readonly isPrimaryKey?: boolean; readonly isResizable?: boolean; readonly isSortable?: boolean; /** Locked from reorder/pin/resize/hide; not a runtime toggle. */ readonly isStatic?: boolean; readonly key: DataKey<TData>; readonly label: string; readonly maxWidth?: number; readonly minWidth?: number; readonly render?: (row: TData) => ReactNode; /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */ readonly width?: 'fill' | number; }
+TableColumn [type] { /** Unset aligns as the `dataType` gives. */ readonly align?: TableColumnAlign; /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */ readonly cell?: TableCellCall; readonly dataType?: TableColumnDataType; /** Never a function: columns must cross the loader serialization boundary. */ readonly filterOptionsDescriptor?: FilterOptionsDescriptor; readonly format?: TableColumnFormat; /** Band label; set only by `withAggregateColumns` on a derived measure. */ readonly headerGroupLabel?: string; readonly isFilterable?: boolean; readonly isGroupable?: boolean; readonly isHeaderHidden?: boolean; /** Identifies the row for CRUD; always appended to the query sort for stable pagination. */ readonly isPrimaryKey?: boolean; readonly isResizable?: boolean; readonly isSortable?: boolean; /** Locked from reorder/pin/resize/hide; not a runtime toggle. */ readonly isStatic?: boolean; readonly key: DataKey<TData>; readonly label: string; readonly maxWidth?: number; /** Set only on a derived measure whose label names its aggregate function. */ readonly measure?: TableColumnMeasure; readonly minWidth?: number; readonly render?: (row: TData) => ReactNode; /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */ readonly width?: 'fill' | number; }
 TableColumnsStateInput [type] Omit< TableColumnsState<TData>, | 'columnAxisEmitted' | 'effectiveColumns' | 'normalizedColumns' | 'pinnedColumnOffsets' | 'pinnedColumnPartition' | 'staticKeys' > & { /** Tones the columns' `cell` calls name; a client `cellPalette` entry of the same name wins. */ readonly cellPalette?: TableCellPalette; }
 TableGroupingState [type] { /** Order is listing/render order; it shapes no SQL. */ readonly aggregates: readonly TableColumnAggregate[]; /** Distinct values of this column become measure headers; omitted when unset. */ readonly columnAxis?: string; /** Order is the grouped query's nesting order. */ readonly keys: readonly string[]; readonly mode: TableGroupingMode; readonly periods: Readonly<Record<string, TableGroupPeriod>>; readonly shares: readonly TableColumnAggregate[]; /** Query setting, not display: emitted as the `GROUPING()` `ORDER BY` direction. */ readonly totalsPlacement: TableTotalsPlacement; }
 TableMetaState [type] TableCapabilityState & TableChromeState
@@ -354,28 +357,18 @@ TABLE_COLUMN_LAYOUT_LOCK_LABELS [const] Record<TableColumnLayoutLock, string>
 TABLE_DENSITY_LABELS [const] Readonly<Record<TableDensity, string>>
 TABLE_DENSITY_LEVELS [const] readonly ["dense", "compact", "comfortable", "spacious"]
 TABLE_DENSITY_SCALE [const] { readonly comfortable: { readonly bodyFontSize: "fontSizeSm"; readonly headerBandFontSize: "fontSizeXs"; readonly headerFontSize: "fontSizeSm"; readonly paddingInline: "sm"; readonly rowHeight: 40; }; readonly compact: { readonly bodyFontSize: "fontSizeSm"; readonly headerBandFontSize: "fontSizeXs"; readonly headerFontSize: "fontSizeSm"; readonly paddingInline: "xs"; readonly rowHeight: 32; }; readonly dense: { readonly bodyFontSize: "fontSizeXs"; readonly headerBandFontSize: "fontSizeXs"; readonly headerFontSize: "fontSizeXs"; readonly paddingInline: "xxs"; readonly rowHeight: 24; }; readonly spacious: { readonly bodyFontSize: "fontSizeMd"; readonly headerBandFontSize: "fontSizeXs"; readonly headerFontSize: "fontSizeSm"; readonly paddingInline: "md"; readonly rowHeight: 48; }; }
-TABLE_GROUP_FILTERED_AGGREGATE_LABEL [const] "Filtered — this total covers the filtered rows only"
 TABLE_GROUP_FOLD_LABELS [const] Record<TableGroupFold, string>
 TABLE_GROUP_FOLDS [const] readonly TableGroupFold[]
-TABLE_GROUP_GRAND_TOTAL_LABEL [const] "Grand total"
-TABLE_GROUP_KEY_APPLIED_LABEL [const] "Already grouped by this column — use Remove This Group to drop it."
 TABLE_GROUP_KEY_REFUSAL_LABELS [const] Record<TableGroupKeyRefusalReason, string>
 TABLE_GROUP_NO_AGGREGATE_GLYPH [const] "—"
-TABLE_GROUP_NO_AGGREGATE_LABEL [const] "No aggregate"
-TABLE_GROUP_PERIOD_LABELS [const] Record<OlapGroupPeriod, string>
 TABLE_GROUP_ROW_FIELD [const] "tableGroup"
-TABLE_GROUP_SUBTOTAL_SUFFIX [const] "total"
 TABLE_GROUPING_MODE_LABELS [const] Record<TableGroupingMode, string>
 TABLE_GROUPING_MODES [const] readonly TableGroupingMode[]
-TABLE_MEASURE_AGGREGATE_SCOPE_LABEL [const] "these functions are the measures of the column this one measures"
 TABLE_NESTED_URL_STATE_PREFIX [const] "nested."
 TABLE_SETTINGS_TAB_ROLE_BY_KEY [const] Readonly<Record<string, TableSettingsTabRole>>
 TABLE_SETTINGS_TAB_ROLE_LABELS [const] Record<TableSettingsTabRole, string>
 TABLE_SETTINGS_TAB_ROLES [const] readonly TableSettingsTabRole[]
-TABLE_SHARE_OF_TOTAL_LABEL [const] "of the grand total"
-TABLE_SHARE_OF_TOTAL_TOGGLE_LABEL [const] "Show share of grand total"
 TABLE_SHARE_UNAVAILABLE_GLYPH [const] "—"
-TABLE_SHARE_UNAVAILABLE_LABEL [const] "No share available"
 TABLE_SHAREABLE_AGGREGATE_FNS [const] readonly TableAggregateFn[]
 TABLE_TITLE_DENSITY_SIZE [const] { readonly comfortable: "lg"; readonly compact: "md"; readonly dense: "sm"; readonly spacious: "xl"; }
 TABLE_TOTALS_PLACEMENT_LABELS [const] Record<TableTotalsPlacement, string>
@@ -415,7 +408,7 @@ TableCellRenderArgs [type] { /** The cell's `dataType` default rendering of `val
 TableCellRenderer [type] { readonly kind: string; readonly params: StandardSchemaV1<TParams>; readonly render: TableCellRenderFunction<TParams>; }
 TableCellToneColors [type] { readonly background: string; readonly text: string; }
 TableChromeState [type] { /** Namespaces persisted keys so apps sharing a `persistenceKey` do not clash. */ readonly appId?: string; readonly columnSelectedKey?: string; readonly columnSettingsSelectedTab: string; readonly defaultGroupFold?: TableGroupFold; /** Unset falls back to the `Table`'s `density` prop, then to the global default, then to `compact`. */ readonly density?: TableDensity; readonly drawersSyncNonce?: number; /** Unset falls back to the `Table`'s `headerDensity` prop, then to the global default, then to the density. */ readonly headerDensity?: TableDensity; readonly initialPageSize: number; readonly isBordered: boolean; readonly isColumnLayoutTransient?: boolean; readonly isColumnSettingsOpen: boolean; readonly isColumnSettingsPinned: boolean; /** Off by default — the table is square. */ readonly isRounded: boolean; readonly isStriped: boolean; readonly isTableSettingsOpen: boolean; readonly isTableSettingsPinned: boolean; readonly loadMorePageSize: number; readonly overscan: number; readonly persistenceKey: string; readonly placeholderRowCount: number; readonly preferredGroupingMode?: TableGroupingMode; /** Unset takes the density's row height; a number set here wins over it. */ readonly rowHeight?: number; /** Width the settings drawers open at, clamped to the panel's own band. */ readonly settingsPanelWidth?: number; /** The reader's tab order, applied to both settings drawers. */ readonly settingsTabOrder?: readonly string[]; readonly tableSettingsExpandedFilters: readonly string[]; readonly tableSettingsSelectedTab: string; readonly threshold: number; /** Unset falls back to the `Table`'s `titleDensity` prop, then to the global default, then to the density. */ readonly titleDensity?: TableDensity; readonly wasTableSettingsOpenBeforeColumnSettings?: boolean; }
-TableColumn [type] { /** Unset aligns as the `dataType` gives. */ readonly align?: TableColumnAlign; /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */ readonly cell?: TableCellCall; readonly dataType?: TableColumnDataType; /** Never a function: columns must cross the loader serialization boundary. */ readonly filterOptionsDescriptor?: FilterOptionsDescriptor; readonly format?: TableColumnFormat; /** Band label; set only by `withAggregateColumns` on a derived measure. */ readonly headerGroupLabel?: string; readonly isFilterable?: boolean; readonly isGroupable?: boolean; readonly isHeaderHidden?: boolean; /** Identifies the row for CRUD; always appended to the query sort for stable pagination. */ readonly isPrimaryKey?: boolean; readonly isResizable?: boolean; readonly isSortable?: boolean; /** Locked from reorder/pin/resize/hide; not a runtime toggle. */ readonly isStatic?: boolean; readonly key: DataKey<TData>; readonly label: string; readonly maxWidth?: number; readonly minWidth?: number; readonly render?: (row: TData) => ReactNode; /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */ readonly width?: 'fill' | number; }
+TableColumn [type] { /** Unset aligns as the `dataType` gives. */ readonly align?: TableColumnAlign; /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */ readonly cell?: TableCellCall; readonly dataType?: TableColumnDataType; /** Never a function: columns must cross the loader serialization boundary. */ readonly filterOptionsDescriptor?: FilterOptionsDescriptor; readonly format?: TableColumnFormat; /** Band label; set only by `withAggregateColumns` on a derived measure. */ readonly headerGroupLabel?: string; readonly isFilterable?: boolean; readonly isGroupable?: boolean; readonly isHeaderHidden?: boolean; /** Identifies the row for CRUD; always appended to the query sort for stable pagination. */ readonly isPrimaryKey?: boolean; readonly isResizable?: boolean; readonly isSortable?: boolean; /** Locked from reorder/pin/resize/hide; not a runtime toggle. */ readonly isStatic?: boolean; readonly key: DataKey<TData>; readonly label: string; readonly maxWidth?: number; /** Set only on a derived measure whose label names its aggregate function. */ readonly measure?: TableColumnMeasure; readonly minWidth?: number; readonly render?: (row: TData) => ReactNode; /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */ readonly width?: 'fill' | number; }
 TableColumnAggregate [type] { readonly columnKey: string; readonly fn: TableAggregateFn; }
 TableColumnAlign [type] 'center' | 'end' | 'start'
 TableColumnAnalyticalRole [type] 'dimension' | 'fact' | 'unsupported'
@@ -423,6 +416,7 @@ TableColumnDataType [type] | 'boolean' | 'currency' | 'date' | 'number' | 'strin
 TableColumnFormat [type] { readonly currency?: CurrencyFormatOptions; readonly date?: DateFormatOptions; readonly number?: NumberFormatOptions; }
 TableColumnGroupingCapability [type] | (TableColumnCapabilityShared & { readonly canGroup: false; readonly refusal: TableGroupKeyRefusalReason; }) | (TableColumnCapabilityShared & { readonly canGroup: true; readonly refusal?: never; })
 TableColumnLayoutLock [type] 'group-key' | 'measure'
+TableColumnMeasure [type] { readonly axisHeader?: string; readonly fn: TableAggregateFn; }
 TableColumnsState [type] { /** Emitted aliases from the last column-axis paint. */ readonly columnAxisEmitted?: readonly ColumnAxisEmittedAggregate[]; readonly columnFilters: ColumnFiltersState<TData>; readonly columnOrder: ColumnOrderState<TData>; readonly columnPinning: ColumnPinningState<TData>; readonly columns: TableColumn<TData>[]; readonly columnSizing: ColumnSizingState<TData>; readonly columnVisibility: ColumnVisibilityState<TData>; readonly effectiveColumns: TableColumn<TData>[]; readonly normalizedColumns: NormalizedColumnsState<TData>; readonly pinnedColumnOffsets: PinnedColumnOffsetsState<TData>; readonly pinnedColumnPartition: PinnedColumnPartitionState<TData>; readonly sorting: SortingState<TData>; readonly staticKeys: Set<string>; }
 TableColumnsStateInput [type] Omit< TableColumnsState<TData>, | 'columnAxisEmitted' | 'effectiveColumns' | 'normalizedColumns' | 'pinnedColumnOffsets' | 'pinnedColumnPartition' | 'staticKeys' > & { /** Tones the columns' `cell` calls name; a client `cellPalette` entry of the same name wins. */ readonly cellPalette?: TableCellPalette; }
 TableCrudConfig [type] { readonly create?: boolean; readonly delete?: boolean; readonly read?: boolean; readonly update?: boolean; }
@@ -636,7 +630,7 @@ getRootLoaderData [const] ({ appId, request, }: GetRootLoaderDataArgs) => { cspN
 sanitizeSorting [const] <TData extends Record<string, unknown>>(sorting: SortingState<TData>) => { columnKey: keyof TData & string; direction: "asc" | "desc"; }[]
 
 ## ./routing/shared/toQuerySort.util
-toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuerySortArgs<TData>) => { column: keyof TData & string; direction: "desc" | "asc"; }[]
+toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuerySortArgs<TData>) => { column: keyof TData & string; direction: "asc" | "desc"; }[]
 
 ## ./server
 createHandleRequest [const] ({ stylexCssHref, }?: CreateHandleRequestArgs) => { handleRequest: HandleRequest; streamTimeout: number; }

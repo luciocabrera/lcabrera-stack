@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
 
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
 import { validateField } from './validateField.util';
 
 type Values = { readonly age: number; readonly name: string };
@@ -14,7 +16,9 @@ describe('validateField', () => {
       type: 'text',
     };
 
-    expect(validateField({ field, value: '' })).toBeUndefined();
+    expect(
+      validateField({ field, labels: DEFAULT_LABELS.form, value: '' }),
+    ).toBeUndefined();
   });
 
   it('returns the required message when a required field is empty', () => {
@@ -25,7 +29,9 @@ describe('validateField', () => {
       type: 'text',
     };
 
-    expect(validateField({ field, value: '' })).toBe('Name is required.');
+    expect(
+      validateField({ field, labels: DEFAULT_LABELS.form, value: '' }),
+    ).toBe('Name is required.');
   });
 
   it('treats an empty array as empty for required validation', () => {
@@ -36,7 +42,9 @@ describe('validateField', () => {
       type: 'text',
     };
 
-    expect(validateField({ field, value: [] })).toBe('Name is required.');
+    expect(
+      validateField({ field, labels: DEFAULT_LABELS.form, value: [] }),
+    ).toBe('Name is required.');
   });
 
   it('returns undefined when a non-required field is empty', () => {
@@ -47,7 +55,9 @@ describe('validateField', () => {
       type: 'text',
     };
 
-    expect(validateField({ field, value: '' })).toBeUndefined();
+    expect(
+      validateField({ field, labels: DEFAULT_LABELS.form, value: '' }),
+    ).toBeUndefined();
   });
 
   it('delegates to string validation for string values', () => {
@@ -58,7 +68,9 @@ describe('validateField', () => {
       type: 'text',
     };
 
-    expect(validateField({ field, value: 'ab' })).toBe('Name is invalid.');
+    expect(
+      validateField({ field, labels: DEFAULT_LABELS.form, value: 'ab' }),
+    ).toBe('Name is invalid.');
   });
 
   it('delegates to number validation for number values', () => {
@@ -69,7 +81,9 @@ describe('validateField', () => {
       type: 'number',
     };
 
-    expect(validateField({ field, value: 5 })).toBe('Age is invalid.');
+    expect(
+      validateField({ field, labels: DEFAULT_LABELS.form, value: 5 }),
+    ).toBe('Age is invalid.');
   });
 
   it('uses the custom validation message when provided', () => {
@@ -83,8 +97,8 @@ describe('validateField', () => {
       type: 'text',
     };
 
-    expect(validateField({ field, value: 'ab' })).toBe(
-      'Name must be at least 3 chars',
-    );
+    expect(
+      validateField({ field, labels: DEFAULT_LABELS.form, value: 'ab' }),
+    ).toBe('Name must be at least 3 chars');
   });
 });

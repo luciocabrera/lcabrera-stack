@@ -12,13 +12,10 @@ import {
   useGetTableColumnGroupingCapability,
   useGetTableIsGroupingLocked,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import {
-  MAX_TABLE_GROUP_KEYS,
-  TABLE_GROUP_KEY_APPLIED_LABEL,
-  TABLE_GROUP_KEY_REFUSAL_LABELS,
-} from '#ui/components/Table/Table.constants';
+import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
 import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { GroupByColumnButtonProps } from './GroupByColumnButton.types';
 
@@ -26,6 +23,7 @@ export const GroupByColumnButton = <TData,>({
   columnKey,
   onClose,
 }: GroupByColumnButtonProps<TData>) => {
+  const labels = useLabels();
   const toggleGroupKey = useToggleTableGroupKey();
   const groupingKeys = useGetTableGroupingKeys();
   const column = useGetNormalizedColumn<TData>(columnKey);
@@ -33,7 +31,7 @@ export const GroupByColumnButton = <TData,>({
   const isGroupingLocked = useGetTableIsGroupingLocked();
   const { isGroupable, refusal, requiredPeriod } =
     resolveGroupKeyAvailability<TData>({ capability, column });
-  const { icon: GroupByColumnCommandIcon, label } = GROUP_BY_COLUMN_COMMAND;
+  const { icon: GroupByColumnCommandIcon } = GROUP_BY_COLUMN_COMMAND;
 
   if (isGroupingLocked) return;
 
@@ -46,10 +44,10 @@ export const GroupByColumnButton = <TData,>({
   });
 
   const resolveTitle = () => {
-    if (isApplied) return TABLE_GROUP_KEY_APPLIED_LABEL;
+    if (isApplied) return labels.table.groupedByColumn;
     if (refusal === undefined || isEnabled) return;
 
-    return `Cannot group by this column: ${TABLE_GROUP_KEY_REFUSAL_LABELS[refusal]}.`;
+    return labels.table.cannotGroup(labels.groupKeyRefusals[refusal]);
   };
 
   const title = resolveTitle();
@@ -75,7 +73,7 @@ export const GroupByColumnButton = <TData,>({
       {...(title !== undefined && { title })}
       variant={isActive ? 'primary' : 'ghost'}
     >
-      {label}
+      {labels.commands.groupByColumn}
     </Button>
   );
 };

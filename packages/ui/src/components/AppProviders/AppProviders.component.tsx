@@ -1,6 +1,7 @@
 import { useLoaderData } from 'react-router';
 
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
+import { LabelsProvider } from '#ui/contexts/LabelsContext';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { ThemeProvider } from '#ui/contexts/ThemeContext';
 
@@ -13,6 +14,7 @@ export const AppProviders = ({
   appId,
   children,
   defaultTheme = 'light',
+  labels,
   themeOverrides,
 }: AppProvidersProps) => {
   const rootData = useLoaderData<AppProvidersLoaderData | undefined>();
@@ -28,7 +30,9 @@ export const AppProviders = ({
         appId={appId}
         initialSettings={rootData?.globalSettings}
       >
-        <NotificationProvider>{children}</NotificationProvider>
+        <LabelsProvider labels={labels}>
+          <NotificationProvider>{children}</NotificationProvider>
+        </LabelsProvider>
       </GlobalSettingsProvider>
     </ThemeProvider>
   );

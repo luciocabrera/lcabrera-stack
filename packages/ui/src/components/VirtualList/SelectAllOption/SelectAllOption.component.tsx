@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { Checkbox } from '#ui/components/Checkbox';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { SelectAllOptionProps } from './SelectAllOption.types';
 
@@ -10,20 +11,24 @@ export const SelectAllOption = ({
   isAllSelected,
   isLoading,
   onSelectAll,
-}: SelectAllOptionProps) => (
-  <label {...stylex.props(styles.option, isLoading && styles.optionDisabled)}>
-    <Checkbox
-      isChecked={isAllSelected}
-      isDisabled={isLoading}
-      onChange={onSelectAll}
-    />
-    <span {...stylex.props(styles.label)}>
-      {isAllSelected ? 'Deselect All' : 'Select All'}
-    </span>
-    {Boolean(isLoading) && (
-      <div {...stylex.props(skeletonStyles.loadingOverlay)}>
-        <div {...stylex.props(skeletonStyles.shimmerWave)} />
-      </div>
-    )}
-  </label>
-);
+}: SelectAllOptionProps) => {
+  const labels = useLabels();
+
+  return (
+    <label {...stylex.props(styles.option, isLoading && styles.optionDisabled)}>
+      <Checkbox
+        isChecked={isAllSelected}
+        isDisabled={isLoading}
+        onChange={onSelectAll}
+      />
+      <span {...stylex.props(styles.label)}>
+        {isAllSelected ? labels.select.deselectAll : labels.select.selectAll}
+      </span>
+      {Boolean(isLoading) && (
+        <div {...stylex.props(skeletonStyles.loadingOverlay)}>
+          <div {...stylex.props(skeletonStyles.shimmerWave)} />
+        </div>
+      )}
+    </label>
+  );
+};

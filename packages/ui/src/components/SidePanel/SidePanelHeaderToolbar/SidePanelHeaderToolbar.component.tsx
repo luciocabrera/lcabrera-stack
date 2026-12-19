@@ -1,6 +1,7 @@
 import { Button } from '#ui/components/Button';
 import { MenuCloseIcon, PinIcon, PinOffIcon } from '#ui/components/Icons';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { SidePanelHeaderToolbarProps } from './SidePanelHeaderToolbar.types';
 
@@ -10,7 +11,10 @@ export const SidePanelHeaderToolbar = ({
   onClose,
   onTogglePin,
 }: SidePanelHeaderToolbarProps) => {
-  const pinButtonTitle = isPinned ? 'Unpin drawer' : 'Pin drawer';
+  const labels = useLabels();
+  const pinButtonTitle = isPinned
+    ? labels.sidePanel.unpin
+    : labels.sidePanel.pin;
 
   return (
     <>
@@ -30,12 +34,12 @@ export const SidePanelHeaderToolbar = ({
         variant='ghost'
       />
       <Button
-        aria-label='Close drawer'
+        aria-label={labels.sidePanel.close}
         icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
         isBusy={isBusy}
         onClick={onClose}
         size='mini'
-        title='Close'
+        title={labels.common.close}
         variant='ghost'
       />
     </>

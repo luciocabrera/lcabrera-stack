@@ -1,5 +1,6 @@
 import { ActionButtons } from '#ui/components/ActionButtons';
 import { SidePanelFooter } from '#ui/components/SidePanel';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import {
   useGetTableIsLoading,
@@ -9,6 +10,7 @@ import { useBatchSetColumnDrawerSettings } from '../ColumnDrawerContext/actions'
 import { useCancelColumnSettings } from '../hooks/useCancelColumnSettings.hook';
 
 export const ColumnSettingsDrawerFooter = () => {
+  const labels = useLabels();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
 
@@ -28,9 +30,13 @@ export const ColumnSettingsDrawerFooter = () => {
     <SidePanelFooter>
       <ActionButtons
         actions={[
-          { label: 'Accept', onClick: handleAccept, variant: 'primary' },
           {
-            label: 'Cancel',
+            label: labels.common.accept,
+            onClick: handleAccept,
+            variant: 'primary',
+          },
+          {
+            label: labels.common.cancel,
             onClick: cancelColumnSettings,
           },
         ]}

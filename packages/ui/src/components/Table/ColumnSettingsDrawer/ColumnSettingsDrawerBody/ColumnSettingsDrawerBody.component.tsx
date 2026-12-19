@@ -16,6 +16,7 @@ import { orderSettingsTabs } from '#ui/components/Table/utils/orderSettingsTabs.
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { resolveSettingsTabOrder } from '#ui/components/Table/utils/resolveSettingsTabOrder.util';
 import { Tabs } from '#ui/components/Tabs';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import { DetailsSection } from '../DetailsSection';
 import { FilterSection } from '../FilterSection';
@@ -26,6 +27,7 @@ import { SortingSection } from '../SortingSection';
 export const ColumnSettingsDrawerBody = <
   TData extends Record<string, unknown>,
 >() => {
+  const labels = useLabels();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const columnKey = useGetTableColumnSelectedKey<TData>();
@@ -43,7 +45,7 @@ export const ColumnSettingsDrawerBody = <
     tabs: [
       {
         children: <GeneralSection columnKey={columnKey} isBusy={isBusy} />,
-        header: 'General',
+        header: labels.columnSettings.generalTab,
         key: 'general',
       },
       ...(isStatic
@@ -51,7 +53,7 @@ export const ColumnSettingsDrawerBody = <
         : [
             {
               children: <PinningSection isBusy={isBusy} />,
-              header: 'Pinning',
+              header: labels.columnSettings.pinningTab,
               key: 'pinning',
             },
           ]),
@@ -59,7 +61,7 @@ export const ColumnSettingsDrawerBody = <
         ? [
             {
               children: <FilterSection columnKey={columnKey} isBusy={isBusy} />,
-              header: 'Filter',
+              header: labels.columnSettings.filterTab,
               key: 'filter',
             },
           ]
@@ -68,14 +70,14 @@ export const ColumnSettingsDrawerBody = <
         ? [
             {
               children: <SortingSection isBusy={isBusy} />,
-              header: 'Sorting',
+              header: labels.columnSettings.sortingTab,
               key: 'sorting',
             },
           ]
         : []),
       {
         children: <DetailsSection columnKey={columnKey} />,
-        header: 'Details',
+        header: labels.columnSettings.detailsTab,
         key: 'details',
       },
     ],

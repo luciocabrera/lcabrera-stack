@@ -1,8 +1,8 @@
 import { Button } from '#ui/components/Button';
 import { BarChartIcon } from '#ui/components/Icons';
 import { isShareableAggregate } from '#ui/components/Table/contexts/TableConfig/grouping/utils';
-import { TABLE_SHARE_OF_TOTAL_TOGGLE_LABEL } from '#ui/components/Table/Table.constants';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { ShareOfTotalToggleProps } from './ShareOfTotalToggle.types';
 
@@ -15,6 +15,7 @@ export const ShareOfTotalToggle = ({
   isBusy = false,
   label,
 }: ShareOfTotalToggleProps) => {
+  const labels = useLabels();
   const shares = useGetGroupingShares();
   const toggleGroupShare = useToggleGroupShare();
 
@@ -23,7 +24,7 @@ export const ShareOfTotalToggle = ({
   const isShared = shares.some(
     (share) => share.columnKey === columnKey && share.fn === fn,
   );
-  const description = `${TABLE_SHARE_OF_TOTAL_TOGGLE_LABEL} for ${label}`;
+  const description = labels.grouping.shareOfTotalToggle(label);
 
   return (
     <Button

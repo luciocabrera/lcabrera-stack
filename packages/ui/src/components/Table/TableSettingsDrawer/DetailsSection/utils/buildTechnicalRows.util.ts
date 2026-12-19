@@ -1,3 +1,5 @@
+import type { Labels } from '#ui/contexts/LabelsContext';
+
 import type { DetailsRow } from '../DetailsSection.types';
 
 import { formatMetadataValue } from './formatMetadataValue.util';
@@ -9,6 +11,7 @@ type BuildTechnicalRowsArgs = {
   readonly initialPageSize: number;
   readonly isBordered: boolean;
   readonly isStriped: boolean;
+  readonly labels: Pick<Labels, 'common' | 'tableSettings'>;
   readonly loadMorePageSize: number;
   readonly overscan: number;
   readonly persistenceKey: string;
@@ -23,6 +26,7 @@ export const buildTechnicalRows = ({
   initialPageSize,
   isBordered,
   isStriped,
+  labels: { common, tableSettings },
   loadMorePageSize,
   overscan,
   persistenceKey,
@@ -30,38 +34,50 @@ export const buildTechnicalRows = ({
   threshold,
 }: BuildTechnicalRowsArgs): readonly DetailsRow[] => {
   const rows: readonly DetailsRow[] = [
-    { key: 'density', label: 'Density', value: density },
+    { key: 'density', label: tableSettings.density, value: density },
     {
       key: 'is-bordered',
-      label: 'Bordered',
-      value: formatMetadataValue(isBordered),
+      label: tableSettings.bordered,
+      value: formatMetadataValue({ labels: common, value: isBordered }),
     },
     {
       key: 'is-striped',
-      label: 'Striped',
-      value: formatMetadataValue(isStriped),
+      label: tableSettings.striped,
+      value: formatMetadataValue({ labels: common, value: isStriped }),
     },
     {
       key: 'enable-prefetch',
-      label: 'Prefetch Enabled',
-      value: formatMetadataValue(enablePrefetch),
+      label: tableSettings.prefetchEnabled,
+      value: formatMetadataValue({ labels: common, value: enablePrefetch }),
     },
     {
       key: 'initial-page-size',
-      label: 'Initial Page Size',
+      label: tableSettings.initialPageSize,
       value: formatInteger(initialPageSize),
     },
     {
       key: 'load-more-page-size',
-      label: 'Load More Page Size',
+      label: tableSettings.loadMorePageSize,
       value: formatInteger(loadMorePageSize),
     },
-    { key: 'row-height', label: 'Row Height', value: formatInteger(rowHeight) },
-    { key: 'overscan', label: 'Overscan', value: formatInteger(overscan) },
-    { key: 'threshold', label: 'Threshold', value: formatInteger(threshold) },
+    {
+      key: 'row-height',
+      label: tableSettings.rowHeight,
+      value: formatInteger(rowHeight),
+    },
+    {
+      key: 'overscan',
+      label: tableSettings.overscan,
+      value: formatInteger(overscan),
+    },
+    {
+      key: 'threshold',
+      label: tableSettings.threshold,
+      value: formatInteger(threshold),
+    },
     {
       key: 'persistence-key',
-      label: 'Persistence Key',
+      label: tableSettings.persistenceKey,
       value: persistenceKey,
     },
   ];

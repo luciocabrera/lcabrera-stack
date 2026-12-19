@@ -89,6 +89,7 @@ describe('fetchInitialFilterData', () => {
       createFetch: () =>
         fetchInitialFilterData<TestData, TestResponse>({
           columnKey: 'status',
+          errorFallback: 'Failed to load filter data',
           filtersDataStore: getHarness().dataStore as unknown as TStore<
             FiltersDataState<TestData>
           >,
@@ -113,6 +114,7 @@ describe('fetchInitialFilterData', () => {
       createFetch: () =>
         fetchInitialFilterData<TestData, TestResponse>({
           columnKey: 'status',
+          errorFallback: 'Failed to load filter data',
           filtersDataStore: getHarness().dataStore as unknown as TStore<
             FiltersDataState<TestData>
           >,

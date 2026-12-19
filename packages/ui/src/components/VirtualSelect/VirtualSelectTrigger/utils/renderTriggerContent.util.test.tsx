@@ -3,6 +3,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
 import { renderTriggerContent } from './renderTriggerContent.util';
 
 afterEach(cleanup);
@@ -12,6 +14,7 @@ describe('renderTriggerContent', () => {
     render(
       renderTriggerContent({
         hasSelection: false,
+        labels: DEFAULT_LABELS.select,
         mode: 'single',
         onRemoveTag: vi.fn(),
         overflowCount: 0,
@@ -28,6 +31,7 @@ describe('renderTriggerContent', () => {
     render(
       renderTriggerContent({
         hasSelection: true,
+        labels: DEFAULT_LABELS.select,
         mode: 'single',
         onRemoveTag: vi.fn(),
         overflowCount: 0,
@@ -46,6 +50,7 @@ describe('renderTriggerContent', () => {
     render(
       renderTriggerContent({
         hasSelection: true,
+        labels: DEFAULT_LABELS.select,
         mode: 'multi',
         onRemoveTag,
         overflowCount: 2,

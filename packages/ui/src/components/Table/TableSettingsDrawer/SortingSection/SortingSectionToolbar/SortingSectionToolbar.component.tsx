@@ -1,4 +1,5 @@
 import { EraserIcon, ListOrderedIcon, RefreshIcon } from '#ui/components/Icons';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { SectionToolbarButton } from '../../SectionToolbar';
 import type { SortingSectionToolbarProps } from './SortingSectionToolbar.types';
@@ -11,16 +12,11 @@ import {
 } from '../../TableDrawerContext/actions';
 import { useGetColumnsSorting } from '../../TableDrawerContext/selectors';
 
-const SORTING_SECTION_TOOLBAR = {
-  clear: { label: 'Clear Sorting' },
-  orderByColumnOrder: { label: 'Sort by Column Order' },
-  reset: { label: 'Reset Sorting' },
-} as const;
-
 export const SortingSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: SortingSectionToolbarProps) => {
+  const labels = useLabels();
   const sorting = useGetColumnsSorting();
 
   const sortByColumnOrder = useSortByColumnOrder();
@@ -32,21 +28,21 @@ export const SortingSectionToolbar = ({
   const buttons: readonly SectionToolbarButton[] = [
     {
       icon: ListOrderedIcon,
-      key: SORTING_SECTION_TOOLBAR.orderByColumnOrder.label,
-      label: SORTING_SECTION_TOOLBAR.orderByColumnOrder.label,
+      key: 'order-by-column-order',
+      label: labels.tableSettings.sortByColumnOrder,
       onClick: sortByColumnOrder,
     },
     {
       icon: EraserIcon,
       isDisabled: !hasSorting,
-      key: SORTING_SECTION_TOOLBAR.clear.label,
-      label: SORTING_SECTION_TOOLBAR.clear.label,
+      key: 'clear',
+      label: labels.tableSettings.sortingClear,
       onClick: clearSorting,
     },
     {
       icon: RefreshIcon,
-      key: SORTING_SECTION_TOOLBAR.reset.label,
-      label: SORTING_SECTION_TOOLBAR.reset.label,
+      key: 'reset',
+      label: labels.tableSettings.sortingReset,
       onClick: resetSorting,
     },
   ];

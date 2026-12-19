@@ -7,6 +7,7 @@ import {
   useSetTableDrawersOpenState,
 } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { ManageColumnActionProps } from './ManageColumnAction.types';
 
@@ -14,6 +15,7 @@ export const ManageColumnAction = <TData,>({
   columnKey,
   onClose,
 }: ManageColumnActionProps<TData>) => {
+  const labels = useLabels();
   const setTableColumnSelectedKey = useSetTableColumnSelectedKey();
   const setTableDrawersOpenState = useSetTableDrawersOpenState();
 
@@ -39,7 +41,7 @@ export const ManageColumnAction = <TData,>({
       size='mini'
       variant='ghost'
     >
-      Manage Column
+      {labels.commands.manageColumn}
     </Button>
   );
 };

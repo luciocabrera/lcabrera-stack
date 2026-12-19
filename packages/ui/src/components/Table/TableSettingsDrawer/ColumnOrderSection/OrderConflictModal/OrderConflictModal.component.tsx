@@ -1,5 +1,7 @@
 import { ChoiceModal } from '#ui/components/ChoiceModal';
 import { ORDER_CONFLICT_OPTIONS } from '#ui/constants/pinningPreferences.constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
+import { withOptionLabels } from '#ui/utils/withOptionLabels.util';
 
 import {
   useAcceptOrderConflict,
@@ -8,6 +10,7 @@ import {
 import { useGetOrderConflict } from '../ColumnOrderSectionContext/selectors';
 
 export const OrderConflictModal = () => {
+  const labels = useLabels();
   const { description, isOpen } = useGetOrderConflict();
   const acceptOrderConflict = useAcceptOrderConflict();
   const cancelOrderConflict = useCancelOrderConflict();
@@ -19,9 +22,12 @@ export const OrderConflictModal = () => {
       isOpen={isOpen}
       onAccept={acceptOrderConflict}
       onCancel={cancelOrderConflict}
-      options={ORDER_CONFLICT_OPTIONS}
+      options={withOptionLabels({
+        labels: labels.orderConflictOptions,
+        options: ORDER_CONFLICT_OPTIONS,
+      })}
       radioName='sort-order-conflict-resolution'
-      title='Order & Pinning Conflict'
+      title={labels.pinning.orderConflictTitle}
     />
   );
 };

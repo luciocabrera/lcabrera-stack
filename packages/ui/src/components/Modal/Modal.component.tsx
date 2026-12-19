@@ -8,6 +8,7 @@ import { MenuCloseIcon } from '#ui/components/Icons';
 import { Title } from '#ui/components/Title';
 import { ICON_SIZE_MD } from '#ui/design-system/constants/iconSizes.constants';
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { ModalProps } from './Modal.types';
 
@@ -22,6 +23,7 @@ export const Modal = ({
   onClose,
   title,
 }: ModalProps) => {
+  const labels = useLabels();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export const Modal = ({
             <Title
               actions={
                 <Button
-                  aria-label='Close'
+                  aria-label={labels.common.close}
                   icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
                   onClick={onClose}
                   size='mini'

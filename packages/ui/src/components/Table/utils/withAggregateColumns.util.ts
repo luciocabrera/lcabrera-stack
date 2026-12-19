@@ -76,6 +76,7 @@ export const withAggregateColumns = <TData>({
       key: toTableAggregateToken(aggregate) as DataKey<TData>,
       label: TABLE_AGGREGATE_LABELS[aggregate.fn],
       maxWidth,
+      measure: { fn: aggregate.fn },
       minWidth,
       ...(source.format !== undefined && { format: source.format }),
       ...(source.isResizable !== undefined && {

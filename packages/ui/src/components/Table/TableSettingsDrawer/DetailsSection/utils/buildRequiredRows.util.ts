@@ -1,8 +1,11 @@
+import type { Labels } from '#ui/contexts/LabelsContext';
+
 import type { DetailsRow } from '../DetailsSection.types';
 
 type BuildRequiredRowsArgs = {
   readonly columnCount: number;
   readonly formatInteger: (value: number) => string;
+  readonly labels: Labels['tableSettings'];
   readonly totalLoadedRows: number;
   readonly totalRows: number;
 };
@@ -10,23 +13,24 @@ type BuildRequiredRowsArgs = {
 export const buildRequiredRows = ({
   columnCount,
   formatInteger,
+  labels,
   totalLoadedRows,
   totalRows,
 }: BuildRequiredRowsArgs): readonly DetailsRow[] => {
   return [
     {
       key: 'total-records',
-      label: 'Total Records',
+      label: labels.totalRecords,
       value: formatInteger(totalRows),
     },
     {
       key: 'total-loaded',
-      label: 'Total Loaded',
+      label: labels.totalLoaded,
       value: formatInteger(totalLoadedRows),
     },
     {
       key: 'number-of-columns',
-      label: 'Number of Columns',
+      label: labels.numberOfColumns,
       value: formatInteger(columnCount),
     },
   ];

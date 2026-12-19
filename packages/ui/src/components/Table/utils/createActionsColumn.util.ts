@@ -1,3 +1,5 @@
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
 import type { TableColumn } from '../Table.types';
 
 import { ACTIONS_COLUMN_KEY } from '../Table.constants';
@@ -15,7 +17,7 @@ export const createActionsColumn = <TData extends Record<string, unknown>>(
     isResizable: false,
     isSortable: false,
     isStatic: true,
-    label: 'Actions',
+    label: DEFAULT_LABELS.table.actions,
     maxWidth: 32,
     minWidth: 32,
     ...overrides,

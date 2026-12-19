@@ -8,11 +8,9 @@ import { TablePersistenceContext } from '#ui/components/Table/contexts/TableConf
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
 import { TABLE_NESTED_URL_STATE_PREFIX } from '#ui/components/Table/Table.constants';
 import { serializeStateSlice } from '#ui/components/Table/utils';
-import {
-  MAX_COOKIE_ENTRY_VALUE_LENGTH,
-  PERSISTENCE_SIZE_WARNING,
-} from '#ui/constants/globalSettings.constants';
+import { MAX_COOKIE_ENTRY_VALUE_LENGTH } from '#ui/constants/globalSettings.constants';
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 type PersistTableStateArgs =
   | readonly TablePersistenceEntry[]
@@ -44,6 +42,7 @@ const readPersistRequest = (args: PersistTableStateArgs) => {
 };
 
 export const usePersistTableStateAction = () => {
+  const labels = useLabels();
   const { metaStore } = useTableConfigContextValue();
   const persistence = use(TablePersistenceContext);
   const notify = useNotifyAction();
@@ -94,7 +93,12 @@ export const usePersistTableStateAction = () => {
     const payload = [...serializedEntries, ...cookieEntries];
     const entriesString = JSON.stringify(payload);
     if (entriesString.length > MAX_COOKIE_ENTRY_VALUE_LENGTH) {
-      notify(PERSISTENCE_SIZE_WARNING);
+      notify({
+        durationMs: 10_000,
+        message: labels.table.stateTooLarge,
+        title: labels.table.stateTooLargeTitle,
+        variant: 'error' as const,
+      });
       return false;
     }
     if (payload.length === 0) {
@@ -103,8 +107,8 @@ export const usePersistTableStateAction = () => {
 
     notify({
       durationMs: 10_000,
-      message: 'This table state has been updated successfully.',
-      title: 'Table updated',
+      message: labels.table.stateSaved,
+      title: labels.table.stateSavedTitle,
       variant: 'success' as const,
     });
 

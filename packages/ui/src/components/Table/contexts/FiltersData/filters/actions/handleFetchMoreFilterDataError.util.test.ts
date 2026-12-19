@@ -30,6 +30,7 @@ describe('handleFetchMoreFilterDataError', () => {
       columnKey: 'status',
       currentFilter: filtersDataStore.get().status,
       error: new Error('Network down'),
+      fallback: 'Failed to load more data',
       filtersDataStore: filtersDataStore as unknown as TStore<
         FiltersDataState<TestData>
       >,

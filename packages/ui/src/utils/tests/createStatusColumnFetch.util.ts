@@ -19,6 +19,7 @@ type CreateStatusColumnFetchArgs<
 
 type StatusColumnFetchArgs<TFiltersDataStore, TMetaStore, TPrefetchRef> = {
   readonly columnKey: 'status';
+  readonly errorFallback: string;
   readonly filtersDataStore: TFiltersDataStore;
   readonly metaStore: TMetaStore;
   readonly prefetchRef?: TPrefetchRef;
@@ -43,6 +44,7 @@ export const createStatusColumnFetch = <
 
     return fetchFn({
       columnKey: 'status',
+      errorFallback: 'Failed to load filter data',
       filtersDataStore: dataStore,
       metaStore,
       ...(prefetchRef !== undefined && { prefetchRef }),

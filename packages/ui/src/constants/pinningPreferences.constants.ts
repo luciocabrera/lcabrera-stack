@@ -9,23 +9,20 @@ import type {
 } from '#ui/types/pinningPreferences.types';
 import type { PinConflictResolution, PinSide } from '#ui/types/ui.types';
 
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
 export const ORDER_CONFLICT_OPTIONS: readonly RadioOption<OrderConflictResolution>[] =
   [
     {
-      description:
-        'Apply the new column order and remove any pinning that no longer matches.',
-      label: 'Apply order & remove conflicting pins',
+      ...DEFAULT_LABELS.orderConflictOptions['remove-conflicting-pins'],
       value: 'remove-conflicting-pins',
     },
     {
-      description: 'Apply the new column order and clear all column pinning.',
-      label: 'Apply order & reset all pins',
+      ...DEFAULT_LABELS.orderConflictOptions['reset-all-pins'],
       value: 'reset-all-pins',
     },
     {
-      description:
-        'Move pinned columns to the edges so both the new order and all existing pins are preserved.',
-      label: 'Apply order & keep all pins',
+      ...DEFAULT_LABELS.orderConflictOptions['pin-to-match-order'],
       value: 'pin-to-match-order',
     },
   ];
@@ -41,21 +38,9 @@ export const ORDER_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<OrderConfli
   ];
 
 export const PIN_SIDE_OPTIONS: readonly RadioOption<PinSide>[] = [
-  {
-    description: 'Pin to the nearest edge based on column position',
-    label: 'Closest edge',
-    value: 'closest-edge',
-  },
-  {
-    description: 'Pin this column to the left side of the table',
-    label: 'Pin to the left',
-    value: 'left',
-  },
-  {
-    description: 'Pin this column to the right side of the table',
-    label: 'Pin to the right',
-    value: 'right',
-  },
+  { ...DEFAULT_LABELS.pinSideOptions['closest-edge'], value: 'closest-edge' },
+  { ...DEFAULT_LABELS.pinSideOptions.left, value: 'left' },
+  { ...DEFAULT_LABELS.pinSideOptions.right, value: 'right' },
 ];
 
 export const PIN_SIDE_PREFERENCE_OPTIONS: readonly RadioOption<PinSidePreferenceOption>[] =
@@ -71,23 +56,14 @@ export const PIN_SIDE_PREFERENCE_OPTIONS: readonly RadioOption<PinSidePreference
 export const PIN_CONFLICT_OPTIONS: readonly RadioOption<PinConflictResolution>[] =
   [
     {
-      description:
-        'Reorder the column to sit adjacent to the current pinned group',
-      label: 'Move column next to pinned columns',
+      ...DEFAULT_LABELS.pinConflictOptions['move-column'],
       value: 'move-column',
     },
     {
-      description:
-        'Extend the pinned zone by also pinning all columns in between',
-      label: 'Pin all columns between edge and this column',
+      ...DEFAULT_LABELS.pinConflictOptions['pin-all-between'],
       value: 'pin-all-between',
     },
-    {
-      description:
-        'Pin this column in place without reordering any other columns',
-      label: 'Pin without changing column order',
-      value: 'pin-only',
-    },
+    { ...DEFAULT_LABELS.pinConflictOptions['pin-only'], value: 'pin-only' },
   ];
 
 export const PIN_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<PinConflictResolutionPreferenceOption>[] =
@@ -103,15 +79,11 @@ export const PIN_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<PinConflictRe
 export const UNPIN_CONFLICT_OPTIONS: readonly RadioOption<UnpinConflictResolution>[] =
   [
     {
-      description:
-        'Also unpin columns between this one and the center of the table',
-      label: 'Unpin this and columns beyond',
+      ...DEFAULT_LABELS.unpinConflictOptions['unpin-beyond'],
       value: 'unpin-beyond',
     },
     {
-      description:
-        'Move remaining pinned columns together to keep them contiguous',
-      label: 'Reorder to fill the gap',
+      ...DEFAULT_LABELS.unpinConflictOptions['reorder-to-fill'],
       value: 'reorder-to-fill',
     },
   ];

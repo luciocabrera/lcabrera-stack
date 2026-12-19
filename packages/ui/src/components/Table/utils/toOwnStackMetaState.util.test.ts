@@ -4,12 +4,16 @@ import { toOwnStackMetaState } from './toOwnStackMetaState.util';
 
 describe('toOwnStackMetaState', () => {
   it('names the rows after the title', () => {
-    expect(toOwnStackMetaState('Orders')).toStrictEqual({
+    expect(
+      toOwnStackMetaState({ singular: 'Row', title: 'Orders' }),
+    ).toStrictEqual({
       title: { plural: 'Orders', singular: 'Row' },
     });
   });
 
   it('sets nothing without a title', () => {
-    expect(toOwnStackMetaState(undefined)).toStrictEqual({});
+    expect(
+      toOwnStackMetaState({ singular: 'Row', title: undefined }),
+    ).toStrictEqual({});
   });
 });

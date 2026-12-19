@@ -1,4 +1,5 @@
 import { Checkbox } from '#ui/components/Checkbox';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { TableCheckDisplayProps } from './TableCheckDisplay.types';
 
@@ -6,10 +7,11 @@ export const TableCheckDisplay = ({
   label: columnLabel,
   value,
 }: TableCheckDisplayProps) => {
+  const labels = useLabels();
   const isChecked = Boolean(value);
-  let label = isChecked ? 'Checked' : 'Unchecked';
+  let label = isChecked ? labels.table.checked : labels.table.unchecked;
   if (columnLabel) {
-    label = `${columnLabel}: ${isChecked ? 'Yes' : 'No'}`;
+    label = `${columnLabel}: ${isChecked ? labels.common.yes : labels.common.no}`;
   }
 
   return (

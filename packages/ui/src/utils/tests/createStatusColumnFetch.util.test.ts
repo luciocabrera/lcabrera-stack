@@ -16,6 +16,7 @@ describe('createStatusColumnFetch', () => {
 
     expect(fetchFn).toHaveBeenCalledWith({
       columnKey: 'status',
+      errorFallback: 'Failed to load filter data',
       filtersDataStore: dataStore,
       metaStore,
     });

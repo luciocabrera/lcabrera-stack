@@ -15,6 +15,7 @@ import { shouldSkipInitialFetch } from './shouldSkipInitialFetch.util';
 
 export const fetchInitialFilterData = <TData, TResponse>({
   columnKey,
+  errorFallback,
   filtersDataStore,
   metaStore,
   prefetchRef,
@@ -90,7 +91,7 @@ export const fetchInitialFilterData = <TData, TResponse>({
           ...currentFilter,
           error: toTableResponseError({
             error,
-            fallback: 'Failed to load filter data',
+            fallback: errorFallback,
           }),
           isLoading: false,
         },

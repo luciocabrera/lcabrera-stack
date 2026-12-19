@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
+import { useLabels } from '#ui/hooks/useLabels.hook';
+
 import type { TextFilterInputProps } from './TextFilterInput.types';
 
 import { styles } from './TextFilterInput.stylex';
@@ -10,6 +12,7 @@ export const TextFilterInput = <TData,>({
   onChange,
   operator,
 }: TextFilterInputProps<TData>) => {
+  const labels = useLabels();
   const initialValue = filter?.value ?? '';
   const [value, setValue] = useState(initialValue);
 
@@ -29,7 +32,7 @@ export const TextFilterInput = <TData,>({
           data-form-type='other'
           data-lpignore='true'
           onChange={handleValueChange}
-          placeholder='Enter text...'
+          placeholder={labels.filters.textPlaceholder}
           type='text'
           value={value}
           {...stylex.props(styles.input)}

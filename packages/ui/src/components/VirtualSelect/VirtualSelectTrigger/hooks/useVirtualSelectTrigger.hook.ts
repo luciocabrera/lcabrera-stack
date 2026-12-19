@@ -2,6 +2,7 @@ import { useRef } from 'react';
 
 import { useToggleOption } from '#ui/components/VirtualList/contexts/data/actions';
 import { useGetSelectedValues } from '#ui/components/VirtualList/contexts/data/selectors';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import { useToggleDropdown } from '../../contexts/meta/actions';
 import {
@@ -22,6 +23,7 @@ import {
 } from '../utils';
 
 export const useVirtualSelectTrigger = () => {
+  const labels = useLabels();
   const triggerRef = useRef<HTMLButtonElement | HTMLDivElement | undefined>(
     undefined,
   );
@@ -55,6 +57,7 @@ export const useVirtualSelectTrigger = () => {
 
   const content = renderTriggerContent({
     hasSelection,
+    labels: labels.select,
     mode,
     onRemoveTag: toggleOption,
     overflowCount,

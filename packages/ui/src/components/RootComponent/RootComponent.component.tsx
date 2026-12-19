@@ -9,6 +9,7 @@ export const RootComponent = ({
   defaultTheme = 'light',
   getNavigationItems,
   isAuthEnabled = false,
+  labels,
   logoutRoute,
   themeOverrides,
 }: RootComponentProps) => (
@@ -20,6 +21,7 @@ export const RootComponent = ({
     <AppProviders
       appId={appId}
       defaultTheme={defaultTheme}
+      labels={labels}
       themeOverrides={themeOverrides}
     >
       <AppShell />

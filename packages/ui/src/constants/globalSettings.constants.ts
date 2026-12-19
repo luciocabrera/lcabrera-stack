@@ -1,5 +1,4 @@
 import type { RadioOption } from '#ui/components/RadioOptionGroup';
-import type { AppNotification } from '#ui/contexts/NotificationContext/NotificationContext.types';
 import type {
   GlobalNavigationCollapsedPreference,
   GlobalNavigationSizePreference,
@@ -48,14 +47,3 @@ export const PERSIST_COLUMN_SIZING_FETCHER_KEY = 'persist-column-sizing';
 export const PERSIST_TABLE_STATE_FETCHER_KEY = 'persist-table-state';
 export const PERSIST_TABLE_UI_FLAGS_FETCHER_KEY = 'persist-table-ui-flags';
 export const MAX_COOKIE_ENTRY_VALUE_LENGTH = 10_000;
-
-export const PERSISTENCE_SIZE_WARNING: Omit<
-  AppNotification,
-  'id' | 'placement'
-> = {
-  durationMs: 10_000,
-  message:
-    'This table state is too large to save safely. Remove some filters or sorting before applying the change.',
-  title: 'Table state too large',
-  variant: 'error' as const,
-};

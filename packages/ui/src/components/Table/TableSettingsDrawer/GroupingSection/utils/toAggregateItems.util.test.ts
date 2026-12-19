@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
 import { toAggregateItems } from './toAggregateItems.util';
 
 type TestRow = {
@@ -22,6 +24,7 @@ describe('toAggregateItems', () => {
       toAggregateItems({
         aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
         columns,
+        labels: DEFAULT_LABELS,
       }),
     ).toStrictEqual([
       {
@@ -41,6 +44,7 @@ describe('toAggregateItems', () => {
           { columnKey: 'total_amount', fn: 'min' },
         ],
         columns,
+        labels: DEFAULT_LABELS,
       }).map(({ label }) => label),
     ).toStrictEqual(['Average of Total', 'Minimum of Total']);
   });
@@ -52,6 +56,7 @@ describe('toAggregateItems', () => {
         { columnKey: 'total_amount', fn: 'min' },
       ],
       columns,
+      labels: DEFAULT_LABELS,
     }).map(({ id }) => id);
 
     expect(new Set(ids).size).toBe(ids.length);
@@ -65,6 +70,7 @@ describe('toAggregateItems', () => {
           { columnKey: 'quantity', fn: 'max' },
         ],
         columns,
+        labels: DEFAULT_LABELS,
       }).map(({ columnKey }) => columnKey),
     ).toStrictEqual(['total_amount', 'quantity']);
   });
@@ -74,11 +80,14 @@ describe('toAggregateItems', () => {
       toAggregateItems({
         aggregates: [{ columnKey: 'not_a_column', fn: 'sum' }],
         columns,
+        labels: DEFAULT_LABELS,
       }),
     ).toStrictEqual([]);
   });
 
   it('answers empty when nothing is selected', () => {
-    expect(toAggregateItems({ aggregates: [], columns })).toStrictEqual([]);
+    expect(
+      toAggregateItems({ aggregates: [], columns, labels: DEFAULT_LABELS }),
+    ).toStrictEqual([]);
   });
 });

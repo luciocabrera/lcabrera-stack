@@ -16,8 +16,8 @@ import type {
 } from '#ui/components/Table/Table.types';
 
 import { MAX_TABLE_COUNT_DISTINCT_AGGREGATES } from '#ui/components/Table/Table.constants';
-
-import { AGGREGATE_PICKER_GAP_MESSAGES } from './AddAggregateSection.constants';
+import { resolveGroupingRefusalMessage } from '#ui/components/Table/utils/resolveGroupingRefusalMessage.util';
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
 
 const {
   aggregatesRef,
@@ -324,11 +324,19 @@ describe('AddAggregateSection', () => {
 
     expect(screen.queryByTestId(FUNCTION_PLACEHOLDER)).toBeNull();
     expect(
-      screen.getByText(AGGREGATE_PICKER_GAP_MESSAGES['count-distinct-spent']),
+      screen.getByText(
+        resolveGroupingRefusalMessage({
+          labels: DEFAULT_LABELS.columnGroupingRefusals,
+          refusal: 'count-distinct-spent',
+        }),
+      ),
     ).not.toBeNull();
-    expect(AGGREGATE_PICKER_GAP_MESSAGES['count-distinct-spent']).toContain(
-      String(MAX_TABLE_COUNT_DISTINCT_AGGREGATES),
-    );
+    expect(
+      resolveGroupingRefusalMessage({
+        labels: DEFAULT_LABELS.columnGroupingRefusals,
+        refusal: 'count-distinct-spent',
+      }),
+    ).toContain(String(MAX_TABLE_COUNT_DISTINCT_AGGREGATES));
     expect(screen.queryByText(/already applied/)).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Add' }).hasAttribute('disabled'),

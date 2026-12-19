@@ -9,6 +9,7 @@ import { useToggleTableGroupKey } from '#ui/components/Table/contexts/TableConfi
 import { useGetTableGroupingKeys } from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
 import { useGetTableIsGroupingLocked } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { RemoveGroupKeyButtonProps } from './RemoveGroupKeyButton.types';
 
@@ -16,10 +17,11 @@ export const RemoveGroupKeyButton = <TData,>({
   columnKey,
   onClose,
 }: RemoveGroupKeyButtonProps<TData>) => {
+  const labels = useLabels();
   const toggleGroupKey = useToggleTableGroupKey();
   const groupingKeys = useGetTableGroupingKeys();
   const isGroupingLocked = useGetTableIsGroupingLocked();
-  const { icon: RemoveGroupKeyCommandIcon, label } = REMOVE_GROUP_KEY_COMMAND;
+  const { icon: RemoveGroupKeyCommandIcon } = REMOVE_GROUP_KEY_COMMAND;
 
   if (isGroupingLocked) return;
 
@@ -49,7 +51,7 @@ export const RemoveGroupKeyButton = <TData,>({
       size='mini'
       variant='ghost'
     >
-      {label}
+      {labels.commands.removeGroupKey}
     </Button>
   );
 };

@@ -4,6 +4,7 @@ import { Button } from '#ui/components/Button';
 import { MenuCloseIcon } from '#ui/components/Icons';
 import { useGetTableIsGroupingLocked } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { GroupKeyItemContentProps } from './GroupKeyItemContent.types';
 
@@ -16,6 +17,7 @@ export const GroupKeyItemContent = ({
   level,
   onRemove,
 }: GroupKeyItemContentProps) => {
+  const labels = useLabels();
   const isGroupingLocked = useGetTableIsGroupingLocked();
 
   const handleRemove = () => {
@@ -38,12 +40,12 @@ export const GroupKeyItemContent = ({
             label={item.label}
           />
           <Button
-            aria-label={`Remove ${item.label} group key`}
+            aria-label={labels.grouping.removeKey(item.label)}
             icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
             isBusy={isBusy}
             onClick={handleRemove}
             size='mini'
-            tooltipContent={`Remove ${item.label} group key`}
+            tooltipContent={labels.grouping.removeKey(item.label)}
             variant='ghost'
           />
         </div>

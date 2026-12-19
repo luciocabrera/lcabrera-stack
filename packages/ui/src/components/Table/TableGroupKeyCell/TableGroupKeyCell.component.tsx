@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { TableGroupDisclosure } from '#ui/components/Table/TableGroupDisclosure';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { TableGroupKeyCellProps } from './TableGroupKeyCell.types';
 
@@ -17,9 +18,11 @@ export const TableGroupKeyCell = ({
   isCarried,
   summary,
 }: TableGroupKeyCellProps) => {
+  const labels = useLabels();
   const resolved = resolveGroupKeyCellText({
     columnKey,
     groupingKeys,
+    labels: labels.grouping,
     summary,
   });
 

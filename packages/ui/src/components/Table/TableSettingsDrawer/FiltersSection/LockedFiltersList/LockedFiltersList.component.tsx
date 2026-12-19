@@ -5,13 +5,12 @@ import { InfoBox } from '#ui/components/InfoBox';
 import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { useGetTableLockedFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_SM } from '#ui/design-system/constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import { styles } from './LockedFiltersList.stylex';
 
-const UNREADABLE_RESTRICTION =
-  'These rows are restricted, and the link does not say what to.';
-
 export const LockedFiltersList = () => {
+  const labels = useLabels();
   const lockedFilters = useGetTableLockedFilters();
 
   if (lockedFilters === undefined) return;
@@ -20,7 +19,9 @@ export const LockedFiltersList = () => {
 
   return (
     <div {...stylex.props(styles.container)} data-testid='locked-filters-list'>
-      <SidePanelSectionHeader title={`Locked Filters (${entries.length})`} />
+      <SidePanelSectionHeader
+        title={labels.tableSettings.lockedFilters(entries.length)}
+      />
       {entries.length > 0 ? (
         <ul {...stylex.props(styles.list)}>
           {entries.map(({ columnKey, label, value }) => (
@@ -39,7 +40,9 @@ export const LockedFiltersList = () => {
           ))}
         </ul>
       ) : (
-        <InfoBox>{refusal ?? UNREADABLE_RESTRICTION}</InfoBox>
+        <InfoBox>
+          {refusal ?? labels.tableSettings.lockedFiltersUnreadable}
+        </InfoBox>
       )}
     </div>
   );

@@ -86,7 +86,11 @@ vi.mock('#ui/contexts/NotificationContext', () => ({
   ),
 }));
 
+import { useLabels } from '#ui/hooks/useLabels.hook';
+
 import { AppProviders } from './AppProviders.component';
+
+const AcceptLabel = () => <p>{useLabels().common.accept}</p>;
 
 const globalSettings: GlobalSettingsState = {
   grouping: {},
@@ -156,6 +160,16 @@ describe('AppProviders', () => {
     expect(screen.getByTestId('global-settings-provider').dataset.appId).toBe(
       'showcase',
     );
+  });
+
+  it('hands its labels to the tree below', () => {
+    render(
+      <AppProviders labels={{ common: { accept: 'Aceptar' } }}>
+        <AcceptLabel />
+      </AppProviders>,
+    );
+
+    expect(screen.getByText('Aceptar')).toBeDefined();
   });
 
   it('falls back to defaultTheme on a root route with no loader data', () => {

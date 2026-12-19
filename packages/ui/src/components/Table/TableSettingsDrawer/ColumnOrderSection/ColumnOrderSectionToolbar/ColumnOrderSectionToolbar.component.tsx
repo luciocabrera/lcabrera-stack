@@ -14,6 +14,7 @@ import {
   useGetColumnsSorting,
   useGetColumnVisibility,
 } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/selectors';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { SectionToolbarButton } from '../../SectionToolbar';
 import type { ColumnOrderSectionToolbarProps } from './ColumnOrderSectionToolbar.types';
@@ -21,16 +22,11 @@ import type { ColumnOrderSectionToolbarProps } from './ColumnOrderSectionToolbar
 import { SectionToolbar } from '../../SectionToolbar';
 import { useOrderBySorting } from '../ColumnOrderSectionContext/actions';
 
-const COLUMN_ORDER_TOOLBAR = {
-  clear: { label: 'Clear Order, Visibility & Pinning' },
-  orderBySorting: { label: 'Order by Sorting' },
-  reset: { label: 'Reset Order & Visibility' },
-} as const;
-
 export const ColumnOrderSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: ColumnOrderSectionToolbarProps) => {
+  const labels = useLabels();
   const sorting = useGetColumnsSorting();
   const columnOrder = useGetColumnOrder();
   const pinning = useGetColumnPinning();
@@ -53,21 +49,21 @@ export const ColumnOrderSectionToolbar = ({
     {
       icon: ColumnsOrderIcon,
       isDisabled: !hasSorting,
-      key: COLUMN_ORDER_TOOLBAR.orderBySorting.label,
-      label: COLUMN_ORDER_TOOLBAR.orderBySorting.label,
+      key: 'order-by-sorting',
+      label: labels.tableSettings.columnOrderBySorting,
       onClick: orderBySorting,
     },
     {
       icon: EraserIcon,
       isDisabled: !hasClearableState,
-      key: COLUMN_ORDER_TOOLBAR.clear.label,
-      label: COLUMN_ORDER_TOOLBAR.clear.label,
+      key: 'clear',
+      label: labels.tableSettings.columnOrderClear,
       onClick: clearColumnOrderSection,
     },
     {
       icon: RefreshIcon,
-      key: COLUMN_ORDER_TOOLBAR.reset.label,
-      label: COLUMN_ORDER_TOOLBAR.reset.label,
+      key: 'reset',
+      label: labels.tableSettings.columnOrderReset,
       onClick: resetColumnOrderAndVisibility,
     },
   ];

@@ -3,10 +3,10 @@ import * as stylex from '@stylexjs/stylex';
 import { RadioOptionGroup } from '#ui/components/RadioOptionGroup';
 import { useGetTableHasExplicitRowHeight } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import {
-  TABLE_DENSITY_LABELS,
   TABLE_DENSITY_LEVELS,
   TABLE_DENSITY_SCALE,
 } from '#ui/components/Table/Table.constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type {
   DensityChoice,
@@ -17,31 +17,25 @@ import { drawerFieldsetStyles } from '../../drawerFieldset.stylex';
 import { DEFAULT_DENSITY_CHOICE } from './DensitySection.constants';
 import { styles } from './DensitySection.stylex';
 
-const LABELLED_OPTIONS = TABLE_DENSITY_LEVELS.map((value) => ({
-  label: TABLE_DENSITY_LABELS[value],
-  value,
-}));
-
-const toDescribedOptions = (heightSuffix: string) =>
-  LABELLED_OPTIONS.map((option) => ({
-    ...option,
-    description: `${TABLE_DENSITY_SCALE[option.value].rowHeight}px ${heightSuffix}`,
-  }));
-
 export const DensitySection = ({
   defaultLabel,
-  heightSuffix,
+  describeHeight,
   isBusy = false,
   name,
   onChange,
   title,
   value,
 }: DensitySectionProps) => {
+  const labels = useLabels();
   const hasExplicitRowHeight = useGetTableHasExplicitRowHeight();
-  const levelOptions =
-    heightSuffix === undefined || hasExplicitRowHeight
-      ? LABELLED_OPTIONS
-      : toDescribedOptions(heightSuffix);
+  const levelOptions = TABLE_DENSITY_LEVELS.map((level) => ({
+    label: labels.densities[level],
+    value: level,
+    ...(describeHeight !== undefined &&
+      !hasExplicitRowHeight && {
+        description: describeHeight(TABLE_DENSITY_SCALE[level].rowHeight),
+      }),
+  }));
 
   const handleChange = (choice: DensityChoice) => {
     onChange(choice === DEFAULT_DENSITY_CHOICE ? undefined : choice);

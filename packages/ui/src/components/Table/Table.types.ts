@@ -264,6 +264,8 @@ export type TableColumn<TData> = {
   readonly key: DataKey<TData>;
   readonly label: string;
   readonly maxWidth?: number;
+  /** Set only on a derived measure whose label names its aggregate function. */
+  readonly measure?: TableColumnMeasure;
   readonly minWidth?: number;
   readonly render?: (row: TData) => ReactNode;
   /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */
@@ -303,6 +305,11 @@ export type TableColumnGroupingCapability =
     });
 
 export type TableColumnLayoutLock = 'group-key' | 'measure';
+
+export type TableColumnMeasure = {
+  readonly axisHeader?: string;
+  readonly fn: TableAggregateFn;
+};
 
 export type TableColumnsState<TData = Record<string, unknown>> = {
   /** Emitted aliases from the last column-axis paint. */

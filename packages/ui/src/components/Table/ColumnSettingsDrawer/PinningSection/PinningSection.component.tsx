@@ -17,6 +17,7 @@ import { useTableColumnLayoutLock } from '#ui/components/Table/hooks';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { resolveColumnPinningTitle } from '#ui/components/Table/utils/resolveColumnPinningTitle.util';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { PinningSectionProps } from './PinningSection.types';
 
@@ -26,6 +27,7 @@ import { styles } from './PinningSection.stylex';
 import { PinningSectionToolbar } from './PinningSectionToolbar';
 
 export const PinningSection = ({ isBusy = false }: PinningSectionProps) => {
+  const labels = useLabels();
   const columnPinning = useGetColumnPinning();
   const setColumnPinning = useSetColumnPinning();
   const columnKey = useGetTableColumnSelectedKey();
@@ -35,9 +37,9 @@ export const PinningSection = ({ isBusy = false }: PinningSectionProps) => {
   const { isStatic } = resolveColumnCapabilities(column);
 
   const isPinningLocked = layoutLock === 'group-key';
-  const title = resolveColumnPinningTitle(layoutLock);
-  const { icon: PinLeftCommandIcon, label: pinLeftLabel } = PIN_LEFT_COMMAND;
-  const { icon: PinRightCommandIcon, label: pinRightLabel } = PIN_RIGHT_COMMAND;
+  const title = resolveColumnPinningTitle({ labels, layoutLock });
+  const { icon: PinLeftCommandIcon } = PIN_LEFT_COMMAND;
+  const { icon: PinRightCommandIcon } = PIN_RIGHT_COMMAND;
   const { isActive: isPinnedLeft, isEnabled: isPinLeftEnabled } =
     deriveToggleCommandState({
       current: columnPinning,
@@ -60,7 +62,7 @@ export const PinningSection = ({ isBusy = false }: PinningSectionProps) => {
     <SidePanelSectionMain>
       <SidePanelSection>
         <SidePanelSectionHeader
-          title='Column Pinning'
+          title={labels.columnSettings.pinning}
           toolbar={
             <PinningSectionToolbar
               isBusy={isBusy}
@@ -79,7 +81,7 @@ export const PinningSection = ({ isBusy = false }: PinningSectionProps) => {
             {...(title !== undefined && { title })}
             variant={isPinnedLeft ? 'primary' : 'outline'}
           >
-            {pinLeftLabel}
+            {labels.commands.pinLeft}
           </Button>
           <Button
             icon={<PinRightCommandIcon size={ICON_SIZE_MD} />}
@@ -90,7 +92,7 @@ export const PinningSection = ({ isBusy = false }: PinningSectionProps) => {
             {...(title !== undefined && { title })}
             variant={isPinnedRight ? 'primary' : 'outline'}
           >
-            {pinRightLabel}
+            {labels.commands.pinRight}
           </Button>
         </div>
       </SidePanelSection>

@@ -5,6 +5,7 @@ import type { TabItem } from '#ui/components/Tabs';
 import { SidePanelSectionMain } from '#ui/components/SidePanel';
 import { useGetTableIsGroupingLocked } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { Tabs } from '#ui/components/Tabs';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { GroupingSectionProps } from './GroupingSection.types';
 
@@ -13,15 +14,13 @@ import {
   useHasAdvancedSettings,
 } from './AdvancedSettingsSection';
 import { AggregatesSubsection } from './AggregatesSubsection';
-import {
-  GROUPING_SUBTAB_KEYS,
-  GROUPING_SUBTAB_LABEL,
-} from './GroupingSection.constants';
+import { GROUPING_SUBTAB_KEYS } from './GroupingSection.constants';
 import { styles } from './GroupingSection.stylex';
 import { GroupingSectionToolbar } from './GroupingSectionToolbar';
 import { GroupKeysSubsection } from './GroupKeysSubsection';
 
 export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
+  const labels = useLabels();
   const hasAdvancedSettings = useHasAdvancedSettings();
   const isGroupingLocked = useGetTableIsGroupingLocked();
 
@@ -30,7 +29,7 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
         {
           children: <AdvancedSettingsSection isBusy={isBusy} />,
           hasPadding: false,
-          header: 'Advanced',
+          header: labels.grouping.advancedTab,
           key: GROUPING_SUBTAB_KEYS.advanced,
         },
       ]
@@ -40,13 +39,13 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
     {
       children: <GroupKeysSubsection isBusy={isBusy} />,
       hasPadding: false,
-      header: 'Group Keys',
+      header: labels.grouping.keysTab,
       key: GROUPING_SUBTAB_KEYS.keys,
     },
     {
       children: <AggregatesSubsection isBusy={isBusy} />,
       hasPadding: false,
-      header: 'Aggregates',
+      header: labels.grouping.aggregatesTab,
       key: GROUPING_SUBTAB_KEYS.aggregates,
     },
     ...advancedTabs,
@@ -57,7 +56,7 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
       <Tabs
         defaultSelectedTab={GROUPING_SUBTAB_KEYS.keys}
         isBusy={isBusy}
-        label={GROUPING_SUBTAB_LABEL}
+        label={labels.grouping.tabs}
         tabs={tabs}
       />
       {!isGroupingLocked && (

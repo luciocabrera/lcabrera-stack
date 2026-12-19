@@ -7,6 +7,7 @@ import {
   useGetTableIsGroupingEnabled,
   useGetTableIsGroupingLocked,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { GeneralSettingsSectionProps } from './GeneralSettingsSection.types';
 
@@ -20,29 +21,30 @@ export const GeneralSettingsSection = ({
   isBusy = false,
   ...props
 }: GeneralSettingsSectionProps) => {
+  const labels = useLabels();
   const isGroupingEnabled = useGetTableIsGroupingEnabled();
   const isGroupingLocked = useGetTableIsGroupingLocked();
 
   return (
     <SidePanelSectionMain {...props}>
       <SidePanelSection>
-        <SidePanelSectionHeader title='Filters' />
+        <SidePanelSectionHeader title={labels.tableSettings.filtersTab} />
         <FiltersSectionToolbar isBusy={isBusy} />
       </SidePanelSection>
 
       <SidePanelSection>
-        <SidePanelSectionHeader title='Sorting' />
+        <SidePanelSectionHeader title={labels.tableSettings.sortingTab} />
         <SortingSectionToolbar isBusy={isBusy} />
       </SidePanelSection>
 
       <SidePanelSection>
-        <SidePanelSectionHeader title='Columns' />
+        <SidePanelSectionHeader title={labels.tableSettings.columnsTab} />
         <ColumnOrderSectionToolbar isBusy={isBusy} />
       </SidePanelSection>
 
       {isGroupingEnabled && !isGroupingLocked && (
         <SidePanelSection>
-          <SidePanelSectionHeader title='Grouping' />
+          <SidePanelSectionHeader title={labels.tableSettings.groupingTab} />
           <GroupingSectionToolbar isBusy={isBusy} />
         </SidePanelSection>
       )}

@@ -25,7 +25,7 @@ const renderSection = ({
     <TableConfigProvider columnsState={{ columns: [] }} metaState={metaState}>
       <DensitySection
         defaultLabel='Default (Compact)'
-        heightSuffix='rows'
+        describeHeight={(pixels) => `${pixels}px rows`}
         name='table-density'
         onChange={onChange}
         title='Rows'
@@ -110,7 +110,7 @@ describe('DensitySection', () => {
   });
 
   it('names each level with no height when no suffix describes one', () => {
-    renderSection({ heightSuffix: undefined });
+    renderSection({ describeHeight: undefined });
 
     expect(screen.getByRole('radio', { name: 'Dense' })).not.toBeNull();
     expect(screen.queryByText(/px/)).toBeNull();

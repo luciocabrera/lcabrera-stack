@@ -6,6 +6,7 @@ import {
 } from '#ui/components/Icons';
 import { useSetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import { useGetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { SectionToolbarButton } from '../../SectionToolbar';
 import type { FiltersSectionToolbarProps } from './FiltersSectionToolbar.types';
@@ -18,17 +19,11 @@ import {
 import { useGetColumnFilters } from '../../TableDrawerContext/selectors';
 import { areAllFiltersExpanded } from '../utils/areAllFiltersExpanded.util';
 
-const FILTERS_TOOLBAR = {
-  clear: { label: 'Clear Filters' },
-  collapseAll: { label: 'Collapse All Filters' },
-  expandAll: { label: 'Expand All Filters' },
-  reset: { label: 'Reset Filters' },
-} as const;
-
 export const FiltersSectionToolbar = ({
   isBusy = false,
   variant = 'footer',
 }: FiltersSectionToolbarProps) => {
+  const labels = useLabels();
   const filters = useGetColumnFilters();
   const expandedFilters = useGetTableSettingsExpandedFilters();
 
@@ -59,28 +54,28 @@ export const FiltersSectionToolbar = ({
     {
       icon: EraserIcon,
       isDisabled: !hasFilters,
-      key: FILTERS_TOOLBAR.clear.label,
-      label: FILTERS_TOOLBAR.clear.label,
+      key: 'clear',
+      label: labels.tableSettings.filtersClear,
       onClick: handleClear,
     },
     {
       icon: RefreshIcon,
-      key: FILTERS_TOOLBAR.reset.label,
-      label: FILTERS_TOOLBAR.reset.label,
+      key: 'reset',
+      label: labels.tableSettings.filtersReset,
       onClick: resetFilters,
     },
     {
       icon: ExpandAllIcon,
       isDisabled: isExpandAllDisabled,
-      key: FILTERS_TOOLBAR.expandAll.label,
-      label: FILTERS_TOOLBAR.expandAll.label,
+      key: 'expand-all',
+      label: labels.tableSettings.filtersExpandAll,
       onClick: handleExpandAll,
     },
     {
       icon: CollapseAllIcon,
       isDisabled: !hasExpandedFilters,
-      key: FILTERS_TOOLBAR.collapseAll.label,
-      label: FILTERS_TOOLBAR.collapseAll.label,
+      key: 'collapse-all',
+      label: labels.tableSettings.filtersCollapseAll,
       onClick: handleCollapseAll,
     },
   ];

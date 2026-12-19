@@ -11,6 +11,7 @@ import {
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
 import { useGetTableIsGroupingLocked } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
+import { useLabels } from '#ui/hooks/useLabels.hook';
 
 import type { ActiveGroupKeyListProps } from './ActiveGroupKeyList.types';
 
@@ -24,6 +25,7 @@ import { GroupKeyItemContent } from './GroupKeyItemContent';
 export const ActiveGroupKeyList = ({
   isBusy = false,
 }: ActiveGroupKeyListProps) => {
+  const labels = useLabels();
   const columns = useGetColumns();
   const groupingKeys = useGetGroupingKeys();
   const isGroupingLocked = useGetTableIsGroupingLocked();
@@ -54,11 +56,14 @@ export const ActiveGroupKeyList = ({
   return (
     <SidePanelSection>
       <SidePanelSectionHeader
-        title={
+        title={labels.grouping.keys(
           isGroupingLocked
-            ? `Group Keys (${groupKeyItems.length})`
-            : `Group Keys (${groupKeyItems.length}/${MAX_TABLE_GROUP_KEYS})`
-        }
+            ? { count: groupKeyItems.length }
+            : {
+                count: groupKeyItems.length,
+                limit: MAX_TABLE_GROUP_KEYS,
+              },
+        )}
         toolbar={
           <GroupingSectionToolbar
             isBusy={isBusy}
@@ -70,8 +75,8 @@ export const ActiveGroupKeyList = ({
       {groupKeyItems.length === 0 && (
         <InfoBox>
           {isGroupingLocked
-            ? 'No grouping applied, and it cannot be changed here.'
-            : 'No grouping applied. Add a column above to group the rows.'}
+            ? labels.grouping.keysEmptyLocked
+            : labels.grouping.keysEmpty}
         </InfoBox>
       )}
       {groupKeyItems.length > 0 && (

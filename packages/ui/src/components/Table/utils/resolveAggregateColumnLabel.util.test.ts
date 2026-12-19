@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
 import { resolveAggregateColumnLabel } from './resolveAggregateColumnLabel.util';
 
 type Row = {
@@ -15,7 +17,11 @@ const columns: readonly TableColumn<Row>[] = [
 ];
 
 const run = (columnKey: string) =>
-  resolveAggregateColumnLabel<Row>({ columnKey, columns });
+  resolveAggregateColumnLabel<Row>({
+    columnKey,
+    columns,
+    labels: DEFAULT_LABELS,
+  });
 
 describe('resolveAggregateColumnLabel', () => {
   it('reads a measure token as the function and the column it measures', () => {
@@ -45,6 +51,7 @@ describe('resolveAggregateColumnLabel', () => {
           ...columns,
           { key: 'total_amount:min' as never, label: 'Odd' },
         ],
+        labels: DEFAULT_LABELS,
       }),
     ).toBeUndefined();
   });
