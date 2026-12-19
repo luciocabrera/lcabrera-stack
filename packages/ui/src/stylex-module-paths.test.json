@@ -1,5 +1,6 @@
 [
   "src/components/ActionButtons/ActionButtons.stylex.ts",
+  "src/components/AppBackground/AppBackground.fixtures.stylex.ts",
   "src/components/AppBackground/AppBackground.stylex.ts",
   "src/components/AppDotted/AppDotted.stylex.ts",
   "src/components/AppNavigation/AppNavigation.stylex.ts",
