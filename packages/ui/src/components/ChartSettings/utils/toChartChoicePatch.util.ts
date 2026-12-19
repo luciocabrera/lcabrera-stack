@@ -2,7 +2,7 @@ import { isTableDensity } from '#ui/components/Table/utils/isTableDensity.util';
 
 import type { ChartChoiceKey } from '../ChartSettings.types';
 
-import { CHART_POINTS_OPTIONS } from '../ChartSettings.constants';
+import { CHART_POINTS_MODES } from '../ChartSettings.constants';
 
 type ToChartChoicePatchArgs = {
   readonly key: ChartChoiceKey;
@@ -13,9 +13,9 @@ export const toChartChoicePatch = ({ key, value }: ToChartChoicePatchArgs) => {
   if (key === 'density') return isTableDensity(value) ? { density: value } : {};
 
   if (key === 'points') {
-    const option = CHART_POINTS_OPTIONS.find((point) => point.value === value);
+    const points = CHART_POINTS_MODES.find((mode) => mode === value);
 
-    return option === undefined ? {} : { points: option.value };
+    return points === undefined ? {} : { points };
   }
 
   const count = Number(value);

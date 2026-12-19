@@ -7,12 +7,14 @@ import {
   useGetGlobalNavigationCollapsedPreference,
   useGetGlobalNavigationSizePreference,
 } from '#ui/contexts/GlobalSettingsContext/selectors';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { NAV_DENSITY } from '../AppNavigation.constants';
 import { styles } from '../AppNavigation.stylex';
 import { getBodyDensityStyle } from '../utils';
 
 export const NavigationBody = () => {
+  const { navigation } = useTranslations();
   const getNavigationItems = useGetAppNavigationItems();
   const navigationCollapsedPreference =
     useGetGlobalNavigationCollapsedPreference();
@@ -27,7 +29,7 @@ export const NavigationBody = () => {
     <SidePanelBody>
       <div {...stylex.props(styles.bodyContent, bodyDensityStyle)}>
         <Navbar
-          aria-label='Main navigation links'
+          aria-label={navigation.links}
           data-testid='main-navigation'
           isCompact={!isExpanded}
           items={getNavigationItems(density.navIconSize)}

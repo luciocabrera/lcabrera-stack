@@ -5,6 +5,7 @@ import {
   SidePanelSection,
   SidePanelSectionMain,
 } from '#ui/components/SidePanel';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { ChartChoiceSection } from '../ChartChoiceSection/ChartChoiceSection.component';
 import { ChartToggleSection } from '../ChartToggleSection/ChartToggleSection.component';
@@ -15,6 +16,7 @@ import { toChartChoiceSections } from '../utils/toChartChoiceSections.util';
 import { toChartToggles } from '../utils/toChartToggles.util';
 
 export const ChartSettingsDrawerBody = () => {
+  const translations = useTranslations();
   const draft = useGetChartSettingsDraft();
   const stageChartSettings = useStageChartSettings();
   const name = useId();
@@ -23,7 +25,7 @@ export const ChartSettingsDrawerBody = () => {
     <SidePanelBody>
       <SidePanelSection>
         <SidePanelSectionMain>
-          {toChartChoiceSections(draft).map(
+          {toChartChoiceSections({ settings: draft, translations }).map(
             ({ key, options, title, value }) => (
               <ChartChoiceSection
                 key={key}
@@ -38,8 +40,11 @@ export const ChartSettingsDrawerBody = () => {
             ),
           )}
           <ChartToggleSection
-            title='Show'
-            toggles={toChartToggles(draft).map((toggle) => ({
+            title={translations.charts.show}
+            toggles={toChartToggles({
+              settings: draft,
+              translations: translations.chartToggles,
+            }).map((toggle) => ({
               ...toggle,
               onChange: (isChecked: boolean) => {
                 stageChartSettings({ [toggle.key]: isChecked });

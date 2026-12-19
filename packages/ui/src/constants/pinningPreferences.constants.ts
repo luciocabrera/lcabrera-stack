@@ -11,6 +11,8 @@ import type { PinConflictResolution, PinSide } from '#ui/types/ui.types';
 
 import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
+type PreferenceValue<TValue extends string> = { readonly value: TValue };
+
 export const ORDER_CONFLICT_OPTIONS: readonly RadioOption<OrderConflictResolution>[] =
   [
     {
@@ -27,15 +29,8 @@ export const ORDER_CONFLICT_OPTIONS: readonly RadioOption<OrderConflictResolutio
     },
   ];
 
-export const ORDER_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<OrderConflictResolutionPreferenceOption>[] =
-  [
-    ...ORDER_CONFLICT_OPTIONS,
-    {
-      description: 'Keep prompting every time column order breaks pinning',
-      label: 'Always ask',
-      value: 'always-ask',
-    },
-  ];
+export const ORDER_CONFLICT_PREFERENCE_OPTIONS: readonly PreferenceValue<OrderConflictResolutionPreferenceOption>[] =
+  [...ORDER_CONFLICT_OPTIONS, { value: 'always-ask' }];
 
 export const PIN_SIDE_OPTIONS: readonly RadioOption<PinSide>[] = [
   {
@@ -46,15 +41,8 @@ export const PIN_SIDE_OPTIONS: readonly RadioOption<PinSide>[] = [
   { ...DEFAULT_TRANSLATIONS.pinSideOptions.right, value: 'right' },
 ];
 
-export const PIN_SIDE_PREFERENCE_OPTIONS: readonly RadioOption<PinSidePreferenceOption>[] =
-  [
-    ...PIN_SIDE_OPTIONS,
-    {
-      description: 'Keep prompting every time you pin a column',
-      label: 'Always ask',
-      value: 'always-ask',
-    },
-  ];
+export const PIN_SIDE_PREFERENCE_OPTIONS: readonly PreferenceValue<PinSidePreferenceOption>[] =
+  [...PIN_SIDE_OPTIONS, { value: 'always-ask' }];
 
 export const PIN_CONFLICT_OPTIONS: readonly RadioOption<PinConflictResolution>[] =
   [
@@ -72,15 +60,8 @@ export const PIN_CONFLICT_OPTIONS: readonly RadioOption<PinConflictResolution>[]
     },
   ];
 
-export const PIN_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<PinConflictResolutionPreferenceOption>[] =
-  [
-    ...PIN_CONFLICT_OPTIONS,
-    {
-      description: 'Keep prompting every time there is a pin conflict',
-      label: 'Always ask',
-      value: 'always-ask',
-    },
-  ];
+export const PIN_CONFLICT_PREFERENCE_OPTIONS: readonly PreferenceValue<PinConflictResolutionPreferenceOption>[] =
+  [...PIN_CONFLICT_OPTIONS, { value: 'always-ask' }];
 
 export const UNPIN_CONFLICT_OPTIONS: readonly RadioOption<UnpinConflictResolution>[] =
   [
@@ -94,12 +75,5 @@ export const UNPIN_CONFLICT_OPTIONS: readonly RadioOption<UnpinConflictResolutio
     },
   ];
 
-export const UNPIN_CONFLICT_PREFERENCE_OPTIONS: readonly RadioOption<UnpinConflictResolutionPreferenceOption>[] =
-  [
-    ...UNPIN_CONFLICT_OPTIONS,
-    {
-      description: 'Keep prompting every time there is an unpin conflict',
-      label: 'Always ask',
-      value: 'always-ask',
-    },
-  ];
+export const UNPIN_CONFLICT_PREFERENCE_OPTIONS: readonly PreferenceValue<UnpinConflictResolutionPreferenceOption>[] =
+  [...UNPIN_CONFLICT_OPTIONS, { value: 'always-ask' }];

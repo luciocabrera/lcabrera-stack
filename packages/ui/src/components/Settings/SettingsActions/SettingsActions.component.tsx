@@ -1,4 +1,5 @@
 import { ActionButtons } from '#ui/components/ActionButtons';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { styles } from '../Settings.stylex';
 import {
@@ -8,6 +9,7 @@ import {
 import { useGetSettingsDraftChanges } from '../SettingsDraftContext/selectors';
 
 export const SettingsActions = () => {
+  const { common } = useTranslations();
   const { hasChanges } = useGetSettingsDraftChanges();
   const acceptSettingsDraft = useAcceptSettingsDraft();
   const cancelSettingsDraft = useCancelSettingsDraft();
@@ -17,11 +19,11 @@ export const SettingsActions = () => {
       actions={[
         {
           isDisabled: !hasChanges,
-          label: 'Accept',
+          label: common.accept,
           onClick: acceptSettingsDraft,
         },
         {
-          label: 'Cancel',
+          label: common.cancel,
           onClick: cancelSettingsDraft,
           variant: 'outline',
         },

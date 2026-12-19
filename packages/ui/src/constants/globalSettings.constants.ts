@@ -1,46 +1,20 @@
-import type { RadioOption } from '#ui/components/RadioOptionGroup';
 import type {
   GlobalNavigationCollapsedPreference,
   GlobalNavigationSizePreference,
 } from '#ui/types/globalSettings.types';
 
-export const NAVIGATION_SIZE_PREFERENCE_OPTIONS: readonly RadioOption<GlobalNavigationSizePreference>[] =
-  [
-    {
-      description: 'Smallest icons and tightest padding',
-      label: 'Compact',
-      value: 'compact',
-    },
-    {
-      description: 'Smaller icons and reduced padding',
-      label: 'Small',
-      value: 'small',
-    },
-    {
-      description: 'Default icon sizes and spacing',
-      label: 'Medium',
-      value: 'medium',
-    },
-    {
-      description: 'Larger icons and more padding',
-      label: 'Large',
-      value: 'large',
-    },
-  ];
+export const NAVIGATION_SIZE_PREFERENCE_OPTIONS: readonly {
+  readonly value: GlobalNavigationSizePreference;
+}[] = [
+  { value: 'compact' },
+  { value: 'small' },
+  { value: 'medium' },
+  { value: 'large' },
+];
 
-export const NAVIGATION_COLLAPSED_PREFERENCE_OPTIONS: readonly RadioOption<GlobalNavigationCollapsedPreference>[] =
-  [
-    {
-      description: 'Navigation bar starts expanded on page load',
-      label: 'Start Expanded',
-      value: 'expanded',
-    },
-    {
-      description: 'Navigation bar starts collapsed on page load',
-      label: 'Start Collapsed',
-      value: 'collapsed',
-    },
-  ];
+export const NAVIGATION_COLLAPSED_PREFERENCE_OPTIONS: readonly {
+  readonly value: GlobalNavigationCollapsedPreference;
+}[] = [{ value: 'expanded' }, { value: 'collapsed' }];
 
 export const PERSIST_COOKIE_ACTION = '/_action/persist-cookie';
 export const PERSIST_COLUMN_SIZING_FETCHER_KEY = 'persist-column-sizing';

@@ -1,13 +1,20 @@
+import type { Translations } from '#ui/contexts/TranslationsContext';
+
 import type { ChartSettingsValues } from '../ChartSettings.types';
 
-import {
-  CHART_TOGGLE_KEYS,
-  CHART_TOGGLE_LABELS,
-} from '../ChartSettings.constants';
+import { CHART_TOGGLE_KEYS } from '../ChartSettings.constants';
 
-export const toChartToggles = (settings: ChartSettingsValues) =>
+type ToChartTogglesArgs = {
+  readonly settings: ChartSettingsValues;
+  readonly translations: Translations['chartToggles'];
+};
+
+export const toChartToggles = ({
+  settings,
+  translations,
+}: ToChartTogglesArgs) =>
   CHART_TOGGLE_KEYS.filter((key) => settings[key] !== undefined).map((key) => ({
     isChecked: settings[key] === true,
     key,
-    label: CHART_TOGGLE_LABELS[key],
+    label: translations[key],
   }));

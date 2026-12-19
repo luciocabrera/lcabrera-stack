@@ -6,6 +6,8 @@ import {
   PIN_SIDE_PREFERENCE_OPTIONS,
   UNPIN_CONFLICT_PREFERENCE_OPTIONS,
 } from '#ui/constants/pinningPreferences.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { withOptionTranslations } from '#ui/utils/withOptionTranslations.util';
 
 import type { SettingsDraft } from '../Settings.types';
 
@@ -15,6 +17,8 @@ import { useGetSettingsDraft } from '../SettingsDraftContext/selectors';
 import { SettingsOptionSection } from '../SettingsOptionSection';
 
 export const PinningSettingsTab = () => {
+  const translations = useTranslations();
+  const { alwaysAskOptions, settingsPage } = translations;
   const draft = useGetSettingsDraft();
   const setSettingsDraftField = useSetSettingsDraftField();
 
@@ -43,38 +47,62 @@ export const PinningSettingsTab = () => {
   return (
     <div {...stylex.props(styles.tabSections)}>
       <SettingsOptionSection
-        description='Used when pinning a column. If set to Always ask, the pin side modal will be shown every time.'
+        description={settingsPage.pinSideHint}
         name='settings-pin-side-preference'
         onChange={handlePinSideChange}
-        options={PIN_SIDE_PREFERENCE_OPTIONS}
-        title='Pin Side Preference'
+        options={withOptionTranslations({
+          options: PIN_SIDE_PREFERENCE_OPTIONS,
+          translations: {
+            ...translations.pinSideOptions,
+            'always-ask': alwaysAskOptions.pinSide,
+          },
+        })}
+        title={settingsPage.pinSide}
         value={draft.pinSide}
       />
 
       <SettingsOptionSection
-        description='Used when dragging a column creates an order and pinning conflict.'
+        description={settingsPage.orderConflictHint}
         name='settings-order-conflict-preference'
         onChange={handleOrderConflictChange}
-        options={ORDER_CONFLICT_PREFERENCE_OPTIONS}
-        title='Order Conflict Preference'
+        options={withOptionTranslations({
+          options: ORDER_CONFLICT_PREFERENCE_OPTIONS,
+          translations: {
+            ...translations.orderConflictOptions,
+            'always-ask': alwaysAskOptions.order,
+          },
+        })}
+        title={settingsPage.orderConflict}
         value={draft.orderConflictResolution}
       />
 
       <SettingsOptionSection
-        description='Used when a pin action creates a contiguity conflict.'
+        description={settingsPage.pinConflictHint}
         name='settings-pin-conflict-preference'
         onChange={handlePinConflictChange}
-        options={PIN_CONFLICT_PREFERENCE_OPTIONS}
-        title='Pin Conflict Preference'
+        options={withOptionTranslations({
+          options: PIN_CONFLICT_PREFERENCE_OPTIONS,
+          translations: {
+            ...translations.pinConflictOptions,
+            'always-ask': alwaysAskOptions.pin,
+          },
+        })}
+        title={settingsPage.pinConflict}
         value={draft.pinConflictResolution}
       />
 
       <SettingsOptionSection
-        description='Used when unpinning a column would leave a gap in a pinned block.'
+        description={settingsPage.unpinConflictHint}
         name='settings-unpin-conflict-preference'
         onChange={handleUnpinConflictChange}
-        options={UNPIN_CONFLICT_PREFERENCE_OPTIONS}
-        title='Unpin Conflict Preference'
+        options={withOptionTranslations({
+          options: UNPIN_CONFLICT_PREFERENCE_OPTIONS,
+          translations: {
+            ...translations.unpinConflictOptions,
+            'always-ask': alwaysAskOptions.unpin,
+          },
+        })}
+        title={settingsPage.unpinConflict}
         value={draft.unpinConflictResolution}
       />
     </div>

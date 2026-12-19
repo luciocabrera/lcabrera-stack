@@ -2,11 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 
 import { RadioOptionGroup } from '#ui/components/RadioOptionGroup';
 import { useGetTableHasExplicitRowHeight } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import {
-  TABLE_DENSITY_LEVELS,
-  TABLE_DENSITY_SCALE,
-} from '#ui/components/Table/Table.constants';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { toDensityOptions } from '#ui/utils/toDensityOptions.util';
 
 import type {
   DensityChoice,
@@ -28,14 +25,10 @@ export const DensitySection = ({
 }: DensitySectionProps) => {
   const translations = useTranslations();
   const hasExplicitRowHeight = useGetTableHasExplicitRowHeight();
-  const levelOptions = TABLE_DENSITY_LEVELS.map((level) => ({
-    label: translations.densities[level],
-    value: level,
-    ...(describeHeight !== undefined &&
-      !hasExplicitRowHeight && {
-        description: describeHeight(TABLE_DENSITY_SCALE[level].rowHeight),
-      }),
-  }));
+  const levelOptions = toDensityOptions({
+    describeHeight: hasExplicitRowHeight ? undefined : describeHeight,
+    translations: translations.densities,
+  });
 
   const handleChange = (choice: DensityChoice) => {
     onChange(choice === DEFAULT_DENSITY_CHOICE ? undefined : choice);

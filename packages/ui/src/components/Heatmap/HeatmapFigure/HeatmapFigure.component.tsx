@@ -5,6 +5,7 @@ import type { HeatmapFigureProps } from '#ui/components/Heatmap/Heatmap.types';
 
 import { scaleByDensity } from '#ui/components/ChartSettings/utils/scaleByDensity.util';
 import { HEATMAP } from '#ui/components/Heatmap/Heatmap.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { heatmapLayout } from '../Heatmap.stylex';
 import { HeatmapAxisLabels } from '../HeatmapAxisLabels/HeatmapAxisLabels.component';
@@ -28,6 +29,7 @@ export const HeatmapFigure = ({
   settings,
   title,
 }: HeatmapFigureProps) => {
+  const { charts } = useTranslations();
   const cellSize = scaleByDensity({
     density: settings.density,
     size: compactCellSize,
@@ -43,6 +45,7 @@ export const HeatmapFigure = ({
     cells,
     cellSize,
     columns,
+    missingValue: charts.missingValue,
     rows,
     scale,
   });

@@ -15,6 +15,6 @@ export type BreadcrumbItem = {
 
 export type BreadcrumbsProps = {
   readonly items: readonly BreadcrumbItem[];
-  /** The accessible name of the `nav` landmark. Defaults to `'Breadcrumb'`. */
+  /** The accessible name of the `nav` landmark. Defaults to the provider's translation, `'Breadcrumb'` in English. */
   readonly label?: string;
 };

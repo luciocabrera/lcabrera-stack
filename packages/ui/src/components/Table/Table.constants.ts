@@ -17,6 +17,8 @@ import type {
   TableTotalsPlacement,
 } from './Table.types';
 
+import { toSettingsTabRoleLabels } from './utils/toSettingsTabRoleLabels.util';
+
 export const DEFAULT_MIN_COLUMN_WIDTH = 60;
 
 export const DEFAULT_MAX_COLUMN_WIDTH = 600;
@@ -111,15 +113,7 @@ export const TABLE_SETTINGS_TAB_ROLES: readonly TableSettingsTabRole[] = [
 export const TABLE_SETTINGS_TAB_ROLE_LABELS: Record<
   TableSettingsTabRole,
   string
-> = {
-  columns: 'Columns',
-  details: 'Details',
-  display: 'Display',
-  filters: 'Filters',
-  general: 'General',
-  grouping: 'Grouping',
-  sorting: 'Sorting',
-};
+> = toSettingsTabRoleLabels(DEFAULT_TRANSLATIONS.tableSettings);
 
 export const TABLE_SETTINGS_TAB_ROLE_BY_KEY: Readonly<
   Record<string, TableSettingsTabRole>
@@ -190,10 +184,8 @@ export const TABLE_GROUP_FOLDS: readonly TableGroupFold[] = [
   'collapsed',
 ];
 
-export const TABLE_GROUP_FOLD_LABELS: Record<TableGroupFold, string> = {
-  collapsed: 'Start collapsed',
-  expanded: 'Start expanded',
-};
+export const TABLE_GROUP_FOLD_LABELS: Record<TableGroupFold, string> =
+  DEFAULT_TRANSLATIONS.groupFolds;
 
 export const TABLE_TOTALS_PLACEMENT_PARAM = 'totals';
 

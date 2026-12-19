@@ -1,8 +1,10 @@
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import type { RootErrorBoundaryProps } from './RootErrorBoundary.types';
 
 export const RootErrorBoundary = ({ error }: RootErrorBoundaryProps) => {
-  const message = 'Oops!';
-  let details = 'An unexpected error occurred.';
+  const { errors } = useTranslations();
+  let details = errors.rootMessage;
   let stack: string | undefined;
 
   if (import.meta.env.DEV && error instanceof Error) {
@@ -12,7 +14,7 @@ export const RootErrorBoundary = ({ error }: RootErrorBoundaryProps) => {
 
   return (
     <main>
-      <h1>{message}</h1>
+      <h1>{errors.rootTitle}</h1>
       <p>{details}</p>
       {Boolean(stack) && (
         <pre>

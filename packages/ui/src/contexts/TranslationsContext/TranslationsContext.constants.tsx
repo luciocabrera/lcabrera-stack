@@ -23,6 +23,55 @@ export const DEFAULT_TRANSLATIONS = {
     min: 'Minimum',
     sum: 'Sum',
   },
+  alwaysAskOptions: {
+    order: {
+      description: 'Keep prompting every time column order breaks pinning',
+      label: 'Always ask',
+    },
+    pin: {
+      description: 'Keep prompting every time there is a pin conflict',
+      label: 'Always ask',
+    },
+    pinSide: {
+      description: 'Keep prompting every time you pin a column',
+      label: 'Always ask',
+    },
+    unpin: {
+      description: 'Keep prompting every time there is an unpin conflict',
+      label: 'Always ask',
+    },
+  },
+  chartAxisLabelSteps: {
+    1: 'Every label',
+    2: 'Every 2nd label',
+    5: 'Every 5th label',
+  },
+  chartChoices: {
+    axisLabelStep: 'Column labels',
+    density: 'Density',
+    points: 'Points',
+    tickCount: 'Axis ticks',
+  },
+  chartPoints: {
+    always: 'Every point',
+    auto: 'Automatic',
+    never: 'Linked points only',
+  },
+  charts: {
+    missingValue: 'No value',
+    series: 'Series',
+    settings: (chart: string) => `Settings for ${chart}`,
+    show: 'Show',
+    x: 'x',
+    y: 'y',
+  },
+  chartTickCounts: { 3: 'Few', 5: 'Standard', 8: 'Many' },
+  chartToggles: {
+    hasLegend: 'Legend',
+    hasMarkerLabels: 'Marker labels',
+    isConnected: 'Line between points',
+    isDataTableVisible: 'Data table',
+  },
   columnGroupingRefusals: {
     'already-a-key': 'This column is already one of the grouping keys.',
     'column-exhausted':
@@ -105,6 +154,12 @@ export const DEFAULT_TRANSLATIONS = {
     settingsTabs: 'Settings tabs',
     yes: 'Yes',
   },
+  copy: {
+    copied: 'Copied',
+    copiedTooltip: 'Copied!',
+    copy: 'Copy',
+    rawJson: 'Copy raw JSON',
+  },
   dataTypes: {
     boolean: 'boolean',
     currency: 'currency',
@@ -128,6 +183,18 @@ export const DEFAULT_TRANSLATIONS = {
     isEmpty: 'Is empty',
     isNotEmpty: 'Is not empty',
   },
+  errors: {
+    home: 'Home',
+    imageDescription:
+      'Two data blocks with a breaking link and a subtle warning badge indicating a fetch error.',
+    imageTitle: 'Data fetch error',
+    notification: 'Something went wrong.',
+    notificationTitle: 'Error occurred',
+    retry: 'Retry',
+    rootMessage: 'An unexpected error occurred.',
+    rootTitle: 'Oops!',
+    routeTitle: 'An error occurred',
+  },
   filters: {
     all: 'All',
     false: 'False',
@@ -150,6 +217,12 @@ export const DEFAULT_TRANSLATIONS = {
     submit: 'Accept',
     toggleSection: 'Toggle section',
   },
+  groupFoldDescriptions: {
+    collapsed:
+      'Every group opens closed, so a grouped table lands on its summary rows.',
+    expanded: 'Every group opens on load, showing the rows beneath it.',
+  },
+  groupFolds: { collapsed: 'Start collapsed', expanded: 'Start expanded' },
   grouping: {
     add: 'Add Aggregate',
     addKey: 'Add Group Key',
@@ -184,6 +257,7 @@ export const DEFAULT_TRANSLATIONS = {
     filteredAggregate: 'Filtered — this total covers the filtered rows only',
     functionPlaceholder: 'Select a function...',
     grandTotal: 'Grand total',
+    group: 'Group',
     keyLimit: (limit: number) =>
       `Grouping is limited to ${limit} keys. Remove one to add another.`,
     keys: ({
@@ -214,6 +288,11 @@ export const DEFAULT_TRANSLATIONS = {
     totals: 'Totals',
     totalsPlacement: 'Totals position',
   },
+  groupingModeDescriptions: {
+    flat: 'Group rows only. Each group shows its own measures and nothing else.',
+    rollup:
+      'Add a subtotal row per level and a grand total, so each group totals the rows beneath it.',
+  },
   groupingModes: {
     flat: 'Groups only',
     rollup: 'Groups with subtotals',
@@ -232,6 +311,36 @@ export const DEFAULT_TRANSLATIONS = {
     month: 'Month',
     quarter: 'Quarter',
     year: 'Year',
+  },
+  navigation: {
+    breadcrumb: 'Breadcrumb',
+    collapse: 'Collapse navigation',
+    darkMode: 'Dark Mode',
+    expand: 'Expand navigation',
+    label: 'Main navigation',
+    lightMode: 'Light Mode',
+    links: 'Main navigation links',
+    logOut: 'Log out',
+    title: 'Navigation',
+  },
+  navigationSizeOptions: {
+    compact: {
+      description: 'Smallest icons and tightest padding',
+      label: 'Compact',
+    },
+    large: { description: 'Larger icons and more padding', label: 'Large' },
+    medium: { description: 'Default icon sizes and spacing', label: 'Medium' },
+    small: { description: 'Smaller icons and reduced padding', label: 'Small' },
+  },
+  navigationStartOptions: {
+    collapsed: {
+      description: 'Navigation bar starts collapsed on page load',
+      label: 'Start Collapsed',
+    },
+    expanded: {
+      description: 'Navigation bar starts expanded on page load',
+      label: 'Start Expanded',
+    },
   },
   numberOperators: {
     between: 'Between',
@@ -351,6 +460,49 @@ export const DEFAULT_TRANSLATIONS = {
     showAll: 'Show all options',
     showSelected: 'Show only selected options',
     showUnselected: 'Show only unselected options',
+  },
+  settingsPage: {
+    densityHint:
+      'How tall each part of a table is. A table that sets its own density, or one you changed in its settings, keeps that one.',
+    description: 'Preferences in this page are global and apply to all tables.',
+    groupFold: 'Default Group Fold',
+    groupFoldHint:
+      'Which way a group sits before anyone has opened or closed it.',
+    groupingMode: 'Totals Mode',
+    groupingModeHint:
+      'Used when a table is grouped for the first time. A table already carrying a mode in its link keeps that one.',
+    groupingTab: 'Grouping',
+    headerSameAsRowsHint:
+      'The column header row takes the same height as the rows.',
+    navigationSize: 'Navbar Size',
+    navigationSizeHint:
+      'Controls the global navigation width and density across the app.',
+    navigationStart: 'Collapsed/Expanded',
+    navigationStartHint:
+      'Determines the initial state of the navigation bar when the page loads.',
+    navigationTab: 'Navigation',
+    orderConflict: 'Order Conflict Preference',
+    orderConflictHint:
+      'Used when dragging a column creates an order and pinning conflict.',
+    pinConflict: 'Pin Conflict Preference',
+    pinConflictHint: 'Used when a pin action creates a contiguity conflict.',
+    pinningTab: 'Pinning',
+    pinSide: 'Pin Side Preference',
+    pinSideHint:
+      'Used when pinning a column. If set to Always ask, the pin side modal will be shown every time.',
+    tableDisplayTab: 'Table Display',
+    tablePanelTab: 'Table Panel',
+    tabOrder: 'Settings Tabs Order',
+    tabOrderHint:
+      'The order every table settings panel opens its tabs in. It is set here and applies to every table.',
+    title: 'Global Settings',
+    titleSameAsRowsHint: 'The title bar follows the row density.',
+    totalsPlacement: 'Totals Position',
+    totalsPlacementHint:
+      'Where a subtotal row sits relative to the rows it totals. Only applies with subtotals switched on.',
+    unpinConflict: 'Unpin Conflict Preference',
+    unpinConflictHint:
+      'Used when unpinning a column would leave a gap in a pinned block.',
   },
   sidePanel: {
     close: 'Close drawer',
@@ -499,6 +651,10 @@ export const DEFAULT_TRANSLATIONS = {
     notContains: 'Does not contain',
     notEquals: 'Does not equal',
     startsWith: 'Starts with',
+  },
+  totalsPlacementDescriptions: {
+    first: 'A subtotal heads the rows it totals.',
+    last: 'A subtotal closes the rows it totals.',
   },
   totalsPlacements: {
     first: 'Above their rows',

@@ -6,6 +6,7 @@ import {
   useGetGlobalNavigationCollapsedPreference,
   useGetGlobalNavigationSizePreference,
 } from '#ui/contexts/GlobalSettingsContext/selectors';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { NAV_DENSITY } from '../AppNavigation.constants';
 import { styles } from '../AppNavigation.stylex';
@@ -13,6 +14,7 @@ import { NavigationHeaderActions } from '../NavigationHeaderActions';
 import { getBrandIconSizeStyle, getHeaderDensityStyle } from '../utils';
 
 export const NavigationHeader = () => {
+  const { navigation } = useTranslations();
   const navigationCollapsedPreference =
     useGetGlobalNavigationCollapsedPreference();
   const navigationSizePreference = useGetGlobalNavigationSizePreference();
@@ -59,7 +61,7 @@ export const NavigationHeader = () => {
               isCollapsed && styles.brandTextHidden,
             )}
           >
-            Navigation
+            {navigation.title}
           </span>
         </div>
         {isExpanded && headerActions}

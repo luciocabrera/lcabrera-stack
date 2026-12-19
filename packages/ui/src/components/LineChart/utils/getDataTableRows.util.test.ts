@@ -14,6 +14,7 @@ describe('getDataTableRows', () => {
     expect(
       getDataTableRows({
         formatters,
+        missingValue: 'Sin valor',
         series: [
           {
             id: 'a',
@@ -35,9 +36,9 @@ describe('getDataTableRows', () => {
       }),
     ).toEqual([
       { key: 'a-0', series: 'A', to: undefined, x: 'x0', y: '1%' },
-      { key: 'a-1', series: 'A', to: '/a/1', x: 'x1', y: 'No value' },
-      { key: 'b-0', series: 'B', to: undefined, x: 'x0', y: 'No value' },
-      { key: 'b-1', series: 'B', to: undefined, x: 'No value', y: '2%' },
+      { key: 'a-1', series: 'A', to: '/a/1', x: 'x1', y: 'Sin valor' },
+      { key: 'b-0', series: 'B', to: undefined, x: 'x0', y: 'Sin valor' },
+      { key: 'b-1', series: 'B', to: undefined, x: 'Sin valor', y: '2%' },
     ]);
   });
 });

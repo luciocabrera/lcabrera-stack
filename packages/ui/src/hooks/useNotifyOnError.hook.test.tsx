@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { ReactNode } from 'react';
+
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
@@ -8,6 +10,8 @@ const notifyMock = vi.hoisted(() => vi.fn());
 vi.mock('#ui/contexts/NotificationContext/actions', () => ({
   useNotifyAction: () => notifyMock,
 }));
+
+import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 
 import { useNotifyOnError } from './useNotifyOnError.hook';
 
@@ -70,5 +74,25 @@ describe('useNotifyOnError', () => {
     rerender({ error: new Error('late') });
 
     expect(notifyMock).toHaveBeenCalledOnce();
+  });
+
+  it('writes the active translations and does not repeat itself when they change', () => {
+    const error = new Error('stable');
+    const language = { current: { notification: 'Algo salió mal.' } };
+    const wrapper = ({ children }: { readonly children: ReactNode }) => (
+      <TranslationsProvider translations={{ errors: language.current }}>
+        {children}
+      </TranslationsProvider>
+    );
+
+    const { rerender } = renderHook(() => useNotifyOnError(error), { wrapper });
+
+    language.current = { notification: 'Er ging iets mis.' };
+    rerender();
+
+    expect(notifyMock).toHaveBeenCalledOnce();
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Algo salió mal.' }),
+    );
   });
 });

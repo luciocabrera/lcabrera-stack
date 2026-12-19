@@ -3,6 +3,7 @@ import {
   useGetGlobalNavigationCollapsedPreference,
   useGetGlobalNavigationSizePreference,
 } from '#ui/contexts/GlobalSettingsContext/selectors';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { NAV_DENSITY } from './AppNavigation.constants';
 import { NavigationBody } from './NavigationBody/NavigationBody.component';
@@ -10,6 +11,7 @@ import { NavigationFooter } from './NavigationFooter/NavigationFooter.component'
 import { NavigationHeader } from './NavigationHeader/NavigationHeader.component';
 
 export const AppNavigation = () => {
+  const { navigation } = useTranslations();
   const navigationCollapsedPreference =
     useGetGlobalNavigationCollapsedPreference();
   const navigationSizePreference = useGetGlobalNavigationSizePreference();
@@ -19,7 +21,7 @@ export const AppNavigation = () => {
 
   return (
     <SidePanel
-      aria-label='Main navigation'
+      aria-label={navigation.label}
       isOpen
       isPinned
       position='left'
