@@ -7,6 +7,8 @@ export const styles = stylex.create({
   container: {
     display: 'inline-flex',
     position: 'relative',
+    height: 'fit-content',
+    width: 'fit-content',
   },
   iconContainer: {
     inset: 0,
