@@ -7,9 +7,30 @@ import { DEFAULT_TRANSLATIONS } from './TranslationsContext.constants';
 
 const { grouping, select, table, tableSettings } = DEFAULT_TRANSLATIONS;
 
+type GetBlankTextsArgs = {
+  readonly path?: string;
+  readonly value: unknown;
+};
+
+const getBlankTexts = ({
+  path = '',
+  value,
+}: GetBlankTextsArgs): readonly string[] => {
+  if (typeof value === 'string') return value.trim() === '' ? [path] : [];
+  if (typeof value !== 'object' || value === null) return [];
+
+  return Object.entries(value).flatMap(([key, child]) =>
+    getBlankTexts({ path: `${path}/${key}`, value: child }),
+  );
+};
+
 afterEach(cleanup);
 
 describe('DEFAULT_TRANSLATIONS', () => {
+  it('leaves no text blank', () => {
+    expect(getBlankTexts({ value: DEFAULT_TRANSLATIONS })).toEqual([]);
+  });
+
   it('names the record in the row actions', () => {
     expect([
       table.view('Order'),
