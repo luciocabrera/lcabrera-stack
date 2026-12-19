@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { createRoutesStub, useRouteLoaderData } from 'react-router';
+import {
+  createRoutesStub,
+  useFetchers,
+  useRouteLoaderData,
+} from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { AppProviders } from '#ui/components/AppProviders';
@@ -29,9 +33,18 @@ const LanguagePicker = () => {
   );
 };
 
+const PendingSaves = () => (
+  <output>
+    {useFetchers()
+      .map(({ key }) => key)
+      .join(',')}
+  </output>
+);
+
 const Root = () => (
   <AppProviders appId='my-app'>
     <LanguagePicker />
+    <PendingSaves />
   </AppProviders>
 );
 
@@ -93,5 +106,13 @@ describe('useLanguage', () => {
 
     expect(await screen.findByText('app nl, page nl')).toBeDefined();
     expect(jar.cookie).toContain('my-app-language=nl');
+  });
+
+  it('saves through one named fetcher, so every picker shares the same save', async () => {
+    renderApp();
+
+    fireEvent.click(await screen.findByRole('button'));
+
+    expect(await screen.findByText('persist-language')).toBeDefined();
   });
 });

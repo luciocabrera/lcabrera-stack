@@ -76,6 +76,21 @@ describe('CopyButton', () => {
     expect(screen.getByRole('button', { name: 'Copiado' })).toBeDefined();
   });
 
+  it('names the action in the tooltip before copying', async () => {
+    HTMLElement.prototype.showPopover = vi.fn();
+    HTMLElement.prototype.hidePopover = vi.fn();
+    render(<CopyButton value='1' />);
+
+    const button = screen.getByRole('button', { name: 'Copy' });
+    fireEvent.mouseEnter(button.parentElement ?? button);
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByText('Copy')).toBeDefined();
+    expect(screen.queryByText('Copied!')).toBeNull();
+  });
+
   it('confirms in the tooltip and is named Copy by default', async () => {
     render(<CopyButton value='1' />);
 

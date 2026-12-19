@@ -14,7 +14,7 @@ import { ThemeProvider } from '#ui/contexts/ThemeContext';
 import { darkTheme } from '#ui/design-system/themes/dark.stylex';
 
 import { AppBackground } from './AppBackground.component';
-import { brandColors, brandTypography } from './AppBackground.fixtures';
+import { brandColors, brandTypography } from './AppBackground.fixtures.stylex';
 
 vi.unmock('#ui/hooks/useTheme.hook');
 

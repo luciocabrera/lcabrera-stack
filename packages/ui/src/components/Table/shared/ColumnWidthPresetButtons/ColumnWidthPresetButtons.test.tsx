@@ -61,11 +61,14 @@ describe('ColumnWidthPresetButtons', () => {
     'marks only the $preset button when it is selected',
     ({ index, preset }) => {
       const idle = getButtonClassNames();
+      const [idleClassName] = idle;
       const selected = getButtonClassNames(preset);
 
-      expect(
-        selected.map((className, position) => className !== idle[position]),
-      ).toEqual([0, 1, 2].map((position) => position === index));
+      expect(new Set(idle).size).toBe(1);
+
+      expect(selected.map((className) => className !== idleClassName)).toEqual(
+        [0, 1, 2].map((position) => position === index),
+      );
     },
   );
 });

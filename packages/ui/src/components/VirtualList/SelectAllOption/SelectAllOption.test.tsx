@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { styles } from '../VirtualList.stylex';
 import { SelectAllOption } from './SelectAllOption.component';
 
 afterEach(() => {
@@ -79,8 +81,8 @@ describe('SelectAllOption', () => {
       />,
     );
     const option = container.querySelector('label');
-    const idleClassName = option?.className;
 
+    expect(option?.className).toBe(stylex.props(styles.option).className);
     expect(option?.querySelector(':scope > div')).toBeNull();
 
     rerender(
@@ -92,6 +94,8 @@ describe('SelectAllOption', () => {
     );
 
     expect(option?.querySelector(':scope > div')).not.toBeNull();
-    expect(option?.className).not.toBe(idleClassName);
+    expect(option?.className).toBe(
+      stylex.props(styles.option, styles.optionDisabled).className,
+    );
   });
 });
