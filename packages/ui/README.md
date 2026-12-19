@@ -506,8 +506,9 @@ Within one operator list (`textOperators`, `numberOperators`, `dateOperators`,
 each together with `emptyOperators`), give every operator a different text.
 
 Column labels, titles and field labels are yours already, as are the messages
-your server sends. Dates and numbers do not follow `translations`: set
-`format.locale` on a column, which is `en-US` when you leave it out. The page title in the Settings route's `meta` is English
+your server sends. Dates and numbers do not follow `translations`: a column
+sets its own in `format`, such as `format: { date: { locale: 'es' } }`, and is
+`en-US` otherwise. The page title in the Settings route's `meta` is English
 too, so export your own `meta` there.
 
 React Router renders the root `ErrorBoundary` in place of your root component, so
