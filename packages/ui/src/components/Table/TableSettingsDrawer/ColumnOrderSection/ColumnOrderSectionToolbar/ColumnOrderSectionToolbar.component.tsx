@@ -49,20 +49,17 @@ export const ColumnOrderSectionToolbar = ({
     {
       icon: ColumnsOrderIcon,
       isDisabled: !hasSorting,
-      key: 'order-by-sorting',
       label: labels.tableSettings.columnOrderBySorting,
       onClick: orderBySorting,
     },
     {
       icon: EraserIcon,
       isDisabled: !hasClearableState,
-      key: 'clear',
       label: labels.tableSettings.columnOrderClear,
       onClick: clearColumnOrderSection,
     },
     {
       icon: RefreshIcon,
-      key: 'reset',
       label: labels.tableSettings.columnOrderReset,
       onClick: resetColumnOrderAndVisibility,
     },

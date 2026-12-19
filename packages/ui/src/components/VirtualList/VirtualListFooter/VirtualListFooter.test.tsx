@@ -101,4 +101,24 @@ describe('VirtualListFooter', () => {
 
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
+
+  it('leaves out a total that is not a finite number', () => {
+    render(
+      <ProviderShell dataState={{ ...loadedDataState, totalCount: Infinity }}>
+        <VirtualListFooter />
+      </ProviderShell>,
+    );
+
+    expect(screen.getByText('Loaded: 3')).toBeTruthy();
+  });
+
+  it('says that the options are loading again', () => {
+    render(
+      <ProviderShell dataState={{ ...loadedDataState, isLoading: true }}>
+        <VirtualListFooter />
+      </ProviderShell>,
+    );
+
+    expect(screen.getByText('Loaded: 3 — Loading...')).toBeTruthy();
+  });
 });

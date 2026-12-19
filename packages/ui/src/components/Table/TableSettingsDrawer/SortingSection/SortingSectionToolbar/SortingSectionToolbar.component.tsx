@@ -28,20 +28,17 @@ export const SortingSectionToolbar = ({
   const buttons: readonly SectionToolbarButton[] = [
     {
       icon: ListOrderedIcon,
-      key: 'order-by-column-order',
       label: labels.tableSettings.sortByColumnOrder,
       onClick: sortByColumnOrder,
     },
     {
       icon: EraserIcon,
       isDisabled: !hasSorting,
-      key: 'clear',
       label: labels.tableSettings.sortingClear,
       onClick: clearSorting,
     },
     {
       icon: RefreshIcon,
-      key: 'reset',
       label: labels.tableSettings.sortingReset,
       onClick: resetSorting,
     },

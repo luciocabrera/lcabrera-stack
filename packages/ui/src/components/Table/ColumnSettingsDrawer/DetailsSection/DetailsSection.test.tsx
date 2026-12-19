@@ -50,6 +50,9 @@ describe('DetailsSection', () => {
     expect(screen.getByText('120px').textContent).toBe('120px');
     expect(screen.getByText('Max Width').textContent).toBe('Max Width');
     expect(screen.getByText('400px').textContent).toBe('400px');
+    expect(screen.getByText('revenue').className).not.toBe(
+      screen.getByText('Revenue').className,
+    );
   });
 
   it('renders fallbacks for optional fields', () => {

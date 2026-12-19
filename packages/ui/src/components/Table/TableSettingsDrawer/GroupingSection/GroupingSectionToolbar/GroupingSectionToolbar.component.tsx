@@ -66,13 +66,11 @@ export const GroupingSectionToolbar = ({
     {
       icon: EraserIcon,
       isDisabled: scoped.isEmpty,
-      key: 'clear',
       label: scoped.clearLabel,
       onClick: scoped.clear,
     },
     {
       icon: RefreshIcon,
-      key: 'reset',
       label: scoped.resetLabel,
       onClick: scoped.reset,
     },

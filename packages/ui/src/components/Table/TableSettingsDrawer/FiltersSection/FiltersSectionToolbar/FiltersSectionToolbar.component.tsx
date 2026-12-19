@@ -54,27 +54,23 @@ export const FiltersSectionToolbar = ({
     {
       icon: EraserIcon,
       isDisabled: !hasFilters,
-      key: 'clear',
       label: labels.tableSettings.filtersClear,
       onClick: handleClear,
     },
     {
       icon: RefreshIcon,
-      key: 'reset',
       label: labels.tableSettings.filtersReset,
       onClick: resetFilters,
     },
     {
       icon: ExpandAllIcon,
       isDisabled: isExpandAllDisabled,
-      key: 'expand-all',
       label: labels.tableSettings.filtersExpandAll,
       onClick: handleExpandAll,
     },
     {
       icon: CollapseAllIcon,
       isDisabled: !hasExpandedFilters,
-      key: 'collapse-all',
       label: labels.tableSettings.filtersCollapseAll,
       onClick: handleCollapseAll,
     },

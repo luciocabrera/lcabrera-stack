@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vite-plus/test';
+
+import { DEFAULT_LABELS } from '#ui/contexts/LabelsContext';
+
+import { buildTechnicalRows } from './buildTechnicalRows.util';
+
+const formatInteger = String;
+
+describe('buildTechnicalRows', () => {
+  it('gives every row its own key', () => {
+    expect(
+      buildTechnicalRows({
+        density: 'Compact',
+        enablePrefetch: true,
+        formatInteger,
+        initialPageSize: 50,
+        isBordered: false,
+        isStriped: true,
+        labels: DEFAULT_LABELS,
+        loadMorePageSize: 25,
+        overscan: 5,
+        persistenceKey: 'orders',
+        rowHeight: 32,
+        threshold: 10,
+      }).map(({ key, value }) => [key, value]),
+    ).toEqual([
+      ['density', 'Compact'],
+      ['is-bordered', 'No'],
+      ['is-striped', 'Yes'],
+      ['enable-prefetch', 'Yes'],
+      ['initial-page-size', '50'],
+      ['load-more-page-size', '25'],
+      ['row-height', '32'],
+      ['overscan', '5'],
+      ['threshold', '10'],
+      ['persistence-key', 'orders'],
+    ]);
+  });
+});

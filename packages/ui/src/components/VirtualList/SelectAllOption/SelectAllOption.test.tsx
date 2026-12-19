@@ -69,4 +69,29 @@ describe('SelectAllOption', () => {
     const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
     expect(checkbox.disabled).toBe(true);
   });
+
+  it('covers the option with a placeholder only while loading', () => {
+    const { container, rerender } = render(
+      <SelectAllOption
+        isAllSelected={false}
+        isLoading={false}
+        onSelectAll={() => void 0}
+      />,
+    );
+    const option = container.querySelector('label');
+    const idleClassName = option?.className;
+
+    expect(option?.querySelector(':scope > div')).toBeNull();
+
+    rerender(
+      <SelectAllOption
+        isAllSelected={false}
+        isLoading
+        onSelectAll={() => void 0}
+      />,
+    );
+
+    expect(option?.querySelector(':scope > div')).not.toBeNull();
+    expect(option?.className).not.toBe(idleClassName);
+  });
 });

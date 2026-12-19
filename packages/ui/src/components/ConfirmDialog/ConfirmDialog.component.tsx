@@ -21,13 +21,11 @@ export const ConfirmDialog = ({
         <ActionButtons
           actions={[
             {
-              key: 'confirm',
               label: confirmLabel ?? labels.common.confirm,
               onClick: onConfirm,
               variant: 'error',
             },
             {
-              key: 'cancel',
               label: cancelLabel ?? labels.common.cancel,
               onClick: onCancel,
               variant: 'outline',

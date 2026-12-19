@@ -25,7 +25,7 @@ export const SectionToolbar = ({
           icon={<Icon size={iconSize} />}
           isBusy={isBusy}
           isDisabled={button.isDisabled}
-          key={button.key}
+          key={button.label}
           onClick={button.onClick}
           size={buttonSize}
           tooltipContent={isToolbar ? button.label : undefined}
