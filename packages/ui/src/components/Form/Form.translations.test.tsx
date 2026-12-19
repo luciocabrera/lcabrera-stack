@@ -3,10 +3,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { createRoutesStub } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
-import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
 
 import type { FieldNode } from './Form.types';
 
@@ -38,16 +37,7 @@ const BilingualForm = () => {
   );
 };
 
-const dialogMocksRef = { current: { restore: () => {} } };
-
-beforeEach(() => {
-  dialogMocksRef.current = mockDialogElement(false);
-});
-
-afterEach(() => {
-  dialogMocksRef.current.restore();
-  cleanup();
-});
+afterEach(cleanup);
 
 describe('Form translations', () => {
   it('follows a language change and keeps what was typed', () => {

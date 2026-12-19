@@ -40,6 +40,12 @@ const unsupportedCapability: TableColumnGroupingCapability = {
   typeName: 'jsonb',
 };
 
+const EVERY_NUMERIC_AGGREGATE = [
+  { columnKey: 'total_amount', fn: 'avg' },
+  { columnKey: 'total_amount', fn: 'count' },
+  { columnKey: 'total_amount', fn: 'sum' },
+] as const;
+
 describe('resolveAddableAggregates', () => {
   it('offers every legal function while the column carries none', () => {
     expect(
@@ -102,11 +108,7 @@ describe('resolveAddableAggregates', () => {
   it('reports exhaustion once every legal function is applied', () => {
     expect(
       resolveAddableAggregates({
-        applied: [
-          { columnKey: 'total_amount', fn: 'avg' },
-          { columnKey: 'total_amount', fn: 'count' },
-          { columnKey: 'total_amount', fn: 'sum' },
-        ],
+        applied: EVERY_NUMERIC_AGGREGATE,
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
@@ -210,9 +212,7 @@ describe('resolveAddableAggregates', () => {
       resolveAddableAggregates({
         applied: [
           { columnKey: 'shipped_city', fn: 'countDistinct' },
-          { columnKey: 'total_amount', fn: 'avg' },
-          { columnKey: 'total_amount', fn: 'count' },
-          { columnKey: 'total_amount', fn: 'sum' },
+          ...EVERY_NUMERIC_AGGREGATE,
         ],
         capability: numericCapability,
         columnKey: 'total_amount',

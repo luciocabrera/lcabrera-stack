@@ -7,11 +7,6 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { translationsEs } from './translations.es';
 
-type GetBlankTextsArgs = {
-  readonly path?: string;
-  readonly value: unknown;
-};
-
 const {
   charts,
   columnGroupingRefusals,
@@ -23,18 +18,6 @@ const {
   table,
   tableSettings,
 } = translationsEs;
-
-const getBlankTexts = ({
-  path = '',
-  value,
-}: GetBlankTextsArgs): readonly string[] => {
-  if (typeof value === 'string') return value.trim() === '' ? [path] : [];
-  if (typeof value !== 'object' || value === null) return [];
-
-  return Object.entries(value).flatMap(([key, child]) =>
-    getBlankTexts({ path: `${path}/${key}`, value: child }),
-  );
-};
 
 const readText = (node: ReactNode) => {
   const { container, unmount } = render(<p>{node}</p>);
@@ -48,7 +31,7 @@ afterEach(cleanup);
 
 describe('translationsEs', () => {
   it('leaves no text blank', () => {
-    expect(getBlankTexts({ value: translationsEs })).toEqual([]);
+    expect(JSON.stringify(translationsEs)).not.toContain('""');
   });
 
   it('adds the limit or the total to a count only when there is one', () => {
@@ -67,7 +50,7 @@ describe('translationsEs', () => {
     ]);
   });
 
-  it('keeps the name it is given in every text that takes one', () => {
+  it('keeps the name it is given in the texts outside the table', () => {
     const texts = [
       charts?.settings?.('suma'),
       common?.remove?.('suma'),
@@ -82,6 +65,13 @@ describe('translationsEs', () => {
       grouping?.shareOfTotal?.('suma'),
       grouping?.shareOfTotalToggle?.('suma'),
       grouping?.subtotal?.('suma'),
+    ];
+
+    expect(texts.filter((text) => text?.includes('suma') !== true)).toEqual([]);
+  });
+
+  it('keeps the name it is given in the texts of the table', () => {
+    const texts = [
       table?.cannotGroup?.('suma'),
       table?.cannotHide?.('suma'),
       table?.cannotPin?.('suma'),

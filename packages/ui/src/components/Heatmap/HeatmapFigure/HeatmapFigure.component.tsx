@@ -1,5 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import { useId } from 'react';
 
 import type { HeatmapFigureProps } from '#ui/components/Heatmap/Heatmap.types';
 
@@ -14,6 +13,7 @@ import { HeatmapGrid } from '../HeatmapGrid/HeatmapGrid.component';
 import { HeatmapLegend } from '../HeatmapLegend/HeatmapLegend.component';
 import { HeatmapPlot } from '../HeatmapPlot/HeatmapPlot.component';
 import { heatmapPlotStyles } from '../HeatmapPlot/HeatmapPlot.stylex';
+import { useHeatmapIds } from '../hooks/useHeatmapIds.hook';
 import { getHeatmapGeometry } from '../utils/getHeatmapGeometry.util';
 import { getUsedPatterns } from '../utils/getUsedPatterns.util';
 
@@ -34,13 +34,7 @@ export const HeatmapFigure = ({
     density: settings.density,
     size: compactCellSize,
   });
-  const dotsId = useId();
-  const hatchId = useId();
-  const titleId = useId();
-  const generatedDescriptionId = useId();
-  const descriptionId =
-    description === undefined ? undefined : generatedDescriptionId;
-  const patternIds = { dots: dotsId, hatch: hatchId };
+  const { descriptionId, patternIds, titleId } = useHeatmapIds({ description });
   const geometry = getHeatmapGeometry({
     cells,
     cellSize,
