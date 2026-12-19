@@ -50,7 +50,7 @@ const localStyles = stylex.create({
     borderWidth: '1px',
     outline: {
       default: 'none',
-      ':focus-visible': `2px solid ${colors.brandPrimary}`,
+      ':focus-visible': `2px solid ${colors.brandPrimaryCardText}`,
     },
     appearance: 'none',
     backgroundColor: colors.surfacePrimary,

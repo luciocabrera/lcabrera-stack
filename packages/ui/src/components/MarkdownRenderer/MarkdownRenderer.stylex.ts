@@ -43,7 +43,7 @@ export const styles = stylex.create({
     fontWeight: typography.fontWeightSemibold,
   },
   link: {
-    color: colors.brandPrimary,
+    color: colors.brandPrimaryCardText,
   },
   list: {
     marginBlock: spacing.sm,

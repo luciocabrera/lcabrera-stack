@@ -15,12 +15,12 @@ const localStyles = stylex.create({
     // disappears while the focus ring goes on working.
     borderColor: {
       default: colors.borderPrimary,
-      ':focus-visible': colors.brandPrimary,
+      ':focus-visible': colors.brandPrimaryCardText,
     },
     gap: spacing.sm,
     outline: {
       default: 'none',
-      ':focus-visible': `2px solid ${colors.brandPrimary}`,
+      ':focus-visible': `2px solid ${colors.brandPrimaryCardText}`,
     },
     paddingBlock: spacing.xxs,
     paddingInline: spacing.md,
@@ -46,7 +46,7 @@ const localStyles = stylex.create({
     cursor: 'default',
   },
   itemDragOver: {
-    borderColor: colors.brandPrimary,
+    borderColor: colors.brandPrimaryCardText,
     borderStyle: 'dashed',
   },
   dragHandle: {

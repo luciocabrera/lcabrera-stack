@@ -11,6 +11,7 @@ import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.uti
 
 import { linkItemStyles } from './NavLink.stylex';
 import { getInlineClassName } from './utils';
+import { getClassName } from './utils/getClassName.util';
 
 const SOURCES = import.meta.glob<string>('./NavLink.stylex.ts', {
   eager: true,
@@ -164,4 +165,29 @@ describe('the inline NavLink colour tokens', () => {
       ).toBeLessThan(3);
     }
   });
+});
+
+describe('the active NavLink colour tokens', () => {
+  it.each(THEMES)(
+    'keeps the text at 4.5:1 on its fill in the %s theme',
+    (theme) => {
+      const className = getClassName({
+        isActive: true,
+        orientation: 'vertical',
+        size: 'sm',
+        styles: linkItemStyles,
+        variant: 'outline',
+      });
+      const readActive = (property: string) =>
+        readStylexDeclaration({ className, property, rules }) ?? '';
+
+      expect(
+        getThemeTokenContrast({
+          background: readActive('background-color'),
+          foreground: readActive('color'),
+          theme,
+        }),
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

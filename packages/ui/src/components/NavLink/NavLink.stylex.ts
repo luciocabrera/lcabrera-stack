@@ -26,8 +26,8 @@ const styles = stylex.create({
     width: '100%',
   },
   itemActive: {
-    backgroundColor: colors.brandPrimary,
-    color: colors.brandSecondaryText,
+    backgroundColor: colors.brandPrimaryBackground,
+    color: colors.brandPrimaryCardText,
     fontWeight: 600,
   },
   itemIconOnly: {
