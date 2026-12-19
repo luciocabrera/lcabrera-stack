@@ -73,6 +73,9 @@ export const styles = stylex.create({
     justifyContent: 'center',
     width: '100%',
   },
+  footerForm: {
+    display: 'grid',
+  },
   header: {
     padding: spacing.md,
     gap: spacing.md,
