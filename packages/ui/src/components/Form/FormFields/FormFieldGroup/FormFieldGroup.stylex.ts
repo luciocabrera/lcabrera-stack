@@ -39,6 +39,7 @@ export const styles = stylex.create({
     backgroundColor: colors.surfacePrimary,
     display: 'flex',
     flexDirection: 'column',
+    flexShrink: 0,
   },
   header: {
     padding: `${spacing.sm} ${spacing.md}`,
