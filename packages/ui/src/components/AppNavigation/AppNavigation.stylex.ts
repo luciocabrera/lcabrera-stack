@@ -107,4 +107,10 @@ export const styles = stylex.create({
     display: 'flex',
     justifyContent: 'space-between',
   },
+  sidebar: {
+    display: {
+      default: 'contents',
+      '@media (max-width: 767px)': 'none',
+    },
+  },
 });
