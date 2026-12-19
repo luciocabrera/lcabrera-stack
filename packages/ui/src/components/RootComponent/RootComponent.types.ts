@@ -7,6 +7,8 @@ export type RootComponentProps = {
   readonly defaultTheme?: ThemeMode;
   readonly getNavigationItems: GetNavigationItems;
   readonly isAuthEnabled?: boolean;
+  /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */
+  readonly isThemeFixed?: boolean;
   readonly logoutRoute?: string;
   readonly themeOverrides?: ThemeOverrides;
   /** The texts for the reader's language. Anything left out stays in English. */

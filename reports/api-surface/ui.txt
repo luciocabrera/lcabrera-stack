@@ -6,7 +6,7 @@
 AppBackground [const] ({ children, shouldFillViewport, }: AppBackgroundProps) => JSX.Element
 AppBackgroundProps [type] { readonly children?: ReactNode; /** As tall as the screen by default, and it cuts off what does not fit. `false` takes the height of the parent. */ readonly shouldFillViewport?: boolean; }
 AppDocument [const] ({ children, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
-AppProviders [const] ({ appId, children, defaultTheme, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
+AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
@@ -58,8 +58,8 @@ NavLinkVariant [type] NonNullable<NavLinkProps['variant']>
 PageHeader [const] ({ actions, breadcrumbLabel, breadcrumbs, description, title, }: PageHeaderProps) => JSX.Element
 PageHeaderProps [type] { readonly actions?: ReactNode; /** The accessible name of the breadcrumb `nav`. Defaults to `Breadcrumbs`' own `'Breadcrumb'`. */ readonly breadcrumbLabel?: string; /** Defaults to the matched routes' `handle.breadcrumb` entries, which needs a data router. */ readonly breadcrumbs?: readonly BreadcrumbItem[]; readonly description?: ReactNode; readonly title: string; }
 Pagination [type] { /** The anchor a keyset data source resumes from. */ readonly lastRow?: TData; readonly limit: number; readonly skip: number; }
-RootComponent [const] ({ appId, defaultTheme, getNavigationItems, isAuthEnabled, logoutRoute, themeOverrides, translations, }: RootComponentProps) => JSX.Element
-RootComponentProps [type] { readonly appId?: string; readonly defaultTheme?: ThemeMode; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; readonly logoutRoute?: string; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
+RootComponent [const] ({ appId, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, logoutRoute, themeOverrides, translations, }: RootComponentProps) => JSX.Element
+RootComponentProps [type] { readonly appId?: string; readonly defaultTheme?: ThemeMode; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; readonly logoutRoute?: string; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
 RouteErrorBoundary [const] ({ defaultMessage, error, icon, title, }: RouteErrorBoundaryProps) => JSX.Element
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
@@ -559,7 +559,7 @@ useGetNotifications [const] () => readonly AppNotification[]
 
 ## ./contexts/ThemeContext
 ThemeContext [const] Context<ThemeContextValue | undefined>
-ThemeProvider [const] ({ appId, children, defaultTheme, initialTheme, themeOverrides, }: ThemeProviderProps) => JSX.Element
+ThemeProvider [const] ({ appId, children, defaultTheme, initialTheme, isThemeFixed, themeOverrides, }: ThemeProviderProps) => JSX.Element
 
 ## ./design-system/constants
 ICON_SIZE_LG [const] 20

@@ -396,6 +396,9 @@ export const Root = () => (
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
 when you leave it out. The theme a reader picks is saved in a cookie and wins.
 
+An app with one theme passes `isThemeFixed`. The app stays on `defaultTheme`, the
+navigation has no theme button, and a theme saved earlier is ignored.
+
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
 

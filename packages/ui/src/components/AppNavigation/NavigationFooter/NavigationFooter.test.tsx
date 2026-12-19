@@ -12,8 +12,9 @@ import {
   vi,
 } from 'vite-plus/test';
 
-const { isAuthEnabledMock } = vi.hoisted(() => ({
+const { isAuthEnabledMock, isThemeFixedMock } = vi.hoisted(() => ({
   isAuthEnabledMock: vi.fn<() => boolean>(() => false),
+  isThemeFixedMock: vi.fn<() => boolean>(() => false),
 }));
 
 vi.mock('#ui/components/SidePanel', () => ({
@@ -24,6 +25,10 @@ vi.mock('#ui/components/SidePanel', () => ({
 
 vi.mock('#ui/contexts/AppConfigContext/selectors', () => ({
   useGetIsAuthEnabled: () => isAuthEnabledMock(),
+}));
+
+vi.mock('#ui/hooks/useTheme.hook', () => ({
+  useTheme: () => ({ isThemeFixed: isThemeFixedMock() }),
 }));
 
 vi.mock('./NavigationThemeControl/NavigationThemeControl.component', () => ({
@@ -48,10 +53,12 @@ afterEach(() => {
 beforeEach(() => {
   isAuthEnabledMock.mockReset();
   isAuthEnabledMock.mockReturnValue(false);
+  isThemeFixedMock.mockReset();
+  isThemeFixedMock.mockReturnValue(false);
 });
 
 describe('NavigationFooter', () => {
-  it('always renders the theme control', () => {
+  it('renders the theme control by default', () => {
     render(<NavigationFooter />);
 
     expect(screen.getByTestId('theme-control').textContent).toBe('theme');
@@ -69,5 +76,23 @@ describe('NavigationFooter', () => {
     render(<NavigationFooter />);
 
     expect(screen.getByTestId('session-actions').textContent).toBe('session');
+  });
+
+  it('leaves the theme control out when the app keeps one theme', () => {
+    isAuthEnabledMock.mockReturnValue(true);
+    isThemeFixedMock.mockReturnValue(true);
+
+    render(<NavigationFooter />);
+
+    expect(screen.queryByTestId('theme-control')).toBeNull();
+    expect(screen.getByTestId('session-actions')).not.toBeNull();
+  });
+
+  it('renders no footer when it has nothing to hold', () => {
+    isThemeFixedMock.mockReturnValue(true);
+
+    const { container } = render(<NavigationFooter />);
+
+    expect(container.childElementCount).toBe(0);
   });
 });
