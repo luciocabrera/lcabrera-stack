@@ -97,6 +97,8 @@ export type RadioFieldDef<TValues extends Record<string, unknown>> =
 
 export type RenderFieldArgs = {
   readonly error?: string;
+  /** The id the field's label points at. Put it on the control. */
+  readonly fieldId: string;
   readonly isDisabled: boolean;
   readonly onChange: (value: unknown) => void;
   readonly value: unknown;

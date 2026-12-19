@@ -19,6 +19,7 @@ export const CustomField = <TValues extends Record<string, unknown>>({
     >
       {field.renderField({
         error,
+        fieldId,
         isDisabled,
         onChange: setValue,
         value,
