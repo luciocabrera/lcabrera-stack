@@ -21,6 +21,7 @@ const { collapsedPreferenceMock, logoutRouteMock, sizePreferenceMock } =
 
 type MockButtonProps = {
   readonly children: ReactNode;
+  readonly customStylex?: object;
   readonly isIconOnly?: boolean;
   readonly size?: string;
   readonly tooltipContent?: string;
@@ -30,6 +31,7 @@ type MockButtonProps = {
 vi.mock('#ui/components/Button', () => ({
   Button: ({
     children,
+    customStylex,
     isIconOnly,
     size,
     tooltipContent = 'none',
@@ -37,6 +39,7 @@ vi.mock('#ui/components/Button', () => ({
   }: MockButtonProps) => (
     <button
       aria-label='Log out'
+      data-fills-width={String(customStylex === styles.footerButtonExpanded)}
       data-icon-only={String(isIconOnly)}
       data-size={size}
       data-tooltip={tooltipContent}
@@ -72,6 +75,7 @@ vi.mock('react-router', () => ({
   ),
 }));
 
+import { styles } from '../../AppNavigation.stylex';
 import { NavigationSessionActions } from './NavigationSessionActions.component';
 
 afterEach(() => {
@@ -129,5 +133,25 @@ describe('NavigationSessionActions', () => {
     expect(screen.getByRole('button', { name: 'Log out' }).dataset.size).toBe(
       'mini',
     );
+  });
+
+  it('fills the width of the open sidebar so the label fits at every density', () => {
+    sizePreferenceMock.mockReturnValue('compact');
+
+    render(<NavigationSessionActions />);
+
+    expect(
+      screen.getByRole('button', { name: 'Log out' }).dataset.fillsWidth,
+    ).toBe('true');
+  });
+
+  it('keeps its own width in the collapsed sidebar', () => {
+    collapsedPreferenceMock.mockReturnValue('collapsed');
+
+    render(<NavigationSessionActions />);
+
+    expect(
+      screen.getByRole('button', { name: 'Log out' }).dataset.fillsWidth,
+    ).toBe('false');
   });
 });

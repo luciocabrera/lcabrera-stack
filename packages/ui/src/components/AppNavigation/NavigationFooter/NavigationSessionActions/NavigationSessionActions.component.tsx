@@ -30,6 +30,7 @@ export const NavigationSessionActions = () => {
     >
       <Button
         aria-label={navigation.logOut}
+        customStylex={isCollapsed ? undefined : styles.footerButtonExpanded}
         icon='🚪'
         isIconOnly={isCollapsed}
         size={density.controlButtonSize}

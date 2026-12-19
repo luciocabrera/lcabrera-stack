@@ -21,6 +21,7 @@ const { collapsedPreferenceMock, sizePreferenceMock, useThemeMock } =
 
 type MockButtonProps = {
   readonly children: ReactNode;
+  readonly customStylex?: object;
   readonly isIconOnly?: boolean;
   readonly onClick?: () => void;
   readonly size?: string;
@@ -30,12 +31,14 @@ type MockButtonProps = {
 vi.mock('#ui/components/Button', () => ({
   Button: ({
     children,
+    customStylex,
     isIconOnly,
     onClick,
     size,
     tooltipContent = 'none',
   }: MockButtonProps) => (
     <button
+      data-fills-width={String(customStylex === styles.footerButtonExpanded)}
       data-icon-only={String(isIconOnly)}
       data-size={size}
       data-tooltip={tooltipContent}
@@ -56,6 +59,7 @@ vi.mock('#ui/hooks/useTheme.hook', () => ({
   useTheme: () => useThemeMock(),
 }));
 
+import { styles } from '../../AppNavigation.stylex';
 import { NavigationThemeControl } from './NavigationThemeControl.component';
 
 const toggleThemeMock = vi.fn();
@@ -129,5 +133,25 @@ describe('NavigationThemeControl', () => {
     expect(screen.getByRole('button', { name: /Dark Mode/ }).dataset.size).toBe(
       'mini',
     );
+  });
+
+  it('fills the width of the open sidebar so the label fits at every density', () => {
+    sizePreferenceMock.mockReturnValue('compact');
+
+    render(<NavigationThemeControl />);
+
+    expect(
+      screen.getByRole('button', { name: /Dark Mode/ }).dataset.fillsWidth,
+    ).toBe('true');
+  });
+
+  it('keeps its own width in the collapsed sidebar', () => {
+    collapsedPreferenceMock.mockReturnValue('collapsed');
+
+    render(<NavigationThemeControl />);
+
+    expect(
+      screen.getByRole('button', { name: /Dark Mode/ }).dataset.fillsWidth,
+    ).toBe('false');
   });
 });
