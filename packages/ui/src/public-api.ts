@@ -111,6 +111,7 @@ export type {
 export { hydrateApp } from './entry/hydrateApp.util';
 export { useNotifyOnError } from './hooks/useNotifyOnError.hook';
 export { useTableRoutePage } from './hooks/useTableRoutePage.hook';
+export type { ThemeOverrides } from './types/theme.types';
 export type {
   LayoutProps,
   Pagination,

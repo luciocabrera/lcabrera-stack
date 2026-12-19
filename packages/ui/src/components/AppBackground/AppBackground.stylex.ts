@@ -10,6 +10,7 @@ const specific = stylex.create({
     display: 'flex',
     minHeight: 0,
   },
+  themeBase: { display: 'contents' },
   backgroundOverlay: { opacity: colors.gradientOpacityPrimary },
   base: {
     overflow: 'hidden',

@@ -10,13 +10,18 @@ export const RootComponent = ({
   getNavigationItems,
   isAuthEnabled = false,
   logoutRoute,
+  themeOverrides,
 }: RootComponentProps) => (
   <AppConfigProvider
     getNavigationItems={getNavigationItems}
     isAuthEnabled={isAuthEnabled}
     logoutRoute={logoutRoute}
   >
-    <AppProviders appId={appId} defaultTheme={defaultTheme}>
+    <AppProviders
+      appId={appId}
+      defaultTheme={defaultTheme}
+      themeOverrides={themeOverrides}
+    >
       <AppShell />
     </AppProviders>
   </AppConfigProvider>

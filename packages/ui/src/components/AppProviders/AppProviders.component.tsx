@@ -13,6 +13,7 @@ export const AppProviders = ({
   appId,
   children,
   defaultTheme = 'light',
+  themeOverrides,
 }: AppProvidersProps) => {
   const rootData = useLoaderData<AppProvidersLoaderData | undefined>();
 
@@ -21,6 +22,7 @@ export const AppProviders = ({
       appId={appId}
       defaultTheme={defaultTheme}
       initialTheme={rootData?.theme}
+      themeOverrides={themeOverrides}
     >
       <GlobalSettingsProvider
         appId={appId}

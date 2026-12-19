@@ -26,6 +26,7 @@ export const filterBaseStyles = stylex.create({
     boxShadow: 'none !important',
     boxSizing: 'border-box',
     color: colors.textPrimary,
+    fontFamily: typography.fontFamily,
     fontSize: typography.fontSizeSm,
     outlineOffset: null,
     height: '2.25rem',
@@ -57,6 +58,7 @@ export const filterBaseStyles = stylex.create({
     backgroundColor: colors.surfacePrimary,
     color: colors.textPrimary,
     cursor: 'pointer',
+    fontFamily: typography.fontFamily,
     fontSize: typography.fontSizeSm,
   },
   separator: {

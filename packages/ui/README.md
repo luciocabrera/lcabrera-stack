@@ -386,6 +386,54 @@ export const Root = () => {
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
 
+### Your own language and theme
+
+`AppDocument` takes the document's language as `lang`, a BCP 47 tag. It defaults
+to `en`. It sets the attribute only: the text the components render is not
+translated by it.
+
+```tsx
+<AppDocument lang='es' rootData={rootData}>
+  {children}
+</AppDocument>
+```
+
+`RootComponent` and `AppProviders` take `themeOverrides`, one entry per mode.
+Each entry is a `stylex.createTheme` result, or a list of them for several token
+groups. Name only the tokens you want to change: the rest keep the value of the
+built-in light or dark theme. A mode you leave out is unchanged.
+
+```ts
+// app/theme/brandTheme.ts
+import * as stylex from '@stylexjs/stylex';
+import { typography } from '@lcabrera/ui/design-system/tokens/base.stylex';
+import { colors } from '@lcabrera/ui/design-system/tokens/colors.stylex';
+
+const brandColors = stylex.createTheme(colors, {
+  backgroundPrimary: '#f3f0eb',
+  gradientOpacityPrimary: '0',
+  textPrimary: '#2b2420',
+});
+
+const brandTypography = stylex.createTheme(typography, {
+  fontFamily: 'Georgia, serif',
+});
+
+export const themeOverrides = { light: [brandColors, brandTypography] };
+```
+
+```tsx
+<RootComponent
+  getNavigationItems={getNavigationItems}
+  themeOverrides={themeOverrides}
+/>
+```
+
+`gradientOpacityPrimary: '0'` turns off the gradient behind the app. Pass at most
+one theme per token group in a list; the last one wins. Setting a
+brand colour does not recompute its hover, active or text tokens, so name those
+too when the brand colour changes.
+
 ### Virtualization on its own
 
 The table's virtualization is available as a hook if that is the only part you
