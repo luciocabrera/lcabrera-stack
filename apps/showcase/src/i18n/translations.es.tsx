@@ -215,6 +215,7 @@ export const translationsEs: TranslationOverrides = {
     discardDescription: 'Hay cambios sin guardar. Si sale ahora, los perderá.',
     discardTitle: '¿Descartar los cambios?',
     invalid: (field) => `${field} no es válido.`,
+    notANumber: (field) => `${field} no es un número.`,
     required: (field) => `${field} es obligatorio.`,
     submit: 'Aceptar',
     toggleSection: 'Mostrar u ocultar la sección',
