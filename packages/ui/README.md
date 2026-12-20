@@ -1004,6 +1004,45 @@ const styles = stylex.create({
 <Button customStylex={styles.content}>Save</Button>;
 ```
 
+### Tabs as tall as their content
+
+`Tabs` fills the height of its parent, and a panel that is taller scrolls inside
+it. On a page that scrolls by itself, set `shouldFillHeight` to `false`:
+
+```tsx
+import { Tabs } from '@lcabrera/ui';
+
+<Tabs
+  shouldFillHeight={false}
+  tabs={[
+    {
+      children: <AddressFields />,
+      hasPadding: false,
+      header: 'Address',
+      key: 'address',
+    },
+    {
+      children: <PaymentFields />,
+      hasPadding: false,
+      header: 'Payment',
+      key: 'payment',
+    },
+  ]}
+/>;
+```
+
+The tabs are then as tall as the open panel, and the page scrolls. There is no
+scroll area, so the space kept free for its scrollbar on both sides is gone too.
+A focus ring at the edge of a panel stays whole.
+
+`hasPadding` is a setting of each tab and works the same in both modes. It is on
+by default and insets the panel a little. Set it to `false` as well, as above,
+and the content lines up with the tab strip.
+
+Nothing inside the tabs scrolls in this mode. Give a wide table its own scroll
+area, and give content that takes its height from its parent, such as a virtual
+table, a height of its own.
+
 ### A control of your own in a form
 
 A `custom` field draws your control inside the form's label, description and
