@@ -34,7 +34,7 @@ import {
   extractPathTokens,
   extractScriptOperands,
 } from './closure-extract.mjs';
-import { toSkillEscapes } from './closure-skills.mjs';
+import { appFilesOf, toSkillEscapes } from './closure-skills.mjs';
 import { extractTaskInvocations, toTaskEscapes } from './closure-tasks.mjs';
 import { requiredConfigKeys, requiresDeclarationLine } from './frontmatter.mjs';
 
@@ -138,8 +138,11 @@ export const analyseClosure = ({
   const packages = new Set(allowedPackages);
   const bins = allowedBins === undefined ? undefined : new Set(allowedBins);
 
+  const appFilesFor = appFilesOf(files);
+
   const linkEscapes = files.flatMap((file) => {
     const fromDirectory = directoryOf(file.path);
+    const appFiles = appFilesFor(file.path);
     const links = extractLinkTargets(file.content).map((link) => ({
       ...link,
       ...classifyLink({
@@ -152,17 +155,19 @@ export const analyseClosure = ({
     const tokens =
       exists === undefined
         ? []
-        : extractPathTokens(file.content).map((entry) => ({
-            line: entry.line,
-            target: entry.token,
-            ...classifyPathToken({
-              exists,
-              fromDirectory,
-              rootDirectory,
-              shipped,
-              token: entry.token,
-            }),
-          }));
+        : extractPathTokens(file.content)
+            .filter((entry) => !appFiles.has(entry.token))
+            .map((entry) => ({
+              line: entry.line,
+              target: entry.token,
+              ...classifyPathToken({
+                exists,
+                fromDirectory,
+                rootDirectory,
+                shipped,
+                token: entry.token,
+              }),
+            }));
     return toEscapes({ classified: [...links, ...tokens], file });
   });
 

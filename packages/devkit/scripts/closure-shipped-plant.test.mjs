@@ -8,59 +8,23 @@
  * its blueprint is the probe: the closure must call it an escape.
  */
 
-import { spawnSync } from 'node:child_process';
-import {
-  cpSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vite-plus/test';
 
+import {
+  appendTo,
+  packageCopies,
+  shippedClosure,
+} from './closure-plant-fixtures.mjs';
 import { DEVKIT_PACKAGE, TOOLCHAIN_RANGES } from './create.mjs';
 import { WORKSPACE_DEPENDENCIES } from './workspace.mjs';
 
-const PACKAGE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const copies = packageCopies('devkit-closure-plant-');
 
-const scratches = [];
+afterEach(() => copies.drain());
 
-afterEach(() => {
-  const drained = [...scratches];
-  scratches.length = 0;
-  for (const root of drained) rmSync(root, { force: true, recursive: true });
-});
-
-const copyOfPackage = () => {
-  const root = mkdtempSync(join(tmpdir(), 'devkit-closure-plant-'));
-  scratches.push(root);
-  for (const entry of ['assets', 'scripts', 'package.json']) {
-    cpSync(join(PACKAGE_ROOT, entry), join(root, entry), { recursive: true });
-  }
-  symlinkSync(join(PACKAGE_ROOT, 'node_modules'), join(root, 'node_modules'));
-  return root;
-};
-
-const shippedClosure = (root, profile = 'monorepo') =>
-  spawnSync(
-    process.execPath,
-    [
-      join(root, 'scripts', 'devkit.mjs'),
-      'closure',
-      '--profile',
-      profile,
-      '--shipped',
-    ],
-    { cwd: root, encoding: 'utf8' },
-  );
-
-const appendTo = (path, text) =>
-  writeFileSync(path, `${readFileSync(path, 'utf8')}${text}`);
+const copyOfPackage = () => copies.make();
 
 const replaceIn = ({ from, path, to }) => {
   const content = readFileSync(path, 'utf8');

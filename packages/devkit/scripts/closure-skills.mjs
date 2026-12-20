@@ -5,9 +5,16 @@
  * Apart from the link check because a skill is named, not linked: the reader
  * looks the name up in a skills directory, so a name nothing ships leaves no
  * dangling path to find. Pure: the caller says which skills are shipped.
+ *
+ * A skill also answers for the files under it in one other way: its `SKILL.md`
+ * may declare, under `app-files:`, the paths its framework places in the
+ * receiving application. Those paths are matched exactly, so a misspelt one is
+ * still judged by the link check (ADR-161).
  */
 
+import { directoryOf } from './closure-classify.mjs';
 import { proseText } from './closure-extract.mjs';
+import { declaredAppFiles } from './frontmatter.mjs';
 
 export const SKILL_FILE = 'SKILL.md';
 
@@ -97,6 +104,32 @@ export const skillNamesIn = (paths) =>
   [...paths]
     .filter((path) => path.endsWith(`/${SKILL_FILE}`))
     .map((path) => path.split('/').at(-2));
+
+const NO_APP_FILES = new Set();
+
+const isInside = ({ directory, path }) =>
+  directory === '' || path.startsWith(`${directory}/`);
+
+/**
+ * @param {{ content: string, path: string }[]} files
+ * @returns {(path: string) => Set<string>} the application paths declared by
+ * the skill a file belongs to
+ */
+export const appFilesOf = (files) => {
+  const skills = files
+    .filter(
+      (file) =>
+        file.path === SKILL_FILE || file.path.endsWith(`/${SKILL_FILE}`),
+    )
+    .map((file) => ({
+      appFiles: new Set(declaredAppFiles(file.content)),
+      directory: directoryOf(file.path),
+    }))
+    .toSorted((left, right) => right.directory.length - left.directory.length);
+  return (path) =>
+    skills.find(({ directory }) => isInside({ directory, path }))?.appFiles ??
+    NO_APP_FILES;
+};
 
 /**
  * @param {{ allowedSkills?: Set<string>,

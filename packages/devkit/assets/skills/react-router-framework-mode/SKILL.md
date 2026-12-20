@@ -2,6 +2,8 @@
 name: react-router-framework-mode
 description: Build full-stack React applications using React Router's framework mode. Use when configuring routes, working with loaders and actions, handling forms, handling navigation, pending/optimistic UI, error boundaries, or working with react-router.config.ts or other react router conventions.
 user-invocable: true
+app-files:
+  [app/root.tsx, app/routes.ts, app/entry.client.tsx, app/entry.server.tsx]
 paths:
   [
     '**/routes/**',
