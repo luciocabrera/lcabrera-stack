@@ -2,6 +2,8 @@ import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import { isEmptyCellValue } from '#ui/components/Table/cellRenderers/isEmptyCellValue.util';
 
+import type { createDayReader } from './createDayReader.util';
+
 import { matchesDateFilter } from './matchesDateFilter.util';
 import { matchesNumberFilter } from './matchesNumberFilter.util';
 import { matchesSelectFilter } from './matchesSelectFilter.util';
@@ -10,11 +12,13 @@ import { toCellText } from './toCellText.util';
 
 type MatchesColumnFilterArgs = {
   readonly filter: ColumnFilter;
+  readonly readDay: ReturnType<typeof createDayReader>;
   readonly value: unknown;
 };
 
 export const matchesColumnFilter = ({
   filter,
+  readDay,
   value,
 }: MatchesColumnFilterArgs) => {
   switch (filter.type) {
@@ -24,7 +28,7 @@ export const matchesColumnFilter = ({
       );
     }
     case 'date': {
-      return matchesDateFilter({ filter, value });
+      return matchesDateFilter({ filter, readDay, value });
     }
     case 'empty': {
       const isEmpty = (value ?? undefined) === undefined;

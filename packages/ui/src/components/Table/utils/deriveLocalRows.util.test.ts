@@ -28,6 +28,7 @@ describe('deriveLocalRows', () => {
       namesOf(
         deriveLocalRows({
           columnFilters: NO_FILTERS,
+          columns: [],
           locale: 'en-US',
           rows,
           sorting: [],
@@ -40,6 +41,7 @@ describe('deriveLocalRows', () => {
     expect(
       deriveLocalRows({
         columnFilters: NO_FILTERS,
+        columns: [],
         locale: 'en-US',
         rows,
         sorting: [],
@@ -56,6 +58,7 @@ describe('deriveLocalRows', () => {
       namesOf(
         deriveLocalRows({
           columnFilters: NO_FILTERS,
+          columns: [],
           locale: 'en-US',
           rows,
           sorting,
@@ -74,14 +77,44 @@ describe('deriveLocalRows', () => {
 
     expect(
       namesOf(
-        deriveLocalRows({ columnFilters, locale: 'en-US', rows, sorting }),
+        deriveLocalRows({
+          columnFilters,
+          columns: [],
+          locale: 'en-US',
+          rows,
+          sorting,
+        }),
       ),
     ).toStrictEqual(['Beta', 'Gamma']);
+  });
+
+  it('filters a date column on the day of its own time zone', () => {
+    const startedAt = '2026-01-01T00:30:00Z';
+    const countKept = (value: string) =>
+      ['America/New_York', 'Asia/Tokyo'].map(
+        (timeZone) =>
+          deriveLocalRows<Record<string, unknown>>({
+            columnFilters: {
+              startedAt: { operator: 'equals', type: 'date', value },
+            },
+            columns: [
+              { key: 'endedAt' },
+              { format: { date: { timeZone } }, key: 'startedAt' },
+            ],
+            locale: 'en-US',
+            rows: [{ startedAt }],
+            sorting: [],
+          }).length,
+      );
+
+    expect(countKept('2025-12-31')).toStrictEqual([1, 0]);
+    expect(countKept('2026-01-01')).toStrictEqual([0, 1]);
   });
 
   it('leaves the rows it was given untouched', () => {
     deriveLocalRows({
       columnFilters: NO_FILTERS,
+      columns: [],
       locale: 'en-US',
       rows,
       sorting: [{ columnKey: 'name', direction: 'asc' }],
@@ -109,6 +142,7 @@ describe('deriveLocalRows', () => {
   ])('sorts text as $expected in $locale', ({ expected, locale, names }) => {
     const sorted = deriveLocalRows({
       columnFilters: NO_FILTERS,
+      columns: [],
       locale,
       rows: toRows(names),
       sorting: [{ columnKey: 'name', direction: 'asc' }],
@@ -129,6 +163,7 @@ describe('deriveLocalRows', () => {
     const order = (direction: 'asc' | 'desc') =>
       deriveLocalRows({
         columnFilters: {},
+        columns: [],
         locale: 'en-US',
         rows: cells,
         sorting: [{ columnKey: 'value', direction }],

@@ -10,8 +10,9 @@ utils/
 ├── createBasicColumn.util.ts                     → Build generic non-render table columns from shared metadata
 ├── compareCellValues.util.ts                     → Order two cell values, a missing one last
 ├── compareRowsBySorting.util.ts                  → Order two rows by a sorting state
+├── createDayReader.util.ts / createDayOfMonthReader.util.ts / isDayWithoutTime.util.ts → The day a date cell shows, as a number the date filter compares
 ├── deriveLocalRows.util.ts                       → Filter then sort rows held in memory
-├── matchesColumnFilter.util.ts                   → Whether a cell satisfies a ColumnFilter, read the way the server reads it
+├── matchesColumnFilter.util.ts                   → Whether a cell satisfies a ColumnFilter, read the way the server reads it, except a date, compared by day
 ├── matchesDateFilter.util.ts / matchesNumberFilter.util.ts / matchesSelectFilter.util.ts / matchesTextFilter.util.ts → One matcher per filter type
 ├── selectTableResponse.util.ts                   → A response as a data state: rows as given, or read through its selectors
 ├── toComparableCellValue.util.ts                 → A cell value as something that compares the way it reads
