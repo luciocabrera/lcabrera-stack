@@ -92,15 +92,15 @@ const createStub = ({ action = () => ({}), language }: StubArgs) =>
     },
   ]);
 
-const getInput = (name: string) =>
-  screen.getByRole<HTMLInputElement>('textbox', { name });
+const getInput = (label: string) =>
+  screen.getByLabelText<HTMLInputElement>(label);
 
 const fillAndSave = async ({ language, price }: FillAndSaveArgs) => {
   const action = vi.fn<Action>(() => ({}));
   const Stub = createStub({ action, language });
   render(<Stub />);
 
-  fireEvent.change(await screen.findByRole('textbox', { name: 'Price' }), {
+  fireEvent.change(await screen.findByLabelText('Price'), {
     target: { value: price },
   });
   fireEvent.change(getInput('Quantity'), { target: { value: '3' } });

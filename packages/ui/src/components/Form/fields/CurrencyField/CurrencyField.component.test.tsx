@@ -60,8 +60,7 @@ const EURO_FIELD: CurrencyFieldDef<Values> = {
   type: 'currency',
 };
 
-const getTotalInput = () =>
-  screen.getByRole<HTMLInputElement>('textbox', { name: /Total/ });
+const getTotalInput = () => screen.getByLabelText<HTMLInputElement>(/Total/);
 
 describe('CurrencyField', () => {
   it('renders a text input with a decimal keypad and a currency symbol', () => {

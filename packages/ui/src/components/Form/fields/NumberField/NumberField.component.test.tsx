@@ -63,8 +63,7 @@ const renderNumberField = ({
   );
 };
 
-const getAmountInput = () =>
-  screen.getByRole<HTMLInputElement>('textbox', { name: /Amount/ });
+const getAmountInput = () => screen.getByLabelText<HTMLInputElement>(/Amount/);
 
 describe('NumberField', () => {
   it('renders a labelled text input that asks for a decimal keypad', () => {
