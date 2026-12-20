@@ -71,7 +71,7 @@ Rules:
 ## Client State
 
 - **Local UI state:** `useState`, `useReducer`
-- **Shared / complex UI state:** the store-pattern (split context + `useSyncExternalStore`) — the **only** allowed pattern; no Redux, no Zustand, no ad-hoc Context+useState trees. Invoke the `store-pattern` skill before implementing.
+- **Shared / complex UI state:** an external store read through `useSyncExternalStore`, handed down by split contexts — the **only** allowed pattern; no Redux, no Zustand, no ad-hoc Context+useState trees. Components read state through selector hooks and change it through action hooks, never through the store or the context directly.
 
 ## Error Handling & Validation
 

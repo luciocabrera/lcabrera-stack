@@ -67,6 +67,7 @@ const ESCAPE_VERBS = {
   missing: 'runs nonexistent',
   requires: 'declares',
   secret: 'reads',
+  skill: 'names the skill nothing ships,',
   task: 'runs the undefined task',
 };
 

@@ -17,9 +17,9 @@ allowed-tools: Read
 - Enforcing React Compiler-safe patterns in component code
 
 > This skill is React 19 APIs and compiler-safe patterns. Shared or complex UI
-> state: `/store-pattern`. Components: arrow functions, `type` (not `interface`),
-> readonly props, never `React.FC`. Styling: StyleX only — no `className`,
-> inline `style={{}}`, CSS Modules, or Tailwind.
+> state: an external store read through `useSyncExternalStore`. Components: arrow
+> functions, `type` (not `interface`), readonly props, never `React.FC`. Styling:
+> StyleX only — no `className`, inline `style={{}}`, CSS Modules, or Tailwind.
 
 ## 🚨 CRITICAL: Reference Files are MANDATORY
 
@@ -110,7 +110,7 @@ const handleAddToCart = useCallback((id) => addToCart(id), []);
 - **DO NOT** create promises inside a component's render and pass them to `use()` → Always pass promises from outside or parent.
 - **DO NOT** use `forwardRef` → In React 19, `ref` is a regular prop.
 - **DO NOT** use `useContext()` → Always use `use()` instead; it supports conditional calls.
-- **DO NOT** use plain `createContext` for shared or complex UI state → `/store-pattern`. Plain context is only for low-volatility globals (theme, locale).
+- **DO NOT** use plain `createContext` for shared or complex UI state → Keep it in an external store read through `useSyncExternalStore`. Plain context is only for low-volatility globals (theme, locale).
 - **DO NOT** use `className`, `style={{}}`, CSS Modules, or Tailwind → StyleX only (`@stylexjs/stylex`).
 
 ---
@@ -201,8 +201,8 @@ export const HeadingWrong = ({ children }: HeadingProps) => {
 
 **Key difference**: `use()` can be called conditionally, `useContext()` cannot.
 
-**Where the rule for when context is appropriate lives:** `/store-pattern` —
-it is not a React 19 API question.
+**When plain context is appropriate** is not a React 19 API question: see
+[Context as Provider](#context-as-provider).
 
 ## Actions with useTransition
 
@@ -397,8 +397,8 @@ export const VideoPlayer= () => {
 ## Context as Provider
 
 > Plain `createContext` is only for low-volatility globals (theme, locale).
-> Shared or complex UI state: `/store-pattern`. Always read context with `use()`;
-> never `useContext()`.
+> Shared or complex UI state goes in an external store read through
+> `useSyncExternalStore`. Always read context with `use()`; never `useContext()`.
 
 ```typescript
 import { createContext, use } from "react";

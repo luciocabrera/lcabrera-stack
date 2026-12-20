@@ -9,8 +9,9 @@
  * their install will not provide, a `bin` an executable their install will not
  * place, a `secret` a value only their repository settings can supply, a
  * `requires` a config key no consumer could set, a `missing` a script run by a
- * command that exists nowhere at all, and a `task` a runner invocation naming a
- * task the shipped set never defines.
+ * command that exists nowhere at all, a `task` a runner invocation naming a
+ * task the shipped set never defines, and a `skill` a name the reader is sent to
+ * that the shipped set holds no skill for.
  *
  * A file no resolver reads is returned as `unchecked` rather than dropped: the
  * analysis finds nothing in it for the same reason it finds nothing in a file
@@ -33,6 +34,7 @@ import {
   extractPathTokens,
   extractScriptOperands,
 } from './closure-extract.mjs';
+import { toSkillEscapes } from './closure-skills.mjs';
 import { extractTaskInvocations, toTaskEscapes } from './closure-tasks.mjs';
 import { requiredConfigKeys, requiresDeclarationLine } from './frontmatter.mjs';
 
@@ -106,6 +108,7 @@ const toRequiresEscapes = ({ allowedKeys, file }) =>
  *   allowedCommands?: Iterable<string>,
  *   allowedConfigKeys?: Iterable<string>,
  *   allowedPackages?: Iterable<string>,
+ *   allowedSkills?: Iterable<string>,
  *   allowedTasks?: Iterable<string>,
  *   exists?: (repoRelativePath: string) => boolean,
  *   hookDirectory?: string,
@@ -118,6 +121,7 @@ export const analyseClosure = ({
   allowedCommands = [],
   allowedConfigKeys = [],
   allowedPackages = [],
+  allowedSkills,
   allowedTasks,
   exists,
   files,
@@ -128,6 +132,8 @@ export const analyseClosure = ({
 }) => {
   const allowed = new Set(allowedCommands);
   const tasks = allowedTasks === undefined ? undefined : new Set(allowedTasks);
+  const skills =
+    allowedSkills === undefined ? undefined : new Set(allowedSkills);
   const allowedKeys = new Set(allowedConfigKeys);
   const packages = new Set(allowedPackages);
   const bins = allowedBins === undefined ? undefined : new Set(allowedBins);
@@ -180,6 +186,10 @@ export const analyseClosure = ({
         }),
       }),
     );
+
+  const skillEscapes = files
+    .filter((file) => isMarkdownFile(file.path))
+    .flatMap((file) => toSkillEscapes({ allowedSkills: skills, file }));
 
   const missingScripts = files.flatMap((file) =>
     toMissingScripts({
@@ -251,6 +261,7 @@ export const analyseClosure = ({
       ...linkEscapes,
       ...commandEscapes,
       ...taskEscapes,
+      ...skillEscapes,
       ...missingScripts,
       ...importEscapes,
       ...requiresEscapes,
