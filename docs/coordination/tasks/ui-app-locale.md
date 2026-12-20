@@ -2,7 +2,7 @@
 id: ui-app-locale
 title: Format dates and numbers in the app's language
 owner: agent:claude
-status: active
+status: review
 branch: feat/1723-ui-app-locale
 area:
   - packages/utils/src/formatters/**
@@ -19,6 +19,9 @@ area:
   - packages/ui/src/components/Table/cellRenderers/**
   - packages/ui/src/components/Table/TableBody/utils/**
   - packages/ui/src/components/Table/TableSettingsDrawer/DetailsSection/**
+  - packages/ui/src/components/Table/utils/**
+  - apps/showcase/src/i18n/**
+  - docs/decisions/ADR-156-*.md
 started: 2026-12-20
 updated: 2026-12-20
 plan: (none)
@@ -34,5 +37,5 @@ A `locale` on a table or a column still wins.
 
 ## Status / next
 
-- Current step: implementation
+- Current step: review
 - Blockers: none

@@ -43,6 +43,11 @@ export for each helper:
 | `formatters` | `parseDate`                                                                             | `@lcabrera/utils/formatters/parse-date.util`                   |
 | `formatters` | `getDateTimeFormatOptions`                                                              | `@lcabrera/utils/formatters/get-date-time-format-options.util` |
 | `formatters` | `getDefaultLocale`                                                                      | `@lcabrera/utils/formatters/get-default-locale.util`           |
+| `formatters` | `getNumberFormatter`                                                                    | `@lcabrera/utils/formatters/get-number-formatter.util`         |
+| `formatters` | `getDateTimeFormatter`                                                                  | `@lcabrera/utils/formatters/get-date-time-formatter.util`      |
+| `formatters` | `getCollator`                                                                           | `@lcabrera/utils/formatters/get-collator.util`                 |
+| `formatters` | `isSupportedLocale`                                                                     | `@lcabrera/utils/formatters/is-supported-locale.util`          |
+| `formatters` | `resolveLocale`                                                                         | `@lcabrera/utils/formatters/resolve-locale.util`               |
 | `formatters` | `DEFAULT_CURRENCY`, `DEFAULT_DATE_PRESET`, `DEFAULT_LOCALE`                             | `@lcabrera/utils/formatters/formatters.constants`              |
 | `formatters` | `CurrencyFormatOptions`, `DateFormatOptions`, `DateFormatPreset`, `NumberFormatOptions` | `@lcabrera/utils/formatters/formatters.types`                  |
 | `forms`      | `isCheckboxChecked`                                                                     | `@lcabrera/utils/forms/is-checkbox-checked.util`               |
