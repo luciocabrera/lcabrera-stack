@@ -6,4 +6,6 @@ export type TableStaticContentProps<
 > = Omit<
   TableContentProps<TData, TResponse>,
   'dataSelector' | 'dataTotalSelector' | 'onLoadMore'
->;
+> & {
+  readonly shouldFillHeight?: boolean;
+};

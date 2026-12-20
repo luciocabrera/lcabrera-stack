@@ -552,6 +552,8 @@ export type TableProps<
     readonly isStriped?: boolean;
     /** `'static'` renders every row at its content's height, as `role="table"`; defaults to `'virtual'`. */
     readonly layout?: TableLayoutMode;
+    /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
+    readonly shouldFillHeight?: boolean;
     /** Read only when the Table mounts its own providers. */
     readonly title?: string;
     /** The title bar's level when the meta state holds none; outranks the global default, then defaults to the density. */

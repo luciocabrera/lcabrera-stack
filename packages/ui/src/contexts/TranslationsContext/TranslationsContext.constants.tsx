@@ -552,6 +552,7 @@ export const DEFAULT_TRANSLATIONS = {
     retry: 'Retry',
     row: 'Row',
     rowActions: 'Row actions',
+    scrollArea: 'Table rows',
     settings: 'Table settings',
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',

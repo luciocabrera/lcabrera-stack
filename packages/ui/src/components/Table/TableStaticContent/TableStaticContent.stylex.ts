@@ -11,8 +11,19 @@ export const tableStaticContentStyles = stylex.create({
     overflowX: 'auto',
     overflowY: 'hidden',
   },
+  containerFill: (headerHeight: number) => ({
+    flex: '1',
+    isolation: 'isolate',
+    outlineStyle: 'none',
+    minHeight: 0,
+    overflowY: 'auto',
+    scrollPaddingTop: headerHeight,
+  }),
   rounded: {
     borderRadius: borderRadius.lg,
+  },
+  tableFill: {
+    boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
   },
   wrapper: {
     borderColor: colors.borderPrimary,
@@ -24,5 +35,18 @@ export const tableStaticContentStyles = stylex.create({
     position: 'relative',
     minWidth: 0,
     width: '100%',
+  },
+  wrapperFill: {
+    flex: '1',
+    boxSizing: 'border-box',
+    outlineColor: colors.borderFocus,
+    outlineOffset: '-1px',
+    outlineStyle: {
+      default: 'none',
+      ':has(> [role="region"]:focus-visible)': 'solid',
+    },
+    outlineWidth: '2px',
+    height: '100%',
+    minHeight: 0,
   },
 });

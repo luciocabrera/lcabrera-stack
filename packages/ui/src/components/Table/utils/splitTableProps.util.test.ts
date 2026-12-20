@@ -34,6 +34,7 @@ const OWN_KEYS = [
   'layout',
   'onLoadMore',
   'response',
+  'shouldFillHeight',
   'title',
   'titleDensity',
   'titleLevel',
