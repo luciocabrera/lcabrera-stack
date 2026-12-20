@@ -41,12 +41,14 @@ describe('translationsEs', () => {
       tableSettings?.columnOrder?.({ total: 9, visible: 4 }),
       select?.loaded?.({ count: 3 }),
       select?.loaded?.({ count: 3, total: 10 }),
+      select?.loaded?.({ count: 1200, total: 12_345 }),
     ]).toEqual([
       'Claves de agrupación (2/8)',
       'Filtros activos (3)',
       'Orden y visibilidad de las columnas (4/9)',
       'Cargadas: 3',
       'Cargadas: 3 / 10',
+      'Cargadas: 1200 / 12.345',
     ]);
   });
 
