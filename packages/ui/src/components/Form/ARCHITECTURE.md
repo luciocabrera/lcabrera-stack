@@ -98,7 +98,7 @@ Form/
 │   ├── useFormField.hook.ts → Shared per-leaf-field wiring: useId + value/error/mode selectors + isDisabled + accessor-bound setValue (every leaf field consumes it)
 │   ├── formInput.stylex.ts → The Form's own leaf-input styles (tokenized radius + focus-accent ring), deliberately separate from the Table's filters.stylex; consumed by Text/Number/Date/CurrencyField
 │   ├── TextField/     → text | email | password | textarea (new bare input)
-│   ├── NumericFieldControl/ → shared number-input control (FormFieldChrome + type=number wired via useFormField, optional adornment, right-aligned value); NumberField & CurrencyField render it so the wiring is not duplicated
+│   ├── NumericFieldControl/ → shared decimal control (FormFieldChrome + a text input with inputMode=decimal, read in the app locale, optional adornment, right-aligned value); NumberField & CurrencyField render it so the wiring is not duplicated
 │   ├── NumberField/   → number (renders NumericFieldControl)
 │   ├── CurrencyField/ → currency (NumericFieldControl + trailing currency-symbol adornment, which follows the right-aligned value; view/read formats as currency). utils/getCurrencySymbol.util
 │   ├── DateField/     → date | datetime (new bare input)
@@ -427,6 +427,13 @@ automatically via `name`. Two components need explicit handling:
 - **`VirtualSelect`** renders no native form control at all — `SelectField`
   mirrors the current selection into hidden `<input type="hidden">`
   elements so React Router's `Form`/`fetcher.Form` still submits real `FormData`.
+- **`NumericFieldControl`** reads the typed text in the app locale and stores a
+  number, so the text and the value differ (`45,5` and `45.5`). Once hydrated it
+  takes `name` off the text input and posts the stored number through a hidden
+  input, so the action never reads locale text. Before hydration the text input
+  keeps `name`, which is what a post without JavaScript sends. Text that is not a
+  number is stored as `NaN`, and `validateField` answers it before any
+  `clientValidation`, so the submit stops at the field (ADR-161).
 - **Native checkboxes** are omitted from `FormData` entirely when unchecked
   (standard HTML behavior, not a bug here) — the consuming action's Zod
   schema must treat an absent boolean field as `false`.

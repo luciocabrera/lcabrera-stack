@@ -64,17 +64,52 @@ const renderNumberField = ({
 };
 
 const getAmountInput = () =>
-  screen.getByRole<HTMLInputElement>('spinbutton', { name: /Amount/ });
+  screen.getByRole<HTMLInputElement>('textbox', { name: /Amount/ });
 
 describe('NumberField', () => {
-  it('renders a labelled number input wired to the field accessor', () => {
+  it('renders a labelled text input that asks for a decimal keypad', () => {
     renderNumberField({
       field: { accessor: 'amount', label: 'Amount', type: 'number' },
     });
 
     const input = getAmountInput();
-    expect(input.type).toBe('number');
-    expect(input.name).toBe('amount');
+    expect(input.type).toBe('text');
+    expect(input.inputMode).toBe('decimal');
+  });
+
+  it('posts the stored number through a hidden input named by the accessor', () => {
+    const { container } = renderNumberField({
+      field: { accessor: 'amount', label: 'Amount', type: 'number' },
+    });
+
+    fireEvent.change(getAmountInput(), { target: { value: '45.5' } });
+
+    expect(getAmountInput().name).toBe('');
+    expect(
+      container.querySelector<HTMLInputElement>('input[type="hidden"]'),
+    ).toMatchObject({ name: 'amount', value: '45.5' });
+  });
+
+  it('keeps what was typed while it reads as the stored number', () => {
+    renderNumberField({
+      field: { accessor: 'amount', label: 'Amount', type: 'number' },
+    });
+
+    fireEvent.change(getAmountInput(), { target: { value: '45.50' } });
+
+    expect(screen.getByRole('status').textContent).toBe('number:45.5');
+    expect(getAmountInput().value).toBe('45.50');
+  });
+
+  it('stores a comma in an English locale as no number at all', () => {
+    renderNumberField({
+      field: { accessor: 'amount', label: 'Amount', type: 'number' },
+    });
+
+    fireEvent.change(getAmountInput(), { target: { value: '45,5' } });
+
+    expect(screen.getByRole('status').textContent).toBe('number:NaN');
+    expect(getAmountInput().value).toBe('45,5');
   });
 
   it('renders the default value as an empty input', () => {
@@ -134,31 +169,6 @@ describe('NumberField', () => {
 
     expect(screen.getByRole('status').textContent).toBe('undefined:undefined');
     expect(getAmountInput().value).toBe('');
-  });
-
-  it('applies min and max constraints from clientValidation', () => {
-    renderNumberField({
-      field: {
-        accessor: 'amount',
-        clientValidation: { max: 100, min: 5 },
-        label: 'Amount',
-        type: 'number',
-      },
-    });
-
-    const input = getAmountInput();
-    expect(input.min).toBe('5');
-    expect(input.max).toBe('100');
-  });
-
-  it('omits min and max when clientValidation is absent', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-    });
-
-    const input = getAmountInput();
-    expect(input.min).toBe('');
-    expect(input.max).toBe('');
   });
 
   it('marks the input required and flags the label when required', () => {
