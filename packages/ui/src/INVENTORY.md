@@ -1024,9 +1024,11 @@ inventory and is not backfilled here.
 
 ### `src/utils/security/`
 
-| Function             | Location                          | Description                                            |
-| -------------------- | --------------------------------- | ------------------------------------------------------ |
-| `getRequestCspNonce` | `utils/security/cspNonce.util.ts` | Reads standardized `x-csp-nonce` header from a request |
+| Function              | Location                                     | Description                                                                                                  |
+| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `getRequestCspNonce`  | `utils/security/cspNonce.util.ts`            | The request's CSP nonce: the one on `cspNonceContext`, else the `x-csp-nonce` header; empty counts as none   |
+| `getDocumentCspNonce` | `utils/security/getDocumentCspNonce.util.ts` | Reads the nonce the current document was served with, so a later root-loader nonce never replaces it         |
+| `cspNonceContext`     | `utils/security/security.constants.ts`       | Router context an app sets its own CSP nonce on, for the handler and the root data; exported from `./server` |
 
 ### `src/utils/storage/`
 

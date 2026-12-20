@@ -1,3 +1,5 @@
+import type { RouterContextProvider } from 'react-router';
+
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
 import { getLanguageFromCookie } from '#ui/utils/language/getLanguageFromCookie.util';
@@ -7,6 +9,8 @@ import { getThemeFromCookie } from '#ui/utils/theme';
 
 type GetRootLoaderDataArgs = {
   readonly appId?: string;
+  /** The loader's `context`. Without it a nonce set on `cspNonceContext` is not read. */
+  readonly context?: Readonly<RouterContextProvider>;
   /** The language of a reader who has not picked one. Defaults to `en`. */
   readonly defaultLanguage?: string;
   /** The languages a reader can pick; a saved one outside the list is ignored. */
@@ -16,11 +20,12 @@ type GetRootLoaderDataArgs = {
 
 export const getRootLoaderData = ({
   appId,
+  context,
   defaultLanguage = DEFAULT_LANGUAGE,
   languages = [],
   request,
 }: GetRootLoaderDataArgs) => {
-  const cspNonce = getRequestCspNonce(request);
+  const cspNonce = getRequestCspNonce({ context, request });
   const cookieHeader = request.headers.get('Cookie');
   const globalSettings = getGlobalSettingsFromCookie({
     appId,
