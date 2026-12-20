@@ -1,5 +1,155 @@
 # @lcabrera/ui
 
+## 0.19.0
+
+### Minor Changes
+
+- ee0c67d: `VirtualSelect` and `VirtualList` work with a keyboard and a screen reader, and
+  every form field announces its error.
+
+  **Breaking for selectors by role.** A list row was a `button` in a single select
+  and a `checkbox` in a multi select. Both are now an `option` with
+  `aria-selected`. A test that finds one needs the new role:
+
+  ```ts
+  // before
+  screen.getByRole('button', { name: 'Shipped' });
+  // after
+  screen.getByRole('option', { name: 'Shipped' });
+  ```
+
+  Three more queries can change. The search box has the role `combobox` and is no
+  longer inside the element with the role `listbox`. A select in a form is named by
+  its field's label, so `getByRole('button', { name: 'Select...' })` becomes
+  `getByRole('button', { name: 'Status' })`; its value is its description. A
+  standalone `VirtualList` has the role `listbox`.
+
+  - Arrow keys, Home, End, Enter and Escape work in the list, including a long one
+    that renders only part of its rows. Closing returns the focus to the trigger.
+    Delete or Backspace on the trigger clears a single value.
+  - Opening a select with a mouse or the keyboard focuses its search box. Opening it
+    with a finger does not.
+  - A click on a form label focuses its select.
+  - `VirtualSelect` takes `id`, `aria-labelledby`, `aria-describedby` and
+    `aria-invalid`, for a label and an error drawn outside it.
+  - Every form field sets `aria-invalid`, and `aria-describedby` points at its error
+    or its description. `renderField` receives that id as `describedBy`.
+  - A select no longer closes when something beside it scrolls. Only a scroll that
+    moves its trigger closes it.
+  - `Tag` takes a `labelId`.
+  - The translations gain `select.listLabel`, the name of a list without a label. An
+    app that types its own texts as `Translations` adds it.
+
+- 83fc171: Dates, numbers and currency symbols follow the app's language, in tables, forms and charts, and so does the order of text that a table sorts in the browser. `RootComponent`, `AppProviders` and `TranslationsProvider` take `locale` for an app that needs another one than its language, such as language `en` with locale `en-GB`. `useLocale` gives the locale in use. A column's own locale still wins, then the table's, then the app's, then its language. An invalid or unsupported locale is skipped.
+
+  **What changes for an app whose `language` is not `en`:** columns without a locale of their own, read-only form fields, the currency symbol of a form field, date headers of a grouped axis, and chart ticks, point names and data tables were in `en-US` or ISO format and are now in that language. To keep the old output of tables and forms, pass `locale="en-US"`; a chart then writes American dates instead of ISO ones.
+
+  **What changes for every app:**
+
+  - A `locale` in a table's `metaState` now reaches the ordinary cells. Before, only the group aggregates and the Details tab used it.
+  - The Details tab of the table settings, the share of a total and the client-side text sort used the locale of the browser or the server. They now use the app's, which is `en-US` when nothing is set.
+  - A custom cell renderer receives `locale` in its arguments. `TableCellRenderArgs` requires it, so code that builds those arguments itself, such as a test, has to add it.
+
+  Sorting a large table in the browser is faster, because the rows share one collator.
+
+- 56b4c05: A page now hydrates under a nonce-based `Content-Security-Policy`. `createHandleRequest` puts the nonce on the inline scripts React Router streams after the shell too. Before, they had none and the browser blocked them.
+
+  `cspNonceContext` is exported from `@lcabrera/ui/server`. Set the nonce on it in a middleware of the root route and pass the loader's `context` to `getRootLoaderData`, and no request header is needed. A nonce set there wins over the `x-csp-nonce` header, which keeps working.
+
+  `AppDocument` keeps the nonce the document was served with. Before, a client navigation replaced it with the nonce of a later response, which the policy of the page does not allow.
+
+  An empty `x-csp-nonce` header now counts as no nonce.
+
+- 7908106: The focus, hover and active colours of the built-in themes work.
+
+  `borderFocus`, `brandPrimaryHover`, `brandPrimaryActive`, `brandSecondaryHover`,
+  `brandSecondaryActive`, `errorHover`, `infoHover`, `successHover` and
+  `warningHover` held values no browser accepts, so every style that used one was
+  dropped. `brandPrimaryTextActive` had no value in the light theme. All ten are now
+  plain colours.
+
+  What you will see:
+
+  - A keyboard user gets a focus ring on buttons, navigation links, inputs, selects,
+    table filters and chart points. It is blue in the light theme and light blue in
+    the dark one. Most of these had no ring before.
+  - A focused text input has the ring with a mouse too, because browsers treat a text
+    input that way. Its border used to turn to the text colour.
+  - The ring of a tab panel and of a heatmap axis link is inside the element, so it is
+    no longer cut off.
+  - A focused `ToggleSwitch` has a 2px ring with a small gap around its track, where it
+    had a 1px line that a table settings row cut off. Moving to a switch with the
+    keyboard scrolls it fully into view.
+  - The content of a `DraggableList` row is cut off only at its sides, so a focus ring
+    inside it shows whole. A label that is too long still ends in an ellipsis.
+  - The group around the filter buttons of a list (all, selected, unselected) no longer
+    clips them and has no rounded corners of its own, so the ring of each button shows
+    whole.
+  - The components do not use the hover and active tokens themselves. Your own styles
+    that use them now get a colour: a small step from the resting one, and a light
+    tint for `brandPrimary` in the light theme, where the resting colour is
+    transparent.
+  - No control changes its colour or size at rest.
+
+  If you pass `themeOverrides`, a token you name keeps your value, and one you leave
+  out now has a visible colour. Set `borderFocus` if blue does not suit your palette,
+  and set the hover and active tokens of every brand colour you changed.
+
+  **If you set `--brand-primary-text-active`, change that.** The light theme read
+  `brandPrimaryTextActive` from this CSS variable, and no longer does. Pass the colour as
+  `brandPrimaryTextActive` in `themeOverrides` instead.
+
+- 72eaa25: A failed submit of `Form` takes the reader to the first invalid field. The field gets the focus and scrolls to the middle of the form. A collapsed group or an inactive tab that holds it opens first.
+
+  `serverErrors` that arrive after a submit do the same, once. If the reader changed a value while the request ran, the focus stays where they are typing. A form that first renders with `serverErrors` shows them and does not move the focus.
+
+  A `custom` field takes part when it puts `fieldId` on an element that can take the focus. Without one, the form scrolls to the error and the focus stays where it was.
+
+- b43422a: `cancelTo` of `Form` is optional. A form without it has a submit button only: no Cancel button, no discard dialog, and `cancelLabel` does nothing. A form with `cancelTo` is unchanged. The README now says what a form does when a request fails, with JavaScript off, with a hidden input, and how to show a message after sending.
+- cfcaeab: `Table` takes `shouldFillHeight` for the static layout. The table then takes the height of its parent, the rows scroll inside it and the header stays in view. The scroll area is a Tab stop that scrolls with the arrow keys, Page Up, Page Down, Home and End, and a control that takes the focus is scrolled clear of the header. The area is named as the table is, and a table without a name uses the new text `table.scrollArea`. The title bar stays above the rows and the footer scrolls with them. The option does nothing in the virtual layout.
+
+  Tables without the option look and behave as before.
+
+- a81a883: `defaultTheme` takes `'system'`, on `RootComponent`, `AppProviders` and `ThemeProvider`. The page then follows the reader's device from the first paint, without JavaScript. The default is still `'light'`.
+
+  `useTheme` also returns `preference`, which is `'light'`, `'dark'` or `'system'`, and `setPreference`. An explicit choice wins over the device and is saved. `setPreference('system')` removes the saved choice. `theme` and `isDarkMode` keep giving the mode on screen; under `system` they start as light and follow the device once the page has hydrated.
+
+  `themeOverrides` takes a `system` theme next to `light` and `dark`. An app that already passes the other two and turns on `system` has to add it, or the built-in colours show.
+
+  With `defaultTheme='system'` the theme button in the navigation goes through light, dark and system. Its new text is `navigation.systemMode`. In every other app the button works as before.
+
+  `AppBackground` now sets `color-scheme`, so native controls and scrollbars are dark in the dark theme. Before, they were always light.
+
+  An entry sent to the `persist-cookie` action with an empty value now removes that cookie. Before, the action skipped it.
+
+- 72e2266: `Table` takes two new props, both on by default in the static and the virtual layout. `isStriped={false}` leaves out the striped background of every second row. `hasColumnLines={false}` leaves out the line each body and header cell draws to the column beside it, the edge line of a pinned column included. With both off, a table shows the lines between its rows only. `TableLayout` takes the same two names in `metaState`, and a value there wins over the prop of a `Table`.
+
+  **Static tables now show the lines between their rows.** A table with `layout='static'` always had them in its styles, but a browser did not paint them. The line under the header, the line under a header band and the rule above a grand total show too. The virtual layout looks the same as before.
+
+  `isStriped` in a table's meta state now decides whether the rows are striped. Before, `false` there changed only the table's `data-striped` attribute. It is optional now: without a value, the prop decides, and then the default, which is on.
+
+  The Details tab of the table settings lists the column lines, with the new text `tableSettings.columnLines`.
+
+- aed5282: `Tabs` takes `shouldFillHeight`, which is on by default. With `shouldFillHeight={false}` the tabs are as tall as the open panel and have no scroll area, so the page scrolls and no space is kept free for a scrollbar. Add `hasPadding: false` to a tab and its content lines up with the tab strip. Tabs without the new prop look the same as before.
+
+### Patch Changes
+
+- 6990dd2: A date cell now uses the `timeZone` and `timeStyle` of its column's `format.date`. Before, both were accepted and ignored. With `timeZone` set, a server and a browser in different zones write the same day, and `timeStyle` adds the time after the day. The minimum and maximum of a date column in a grouped table follow them too, and so does the formatted value a custom cell renderer receives.
+
+  A column that already sets either option will look different after the upgrade. A column that sets neither is unchanged.
+
+- d170243: The date filter of a table that filters in the browser now compares days. Before, it compared the cell's exact time with midnight UTC of the chosen day. So "equals" missed every value with a time of day, "between" dropped the last day after midnight, and "after" kept the rest of the chosen day.
+
+  The day is the one the cell shows: in the `timeZone` of the column's `format.date`, or in the zone of the runtime without one. A column of days without a time, such as `2026-01-01`, filters as before. If your code sets a date filter whose value has a time, the filter now uses only its day.
+
+  Filters that run on a server are not changed.
+
+- ea41593: An invalid `Date` object now reads as a missing date. `parseDate` returns `undefined` for one, as it already did for text that is no date, and `formatDate` gives an empty string. Before, `formatDate` gave "Invalid Date", or threw a `RangeError` when `timeZone` was set. A table cell with such a value is empty.
+- Updated dependencies [ea41593]
+- Updated dependencies [83fc171]
+  - @lcabrera/utils@0.5.0
+  - @lcabrera/api@0.6.2
+
 ## 0.18.0
 
 ### Minor Changes

@@ -1,5 +1,19 @@
 # @lcabrera/utils
 
+## 0.5.0
+
+### Minor Changes
+
+- 83fc171: New helpers `getNumberFormatter`, `getDateTimeFormatter` and `getCollator` give an `Intl` object for a locale and its options, and reuse it on the next call. `isSupportedLocale` tells whether a tag is well formed and has locale data, and `resolveLocale` answers a supported tag or the fallback.
+
+  `formatNumber`, `formatCurrency` and `formatDate` use them, so formatting many values no longer builds an `Intl` object for each one. A malformed or unsupported locale now gives `en-US` output. Before, a malformed one gave the bare value, and an unsupported one took the locale of the machine.
+
+  `formatCurrency` no longer adds a second space, or one after a minus sign, where the locale already separates the symbol. That is so in `nl`, `es-MX` and `sv`, and in `en-US` for a currency written with its code, such as `CHF 1,234.50`. A symbol such as `$` is written as before.
+
+### Patch Changes
+
+- ea41593: An invalid `Date` object now reads as a missing date. `parseDate` returns `undefined` for one, as it already did for text that is no date, and `formatDate` gives an empty string. Before, `formatDate` gave "Invalid Date", or threw a `RangeError` when `timeZone` was set. A table cell with such a value is empty.
+
 ## 0.4.0
 
 ### Minor Changes
