@@ -124,8 +124,7 @@ export const appFilesOf = (files) => {
     .map((file) => ({
       appFiles: new Set(declaredAppFiles(file.content)),
       directory: directoryOf(file.path),
-    }))
-    .toSorted((left, right) => right.directory.length - left.directory.length);
+    }));
   return (path) =>
     skills.find(({ directory }) => isInside({ directory, path }))?.appFiles ??
     NO_APP_FILES;

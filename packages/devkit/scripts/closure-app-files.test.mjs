@@ -62,6 +62,22 @@ describe('declaredAppFiles', () => {
     ]);
   });
 
+  test('reads a flow array written with no space after the key', () => {
+    expect(declaredAppFiles('---\napp-files:[app/root.tsx]\n---\n')).toEqual([
+      'app/root.tsx',
+    ]);
+  });
+
+  test.each([
+    ['a longer key ending in the name', 'x-app-files: [app/root.tsx]\n'],
+    [
+      'the name inside another value',
+      'summary: lists app-files: [app/root.tsx]\n',
+    ],
+  ])('reads nothing from %s', (_, frontmatter) => {
+    expect(declaredAppFiles(`---\n${frontmatter}---\n`)).toEqual([]);
+  });
+
   test('reads nothing from a file that declares nothing', () => {
     expect(declaredAppFiles('---\nname: router\n---\n')).toEqual([]);
   });
@@ -77,6 +93,18 @@ describe('appFilesOf', () => {
     expect([...appFilesFor(referenceFile.path)]).toEqual(['app/root.tsx']);
     expect([...appFilesFor('.claude/rules/routes.md')]).toEqual([]);
     expect([...appFilesFor('.claude/skills/router-two/SKILL.md')]).toEqual([]);
+  });
+});
+
+describe('appFilesOf on a single skill directory', () => {
+  test('gives every file the declaration of the SKILL.md beside them', () => {
+    const appFilesFor = appFilesOf([
+      { content: '---\napp-files: [app/root.tsx]\n---\n', path: 'SKILL.md' },
+      { content: '', path: 'references/routing.md' },
+    ]);
+
+    expect([...appFilesFor('SKILL.md')]).toEqual(['app/root.tsx']);
+    expect([...appFilesFor('references/routing.md')]).toEqual(['app/root.tsx']);
   });
 });
 
