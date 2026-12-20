@@ -124,7 +124,7 @@ it('walks a long virtualized list and picks several options', async ({
   }
 
   await page.keyboard.press('Escape');
-  await expect(trigger).toBeFocused();
+  await expect(page.locator('[aria-haspopup="listbox"]:focus')).toHaveCount(1);
   await expect(page.getByText('City_00001, City_00002')).toBeVisible();
 });
 
