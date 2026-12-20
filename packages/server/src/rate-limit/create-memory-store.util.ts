@@ -52,17 +52,15 @@ export const createMemoryStore = ({
         : [{ expiries: allExpiries, max: totalLimit }]),
     ];
 
-    const waits = counts.flatMap(({ expiries, max }) => {
+    const waits: number[] = [];
+    for (const { expiries, max } of counts) {
       const { oldest } = expiries;
-      if (oldest === undefined) {
-        return [];
-      }
-      if (oldest.value <= now) {
+      if (oldest !== undefined && oldest.value <= now) {
         expiries.remove(oldest);
-        return [];
+      } else if (oldest !== undefined && expiries.size === max) {
+        waits.push(oldest.value - now);
       }
-      return expiries.size === max ? [oldest.value - now] : [];
-    });
+    }
     if (waits.length === 0) {
       const counted = counts.map(({ expiries }) => ({
         expiries,

@@ -6,25 +6,11 @@
 
 import { isIPv4, isIPv6 } from 'node:net';
 
+import { toHexGroups } from './to-hex-groups.util.ts';
+import { toIpv6Groups } from './to-ipv6-groups.util.ts';
+
 const IPV6_GROUPS = 8;
 const IPV4_PREFIXES = new Set(['0:0:0:0:0:ffff', '64:ff9b:0:0:0:0']);
-
-const toGroups = (address: string) =>
-  address
-    .split(':')
-    .filter((group) => group !== '')
-    .flatMap((group) => {
-      if (!isIPv4(group)) {
-        return [Number.parseInt(group, 16)];
-      }
-      const value = group
-        .split('.')
-        .reduce((sum, part) => sum * 256 + Number(part), 0);
-      return [Math.floor(value / 65_536), value % 65_536];
-    });
-
-const toHex = (groups: readonly number[]) =>
-  groups.map((group) => group.toString(16)).join(':');
 
 export const toClientAddress = (entry: string) => {
   const trimmed = entry.trim();
@@ -38,16 +24,18 @@ export const toClientAddress = (entry: string) => {
   }
 
   const address = host.replace(/%.*/, '');
-  const missing = IPV6_GROUPS - toGroups(address).length;
-  const groups = toGroups(
+  const missing = IPV6_GROUPS - toIpv6Groups(address).length;
+  const groups = toIpv6Groups(
     address.replace('::', () => `:${'0:'.repeat(missing)}`),
   );
-  if (IPV4_PREFIXES.has(toHex(groups.slice(0, 6)))) {
+  if (IPV4_PREFIXES.has(toHexGroups(groups.slice(0, 6)))) {
     return groups
       .slice(6)
       .flatMap((group) => [Math.floor(group / 256), group % 256])
       .join('.');
   }
 
-  return `${toHex(groups.slice(0, 4))}::/64`;
+  const block = toHexGroups(groups.slice(0, 4)).replace(/(?:^0|:0)+$/, '');
+
+  return `${block}::/64`;
 };

@@ -299,6 +299,7 @@ per-file in the `exports` map; the rest is private to this folder.
 | `parseSecretHash`    | `crypto/parse-secret-hash.util.ts`     | Splits a stored hash into salt and hash bytes; undefined if absent or malformed — private to this folder                                              |
 | `createTaskQueue`    | `crypto/create-task-queue.util.ts`     | Runs a bounded number of tasks at once, lets a bounded number wait in order, and rejects the rest with `LoginQueueFullError` — private to this folder |
 | `SCRYPT_*`           | `crypto/crypto.constants.ts`           | scrypt salt/key sizes — private to this folder; hashing and checking must agree, so they share one source                                             |
+| `MAX_*_LOGIN_CHECKS` | `crypto/crypto.constants.ts`           | How many login checks run at once and how many may wait                                                                                               |
 
 These deliberately say "secret", not "password" or "token": passwords
 (`createUser`, `setUserPassword`, `authenticateUser`) and API-token secrets
@@ -402,6 +403,8 @@ private to this folder.
 | `createRecencyMap`  | `rate-limit/create-recency-map.util.ts`  | A map with a maximum size that drops the key set longest ago, in constant time                                                  |
 | `LinkedList`        | `rate-limit/linked-list.util.ts`         | Values in the order they were added; add, read the oldest and remove any node in constant time                                  |
 | `toClientAddress`   | `rate-limit/to-client-address.util.ts`   | One header entry → an IPv4 address or an IPv6 /64 block; undefined if it is neither                                             |
+| `toIpv6Groups`      | `rate-limit/to-ipv6-groups.util.ts`      | The groups written in an IPv6 address as numbers, with an IPv4 ending as two groups                                             |
+| `toHexGroups`       | `rate-limit/to-hex-groups.util.ts`       | Numbers → IPv6 groups in hexadecimal, joined by colons                                                                          |
 | `toKeyDigest`       | `rate-limit/to-key-digest.util.ts`       | SHA-256 of a key, so every key costs the same memory                                                                            |
 | `assertWholeNumber` | `rate-limit/assert-whole-number.util.ts` | Throws a `RangeError` naming the option that is not a whole number in range                                                     |
 | `*_MAX_KEYS*`       | `rate-limit/rate-limit.constants.ts`     | The store's default maximum and the highest one accepted                                                                        |
