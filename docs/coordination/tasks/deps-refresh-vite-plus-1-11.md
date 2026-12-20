@@ -2,13 +2,13 @@
 id: deps-refresh-vite-plus-1-11
 title: Refresh the dependencies before the next release
 owner: agent:claude
-status: active
+status: review
 branch: build/1713-deps-refresh
 area:
   - pnpm-workspace.yaml
   - pnpm-lock.yaml
 started: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 plan: (none)
 pr: (none)
 issue: #1713
@@ -21,6 +21,6 @@ release, with changesets for the ranges the packages ship.
 
 ## Status / next
 
-- Current step: building
-- Blockers: needs the branch of #1712
-- Next: open the pull request
+- Current step: in review
+- Blockers: none
+- Next: merge, then delete this file
