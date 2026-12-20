@@ -11,7 +11,7 @@ area:
   - packages/devkit/README.md
   - packages/devkit/ARCHITECTURE.md
   - .changeset/devkit-init-existing-app.md
-  - docs/decisions/ADR-156-link-the-skills-into-the-directory-claude-code-reads.md
+  - docs/decisions/ADR-158-link-the-skills-into-the-directory-claude-code-reads.md
   - docs/product/requirements/an-agent-works-my-repository-without-this-ones-history.md
   - reports/api-surface/devkit.txt
   - scripts/lib/devkit-tarball-produced.mjs

@@ -3,7 +3,7 @@ governs:
   - devkit
 ---
 
-# ADR-156 — Link the skills into the directory Claude Code reads
+# ADR-158 — Link the skills into the directory Claude Code reads
 
 **Status:** Accepted
 
