@@ -183,6 +183,8 @@ export type TableCellPaletteEntry = {
 export type TableCellRenderArgs<TParams> = {
   /** The cell's `dataType` default rendering of `value`. */
   readonly formatted: ReactNode;
+  /** The locale the table writes its cells in. */
+  readonly locale: string;
   readonly params: TParams;
   readonly row: unknown;
   /** Resolves a tone name for the active theme; an unknown name answers `neutral`. Under the `system` theme a palette colour is a `light-dark()` value. */
@@ -247,6 +249,8 @@ export type TableChromeState = {
 export type TableColumn<TData> = {
   /** Unset aligns as the `dataType` gives. */
   readonly align?: TableColumnAlign;
+  /** Set only on a derived measure read under a date of the column axis. */
+  readonly axisDate?: Date;
   /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */
   readonly cell?: TableCellCall;
   readonly dataType?: TableColumnDataType;

@@ -89,11 +89,14 @@ vi.mock('#ui/contexts/NotificationContext', () => ({
   ),
 }));
 
+import { useLocale } from '#ui/hooks/useLocale.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { AppProviders } from './AppProviders.component';
 
 const AcceptLabel = () => <p>{useTranslations().common.accept}</p>;
+
+const LocaleName = () => <p>{useLocale()}</p>;
 
 const globalSettings: GlobalSettingsState = {
   grouping: {},
@@ -186,6 +189,27 @@ describe('AppProviders', () => {
 
     expect(screen.getByText('Aceptar')).toBeDefined();
   });
+
+  it.each([
+    { expected: 'nl', language: 'nl', locale: undefined },
+    { expected: 'nl-BE', language: 'nl', locale: 'nl-BE' },
+    { expected: 'en-GB', language: 'en', locale: 'en-GB' },
+    { expected: 'en-US', language: 'en', locale: undefined },
+    { expected: 'en-US', language: undefined, locale: undefined },
+  ])(
+    'writes in $expected for language $language and locale $locale',
+    ({ expected, language, locale }) => {
+      useLoaderDataMock.mockReturnValue({ language });
+
+      render(
+        <AppProviders locale={locale}>
+          <LocaleName />
+        </AppProviders>,
+      );
+
+      expect(screen.getByText(expected)).toBeDefined();
+    },
+  );
 
   it('falls back to defaultTheme on a root route with no loader data', () => {
     useLoaderDataMock.mockReturnValue(undefined);

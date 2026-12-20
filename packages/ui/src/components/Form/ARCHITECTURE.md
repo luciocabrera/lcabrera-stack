@@ -299,8 +299,8 @@ it changes identity.
   from `VirtualSelect` does not count as dirty). Avoids writing to the DB
   when nothing actually changed.
 - **`view`**: each leaf renders read-only as **label + formatted value text**
-  (`FormFieldDisplay`), not a disabled input — currency/number are locale-
-  formatted, dates via the shared date formatter, booleans as Yes/No, and
+  (`FormFieldDisplay`), not a disabled input — currency, numbers and
+  dates are written in the app's locale (`useLocale`), booleans as Yes/No, and
   select/radio as their option label(s); empty values show an em dash. Custom
   fields keep their own `renderField` escape hatch (forced `isDisabled`). The
   footer (submit/cancel buttons) is not rendered at all. `FormField` routes to

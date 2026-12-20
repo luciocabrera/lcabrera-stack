@@ -4,11 +4,13 @@ import type { TableMetadataValue } from '#ui/components/Table/Table.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type FormatMetadataValueArgs = {
+  readonly locale: string;
   readonly translations: Pick<Translations['common'], 'no' | 'yes'>;
   readonly value: TableMetadataValue;
 };
 
 export const formatMetadataValue = ({
+  locale,
   translations,
   value,
 }: FormatMetadataValueArgs) => {
@@ -17,6 +19,6 @@ export const formatMetadataValue = ({
   }
 
   return typeof value === 'number'
-    ? formatNumber({ maximumFractionDigits: 0, value })
+    ? formatNumber({ locale, maximumFractionDigits: 0, value })
     : String(value);
 };

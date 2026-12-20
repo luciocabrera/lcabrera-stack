@@ -1,7 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 
+import { formatChartValue } from '#ui/components/LineChart/utils/formatChartValue.util';
 import { TREND_SPARKLINE_DOT } from '#ui/components/TrendSparkline/TrendSparkline.constants';
+import { useConfiguredLocale } from '#ui/hooks/useConfiguredLocale.hook';
 
 import type { TrendSparklineDotProps } from './TrendSparklineDot.types';
 
@@ -15,7 +17,8 @@ export const TrendSparklineDot = ({
   tone,
   value,
 }: TrendSparklineDotProps) => {
-  const name = label ?? String(value);
+  const locale = useConfiguredLocale();
+  const name = label ?? formatChartValue({ locale, value });
   const circle = (
     <circle
       cx={cx}

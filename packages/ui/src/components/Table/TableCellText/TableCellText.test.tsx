@@ -40,6 +40,7 @@ describe('TABLE_CELL_TEXT_RENDERER', () => {
     render(
       TABLE_CELL_TEXT_RENDERER.render({
         formatted: '3.8',
+        locale: 'en-US',
         params: { monospace: false, weight: 'bold' },
         row: {},
         tone: () => TABLE_CELL_NEUTRAL_TONE,

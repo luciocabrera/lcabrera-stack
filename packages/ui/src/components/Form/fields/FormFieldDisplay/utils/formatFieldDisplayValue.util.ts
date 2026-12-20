@@ -10,6 +10,7 @@ import { stringifyLeafValue } from './stringifyLeafValue.util';
 
 type FormatFieldDisplayValueArgs<TValues extends Record<string, unknown>> = {
   readonly field: LeafFieldDef<TValues>;
+  readonly locale: string;
   readonly translations: Translations['common'];
   readonly value: unknown;
 };
@@ -18,6 +19,7 @@ export const formatFieldDisplayValue = <
   TValues extends Record<string, unknown>,
 >({
   field,
+  locale,
   translations,
   value,
 }: FormatFieldDisplayValueArgs<TValues>) => {
@@ -34,18 +36,18 @@ export const formatFieldDisplayValue = <
       const numeric = typeof value === 'number' ? value : Number(value);
 
       return Number.isFinite(numeric)
-        ? formatCurrency({ currency: field.currency, value: numeric })
+        ? formatCurrency({ currency: field.currency, locale, value: numeric })
         : stringifyLeafValue(value);
     }
     case 'date':
     case 'datetime': {
-      return formatDate({ value });
+      return formatDate({ locale, value });
     }
     case 'number': {
       const numeric = typeof value === 'number' ? value : Number(value);
 
       return Number.isFinite(numeric)
-        ? formatNumber({ value: numeric })
+        ? formatNumber({ locale, value: numeric })
         : stringifyLeafValue(value);
     }
     case 'radio':

@@ -20,6 +20,7 @@ type MockAppProvidersProps = {
   readonly children: ReactNode;
   readonly defaultTheme?: ThemeMode;
   readonly isThemeFixed?: boolean;
+  readonly locale?: string;
 };
 
 vi.mock('#ui/contexts/AppConfigContext', () => ({
@@ -46,10 +47,12 @@ vi.mock('#ui/components/AppProviders', () => ({
     children,
     defaultTheme,
     isThemeFixed,
+    locale,
   }: MockAppProvidersProps) => (
     <div
       data-app-id={appId}
       data-default-theme={defaultTheme}
+      data-locale={locale}
       data-testid='app-providers'
       data-theme-fixed={String(isThemeFixed)}
     >
@@ -97,6 +100,17 @@ describe('RootComponent', () => {
     );
 
     expect(screen.getByTestId('app-providers').dataset.themeFixed).toBe('true');
+  });
+
+  it('forwards the locale to the app-wide providers', () => {
+    render(
+      <RootComponent
+        getNavigationItems={getFixtureNavigationItems}
+        locale='en-GB'
+      />,
+    );
+
+    expect(screen.getByTestId('app-providers').dataset.locale).toBe('en-GB');
   });
 
   it('renders the shell inside both providers', () => {

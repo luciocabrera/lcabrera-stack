@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { formatDate } from './format-date.util';
 
@@ -85,5 +85,27 @@ describe('formatDate', () => {
     expect(
       formatDate({ timeZone: 'Not/AZone', value: '2024-01-15T23:30:00Z' }),
     ).toBe('2024-01-15T23:30:00.000Z');
+  });
+
+  it.each([
+    { expected: '21.03.2026', locale: 'de' },
+    { expected: '21 mrt 2026', locale: 'nl' },
+    { expected: '۱ فروردین ۱۴۰۵', locale: 'fa' },
+    { expected: 'Mar 21, 2026', locale: 'es_ES' },
+    { expected: 'Mar 21, 2026', locale: 'zz' },
+  ])('writes $expected for $locale', ({ expected, locale }) => {
+    expect(
+      formatDate({ locale, timeZone: 'UTC', value: '2026-03-21T12:00:00Z' }),
+    ).toBe(expected);
+  });
+
+  it('falls back to a date in the default locale, never the one of the machine', () => {
+    const write = vi.spyOn(Date.prototype, 'toLocaleDateString');
+
+    expect(
+      formatDate({ timeStyle: 'none' as never, value: '2026-03-21T12:00:00Z' }),
+    ).toBe('3/21/2026');
+    expect(write).toHaveBeenCalledWith('en-US');
+    write.mockRestore();
   });
 });

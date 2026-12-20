@@ -20,10 +20,4 @@ describe('formatSharePercent', () => {
     );
     expect(formatSharePercent({ locale: 'en-US', ratio: 0.5 })).toBe('50.0%');
   });
-
-  it('treats an absent locale as its own key', () => {
-    expect(formatSharePercent({ locale: undefined, ratio: 1 })).toContain(
-      '100',
-    );
-  });
 });

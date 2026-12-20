@@ -5,6 +5,7 @@ import type { LineChartFigureProps } from '#ui/components/LineChart/LineChart.ty
 
 import { scaleByDensity } from '#ui/components/ChartSettings/utils/scaleByDensity.util';
 import { LINE_CHART } from '#ui/components/LineChart/LineChart.constants';
+import { useConfiguredLocale } from '#ui/hooks/useConfiguredLocale.hook';
 
 import { lineChartLayout } from '../LineChart.stylex';
 import { LineChartAxisLabel } from '../LineChartAxisLabel/LineChartAxisLabel.component';
@@ -28,7 +29,8 @@ export const LineChartFigure = ({
   xAxis = {},
   yAxis = {},
 }: LineChartFigureProps) => {
-  const formatters = getLineChartFormatters({ xAxis, yAxis });
+  const locale = useConfiguredLocale();
+  const formatters = getLineChartFormatters({ locale, xAxis, yAxis });
   const geometry = getLineChartGeometry({
     formatters,
     markers,

@@ -72,14 +72,29 @@ DateFormatOptions [type] { readonly locale?: string; readonly preset?: DateForma
 DateFormatPreset [type] 'full' | 'long' | 'medium' | 'short'
 NumberFormatOptions [type] { readonly locale?: string; readonly maximumFractionDigits?: number; readonly minimumFractionDigits?: number; }
 
+## ./formatters/get-collator.util
+getCollator [const] ({ locale, options }: GetCollatorArgs) => Intl.Collator
+
 ## ./formatters/get-date-time-format-options.util
 getDateTimeFormatOptions [const] (preset: DateFormatPreset) => Intl.DateTimeFormatOptions
+
+## ./formatters/get-date-time-formatter.util
+getDateTimeFormatter [const] ({ locale, options }: GetDateTimeFormatterArgs) => Intl.DateTimeFormat
 
 ## ./formatters/get-default-locale.util
 getDefaultLocale [const] () => string
 
+## ./formatters/get-number-formatter.util
+getNumberFormatter [const] ({ locale, options }: GetNumberFormatterArgs) => Intl.NumberFormat
+
+## ./formatters/is-supported-locale.util
+isSupportedLocale [const] (locale: string | undefined) => locale is string
+
 ## ./formatters/parse-date.util
 parseDate [const] (value: unknown) => Date | undefined
+
+## ./formatters/resolve-locale.util
+resolveLocale [const] ({ fallback, locale }: ResolveLocaleArgs) => string
 
 ## ./forms/is-checkbox-checked.util
 isCheckboxChecked [const] ({ formData, name }: IsCheckboxCheckedArgs) => boolean

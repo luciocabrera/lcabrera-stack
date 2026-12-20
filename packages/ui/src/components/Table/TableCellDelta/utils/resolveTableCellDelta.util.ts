@@ -5,11 +5,13 @@ import { parseNumberValue } from '#ui/components/Table/TableBodyCell/utils/parse
 import type { TableCellDeltaDirection } from '../TableCellDelta.types';
 
 type ResolveTableCellDeltaArgs = {
+  readonly locale: string;
   readonly precision: number | undefined;
   readonly value: unknown;
 };
 
 export const resolveTableCellDelta = ({
+  locale,
   precision,
   value,
 }: ResolveTableCellDeltaArgs) => {
@@ -30,6 +32,7 @@ export const resolveTableCellDelta = ({
   return {
     direction,
     magnitude: formatNumber({
+      locale,
       maximumFractionDigits: precision,
       minimumFractionDigits: precision,
       value: magnitude,

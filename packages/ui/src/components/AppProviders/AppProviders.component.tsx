@@ -17,6 +17,7 @@ export const AppProviders = ({
   children,
   defaultTheme = 'light',
   isThemeFixed,
+  locale,
   themeOverrides,
   translations,
 }: AppProvidersProps) => {
@@ -37,7 +38,7 @@ export const AppProviders = ({
         <LanguageContext
           value={{ appId, language: rootData?.language ?? DEFAULT_LANGUAGE }}
         >
-          <TranslationsProvider translations={translations}>
+          <TranslationsProvider locale={locale} translations={translations}>
             <NotificationProvider>{children}</NotificationProvider>
           </TranslationsProvider>
         </LanguageContext>

@@ -1,4 +1,11 @@
-import { useMetaStore } from '#ui/components/Table/contexts/TableConfig/meta/useMetaStore.hook';
+import { resolveLocale } from '@lcabrera/utils/formatters/resolve-locale.util';
 
-export const useGetTableLocale = () =>
-  useMetaStore<string | undefined>((state) => state.locale);
+import { useMetaStore } from '#ui/components/Table/contexts/TableConfig/meta/useMetaStore.hook';
+import { useLocale } from '#ui/hooks/useLocale.hook';
+
+export const useGetTableLocale = () => {
+  const fallback = useLocale();
+  const locale = useMetaStore((state) => state.locale);
+
+  return resolveLocale({ fallback, locale });
+};

@@ -32,4 +32,20 @@ describe('formatNumber', () => {
     const result = formatNumber({ locale: 'en-US', value: -42 });
     expect(result).toBe('-42');
   });
+
+  it.each([
+    { expected: '1.234.567,5', locale: 'es' },
+    { expected: '1.234.567,5', locale: 'nl' },
+    { expected: '۱٬۲۳۴٬۵۶۷٫۵', locale: 'fa' },
+    { expected: '1\u{A0}234\u{A0}567,5', locale: 'sv' },
+    { expected: '1,234,567.5', locale: 'es_ES' },
+  ])('writes $expected for $locale', ({ expected, locale }) => {
+    expect(formatNumber({ locale, value: 1_234_567.5 })).toBe(expected);
+  });
+
+  it('writes the plain number when the digits are not valid', () => {
+    expect(formatNumber({ maximumFractionDigits: -1, value: 1234.5 })).toBe(
+      '1234.5',
+    );
+  });
 });

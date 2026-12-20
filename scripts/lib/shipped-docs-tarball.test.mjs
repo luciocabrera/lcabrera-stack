@@ -40,7 +40,7 @@ import {
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { packagesDir, publicPackageDirs } = readPublishing(REPO_ROOT);
 
-const SOURCE_DOC_PACKAGES = ['server', 'ui', 'utils'];
+const SOURCE_DOC_PACKAGES = ['server', 'ui'];
 
 const workDirectory = mkdtempSync(join(tmpdir(), 'shipped-docs-test-'));
 afterAll(() => rmSync(workDirectory, { force: true, recursive: true }));

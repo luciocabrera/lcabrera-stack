@@ -1,6 +1,7 @@
 import { formatCurrency } from '@lcabrera/utils/formatters/format-currency.util';
 import { formatDate } from '@lcabrera/utils/formatters/format-date.util';
 import { formatNumber } from '@lcabrera/utils/formatters/format-number.util';
+import { resolveLocale } from '@lcabrera/utils/formatters/resolve-locale.util';
 
 import type {
   TableColumnDataType,
@@ -56,7 +57,10 @@ export const renderCellContent = ({
       if (numValue !== undefined) {
         return formatCurrency({
           currency: format?.currency?.currency,
-          locale: format?.currency?.locale ?? locale,
+          locale: resolveLocale({
+            fallback: locale,
+            locale: format?.currency?.locale,
+          }),
           value: numValue,
         });
       }
@@ -65,7 +69,10 @@ export const renderCellContent = ({
     }
     case 'date': {
       return formatDate({
-        locale: format?.date?.locale ?? locale,
+        locale: resolveLocale({
+          fallback: locale,
+          locale: format?.date?.locale,
+        }),
         preset: format?.date?.preset,
         value,
       });
@@ -75,7 +82,10 @@ export const renderCellContent = ({
 
       if (numValue !== undefined) {
         return formatNumber({
-          locale: format?.number?.locale ?? locale,
+          locale: resolveLocale({
+            fallback: locale,
+            locale: format?.number?.locale,
+          }),
           maximumFractionDigits: format?.number?.maximumFractionDigits,
           minimumFractionDigits: format?.number?.minimumFractionDigits,
           value: numValue,

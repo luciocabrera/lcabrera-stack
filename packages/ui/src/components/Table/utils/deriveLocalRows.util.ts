@@ -1,3 +1,5 @@
+import { getCollator } from '@lcabrera/utils/formatters/get-collator.util';
+
 import type {
   ColumnFiltersState,
   SortingState,
@@ -9,12 +11,14 @@ import { matchesColumnFilter } from './matchesColumnFilter.util';
 
 type DeriveLocalRowsArgs<TData extends Record<string, unknown>> = {
   readonly columnFilters: ColumnFiltersState<TData>;
+  readonly locale: string;
   readonly rows: readonly TData[];
   readonly sorting: SortingState<TData>;
 };
 
 export const deriveLocalRows = <TData extends Record<string, unknown>>({
   columnFilters,
+  locale,
   rows,
   sorting,
 }: DeriveLocalRowsArgs<TData>) => {
@@ -26,7 +30,9 @@ export const deriveLocalRows = <TData extends Record<string, unknown>>({
     ),
   );
 
+  const { compare } = getCollator({ locale, options: { numeric: true } });
+
   return kept.toSorted((left, right) =>
-    compareRowsBySorting({ left, right, sorting }),
+    compareRowsBySorting({ compareText: compare, left, right, sorting }),
   );
 };

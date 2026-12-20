@@ -49,9 +49,14 @@
     "./formatters/format-number.util": "./src/formatters/format-number.util.ts",
     "./formatters/formatters.constants": "./src/formatters/formatters.constants.ts",
     "./formatters/formatters.types": "./src/formatters/formatters.types.ts",
+    "./formatters/get-collator.util": "./src/formatters/get-collator.util.ts",
     "./formatters/get-date-time-format-options.util": "./src/formatters/get-date-time-format-options.util.ts",
+    "./formatters/get-date-time-formatter.util": "./src/formatters/get-date-time-formatter.util.ts",
     "./formatters/get-default-locale.util": "./src/formatters/get-default-locale.util.ts",
+    "./formatters/get-number-formatter.util": "./src/formatters/get-number-formatter.util.ts",
+    "./formatters/is-supported-locale.util": "./src/formatters/is-supported-locale.util.ts",
     "./formatters/parse-date.util": "./src/formatters/parse-date.util.ts",
+    "./formatters/resolve-locale.util": "./src/formatters/resolve-locale.util.ts",
     "./forms/is-checkbox-checked.util": "./src/forms/is-checkbox-checked.util.ts",
     "./forms/read-form-string.util": "./src/forms/read-form-string.util.ts",
     "./guards/is-object.util": "./src/guards/is-object.util.ts",
@@ -147,17 +152,37 @@
         "types": "./dist/formatters/formatters.types.d.mts",
         "default": "./dist/formatters/formatters.types.mjs"
       },
+      "./formatters/get-collator.util": {
+        "types": "./dist/formatters/get-collator.util.d.mts",
+        "default": "./dist/formatters/get-collator.util.mjs"
+      },
       "./formatters/get-date-time-format-options.util": {
         "types": "./dist/formatters/get-date-time-format-options.util.d.mts",
         "default": "./dist/formatters/get-date-time-format-options.util.mjs"
+      },
+      "./formatters/get-date-time-formatter.util": {
+        "types": "./dist/formatters/get-date-time-formatter.util.d.mts",
+        "default": "./dist/formatters/get-date-time-formatter.util.mjs"
       },
       "./formatters/get-default-locale.util": {
         "types": "./dist/formatters/get-default-locale.util.d.mts",
         "default": "./dist/formatters/get-default-locale.util.mjs"
       },
+      "./formatters/get-number-formatter.util": {
+        "types": "./dist/formatters/get-number-formatter.util.d.mts",
+        "default": "./dist/formatters/get-number-formatter.util.mjs"
+      },
+      "./formatters/is-supported-locale.util": {
+        "types": "./dist/formatters/is-supported-locale.util.d.mts",
+        "default": "./dist/formatters/is-supported-locale.util.mjs"
+      },
       "./formatters/parse-date.util": {
         "types": "./dist/formatters/parse-date.util.d.mts",
         "default": "./dist/formatters/parse-date.util.mjs"
+      },
+      "./formatters/resolve-locale.util": {
+        "types": "./dist/formatters/resolve-locale.util.d.mts",
+        "default": "./dist/formatters/resolve-locale.util.mjs"
       },
       "./forms/is-checkbox-checked.util": {
         "types": "./dist/forms/is-checkbox-checked.util.d.mts",

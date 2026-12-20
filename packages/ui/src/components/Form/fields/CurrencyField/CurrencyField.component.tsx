@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { NumericFieldControl } from '#ui/components/Form/fields/NumericFieldControl/NumericFieldControl.component';
+import { useLocale } from '#ui/hooks/useLocale.hook';
 
 import type { CurrencyFieldProps } from './CurrencyField.types';
 
@@ -10,7 +11,8 @@ import { getCurrencySymbol } from './utils';
 export const CurrencyField = <TValues extends Record<string, unknown>>({
   field,
 }: CurrencyFieldProps<TValues>) => {
-  const symbol = getCurrencySymbol({ currency: field.currency });
+  const locale = useLocale();
+  const symbol = getCurrencySymbol({ currency: field.currency, locale });
 
   return (
     <NumericFieldControl<TValues>

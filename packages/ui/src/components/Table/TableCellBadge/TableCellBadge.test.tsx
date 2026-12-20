@@ -50,6 +50,7 @@ describe('TABLE_CELL_BADGE_RENDERER', () => {
     render(
       TABLE_CELL_BADGE_RENDERER.render({
         formatted: '4.0',
+        locale: 'en-US',
         params: PARAMS,
         row: {},
         tone,
@@ -65,6 +66,7 @@ describe('TABLE_CELL_BADGE_RENDERER', () => {
     render(
       TABLE_CELL_BADGE_RENDERER.render({
         formatted: '1',
+        locale: 'en-US',
         params: PARAMS,
         row: {},
         tone,
@@ -79,6 +81,7 @@ describe('TABLE_CELL_BADGE_RENDERER', () => {
     expect(
       TABLE_CELL_BADGE_RENDERER.render({
         formatted: '',
+        locale: 'en-US',
         params: PARAMS,
         row: {},
         tone,

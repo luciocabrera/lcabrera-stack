@@ -1,8 +1,11 @@
+import { getCollator } from '@lcabrera/utils/formatters/get-collator.util';
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { SortingState } from '#ui/components/Table/Table.types';
 
 import { compareRowsBySorting } from './compareRowsBySorting.util';
+
+const { compare: compareText } = getCollator({});
 
 type Row = { readonly group: string; readonly score: number };
 
@@ -18,10 +21,10 @@ describe('compareRowsBySorting', () => {
     ];
 
     expect(
-      compareRowsBySorting({ left: alpha, right: beta, sorting }),
+      compareRowsBySorting({ compareText, left: alpha, right: beta, sorting }),
     ).toBeGreaterThan(0);
     expect(
-      compareRowsBySorting({ left: beta, right: gamma, sorting }),
+      compareRowsBySorting({ compareText, left: beta, right: gamma, sorting }),
     ).toBeLessThan(0);
   });
 
@@ -31,16 +34,23 @@ describe('compareRowsBySorting', () => {
     ];
 
     expect(
-      compareRowsBySorting({ left: alpha, right: beta, sorting }),
+      compareRowsBySorting({ compareText, left: alpha, right: beta, sorting }),
     ).toBeLessThan(0);
   });
 
   it('skips an entry with no direction and keeps rows that tie', () => {
     const sorting: SortingState<Row> = [{ columnKey: 'score' }];
 
-    expect(compareRowsBySorting({ left: alpha, right: beta, sorting })).toBe(0);
     expect(
-      compareRowsBySorting({ left: beta, right: gamma, sorting: [] }),
+      compareRowsBySorting({ compareText, left: alpha, right: beta, sorting }),
+    ).toBe(0);
+    expect(
+      compareRowsBySorting({
+        compareText,
+        left: beta,
+        right: gamma,
+        sorting: [],
+      }),
     ).toBe(0);
   });
 });
