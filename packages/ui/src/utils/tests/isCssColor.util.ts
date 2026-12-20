@@ -1,31 +1,12 @@
 /**
- * Whether a value is a literal colour a browser parses: a hex colour, or `oklch()` or `lab()` with three plain channels and an optional alpha.
+ * Whether a value is a literal colour a browser parses: a six- or eight-digit hex, or an `oklch()` or `lab()` colour.
  * It is narrower than CSS on purpose. A theme value that names another token or computes a channel is refused, because jsdom applies no compiled CSS and so cannot show that a browser drops it.
+ * The hex lengths are the ones `hexToLinearSrgb` reads, so every colour accepted here can be measured.
  */
 
-const HEX_COLOR = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/iu;
+import { isColorFunction } from './isColorFunction.util';
 
-const COLOR_FUNCTION = /^(?:lab|oklch)\((?<channels>[^()]+)\)$/u;
-
-const CHANNEL = /^-?[\d.]*\d%?$/u;
-
-const isChannel = (part: string) =>
-  CHANNEL.test(part) && Number.isFinite(Number(part.replace('%', '')));
-
-const isColorFunction = (value: string) => {
-  const channels = COLOR_FUNCTION.exec(value)?.groups?.['channels'];
-
-  if (channels === undefined) return false;
-
-  const [color = '', ...alpha] = channels.split(' / ');
-  const parts = color.split(' ');
-
-  return (
-    parts.length === 3 &&
-    alpha.length <= 1 &&
-    [...parts, ...alpha].every((part) => isChannel(part))
-  );
-};
+const HEX_COLOR = /^#(?:[\da-f]{6}|[\da-f]{8})$/iu;
 
 export const isCssColor = (value: string) =>
   HEX_COLOR.test(value) || isColorFunction(value);
