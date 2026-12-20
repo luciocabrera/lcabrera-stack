@@ -2,7 +2,7 @@
 id: ui-focus-invalid
 title: Take the reader to the first invalid field after a failed submit
 owner: agent:claude
-status: active
+status: review
 branch: fix/1733-ui-focus-first-invalid-field
 area:
   - packages/ui/src/components/Form/contexts/**
@@ -28,6 +28,6 @@ holds the field opens first.
 
 ## Status / next
 
-- Current step: implementation
+- Current step: ready for review
 - Blockers: none
-- Next: browser checks, then review
+- Next: open the pull request
