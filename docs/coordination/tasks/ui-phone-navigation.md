@@ -2,13 +2,13 @@
 id: ui-phone-navigation
 title: Give the navigation a top bar and a menu on phones
 owner: agent:claude
-status: active
+status: review
 branch: feat/1712-ui-phone-navigation
 area:
   - packages/ui/src/components/AppNavigation/NavigationPhoneMenu/**
   - packages/ui/src/components/AppShell/**
 started: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 plan: (none)
 pr: (none)
 issue: #1712
@@ -21,6 +21,6 @@ the menu drops down from it over the page.
 
 ## Status / next
 
-- Current step: building
-- Blockers: needs the branch of #1711
-- Next: open the pull request
+- Current step: in review
+- Blockers: none
+- Next: merge, then delete this file
