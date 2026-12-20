@@ -17,12 +17,12 @@ const {
   placementState,
   setIsTopAttachedMock,
   setMetaState,
+  useEnterListMock,
 } = vi.hoisted(() => {
   const initialMetaState = {
     customStylex: undefined as stylex.StyleXStyles | undefined,
     isAlwaysOpen: false,
     isListVisible: true,
-    listboxId: 'listbox-id',
     shouldFillHeight: false,
   };
   const state = { current: { ...initialMetaState } };
@@ -45,6 +45,7 @@ const {
     setMetaState: (next: Partial<typeof initialMetaState>) => {
       state.current = { ...initialMetaState, ...next };
     },
+    useEnterListMock: vi.fn(),
   };
 });
 
@@ -67,8 +68,6 @@ vi.mock('../contexts/meta/selectors', () => ({
   useGetCustomStylex: () => metaState.current.customStylex,
   useGetIsAlwaysOpen: () => metaState.current.isAlwaysOpen,
   useGetIsListVisible: () => metaState.current.isListVisible,
-  useGetLabelId: () => undefined,
-  useGetListboxId: () => metaState.current.listboxId,
   useGetPlacement: () => 'auto',
 }));
 
@@ -80,6 +79,8 @@ vi.mock('../contexts/useVirtualSelectAnchorRef.hook', () => {
 
   return { useVirtualSelectAnchorRef: () => anchorRef };
 });
+
+vi.mock('./useEnterList.hook', () => ({ useEnterList: useEnterListMock }));
 
 vi.mock('./useVirtualSelectDropdownPosition.hook', () => ({
   useVirtualSelectDropdownPosition: () => placementState.current,
@@ -116,23 +117,21 @@ describe('VirtualSelectDropdown', () => {
     expect(contentRenderCount.current).toBe(0);
   });
 
-  it('renders the listbox shell around the provider-less list content', () => {
+  it('renders the shell around the provider-less list content', () => {
     render(<VirtualSelectDropdown />);
 
-    const listbox = screen.getByRole('listbox');
-
-    expect(listbox.id).toBe('listbox-id');
+    expect(screen.getByTestId('virtual-select-dropdown')).toBeTruthy();
     expect(screen.getByTestId('virtual-list-content').textContent).toBe(
       'Virtual list content',
     );
   });
 
-  it('keeps the listbox shell when positioned static and fill-height', () => {
+  it('keeps the shell when positioned static and fill-height', () => {
     setMetaState({ isAlwaysOpen: true, shouldFillHeight: true });
 
     render(<VirtualSelectDropdown />);
 
-    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(screen.getByTestId('virtual-select-dropdown')).toBeTruthy();
     expect(contentRenderCount.current).toBe(1);
     expect(setIsTopAttachedMock).toHaveBeenLastCalledWith(true);
   });
@@ -145,13 +144,17 @@ describe('VirtualSelectDropdown', () => {
 
   it('does not let a consumer style override its own positioning', () => {
     render(<VirtualSelectDropdown />);
-    const positionedClassName = screen.getByRole('listbox').className;
+    const positionedClassName = screen.getByTestId(
+      'virtual-select-dropdown',
+    ).className;
 
     cleanup();
     setMetaState({ customStylex: consumerStyles.positionReset });
     render(<VirtualSelectDropdown />);
 
-    const resetClassName = screen.getByRole('listbox').className;
+    const resetClassName = screen.getByTestId(
+      'virtual-select-dropdown',
+    ).className;
     const survivors = positionedClassName
       .split(' ')
       .filter((className) => resetClassName.split(' ').includes(className));
@@ -161,13 +164,17 @@ describe('VirtualSelectDropdown', () => {
 
   it('still lets a consumer style override the floating surface', () => {
     render(<VirtualSelectDropdown />);
-    const baseClassName = screen.getByRole('listbox').className;
+    const baseClassName = screen.getByTestId(
+      'virtual-select-dropdown',
+    ).className;
 
     cleanup();
     setMetaState({ customStylex: consumerStyles.surfaceTweak });
     render(<VirtualSelectDropdown />);
 
-    const tweakedClassName = screen.getByRole('listbox').className;
+    const tweakedClassName = screen.getByTestId(
+      'virtual-select-dropdown',
+    ).className;
 
     expect(tweakedClassName).not.toBe(baseClassName);
   });
@@ -199,4 +206,19 @@ describe('VirtualSelectDropdown', () => {
 
     expect(setIsTopAttachedMock).toHaveBeenLastCalledWith(false);
   });
+
+  it.each([
+    { isAlwaysOpen: false, isEnabled: true, isListVisible: true },
+    { isAlwaysOpen: false, isEnabled: false, isListVisible: false },
+    { isAlwaysOpen: true, isEnabled: false, isListVisible: true },
+  ])(
+    'enters the list only when a floating one opens: %o',
+    ({ isAlwaysOpen, isEnabled, isListVisible }) => {
+      setMetaState({ isAlwaysOpen, isListVisible });
+
+      render(<VirtualSelectDropdown />);
+
+      expect(useEnterListMock).toHaveBeenLastCalledWith({ isEnabled });
+    },
+  );
 });

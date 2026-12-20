@@ -152,24 +152,72 @@ describe('useVirtualSelectDropdownPosition', () => {
     expect(view.result.current?.width).toBe(240);
   });
 
-  it('dismisses rather than chasing when an ancestor scrolls', () => {
-    const { onScrollAway } = setup();
+  it('dismisses when a scroll moves the trigger away', () => {
+    const { anchor, onScrollAway } = setup();
+    const drawerBody = document.createElement('div');
+    drawerBody.append(anchor);
+    document.body.append(drawerBody);
 
-    globalThis.dispatchEvent(new Event('scroll'));
+    stubRect({ bottom: 60, element: anchor, left: 20, top: 40, width: 200 });
+    drawerBody.dispatchEvent(new Event('scroll'));
 
     expect(onScrollAway).toHaveBeenCalledTimes(1);
   });
 
-  it('dismisses when a scroll container outside the dropdown scrolls', () => {
-    const { dropdown, onScrollAway } = setup();
-
-    document.body.append(dropdown);
+  it('stays open when a neighbour of the trigger scrolls', () => {
+    const { anchor, onScrollAway } = setup();
     const drawerBody = document.createElement('div');
+    const tabStrip = document.createElement('div');
+    drawerBody.append(tabStrip, anchor);
     document.body.append(drawerBody);
 
-    drawerBody.dispatchEvent(new Event('scroll'));
+    tabStrip.dispatchEvent(new Event('scroll'));
 
-    expect(onScrollAway).toHaveBeenCalledTimes(1);
+    expect(onScrollAway).not.toHaveBeenCalled();
+  });
+
+  it('measures a scroll against where the list was last placed', () => {
+    const { anchor, onScrollAway } = setup();
+    document.body.append(anchor);
+
+    stubRect({ bottom: 60, element: anchor, left: 20, top: 40, width: 200 });
+    observe();
+    document.dispatchEvent(new Event('scroll'));
+
+    expect(onScrollAway).not.toHaveBeenCalled();
+  });
+
+  it('opens the popover once, and only while enabled', () => {
+    const showPopover = vi.fn();
+    const matches = vi.fn(() => false);
+    const anchor = document.createElement('div');
+    const dropdown = Object.assign(document.createElement('div'), {
+      matches,
+      showPopover,
+    });
+    const refs = {
+      anchorRef: { current: anchor },
+      dropdownRef: { current: dropdown },
+      onScrollAway: vi.fn(),
+      placement: 'auto' as const,
+    };
+
+    const { rerender } = renderHook(
+      ({ isEnabled }) => {
+        useVirtualSelectDropdownPosition({ ...refs, isEnabled });
+      },
+      { initialProps: { isEnabled: false } },
+    );
+    expect(showPopover).not.toHaveBeenCalled();
+
+    rerender({ isEnabled: true });
+    expect(matches).toHaveBeenCalledWith(':popover-open');
+    expect(showPopover).toHaveBeenCalledTimes(1);
+
+    matches.mockReturnValue(true);
+    rerender({ isEnabled: false });
+    rerender({ isEnabled: true });
+    expect(showPopover).toHaveBeenCalledTimes(1);
   });
 
   it('stays open when the option list inside the dropdown scrolls', () => {

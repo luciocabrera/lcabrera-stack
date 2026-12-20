@@ -8,12 +8,15 @@ import { LIST_MAX_HEIGHT } from '../../VirtualList.constants';
 import { INITIAL_LIST_STATE } from '../VirtualListContext.constants';
 
 type GetInitialListStateArgs = Partial<VirtualListUiState> &
-  VirtualListStateProps;
+  VirtualListStateProps & { readonly listboxId: string };
 
 export const getInitialListState = ({
+  activeIndex = INITIAL_LIST_STATE.activeIndex,
   hasCheckboxes = true,
   hasSelectAll = true,
   isTopAttached = INITIAL_LIST_STATE.isTopAttached,
+  labelId,
+  listboxId,
   listFilterMode = INITIAL_LIST_STATE.listFilterMode,
   listMaxHeight = LIST_MAX_HEIGHT,
   name,
@@ -23,11 +26,14 @@ export const getInitialListState = ({
   shouldFillHeight = false,
 }: GetInitialListStateArgs) => {
   const state: VirtualListState = {
+    activeIndex,
     hasCheckboxes,
     hasFetchInitial: Boolean(onFetchInitial),
     hasFetchMore: Boolean(onFetchMore),
     hasSelectAll,
     isTopAttached,
+    labelId,
+    listboxId,
     listFilterMode,
     listMaxHeight,
     name,

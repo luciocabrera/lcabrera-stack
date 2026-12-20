@@ -18,7 +18,7 @@ const resolveSelectedValues = ({ mode, value }: ResolveSelectedValuesArgs) => {
 export const SelectField = <TValues extends Record<string, unknown>>({
   field,
 }: SelectFieldProps<TValues>) => {
-  const { error, fieldId, isDisabled, setValue, value } =
+  const { ariaProps, error, fieldId, isDisabled, labelId, setValue, value } =
     useFormField<TValues>(field);
 
   const selectMode = field.mode ?? 'single';
@@ -37,8 +37,10 @@ export const SelectField = <TValues extends Record<string, unknown>>({
       label={field.label}
     >
       <VirtualSelect
+        {...ariaProps}
+        aria-labelledby={labelId}
+        id={fieldId}
         isBusy={isDisabled}
-        listboxId={fieldId}
         mode={selectMode}
         onChange={handleChange}
         options={field.options}

@@ -11,14 +11,18 @@ import {
   resolveVirtualSelectChange,
   resolveVirtualSelectOptions,
 } from '../utils';
+import { useFocusOnLabelClick } from './useFocusOnLabelClick.hook';
+import { useLeaveDropdown } from './useLeaveDropdown.hook';
 import { useVirtualSelectDropdown } from './useVirtualSelectDropdown.hook';
 
 type UseVirtualSelectArgs = {
   readonly dataState: VirtualSelectProps['dataState'];
+  readonly id?: VirtualSelectProps['id'];
   readonly isAlwaysOpen: boolean;
   readonly isBusy: boolean;
   readonly isDisabled: boolean;
   readonly label?: VirtualSelectProps['label'];
+  readonly labelledBy?: VirtualSelectProps['aria-labelledby'];
   readonly listboxId: VirtualSelectProps['listboxId'];
   readonly mode: VirtualSelectProps['mode'];
   readonly onChange: VirtualSelectProps['onChange'];
@@ -32,10 +36,12 @@ type UseVirtualSelectArgs = {
 
 export const useVirtualSelect = ({
   dataState,
+  id,
   isAlwaysOpen,
   isBusy,
   isDisabled,
   label,
+  labelledBy,
   listboxId,
   mode,
   onChange,
@@ -44,6 +50,9 @@ export const useVirtualSelect = ({
   selected,
 }: UseVirtualSelectArgs) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | HTMLDivElement | undefined>(
+    undefined,
+  );
 
   const generatedListboxId = useId();
   const resolvedListboxId =
@@ -52,20 +61,41 @@ export const useVirtualSelect = ({
     label === undefined
       ? undefined
       : `virtual-select-label-${generatedListboxId}`;
+  const generatedTriggerId =
+    labelledBy === undefined
+      ? undefined
+      : `virtual-select-trigger-${generatedListboxId}`;
+  const labelledTriggerId =
+    labelId === undefined ? generatedTriggerId : `${labelId}-trigger`;
 
   const { getValueFromLabel, optionEntries, selectedLabels } =
     resolveVirtualSelectOptions({ options, selected });
 
-  const { closeDropdown, isOpen, toggleDropdown } = useVirtualSelectDropdown({
-    isAlwaysOpen,
-    isInert: isBusy || isDisabled,
-    onOpenChange,
+  const { closeDropdown, isOpen, isOpenedByTouch, toggleDropdown } =
+    useVirtualSelectDropdown({
+      isAlwaysOpen,
+      isInert: isBusy || isDisabled,
+      onOpenChange,
+    });
+
+  const dismissDropdown = () => {
+    closeDropdown();
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+
+  useLeaveDropdown({
+    containerRef,
+    isOpen,
+    onEscape: dismissDropdown,
+    onFocusOutside: closeDropdown,
   });
 
   useClickOutside({
     onClickOutside: closeDropdown,
     ref: containerRef,
   });
+
+  useFocusOnLabelClick({ labelId: labelId ?? labelledBy, triggerRef });
 
   const isMulti = mode === 'multi';
   const effectiveDataState = dataState ?? buildFallbackDataState(optionEntries);
@@ -81,20 +111,24 @@ export const useVirtualSelect = ({
     onChange([...nextSelected]);
 
     if (shouldCloseDropdown) {
-      closeDropdown();
+      dismissDropdown();
     }
   };
 
   return {
     closeDropdown,
     containerRef,
+    dismissDropdown,
     effectiveDataState,
     handleListChange,
     isMulti,
     isOpen,
+    isOpenedByTouch,
     labelId,
     resolvedListboxId,
     selectedLabels,
     toggleDropdown,
+    triggerId: id ?? labelledTriggerId,
+    triggerRef,
   };
 };

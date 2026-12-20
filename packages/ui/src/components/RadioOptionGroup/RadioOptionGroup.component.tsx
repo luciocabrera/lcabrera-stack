@@ -10,11 +10,12 @@ export const RadioOptionGroup = <TValue extends string>({
   onChange,
   options,
   value,
+  ...ariaProps
 }: RadioOptionGroupProps<TValue>) => {
   const groupId = useId();
 
   return (
-    <div {...stylex.props(styles.container)}>
+    <div {...ariaProps} role='radiogroup' {...stylex.props(styles.container)}>
       {options.map((option, index) => {
         const optionId = `${groupId}-option-${index}`;
         const descriptionId = `${optionId}-description`;

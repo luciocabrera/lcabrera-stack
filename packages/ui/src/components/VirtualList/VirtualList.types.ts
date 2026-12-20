@@ -42,6 +42,7 @@ export type VirtualListProps = {
 export type VirtualListState = VirtualListConfigState & VirtualListUiState;
 
 export type VirtualListUiState = {
+  readonly activeIndex: number;
   readonly isTopAttached: boolean;
   readonly listFilterMode: ListFilterMode;
   readonly searchTerm: string;
@@ -52,6 +53,8 @@ type VirtualListConfigState = {
   readonly hasFetchInitial: boolean;
   readonly hasFetchMore: boolean;
   readonly hasSelectAll: boolean;
+  readonly labelId?: string;
+  readonly listboxId: string;
   readonly listMaxHeight: string;
   readonly name?: string;
   readonly shouldFillHeight: boolean;

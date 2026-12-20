@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { act, renderHook } from '@testing-library/react';
-import { createElement } from 'react';
+import { createElement, useRef } from 'react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockStore } from '#ui/utils/tests/createMockStore.util';
@@ -16,12 +16,19 @@ import type { VirtualListContextValue } from '../VirtualListContext.types';
 
 import { useVirtualListContextValue } from '../useVirtualListContextValue.hook';
 import { VirtualListContext } from '../VirtualListContext.context';
+import { useActivateSelectedOption } from './actions/useActivateSelectedOption.hook';
 import { useClearSearch } from './actions/useClearSearch.hook';
+import { useFocusSearch } from './actions/useFocusSearch.hook';
+import { useSetActiveIndex } from './actions/useSetActiveIndex.hook';
 import { useSetListFilterMode } from './actions/useSetListFilterMode.hook';
 import { useSetSearchTerm } from './actions/useSetSearchTerm.hook';
+import { useGetActiveIndex } from './selectors/useGetActiveIndex.hook';
 import { useGetHasCheckboxes } from './selectors/useGetHasCheckboxes.hook';
 import { useGetHasFetchMore } from './selectors/useGetHasFetchMore.hook';
+import { useGetIsActiveOption } from './selectors/useGetIsActiveOption.hook';
 import { useGetIsTopAttached } from './selectors/useGetIsTopAttached.hook';
+import { useGetLabelId } from './selectors/useGetLabelId.hook';
+import { useGetListboxId } from './selectors/useGetListboxId.hook';
 import { useGetListFilterMode } from './selectors/useGetListFilterMode.hook';
 import { useGetListMaxHeight } from './selectors/useGetListMaxHeight.hook';
 import { useGetSearchInputName } from './selectors/useGetSearchInputName.hook';
@@ -38,11 +45,13 @@ type WrapperProps = {
 
 const setup = ({ listState = {} }: SetupArgs = {}) => {
   const listStore = createMockStore<VirtualListState>({
+    activeIndex: -1,
     hasCheckboxes: true,
     hasFetchInitial: false,
     hasFetchMore: true,
     hasSelectAll: true,
     isTopAttached: false,
+    listboxId: 'listbox-id',
     listFilterMode: 'all',
     listMaxHeight: '18.75rem',
     name: 'fruit-search',
@@ -66,6 +75,7 @@ const setup = ({ listState = {} }: SetupArgs = {}) => {
     dataStore: dataStore as never,
     listStore: listStore as never,
     onChange: vi.fn(),
+    searchInputRef: { current: document.createElement('input') },
   };
   const wrapper = ({ children }: WrapperProps) =>
     createElement(VirtualListContext, { value: contextValue }, children);
@@ -190,5 +200,119 @@ describe('VirtualList list hooks', () => {
     expect(listStore.get().listFilterMode).toBe('selected');
     expect(dataStore.get().filteredOptions).toEqual(['banana']);
     expect(dataStore.get().contentMode).toBe('list');
+  });
+
+  it('exposes the ids that tie the search box, the list and the label', () => {
+    const { wrapper } = setup({ listState: { labelId: 'label-id' } });
+
+    expect(
+      renderHook(
+        () => ({ labelId: useGetLabelId(), listboxId: useGetListboxId() }),
+        { wrapper },
+      ).result.current,
+    ).toEqual({ labelId: 'label-id', listboxId: 'listbox-id' });
+  });
+
+  it('moves the active option', () => {
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        activeIndex: useGetActiveIndex(),
+        isFirstActive: useGetIsActiveOption(0),
+        isThirdActive: useGetIsActiveOption(2),
+        setActiveIndex: useSetActiveIndex(),
+      }),
+      { wrapper },
+    );
+
+    act(() => {
+      result.current.setActiveIndex(2);
+    });
+
+    expect(result.current).toMatchObject({
+      activeIndex: 2,
+      isFirstActive: false,
+      isThirdActive: true,
+    });
+  });
+
+  it('activates the selected option, or none without a selection', () => {
+    const { dataStore, listStore, wrapper } = setup();
+    const activateSelectedOption = renderHook(
+      () => useActivateSelectedOption(),
+      { wrapper },
+    ).result.current;
+
+    activateSelectedOption();
+    expect(listStore.get().activeIndex).toBe(2);
+
+    dataStore.set({ selectedValues: [] });
+    activateSelectedOption();
+    expect(listStore.get().activeIndex).toBe(-1);
+  });
+
+  it('activates the first match of a search and none once it is cleared', () => {
+    const { listStore, wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        clearSearch: useClearSearch(),
+        setSearchTerm: useSetSearchTerm(),
+      }),
+      { wrapper },
+    );
+
+    act(() => {
+      result.current.setSearchTerm('an');
+    });
+    expect(listStore.get().activeIndex).toBe(0);
+
+    act(() => {
+      result.current.clearSearch();
+    });
+    expect(listStore.get().activeIndex).toBe(-1);
+  });
+
+  it('activates nothing after switching the filter mode', () => {
+    const { listStore, wrapper } = setup({ listState: { activeIndex: 2 } });
+    const setListFilterMode = renderHook(() => useSetListFilterMode(), {
+      wrapper,
+    }).result.current;
+
+    act(() => {
+      setListFilterMode('selected');
+    });
+
+    expect(listStore.get().activeIndex).toBe(-1);
+  });
+
+  it('focuses the search box without scrolling', () => {
+    const { contextValue, wrapper } = setup();
+    const { searchInputRef } = contextValue;
+    const focus = vi.spyOn(HTMLInputElement.prototype, 'focus');
+    const focusSearch = renderHook(() => useFocusSearch(), { wrapper }).result
+      .current;
+
+    focusSearch();
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    expect(focus.mock.contexts[0]).toBe(searchInputRef.current);
+    focus.mockRestore();
+  });
+
+  it('does nothing without a search box to focus', () => {
+    const { contextValue } = setup();
+    const { current: input } = renderHook(() => useRef<HTMLInputElement>(null))
+      .result.current;
+    expect(input).toBeNull();
+
+    const focusSearch = renderHook(() => useFocusSearch(), {
+      wrapper: ({ children }: WrapperProps) =>
+        createElement(
+          VirtualListContext,
+          { value: { ...contextValue, searchInputRef: { current: input } } },
+          children,
+        ),
+    }).result.current;
+
+    expect(focusSearch).not.toThrow();
   });
 });

@@ -111,13 +111,13 @@ describe('VirtualSelect', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Select...' }));
 
     expect(screen.getByRole('listbox')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Alpha' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Alpha' })).toBeTruthy();
     expect(onOpenChange).toHaveBeenNthCalledWith(1, true);
     const firstUseClickOutsideCallArgs = mockUseClickOutside.mock.calls[0]?.[0];
     expect(firstUseClickOutsideCallArgs).toBeDefined();
     expect(firstUseClickOutsideCallArgs?.ref.current).not.toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bravo' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Bravo' }));
 
     expect(onChange).toHaveBeenCalledWith(['bravo-id']);
     await waitFor(() => {
@@ -233,7 +233,7 @@ describe('VirtualSelect', () => {
 
     fireEvent.click(screen.getByRole('button', { expanded: false }));
     fireEvent.click(
-      within(screen.getByRole('listbox')).getByRole('checkbox', {
+      within(screen.getByRole('listbox')).getByRole('option', {
         name: 'Bravo',
       }),
     );

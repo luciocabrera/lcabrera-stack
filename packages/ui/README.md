@@ -909,6 +909,48 @@ const styles = stylex.create({
 <Button customStylex={styles.content}>Save</Button>;
 ```
 
+### A control of your own in a form
+
+A `custom` field draws your control inside the form's label, description and
+error. Put the ids it hands you on the control, so a click on the label reaches
+it and a screen reader reads the error with it:
+
+```tsx
+import type { FieldNode } from '@lcabrera/ui/components/Form';
+
+type Values = { readonly rating: number };
+
+const rating: FieldNode<Values> = {
+  accessor: 'rating',
+  description: 'From 1 to 5.',
+  label: 'Rating',
+  renderField: ({
+    describedBy,
+    error,
+    fieldId,
+    isDisabled,
+    onChange,
+    value,
+  }) => (
+    <input
+      aria-describedby={describedBy}
+      aria-invalid={Boolean(error)}
+      disabled={isDisabled}
+      id={fieldId}
+      max={5}
+      min={1}
+      name='rating'
+      onChange={(event) => {
+        onChange(event.target.valueAsNumber);
+      }}
+      type='range'
+      value={Number(value)}
+    />
+  ),
+  type: 'custom',
+};
+```
+
 ### Virtualization on its own
 
 The table's virtualization is available as a hook if that is the only part you

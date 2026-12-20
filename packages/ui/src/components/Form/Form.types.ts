@@ -97,6 +97,8 @@ export type RadioFieldDef<TValues extends Record<string, unknown>> =
   };
 
 export type RenderFieldArgs = {
+  /** The id of the error or the description shown under the field, when there is one. Put it on the control as `aria-describedby`. */
+  readonly describedBy?: string;
   readonly error?: string;
   /** The id the field's label points at. Put it on the control. */
   readonly fieldId: string;

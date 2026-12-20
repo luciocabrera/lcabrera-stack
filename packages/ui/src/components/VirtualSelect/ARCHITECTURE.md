@@ -21,11 +21,11 @@ VirtualSelect/
 │                                        zero props, reads only isBusy — deliberately, so a
 │                                        disabled select structurally cannot shimmer
 │
-├── VirtualSelectDropdown/            → Private delegate — positioned listbox shell around
+├── VirtualSelectDropdown/            → Private delegate — positioned shell around
 │                                        VirtualListContent; zero props (meta + list config selectors)
 │
-├── VirtualSelectTrigger/             → Self-connected combobox trigger (placeholder / label / tags,
-│                                        owns triggerRef + overflow)
+├── VirtualSelectTrigger/             → Self-connected trigger button (placeholder / label / tags,
+│                                        owns overflow)
 │   ├── index.ts
 │   ├── VirtualSelectTrigger.component.tsx
 │   ├── VirtualSelectTrigger.stylex.ts
@@ -59,15 +59,15 @@ graph TD
 
 Every store slice is read — and every action dispatched — inside the component that renders it, and **each piece of state has exactly one owning store** (select metadata → meta store; list config/callbacks + search/filter-mode → list store; data + selection → list data store). The shell holds no store wiring; it owns only the select-level concerns it mirrors into the provider.
 
-| Delegate                    | Selectors read                                                                                                                                                                                                                                                                                 | Actions dispatched                                   | Props kept                                |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------- |
-| `VirtualSelect` (shell)     | — (mounts the provider)                                                                                                                                                                                                                                                                        | — (`onChange` mapping lives on the `listState`)      | public API (unchanged)                    |
-| `VirtualSelectHeader`       | `useGetIsBusy` (meta) — only what it renders itself (the overlay)                                                                                                                                                                                                                              | —                                                    | none                                      |
-| `VirtualSelectTrigger`      | `useGetIsAlwaysOpen`, `useGetIsBusy`, `useGetIsOpen`, `useGetLabelId`, `useGetListboxId`, `useGetMode`, `useGetPlaceholder` (meta); `useGetSelectedValues` (data); styles from `useTriggerStyleProps` (`useGetAttachedEdge`, `useGetIsInert`, `useGetIsOpen` meta; `useGetIsTopAttached` list) | `useToggleDropdown` (meta), `useToggleOption` (data) | none (owns `triggerRef` + overflow)       |
-| `VirtualSelectDivTrigger`   | `useGetIsAlwaysOpen`, `useGetIsBusy`, `useGetIsOpen`, `useGetLabelId`, `useGetListboxId`, `useGetMode` (meta); styles from `useTriggerStyleProps` (`useGetAttachedEdge`, `useGetIsInert`, `useGetIsOpen` meta; `useGetIsTopAttached` list)                                                     | `useToggleDropdown` (meta)                           | `children`, `triggerRef` (producer→child) |
-| `VirtualSelectLabel`        | `useGetLabelId` (meta)                                                                                                                                                                                                                                                                         | —                                                    | `label` (shell prop)                      |
-| `VirtualSelectHiddenInputs` | —                                                                                                                                                                                                                                                                                              | —                                                    | `name`, `selected` (shell props)          |
-| `VirtualSelectDropdown`     | `useGetCustomStylex`, `useGetIsAlwaysOpen`, `useGetIsListVisible`, `useGetLabelId`, `useGetListboxId`, `useGetPlacement` (meta); `useGetShouldFillHeight` (list); writes `isTopAttached` through `useSyncIsTopAttached` (list)                                                                 | —                                                    | none                                      |
+| Delegate                    | Selectors read                                                                                                                                                                                                      | Actions dispatched                                                              | Props kept                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `VirtualSelect` (shell)     | — (mounts the provider)                                                                                                                                                                                             | — (`onChange` mapping lives on the `listState`)                                 | public API (unchanged)                                        |
+| `VirtualSelectHeader`       | `useGetIsBusy` (meta) — only what it renders itself (the overlay)                                                                                                                                                   | —                                                                               | none                                                          |
+| `VirtualSelectTrigger`      | `useVirtualSelectTrigger` reads the trigger's own metadata (meta), `useGetLabelId`/`useGetListboxId` (list) and `useGetSelectedValues` (data); styles from `useTriggerStyleProps`                                   | `useToggleDropdown` (meta), `useToggleOption` (data), `useFocusSearch` (list)   | none (overflow is local; `triggerRef` comes from the context) |
+| `VirtualSelectDivTrigger`   | `useGetIsAlwaysOpen`, `useGetIsInert` (meta); styles from `useTriggerStyleProps`                                                                                                                                    | —                                                                               | `children`, `controlProps`, `triggerRef` (producer→child)     |
+| `VirtualSelectLabel`        | `useGetLabelId` (list)                                                                                                                                                                                              | —                                                                               | `label` (shell prop)                                          |
+| `VirtualSelectHiddenInputs` | —                                                                                                                                                                                                                   | —                                                                               | `name`, `selected` (shell props)                              |
+| `VirtualSelectDropdown`     | `useGetCustomStylex`, `useGetIsAlwaysOpen`, `useGetIsListVisible`, `useGetIsOpenedByTouch`, `useGetPlacement` (meta); `useGetShouldFillHeight` (list); writes `isTopAttached` through `useSyncIsTopAttached` (list) | `useCloseDropdown` (meta), `useActivateSelectedOption`, `useFocusSearch` (list) | none                                                          |
 
 ## Data Flow
 
@@ -143,18 +143,48 @@ Owned by `VirtualSelectTrigger`: the trigger holds its own ref, runs `useVirtual
 
 `useClickOutside` listens on `containerRef` (wraps both header and dropdown). When a click lands outside the container, `closeDropdown()` sets `isOpen = false`.
 
+## Keyboard and Screen Reader
+
+The trigger is a `button` that opens a listbox. The `combobox` is the search box
+inside the dropdown: focus goes there when the list opens and stays there, and
+`aria-activedescendant` names the active option. How the list moves that option
+is in the VirtualList architecture. The shell adds what depends on the trigger:
+
+- `useTriggerKeyDown`: ArrowDown and ArrowUp open the list, or enter it when it
+  is already open. Delete and Backspace clear a single value, which a click on
+  the chosen option also does. Enter on that option keeps the value and closes.
+- `useEnterList`: on opening, the chosen option becomes active and the search box
+  takes the focus. A list opened with a finger skips the focus, so the on-screen
+  keyboard does not cover it. The focus needs the dropdown to be rendered, so an
+  unplaced dropdown is transparent rather than `visibility: hidden`.
+- `useLeaveDropdown`: Escape closes the list, returns to the trigger and stops
+  there, so a dialog around the select stays open. Focus moving out of the select
+  closes the list without pulling the focus back.
+
+## What Closes a Floating List on Scroll
+
+A floating list does not follow its trigger, so a scroll that moves the trigger
+closes it. `hasScrollMovedTrigger` asks both questions: does the scrolled element
+contain the trigger, and is the trigger somewhere else now. A neighbour that is
+still scrolling, such as a tab strip bringing its tab into view, leaves the list
+open.
+
 ## Label and Form Submission
 
 Both are private delegates the shell renders inside the container, so the
-dropdown still anchors to one element. `VirtualSelectLabel` draws the visible
-label under the id the shell put in the meta store as `labelId`; each trigger
-reads the same id and sets
-`aria-labelledby="<labelId> <its own id>"`, so a screen reader hears the label
-and then the current selection. The always-open shell is not a control and
-takes no label wiring. `VirtualSelectDropdown` reads the same id and sets
-`aria-labelledby` on the `listbox`, so the list is named by the label in every
-mode, including always-open, where it is the only control. With no `label` the
-id is undefined and no attribute is written.
+dropdown still anchors to one element. There are two ways to name a select:
+
+- `label` draws the text through `VirtualSelectLabel`. The trigger sets
+  `aria-labelledby="<labelId> <its own id>"`, so its name is the label and then
+  the current selection.
+- `aria-labelledby` points at a label drawn outside, as a form field does. The
+  name is that label alone, and the shown values come first in
+  `aria-describedby`, before the ids the caller passed.
+
+`label` wins when both are given. Either id also names the `listbox`, in every
+mode. A click on the label focuses the trigger without opening it
+(`useFocusOnLabelClick`). The always-open shell is not a control and takes no
+label wiring.
 
 `VirtualSelectHiddenInputs` renders one `<input type="hidden">` per value in
 `selected` under `name`. The

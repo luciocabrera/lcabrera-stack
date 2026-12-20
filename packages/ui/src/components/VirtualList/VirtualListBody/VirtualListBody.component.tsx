@@ -9,6 +9,7 @@ import {
 } from '../contexts/list/selectors';
 import { resolveListHeight } from '../utils/resolveListHeight.util';
 import { ITEM_HEIGHT } from '../VirtualList.constants';
+import { useListboxProps } from './hooks/useListboxProps.hook';
 import { useVirtualListInfiniteScroll } from './hooks/useVirtualListInfiniteScroll.hook';
 import { styles } from './VirtualListBody.stylex';
 import { VirtualListBodyChildren } from './VirtualListBodyChildren/VirtualListBodyChildren.component';
@@ -20,6 +21,7 @@ export const VirtualListBody = () => {
   const hasSelectAll = useGetHasSelectAll();
   const listMaxHeight = useGetListMaxHeight();
   const loadedCount = useGetLoadedCount();
+  const listboxProps = useListboxProps();
   const shouldFillHeight = useGetShouldFillHeight();
 
   const hasListEnd = useVirtualListInfiniteScroll({
@@ -35,7 +37,9 @@ export const VirtualListBody = () => {
       )}
     >
       <div
+        {...(hasListEnd && listboxProps)}
         ref={scrollContainerRef}
+        tabIndex={-1}
         {...stylex.props(
           shouldFillHeight
             ? styles.virtualContainerFill

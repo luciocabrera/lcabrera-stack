@@ -11,7 +11,7 @@ import { styles } from './RadioField.stylex';
 export const RadioField = <TValues extends Record<string, unknown>>({
   field,
 }: RadioFieldProps<TValues>) => {
-  const { error, fieldId, isDisabled, setValue, value } =
+  const { ariaProps, error, fieldId, isDisabled, labelId, setValue, value } =
     useFormField<TValues>(field);
 
   const handleChange = (next: string) => {
@@ -28,6 +28,9 @@ export const RadioField = <TValues extends Record<string, unknown>>({
     >
       <fieldset disabled={isDisabled} {...stylex.props(styles.fieldset)}>
         <RadioOptionGroup
+          {...ariaProps}
+          aria-labelledby={labelId}
+          aria-required={field.clientValidation?.required}
           name={field.accessor}
           onChange={handleChange}
           options={field.options}

@@ -98,7 +98,7 @@ describe('EvalsConfusion', () => {
     expect(runTrigger().textContent).toContain('Recent runs');
     expect(
       openRunList()
-        .getAllByRole('button')
+        .getAllByRole('option')
         .map(({ textContent }) => textContent),
     ).toEqual(['Recent runs', RUN.label, OTHER.label]);
     expect(screen.queryByRole('link', { name: 'Open the run' })).toBeNull();
@@ -119,7 +119,7 @@ describe('EvalsConfusion', () => {
   ])('navigates to $label when it is picked', async ({ label, link }) => {
     await renderAt({ path: '/evals/confusion?run=r1' });
 
-    fireEvent.click(openRunList().getByRole('button', { name: label }));
+    fireEvent.click(openRunList().getByRole('option', { name: label }));
 
     await waitFor(() => {
       expect(runTrigger().textContent).toContain(label);

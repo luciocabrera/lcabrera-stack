@@ -32,7 +32,7 @@ const pickRun = async (page: Page, name: string) => {
   await page.getByPlaceholder('Search options...').fill(name);
   await page
     .getByRole('listbox', { name: 'Run' })
-    .getByRole('button', { exact: true, name })
+    .getByRole('option', { exact: true, name })
     .click();
 };
 

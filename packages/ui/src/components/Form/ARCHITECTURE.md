@@ -372,6 +372,18 @@ Unit tests for the three subcomponents provide the context manually
 since they render each subcomponent in isolation rather than through the
 full tree.
 
+## Names, Descriptions and Errors
+
+`useFormField` makes one `fieldId` per leaf, and `getFieldPartIds` derives the ids
+of the label, description and error from it. `FormFieldChrome` puts them on the
+elements; every leaf spreads `ariaProps` on its control, which carries
+`aria-invalid` and an `aria-describedby` that names the error, or the description
+while there is no error. `fieldId` sits on the control itself: the input, the
+checkbox, the select's trigger. A radio field is the exception, because its
+control is a group: `RadioOptionGroup` is the `radiogroup`, named by the label's
+id. A custom field gets `fieldId`, `describedBy` and `error` as `renderField`
+arguments and puts them on its own control.
+
 ## Native Form Participation
 
 Native `<input>`/`<textarea>`/radio inputs participate in `FormData`

@@ -18,6 +18,7 @@ type RenderTriggerContentArgs = {
   readonly placeholder: string;
   readonly selected: readonly string[];
   readonly translations: Translations['select'];
+  readonly valueIds?: readonly string[];
   readonly visibleTags: readonly string[];
 };
 
@@ -29,17 +30,20 @@ export const renderTriggerContent = ({
   placeholder,
   selected,
   translations,
+  valueIds = [],
   visibleTags,
 }: RenderTriggerContentArgs): ReactNode => {
   if (!hasSelection) {
     return (
-      <span {...stylex.props(styles.triggerPlaceholder)}>{placeholder}</span>
+      <span id={valueIds[0]} {...stylex.props(styles.triggerPlaceholder)}>
+        {placeholder}
+      </span>
     );
   }
 
   if (mode === 'single') {
     return (
-      <span {...stylex.props(styles.triggerLabel)}>
+      <span id={valueIds[0]} {...stylex.props(styles.triggerLabel)}>
         {visibleTags[0] ?? selected[0]}
       </span>
     );
@@ -47,17 +51,22 @@ export const renderTriggerContent = ({
 
   return (
     <>
-      {visibleTags.map((value) => (
+      {visibleTags.map((value, index) => (
         <Tag
           key={value}
           label={value}
+          labelId={valueIds[index]}
           onRemove={() => {
             onRemoveTag(value);
           }}
         />
       ))}
       {overflowCount > 0 && (
-        <span data-overflow {...stylex.props(styles.overflowTag)}>
+        <span
+          data-overflow
+          id={valueIds[visibleTags.length]}
+          {...stylex.props(styles.overflowTag)}
+        >
           {translations.overflow(overflowCount)}
         </span>
       )}

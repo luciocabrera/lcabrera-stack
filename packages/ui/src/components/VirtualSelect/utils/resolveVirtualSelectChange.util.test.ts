@@ -17,9 +17,43 @@ describe('resolveVirtualSelectChange', () => {
     expect(result.shouldCloseDropdown).toBe(true);
   });
 
-  it('returns empty selection in single mode when no new value provided', () => {
+  it('replaces the value in single mode when another one joins it', () => {
+    const result = resolveVirtualSelectChange({
+      filter: { type: 'select', values: ['a', 'b'] },
+      getValueFromLabel: identity,
+      mode: 'single',
+      selected: ['a'],
+    });
+
+    expect(result.nextSelected).toEqual(['b']);
+  });
+
+  it('keeps the value in single mode when it is picked again', () => {
     const result = resolveVirtualSelectChange({
       filter: { type: 'select', values: ['a'] },
+      getValueFromLabel: identity,
+      mode: 'single',
+      selected: ['a'],
+    });
+
+    expect(result.nextSelected).toEqual(['a']);
+    expect(result.shouldCloseDropdown).toBe(true);
+  });
+
+  it('empties a single-mode selection when the empty value is picked', () => {
+    const result = resolveVirtualSelectChange({
+      filter: { type: 'select', values: ['a', ''] },
+      getValueFromLabel: identity,
+      mode: 'single',
+      selected: ['a'],
+    });
+
+    expect(result.nextSelected).toEqual([]);
+  });
+
+  it('returns empty selection in single mode when the value is taken out', () => {
+    const result = resolveVirtualSelectChange({
+      filter: { type: 'select', values: [] },
       getValueFromLabel: identity,
       mode: 'single',
       selected: ['a'],

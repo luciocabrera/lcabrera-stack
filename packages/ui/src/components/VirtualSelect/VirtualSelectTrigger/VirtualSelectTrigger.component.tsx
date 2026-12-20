@@ -7,13 +7,10 @@ export const VirtualSelectTrigger = () => {
   const {
     chevron,
     content,
+    controlProps,
     isInert,
-    isOpen,
-    labelProps,
-    listboxId,
     shouldUseDivTrigger,
     shouldUseTagButtons,
-    toggleDropdown,
     triggerRef,
   } = useVirtualSelectTrigger();
   const buttonStyleProps = useTriggerStyleProps({
@@ -24,6 +21,7 @@ export const VirtualSelectTrigger = () => {
   if (shouldUseDivTrigger) {
     return (
       <VirtualSelectDivTrigger
+        controlProps={controlProps}
         hasTags={shouldUseTagButtons}
         triggerRef={triggerRef}
       >
@@ -35,17 +33,12 @@ export const VirtualSelectTrigger = () => {
 
   return (
     <button
-      aria-controls={listboxId}
-      aria-disabled={isInert}
-      aria-expanded={isOpen}
-      aria-haspopup='listbox'
+      {...controlProps}
       disabled={isInert}
-      onClick={isInert ? undefined : toggleDropdown}
       ref={(node) => {
         assignTriggerRef({ node, triggerRef });
       }}
       type='button'
-      {...labelProps}
       {...buttonStyleProps}
     >
       {content}

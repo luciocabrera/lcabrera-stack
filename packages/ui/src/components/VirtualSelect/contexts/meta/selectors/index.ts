@@ -1,12 +1,15 @@
 export { useGetAttachedEdge } from './useGetAttachedEdge.hook';
 export { useGetCustomStylex } from './useGetCustomStylex.hook';
+export { useGetDescribedBy } from './useGetDescribedBy.hook';
+export { useGetHasOwnLabel } from './useGetHasOwnLabel.hook';
 export { useGetIsAlwaysOpen } from './useGetIsAlwaysOpen.hook';
 export { useGetIsBusy } from './useGetIsBusy.hook';
 export { useGetIsInert } from './useGetIsInert.hook';
+export { useGetIsInvalid } from './useGetIsInvalid.hook';
 export { useGetIsListVisible } from './useGetIsListVisible.hook';
 export { useGetIsOpen } from './useGetIsOpen.hook';
-export { useGetLabelId } from './useGetLabelId.hook';
-export { useGetListboxId } from './useGetListboxId.hook';
+export { useGetIsOpenedByTouch } from './useGetIsOpenedByTouch.hook';
 export { useGetMode } from './useGetMode.hook';
 export { useGetPlaceholder } from './useGetPlaceholder.hook';
 export { useGetPlacement } from './useGetPlacement.hook';
+export { useGetTriggerId } from './useGetTriggerId.hook';

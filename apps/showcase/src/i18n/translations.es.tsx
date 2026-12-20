@@ -413,6 +413,7 @@ export const translationsEs: TranslationOverrides = {
     clearSearch: 'Borrar la búsqueda',
     deselectAll: 'Deseleccionar todo',
     empty: 'No se encontraron opciones',
+    listLabel: 'Opciones',
     loaded: ({ count, total }) =>
       total === undefined
         ? `Cargadas: ${count}`

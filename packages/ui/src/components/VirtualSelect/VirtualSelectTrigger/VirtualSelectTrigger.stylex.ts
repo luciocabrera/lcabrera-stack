@@ -39,6 +39,7 @@ export const styles = stylex.create({
     padding: `${spacing.xs} ${spacing.sm}`,
     borderColor: {
       default: colors.borderPrimary,
+      ':focus-visible': colors.borderFocus,
     },
     borderRadius: borderRadius.md,
     borderStyle: 'solid',
@@ -48,6 +49,10 @@ export const styles = stylex.create({
     alignContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.surfacePrimary,
+    boxShadow: {
+      default: 'none',
+      ':focus-visible': `0 0 0 3px ${colors.brandPrimaryBackground}`,
+    },
     boxSizing: 'border-box',
     cursor: 'pointer',
     display: 'flex',

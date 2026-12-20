@@ -189,11 +189,11 @@ describe('VirtualList', () => {
       />,
     );
 
-    const firstCheckbox = screen.getAllByRole('checkbox')[0];
-    if (!firstCheckbox) {
-      throw new Error('Expected at least one checkbox');
+    const firstOption = screen.getAllByRole('option')[0];
+    if (!firstOption) {
+      throw new Error('Expected at least one option');
     }
-    fireEvent.click(firstCheckbox);
+    fireEvent.click(firstOption);
 
     expect(onChange).toHaveBeenCalledWith({
       type: 'select',
@@ -262,7 +262,7 @@ describe('VirtualList', () => {
     );
 
     expect(screen.queryByText('No options found')).toBeNull();
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
     expect(screen.queryByText(/Loaded:/)).toBeNull();
   });
 
@@ -276,7 +276,7 @@ describe('VirtualList', () => {
       />,
     );
 
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(document.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
     expect(
       screen.getByText(/Loaded: 3/).parentElement?.querySelectorAll('button'),
     ).toHaveLength(0);

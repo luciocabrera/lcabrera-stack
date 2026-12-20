@@ -1,12 +1,6 @@
 // @vitest-environment jsdom
 
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   afterEach,
   beforeEach,
@@ -140,8 +134,8 @@ describe('SelectField', () => {
       },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Select...' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Alpha' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Country' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Alpha' }));
 
     expect(screen.getByRole('status').textContent).toBe('"alpha"');
     expect(hiddenInputs().map((input) => input.value)).toEqual(['alpha']);
@@ -166,12 +160,7 @@ describe('SelectField', () => {
 
     fireEvent.click(trigger);
 
-    const bravoRow = screen.getByText('Bravo').closest('label');
-    if (bravoRow === null) {
-      throw new Error('Expected the Bravo option row to exist');
-    }
-
-    fireEvent.click(within(bravoRow).getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('option', { name: 'Bravo' }));
 
     expect(screen.getByRole('status').textContent).toBe('["alpha","bravo"]');
   });

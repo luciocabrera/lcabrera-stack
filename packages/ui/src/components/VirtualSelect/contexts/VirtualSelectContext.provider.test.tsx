@@ -20,6 +20,7 @@ import {
 import { VirtualSelectProvider } from './VirtualSelectContext.provider';
 
 const ANCHOR_REF = { current: document.createElement('div') };
+const TRIGGER_REF = { current: document.createElement('button') };
 
 type WrapperArgs = {
   readonly metaState: VirtualSelectMetaStateProps;
@@ -45,6 +46,7 @@ const createWrapper =
       filter={{ type: 'select', values: [] }}
       listState={{ hasCheckboxes: true, onChange: vi.fn() }}
       metaState={metaState}
+      triggerRef={TRIGGER_REF}
     >
       {children}
     </VirtualSelectProvider>
@@ -54,11 +56,12 @@ describe('VirtualSelectProvider', () => {
   it('seeds the meta store from the props with isListVisible pre-computed', () => {
     const wrapper = createWrapper({
       metaState: {
+        hasOwnLabel: false,
         isAlwaysOpen: true,
         isBusy: false,
         isDisabled: false,
         isOpen: false,
-        listboxId: 'listbox-id',
+        isOpenedByTouch: false,
         mode: 'multi',
         onCloseDropdown: vi.fn(),
         onToggleDropdown: vi.fn(),
@@ -88,11 +91,12 @@ describe('VirtualSelectProvider', () => {
   it('exposes the composed list context alongside the select metadata', () => {
     const wrapper = createWrapper({
       metaState: {
+        hasOwnLabel: false,
         isAlwaysOpen: false,
         isBusy: false,
         isDisabled: false,
         isOpen: false,
-        listboxId: 'listbox-id',
+        isOpenedByTouch: false,
         mode: 'single',
         onCloseDropdown: vi.fn(),
         onToggleDropdown: vi.fn(),
@@ -121,17 +125,19 @@ describe('VirtualSelectProvider', () => {
         filter={{ type: 'select', values: [] }}
         listState={{ hasCheckboxes: true, onChange: vi.fn() }}
         metaState={{
+          hasOwnLabel: false,
           isAlwaysOpen: false,
           isBusy: false,
           isDisabled: false,
           isOpen: isCurrentlyOpen,
-          listboxId: 'listbox-id',
+          isOpenedByTouch: false,
           mode: 'single',
           onCloseDropdown: vi.fn(),
           onToggleDropdown: vi.fn(),
           placeholder: 'Pick...',
           placement: 'auto',
         }}
+        triggerRef={TRIGGER_REF}
       >
         {children}
       </VirtualSelectProvider>

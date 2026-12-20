@@ -10,5 +10,7 @@ export const resolveSingleModeChange = ({
   const selectedSet = new Set(selected);
   const newValue = selectedValues.find((value) => !selectedSet.has(value));
 
-  return newValue ? [newValue] : [];
+  if (newValue === undefined) return selectedValues;
+
+  return newValue === '' ? [] : [newValue];
 };

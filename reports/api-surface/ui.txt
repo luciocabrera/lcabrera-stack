@@ -73,8 +73,8 @@ TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<s
 TablePageResponse [type] { readonly data: readonly TData[]; /** A refusal arrives as a successful response carrying data, not a rejected promise. */ readonly error?: TableResponseError; readonly hasMore?: boolean; readonly total?: number; }
 TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ actions, dataErrorSelector, dataSelector, dataTotalSelector, fetchPage, }: TableRouteViewProps<TData, TResponse>) => JSX.Element
 Tabs [const] ({ defaultSelectedTab, isBusy, label, onSelectTab, selectedTab, tabs, ...props }: TabsProps) => JSX.Element
-Tag [const] ({ label, onRemove }: TagProps) => JSX.Element
-TagProps [type] { readonly label: string; readonly onRemove?: () => void; }
+Tag [const] ({ label, labelId, onRemove }: TagProps) => JSX.Element
+TagProps [type] { readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
 TextElement [type] | 'dd' | 'div' | 'dt' | 'figcaption' | 'label' | 'p' | 'span'
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element
@@ -176,7 +176,7 @@ GroupFieldNode [type] { readonly collapsible?: boolean; readonly defaultCollapse
 LeafFieldDef [type] | BooleanFieldDef<TValues> | CurrencyFieldDef<TValues> | CustomFieldDef<TValues> | DateFieldDef<TValues> | NumberFieldDef<TValues> | RadioFieldDef<TValues> | SelectFieldDef<TValues> | TextFieldDef<TValues>
 NumberFieldDef [type] BaseFieldDef<TValues> & { readonly type: 'number'; }
 RadioFieldDef [type] BaseFieldDef<TValues> & { readonly options: readonly FieldOption[]; readonly type: 'radio'; }
-RenderFieldArgs [type] { readonly error?: string; /** The id the field's label points at. Put it on the control. */ readonly fieldId: string; readonly isDisabled: boolean; readonly onChange: (value: unknown) => void; readonly value: unknown; }
+RenderFieldArgs [type] { /** The id of the error or the description shown under the field, when there is one. Put it on the control as `aria-describedby`. */ readonly describedBy?: string; readonly error?: string; /** The id the field's label points at. Put it on the control. */ readonly fieldId: string; readonly isDisabled: boolean; readonly onChange: (value: unknown) => void; readonly value: unknown; }
 RowFieldNode [type] { readonly fields: readonly FieldNode<TValues>[]; readonly spans?: readonly number[]; readonly type: 'row'; }
 SelectFieldDef [type] BaseFieldDef<TValues> & { readonly mode?: 'multi' | 'single'; readonly options: readonly FieldOption[]; readonly type: 'select'; }
 TabFieldNode [type] { readonly tabs: readonly { readonly fields: readonly FieldNode<TValues>[]; readonly label: string; }[]; readonly type: 'tab'; }
@@ -497,8 +497,8 @@ createEmptyColumnsState [const] <TData extends Record<string, unknown>>({ column
 inferTableColumnsFromJson [const] ({ rows, }: InferTableColumnsFromJsonArgs) => readonly TableColumn<Record<string, unknown>>[]
 
 ## ./components/Tag
-Tag [const] ({ label, onRemove }: TagProps) => JSX.Element
-TagProps [type] { readonly label: string; readonly onRemove?: () => void; }
+Tag [const] ({ label, labelId, onRemove }: TagProps) => JSX.Element
+TagProps [type] { readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 
 ## ./components/Text
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
@@ -536,15 +536,15 @@ VirtualListContent [const] () => JSX.Element
 VirtualListDataState [type] { readonly data: readonly string[]; readonly hasMore: boolean; readonly isLoading: boolean; readonly isLoadingMore: boolean; readonly totalCount?: number; }
 
 ## ./components/VirtualSelect
-VirtualSelect [const] ({ attachedEdge, customStylex, dataState, isAlwaysOpen, isBusy, isDisabled, label, listboxId, listMaxHeight, mode, name, onChange, onFetchInitial, onFetchMore, onOpenChange, options, placeholder, placement, selected, shouldFillHeight, }: VirtualSelectProps) => JSX.Element
+VirtualSelect [const] ({ "aria-describedby": describedBy, "aria-invalid": isInvalid, "aria-labelledby": labelledBy, attachedEdge, customStylex, dataState, id, isAlwaysOpen, isBusy, isDisabled, label, listboxId, listMaxHeight, mode, name, onChange, onFetchInitial, onFetchMore, onOpenChange, options, placeholder, placement, selected, shouldFillHeight, }: VirtualSelectProps) => JSX.Element
 
 ## ./components/VirtualSelect/hooks
-useVirtualSelect [const] ({ dataState, isAlwaysOpen, isBusy, isDisabled, label, listboxId, mode, onChange, onOpenChange, options, selected, }: UseVirtualSelectArgs) => { closeDropdown: () => void; containerRef: RefObject<HTMLDivElement | null>; effectiveDataState: VirtualListDataState | { data: string[]; hasMore: boolean; isLoading: boolean; isLoadingMore: boolean; }; handleListChange: (filter?: SelectFilter) => void; isMulti: boolean; isOpen: boolean; labelId: string | undefined; resolvedListboxId: string; selectedLabels: string[]; toggleDropdown: () => void; }
-useVirtualSelectDropdown [const] ({ isAlwaysOpen, isInert, onOpenChange, }: UseVirtualSelectDropdownArgs) => { closeDropdown: () => void; isListVisible: boolean; isOpen: boolean; toggleDropdown: () => void; }
+useVirtualSelect [const] ({ dataState, id, isAlwaysOpen, isBusy, isDisabled, label, labelledBy, listboxId, mode, onChange, onOpenChange, options, selected, }: UseVirtualSelectArgs) => { closeDropdown: () => void; containerRef: RefObject<HTMLDivElement | null>; dismissDropdown: () => void; effectiveDataState: VirtualListDataState | { data: string[]; hasMore: boolean; isLoading: boolean; isLoadingMore: boolean; }; handleListChange: (filter?: SelectFilter) => void; isMulti: boolean; isOpen: boolean; isOpenedByTouch: boolean; labelId: string | undefined; resolvedListboxId: string; selectedLabels: string[]; toggleDropdown: ({ isTouch }?: ToggleDropdownArgs) => void; triggerId: string | undefined; triggerRef: RefObject<HTMLButtonElement | HTMLDivElement | undefined>; }
+useVirtualSelectDropdown [const] ({ isAlwaysOpen, isInert, onOpenChange, }: UseVirtualSelectDropdownArgs) => { closeDropdown: () => void; isListVisible: boolean; isOpen: boolean; isOpenedByTouch: boolean; toggleDropdown: ({ isTouch }?: ToggleDropdownArgs) => void; }
 useVirtualSelectTagOverflow [const] ({ mode, selected, triggerRef, }: UseVirtualSelectTagOverflowArgs) => number
 
 ## ./components/VirtualSelect/VirtualSelectTrigger/hooks
-useVirtualSelectTrigger [const] () => { chevron: JSX.Element | undefined; content: ReactNode; isInert: boolean; isOpen: boolean; labelProps: { 'aria-labelledby'?: undefined; id?: undefined; } | { 'aria-labelledby': string; id: string; }; listboxId: string; mode: VirtualSelectMode; shouldUseDivTrigger: boolean; shouldUseTagButtons: boolean; toggleDropdown: () => void; triggerRef: RefObject<HTMLButtonElement | HTMLDivElement | undefined>; }
+useVirtualSelectTrigger [const] () => { chevron: JSX.Element | undefined; content: ReactNode; controlProps: { readonly 'aria-controls': string; readonly 'aria-disabled': boolean; readonly 'aria-expanded': boolean; readonly 'aria-haspopup': "listbox"; readonly onClick: ((event: MouseEvent<HTMLElement>) => void) | undefined; readonly onKeyDown: ((event: KeyboardEvent<HTMLElement>) => void) | undefined; readonly 'aria-describedby': string | undefined; readonly 'aria-invalid': true | undefined; readonly 'aria-labelledby': string | undefined; readonly id: string | undefined; }; isInert: boolean; isOpen: boolean; labelProps: { 'aria-describedby': string | undefined; 'aria-invalid': true | undefined; 'aria-labelledby': string | undefined; id: string | undefined; }; listboxId: string; mode: VirtualSelectMode; shouldUseDivTrigger: boolean; shouldUseTagButtons: boolean; toggleDropdown: (args?: ToggleDropdownArgs) => void; triggerRef: VirtualSelectTriggerRef; }
 
 ## ./contexts/NotificationContext
 AppNotification [type] { readonly durationMs: number; readonly id: string; readonly message: string; readonly placement: NotificationPlacement; readonly title?: string; readonly variant: CardColor; }

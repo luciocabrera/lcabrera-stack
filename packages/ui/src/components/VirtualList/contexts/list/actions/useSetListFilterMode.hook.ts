@@ -5,6 +5,7 @@ import { useVirtualListContextValue } from '../../useVirtualListContextValue.hoo
 import {
   INITIAL_LIST_DATA_STATE,
   INITIAL_LIST_STATE,
+  NO_ACTIVE_INDEX,
 } from '../../VirtualListContext.constants';
 
 export const useSetListFilterMode = () => {
@@ -14,7 +15,7 @@ export const useSetListFilterMode = () => {
     const listState = listStore.get() ?? INITIAL_LIST_STATE;
     const dataState = dataStore.get() ?? INITIAL_LIST_DATA_STATE;
 
-    listStore.set({ listFilterMode });
+    listStore.set({ activeIndex: NO_ACTIVE_INDEX, listFilterMode });
     dataStore.set(
       resolveListDerivedState({
         data: dataState.data,

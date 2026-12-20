@@ -8,7 +8,7 @@ import type { BooleanFieldProps } from './BooleanField.types';
 export const BooleanField = <TValues extends Record<string, unknown>>({
   field,
 }: BooleanFieldProps<TValues>) => {
-  const { error, fieldId, isDisabled, setValue, value } =
+  const { ariaProps, error, fieldId, isDisabled, setValue, value } =
     useFormField<TValues>(field);
 
   const isChecked = Boolean(value);
@@ -28,6 +28,7 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
     >
       {variant === 'toggle' ? (
         <ToggleSwitch
+          {...ariaProps}
           id={fieldId}
           isChecked={isChecked}
           isDisabled={isDisabled}
@@ -37,6 +38,7 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
         />
       ) : (
         <Checkbox
+          {...ariaProps}
           id={fieldId}
           isChecked={isChecked}
           isDisabled={isDisabled}

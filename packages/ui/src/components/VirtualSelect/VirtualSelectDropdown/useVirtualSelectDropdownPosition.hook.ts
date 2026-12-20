@@ -1,10 +1,11 @@
 import type { RefObject } from 'react';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 
 import type { VirtualSelectPlacement } from '../VirtualSelect.types';
 import type { DropdownPlacement } from './VirtualSelectDropdown.types';
 
+import { hasScrollMovedTrigger } from './utils/hasScrollMovedTrigger.util';
 import { resolveDropdownPlacement } from './utils/resolveDropdownPlacement.util';
 import {
   DROPDOWN_GAP_PX,
@@ -28,11 +29,10 @@ export const useVirtualSelectDropdownPosition = ({
 }: UseVirtualSelectDropdownPositionArgs) => {
   const [placement, setPlacement] = useState<DropdownPlacement>();
 
-  useEffect(() => {
-    const anchorElement = anchorRef.current;
+  useLayoutEffect(() => {
     const dropdownElement = dropdownRef.current;
 
-    if (!isEnabled || !anchorElement || !dropdownElement) return;
+    if (!isEnabled || !dropdownElement) return;
 
     if (
       typeof dropdownElement.showPopover === 'function' &&
@@ -40,10 +40,21 @@ export const useVirtualSelectDropdownPosition = ({
     ) {
       dropdownElement.showPopover();
     }
+  }, [dropdownRef, isEnabled]);
+
+  useEffect(() => {
+    const anchorElement = anchorRef.current;
+    const dropdownElement = dropdownRef.current;
+
+    if (!isEnabled || !anchorElement || !dropdownElement) return;
+
+    let anchorRect = anchorElement.getBoundingClientRect();
 
     const reposition = () => {
+      anchorRect = anchorElement.getBoundingClientRect();
+
       const next = resolveDropdownPlacement({
-        anchorRect: anchorElement.getBoundingClientRect(),
+        anchorRect,
         dropdownHeight: dropdownElement.getBoundingClientRect().height,
         gap: DROPDOWN_GAP_PX,
         minUsableHeight: DROPDOWN_MIN_USABLE_HEIGHT_PX,
@@ -64,9 +75,10 @@ export const useVirtualSelectDropdownPosition = ({
 
     const handleScrollAway = (event: Event) => {
       const { target } = event;
-      if (target instanceof Node && dropdownElement.contains(target)) return;
 
-      onScrollAway();
+      if (hasScrollMovedTrigger({ anchorElement, anchorRect, target })) {
+        onScrollAway();
+      }
     };
 
     globalThis.addEventListener('scroll', handleScrollAway, {

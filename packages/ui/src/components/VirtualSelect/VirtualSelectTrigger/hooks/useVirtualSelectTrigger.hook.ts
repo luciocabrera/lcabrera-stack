@@ -1,35 +1,45 @@
-import { useRef } from 'react';
+import type { MouseEvent } from 'react';
 
-import { useToggleOption } from '#ui/components/VirtualList/contexts/data/actions';
 import { useGetSelectedValues } from '#ui/components/VirtualList/contexts/data/selectors';
+import {
+  useGetLabelId,
+  useGetListboxId,
+} from '#ui/components/VirtualList/contexts/list/selectors';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { useToggleDropdown } from '../../contexts/meta/actions';
 import {
+  useGetDescribedBy,
+  useGetHasOwnLabel,
   useGetIsAlwaysOpen,
   useGetIsInert,
+  useGetIsInvalid,
   useGetIsOpen,
-  useGetLabelId,
-  useGetListboxId,
   useGetMode,
   useGetPlaceholder,
+  useGetTriggerId,
 } from '../../contexts/meta/selectors';
+import { useVirtualSelectTriggerRef } from '../../contexts/useVirtualSelectTriggerRef.hook';
 import { useVirtualSelectTagOverflow } from '../../hooks';
 import { resolveTagOverflow } from '../../utils';
 import {
   getTriggerLabelProps,
+  getTriggerValueIds,
+  isTouchClick,
   renderChevron,
   renderTriggerContent,
 } from '../utils';
+import { useRemoveTag } from './useRemoveTag.hook';
+import { useTriggerKeyDown } from './useTriggerKeyDown.hook';
 
 export const useVirtualSelectTrigger = () => {
   const translations = useTranslations();
-  const triggerRef = useRef<HTMLButtonElement | HTMLDivElement | undefined>(
-    undefined,
-  );
 
+  const describedBy = useGetDescribedBy();
+  const hasOwnLabel = useGetHasOwnLabel();
   const isAlwaysOpen = useGetIsAlwaysOpen();
   const isInert = useGetIsInert();
+  const isInvalid = useGetIsInvalid();
   const isOpen = useGetIsOpen();
   const labelId = useGetLabelId();
   const listboxId = useGetListboxId();
@@ -37,7 +47,10 @@ export const useVirtualSelectTrigger = () => {
   const placeholder = useGetPlaceholder();
   const selectedLabels = useGetSelectedValues();
   const toggleDropdown = useToggleDropdown();
-  const toggleOption = useToggleOption();
+  const triggerId = useGetTriggerId();
+  const triggerRef = useVirtualSelectTriggerRef();
+  const handleKeyDown = useTriggerKeyDown();
+  const removeTag = useRemoveTag();
 
   const visibleTagCount = useVirtualSelectTagOverflow({
     mode,
@@ -55,23 +68,54 @@ export const useVirtualSelectTrigger = () => {
   const shouldUseTagButtons = mode === 'multi' && hasSelection;
   const shouldUseDivTrigger = isAlwaysOpen || shouldUseTagButtons;
 
+  const valueCount = Math.max(
+    1,
+    visibleTags.length + Math.min(overflowCount, 1),
+  );
+
   const content = renderTriggerContent({
     hasSelection,
     mode,
-    onRemoveTag: toggleOption,
+    onRemoveTag: removeTag,
     overflowCount,
     placeholder,
     selected: selectedLabels,
     translations: translations.select,
+    valueIds:
+      triggerId === undefined
+        ? undefined
+        : getTriggerValueIds({ triggerId, valueCount }),
     visibleTags,
   });
 
   const chevron = renderChevron({ isAlwaysOpen, isOpen });
-  const labelProps = getTriggerLabelProps({ labelId });
+  const labelProps = getTriggerLabelProps({
+    describedBy,
+    hasOwnLabel,
+    isInvalid,
+    labelId,
+    triggerId,
+    valueCount,
+  });
+
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    toggleDropdown({ isTouch: isTouchClick(event.nativeEvent) });
+  };
+
+  const controlProps = {
+    ...labelProps,
+    'aria-controls': listboxId,
+    'aria-disabled': isInert,
+    'aria-expanded': isOpen,
+    'aria-haspopup': 'listbox',
+    onClick: isInert ? undefined : handleClick,
+    onKeyDown: isInert ? undefined : handleKeyDown,
+  } as const;
 
   return {
     chevron,
     content,
+    controlProps,
     isInert,
     isOpen,
     labelProps,

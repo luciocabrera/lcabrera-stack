@@ -61,17 +61,14 @@ const localStyles = stylex.create({
   optionHeight: (height: number) => ({
     height,
   }),
-  optionButtonReset: {
-    margin: 0,
-    borderColor: 'transparent',
-    borderStyle: 'none',
-    borderWidth: 0,
-    outline: 'none',
-    appearance: 'none',
-    fontFamily: 'inherit',
-    fontSize: 'inherit',
-    textAlign: 'left',
-    width: '100%',
+  optionActive: {
+    outlineColor: colors.borderFocus,
+    outlineOffset: '-2px',
+    outlineStyle: 'solid',
+    outlineWidth: '2px',
+  },
+  optionCheckbox: {
+    display: 'contents',
   },
   optionDisabled: {
     cursor: 'default',
@@ -110,6 +107,7 @@ export const styles = {
   listFilterButtonActive: localStyles.listFilterButtonActive,
   loadingMore: localStyles.loadingMore,
   option: [localStyles.option, localStyles.optionHeight(ITEM_HEIGHT)],
-  optionButtonReset: localStyles.optionButtonReset,
+  optionActive: localStyles.optionActive,
+  optionCheckbox: localStyles.optionCheckbox,
   optionDisabled: localStyles.optionDisabled,
 };

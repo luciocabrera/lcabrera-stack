@@ -15,6 +15,7 @@ import {
   DEFAULT_CONTAINER_HEIGHT,
   ITEM_HEIGHT,
 } from '../../VirtualList.constants';
+import { useScrollActiveIntoView } from '../hooks/useScrollActiveIntoView.hook';
 import { VirtualListBodyOptions } from '../VirtualListBodyOptions';
 import { styles } from './VirtualListBodyChildren.stylex';
 
@@ -34,6 +35,8 @@ export const VirtualListBodyChildren = ({
       totalItems,
     });
 
+  useScrollActiveIntoView({ containerHeight, scrollContainerRef });
+
   if (contentMode === 'loading') {
     return <SkeletonOptions containerHeight={containerHeight} />;
   }
@@ -41,7 +44,7 @@ export const VirtualListBodyChildren = ({
   if (contentMode === 'empty') {
     return (
       <div {...stylex.props(styles.noResults)}>
-        <InfoBox>{translations.select.empty}</InfoBox>
+        <InfoBox role='status'>{translations.select.empty}</InfoBox>
       </div>
     );
   }

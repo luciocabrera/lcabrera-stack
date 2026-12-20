@@ -15,7 +15,7 @@ export const NumericFieldControl = <TValues extends Record<string, unknown>>({
   inputMode,
   step,
 }: NumericFieldControlProps<TValues>) => {
-  const { error, fieldId, isDisabled, setValue, value } =
+  const { ariaProps, error, fieldId, isDisabled, setValue, value } =
     useFormField<TValues>(field);
 
   const stringValue =
@@ -38,6 +38,7 @@ export const NumericFieldControl = <TValues extends Record<string, unknown>>({
         {adornment}
         <input
           {...NO_AUTOFILL_INPUT_PROPS}
+          {...ariaProps}
           disabled={isDisabled}
           id={fieldId}
           inputMode={inputMode}

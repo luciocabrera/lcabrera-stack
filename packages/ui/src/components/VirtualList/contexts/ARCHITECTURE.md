@@ -11,14 +11,14 @@ The three former providers (`VirtualSelectConfig` + `VirtualListConfig` + `Virtu
 | `listStore` | Config props mirror **+** list-owned UI state           | `VirtualListState` (config `&` ui) |
 | `dataStore` | Mirror of controlled data/selection **+** derived state | `VirtualListDataStoreState`        |
 
-The context value also carries `onChange` and `onFetchMore` (parent callbacks reachable only by actions).
+The context value also carries `onChange` and `onFetchMore` (parent callbacks reachable only by actions) and `searchInputRef`, which `useFocusSearch` focuses.
 
 ## Writer-Boundary Rule (single-owner state)
 
 `VirtualListState` is `VirtualListConfigState & VirtualListUiState`, but the two halves have **different writers** — this is the invariant that replaces the old two-store split:
 
-- **Config fields** (`hasCheckboxes`, `hasSelectAll`, `hasFetchInitial`, `hasFetchMore`, `listMaxHeight`, `name`, `shouldFillHeight`) are mirrored from props by the provider's list-sync effect, and by nothing else.
-- **UI fields** (`searchTerm`, `listFilterMode`) are written only by the UI actions, seeded once, and must survive prop re-syncs.
+- **Config fields** (`hasCheckboxes`, `hasSelectAll`, `hasFetchInitial`, `hasFetchMore`, `labelId`, `listboxId`, `listMaxHeight`, `name`, `shouldFillHeight`) are mirrored from props by the provider's list-sync effect, and by nothing else.
+- **UI fields** (`searchTerm`, `listFilterMode`, `activeIndex`, `isTopAttached`) are written only by the UI actions — plus one reset: the data-sync effect clears an `activeIndex` the new data no longer reaches — seeded once, and must survive prop re-syncs.
 
 The provider's list-sync effect re-reads the current UI fields from `listStore.get()` and passes them back into `getInitialListState`, so every write is **total** yet never clobbers in-flight UI state. (`VirtualListContext.provider.test.tsx` guards this with a set-search-term-then-change-a-config-prop test.) No value is ever passed to two stores; cross-concern reads (the data-sync effect reading `searchTerm`/`listFilterMode`) snapshot `listStore` directly. Both sync writes go through `syncStoreFromProps`, the same hydration helper `TableDataProvider` uses (`packages/ui/src/PATTERNS.md` → Store provider hydration).
 
@@ -58,8 +58,8 @@ contexts/
 ├── useVirtualListContextValue.hook.ts
 ├── utils/                          → getInitialListState (config + ui), getInitialListDataState (mirror + derived)
 ├── list/                          → useListStore + selectors/ (hasCheckboxes, hasFetchInitial, hasFetchMore,
-│                                    hasSelectAll, listFilterMode, listMaxHeight, searchInputName, searchTerm,
-│                                    shouldFillHeight) + actions/ (setSearchTerm, clearSearch, setListFilterMode)
+│                                    hasSelectAll, listFilterMode, listMaxHeight, searchInputName, searchTerm, activeIndex, labelId, listboxId,
+│                                    shouldFillHeight) + actions/ (setSearchTerm, clearSearch, setListFilterMode, setActiveIndex, activateSelectedOption, focusSearch)
 └── data/                          → useListDataStore + selectors/ (13 one-liners)
-                                     + actions/ (toggleOption, toggleSelectAll, fetchMore) + utils/
+                                     + actions/ (toggleOption, toggleSelectAll, pickActiveOption, fetchMore) + utils/
 ```

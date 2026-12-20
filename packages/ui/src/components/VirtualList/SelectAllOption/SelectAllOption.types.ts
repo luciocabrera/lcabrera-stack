@@ -1,5 +1,9 @@
-export type SelectAllOptionProps = {
+import type { SelectOptionProps } from '../SelectOption/SelectOption.types';
+
+export type SelectAllOptionProps = Pick<
+  SelectOptionProps,
+  'id' | 'index' | 'isActive' | 'isLoading' | 'setSize'
+> & {
   readonly isAllSelected: boolean;
-  readonly isLoading: boolean;
   readonly onSelectAll: () => void;
 };

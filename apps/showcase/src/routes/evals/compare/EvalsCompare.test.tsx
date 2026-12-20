@@ -107,7 +107,7 @@ type PickRunArgs = {
 const pickRun = async ({ choice, side }: PickRunArgs) => {
   fireEvent.click(await screen.findByRole('button', { name: side }));
   fireEvent.click(
-    within(screen.getByRole('listbox')).getByRole('button', {
+    within(screen.getByRole('listbox')).getByRole('option', {
       name: choice === undefined ? '' : runChoiceLabel(choice),
     }),
   );

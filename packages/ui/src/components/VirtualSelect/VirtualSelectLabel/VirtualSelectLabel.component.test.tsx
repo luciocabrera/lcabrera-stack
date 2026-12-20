@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-vi.mock('../contexts/meta/selectors', () => ({
+vi.mock('#ui/components/VirtualList/contexts/list/selectors', () => ({
   useGetLabelId: () => 'state-label',
 }));
 
