@@ -75,12 +75,12 @@ const TOKENS = {
     light: '0.9',
   },
   brandPrimaryHover: {
-    dark: 'oklch(from brandPrimary l+0.06 c+0.01)',
-    light: 'oklch(from brandPrimary l-0.05 c+0.01 h)',
+    dark: 'oklch(27% 0.02 230)',
+    light: 'oklch(48% 0.05 266 / 0.08)',
   },
   brandPrimaryActive: {
-    dark: 'oklch(from brandPrimary l-0.08 c+0.01)',
-    light: 'oklch(from brandPrimary l-0.10 c+0.02 h)',
+    dark: 'oklch(17% 0.015 230)',
+    light: 'oklch(48% 0.05 266 / 0.16)',
   },
   brandPrimaryText: {
     dark: 'oklch(100% 0 0)',
@@ -88,15 +88,15 @@ const TOKENS = {
   },
   brandPrimaryTextActive: {
     dark: 'oklch(76.4% 0.185 122)',
-    light: 'var(--brand-primary-text-active)',
+    light: 'oklch(46% 0.11 122)',
   },
   brandSecondaryHover: {
-    dark: 'oklch(from brandSecondary l+0.06 c+0.02)',
-    light: 'oklch(from brandSecondary l-0.05 c+0.01 h)',
+    dark: 'oklch(54% 0.06 266)',
+    light: 'oklch(43% 0.06 266)',
   },
   brandSecondaryActive: {
-    dark: 'oklch(from brandSecondary l-0.08 c+0.02)',
-    light: 'oklch(from brandSecondary l-0.10 c+0.02 h)',
+    dark: 'oklch(40% 0.06 266)',
+    light: 'oklch(38% 0.06 266)',
   },
   brandSecondaryText: {
     dark: 'oklch(100% 0 0)',
@@ -119,8 +119,8 @@ const TOKENS = {
     light: 'oklch(45% 0.12 25)',
   },
   errorHover: {
-    dark: 'oklch(from error l+0.08 c+0.02 h)',
-    light: 'oklch(from error l-0.07 c+0.02 h)',
+    dark: 'oklch(54% 0.16 27.3)',
+    light: 'oklch(42% 0.14 27.3)',
   },
   errorText: {
     dark: 'oklch(100% 0 0)',
@@ -135,8 +135,8 @@ const TOKENS = {
     light: 'oklch(38.1% 0.087 159.1)',
   },
   successHover: {
-    dark: 'oklch(from success l+0.08 c+0.02 h)',
-    light: 'oklch(from success l-0.07 c+0.01 h)',
+    dark: 'oklch(55% 0.08 160)',
+    light: 'oklch(46% 0.07 160)',
   },
   successText: {
     dark: 'oklch(100% 0 0)',
@@ -151,8 +151,8 @@ const TOKENS = {
     light: 'oklch(32.3% 0.075 60.2)',
   },
   warningHover: {
-    dark: 'oklch(from warning l+0.08 c+0.03 h)',
-    light: 'oklch(from warning l-0.07 c+0.03 h)',
+    dark: 'oklch(50% 0.09 80)',
+    light: 'oklch(38% 0.07 80)',
   },
   warningText: {
     dark: 'oklch(100% 0 0)',
@@ -167,8 +167,8 @@ const TOKENS = {
     light: 'oklch(40% 0.07 230)',
   },
   infoHover: {
-    dark: 'oklch(from info l+0.10 c+0.03 h)',
-    light: 'oklch(from info l-0.10 c+0.03 h)',
+    dark: 'oklch(75% 0.13 231.5)',
+    light: 'oklch(63% 0.125 231.5)',
   },
   infoText: {
     dark: 'oklch(20% 0.03 231.5)',
@@ -211,8 +211,8 @@ const TOKENS = {
     light: 'oklch(92% 0.004 250)',
   },
   borderFocus: {
-    dark: 'oklch(from brandPrimary l+0.12 c+0.05)',
-    light: 'oklch(from brandPrimary l+0.10 c+0.05)',
+    dark: 'oklch(82% 0.085 266)',
+    light: 'oklch(50% 0.15 266)',
   },
   textPrimary: {
     dark: 'oklch(92% 0.01 250)',
