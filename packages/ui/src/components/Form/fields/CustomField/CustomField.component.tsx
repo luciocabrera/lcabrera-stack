@@ -6,7 +6,7 @@ import type { CustomFieldProps } from './CustomField.types';
 export const CustomField = <TValues extends Record<string, unknown>>({
   field,
 }: CustomFieldProps<TValues>) => {
-  const { error, fieldId, isDisabled, setValue, value } =
+  const { ariaProps, error, fieldId, isDisabled, setValue, value } =
     useFormField<TValues>(field);
 
   return (
@@ -18,6 +18,7 @@ export const CustomField = <TValues extends Record<string, unknown>>({
       label={field.label}
     >
       {field.renderField({
+        describedBy: ariaProps['aria-describedby'],
         error,
         fieldId,
         isDisabled,

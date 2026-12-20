@@ -9,7 +9,7 @@ import type { DateFieldProps } from './DateField.types';
 export const DateField = <TValues extends Record<string, unknown>>({
   field,
 }: DateFieldProps<TValues>) => {
-  const { error, fieldId, isDisabled, setValue, value } =
+  const { ariaProps, error, fieldId, isDisabled, setValue, value } =
     useFormField<TValues>(field);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,6 +26,7 @@ export const DateField = <TValues extends Record<string, unknown>>({
     >
       <div {...stylex.props(formInputStyles.inputWrapper)}>
         <input
+          {...ariaProps}
           disabled={isDisabled}
           id={fieldId}
           name={field.accessor}

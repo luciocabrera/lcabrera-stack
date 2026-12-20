@@ -13,7 +13,7 @@ import { styles } from './TextField.stylex';
 export const TextField = <TValues extends Record<string, unknown>>({
   field,
 }: TextFieldProps<TValues>) => {
-  const { error, fieldId, isDisabled, setValue, value } =
+  const { ariaProps, error, fieldId, isDisabled, setValue, value } =
     useFormField<TValues>(field);
 
   const stringValue = (value as string | undefined) ?? '';
@@ -39,6 +39,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
     >
       {field.type === 'textarea' ? (
         <textarea
+          {...ariaProps}
           autoComplete={field.autoComplete}
           disabled={isDisabled}
           id={fieldId}
@@ -55,6 +56,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
         <div {...stylex.props(formInputStyles.inputWrapper)}>
           <TextInput
             {...autofillProps}
+            {...ariaProps}
             disabled={isDisabled}
             id={fieldId}
             maxLength={field.clientValidation?.maxLength}

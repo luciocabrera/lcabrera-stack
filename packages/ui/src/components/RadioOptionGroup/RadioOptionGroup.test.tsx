@@ -31,6 +31,28 @@ describe('RadioOptionGroup', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(3);
   });
 
+  it('is a radio group that takes its name and description from outside', () => {
+    render(
+      <>
+        <span id='label'>Priority</span>
+        <RadioOptionGroup
+          aria-describedby='hint'
+          aria-labelledby='label'
+          name='group'
+          onChange={vi.fn()}
+          options={[...options]}
+          value='a'
+        />
+      </>,
+    );
+
+    expect(
+      screen
+        .getByRole('radiogroup', { name: 'Priority' })
+        .getAttribute('aria-describedby'),
+    ).toBe('hint');
+  });
+
   it('marks the matching option as checked', () => {
     render(
       <RadioOptionGroup
