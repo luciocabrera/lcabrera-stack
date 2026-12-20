@@ -149,7 +149,7 @@ describe('matchesDateFilter', () => {
       name: 'after',
     },
     {
-      expected: ['2025-12-31 23:59'],
+      expected: ['2025-12-30 23:59', '2025-12-31 23:59'],
       filter: { operator: 'before', type: 'date', value: '2026-01-01' },
       name: 'before',
     },
@@ -185,6 +185,7 @@ describe('matchesDateFilter', () => {
       ({ expected, filter }) => {
         const readZonedDay = createDayReader(timeZone);
         const kept = [
+          '2025-12-30 23:59',
           '2025-12-31 23:59',
           '2026-01-01 00:00',
           '2026-01-01 12:00',
