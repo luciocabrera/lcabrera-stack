@@ -1,7 +1,8 @@
 /*
  * Reading the declarations a shipped file makes about what it needs: the config
- * keys it cannot run without (`requires:`), and the peer package versions it
- * cannot run against (`peer:`).
+ * keys it cannot run without (`requires:`), the peer package versions it
+ * cannot run against (`peer:`), and the files its framework places in the
+ * receiving application (`app-files:`).
  *
  * Why: `sync` only refuses to write a file whose `{{commands.*}}` placeholders
  * cannot be substituted, and a skill can depend on a consumer's config without
@@ -55,6 +56,8 @@ const CONFIG_PREFIX = 'config.';
 const REQUIREMENT_KEY = /^requires:[ \t]*/;
 
 const PEER_KEY = /^peer:[ \t]*/;
+
+const APP_FILES_KEY = /^app-files:[ \t]*/;
 
 const ANY_VERSION = '*';
 
@@ -153,6 +156,15 @@ export const requiredPeers = (content) => {
   }
   return byName.values().toArray();
 };
+
+/**
+ * @param {string} content
+ * @returns {string[]} the application paths the file declares, exactly as
+ * written
+ */
+export const declaredAppFiles = (content) => [
+  ...new Set(entriesOf(declarationFor({ content, key: APP_FILES_KEY }))),
+];
 
 export const requiresDeclarationLine = (content) =>
   declarationFor({ content, key: REQUIREMENT_KEY })?.line;

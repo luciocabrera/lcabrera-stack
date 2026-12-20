@@ -936,6 +936,28 @@ unmet peer. This package still resolves the workspace copy locally; it declares
 it as a `devDependency` to do that, which is the same split
 `@lcabrera/ui` makes for `react`.
 
+### Declaring the application files a framework places
+
+A skill that teaches a framework names the files that framework expects in the
+application, such as `app/routes.ts` for React Router. Those files exist in the
+application and never in the shipped tree, so `devkit closure` would report each
+mention as a **link**. The skill's `SKILL.md` lists them under `app-files:`.
+
+```yaml
+---
+name: react-router-framework-mode
+app-files:
+  [app/root.tsx, app/routes.ts, app/entry.client.tsx, app/entry.server.tsx]
+---
+```
+
+Closure skips a backticked path that equals an entry exactly, in any markdown
+file under that skill's directory. It is not a glob, so `app/route.ts` is still
+judged when `app/routes.ts` is declared. A markdown link is never skipped, and a
+rule or another skill naming the same path is still judged. Every spelling
+`requires:` accepts works here too
+([ADR-161](https://github.com/luciocabrera/lcabrera-stack/blob/main/docs/decisions/ADR-161-a-skill-declares-the-app-files-its-framework-places.md)).
+
 ## What ships
 
 The **Profiles** table above is the shape of it, and `devkit closure --shipped`
