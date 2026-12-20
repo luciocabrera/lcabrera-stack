@@ -10,6 +10,6 @@
 
 The shipped `routes-data` rule and `react-19` skill sent an agent to a `store-pattern` skill this package does not ship. They now state the rule themselves: shared or complex UI state goes in an external store read through `useSyncExternalStore`.
 
-`devkit closure --shipped` fails on a shipped markdown file that names a skill the profile does not place.
+`devkit closure --shipped` fails on a shipped markdown file that names a skill the profile does not place. `analyseClosure` from `@lcabrera/devkit/closure` takes the shipped names as an optional `allowedSkills`, and checks no skill without it.
 
 If you already ran `init`, `devkit sync` brings the corrected rule and skill, unless you edited them. `devkit init --upgrade` adds the link. It keeps the trunk and every command you have set, and prints the commands it would infer differently, so correct `conventions.defaultBranch` or `commands.test` by hand if an earlier run recorded the wrong one.

@@ -2,7 +2,7 @@
 id: devkit-init-gaps
 title: Close the gaps devkit init leaves in an existing app
 owner: agent:claude
-status: active
+status: review
 branch: fix/1736-devkit-init-gaps
 area:
   - packages/devkit/scripts/**
@@ -10,6 +10,10 @@ area:
   - packages/devkit/assets/skills/react-19/**
   - packages/devkit/README.md
   - packages/devkit/ARCHITECTURE.md
+  - .changeset/devkit-init-existing-app.md
+  - docs/decisions/ADR-156-link-the-skills-into-the-directory-claude-code-reads.md
+  - docs/product/requirements/an-agent-works-my-repository-without-this-ones-history.md
+  - reports/api-surface/devkit.txt
   - scripts/lib/devkit-tarball-produced.mjs
   - scripts/verify-devkit-tarball.mjs
 started: 2026-12-20
@@ -27,6 +31,6 @@ that are right for the repository `init` runs in.
 
 ## Status / next
 
-- Current step: building
+- Current step: built, ready for review
 - Blockers: none
-- Next: gate, then review
+- Next: review
