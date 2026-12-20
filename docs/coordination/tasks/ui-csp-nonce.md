@@ -2,7 +2,7 @@
 id: ui-csp-nonce
 title: Let a page hydrate under a nonce-based content security policy
 owner: agent:claude
-status: active
+status: review
 branch: fix/1740-ui-csp-nonce
 area:
   - packages/ui/src/entry/**
