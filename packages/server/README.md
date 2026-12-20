@@ -527,7 +527,7 @@ export const handleLogin = async (request: Request) => {
 - **The memory store holds at most 100,000 keys** per limiter; set `maxKeys`, up to
   1,000,000, to change that. Its size also grows with `limit`, because the time of
   every counted attempt is kept. A full store where each key has used up its limit
-  takes about 30 MB at a `limit` of 1, 60 to 90 MB at 20 and 670 MB at 100. Lower
+  takes about 30 MB at a `limit` of 1, 155 MB at 20 and 670 MB at 100. Lower
   `maxKeys` when you raise `limit`. At the maximum number of keys, a new key
   replaces the key whose last counted attempt is the longest ago, whether or not
   that attempt was given back. Every key whose attempts have all expired comes
@@ -584,18 +584,24 @@ rejects; it never allows the attempt by itself.
   as a lockout and not as a missing limit. The first one in each limiter raises a
   process warning with code `LCABRERA_SERVER_RATE_LIMIT_NO_KEY`.
 
-**A limit in nginx as well** has to match every path the form can be sent to. React
-Router sends a form on `/login` to `/login.data` and one on `/login/` to
-`/login/_.data`. It also answers `/login/.data` as the login, and matches a path in
-any letter case. nginx compares a path after it has decoded it and has resolved `.`,
-`..` and repeated slashes, so this pattern covers those spellings as well. A
-backslash is refused, because nginx leaves it alone while a URL parser reads it as
-a slash.
+**A limit in nginx as well** is an extra layer. The limiter in the app stays the real
+control. Limit by method, not by path: nginx and a URL parser do not read every path
+the same way, so a pattern for `/login` can be avoided. React Router runs an action
+only for POST, PUT, PATCH and DELETE. The `map` below leaves out the methods that
+run none, and nginx does not count a request with an empty key. Every other method
+is counted.
 
 This file belongs in the `http` context, such as nginx's `conf.d` directory:
 
 ```nginx
-limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+map $request_method $action_key {
+  default $binary_remote_addr;
+  GET     "";
+  HEAD    "";
+  OPTIONS "";
+}
+
+limit_req_zone $action_key zone=actions:10m rate=60r/m;
 
 upstream app {
   server 127.0.0.1:3000;
@@ -604,6 +610,9 @@ upstream app {
 server {
   listen 80;
 
+  limit_req zone=actions burst=20 nodelay;
+  limit_req_status 429;
+
   proxy_set_header Host $http_host;
   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
   proxy_set_header X-Forwarded-Proto $scheme;
@@ -611,27 +620,16 @@ server {
   location / {
     proxy_pass http://app;
   }
-
-  location ~ \x5C {
-    return 400;
-  }
-
-  location ~* ^/login/?(_?\.data)?$ {
-    limit_req zone=login burst=10 nodelay;
-    limit_req_status 429;
-    proxy_pass http://app;
-  }
 }
 ```
 
-- The headers are set once, for the whole server. A single `proxy_set_header`
-  inside a `location` drops all the ones it would have inherited. Without `Host`,
-  React Router sees another origin than the browser's and refuses the login with
-  status 400. It compares the scheme too, so behind HTTPS the app server has to
-  read `X-Forwarded-Proto`.
-- Opening the login page counts as well, because it has the same path.
-- nginx counts every IPv6 address on its own and not per /64 block, so this limit
-  comes on top of the one in the app and does not replace it.
+- It counts every form of the site together, per address. Choose a rate that suits
+  normal use, and leave the strict limit on logins to the app.
+- A `limit_req` or `proxy_set_header` inside a `location` replaces the inherited ones
+  there. Without `Host`, React Router sees another origin than the browser's and
+  refuses the login with status 400. It compares the scheme too, so behind HTTPS the
+  app server has to read `X-Forwarded-Proto`.
+- nginx counts every IPv6 address on its own and not per /64 block.
 
 ### Authorize a connection with no database in the path
 
