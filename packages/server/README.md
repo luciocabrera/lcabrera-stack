@@ -429,8 +429,8 @@ for an unknown user and for a malformed hash as for a wrong password, so the tim
 it takes does not show which accounts exist. `isSecretHashValid` does neither.
 
 The limits come **before** the check. An attempt is counted at the moment it is
-allowed, so simultaneous requests cannot slip through together, and a login that
-succeeds gives its attempt back.
+allowed, so simultaneous requests cannot slip through together. A login that succeeds
+gives its attempt back, and so does one the server was too busy to check.
 
 ```ts
 import { isLoginSecretValid } from '@lcabrera/server/crypto/is-login-secret-valid.util';
@@ -487,6 +487,7 @@ export const handleLogin = async (request: Request) => {
     }
   } catch (error) {
     if (error instanceof LoginQueueFullError) {
+      await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
       return new Response('Busy. Try again shortly.', {
         headers: { 'Retry-After': '5' },
         status: 503,
@@ -508,7 +509,7 @@ export const handleLogin = async (request: Request) => {
 - At most 2 checks run at once and 32 more wait, in order of arrival, per process.
   scrypt uses Node's small shared thread pool, which file access needs too.
   When the line is full, `isLoginSecretValid` rejects with `LoginQueueFullError`
-  before it does any scrypt work or looks at the stored hash.
+  before it does any scrypt work or looks at the stored hash. Both numbers are fixed.
 - Give one answer for an unknown user and a wrong password. Two different texts
   tell what the equal work hides.
 
