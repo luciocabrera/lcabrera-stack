@@ -213,8 +213,8 @@ const requestFor = ({ header, path }: RequestArgs) =>
 
 const readScriptNonces = (html: string) => {
   const nonces = Array.from(
-    html.matchAll(/<script\b([^>]*)>/gu),
-    ([, attributes = '']) => / nonce="([^"]*)"/u.exec(attributes)?.[1],
+    html.matchAll(/<script\b([^>]*)>/giu),
+    ([, attributes = '']) => / nonce="([^"]*)"/iu.exec(attributes)?.[1],
   );
 
   return [...new Set(nonces)];
