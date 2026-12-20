@@ -151,7 +151,7 @@ it('lists each flaky task with its split runs and one dated column per run', asy
 it('sizes a dated column by its tallies, not its wider date label, which it truncates', async ({
   page,
 }) => {
-  await page.setViewportSize({ height: 900, width: 480 });
+  await page.setViewportSize({ height: 900, width: 360 });
   await openEvals(page, '/evals/flaky');
 
   const header = page

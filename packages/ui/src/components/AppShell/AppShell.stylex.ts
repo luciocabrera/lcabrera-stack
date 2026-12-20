@@ -1,6 +1,16 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
+  layout: {
+    flex: '1 1 auto',
+    display: 'flex',
+    flexDirection: {
+      default: 'row',
+      '@media (max-width: 767px)': 'column',
+    },
+    minHeight: 0,
+    minWidth: 0,
+  },
   /**
    * The routed content landmark. Sits between `AppDotted` (the scroll
    * container) and `<Outlet />`, so it must stay layout-transparent: routed

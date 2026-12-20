@@ -10,12 +10,14 @@ import { styles } from './AppShell.stylex';
 
 export const AppShell = () => (
   <AppBackground>
-    <AppNavigation />
-    <AppDotted>
-      <main {...stylex.props(styles.main)}>
-        <Outlet />
-      </main>
-    </AppDotted>
+    <div {...stylex.props(styles.layout)}>
+      <AppNavigation />
+      <AppDotted>
+        <main {...stylex.props(styles.main)}>
+          <Outlet />
+        </main>
+      </AppDotted>
+    </div>
     <NotificationCenter />
   </AppBackground>
 );

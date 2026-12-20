@@ -3,24 +3,17 @@ import { Form } from 'react-router';
 
 import { Button } from '#ui/components/Button';
 import { useGetAppLogoutRoute } from '#ui/contexts/AppConfigContext/selectors';
-import {
-  useGetGlobalNavigationCollapsedPreference,
-  useGetGlobalNavigationSizePreference,
-} from '#ui/contexts/GlobalSettingsContext/selectors';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
-import { NAV_DENSITY } from '../../AppNavigation.constants';
 import { styles } from '../../AppNavigation.stylex';
+import { useNavigationLayout } from '../../hooks/useNavigationLayout.hook';
 
 export const NavigationSessionActions = () => {
   const { navigation } = useTranslations();
   const logoutRoute = useGetAppLogoutRoute();
-  const navigationCollapsedPreference =
-    useGetGlobalNavigationCollapsedPreference();
-  const navigationSizePreference = useGetGlobalNavigationSizePreference();
+  const { density, isExpanded } = useNavigationLayout();
 
-  const isCollapsed = navigationCollapsedPreference === 'collapsed';
-  const density = NAV_DENSITY[navigationSizePreference ?? 'medium'];
+  const isCollapsed = !isExpanded;
 
   return (
     <Form
