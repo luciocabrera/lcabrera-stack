@@ -16,5 +16,10 @@ export const getInitialFieldsState = <TValues extends Record<string, unknown>>({
 }: GetInitialFieldsStateArgs<TValues>): FormFieldsState<TValues> => {
   const values = getInitialValues({ initialValues, leafFields });
 
-  return { errors: serverErrors ?? {}, initialValues: values, values };
+  return {
+    errors: serverErrors ?? {},
+    initialValues: values,
+    isErrorFocusPending: false,
+    values,
+  };
 };

@@ -21,6 +21,8 @@ export type FormFieldsState<TValues extends Record<string, unknown>> = {
   readonly errors: FieldErrors<TValues>;
   /** Frozen at mount; the dirty-check baseline for `mode: 'edit'`. */
   readonly initialValues: TValues;
+  /** Set by a submit, cleared by the focus it asked for or by the next edit. */
+  readonly isErrorFocusPending: boolean;
   readonly values: TValues;
 };
 
@@ -31,6 +33,7 @@ export type FormMetaState<
   readonly cancelTo?: string;
   readonly fields: readonly FieldNode<TValues>[];
   readonly formId: string;
+  readonly isSubmitting: boolean;
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
   readonly submission: FormSubmission;

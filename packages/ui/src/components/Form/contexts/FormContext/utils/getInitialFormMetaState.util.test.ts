@@ -29,6 +29,7 @@ describe('getInitialFormMetaState', () => {
       cancelTo: '/users',
       fields,
       formId: ':r1:',
+      isSubmitting: false,
       leafFields: fields,
       mode: 'create',
       submission: 'navigation',

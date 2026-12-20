@@ -1,3 +1,4 @@
+export { useGetAccessorToFocus } from './useGetAccessorToFocus.hook';
 export { useGetFieldError } from './useGetFieldError.hook';
 export { useGetFieldValue } from './useGetFieldValue.hook';
 export { useGetFormCancelLabel } from './useGetFormCancelLabel.hook';
