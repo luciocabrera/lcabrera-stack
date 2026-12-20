@@ -57,6 +57,17 @@ describe('Table date cells', () => {
     },
   );
 
+  it('renders an empty cell for an invalid Date', () => {
+    render(
+      <Table
+        columns={toColumns({ timeZone: 'UTC' })}
+        response={[{ startedAt: new Date('not-a-date') as unknown as string }]}
+      />,
+    );
+
+    expect(cellText()).toBe('');
+  });
+
   it("gives a cell renderer the column's zone and time", () => {
     const columns = toColumns({
       timeStyle: 'short',

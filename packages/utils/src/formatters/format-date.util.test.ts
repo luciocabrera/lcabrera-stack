@@ -29,6 +29,13 @@ describe('formatDate', () => {
     expect(result).toBe('');
   });
 
+  it.each([undefined, 'UTC'])(
+    'returns empty string for an invalid Date object in the zone %s',
+    (timeZone) => {
+      expect(formatDate({ timeZone, value: new Date('not-a-date') })).toBe('');
+    },
+  );
+
   it('formats with different presets', () => {
     const d = new Date('2024-06-15');
     const short = formatDate({ locale: 'en-US', preset: 'short', value: d });
