@@ -88,6 +88,7 @@ describe('skillNamesIn', () => {
         '.github/skills/epic/SKILL.md',
         'unslop/SKILL.md',
         '.github/skills/epic/references/a.md',
+        'notes/SKILL.md.txt',
         'SKILL.md',
       ]),
     ).toEqual(['epic', 'unslop']);

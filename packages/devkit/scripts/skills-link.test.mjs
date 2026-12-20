@@ -126,6 +126,15 @@ describe('linkSkills', () => {
     expect(existsSync(join(root, LINK))).toBe(false);
   });
 
+  test('does not link a directory that holds a linked .claude', () => {
+    const { root, run } = repository('tools');
+    mkdirSync(join(root, 'tools/agent'));
+    symlinkSync('tools/agent', join(root, '.claude'));
+
+    expect(run().outcome).toBe('failed');
+    expect(readdirSync(join(root, 'tools/agent'))).toEqual([]);
+  });
+
   test('reports a link the file system refuses', () => {
     const { root, run } = repository();
     writeFileSync(join(root, '.claude'), 'a file where a directory goes');
