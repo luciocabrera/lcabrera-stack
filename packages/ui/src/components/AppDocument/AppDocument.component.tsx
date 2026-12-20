@@ -1,9 +1,14 @@
+import { useSyncExternalStore } from 'react';
 import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
 
 import { DevStyleXInject } from '#ui/components/DevStyleXInject';
 import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
+import { getDocumentCspNonce } from '#ui/utils/security';
 
 import type { AppDocumentProps } from './AppDocument.types';
+
+const unsubscribe = () => undefined;
+const subscribeToNothing = () => unsubscribe;
 
 export const AppDocument = ({
   children,
@@ -11,7 +16,11 @@ export const AppDocument = ({
   lang = rootData?.language ?? DEFAULT_LANGUAGE,
   stylexCssHref,
 }: AppDocumentProps) => {
-  const cspNonce = rootData?.cspNonce;
+  const cspNonce = useSyncExternalStore(
+    subscribeToNothing,
+    () => getDocumentCspNonce() ?? rootData?.cspNonce,
+    () => rootData?.cspNonce,
+  );
 
   return (
     <html lang={lang}>
