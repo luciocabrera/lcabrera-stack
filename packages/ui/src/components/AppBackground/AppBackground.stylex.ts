@@ -29,6 +29,12 @@ const specific = stylex.create({
   },
 });
 
+export const colorSchemes = stylex.create({
+  dark: { colorScheme: 'dark' },
+  light: { colorScheme: 'light' },
+  system: { colorScheme: 'light dark' },
+});
+
 export const styles = {
   ...specific,
   ...overlayStyles,

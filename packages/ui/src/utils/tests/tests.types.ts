@@ -19,4 +19,9 @@ export type Rgba = {
   readonly rgb: Rgb;
 };
 
+export type StylexModuleSource = {
+  readonly path: string;
+  readonly source: string;
+};
+
 export type ThemeName = 'dark' | 'light';

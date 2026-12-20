@@ -1,4 +1,5 @@
 import type { TableCellPalette } from '#ui/components/Table/Table.types';
+import type { ThemePreference } from '#ui/types/theme.types';
 
 import {
   TABLE_CELL_BUILT_IN_TONES,
@@ -8,23 +9,23 @@ import { readTableCellPaletteColors } from './readTableCellPaletteColors.util';
 
 type ResolveTableCellToneArgs = {
   readonly isColor: (value: string) => boolean;
-  readonly isDarkMode: boolean;
   readonly name: string;
   readonly palettes: readonly (TableCellPalette | undefined)[];
+  readonly preference: ThemePreference;
 };
 
 export const resolveTableCellTone = ({
   isColor,
-  isDarkMode,
   name,
   palettes,
+  preference,
 }: ResolveTableCellToneArgs) => {
   for (const palette of palettes.toReversed()) {
     if (palette === undefined || !Object.hasOwn(palette, name)) continue;
     const colors = readTableCellPaletteColors({
       entry: palette[name],
       isColor,
-      isDarkMode,
+      preference,
     });
     if (colors !== undefined) return colors;
   }

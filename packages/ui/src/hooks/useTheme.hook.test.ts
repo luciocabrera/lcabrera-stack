@@ -28,6 +28,8 @@ type WrapperProps = {
 
 const contextValue: ThemeContextValue = {
   isDarkMode: true,
+  preference: 'dark',
+  setPreference: vi.fn(),
   setTheme: vi.fn(),
   theme: 'dark',
   toggleTheme: vi.fn(),

@@ -5,7 +5,7 @@ governs:
 
 # ADR-132 — A cell's look is a call validated against a renderer the client registers
 
-**Status:** Accepted
+**Status:** Accepted; how a palette colour is chosen under the `system` theme amended by [ADR-154](ADR-154-the-system-theme-is-decided-in-css.md)
 
 ## Context
 
@@ -91,8 +91,8 @@ it checks the value's syntax instead, and `useSyncExternalStore`'s server
 snapshot is what lets the client re-check after hydration without a mismatch.
 
 The light or dark pair is chosen by reading the theme context, not with CSS
-`light-dark()`. The themes are applied as a StyleX theme class and do not set
-`color-scheme`, which is what `light-dark()` follows. Every colour reaches the
+`light-dark()`, unless the reader's preference is `system`
+([ADR-154](ADR-154-the-system-theme-is-decided-in-css.md)). Every colour reaches the
 cell through a StyleX dynamic style.
 
 The built-in tones map onto the theme tokens: `success`, `warning`, `error` and

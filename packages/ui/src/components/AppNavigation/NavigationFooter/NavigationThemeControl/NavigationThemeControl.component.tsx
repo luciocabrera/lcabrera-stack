@@ -4,22 +4,32 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { styles } from '../../AppNavigation.stylex';
 import { useNavigationLayout } from '../../hooks/useNavigationLayout.hook';
+import { getNextThemePreference } from './getNextThemePreference.util';
+import { THEME_OPTIONS } from './NavigationThemeControl.constants';
 
 export const NavigationThemeControl = () => {
   const { navigation } = useTranslations();
   const { density, isExpanded } = useNavigationLayout();
-  const { isDarkMode, toggleTheme } = useTheme();
+  const { isDarkMode, isSystemThemeOffered, preference, setPreference } =
+    useTheme();
 
   const isCollapsed = !isExpanded;
-  const themeLabel = isDarkMode ? navigation.lightMode : navigation.darkMode;
+  const nextPreference = getNextThemePreference({
+    isDarkMode,
+    isSystemThemeOffered,
+    preference,
+  });
+  const { icon, labelKey } = THEME_OPTIONS[nextPreference];
+  const themeLabel = navigation[labelKey];
+  const handleClick = () => setPreference(nextPreference);
 
   return (
     <Button
       aria-label={themeLabel}
       customStylex={isCollapsed ? undefined : styles.footerButtonExpanded}
-      icon={isDarkMode ? '☀️' : '🌙'}
+      icon={icon}
       isIconOnly={isCollapsed}
-      onClick={toggleTheme}
+      onClick={handleClick}
       size={density.controlButtonSize}
       tooltipContent={isCollapsed ? themeLabel : undefined}
       tooltipPlacement='right'

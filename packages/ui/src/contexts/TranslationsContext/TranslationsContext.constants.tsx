@@ -321,6 +321,7 @@ export const DEFAULT_TRANSLATIONS = {
     lightMode: 'Light Mode',
     links: 'Main navigation links',
     logOut: 'Log out',
+    systemMode: 'System Mode',
     title: 'Navigation',
   },
   navigationSizeOptions: {

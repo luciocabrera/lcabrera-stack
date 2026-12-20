@@ -22,6 +22,7 @@ const { collapsedPreferenceMock, sizePreferenceMock, useThemeMock } =
 type MockButtonProps = {
   readonly children: ReactNode;
   readonly customStylex?: object;
+  readonly icon?: string;
   readonly isIconOnly?: boolean;
   readonly onClick?: () => void;
   readonly size?: string;
@@ -32,6 +33,7 @@ vi.mock('#ui/components/Button', () => ({
   Button: ({
     children,
     customStylex,
+    icon,
     isIconOnly,
     onClick,
     size,
@@ -39,6 +41,7 @@ vi.mock('#ui/components/Button', () => ({
   }: MockButtonProps) => (
     <button
       data-fills-width={String(customStylex === styles.footerButtonExpanded)}
+      data-icon={icon}
       data-icon-only={String(isIconOnly)}
       data-size={size}
       data-tooltip={tooltipContent}
@@ -62,7 +65,7 @@ vi.mock('#ui/hooks/useTheme.hook', () => ({
 import { styles } from '../../AppNavigation.stylex';
 import { NavigationThemeControl } from './NavigationThemeControl.component';
 
-const toggleThemeMock = vi.fn();
+const setPreferenceMock = vi.fn();
 
 afterEach(() => {
   cleanup();
@@ -73,37 +76,59 @@ beforeEach(() => {
   collapsedPreferenceMock.mockReturnValue(undefined);
   sizePreferenceMock.mockReset();
   sizePreferenceMock.mockReturnValue(undefined);
-  toggleThemeMock.mockReset();
+  setPreferenceMock.mockReset();
   useThemeMock.mockReset();
   useThemeMock.mockReturnValue({
     isDarkMode: false,
-    setTheme: vi.fn(),
-    theme: 'light',
-    toggleTheme: toggleThemeMock,
+    preference: 'light',
+    setPreference: setPreferenceMock,
   });
 });
 
 describe('NavigationThemeControl', () => {
-  it('offers Dark Mode in light theme and toggles on click', () => {
+  it('offers Dark Mode in light theme and picks it on click', () => {
     render(<NavigationThemeControl />);
 
     fireEvent.click(screen.getByRole('button', { name: /Dark Mode/ }));
 
-    expect(toggleThemeMock).toHaveBeenCalledTimes(1);
+    expect(setPreferenceMock).toHaveBeenCalledExactlyOnceWith('dark');
   });
 
   it('offers Light Mode in dark theme', () => {
     useThemeMock.mockReturnValue({
       isDarkMode: true,
-      setTheme: vi.fn(),
-      theme: 'dark',
-      toggleTheme: toggleThemeMock,
+      preference: 'dark',
+      setPreference: setPreferenceMock,
     });
 
     render(<NavigationThemeControl />);
 
     expect(screen.getByRole('button', { name: /Light Mode/ })).not.toBeNull();
   });
+
+  it.each([
+    { icon: '☀️', label: 'Light Mode', next: 'light', preference: 'system' },
+    { icon: '🌙', label: 'Dark Mode', next: 'dark', preference: 'light' },
+    { icon: '🖥️', label: 'System Mode', next: 'system', preference: 'dark' },
+  ] as const)(
+    'offers $label from $preference when the app follows the device',
+    ({ icon, label, next, preference }) => {
+      useThemeMock.mockReturnValue({
+        isDarkMode: true,
+        isSystemThemeOffered: true,
+        preference,
+        setPreference: setPreferenceMock,
+      });
+
+      render(<NavigationThemeControl />);
+      const button = screen.getByRole('button', { name: label });
+      fireEvent.click(button);
+
+      expect(button.dataset.icon).toBe(icon);
+
+      expect(setPreferenceMock).toHaveBeenCalledExactlyOnceWith(next);
+    },
+  );
 
   it('shows a labelled button with no tooltip when expanded', () => {
     render(<NavigationThemeControl />);

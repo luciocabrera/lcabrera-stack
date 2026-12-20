@@ -284,12 +284,16 @@ useTheme(): ThemeContextValue
 
 ### `ThemeContextValue`
 
-| Field         | Type                         | Description                           |
-| ------------- | ---------------------------- | ------------------------------------- |
-| `theme`       | `'light' \| 'dark'`          | Current active theme                  |
-| `isDarkMode`  | `boolean`                    | Convenience flag — `theme === 'dark'` |
-| `setTheme`    | `(theme: ThemeMode) => void` | Set theme explicitly                  |
-| `toggleTheme` | `() => void`                 | Toggle between `'light'` and `'dark'` |
+| Field           | Type                                    | Description                                   |
+| --------------- | --------------------------------------- | --------------------------------------------- |
+| `theme`         | `'light' \| 'dark'`                     | The mode on screen                            |
+| `isDarkMode`    | `boolean`                               | Convenience flag — `theme === 'dark'`         |
+| `preference`    | `'light' \| 'dark' \| 'system'`         | What the reader chose, or `defaultTheme`      |
+| `setPreference` | `(preference: ThemePreference) => void` | Save a choice; `system` removes the saved one |
+| `setTheme`      | `(theme: ThemeMode) => void`            | Set theme explicitly                          |
+| `toggleTheme`   | `() => void`                            | Go to the opposite of the mode on screen      |
+
+Under `system`, `theme` and `isDarkMode` are light on the server and in the first client render. Render from `preference`, or leave the choice to CSS, to avoid a flash.
 
 ### Flow
 

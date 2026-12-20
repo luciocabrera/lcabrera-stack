@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
-import type { ThemeMode } from '#ui/types/theme.types';
+import type { ThemePreference } from '#ui/types/theme.types';
 
 import { setThemeCookie } from '#ui/utils/theme';
 
 import type { ThemeProviderProps } from './ThemeContext.types';
 
 import { ThemeContext } from './ThemeContext.context';
+import { useIsDeviceDark } from './useIsDeviceDark.hook';
 
 export const ThemeProvider = ({
   appId,
@@ -16,26 +17,34 @@ export const ThemeProvider = ({
   isThemeFixed = false,
   themeOverrides,
 }: ThemeProviderProps) => {
-  const [themeState, setThemeState] = useState<ThemeMode>(() => initialTheme);
+  const [preferenceState, setPreferenceState] = useState<ThemePreference>(
+    () => initialTheme,
+  );
 
-  const theme = isThemeFixed ? defaultTheme : themeState;
+  const preference = isThemeFixed ? defaultTheme : preferenceState;
+  const isFollowingDevice = preference === 'system';
+  const isDeviceDark = useIsDeviceDark({ isFollowingDevice });
+  const isDarkMode = isFollowingDevice ? isDeviceDark : preference === 'dark';
 
-  const setTheme = (newTheme: ThemeMode) => {
+  const setPreference = (newPreference: ThemePreference) => {
     if (isThemeFixed) return;
 
-    setThemeState(newTheme);
-    setThemeCookie({ appId, theme: newTheme });
+    setPreferenceState(newPreference);
+    setThemeCookie({ appId, preference: newPreference });
   };
 
   const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
+    setPreference(isDarkMode ? 'light' : 'dark');
   };
 
   const value = {
-    isDarkMode: theme === 'dark',
+    isDarkMode,
+    isSystemThemeOffered: defaultTheme === 'system' && !isThemeFixed,
     isThemeFixed,
-    setTheme,
-    theme,
+    preference,
+    setPreference,
+    setTheme: setPreference,
+    theme: isDarkMode ? ('dark' as const) : ('light' as const),
     themeOverrides,
     toggleTheme,
   };

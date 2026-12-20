@@ -1,17 +1,18 @@
 import type { TableCellToneColors } from '#ui/components/Table/Table.types';
+import type { ThemePreference } from '#ui/types/theme.types';
 
 import { isTableCellParamsRecord } from './isTableCellParamsRecord.util';
 
 type ReadTableCellPaletteColorsArgs = {
   readonly entry: unknown;
   readonly isColor: (value: string) => boolean;
-  readonly isDarkMode: boolean;
+  readonly preference: ThemePreference;
 };
 
 export const readTableCellPaletteColors = ({
   entry,
   isColor,
-  isDarkMode,
+  preference,
 }: ReadTableCellPaletteColorsArgs) => {
   const readPair = (pair: unknown): TableCellToneColors | undefined => {
     if (!isTableCellParamsRecord(pair)) return;
@@ -32,5 +33,14 @@ export const readTableCellPaletteColors = ({
   const dark = readPair(entry.dark);
   if (light === undefined || dark === undefined) return;
 
-  return isDarkMode ? dark : light;
+  const colorsByPreference = {
+    dark,
+    light,
+    system: {
+      background: `light-dark(${light.background}, ${dark.background})`,
+      text: `light-dark(${light.text}, ${dark.text})`,
+    },
+  };
+
+  return colorsByPreference[preference];
 };

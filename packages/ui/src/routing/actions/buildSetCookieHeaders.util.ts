@@ -15,11 +15,15 @@ export const buildSetCookieHeaders = ({
   expiresAt,
 }: BuildSetCookieHeadersArgs) =>
   entries
-    .filter(({ key, value }) => key !== '' && value !== '')
+    .filter(({ key }) => key !== '')
     .reduce((headers, { key, value }) => {
       headers.append(
         'Set-Cookie',
-        buildCookieString({ expiresAt, key, value }),
+        buildCookieString({
+          expiresAt: value === '' ? new Date(0) : expiresAt,
+          key,
+          value,
+        }),
       );
       return headers;
     }, new Headers());
