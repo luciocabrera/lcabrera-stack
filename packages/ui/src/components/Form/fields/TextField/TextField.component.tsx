@@ -18,6 +18,11 @@ export const TextField = <TValues extends Record<string, unknown>>({
 
   const stringValue = (value as string | undefined) ?? '';
 
+  const autofillProps =
+    field.autoComplete === undefined
+      ? NO_AUTOFILL_INPUT_PROPS
+      : { autoComplete: field.autoComplete };
+
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
@@ -34,6 +39,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
     >
       {field.type === 'textarea' ? (
         <textarea
+          autoComplete={field.autoComplete}
           disabled={isDisabled}
           id={fieldId}
           maxLength={field.clientValidation?.maxLength}
@@ -48,7 +54,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
       ) : (
         <div {...stylex.props(formInputStyles.inputWrapper)}>
           <TextInput
-            {...NO_AUTOFILL_INPUT_PROPS}
+            {...autofillProps}
             disabled={isDisabled}
             id={fieldId}
             maxLength={field.clientValidation?.maxLength}

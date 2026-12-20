@@ -16,6 +16,7 @@ export const AppProviders = ({
   appId,
   children,
   defaultTheme = 'light',
+  isThemeFixed,
   themeOverrides,
   translations,
 }: AppProvidersProps) => {
@@ -26,6 +27,7 @@ export const AppProviders = ({
       appId={appId}
       defaultTheme={defaultTheme}
       initialTheme={rootData?.theme}
+      isThemeFixed={isThemeFixed}
       themeOverrides={themeOverrides}
     >
       <GlobalSettingsProvider

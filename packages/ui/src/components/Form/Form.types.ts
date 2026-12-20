@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { HTMLInputAutoCompleteAttribute, ReactNode } from 'react';
 
 export type BooleanFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
@@ -97,6 +97,8 @@ export type RadioFieldDef<TValues extends Record<string, unknown>> =
 
 export type RenderFieldArgs = {
   readonly error?: string;
+  /** The id the field's label points at. Put it on the control. */
+  readonly fieldId: string;
   readonly isDisabled: boolean;
   readonly onChange: (value: unknown) => void;
   readonly value: unknown;
@@ -125,6 +127,8 @@ export type TabFieldNode<TValues extends Record<string, unknown>> = {
 
 export type TextFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
+    /** Left out, a single-line input asks browsers and password managers not to fill it. */
+    readonly autoComplete?: HTMLInputAutoCompleteAttribute;
     readonly type: 'email' | 'password' | 'text' | 'textarea';
   };
 

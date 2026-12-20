@@ -19,6 +19,7 @@ type MockAppProvidersProps = {
   readonly appId?: string;
   readonly children: ReactNode;
   readonly defaultTheme?: ThemeMode;
+  readonly isThemeFixed?: boolean;
 };
 
 vi.mock('#ui/contexts/AppConfigContext', () => ({
@@ -44,11 +45,13 @@ vi.mock('#ui/components/AppProviders', () => ({
     appId = 'none',
     children,
     defaultTheme,
+    isThemeFixed,
   }: MockAppProvidersProps) => (
     <div
       data-app-id={appId}
       data-default-theme={defaultTheme}
       data-testid='app-providers'
+      data-theme-fixed={String(isThemeFixed)}
     >
       {children}
     </div>
@@ -83,6 +86,17 @@ describe('RootComponent', () => {
 
     expect(appProviders.dataset.appId).toBe('showcase');
     expect(appProviders.dataset.defaultTheme).toBe('dark');
+  });
+
+  it('forwards a fixed theme to the app-wide providers', () => {
+    render(
+      <RootComponent
+        getNavigationItems={getFixtureNavigationItems}
+        isThemeFixed
+      />,
+    );
+
+    expect(screen.getByTestId('app-providers').dataset.themeFixed).toBe('true');
   });
 
   it('renders the shell inside both providers', () => {

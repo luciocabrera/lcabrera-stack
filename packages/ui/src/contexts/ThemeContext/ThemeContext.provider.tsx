@@ -13,23 +13,29 @@ export const ThemeProvider = ({
   children,
   defaultTheme = 'light',
   initialTheme = defaultTheme,
+  isThemeFixed = false,
   themeOverrides,
 }: ThemeProviderProps) => {
   const [themeState, setThemeState] = useState<ThemeMode>(() => initialTheme);
 
+  const theme = isThemeFixed ? defaultTheme : themeState;
+
   const setTheme = (newTheme: ThemeMode) => {
+    if (isThemeFixed) return;
+
     setThemeState(newTheme);
     setThemeCookie({ appId, theme: newTheme });
   };
 
   const toggleTheme = () => {
-    setTheme(themeState === 'dark' ? 'light' : 'dark');
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   const value = {
-    isDarkMode: themeState === 'dark',
+    isDarkMode: theme === 'dark',
+    isThemeFixed,
     setTheme,
-    theme: themeState,
+    theme,
     themeOverrides,
     toggleTheme,
   };

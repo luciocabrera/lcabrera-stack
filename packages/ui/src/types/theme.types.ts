@@ -2,6 +2,7 @@ import type { CompiledStyles, StyleXArray } from '@stylexjs/stylex';
 
 export type ThemeContextValue = {
   readonly isDarkMode: boolean;
+  readonly isThemeFixed?: boolean;
   readonly setTheme: (theme: ThemeMode) => void;
   readonly theme: ThemeMode;
   readonly themeOverrides?: ThemeOverrides;

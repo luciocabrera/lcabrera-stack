@@ -34,6 +34,7 @@ type MockThemeProviderProps = {
   readonly children: ReactNode;
   readonly defaultTheme?: ThemeMode;
   readonly initialTheme?: 'none' | ThemeMode;
+  readonly isThemeFixed?: boolean;
 };
 
 vi.mock('react-router', async () => {
@@ -52,12 +53,14 @@ vi.mock('#ui/contexts/ThemeContext', () => ({
     children,
     defaultTheme,
     initialTheme = 'none',
+    isThemeFixed,
   }: MockThemeProviderProps) => (
     <div
       data-app-id={appId}
       data-default-theme={defaultTheme}
       data-initial-theme={initialTheme}
       data-testid='theme-provider'
+      data-theme-fixed={String(isThemeFixed)}
     >
       {children}
     </div>
@@ -113,6 +116,18 @@ beforeEach(() => {
 });
 
 describe('AppProviders', () => {
+  it('forwards a fixed theme to the ThemeProvider', () => {
+    render(
+      <AppProviders isThemeFixed>
+        <div>Child</div>
+      </AppProviders>,
+    );
+
+    expect(screen.getByTestId('theme-provider').dataset.themeFixed).toBe(
+      'true',
+    );
+  });
+
   it('nests ThemeProvider > GlobalSettingsProvider > NotificationProvider > children', () => {
     render(
       <AppProviders>

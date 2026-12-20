@@ -14,6 +14,8 @@ export type AppProvidersProps = {
   readonly appId?: string;
   readonly children: ReactNode;
   readonly defaultTheme?: ThemeMode;
+  /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */
+  readonly isThemeFixed?: boolean;
   readonly themeOverrides?: ThemeOverrides;
   /** The texts for the reader's language. Anything left out stays in English. */
   readonly translations?: TranslationOverrides;

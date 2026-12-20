@@ -94,6 +94,17 @@ and adds `parserOpts: { plugins: ['jsx'] }`, because that option does not enable
 JSX. It also installs the newer `@babel/core`, which leaves `vite-plugin-babel`'s
 peer unmet.
 
+The package has a CSS reset. With `useCSSLayers` on, import it into a layer of its
+own, and load this file before the StyleX styles:
+
+```css
+@import '@lcabrera/ui/design-system/reset.css' layer(reset);
+```
+
+The StyleX styles are in layers then, and CSS outside a layer wins over all of
+them, so without `layer(reset)` the reset takes away the margins and paddings the
+components set.
+
 If that is more build surface than you want, take the package as a reference
 implementation rather than a dependency — the source is the documentation. A
 leaf component's contract is its types; how a whole system is wired is written
@@ -117,11 +128,11 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
+`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
 `Heatmap`, `JsonExplorer`, `LineChart`, `NavLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
-`useNotifyOnError`, `useRouteBreadcrumbs`, plus the `BreadcrumbHandle`,
+`useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `FieldNode`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
@@ -385,6 +396,9 @@ export const Root = () => (
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
 when you leave it out. The theme a reader picks is saved in a cookie and wins.
 
+An app with one theme passes `isThemeFixed`. The app stays on `defaultTheme`, the
+navigation has no theme button, and a theme saved earlier is ignored.
+
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
 
@@ -449,6 +463,21 @@ export const themeOverrides = { light: [brandColors, brandTypography] };
   themeOverrides={themeOverrides}
 />
 ```
+
+`RootComponent` puts the theme on the page through `AppShell`. A page outside the
+shell, such as a sign-in page, wraps its content in `AppBackground`, inside
+`AppProviders`, and gets the same theme and background:
+
+```tsx
+import { AppBackground } from '@lcabrera/ui';
+
+export const SignInLayout = ({ children }: SignInLayoutProps) => (
+  <AppBackground>{children}</AppBackground>
+);
+```
+
+It is as tall as the screen and does not scroll, so give long content its own
+scrolling element.
 
 `gradientOpacityPrimary: '0'` turns off the gradient behind the app. Pass at most
 one theme per token group in a list; the last one wins. Setting a

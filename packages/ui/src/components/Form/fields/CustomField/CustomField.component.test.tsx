@@ -51,7 +51,22 @@ const renderTextControl = ({
   );
 };
 
+const renderLabelledControl = ({ fieldId }: RenderFieldArgs) => (
+  <input id={fieldId} />
+);
+
 describe('CustomField', () => {
+  it('gives the control the id its label points at', () => {
+    renderCustomField({
+      accessor: 'nickname',
+      label: 'Nickname',
+      renderField: renderLabelledControl,
+      type: 'custom',
+    });
+
+    expect(screen.getByLabelText('Nickname')).toBe(screen.getByRole('textbox'));
+  });
+
   it('renders the consumer-provided control inside the field chrome', () => {
     renderCustomField({
       accessor: 'nickname',

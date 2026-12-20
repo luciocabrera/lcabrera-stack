@@ -40,7 +40,7 @@ Form/
 │       ├── useFieldsStore.hook.ts     → Shared useSyncExternalStore wrapper over fieldsStore (mirrors Table's useColumnsStore/useFiltersStore)
 │       ├── useMetaStore.hook.ts       → Shared useSyncExternalStore wrapper over metaStore (mirrors Table's useMetaStore)
 │       ├── actions/
-│       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore
+│       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore and drops that field's error (+ .test)
 │       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (mode + leafFields) + fieldsStore, dirty-check + validateFields
 │       ├── selectors/
 │       │   ├── useGetFieldError.hook.ts   → useFieldsStore((s) => s.errors[accessor])
@@ -70,7 +70,7 @@ Form/
 │   │       ├── FormFieldsRendererContext.types.ts   → RenderFieldsFn (TValues erased to Record<string, unknown> at the boundary, mirrors AnyFieldComponent)
 │   │       └── useFormFieldsRendererContext.hook.ts → use(context) with guard (infra only)
 │   ├── FormFieldGroup/           → `group` node: bordered card section with an optional header; `collapsible`/`defaultCollapsed` make the header a toggle button (collapsed body is display:none, not unmounted, so values still submit) (.component + .types + .stylex + .test)
-│   ├── FormFieldRow/             → `row` node: horizontal cells of nested fields; equal-width by default, optional positional `spans` widen individual cells (per-cell grow factor via dynamic StyleX) (.component + .types + .stylex + .test)
+│   ├── FormFieldRow/             → `row` node: horizontal cells of nested fields; equal-width by default, optional positional `spans` widen individual cells (per-cell grow factor via dynamic StyleX); the cells stack when the row is narrower than 26rem (.component + .types + .stylex + .test)
 │   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab (.component + .types + .test)
 │   └── utils/
 │       ├── collectAccessors.util.ts     → Node → flattened leaf accessors (recursive, + .test)

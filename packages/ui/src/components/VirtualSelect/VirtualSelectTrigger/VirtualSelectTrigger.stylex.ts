@@ -52,6 +52,7 @@ export const styles = stylex.create({
     cursor: 'pointer',
     display: 'flex',
     flexWrap: 'wrap',
+    fontFamily: typography.fontFamily,
     justifyContent: 'center',
     textAlign: 'left',
     maxWidth: '100%',

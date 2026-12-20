@@ -7,5 +7,7 @@ export type ThemeProviderProps = {
   readonly children: ReactNode;
   readonly defaultTheme?: ThemeMode;
   readonly initialTheme?: ThemeMode;
+  /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */
+  readonly isThemeFixed?: boolean;
   readonly themeOverrides?: ThemeOverrides;
 };

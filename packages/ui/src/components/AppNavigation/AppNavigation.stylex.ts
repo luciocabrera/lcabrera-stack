@@ -73,6 +73,9 @@ export const styles = stylex.create({
     justifyContent: 'center',
     width: '100%',
   },
+  footerButtonExpanded: {
+    width: '100%',
+  },
   footerForm: {
     display: 'grid',
   },

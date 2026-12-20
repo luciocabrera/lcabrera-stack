@@ -7,6 +7,7 @@ import { useTheme } from '#ui/hooks/useTheme.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { NAV_DENSITY } from '../../AppNavigation.constants';
+import { styles } from '../../AppNavigation.stylex';
 
 export const NavigationThemeControl = () => {
   const { navigation } = useTranslations();
@@ -22,6 +23,7 @@ export const NavigationThemeControl = () => {
   return (
     <Button
       aria-label={themeLabel}
+      customStylex={isCollapsed ? undefined : styles.footerButtonExpanded}
       icon={isDarkMode ? '☀️' : '🌙'}
       isIconOnly={isCollapsed}
       onClick={toggleTheme}
