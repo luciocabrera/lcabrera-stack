@@ -3,8 +3,8 @@
 **Node-only** server primitives: a generic, injection-safe SQL builder for
 reads and writes on Postgres, a column-filter contract that maps
 straight into it, and the credential primitives — secret hashing, API tokens,
-short-lived access tickets, a login check and a rate limiter — that every service
-ends up rewriting.
+short-lived access tickets, a login check, login sessions and a rate limiter — that
+every service ends up rewriting.
 
 No DOM, no React, no HTTP framework. It assumes Postgres and Node and nothing
 else, and the TypeScript config enforces the boundary rather than trusting it: no
@@ -212,6 +212,19 @@ framework.
 | `create-rate-limiter.util` | Counts attempts per key in a sliding window and refuses the ones over the limit              |
 | `get-client-address.util`  | Reads the visitor's address from `X-Forwarded-For`, counting your own proxies from the right |
 | `rate-limit.types`         | `RateLimitStore` and the other shapes a store of your own needs                              |
+
+### Sessions — `@lcabrera/server/sessions/*`
+
+Logins the server can end, in a table of your own. Each function takes `schema`,
+`table` and an optional `tx`.
+
+| Import                         | What it does                                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `create-session.util`          | `userId` and `lifetimeSeconds` → `{ token, expiresAt }`; stores only the hash of the token          |
+| `find-session.util`            | `token` → `{ userId, expiresAt }`, or `undefined` when it is missing, malformed, unknown or expired |
+| `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                            |
+| `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password                                |
+| `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                          |
 
 ## Usage
 
@@ -432,13 +445,34 @@ The limits come **before** the check. An attempt is counted at the moment it is
 allowed, so simultaneous requests cannot slip through together. A login that succeeds
 gives its attempt back, and so does one the server was too busy to check.
 
+This is a complete login: limit, check, create, and later find and end. `createCookie`
+comes from React Router; any other way to read and write a cookie works too. The
+session functions and their table are explained in
+[the next section](#keep-a-login-in-your-own-table).
+
 ```ts
+import { createCookie } from 'react-router';
+
 import { isLoginSecretValid } from '@lcabrera/server/crypto/is-login-secret-valid.util';
 import { LoginQueueFullError } from '@lcabrera/server/errors/login-queue-full.error';
 import { createRateLimiter } from '@lcabrera/server/rate-limit/create-rate-limiter.util';
 import { getClientAddress } from '@lcabrera/server/rate-limit/get-client-address.util';
+import { createSession } from '@lcabrera/server/sessions/create-session.util';
+import { deleteExpiredSessions } from '@lcabrera/server/sessions/delete-expired-sessions.util';
+import { endSession } from '@lcabrera/server/sessions/end-session.util';
+import { findSession } from '@lcabrera/server/sessions/find-session.util';
 
 const MAX_PASSWORD_LENGTH = 200;
+const SESSION_SECONDS = 7 * 24 * 60 * 60;
+
+const sessionTable = { schema: 'public', table: 'admin_sessions' };
+const sessionCookie = createCookie('example_admin_session', {
+  httpOnly: true,
+  maxAge: SESSION_SECONDS,
+  path: '/',
+  sameSite: 'lax',
+  secure: process.env.NODE_ENV === 'production',
+});
 
 // At module level: a limiter created inside the handler starts at zero every time.
 const limitByAddress = createRateLimiter({ limit: 20, windowMs: 15 * 60_000 });
@@ -497,7 +531,40 @@ export const handleLogin = async (request: Request) => {
   }
 
   await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
-  return startSession(user);
+  await deleteExpiredSessions(sessionTable);
+  const { token } = await createSession({
+    ...sessionTable,
+    lifetimeSeconds: SESSION_SECONDS,
+    userId: user.id,
+  });
+
+  return new Response(null, {
+    headers: {
+      Location: '/admin',
+      'Set-Cookie': await sessionCookie.serialize(token),
+    },
+    status: 303,
+  });
+};
+
+export const getLoggedInUser = async (request: Request) => {
+  const token = await sessionCookie.parse(request.headers.get('Cookie'));
+  const session = await findSession({ ...sessionTable, token });
+
+  return session && findUserById(session.userId);
+};
+
+export const handleLogout = async (request: Request) => {
+  const token = await sessionCookie.parse(request.headers.get('Cookie'));
+  await endSession({ ...sessionTable, token });
+
+  return new Response(null, {
+    headers: {
+      Location: '/login',
+      'Set-Cookie': await sessionCookie.serialize('', { maxAge: 0 }),
+    },
+    status: 303,
+  });
 };
 ```
 
@@ -633,6 +700,95 @@ server {
 - Behind a CDN, the connection comes from the CDN, so its visitors share one count.
   Give nginx the visitor's address first, with its `realip` module and
   `set_real_ip_from` limited to the CDN's addresses.
+
+### Keep a login in your own table
+
+The session functions work on a table you create. Copy this into a migration and
+change the names of the two tables:
+
+```sql
+CREATE TABLE admin_sessions (
+  token_hash text PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES admin_users (id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX ON admin_sessions (user_id);
+CREATE INDEX ON admin_sessions (expires_at);
+```
+
+**The table**
+
+- **The column names `token_hash`, `user_id` and `expires_at` are fixed**, and
+  `expires_at` has to be `timestamptz`. The schema and the table can have any name
+  `insertRow` accepts: lower-case letters, digits and underscores, not starting
+  with a digit.
+- `user_id` has the type of your own user id. `findSession` answers it as `pg` reads
+  it: an `integer` is a number, and a `bigint` or a `uuid` is a string.
+- The token is in no column. The table holds its SHA-256 hash, so someone who reads
+  the table or a backup of it cannot log in with what they find.
+- Nothing deletes old rows by itself. **Call `deleteExpiredSessions` at each login**,
+  as in the example above. `findSession` never answers an expired session, whether
+  or not its row is still there.
+
+**The functions**
+
+- `lifetimeSeconds` is required, in whole seconds. The session ends that long after
+  it was created, however often it is used.
+- **The clock of the database decides when a session ends**, so app servers whose
+  clocks differ agree about it.
+- `undefined` from `findSession` always means "not logged in". When the database
+  fails it throws a [typed error](#the-error-contract) instead.
+- It answers the user's id and not the user. Load the user yourself, as
+  `getLoggedInUser` does, so that a changed role counts from the next request.
+- Every function takes `tx`. End the sessions of a user in the same transaction
+  that changes the password:
+
+```ts
+import { updateRows } from '@lcabrera/server/db/update-rows.util';
+import { withTransaction } from '@lcabrera/server/db/with-transaction.util';
+import { endUserSessions } from '@lcabrera/server/sessions/end-user-sessions.util';
+
+export const changePassword = async ({
+  passwordHash,
+  userId,
+}: {
+  readonly passwordHash: string;
+  readonly userId: number;
+}) =>
+  withTransaction({
+    run: async (tx) => {
+      await updateRows({
+        filters: [{ column: 'id', operator: 'eq', value: userId }],
+        schema: 'public',
+        table: 'admin_users',
+        tx,
+        values: { password_hash: passwordHash },
+      });
+      await endUserSessions({
+        schema: 'public',
+        table: 'admin_sessions',
+        tx,
+        userId,
+      });
+    },
+  });
+```
+
+**The cookie** is yours to set. The token is the whole login, so whoever has it is
+logged in:
+
+- `HttpOnly` keeps scripts in the page away from it.
+- `SameSite=Lax` leaves it out of a form that another site posts. Log out with a POST
+  as well, so a link cannot do it.
+- `Secure` in production sends it over HTTPS only. Local development without HTTPS
+  needs it off.
+- **Give each site a cookie name of its own.** Browsers do not separate cookies by
+  port, so two apps on `localhost` with the same name log each other out.
+
+**A session or a signed ticket?** A ticket from `signAccessTicket` needs no table and
+no read, but nothing can end it before it expires: not a logout, not a changed
+password, not an administrator. Use a session for a login. Use a ticket for something
+short, such as the connection in the next section.
 
 ### Authorize a connection with no database in the path
 

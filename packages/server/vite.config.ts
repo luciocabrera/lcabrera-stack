@@ -12,7 +12,7 @@ export default defineConfig({
       },
       'test:coverage': {
         cache: false,
-        command: `vp test run ${VITEST_COVERAGE_FLAGS}`,
+        command: `vp test run ${VITEST_COVERAGE_FLAGS} --exclude '**/*.integration.test.ts'`,
       },
     },
   },

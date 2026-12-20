@@ -72,7 +72,8 @@ folder (`assertSafeIdentifier`, `assertColumnAllowed`, `assertKeysetCursor`,
 `resolveColumnReference`, `buildProjectedColumn`, `toColumnName`,
 `isSameColumnReference`, `buildForeignKeyRelationsQuery`) is a private,
 individually-tested implementation detail composed by those builders —
-import them directly only from within `query-builder/`.
+import them directly only from within `db/`, or `assertSafeIdentifier` and
+`quoteIdentifier` from `sessions/`, for a statement the builders cannot express.
 
 ### `src/db/group-query-builder/` — see its own `ARCHITECTURE.md`
 
@@ -406,8 +407,29 @@ private to this folder.
 | `toIpv6Groups`      | `rate-limit/to-ipv6-groups.util.ts`      | The groups written in an IPv6 address as numbers, with an IPv4 ending as two groups                                             |
 | `toHexGroups`       | `rate-limit/to-hex-groups.util.ts`       | Numbers → IPv6 groups in hexadecimal, joined by colons                                                                          |
 | `toKeyDigest`       | `rate-limit/to-key-digest.util.ts`       | SHA-256 of a key, so every key costs the same memory                                                                            |
-| `assertWholeNumber` | `rate-limit/assert-whole-number.util.ts` | Throws a `RangeError` naming the option that is not a whole number in range                                                     |
+| `assertWholeNumber` | `rate-limit/assert-whole-number.util.ts` | Throws a `RangeError` naming the option that is not a whole number in range; `sessions/` uses it too                            |
 | `*_MAX_KEYS*`       | `rate-limit/rate-limit.constants.ts`     | The store's default maximum and the highest one accepted                                                                        |
+
+---
+
+## `src/sessions/`
+
+Login sessions in a table the app owns
+([ADR-157](../../../docs/decisions/ADR-157-keep-login-sessions-in-the-apps-table-and-let-the-database-clock-end-them.md)).
+The first five are exported per-file in the `exports` map; the rest is private to
+this folder. `sessions.integration.test.ts` runs them against a real Postgres.
+
+| Artifact                | Location                                   | Description                                                                                                                                 |
+| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createSession`         | `sessions/create-session.util.ts`          | Stores the hash of a new random token with an end set by the database clock → `{ token, expiresAt }`                                        |
+| `findSession`           | `sessions/find-session.util.ts`            | One read by primary key → `{ userId, expiresAt }`, or undefined for any token that is not a current session; throws when the database fails |
+| `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                           |
+| `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user                                                                                                           |
+| `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                           |
+| `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                          |
+| `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                           |
+| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express                                                        |
+| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                     |
 
 ---
 
