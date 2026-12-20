@@ -139,6 +139,9 @@
     "threshold": 0.001,
     "ignore": ["**/out/**", "**/storybook-static/**"]
   },
+  "mutation": {
+    "reachSelection": "off"
+  },
   "audit": {
     "gate": "new-only",
     "worsened": "error",
