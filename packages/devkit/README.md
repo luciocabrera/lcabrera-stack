@@ -130,6 +130,17 @@ runner an option before the task (`--filter`, `-w`) names a workspace's task and
 is not judged. A directory you name is not held to this, because the tasks it
 may run are the ones your own repository defines.
 
+Also under `--shipped`, a **skill** is a skill that a shipped markdown file sends
+its reader to and that the profile does not place. A name counts, outside a
+fenced block, in two cases. It is in inline code, or written `/name`, directly
+before or after the word "skill" or "skills". Or it is written `/name`, in inline
+code or in plain text, directly after "run", "invoke", "invoke as", "invoked",
+"invoked as" or "finish with". Names joined by commas, "and" or "or" are read as
+one list, in both directions, and after one of those verbs only the `/name`
+entries in the list count. Any other `/name` is read as a route or a path, so
+"see `/name`" and "use `/name`" are not checked. Like a task, a skill is not
+judged in a directory you name.
+
 Reading a file is what makes those answers worth anything, and not every shipped
 file is markdown. A workflow's actions, step scripts and secret expressions, the
 commands and scripts a shell script runs — any file whose first line is an
@@ -314,6 +325,29 @@ condition, and are wired only where the blueprint is: `commands:verify` reads th
 kit ships, and that document names the blueprint's tasks; `deps:audit` reads the
 audit report of the toolchain the blueprint declares.
 
+**`init` links `.claude/skills` to the skills it places.** They go to
+`paths.skills`, which is `.github/skills` by default, and Claude Code looks for
+skills in `.claude/skills` only. The link is relative, so commit it. `init`
+creates it only where nothing exists at that path. A directory, a file or a link
+of your own stays as it is, and the run names the skills Claude Code will not
+find and says what to do. To keep your own skills in that directory and have
+this kit's beside them, set `paths.skills` to `.claude/skills` and run
+`devkit sync`, which moves every one you have not edited. `sync` and `doctor`
+never create the link. A repository set up before `init` did this gets it from
+`devkit init --upgrade`.
+
+Windows needs Developer Mode, or an elevated shell, to create a link, and git
+writes one as a plain text file where `core.symlinks` is off. For a team that
+works there, `paths.skills` set to `.claude/skills` needs no link.
+
+**The trunk is read from the refs git already has**, without asking the remote:
+the remote's default branch (`origin` first), then an existing `main` or
+`master`, then the branch checked out. It is recorded as
+`conventions.defaultBranch`, and the run says which of the three it took. A
+clone records the remote's default branch. A remote added by hand may not have
+it until `git remote set-head origin --auto` fetches it, so check the recorded
+branch there.
+
 It **refuses** rather than proceeding when the repository is already set up — a
 config or a manifest already present means `sync` is the command you want, and it
 is the one that knows to leave your edits alone. Nothing overrides the check that
@@ -325,6 +359,7 @@ Two flags get past that refusal, and they are not interchangeable:
 |                                   | `--upgrade`        | `--force`       |
 | --------------------------------- | ------------------ | --------------- |
 | A command you corrected           | kept, and reported | **re-inferred** |
+| The trunk you set                 | kept               | **re-inferred** |
 | A config key a newer version adds | added              | added           |
 | Another package's block           | kept               | kept            |
 | Your `ci` block, edited           | kept, and reported | rewritten       |
@@ -356,6 +391,13 @@ one exception is a key that stands for a task the run itself wires: under
 Vite+, `test` runs the blueprint's `test:all` and `audit` runs `deps:audit`
 wherever the manifest holds them after the run, and falls back to the runner's
 own guess where it does not.
+
+`test` runs your `test` script where the manifest has one. Without one it never
+names a script that is missing. Under Vite+ it is `vp test run`. Under another
+package manager it runs the `vitest` or `jest` your manifest declares, and
+otherwise the built-in test runner: `bun test` with Bun, `node --test` with the
+rest. `node --test` passes when it finds no test file, so the run says when it
+recorded a command without a `test` script behind it.
 
 ## Commands
 

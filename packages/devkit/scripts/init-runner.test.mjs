@@ -132,7 +132,7 @@ describe('a key that stands for a task', () => {
 
   test('keeps the runner default where the tree does not wire it', () => {
     const { commands } = inferRunner(VITE_PLUS);
-    expect(commands.test).toBe('vp run test');
+    expect(commands.test).toBe('vp test run');
     expect(commands.audit).toBe('vp pm audit --level moderate');
   });
 
@@ -144,9 +144,72 @@ describe('a key that stands for a task', () => {
 
   test('leaves a runner with no task-backed keys as it was', () => {
     expect(
-      inferRunner({ files: ['pnpm-lock.yaml'], tasks: ['test:all'] }).commands
-        .test,
+      inferRunner({
+        files: ['pnpm-lock.yaml'],
+        tasks: ['test', 'test:all'],
+      }).commands.test,
     ).toBe('pnpm run test');
+  });
+});
+
+describe('the test command', () => {
+  const RUNNERS = [
+    { files: ['package.json'], name: 'npm' },
+    { files: ['pnpm-lock.yaml'], name: 'pnpm' },
+    { files: ['yarn.lock'], name: 'yarn' },
+    { files: ['bun.lock'], name: 'bun' },
+  ];
+
+  const commandsPer = (context) =>
+    Object.fromEntries(
+      RUNNERS.map(({ files, name }) => [
+        name,
+        inferRunner({ ...context, files }).commands.test,
+      ]),
+    );
+
+  test('runs the test script through the package manager', () => {
+    expect(commandsPer({ dependencies: ['vitest'], tasks: ['test'] })).toEqual({
+      bun: 'bun run test',
+      npm: 'npm test',
+      pnpm: 'pnpm run test',
+      yarn: 'yarn run test',
+    });
+  });
+
+  test('runs the declared test runner when there is no test script', () => {
+    expect(commandsPer({ dependencies: ['vitest', 'jest'] })).toEqual({
+      bun: 'bunx vitest run',
+      npm: 'npx vitest run',
+      pnpm: 'pnpm exec vitest run',
+      yarn: 'yarn run vitest run',
+    });
+    expect(commandsPer({ dependencies: ['jest'] }).npm).toBe('npx jest');
+  });
+
+  test('runs the built-in test runner when nothing else is declared', () => {
+    expect(commandsPer({})).toEqual({
+      bun: 'bun test',
+      npm: 'node --test',
+      pnpm: 'node --test',
+      yarn: 'node --test',
+    });
+  });
+
+  test('is Vite+ itself under Vite+, whatever else is declared', () => {
+    expect(
+      inferRunner({ dependencies: ['vite-plus', 'vitest'] }).commands.test,
+    ).toBe('vp test run');
+  });
+
+  test('says whether a task answers it', () => {
+    expect(inferRunner({ tasks: ['test'] }).hasTestTask).toBe(true);
+    expect(inferRunner({ tasks: ['test:all'] }).hasTestTask).toBe(false);
+    expect(
+      inferRunner({ dependencies: ['vite-plus'], tasks: ['test:all'] })
+        .hasTestTask,
+    ).toBe(true);
+    expect(inferRunner().hasTestTask).toBe(false);
   });
 });
 

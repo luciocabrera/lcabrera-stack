@@ -17,6 +17,7 @@ import {
   describeUnchecked,
   renderClosureReport,
 } from './closure-report.mjs';
+import { skillNamesIn } from './closure-skills.mjs';
 import {
   extractTaskInvocations,
   RUNNER_PREFIXES,
@@ -139,18 +140,20 @@ const shippedContext = ({ profile, root }) => {
   const entries = planned.filter((entry) => !isRetirement(entry.state));
   const runPrefixes = runPrefixesFor(config);
   const references = commandReferencePaths(config);
+  const shipped = new Set(entries.map((entry) => entry.path));
   return {
     agentDirectory: config.paths.agents,
     allowedBins: gateBinNames(),
     allowedCommands: [...BASELINE_COMMANDS, ...configuredCommandWords(config)],
     allowedPackages: providedPackages({ entries, profile }),
+    allowedSkills: skillNamesIn(shipped),
     allowedTasks: definedTasks({ config, entries, references, runPrefixes }),
     configKeys: allowedConfigKeys(config),
     entries,
     hookDirectory: config.paths.hooks,
     references,
     runPrefixes,
-    shipped: new Set(entries.map((entry) => entry.path)),
+    shipped,
   };
 };
 
@@ -160,6 +163,7 @@ const shippedEscapes = ({ profile, root }) => {
     allowedBins,
     allowedCommands,
     allowedPackages,
+    allowedSkills,
     allowedTasks,
     configKeys,
     entries,
@@ -179,6 +183,7 @@ const shippedEscapes = ({ profile, root }) => {
     allowedCommands,
     allowedConfigKeys: configKeys,
     allowedPackages,
+    allowedSkills,
     allowedTasks,
     exists: (path) => existsSync(resolve(root, path)),
     files,

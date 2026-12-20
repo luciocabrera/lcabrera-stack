@@ -20,18 +20,22 @@ const EXECUTABLE_BITS = 0o111;
 
 const PLACEHOLDER = '{{commands.';
 
+const AGENT_SKILLS_PATH = '.claude/skills';
+
 const MANIFEST_FILE = '.devkit-manifest.json';
 
 const toPosix = (value) => value.replaceAll('\\', '/');
 
 /**
  * @param {string} directory
- * @returns {string[]} every file under it, `node_modules` and `.git` aside
+ * @returns {string[]} every file under it, `node_modules`, `.git` and linked
+ * directories aside
  */
 const materialisedFiles = (directory) =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     if (entry.name === 'node_modules' || entry.name === '.git') return [];
     const path = join(directory, entry.name);
+    if (entry.isSymbolicLink() && statSync(path).isDirectory()) return [];
     return entry.isDirectory() ? materialisedFiles(path) : [path];
   });
 
@@ -45,15 +49,41 @@ export const materialisedModes = (consumer) =>
     path: toPosix(relative(consumer, path)),
   }));
 
+const recordedManifest = (consumer) => {
+  const manifestPath = join(consumer, MANIFEST_FILE);
+  return existsSync(manifestPath)
+    ? JSON.parse(readFileSync(manifestPath, 'utf8'))
+    : {};
+};
+
+/**
+ * @param {string} consumer
+ * @returns {string[]}
+ */
+export const unreachableSkillFindings = (consumer) => {
+  const placed = Object.keys(recordedManifest(consumer).files ?? {})
+    .filter((path) => path.endsWith('/SKILL.md'))
+    .map((path) => path.split('/').at(-2));
+  if (placed.length === 0) {
+    return ['the manifest records no skill, so none could be looked for'];
+  }
+  return placed
+    .filter(
+      (name) =>
+        !existsSync(join(consumer, AGENT_SKILLS_PATH, name, 'SKILL.md')),
+    )
+    .map(
+      (name) =>
+        `the skill \`${name}\` is placed where \`${AGENT_SKILLS_PATH}\` does not reach it`,
+    );
+};
+
 /**
  * @param {string} consumer
  * @returns {string[]}
  */
 export const materialisedFailure = (consumer) => {
-  const manifestPath = join(consumer, MANIFEST_FILE);
-  const manifest = existsSync(manifestPath)
-    ? JSON.parse(readFileSync(manifestPath, 'utf8'))
-    : {};
+  const manifest = recordedManifest(consumer);
   const failure = materialisationFailure({
     manifestFiles: manifest.files,
     presentPaths: materialisedFiles(consumer).map((path) =>

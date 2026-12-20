@@ -324,3 +324,29 @@ describe('a shipped instruction running a task the receiving repository lacks', 
     expect(stderr).toContain('runs the undefined task harness:verify');
   });
 });
+
+const rule = (root) => join(root, 'assets', 'rules', 'routes-data.md');
+
+describe('a shipped file naming a skill', () => {
+  test('is reported when no shipped skill has that name', () => {
+    const root = copyOfPackage();
+    appendTo(rule(root), '\nInvoke the `store-pattern` skill first.\n');
+    appendTo(skill(root), '\nFinish with `/planted-skill`.\n');
+    const { status, stderr } = shippedClosure(root, 'agent');
+
+    expect(status).toBe(1);
+    expect(stderr).toMatch(
+      /routes-data\.md:\d+ {2}names the skill nothing ships, store-pattern/,
+    );
+    expect(stderr).toMatch(
+      /worktree-housekeeping\/SKILL\.md:\d+ {2}names the skill nothing ships, planted-skill/,
+    );
+  });
+
+  test('passes for a skill that ships', () => {
+    const root = copyOfPackage();
+    appendTo(rule(root), '\nInvoke the `react-19` skill, or `/react-19`.\n');
+
+    expect(shippedClosure(root, 'agent').status).toBe(0);
+  });
+});

@@ -276,18 +276,26 @@ const withoutProseEdges = (token) => {
   return characters.slice(first, last + 1).join('');
 };
 
-const proseLines = (content) => {
+/**
+ * @param {string} content
+ * @returns {string} the content with every fenced line left blank, so a line
+ * number in it is the line number in the file
+ */
+export const proseText = (content) => {
   const collected = [];
   let isFenced = false;
-  for (const [index, line] of content.split('\n').entries()) {
-    if (FENCE_PATTERN.test(line)) {
-      isFenced = !isFenced;
-      continue;
-    }
-    if (!isFenced) collected.push({ line: index + 1, text: line });
+  for (const line of content.split('\n')) {
+    const isFence = FENCE_PATTERN.test(line);
+    collected.push(isFence || isFenced ? '' : line);
+    if (isFence) isFenced = !isFenced;
   }
-  return collected;
+  return collected.join('\n');
 };
+
+const proseLines = (content) =>
+  proseText(content)
+    .split('\n')
+    .map((text, index) => ({ line: index + 1, text }));
 
 export const extractProsePathTokens = (content) =>
   proseLines(content)

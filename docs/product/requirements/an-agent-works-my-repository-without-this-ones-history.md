@@ -49,6 +49,10 @@ invents a substitute, and I find out from the result.
   the shipped `COMMANDS.md` itself, which documents every rung; a run that
   passes the runner an option before the task (`--filter`, `-r`, `-w`); and a
   bare `pnpm <task>` or `yarn <task>`, unless `commands.run` is that runner.
+- Every skill a shipped markdown file names is one the profile places: the same
+  command reads, outside a fenced block, a name beside the word "skill" and a
+  `/name` after "run", "invoke" or "finish with". The devkit README has the
+  exact rule, and a name written any other way is not checked.
 - No shipped file names anything only the originating repository has: a package
   name, a secret or a task runner — `vp run seeds:verify`.
 - Closure reaches **every kind** of shipped artifact, not only the ones written
@@ -68,7 +72,8 @@ invents a substitute, and I find out from the result.
 The probes are plants, and each one fails its gate: a shipped skill running
 `npm run harness:verify` inline or in a fenced block, a hook or workflow step
 running a script outside the shipped set, a blueprint import only the created
-manifest declares — `closure-shipped-plant.test.mjs` holds them. A shipped file
+manifest declares, a shipped rule or skill naming a skill that does not ship —
+`closure-shipped-plant.test.mjs` holds them. A shipped file
 of a kind no resolver reads is listed as unchecked under every profile that
 ships it rather than passing silently.
 

@@ -66,10 +66,10 @@ const RUNNERS = [
       check: 'vp check',
       install: 'vp install',
       run: 'vp run',
-      test: 'vp run test',
     },
     detect: ({ dependencies }) => dependencies.has('vite-plus'),
     name: 'vite-plus',
+    ownTestRun: 'vp test run',
     taskCommands: { audit: 'deps:audit', test: 'test:all' },
   },
   {
@@ -78,10 +78,10 @@ const RUNNERS = [
       check: 'pnpm run check',
       install: 'pnpm install --frozen-lockfile',
       run: 'pnpm run',
-      test: 'pnpm run test',
     },
     detect: ({ files }) =>
       files.has('pnpm-lock.yaml') || files.has('pnpm-workspace.yaml'),
+    execute: 'pnpm exec',
     name: 'pnpm',
   },
   {
@@ -90,9 +90,9 @@ const RUNNERS = [
       check: 'yarn run check',
       install: 'yarn install --immutable',
       run: 'yarn run',
-      test: 'yarn run test',
     },
     detect: ({ files }) => files.has('yarn.lock'),
+    execute: 'yarn run',
     name: 'yarn',
   },
   {
@@ -106,10 +106,11 @@ const RUNNERS = [
       check: 'bun run check',
       install: 'bun install --frozen-lockfile',
       run: 'bun run',
-      test: 'bun test',
     },
     detect: ({ files }) => files.has('bun.lockb') || files.has('bun.lock'),
+    execute: 'bunx',
     name: 'bun',
+    ownTestRun: 'bun test',
   },
   {
     commands: {
@@ -117,10 +118,11 @@ const RUNNERS = [
       check: 'npm run check',
       install: 'npm ci',
       run: 'npm run',
-      test: 'npm test',
     },
     detect: () => true,
+    execute: 'npx',
     name: 'npm',
+    ownTaskRun: 'npm test',
   },
 ];
 
@@ -150,12 +152,39 @@ export const runnerFromUserAgent = (userAgent = '') => {
     : undefined;
 };
 
+const TEST_TASK = 'test';
+
+const TEST_RUNNERS = [
+  { dependency: 'vitest', run: 'vitest run' },
+  { dependency: 'jest', run: 'jest' },
+];
+
+const NODE_TEST_RUN = 'node --test';
+
+const testRunWithoutTask = ({ dependencies, runner }) => {
+  const declared = TEST_RUNNERS.find(({ dependency }) =>
+    dependencies.has(dependency),
+  );
+  return declared === undefined || runner.execute === undefined
+    ? (runner.ownTestRun ?? NODE_TEST_RUN)
+    : `${runner.execute} ${declared.run}`;
+};
+
+const testCommandFor = ({ dependencies, runner, tasks }) =>
+  tasks.has(TEST_TASK)
+    ? (runner.ownTaskRun ?? `${runner.commands.run} ${TEST_TASK}`)
+    : testRunWithoutTask({ dependencies, runner });
+
+const hasTestTask = ({ runner, tasks }) =>
+  tasks.has(TEST_TASK) || tasks.has(runner.taskCommands?.test);
+
 /**
- * @param {{ runner: object, tasks: Set<string> }} args
+ * @param {{ dependencies: Set<string>, runner: object, tasks: Set<string> }} args
  * @returns {Record<string, string>}
  */
-const commandsFor = ({ runner, tasks }) => ({
+const commandsFor = ({ dependencies, runner, tasks }) => ({
   ...runner.commands,
+  test: testCommandFor({ dependencies, runner, tasks }),
   ...Object.fromEntries(
     Object.entries(runner.taskCommands ?? {})
       .filter(([, task]) => tasks.has(task))
@@ -166,7 +195,8 @@ const commandsFor = ({ runner, tasks }) => ({
 /**
  * @param {{ dependencies?: Iterable<string>, files?: Iterable<string>,
  *           tasks?: Iterable<string>, userAgent?: string }} args
- * @returns {{ commands: Record<string, string>, name: string }}
+ * @returns {{ ciSetup: string[], commands: Record<string, string>,
+ *   hasTestTask: boolean, name: string }}
  */
 export const inferRunner = ({
   dependencies = [],
@@ -178,6 +208,7 @@ export const inferRunner = ({
     dependencies: new Set(dependencies),
     files: new Set(files),
   };
+  const taskNames = new Set(tasks);
   const detected = RUNNERS.find((candidate) => candidate.detect(context));
   const named =
     detected.name === FALLBACK_RUNNER
@@ -189,7 +220,12 @@ export const inferRunner = ({
       : RUNNERS.find((candidate) => candidate.name === named);
   return {
     ciSetup: [...(runner.ciSetup ?? [])],
-    commands: commandsFor({ runner, tasks: new Set(tasks) }),
+    commands: commandsFor({
+      dependencies: context.dependencies,
+      runner,
+      tasks: taskNames,
+    }),
+    hasTestTask: hasTestTask({ runner, tasks: taskNames }),
     name: runner.name,
   };
 };
@@ -200,11 +236,10 @@ export const inferRunner = ({
  * One predicate, asked by both the write and the notice that reports it, because
  * the two disagreeing is the bug it was extracted for: an upgrade whose config
  * has no `defaultBranch` — a hand-written one, or any config predating the key —
- * DOES record the branch it is standing on, and a notice keyed on `--upgrade`
- * withheld the sentence saying so. That consumer is necessarily on a topic
- * branch, since a config change arrives by PR under the standards this kit
- * ships, so the branch recorded as the trunk is the wrong one and the gates then
- * fail against it.
+ * DOES record a trunk, and a notice keyed on `--upgrade` withheld the sentence
+ * saying so. `trunk.mjs` falls back to the branch checked out, and that consumer
+ * is on a topic branch, since a config change arrives by PR under the standards
+ * this kit ships — so an unreported guess is a trunk the gates then fail against.
  *
  * @param {{ defaultBranch?: string, existing?: object, upgrade?: boolean }} args
  */
@@ -240,7 +275,7 @@ export const isDefaultBranchRecorded = ({
  * default is `main`, and `git init` still produces `master` unless
  * `init.defaultBranch` says otherwise — so a consumer who took the default
  * failed the branch gate and the coordination gate on their own trunk, on day
- * one. Recording the branch that is actually there costs one line and removes
+ * one. Recording the trunk that is actually there costs one line and removes
  * both. It is merged into any existing `conventions` rather than replacing it,
  * so `sharedBranchesDir` survives beside it.
  *
@@ -468,10 +503,20 @@ export const placedHooksPath = ({ entries, hooksPath }) =>
     ? hooksPath
     : undefined;
 
+const TRUNK_SOURCES = {
+  'checked-out':
+    'the branch checked out, because the repository has no remote default branch, no `main` and no `master`. If this is a topic branch, fix conventions.defaultBranch before the branch gate runs',
+  existing:
+    'a branch this repository has, because no remote default branch is recorded here. If your trunk is another branch, fix conventions.defaultBranch',
+  remote: "the remote's default branch",
+};
+
 /**
  * @param {{ added: string[], defaultBranch?: string, hooksPath?: string,
  *           profile: string, recordedTrunk?: boolean, runner: string,
- *           skipped: string[], written: number }} args
+ *           skillsNotice?: string, skipped: string[], testGuess?: string,
+ *           trunkSource?: 'checked-out' | 'existing' | 'remote',
+ *           upgrade?: boolean, written: number }} args
  */
 export const initSummary = ({
   added,
@@ -480,7 +525,10 @@ export const initSummary = ({
   profile,
   recordedTrunk = false,
   runner,
+  skillsNotice,
   skipped,
+  testGuess,
+  trunkSource,
   upgrade = false,
   written,
 }) => {
@@ -490,6 +538,12 @@ export const initSummary = ({
       ? `Only what was missing was added; anything already in devkit.config.json was kept as you wrote it.`
       : `Commands were inferred for ${runner} — check them in devkit.config.json and correct any that are wrong.`,
   ];
+  if (testGuess !== undefined) {
+    lines.push(
+      `There is no \`test\` script to run, so commands.test is \`${testGuess}\`. If your tests run another way, correct it.`,
+    );
+  }
+  if (skillsNotice !== undefined) lines.push(skillsNotice);
   if (hooksPath !== undefined) {
     lines.push(
       `The hooks are in \`${hooksPath}/\` and git will NOT run them until you point it there:\n  git config core.hooksPath ${hooksPath}\nUntil you do, they are silently skipped and the gates they carry are absent.`,
@@ -497,7 +551,7 @@ export const initSummary = ({
   }
   if (recordedTrunk) {
     lines.push(
-      `Recorded \`${defaultBranch}\` as this repository's trunk. If you initialised from a topic branch, fix conventions.defaultBranch before the branch gate runs.`,
+      `Recorded \`${defaultBranch}\` as this repository's trunk: ${TRUNK_SOURCES[trunkSource]}.`,
     );
   }
   if (skipped.length > 0) {
