@@ -1,10 +1,56 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+
 import { Tabs } from './Tabs.component';
 import { focusedTab, TABS_FIXTURE as tabs } from './Tabs.fixtures';
+
+const layout = stylex.create({
+  gutter: { scrollbarGutter: 'stable both-edges' },
+  height: { height: '100%' },
+  inset: { paddingInline: spacing.sm },
+  scroll: { overflow: 'auto' },
+});
+
+const layoutStyles = Object.entries(layout);
+
+const layoutOf = (element: Element | null | undefined) => {
+  if (!element) throw new Error('The element is not rendered.');
+
+  return layoutStyles
+    .filter(([, style]) => hasStylexStyle({ element, style }))
+    .map(([name]) => name);
+};
+
+const renderLayout = (shouldFillHeight?: boolean) => {
+  const { container } = render(
+    <Tabs
+      shouldFillHeight={shouldFillHeight}
+      tabs={[
+        { children: <span>Padded</span>, header: 'Padded', key: 'padded' },
+        {
+          children: <span>Flush</span>,
+          hasPadding: false,
+          header: 'Flush',
+          key: 'flush',
+        },
+      ]}
+    />,
+  );
+  const flush = container.querySelector('#tabpanel-flush');
+
+  return {
+    flush: layoutOf(flush),
+    padded: layoutOf(container.querySelector('#tabpanel-padded')),
+    root: layoutOf(container.firstElementChild),
+    scroller: layoutOf(flush?.parentElement),
+  };
+};
 
 afterEach(() => {
   cleanup();
@@ -105,5 +151,36 @@ describe('Tabs', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
     expect(lastSelectedTab).toBe('b');
+  });
+});
+
+describe('Tabs height', () => {
+  it('compares with references of one class each', () => {
+    expect(
+      layoutStyles.map(
+        ([, style]) => stylex.props(style).className?.split(' ').length,
+      ),
+    ).toStrictEqual([1, 1, 1, 1]);
+  });
+
+  it.each([undefined, true])(
+    'fills the parent and scrolls inside when shouldFillHeight is %s',
+    (shouldFillHeight) => {
+      expect(renderLayout(shouldFillHeight)).toStrictEqual({
+        flush: ['height'],
+        padded: ['height', 'inset'],
+        root: ['height'],
+        scroller: ['gutter', 'scroll'],
+      });
+    },
+  );
+
+  it('has no fixed height, scroll area or gutter when shouldFillHeight is off, and leaves the inset to hasPadding', () => {
+    expect(renderLayout(false)).toStrictEqual({
+      flush: ['height'],
+      padded: ['height', 'inset'],
+      root: [],
+      scroller: [],
+    });
   });
 });

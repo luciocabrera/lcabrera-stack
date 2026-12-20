@@ -28,6 +28,7 @@ const renderPaddingPair = () => {
   render(
     <TabsContent
       activeTab='padded'
+      shouldFillHeight
       tabs={[
         { children: <span>Padded</span>, header: 'Padded', key: 'padded' },
         {
@@ -48,7 +49,7 @@ const renderPaddingPair = () => {
 
 describe('TabsContent', () => {
   it('keeps every panel mounted, including hidden ones', () => {
-    render(<TabsContent activeTab='a' tabs={tabs} />);
+    render(<TabsContent activeTab='a' shouldFillHeight tabs={tabs} />);
     expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(3);
     expect(screen.getByText('Content A')).not.toBeNull();
     expect(screen.getByText('Content B')).not.toBeNull();
@@ -56,14 +57,14 @@ describe('TabsContent', () => {
   });
 
   it('shows only the active panel', () => {
-    render(<TabsContent activeTab='b' tabs={tabs} />);
+    render(<TabsContent activeTab='b' shouldFillHeight tabs={tabs} />);
     const visiblePanels = screen.getAllByRole('tabpanel');
     expect(visiblePanels).toHaveLength(1);
     expect(visiblePanels[0]?.getAttribute('id')).toBe('tabpanel-b');
   });
 
   it('wires each panel to its tab button via ARIA attributes', () => {
-    render(<TabsContent activeTab='a' tabs={tabs} />);
+    render(<TabsContent activeTab='a' shouldFillHeight tabs={tabs} />);
     const panels = screen.getAllByRole('tabpanel', { hidden: true });
     for (const [index, tab] of tabs.entries()) {
       expect(panels[index]?.getAttribute('id')).toBe(`tabpanel-${tab.key}`);
@@ -74,7 +75,7 @@ describe('TabsContent', () => {
   });
 
   it('makes panels focusable', () => {
-    render(<TabsContent activeTab='a' tabs={tabs} />);
+    render(<TabsContent activeTab='a' shouldFillHeight tabs={tabs} />);
     const visiblePanels = screen.getAllByRole('tabpanel');
     expect(visiblePanels[0]?.getAttribute('tabIndex')).toBe('0');
   });

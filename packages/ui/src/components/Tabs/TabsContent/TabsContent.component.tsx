@@ -5,9 +5,13 @@ import type { TabsContentProps } from './TabsContent.types';
 
 import { styles } from './TabsContent.stylex';
 
-export const TabsContent = ({ activeTab, tabs }: TabsContentProps) => {
+export const TabsContent = ({
+  activeTab,
+  shouldFillHeight,
+  tabs,
+}: TabsContentProps) => {
   return (
-    <div {...stylex.props(styles.tabContent)}>
+    <div {...stylex.props(shouldFillHeight && styles.tabContent)}>
       {tabs.map((tab) => (
         <Activity
           key={tab.key}
