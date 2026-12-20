@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { useStore } from '#ui/hooks';
 import { syncStoreFromProps } from '#ui/hooks/utils/syncStoreFromProps.util';
@@ -13,7 +13,10 @@ import type {
 } from './VirtualListContext.types';
 
 import { getInitialListDataState, getInitialListState } from './utils';
-import { INITIAL_LIST_STATE } from './VirtualListContext.constants';
+import {
+  INITIAL_LIST_STATE,
+  NO_ACTIVE_INDEX,
+} from './VirtualListContext.constants';
 import { VirtualListContext } from './VirtualListContext.context';
 
 export const VirtualListProvider = ({
@@ -29,7 +32,14 @@ export const VirtualListProvider = ({
     onFetchMore,
   } = listState;
 
-  const listStore = useStore<VirtualListState>(getInitialListState(listState));
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const generatedListboxId = useId();
+  const listboxId =
+    listState.listboxId ?? `virtual-list-listbox-${generatedListboxId}`;
+
+  const listStore = useStore<VirtualListState>(
+    getInitialListState({ ...listState, listboxId }),
+  );
   const dataStore = useStore<VirtualListDataStoreState>(
     getInitialListDataState({
       dataState,
@@ -47,28 +57,33 @@ export const VirtualListProvider = ({
     syncStoreFromProps({
       next: getInitialListState({
         ...listState,
+        activeIndex: uiState.activeIndex,
         isTopAttached: uiState.isTopAttached,
+        listboxId,
         listFilterMode: uiState.listFilterMode,
         searchTerm: uiState.searchTerm,
       }),
       store: listStore,
     });
-  }, [listState, listStore]);
+  }, [listboxId, listState, listStore]);
 
   useEffect(() => {
     const uiState = listStore.get();
 
-    syncStoreFromProps({
-      next: getInitialListDataState({
-        dataState,
-        filter,
-        hasFetchInitial: Boolean(onFetchInitial),
-        hasSelectAll,
-        listFilterMode: uiState.listFilterMode,
-        searchTerm: uiState.searchTerm,
-      }),
-      store: dataStore,
+    const nextDataState = getInitialListDataState({
+      dataState,
+      filter,
+      hasFetchInitial: Boolean(onFetchInitial),
+      hasSelectAll,
+      listFilterMode: uiState.listFilterMode,
+      searchTerm: uiState.searchTerm,
     });
+
+    syncStoreFromProps({ next: nextDataState, store: dataStore });
+
+    if (uiState.activeIndex >= nextDataState.totalItems) {
+      listStore.set({ activeIndex: NO_ACTIVE_INDEX });
+    }
   }, [dataState, dataStore, filter, hasSelectAll, listStore, onFetchInitial]);
 
   useEffect(() => {
@@ -86,6 +101,7 @@ export const VirtualListProvider = ({
     listStore,
     onChange,
     onFetchMore,
+    searchInputRef,
   };
 
   return <VirtualListContext value={value}>{children}</VirtualListContext>;

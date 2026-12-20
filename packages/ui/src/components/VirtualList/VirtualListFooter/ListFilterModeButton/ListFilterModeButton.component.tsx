@@ -20,12 +20,16 @@ export const ListFilterModeButton = ({
     setListFilterMode(mode);
   };
 
+  const label = `${tooltip} (${count})`;
+
   return (
     <Button
+      aria-label={label}
+      aria-pressed={isActive}
       icon={icon}
       onClick={handleClick}
       size='mini'
-      tooltipContent={`${tooltip} (${count})`}
+      tooltipContent={label}
       variant={isActive ? 'secondary' : 'ghost'}
     />
   );

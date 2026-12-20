@@ -1,4 +1,5 @@
 import { resolveListDerivedState } from '../../../utils';
+import { getFirstMatchIndex } from '../../../utils/getFirstMatchIndex.util';
 import { useVirtualListContextValue } from '../../useVirtualListContextValue.hook';
 import {
   INITIAL_LIST_DATA_STATE,
@@ -12,18 +13,21 @@ export const useSetSearchTerm = () => {
     const listState = listStore.get() ?? INITIAL_LIST_STATE;
     const dataState = dataStore.get() ?? INITIAL_LIST_DATA_STATE;
 
-    listStore.set({ searchTerm });
-    dataStore.set(
-      resolveListDerivedState({
-        data: dataState.data,
-        hasFetchInitial: listState.hasFetchInitial,
-        hasSelectAll: listState.hasSelectAll,
-        isLoading: dataState.isLoading,
-        isLoadingMore: dataState.isLoadingMore,
-        listFilterMode: listState.listFilterMode,
-        searchTerm,
-        selectedValues: dataState.selectedValues,
-      }),
-    );
+    const derivedState = resolveListDerivedState({
+      data: dataState.data,
+      hasFetchInitial: listState.hasFetchInitial,
+      hasSelectAll: listState.hasSelectAll,
+      isLoading: dataState.isLoading,
+      isLoadingMore: dataState.isLoadingMore,
+      listFilterMode: listState.listFilterMode,
+      searchTerm,
+      selectedValues: dataState.selectedValues,
+    });
+
+    listStore.set({
+      activeIndex: getFirstMatchIndex({ ...derivedState, searchTerm }),
+      searchTerm,
+    });
+    dataStore.set(derivedState);
   };
 };

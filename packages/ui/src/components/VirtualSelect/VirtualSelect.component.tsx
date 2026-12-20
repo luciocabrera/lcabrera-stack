@@ -14,9 +14,13 @@ import { VirtualSelectLabel } from './VirtualSelectLabel/VirtualSelectLabel.comp
 
 // fallow-ignore-next-line complexity -- false positive, case FP-0002: prop count of a required public API; no branching to remove
 export const VirtualSelect = ({
+  'aria-describedby': describedBy,
+  'aria-invalid': isInvalid,
+  'aria-labelledby': labelledBy,
   attachedEdge,
   customStylex,
   dataState,
+  id,
   isAlwaysOpen = false,
   isBusy = false,
   isDisabled = false,
@@ -36,19 +40,22 @@ export const VirtualSelect = ({
   shouldFillHeight = false,
 }: VirtualSelectProps) => {
   const translations = useTranslations();
-  const { containerRef, selectedLabels, ...shell } = useVirtualSelect({
-    dataState,
-    isAlwaysOpen,
-    isBusy,
-    isDisabled,
-    label,
-    listboxId,
-    mode,
-    onChange,
-    onOpenChange,
-    options,
-    selected,
-  });
+  const { containerRef, selectedLabels, triggerRef, ...shell } =
+    useVirtualSelect({
+      dataState,
+      id,
+      isAlwaysOpen,
+      isBusy,
+      isDisabled,
+      label,
+      labelledBy,
+      listboxId,
+      mode,
+      onChange,
+      onOpenChange,
+      options,
+      selected,
+    });
 
   return (
     <VirtualSelectProvider
@@ -58,6 +65,8 @@ export const VirtualSelect = ({
       listState={{
         hasCheckboxes: shell.isMulti,
         hasSelectAll: shell.isMulti,
+        labelId: shell.labelId ?? labelledBy,
+        listboxId: shell.resolvedListboxId,
         listMaxHeight,
         onChange: shell.handleListChange,
         onFetchInitial,
@@ -67,18 +76,22 @@ export const VirtualSelect = ({
       metaState={{
         attachedEdge,
         customStylex,
+        describedBy,
+        hasOwnLabel: shell.labelId !== undefined,
         isAlwaysOpen,
         isBusy,
         isDisabled,
+        isInvalid,
         isOpen: shell.isOpen,
-        labelId: shell.labelId,
-        listboxId: shell.resolvedListboxId,
+        isOpenedByTouch: shell.isOpenedByTouch,
         mode,
-        onCloseDropdown: shell.closeDropdown,
+        onCloseDropdown: shell.dismissDropdown,
         onToggleDropdown: shell.toggleDropdown,
         placeholder: placeholder ?? translations.select.placeholder,
         placement,
+        triggerId: shell.triggerId,
       }}
+      triggerRef={triggerRef}
     >
       <div
         ref={containerRef}

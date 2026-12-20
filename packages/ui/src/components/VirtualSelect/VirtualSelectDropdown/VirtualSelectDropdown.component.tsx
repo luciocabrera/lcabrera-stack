@@ -9,11 +9,10 @@ import {
   useGetCustomStylex,
   useGetIsAlwaysOpen,
   useGetIsListVisible,
-  useGetLabelId,
-  useGetListboxId,
   useGetPlacement,
 } from '../contexts/meta/selectors';
 import { useVirtualSelectAnchorRef } from '../contexts/useVirtualSelectAnchorRef.hook';
+import { useEnterList } from './useEnterList.hook';
 import { useSyncIsTopAttached } from './useSyncIsTopAttached.hook';
 import { useVirtualSelectDropdownPosition } from './useVirtualSelectDropdownPosition.hook';
 import { resolveDropdownStyles } from './utils/resolveDropdownStyles.util';
@@ -25,8 +24,6 @@ export const VirtualSelectDropdown = () => {
   const customStylex = useGetCustomStylex();
   const isAlwaysOpen = useGetIsAlwaysOpen();
   const isListVisible = useGetIsListVisible();
-  const labelId = useGetLabelId();
-  const listboxId = useGetListboxId();
   const preferredPlacement = useGetPlacement();
   const shouldFillHeight = useGetShouldFillHeight();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -42,20 +39,19 @@ export const VirtualSelectDropdown = () => {
     placement: preferredPlacement,
   });
 
+  useEnterList({ isEnabled: isFloating && isListVisible });
   useSyncIsTopAttached({ isAlwaysOpen, placement });
 
   if (!isListVisible) return;
 
   return (
     <div
-      aria-labelledby={labelId}
-      id={listboxId}
+      data-testid='virtual-select-dropdown'
       popover={resolvePopoverMode({
         hasPopoverSupport: HAS_POPOVER_SUPPORT,
         isFloating,
       })}
       ref={dropdownRef}
-      role='listbox'
       {...stylex.props(
         ...resolveDropdownStyles({
           customStylex,

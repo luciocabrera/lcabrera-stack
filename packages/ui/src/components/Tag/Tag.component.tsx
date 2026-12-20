@@ -9,12 +9,14 @@ import type { TagProps } from './Tag.types';
 
 import { styles } from './Tag.stylex';
 
-export const Tag = ({ label, onRemove }: TagProps) => {
+export const Tag = ({ label, labelId, onRemove }: TagProps) => {
   const translations = useTranslations();
 
   return (
     <span {...stylex.props(styles.tag)}>
-      <span {...stylex.props(styles.label)}>{label}</span>
+      <span id={labelId} {...stylex.props(styles.label)}>
+        {label}
+      </span>
       {onRemove !== undefined && (
         <Button
           aria-label={translations.common.remove(label)}

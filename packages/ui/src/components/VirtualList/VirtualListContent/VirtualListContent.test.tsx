@@ -43,6 +43,6 @@ describe('VirtualListContent', () => {
     const { container } = renderContent();
 
     expect(container.querySelectorAll('input[type="text"]')).toHaveLength(1);
-    expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
   });
 });

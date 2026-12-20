@@ -142,11 +142,11 @@ describe('VirtualListBody', () => {
       </ProviderShell>,
     );
 
-    const firstCheckbox = screen.getAllByRole('checkbox')[0];
-    if (!firstCheckbox) {
-      throw new Error('Expected at least one checkbox');
+    const firstOption = screen.getAllByRole('option')[0];
+    if (!firstOption) {
+      throw new Error('Expected at least one option');
     }
-    fireEvent.click(firstCheckbox);
+    fireEvent.click(firstOption);
 
     expect(onChange).toHaveBeenCalledWith({
       type: 'select',

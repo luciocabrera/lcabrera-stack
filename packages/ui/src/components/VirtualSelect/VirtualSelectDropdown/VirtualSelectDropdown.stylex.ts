@@ -74,7 +74,7 @@ export const styles = stylex.create({
   }),
   /** Held back for the one frame between mount and the first measurement. */
   dropdownUnplaced: {
-    visibility: 'hidden',
+    opacity: 0,
   },
   dropdownStatic: {
     position: 'relative',

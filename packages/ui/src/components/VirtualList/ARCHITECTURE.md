@@ -31,7 +31,7 @@ VirtualList/
 │   └── VirtualListBodyOptions/      → Virtual window renderer (props: startIndex, endIndex, offsetY, totalHeight)
 │
 ├── VirtualizedOption/               → Self-connected per-row owner (prop: index)
-├── SelectAllOption/                 → Pure "Select All / Deselect All" checkbox row
+├── SelectAllOption/                 → "Select All / Deselect All" text over SelectOption
 ├── SelectOption/                    → Pure single option row with optional checkbox
 ├── SkeletonOptions/                 → Pure shimmer placeholder rows during initial load
 │
@@ -70,18 +70,18 @@ graph TD
 
 Every store slice is read — and every action dispatched — inside the component that renders it. Selectors are strict one-liners over one slice store hook (`useListStore` / `useListDataStore`); derived values are pre-computed into the data store, never derived in selectors. The only remaining props are presentation flags and producer→direct-child virtualization values (same shape as `TableBody → TableBodyRows`).
 
-| Delegate                                               | Selectors read                                                                                                                                                     | Actions dispatched                      | Props kept                                             |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------ |
-| `VirtualList` (shell)                                  | — (no store wiring in the shell)                                                                                                                                   | —                                       | public API (unchanged)                                 |
-| `VirtualListContent`                                   | `useGetShouldFillHeight` (list)                                                                                                                                    | —                                       | none                                                   |
-| `VirtualListHeader`                                    | `useGetIsTopAttached`, `useGetSearchTerm`, `useGetSearchInputName` (list)                                                                                          | `useSetSearchTerm`, `useClearSearch`    | none                                                   |
-| `VirtualListBody`                                      | `useGetHasMore`, `useGetIsLoadingOptions` (data), `useGetHasFetchMore`, `useGetListMaxHeight`, `useGetShouldFillHeight` (list)                                     | `useFetchMore`                          | none                                                   |
-| `VirtualListBodyChildren`                              | `useGetContentMode`, `useGetTotalItems` (data)                                                                                                                     | —                                       | `scrollContainerRef` (producer→child)                  |
-| `VirtualListBodyOptions`                               | `useGetFilteredOptions`, `useGetShouldShowSelectAll` (data)                                                                                                        | —                                       | `startIndex`, `endIndex`, `offsetY`, `totalHeight`     |
-| `VirtualizedOption`                                    | `useGetFilteredOptions`, `useGetIsAllSelected`, `useGetIsLoadingOptions`, `useGetSelectedValues`, `useGetShouldShowSelectAll` (data), `useGetHasCheckboxes` (list) | `useToggleOption`, `useToggleSelectAll` | `index`                                                |
-| `VirtualListFooter`                                    | `useGetIsLoading`, `useGetIsLoadingMore`, `useGetLoadedCount`, `useGetSelectedCount`, `useGetTotalCount` (data), `useGetHasCheckboxes` (list)                      | —                                       | none                                                   |
-| `ListFilterModeButton`                                 | `useGetListFilterMode` (list)                                                                                                                                      | `useSetListFilterMode`                  | `count`, `icon`, `mode`, `tooltip` (presentation only) |
-| `SelectAllOption` / `SelectOption` / `SkeletonOptions` | — (pure presentational leaves; `VirtualizedOption`/`VirtualListBodyChildren` are their store-connected owners)                                                     | —                                       | full presentational surface                            |
+| Delegate                                               | Selectors read                                                                                                                                                                                                                                     | Actions dispatched                                                                                 | Props kept                                             |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `VirtualList` (shell)                                  | — (no store wiring in the shell)                                                                                                                                                                                                                   | —                                                                                                  | public API (unchanged)                                 |
+| `VirtualListContent`                                   | `useGetShouldFillHeight` (list)                                                                                                                                                                                                                    | —                                                                                                  | none                                                   |
+| `VirtualListHeader`                                    | `useGetIsTopAttached`, `useGetSearchTerm`, `useGetSearchInputName`, `useGetActiveIndex`, `useGetListboxId` (list), `useGetContentMode`, `useGetTotalItems` (data)                                                                                  | `useSetSearchTerm`, `useClearSearch`, `useFocusSearch`, `useSetActiveIndex`, `usePickActiveOption` | none                                                   |
+| `VirtualListBody`                                      | `useGetHasMore`, `useGetIsLoadingOptions` (data), `useGetHasFetchMore`, `useGetListMaxHeight`, `useGetShouldFillHeight` (list)                                                                                                                     | `useFetchMore`                                                                                     | none                                                   |
+| `VirtualListBodyChildren`                              | `useGetContentMode`, `useGetTotalItems` (data), `useGetActiveIndex` (list, scrolls it into view)                                                                                                                                                   | —                                                                                                  | `scrollContainerRef` (producer→child)                  |
+| `VirtualListBodyOptions`                               | `useGetFilteredOptions`, `useGetShouldShowSelectAll` (data), `useGetActiveIndex` (list)                                                                                                                                                            | —                                                                                                  | `startIndex`, `endIndex`, `offsetY`, `totalHeight`     |
+| `VirtualizedOption`                                    | `useGetFilteredOptions`, `useGetHasMore`, `useGetIsAllSelected`, `useGetIsLoadingOptions`, `useGetSelectedValues`, `useGetShouldShowSelectAll`, `useGetTotalItems` (data), `useGetHasCheckboxes`, `useGetIsActiveOption`, `useGetListboxId` (list) | `useToggleOption`, `useToggleSelectAll`, `useSetActiveIndex`                                       | `index`                                                |
+| `VirtualListFooter`                                    | `useGetIsLoading`, `useGetIsLoadingMore`, `useGetLoadedCount`, `useGetSelectedCount`, `useGetTotalCount` (data), `useGetHasCheckboxes` (list)                                                                                                      | —                                                                                                  | none                                                   |
+| `ListFilterModeButton`                                 | `useGetListFilterMode` (list)                                                                                                                                                                                                                      | `useSetListFilterMode`                                                                             | `count`, `icon`, `mode`, `tooltip` (presentation only) |
+| `SelectAllOption` / `SelectOption` / `SkeletonOptions` | — (pure presentational leaves; `VirtualizedOption`/`VirtualListBodyChildren` are their store-connected owners)                                                                                                                                     | —                                                                                                  | full presentational surface                            |
 
 ## Data Flow
 
@@ -102,7 +102,7 @@ graph TD
   Parent -->|"new filter/dataState props"| PROV
 ```
 
-Selection is **parent-owned** (controlled-component contract): the `dataStore` only mirrors `filter.values` for reads; toggle actions emit the next `SelectFilter` through `onChange` and the value round-trips through the parent. The `listStore` carries both the config-props mirror and the list-owned UI state (`searchTerm`, `listFilterMode`) — the two halves have distinct writers (provider sync vs. UI actions), see `contexts/ARCHITECTURE.md` → Writer-Boundary Rule.
+Selection is **parent-owned** (controlled-component contract): the `dataStore` only mirrors `filter.values` for reads; toggle actions emit the next `SelectFilter` through `onChange` and the value round-trips through the parent. The `listStore` carries both the config-props mirror and the list-owned UI state (`searchTerm`, `listFilterMode`, `activeIndex`) — the two halves have distinct writers (provider sync vs. UI actions), see `contexts/ARCHITECTURE.md` → Writer-Boundary Rule.
 
 ## Virtualization Strategy
 
@@ -118,6 +118,26 @@ parents such as drawer filter cards.
 | `LIST_MAX_HEIGHT`          | `18.75 rem` | Default `max-height` of the scroll container     |
 | `DEFAULT_CONTAINER_HEIGHT` | `300 px`    | Fallback before the ref is measured              |
 | `SCROLL_THRESHOLD`         | `50 px`     | Distance from bottom that triggers `onFetchMore` |
+
+## Keyboard and Screen Reader
+
+The search box is a `combobox` and keeps the focus. The scroll container is the
+`listbox` it controls, in the `list` content mode only; the box says it is
+collapsed in the other two. Each row, Select All included, is an `option` with
+`aria-selected`. The checkbox drawn in it is decoration, hidden and `inert`.
+
+`activeIndex` in the list store is the one source for the active option: the
+header turns it into `aria-activedescendant`, `VirtualizedOption` draws it and
+`useScrollActiveIntoView` scrolls to it. `resolveNextActiveIndex` holds the key
+rules. Searching makes the first match active, skipping Select All. Enter picks
+through `usePickActiveOption`, and does nothing while options load, as a click
+does.
+
+**The active option is always in the document.** `aria-activedescendant` may only
+name an element that exists, and a virtual window can leave the active row behind
+(End in a long list, or a wheel scroll). `VirtualListBodyOptions` then renders
+that one row on its own, at its real offset. `aria-posinset` and `aria-setsize`
+give the place in the full set, with `-1` as the size while more can be loaded.
 
 ## Infinite Scroll
 

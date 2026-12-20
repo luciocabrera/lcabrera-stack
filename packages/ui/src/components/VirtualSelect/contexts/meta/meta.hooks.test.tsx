@@ -17,15 +17,18 @@ import { useCloseDropdown } from './actions/useCloseDropdown.hook';
 import { useToggleDropdown } from './actions/useToggleDropdown.hook';
 import {
   useGetCustomStylex,
+  useGetDescribedBy,
+  useGetHasOwnLabel,
   useGetIsAlwaysOpen,
   useGetIsBusy,
+  useGetIsInvalid,
   useGetIsListVisible,
   useGetIsOpen,
-  useGetLabelId,
-  useGetListboxId,
+  useGetIsOpenedByTouch,
   useGetMode,
   useGetPlaceholder,
   useGetPlacement,
+  useGetTriggerId,
 } from './selectors';
 
 type WrapperProps = {
@@ -34,12 +37,13 @@ type WrapperProps = {
 
 const setup = (metaState: Partial<VirtualSelectMetaState> = {}) => {
   const metaStore = createMockStore<VirtualSelectMetaState>({
+    hasOwnLabel: false,
     isAlwaysOpen: false,
     isBusy: false,
     isDisabled: false,
     isListVisible: true,
     isOpen: true,
-    listboxId: 'listbox-id',
+    isOpenedByTouch: false,
     mode: 'multi',
     placeholder: 'Pick a fruit...',
     placement: 'auto',
@@ -52,6 +56,7 @@ const setup = (metaState: Partial<VirtualSelectMetaState> = {}) => {
     metaStore: metaStore as never,
     onCloseDropdown,
     onToggleDropdown,
+    triggerRef: { current: document.createElement('button') },
   };
   const wrapper = ({ children }: WrapperProps) =>
     createElement(VirtualSelectContext, { value: contextValue }, children);
@@ -96,9 +101,6 @@ describe('VirtualSelect meta hooks', () => {
     expect(renderHook(() => useGetIsOpen(), { wrapper }).result.current).toBe(
       true,
     );
-    expect(
-      renderHook(() => useGetListboxId(), { wrapper }).result.current,
-    ).toBe('listbox-id');
     expect(renderHook(() => useGetMode(), { wrapper }).result.current).toBe(
       'multi',
     );
@@ -109,21 +111,41 @@ describe('VirtualSelect meta hooks', () => {
       renderHook(() => useGetPlacement(), { wrapper }).result.current,
     ).toBe('auto');
 
-    expect(
-      renderHook(() => useGetLabelId(), { wrapper }).result.current,
-    ).toBeUndefined();
-    expect(
-      renderHook(() => useGetLabelId(), {
-        wrapper: setup({ labelId: 'label-id' }).wrapper,
-      }).result.current,
-    ).toBe('label-id');
-
     const closed = setup({ isListVisible: false, isOpen: false });
 
     expect(
       renderHook(() => useGetIsListVisible(), { wrapper: closed.wrapper })
         .result.current,
     ).toBe(false);
+  });
+
+  it('exposes the slices that describe the trigger', () => {
+    const { wrapper } = setup({
+      describedBy: 'hint-id',
+      hasOwnLabel: true,
+      isInvalid: true,
+      isOpenedByTouch: true,
+      triggerId: 'trigger-id',
+    });
+
+    expect(
+      renderHook(
+        () => ({
+          describedBy: useGetDescribedBy(),
+          hasOwnLabel: useGetHasOwnLabel(),
+          isInvalid: useGetIsInvalid(),
+          isOpenedByTouch: useGetIsOpenedByTouch(),
+          triggerId: useGetTriggerId(),
+        }),
+        { wrapper },
+      ).result.current,
+    ).toEqual({
+      describedBy: 'hint-id',
+      hasOwnLabel: true,
+      isInvalid: true,
+      isOpenedByTouch: true,
+      triggerId: 'trigger-id',
+    });
   });
 
   it('dispatches the shell toggle callback through the action', () => {

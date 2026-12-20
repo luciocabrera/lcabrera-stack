@@ -12,14 +12,10 @@ import {
   vi,
 } from 'vite-plus/test';
 
-const { metaState, setMetaState, toggleDropdownMock } = vi.hoisted(() => {
+const { metaState, setMetaState } = vi.hoisted(() => {
   const initialMetaState = {
     isAlwaysOpen: false,
     isInert: false,
-    isOpen: false,
-    labelId: undefined as string | undefined,
-    listboxId: 'listbox-id',
-    mode: 'multi',
   };
   const state = { current: { ...initialMetaState } };
 
@@ -28,7 +24,6 @@ const { metaState, setMetaState, toggleDropdownMock } = vi.hoisted(() => {
     setMetaState: (next: Partial<typeof initialMetaState>) => {
       state.current = { ...initialMetaState, ...next };
     },
-    toggleDropdownMock: vi.fn(),
   };
 });
 
@@ -36,21 +31,28 @@ vi.mock('#ui/components/VirtualList/contexts/list/selectors', () => ({
   useGetIsTopAttached: () => false,
 }));
 
-vi.mock('../../contexts/meta/actions', () => ({
-  useToggleDropdown: () => toggleDropdownMock,
-}));
-
 vi.mock('../../contexts/meta/selectors', () => ({
   useGetAttachedEdge: () => undefined,
   useGetIsAlwaysOpen: () => metaState.current.isAlwaysOpen,
   useGetIsInert: () => metaState.current.isInert,
-  useGetIsOpen: () => metaState.current.isOpen,
-  useGetLabelId: () => metaState.current.labelId,
-  useGetListboxId: () => metaState.current.listboxId,
-  useGetMode: () => metaState.current.mode,
+  useGetIsOpen: () => false,
 }));
 
 import { VirtualSelectDivTrigger } from './VirtualSelectDivTrigger.component';
+
+const createControlProps = () =>
+  ({
+    'aria-controls': 'listbox-id',
+    'aria-describedby': 'hint',
+    'aria-disabled': false,
+    'aria-expanded': false,
+    'aria-haspopup': 'listbox',
+    'aria-invalid': undefined,
+    'aria-labelledby': undefined,
+    id: 'trigger-id',
+    onClick: vi.fn(),
+    onKeyDown: vi.fn(),
+  }) as const;
 
 const createTriggerRef = () =>
   ({
@@ -70,7 +72,11 @@ describe('VirtualSelectDivTrigger', () => {
     const triggerRef = createTriggerRef();
 
     render(
-      <VirtualSelectDivTrigger hasTags={false} triggerRef={triggerRef}>
+      <VirtualSelectDivTrigger
+        controlProps={createControlProps()}
+        hasTags={false}
+        triggerRef={triggerRef}
+      >
         <span>Alpha</span>
       </VirtualSelectDivTrigger>,
     );
@@ -87,29 +93,15 @@ describe('VirtualSelectDivTrigger', () => {
     expect(screen.getByText('Alpha').textContent).toBe('Alpha');
   });
 
-  it('is named by the visible label and then by its own content', () => {
-    setMetaState({ labelId: 'status' });
+  it('hands clicks and keys to the handlers it was given', () => {
+    const controlProps = createControlProps();
 
     render(
-      <>
-        <span id='status'>Status</span>
-        <VirtualSelectDivTrigger
-          hasTags={false}
-          triggerRef={createTriggerRef()}
-        >
-          <span>Alpha</span>
-        </VirtualSelectDivTrigger>
-      </>,
-    );
-
-    const trigger = screen.getByRole('button', { name: 'Status Alpha' });
-
-    expect(trigger.id).toBe('status-trigger');
-  });
-
-  it('dispatches the toggle action on click and on Enter/Space key presses only', () => {
-    render(
-      <VirtualSelectDivTrigger hasTags={false} triggerRef={createTriggerRef()}>
+      <VirtualSelectDivTrigger
+        controlProps={controlProps}
+        hasTags={false}
+        triggerRef={createTriggerRef()}
+      >
         <span>Alpha</span>
       </VirtualSelectDivTrigger>,
     );
@@ -118,38 +110,37 @@ describe('VirtualSelectDivTrigger', () => {
 
     fireEvent.click(trigger);
     fireEvent.keyDown(trigger, { key: 'Enter' });
-    fireEvent.keyDown(trigger, { key: ' ' });
-    fireEvent.keyDown(trigger, { key: 'Escape' });
 
-    expect(toggleDropdownMock).toHaveBeenCalledTimes(3);
+    expect(controlProps.onClick).toHaveBeenCalledTimes(1);
+    expect(controlProps.onKeyDown).toHaveBeenCalledTimes(1);
   });
 
-  it('disables interaction while inert', () => {
+  it('leaves the tab order while inert', () => {
     setMetaState({ isInert: true });
 
     render(
-      <VirtualSelectDivTrigger hasTags={false} triggerRef={createTriggerRef()}>
+      <VirtualSelectDivTrigger
+        controlProps={createControlProps()}
+        hasTags={false}
+        triggerRef={createTriggerRef()}
+      >
         <span>Alpha</span>
       </VirtualSelectDivTrigger>,
     );
 
-    const trigger = screen.getByRole('button');
-
-    expect(trigger.getAttribute('aria-disabled')).toBe('true');
-    expect(trigger.getAttribute('tabindex')).toBe('-1');
-
-    fireEvent.click(trigger);
-    fireEvent.keyDown(trigger, { key: 'Enter' });
-
-    expect(toggleDropdownMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('button').getAttribute('tabindex')).toBe('-1');
   });
 
   it('renders a static non-interactive shell when always open', () => {
-    setMetaState({ isAlwaysOpen: true, labelId: 'status' });
+    setMetaState({ isAlwaysOpen: true });
     const triggerRef = createTriggerRef();
 
     const { container } = render(
-      <VirtualSelectDivTrigger hasTags={false} triggerRef={triggerRef}>
+      <VirtualSelectDivTrigger
+        controlProps={createControlProps()}
+        hasTags={false}
+        triggerRef={triggerRef}
+      >
         <span>Alpha</span>
       </VirtualSelectDivTrigger>,
     );
@@ -166,14 +157,22 @@ describe('VirtualSelectDivTrigger', () => {
 
   it('lays out a row of tags differently from an empty trigger', () => {
     const { rerender } = render(
-      <VirtualSelectDivTrigger hasTags={false} triggerRef={createTriggerRef()}>
+      <VirtualSelectDivTrigger
+        controlProps={createControlProps()}
+        hasTags={false}
+        triggerRef={createTriggerRef()}
+      >
         <span>Alpha</span>
       </VirtualSelectDivTrigger>,
     );
     const emptyClassName = screen.getByRole('button').className;
 
     rerender(
-      <VirtualSelectDivTrigger hasTags triggerRef={createTriggerRef()}>
+      <VirtualSelectDivTrigger
+        controlProps={createControlProps()}
+        hasTags
+        triggerRef={createTriggerRef()}
+      >
         <span>Alpha</span>
       </VirtualSelectDivTrigger>,
     );

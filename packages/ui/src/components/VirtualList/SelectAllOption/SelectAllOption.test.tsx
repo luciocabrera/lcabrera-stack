@@ -1,101 +1,64 @@
 // @vitest-environment jsdom
 
-import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { styles } from '../VirtualList.stylex';
 import { SelectAllOption } from './SelectAllOption.component';
 
-afterEach(() => {
-  cleanup();
-});
+afterEach(cleanup);
+
+type RenderSelectAllArgs = {
+  readonly isAllSelected?: boolean;
+  readonly isLoading?: boolean;
+};
+
+const renderSelectAll = ({
+  isAllSelected = false,
+  isLoading = false,
+}: RenderSelectAllArgs = {}) => {
+  const onSelectAll = vi.fn();
+
+  render(
+    <SelectAllOption
+      id='list-option-0'
+      index={0}
+      isActive={false}
+      isAllSelected={isAllSelected}
+      isLoading={isLoading}
+      onSelectAll={onSelectAll}
+      setSize={4}
+    />,
+  );
+
+  return { onSelectAll, option: screen.getByRole('option') };
+};
 
 describe('SelectAllOption', () => {
-  it('renders "Select All" when not all selected', () => {
-    render(
-      <SelectAllOption
-        isAllSelected={false}
-        isLoading={false}
-        onSelectAll={() => void 0}
-      />,
-    );
-    expect(screen.getByText('Select All').textContent).toBe('Select All');
-  });
+  it('offers to select everything while something is left', () => {
+    const { onSelectAll, option } = renderSelectAll();
 
-  it('renders "Deselect All" when all selected', () => {
-    render(
-      <SelectAllOption
-        isAllSelected
-        isLoading={false}
-        onSelectAll={() => void 0}
-      />,
-    );
-    expect(screen.getByText('Deselect All').textContent).toBe('Deselect All');
-  });
+    expect(screen.getByRole('option', { name: 'Select All' })).toBe(option);
+    expect(option.getAttribute('aria-selected')).toBe('false');
+    expect(option.id).toBe('list-option-0');
 
-  it('calls onSelectAll when checkbox is changed', () => {
-    const onSelectAll = vi.fn();
-    render(
-      <SelectAllOption
-        isAllSelected={false}
-        isLoading={false}
-        onSelectAll={onSelectAll}
-      />,
-    );
-    const checkbox = screen.getByRole('checkbox');
-    fireEvent.click(checkbox);
+    fireEvent.click(option);
+
     expect(onSelectAll).toHaveBeenCalledTimes(1);
   });
 
-  it('renders checkbox as checked when isAllSelected is true', () => {
-    render(
-      <SelectAllOption
-        isAllSelected
-        isLoading={false}
-        onSelectAll={() => void 0}
-      />,
-    );
-    const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
-    expect(checkbox.checked).toBe(true);
+  it('offers to deselect everything once all is selected', () => {
+    const { option } = renderSelectAll({ isAllSelected: true });
+
+    expect(screen.getByRole('option', { name: 'Deselect All' })).toBe(option);
+    expect(option.getAttribute('aria-selected')).toBe('true');
   });
 
-  it('renders checkbox as disabled when isLoading is true', () => {
-    render(
-      <SelectAllOption
-        isAllSelected={false}
-        isLoading
-        onSelectAll={() => void 0}
-      />,
-    );
-    const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
-    expect(checkbox.disabled).toBe(true);
-  });
+  it('is disabled while loading', () => {
+    const { onSelectAll, option } = renderSelectAll({ isLoading: true });
 
-  it('covers the option with a placeholder only while loading', () => {
-    const { container, rerender } = render(
-      <SelectAllOption
-        isAllSelected={false}
-        isLoading={false}
-        onSelectAll={() => void 0}
-      />,
-    );
-    const option = container.querySelector('label');
+    fireEvent.click(option);
 
-    expect(option?.className).toBe(stylex.props(styles.option).className);
-    expect(option?.querySelector(':scope > div')).toBeNull();
-
-    rerender(
-      <SelectAllOption
-        isAllSelected={false}
-        isLoading
-        onSelectAll={() => void 0}
-      />,
-    );
-
-    expect(option?.querySelector(':scope > div')).not.toBeNull();
-    expect(option?.className).toBe(
-      stylex.props(styles.option, styles.optionDisabled).className,
-    );
+    expect(option.getAttribute('aria-disabled')).toBe('true');
+    expect(onSelectAll).not.toHaveBeenCalled();
   });
 });

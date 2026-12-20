@@ -7,16 +7,19 @@ export type VirtualSelectAttachedEdge = 'bottom' | 'top';
 export type VirtualSelectMetaState = {
   readonly attachedEdge?: VirtualSelectAttachedEdge;
   readonly customStylex?: StyleXStyles;
+  readonly describedBy?: string;
+  readonly hasOwnLabel: boolean;
   readonly isAlwaysOpen: boolean;
   readonly isBusy: boolean;
   readonly isDisabled: boolean;
+  readonly isInvalid?: boolean;
   readonly isListVisible: boolean;
   readonly isOpen: boolean;
-  readonly labelId?: string;
-  readonly listboxId: string;
+  readonly isOpenedByTouch: boolean;
   readonly mode: VirtualSelectMode;
   readonly placeholder: string;
   readonly placement: VirtualSelectPlacement;
+  readonly triggerId?: string;
 };
 
 export type VirtualSelectMode = 'multi' | 'single';
@@ -29,10 +32,17 @@ export type VirtualSelectOption = {
 export type VirtualSelectPlacement = 'auto' | 'bottom' | 'top';
 
 export type VirtualSelectProps = {
+  /** Ids of the texts that describe the select, such as its error. Read with the trigger. */
+  readonly 'aria-describedby'?: string;
+  readonly 'aria-invalid'?: boolean;
+  /** Id of a label drawn outside the select, naming the trigger and the list. Ignored when `label` is set. */
+  readonly 'aria-labelledby'?: string;
   /** The trigger edge that sits flush against a neighbouring control: square corners, and no border on `bottom`. */
   readonly attachedEdge?: VirtualSelectAttachedEdge;
   readonly customStylex?: StyleXStyles;
   readonly dataState?: VirtualListDataState;
+  /** The id of the trigger, for a `<label htmlFor>`. Nothing carries it with `isAlwaysOpen`. */
+  readonly id?: string;
   readonly isAlwaysOpen?: boolean;
   readonly isBusy?: boolean;
   /** Inert, but not loading: no shimmer, unlike `isBusy`. */

@@ -76,7 +76,7 @@ describe('VirtualSelect in a router GET form', () => {
     expect(onRecoverableError).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'State Open' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Closed' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Closed' }));
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     const result = await screen.findByRole('status');

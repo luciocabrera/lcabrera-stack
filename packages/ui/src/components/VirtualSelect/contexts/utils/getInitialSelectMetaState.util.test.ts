@@ -3,14 +3,20 @@ import { describe, expect, it } from 'vite-plus/test';
 import { getInitialSelectMetaState } from './getInitialSelectMetaState.util';
 
 const baseArgs = {
+  attachedEdge: undefined,
+  customStylex: undefined,
+  describedBy: 'hint-id',
+  hasOwnLabel: false,
   isAlwaysOpen: false,
   isBusy: false,
   isDisabled: false,
+  isInvalid: true,
   isOpen: false,
-  listboxId: 'listbox-id',
+  isOpenedByTouch: false,
   mode: 'single' as const,
   placeholder: 'Select...',
   placement: 'auto' as const,
+  triggerId: 'trigger-id',
 };
 
 describe('getInitialSelectMetaState', () => {
@@ -18,12 +24,6 @@ describe('getInitialSelectMetaState', () => {
     const state = getInitialSelectMetaState(baseArgs);
 
     expect(state).toEqual({ ...baseArgs, isListVisible: false });
-  });
-
-  it('carries the id of the visible label when there is one', () => {
-    expect(
-      getInitialSelectMetaState({ ...baseArgs, labelId: 'label-id' }).labelId,
-    ).toBe('label-id');
   });
 
   it('pre-computes isListVisible when the dropdown is open', () => {

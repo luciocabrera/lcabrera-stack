@@ -4,9 +4,9 @@ Select-owned context for `VirtualSelect`, mirroring `Table/contexts/` (ADR-003, 
 
 ## Context Map
 
-| Context                | Purpose                                              | Store/Value                                           |
-| ---------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
-| `VirtualSelectContext` | Select-level presentation metadata + shell callbacks | `metaStore` (+ `onCloseDropdown`, `onToggleDropdown`) |
+| Context                | Purpose                                              | Store/Value                                                                      |
+| ---------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `VirtualSelectContext` | Select-level presentation metadata + shell callbacks | `metaStore` (+ `onCloseDropdown`, `onToggleDropdown`, `anchorRef`, `triggerRef`) |
 
 ## One Provider, Composed (Why It Matters)
 
@@ -19,7 +19,7 @@ Delegates therefore read two contexts (`VirtualSelectContext` for metadata, `Vir
 
 ## Meta Store (single owner of the select metadata)
 
-`metaStore` holds `customStylex`, `isAlwaysOpen`, `isBusy`, `isOpen`, `labelId`, `listboxId`, `mode`, `placeholder`, `placement` plus the pre-computed `isListVisible` (`isAlwaysOpen || isOpen` — derived in `getInitialSelectMetaState`, never in selectors). List-layout config (`listMaxHeight`, `shouldFillHeight`) is **not** here — it belongs to the list store (its single owner), where `VirtualListBody`/`VirtualListContent`/`VirtualSelectDropdown` read it. The dropdown **open state itself is shell-owned** (`useVirtualSelectDropdown` local state — UI-only state stays local per the controlled-component contract): the provider mirrors it (TableDataProvider precedent) and the `useToggleDropdown`/`useCloseDropdown` actions dispatch the shell callbacks from the context value (TableWrapper-ref precedent). The two are **not** interchangeable: a toggle is suppressed while the list is busy, so anything that means "close" unconditionally — the dropdown's dismiss-on-ancestor-scroll — has to dispatch `useCloseDropdown`.
+`metaStore` holds `VirtualSelectMetaState`: the presentation props, the open state, and what names and describes the trigger (`triggerId`, `describedBy`, `hasOwnLabel`, `isInvalid`), plus the pre-computed `isListVisible` (`isAlwaysOpen || isOpen` — derived in `getInitialSelectMetaState`, never in selectors). List-layout config (`listMaxHeight`, `shouldFillHeight`) and the ids the list needs (`labelId`, `listboxId`) are **not** here — they belong to the list store (their single owner), where `VirtualListBody`/`VirtualListContent`/`VirtualSelectDropdown` read it. The dropdown **open state itself is shell-owned** (`useVirtualSelectDropdown` local state — UI-only state stays local per the controlled-component contract): the provider mirrors it (TableDataProvider precedent) and the `useToggleDropdown`/`useCloseDropdown` actions dispatch the shell callbacks from the context value (TableWrapper-ref precedent). The two are **not** interchangeable: a toggle is suppressed while the list is busy, so anything that means "close" unconditionally — the dropdown's dismiss when a scroll moves the trigger — has to dispatch `useCloseDropdown`.
 
 ## Contract: Component vs Infrastructure
 
@@ -37,6 +37,6 @@ contexts/
 ├── VirtualSelectContext.{context,provider,types,constants}.ts(x)
 ├── useVirtualSelectContextValue.hook.ts
 ├── utils/                          → getInitialSelectMetaState (mirror + derived isListVisible)
-└── meta/                          → useSelectMetaStore + selectors/ (8 one-liners)
+└── meta/                          → useSelectMetaStore + selectors/ (one-liners)
                                      + actions/ (toggleDropdown)
 ```

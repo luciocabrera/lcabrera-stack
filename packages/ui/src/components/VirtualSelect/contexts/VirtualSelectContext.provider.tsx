@@ -20,6 +20,7 @@ export const VirtualSelectProvider = ({
   filter,
   listState,
   metaState,
+  triggerRef,
 }: VirtualSelectProviderProps) => {
   const metaStore = useStore<VirtualSelectMetaState>(
     getInitialSelectMetaState(metaState),
@@ -37,6 +38,7 @@ export const VirtualSelectProvider = ({
     metaStore,
     onCloseDropdown: metaState.onCloseDropdown,
     onToggleDropdown: metaState.onToggleDropdown,
+    triggerRef,
   };
 
   return (

@@ -444,6 +444,7 @@ export const DEFAULT_TRANSLATIONS = {
     clearSearch: 'Clear search',
     deselectAll: 'Deselect All',
     empty: 'No options found',
+    listLabel: 'Options',
     loaded: ({
       count,
       total,
