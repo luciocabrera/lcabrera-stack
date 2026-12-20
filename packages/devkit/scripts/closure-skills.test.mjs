@@ -95,6 +95,9 @@ describe('extractSkillReferences', () => {
     ['a closing tag', '<details>text</details>'],
     ['a template literal', '`/posts/${id}` and `/`'],
     ['a command about a path', 'Run `ls /srv`.'],
+    ['a command beside the word', 'The `epic build` skill step.'],
+    ['a file beside the word', 'Edit the skill `epic.ts`.'],
+    ['a path beside the word', 'The `docs/epic` skill notes.'],
     ['a relative link', '[rules](../rules/routes-data.md)'],
   ])('reads nothing from %s', (_, content) => {
     expect(named(content)).toEqual([]);

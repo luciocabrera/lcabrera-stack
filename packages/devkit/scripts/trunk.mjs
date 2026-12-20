@@ -24,7 +24,7 @@ const remoteDefaults = (refs) =>
       remote: name.slice(0, 1 - REMOTE_HEAD.length),
       target,
     }))
-    .filter(({ remote, target }) => target.startsWith(remote))
+    .filter(({ remote, target }) => target?.startsWith(remote))
     .map(({ remote, target }) => ({
       branch: target.slice(remote.length),
       remote,
@@ -42,7 +42,7 @@ const branchIn = ({ name }) => {
  */
 export const trunkFrom = ({ checkedOut, refs }) => {
   const listed = refs.split('\n').map((line) => {
-    const [name, target = ''] = line.split(' ', 2);
+    const [name, target] = line.split(' ', 2);
     return { name, target };
   });
   const defaults = remoteDefaults(listed);

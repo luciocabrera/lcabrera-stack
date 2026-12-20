@@ -86,6 +86,10 @@ describe('trunkFrom', () => {
     ).toEqual({ branch: 'develop', source: 'checked-out' });
   });
 
+  test('keeps the slash when it compares a branch name', () => {
+    expect(trunkIn('refs/heads/mas/ter')).toBe('topic');
+  });
+
   test('knows a main or master that has no commit yet', () => {
     expect(trunkFrom({ checkedOut: 'master', refs: '' })).toEqual({
       branch: 'master',
