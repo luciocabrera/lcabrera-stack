@@ -28,6 +28,6 @@ issue: #1730
 
 ## Status / next
 
-- Current step: implementation
+- Current step: built, waiting for review
 - Blockers: none
-- Next: gate, review
+- Next: pull request
