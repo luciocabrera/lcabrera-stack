@@ -2,7 +2,7 @@
 id: ui-table-lines
 title: Let a table leave out its stripes and column lines
 owner: agent:claude
-status: active
+status: review
 branch: feat/1725-ui-table-stripes-and-lines
 area:
   - packages/ui/src/components/Table/Table.*
@@ -35,6 +35,6 @@ default, and the static layout shows the lines between its rows.
 
 ## Status / next
 
-- Current step: implementation
+- Current step: in review
 - Blockers: none
-- Next: review
+- Next: merge

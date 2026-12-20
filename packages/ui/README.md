@@ -284,8 +284,9 @@ them off:
 
 That table has lines between its rows only. The lines between rows always show,
 and so do the backgrounds of group and total rows. A pinned column has no edge
-line with `hasColumnLines` off; its own background and shadow set it apart from
-the columns that scroll under it.
+line with `hasColumnLines` off. Its background and a soft shadow set it apart
+from the columns that scroll under it; in the dark theme that edge is faint in
+the header and on group rows.
 
 `TableLayout` takes the same two names in its `metaState`. A value there wins
 over the prop of a `Table`, as it does for `density`.
