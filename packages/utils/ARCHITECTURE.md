@@ -65,8 +65,8 @@ its own gate, not a shared value.
 - `./formatters/format-number.util` — locale-aware number formatting
 - `./formatters/formatters.types` — shared `Intl`-formatter option types
 - `./formatters/formatters.constants` — default locale/currency/date-preset
-- `./formatters/get-date-time-format-options.util` — preset → `Intl` date options
 - `./formatters/get-collator.util` — one reused `Intl.Collator` per locale and options
+- `./formatters/get-date-time-format-options.util` — preset → `Intl` date options
 - `./formatters/get-date-time-formatter.util` — one reused `Intl.DateTimeFormat` per locale and options
 - `./formatters/get-default-locale.util` — the default locale, the same in every runtime
 - `./formatters/get-number-formatter.util` — one reused `Intl.NumberFormat` per locale and options

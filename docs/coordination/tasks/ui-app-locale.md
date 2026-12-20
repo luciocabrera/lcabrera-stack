@@ -22,6 +22,7 @@ area:
   - packages/ui/src/components/Table/utils/**
   - apps/showcase/src/i18n/**
   - docs/decisions/ADR-156-*.md
+  - scripts/lib/shipped-docs-tarball.test.mjs
 started: 2026-12-20
 updated: 2026-12-20
 plan: (none)
