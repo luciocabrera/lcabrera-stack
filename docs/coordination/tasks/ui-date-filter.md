@@ -2,7 +2,7 @@
 id: ui-date-filter
 title: Compare days in the date filter of a table
 owner: agent:claude
-status: active
+status: review
 branch: fix/1755-ui-date-filter-days
 area:
   - packages/ui/src/components/Table/utils/matches*Filter.util*
@@ -26,6 +26,6 @@ zone of the runtime.
 
 ## Status / next
 
-- Current step: building
+- Current step: ready for review
 - Blockers: none
-- Next: review
+- Next: merge
