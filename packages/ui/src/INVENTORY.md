@@ -457,10 +457,15 @@ Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components
 
 ### `src/components/Table/TableContent/`
 
-| Artifact                 | Location                                                           | Description                                                                                                                                                                            |
-| ------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useTableContentRuntime` | `components/Table/TableContent/useTableContentRuntime.hook.ts`     | Wires the grid shell: loading, the next page, and the table-state fetcher that stays mounted. Not barrel-exported                                                                      |
-| `getScrollRegionProps`   | `components/Table/TableStaticContent/getScrollRegionProps.util.ts` | Private delegate — the role, Tab stop and name of a static table's scroll area when it fills its parent: the table's `aria-labelledby`, then `aria-label`, then its title, then a text |
+| Artifact                 | Location                                                       | Description                                                                                                       |
+| ------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `useTableContentRuntime` | `components/Table/TableContent/useTableContentRuntime.hook.ts` | Wires the grid shell: loading, the next page, and the table-state fetcher that stays mounted. Not barrel-exported |
+
+### `src/components/Table/TableStaticContent/` _(private delegates)_
+
+| Artifact               | Location                                                           | Description                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getScrollRegionProps` | `components/Table/TableStaticContent/getScrollRegionProps.util.ts` | The role, Tab stop and name of a static table's scroll area when it fills its parent: the table's `aria-labelledby`, then `aria-label`, then its title, then a text; a blank label counts as none |
 
 ### `src/components/Table/hooks/utils/` _(private delegates)_
 

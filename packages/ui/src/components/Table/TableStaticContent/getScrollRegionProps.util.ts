@@ -14,7 +14,9 @@ export const getScrollRegionProps = ({
   tableProps,
   title,
 }: GetScrollRegionPropsArgs) => ({
-  'aria-label': tableProps?.['aria-label'] ?? title ?? fallbackLabel,
+  'aria-label':
+    [tableProps?.['aria-label'], title].find((label) => label?.trim()) ??
+    fallbackLabel,
   'aria-labelledby': tableProps?.['aria-labelledby'],
   role: 'region',
   tabIndex: 0,
