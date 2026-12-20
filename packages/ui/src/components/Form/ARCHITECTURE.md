@@ -433,7 +433,7 @@ automatically via `name`. Two components need explicit handling:
   input, so the action never reads locale text. Before hydration the text input
   keeps `name`, which is what a post without JavaScript sends. Text that is not a
   number is stored as `NaN`, and `validateField` answers it before any
-  `clientValidation`, so the submit stops at the field (ADR-161).
+  `clientValidation`, so the submit stops at the field (ADR-162).
 - **Native checkboxes** are omitted from `FormData` entirely when unchecked
   (standard HTML behavior, not a bug here) — the consuming action's Zod
   schema must treat an absent boolean field as `false`.
