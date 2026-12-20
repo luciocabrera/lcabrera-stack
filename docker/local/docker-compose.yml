@@ -17,7 +17,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
     ports:
-      - '5434:5432'
+      - '127.0.0.1:5434:5432'
   pgadmin:
     container_name: pgadmin4_container
     image: dpage/pgadmin4:latest
@@ -47,7 +47,7 @@ services:
       PGADMIN_SERVER_JSON_FILE: '/tmp/servers.json'
       GUNICORN_CMD_ARGS: '--limit-request-line 8190 --limit-request-field_size 16384'
     ports:
-      - '5051:80'
+      - '127.0.0.1:5051:80'
 volumes:
   postgres_data:
     driver: local
