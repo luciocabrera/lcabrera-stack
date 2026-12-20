@@ -41,6 +41,7 @@ export const renderFromDescriptor = <TData extends Record<string, unknown>>({
     isLoadingState: descriptor.isLoadingState,
     key: descriptor.key,
     label: descriptor.label,
+    locale: descriptor.locale,
     minWidth: descriptor.minWidth,
     pinInfo: descriptor.pinInfo,
     rowIndex: descriptor.rowIndex,

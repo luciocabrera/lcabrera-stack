@@ -10,6 +10,7 @@ type ResolveOwnCellChildrenArgs<TData> = {
   readonly col: TableColumn<TData>;
   readonly customActions: ReactNode;
   readonly isLoadingState: boolean;
+  readonly locale: string;
   readonly row: TData;
   readonly value: unknown;
 };
@@ -19,6 +20,7 @@ export const resolveOwnCellChildren = <TData>({
   col,
   customActions,
   isLoadingState,
+  locale,
   row,
   value,
 }: ResolveOwnCellChildrenArgs<TData>) => {
@@ -28,6 +30,7 @@ export const resolveOwnCellChildren = <TData>({
     cellCall,
     col,
     isLoadingState,
+    locale,
     row,
     value,
   });

@@ -24,6 +24,7 @@ const drawDelta = (value: unknown) => {
   render(
     TABLE_CELL_DELTA_RENDERER.render({
       formatted: String(value),
+      locale: 'en-US',
       params: PARAMS,
       row: {},
       tone,

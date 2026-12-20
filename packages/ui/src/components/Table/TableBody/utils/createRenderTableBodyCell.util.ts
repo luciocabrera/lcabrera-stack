@@ -19,6 +19,7 @@ type CreateRenderTableBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly groupingKeys: readonly string[];
   readonly isLoadingState: boolean;
   readonly layout?: TableLayoutMode;
+  readonly locale: string;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
   readonly tone: (name: string) => TableCellToneColors;
 };
@@ -41,6 +42,7 @@ export const createRenderTableBodyCell =
     groupingKeys,
     isLoadingState,
     layout,
+    locale,
     pinnedOffsets,
     tone,
   }: CreateRenderTableBodyCellArgs<TData>) =>
@@ -65,6 +67,7 @@ export const createRenderTableBodyCell =
       hasStructuralMarker,
       isLoadingState,
       layout,
+      locale,
       pinnedOffsets,
       row,
       rowIndex,

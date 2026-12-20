@@ -3,8 +3,18 @@ import { isFiniteChartValue } from '@lcabrera/utils/chart/is-finite-chart-value.
 import type { ChartX } from '#ui/components/LineChart/LineChart.types';
 
 import { formatUtcTime } from './formatUtcTime.util';
+import { localizeChartValue } from './localizeChartValue.util';
 
-export const formatChartValue = (value: ChartX) => {
+type FormatChartValueArgs = {
+  readonly locale: string | undefined;
+  readonly value: ChartX;
+};
+
+export const formatChartValue = ({ locale, value }: FormatChartValueArgs) => {
+  if (locale !== undefined && isFiniteChartValue(value)) {
+    return localizeChartValue({ locale, value });
+  }
+
   if (!(value instanceof Date) || !isFiniteChartValue(value))
     return String(value);
 

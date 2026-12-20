@@ -1,3 +1,6 @@
+import { use } from 'react';
+
+import { LanguageContext } from '#ui/contexts/LanguageContext';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TranslationsProviderProps } from './TranslationsContext.types';
@@ -7,15 +10,21 @@ import { resolveTranslations } from './utils/resolveTranslations.util';
 
 export const TranslationsProvider = ({
   children,
+  locale,
   translations,
 }: TranslationsProviderProps) => {
   const base = useTranslations();
+  const language = use(LanguageContext);
 
   return (
-    <TranslationsContext
-      value={resolveTranslations({ base, overrides: translations })}
+    <LanguageContext
+      value={locale === undefined ? language : { ...language, locale }}
     >
-      {children}
-    </TranslationsContext>
+      <TranslationsContext
+        value={resolveTranslations({ base, overrides: translations })}
+      >
+        {children}
+      </TranslationsContext>
+    </LanguageContext>
   );
 };

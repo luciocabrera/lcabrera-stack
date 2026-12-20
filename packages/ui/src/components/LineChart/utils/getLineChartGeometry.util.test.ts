@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { formatChartValue } from './formatChartValue.util';
+import { getLineChartFormatters } from './getLineChartFormatters.util';
 import { getLineChartGeometry } from './getLineChartGeometry.util';
 
-const formatters = { x: formatChartValue, y: formatChartValue };
+const formatters = getLineChartFormatters({ locale: undefined });
 
 describe('getLineChartGeometry', () => {
   it('scales every series, marker and tick onto a 100-unit plot', () => {

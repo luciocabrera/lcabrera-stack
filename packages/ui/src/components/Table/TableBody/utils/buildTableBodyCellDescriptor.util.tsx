@@ -34,6 +34,7 @@ type BuildTableBodyCellDescriptorArgs<TData extends Record<string, unknown>> = {
   readonly hasStructuralMarker: boolean;
   readonly isLoadingState: boolean;
   readonly layout?: TableLayoutMode;
+  readonly locale: string;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
   readonly row: TData;
   readonly rowIndex: number;
@@ -52,6 +53,7 @@ type TableBodyCellDefaultFields<TData extends Record<string, unknown>> = {
   readonly format: TableBodyCellProps<TData>['format'];
   readonly kind: 'default';
   readonly label: TableBodyCellProps<TData>['label'];
+  readonly locale: TableBodyCellProps<TData>['locale'];
   readonly value: TableBodyCellProps<TData>['value'];
 };
 
@@ -85,6 +87,7 @@ export const buildTableBodyCellDescriptor = <
   hasStructuralMarker,
   isLoadingState,
   layout,
+  locale,
   pinnedOffsets,
   row,
   rowIndex,
@@ -136,6 +139,7 @@ export const buildTableBodyCellDescriptor = <
     col,
     customActions,
     isLoadingState,
+    locale,
     row,
     value,
   });
@@ -148,6 +152,7 @@ export const buildTableBodyCellDescriptor = <
     format: col.format,
     kind: 'default',
     label: col.label,
+    locale,
     value,
   };
 };

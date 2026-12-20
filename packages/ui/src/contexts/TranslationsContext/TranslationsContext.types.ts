@@ -16,5 +16,7 @@ export type Translations = {
 
 export type TranslationsProviderProps = {
   readonly children: ReactNode;
+  /** BCP 47 tag for dates, numbers and text order. Left out, it stays what the surrounding tree uses. */
+  readonly locale?: string;
   readonly translations?: TranslationOverrides;
 };

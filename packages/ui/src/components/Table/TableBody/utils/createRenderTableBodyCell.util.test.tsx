@@ -65,6 +65,7 @@ const renderUnsizedCell = ({
     columnSizing: {} as ColumnSizingState<Row>,
     groupingKeys: [],
     isLoadingState: false,
+    locale: 'es',
     pinnedOffsets: {} as Record<RowKey, PinnedColumnInfo>,
     tone: () => TABLE_CELL_NEUTRAL_TONE,
   });
@@ -153,6 +154,7 @@ describe('createRenderTableBodyCell', () => {
       columnSizing: { name: 160 } as ColumnSizingState<Row>,
       groupingKeys: [],
       isLoadingState: false,
+      locale: 'es',
       pinnedOffsets: {
         name: {
           isFirstPinnedRight: false,

@@ -18,6 +18,7 @@ describe('buildTechnicalRows', () => {
         isBordered: false,
         isStriped: true,
         loadMorePageSize: 25,
+        locale: 'es',
         overscan: 5,
         persistenceKey: 'orders',
         rowHeight: 32,

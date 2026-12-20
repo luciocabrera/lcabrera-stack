@@ -51,7 +51,8 @@ export const expandAxisAggregateColumns = <TData>({
 
     if (source === undefined || groupKeys.has(entry.columnKey)) continue;
 
-    const header = toAxisHeaderLabel(entry.axis?.value);
+    const axisValue = entry.axis?.value;
+    const header = toAxisHeaderLabel({ value: axisValue });
     const derived = {
       dataType: resolveAggregateDataType({
         columnDataType: source.dataType,
@@ -68,6 +69,7 @@ export const expandAxisAggregateColumns = <TData>({
         : `${TABLE_AGGREGATE_LABELS[entry.fn]} · ${header}`,
       maxWidth,
       minWidth,
+      ...(axisValue instanceof Date && { axisDate: axisValue }),
       ...(!isSingleMeasure && {
         headerGroupLabel: source.label,
         measure: { axisHeader: header, fn: entry.fn },

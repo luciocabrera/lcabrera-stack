@@ -13,6 +13,7 @@ type BuildTechnicalRowsArgs = {
   readonly isBordered: boolean;
   readonly isStriped: boolean;
   readonly loadMorePageSize: number;
+  readonly locale: string;
   readonly overscan: number;
   readonly persistenceKey: string;
   readonly rowHeight: number;
@@ -29,6 +30,7 @@ export const buildTechnicalRows = ({
   isBordered,
   isStriped,
   loadMorePageSize,
+  locale,
   overscan,
   persistenceKey,
   rowHeight,
@@ -40,17 +42,26 @@ export const buildTechnicalRows = ({
     {
       key: 'is-bordered',
       label: tableSettings.bordered,
-      value: formatMetadataValue({ translations: common, value: isBordered }),
+      value: formatMetadataValue({
+        locale,
+        translations: common,
+        value: isBordered,
+      }),
     },
     {
       key: 'is-striped',
       label: tableSettings.striped,
-      value: formatMetadataValue({ translations: common, value: isStriped }),
+      value: formatMetadataValue({
+        locale,
+        translations: common,
+        value: isStriped,
+      }),
     },
     {
       key: 'has-column-lines',
       label: tableSettings.columnLines,
       value: formatMetadataValue({
+        locale,
         translations: common,
         value: hasColumnLines,
       }),
@@ -59,6 +70,7 @@ export const buildTechnicalRows = ({
       key: 'enable-prefetch',
       label: tableSettings.prefetchEnabled,
       value: formatMetadataValue({
+        locale,
         translations: common,
         value: enablePrefetch,
       }),

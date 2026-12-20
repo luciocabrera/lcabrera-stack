@@ -117,6 +117,7 @@ export type {
 } from './contexts/TranslationsContext/TranslationsContext.types';
 export { hydrateApp } from './entry/hydrateApp.util';
 export { useLanguage } from './hooks/useLanguage.hook';
+export { useLocale } from './hooks/useLocale.hook';
 export { useNotifyOnError } from './hooks/useNotifyOnError.hook';
 export { useTableRoutePage } from './hooks/useTableRoutePage.hook';
 export type {

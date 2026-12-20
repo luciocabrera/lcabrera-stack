@@ -2,6 +2,7 @@ import type { TableDataState } from '#ui/components/Table/Table.types';
 
 import { useGetColumnFilters } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumnFilters.hook';
 import { useGetColumnsSorting } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumnsSorting.hook';
+import { useGetTableLocale } from '#ui/components/Table/contexts/TableConfig/meta/selectors/useGetTableLocale.hook';
 import { deriveLocalRows } from '#ui/components/Table/utils/deriveLocalRows.util';
 
 type UseTableDataStateArgs<TData extends Record<string, unknown>> = Pick<
@@ -16,7 +17,13 @@ export const useTableDataState = <TData extends Record<string, unknown>>({
 }: UseTableDataStateArgs<TData>) => {
   const sorting = useGetColumnsSorting<TData>();
   const columnFilters = useGetColumnFilters<TData>();
-  const localRows = deriveLocalRows({ columnFilters, rows: data, sorting });
+  const locale = useGetTableLocale();
+  const localRows = deriveLocalRows({
+    columnFilters,
+    locale,
+    rows: data,
+    sorting,
+  });
 
   return {
     data: localRows,
