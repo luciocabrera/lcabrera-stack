@@ -1,34 +1,33 @@
-import { parseDate } from '@lcabrera/utils/formatters/parse-date.util';
-
 import type { DateFilter } from '#ui/types/filterOperators.types';
 
-import { isEmptyCellValue } from '#ui/components/Table/cellRenderers/isEmptyCellValue.util';
+import type { createDayReader } from './createDayReader.util';
 
 type MatchesDateFilterArgs = {
   readonly filter: DateFilter;
+  readonly readDay: ReturnType<typeof createDayReader>;
   readonly value: unknown;
 };
 
-export const matchesDateFilter = ({ filter, value }: MatchesDateFilterArgs) => {
+export const matchesDateFilter = ({
+  filter,
+  readDay,
+  value,
+}: MatchesDateFilterArgs) => {
   const { operator, value: from, value2: to } = filter;
 
   if (from === '') return true;
-  if (isEmptyCellValue(value)) return false;
 
-  const time = parseDate(value)?.getTime();
+  const day = readDay(value);
+  const start = readDay(from);
 
-  if (time === undefined) return false;
-
-  const start = parseDate(from)?.getTime();
-
-  if (start === undefined) return false;
-  if (operator === 'after') return time > start;
-  if (operator === 'before') return time < start;
+  if (day === undefined || start === undefined) return false;
+  if (operator === 'after') return day > start;
+  if (operator === 'before') return day < start;
   if (operator !== 'between' || to === undefined || to === '') {
-    return time === start;
+    return day === start;
   }
 
-  const end = parseDate(to)?.getTime();
+  const end = readDay(to);
 
-  return end !== undefined && time >= start && time <= end;
+  return end !== undefined && day >= start && day <= end;
 };

@@ -3,14 +3,17 @@ import { getCollator } from '@lcabrera/utils/formatters/get-collator.util';
 import type {
   ColumnFiltersState,
   SortingState,
+  TableColumn,
 } from '#ui/components/Table/Table.types';
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import { compareRowsBySorting } from './compareRowsBySorting.util';
+import { createDayReader } from './createDayReader.util';
 import { matchesColumnFilter } from './matchesColumnFilter.util';
 
 type DeriveLocalRowsArgs<TData extends Record<string, unknown>> = {
   readonly columnFilters: ColumnFiltersState<TData>;
+  readonly columns: readonly Pick<TableColumn<TData>, 'format' | 'key'>[];
   readonly locale: string;
   readonly rows: readonly TData[];
   readonly sorting: SortingState<TData>;
@@ -18,15 +21,23 @@ type DeriveLocalRowsArgs<TData extends Record<string, unknown>> = {
 
 export const deriveLocalRows = <TData extends Record<string, unknown>>({
   columnFilters,
+  columns,
   locale,
   rows,
   sorting,
 }: DeriveLocalRowsArgs<TData>) => {
   const filters: readonly (readonly [string, ColumnFilter])[] =
     Object.entries(columnFilters);
+  const checks = filters.map(([columnKey, filter]) => ({
+    columnKey,
+    filter,
+    readDay: createDayReader(
+      columns.find(({ key }) => key === columnKey)?.format?.date?.timeZone,
+    ),
+  }));
   const kept = rows.filter((row) =>
-    filters.every(([columnKey, filter]) =>
-      matchesColumnFilter({ filter, value: row[columnKey] }),
+    checks.every(({ columnKey, filter, readDay }) =>
+      matchesColumnFilter({ filter, readDay, value: row[columnKey] }),
     ),
   );
 

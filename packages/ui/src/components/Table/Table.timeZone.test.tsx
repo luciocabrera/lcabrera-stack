@@ -6,14 +6,29 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
-import type { TableColumn, TableColumnFormat } from './Table.types';
+import type {
+  ColumnFiltersState,
+  TableColumn,
+  TableColumnFormat,
+} from './Table.types';
 
+import { FiltersDataProvider } from './contexts/FiltersData';
+import { TableConfigProvider } from './contexts/TableConfig';
+import { TableOwnStackContext } from './contexts/TableConfig/TableOwnStackContext.context';
+import { TableFocusProvider } from './contexts/TableFocus';
 import { Table } from './Table.component';
 
 type Visit = { readonly startedAt: string };
 
 const JUST_AFTER_MIDNIGHT: readonly Visit[] = [
   { startedAt: '2026-01-01T00:30:00Z' },
+];
+
+const AROUND_NEW_YEAR: readonly Visit[] = [
+  { startedAt: '2025-12-31T14:30:00Z' },
+  { startedAt: '2025-12-31T15:30:00Z' },
+  { startedAt: '2026-01-01T04:30:00Z' },
+  { startedAt: '2026-01-01T05:30:00Z' },
 ];
 
 const toColumns = (
@@ -103,4 +118,65 @@ describe('Table date cells', () => {
       root.unmount();
     });
   });
+
+  it.each([
+    {
+      date: { preset: 'medium' },
+      expected: ['Jan 1, 2026'],
+      runtimeZone: 'America/New_York',
+    },
+    {
+      date: { preset: 'short' },
+      expected: ['1/1/26', '1/1/26', '1/1/26'],
+      runtimeZone: 'Asia/Tokyo',
+    },
+    ...['America/New_York', 'Asia/Tokyo'].flatMap((runtimeZone) => [
+      {
+        date: { timeZone: 'UTC' },
+        expected: ['Jan 1, 2026', 'Jan 1, 2026'],
+        runtimeZone,
+      },
+      {
+        date: { timeZone: 'Mars/Base' },
+        expected: ['2026-01-01T04:30:00.000Z', '2026-01-01T05:30:00.000Z'],
+        runtimeZone,
+      },
+    ]),
+  ] as const)(
+    'filters on the day a cell shows, with $date on the column and a runtime in $runtimeZone',
+    ({ date, expected, runtimeZone }) => {
+      vi.stubEnv('TZ', runtimeZone);
+
+      const columns = toColumns(date);
+
+      render(
+        <TableConfigProvider<Visit>
+          columnsState={{
+            columnFilters: {
+              startedAt: {
+                operator: 'equals',
+                type: 'date',
+                value: '2026-01-01',
+              },
+            } as ColumnFiltersState<Visit>,
+            columns: [...columns],
+          }}
+        >
+          <TableFocusProvider>
+            <FiltersDataProvider<Visit> columns={[...columns]}>
+              <TableOwnStackContext value>
+                <Table columns={columns} response={AROUND_NEW_YEAR} />
+              </TableOwnStackContext>
+            </FiltersDataProvider>
+          </TableFocusProvider>
+        </TableConfigProvider>,
+      );
+
+      expect(
+        screen
+          .getAllByTestId('table-body-cell')
+          .map((cell) => cell.textContent),
+      ).toStrictEqual(expected);
+    },
+  );
 });
