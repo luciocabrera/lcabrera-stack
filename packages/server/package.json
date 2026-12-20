@@ -2,7 +2,7 @@
   "name": "@lcabrera/server",
   "version": "0.10.0",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, and secret/token/ticket helpers.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, and a login rate limiter.",
   "keywords": [
     "node",
     "postgres",
@@ -30,6 +30,7 @@
   "sideEffects": false,
   "exports": {
     "./crypto/hash-secret.util": "./src/crypto/hash-secret.util.ts",
+    "./crypto/is-login-secret-valid.util": "./src/crypto/is-login-secret-valid.util.ts",
     "./crypto/is-secret-hash-valid.util": "./src/crypto/is-secret-hash-valid.util.ts",
     "./db/db.types": "./src/db/db.types.ts",
     "./db/delete-rows.util": "./src/db/delete-rows.util.ts",
@@ -73,6 +74,7 @@
     "./errors/foreign-key-violation.error": "./src/errors/foreign-key-violation.error.ts",
     "./errors/grouping-refused.error": "./src/errors/grouping-refused.error.ts",
     "./errors/has-postgres-error-code.util": "./src/errors/has-postgres-error-code.util.ts",
+    "./errors/login-queue-full.error": "./src/errors/login-queue-full.error.ts",
     "./errors/map-db-error.util": "./src/errors/map-db-error.util.ts",
     "./errors/persistence.error": "./src/errors/persistence.error.ts",
     "./errors/query-canceled.error": "./src/errors/query-canceled.error.ts",
@@ -86,6 +88,9 @@
     "./filters/to-query-filters.util": "./src/filters/to-query-filters.util.ts",
     "./filters/to-select-query-filters.util": "./src/filters/to-select-query-filters.util.ts",
     "./filters/to-text-query-filters.util": "./src/filters/to-text-query-filters.util.ts",
+    "./rate-limit/create-rate-limiter.util": "./src/rate-limit/create-rate-limiter.util.ts",
+    "./rate-limit/get-client-address.util": "./src/rate-limit/get-client-address.util.ts",
+    "./rate-limit/rate-limit.types": "./src/rate-limit/rate-limit.types.ts",
     "./sort/resolve-query-sort.util": "./src/sort/resolve-query-sort.util.ts",
     "./sort/sort.types": "./src/sort/sort.types.ts",
     "./table-page/create-group-detail-reads.util": "./src/table-page/create-group-detail-reads.util.ts",
@@ -108,6 +113,10 @@
       "./crypto/hash-secret.util": {
         "types": "./dist/crypto/hash-secret.util.d.mts",
         "default": "./dist/crypto/hash-secret.util.mjs"
+      },
+      "./crypto/is-login-secret-valid.util": {
+        "types": "./dist/crypto/is-login-secret-valid.util.d.mts",
+        "default": "./dist/crypto/is-login-secret-valid.util.mjs"
       },
       "./crypto/is-secret-hash-valid.util": {
         "types": "./dist/crypto/is-secret-hash-valid.util.d.mts",
@@ -281,6 +290,10 @@
         "types": "./dist/errors/has-postgres-error-code.util.d.mts",
         "default": "./dist/errors/has-postgres-error-code.util.mjs"
       },
+      "./errors/login-queue-full.error": {
+        "types": "./dist/errors/login-queue-full.error.d.mts",
+        "default": "./dist/errors/login-queue-full.error.mjs"
+      },
       "./errors/map-db-error.util": {
         "types": "./dist/errors/map-db-error.util.d.mts",
         "default": "./dist/errors/map-db-error.util.mjs"
@@ -332,6 +345,18 @@
       "./filters/to-text-query-filters.util": {
         "types": "./dist/filters/to-text-query-filters.util.d.mts",
         "default": "./dist/filters/to-text-query-filters.util.mjs"
+      },
+      "./rate-limit/create-rate-limiter.util": {
+        "types": "./dist/rate-limit/create-rate-limiter.util.d.mts",
+        "default": "./dist/rate-limit/create-rate-limiter.util.mjs"
+      },
+      "./rate-limit/get-client-address.util": {
+        "types": "./dist/rate-limit/get-client-address.util.d.mts",
+        "default": "./dist/rate-limit/get-client-address.util.mjs"
+      },
+      "./rate-limit/rate-limit.types": {
+        "types": "./dist/rate-limit/rate-limit.types.d.mts",
+        "default": "./dist/rate-limit/rate-limit.types.mjs"
       },
       "./sort/resolve-query-sort.util": {
         "types": "./dist/sort/resolve-query-sort.util.d.mts",
