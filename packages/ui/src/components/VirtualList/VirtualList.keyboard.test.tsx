@@ -226,27 +226,27 @@ describe('VirtualList from the keyboard', () => {
     expect(listbox.scrollTop).toBe(500);
   });
 
-  it('keeps the active option over new data, and drops it once it is gone', () => {
+  it.each([
+    { active: 'Delta', data: ['Alpha', 'Beta', 'Delta'] },
+    { active: undefined, data: ['Alpha', 'Beta'] },
+    { active: undefined, data: ['Alpha'] },
+  ])('keeps the active place over new data that reaches it: %o', (args) => {
+    const { active, data } = args;
     const { view } = renderList({ hasSelectAll: false });
     press('End');
 
     view.rerender(
       <VirtualList
-        dataState={createDataState(['Alpha', 'Beta', 'Delta'])}
+        dataState={createDataState(data)}
         hasSelectAll={false}
         onChange={vi.fn()}
       />,
     );
-    expect(activeOption()?.textContent).toBe('Delta');
 
-    view.rerender(
-      <VirtualList
-        dataState={createDataState(['Alpha'])}
-        hasSelectAll={false}
-        onChange={vi.fn()}
-      />,
+    expect(getSearchBox().hasAttribute('aria-activedescendant')).toBe(
+      active !== undefined,
     );
-    expect(getSearchBox().getAttribute('aria-activedescendant')).toBeNull();
+    expect(activeOption()?.textContent).toBe(active);
   });
 
   it('names the filter buttons and tells which one is on', () => {
