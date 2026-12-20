@@ -25,6 +25,6 @@ off, when a request fails, with a hidden input, and after it was sent.
 
 ## Status / next
 
-- Current step: built, waiting for review
+- Current step: in review
 - Blockers: none
 - Next: merge, then delete this file
