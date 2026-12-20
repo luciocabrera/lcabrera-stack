@@ -2,7 +2,7 @@
 id: ui-form-select-a11y
 title: Make the form's select work with a keyboard and a screen reader
 owner: agent:claude
-status: active
+status: review
 branch: fix/1726-ui-form-select-accessibility
 area:
   - packages/ui/src/components/VirtualSelect/**
@@ -25,6 +25,7 @@ area:
   - apps/showcase/e2e/evals/confusion.spec.ts
   - apps/showcase/e2e/settings.ts
   - apps/showcase/e2e/select.spec.ts
+  - scripts/inventory-drift-baseline.json
 started: 2026-12-20
 updated: 2026-12-20
 plan: (none)
@@ -39,6 +40,6 @@ at its error and its description, and the dropdown no longer closes itself.
 
 ## Status / next
 
-- Current step: implementation
+- Current step: in review
 - Blockers: none
-- Next: the full gate
+- Next: merge
