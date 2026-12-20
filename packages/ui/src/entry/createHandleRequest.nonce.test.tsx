@@ -27,9 +27,7 @@ import type { LayoutProps } from '#ui/types/ui.types';
 
 import { AppDocument } from '#ui/components/AppDocument';
 import { getRootLoaderData } from '#ui/routing/shared/getRootLoaderData.util';
-import { cspNonceContext } from '#ui/utils/security';
-
-import { createHandleRequest } from './createHandleRequest.util';
+import { createHandleRequest, cspNonceContext } from '#ui/server';
 
 type RequestArgs = {
   readonly header?: string;
