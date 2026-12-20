@@ -31,9 +31,11 @@ Nothing the package renders depends on the resolved mode while the preference is
 are light on the server and in the first client render, and follow the device
 after that.
 
-The three built-in themes live in one module, `themes/builtIn.stylex.ts`. StyleX
-evaluates values at build time and only within one file, so this is what lets
-`systemTheme` be computed from the other two instead of copied.
+The three built-in themes live in one module, `themes/builtIn.stylex.ts`, and
+are computed from one table that holds the dark and the light value of each
+token. StyleX evaluates values at build time and only within one file, so the
+table has to sit beside the three `createTheme` calls. A token is written once,
+with both values next to each other.
 
 ## Consequences
 

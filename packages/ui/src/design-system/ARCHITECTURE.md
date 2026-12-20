@@ -322,7 +322,7 @@ different, shadow-based lift over an opaque `surfacePrimary` fill at
 
 ### `themes/` — Theme Overrides
 
-`builtIn.stylex.ts` holds the light and the dark value of every token in `colors.stylex.ts` and calls `stylex.createTheme` three times: `lightTheme`, `darkTheme`, and `systemTheme`, which is computed from the other two and picks the dark values under `prefers-color-scheme: dark`. All three share one module because StyleX evaluates theme values within a file only ([ADR-154](../../../../docs/decisions/ADR-154-the-system-theme-is-decided-in-css.md)).
+`builtIn.stylex.ts` holds one table with the dark and the light value of every token in `colors.stylex.ts` and calls `stylex.createTheme` three times on it: `lightTheme`, `darkTheme`, and `systemTheme`, which takes the light values and, under `prefers-color-scheme: dark`, the dark ones. All three share one module because StyleX evaluates theme values within a file only ([ADR-154](../../../../docs/decisions/ADR-154-the-system-theme-is-decided-in-css.md)).
 
 The themes share the same base anchors for semantic colors (`success`, `error`, `warning`, `info`) but invert neutral scales:
 
