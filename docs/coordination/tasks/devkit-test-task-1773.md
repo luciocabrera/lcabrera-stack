@@ -2,7 +2,7 @@
 id: devkit-test-task-1773
 title: devkit init infers a Vite+ test task the app defines in vite.config
 owner: agent:claude
-status: active
+status: review
 branch: fix/1773-devkit-test-task
 area:
   - packages/devkit/scripts/command-init.mjs
@@ -14,7 +14,7 @@ area:
 started: 2026-12-20
 updated: 2026-12-20
 plan: (none)
-pr: (none)
+pr: #1778
 issue: #1773
 ---
 
