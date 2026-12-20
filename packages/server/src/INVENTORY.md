@@ -400,6 +400,7 @@ private to this folder.
 | `rate-limit.types`  | `rate-limit/rate-limit.types.ts`         | `RateLimitStore`, the attempt it is asked about and the decision it answers with                                                |
 | `createMemoryStore` | `rate-limit/create-memory-store.util.ts` | The default `RateLimitStore`: decides without an `await`, keys held as digests                                                  |
 | `createRecencyMap`  | `rate-limit/create-recency-map.util.ts`  | A map with a maximum size that drops the key set longest ago, in constant time                                                  |
+| `LinkedList`        | `rate-limit/linked-list.util.ts`         | Values in the order they were added; add, read the oldest and remove any node in constant time                                  |
 | `toClientAddress`   | `rate-limit/to-client-address.util.ts`   | One header entry → an IPv4 address or an IPv6 /64 block; undefined if it is neither                                             |
 | `toKeyDigest`       | `rate-limit/to-key-digest.util.ts`       | SHA-256 of a key, so every key costs the same memory                                                                            |
 | `assertWholeNumber` | `rate-limit/assert-whole-number.util.ts` | Throws a `RangeError` naming the option that is not a whole number in range                                                     |

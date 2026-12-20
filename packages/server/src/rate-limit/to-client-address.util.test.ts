@@ -17,6 +17,10 @@ describe('toClientAddress', () => {
     },
     { address: '203.0.113.7', entry: '[::ffff:203.0.113.7]:443' },
     { address: '203.0.113.7', entry: '::ffff:203.0.113.7%eth0' },
+    { address: '203.0.113.7', entry: '64:ff9b::203.0.113.7' },
+    { address: '198.51.100.9', entry: '[64:FF9B::c633:6409]:443' },
+    { address: '64:ff9b:1:0::/64', entry: '64:ff9b:1::203.0.113.7' },
+    { address: '64:ff9b:0:0::/64', entry: '64:ff9b::1:203.0.113.7' },
     { address: '2001:db8:a:b::/64', entry: '2001:db8:a:b::1' },
     {
       address: '2001:db8:a:b::/64',

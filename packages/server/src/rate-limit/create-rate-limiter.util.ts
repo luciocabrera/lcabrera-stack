@@ -7,9 +7,9 @@ import { DEFAULT_MAX_KEYS, MAX_KEYS_CEILING } from './rate-limit.constants.ts';
 type CreateRateLimiterArgs = {
   /** Counted attempts one key may have within the window. */
   readonly limit: number;
-  /** Keys the memory store holds before it drops the oldest. Defaults to 100000; unused with `store`. */
+  /** Keys the memory store holds before it drops the oldest. From 1 to 1000000, default 100000; unused with `store`. */
   readonly maxKeys?: number;
-  /** Milliseconds on a clock that never runs backwards. Defaults to the process's monotonic clock. */
+  /** Finite milliseconds on a clock that never runs backwards. Defaults to the process's monotonic clock. */
   readonly now?: () => number;
   /** Where the counts are kept, one store per limiter. Defaults to this process's memory. */
   readonly store?: RateLimitStore;
@@ -56,10 +56,15 @@ export const createRateLimiter = ({
       );
     }
 
+    const calledAt = now();
+    if (!Number.isFinite(calledAt)) {
+      throw new TypeError('now must return a finite number of milliseconds.');
+    }
+
     const decision = await counts.countIfAllowed({
       key,
       limit,
-      now: now(),
+      now: calledAt,
       totalLimit,
       windowMs,
     });

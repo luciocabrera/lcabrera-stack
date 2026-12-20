@@ -483,6 +483,23 @@ describe('createRateLimiter', () => {
     await expect(countAllowed({ key: 'a', times: 3 })).resolves.toBe(2);
   });
 
+  it.each([NaN, Infinity, -Infinity])(
+    'rejects when the clock answers %s, and counts nothing',
+    async (reading) => {
+      const { clock, countAllowed, limitAttempt } = setUp();
+      const { now } = clock;
+      clock.now = reading;
+
+      await expect(limitAttempt({ key: 'a' })).rejects.toThrow(
+        new TypeError('now must return a finite number of milliseconds.'),
+      );
+
+      clock.now = now;
+
+      await expect(countAllowed({ key: 'a', times: 3 })).resolves.toBe(2);
+    },
+  );
+
   it.each([
     { name: 'limit', options: { limit: 0 } },
     { name: 'limit', options: { limit: 1.5 } },
@@ -490,14 +507,14 @@ describe('createRateLimiter', () => {
     { name: 'windowMs', options: { windowMs: NaN } },
     { name: 'totalLimit', options: { totalLimit: 0 } },
     { name: 'maxKeys', options: { maxKeys: 0 } },
-    { name: 'maxKeys', options: { maxKeys: 2 ** 24 + 1 } },
+    { name: 'maxKeys', options: { maxKeys: 1_000_001 } },
   ])('throws at creation for $options', ({ name, options }) => {
     expect(() => setUp(options)).toThrow(
       `${name} must be a whole number from 1 to`,
     );
   });
 
-  it('accepts the largest store a Map can hold', () => {
-    expect(() => setUp({ maxKeys: 2 ** 24 })).not.toThrow();
+  it('accepts a store of up to a million keys', () => {
+    expect(() => setUp({ maxKeys: 1_000_000 })).not.toThrow();
   });
 });
