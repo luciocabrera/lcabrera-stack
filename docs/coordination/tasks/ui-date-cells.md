@@ -8,6 +8,7 @@ area:
   - packages/ui/src/components/Table/TableBodyCell/utils/**
   - packages/ui/src/components/Table/TableGroupAggregate/TableGroupAggregate.test.tsx
   - packages/ui/src/components/Table/Table.timeZone.test.tsx
+  - packages/ui/README.md
   - .changeset/ui-date-cell-options.md
 started: 2026-12-20
 updated: 2026-12-20
