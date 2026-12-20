@@ -1,4 +1,4 @@
 import { useMetaStore } from '#ui/components/Form/contexts/FormContext/useMetaStore.hook';
 
 export const useGetFormCancelTo = () =>
-  useMetaStore<string>((state) => state.cancelTo);
+  useMetaStore<string | undefined>((state) => state.cancelTo);

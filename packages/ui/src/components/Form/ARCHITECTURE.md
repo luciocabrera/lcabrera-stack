@@ -5,7 +5,7 @@ applied to forms (`fields` instead of `columns`). Renders from a recursive
 `group`/`row`/`tab`/leaf field tree, submits through React Router's native
 `<Form>` (or `useFetcher().Form` as an opt-in), and supports `create`/`edit`/
 `view` modes with dirty-check-gated edit submission and a built-in
-Accept/Cancel footer (see ADR-005; Cancel's discard-changes confirmation is
+footer: Accept, and Cancel when `cancelTo` is set (see ADR-005; Cancel's discard-changes confirmation is
 documented under **Cancel & Discard-Changes Flow** below).
 
 ## File Structure
@@ -20,6 +20,8 @@ Form/
 ├── ARCHITECTURE.md
 ├── Form.component.tsx        → Root: thin shell — FormProvider (owns all init) + FormBody
 ├── Form.test.tsx             → Integration tests via react-router's createRoutesStub
+├── Form.requests.test.tsx    → What the README says about failed requests, JavaScript off, hidden inputs and results
+├── Form.withoutCancel.test.tsx → The footer with and without `cancelTo`
 ├── Form.types.ts             → FieldNode union, FormProps, FormMode
 ├── index.ts                  → Barrel: Form + public types
 │
@@ -131,7 +133,7 @@ skill:
 // the store so consumers subscribe via selectors instead of prop drilling.
 FormMetaState<TValues> = {
   cancelLabel: string;      // default resolved at init ('Cancel')
-  cancelTo: string;
+  cancelTo?: string;        // undefined → no Cancel button, no discard dialog
   fields: readonly FieldNode<TValues>[];
   formId: string;           // provider-owned useId — hidden-input marker + fetcher key
   leafFields: readonly LeafFieldDef<TValues>[];
@@ -186,14 +188,14 @@ is a pure composition shell. Labels and `submission` are init-only config.
 No store state is prop-drilled through the shells. Each delegate reads the
 selectors and dispatches the actions it needs itself:
 
-| Delegate                | Reads (selectors)                                                       | Dispatches (actions) |
-| ----------------------- | ----------------------------------------------------------------------- | -------------------- |
-| `Form`                  | — (pure composition)                                                    | —                    |
-| `FormBody`              | formId, submission                                                      | submitForm           |
-| `FormFields`            | fields                                                                  | —                    |
-| `FormBodyFooter`        | mode, cancelTo                                                          | —                    |
-| `FormBodyFooterActions` | mode, formId, submission, cancelLabel, submitLabel, leafFields, isDirty | —                    |
-| leaf fields             | fieldValue, fieldError, mode (via `useFormField`)                       | setFieldValue        |
+| Delegate                | Reads (selectors)                                                                 | Dispatches (actions) |
+| ----------------------- | --------------------------------------------------------------------------------- | -------------------- |
+| `Form`                  | — (pure composition)                                                              | —                    |
+| `FormBody`              | formId, submission                                                                | submitForm           |
+| `FormFields`            | fields                                                                            | —                    |
+| `FormBodyFooter`        | mode, cancelTo                                                                    | —                    |
+| `FormBodyFooterActions` | mode, formId, submission, cancelLabel, cancelTo, submitLabel, leafFields, isDirty | —                    |
+| leaf fields             | fieldValue, fieldError, mode (via `useFormField`)                                 | setFieldValue        |
 
 `FormBodyFooterActions` derives `isSubmitting` itself: the fetcher is keyed by
 `formId` (`useFetcher({ key: formId })` in both `FormBody` and the action row
@@ -306,9 +308,9 @@ it changes identity.
 
 ## Cancel & Discard-Changes Flow
 
-The footer's Cancel button is always rendered (whenever the footer itself
-renders — `create`/`edit`, never `view`) and its behavior is entirely
-built into `FormBody`, not left to each consumer to wire up:
+The footer renders in `create`/`edit`, never `view`. Its Cancel button and the
+discard dialog exist only when `cancelTo` is set. What Cancel does is built into
+`FormFooter`, not left to each consumer to wire up:
 
 ```mermaid
 graph TD
@@ -322,7 +324,7 @@ graph TD
   F -->|"no"| H["navigate(cancelTo) — e.g. a bookmarked/pasted URL with no in-app history"]
 ```
 
-- **`cancelTo`** (required prop) is the fallback route — conventionally the
+- **`cancelTo`** is the fallback route — conventionally the
   entity's list route, but a consumer scoped to one parent entity can point
   narrower, at that parent's detail page rather than the top-level list.
 - **`useBackNavigate`** (`packages/ui/src/hooks/`) owns the "was there a

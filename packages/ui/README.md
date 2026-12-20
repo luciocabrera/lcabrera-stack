@@ -367,6 +367,103 @@ setting — page sizes, the fallback order, the grouped-row ceiling — has a
 default, and passing `fetchPage` and `tableName` instead of `source` still
 works for a page that does not come from one table.
 
+### A form that posts to its route
+
+`Form` renders a list of fields and posts them to the route's `action`. Leave out
+`cancelTo` and it has a submit button only. With `cancelTo` there is also a Cancel
+button, which asks before it discards changes; `cancelLabel` sets its text.
+
+```tsx
+// app/routes/contact/Contact.component.tsx
+import type { FieldNode } from '@lcabrera/ui';
+
+import { Form } from '@lcabrera/ui';
+import { useActionData } from 'react-router';
+
+const FIELDS: readonly FieldNode<ContactValues>[] = [
+  { accessor: 'email', label: 'Email', type: 'email' },
+  { accessor: 'message', label: 'Message', type: 'textarea' },
+];
+
+export const Contact = () => {
+  const result = useActionData<ContactResult>();
+
+  if (result?.isSent) return <p>Thank you. We will write back.</p>;
+
+  return (
+    <>
+      {result?.hasFailed && <p role='alert'>Not sent. Please try again.</p>}
+      <Form<ContactValues>
+        fields={FIELDS}
+        initialValues={result?.values}
+        mode='create'
+        serverErrors={result?.errors}
+        submitLabel='Send'
+      >
+        <input name='topic' type='hidden' value='sales' />
+      </Form>
+    </>
+  );
+};
+```
+
+**A hidden input** passed as `children` is inside the form, after the buttons, and
+is submitted with the fields.
+
+**A message after sending** is yours to render, as above: show it in place of the
+form when the action's result says it was sent.
+
+**`submission='fetcher'`** posts without a navigation. `useActionData` then stays
+empty, so the page cannot show the returned errors or a message. Use it when the
+action redirects or the page needs no answer. Otherwise keep the default,
+`'navigation'`.
+
+**When a request fails**, both modes do the same with the typed text:
+
+| What happened                       | What the reader sees                                                |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| The action returns an error         | The form, with the typed text. It can be sent again                 |
+| The action throws                   | The nearest `ErrorBoundary`, in place of the form. The text is gone |
+| The browser cannot reach the server | The nearest `ErrorBoundary`, in place of the form. The text is gone |
+
+So return an error instead of throwing it: `return data({ errors }, { status: 400 })`.
+An unreachable server never gets to your action. Catch that in a `clientAction`:
+
+```ts
+// app/routes/contact/contact.clientAction.ts
+import type { ClientActionFunctionArgs } from 'react-router';
+
+import { data } from 'react-router';
+
+export const clientAction = async ({
+  serverAction,
+}: ClientActionFunctionArgs) => {
+  try {
+    return await serverAction<ContactResult>();
+  } catch (error) {
+    if (error instanceof Response) throw error;
+
+    return data({ hasFailed: true }, { status: 503 });
+  }
+};
+```
+
+Both details matter. A redirect from the action arrives as a thrown `Response`, so
+throw it again. Without the error status React Router reloads the route's data
+next, and that request fails too and replaces the form.
+
+**With JavaScript off** the browser posts the form itself, in both submission
+modes, and the page comes back with the action's result in `useActionData`:
+
+- Returned `serverErrors` show at their fields. The typed text comes back only if
+  the action returns it and you pass it as `initialValues`, as above. With
+  JavaScript on the form keeps the text itself and ignores later `initialValues`.
+- `clientValidation` does not run, so check every field in the action.
+- A `clientAction` does not run either. If the action throws, the reader gets the
+  `ErrorBoundary`.
+- A form in `edit` mode cannot be sent. Its submit button is disabled until a value
+  changes, and that needs JavaScript.
+
 ### The app shell
 
 `RootComponent` renders the navigation and the routed outlet, and takes the

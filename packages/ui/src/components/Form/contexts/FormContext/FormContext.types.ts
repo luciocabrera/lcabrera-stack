@@ -28,7 +28,7 @@ export type FormMetaState<
   TValues extends Record<string, unknown> = Record<string, unknown>,
 > = {
   readonly cancelLabel: string;
-  readonly cancelTo: string;
+  readonly cancelTo?: string;
   readonly fields: readonly FieldNode<TValues>[];
   readonly formId: string;
   readonly leafFields: readonly LeafFieldDef<TValues>[];

@@ -1,5 +1,8 @@
 import { ConfirmDialog } from '#ui/components/ConfirmDialog';
-import { useGetFormMode } from '#ui/components/Form/contexts/FormContext/selectors';
+import {
+  useGetFormCancelTo,
+  useGetFormMode,
+} from '#ui/components/Form/contexts/FormContext/selectors';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FormFooterProps } from './FormFooter.types';
@@ -10,6 +13,7 @@ import { useFormDiscardConfirm } from './hooks';
 export const FormFooter = ({ children }: FormFooterProps) => {
   const translations = useTranslations();
   const mode = useGetFormMode();
+  const isCancelable = useGetFormCancelTo() !== undefined;
   const {
     handleAcceptConfirm,
     handleCancelClick,
@@ -26,15 +30,17 @@ export const FormFooter = ({ children }: FormFooterProps) => {
       <FormFooterActions onCancelClick={handleCancelClick}>
         {children}
       </FormFooterActions>
-      <ConfirmDialog
-        cancelLabel={translations.form.discardCancel}
-        confirmLabel={translations.form.discardConfirm}
-        description={translations.form.discardDescription}
-        isOpen={isConfirmDiscardOpen}
-        onCancel={handleCancelConfirm}
-        onConfirm={handleAcceptConfirm}
-        title={translations.form.discardTitle}
-      />
+      {isCancelable && (
+        <ConfirmDialog
+          cancelLabel={translations.form.discardCancel}
+          confirmLabel={translations.form.discardConfirm}
+          description={translations.form.discardDescription}
+          isOpen={isConfirmDiscardOpen}
+          onCancel={handleCancelConfirm}
+          onConfirm={handleAcceptConfirm}
+          title={translations.form.discardTitle}
+        />
+      )}
     </>
   );
 };
