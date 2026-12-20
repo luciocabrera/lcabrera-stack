@@ -34,10 +34,6 @@ export const FormFooterActions = ({
   const navigation = useNavigation();
   const fetcher = useFetcher({ key: formId });
 
-  if (mode === 'view') {
-    return;
-  }
-
   const isSubmitting =
     submission === 'fetcher'
       ? fetcher.state !== 'idle'
