@@ -130,7 +130,7 @@ describe('renderCellContent', () => {
 
     expect(content).toBe('0');
     expect(formatNumberMock).toHaveBeenCalledWith({
-      locale: undefined,
+      locale: 'en-US',
       maximumFractionDigits: undefined,
       minimumFractionDigits: undefined,
       value: 0,
@@ -180,12 +180,32 @@ describe('renderCellContent', () => {
     expect(formatted).toBe('1,234.5');
     expect(fallback).toBe('');
     expect(formatNumberMock).toHaveBeenCalledWith({
-      locale: undefined,
+      locale: 'en-US',
       maximumFractionDigits: 2,
       minimumFractionDigits: 1,
       value: 1234.5,
     });
   });
+
+  it.each([
+    { dataType: 'currency', formatMock: formatCurrencyMock },
+    { dataType: 'date', formatMock: formatDateMock },
+    { dataType: 'number', formatMock: formatNumberMock },
+  ] as const)(
+    "writes a $dataType in the table's locale when the column names an unusable one",
+    ({ dataType, formatMock }) => {
+      renderCellContent({
+        dataType,
+        format: { [dataType]: { locale: 'not a locale' } },
+        locale: 'de',
+        value: '1234.5',
+      });
+
+      expect(formatMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ locale: 'de' }),
+      );
+    },
+  );
 
   it('returns only raw strings for fallback data type handling', () => {
     expect(

@@ -10,6 +10,7 @@ export const RootComponent = ({
   getNavigationItems,
   isAuthEnabled = false,
   isThemeFixed,
+  locale,
   logoutRoute,
   themeOverrides,
   translations,
@@ -23,6 +24,7 @@ export const RootComponent = ({
       appId={appId}
       defaultTheme={defaultTheme}
       isThemeFixed={isThemeFixed}
+      locale={locale}
       themeOverrides={themeOverrides}
       translations={translations}
     >

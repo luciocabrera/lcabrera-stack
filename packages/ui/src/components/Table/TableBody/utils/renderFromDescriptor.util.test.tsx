@@ -52,6 +52,7 @@ const defaultDescriptor = (value: unknown): TableBodyCellDescriptor<Row> =>
     format: undefined,
     kind: 'default',
     label: 'Name',
+    locale: 'es',
     value,
   }) as const;
 

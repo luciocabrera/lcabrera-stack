@@ -11,6 +11,7 @@ type RenderTableCellCallArgs<TData> = {
   readonly cellCall: TableCellCallBinding | undefined;
   readonly col: TableColumn<TData>;
   readonly isLoadingState: boolean;
+  readonly locale: string;
   readonly row: TData;
   readonly value: unknown;
 };
@@ -19,6 +20,7 @@ export const renderTableCellCall = <TData>({
   cellCall,
   col,
   isLoadingState,
+  locale,
   row,
   value,
 }: RenderTableCellCallArgs<TData>) => {
@@ -31,11 +33,13 @@ export const renderTableCellCall = <TData>({
     dataType: col.dataType ?? detectDataType(value),
     format: col.format,
     label: col.label,
+    locale,
     value,
   });
 
   const content = outcome.renderer.render({
     formatted,
+    locale,
     params: outcome.params,
     row,
     tone,

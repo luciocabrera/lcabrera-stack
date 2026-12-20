@@ -413,6 +413,20 @@ layers to its parent's, so a tone resolves nearest-first: `Table`'s
 the built-in tones, then `neutral`. The decision and its costs are
 [ADR-132](../../../../../docs/decisions/ADR-132-a-cells-look-is-a-call-validated-against-a-registered-renderer.md).
 
+## Locale
+
+`useGetTableLocale` answers the table's locale: `metaState.locale`, else the app's
+from `useLocale`. `TableBodyRows` reads it once per render and passes it down to each
+cell's descriptor, where a column's own `format` locale still wins. A renderer gets it
+as `locale` in its arguments. Group aggregates, deltas, shares and the Details tab read
+the same hook, and `useTableDataState` hands it to `deriveLocalRows`, so a text
+column is ordered in the language it is shown in.
+
+`expandAxisAggregateColumns` runs outside React and has no locale. It leaves the date of
+a date axis on the column as `axisDate`, and `withLocalizedLabel` writes the header
+when the column is read
+([ADR-156](../../../../../docs/decisions/ADR-156-one-locale-for-the-app-taken-from-its-language.md)).
+
 ## Grouped rows
 
 ### Grouping requires a SQL-backed paginated endpoint

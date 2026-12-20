@@ -17,20 +17,33 @@ const rows: readonly Row[] = [
 
 const NO_FILTERS = {} as ColumnFiltersState<Row>;
 
+const toRows = (names: readonly string[]): readonly Row[] =>
+  names.map((name) => ({ name, score: 0 }));
+
 const namesOf = (derived: readonly Row[]) => derived.map((row) => row.name);
 
 describe('deriveLocalRows', () => {
   it('keeps the given order when nothing is sorted or filtered', () => {
     expect(
       namesOf(
-        deriveLocalRows({ columnFilters: NO_FILTERS, rows, sorting: [] }),
+        deriveLocalRows({
+          columnFilters: NO_FILTERS,
+          locale: 'en-US',
+          rows,
+          sorting: [],
+        }),
       ),
     ).toStrictEqual(['Gamma', 'Alpha', 'Beta']);
   });
 
   it('returns a new array every time, never the rows it was given', () => {
     expect(
-      deriveLocalRows({ columnFilters: NO_FILTERS, rows, sorting: [] }),
+      deriveLocalRows({
+        columnFilters: NO_FILTERS,
+        locale: 'en-US',
+        rows,
+        sorting: [],
+      }),
     ).not.toBe(rows);
   });
 
@@ -40,7 +53,14 @@ describe('deriveLocalRows', () => {
     ];
 
     expect(
-      namesOf(deriveLocalRows({ columnFilters: NO_FILTERS, rows, sorting })),
+      namesOf(
+        deriveLocalRows({
+          columnFilters: NO_FILTERS,
+          locale: 'en-US',
+          rows,
+          sorting,
+        }),
+      ),
     ).toStrictEqual(['Gamma', 'Beta', 'Alpha']);
   });
 
@@ -53,18 +73,48 @@ describe('deriveLocalRows', () => {
     ];
 
     expect(
-      namesOf(deriveLocalRows({ columnFilters, rows, sorting })),
+      namesOf(
+        deriveLocalRows({ columnFilters, locale: 'en-US', rows, sorting }),
+      ),
     ).toStrictEqual(['Beta', 'Gamma']);
   });
 
   it('leaves the rows it was given untouched', () => {
     deriveLocalRows({
       columnFilters: NO_FILTERS,
+      locale: 'en-US',
       rows,
       sorting: [{ columnKey: 'name', direction: 'asc' }],
     });
 
     expect(namesOf(rows)).toStrictEqual(['Gamma', 'Alpha', 'Beta']);
+  });
+
+  it.each([
+    {
+      expected: ['Apelsin', 'Zebra', 'Ål', 'Ärlig', 'Öster'],
+      locale: 'sv',
+      names: ['Öster', 'Zebra', 'Apelsin', 'Ärlig', 'Ål'],
+    },
+    {
+      expected: ['Ål', 'Apelsin', 'Ärlig', 'Öster', 'Zebra'],
+      locale: 'de',
+      names: ['Öster', 'Zebra', 'Apelsin', 'Ärlig', 'Ål'],
+    },
+    {
+      expected: ['order 9', 'order 10'],
+      locale: 'es',
+      names: ['order 10', 'order 9'],
+    },
+  ])('sorts text as $expected in $locale', ({ expected, locale, names }) => {
+    const sorted = deriveLocalRows({
+      columnFilters: NO_FILTERS,
+      locale,
+      rows: toRows(names),
+      sorting: [{ columnKey: 'name', direction: 'asc' }],
+    });
+
+    expect(namesOf(sorted)).toStrictEqual(expected);
   });
 
   describe('orders blank and missing cells as Postgres does', () => {
@@ -79,6 +129,7 @@ describe('deriveLocalRows', () => {
     const order = (direction: 'asc' | 'desc') =>
       deriveLocalRows({
         columnFilters: {},
+        locale: 'en-US',
         rows: cells,
         sorting: [{ columnKey: 'value', direction }],
       }).map((row) => row.value);

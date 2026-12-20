@@ -10,7 +10,10 @@ import {
   useGetPinnedColumnPartition,
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { useGetTableGroupingKeys } from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
-import { useGetTableIsStriped } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import {
+  useGetTableIsStriped,
+  useGetTableLocale,
+} from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useTableGroupTree } from '#ui/components/Table/hooks';
 import { createRenderTableBodyCell } from '#ui/components/Table/TableBody/utils/createRenderTableBodyCell.util';
@@ -42,6 +45,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const appliedGroupingKeys = useGetTableGroupingKeys();
   const { renderers, tone } = useTableCellRendering();
   const isStriped = useGetTableIsStriped();
+  const locale = useGetTableLocale();
   const { layout } = use(TablePresentationContext);
   const cellCalls = resolveTableCellCalls({
     columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols],
@@ -63,6 +67,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
     groupingKeys,
     isLoadingState,
     layout,
+    locale,
     pinnedOffsets,
     tone,
   });

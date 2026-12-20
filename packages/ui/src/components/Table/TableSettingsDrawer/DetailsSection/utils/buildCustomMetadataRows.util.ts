@@ -8,11 +8,13 @@ import { formatMetadataValue } from './formatMetadataValue.util';
 
 type BuildCustomMetadataRowsArgs = {
   readonly additionalMetadata: Record<string, unknown> | undefined;
+  readonly locale: string;
   readonly translations: Translations['common'];
 };
 
 export const buildCustomMetadataRows = ({
   additionalMetadata,
+  locale,
   translations,
 }: BuildCustomMetadataRowsArgs): readonly DetailsRow[] => {
   return Object.entries(additionalMetadata ?? {})
@@ -21,6 +23,7 @@ export const buildCustomMetadataRows = ({
       key: `metadata-${key}`,
       label: formatMetadataLabel(key),
       value: formatMetadataValue({
+        locale,
         translations,
         value: value as TableMetadataValue,
       }),

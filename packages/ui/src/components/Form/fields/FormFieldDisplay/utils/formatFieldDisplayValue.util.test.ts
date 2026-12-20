@@ -19,6 +19,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: true,
       }),
@@ -26,6 +27,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: false,
       }),
@@ -33,6 +35,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: undefined,
       }),
@@ -49,6 +52,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: 1234.5,
       }),
@@ -56,6 +60,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: '42',
       }),
@@ -72,6 +77,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: 1234.5,
       }),
@@ -88,6 +94,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: '2026-07-19',
       }),
@@ -108,6 +115,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field: selectField,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: 'ups',
       }),
@@ -124,6 +132,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: 'Ada',
       }),
@@ -131,6 +140,7 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: '',
       }),
@@ -138,9 +148,29 @@ describe('formatFieldDisplayValue', () => {
     expect(
       formatFieldDisplayValue({
         field,
+        locale: 'en-US',
         translations: DEFAULT_TRANSLATIONS.common,
         value: undefined,
       }),
     ).toBe('');
   });
+
+  it.each([
+    { expected: '1.234.567,5', type: 'number', value: 1_234_567.5 },
+    { expected: '1.234.567,50\u{A0}US$', type: 'currency', value: 1_234_567.5 },
+    { expected: '19 jul 2026', type: 'date', value: '2026-07-19T12:00:00' },
+    { expected: '19 jul 2026', type: 'datetime', value: '2026-07-19T12:00:00' },
+  ] as const)(
+    'writes a $type in the locale it is given',
+    ({ expected, type, value }) => {
+      expect(
+        formatFieldDisplayValue<Values>({
+          field: { accessor: 'field', label: 'Field', type },
+          locale: 'es',
+          translations: DEFAULT_TRANSLATIONS.common,
+          value,
+        }),
+      ).toBe(expected);
+    },
+  );
 });

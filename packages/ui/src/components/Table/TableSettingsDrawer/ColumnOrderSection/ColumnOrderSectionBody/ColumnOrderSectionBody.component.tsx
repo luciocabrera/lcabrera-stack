@@ -2,6 +2,7 @@ import type { DraggableItem } from '#ui/components/DraggableList';
 
 import { DraggableList } from '#ui/components/DraggableList';
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
+import { useGetTableLocale } from '#ui/components/Table/contexts/TableConfig/meta/selectors/useGetTableLocale.hook';
 import {
   useGetColumnOrder,
   useGetColumnPinning,
@@ -27,6 +28,7 @@ export const ColumnOrderSectionBody = ({
   isBusy = false,
 }: ColumnOrderSectionBodyProps) => {
   const translations = useTranslations();
+  const locale = useGetTableLocale();
   const columns = useGetColumns();
   const columnsOrder = useGetColumnOrder();
   const columnPinning = useGetColumnPinning();
@@ -39,7 +41,7 @@ export const ColumnOrderSectionBody = ({
     groupingKeys,
   });
   const settingsColumns = filterSettingsColumns(columns).map((column) =>
-    withLocalizedLabel({ column, translations }),
+    withLocalizedLabel({ column, locale, translations }),
   );
   const allOrderedColumns = hoistRenderedColumns({
     columns: buildAllOrderedColumns({ columns: settingsColumns, columnsOrder }),

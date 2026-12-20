@@ -1,12 +1,18 @@
 import type { TranslationOverrides } from '@lcabrera/ui';
 
+import { formatNumber } from '@lcabrera/utils/formatters/format-number.util';
+
 type ToCountArgs = {
   readonly count: number;
   readonly limit?: number;
 };
 
+const write = (value: number) => formatNumber({ locale: 'es', value });
+
 const toCount = ({ count, limit }: ToCountArgs) =>
-  limit === undefined ? `(${count})` : `(${count}/${limit})`;
+  limit === undefined
+    ? `(${write(count)})`
+    : `(${write(count)}/${write(limit)})`;
 
 const toSide = (side: 'left' | 'right') =>
   side === 'left' ? 'la izquierda' : 'la derecha';
@@ -416,11 +422,11 @@ export const translationsEs: TranslationOverrides = {
     listLabel: 'Opciones',
     loaded: ({ count, total }) =>
       total === undefined
-        ? `Cargadas: ${count}`
-        : `Cargadas: ${count} / ${total}`,
+        ? `Cargadas: ${write(count)}`
+        : `Cargadas: ${write(count)} / ${write(total)}`,
     loading: 'Cargando...',
     loadingMore: 'Cargando más...',
-    overflow: (count) => `+${count} más`,
+    overflow: (count) => `+${write(count)} más`,
     placeholder: 'Seleccione...',
     searchPlaceholder: 'Buscar opciones...',
     selectAll: 'Seleccionar todo',

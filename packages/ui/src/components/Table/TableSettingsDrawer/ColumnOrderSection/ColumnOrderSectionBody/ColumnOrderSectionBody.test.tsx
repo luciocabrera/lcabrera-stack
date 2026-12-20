@@ -84,6 +84,11 @@ vi.mock(
 );
 
 vi.mock(
+  '#ui/components/Table/contexts/TableConfig/meta/selectors/useGetTableLocale.hook',
+  () => ({ useGetTableLocale: () => 'en-US' }),
+);
+
+vi.mock(
   '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/selectors',
   () => ({
     useGetColumnOrder: () => ['name', 'id'],

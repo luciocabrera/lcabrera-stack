@@ -111,4 +111,28 @@ describe('expandAxisAggregateColumns', () => {
       { headerGroupLabel: 'Quantity', label: 'Sum · Shipped' },
     ]);
   });
+
+  it('keeps the date of the axis beside its label, and only a date', () => {
+    const soldOn = new Date('2026-03-15T12:00:00');
+    const { columns: derived } = expandAxisAggregateColumns<Row>({
+      aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
+      columnOrder: ['customer_type', 'total_amount'] as never,
+      columnPinning: { left: [], right: [] },
+      columns,
+      columnVisibility: new Set(),
+      emitted: [soldOn, 'Pending'].map((value, index) => ({
+        alias: `sum_total_amount_c${String(index)}`,
+        axis: { value },
+        columnKey: 'total_amount',
+        fn: 'sum',
+      })),
+      groupingKeys: ['customer_type'],
+    });
+
+    expect(derived[1]).toMatchObject({
+      axisDate: soldOn,
+      label: 'Mar 15, 2026',
+    });
+    expect(derived[2]).not.toHaveProperty('axisDate');
+  });
 });

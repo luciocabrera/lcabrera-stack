@@ -15,6 +15,7 @@ const translations = resolveTranslations({
 const toActionsLabel = (label: string) =>
   withLocalizedLabel({
     column: { key: ACTIONS_COLUMN_KEY, label },
+    locale: 'es',
     translations,
   }).label;
 
@@ -27,6 +28,7 @@ describe('withLocalizedLabel', () => {
           label: 'Sum',
           measure: { fn: 'sum' as const },
         },
+        locale: 'es',
         translations,
       }).label,
     ).toBe('Suma');
@@ -40,9 +42,28 @@ describe('withLocalizedLabel', () => {
           label: 'Sum · 2026',
           measure: { axisHeader: '2026', fn: 'sum' as const },
         },
+        locale: 'es',
         translations,
       }).label,
     ).toBe('Suma · 2026');
+  });
+
+  it.each([
+    { expected: 'Suma · 15 mar 2026', measure: { fn: 'sum' as const } },
+    { expected: '15 mar 2026', measure: undefined },
+  ])('writes the axis date as $expected', ({ expected, measure }) => {
+    expect(
+      withLocalizedLabel({
+        column: {
+          axisDate: new Date('2026-03-15T12:00:00'),
+          key: 'total:sum:2026',
+          label: 'Mar 15, 2026',
+          measure,
+        },
+        locale: 'es',
+        translations,
+      }).label,
+    ).toBe(expected);
   });
 
   it('names the built-in actions column, not one the app labelled', () => {
@@ -53,9 +74,11 @@ describe('withLocalizedLabel', () => {
   it('leaves every other column alone', () => {
     const column = { key: 'name', label: 'Nombre' };
 
-    expect(withLocalizedLabel({ column, translations })).toBe(column);
+    expect(withLocalizedLabel({ column, locale: 'es', translations })).toBe(
+      column,
+    );
     expect(
-      withLocalizedLabel({ column: undefined, translations }),
+      withLocalizedLabel({ column: undefined, locale: 'es', translations }),
     ).toBeUndefined();
   });
 });

@@ -1,11 +1,16 @@
 import { formatDate } from '@lcabrera/utils/formatters/format-date.util';
 
-export const toAxisHeaderLabel = (value: unknown) => {
+type ToAxisHeaderLabelArgs = {
+  readonly locale?: string;
+  readonly value: unknown;
+};
+
+export const toAxisHeaderLabel = ({ locale, value }: ToAxisHeaderLabelArgs) => {
   if (typeof value === 'string') return value;
 
   if (typeof value === 'number' || typeof value === 'boolean') {
     return String(value);
   }
 
-  return value instanceof Date ? formatDate({ value }) : '';
+  return formatDate({ locale, value });
 };

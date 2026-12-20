@@ -32,6 +32,7 @@ const BASE = {
   cellCall,
   col: COLUMN,
   isLoadingState: false,
+  locale: 'es',
   row: { amount: 2 },
   value: 2,
 };

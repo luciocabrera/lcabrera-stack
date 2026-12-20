@@ -21,6 +21,8 @@ export type AppProvidersProps = {
   readonly defaultTheme?: ThemePreference;
   /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */
   readonly isThemeFixed?: boolean;
+  /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */
+  readonly locale?: string;
   readonly themeOverrides?: ThemeOverrides;
   /** The texts for the reader's language. Anything left out stays in English. */
   readonly translations?: TranslationOverrides;

@@ -24,8 +24,9 @@ export const TABLE_CELL_DELTA_RENDERER: TableCellRenderer<TableCellDeltaParams> 
   {
     kind: 'delta',
     params: createTableCellParamsSchema(parseTableCellDeltaParams),
-    render: ({ formatted, params, tone, value }) => {
+    render: ({ formatted, locale, params, tone, value }) => {
       const delta = resolveTableCellDelta({
+        locale,
         precision: params.precision,
         value,
       });

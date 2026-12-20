@@ -1,11 +1,16 @@
 import { toComparableCellValue } from './toComparableCellValue.util';
 
 type CompareCellValuesArgs = {
+  readonly compareText: Intl.Collator['compare'];
   readonly left: unknown;
   readonly right: unknown;
 };
 
-export const compareCellValues = ({ left, right }: CompareCellValuesArgs) => {
+export const compareCellValues = ({
+  compareText,
+  left,
+  right,
+}: CompareCellValuesArgs) => {
   const isLeftMissing = (left ?? undefined) === undefined;
   const isRightMissing = (right ?? undefined) === undefined;
 
@@ -17,7 +22,7 @@ export const compareCellValues = ({ left, right }: CompareCellValuesArgs) => {
   const b = toComparableCellValue(right);
 
   if (typeof a === 'string' || typeof b === 'string') {
-    return String(a).localeCompare(String(b), undefined, { numeric: true });
+    return compareText(String(a), String(b));
   }
 
   if (Number.isNaN(a) || Number.isNaN(b)) {

@@ -870,9 +870,7 @@ Within one operator list (`textOperators`, `numberOperators`, `dateOperators`,
 each together with `emptyOperators`), give every operator a different text.
 
 Column labels, titles and field labels are yours already, as are the messages
-your server sends. Dates and numbers do not follow `translations`: a column
-sets its own in `format`, such as `format: { date: { locale: 'es' } }`, and is
-`en-US` otherwise. The page title in the Settings route's `meta` is English
+your server sends. The page title in the Settings route's `meta` is English
 too, so export your own `meta` there.
 
 React Router renders the root `ErrorBoundary` in place of your root component, so
@@ -891,6 +889,54 @@ The root loader may be what failed, so read `language` there with a fallback.
 To set translations for part of a tree, or without `AppProviders`, wrap it in
 `TranslationsProvider`. A provider inside another adds to it: a text it leaves out keeps the
 outer provider's.
+
+### Dates, numbers and sorting in your language
+
+Dates, numbers and currency symbols follow the `language` your root loader returns,
+in tables, forms and charts. So does the order of text that a table sorts in the
+browser: Swedish puts å, ä and ö after z, German puts ä with a. You set nothing
+for this.
+
+Pass `locale`, a BCP 47 tag, when the language alone does not say enough:
+
+```tsx
+<RootComponent getNavigationItems={getNavigationItems} locale='en-GB' />
+```
+
+`AppProviders` takes it too. `TranslationsProvider` takes it for part of a tree, or
+for an app without `AppProviders`. The first of these that is set wins:
+
+1. `locale` in a column's format, such as `format: { date: { locale: 'es' } }`
+2. `locale` in the table's `metaState`
+3. the `locale` prop
+4. the language from the root loader
+5. `en-US`
+
+A tag that is malformed, or that the runtime has no data for, is skipped. Language
+`en` without a `locale` counts as not set, so a chart then writes ISO dates and plain
+numbers. With any other language, or with a `locale`, a chart writes both in that
+locale.
+
+`useLocale` gives the locale in use, for text you format yourself:
+
+```tsx
+import { useLocale } from '@lcabrera/ui';
+import { formatCurrency } from '@lcabrera/utils/formatters/format-currency.util';
+
+const locale = useLocale();
+const price = formatCurrency({ currency: 'EUR', locale, value: 1234.5 });
+```
+
+Use it rather than `toLocaleString()` without a locale, which can write one text on
+the server and another in the browser. The functions in `translations` receive plain
+numbers, so format a count there with the locale of that file.
+
+Three things do not follow the locale:
+
+- The time zone. A date cell is written in the zone of the runtime, so a server and a
+  browser in different zones can show different days.
+- The browser's own date and number inputs, which follow the browser.
+- Text your server already formatted.
 
 ### A button as wide as its content
 
