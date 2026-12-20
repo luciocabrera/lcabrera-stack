@@ -2,7 +2,7 @@
 id: ui-date-cells
 title: Use a column's time zone and time style in date cells
 owner: agent:claude
-status: active
+status: review
 branch: fix/1746-ui-date-cell-options
 area:
   - packages/ui/src/components/Table/TableBodyCell/utils/**
@@ -24,6 +24,6 @@ A date cell follows every option its column's `format.date` names, including
 
 ## Status / next
 
-- Current step: building
+- Current step: built, ready for review
 - Blockers: none
 - Next: review
