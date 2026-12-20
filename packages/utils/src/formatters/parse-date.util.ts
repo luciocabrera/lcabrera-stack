@@ -1,8 +1,10 @@
 export const parseDate = (value: unknown) => {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? undefined : value;
+  }
+
   if (typeof value !== 'string' && typeof value !== 'number') {
-    return value instanceof Date && !Number.isNaN(value.getTime())
-      ? value
-      : undefined;
+    return;
   }
 
   const date = new Date(value);
