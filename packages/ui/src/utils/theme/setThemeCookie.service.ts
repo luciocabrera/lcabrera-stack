@@ -1,4 +1,4 @@
-import type { ThemeMode } from '#ui/types/theme.types';
+import type { ThemePreference } from '#ui/types/theme.types';
 
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { buildPersistCookieEntry } from '#ui/routing/actions/buildPersistCookieEntry.util';
@@ -8,10 +8,13 @@ import { THEME_COOKIE_NAME } from './theme.constants';
 
 type SetThemeCookieArgs = {
   readonly appId?: string;
-  readonly theme: ThemeMode;
+  readonly preference: ThemePreference;
 };
 
-const persistThemeCookieServerSide = ({ appId, theme }: SetThemeCookieArgs) => {
+const persistThemeCookieServerSide = ({
+  appId,
+  preference,
+}: SetThemeCookieArgs) => {
   if (
     globalThis.fetch === undefined ||
     globalThis.FormData === undefined ||
@@ -24,7 +27,7 @@ const persistThemeCookieServerSide = ({ appId, theme }: SetThemeCookieArgs) => {
   const entries = [
     buildPersistCookieEntry({
       key: getAppScopedCookieKey({ appId, key: THEME_COOKIE_NAME }),
-      value: theme,
+      value: preference === 'system' ? '' : preference,
     }),
   ];
 
@@ -38,6 +41,6 @@ const persistThemeCookieServerSide = ({ appId, theme }: SetThemeCookieArgs) => {
   });
 };
 
-export const setThemeCookie = ({ appId, theme }: SetThemeCookieArgs) => {
-  persistThemeCookieServerSide({ appId, theme });
+export const setThemeCookie = ({ appId, preference }: SetThemeCookieArgs) => {
+  persistThemeCookieServerSide({ appId, preference });
 };

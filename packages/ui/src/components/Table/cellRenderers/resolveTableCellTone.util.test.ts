@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableCellPalette } from '#ui/components/Table/Table.types';
+import type { ThemePreference } from '#ui/types/theme.types';
 
 import {
   TABLE_CELL_BUILT_IN_TONES,
@@ -10,9 +11,9 @@ import { matchesCssColorSyntax } from './matchesCssColorSyntax.util';
 import { resolveTableCellTone } from './resolveTableCellTone.util';
 
 type ResolveArgs = {
-  readonly isDarkMode?: boolean;
   readonly name: string;
   readonly palettes: readonly (TableCellPalette | undefined)[];
+  readonly preference?: ThemePreference;
 };
 
 const LOADER = {
@@ -29,12 +30,12 @@ const CLIENT = {
   },
 };
 
-const resolve = ({ isDarkMode = false, name, palettes }: ResolveArgs) =>
+const resolve = ({ name, palettes, preference = 'light' }: ResolveArgs) =>
   resolveTableCellTone({
     isColor: matchesCssColorSyntax,
-    isDarkMode,
     name,
     palettes,
+    preference,
   });
 
 describe('resolveTableCellTone', () => {
@@ -58,7 +59,7 @@ describe('resolveTableCellTone', () => {
 
   it('uses the dark pair under the dark theme', () => {
     expect(
-      resolve({ isDarkMode: true, name: 'caution', palettes: [LOADER] }),
+      resolve({ name: 'caution', palettes: [LOADER], preference: 'dark' }),
     ).toEqual(LOADER.caution.dark);
   });
 

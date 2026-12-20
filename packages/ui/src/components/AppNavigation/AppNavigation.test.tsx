@@ -19,8 +19,8 @@ import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 
 import { AppNavigation } from './AppNavigation.component';
 
-const { toggleThemeMock, useThemeMock } = vi.hoisted(() => ({
-  toggleThemeMock: vi.fn(),
+const { setPreferenceMock, useThemeMock } = vi.hoisted(() => ({
+  setPreferenceMock: vi.fn(),
   useThemeMock: vi.fn(),
 }));
 
@@ -72,13 +72,12 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-  toggleThemeMock.mockReset();
+  setPreferenceMock.mockReset();
   useThemeMock.mockReset();
   useThemeMock.mockReturnValue({
     isDarkMode: false,
-    setTheme: vi.fn(),
-    theme: 'light',
-    toggleTheme: toggleThemeMock,
+    preference: 'light',
+    setPreference: setPreferenceMock,
   });
 });
 
@@ -103,7 +102,7 @@ describe('AppNavigation', () => {
     expect(
       screen.getByRole('link', { name: /Enterprise Orders/i }),
     ).toBeDefined();
-    expect(toggleThemeMock).toHaveBeenCalledTimes(1);
+    expect(setPreferenceMock).toHaveBeenCalledExactlyOnceWith('dark');
   });
 
   it('renders as a permanent aside with no dismiss control', () => {

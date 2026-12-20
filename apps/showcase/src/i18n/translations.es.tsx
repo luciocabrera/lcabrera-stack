@@ -296,6 +296,7 @@ export const translationsEs: TranslationOverrides = {
     lightMode: 'Modo claro',
     links: 'Enlaces de navegación',
     logOut: 'Cerrar sesión',
+    systemMode: 'Modo del sistema',
     title: 'Navegación',
   },
   navigationSizeOptions: {

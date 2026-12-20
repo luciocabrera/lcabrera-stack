@@ -5,21 +5,30 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type {
-  ThemeMode,
   ThemeOverrides,
+  ThemePreference,
   ThemeStyles,
 } from '#ui/types/theme.types';
 
 import { ThemeProvider } from '#ui/contexts/ThemeContext';
-import { darkTheme } from '#ui/design-system/themes/dark.stylex';
+import {
+  darkTheme,
+  lightTheme,
+  systemTheme,
+} from '#ui/design-system/themes/builtIn.stylex';
 
 import { AppBackground } from './AppBackground.component';
-import { brandColors, brandTypography } from './AppBackground.fixtures.stylex';
+import {
+  brandColors,
+  brandTypography,
+  deviceColors,
+} from './AppBackground.fixtures.stylex';
+import { colorSchemes } from './AppBackground.stylex';
 
 vi.unmock('#ui/hooks/useTheme.hook');
 
 type RenderBackgroundArgs = {
-  readonly initialTheme: ThemeMode;
+  readonly defaultTheme: ThemePreference;
   readonly themeOverrides?: ThemeOverrides;
 };
 
@@ -27,11 +36,11 @@ const classesOf = (theme: ThemeStyles) =>
   (stylex.props(theme).className ?? '').split(' ').filter(Boolean);
 
 const renderBackground = ({
-  initialTheme,
+  defaultTheme,
   themeOverrides,
 }: RenderBackgroundArgs) => {
   render(
-    <ThemeProvider initialTheme={initialTheme} themeOverrides={themeOverrides}>
+    <ThemeProvider defaultTheme={defaultTheme} themeOverrides={themeOverrides}>
       <AppBackground>
         <p>Content</p>
       </AppBackground>
@@ -52,15 +61,44 @@ afterEach(() => {
 });
 
 describe('AppBackground', () => {
-  it('applies the built-in theme of the current mode', () => {
-    const { base } = renderBackground({ initialTheme: 'dark' });
+  it.each([
+    { defaultTheme: 'dark', theme: darkTheme },
+    { defaultTheme: 'light', theme: lightTheme },
+    { defaultTheme: 'system', theme: systemTheme },
+  ] as const)(
+    'applies the built-in $defaultTheme theme and its colour scheme',
+    ({ defaultTheme, theme }) => {
+      const { base } = renderBackground({ defaultTheme });
 
-    expect(base).toEqual(expect.arrayContaining(classesOf(darkTheme)));
-  });
+      expect(base).toEqual(expect.arrayContaining(classesOf(theme)));
+      expect(base).toContain(
+        stylex.props(colorSchemes[defaultTheme]).className,
+      );
+    },
+  );
+
+  it.each(['dark', 'light', 'system'] as const)(
+    'takes one app theme on the app own variables for every preference, here %s',
+    (defaultTheme) => {
+      const { surface } = renderBackground({
+        defaultTheme,
+        themeOverrides: {
+          dark: deviceColors,
+          light: deviceColors,
+          system: deviceColors,
+        },
+      });
+
+      const [deviceClass, colorsGroupClass] = classesOf(deviceColors);
+
+      expect(surface).toContain(deviceClass);
+      expect(surface).not.toContain(colorsGroupClass);
+    },
+  );
 
   it('layers the app theme inside the built-in one without resetting the other tokens', () => {
     const { base, surface } = renderBackground({
-      initialTheme: 'dark',
+      defaultTheme: 'dark',
       themeOverrides: { dark: [brandColors, brandTypography] },
     });
     const [brandClass, colorsGroupClass] = classesOf(brandColors);
@@ -76,7 +114,7 @@ describe('AppBackground', () => {
 
   it('leaves a mode without an app theme on the built-in one', () => {
     const { base, surface } = renderBackground({
-      initialTheme: 'dark',
+      defaultTheme: 'dark',
       themeOverrides: { light: brandColors },
     });
     const [brandClass] = classesOf(brandColors);

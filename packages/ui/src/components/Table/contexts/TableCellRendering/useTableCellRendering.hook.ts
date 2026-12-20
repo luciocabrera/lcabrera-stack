@@ -10,7 +10,7 @@ import { useTableCellColorCheck } from './useTableCellColorCheck.hook';
 
 export const useTableCellRendering = () => {
   const { palettes, renderers } = use(TableCellRenderingContext);
-  const isDarkMode = use(ThemeContext)?.isDarkMode === true;
+  const preference = use(ThemeContext)?.preference ?? 'light';
   const isColor = useTableCellColorCheck();
 
   return {
@@ -19,6 +19,6 @@ export const useTableCellRendering = () => {
       ...renderers,
     ]),
     tone: (name: string) =>
-      resolveTableCellTone({ isColor, isDarkMode, name, palettes }),
+      resolveTableCellTone({ isColor, name, palettes, preference }),
   };
 };

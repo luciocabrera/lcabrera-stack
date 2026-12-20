@@ -1,10 +1,11 @@
 import type { GetNavigationItems } from '#ui/contexts/AppConfigContext/AppConfigContext.types';
 import type { TranslationOverrides } from '#ui/contexts/TranslationsContext';
-import type { ThemeMode, ThemeOverrides } from '#ui/types/theme.types';
+import type { ThemeOverrides, ThemePreference } from '#ui/types/theme.types';
 
 export type RootComponentProps = {
   readonly appId?: string;
-  readonly defaultTheme?: ThemeMode;
+  /** The theme of a reader who has not picked one. `system` follows their device. */
+  readonly defaultTheme?: ThemePreference;
   readonly getNavigationItems: GetNavigationItems;
   readonly isAuthEnabled?: boolean;
   /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */

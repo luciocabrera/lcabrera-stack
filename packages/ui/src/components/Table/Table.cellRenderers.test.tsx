@@ -12,6 +12,7 @@ import type {
   TableCellRenderer,
   TableColumn,
 } from '#ui/components/Table/Table.types';
+import type { ThemePreference } from '#ui/types/theme.types';
 
 import { AppProviders } from '#ui/components/AppProviders';
 import {
@@ -29,7 +30,7 @@ type RenderGridArgs = {
   readonly cellPalette?: TableCellPalette;
   readonly cellRenderers?: readonly TableCellRenderer[];
   readonly columns?: TableColumn<Row>[];
-  readonly isDarkMode?: boolean;
+  readonly defaultTheme?: ThemePreference;
   readonly loaderPalette?: TableCellPalette;
 };
 
@@ -113,12 +114,12 @@ const renderGrid = async ({
   cellPalette,
   cellRenderers,
   columns = COLUMNS,
-  isDarkMode = false,
+  defaultTheme,
   loaderPalette = CAUTION_LOADER,
 }: RenderGridArgs = {}) => {
   const dataPromise = Promise.resolve<Page>({ data: ROWS });
   const element: ReactNode = (
-    <AppProviders defaultTheme={isDarkMode ? 'dark' : 'light'}>
+    <AppProviders defaultTheme={defaultTheme}>
       <TableLayout<Row, Page>
         cellPalette={cellPalette}
         cellRenderers={cellRenderers}
@@ -212,13 +213,21 @@ describe('Table cell renderers', () => {
   });
 
   it('uses the dark pair of a palette tone under the dark theme', async () => {
-    await renderGrid({ isDarkMode: true });
+    await renderGrid({ defaultTheme: 'dark' });
 
     const style = styleOf(badgeOf({ columnKey: 'score', rowIndex: 2 }));
 
     expect(style).toContain('oklch(0.55 0.14 55)');
     expect(style).toContain('oklch(0.97 0.01 55)');
     expect(style).not.toContain('oklch(0.75 0.15 55)');
+  });
+
+  it('lets the browser pick the pair under the system theme', async () => {
+    await renderGrid({ defaultTheme: 'system' });
+
+    expect(styleOf(badgeOf({ columnKey: 'score', rowIndex: 2 }))).toContain(
+      'light-dark(oklch(0.75 0.15 55), oklch(0.55 0.14 55))',
+    );
   });
 
   it('renders a tone no layer defines as neutral', async () => {

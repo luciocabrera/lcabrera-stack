@@ -185,7 +185,7 @@ export type TableCellRenderArgs<TParams> = {
   readonly formatted: ReactNode;
   readonly params: TParams;
   readonly row: unknown;
-  /** Resolves a tone name for the active theme; an unknown name answers `neutral`. */
+  /** Resolves a tone name for the active theme; an unknown name answers `neutral`. Under the `system` theme a palette colour is a `light-dark()` value. */
   readonly tone: (name: string) => TableCellToneColors;
   readonly value: unknown;
 };

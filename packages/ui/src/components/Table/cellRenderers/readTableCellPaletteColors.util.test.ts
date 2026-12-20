@@ -12,7 +12,7 @@ const read = (entry: unknown) =>
   readTableCellPaletteColors({
     entry,
     isColor: matchesCssColorSyntax,
-    isDarkMode: false,
+    preference: 'light',
   });
 
 describe('readTableCellPaletteColors', () => {
@@ -25,9 +25,22 @@ describe('readTableCellPaletteColors', () => {
       readTableCellPaletteColors({
         entry: CAUTION,
         isColor: matchesCssColorSyntax,
-        isDarkMode: true,
+        preference: 'dark',
       }),
     ).toEqual(CAUTION.dark);
+  });
+
+  it('leaves the choice to the browser under the system theme', () => {
+    expect(
+      readTableCellPaletteColors({
+        entry: CAUTION,
+        isColor: matchesCssColorSyntax,
+        preference: 'system',
+      }),
+    ).toEqual({
+      background: 'light-dark(oklch(0.75 0.15 55), oklch(0.55 0.14 55))',
+      text: 'light-dark(oklch(0.25 0.05 55), oklch(0.97 0.01 55))',
+    });
   });
 
   it('refuses an entry with an invalid colour on either side', () => {

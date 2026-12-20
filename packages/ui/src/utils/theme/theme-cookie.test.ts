@@ -3,6 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { getThemeFromCookie } from './getThemeFromCookie.util';
 import { setThemeCookie } from './setThemeCookie.service';
 
+const stubFetch = () => {
+  const fetchMock = vi.fn<
+    (input: string, init: { body: FormData }) => Promise<Response>
+  >(() => Promise.resolve(new Response(undefined)));
+  vi.stubGlobal('fetch', fetchMock);
+
+  return fetchMock;
+};
+
 describe('getThemeFromCookie', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -68,7 +77,7 @@ describe('setThemeCookie', () => {
   it('does nothing when fetch is unavailable', () => {
     vi.stubGlobal('fetch', undefined);
 
-    expect(() => setThemeCookie({ theme: 'light' })).not.toThrow();
+    expect(() => setThemeCookie({ preference: 'light' })).not.toThrow();
   });
 
   it('submits theme persistence to server action when fetch is available', async () => {
@@ -79,7 +88,7 @@ describe('setThemeCookie', () => {
       search: '?page=2',
     });
 
-    setThemeCookie({ theme: 'dark' });
+    setThemeCookie({ preference: 'dark' });
 
     await Promise.resolve();
 
@@ -91,13 +100,10 @@ describe('setThemeCookie', () => {
   });
 
   it('scopes the persisted cookie key with the appId', () => {
-    const fetchMock = vi.fn<
-      (input: string, init: { body: FormData }) => Promise<Response>
-    >(() => Promise.resolve(new Response(undefined)));
-    vi.stubGlobal('fetch', fetchMock);
+    const fetchMock = stubFetch();
     vi.stubGlobal('location', { pathname: '/car-sales', search: '' });
 
-    setThemeCookie({ appId: 'admin-system', theme: 'dark' });
+    setThemeCookie({ appId: 'admin-system', preference: 'dark' });
 
     const call = fetchMock.mock.calls[0];
     const url = call?.[0];
@@ -108,5 +114,23 @@ describe('setThemeCookie', () => {
 
     expect(url).toBe('/_action/persist-cookie');
     expect(entries[0]?.key).toBe('admin-system-theme');
+  });
+
+  it.each([
+    { preference: 'dark', value: 'dark' },
+    { preference: 'light', value: 'light' },
+    { preference: 'system', value: '' },
+  ] as const)('saves $preference as "$value"', ({ preference, value }) => {
+    const fetchMock = stubFetch();
+    vi.stubGlobal('location', { pathname: '/', search: '' });
+
+    setThemeCookie({ preference });
+
+    const formData = fetchMock.mock.calls[0]?.[1].body;
+    const entries: unknown = JSON.parse(
+      (formData?.get('entries') as string) ?? '[]',
+    );
+
+    expect(entries).toMatchObject([{ key: 'theme', value }]);
   });
 });

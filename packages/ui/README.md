@@ -396,6 +396,9 @@ export const Root = () => (
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
 when you leave it out. The theme a reader picks is saved in a cookie and wins.
 
+`defaultTheme='system'` follows the reader's device; see
+[Following the device](#following-the-device).
+
 An app with one theme passes `isThemeFixed`. The app stays on `defaultTheme`, the
 navigation has no theme button, and a theme saved earlier is ignored.
 
@@ -433,10 +436,11 @@ After `setLanguage` the loaders run again, so the new language reaches the docum
 your `translations` and any text a loader returns at the same time. It needs the
 `/_action/persist-cookie` route, as the theme does.
 
-`RootComponent` and `AppProviders` take `themeOverrides`, one entry per mode.
+`RootComponent` and `AppProviders` take `themeOverrides`, with an entry for
+`light`, `dark` and `system`.
 Each entry is a `stylex.createTheme` result, or a list of them for several token
 groups. Name only the tokens you want to change: the rest keep the value of the
-built-in light or dark theme. A mode you leave out is unchanged.
+built-in theme. An entry you leave out is unchanged.
 
 ```ts
 // app/theme/brandTheme.ts
@@ -483,6 +487,75 @@ scrolling element.
 one theme per token group in a list; the last one wins. Setting a
 brand colour does not recompute its hover, active or text tokens, so name those
 too when the brand colour changes.
+
+#### Following the device
+
+With `defaultTheme='system'` a reader who has not picked a theme gets the light
+or the dark one, as their device is set. CSS decides, so the first paint is right
+without JavaScript. The theme button in the navigation then goes through light,
+dark and system, and going back to system removes the saved choice.
+
+```tsx
+<RootComponent
+  defaultTheme='system'
+  getNavigationItems={getNavigationItems}
+  themeOverrides={themeOverrides}
+/>
+```
+
+If you pass `themeOverrides`, add a `system` entry. Its values hold both cases:
+
+```ts
+const brandSystem = stylex.createTheme(colors, {
+  backgroundPrimary: {
+    default: '#f3f0eb',
+    '@media (prefers-color-scheme: dark)': '#1d1916',
+  },
+});
+
+export const themeOverrides = {
+  dark: brandDark,
+  light: brandLight,
+  system: brandSystem,
+};
+```
+
+You can also write one theme and pass it for all three. There are two ways, and
+they differ when a reader picks a theme:
+
+- **Colours with `light-dark()`.** The package sets `color-scheme` with the theme,
+  so these follow the device and also an explicit choice. Write the function in
+  the `createTheme` call itself: a build that rewrites it for older browsers
+  cannot resolve it in your own `defineVars`.
+
+  ```ts
+  const brand = stylex.createTheme(colors, {
+    backgroundPrimary: 'light-dark(#f3f0eb, #1d1916)',
+  });
+
+  export const themeOverrides = { dark: brand, light: brand, system: brand };
+  ```
+
+- **Your own variables with a media query.** Point the tokens at `defineVars`
+  variables that carry the `prefers-color-scheme` case. These follow the device
+  only, also when the reader picks a theme, so use them with `isThemeFixed`.
+
+`useTheme` gives your own components the theme and changes it:
+
+| Field                     | What it is                                       |
+| ------------------------- | ------------------------------------------------ |
+| `preference`              | `'light'`, `'dark'` or `'system'`                |
+| `setPreference`           | Saves a choice. `'system'` removes the saved one |
+| `theme`, `isDarkMode`     | The mode on screen                               |
+| `setTheme`, `toggleTheme` | Pick light or dark                               |
+
+The server does not know the device, so under `system` both `theme` and
+`isDarkMode` say light until the page has hydrated. A component that draws from
+them changes after the first paint. Use the colour tokens or `light-dark()`
+instead.
+
+`setPreference('system')` works in any app, but the saved choice is gone, so a
+reload shows `defaultTheme`.
 
 `RootComponent` and `AppProviders` take `translations`, the texts the components write
 themselves, from the table and the form to the Settings page, the navigation, the

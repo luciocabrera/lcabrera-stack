@@ -16,8 +16,7 @@ src/design-system/
 │   ├── iconSizes.constants.ts   # Named pixel values for icon sizes (XXS–LG)
 │   └── index.ts                 # Barrel for constants
 ├── themes/
-│   ├── dark.stylex.ts           # Dark theme overrides (createTheme)
-│   └── light.stylex.ts          # Light theme overrides (createTheme)
+│   └── builtIn.stylex.ts        # Light, dark and system theme overrides (createTheme)
 └── tokens/
     ├── base.stylex.ts           # Structural tokens: spacing, typography, radius, shadow, z-index, timing
     ├── colors.stylex.ts         # Semantic color tokens: theme-variable CSS custom properties
@@ -323,15 +322,7 @@ different, shadow-based lift over an opaque `surfacePrimary` fill at
 
 ### `themes/` — Theme Overrides
 
-Two theme files, each calling `stylex.createTheme(colors, { ... })` to supply OKLCH color values for every token in `colors.stylex.ts`.
-
-```mermaid
-graph LR
-    A[colors.stylex.ts defines vars] --> B[lightTheme overrides all vars]
-    A --> C[darkTheme overrides all vars]
-    B -->|applied to root div| D[Component tree renders correctly]
-    C -->|applied to root div| D
-```
+`builtIn.stylex.ts` holds the light and the dark value of every token in `colors.stylex.ts` and calls `stylex.createTheme` three times: `lightTheme`, `darkTheme`, and `systemTheme`, which is computed from the other two and picks the dark values under `prefers-color-scheme: dark`. All three share one module because StyleX evaluates theme values within a file only ([ADR-154](../../../../docs/decisions/ADR-154-the-system-theme-is-decided-in-css.md)).
 
 The themes share the same base anchors for semantic colors (`success`, `error`, `warning`, `info`) but invert neutral scales:
 
@@ -360,25 +351,7 @@ Named pixel values for icon sizes consumed wherever the `size` prop on Icon comp
 
 ## Theme Application Flow
 
-```mermaid
-flowchart TD
-    A[User preference or cookie] --> B[ThemeProvider sets isDarkMode]
-    B --> C{isDarkMode}
-    C -->|true| D[Apply darkTheme to root div]
-    C -->|false| E[Apply lightTheme to root div]
-    D --> F[StyleX injects dark CSS custom properties]
-    E --> G[StyleX injects light CSS custom properties]
-    F --> H[All color tokens resolve to dark values]
-    G --> I[All color tokens resolve to light values]
-    H --> J[Components render with correct colors]
-    I --> J
-```
-
-`Root.component.tsx` applies the active theme as a StyleX prop on the top-level `<div>`:
-
-```tsx
-<div {...stylex.props(styles.base, isDarkMode ? darkTheme : lightTheme)}>
-```
+`ThemeProvider` holds the reader's preference: the saved choice, else `defaultTheme`. `AppBackground` applies the built-in theme and the `color-scheme` of that preference, and the app's `themeOverrides` entry inside them ([ADR-152](../../../../docs/decisions/ADR-152-app-themes-layer-inside-the-built-in-theme.md)). It renders from `preference` and never from `isDarkMode`, which is unknown on the server under `system`.
 
 Components never reference a theme directly — they consume `colors.*` tokens, which resolve automatically via CSS custom properties.
 
@@ -414,8 +387,11 @@ import { filterBaseStyles } from '@/design-system/tokens/filters.stylex';
 import { surfaceStyles } from '@/design-system/tokens/surfaces.stylex';
 
 // Theme objects (Root only)
-import { lightTheme } from '@/design-system/themes/light.stylex';
-import { darkTheme } from '@/design-system/themes/dark.stylex';
+import {
+  darkTheme,
+  lightTheme,
+  systemTheme,
+} from '@/design-system/themes/builtIn.stylex';
 
 // Icon size constants
 import { ICON_SIZE_MD } from '@/design-system/constants';
