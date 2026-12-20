@@ -2,7 +2,7 @@
 id: ui-system-theme
 title: Let the theme follow the device
 owner: agent:claude
-status: active
+status: review
 branch: feat/1718-ui-system-theme
 area:
   - packages/ui/src/contexts/ThemeContext/**
@@ -32,6 +32,6 @@ JavaScript, and `useTheme()` reports and sets the reader's preference.
 
 ## Status / next
 
-- Current step: implementation
+- Current step: in review
 - Blockers: none
-- Next: quality gate
+- Next: merge, then delete this file
