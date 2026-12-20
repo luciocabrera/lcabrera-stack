@@ -45,25 +45,6 @@ export const filterBaseStyles = stylex.create({
     alignItems: 'center',
     display: 'flex',
   },
-  select: {
-    padding: `${spacing.xs} ${spacing.sm}`,
-    borderColor: {
-      default: colors.borderPrimary,
-      ':focus': colors.borderFocus,
-    },
-    borderRadius: '0.25rem',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    outline: {
-      default: 'revert',
-      ':focus-visible': `2px solid ${colors.borderFocus}`,
-    },
-    backgroundColor: colors.surfacePrimary,
-    color: colors.textPrimary,
-    cursor: 'pointer',
-    fontFamily: typography.fontFamily,
-    fontSize: typography.fontSizeSm,
-  },
   separator: {
     color: colors.textSecondary,
     fontSize: typography.fontSizeSm,
