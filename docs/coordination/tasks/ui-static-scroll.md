@@ -2,7 +2,7 @@
 id: ui-static-scroll
 title: Let a static table scroll inside itself with its header in view
 owner: agent:claude
-status: active
+status: review
 branch: feat/1749-ui-static-table-scroll
 area:
   - packages/ui/src/components/Table/TableStaticContent/**
@@ -29,6 +29,6 @@ height and scroll inside itself, with the header in view.
 
 ## Status / next
 
-- Current step: implementation and tests
+- Current step: ready for review
 - Blockers: none
-- Next: the quality gate
+- Next: open the pull request
