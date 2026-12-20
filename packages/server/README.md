@@ -454,6 +454,8 @@ This part is `login.server.ts`:
 import { createCookie, data, redirect } from 'react-router';
 
 import { isLoginSecretValid } from '@lcabrera/server/crypto/is-login-secret-valid.util';
+import { updateRows } from '@lcabrera/server/db/update-rows.util';
+import { withTransaction } from '@lcabrera/server/db/with-transaction.util';
 import { LoginQueueFullError } from '@lcabrera/server/errors/login-queue-full.error';
 import { createRateLimiter } from '@lcabrera/server/rate-limit/create-rate-limiter.util';
 import { getClientAddress } from '@lcabrera/server/rate-limit/get-client-address.util';
@@ -486,6 +488,9 @@ const refuse = (retryAfterSeconds: number) =>
     { headers: { 'Retry-After': String(retryAfterSeconds) }, status: 429 },
   );
 
+const refuseLogin = () =>
+  data({ message: 'Wrong email or password.' }, { status: 401 });
+
 export const handleLogin = async (request: Request) => {
   const form = await request.formData();
   const email = form.get('email');
@@ -515,9 +520,7 @@ export const handleLogin = async (request: Request) => {
       secret: password,
       secretHash: user?.passwordHash,
     });
-    if (!user || !isValid) {
-      return data({ message: 'Wrong email or password.' }, { status: 401 });
-    }
+    if (!user || !isValid) return refuseLogin();
   } catch (error) {
     if (error instanceof LoginQueueFullError) {
       await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
@@ -529,16 +532,39 @@ export const handleLogin = async (request: Request) => {
     throw error;
   }
 
-  await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
   await deleteExpiredSessions(sessionTable);
-  const { token } = await createSession({
-    ...sessionTable,
-    lifetimeSeconds: SESSION_SECONDS,
-    userId: user.id,
+  const session = await withTransaction({
+    run: async (tx) => {
+      // Locks the user's row and finds it only if the password is still the one checked.
+      const [unchanged] = await updateRows({
+        filters: [
+          { column: 'id', operator: 'eq', value: user.id },
+          { column: 'password_hash', operator: 'eq', value: user.passwordHash },
+        ],
+        returning: ['id'],
+        schema: 'public',
+        table: 'admin_users',
+        tx,
+        values: { password_hash: user.passwordHash },
+      });
+
+      return (
+        unchanged &&
+        createSession({
+          ...sessionTable,
+          lifetimeSeconds: SESSION_SECONDS,
+          tx,
+          userId: user.id,
+        })
+      );
+    },
   });
+  if (!session) return refuseLogin();
+
+  await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
 
   return redirect('/admin', {
-    headers: { 'Set-Cookie': await sessionCookie.serialize(token) },
+    headers: { 'Set-Cookie': await sessionCookie.serialize(session.token) },
   });
 };
 
@@ -780,7 +806,8 @@ CREATE INDEX ON admin_sessions (expires_at);
 - It answers the user's id and not the user. Load the user yourself, as
   `getLoggedInUser` does, so that a changed role counts from the next request.
 - Every function takes `tx`. End the sessions of a user in the same transaction
-  that changes the password:
+  that changes the password, and **change the password first**. That locks the user's
+  row:
 
 ```ts
 import { updateRows } from '@lcabrera/server/db/update-rows.util';
@@ -812,6 +839,12 @@ export const changePassword = async ({
     },
   });
 ```
+
+**A login that is being checked while the password changes** has no session to end yet.
+That is why `handleLogin` locks the user's row and compares the hash again in the
+transaction that creates the session. If the change comes first, the login is refused and
+counts as a failed attempt. If the login comes first, the change waits for it and then
+ends its session.
 
 **The cookie** is yours to set. The token is the whole login, so whoever has it is
 logged in:
