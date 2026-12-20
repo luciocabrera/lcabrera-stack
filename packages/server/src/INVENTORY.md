@@ -266,6 +266,7 @@ SQL through `getPool` yourself.
 | `ForeignKeyViolationError`       | `errors/foreign-key-violation.error.ts`       | `23503` — insert/update and delete directions share the code; `fields.constraint` tells them apart                                                                                                                                                         |
 | `QueryCanceledError`             | `errors/query-canceled.error.ts`              | `57014` — the statement was stopped early. Named for the SQLSTATE, because `pg_cancel_backend` raises it as well as `statement_timeout`                                                                                                                    |
 | `GroupingRefusedError`           | `errors/grouping-refused.error.ts`            | A grouped read this package refused. Extends `QueryRefusedError` with the grouping `reason` vocabulary and the estimated rows                                                                                                                              |
+| `LoginQueueFullError`            | `errors/login-queue-full.error.ts`            | `isLoginSecretValid` refused to start because its waiting line is full. Not a database error and says nothing about the account                                                                                                                            |
 | `QueryRefusedError`              | `errors/query-refused.error.ts`               | The base of every refusal this package raises, carrying `reason`, `column` and `cause`. Thrown directly for a column outside `allowedColumns` or a keyset cursor that does not match its sort. **Not** a `PersistenceError` — nothing came from the driver |
 | `toSerializableDbError`          | `errors/to-serializable-db-error.util.ts`     | Any of the above → `SerializableDbError`, the plain union a loader or action may return. The mandatory step at any edge (see below)                                                                                                                        |
 | `hasPostgresErrorCode`           | `errors/has-postgres-error-code.util.ts`      | Narrows `unknown` to a pg rejection with a given SQLSTATE (e.g. `55000`), structurally so two copies of `pg` cannot defeat it                                                                                                                              |
@@ -287,14 +288,18 @@ functions, so a class arrives at the client with no prototype and — because
 ## `src/crypto/`
 
 Credential hashing primitives, shared by **every** secret on the platform —
-user passwords and API-token secrets alike. Both are exported per-file in the
-`exports` map.
+user passwords and API-token secrets alike. The three functions are exported
+per-file in the `exports` map; the rest is private to this folder.
 
-| Artifact            | Location                              | Description                                                                                         |
-| ------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `hashSecret`        | `crypto/hash-secret.util.ts`          | scrypt hash of any secret for storage; `<saltHex>:<hashHex>`, fresh salt per call                   |
-| `isSecretHashValid` | `crypto/is-secret-hash-valid.util.ts` | Constant-time compare of a secret against a stored hash; false (never throws) if malformed          |
-| `SCRYPT_*`          | `crypto/crypto.constants.ts`          | scrypt salt/key sizes — private to this folder; the two halves must agree, so they share one source |
+| Artifact             | Location                               | Description                                                                                                                                           |
+| -------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hashSecret`         | `crypto/hash-secret.util.ts`           | scrypt hash of any secret for storage; `<saltHex>:<hashHex>`, fresh salt per call                                                                     |
+| `isSecretHashValid`  | `crypto/is-secret-hash-valid.util.ts`  | Constant-time compare of a secret against a stored hash; false (never throws) if malformed                                                            |
+| `isLoginSecretValid` | `crypto/is-login-secret-valid.util.ts` | Asynchronous check for a login: one scrypt run for a wrong secret, an unknown user and a malformed hash alike, at most 2 running and 32 waiting       |
+| `parseSecretHash`    | `crypto/parse-secret-hash.util.ts`     | Splits a stored hash into salt and hash bytes; undefined if absent or malformed — private to this folder                                              |
+| `createTaskQueue`    | `crypto/create-task-queue.util.ts`     | Runs a bounded number of tasks at once, lets a bounded number wait in order, and rejects the rest with `LoginQueueFullError` — private to this folder |
+| `SCRYPT_*`           | `crypto/crypto.constants.ts`           | scrypt salt/key sizes — private to this folder; hashing and checking must agree, so they share one source                                             |
+| `MAX_*_LOGIN_CHECKS` | `crypto/crypto.constants.ts`           | How many login checks run at once and how many may wait                                                                                               |
 
 These deliberately say "secret", not "password" or "token": passwords
 (`createUser`, `setUserPassword`, `authenticateUser`) and API-token secrets
@@ -378,6 +383,31 @@ size is clamped inside `selectPage`, which every entry point reaches.
 | `toQuerySortRules`       | `table-page/to-query-sort-rules.util.ts`       | Private. Keeps the entries that are `{ columnKey, direction }` sort rules and not on an ignored column                                                                                                                                                                                                                                                                                                                                               |
 | `selectGroupedTablePage` | `table-page/select-grouped-table-page.util.ts` | Private. The grouped branch of `selectPage`: one `selectGroupedRows` call, decoded to group rows, a refusal mapped to a serializable error                                                                                                                                                                                                                                                                                                           |
 | `toRefusedTablePage`     | `table-page/to-refused-table-page.util.ts`     | The empty, final page that carries a refusal message, for a handler that parses a page request itself                                                                                                                                                                                                                                                                                                                                                |
+
+---
+
+## `src/rate-limit/`
+
+Attempt limits and the client address to key them by. The counts live in this
+process's memory unless the caller passes a store
+([ADR-155](../../../docs/decisions/ADR-155-keep-rate-limit-counts-in-process-memory-behind-a-one-step-store.md)).
+`createRateLimiter`, `getClientAddress` and the types are exported; the rest is
+private to this folder.
+
+| Artifact            | Location                                 | Description                                                                                                                     |
+| ------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `createRateLimiter` | `rate-limit/create-rate-limiter.util.ts` | Sliding-window limiter: counts an allowed attempt in one step and answers `{ isAllowed, retryAfterSeconds, giveBack }`          |
+| `getClientAddress`  | `rate-limit/get-client-address.util.ts`  | The visitor's address from `X-Forwarded-For`, counted from the right by `trustedProxies`; undefined when there is none to trust |
+| `rate-limit.types`  | `rate-limit/rate-limit.types.ts`         | `RateLimitStore`, the attempt it is asked about and the decision it answers with                                                |
+| `createMemoryStore` | `rate-limit/create-memory-store.util.ts` | The default `RateLimitStore`: decides without an `await`, keys held as digests                                                  |
+| `createRecencyMap`  | `rate-limit/create-recency-map.util.ts`  | A map with a maximum size that drops the key set longest ago, in constant time                                                  |
+| `LinkedList`        | `rate-limit/linked-list.util.ts`         | Values in the order they were added; add, read the oldest and remove any node in constant time                                  |
+| `toClientAddress`   | `rate-limit/to-client-address.util.ts`   | One header entry → an IPv4 address or an IPv6 /64 block; undefined if it is neither                                             |
+| `toIpv6Groups`      | `rate-limit/to-ipv6-groups.util.ts`      | The groups written in an IPv6 address as numbers, with an IPv4 ending as two groups                                             |
+| `toHexGroups`       | `rate-limit/to-hex-groups.util.ts`       | Numbers → IPv6 groups in hexadecimal, joined by colons                                                                          |
+| `toKeyDigest`       | `rate-limit/to-key-digest.util.ts`       | SHA-256 of a key, so every key costs the same memory                                                                            |
+| `assertWholeNumber` | `rate-limit/assert-whole-number.util.ts` | Throws a `RangeError` naming the option that is not a whole number in range                                                     |
+| `*_MAX_KEYS*`       | `rate-limit/rate-limit.constants.ts`     | The store's default maximum and the highest one accepted                                                                        |
 
 ---
 

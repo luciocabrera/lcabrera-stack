@@ -3,7 +3,8 @@
 **Node-only** server primitives: a generic, injection-safe SQL builder for
 reads and writes on Postgres, a column-filter contract that maps
 straight into it, and the credential primitives — secret hashing, API tokens,
-short-lived access tickets — that every service ends up rewriting.
+short-lived access tickets, a login check and a rate limiter — that every service
+ends up rewriting.
 
 No DOM, no React, no HTTP framework. It assumes Postgres and Node and nothing
 else, and the TypeScript config enforces the boundary rather than trusting it: no
@@ -145,6 +146,7 @@ optional `tx` and translates driver rejections (see the two sections below).
 | `query-refused.error`               | The base of every refusal, thrown for a column or cursor the call named; not a driver error |
 | `to-serializable-db-error.util`     | Anything thrown → `SerializableDbError`, plain data safe to put in a response               |
 | `has-postgres-error-code.util`      | Narrows `unknown` to a pg rejection with any SQLSTATE you name                              |
+| `login-queue-full.error`            | `LoginQueueFullError`: too many login checks are waiting; answer "try again later"          |
 | `errors.types`                      | `PgErrorFields` — the `code`/`column`/`constraint` a translated error carries               |
 
 ### Column filters — `@lcabrera/server/filters/*`
@@ -193,14 +195,23 @@ framework.
 
 ### Credentials — `@lcabrera/server/crypto/*`, `/tokens/*`, `/tickets/*`
 
-| Import                                | What it does                                                                  |
-| ------------------------------------- | ----------------------------------------------------------------------------- |
-| `crypto/hash-secret.util`             | scrypt hash of any secret, `<saltHex>:<hashHex>`, fresh salt per call         |
-| `crypto/is-secret-hash-valid.util`    | Constant-time compare; returns `false` on a malformed hash, never throws      |
-| `tokens/generate-api-token.util`      | Mints `{ tokenId, secret, plaintext }` with an optional prefix                |
-| `tokens/parse-api-token.util`         | Splits a plaintext back into `{ tokenId, secret }`; `undefined` if malformed  |
-| `tickets/sign-access-ticket.util`     | Mints `<expiresAt>.<hmac>` over `[subject, expiresAt]`                        |
-| `tickets/is-access-ticket-valid.util` | Re-derives the HMAC for the subject actually requested; boolean, never throws |
+| Import                                | What it does                                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `crypto/hash-secret.util`             | scrypt hash of any secret, `<saltHex>:<hashHex>`, fresh salt per call                              |
+| `crypto/is-secret-hash-valid.util`    | Constant-time compare; returns `false` on a malformed hash, never throws                           |
+| `crypto/is-login-secret-valid.util`   | The same comparison for a login: asynchronous, equal work for an unknown user, and a bounded queue |
+| `tokens/generate-api-token.util`      | Mints `{ tokenId, secret, plaintext }` with an optional prefix                                     |
+| `tokens/parse-api-token.util`         | Splits a plaintext back into `{ tokenId, secret }`; `undefined` if malformed                       |
+| `tickets/sign-access-ticket.util`     | Mints `<expiresAt>.<hmac>` over `[subject, expiresAt]`                                             |
+| `tickets/is-access-ticket-valid.util` | Re-derives the HMAC for the subject actually requested; boolean, never throws                      |
+
+### Rate limits — `@lcabrera/server/rate-limit/*`
+
+| Import                     | What it does                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `create-rate-limiter.util` | Counts attempts per key in a sliding window and refuses the ones over the limit              |
+| `get-client-address.util`  | Reads the visitor's address from `X-Forwarded-For`, counting your own proxies from the right |
+| `rate-limit.types`         | `RateLimitStore` and the other shapes a store of your own needs                              |
 
 ## Usage
 
@@ -407,7 +418,221 @@ export const matches = ({
 
 `isSecretHashValid` compares in constant time and returns `false` rather than
 throwing on a malformed stored hash, so a corrupt row is an auth failure and not
-a 500.
+a 500. It is synchronous, so the whole process waits while it runs; a login uses
+`isLoginSecretValid` instead.
+
+### Limit attempts and check a login
+
+`isLoginSecretValid` is the check to use in a login. It runs scrypt off the main
+thread, so other requests go on while it works, and it does the same scrypt work
+for an unknown user and for a malformed hash as for a wrong password, so the time
+it takes does not show which accounts exist. `isSecretHashValid` does neither.
+
+The limits come **before** the check. An attempt is counted at the moment it is
+allowed, so simultaneous requests cannot slip through together. A login that succeeds
+gives its attempt back, and so does one the server was too busy to check.
+
+```ts
+import { isLoginSecretValid } from '@lcabrera/server/crypto/is-login-secret-valid.util';
+import { LoginQueueFullError } from '@lcabrera/server/errors/login-queue-full.error';
+import { createRateLimiter } from '@lcabrera/server/rate-limit/create-rate-limiter.util';
+import { getClientAddress } from '@lcabrera/server/rate-limit/get-client-address.util';
+
+const MAX_PASSWORD_LENGTH = 200;
+
+// At module level: a limiter created inside the handler starts at zero every time.
+const limitByAddress = createRateLimiter({ limit: 20, windowMs: 15 * 60_000 });
+const limitByEmail = createRateLimiter({ limit: 10, windowMs: 15 * 60_000 });
+
+const refuse = (retryAfterSeconds: number) =>
+  new Response(
+    `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
+    {
+      headers: { 'Retry-After': String(retryAfterSeconds) },
+      status: 429,
+    },
+  );
+
+export const handleLogin = async (request: Request) => {
+  const form = await request.formData();
+  const email = form.get('email');
+  const password = form.get('password');
+  if (
+    typeof email !== 'string' ||
+    typeof password !== 'string' ||
+    password.length > MAX_PASSWORD_LENGTH
+  ) {
+    return new Response('Wrong email or password.', { status: 400 });
+  }
+
+  const address = getClientAddress({
+    forwardedFor: request.headers.get('x-forwarded-for'),
+    trustedProxies: 1,
+  });
+  const byAddress = await limitByAddress({ key: address });
+  if (!byAddress.isAllowed) return refuse(byAddress.retryAfterSeconds);
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const byEmail = await limitByEmail({ key: normalizedEmail });
+  if (!byEmail.isAllowed) return refuse(byEmail.retryAfterSeconds);
+
+  const user = await findUserByEmail(normalizedEmail);
+  try {
+    const isValid = await isLoginSecretValid({
+      secret: password,
+      secretHash: user?.passwordHash,
+    });
+    if (!user || !isValid) {
+      return new Response('Wrong email or password.', { status: 401 });
+    }
+  } catch (error) {
+    if (error instanceof LoginQueueFullError) {
+      await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
+      return new Response('Busy. Try again shortly.', {
+        headers: { 'Retry-After': '5' },
+        status: 503,
+      });
+    }
+    throw error;
+  }
+
+  await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
+  return startSession(user);
+};
+```
+
+**The password check**
+
+- Limit the length of the submitted password first, as above. scrypt reads all of
+  it, so a very long one costs time and memory. Apply the same limit where the
+  password is set.
+- At most 2 checks run at once and 32 more wait, in order of arrival, per process.
+  scrypt uses Node's small shared thread pool, which file access needs too.
+  When the line is full, `isLoginSecretValid` rejects with `LoginQueueFullError`
+  before it does any scrypt work or looks at the stored hash. Both numbers are fixed.
+- Give one answer for an unknown user and a wrong password. Two different texts
+  tell what the equal work hides.
+
+**The limiter**
+
+- The window slides: an attempt stops counting `windowMs` after it was made. A
+  refused attempt is not counted, so trying on while refused does not extend the
+  wait.
+- `retryAfterSeconds` is a whole number, rounded up: at least 1 when refused and 0
+  when allowed.
+- `giveBack()` removes that one attempt and leaves earlier failures counted. A
+  second call does nothing, and neither does one for a refused attempt.
+- **Counts live in the memory of one process.** They are gone after a restart, and
+  with several processes each one allows the full limit. Pass a `store` to keep
+  them elsewhere.
+- **The memory store holds at most 100,000 keys** per limiter; set `maxKeys`, up
+  to 1,000,000, to change that. Its size also grows with `limit`, because the time
+  of every counted attempt is kept, so lower `maxKeys` when you raise `limit`. At
+  the maximum number of keys, a new key replaces the key whose last counted
+  attempt is the longest ago, whether or not that attempt was given back. Every
+  key whose attempts have all expired comes before any key with a newer attempt,
+  so expired keys go first. Someone who can use that many different keys can
+  therefore erase their own count.
+- **Limit by address before you limit by email**, so one visitor cannot fill the
+  store with invented email addresses.
+- **A limit by email lets anyone lock that person out**, by failing on purpose with
+  their address. Without it, someone with many addresses can try many passwords on
+  one account. Choose knowingly; a higher limit per email makes a lockout harder to
+  cause.
+- Spell a key the way your lookup compares it, such as lower case for an email, or
+  each spelling gets a count of its own.
+- `totalLimit` caps all keys together. It suits a public action such as posting a
+  comment. **Do not use it for a login**: a few addresses can use it up and keep
+  everyone else out.
+- Keys are never logged. The memory store keeps a SHA-256 digest of each key, so a
+  long key takes no more memory than a short one.
+
+**A store of your own** implements `RateLimitStore` from `rate-limit.types`: one
+function, `countIfAllowed`, that checks both limits and counts the attempt in **one
+atomic step**. Reading the count first and writing it afterwards lets simultaneous
+attempts through. Give each limiter its own store, or its own name inside a shared
+table, so that two limiters never share a count. When a store fails, the limiter
+rejects; it never allows the attempt by itself.
+
+**The visitor's address**
+
+- **A limit per visitor needs a proxy in front** that appends to
+  `X-Forwarded-For`, such as nginx with
+  `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without one there
+  is no header to trust. The process must be reachable only through that proxy,
+  because someone who connects directly writes the whole header.
+- **Set `trustedProxies` to the number of proxies of your own that append to the
+  header**: 1 for a single nginx, 2 for a CDN in front of it. Entries are counted
+  from the right, because everything further left can be invented by the visitor.
+  A number that is too high reads an entry the visitor may have written, and the
+  limit can be avoided. One that is too low reads the address of a proxy, and all
+  visitors share one count. There is no default because neither mistake raises an
+  error.
+- **With 2 or more, each inner proxy must be reachable only through the one in front
+  of it.** Someone who calls the inner nginx directly skips a proxy. The header is
+  then one entry shorter on the right, and the entry that is read is one they wrote.
+  Allow only the CDN's addresses to connect to it.
+- The answer is `undefined` when the header has fewer entries than
+  `trustedProxies`, or when the entry is empty or is not an address. It is never
+  another entry.
+- An IPv6 address is answered as its /64 block, such as `2001:db8:1:2::/64`, since
+  one visitor can use every address in it. Two prefixes only carry an IPv4 address,
+  and are answered as that address: `::ffff:203.0.113.7` and the well-known NAT64
+  prefix, `64:ff9b::203.0.113.7`. No other prefix is taken apart. A port is left
+  out.
+- All attempts with an `undefined` key share one count, so a wrong setting shows up
+  as a lockout and not as a missing limit. The first one in each limiter raises a
+  process warning with code `LCABRERA_SERVER_RATE_LIMIT_NO_KEY`.
+
+**A limit in nginx as well** is an extra layer. The limiter in the app stays the real
+control. Limit by method, not by path: nginx and a URL parser do not read every path
+the same way, so a pattern for `/login` can be avoided. React Router runs an action
+only for POST, PUT, PATCH and DELETE. The `map` below leaves out the methods that
+run none, and nginx does not count a request with an empty key. Every other method
+is counted.
+
+This file belongs in the `http` context, such as nginx's `conf.d` directory:
+
+```nginx
+map $request_method $action_key {
+  default $binary_remote_addr;
+  GET     "";
+  HEAD    "";
+  OPTIONS "";
+}
+
+limit_req_zone $action_key zone=actions:10m rate=60r/m;
+
+upstream app {
+  server 127.0.0.1:3000;
+}
+
+server {
+  listen 80;
+
+  limit_req zone=actions burst=20 nodelay;
+  limit_req_status 429;
+
+  proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+
+  location / {
+    proxy_pass http://app;
+  }
+}
+```
+
+- It counts every form of the site together, per address. Choose a rate that suits
+  normal use, and leave the strict limit on logins to the app.
+- A `limit_req` or `proxy_set_header` inside a `location` replaces the inherited ones
+  there. Without `Host`, React Router sees another origin than the browser's and
+  refuses the login with status 400. It compares the scheme too, so behind HTTPS the
+  app server has to read `X-Forwarded-Proto`.
+- nginx counts every IPv6 address on its own and not per /64 block.
+- Behind a CDN, the connection comes from the CDN, so its visitors share one count.
+  Give nginx the visitor's address first, with its `realip` module and
+  `set_real_ip_from` limited to the CDN's addresses.
 
 ### Authorize a connection with no database in the path
 
@@ -685,6 +910,9 @@ warning rather than stopping the server (see Guarantees below).
   `LCABRERA_SERVER_POOL_IDLE_ERROR` (observe it with `process.on('warning', …)`).
   Attach your own with `getPool().on('error', …)` to receive the error itself;
   the warning is then left to you.
+- **Memory use is bounded under a flood of logins** — the rate limiter keeps a
+  maximum number of keys and the login check a maximum number of waiting calls.
+  Neither uses a timer, so neither keeps the process alive.
 - **Pure builders, isolated execution** — `query-builder/` never touches a
   connection.
 - **Published as compiled ESM** (`.mjs` + `.d.mts`) with source maps and

@@ -5,6 +5,9 @@
 ## ./crypto/hash-secret.util
 hashSecret [const] ({ secret }: HashSecretArgs) => string
 
+## ./crypto/is-login-secret-valid.util
+isLoginSecretValid [const] ({ secret, secretHash }: IsLoginSecretValidArgs) => Promise<boolean>
+
 ## ./crypto/is-secret-hash-valid.util
 isSecretHashValid [const] ({ secret, secretHash }: IsSecretHashValidArgs) => boolean
 
@@ -222,6 +225,9 @@ GroupingRefusedError [class] GroupingRefusedError
 ## ./errors/has-postgres-error-code.util
 hasPostgresErrorCode [const] ({ code, error }: HasPostgresErrorCodeArgs) => boolean
 
+## ./errors/login-queue-full.error
+LoginQueueFullError [class] LoginQueueFullError
+
 ## ./errors/map-db-error.util
 mapDbError [const] (error: unknown) => PersistenceError | QueryRefusedError
 
@@ -275,6 +281,18 @@ ToSelectQueryFiltersArgs [type] { readonly column: string; readonly filter: Sele
 ## ./filters/to-text-query-filters.util
 toTextQueryFilters [const] ({ column, filter }: ToTextQueryFiltersArgs) => readonly QueryFilter[]
 ToTextQueryFiltersArgs [type] { readonly column: string; readonly filter: TextFilter; }
+
+## ./rate-limit/create-rate-limiter.util
+createRateLimiter [const] ({ limit, maxKeys, now, store, totalLimit, windowMs }: CreateRateLimiterArgs) => ({ key }: LimitAttemptArgs) => Promise<RateLimitResult>
+
+## ./rate-limit/get-client-address.util
+getClientAddress [const] ({ forwardedFor, trustedProxies }: GetClientAddressArgs) => string | undefined
+
+## ./rate-limit/rate-limit.types
+RateLimitAttempt [type] { /** Any text a visitor can choose. `undefined` is a key of its own, equal to no text. */ readonly key: string | undefined; /** Counted attempts one key may have within the window. */ readonly limit: number; /** The limiter's clock in milliseconds; a store that several processes share uses its own. */ readonly now: number; /** Counted attempts all keys together may have within the window. */ readonly totalLimit: number | undefined; readonly windowMs: number; }
+RateLimitDecision [type] { /** Removes this attempt and no other. The limiter calls it at most once. */ readonly giveBack: () => Promise<void>; readonly isAllowed: true; } | { readonly isAllowed: false; readonly retryAfterMs: number; }
+RateLimitResult [type] { /** Removes this attempt after a success. Does nothing the second time, or for a refused attempt. */ readonly giveBack: () => Promise<void>; readonly isAllowed: boolean; /** Whole seconds, rounded up: at least 1 while refused, 0 when allowed. */ readonly retryAfterSeconds: number; }
+RateLimitStore [type] { /** Counts the attempt if both limits allow it, as one atomic step. A refused attempt is not counted. */ readonly countIfAllowed: (attempt: RateLimitAttempt) => Promise<RateLimitDecision>; }
 
 ## ./sort/resolve-query-sort.util
 resolveQuerySort [const] ({ fallback, sorting }: ResolveQuerySortArgs) => readonly QuerySort[]

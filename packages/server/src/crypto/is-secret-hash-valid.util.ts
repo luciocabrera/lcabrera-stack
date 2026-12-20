@@ -1,9 +1,7 @@
 import { scryptSync, timingSafeEqual } from 'node:crypto';
 
-import { SCRYPT_KEY_LENGTH, SCRYPT_SALT_BYTES } from './crypto.constants.ts';
-
-const SALT_HEX_LENGTH = SCRYPT_SALT_BYTES * 2;
-const HASH_HEX_LENGTH = SCRYPT_KEY_LENGTH * 2;
+import { SCRYPT_KEY_LENGTH } from './crypto.constants.ts';
+import { parseSecretHash } from './parse-secret-hash.util.ts';
 
 type IsSecretHashValidArgs = {
   readonly secret: string;
@@ -14,20 +12,11 @@ export const isSecretHashValid = ({
   secret,
   secretHash,
 }: IsSecretHashValidArgs) => {
-  const [saltHex, hashHex] = secretHash.split(':', 2);
-  if (
-    saltHex === undefined ||
-    hashHex === undefined ||
-    saltHex.length !== SALT_HEX_LENGTH ||
-    hashHex.length !== HASH_HEX_LENGTH ||
-    !/^[0-9a-f]+$/.test(saltHex) ||
-    !/^[0-9a-f]+$/.test(hashHex)
-  ) {
+  const parsed = parseSecretHash(secretHash);
+  if (parsed === undefined) {
     return false;
   }
 
-  const salt = Buffer.from(saltHex, 'hex');
-  const expected = Buffer.from(hashHex, 'hex');
-  const actual = scryptSync(secret, salt, SCRYPT_KEY_LENGTH);
-  return timingSafeEqual(actual, expected);
+  const actual = scryptSync(secret, parsed.salt, SCRYPT_KEY_LENGTH);
+  return timingSafeEqual(actual, parsed.hash);
 };
