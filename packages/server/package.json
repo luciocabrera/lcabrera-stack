@@ -96,6 +96,7 @@
     "./sessions/end-session.util": "./src/sessions/end-session.util.ts",
     "./sessions/end-user-sessions.util": "./src/sessions/end-user-sessions.util.ts",
     "./sessions/find-session.util": "./src/sessions/find-session.util.ts",
+    "./sessions/sessions.types": "./src/sessions/sessions.types.ts",
     "./sort/resolve-query-sort.util": "./src/sort/resolve-query-sort.util.ts",
     "./sort/sort.types": "./src/sort/sort.types.ts",
     "./table-page/create-group-detail-reads.util": "./src/table-page/create-group-detail-reads.util.ts",
@@ -382,6 +383,10 @@
       "./sessions/find-session.util": {
         "types": "./dist/sessions/find-session.util.d.mts",
         "default": "./dist/sessions/find-session.util.mjs"
+      },
+      "./sessions/sessions.types": {
+        "types": "./dist/sessions/sessions.types.d.mts",
+        "default": "./dist/sessions/sessions.types.mjs"
       },
       "./sort/resolve-query-sort.util": {
         "types": "./dist/sort/resolve-query-sort.util.d.mts",

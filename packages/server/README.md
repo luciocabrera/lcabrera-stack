@@ -225,6 +225,7 @@ Logins the server can end, in a table of your own. Each function takes `schema`,
 | `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                            |
 | `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password                                |
 | `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                          |
+| `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                       |
 
 ## Usage
 

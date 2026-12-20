@@ -416,8 +416,8 @@ private to this folder.
 
 Login sessions in a table the app owns
 ([ADR-157](../../../docs/decisions/ADR-157-keep-login-sessions-in-the-apps-table-and-let-the-database-clock-end-them.md)).
-The first five are exported per-file in the `exports` map; the rest is private to
-this folder. `sessions.integration.test.ts` runs them against a real Postgres.
+The first five and `sessions.types` are exported per-file in the `exports` map;
+the rest is private to this folder. `sessions.integration.test.ts` runs them against a real Postgres.
 
 | Artifact                | Location                                   | Description                                                                                                                                 |
 | ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |

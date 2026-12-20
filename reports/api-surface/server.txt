@@ -309,6 +309,11 @@ endUserSessions [const] ({ userId, ...target }: EndUserSessionsArgs) => Promise<
 ## ./sessions/find-session.util
 findSession [const] ({ schema, table, token, tx }: FindSessionArgs) => Promise<{ expiresAt: Date; userId: SessionUserId; } | undefined>
 
+## ./sessions/sessions.types
+SessionTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
+SessionToken [type] null | string | undefined
+SessionUserId [type] number | string
+
 ## ./sort/resolve-query-sort.util
 resolveQuerySort [const] ({ fallback, sorting }: ResolveQuerySortArgs) => readonly QuerySort[]
 ResolveQuerySortArgs [type] { /** Applied when `sorting` is empty; must itself be non-empty. */ readonly fallback: readonly ColumnSort[]; readonly sorting: readonly ColumnSort[]; }
