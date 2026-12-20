@@ -445,13 +445,13 @@ The limits come **before** the check. An attempt is counted at the moment it is
 allowed, so simultaneous requests cannot slip through together. A login that succeeds
 gives its attempt back, and so does one the server was too busy to check.
 
-This is a complete login: limit, check, create, and later find and end. `createCookie`
-comes from React Router; any other way to read and write a cookie works too. The
-session functions and their table are explained in
-[the next section](#keep-a-login-in-your-own-table).
+This is a complete login for React Router: limit, check, create, and later find and
+end. In another framework only the answers and the cookie change. The session functions
+and their table are explained in [the next section](#keep-a-login-in-your-own-table).
+This part is `login.server.ts`:
 
 ```ts
-import { createCookie } from 'react-router';
+import { createCookie, data, redirect } from 'react-router';
 
 import { isLoginSecretValid } from '@lcabrera/server/crypto/is-login-secret-valid.util';
 import { LoginQueueFullError } from '@lcabrera/server/errors/login-queue-full.error';
@@ -479,12 +479,11 @@ const limitByAddress = createRateLimiter({ limit: 20, windowMs: 15 * 60_000 });
 const limitByEmail = createRateLimiter({ limit: 10, windowMs: 15 * 60_000 });
 
 const refuse = (retryAfterSeconds: number) =>
-  new Response(
-    `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
+  data(
     {
-      headers: { 'Retry-After': String(retryAfterSeconds) },
-      status: 429,
+      message: `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
     },
+    { headers: { 'Retry-After': String(retryAfterSeconds) }, status: 429 },
   );
 
 export const handleLogin = async (request: Request) => {
@@ -496,7 +495,7 @@ export const handleLogin = async (request: Request) => {
     typeof password !== 'string' ||
     password.length > MAX_PASSWORD_LENGTH
   ) {
-    return new Response('Wrong email or password.', { status: 400 });
+    return data({ message: 'Wrong email or password.' }, { status: 400 });
   }
 
   const address = getClientAddress({
@@ -517,15 +516,15 @@ export const handleLogin = async (request: Request) => {
       secretHash: user?.passwordHash,
     });
     if (!user || !isValid) {
-      return new Response('Wrong email or password.', { status: 401 });
+      return data({ message: 'Wrong email or password.' }, { status: 401 });
     }
   } catch (error) {
     if (error instanceof LoginQueueFullError) {
       await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
-      return new Response('Busy. Try again shortly.', {
-        headers: { 'Retry-After': '5' },
-        status: 503,
-      });
+      return data(
+        { message: 'Busy. Try again shortly.' },
+        { headers: { 'Retry-After': '5' }, status: 503 },
+      );
     }
     throw error;
   }
@@ -538,12 +537,8 @@ export const handleLogin = async (request: Request) => {
     userId: user.id,
   });
 
-  return new Response(null, {
-    headers: {
-      Location: '/admin',
-      'Set-Cookie': await sessionCookie.serialize(token),
-    },
-    status: 303,
+  return redirect('/admin', {
+    headers: { 'Set-Cookie': await sessionCookie.serialize(token) },
   });
 };
 
@@ -558,15 +553,39 @@ export const handleLogout = async (request: Request) => {
   const token = await sessionCookie.parse(request.headers.get('Cookie'));
   await endSession({ ...sessionTable, token });
 
-  return new Response(null, {
-    headers: {
-      Location: '/login',
-      'Set-Cookie': await sessionCookie.serialize('', { maxAge: 0 }),
-    },
-    status: 303,
+  return redirect('/login', {
+    headers: { 'Set-Cookie': await sessionCookie.serialize('', { maxAge: 0 }) },
   });
 };
 ```
+
+And this is the route that uses it, `login.tsx`:
+
+```tsx
+import type { Route } from './+types/login';
+
+import { handleLogin } from './login.server';
+
+export const action = ({ request }: Route.ActionArgs) => handleLogin(request);
+
+// Without this export React Router drops `Retry-After`.
+export const headers = ({ actionHeaders }: Route.HeadersArgs) => actionHeaders;
+
+export default function Login({ actionData }: Route.ComponentProps) {
+  return (
+    <form method='post'>
+      <input aria-label='Email' name='email' type='email' />
+      <input aria-label='Password' name='password' type='password' />
+      <button>Log in</button>
+      {actionData && <p role='alert'>{actionData.message}</p>}
+    </form>
+  );
+}
+```
+
+React Router keeps the status and the cookies of an action, but leaves its other headers
+out of the answer unless the route has that `headers` export. This holds for `data()`
+and for a returned `Response`, with and without JavaScript in the browser.
 
 **The password check**
 
@@ -627,7 +646,9 @@ rejects; it never allows the attempt by itself.
   `X-Forwarded-For`, such as nginx with
   `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without one there
   is no header to trust. The process must be reachable only through that proxy,
-  because someone who connects directly writes the whole header.
+  because someone who connects directly writes the whole header. The same happens on
+  every path where the proxy does not set it: the visitor's own header arrives
+  unchanged, and an invented address in it is taken for the real one.
 - **Set `trustedProxies` to the number of proxies of your own that append to the
   header**: 1 for a single nginx, 2 for a CDN in front of it. Entries are counted
   from the right, because everything further left can be invented by the visitor.
@@ -693,9 +714,27 @@ server {
 - It counts every form of the site together, per address. Choose a rate that suits
   normal use, and leave the strict limit on logins to the app.
 - A `limit_req` or `proxy_set_header` inside a `location` replaces the inherited ones
-  there. Without `Host`, React Router sees another origin than the browser's and
-  refuses the login with status 400. It compares the scheme too, so behind HTTPS the
-  app server has to read `X-Forwarded-Proto`.
+  there. A `location` with one `proxy_set_header` of its own therefore needs all three
+  lines again: without `X-Forwarded-For` the limit by address can be avoided, and
+  without `Host`, React Router sees another origin than the browser's and refuses the
+  login with status 400.
+- To leave one harmless action out of the count, such as a theme setting, use
+  `"$request_method:$request_uri"` as the source of the `map`, with the lines
+  `"~^(GET|HEAD|OPTIONS):" "";` and `"~^POST:/settings/theme(\.data)?(\?|$)" "";`.
+  Every other spelling of that path is still counted.
+- **Behind HTTPS, React Router needs one more setting.** It compares the scheme of the
+  page as well. The connection from nginx is plain HTTP, so without the setting every
+  login gets status 400:
+  - `react-router-serve` ignores `X-Forwarded-Proto` and has no option for it. Set
+    `allowedActionOrigins` in `react-router.config.ts` to your own host, such as
+    `['example.org']`, and build again. Other origins still get 400. `request.url`
+    still starts with `http:`.
+  - In an Express server of your own with `@react-router/express`, call
+    `app.set('trust proxy', 1)` for one proxy. `request.url` then starts with `https:`
+    and the config needs no entry. Express then believes `X-Forwarded-Host` as well, so set
+    that header in nginx too.
+- Do not derive `Secure` for a cookie, or a link in an email, from `request.url`. Take
+  both from the app's own configuration.
 - nginx counts every IPv6 address on its own and not per /64 block.
 - Behind a CDN, the connection comes from the CDN, so its visitors share one count.
   Give nginx the visitor's address first, with its `realip` module and
@@ -778,8 +817,9 @@ export const changePassword = async ({
 logged in:
 
 - `HttpOnly` keeps scripts in the page away from it.
-- `SameSite=Lax` leaves it out of a form that another site posts. Log out with a POST
-  as well, so a link cannot do it.
+- `SameSite=Lax` leaves it out of a form that another site posts. React Router's own
+  check of the origin covers only routes with a component, so a logout route without one
+  depends on this. Log out with a POST, so that a link cannot do it.
 - `Secure` in production sends it over HTTPS only. Local development without HTTPS
   needs it off.
 - **Give each site a cookie name of its own.** Browsers do not separate cookies by
