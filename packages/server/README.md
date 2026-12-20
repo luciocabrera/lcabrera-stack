@@ -524,8 +524,11 @@ export const handleLogin = async (request: Request) => {
 - **Counts live in the memory of one process.** They are gone after a restart, and
   with several processes each one allows the full limit. Pass a `store` to keep
   them elsewhere.
-- **The memory store holds at most 100,000 keys** per limiter, which takes tens of
-  megabytes when full; set `maxKeys` to change that. At the maximum, a new key
+- **The memory store holds at most 100,000 keys** per limiter; set `maxKeys`, up to
+  1,000,000, to change that. Its size also grows with `limit`, because the time of
+  every counted attempt is kept. A full store where each key has used up its limit
+  takes about 30 MB at a `limit` of 1, 60 to 90 MB at 20 and 670 MB at 100. Lower
+  `maxKeys` when you raise `limit`. At the maximum number of keys, a new key
   replaces the key whose last counted attempt is the longest ago, whether or not
   that attempt was given back. Every key whose attempts have all expired comes
   before any key with a newer attempt, so expired keys go first. Someone who can
@@ -565,27 +568,70 @@ rejects; it never allows the attempt by itself.
   limit can be avoided. One that is too low reads the address of a proxy, and all
   visitors share one count. There is no default because neither mistake raises an
   error.
+- **With 2 or more, each inner proxy must be reachable only through the one in front
+  of it.** Someone who calls the inner nginx directly skips a proxy. The header is
+  then one entry shorter on the right, and the entry that is read is one they wrote.
+  Allow only the CDN's addresses to connect to it.
 - The answer is `undefined` when the header has fewer entries than
   `trustedProxies`, or when the entry is empty or is not an address. It is never
   another entry.
 - An IPv6 address is answered as its /64 block, such as `2001:db8:1:2::/64`, since
-  one visitor can use every address in it. An IPv4 address inside an IPv6 one
-  (`::ffff:203.0.113.7`) is answered as the IPv4 address, and a port is left out.
+  one visitor can use every address in it. Two prefixes only carry an IPv4 address,
+  and are answered as that address: `::ffff:203.0.113.7` and the well-known NAT64
+  prefix, `64:ff9b::203.0.113.7`. No other prefix is taken apart. A port is left
+  out.
 - All attempts with an `undefined` key share one count, so a wrong setting shows up
   as a lockout and not as a missing limit. The first one in each limiter raises a
   process warning with code `LCABRERA_SERVER_RATE_LIMIT_NO_KEY`.
 
-**A limit in nginx as well** has to match the data request of the form too. React
-Router sends a form on `/login` to `/login.data`, a trailing slash makes that
-`/login/_.data`, and it matches a path in any letter case:
+**A limit in nginx as well** has to match every path the form can be sent to. React
+Router sends a form on `/login` to `/login.data` and one on `/login/` to
+`/login/_.data`. It also answers `/login/.data` as the login, and matches a path in
+any letter case. nginx compares a path after it has decoded it and has resolved `.`,
+`..` and repeated slashes, so this pattern covers those spellings as well. A
+backslash is refused, because nginx leaves it alone while a URL parser reads it as
+a slash.
+
+This file belongs in the `http` context, such as nginx's `conf.d` directory:
 
 ```nginx
-location ~* ^/login(/|\.data|/_\.data)?$ {
-  limit_req zone=login burst=5 nodelay;
+limit_req_zone $binary_remote_addr zone=login:10m rate=10r/m;
+
+upstream app {
+  server 127.0.0.1:3000;
+}
+
+server {
+  listen 80;
+
+  proxy_set_header Host $http_host;
   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-  proxy_pass http://app;
+  proxy_set_header X-Forwarded-Proto $scheme;
+
+  location / {
+    proxy_pass http://app;
+  }
+
+  location ~ \x5C {
+    return 400;
+  }
+
+  location ~* ^/login/?(_?\.data)?$ {
+    limit_req zone=login burst=10 nodelay;
+    limit_req_status 429;
+    proxy_pass http://app;
+  }
 }
 ```
+
+- The headers are set once, for the whole server. A single `proxy_set_header`
+  inside a `location` drops all the ones it would have inherited. Without `Host`,
+  React Router sees another origin than the browser's and refuses the login with
+  status 400. It compares the scheme too, so behind HTTPS the app server has to
+  read `X-Forwarded-Proto`.
+- Opening the login page counts as well, because it has the same path.
+- nginx counts every IPv6 address on its own and not per /64 block, so this limit
+  comes on top of the one in the app and does not replace it.
 
 ### Authorize a connection with no database in the path
 

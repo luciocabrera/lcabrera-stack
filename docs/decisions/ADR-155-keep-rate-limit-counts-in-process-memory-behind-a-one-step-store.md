@@ -68,19 +68,43 @@ is no timer.
 **A dropped key does not free its places in the total.** The total has its own
 list, bounded by `totalLimit`, so flooding the store cannot reset it.
 
+**One call does a fixed amount of work, whatever the limits are.** The attempts of a
+key, and those of the total, are a linked list in order of time that never holds
+more than its limit. The limit is used up exactly when the list is full and its
+oldest attempt is still inside the window, so a call reads one attempt, and removes
+it if it has expired. Expired attempts beyond that one stay until a later call needs
+the place. Giving an attempt back unlinks it without a search.
+
+**A store holds at most a million keys.** V8 rebuilds a `Map` at twice its size when
+it fills up and fewer than half of its slots belong to deleted keys, and it refuses
+to grow past 2^24 slots. A store that keeps replacing keys fails above 2^23 of them,
+and then rejects every later call. A million is an eighth of that, and already
+takes about 400 MB with a limit of 1.
+
 **A key is stored as a SHA-256 digest.** The memory a key takes does not depend on
 its length, and no key can reach a log through the store. `undefined` is stored
 as itself, so it equals no text.
 
 **The default clock is monotonic.** A correction of the system time neither frees
-nor extends a limit.
+nor extends a limit. A clock that answers something other than a finite number is
+refused with a `TypeError` before anything is counted, because an attempt without a
+usable time would never expire.
+
+**An IPv6 address is counted as its /64 block, except where the block only carries
+IPv4.** One visitor can use a whole /64. Behind `::ffff:0:0/96` and the well-known
+NAT64 prefix `64:ff9b::/96` it is the other way round: the last 32 bits are the
+IPv4 address of one visitor, and all of them share one /64. One of them could then
+lock out the rest, so both are answered as the IPv4 address. A network can also
+choose a NAT64 prefix of its own. Nothing in the address shows that, so its visitors
+share a block.
 
 ## Consequences
 
 - Someone who can use more keys than the store holds can erase their own count.
   The default lies above the number of /64 blocks in one /48, the IPv6 range a
   single customer is commonly given, but two such ranges are enough. A full store
-  of that size also takes tens of megabytes per limiter.
+  of that size takes from about 30 MB to several hundred per limiter, because it
+  grows with `limit` as well.
 - A service that moves to several processes gets a weaker limit without an error.
 - After an attempt is given back, a key can keep its place in a full store
   although nothing is counted for it any more. It leaves by age like any other.
@@ -99,6 +123,11 @@ order, so this needs no list. Rejected on evidence: V8 leaves the slots of delet
 keys in place until it rebuilds the table, and reading the first key steps over
 each of them. Timed on a full store, that read grew in step with the number of
 keys already dropped.
+
+**Keep the attempts in an array and remove the expired ones on each call.**
+Rejected on evidence: taking them off the front one at a time moves the rest each
+time, and one call after a used-up total of 100,000 blocked the process for seconds.
+Removing them in one go still costs a call in step with the limit.
 
 **A timer that removes expired keys.** Rejected: it keeps a process alive or has to
 be stopped, and the maximum already bounds the memory.
