@@ -978,12 +978,17 @@ With the value `2026-01-01T00:30:00Z` that cell reads `Jan 1, 2026, 12:30 AM` in
 `en-US` locale, whatever the zone of the runtime. A minimum or maximum of the column in a
 grouped table uses the same options.
 
+A table that filters in the browser compares the day the cell shows, so a filter on
+January 1 keeps every time of that day, and a range includes both of its days. Filters
+that run on your server follow your query instead.
+
 Two kinds of value need care:
 
 - A time without an offset, such as `2026-01-01T00:30:00`, is read in the zone of the
   runtime before `timeZone` applies. Send the offset, or a `Z`.
 - A day without a time, such as `2026-01-01`, is read as midnight UTC. Use
-  `timeZone: 'UTC'` to keep that day. A zone west of it shows the day before.
+  `timeZone: 'UTC'` to keep that day. A zone west of it shows the day before, while the
+  filter still uses the day in the value.
 
 A `timeZone` the runtime does not know gives the date as an ISO string.
 
