@@ -15,6 +15,7 @@ export const Tabs = ({
   label,
   onSelectTab,
   selectedTab,
+  shouldFillHeight = true,
   tabs,
   ...props
 }: TabsProps) => {
@@ -39,7 +40,10 @@ export const Tabs = ({
   };
 
   return (
-    <div {...stylex.props(styles.container)} {...props}>
+    <div
+      {...stylex.props(styles.container, shouldFillHeight && styles.fillHeight)}
+      {...props}
+    >
       <TabsHeader
         activeTab={activeTab}
         isBusy={isBusy}
@@ -47,7 +51,11 @@ export const Tabs = ({
         onSelectTab={handleSelectTab}
         tabs={tabs}
       />
-      <TabsContent activeTab={activeTab} tabs={tabs} />
+      <TabsContent
+        activeTab={activeTab}
+        shouldFillHeight={shouldFillHeight}
+        tabs={tabs}
+      />
     </div>
   );
 };
