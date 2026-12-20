@@ -392,8 +392,10 @@ Vite+, `test` runs the blueprint's `test:all` and `audit` runs `deps:audit`
 wherever the manifest holds them after the run, and falls back to the runner's
 own guess where it does not.
 
-`test` runs your `test` script where the manifest has one. Without one it never
-names a script that is missing. Under Vite+ it is `vp test run`. Under another
+`test` runs your `test` script where the manifest has one. Under Vite+ it also
+runs a `test` task your `vite.config` defines in `run.tasks`, which `init` reads
+by asking the installed Vite+ for its task graph (`vp run --json`). Without
+either it never names a task that is missing: under Vite+ it is `vp test run`. Under another
 package manager it runs the `vitest` or `jest` your manifest declares, and
 otherwise the built-in test runner: `bun test` with Bun, `node --test` with the
 rest. `node --test` passes when it finds no test file, so the run says when it

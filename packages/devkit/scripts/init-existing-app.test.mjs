@@ -6,8 +6,15 @@
  * hand-written `.git` directory has none.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { runInit } from './command-init.mjs';
@@ -84,6 +91,26 @@ describe('the trunk init records', () => {
   });
 });
 
+const VITE_CONFIG_WITH_TEST_TASK = [
+  "import { defineConfig } from 'vite-plus';",
+  '',
+  "export default defineConfig({ run: { tasks: { test: { command: 'vp test run' } } } });",
+  '',
+].join('\n');
+
+const INSTALLED_VITE_PLUS = dirname(
+  createRequire(import.meta.url).resolve('vite-plus/package.json'),
+);
+
+const withVitePlusInstalled = (root) => {
+  mkdirSync(join(root, 'node_modules'));
+  symlinkSync(
+    INSTALLED_VITE_PLUS,
+    join(root, 'node_modules', 'vite-plus'),
+    'junction',
+  );
+};
+
 const initWith = (manifest) => init(appOn({ branch: 'main', manifest }));
 
 describe('the test command init records', () => {
@@ -104,6 +131,34 @@ describe('the test command init records', () => {
 
     expect(config.commands.test).toBe('vp run test');
     expect(printed).not.toContain('commands.test');
+  });
+
+  test('runs the test task Vite+ reads from vite.config when no script has the name', () => {
+    const root = appOn({
+      branch: 'main',
+      manifest: { devDependencies: { 'vite-plus': '1' } },
+    });
+    writeFileSync(join(root, 'vite.config.ts'), VITE_CONFIG_WITH_TEST_TASK);
+    withVitePlusInstalled(root);
+    const { config, printed } = init(root);
+
+    expect(config.commands.test).toBe('vp run test');
+    expect(printed).not.toContain('commands.test');
+  });
+
+  test('runs Vite+ itself when vite.config defines no test task', () => {
+    const root = appOn({
+      branch: 'main',
+      manifest: { devDependencies: { 'vite-plus': '1' } },
+    });
+    writeFileSync(
+      join(root, 'vite.config.ts'),
+      "import { defineConfig } from 'vite-plus';\n\nexport default defineConfig({});\n",
+    );
+    withVitePlusInstalled(root);
+    const { config } = init(root);
+
+    expect(config.commands.test).toBe('vp test run');
   });
 });
 

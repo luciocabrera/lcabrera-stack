@@ -51,6 +51,7 @@ import { readProfileFlag } from './profile-flag.mjs';
 import { linkSkills, skillsLinkNotice } from './skills-link.mjs';
 import { taskOutcomes } from './tasks.mjs';
 import { readRefs, trunkFrom } from './trunk.mjs';
+import { readViteTasks } from './vite-tasks-read.mjs';
 
 const MANIFEST = 'package.json';
 
@@ -100,10 +101,14 @@ const currentBranch = (root) => {
 
 const writeConfig = ({ declaredBins, profile, root, upgrade, userAgent }) => {
   const manifest = readJsonIfPresent(join(root, MANIFEST));
+  const dependencies = declaredDependencies(manifest);
   const runner = inferRunner({
-    dependencies: declaredDependencies(manifest),
+    dependencies,
     files: readdirSync(root),
-    tasks: taskNamesAfterInit({ declaredBins, profile, root }),
+    tasks: [
+      ...taskNamesAfterInit({ declaredBins, profile, root }),
+      ...readViteTasks({ dependencies, root }),
+    ],
     userAgent,
   });
   const { branch: defaultBranch, source: trunkSource } = trunkFrom({
