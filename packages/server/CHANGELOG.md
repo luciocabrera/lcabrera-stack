@@ -1,5 +1,19 @@
 # @lcabrera/server
 
+## 0.11.0
+
+### Minor Changes
+
+- 9d01452: Adds what a login needs besides the stored hash. `rate-limit/create-rate-limiter.util` counts attempts per key in a sliding window, with `retryAfterSeconds`, `giveBack`, an optional total limit and a store interface; its counts live in the memory of one process by default. `rate-limit/get-client-address.util` reads the visitor's address from `X-Forwarded-For`, counting your own proxies from the right. `crypto/is-login-secret-valid.util` checks a secret without blocking the process, accepts every hash `hashSecret` made, and does the same scrypt work when the account does not exist. Its waiting line is bounded, and a full one rejects with `LoginQueueFullError` from `errors/login-queue-full.error`. `isSecretHashValid` now answers `false` when untyped code passes `null` or `undefined` as the hash, where it used to throw a `TypeError`; its types do not change.
+- 6888a9a: Adds login sessions the server can end, kept in a Postgres table of your own. `sessions/create-session.util` gives out a random token and stores only its SHA-256 hash. `sessions/find-session.util` answers the user id and the end of the session, or `undefined` for a missing, malformed, unknown or expired token; it throws when the database fails. `sessions/end-session.util` and `sessions/end-user-sessions.util` end one session or all of a user, and `sessions/delete-expired-sessions.util` removes old rows. The database clock decides when a session ends, and every function takes an optional `tx`. `sessions/sessions.types` has the types for a wrapper of your own. The README has the SQL for the table and a complete login example.
+
+### Patch Changes
+
+- Updated dependencies [ea41593]
+- Updated dependencies [83fc171]
+  - @lcabrera/utils@0.5.0
+  - @lcabrera/api@0.6.2
+
 ## 0.10.0
 
 ### Minor Changes
