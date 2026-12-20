@@ -173,7 +173,7 @@ Anything reachable from the root barrel needs no subpath at all.
 | `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                    |
 | `@lcabrera/ui/types/*`         | Shared type definitions                                                   |
 | `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                            |
-| `@lcabrera/ui/server`          | `createHandleRequest` — the SSR request handler                           |
+| `@lcabrera/ui/server`          | `createHandleRequest` — the SSR request handler — and `cspNonceContext`   |
 
 ## Usage
 
@@ -531,6 +531,120 @@ navigation has no theme button, and a theme saved earlier is ignored.
 
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
+
+### A nonce-based Content-Security-Policy
+
+A policy such as `script-src 'self' 'nonce-…'` blocks every inline script without
+the nonce, and React Router needs its inline scripts to hydrate the page. Give this
+package the nonce of the request and it puts it on every script of the document.
+Your app sends the policy. There are two ways to supply the nonce.
+
+**Your app makes the nonce.** Set it on `cspNonceContext` in a middleware of the
+root route. This works with `react-router-serve`, where you control neither the
+server nor the request headers.
+
+```ts
+// app/root.middleware.ts
+import type { MiddlewareFunction } from 'react-router';
+
+import { cspNonceContext } from '@lcabrera/ui/server';
+import { randomBytes } from 'node:crypto';
+
+const addContentSecurityPolicy: MiddlewareFunction<Response> = async (
+  { context },
+  next,
+) => {
+  const nonce = randomBytes(16).toString('base64');
+  context.set(cspNonceContext, nonce);
+
+  const response = await next();
+  response.headers.set(
+    'Content-Security-Policy',
+    `script-src 'self' 'nonce-${nonce}'`,
+  );
+  response.headers.set('Cache-Control', 'no-store');
+
+  return response;
+};
+
+export const middleware = [addContentSecurityPolicy];
+```
+
+```ts
+// app/root.loader.ts
+export const loader = ({ context, request }: LoaderFunctionArgs) =>
+  getRootLoaderData({ appId: 'my-app', context, request });
+```
+
+```tsx
+// app/root.tsx
+export { loader } from './root.loader';
+export { middleware } from './root.middleware';
+
+export const Layout = ({ children }: LayoutProps) => (
+  <AppDocument rootData={useRouteLoaderData<typeof loader>('root')}>
+    {children}
+  </AppDocument>
+);
+```
+
+```ts
+// app/entry.server.tsx
+import { createHandleRequest } from '@lcabrera/ui/server';
+
+const { handleRequest, streamTimeout } = createHandleRequest();
+
+export { streamTimeout };
+export default handleRequest;
+```
+
+If you wrap `handleRequest`, pass its fifth argument on: that is the request
+context. The middleware also covers redirects and error pages. React Router runs no
+middleware for a URL that matches no route, so add a catch-all route, or your 404
+page goes out without a policy:
+
+```ts
+// app/routes.ts, as the last route
+route('*', 'routes/not-found.tsx'),
+```
+
+```tsx
+// app/routes/not-found.tsx
+import { data } from 'react-router';
+
+export const loader = () => {
+  throw data(null, { status: 404 });
+};
+
+export default function NotFound() {
+  return null;
+}
+```
+
+**A proxy or a custom server makes the nonce.** It sends the nonce to the app in the
+`x-csp-nonce` request header, and the same value to the browser in the policy. The
+app needs no extra code. A custom server can also set `cspNonceContext` in the
+context it passes to React Router.
+
+**Which one wins.** A nonce on `cspNonceContext` wins, and the header is then
+ignored. Without one the header is used, and without either the page has no nonce.
+
+**Do not trust the header from a visitor.** If you rely on `x-csp-nonce`, the proxy
+must set it on every request and replace whatever the client sent, and nobody may
+reach the app around the proxy. Otherwise a visitor can choose the nonce.
+
+**Make a new nonce for every response**, from a secure random source and at least
+16 bytes long, as above. Never use a constant, a build id, a counter or
+`Math.random()`.
+
+**Do not cache the page where others can get it.** A cached page repeats its nonce,
+and an attacker who can read the nonce can use it. Send `Cache-Control: no-store`, and
+do not prerender a page that needs a nonce.
+
+**Styles.** The stylesheets are files, so `style-src 'self'` allows them. The
+components also write sizes and positions, such as the column widths of a table,
+into `style` attributes, and a nonce cannot allow an attribute. If your policy limits
+styles, add `style-src-attr 'unsafe-inline'`.
 
 ### Your own language and theme
 

@@ -1,5 +1,5 @@
 import type { RenderToPipeableStreamOptions } from 'react-dom/server';
-import type { EntryContext } from 'react-router';
+import type { EntryContext, RouterContextProvider } from 'react-router';
 
 import { toError } from '@lcabrera/utils/errors/to-error.util';
 import { isbot } from 'isbot';
@@ -22,6 +22,7 @@ type HandleRequest = (
   responseStatusCode: number,
   responseHeaders: Headers,
   routerContext: EntryContext,
+  loadContext?: Readonly<RouterContextProvider>,
 ) => Promise<Response>;
 
 export const createHandleRequest = ({
@@ -35,6 +36,7 @@ export const createHandleRequest = ({
     responseStatusCode,
     responseHeaders,
     routerContext,
+    loadContext,
   ) => {
     if (request.method.toUpperCase() === 'HEAD') {
       return Promise.resolve(
@@ -45,7 +47,7 @@ export const createHandleRequest = ({
       );
     }
 
-    const cspNonce = getRequestCspNonce(request);
+    const cspNonce = getRequestCspNonce({ context: loadContext, request });
     if (stylexCssHref !== undefined) {
       addPreloadHeaders({ responseHeaders, stylexCssHref });
     }
@@ -73,7 +75,11 @@ export const createHandleRequest = ({
     };
 
     const { abort, pipe } = renderToPipeableStream(
-      <ServerRouter context={routerContext} url={request.url} />,
+      <ServerRouter
+        context={routerContext}
+        nonce={cspNonce}
+        url={request.url}
+      />,
       {
         nonce: cspNonce,
         onError(error: unknown) {

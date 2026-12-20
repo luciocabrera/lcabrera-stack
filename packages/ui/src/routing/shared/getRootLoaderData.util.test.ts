@@ -46,7 +46,10 @@ describe('getRootLoaderData', () => {
 
     const result = getRootLoaderData({ request });
 
-    expect(getRequestCspNonceMock).toHaveBeenCalledWith(request);
+    expect(getRequestCspNonceMock).toHaveBeenCalledWith({
+      context: undefined,
+      request,
+    });
     expect(getThemeFromCookieMock).toHaveBeenCalledWith({
       appId: undefined,
       cookieHeader: 'theme=dark; other=1',

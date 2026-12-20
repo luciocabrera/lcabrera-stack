@@ -629,7 +629,7 @@ TableRouteLoaderData [type] Awaited< ReturnType<ReturnType<typeof createTableRou
 TableRouteSource [type] { /** Request-shaping capabilities the source serves; the route's `meta` overrides each one. */ readonly capabilities?: Partial< Pick< TableMetaState, 'isGroupingEnabled' | 'isKeysetEnabled' | 'isServerFilterEnabled' > >; readonly fetchPage: ( args: TableRouteFetchPageArgs<TData>, ) => Promise<TResponse>; /** Endpoint the grid asks for every page after the first. */ readonly pagePath?: string; readonly resolveGroupingCapabilities?: () => Promise< Readonly<Record<string, TableColumnGroupingCapability>> >; readonly schemaName?: string; readonly tableName: string; }
 
 ## ./routing/shared/getRootLoaderData.util
-getRootLoaderData [const] ({ appId, defaultLanguage, languages, request, }: GetRootLoaderDataArgs) => { cspNonce: string | undefined; globalSettings: GlobalSettingsState; language: string; theme: ThemeMode | undefined; }
+getRootLoaderData [const] ({ appId, context, defaultLanguage, languages, request, }: GetRootLoaderDataArgs) => { cspNonce: string | undefined; globalSettings: GlobalSettingsState; language: string; theme: ThemeMode | undefined; }
 
 ## ./routing/shared/sanitizeSorting.util
 sanitizeSorting [const] <TData extends Record<string, unknown>>(sorting: SortingState<TData>) => { columnKey: keyof TData & string; direction: "asc" | "desc"; }[]
@@ -639,6 +639,7 @@ toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuer
 
 ## ./server
 createHandleRequest [const] ({ stylexCssHref, }?: CreateHandleRequestArgs) => { handleRequest: HandleRequest; streamTimeout: number; }
+cspNonceContext [const] RouterContext<string>
 
 ## ./types/filterOperators.types
 BooleanFilter [type] { readonly type: 'boolean'; readonly value: boolean; }
