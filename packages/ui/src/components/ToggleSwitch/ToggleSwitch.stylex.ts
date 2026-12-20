@@ -17,6 +17,7 @@ export const styles = stylex.create({
     position: 'relative',
   },
   input: {
+    scrollMargin: spacing.xl,
     overflow: 'hidden',
     clip: 'rect(0 0 0 0)',
     clipPath: 'inset(50%)',
@@ -51,7 +52,7 @@ export const styles = stylex.create({
   },
   trackFocus: {
     outline: `2px solid ${colors.borderFocus}`,
-    outlineOffset: '-2px',
+    outlineOffset: '2px',
   },
   thumb: {
     borderRadius: borderRadius.full,

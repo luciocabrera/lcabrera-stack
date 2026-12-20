@@ -7,6 +7,8 @@ branch: fix/1744-ui-focus-hover-colours
 area:
   - packages/ui/src/design-system/**
   - packages/ui/src/utils/tests/*Theme*
+  - packages/ui/src/utils/tests/*Color*
+  - packages/ui/src/components/DraggableList/DraggableListItem/DraggableListItem.stylex.ts
   - packages/ui/src/components/Form/fields/formInput.stylex.ts
   - packages/ui/src/components/Form/FormFields/FormFieldGroup/FormFieldGroup.stylex.ts
   - packages/ui/src/components/Heatmap/HeatmapAxisLabels/HeatmapAxisLabels.stylex.ts
