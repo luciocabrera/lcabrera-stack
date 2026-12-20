@@ -2,13 +2,15 @@
 id: ui-focus-colours
 title: Give the focus, hover and active colours values a browser accepts
 owner: agent:claude
-status: active
+status: review
 branch: fix/1744-ui-focus-hover-colours
 area:
   - packages/ui/src/design-system/**
   - packages/ui/src/utils/tests/*Theme*
   - packages/ui/src/components/Form/fields/formInput.stylex.ts
   - packages/ui/src/components/Form/FormFields/FormFieldGroup/FormFieldGroup.stylex.ts
+  - packages/ui/src/components/Heatmap/HeatmapAxisLabels/HeatmapAxisLabels.stylex.ts
+  - packages/ui/src/components/Tabs/TabsContent/TabsContent.stylex.ts
   - packages/ui/src/components/ToggleSwitch/ToggleSwitch.stylex.ts
   - packages/ui/src/components/VirtualList/VirtualListFooter/VirtualListFooter.stylex.ts
   - packages/ui/src/components/VirtualSelect/VirtualSelectTrigger/VirtualSelectTrigger.stylex.ts
@@ -28,6 +30,6 @@ the keyboard focus visible on every control.
 
 ## Status / next
 
-- Current step: choosing the values
+- Current step: ready for review
 - Blockers: none
-- Next: a keyboard walk in a browser
+- Next: open the pull request
