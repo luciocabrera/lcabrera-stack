@@ -963,8 +963,9 @@ const columns: readonly TableColumn<Order>[] = [
 ];
 ```
 
-With the value `2026-01-01T00:30:00Z` that cell reads `Jan 1, 2026, 12:30 AM` on every
-machine. A minimum or maximum of the column in a grouped table uses the same options.
+With the value `2026-01-01T00:30:00Z` that cell reads `Jan 1, 2026, 12:30 AM` in the
+`en-US` locale, whatever the zone of the runtime. A minimum or maximum of the column in a
+grouped table uses the same options.
 
 Two kinds of value need care:
 
