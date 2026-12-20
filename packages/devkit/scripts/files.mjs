@@ -4,6 +4,9 @@
  * Paths come back relative to a root the caller names rather than absolute, so
  * a finding reads the same on every machine and in CI — an absolute path in a
  * report is noise a reader has to mentally strip before it means anything.
+ *
+ * A link to a directory is not followed: what it points at is read where it
+ * lives, and a link back into the tree would never end.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -13,11 +16,16 @@ const toPosix = (path) => path.split(sep).join('/');
 
 const EXECUTABLE_BITS = 0o111;
 
+const isLinkedDirectory = ({ entry, path }) =>
+  entry.isSymbolicLink() &&
+  statSync(path, { throwIfNoEntry: false })?.isFile() !== true;
+
 const listFilesUnder = (directory) =>
   readdirSync(directory, { withFileTypes: true })
     .toSorted((left, right) => left.name.localeCompare(right.name))
     .flatMap((entry) => {
       const path = join(directory, entry.name);
+      if (isLinkedDirectory({ entry, path })) return [];
       return entry.isDirectory() ? listFilesUnder(path) : [path];
     });
 

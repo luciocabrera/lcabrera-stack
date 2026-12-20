@@ -11,6 +11,7 @@ can travel, and **moving** it into a consumer's tree.
 | `closure-yaml.mjs`                  | Pull the actions, step scripts and secrets out of a workflow file. A narrow reader, not a parser. Pure.                                                                          |
 | `closure-bins.mjs`                  | Pull out the executables a file invokes from the install's bin directory, named or bound to a variable. Pure.                                                                    |
 | `closure-tasks.mjs`                 | Pull out the tasks a file runs through a package runner, and report the ones no shipped manifest task or command reference defines. Pure.                                        |
+| `closure-skills.mjs`                | Pull out the skills a markdown file names, and report the ones no shipped file defines. Pure.                                                                                    |
 | `closure-classify.mjs`              | The one containment rule every resolver shares: does this reference travel? Pure.                                                                                                |
 | `closure-artifacts.mjs`             | The escapes of the kinds that are not markdown — workflows, shell scripts and hooks, invoked executables, subagent definitions — and which of those resolvers read a file. Pure. |
 | `closure.mjs`                       | Decide whether each reference escapes the directory being shipped, and name the files no resolver reads. Pure.                                                                   |
@@ -26,6 +27,8 @@ can travel, and **moving** it into a consumer's tree.
 | `retirement.mjs`                    | Decide which recorded files a run may retire, and refuse when a record or the asset set cannot be trusted.                                                                       |
 | `sync.mjs`                          | Turn assets plus a manifest into a plan, layer acceptance over it, then apply it.                                                                                                |
 | `init.mjs`                          | What `init` refuses, infers and wires, and when the run failed. Pure.                                                                                                            |
+| `trunk.mjs`                         | Pick the branch `init` records as the trunk from the refs git has on disk. Pure but for the one git call.                                                                        |
+| `skills-link.mjs`                   | Link the placed skills into the directory Claude Code reads, or say why it could not.                                                                                            |
 | `command-materialise.mjs`           | The plan `sync`, `doctor` and `init` share, and the writer the latter two share.                                                                                                 |
 | `command-init.mjs`                  | `init`'s filesystem half: read the repository, write the config and the tasks, apply the plan.                                                                                   |
 | `command-closure.mjs`, `devkit.mjs` | The commands, and the dispatcher.                                                                                                                                                |
@@ -70,7 +73,7 @@ outcome a drift gate must not produce.
 `applyPlan`, rather than each applying its own plan. Written twice the two
 drift, and the way that shows up is an `init` whose files a later `doctor` does
 not recognise: a repository reporting drift on the day it was set up. What
-`init` adds is the config, the gate tasks, and a refusal to report success over
+`init` adds is the config, the gate tasks, the skills link, and a refusal to report success over
 a repository it did not set up — a plan that placed nothing, or a file held back
 for a command the consumer never configured.
 

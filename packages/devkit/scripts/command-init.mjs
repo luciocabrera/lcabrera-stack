@@ -48,7 +48,9 @@ import {
 } from './init.mjs';
 import { MANIFEST_FILE } from './manifest.mjs';
 import { readProfileFlag } from './profile-flag.mjs';
+import { linkSkills, skillsLinkNotice } from './skills-link.mjs';
 import { taskOutcomes } from './tasks.mjs';
+import { readRefs, trunkFrom } from './trunk.mjs';
 
 const MANIFEST = 'package.json';
 
@@ -104,7 +106,10 @@ const writeConfig = ({ declaredBins, profile, root, upgrade, userAgent }) => {
     tasks: taskNamesAfterInit({ declaredBins, profile, root }),
     userAgent,
   });
-  const defaultBranch = currentBranch(root);
+  const { branch: defaultBranch, source: trunkSource } = trunkFrom({
+    checkedOut: currentBranch(root),
+    refs: readRefs(root),
+  });
   const existing = readJsonIfPresent(join(root, CONFIG_FILE_NAME));
   writeJson(
     join(root, CONFIG_FILE_NAME),
@@ -131,6 +136,11 @@ const writeConfig = ({ declaredBins, profile, root, upgrade, userAgent }) => {
       existing,
       upgrade,
     }),
+    testGuess:
+      runner.hasTestTask || (upgrade && existing?.commands?.test !== undefined)
+        ? undefined
+        : runner.commands.test,
+    trunkSource,
   };
 };
 
@@ -189,9 +199,9 @@ export const applyInit = ({
   const { added, skipped } = taskOutcomes(tasks);
   const written = placedCount(entries);
 
-  const hooksPath = resolveConfig(
+  const { hooks: hooksPath, skills: skillsPath } = resolveConfig(
     readTextIfPresent(join(root, CONFIG_FILE_NAME)),
-  ).paths.hooks;
+  ).paths;
 
   printPlacementNotice(profile);
   console.log(renderPlan(entries));
@@ -225,7 +235,13 @@ export const applyInit = ({
       profile,
       recordedTrunk: runner.recordedTrunk,
       runner: runner.name,
+      skillsNotice: skillsLinkNotice({
+        ...linkSkills({ entries, root, skillsPath }),
+        skillsPath,
+      }),
       skipped,
+      testGuess: runner.testGuess,
+      trunkSource: runner.trunkSource,
       upgrade,
       written,
     })}`,

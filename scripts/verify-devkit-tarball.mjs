@@ -45,6 +45,7 @@ import {
   materialisedModes,
   specifierFindings,
   survivingPlaceholders,
+  unreachableSkillFindings,
 } from './lib/devkit-tarball-produced.mjs';
 import { packedFileReader, packOne, run } from './lib/devkit-pack.mjs';
 import { publintGate } from './lib/devkit-tarball-publint.mjs';
@@ -296,6 +297,7 @@ const main = async () => {
       ...survivingPlaceholders(consumer),
       ...specifierFindings(consumer),
       ...materialisedFailure(consumer),
+      ...unreachableSkillFindings(consumer),
       ...inertHooks({
         hooksPath: HOOKS_PATH,
         materialised: materialisedModes(consumer),
