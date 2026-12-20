@@ -89,27 +89,23 @@ describe('NumberField', () => {
     ).toMatchObject({ name: 'amount', value: '45.5' });
   });
 
-  it('keeps what was typed while it reads as the stored number', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-    });
+  it.each([
+    { stored: 'number:42', typed: '42' },
+    { stored: 'number:45.5', typed: '45.50' },
+    { stored: 'number:NaN', typed: '45,5' },
+  ])(
+    'stores "$typed" as $stored and keeps the text as typed',
+    ({ stored, typed }) => {
+      renderNumberField({
+        field: { accessor: 'amount', label: 'Amount', type: 'number' },
+      });
 
-    fireEvent.change(getAmountInput(), { target: { value: '45.50' } });
+      fireEvent.change(getAmountInput(), { target: { value: typed } });
 
-    expect(screen.getByRole('status').textContent).toBe('number:45.5');
-    expect(getAmountInput().value).toBe('45.50');
-  });
-
-  it('stores a comma in an English locale as no number at all', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-    });
-
-    fireEvent.change(getAmountInput(), { target: { value: '45,5' } });
-
-    expect(screen.getByRole('status').textContent).toBe('number:NaN');
-    expect(getAmountInput().value).toBe('45,5');
-  });
+      expect(screen.getByRole('status').textContent).toBe(stored);
+      expect(getAmountInput().value).toBe(typed);
+    },
+  );
 
   it('renders the default value as an empty input', () => {
     renderNumberField({
@@ -129,33 +125,16 @@ describe('NumberField', () => {
     expect(getAmountInput().value).toBe('');
   });
 
-  it('stringifies an initial numeric value', () => {
+  it.each([
+    { amount: 42, expected: '42' },
+    { amount: 0, expected: '0' },
+  ])('renders an initial $amount as "$expected"', ({ amount, expected }) => {
     renderNumberField({
       field: { accessor: 'amount', label: 'Amount', type: 'number' },
-      initialValues: { amount: 42 },
+      initialValues: { amount },
     });
 
-    expect(getAmountInput().value).toBe('42');
-  });
-
-  it('renders a zero value as "0" rather than an empty input', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-      initialValues: { amount: 0 },
-    });
-
-    expect(getAmountInput().value).toBe('0');
-  });
-
-  it('stores a typed entry as a number, not the raw input string', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-    });
-
-    fireEvent.change(getAmountInput(), { target: { value: '42' } });
-
-    expect(screen.getByRole('status').textContent).toBe('number:42');
-    expect(getAmountInput().value).toBe('42');
+    expect(getAmountInput().value).toBe(expected);
   });
 
   it('stores undefined when the input is cleared', () => {
