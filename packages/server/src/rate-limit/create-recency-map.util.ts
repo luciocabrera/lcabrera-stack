@@ -57,7 +57,8 @@ export const createRecencyMap = <TKey, TValue>({
     get: (key: TKey) => entries.get(key)?.value,
     setNewest: ({ key, value }: SetNewestArgs<TKey, TValue>) => {
       const replaced =
-        entries.get(key) ?? (entries.size < maxSize ? undefined : ends.oldest);
+        entries.get(key) ??
+        (entries.size === maxSize ? ends.oldest : undefined);
       if (replaced !== undefined) {
         remove(replaced);
       }

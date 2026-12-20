@@ -14,15 +14,15 @@ export const createTaskQueue = ({
   maxRunning,
   maxWaiting,
 }: CreateTaskQueueArgs) => {
-  const places = { taken: 0 };
+  const places = { free: maxRunning };
   const waiting: (() => void)[] = [];
 
   const takePlace = async () => {
-    if (places.taken < maxRunning) {
-      places.taken += 1;
+    if (places.free !== 0) {
+      places.free -= 1;
       return;
     }
-    if (waiting.length >= maxWaiting) {
+    if (waiting.length === maxWaiting) {
       throw new LoginQueueFullError();
     }
     await new Promise<void>((resolve) => {
@@ -33,7 +33,7 @@ export const createTaskQueue = ({
   const passPlaceOn = () => {
     const next = waiting.shift();
     if (next === undefined) {
-      places.taken -= 1;
+      places.free += 1;
       return;
     }
     next();

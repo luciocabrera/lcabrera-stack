@@ -45,37 +45,34 @@ export const createMemoryStore = ({
         : [{ attempts: allAttempts, max: totalLimit }]),
     ];
 
-    const waits = counts.map(({ attempts, max }) => {
+    const waits = counts.flatMap(({ attempts, max }) => {
       while (attempts[0] !== undefined && attempts[0].expiresAt <= now) {
         attempts.shift();
       }
-      const [oldest] = attempts;
-      return oldest === undefined || attempts.length < max
-        ? 0
-        : oldest.expiresAt - now;
+      const lastPlace = attempts.at(-max);
+      return lastPlace === undefined ? [] : [lastPlace.expiresAt - now];
     });
-    const retryAfterMs = Math.max(...waits);
-    if (retryAfterMs > 0) {
-      return { isAllowed: false, retryAfterMs };
-    }
+    if (waits.length === 0) {
+      const counted = { expiresAt: now + windowMs };
+      for (const { attempts } of counts) {
+        attempts.push(counted);
+      }
+      attemptsByKey.setNewest({ key: digest, value: keyAttempts });
 
-    const counted = { expiresAt: now + windowMs };
-    for (const { attempts } of counts) {
-      attempts.push(counted);
-    }
-    attemptsByKey.setNewest({ key: digest, value: keyAttempts });
-
-    return {
-      giveBack: async () => {
-        for (const { attempts } of counts) {
-          const index = attempts.indexOf(counted);
-          if (index !== -1) {
-            attempts.splice(index, 1);
+      return {
+        giveBack: async () => {
+          for (const { attempts } of counts) {
+            const index = attempts.indexOf(counted);
+            if (index !== -1) {
+              attempts.splice(index, 1);
+            }
           }
-        }
-      },
-      isAllowed: true,
-    };
+        },
+        isAllowed: true,
+      };
+    }
+
+    return { isAllowed: false, retryAfterMs: Math.max(...waits) };
   };
 
   return { countIfAllowed: async (attempt) => decide(attempt) };

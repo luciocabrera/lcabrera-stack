@@ -96,6 +96,14 @@ describe('createRateLimiter', () => {
     });
   });
 
+  it('forgets every attempt long after the window', async () => {
+    const { clock, countAllowed } = setUp({ totalLimit: 2 });
+    await countAllowed({ key: 'a', times: 2 });
+    clock.now += WINDOW_MS * 3;
+
+    await expect(countAllowed({ key: 'a', times: 3 })).resolves.toBe(2);
+  });
+
   it('slides: each attempt frees its place at its own time', async () => {
     const { clock, countAllowed } = setUp({ limit: 3 });
     await countAllowed({ key: 'a', times: 2 });

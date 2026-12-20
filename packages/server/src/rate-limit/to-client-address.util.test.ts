@@ -16,6 +16,7 @@ describe('toClientAddress', () => {
       entry: '0000:0000:0000:0000:0000:ffff:203.0.113.7',
     },
     { address: '203.0.113.7', entry: '[::ffff:203.0.113.7]:443' },
+    { address: '203.0.113.7', entry: '::ffff:203.0.113.7%eth0' },
     { address: '2001:db8:a:b::/64', entry: '2001:db8:a:b::1' },
     {
       address: '2001:db8:a:b::/64',
