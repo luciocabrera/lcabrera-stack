@@ -1,6 +1,6 @@
 import type { NumberFormatOptions } from './formatters.types';
 
-import { getDefaultLocale } from './get-default-locale.util';
+import { getNumberFormatter } from './get-number-formatter.util';
 
 type FormatNumberArgs = NumberFormatOptions & {
   readonly value: number;
@@ -12,20 +12,11 @@ export const formatNumber = ({
   minimumFractionDigits,
   value,
 }: FormatNumberArgs) => {
-  const resolvedLocale = locale ?? getDefaultLocale();
-
-  const formatOptions: Intl.NumberFormatOptions = {};
-
-  if (minimumFractionDigits !== undefined) {
-    formatOptions.minimumFractionDigits = minimumFractionDigits;
-  }
-
-  if (maximumFractionDigits !== undefined) {
-    formatOptions.maximumFractionDigits = maximumFractionDigits;
-  }
-
   try {
-    return new Intl.NumberFormat(resolvedLocale, formatOptions).format(value);
+    return getNumberFormatter({
+      locale,
+      options: { maximumFractionDigits, minimumFractionDigits },
+    }).format(value);
   } catch {
     return String(value);
   }
