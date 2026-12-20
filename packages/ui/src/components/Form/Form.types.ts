@@ -53,7 +53,8 @@ export type FormMode = 'create' | 'edit' | 'view';
 export type FormProps<TValues extends Record<string, unknown>> = {
   readonly action?: string;
   readonly cancelLabel?: string;
-  readonly cancelTo: string;
+  /** Left out, the form has no Cancel button and `cancelLabel` does nothing. */
+  readonly cancelTo?: string;
   readonly children?: ReactNode;
   readonly fields: readonly FieldNode<TValues>[];
   readonly initialValues?: Partial<TValues>;

@@ -6,6 +6,7 @@ import type { ActionButtonDescriptor } from '#ui/components/ActionButtons';
 import { ActionButtons } from '#ui/components/ActionButtons';
 import {
   useGetFormCancelLabel,
+  useGetFormCancelTo,
   useGetFormId,
   useGetFormLeafFields,
   useGetFormMode,
@@ -26,6 +27,7 @@ export const FormFooterActions = ({
   const formId = useGetFormId();
   const submission = useGetFormSubmission();
   const cancelLabel = useGetFormCancelLabel();
+  const cancelTo = useGetFormCancelTo();
   const submitLabel = useGetFormSubmitLabel();
   const leafFields = useGetFormLeafFields();
   const isDirty = useGetIsFormDirty(leafFields.map((field) => field.accessor));
@@ -48,19 +50,21 @@ export const FormFooterActions = ({
     onCancelClick(isDirty);
   };
 
-  const actions = [
-    {
-      isDisabled: isSubmitDisabled,
-      label: submitLabel,
-      type: 'submit',
-      variant: 'primary',
-    },
-    {
-      label: cancelLabel,
-      onClick: handleCancelAction,
-      variant: 'outline',
-    },
-  ] as const satisfies readonly ActionButtonDescriptor[];
+  const submitAction: ActionButtonDescriptor = {
+    isDisabled: isSubmitDisabled,
+    label: submitLabel,
+    type: 'submit',
+    variant: 'primary',
+  };
+
+  const cancelAction: ActionButtonDescriptor = {
+    label: cancelLabel,
+    onClick: handleCancelAction,
+    variant: 'outline',
+  };
+
+  const actions =
+    cancelTo === undefined ? [submitAction] : [submitAction, cancelAction];
 
   return (
     <div {...stylex.props(styles.footer)}>

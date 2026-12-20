@@ -3,10 +3,13 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-const { goBackMock } = vi.hoisted(() => ({ goBackMock: vi.fn() }));
+const { getCancelToMock, goBackMock } = vi.hoisted(() => ({
+  getCancelToMock: vi.fn<() => string | undefined>(),
+  goBackMock: vi.fn(),
+}));
 
 vi.mock('#ui/components/Form/contexts/FormContext/selectors', () => ({
-  useGetFormCancelTo: () => '/orders',
+  useGetFormCancelTo: getCancelToMock,
 }));
 
 vi.mock('#ui/hooks', () => ({
@@ -18,6 +21,7 @@ import { useFormDiscardConfirm } from './useFormDiscardConfirm.hook';
 describe('useFormDiscardConfirm', () => {
   beforeEach(() => {
     goBackMock.mockReset();
+    getCancelToMock.mockReturnValue('/orders');
   });
 
   it('opens the confirm dialog when cancelling a dirty form (no navigation)', () => {
@@ -67,6 +71,20 @@ describe('useFormDiscardConfirm', () => {
     });
 
     expect(result.current.isConfirmDiscardOpen).toBe(false);
+    expect(goBackMock).not.toHaveBeenCalled();
+  });
+
+  it('stays on the page when the form has nowhere to cancel to', () => {
+    getCancelToMock.mockReturnValue(undefined);
+    const { result } = renderHook(() => useFormDiscardConfirm());
+
+    act(() => {
+      result.current.handleCancelClick(false);
+    });
+    act(() => {
+      result.current.handleAcceptConfirm();
+    });
+
     expect(goBackMock).not.toHaveBeenCalled();
   });
 });

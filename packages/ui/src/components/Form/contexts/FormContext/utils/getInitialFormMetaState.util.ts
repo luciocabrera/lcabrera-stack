@@ -7,7 +7,7 @@ import type {
 
 type GetInitialFormMetaStateArgs<TValues extends Record<string, unknown>> = {
   readonly cancelLabel: string;
-  readonly cancelTo: string;
+  readonly cancelTo?: string;
   readonly fields: readonly FieldNode<TValues>[];
   readonly formId: string;
   readonly leafFields: readonly LeafFieldDef<TValues>[];

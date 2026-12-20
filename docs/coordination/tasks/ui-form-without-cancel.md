@@ -2,11 +2,12 @@
 id: ui-form-without-cancel
 title: Let a form leave out its Cancel button
 owner: agent:claude
-status: active
+status: review
 branch: feat/1717-ui-form-without-cancel
 area:
   - packages/ui/src/components/Form/**
   - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
   - reports/api-surface/ui.txt
   - .changeset/ui-form-without-cancel.md
 started: 2026-12-20
@@ -24,6 +25,6 @@ off, when a request fails, with a hidden input, and after it was sent.
 
 ## Status / next
 
-- Current step: implementation
+- Current step: built, waiting for review
 - Blockers: none
-- Next: review
+- Next: merge, then delete this file

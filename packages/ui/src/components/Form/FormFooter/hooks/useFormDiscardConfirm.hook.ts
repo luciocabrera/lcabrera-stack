@@ -8,18 +8,24 @@ export const useFormDiscardConfirm = () => {
   const goBack = useBackNavigate();
   const [isConfirmDiscardOpen, setIsConfirmDiscardOpen] = useState(false);
 
+  const leaveForm = () => {
+    if (cancelTo !== undefined) {
+      goBack(cancelTo);
+    }
+  };
+
   const handleCancelClick = (isDirty: boolean) => {
     if (isDirty) {
       setIsConfirmDiscardOpen(true);
       return;
     }
 
-    goBack(cancelTo);
+    leaveForm();
   };
 
   const handleAcceptConfirm = () => {
     setIsConfirmDiscardOpen(false);
-    goBack(cancelTo);
+    leaveForm();
   };
 
   const handleCancelConfirm = () => {
