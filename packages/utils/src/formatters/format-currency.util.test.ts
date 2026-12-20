@@ -42,7 +42,7 @@ describe('formatCurrency', () => {
 
   it.each([
     { currency: undefined, expected: '$ 1,234.50', locale: undefined },
-    { currency: 'CHF', expected: 'CHF\u{A0} 1,234.50', locale: undefined },
+    { currency: 'CHF', expected: 'CHF\u{A0}1,234.50', locale: undefined },
     { currency: 'EUR', expected: '1234,50\u{A0}€', locale: 'es' },
     { currency: 'EUR', expected: '1.234,50\u{A0}€', locale: 'de' },
     { currency: 'EUR', expected: '€\u{A0}1.234,50', locale: 'nl' },
@@ -62,6 +62,7 @@ describe('formatCurrency', () => {
 
   it.each([
     { currency: 'USD', expected: '$ -1,234.50', locale: undefined },
+    { currency: 'CHF', expected: 'CHF\u{A0}-1,234.50', locale: undefined },
     { currency: 'EUR', expected: '€\u{A0}-1.234,50', locale: 'nl' },
     { currency: 'SEK', expected: '−1\u{A0}234,50\u{A0}kr', locale: 'sv' },
     { currency: 'TRY', expected: '₺ -1.234,50', locale: 'tr' },
