@@ -14,6 +14,7 @@ import { FormFooter } from '#ui/components/Form/FormFooter';
 import type { FormBodyProps } from './FormBody.types';
 
 import { styles } from './FormBody.stylex';
+import { useSyncIsFormSubmitting } from './useSyncIsFormSubmitting.hook';
 
 export const FormBody = ({
   action,
@@ -24,6 +25,8 @@ export const FormBody = ({
   const submission = useGetFormSubmission();
   const submitForm = useSubmitForm();
   const fetcher = useFetcher({ key: formId });
+
+  useSyncIsFormSubmitting();
 
   const FormComponent = submission === 'fetcher' ? fetcher.Form : RouterForm;
 

@@ -30,7 +30,7 @@ export const useSubmitForm = <TValues extends Record<string, unknown>>() => {
       translations: translations.form,
       values,
     });
-    fieldsStore.set({ errors });
+    fieldsStore.set({ errors, isErrorFocusPending: true });
 
     return Object.keys(errors).length === 0;
   };

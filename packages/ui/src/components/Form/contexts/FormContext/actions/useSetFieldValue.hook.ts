@@ -18,6 +18,6 @@ export const useSetFieldValue = <TValues extends Record<string, unknown>>() => {
     } as FieldErrors<TValues>;
     const values = { ...state.values, [accessor]: value } as TValues;
 
-    fieldsStore.set({ errors, values });
+    fieldsStore.set({ errors, isErrorFocusPending: false, values });
   };
 };

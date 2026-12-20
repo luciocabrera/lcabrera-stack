@@ -1,7 +1,11 @@
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 
-import { useSetFieldValue } from '#ui/components/Form/contexts/FormContext/actions';
 import {
+  useFocusInvalidField,
+  useSetFieldValue,
+} from '#ui/components/Form/contexts/FormContext/actions';
+import {
+  useGetAccessorToFocus,
   useGetFieldError,
   useGetFieldValue,
   useGetFormMode,
@@ -24,6 +28,12 @@ export const useFormField = <TValues extends Record<string, unknown>>({
   const value = useGetFieldValue<TValues>(accessor);
   const error = useGetFieldError<TValues>(accessor);
   const setFieldValue = useSetFieldValue<TValues>();
+  const focusInvalidField = useFocusInvalidField();
+  const isFocusRequested = useGetAccessorToFocus() === accessor;
+
+  useEffect(() => {
+    if (isFocusRequested) focusInvalidField(fieldId);
+  }, [fieldId, focusInvalidField, isFocusRequested]);
 
   const { descriptionId, errorId, labelId } = getFieldPartIds(fieldId);
   const describedByDescription = description ? descriptionId : undefined;

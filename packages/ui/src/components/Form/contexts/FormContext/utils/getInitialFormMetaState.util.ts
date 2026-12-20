@@ -33,6 +33,7 @@ export const getInitialFormMetaState = <
     cancelTo,
     fields,
     formId,
+    isSubmitting: false,
     leafFields,
     mode,
     submission,

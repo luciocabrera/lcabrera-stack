@@ -33,5 +33,6 @@ describe('getInitialFieldsState', () => {
     });
 
     expect(state.errors).toEqual({ name: 'Required' });
+    expect(state.isErrorFocusPending).toBe(false);
   });
 });

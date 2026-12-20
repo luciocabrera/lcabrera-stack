@@ -3,7 +3,9 @@ import { useId, useState } from 'react';
 
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
+import { useGetAccessorToFocus } from '#ui/components/Form/contexts/FormContext/selectors';
 import { useFormFieldsRendererContext } from '#ui/components/Form/FormFields/contexts/FormFieldsRendererContext/useFormFieldsRendererContext.hook';
+import { collectAccessors } from '#ui/components/Form/FormFields/utils/collectAccessors.util';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FormFieldGroupProps } from './FormFieldGroup.types';
@@ -19,6 +21,15 @@ export const FormFieldGroup = <TValues extends Record<string, unknown>>({
   const [isCollapsed, setIsCollapsed] = useState(
     Boolean(field.defaultCollapsed),
   );
+
+  const accessorToFocus = useGetAccessorToFocus();
+  const holdsFocusTarget =
+    accessorToFocus !== undefined &&
+    collectAccessors(field).includes(accessorToFocus);
+
+  if (isCollapsed && holdsFocusTarget) {
+    setIsCollapsed(false);
+  }
 
   const isOpen = !field.collapsible || !isCollapsed;
 

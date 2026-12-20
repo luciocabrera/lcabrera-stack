@@ -30,7 +30,11 @@ Form/
 │   ├── FormBodyFooter/        → Footer shell for discard-changes confirmation + private action-row delegate
 │   ├── FormBody.stylex.ts
 │   ├── FormBody.types.ts      → Pick<FormProps, 'action' | 'children' | 'method'>
+│   ├── useSyncIsFormSubmitting.hook.ts → Mirrors the router's submitting state into metaStore
 │   └── index.ts
+│
+├── hooks/
+│   └── useIsFormSubmitting.hook.ts → The router's submitting state for this formId, in both submission modes (+ .test)
 │
 ├── contexts/
 │   ├── index.ts               → Barrel: FormProvider + all selectors/actions
@@ -42,9 +46,12 @@ Form/
 │       ├── useFieldsStore.hook.ts     → Shared useSyncExternalStore wrapper over fieldsStore (mirrors Table's useColumnsStore/useFiltersStore)
 │       ├── useMetaStore.hook.ts       → Shared useSyncExternalStore wrapper over metaStore (mirrors Table's useMetaStore)
 │       ├── actions/
+│       │   ├── useFocusInvalidField.hook.ts → Focuses one field and scrolls to it, once per submit
+│       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore and drops that field's error (+ .test)
 │       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (mode + leafFields) + fieldsStore, dirty-check + validateFields
 │       ├── selectors/
+│       │   ├── useGetAccessorToFocus.hook.ts → The first invalid field while a submit still owes it the focus
 │       │   ├── useGetFieldError.hook.ts   → useFieldsStore((s) => s.errors[accessor])
 │       │   ├── useGetFieldValue.hook.ts   → useFieldsStore((s) => s.values[accessor])
 │       │   ├── useGetFormCancelLabel.hook.ts → useMetaStore((s) => s.cancelLabel)
@@ -76,6 +83,7 @@ Form/
 │   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab (.component + .types + .test)
 │   └── utils/
 │       ├── collectAccessors.util.ts     → Node → flattened leaf accessors (recursive, + .test)
+│       ├── findTabLabel.util.ts         → Accessor → label of the tab that holds it (+ .test)
 │       ├── getFieldKey.util.ts          → Node → stable `type:accessor|accessor` React key (+ .test)
 │       └── hasScrollOwningChild.util.ts → Root fields → does a lone tab child already scroll? (+ .test)
 ├── FormField/
@@ -113,6 +121,8 @@ Form/
 │   └── index.ts                     → Barrel (each builder: .util + .test)
 │
 └── utils/
+    ├── findFieldControl.util.ts → Field id → its focusable control, or the chosen/first radio (+ .test)
+    ├── getFirstInvalidAccessor.util.ts → First leaf with an error, in field order (+ .test)
     ├── flattenFields.util.ts    → Recursive walker → readonly LeafFieldDef[]
     ├── getInitialValues.util.ts → leafFields + initialValues → full TValues
     ├── validateFields.util.ts   → Hand-rolled client validation (non-Zod, instant feedback only)
@@ -136,6 +146,7 @@ FormMetaState<TValues> = {
   cancelTo?: string;        // undefined → no Cancel button, no discard dialog
   fields: readonly FieldNode<TValues>[];
   formId: string;           // provider-owned useId — hidden-input marker + fetcher key
+  isSubmitting: boolean;    // written by FormBody from the router's state
   leafFields: readonly LeafFieldDef<TValues>[];
   mode: FormMode;
   submission: FormSubmission; // default resolved at init ('navigation')
@@ -146,6 +157,7 @@ FormMetaState<TValues> = {
 FormFieldsState<TValues> = {
   errors: FieldErrors<TValues>;
   initialValues: TValues;  // frozen pristine snapshot from mount — edit-mode dirty baseline
+  isErrorFocusPending: boolean; // see Focus After a Failed Submit
   values: TValues;
 };
 ```
@@ -197,8 +209,8 @@ selectors and dispatches the actions it needs itself:
 | `FormBodyFooterActions` | mode, formId, submission, cancelLabel, cancelTo, submitLabel, leafFields, isDirty | —                    |
 | leaf fields             | fieldValue, fieldError, mode (via `useFormField`)                                 | setFieldValue        |
 
-`FormBodyFooterActions` derives `isSubmitting` itself: the fetcher is keyed by
-`formId` (`useFetcher({ key: formId })` in both `FormBody` and the action row
+`FormBodyFooterActions` derives `isSubmitting` itself, through
+`useIsFormSubmitting`: the fetcher is keyed by `formId` (`useFetcher({ key: formId })` in both `FormBody` and the action row
 observes the same fetcher instance), and the navigation flavour matches the
 hidden `formId` input against `navigation.formData`.
 
@@ -289,6 +301,29 @@ Client validation (`validateFields.util.ts`) is progressive enhancement only
 is the real gate; `serverErrors` (from `useActionData()`) flows back in via
 `FormProvider`'s `serverErrors` prop and is re-synced into the store whenever
 it changes identity.
+
+## Focus After a Failed Submit
+
+Every submit that passes the dirty check sets `isErrorFocusPending`, valid or
+not. `useGetAccessorToFocus` then answers with the first leaf that has an error,
+so client errors answer at once and `serverErrors` answer when they arrive. Three
+places react to that accessor:
+
+- `FormFieldGroup` and `FormFieldTabs` open during render when they hold it. Both
+  keep their own state, so the reader can close them again afterwards.
+- `useFormField` focuses its control in an effect. React runs no effects inside an
+  inactive tab, so a field there waits until its tab is on screen.
+
+`useFocusInvalidField` clears the flag before it focuses, so one submit moves the
+focus once. `useSetFieldValue` clears it too: an answer that arrives while the
+reader types does not take the focus away.
+
+The selector answers nothing while `isSubmitting`. A host that builds
+`serverErrors` on every render hands over the previous answer again during the
+request, and the focus has to wait for the new one.
+
+The scroll is instant and centres the control. Centring keeps the error under it
+in view, and clears a bar the host sticks to an edge of the page.
 
 ## Mode Semantics
 

@@ -482,6 +482,17 @@ Both details matter. A redirect from the action arrives as a thrown `Response`, 
 throw it again. Without the error status React Router reloads the route's data
 next, and that request fails too and replaces the form.
 
+**After a failed submit** the focus goes to the first invalid field, in the order
+of `fields`, and the form scrolls it to the middle. A collapsed group or an
+inactive tab that holds the field opens first.
+
+- `serverErrors` that arrive after a submit do the same, once. If the reader
+  changed a value in the meantime, the focus stays where they are typing.
+- A form that first renders with `serverErrors` shows them and does not move the
+  focus.
+- A `custom` field takes part when it puts `fieldId` on an element that can take
+  the focus. Without one, the form scrolls to the error and the focus stays put.
+
 **With JavaScript off** the browser posts the form itself, in both submission
 modes, and the page comes back with the action's result in `useActionData`:
 
@@ -958,8 +969,9 @@ const styles = stylex.create({
 ### A control of your own in a form
 
 A `custom` field draws your control inside the form's label, description and
-error. Put the ids it hands you on the control, so a click on the label reaches
-it and a screen reader reads the error with it:
+error. Put the ids it hands you on the control, so a click on the label and a
+failed submit reach it, and a screen reader reads the error with it. The control
+needs to take the focus itself: a wrapper around it does not:
 
 ```tsx
 import type { FieldNode } from '@lcabrera/ui/components/Form';
