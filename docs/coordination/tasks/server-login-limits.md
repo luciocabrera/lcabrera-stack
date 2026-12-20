@@ -2,7 +2,7 @@
 id: server-login-limits
 title: Limit attempts, read the client address and check a login in the server package
 owner: agent:claude
-status: active
+status: review
 branch: feat/1730-server-login-limits
 area:
   - packages/server/package.json
