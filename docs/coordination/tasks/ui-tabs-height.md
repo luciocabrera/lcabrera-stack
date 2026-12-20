@@ -2,7 +2,7 @@
 id: ui-tabs-height
 title: Let tabs take the height of their content
 owner: agent:claude
-status: active
+status: review
 branch: feat/1750-ui-tabs-content-height
 area:
   - packages/ui/src/components/Tabs/**
@@ -24,6 +24,6 @@ tall as their content and the content can line up with the tab strip.
 
 ## Status / next
 
-- Current step: implementation and browser measurements
+- Current step: ready for review
 - Blockers: none
-- Next: review
+- Next: open the pull request
