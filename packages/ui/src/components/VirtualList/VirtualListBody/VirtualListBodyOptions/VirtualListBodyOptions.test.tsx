@@ -165,6 +165,10 @@ describe('VirtualListBodyOptions', () => {
     );
 
     expect(optionNames()).toEqual(['Alpha', 'Beta']);
+    expect(
+      screen.getByRole('option', { name: 'Alpha' }).parentElement?.parentElement
+        ?.childElementCount,
+    ).toBe(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'activate 1' }));
     expect(optionNames()).toEqual(['Alpha', 'Beta']);

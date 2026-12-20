@@ -20,14 +20,13 @@ export const INITIAL_LIST_DATA_STATE: VirtualListDataStoreState = {
 
 export const NO_ACTIVE_INDEX = -1;
 
-export const INITIAL_LIST_STATE: VirtualListState = {
+export const INITIAL_LIST_STATE: Omit<VirtualListState, 'listboxId'> = {
   activeIndex: NO_ACTIVE_INDEX,
   hasCheckboxes: true,
   hasFetchInitial: false,
   hasFetchMore: false,
   hasSelectAll: true,
   isTopAttached: false,
-  listboxId: '',
   listFilterMode: 'all',
   listMaxHeight: LIST_MAX_HEIGHT,
   searchTerm: '',

@@ -171,6 +171,7 @@ describe('VirtualSelect from the keyboard', () => {
     expect(activeText()).toBeUndefined();
     expect(getTrigger().getAttribute('aria-controls')).toBe(queryList()?.id);
     expect(queryList()?.getAttribute('aria-labelledby')).toBe('outside');
+    expect(queryList()?.getAttribute('aria-label')).toBeNull();
 
     press('ArrowDown');
     press('ArrowDown');
@@ -220,6 +221,15 @@ describe('VirtualSelect from the keyboard', () => {
     expect(onSurroundingKeyDown).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
 
+    onOpenChange.mockClear();
+    act(() => {
+      screen.getByRole('button', { name: 'After' }).focus();
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    act(() => {
+      getTrigger().focus();
+    });
     const second = press('Escape');
     expect(second.defaultPrevented).toBe(false);
     expect(onSurroundingKeyDown).toHaveBeenCalledTimes(1);
@@ -277,10 +287,39 @@ describe('VirtualSelect from the keyboard', () => {
     ).toBe('true');
   });
 
+  it('returns to the trigger without scrolling the page', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    renderSelect();
+    openWithArrow();
+    focus.mockClear();
+
+    press('Escape');
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+
+  it('gives the trigger an id of its own when only its label has one', () => {
+    renderSelect({ id: undefined, selected: ['alpha-id'] });
+    const trigger = screen.getByRole('button', { description: 'Alpha' });
+
+    expect(trigger.id).toMatch(/^virtual-select-trigger-/);
+  });
+
+  it('gives the trigger no id without a label or an id', () => {
+    renderSelect({ 'aria-labelledby': undefined, id: undefined });
+
+    expect(screen.getByRole('button', { name: 'Select...' }).id).toBe('');
+  });
+
   it('returns to the trigger after a tag is removed', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     renderSelect({ mode: 'multi', selected: ['alpha-id'] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Alpha' }));
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    focus.mockRestore();
 
     expect(screen.queryByText('Alpha')).toBeNull();
     expect(document.activeElement).toBe(getTrigger());

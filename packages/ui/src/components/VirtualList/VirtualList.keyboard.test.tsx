@@ -241,7 +241,7 @@ describe('VirtualList from the keyboard', () => {
 
     view.rerender(
       <VirtualList
-        dataState={createDataState(['Alpha', 'Beta'])}
+        dataState={createDataState(['Alpha'])}
         hasSelectAll={false}
         onChange={vi.fn()}
       />,

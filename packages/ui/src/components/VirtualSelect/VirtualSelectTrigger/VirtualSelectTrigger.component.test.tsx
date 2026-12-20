@@ -367,6 +367,17 @@ describe('the keys of a trigger', () => {
 });
 
 describe('a click on a trigger', () => {
+  it('does nothing on an inert trigger full of tags', () => {
+    setMetaState({ isDisabled: true, mode: 'multi' });
+    useGetSelectedValuesMock.mockReturnValue(['Alpha']);
+    useVirtualSelectTagOverflowMock.mockReturnValue(1);
+    render(<VirtualSelectTrigger />);
+
+    fireEvent.click(screen.getByText('Alpha'));
+
+    expect(toggleDropdownMock).not.toHaveBeenCalled();
+  });
+
   it.each([
     { isTouch: true, pointerType: 'touch' },
     { isTouch: false, pointerType: 'mouse' },
