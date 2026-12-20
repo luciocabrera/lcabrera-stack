@@ -2,7 +2,7 @@
 id: release-1767
 title: Version and publish the changesets queued since #1724
 owner: agent:claude
-status: active
+status: review
 branch: chore/1767-release-dates-focus-sessions
 area:
   - .changeset/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-20
 updated: 2026-12-20
 plan: (none)
-pr: (none)
+pr: #1771
 issue: #1767
 ---
 
@@ -25,4 +25,4 @@ the merge publishes.
 
 ## Status / next
 
-Versioning.
+Version PR #1771 open; check npm and the tags after it merges.
