@@ -651,6 +651,10 @@ page of many small tables cheap. A tree of group rows renders flat in the static
 layout, every row shown, because nothing there can fold it. If a reader needs to
 fold groups, use the virtual layout.
 
+`isStriped` and `hasColumnLines` are on in both layouts. Turn both off for a
+table that should show the lines between its rows only. Do not reach for a colour
+token to do it: the lines between rows and between columns share one.
+
 Columns sent from a loader cannot carry a `render` function, so a column whose
 cells hold links is built in the component that renders the table. Set `align`
 on it: a `render` cell gets no alignment from its `dataType`. It does get tabular

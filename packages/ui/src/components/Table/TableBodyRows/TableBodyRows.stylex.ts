@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const tableBodyRowsStyles = stylex.create({
@@ -9,6 +10,7 @@ export const tableBodyRowsStyles = stylex.create({
    * a line above the number rather than with another shade.
    */
   grandTotalRow: {
+    [tableLineVars.rowRuleWidth]: '2px',
     backgroundColor: colors.brandPrimaryBackground,
     borderTopColor: colors.borderPrimary,
     borderTopStyle: 'solid',

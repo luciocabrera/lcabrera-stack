@@ -18,7 +18,8 @@ describe('getInitialMetaState', () => {
     expect(result.headerDensity).toBeUndefined();
     expect(result.enablePrefetch).toBe(IS_PREFETCH_ENABLED);
     expect(result.isBordered).toBe(true);
-    expect(result.isStriped).toBe(true);
+    expect(result.isStriped).toBeUndefined();
+    expect(result.hasColumnLines).toBeUndefined();
     expect(result.isColumnSettingsOpen).toBe(false);
     expect(result.isColumnSettingsPinned).toBe(false);
     expect(result.isRounded).toBe(false);
@@ -40,13 +41,17 @@ describe('getInitialMetaState', () => {
     const result = getInitialMetaState({
       density: 'comfortable',
       enablePrefetch: true,
+      hasColumnLines: false,
       isBordered: false,
       isRounded: true,
+      isStriped: false,
     });
     expect(result.density).toBe('comfortable');
     expect(result.enablePrefetch).toBe(true);
     expect(result.isBordered).toBe(false);
     expect(result.isRounded).toBe(true);
+    expect(result.isStriped).toBe(false);
+    expect(result.hasColumnLines).toBe(false);
   });
 
   it('passes through extra fields', () => {

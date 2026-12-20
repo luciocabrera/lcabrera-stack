@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { tableDensityVars } from '#ui/components/Table/TableBase/tableDensity.stylex';
+import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
 import { typography, zIndex } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
@@ -46,6 +47,9 @@ export const tableHeaderBandStyles = stylex.create({
     display: 'table-cell',
     flexShrink: null,
     verticalAlign: 'bottom',
+    borderBottomColor: colors.borderSecondary,
+    borderBottomStyle: 'solid',
+    borderBottomWidth: tableLineVars.rowLineWidth,
     height: null,
     maxHeight: null,
     maxWidth: null,

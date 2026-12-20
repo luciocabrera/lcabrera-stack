@@ -11,6 +11,8 @@ describe('resolveTablePresentation', () => {
         settings: true,
         toolbar: true,
       },
+      hasColumnLines: true,
+      isStriped: true,
       layout: 'virtual',
       titleLevel: 2,
     });
@@ -24,10 +26,24 @@ describe('resolveTablePresentation', () => {
         settings: false,
         toolbar: false,
       },
+      hasColumnLines: true,
+      isStriped: true,
       layout: 'static',
       titleLevel: 2,
     });
   });
+
+  it.each(['static', 'virtual'] as const)(
+    'keeps the stripes and the column lines apart in the %s layout',
+    (layout) => {
+      expect(
+        resolveTablePresentation({ isStriped: false, layout }),
+      ).toMatchObject({ hasColumnLines: true, isStriped: false });
+      expect(
+        resolveTablePresentation({ hasColumnLines: false, layout }),
+      ).toMatchObject({ hasColumnLines: false, isStriped: true });
+    },
+  );
 
   it('keeps each feature the caller names and defaults the rest', () => {
     expect(

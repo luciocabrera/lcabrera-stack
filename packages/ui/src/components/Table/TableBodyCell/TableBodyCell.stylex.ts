@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
 
 import { tableDensityVars } from '#ui/components/Table/TableBase/tableDensity.stylex';
+import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
 import { typography, zIndex } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
@@ -27,6 +28,12 @@ export const tableBodyCellStyles = stylex.create({
     display: 'table-cell',
     flexShrink: null,
     verticalAlign: 'middle',
+    borderBottomColor: colors.borderSecondary,
+    borderBottomStyle: 'solid',
+    borderBottomWidth: tableLineVars.rowLineWidth,
+    borderTopColor: colors.borderPrimary,
+    borderTopStyle: 'solid',
+    borderTopWidth: tableLineVars.rowRuleWidth,
     height: null,
     maxHeight: null,
     maxWidth: widths.maxWidth ?? null,
@@ -45,7 +52,7 @@ export const tableBodyCellStyles = stylex.create({
     position: 'relative',
     borderRightColor: colors.borderSecondary,
     borderRightStyle: 'solid',
-    borderRightWidth: 1,
+    borderRightWidth: tableLineVars.columnLineWidth,
     height: '100%',
     maxHeight: '100%',
     maxWidth: width ?? minWidth ?? null,
@@ -68,13 +75,13 @@ export const tableBodyCellStyles = stylex.create({
     boxShadow: '4px 0 8px -2px rgba(0, 0, 0, 0.08)',
     borderRightColor: colors.borderPrimary,
     borderRightStyle: 'solid',
-    borderRightWidth: 2,
+    borderRightWidth: tableLineVars.pinnedEdgeWidth,
   },
   pinnedShadowRight: {
     boxShadow: '-4px 0 8px -2px rgba(0, 0, 0, 0.08)',
     borderLeftColor: colors.borderPrimary,
     borderLeftStyle: 'solid',
-    borderLeftWidth: 2,
+    borderLeftWidth: tableLineVars.pinnedEdgeWidth,
   },
   booleanContent: {
     width: 'auto',

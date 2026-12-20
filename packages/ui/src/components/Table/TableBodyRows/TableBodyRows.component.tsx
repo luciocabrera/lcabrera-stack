@@ -10,6 +10,7 @@ import {
   useGetPinnedColumnPartition,
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { useGetTableGroupingKeys } from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
+import { useGetTableIsStriped } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useTableGroupTree } from '#ui/components/Table/hooks';
 import { createRenderTableBodyCell } from '#ui/components/Table/TableBody/utils/createRenderTableBodyCell.util';
@@ -40,6 +41,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const pinnedOffsets = useGetPinnedColumnOffsets();
   const appliedGroupingKeys = useGetTableGroupingKeys();
   const { renderers, tone } = useTableCellRendering();
+  const isTableStriped = useGetTableIsStriped();
   const { layout } = use(TablePresentationContext);
   const cellCalls = resolveTableCellCalls({
     columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols],
@@ -96,7 +98,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
             aria-rowindex={ariaRowIndex}
             customStylex={resolveGroupRowStyle(groupSummary)}
             data-testid={isGroupRow ? 'table-group-header-row' : undefined}
-            isStriped={!isGroupRow}
+            isStriped={isTableStriped && !isGroupRow}
             key={rowKey}
           >
             {renderTableBodyPinnedGroup({

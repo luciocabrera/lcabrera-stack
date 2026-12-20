@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
 import { borderRadius } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
@@ -18,6 +19,16 @@ export const tableRowStyles = stylex.create({
     maxHeight: rowHeight,
     minHeight: rowHeight,
   }),
+  staticBodyLines: {
+    [tableLineVars.rowLineWidth]: {
+      default: '1px',
+      ':last-child': '0px',
+    },
+    [tableLineVars.rowRuleWidth]: '0px',
+  },
+  staticHeaderLines: {
+    [tableLineVars.rowLineWidth]: '1px',
+  },
   staticLayout: (rowHeight: number) => ({
     alignItems: null,
     display: 'table-row',

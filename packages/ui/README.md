@@ -261,6 +261,35 @@ table and shows in its title bar when the toolbar is on, and `footer` renders as
 one `<tfoot>` row across every column, in either layout. A static row is at least the density's row height and grows to fit
 its content.
 
+### Stripes and lines
+
+A table gives every second row another background and draws a line between its
+columns. Two props leave them out, in either layout. Both are on unless you turn
+them off:
+
+| Prop             | Off means                                                   |
+| ---------------- | ----------------------------------------------------------- |
+| `isStriped`      | no row has the striped background                           |
+| `hasColumnLines` | no body or header cell draws a line to the column beside it |
+
+```tsx
+<Table
+  columns={columns}
+  hasColumnLines={false}
+  isStriped={false}
+  layout='static'
+  response={orders}
+/>
+```
+
+That table has lines between its rows only. The lines between rows always show,
+and so do the backgrounds of group and total rows. A pinned column has no edge
+line with `hasColumnLines` off; its own background and shadow set it apart from
+the columns that scroll under it.
+
+`TableLayout` takes the same two names in its `metaState`. A value there wins
+over the prop of a `Table`, as it does for `density`.
+
 `Table` passes other `<table>` props and a `ref` to the element. In the virtual
 layout, `onFocus`, `onBlur` and `onKeyDown` run together with the grid's own
 handlers, yours first. A few props do not pass through:

@@ -8,6 +8,7 @@ type BuildTechnicalRowsArgs = {
   readonly density: string;
   readonly enablePrefetch: boolean;
   readonly formatInteger: (value: number) => string;
+  readonly hasColumnLines: boolean;
   readonly initialPageSize: number;
   readonly isBordered: boolean;
   readonly isStriped: boolean;
@@ -23,6 +24,7 @@ export const buildTechnicalRows = ({
   density,
   enablePrefetch,
   formatInteger,
+  hasColumnLines,
   initialPageSize,
   isBordered,
   isStriped,
@@ -44,6 +46,14 @@ export const buildTechnicalRows = ({
       key: 'is-striped',
       label: tableSettings.striped,
       value: formatMetadataValue({ translations: common, value: isStriped }),
+    },
+    {
+      key: 'has-column-lines',
+      label: tableSettings.columnLines,
+      value: formatMetadataValue({
+        translations: common,
+        value: hasColumnLines,
+      }),
     },
     {
       key: 'enable-prefetch',
