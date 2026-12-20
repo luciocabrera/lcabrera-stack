@@ -20,6 +20,11 @@ type CreateMemoryStoreArgs = {
   readonly maxKeys: number;
 };
 
+type LimitedList = {
+  readonly expiries: LinkedList<number>;
+  readonly max: number;
+};
+
 export const createMemoryStore = ({
   maxKeys,
 }: CreateMemoryStoreArgs): RateLimitStore => {
@@ -40,7 +45,7 @@ export const createMemoryStore = ({
   }: RateLimitAttempt): RateLimitDecision => {
     const digest = key === undefined ? undefined : toKeyDigest(key);
     const keyExpiries = expiriesByKey.get(digest) ?? new LinkedList<number>();
-    const counts = [
+    const counts: readonly LimitedList[] = [
       { expiries: keyExpiries, max: limit },
       ...(totalLimit === undefined
         ? []
