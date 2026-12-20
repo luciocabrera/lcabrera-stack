@@ -1,5 +1,45 @@
 # @lcabrera/ui
 
+## 0.18.0
+
+### Minor Changes
+
+- 9c566f6: `RootComponent`, `AppProviders` and `ThemeProvider` take `themeOverrides`: a `stylex.createTheme` result, or a list of them, for the light mode, the dark mode or both. A theme may name only the tokens it changes; the others keep the value of the built-in theme for that mode. Without the prop nothing changes in how the app looks.
+
+  `AppDocument` takes `lang`, the document language, which was always `en`. It still defaults to `en`.
+
+  `AppBackground` now renders one more wrapping element, with `display: contents`, that carries the built-in theme.
+
+  Text inputs and filter controls now use the `fontFamily` token. They kept the browser's own form font before.
+
+- 9c566f6: `RootComponent` and `AppProviders` take `translations`, and `TranslationsProvider` is exported: an app can now replace the texts the components write themselves: the table and its drawers, the dropdowns, the form, the charts, the Settings page, the navigation, the breadcrumbs, the copy button, the JSON explorer, the error boundaries and the error notification. A text left out stays in English, and a text with a name or number in it is a function. Without the prop the texts are the same as before, apart from the density in the table's Details tab, which now reads "Compact" instead of "compact". `RootErrorBoundary` renders outside the app's providers, so wrap it in `TranslationsProvider` to translate it.
+
+  `getRootLoaderData` takes `languages` and `defaultLanguage`, and returns the reader's `language`. `useLanguage` is exported: it gives that language, and saves another in a cookie. `AppDocument` uses it for `<html lang>` when `lang` is left out. Without the new options the language is `en`.
+
+  Row and column menus grow to fit their longest item, up to 24rem. They were fixed at their minimum width and cut longer items off.
+
+  Removed from `./components/Table/Table.constants`, because they held English texts the table no longer reads: `TABLE_GROUP_NO_AGGREGATE_LABEL`, `TABLE_GROUP_GRAND_TOTAL_LABEL`, `TABLE_GROUP_FILTERED_AGGREGATE_LABEL`, `TABLE_GROUP_SUBTOTAL_SUFFIX`, `TABLE_GROUP_KEY_APPLIED_LABEL`, `TABLE_GROUP_PERIOD_LABELS`, `TABLE_MEASURE_AGGREGATE_SCOPE_LABEL`, `TABLE_SHARE_OF_TOTAL_LABEL`, `TABLE_SHARE_OF_TOTAL_TOGGLE_LABEL` and `TABLE_SHARE_UNAVAILABLE_LABEL`.
+
+- 3176304: `AppBackground` is exported, with its props type. It puts the app's theme and background on a page outside `AppShell`, such as a sign-in page.
+- 3176304: `RootComponent`, `AppProviders` and `ThemeProvider` take `isThemeFixed`, for an app with one theme. The app stays on `defaultTheme`, the navigation has no theme button, and a theme saved earlier is ignored. `useTheme` returns it too, and its `setTheme` and `toggleTheme` then do nothing. Without it nothing changes.
+- 3176304: `renderField` of a custom form field receives `fieldId`, the id the field's label points at. Put it on the control, and a click on the label focuses it and a screen reader announces it.
+- 3176304: A text, email, password or textarea field in a form takes `autoComplete`, for example `'username'` or `'current-password'`. With it, browsers and password managers can fill the field. Without it nothing changes: a single-line input still asks them not to.
+- d435962: Below 768px, `AppShell` and `RootComponent` show the navigation as a bar at the top with a menu button. The menu drops down from the bar, over the page, with the links, the theme button and the log-out button. It closes on its button, on Escape, on a click outside and on a page change. Before, the open navigation covered a phone screen and left the page no width. From 768px nothing changes.
+
+### Patch Changes
+
+- 9c566f6: Draw the tick of a form's checkbox inside its box. The wrapper took the full width of the field, so the tick landed in the middle of the row.
+- 3176304: A form field's error, from the browser or from the server, goes away when the reader changes that field. It stayed until the next submit. Errors on other fields stay.
+- 3176304: A field group in a form keeps its full height when the form is taller than the space it has. The group was squeezed and cut its own fields off; the form now scrolls.
+- 3176304: The fields of a form row go below each other when the row is narrower than 26rem, as on a phone. They stayed side by side and became too narrow to read. A wider row looks the same as before.
+- 9c566f6: The active navigation link is readable in the light theme, where it was white on a transparent fill. It now uses `brandPrimaryBackground` and `brandPrimaryCardText` in both themes, and its border uses `brandPrimaryCardText`, so it still stands out in a theme whose `brandPrimaryBackground` matches the navigation. Links in `MarkdownRenderer` and the focus rings of radio options, tabs, switches and draggable rows use `brandPrimaryCardText` too: `brandPrimary` is transparent in the light theme and close to the background in the dark one.
+- 3176304: The theme and log-out buttons in the open navigation show their label at the compact and small sizes too. They were as wide as their icon and hid it.
+- 9c566f6: The log-out button in the open navigation, at the medium and large sizes, shows its icon and label again. It had shrunk to a few pixels and cut both off.
+- 3176304: The README says how to import the CSS reset when StyleX writes its styles in CSS layers: `@import '@lcabrera/ui/design-system/reset.css' layer(reset);`. Outside a layer the reset wins over the components' own margins and paddings.
+- 3176304: The dropdown button uses the `fontFamily` token, like the text inputs. It kept the browser's own button font before.
+- @lcabrera/api@0.6.1
+  - @lcabrera/utils@0.4.0
+
 ## 0.17.0
 
 ### Minor Changes
