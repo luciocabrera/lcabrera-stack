@@ -17,6 +17,8 @@ What you will see:
   the dark one. Most of these had no ring before.
 - A focused text input has the ring with a mouse too, because browsers treat a text
   input that way. Its border used to turn to the text colour.
+- The ring of a tab panel and of a heatmap axis link is inside the element, so it is
+  no longer cut off.
 - A focused `ToggleSwitch` has a 2px ring inside its edge, where it had a 1px line
   around it that a table settings row cut off.
 - The components do not use the hover and active tokens themselves. Your own styles
