@@ -13,10 +13,7 @@ const chooseFromTrigger = async (trigger: Locator, label: string) => {
   }
 
   const listbox = trigger.page().locator(`[id="${listboxId}"]`);
-  await trigger
-    .page()
-    .locator(`[role="combobox"][aria-controls="${listboxId}"]`)
-    .fill(label);
+  await trigger.page().locator('[role="combobox"]:focus').fill(label);
   await listbox.getByRole('option', { exact: true, name: label }).click();
 };
 
