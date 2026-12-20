@@ -132,6 +132,36 @@ describe('init --upgrade in an initialised app', () => {
   });
 });
 
+describe('the test command a second run infers', () => {
+  const reinitialised = ({ config, flag }) => {
+    const root = appOn({ branch: 'main' });
+    if (config !== undefined) {
+      writeJson({ name: 'devkit.config.json', root, value: config });
+    }
+    return init(root, flag);
+  };
+
+  test.each([
+    ['a config with other commands', { commands: { check: 'make check' } }],
+    ['a config with no commands', { profile: 'agent' }],
+    ['no config', undefined],
+  ])('is announced on an upgrade from %s', (_, config) => {
+    const { printed } = reinitialised({ config, flag: '--upgrade' });
+
+    expect(printed).toContain('commands.test is `node --test`');
+  });
+
+  test('is announced when --force replaces the one that was set', () => {
+    const { config, printed } = reinitialised({
+      config: { commands: { test: 'make test' } },
+      flag: '--force',
+    });
+
+    expect(config.commands.test).toBe('node --test');
+    expect(printed).toContain('commands.test is `node --test`');
+  });
+});
+
 describe('the skills init places', () => {
   test('never replace the ones in an existing directory, and say so', () => {
     const root = appOn({ branch: 'main' });

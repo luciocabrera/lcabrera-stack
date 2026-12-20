@@ -192,6 +192,7 @@ const summary = ({ recordedTrunk = false, upgrade }) =>
     recordedTrunk,
     runner: 'vite-plus',
     skipped: [],
+    trunkSource: 'remote',
     upgrade,
     written: 0,
   });
@@ -267,9 +268,13 @@ describe('initSummary under --upgrade', () => {
     expect(summary({ upgrade: true })).not.toContain('were inferred');
   });
 
+  test('leaves no empty line for a notice it does not have', () => {
+    expect(summary({ upgrade: true })).not.toMatch(/\n(?:\n|$)/);
+  });
+
   test('warns whenever a trunk was recorded', () => {
     expect(summary({ recordedTrunk: true, upgrade: true })).toContain(
-      "repository's trunk",
+      "repository's trunk: the remote's default branch.",
     );
     expect(summary({ recordedTrunk: true, upgrade: false })).toContain(
       "repository's trunk",

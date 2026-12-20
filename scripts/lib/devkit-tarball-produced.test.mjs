@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import {
   materialisedFailure,
+  materialisedModes,
   unreachableSkillFindings,
 } from './devkit-tarball-produced.mjs';
 
@@ -53,6 +54,29 @@ describe('unreachableSkillFindings', () => {
 
     expect(unreachableSkillFindings(root)).toEqual([]);
     expect(materialisedFailure(root)).toEqual([]);
+    expect(materialisedModes(root).map(({ path }) => path)).not.toContain(
+      '.claude/skills',
+    );
+  });
+
+  it('names a skill by its directory, at any depth, and no other file', () => {
+    expect(
+      unreachableSkillFindings(
+        producedTree({
+          'kit/epic/SKILL.md': 'hash',
+          'kit/epic/references/notes.md': 'hash',
+        }),
+      ),
+    ).toEqual([
+      'the skill `epic` is placed where `.claude/skills` does not reach it',
+    ]);
+  });
+
+  it('reports a directory of that name with no skill file in it', () => {
+    const root = producedTree(EPIC);
+    mkdirSync(join(root, '.claude/skills/epic'), { recursive: true });
+
+    expect(unreachableSkillFindings(root)).toHaveLength(1);
   });
 
   it('treats a tree with no skill in it as a finding', () => {

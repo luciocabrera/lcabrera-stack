@@ -528,7 +528,7 @@ export const initSummary = ({
   skillsNotice,
   skipped,
   testGuess,
-  trunkSource = 'checked-out',
+  trunkSource,
   upgrade = false,
   written,
 }) => {

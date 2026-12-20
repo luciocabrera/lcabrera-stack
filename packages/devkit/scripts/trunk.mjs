@@ -9,63 +9,34 @@
 
 import { readGit } from './git-exec.mjs';
 
-const HEADS = 'refs/heads/';
+const REMOTE_DEFAULT =
+  /refs\/remotes\/(?<remote>\S+)\/HEAD refs\/remotes\/\k<remote>\/(?<branch>\S+)/g;
 
-const REMOTE_HEAD = /^(?<remote>refs\/remotes\/.+\/)HEAD$/;
-
-const REMOTE_BRANCH = /^refs\/remotes\/[^/]+\/(?<branch>[^/]+)$/;
-
-const DEFAULT_REMOTE = 'refs/remotes/origin/';
+const BRANCH = /refs\/(?:heads|remotes\/[^/]+)\/(?<branch>\S+)/g;
 
 const USUAL_TRUNKS = ['main', 'master'];
 
 const REF_FORMAT = '%(refname) %(symref)';
 
-const parsedRefs = (listing) =>
-  listing
-    .split('\n')
-    .map((line) => line.trim().split(' '))
-    .map(([name = '', target = '']) => ({ name, target }));
-
-const remoteDefaults = (refs) =>
-  refs
-    .map(({ name, target }) => ({
-      remote: REMOTE_HEAD.exec(name)?.groups.remote,
-      target,
-    }))
-    .filter(
-      ({ remote, target }) => remote !== undefined && target.startsWith(remote),
-    )
-    .map(({ remote, target }) => ({
-      branch: target.slice(remote.length),
-      remote,
-    }));
-
-const branchNames = (refs) =>
-  new Set(
-    refs.map(({ name }) =>
-      name.startsWith(HEADS)
-        ? name.slice(HEADS.length)
-        : REMOTE_BRANCH.exec(name)?.groups.branch,
-    ),
-  );
-
 /**
- * @param {{ checkedOut?: string, refs?: string }} args `refs` is one
+ * @param {{ checkedOut: string, refs: string }} args `refs` is one
  * `<refname> <symref target>` per line
  * @returns {{ branch: string, source: 'remote' | 'existing' | 'checked-out' }}
  */
-export const trunkFrom = ({ checkedOut = '', refs = '' }) => {
-  const parsed = parsedRefs(refs);
-
-  const defaults = remoteDefaults(parsed);
+export const trunkFrom = ({ checkedOut, refs }) => {
+  const defaults = refs
+    .matchAll(REMOTE_DEFAULT)
+    .map((match) => match.groups)
+    .toArray();
   const remoteDefault =
-    defaults.find(({ remote }) => remote === DEFAULT_REMOTE) ?? defaults[0];
+    defaults.find(({ remote }) => remote === 'origin') ?? defaults[0];
   if (remoteDefault !== undefined) {
     return { branch: remoteDefault.branch, source: 'remote' };
   }
 
-  const branches = branchNames(parsed).add(checkedOut);
+  const branches = new Set(
+    refs.matchAll(BRANCH).map((match) => match.groups.branch),
+  ).add(checkedOut);
   const existing = USUAL_TRUNKS.find((name) => branches.has(name));
   return existing === undefined
     ? { branch: checkedOut, source: 'checked-out' }

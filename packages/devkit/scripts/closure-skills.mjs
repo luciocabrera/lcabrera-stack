@@ -11,6 +11,10 @@ import { proseText, withoutProseEdges } from './closure-extract.mjs';
 
 export const SKILL_FILE = 'SKILL.md';
 
+const SKILL_PATH = /(?<name>[^/]+)\/SKILL\.md$/;
+
+const ROUTE_WITH_CHILD = /^\/(?<root>[^/]+)\//;
+
 const SKILL_NAME = /^[a-z][a-z0-9-]*$/;
 
 const INLINE_CODE = /`([^`\n]+)`/g;
@@ -59,7 +63,7 @@ const invokedName = (word) => {
   return word.startsWith('/') && SKILL_NAME.test(name) ? name : undefined;
 };
 
-const firstWord = (text) => text.split(/\s+/, 1)[0] ?? '';
+const firstWord = (text) => text.split(/\s/, 1)[0];
 
 const proseWords = ({ spans, text }) => {
   const outside = spans.reduce(
@@ -78,12 +82,7 @@ const proseWords = ({ spans, text }) => {
 };
 
 const routeRoots = (spans) =>
-  new Set(
-    spans
-      .map((span) => firstWord(span.text).split('/'))
-      .filter((segments) => segments[0] === '' && segments.length > 2)
-      .map((segments) => segments[1]),
-  );
+  new Set(spans.map((span) => ROUTE_WITH_CHILD.exec(span.text)?.groups.root));
 
 const invokedSkills = ({ spans, text }) => {
   const routes = routeRoots(spans);
@@ -113,9 +112,8 @@ export const extractSkillReferences = (content) => {
  */
 export const skillNamesIn = (paths) =>
   [...paths]
-    .map((path) => path.split('/'))
-    .filter((segments) => segments.length > 1 && segments.at(-1) === SKILL_FILE)
-    .map((segments) => segments.at(-2));
+    .map((path) => SKILL_PATH.exec(path)?.groups.name)
+    .filter((name) => name !== undefined);
 
 /**
  * @param {{ allowedSkills?: Set<string>,

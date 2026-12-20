@@ -117,8 +117,8 @@ describe('linkSkills', () => {
     expect(readdirSync(elsewhere)).toEqual([]);
   });
 
-  test('links no directory into itself', () => {
-    const { root, run } = repository('.');
+  test.each(['.', '.claude'])('does not link %s into itself', (skillsPath) => {
+    const { root, run } = repository(skillsPath);
     const { notice, outcome } = run();
 
     expect(outcome).toBe('failed');

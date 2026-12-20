@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vite-plus/test';
 
+import { proseText } from './closure-extract.mjs';
 import {
   extractSkillReferences,
   skillNamesIn,
   toSkillEscapes,
 } from './closure-skills.mjs';
+import { analyseClosure } from './closure.mjs';
 
 const named = (content) =>
   extractSkillReferences(content).map(({ skill }) => skill);
@@ -30,6 +32,24 @@ describe('extractSkillReferences', () => {
     ]);
   });
 
+  test.each([
+    ['and', '`epic` and `unslop` skills'],
+    ['or', '`epic` or `unslop` skills'],
+    ['a comma', '`epic`, `unslop` skills'],
+    ['a comma and "or"', '`epic`, or `unslop` skills'],
+    ['a wrapped line', '> `epic`,\n> and `unslop` skills'],
+  ])('reads a list joined by %s', (_, content) => {
+    expect(named(content)).toEqual(['epic', 'unslop']);
+  });
+
+  test('reads the word before a name that is not the last on the line', () => {
+    expect(named('Read the skill `epic`, then set `ref`.')).toEqual(['epic']);
+  });
+
+  test('does not take a relative path for a route', () => {
+    expect(named('Open `docs/epic/notes`, then `/epic`.')).toEqual(['epic']);
+  });
+
   test('leaves a name beside a skill that is not called one', () => {
     expect(named('Set `ref` first. The `epic` skill runs `build`.')).toEqual([
       'epic',
@@ -46,6 +66,12 @@ describe('extractSkillReferences', () => {
     ['a relative link', '[rules](../rules/routes-data.md)'],
   ])('reads nothing from %s', (_, content) => {
     expect(named(content)).toEqual([]);
+  });
+
+  test('gives the line of a bare name that follows inline code', () => {
+    expect(
+      extractSkillReferences('`some long code`\n`more`\nRun /epic.\n'),
+    ).toEqual([{ line: 3, skill: 'epic' }]);
   });
 
   test('gives the line in the file, with fenced lines counted', () => {
@@ -68,9 +94,12 @@ describe('skillNamesIn', () => {
   });
 });
 
-describe('toSkillEscapes', () => {
-  const file = { content: 'Use `/epic`, then `/unslop`.', path: 'a.md' };
+const file = { content: 'Use `/epic`, then `/unslop`.', path: 'a.md' };
 
+const analysed = (given) =>
+  analyseClosure({ ...given, files: [file], rootDirectory: '' });
+
+describe('toSkillEscapes', () => {
   test('reports the names outside the shipped set', () => {
     expect(
       toSkillEscapes({ allowedSkills: new Set(['unslop']), file }),
@@ -79,5 +108,18 @@ describe('toSkillEscapes', () => {
 
   test('judges nothing when no shipped set is given', () => {
     expect(toSkillEscapes({ file })).toEqual([]);
+  });
+
+  test('reaches the closure analysis only when skills are given', () => {
+    expect(analysed({}).escapes).toEqual([]);
+    expect(analysed({ allowedSkills: ['unslop'] }).escapes).toEqual([
+      { file: 'a.md', kind: 'skill', line: 1, reference: 'epic' },
+    ]);
+  });
+});
+
+describe('proseText', () => {
+  test('blanks the fenced lines and keeps the others', () => {
+    expect(proseText('a\n```sh\nls\n```\nb')).toBe('a\n\n\n\nb');
   });
 });

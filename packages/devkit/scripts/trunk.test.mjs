@@ -1,8 +1,24 @@
-import { describe, expect, test } from 'vite-plus/test';
+import { afterEach, describe, expect, test, vi } from 'vite-plus/test';
 
+import { git, scratchDirectories } from './create-fixtures.mjs';
+import { readGit } from './git-exec.mjs';
 import { readRefs, trunkFrom } from './trunk.mjs';
 
+vi.mock('./git-exec.mjs', async (importActual) => {
+  const actual = await importActual();
+  return { ...actual, readGit: vi.fn(actual.readGit) };
+});
+
+const scratch = scratchDirectories('devkit-trunk-');
+
+afterEach(() => {
+  scratch.drain();
+});
+
 const refs = (...lines) => lines.join('\n');
+
+const trunkIn = (listing) =>
+  trunkFrom({ checkedOut: 'topic', refs: listing }).branch;
 
 describe('trunkFrom', () => {
   test("takes the remote's default branch over a local main", () => {
@@ -21,8 +37,8 @@ describe('trunkFrom', () => {
   test('prefers origin to another remote', () => {
     const fork = 'refs/remotes/fork/HEAD refs/remotes/fork/dev';
     const origin = 'refs/remotes/origin/HEAD refs/remotes/origin/trunk';
-    expect(trunkFrom({ refs: refs(fork, origin) }).branch).toBe('trunk');
-    expect(trunkFrom({ refs: fork }).branch).toBe('dev');
+    expect(trunkIn(refs(fork, origin))).toBe('trunk');
+    expect(trunkIn(fork)).toBe('dev');
   });
 
   test('takes main, then master, where no remote default is known', () => {
@@ -59,20 +75,36 @@ describe('trunkFrom', () => {
   });
 
   test('knows a main or master that has no commit yet', () => {
-    expect(trunkFrom({ checkedOut: 'master' })).toEqual({
+    expect(trunkFrom({ checkedOut: 'master', refs: '' })).toEqual({
       branch: 'master',
       source: 'existing',
     });
   });
 
   test('falls back to the branch checked out, or to nothing', () => {
-    expect(trunkFrom({ checkedOut: 'develop' }).branch).toBe('develop');
-    expect(trunkFrom({}).branch).toBe('');
+    expect(trunkFrom({ checkedOut: 'develop', refs: '' }).branch).toBe(
+      'develop',
+    );
+    expect(trunkFrom({ checkedOut: '', refs: '' }).branch).toBe('');
   });
 });
 
 describe('readRefs', () => {
-  test('answers nothing for a directory git cannot read', () => {
-    expect(readRefs('/nonexistent/devkit')).toBe('');
+  test('lists the branches of a repository', () => {
+    const root = scratch.make();
+    git(['init', '--quiet', '--initial-branch', 'main', '.'], root);
+    expect(readRefs(root)).toBe('');
+
+    const identity = ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'];
+    git([...identity, 'commit', '--quiet', '--allow-empty', '-m', 'x'], root);
+    expect(readRefs(root)).toBe('refs/heads/main');
+  });
+
+  test('answers nothing on a machine with no git', () => {
+    vi.mocked(readGit).mockImplementationOnce(() => {
+      throw new Error('no git executable');
+    });
+
+    expect(readRefs('/anywhere')).toBe('');
   });
 });

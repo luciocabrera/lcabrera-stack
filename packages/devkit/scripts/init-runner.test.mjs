@@ -196,6 +196,12 @@ describe('the test command', () => {
     });
   });
 
+  test('is Vite+ itself under Vite+, whatever else is declared', () => {
+    expect(
+      inferRunner({ dependencies: ['vite-plus', 'vitest'] }).commands.test,
+    ).toBe('vp test run');
+  });
+
   test('says whether a task answers it', () => {
     expect(inferRunner({ tasks: ['test'] }).hasTestTask).toBe(true);
     expect(inferRunner({ tasks: ['test:all'] }).hasTestTask).toBe(false);
