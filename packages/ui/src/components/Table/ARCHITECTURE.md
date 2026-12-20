@@ -96,6 +96,16 @@ it there, so neither prop is drilled and neither is written to a store.
 - A header cell stays `position: sticky` in the static layout, so a pinned
   column's header pins with its body cells. A header band spans its columns
   with `colSpan` and is sized by the table, not by summed widths.
+- `shouldFillHeight` is read by the static layout only. `TableStaticContent`
+  then gives its frame the parent's height and makes the box around the table
+  the scroll container on both axes, so the sticky header sticks to it. That box
+  becomes a named `region` with `tabIndex={0}`, through `getScrollRegionProps`,
+  and its `scroll-padding-top` is the header height `useTableHeaderHeight`
+  measures, so a focused cell clears the header. The footer stays in the flow
+  and scrolls with the rows. The focus ring sits on the frame, because the
+  header would cover a ring on the scroll container. Without the option none of
+  this renders
+  ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
 - An empty static body renders `TableStaticEmptyState`, whose height comes from
   its content. The virtual `TableEmptyState` measures the scroll container
   instead, which an auto-height container would feed back into.
