@@ -630,6 +630,9 @@ server {
   refuses the login with status 400. It compares the scheme too, so behind HTTPS the
   app server has to read `X-Forwarded-Proto`.
 - nginx counts every IPv6 address on its own and not per /64 block.
+- Behind a CDN, the connection comes from the CDN, so its visitors share one count.
+  Give nginx the visitor's address first, with its `realip` module and
+  `set_real_ip_from` limited to the CDN's addresses.
 
 ### Authorize a connection with no database in the path
 
