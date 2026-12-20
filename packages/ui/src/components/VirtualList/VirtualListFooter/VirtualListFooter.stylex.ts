@@ -1,10 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-import {
-  borderRadius,
-  spacing,
-  typography,
-} from '#ui/design-system/tokens/base.stylex';
+import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
@@ -21,9 +17,7 @@ export const styles = stylex.create({
     textAlign: 'left',
   },
   listFilterGroup: {
-    borderRadius: borderRadius.sm,
     gap: spacing.xxs,
-    overflow: 'hidden',
     display: 'flex',
   },
 });

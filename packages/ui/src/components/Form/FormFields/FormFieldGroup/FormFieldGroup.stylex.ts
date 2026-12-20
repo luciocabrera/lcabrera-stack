@@ -51,6 +51,9 @@ export const styles = stylex.create({
   },
   headerButton: {
     borderStyle: 'none',
+    outline: {
+      ':focus-visible': `2px solid ${colors.borderFocus}`,
+    },
     appearance: 'none',
     backgroundColor: {
       default: 'transparent',
@@ -59,6 +62,7 @@ export const styles = stylex.create({
     color: 'inherit',
     cursor: 'pointer',
     fontFamily: 'inherit',
+    outlineOffset: '-2px',
     textAlign: 'left',
   },
   headerOpen: {

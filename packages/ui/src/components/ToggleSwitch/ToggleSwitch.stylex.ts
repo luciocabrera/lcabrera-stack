@@ -17,6 +17,7 @@ export const styles = stylex.create({
     position: 'relative',
   },
   input: {
+    scrollMargin: spacing.xl,
     overflow: 'hidden',
     clip: 'rect(0 0 0 0)',
     clipPath: 'inset(50%)',
@@ -50,8 +51,8 @@ export const styles = stylex.create({
     opacity: 0.5,
   },
   trackFocus: {
-    outline: `1px solid ${colors.brandPrimaryCardText}`,
-    outlineOffset: '1px',
+    outline: `2px solid ${colors.borderFocus}`,
+    outlineOffset: '2px',
   },
   thumb: {
     borderRadius: borderRadius.full,

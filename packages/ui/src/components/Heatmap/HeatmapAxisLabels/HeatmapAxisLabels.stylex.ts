@@ -29,6 +29,7 @@ export const heatmapAxisLabelStyles = stylex.create({
       ':focus-visible': `2px solid ${colors.textPrimary}`,
     },
     color: 'inherit',
+    outlineOffset: '-2px',
   },
   list: {
     margin: 0,

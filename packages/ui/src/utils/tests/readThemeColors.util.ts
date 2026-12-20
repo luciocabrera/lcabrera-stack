@@ -1,20 +1,13 @@
 /**
- * Lists the literal `oklch()` and `lab()` colours a theme assigns, by token name.
- * A relative `oklch(from …)` value names no channels to read, and a hex value cannot leave the sRGB gamut, so neither is listed.
+ * Lists the `oklch()` and `lab()` colours a theme assigns, by token name.
+ * A hex value cannot leave the sRGB gamut, so it is not listed.
  */
 
 import type { ThemeName } from './tests.types';
 
-import { readThemeSourceLines } from './readThemeSourceLines.util';
-import { readThemeValue } from './readThemeValue.util';
+import { readThemeTokens } from './readThemeTokens.util';
 
-const LITERAL_COLOR = /^\w+: '(?:lab|oklch)\((?!from )/u;
+const WIDE_GAMUT_COLOR = /^(?:lab|oklch)\(/u;
 
 export const readThemeColors = (theme: ThemeName) =>
-  readThemeSourceLines(theme)
-    .filter((sourceLine) => LITERAL_COLOR.test(sourceLine))
-    .map((sourceLine) => {
-      const name = sourceLine.slice(0, sourceLine.indexOf(':'));
-
-      return { name, value: readThemeValue({ name, theme }) };
-    });
+  readThemeTokens(theme).filter(({ value }) => WIDE_GAMUT_COLOR.test(value));

@@ -252,14 +252,13 @@ Domain-scoped styles extracted from Table Settings Drawer sections to avoid repe
 
 Domain-scoped styles for filter input components in the Table. Provides consistent input heights, borders, and focus rings.
 
-| Export                          | Key rules                                                   |
-| ------------------------------- | ----------------------------------------------------------- |
-| `filterBaseStyles.container`    | `flex-direction: column`, `gap: sm`                         |
-| `filterBaseStyles.input`        | Full-width, `height: 2.25rem`, border with focus transition |
-| `filterBaseStyles.inputWrapper` | `position: relative`, clipped height                        |
-| `filterBaseStyles.inputGroup`   | Horizontal input + addon row                                |
-| `filterBaseStyles.select`       | Styled native `<select>` with focus ring                    |
-| `filterBaseStyles.separator`    | Secondary text for "between" operators                      |
+| Export                          | Key rules                                       |
+| ------------------------------- | ----------------------------------------------- |
+| `filterBaseStyles.container`    | `flex-direction: column`, `gap: sm`             |
+| `filterBaseStyles.input`        | Full-width, `height: 2.25rem`, inset focus ring |
+| `filterBaseStyles.inputWrapper` | `position: relative`, clipped height            |
+| `filterBaseStyles.inputGroup`   | Horizontal input + addon row                    |
+| `filterBaseStyles.separator`    | Secondary text for "between" operators          |
 
 ---
 
@@ -331,7 +330,9 @@ The themes share the same base anchors for semantic colors (`success`, `error`, 
 
 Interactive state layers (`hover`, `active`) are also inverted — light uses dark-on-light overlays; dark uses light-on-dark overlays.
 
-Both themes use **OKLCH** with relative color math (`oklch(from brandPrimary l-0.05 c+0.01 h)`) for computed hover/active states, ensuring perceptually uniform color relationships.
+Every colour value is a literal: a hex colour, `oklch()` or `lab()`. A relative colour such as `oklch(from brandPrimary l-0.05 c h)` is not valid here, because a token name is not a CSS colour, and a browser drops a declaration whose custom property holds one. `themeStateColors.test.ts` refuses such a value, and holds `borderFocus` to 3:1 on every background token and the text on each hover and active fill to 4.5:1.
+
+A focus ring on a button, an input or a select is a 2px `borderFocus` outline, and so is the one around the track of a switch. Tabs, breadcrumbs, inline links, radio buttons and the rows of a draggable list use `brandPrimaryCardText`, and heatmap links `textPrimary`. A control whose parent clips its overflow draws it inside its own edge with `outlineOffset: '-2px'`.
 
 ---
 
@@ -403,7 +404,7 @@ import { ICON_SIZE_MD } from '@/design-system/constants';
 
 | Decision                                            | Consequence                                                                                                                                                             |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **OKLCH color space**                               | Perceptually uniform shifts; `oklch(from x l±n ...)` makes hover/active states predictable regardless of hue. Not supported in very old browsers.                       |
+| **OKLCH color space**                               | Perceptually uniform, so a hover or active value is a small step in lightness from the resting one. Each value is written out. Not supported in very old browsers.      |
 | **CSS custom property bridging**                    | `defineVars` emits CSS vars; `createTheme` overrides them. Components reference the var names, not raw values — themes swap with a single class on the root.            |
 | **No root barrel**                                  | Consumers must know which subpath to import from. Prevents accidental coupling to all token files, but requires longer import paths.                                    |
 | **`commons.stylex.ts` for shared recipes**          | Centralises button/link visual logic; reduces per-component duplication. Assumes all interactive elements share the same base shape — outliers need local overrides.    |

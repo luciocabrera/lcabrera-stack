@@ -738,7 +738,10 @@ scrolling element.
 `gradientOpacityPrimary: '0'` turns off the gradient behind the app. Pass at most
 one theme per token group in a list; the last one wins. Setting a
 brand colour does not recompute its hover, active or text tokens, so name those
-too when the brand colour changes.
+too when the brand colour changes. `borderFocus` is the colour of the focus ring on
+buttons, inputs, selects, switches and navigation. Tabs, breadcrumbs, inline links,
+radio buttons and the rows of a draggable list draw theirs in `brandPrimaryCardText`.
+If you change a background, check that both still have a contrast of 3:1 against it.
 
 #### Following the device
 

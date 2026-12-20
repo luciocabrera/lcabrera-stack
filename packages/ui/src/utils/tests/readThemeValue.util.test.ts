@@ -23,7 +23,7 @@ describe('readThemeValue', () => {
 
   it('does not match a token whose name only starts the same way', () => {
     expect(readThemeValue({ name: 'brandPrimaryHover', theme: 'light' })).toBe(
-      'oklch(from brandPrimary l-0.05 c+0.01 h)',
+      'oklch(48% 0.05 266 / 0.08)',
     );
   });
 

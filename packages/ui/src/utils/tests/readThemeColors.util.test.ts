@@ -14,10 +14,10 @@ describe('readThemeColors', () => {
     });
   });
 
-  it('skips a relative colour, a hex value and a commented-out line', () => {
+  it('skips a hex value and a gradient', () => {
     const names = readThemeColors('light').map(({ name }) => name);
 
-    expect(names).not.toContain('brandPrimaryHover');
+    expect(names).not.toContain('textGradient');
     expect(names).not.toContain('glassBackgroundColorPrimary');
     expect(names.filter((name) => name === 'brandSecondary')).toHaveLength(1);
   });
