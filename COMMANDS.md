@@ -207,6 +207,13 @@ server, so the user also needs `CREATEDB`; a superuser has both. The showcase's
 reader login role with passwords: it migrates as the first, ingests as the
 second and runs every loader as the third.
 
+**`@lcabrera/server`'s session tests** work the same way, on
+`SERVER_TEST_DATABASE_URL`: unset, they skip, except under `CI`, where they fail.
+They create a database of their own on that server and drop it afterwards, so the
+user needs `CREATEDB`. The Unit Tests job sets the variable against the same
+service container, and the workspace's `test:coverage` leaves
+`*.integration.test.ts` out.
+
 `vp run --filter showcase test:e2e` is the browser suite for the same database.
 It is opt-in in the same way: it is not part of `test:ci` or `check:safe`.
 Seed first (`vp run --filter showcase db:seed`) and leave `VITE_API_URL` unset
@@ -1136,10 +1143,10 @@ Notes on the non-obvious ones:
 - **A workspace with real-Postgres tests must split them**: keep the full suite as
   `test`, and expose a DB-free `test:unit` (plus `test:coverage`) — otherwise the
   whole workspace drops out of `test:ci` and takes its pure tests with it.
-  Nothing needs this today: `apps/showcase` and `packages/eval-history` gate
-  their DB-bound files in-file instead, and `packages/eval-history`'s
-  `test:coverage` leaves out its `*.integration.test.ts` because the Fallow
-  Audit job that runs it has no Postgres. The machinery is still wired.
+  Nothing needs this today: `apps/showcase`, `packages/eval-history` and
+  `packages/server` gate their DB-bound files in-file instead, and the
+  `test:coverage` of the two packages leaves out `*.integration.test.ts` because
+  the Fallow Audit job that runs it has no Postgres. The machinery is still wired.
 
 ---
 

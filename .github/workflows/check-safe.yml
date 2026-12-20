@@ -623,9 +623,10 @@ jobs:
         # empty (valid) coverage file and fallow falls back to estimation.
         #
         # DB-free suites ONLY — this job has no Postgres. Every suite here is
-        # DB-free today, and packages/eval-history's only because its
-        # test:coverage task excludes `**/*.integration.test.ts` (vite.config.ts
-        # there); drop that exclude and this step fails under CI. The
+        # DB-free today, and those of packages/eval-history and packages/server
+        # only because their test:coverage tasks exclude
+        # `**/*.integration.test.ts` (vite.config.ts in each); drop that exclude
+        # and this step fails under CI. The
         # constraint stands: it is what broke the previous attempt at this
         # (reverted 2026-07-14). See merge-coverage.mjs in @lcabrera/repo-standards.
         env:
@@ -723,9 +724,10 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    # The eval-history migrator's integration test runs against this scratch
-    # server and fails rather than skips under CI without it (#1268). Trust
-    # auth, so the job holds no credential worth keeping out of this file.
+    # The integration tests of packages/eval-history and packages/server run
+    # against this scratch server and fail rather than skip under CI without it
+    # (#1268, #1731). Trust auth, so the job holds no credential worth keeping
+    # out of this file.
     services:
       postgres:
         image: postgres:18-alpine
@@ -771,6 +773,7 @@ jobs:
         env:
           TEST_CHANGED_BASE: ${{ env.DIFF_BASE }}
           EVALS_TEST_DATABASE_URL: postgres://evals_test@localhost:5432/eval_history_test
+          SERVER_TEST_DATABASE_URL: postgres://evals_test@localhost:5432/postgres
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
             vp run test:ci
@@ -785,6 +788,7 @@ jobs:
         env:
           TEST_CHANGED_BASE: ${{ env.DIFF_BASE }}
           EVALS_TEST_DATABASE_URL: postgres://evals_test@localhost:5432/eval_history_test
+          SERVER_TEST_DATABASE_URL: postgres://evals_test@localhost:5432/postgres
         run: vp run fallow:mutation
 
       - name: Test selection summary
