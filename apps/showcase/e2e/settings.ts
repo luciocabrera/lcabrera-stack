@@ -13,8 +13,11 @@ const chooseFromTrigger = async (trigger: Locator, label: string) => {
   }
 
   const listbox = trigger.page().locator(`[id="${listboxId}"]`);
-  await listbox.getByPlaceholder('Search options...').fill(label);
-  await listbox.getByRole('button', { exact: true, name: label }).click();
+  await trigger
+    .page()
+    .locator(`[role="combobox"][aria-controls="${listboxId}"]`)
+    .fill(label);
+  await listbox.getByRole('option', { exact: true, name: label }).click();
 };
 
 const chooseColumn = async (page: Page, label: string) => {
@@ -88,11 +91,11 @@ export const filterItem = (page: Page, columnKey: string) =>
 
 export const chooseOperator = async (item: Locator, label: string) => {
   await item.getByRole('button', { exact: true, name: 'Equals' }).click();
-  await item.page().getByRole('button', { exact: true, name: label }).click();
+  await item.page().getByRole('option', { exact: true, name: label }).click();
 };
 
 export const pickFilterOption = async (item: Locator, label: string) => {
-  const option = item.getByRole('checkbox', { exact: true, name: label });
+  const option = item.getByRole('option', { exact: true, name: label });
   await expect(option).toBeVisible();
   await option.click();
 };

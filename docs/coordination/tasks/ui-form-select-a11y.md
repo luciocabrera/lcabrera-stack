@@ -12,6 +12,17 @@ area:
   - packages/ui/src/components/Form/Form.types.ts
   - packages/ui/src/components/Form/ARCHITECTURE.md
   - packages/ui/src/components/RadioOptionGroup/**
+  - packages/ui/src/components/Tag/**
+  - packages/ui/src/contexts/TranslationsContext/**
+  - packages/ui/src/INVENTORY.md
+  - packages/ui/README.md
+  - reports/api-surface/ui.txt
+  - .changeset/select-keyboard-screen-reader.md
+  - apps/showcase/src/i18n/translations.es.tsx
+  - apps/showcase/src/routes/evals/compare/EvalsCompare.test.tsx
+  - apps/showcase/src/routes/evals/confusion/EvalsConfusion.test.tsx
+  - apps/showcase/e2e/evals/compare.spec.ts
+  - apps/showcase/e2e/evals/confusion.spec.ts
   - apps/showcase/e2e/settings.ts
   - apps/showcase/e2e/select.spec.ts
 started: 2026-12-20
