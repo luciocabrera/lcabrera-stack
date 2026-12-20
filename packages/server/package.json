@@ -2,7 +2,7 @@
   "name": "@lcabrera/server",
   "version": "0.10.0",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, and a login rate limiter.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, and a login rate limiter.",
   "keywords": [
     "node",
     "postgres",
@@ -91,6 +91,12 @@
     "./rate-limit/create-rate-limiter.util": "./src/rate-limit/create-rate-limiter.util.ts",
     "./rate-limit/get-client-address.util": "./src/rate-limit/get-client-address.util.ts",
     "./rate-limit/rate-limit.types": "./src/rate-limit/rate-limit.types.ts",
+    "./sessions/create-session.util": "./src/sessions/create-session.util.ts",
+    "./sessions/delete-expired-sessions.util": "./src/sessions/delete-expired-sessions.util.ts",
+    "./sessions/end-session.util": "./src/sessions/end-session.util.ts",
+    "./sessions/end-user-sessions.util": "./src/sessions/end-user-sessions.util.ts",
+    "./sessions/find-session.util": "./src/sessions/find-session.util.ts",
+    "./sessions/sessions.types": "./src/sessions/sessions.types.ts",
     "./sort/resolve-query-sort.util": "./src/sort/resolve-query-sort.util.ts",
     "./sort/sort.types": "./src/sort/sort.types.ts",
     "./table-page/create-group-detail-reads.util": "./src/table-page/create-group-detail-reads.util.ts",
@@ -357,6 +363,30 @@
       "./rate-limit/rate-limit.types": {
         "types": "./dist/rate-limit/rate-limit.types.d.mts",
         "default": "./dist/rate-limit/rate-limit.types.mjs"
+      },
+      "./sessions/create-session.util": {
+        "types": "./dist/sessions/create-session.util.d.mts",
+        "default": "./dist/sessions/create-session.util.mjs"
+      },
+      "./sessions/delete-expired-sessions.util": {
+        "types": "./dist/sessions/delete-expired-sessions.util.d.mts",
+        "default": "./dist/sessions/delete-expired-sessions.util.mjs"
+      },
+      "./sessions/end-session.util": {
+        "types": "./dist/sessions/end-session.util.d.mts",
+        "default": "./dist/sessions/end-session.util.mjs"
+      },
+      "./sessions/end-user-sessions.util": {
+        "types": "./dist/sessions/end-user-sessions.util.d.mts",
+        "default": "./dist/sessions/end-user-sessions.util.mjs"
+      },
+      "./sessions/find-session.util": {
+        "types": "./dist/sessions/find-session.util.d.mts",
+        "default": "./dist/sessions/find-session.util.mjs"
+      },
+      "./sessions/sessions.types": {
+        "types": "./dist/sessions/sessions.types.d.mts",
+        "default": "./dist/sessions/sessions.types.mjs"
       },
       "./sort/resolve-query-sort.util": {
         "types": "./dist/sort/resolve-query-sort.util.d.mts",

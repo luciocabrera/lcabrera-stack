@@ -294,6 +294,26 @@ RateLimitDecision [type] { /** Removes this attempt and no other. The limiter ca
 RateLimitResult [type] { /** Removes this attempt after a success. Does nothing the second time, or for a refused attempt. */ readonly giveBack: () => Promise<void>; readonly isAllowed: boolean; /** Whole seconds, rounded up: at least 1 while refused, 0 when allowed. */ readonly retryAfterSeconds: number; }
 RateLimitStore [type] { /** Counts the attempt if both limits allow it, as one atomic step. A refused attempt is not counted. */ readonly countIfAllowed: (attempt: RateLimitAttempt) => Promise<RateLimitDecision>; }
 
+## ./sessions/create-session.util
+createSession [const] ({ lifetimeSeconds, schema, table, tx, userId }: CreateSessionArgs) => Promise<{ expiresAt: Date; token: string; }>
+
+## ./sessions/delete-expired-sessions.util
+deleteExpiredSessions [const] ({ schema, table, tx }: SessionTable) => Promise<void>
+
+## ./sessions/end-session.util
+endSession [const] ({ token, ...target }: EndSessionArgs) => Promise<void>
+
+## ./sessions/end-user-sessions.util
+endUserSessions [const] ({ userId, ...target }: EndUserSessionsArgs) => Promise<void>
+
+## ./sessions/find-session.util
+findSession [const] ({ schema, table, token, tx }: FindSessionArgs) => Promise<{ expiresAt: Date; userId: SessionUserId; } | undefined>
+
+## ./sessions/sessions.types
+SessionTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
+SessionToken [type] null | string | undefined
+SessionUserId [type] number | string
+
 ## ./sort/resolve-query-sort.util
 resolveQuerySort [const] ({ fallback, sorting }: ResolveQuerySortArgs) => readonly QuerySort[]
 ResolveQuerySortArgs [type] { /** Applied when `sorting` is empty; must itself be non-empty. */ readonly fallback: readonly ColumnSort[]; readonly sorting: readonly ColumnSort[]; }

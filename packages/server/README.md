@@ -3,8 +3,8 @@
 **Node-only** server primitives: a generic, injection-safe SQL builder for
 reads and writes on Postgres, a column-filter contract that maps
 straight into it, and the credential primitives — secret hashing, API tokens,
-short-lived access tickets, a login check and a rate limiter — that every service
-ends up rewriting.
+short-lived access tickets, a login check, login sessions and a rate limiter — that
+every service ends up rewriting.
 
 No DOM, no React, no HTTP framework. It assumes Postgres and Node and nothing
 else, and the TypeScript config enforces the boundary rather than trusting it: no
@@ -212,6 +212,20 @@ framework.
 | `create-rate-limiter.util` | Counts attempts per key in a sliding window and refuses the ones over the limit              |
 | `get-client-address.util`  | Reads the visitor's address from `X-Forwarded-For`, counting your own proxies from the right |
 | `rate-limit.types`         | `RateLimitStore` and the other shapes a store of your own needs                              |
+
+### Sessions — `@lcabrera/server/sessions/*`
+
+Logins the server can end, in a table of your own. Each function takes `schema`,
+`table` and an optional `tx`.
+
+| Import                         | What it does                                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `create-session.util`          | `userId` and `lifetimeSeconds` → `{ token, expiresAt }`; stores only the hash of the token          |
+| `find-session.util`            | `token` → `{ userId, expiresAt }`, or `undefined` when it is missing, malformed, unknown or expired |
+| `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                            |
+| `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password                                |
+| `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                          |
+| `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                       |
 
 ## Usage
 
@@ -432,26 +446,51 @@ The limits come **before** the check. An attempt is counted at the moment it is
 allowed, so simultaneous requests cannot slip through together. A login that succeeds
 gives its attempt back, and so does one the server was too busy to check.
 
+This is a complete login for React Router: limit, check, create, and later find and
+end. In another framework only the answers and the cookie change. The session functions
+and their table are explained in [the next section](#keep-a-login-in-your-own-table).
+This part is `login.server.ts`:
+
 ```ts
+import { createCookie, data, redirect } from 'react-router';
+
 import { isLoginSecretValid } from '@lcabrera/server/crypto/is-login-secret-valid.util';
+import { updateRows } from '@lcabrera/server/db/update-rows.util';
+import { withTransaction } from '@lcabrera/server/db/with-transaction.util';
 import { LoginQueueFullError } from '@lcabrera/server/errors/login-queue-full.error';
 import { createRateLimiter } from '@lcabrera/server/rate-limit/create-rate-limiter.util';
 import { getClientAddress } from '@lcabrera/server/rate-limit/get-client-address.util';
+import { createSession } from '@lcabrera/server/sessions/create-session.util';
+import { deleteExpiredSessions } from '@lcabrera/server/sessions/delete-expired-sessions.util';
+import { endSession } from '@lcabrera/server/sessions/end-session.util';
+import { findSession } from '@lcabrera/server/sessions/find-session.util';
 
 const MAX_PASSWORD_LENGTH = 200;
+const SESSION_SECONDS = 7 * 24 * 60 * 60;
+
+const sessionTable = { schema: 'public', table: 'admin_sessions' };
+const sessionCookie = createCookie('example_admin_session', {
+  httpOnly: true,
+  maxAge: SESSION_SECONDS,
+  path: '/',
+  sameSite: 'lax',
+  secure: process.env.NODE_ENV === 'production',
+});
 
 // At module level: a limiter created inside the handler starts at zero every time.
 const limitByAddress = createRateLimiter({ limit: 20, windowMs: 15 * 60_000 });
 const limitByEmail = createRateLimiter({ limit: 10, windowMs: 15 * 60_000 });
 
 const refuse = (retryAfterSeconds: number) =>
-  new Response(
-    `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
+  data(
     {
-      headers: { 'Retry-After': String(retryAfterSeconds) },
-      status: 429,
+      message: `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
     },
+    { headers: { 'Retry-After': String(retryAfterSeconds) }, status: 429 },
   );
+
+const refuseLogin = () =>
+  data({ message: 'Wrong email or password.' }, { status: 401 });
 
 export const handleLogin = async (request: Request) => {
   const form = await request.formData();
@@ -462,7 +501,7 @@ export const handleLogin = async (request: Request) => {
     typeof password !== 'string' ||
     password.length > MAX_PASSWORD_LENGTH
   ) {
-    return new Response('Wrong email or password.', { status: 400 });
+    return data({ message: 'Wrong email or password.' }, { status: 400 });
   }
 
   const address = getClientAddress({
@@ -482,24 +521,98 @@ export const handleLogin = async (request: Request) => {
       secret: password,
       secretHash: user?.passwordHash,
     });
-    if (!user || !isValid) {
-      return new Response('Wrong email or password.', { status: 401 });
-    }
+    if (!user || !isValid) return refuseLogin();
   } catch (error) {
     if (error instanceof LoginQueueFullError) {
       await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
-      return new Response('Busy. Try again shortly.', {
-        headers: { 'Retry-After': '5' },
-        status: 503,
-      });
+      return data(
+        { message: 'Busy. Try again shortly.' },
+        { headers: { 'Retry-After': '5' }, status: 503 },
+      );
     }
     throw error;
   }
 
+  await deleteExpiredSessions(sessionTable);
+  const session = await withTransaction({
+    run: async (tx) => {
+      // Locks the user's row and finds it only if the password is still the one checked.
+      const [unchanged] = await updateRows({
+        filters: [
+          { column: 'id', operator: 'eq', value: user.id },
+          { column: 'password_hash', operator: 'eq', value: user.passwordHash },
+        ],
+        returning: ['id'],
+        schema: 'public',
+        table: 'admin_users',
+        tx,
+        values: { password_hash: user.passwordHash },
+      });
+
+      return (
+        unchanged &&
+        createSession({
+          ...sessionTable,
+          lifetimeSeconds: SESSION_SECONDS,
+          tx,
+          userId: user.id,
+        })
+      );
+    },
+  });
+  if (!session) return refuseLogin();
+
   await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
-  return startSession(user);
+
+  return redirect('/admin', {
+    headers: { 'Set-Cookie': await sessionCookie.serialize(session.token) },
+  });
+};
+
+export const getLoggedInUser = async (request: Request) => {
+  const token = await sessionCookie.parse(request.headers.get('Cookie'));
+  const session = await findSession({ ...sessionTable, token });
+
+  return session && findUserById(session.userId);
+};
+
+export const handleLogout = async (request: Request) => {
+  const token = await sessionCookie.parse(request.headers.get('Cookie'));
+  await endSession({ ...sessionTable, token });
+
+  return redirect('/login', {
+    headers: { 'Set-Cookie': await sessionCookie.serialize('', { maxAge: 0 }) },
+  });
 };
 ```
+
+And this is the route that uses it, `login.tsx`:
+
+```tsx
+import type { Route } from './+types/login';
+
+import { handleLogin } from './login.server';
+
+export const action = ({ request }: Route.ActionArgs) => handleLogin(request);
+
+// Without this export React Router drops `Retry-After`.
+export const headers = ({ actionHeaders }: Route.HeadersArgs) => actionHeaders;
+
+export default function Login({ actionData }: Route.ComponentProps) {
+  return (
+    <form method='post'>
+      <input aria-label='Email' name='email' type='email' />
+      <input aria-label='Password' name='password' type='password' />
+      <button>Log in</button>
+      {actionData && <p role='alert'>{actionData.message}</p>}
+    </form>
+  );
+}
+```
+
+React Router keeps the status and the cookies of an action, but leaves its other headers
+out of the answer unless the route has that `headers` export. This holds for `data()`
+and for a returned `Response`, with and without JavaScript in the browser.
 
 **The password check**
 
@@ -560,7 +673,9 @@ rejects; it never allows the attempt by itself.
   `X-Forwarded-For`, such as nginx with
   `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Without one there
   is no header to trust. The process must be reachable only through that proxy,
-  because someone who connects directly writes the whole header.
+  because someone who connects directly writes the whole header. The same happens on
+  every path where the proxy does not set it: the visitor's own header arrives
+  unchanged, and an invented address in it is taken for the real one.
 - **Set `trustedProxies` to the number of proxies of your own that append to the
   header**: 1 for a single nginx, 2 for a CDN in front of it. Entries are counted
   from the right, because everything further left can be invented by the visitor.
@@ -626,13 +741,128 @@ server {
 - It counts every form of the site together, per address. Choose a rate that suits
   normal use, and leave the strict limit on logins to the app.
 - A `limit_req` or `proxy_set_header` inside a `location` replaces the inherited ones
-  there. Without `Host`, React Router sees another origin than the browser's and
-  refuses the login with status 400. It compares the scheme too, so behind HTTPS the
-  app server has to read `X-Forwarded-Proto`.
+  there. A `location` with one `proxy_set_header` of its own therefore needs all three
+  lines again: without `X-Forwarded-For` the limit by address can be avoided, and
+  without `Host`, React Router sees another origin than the browser's and refuses the
+  login with status 400.
+- To leave one harmless action out of the count, such as a theme setting, use
+  `"$request_method:$request_uri"` as the source of the `map`, with the lines
+  `"~^(GET|HEAD|OPTIONS):" "";` and `"~^POST:/settings/theme(\.data)?(\?|$)" "";`.
+  Every other spelling of that path is still counted.
+- **Behind HTTPS, React Router needs one more setting.** It compares the scheme of the
+  page as well. The connection from nginx is plain HTTP, so without the setting every
+  login gets status 400:
+  - `react-router-serve` ignores `X-Forwarded-Proto` and has no option for it. Set
+    `allowedActionOrigins` in `react-router.config.ts` to your own host, such as
+    `['example.org']`, and build again. Other origins still get 400. `request.url`
+    still starts with `http:`.
+  - In an Express server of your own with `@react-router/express`, call
+    `app.set('trust proxy', 1)` for one proxy. `request.url` then starts with `https:`
+    and the config needs no entry. Express then believes `X-Forwarded-Host` as well, so set
+    that header in nginx too.
+- Do not derive `Secure` for a cookie, or a link in an email, from `request.url`. Take
+  both from the app's own configuration.
 - nginx counts every IPv6 address on its own and not per /64 block.
 - Behind a CDN, the connection comes from the CDN, so its visitors share one count.
   Give nginx the visitor's address first, with its `realip` module and
   `set_real_ip_from` limited to the CDN's addresses.
+
+### Keep a login in your own table
+
+The session functions work on a table you create. Copy this into a migration and
+change the names of the two tables:
+
+```sql
+CREATE TABLE admin_sessions (
+  token_hash text PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES admin_users (id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX ON admin_sessions (user_id);
+CREATE INDEX ON admin_sessions (expires_at);
+```
+
+**The table**
+
+- **The column names `token_hash`, `user_id` and `expires_at` are fixed**, and
+  `expires_at` has to be `timestamptz`. The schema and the table can have any name
+  `insertRow` accepts: lower-case letters, digits and underscores, not starting
+  with a digit.
+- `user_id` has the type of your own user id. `findSession` answers it as `pg` reads
+  it: an `integer` is a number, and a `bigint` or a `uuid` is a string.
+- The token is in no column. The table holds its SHA-256 hash, so someone who reads
+  the table or a backup of it cannot log in with what they find.
+- Nothing deletes old rows by itself. **Call `deleteExpiredSessions` at each login**,
+  as in the example above. `findSession` never answers an expired session, whether
+  or not its row is still there.
+
+**The functions**
+
+- `lifetimeSeconds` is required, in whole seconds. The session ends that long after
+  it was created, however often it is used.
+- **The clock of the database decides when a session ends**, so app servers whose
+  clocks differ agree about it.
+- `undefined` from `findSession` always means "not logged in". When the database
+  fails it throws a [typed error](#the-error-contract) instead.
+- It answers the user's id and not the user. Load the user yourself, as
+  `getLoggedInUser` does, so that a changed role counts from the next request.
+- Every function takes `tx`. End the sessions of a user in the same transaction
+  that changes the password, and **change the password first**. That locks the user's
+  row:
+
+```ts
+import { updateRows } from '@lcabrera/server/db/update-rows.util';
+import { withTransaction } from '@lcabrera/server/db/with-transaction.util';
+import { endUserSessions } from '@lcabrera/server/sessions/end-user-sessions.util';
+
+export const changePassword = async ({
+  passwordHash,
+  userId,
+}: {
+  readonly passwordHash: string;
+  readonly userId: number;
+}) =>
+  withTransaction({
+    run: async (tx) => {
+      await updateRows({
+        filters: [{ column: 'id', operator: 'eq', value: userId }],
+        schema: 'public',
+        table: 'admin_users',
+        tx,
+        values: { password_hash: passwordHash },
+      });
+      await endUserSessions({
+        schema: 'public',
+        table: 'admin_sessions',
+        tx,
+        userId,
+      });
+    },
+  });
+```
+
+**A login that is being checked while the password changes** has no session to end yet.
+That is why `handleLogin` locks the user's row and compares the hash again in the
+transaction that creates the session. If the change comes first, the login is refused and
+counts as a failed attempt. If the login comes first, the change waits for it and then
+ends its session.
+
+**The cookie** is yours to set. The token is the whole login, so whoever has it is
+logged in:
+
+- `HttpOnly` keeps scripts in the page away from it.
+- `SameSite=Lax` leaves it out of a form that another site posts. React Router's own
+  check of the origin covers only routes with a component, so a logout route without one
+  depends on this. Log out with a POST, so that a link cannot do it.
+- `Secure` in production sends it over HTTPS only. Local development without HTTPS
+  needs it off.
+- **Give each site a cookie name of its own.** Browsers do not separate cookies by
+  port, so two apps on `localhost` with the same name log each other out.
+
+**A session or a signed ticket?** A ticket from `signAccessTicket` needs no table and
+no read, but nothing can end it before it expires: not a logout, not a changed
+password, not an administrator. Use a session for a login. Use a ticket for something
+short, such as the connection in the next section.
 
 ### Authorize a connection with no database in the path
 
