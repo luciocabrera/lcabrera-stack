@@ -50,8 +50,9 @@ invents a substitute, and I find out from the result.
   passes the runner an option before the task (`--filter`, `-r`, `-w`); and a
   bare `pnpm <task>` or `yarn <task>`, unless `commands.run` is that runner.
 - Every skill a shipped markdown file names is one the profile places: the same
-  command reads `/name`, `` `name` skill `` and `` skill `name` `` outside a
-  fenced block. A name written any other way is not checked.
+  command reads, outside a fenced block, a name beside the word "skill" and a
+  `/name` after "run", "invoke" or "finish with". The devkit README has the
+  exact rule, and a name written any other way is not checked.
 - No shipped file names anything only the originating repository has: a package
   name, a secret or a task runner — `vp run seeds:verify`.
 - Closure reaches **every kind** of shipped artifact, not only the ones written

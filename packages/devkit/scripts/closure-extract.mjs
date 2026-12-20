@@ -264,7 +264,7 @@ const CLOSING_EDGES = new Set([
   '}',
 ]);
 
-export const withoutProseEdges = (token) => {
+const withoutProseEdges = (token) => {
   const characters = [...token];
   const first = characters.findIndex(
     (character) => !OPENING_EDGES.has(character),

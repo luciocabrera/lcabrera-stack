@@ -7,91 +7,71 @@
  * dangling path to find. Pure: the caller says which skills are shipped.
  */
 
-import { proseText, withoutProseEdges } from './closure-extract.mjs';
+import { proseText } from './closure-extract.mjs';
 
 export const SKILL_FILE = 'SKILL.md';
 
-const SKILL_PATH = /(?<name>[^/]+)\/SKILL\.md$/;
+const CODE_OR_SLASH_WORD =
+  /`([^`\n]+)`|(?<=^|[\s"'(*])\/[a-z][a-z0-9-]*(?![\w/-]|\.\w)/g;
 
-const ROUTE_WITH_CHILD = /^\/(?<root>[^/]+)\//;
+const SKILL_NAME = /^\/?[a-z][a-z0-9-]*$/;
 
-const SKILL_NAME = /^[a-z][a-z0-9-]*$/;
+const BEFORE_SKILL = /^skills?\b/;
 
-const INLINE_CODE = /`([^`\n]+)`/g;
+const AFTER_SKILL = /\bskills?$/i;
 
-const FOLLOWED_BY_SKILL = /^skills?\b/;
-
-const PRECEDED_BY_SKILL = /\bskills?$/i;
+const AFTER_INVOCATION = /\b(?:invoked?(?: as)?|run|finish with)$/i;
 
 const LIST_JOINTS = new Set([',', ', and', ', or', 'and', 'or']);
 
+const PARAGRAPH_BREAK = '\n\n';
+
 const lineAt = ({ index, text }) => text.slice(0, index).split('\n').length;
 
-const plainText = (text) => text.replaceAll(/[\s>*_]+/g, ' ').trim();
-
-const codeSpansIn = (text) =>
+const plainText = (text) =>
   text
-    .matchAll(INLINE_CODE)
-    .map((match) => ({
-      end: match.index + match[0].length,
-      index: match.index,
-      text: match[1].trim(),
-    }))
-    .toArray();
-
-const calledSkills = ({ spans, text }) => {
-  const called = [];
-  for (const [position, span] of spans.entries().toArray().toReversed()) {
-    const next = spans[position + 1];
-    const after = plainText(text.slice(span.end, next?.index));
-    const before = plainText(text.slice(spans[position - 1]?.end, span.index));
-    const isListed = LIST_JOINTS.has(after) && called.includes(next);
-    if (
-      SKILL_NAME.test(span.text) &&
-      (isListed ||
-        FOLLOWED_BY_SKILL.test(after) ||
-        PRECEDED_BY_SKILL.test(before))
-    ) {
-      called.push(span);
-    }
-  }
-  return called.map((span) => ({ index: span.index, name: span.text }));
-};
-
-const invokedName = (word) => {
-  const name = word.slice(1);
-  return word.startsWith('/') && SKILL_NAME.test(name) ? name : undefined;
-};
+    .replaceAll(PARAGRAPH_BREAK, ' . ')
+    .replaceAll(/[\s>*_]+/g, ' ')
+    .trim();
 
 const firstWord = (text) => text.split(/\s/, 1)[0];
 
-const proseWords = ({ spans, text }) => {
-  const outside = spans.reduce(
-    (rest, span) =>
-      `${rest.slice(0, span.index)}${' '.repeat(span.end - span.index)}${rest.slice(span.end)}`,
-    text,
-  );
-  return outside
-    .matchAll(/\S+/g)
-    .filter((match) => !match[0].includes('</'))
-    .map((match) => ({
-      index: match.index,
-      word: withoutProseEdges(match[0]),
-    }))
-    .toArray();
+const nameIn = (words) => (words.startsWith('/') ? firstWord(words) : words);
+
+const mentionsIn = (text) => {
+  const matches = text.matchAll(CODE_OR_SLASH_WORD).toArray();
+  const starts = [0, ...matches.map((match) => match.index + match[0].length)];
+  return matches.map((match, position) => ({
+    after: plainText(
+      text.slice(starts[position + 1], matches[position + 1]?.index),
+    ),
+    before: plainText(text.slice(starts[position], match.index)),
+    index: match.index,
+    name: nameIn(match[1] ?? match[0]),
+  }));
 };
 
-const routeRoots = (spans) =>
-  new Set(spans.map((span) => ROUTE_WITH_CHILD.exec(span.text)?.groups.root));
+const listsIn = (mentions) => {
+  const lists = [];
+  for (const mention of mentions) {
+    const list = lists.at(-1);
+    if (list !== undefined && LIST_JOINTS.has(mention.before)) {
+      list.push(mention);
+    } else {
+      lists.push([mention]);
+    }
+  }
+  return lists;
+};
 
-const invokedSkills = ({ spans, text }) => {
-  const routes = routeRoots(spans);
-  return [
-    ...spans.map((span) => ({ index: span.index, word: firstWord(span.text) })),
-    ...proseWords({ spans, text }),
-  ]
-    .map(({ index, word }) => ({ index, name: invokedName(word) }))
-    .filter(({ name }) => name !== undefined && !routes.has(name));
+const skillsInList = (list) => {
+  const { before } = list[0];
+  if (AFTER_SKILL.test(before) || BEFORE_SKILL.test(list.at(-1).after)) {
+    return list;
+  }
+  return AFTER_INVOCATION.test(before)
+    ? list.filter(({ name }) => name.startsWith('/'))
+    : [];
 };
 
 /**
@@ -100,10 +80,13 @@ const invokedSkills = ({ spans, text }) => {
  */
 export const extractSkillReferences = (content) => {
   const text = proseText(content);
-  const spans = codeSpansIn(text);
-  return [...calledSkills({ spans, text }), ...invokedSkills({ spans, text })]
-    .toSorted((left, right) => left.index - right.index)
-    .map(({ index, name }) => ({ line: lineAt({ index, text }), skill: name }));
+  return listsIn(mentionsIn(text))
+    .flatMap((list) => skillsInList(list))
+    .filter(({ name }) => SKILL_NAME.test(name))
+    .map(({ index, name }) => ({
+      line: lineAt({ index, text }),
+      skill: name.replace('/', ''),
+    }));
 };
 
 /**
@@ -112,8 +95,8 @@ export const extractSkillReferences = (content) => {
  */
 export const skillNamesIn = (paths) =>
   [...paths]
-    .map((path) => SKILL_PATH.exec(path)?.groups.name)
-    .filter((name) => name !== undefined);
+    .filter((path) => path.endsWith(`/${SKILL_FILE}`))
+    .map((path) => path.split('/').at(-2));
 
 /**
  * @param {{ allowedSkills?: Set<string>,

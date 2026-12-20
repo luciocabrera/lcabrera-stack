@@ -131,12 +131,14 @@ is not judged. A directory you name is not held to this, because the tasks it
 may run are the ones your own repository defines.
 
 Also under `--shipped`, a **skill** is a skill that a shipped markdown file sends
-its reader to and that the profile does not place. Three spellings count as
-naming one, outside a fenced block: `/name` in inline code or in plain text,
-`` `name` skill ``, and `` skill `name` ``, with a list before the word "skills"
-read whole. A name written any other way is not seen. A route looks the same as
-the first spelling, so a `/name` whose file also shows a path under it in inline
-code, such as `/name/settings`, is read as a route. Like a task, a skill is not
+its reader to and that the profile does not place. A name counts, outside a
+fenced block, in two cases. It is in inline code, or written `/name`, directly
+before or after the word "skill" or "skills". Or it is written `/name`, in inline
+code or in plain text, directly after "run", "invoke", "invoke as", "invoked",
+"invoked as" or "finish with". Names joined by commas, "and" or "or" are read as
+one list, in both directions, and after one of those verbs only the `/name`
+entries in the list count. Any other `/name` is read as a route or a path, so
+"see `/name`" and "use `/name`" are not checked. Like a task, a skill is not
 judged in a directory you name.
 
 Reading a file is what makes those answers worth anything, and not every shipped

@@ -41,6 +41,18 @@ describe('trunkFrom', () => {
     expect(trunkIn(fork)).toBe('dev');
   });
 
+  test('passes over a remote HEAD that names no branch of that remote', () => {
+    const detached = 'refs/remotes/fork/HEAD';
+    const elsewhere = 'refs/remotes/fork/HEAD refs/heads/dev';
+    const origin = 'refs/remotes/origin/HEAD refs/remotes/origin/trunk';
+    expect(trunkIn(refs(detached, origin))).toBe('trunk');
+    expect(trunkIn(elsewhere)).toBe('topic');
+  });
+
+  test('does not read a branch called HEAD as a default', () => {
+    expect(trunkIn('refs/heads/fix/HEAD')).toBe('topic');
+  });
+
   test('takes main, then master, where no remote default is known', () => {
     expect(
       trunkFrom({
