@@ -1,0 +1,106 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
+
+import type { TableColumn, TableColumnFormat } from './Table.types';
+
+import { Table } from './Table.component';
+
+type Visit = { readonly startedAt: string };
+
+const JUST_AFTER_MIDNIGHT: readonly Visit[] = [
+  { startedAt: '2026-01-01T00:30:00Z' },
+];
+
+const toColumns = (
+  date?: TableColumnFormat['date'],
+): readonly TableColumn<Visit>[] => [
+  {
+    dataType: 'date',
+    format: date && { date },
+    key: 'startedAt',
+    label: 'Started at',
+  },
+];
+
+const cellText = () => screen.getByTestId('table-body-cell').textContent;
+
+const getRuntimeZone = () =>
+  new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+afterEach(() => {
+  cleanup();
+  document.body.replaceChildren();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe('Table date cells', () => {
+  it.each([
+    { expected: 'Jan 1, 2026', timeZone: 'Asia/Tokyo' },
+    { expected: 'Dec 31, 2025', timeZone: 'America/New_York' },
+  ])(
+    "writes the day of the column's zone, $timeZone",
+    ({ expected, timeZone }) => {
+      render(
+        <Table
+          columns={toColumns({ timeZone })}
+          response={JUST_AFTER_MIDNIGHT}
+        />,
+      );
+
+      expect(cellText()).toBe(expected);
+    },
+  );
+
+  it("gives a cell renderer the column's zone and time", () => {
+    const columns = toColumns({
+      timeStyle: 'short',
+      timeZone: 'Asia/Tokyo',
+    }).map((column) => ({ ...column, cell: { kind: 'text', params: {} } }));
+
+    render(<Table columns={columns} response={JUST_AFTER_MIDNIGHT} />);
+
+    expect(cellText()).toBe('Jan 1, 2026, 9:30 AM');
+  });
+
+  it('hydrates without a difference when the browser is in another zone', async () => {
+    const onRecoverableError = vi.fn();
+    const logError = vi.spyOn(console, 'error');
+    const tree = (
+      <Table
+        columns={toColumns({ timeStyle: 'short', timeZone: 'UTC' })}
+        layout='static'
+        response={JUST_AFTER_MIDNIGHT}
+      />
+    );
+
+    vi.stubEnv('TZ', 'America/New_York');
+    const serverZone = getRuntimeZone();
+    const container = renderServerMarkup(tree);
+    const before = cellText();
+
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    const root = await act(async () =>
+      hydrateRoot(container, tree, { onRecoverableError }),
+    );
+
+    expect([serverZone, getRuntimeZone()]).toStrictEqual([
+      'America/New_York',
+      'Asia/Tokyo',
+    ]);
+    expect([before, cellText()]).toStrictEqual([
+      'Jan 1, 2026, 12:30 AM',
+      'Jan 1, 2026, 12:30 AM',
+    ]);
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(logError).not.toHaveBeenCalled();
+    act(() => {
+      root.unmount();
+    });
+  });
+});

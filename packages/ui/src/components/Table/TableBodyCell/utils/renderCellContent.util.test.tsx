@@ -159,6 +159,39 @@ describe('renderCellContent', () => {
     });
   });
 
+  it('passes every date option of the column on', () => {
+    renderCellContent({
+      dataType: 'date',
+      format: {
+        date: {
+          locale: 'en-GB',
+          preset: 'long',
+          timeStyle: 'short',
+          timeZone: 'UTC',
+        },
+      },
+      locale: 'de',
+      value: '2026-01-01T00:30:00Z',
+    });
+
+    expect(formatDateMock).toHaveBeenCalledExactlyOnceWith({
+      locale: 'en-GB',
+      preset: 'long',
+      timeStyle: 'short',
+      timeZone: 'UTC',
+      value: '2026-01-01T00:30:00Z',
+    });
+  });
+
+  it('passes no date option on when the column sets none', () => {
+    renderCellContent({ dataType: 'date', value: '2026-02-01' });
+
+    expect(formatDateMock).toHaveBeenCalledExactlyOnceWith({
+      locale: 'en-US',
+      value: '2026-02-01',
+    });
+  });
+
   it('formats numbers when parse succeeds and stringifies when it fails', () => {
     formatNumberMock.mockReturnValue('1,234.5');
 

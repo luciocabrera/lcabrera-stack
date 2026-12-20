@@ -69,11 +69,11 @@ export const renderCellContent = ({
     }
     case 'date': {
       return formatDate({
+        ...format?.date,
         locale: resolveLocale({
           fallback: locale,
           locale: format?.date?.locale,
         }),
-        preset: format?.date?.preset,
         value,
       });
     }

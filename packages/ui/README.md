@@ -945,9 +945,47 @@ numbers, so format a count there with the locale of that file.
 Three things do not follow the locale:
 
 - The time zone. A date cell is written in the zone of the runtime, so a server and a
-  browser in different zones can show different days.
+  browser in different zones can show different days. Name a `timeZone` on the column to
+  [keep them on one day](#the-time-zone-and-time-of-a-date-column).
 - The browser's own date and number inputs, which follow the browser.
 - Text your server already formatted.
+
+### The time zone and time of a date column
+
+A `date` column takes these options in `format.date`, beside `locale`:
+
+| Option      | Sets                                                 | Unset means             |
+| ----------- | ---------------------------------------------------- | ----------------------- |
+| `preset`    | how the day is written                               | `medium`                |
+| `timeStyle` | how the time is written, after the day               | no time                 |
+| `timeZone`  | the IANA zone of both, such as `UTC` or `Asia/Tokyo` | the zone of the runtime |
+
+`preset` and `timeStyle` each take `full`, `long`, `medium` or `short`, and neither
+changes the other.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  {
+    dataType: 'date',
+    format: { date: { timeStyle: 'short', timeZone: 'UTC' } },
+    key: 'orderedAt',
+    label: 'Ordered at',
+  },
+];
+```
+
+With the value `2026-01-01T00:30:00Z` that cell reads `Jan 1, 2026, 12:30 AM` in the
+`en-US` locale, whatever the zone of the runtime. A minimum or maximum of the column in a
+grouped table uses the same options.
+
+Two kinds of value need care:
+
+- A time without an offset, such as `2026-01-01T00:30:00`, is read in the zone of the
+  runtime before `timeZone` applies. Send the offset, or a `Z`.
+- A day without a time, such as `2026-01-01`, is read as midnight UTC. Use
+  `timeZone: 'UTC'` to keep that day. A zone west of it shows the day before.
+
+A `timeZone` the runtime does not know gives the date as an ISO string.
 
 ### A button as wide as its content
 

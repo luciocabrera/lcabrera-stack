@@ -41,6 +41,13 @@ const COLUMNS: Record<string, TableColumn<Record<string, unknown>>> = {
     key: 'order_count:count',
     label: 'Count',
   },
+  'ordered_at:max': {
+    dataType: 'date',
+    format: { date: { timeStyle: 'short', timeZone: 'Asia/Tokyo' } },
+    headerGroupLabel: 'Ordered At',
+    key: 'ordered_at:max',
+    label: 'Maximum',
+  },
   'total_amount:sum': {
     dataType: 'currency',
     format: { currency: { currency: 'USD', locale: 'en-US' } },
@@ -63,6 +70,7 @@ const summary: TableGroupRowSummary = {
     { columnKey: 'unit_price', fn: 'avg', value: '2503.3168000000000000' },
     { columnKey: 'order_count', fn: 'count', value: '1380' },
     { columnKey: 'discount', fn: 'sum', value: '0.00' },
+    { columnKey: 'ordered_at', fn: 'max', value: '2025-12-31T20:00:00Z' },
   ],
   count: 12,
   isSubtotal: false,
@@ -97,6 +105,12 @@ describe('TableGroupAggregate', () => {
     renderAggregate('unit_price:avg');
 
     expect(screen.getByText('2,503.32')).toBeTruthy();
+  });
+
+  it('writes the latest date in the zone and time style of its column', () => {
+    renderAggregate('ordered_at:max');
+
+    expect(screen.getByText('Jan 1, 2026, 5:00 AM')).toBeTruthy();
   });
 
   it('renders a count as a tally even on a currency column', () => {
