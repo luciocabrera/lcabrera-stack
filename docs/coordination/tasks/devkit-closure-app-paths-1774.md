@@ -2,7 +2,7 @@
 id: devkit-closure-app-paths-1774
 title: Stop reporting a framework's app files as closure escapes
 owner: agent:claude
-status: active
+status: review
 branch: fix/1774-devkit-closure-app-paths
 area:
   - packages/devkit/scripts/closure*.mjs
@@ -14,7 +14,7 @@ area:
 started: 2026-12-20
 updated: 2026-12-20
 plan: (none)
-pr: (none)
+pr: #1777
 issue: #1774
 ---
 
