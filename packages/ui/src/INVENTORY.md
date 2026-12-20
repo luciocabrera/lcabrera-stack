@@ -406,6 +406,12 @@ Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components
 | `validateNumberValue` | `components/Form/utils/validateNumberValue.util.ts` | `min`/`max` check for number values                                                         |
 | `isFormDirty`         | `components/Form/utils/isFormDirty.util.ts`         | Array-aware subset compare of values vs the initial snapshot for edit-mode gating           |
 
+### `src/components/Form/FormFieldChrome/utils/` _(private delegates)_
+
+| Utility           | File                                                            | Description                                                                  |
+| ----------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `getFieldPartIds` | `components/Form/FormFieldChrome/utils/getFieldPartIds.util.ts` | The ids of a field's label, description and error, derived from its field id |
+
 ### `src/components/Form/FormFields/utils/` _(private delegates)_
 
 | Function           | Location                                                    | Description                                                           |

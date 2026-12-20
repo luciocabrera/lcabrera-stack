@@ -547,9 +547,6 @@
   "packages/ui/src/components/VirtualSelect/VirtualSelectTrigger/utils/getTriggerStyleProps.util.ts": [
     "getTriggerStyleProps"
   ],
-  "packages/ui/src/components/VirtualSelect/VirtualSelectTrigger/utils/handleDivTriggerKeyDown.util.ts": [
-    "handleDivTriggerKeyDown"
-  ],
   "packages/ui/src/components/VirtualSelect/VirtualSelectTrigger/utils/renderChevron.util.tsx": [
     "renderChevron"
   ],

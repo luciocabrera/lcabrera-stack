@@ -29,7 +29,7 @@ started: 2026-12-20
 updated: 2026-12-20
 plan: (none)
 pr: (none)
-issue: '#1726'
+issue: #1726
 ---
 
 ## What
