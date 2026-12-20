@@ -4,14 +4,17 @@ import type { DraggableItem } from '#ui/components/DraggableList';
 
 import { DraggableList } from '#ui/components/DraggableList';
 import { SectionCard } from '#ui/components/SectionCard';
-import { TABLE_SETTINGS_TAB_ROLE_LABELS } from '#ui/components/Table/Table.constants';
 import { resolveSettingsTabOrder } from '#ui/components/Table/utils/resolveSettingsTabOrder.util';
+import { toSettingsTabRoleLabels } from '#ui/components/Table/utils/toSettingsTabRoleLabels.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { styles } from '../Settings.stylex';
 import { useSetSettingsDraftField } from '../SettingsDraftContext/actions';
 import { useGetSettingsDraft } from '../SettingsDraftContext/selectors';
 
 export const TablePanelSettingsTab = () => {
+  const { settingsPage, tableSettings } = useTranslations();
+  const tabLabels = toSettingsTabRoleLabels(tableSettings);
   const draft = useGetSettingsDraft();
   const setSettingsDraftField = useSetSettingsDraftField();
 
@@ -23,15 +26,15 @@ export const TablePanelSettingsTab = () => {
   };
 
   const items: DraggableItem[] = draft.settingsTabOrder.map((role) => ({
-    content: TABLE_SETTINGS_TAB_ROLE_LABELS[role],
+    content: tabLabels[role],
     id: role,
   }));
 
   return (
     <div {...stylex.props(styles.tabSections)}>
       <SectionCard
-        description='The order every table settings panel opens its tabs in. It is set here and applies to every table.'
-        title='Settings Tabs Order'
+        description={settingsPage.tabOrderHint}
+        title={settingsPage.tabOrder}
       >
         <DraggableList items={items} onOrderChange={handleOrderChange} />
       </SectionCard>

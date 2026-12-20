@@ -46,6 +46,28 @@ describe('usePersistCookieAction', () => {
     );
   });
 
+  it('marks the submission when the loaders have to run again', () => {
+    const { result } = renderHook(() =>
+      usePersistCookieAction({
+        fetcherKey: 'persist-x',
+        shouldRevalidate: true,
+      }),
+    );
+
+    act(() => {
+      result.current([]);
+    });
+
+    expect(submitMock).toHaveBeenCalledWith(
+      {
+        currentUrl: '/enterprise-orders?page=2',
+        entries: '[]',
+        revalidate: 'true',
+      },
+      { action: '/_action/persist-cookie', method: 'POST' },
+    );
+  });
+
   it('opens the fetcher under the provided stable key', () => {
     renderHook(() =>
       usePersistCookieAction({ fetcherKey: 'persist-column-sizing' }),

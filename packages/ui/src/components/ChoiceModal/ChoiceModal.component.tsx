@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ActionButtons } from '#ui/components/ActionButtons';
 import { Modal } from '#ui/components/Modal';
 import { RadioOptionGroup } from '#ui/components/RadioOptionGroup';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ChoiceModalProps } from './ChoiceModal.types';
 
@@ -19,6 +20,7 @@ export const ChoiceModal = <TValue extends string>({
   radioName,
   title,
 }: ChoiceModalProps<TValue>) => {
+  const translations = useTranslations();
   const [selectedValue, setSelectedValue] = useState<TValue>(defaultValue);
 
   const handleAccept = () => {
@@ -36,8 +38,12 @@ export const ChoiceModal = <TValue extends string>({
       footer={
         <ActionButtons
           actions={[
-            { label: 'Accept', onClick: handleAccept, variant: 'primary' },
-            { label: 'Cancel', onClick: handleCancel },
+            {
+              label: translations.common.accept,
+              onClick: handleAccept,
+              variant: 'primary',
+            },
+            { label: translations.common.cancel, onClick: handleCancel },
           ]}
         />
       }

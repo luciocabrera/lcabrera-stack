@@ -40,7 +40,7 @@ The folder is split by concern:
 | `applySearchParamUpdates.util.ts`             | Pure: applies search-param updates to a `URLSearchParams` (empty value deletes), returns the next params + change flag  |
 | `buildPersistCookieEntry.util.ts`             | Pure builder for a cookie-only `/_action/persist-cookie` entry                                                          |
 | `isPersistCookieAction.util.ts`               | Matches a request path against `PERSIST_COOKIE_ACTION`                                                                  |
-| `shouldRevalidatePersistCookieAction.util.ts` | `shouldRevalidate` helper that skips revalidation for cookie-persist submissions                                        |
+| `shouldRevalidatePersistCookieAction.util.ts` | `shouldRevalidate` helper that skips revalidation for cookie-persist submissions, unless one asks for it                |
 | `routing.types.ts`                            | The shared `PersistCookieEntry` client-submit shape                                                                     |
 
 ## `shared/`

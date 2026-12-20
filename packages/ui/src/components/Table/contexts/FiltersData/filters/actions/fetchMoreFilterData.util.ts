@@ -10,6 +10,7 @@ import { handleFetchMoreFilterDataError } from './handleFetchMoreFilterDataError
 
 export const fetchMoreFilterData = <TData, TResponse>({
   columnKey,
+  errorFallback,
   filtersDataStore,
   metaStore,
   prefetchRef,
@@ -50,6 +51,7 @@ export const fetchMoreFilterData = <TData, TResponse>({
         columnKey,
         currentFilter,
         error,
+        fallback: errorFallback,
         filtersDataStore,
       });
     }

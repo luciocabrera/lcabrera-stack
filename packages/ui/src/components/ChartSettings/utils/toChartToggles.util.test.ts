@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+
 import { toChartToggles } from './toChartToggles.util';
+
+const translations = DEFAULT_TRANSLATIONS.chartToggles;
 
 describe('toChartToggles', () => {
   it('lists only the toggles a chart seeds, in a fixed order', () => {
     expect(
       toChartToggles({
-        density: 'compact',
-        hasLegend: false,
-        isConnected: true,
-        isDataTableVisible: false,
+        settings: {
+          density: 'compact',
+          hasLegend: false,
+          isConnected: true,
+          isDataTableVisible: false,
+        },
+        translations,
       }),
     ).toEqual([
       { isChecked: false, key: 'hasLegend', label: 'Legend' },
@@ -19,6 +26,8 @@ describe('toChartToggles', () => {
   });
 
   it('lists none when the chart seeds no toggle', () => {
-    expect(toChartToggles({ density: 'compact' })).toEqual([]);
+    expect(
+      toChartToggles({ settings: { density: 'compact' }, translations }),
+    ).toEqual([]);
   });
 });

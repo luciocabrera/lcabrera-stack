@@ -1,10 +1,10 @@
 import { ActionButtons } from '#ui/components/ActionButtons';
-import { EraserIcon, RefreshIcon } from '#ui/components/Icons';
 import {
   SidePanelSection,
   SidePanelSectionHeader,
 } from '#ui/components/SidePanel';
-import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { getAllSettingsActions } from '#ui/components/Table/shared/getAllSettingsActions.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AllSettingsSectionProps } from './AllSettingsSection.types';
 
@@ -17,25 +17,19 @@ import { styles } from './AllSettingsSection.stylex';
 export const AllSettingsSection = ({
   isBusy = false,
 }: AllSettingsSectionProps) => {
+  const translations = useTranslations();
   const clearAllSettings = useClearAllSettings();
   const resetTableSettings = useResetTableSettings();
 
   return (
     <SidePanelSection>
-      <SidePanelSectionHeader title='All Settings' />
+      <SidePanelSectionHeader title={translations.common.allSettings} />
       <ActionButtons
-        actions={[
-          {
-            icon: <EraserIcon size={ICON_SIZE_MD} />,
-            label: 'Clear All Settings',
-            onClick: clearAllSettings,
-          },
-          {
-            icon: <RefreshIcon size={ICON_SIZE_MD} />,
-            label: 'Reset All Settings',
-            onClick: resetTableSettings,
-          },
-        ]}
+        actions={getAllSettingsActions({
+          onClear: clearAllSettings,
+          onReset: resetTableSettings,
+          translations: translations.common,
+        })}
         customStylex={[styles.buttonGroup, styles.generalSection]}
         isBusy={isBusy}
       />

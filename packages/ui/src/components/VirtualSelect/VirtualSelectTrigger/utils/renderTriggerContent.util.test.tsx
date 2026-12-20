@@ -3,6 +3,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+
 import { renderTriggerContent } from './renderTriggerContent.util';
 
 afterEach(cleanup);
@@ -17,6 +19,7 @@ describe('renderTriggerContent', () => {
         overflowCount: 0,
         placeholder: 'Pick one',
         selected: [],
+        translations: DEFAULT_TRANSLATIONS.select,
         visibleTags: [],
       }),
     );
@@ -33,6 +36,7 @@ describe('renderTriggerContent', () => {
         overflowCount: 0,
         placeholder: 'Pick one',
         selected: ['Alpha'],
+        translations: DEFAULT_TRANSLATIONS.select,
         visibleTags: ['Visible Alpha'],
       }),
     );
@@ -51,6 +55,7 @@ describe('renderTriggerContent', () => {
         overflowCount: 2,
         placeholder: 'Pick one',
         selected: ['Alpha', 'Bravo'],
+        translations: DEFAULT_TRANSLATIONS.select,
         visibleTags: ['Alpha'],
       }),
     );

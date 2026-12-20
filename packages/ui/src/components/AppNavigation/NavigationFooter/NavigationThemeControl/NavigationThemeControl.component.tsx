@@ -4,11 +4,12 @@ import {
   useGetGlobalNavigationSizePreference,
 } from '#ui/contexts/GlobalSettingsContext/selectors';
 import { useTheme } from '#ui/hooks/useTheme.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { NAV_DENSITY } from '../../AppNavigation.constants';
-import { resolveThemeLabel } from '../../utils';
 
 export const NavigationThemeControl = () => {
+  const { navigation } = useTranslations();
   const navigationCollapsedPreference =
     useGetGlobalNavigationCollapsedPreference();
   const navigationSizePreference = useGetGlobalNavigationSizePreference();
@@ -16,7 +17,7 @@ export const NavigationThemeControl = () => {
 
   const isCollapsed = navigationCollapsedPreference === 'collapsed';
   const density = NAV_DENSITY[navigationSizePreference ?? 'medium'];
-  const themeLabel = resolveThemeLabel(isDarkMode);
+  const themeLabel = isDarkMode ? navigation.lightMode : navigation.darkMode;
 
   return (
     <Button

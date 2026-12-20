@@ -1,10 +1,11 @@
 import * as stylex from '@stylexjs/stylex';
 
 import {
-  GROUP_FOLD_PREFERENCE_OPTIONS,
-  GROUPING_MODE_PREFERENCE_OPTIONS,
-  TOTALS_PLACEMENT_PREFERENCE_OPTIONS,
-} from '#ui/constants/groupingPreferences.constants';
+  TABLE_GROUP_FOLDS,
+  TABLE_GROUPING_MODES,
+  TABLE_TOTALS_PLACEMENTS,
+} from '#ui/components/Table/Table.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SettingsDraft } from '../Settings.types';
 
@@ -14,6 +15,8 @@ import { useGetSettingsDraft } from '../SettingsDraftContext/selectors';
 import { SettingsOptionSection } from '../SettingsOptionSection';
 
 export const GroupingSettingsTab = () => {
+  const translations = useTranslations();
+  const { settingsPage } = translations;
   const draft = useGetSettingsDraft();
   const setSettingsDraftField = useSetSettingsDraftField();
 
@@ -34,29 +37,41 @@ export const GroupingSettingsTab = () => {
   return (
     <div {...stylex.props(styles.tabSections)}>
       <SettingsOptionSection
-        description='Used when a table is grouped for the first time. A table already carrying a mode in its link keeps that one.'
+        description={settingsPage.groupingModeHint}
         name='settings-grouping-mode-preference'
         onChange={handleGroupingModeChange}
-        options={GROUPING_MODE_PREFERENCE_OPTIONS}
-        title='Totals Mode'
+        options={TABLE_GROUPING_MODES.map((value) => ({
+          description: translations.groupingModeDescriptions[value],
+          label: translations.groupingModes[value],
+          value,
+        }))}
+        title={settingsPage.groupingMode}
         value={draft.groupingMode}
       />
 
       <SettingsOptionSection
-        description='Where a subtotal row sits relative to the rows it totals. Only applies with subtotals switched on.'
+        description={settingsPage.totalsPlacementHint}
         name='settings-totals-placement-preference'
         onChange={handleTotalsPlacementChange}
-        options={TOTALS_PLACEMENT_PREFERENCE_OPTIONS}
-        title='Totals Position'
+        options={TABLE_TOTALS_PLACEMENTS.map((value) => ({
+          description: translations.totalsPlacementDescriptions[value],
+          label: translations.totalsPlacements[value],
+          value,
+        }))}
+        title={settingsPage.totalsPlacement}
         value={draft.totalsPlacement}
       />
 
       <SettingsOptionSection
-        description='Which way a group sits before anyone has opened or closed it.'
+        description={settingsPage.groupFoldHint}
         name='settings-group-fold-preference'
         onChange={handleGroupFoldChange}
-        options={GROUP_FOLD_PREFERENCE_OPTIONS}
-        title='Default Group Fold'
+        options={TABLE_GROUP_FOLDS.map((value) => ({
+          description: translations.groupFoldDescriptions[value],
+          label: translations.groupFolds[value],
+          value,
+        }))}
+        title={settingsPage.groupFold}
         value={draft.groupFold}
       />
     </div>

@@ -9,6 +9,7 @@ import { useSetColumnSorting } from '#ui/components/Table/contexts/TableConfig/c
 import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SortAscendingButtonProps } from './SortAscendingButton.types';
 
@@ -17,10 +18,11 @@ export const SortAscendingButton = <TData,>({
   onClose,
   sortDirection,
 }: SortAscendingButtonProps<TData>) => {
+  const translations = useTranslations();
   const setSorting = useSetColumnSorting<TData>();
   const column = useGetNormalizedColumn<TData>(columnKey);
   const { isSortable } = resolveColumnCapabilities(column);
-  const { icon: SortAscendingCommandIcon, label } = SORT_ASCENDING_COMMAND;
+  const { icon: SortAscendingCommandIcon } = SORT_ASCENDING_COMMAND;
   const { isActive, isEnabled } = deriveToggleCommandState({
     current: sortDirection,
     isDisabled: !isSortable,
@@ -47,7 +49,7 @@ export const SortAscendingButton = <TData,>({
       size='mini'
       variant={isActive ? 'primary' : 'ghost'}
     >
-      {label}
+      {translations.commands.sortAscending}
     </Button>
   );
 };

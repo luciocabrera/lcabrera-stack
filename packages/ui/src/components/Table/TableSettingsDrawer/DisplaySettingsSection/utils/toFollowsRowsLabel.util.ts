@@ -1,8 +1,15 @@
 import type { TableDensity } from '#ui/components/Table/Table.types';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
-import { TABLE_DENSITY_LABELS } from '#ui/components/Table/Table.constants';
+type ToFollowsRowsLabelArgs = {
+  readonly defaultDensity: TableDensity | undefined;
+  readonly translations: Pick<Translations, 'densities' | 'tableSettings'>;
+};
 
-export const toFollowsRowsLabel = (defaultDensity: TableDensity | undefined) =>
+export const toFollowsRowsLabel = ({
+  defaultDensity,
+  translations: { densities, tableSettings },
+}: ToFollowsRowsLabelArgs) =>
   defaultDensity === undefined
-    ? 'Same as rows'
-    : `Default (${TABLE_DENSITY_LABELS[defaultDensity]})`;
+    ? tableSettings.densitySameAsRows
+    : tableSettings.densityDefault(densities[defaultDensity]);

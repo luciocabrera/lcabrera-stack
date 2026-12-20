@@ -7,7 +7,6 @@ export const LINE_CHART = {
   decimateThreshold: 1000,
   defaultHeight: 240,
   maxTimeTicks: 8,
-  missingValue: 'No value',
   plotSize: 100,
   tickCount: 5,
   unitDomain: [0, 1],
@@ -41,12 +40,6 @@ export const LINE_CHART_TIME_STEPS: readonly number[] = [
 ];
 
 export const LINE_CHART_MONTH_STEPS: readonly number[] = [1, 2, 3, 6, 12];
-
-export const LINE_CHART_TABLE_HEADINGS = {
-  series: 'Series',
-  x: 'x',
-  y: 'y',
-} as const;
 
 export const LINE_CHART_DEFAULT_TONE = 'neutral' satisfies ChartTone;
 

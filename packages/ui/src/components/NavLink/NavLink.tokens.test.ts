@@ -11,6 +11,7 @@ import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.uti
 
 import { linkItemStyles } from './NavLink.stylex';
 import { getInlineClassName } from './utils';
+import { getClassName } from './utils/getClassName.util';
 
 const SOURCES = import.meta.glob<string>('./NavLink.stylex.ts', {
   eager: true,
@@ -164,4 +165,52 @@ describe('the inline NavLink colour tokens', () => {
       ).toBeLessThan(3);
     }
   });
+});
+
+describe('the active NavLink colour tokens', () => {
+  it.each(THEMES)(
+    'keeps the border at 3:1 on every %s background, so a fill that matches the page still reads as active',
+    (theme) => {
+      const className = getClassName({
+        isActive: true,
+        orientation: 'vertical',
+        size: 'sm',
+        styles: linkItemStyles,
+        variant: 'outline',
+      });
+      const border =
+        readStylexDeclaration({ className, property: 'border-color', rules }) ??
+        '';
+
+      expect(getColorTokenName(border)).toBe('brandPrimaryCardText');
+      for (const background of BACKGROUNDS) {
+        expect(
+          getThemeTokenContrast({ background, foreground: border, theme }),
+        ).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
+  it.each(THEMES)(
+    'keeps the text at 4.5:1 on its fill in the %s theme',
+    (theme) => {
+      const className = getClassName({
+        isActive: true,
+        orientation: 'vertical',
+        size: 'sm',
+        styles: linkItemStyles,
+        variant: 'outline',
+      });
+      const readActive = (property: string) =>
+        readStylexDeclaration({ className, property, rules }) ?? '';
+
+      expect(
+        getThemeTokenContrast({
+          background: readActive('background-color'),
+          foreground: readActive('color'),
+          theme,
+        }),
+      ).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });

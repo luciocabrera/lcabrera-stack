@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+
+import type { ReactNode } from 'react';
+
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+
+import { translationsEs } from './translations.es';
+
+const {
+  charts,
+  columnGroupingRefusals,
+  common,
+  form,
+  grouping,
+  pinning,
+  select,
+  table,
+  tableSettings,
+} = translationsEs;
+
+const readText = (node: ReactNode) => {
+  const { container, unmount } = render(<p>{node}</p>);
+  const text = container.textContent;
+  unmount();
+
+  return text;
+};
+
+afterEach(cleanup);
+
+describe('translationsEs', () => {
+  it('leaves no text blank', () => {
+    expect(JSON.stringify(translationsEs)).not.toContain('""');
+  });
+
+  it('adds the limit or the total to a count only when there is one', () => {
+    expect([
+      grouping?.keys?.({ count: 2, limit: 8 }),
+      tableSettings?.activeFilters?.(3),
+      tableSettings?.columnOrder?.({ total: 9, visible: 4 }),
+      select?.loaded?.({ count: 3 }),
+      select?.loaded?.({ count: 3, total: 10 }),
+    ]).toEqual([
+      'Claves de agrupación (2/8)',
+      'Filtros activos (3)',
+      'Orden y visibilidad de las columnas (4/9)',
+      'Cargadas: 3',
+      'Cargadas: 3 / 10',
+    ]);
+  });
+
+  it('keeps the name it is given in the texts outside the table', () => {
+    const texts = [
+      charts?.settings?.('suma'),
+      common?.remove?.('suma'),
+      form?.invalid?.('suma'),
+      form?.required?.('suma'),
+      grouping?.aggregateOf?.({ aggregate: 'suma', column: 'precio' }),
+      grouping?.choiceAggregateDescription?.('Suma'),
+      grouping?.notInGrouping?.('suma'),
+      grouping?.period?.('suma'),
+      grouping?.remove?.('suma'),
+      grouping?.removeKey?.('suma'),
+      grouping?.shareOfTotal?.('suma'),
+      grouping?.shareOfTotalToggle?.('suma'),
+      grouping?.subtotal?.('suma'),
+    ];
+
+    expect(texts.filter((text) => text?.includes('suma') !== true)).toEqual([]);
+  });
+
+  it('keeps the name it is given in the texts of the table', () => {
+    const texts = [
+      table?.cannotGroup?.('suma'),
+      table?.cannotHide?.('suma'),
+      table?.cannotPin?.('suma'),
+      table?.clearsWholeBand?.('suma'),
+      table?.columnActions?.('suma'),
+      table?.groupingByColumnRefused?.('suma'),
+      table?.resizeColumn?.('suma'),
+      table?.wholeBand?.('suma'),
+      tableSettings?.densityDefault?.('suma'),
+      tableSettings?.removeFilter?.('suma'),
+      tableSettings?.removeSort?.('suma'),
+    ];
+
+    expect(texts.filter((text) => text?.includes('suma') !== true)).toEqual([]);
+  });
+
+  it('keeps the number it is given in every text that takes one', () => {
+    const texts = [
+      columnGroupingRefusals?.['count-distinct-spent']?.(7),
+      columnGroupingRefusals?.['key-cap-reached']?.(7),
+      common?.pixels?.(7),
+      grouping?.aggregates?.(7),
+      grouping?.keyLimit?.(7),
+      select?.overflow?.(7),
+      tableSettings?.densityHeadersHeight?.(7),
+      tableSettings?.densityRowsHeight?.(7),
+      tableSettings?.lockedFilters?.(7),
+      tableSettings?.sortOrder?.(7),
+    ];
+
+    expect(texts.filter((text) => text?.includes('7') !== true)).toEqual([]);
+  });
+
+  it('names the direction of a sort', () => {
+    expect([
+      tableSettings?.sortBy?.({ column: 'Precio', direction: 'asc' }),
+      tableSettings?.sortBy?.({ column: 'Precio', direction: 'desc' }),
+    ]).toEqual(['Orden de Precio: ascendente', 'Orden de Precio: descendente']);
+  });
+
+  it('names the side a column is pinned to', () => {
+    expect([
+      pinning?.moveNextTo?.('left'),
+      pinning?.moveNextTo?.('right'),
+      readText(
+        pinning?.pinConflictPrompt?.({ column: 'Precio', side: 'left' }),
+      ),
+      readText(
+        pinning?.unpinConflictPrompt?.({ column: 'Precio', side: 'right' }),
+      ),
+    ]).toEqual([
+      'Mover junto a las columnas fijadas a la izquierda',
+      'Mover junto a las columnas fijadas a la derecha',
+      'Precio no está junto a las columnas fijadas a la izquierda. Elija qué hacer:',
+      'Desfijar Precio deja un hueco en las columnas fijadas a la derecha. Elija qué hacer:',
+    ]);
+  });
+
+  it('puts the column inside the questions', () => {
+    expect([
+      readText(grouping?.choicePrompt?.('Precio')),
+      readText(pinning?.sidePrompt?.('Precio')),
+    ]).toEqual([
+      'La agrupación decide qué columnas muestra la tabla. Agregue Precio como:',
+      'Elija a qué lado fijar Precio:',
+    ]);
+  });
+
+  it('writes the record name in lower case inside a sentence', () => {
+    expect([
+      table?.create?.('Pedido'),
+      table?.view?.('Pedido'),
+      table?.edit?.('Pedido'),
+      table?.delete?.('Pedido'),
+      table?.deleteConfirm?.('Pedido'),
+    ]).toEqual([
+      'Crear pedido',
+      'Ver pedido',
+      'Editar pedido',
+      'Eliminar pedido',
+      '¿Seguro que quiere eliminar este registro (pedido)?',
+    ]);
+  });
+});

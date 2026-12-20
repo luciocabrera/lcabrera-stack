@@ -1,5 +1,7 @@
 import { ChoiceModal } from '#ui/components/ChoiceModal';
 import { UNPIN_CONFLICT_OPTIONS } from '#ui/constants/pinningPreferences.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { withOptionTranslations } from '#ui/utils/withOptionTranslations.util';
 
 import {
   useAcceptUnpinConflict,
@@ -8,6 +10,7 @@ import {
 import { useGetUnpinConflictModal } from '../ColumnOrderSectionContext/selectors';
 
 export const UnpinConflictModal = () => {
+  const translations = useTranslations();
   const { columnLabel, isOpen, side } = useGetUnpinConflictModal();
   const acceptUnpinConflict = useAcceptUnpinConflict();
   const cancelUnpinConflict = useCancelUnpinConflict();
@@ -15,18 +18,19 @@ export const UnpinConflictModal = () => {
   return (
     <ChoiceModal
       defaultValue='unpin-beyond'
-      description={
-        <>
-          Unpinning <strong>{columnLabel}</strong> would leave a gap in the{' '}
-          {side}-pinned columns. Choose how to resolve this:
-        </>
-      }
+      description={translations.pinning.unpinConflictPrompt({
+        column: columnLabel,
+        side,
+      })}
       isOpen={isOpen}
       onAccept={acceptUnpinConflict}
       onCancel={cancelUnpinConflict}
-      options={UNPIN_CONFLICT_OPTIONS}
+      options={withOptionTranslations({
+        options: UNPIN_CONFLICT_OPTIONS,
+        translations: translations.unpinConflictOptions,
+      })}
       radioName='unpin-conflict-resolution'
-      title='Unpin Conflict'
+      title={translations.pinning.unpinConflictTitle}
     />
   );
 };

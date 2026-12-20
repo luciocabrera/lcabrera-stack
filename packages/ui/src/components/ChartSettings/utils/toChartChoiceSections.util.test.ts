@@ -1,24 +1,29 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+
 import { toChartChoiceSections } from './toChartChoiceSections.util';
 
 describe('toChartChoiceSections', () => {
   it('offers density alone when a chart seeds nothing else', () => {
     expect(
-      toChartChoiceSections({ density: 'dense' }).map(({ key, value }) => [
-        key,
-        value,
-      ]),
+      toChartChoiceSections({
+        settings: { density: 'dense' },
+        translations: DEFAULT_TRANSLATIONS,
+      }).map(({ key, value }) => [key, value]),
     ).toEqual([['density', 'dense']]);
   });
 
   it('offers each seeded choice, titled, with its value as a string', () => {
     expect(
       toChartChoiceSections({
-        axisLabelStep: 2,
-        density: 'compact',
-        points: 'auto',
-        tickCount: 5,
+        settings: {
+          axisLabelStep: 2,
+          density: 'compact',
+          points: 'auto',
+          tickCount: 5,
+        },
+        translations: DEFAULT_TRANSLATIONS,
       }).map(({ key, title, value }) => [key, title, value]),
     ).toEqual([
       ['density', 'Density', 'compact'],
@@ -31,10 +36,13 @@ describe('toChartChoiceSections', () => {
   it('offers each choice with its labelled options', () => {
     expect(
       toChartChoiceSections({
-        axisLabelStep: 1,
-        density: 'compact',
-        points: 'auto',
-        tickCount: 5,
+        settings: {
+          axisLabelStep: 1,
+          density: 'compact',
+          points: 'auto',
+          tickCount: 5,
+        },
+        translations: DEFAULT_TRANSLATIONS,
       }).map(({ key, options }) => [
         key,
         options.map(({ label, value }) => `${label}=${value}`),

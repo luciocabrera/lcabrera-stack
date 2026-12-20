@@ -4,6 +4,8 @@ import {
   NAVIGATION_COLLAPSED_PREFERENCE_OPTIONS,
   NAVIGATION_SIZE_PREFERENCE_OPTIONS,
 } from '#ui/constants/globalSettings.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { withOptionTranslations } from '#ui/utils/withOptionTranslations.util';
 
 import type { SettingsDraft } from '../Settings.types';
 
@@ -13,6 +15,8 @@ import { useGetSettingsDraft } from '../SettingsDraftContext/selectors';
 import { SettingsOptionSection } from '../SettingsOptionSection';
 
 export const NavigationSettingsTab = () => {
+  const { navigationSizeOptions, navigationStartOptions, settingsPage } =
+    useTranslations();
   const draft = useGetSettingsDraft();
   const setSettingsDraftField = useSetSettingsDraftField();
 
@@ -31,20 +35,26 @@ export const NavigationSettingsTab = () => {
   return (
     <div {...stylex.props(styles.tabSections)}>
       <SettingsOptionSection
-        description='Controls the global navigation width and density across the app.'
+        description={settingsPage.navigationSizeHint}
         name='settings-navigation-size-preference'
         onChange={handleNavigationSizeChange}
-        options={NAVIGATION_SIZE_PREFERENCE_OPTIONS}
-        title='Navbar Size'
+        options={withOptionTranslations({
+          options: NAVIGATION_SIZE_PREFERENCE_OPTIONS,
+          translations: navigationSizeOptions,
+        })}
+        title={settingsPage.navigationSize}
         value={draft.navigationSize}
       />
 
       <SettingsOptionSection
-        description='Determines the initial state of the navigation bar when the page loads.'
+        description={settingsPage.navigationStartHint}
         name='settings-navigation-collapsed-preference'
         onChange={handleNavigationCollapsedChange}
-        options={NAVIGATION_COLLAPSED_PREFERENCE_OPTIONS}
-        title='Collapsed/Expanded'
+        options={withOptionTranslations({
+          options: NAVIGATION_COLLAPSED_PREFERENCE_OPTIONS,
+          translations: navigationStartOptions,
+        })}
+        title={settingsPage.navigationStart}
         value={draft.navigationCollapsed}
       />
     </div>

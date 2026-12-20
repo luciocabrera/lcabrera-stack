@@ -15,6 +15,7 @@ type GetHeatmapGeometryArgs = {
   readonly cells: readonly HeatmapCell[];
   readonly cellSize: number;
   readonly columns: readonly HeatmapAxisItem[];
+  readonly missingValue: string;
   readonly rows: readonly HeatmapAxisItem[];
   readonly scale: HeatmapScale | undefined;
 };
@@ -23,6 +24,7 @@ export const getHeatmapGeometry = ({
   cells,
   cellSize,
   columns,
+  missingValue,
   rows,
   scale,
 }: GetHeatmapGeometryArgs) => {
@@ -41,9 +43,7 @@ export const getHeatmapGeometry = ({
           columnIndex,
           fill: getCellFill({ cell, scale }),
           key,
-          label:
-            cell?.label ??
-            `${rowLabel}, ${columnLabel}: ${HEATMAP.missingValue}`,
+          label: cell?.label ?? `${rowLabel}, ${columnLabel}: ${missingValue}`,
           pattern: cell?.pattern,
           rowIndex,
           to: cell?.to,

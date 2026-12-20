@@ -1,18 +1,20 @@
 import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
 
 import { DevStyleXInject } from '#ui/components/DevStyleXInject';
+import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
 
 import type { AppDocumentProps } from './AppDocument.types';
 
 export const AppDocument = ({
   children,
   rootData,
+  lang = rootData?.language ?? DEFAULT_LANGUAGE,
   stylexCssHref,
 }: AppDocumentProps) => {
   const cspNonce = rootData?.cspNonce;
 
   return (
-    <html lang='en'>
+    <html lang={lang}>
       <head>
         <meta charSet='utf-8' />
         <meta content='width=device-width, initial-scale=1' name='viewport' />

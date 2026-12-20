@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Button } from '#ui/components/Button';
 import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { VirtualSelect } from '#ui/components/VirtualSelect';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AddFilterSectionProps } from './AddFilterSection.types';
 
@@ -13,6 +14,7 @@ export const AddFilterSection = ({
   isBusy = false,
   onDropdownOpenChange,
 }: AddFilterSectionProps) => {
+  const translations = useTranslations();
   const {
     filterableColumnOptions,
     handleAddFilter,
@@ -24,14 +26,14 @@ export const AddFilterSection = ({
 
   return (
     <div {...stylex.props(styles.container)}>
-      <SidePanelSectionHeader title='Add Filter' />
+      <SidePanelSectionHeader title={translations.tableSettings.addFilter} />
       <VirtualSelect
         isBusy={isBusy}
         mode='single'
         onChange={handleVirtualSelectChange}
         onOpenChange={handleOpenChange}
         options={filterableColumnOptions}
-        placeholder='Select a column...'
+        placeholder={translations.tableSettings.columnPlaceholder}
         selected={selectedColumn ? [selectedColumn] : []}
       />
       {!isDropdownOpen && (
@@ -41,7 +43,7 @@ export const AddFilterSection = ({
           onClick={handleAddFilter}
           variant='primary'
         >
-          Add
+          {translations.common.add}
         </Button>
       )}
     </div>

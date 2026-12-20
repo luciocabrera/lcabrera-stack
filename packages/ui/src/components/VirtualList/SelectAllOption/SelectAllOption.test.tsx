@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { styles } from '../VirtualList.stylex';
 import { SelectAllOption } from './SelectAllOption.component';
 
 afterEach(() => {
@@ -68,5 +70,32 @@ describe('SelectAllOption', () => {
     );
     const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
     expect(checkbox.disabled).toBe(true);
+  });
+
+  it('covers the option with a placeholder only while loading', () => {
+    const { container, rerender } = render(
+      <SelectAllOption
+        isAllSelected={false}
+        isLoading={false}
+        onSelectAll={() => void 0}
+      />,
+    );
+    const option = container.querySelector('label');
+
+    expect(option?.className).toBe(stylex.props(styles.option).className);
+    expect(option?.querySelector(':scope > div')).toBeNull();
+
+    rerender(
+      <SelectAllOption
+        isAllSelected={false}
+        isLoading
+        onSelectAll={() => void 0}
+      />,
+    );
+
+    expect(option?.querySelector(':scope > div')).not.toBeNull();
+    expect(option?.className).toBe(
+      stylex.props(styles.option, styles.optionDisabled).className,
+    );
   });
 });

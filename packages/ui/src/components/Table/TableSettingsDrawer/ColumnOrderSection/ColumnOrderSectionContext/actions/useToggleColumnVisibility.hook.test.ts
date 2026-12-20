@@ -4,7 +4,8 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
-import { COLUMN_GROUPING_REFUSAL_MESSAGES } from '#ui/components/Table/TableSettingsDrawer/ColumnOrderSection/ColumnOrderSection.constants';
+import { resolveGroupingRefusalMessage } from '#ui/components/Table/utils/resolveGroupingRefusalMessage.util';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { useToggleColumnVisibility } from './useToggleColumnVisibility.hook';
 
@@ -372,7 +373,10 @@ describe('useToggleColumnVisibility', () => {
     expect(drawerColumnsStore.set).not.toHaveBeenCalled();
     expect(notify).toHaveBeenCalledTimes(1);
     expect(readNotification()?.message).toBe(
-      COLUMN_GROUPING_REFUSAL_MESSAGES['not-offered'],
+      resolveGroupingRefusalMessage({
+        refusal: 'not-offered',
+        translations: DEFAULT_TRANSLATIONS.columnGroupingRefusals,
+      }),
     );
   });
 
@@ -394,7 +398,10 @@ describe('useToggleColumnVisibility', () => {
 
     expect(notify).toHaveBeenCalledTimes(1);
     expect(readNotification()?.message).toBe(
-      COLUMN_GROUPING_REFUSAL_MESSAGES['key-cap-reached'],
+      resolveGroupingRefusalMessage({
+        refusal: 'key-cap-reached',
+        translations: DEFAULT_TRANSLATIONS.columnGroupingRefusals,
+      }),
     );
   });
 

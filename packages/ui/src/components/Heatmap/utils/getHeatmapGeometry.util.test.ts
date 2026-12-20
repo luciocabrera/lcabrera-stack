@@ -7,6 +7,7 @@ const AXES = {
     { key: 'c1', label: 'Column 1' },
     { key: 'c2', label: 'Column 2' },
   ],
+  missingValue: 'Sin valor',
   rows: [
     { key: 'r1', label: 'Row 1' },
     { key: 'r2', label: 'Row 2' },
@@ -61,7 +62,7 @@ describe('getHeatmapGeometry', () => {
 
     expect(rows[1]?.cells[0]).toMatchObject({
       fill: { kind: 'empty' },
-      label: 'Row 2, Column 1: No value',
+      label: 'Row 2, Column 1: Sin valor',
       x: 0,
       y: 20,
     });

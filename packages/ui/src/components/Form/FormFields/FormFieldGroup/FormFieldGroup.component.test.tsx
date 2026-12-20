@@ -121,4 +121,27 @@ describe('FormFieldGroup', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(document.getElementById(bodyId)?.hidden).toBe(false);
   });
+
+  it('names the toggle of a collapsible group that has no label', () => {
+    renderGroup({
+      collapsible: true,
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      type: 'group',
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Toggle section' }),
+    ).toBeDefined();
+  });
+
+  it('leaves the toggle of a labelled group to its own label', () => {
+    renderGroup({
+      collapsible: true,
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      label: 'Audit',
+      type: 'group',
+    });
+
+    expect(screen.getByRole('button').getAttribute('aria-label')).toBeNull();
+  });
 });

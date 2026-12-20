@@ -1,10 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
-import { useId } from 'react';
 
 import type { HeatmapFigureProps } from '#ui/components/Heatmap/Heatmap.types';
 
 import { scaleByDensity } from '#ui/components/ChartSettings/utils/scaleByDensity.util';
 import { HEATMAP } from '#ui/components/Heatmap/Heatmap.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { heatmapLayout } from '../Heatmap.stylex';
 import { HeatmapAxisLabels } from '../HeatmapAxisLabels/HeatmapAxisLabels.component';
@@ -13,6 +13,7 @@ import { HeatmapGrid } from '../HeatmapGrid/HeatmapGrid.component';
 import { HeatmapLegend } from '../HeatmapLegend/HeatmapLegend.component';
 import { HeatmapPlot } from '../HeatmapPlot/HeatmapPlot.component';
 import { heatmapPlotStyles } from '../HeatmapPlot/HeatmapPlot.stylex';
+import { useHeatmapIds } from '../hooks/useHeatmapIds.hook';
 import { getHeatmapGeometry } from '../utils/getHeatmapGeometry.util';
 import { getUsedPatterns } from '../utils/getUsedPatterns.util';
 
@@ -28,21 +29,17 @@ export const HeatmapFigure = ({
   settings,
   title,
 }: HeatmapFigureProps) => {
+  const { charts } = useTranslations();
   const cellSize = scaleByDensity({
     density: settings.density,
     size: compactCellSize,
   });
-  const dotsId = useId();
-  const hatchId = useId();
-  const titleId = useId();
-  const generatedDescriptionId = useId();
-  const descriptionId =
-    description === undefined ? undefined : generatedDescriptionId;
-  const patternIds = { dots: dotsId, hatch: hatchId };
+  const { descriptionId, patternIds, titleId } = useHeatmapIds({ description });
   const geometry = getHeatmapGeometry({
     cells,
     cellSize,
     columns,
+    missingValue: charts.missingValue,
     rows,
     scale,
   });

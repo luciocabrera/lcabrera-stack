@@ -67,11 +67,14 @@ export const styles = stylex.create({
   },
   footer: {
     gap: spacing.sm,
-    alignItems: 'center',
+    alignItems: 'stretch',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
     width: '100%',
+  },
+  footerForm: {
+    display: 'grid',
   },
   header: {
     padding: spacing.md,

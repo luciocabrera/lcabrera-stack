@@ -6,6 +6,7 @@ import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { VirtualSelect } from '#ui/components/VirtualSelect';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AddSortSectionProps } from './AddSortSection.types';
 
@@ -18,6 +19,7 @@ export const AddSortSection = ({
   isBusy = false,
   onDropdownOpenChange,
 }: AddSortSectionProps) => {
+  const translations = useTranslations();
   const columns = useGetColumns();
   const sorting = useGetColumnsSorting();
   const onSortChange = useSetColumnsSortings();
@@ -54,7 +56,7 @@ export const AddSortSection = ({
 
   return (
     <div {...stylex.props(styles.container)}>
-      <SidePanelSectionHeader title='Add Sort Column' />
+      <SidePanelSectionHeader title={translations.tableSettings.addSort} />
       <VirtualSelect
         isBusy={isBusy}
         mode='single'
@@ -63,7 +65,7 @@ export const AddSortSection = ({
         }}
         onOpenChange={handleOpenChange}
         options={availableColumnOptions}
-        placeholder='Select a column...'
+        placeholder={translations.tableSettings.columnPlaceholder}
         selected={selectedColumn ? [selectedColumn] : []}
       />
       {!isDropdownOpen && (
@@ -73,7 +75,7 @@ export const AddSortSection = ({
           onClick={handleAddSort}
           variant='primary'
         >
-          Add
+          {translations.common.add}
         </Button>
       )}
     </div>

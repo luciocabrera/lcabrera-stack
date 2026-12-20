@@ -2,8 +2,8 @@ import type {
   TableColumnAggregate,
   TableColumnGroupingCapability,
 } from '#ui/components/Table/Table.types';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
-import { TABLE_AGGREGATE_LABELS } from '#ui/components/Table/Table.constants';
 import { resolveAffordableAggregates } from '#ui/components/Table/utils/resolveAffordableAggregates.util';
 
 import { resolveAggregatePickerGap } from './resolveAggregatePickerGap.util';
@@ -13,6 +13,7 @@ type ResolveAddableAggregatesArgs = {
   readonly capability: TableColumnGroupingCapability | undefined;
   readonly columnKey: string;
   readonly isGroupKey: boolean;
+  readonly translations: Translations['aggregates'];
 };
 
 export const resolveAddableAggregates = ({
@@ -20,6 +21,7 @@ export const resolveAddableAggregates = ({
   capability,
   columnKey,
   isGroupKey,
+  translations,
 }: ResolveAddableAggregatesArgs) => {
   const { affordable, withheld } = resolveAffordableAggregates({
     applied,
@@ -34,7 +36,7 @@ export const resolveAddableAggregates = ({
   );
   const options = affordable
     .filter((fn) => !appliedFns.has(fn))
-    .map((fn) => ({ label: TABLE_AGGREGATE_LABELS[fn], value: fn }));
+    .map((fn) => ({ label: translations[fn], value: fn }));
 
   return {
     gap: resolveAggregatePickerGap({

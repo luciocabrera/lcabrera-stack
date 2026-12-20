@@ -10,10 +10,12 @@ hooks/
 ├── useClickOutside.hook.ts               → Detect mousedown outside a DOM element
 ├── useElementSize.hook.ts                → Track a ref element's client size via ResizeObserver (SSR-safe)
 ├── useInfiniteScrollObserver.hook.ts     → IntersectionObserver sentinel trigger for infinite scroll
+├── useLanguage.hook.ts                   → The reader's language, and a setter that saves it in a cookie
 ├── useNotifyOnError.hook.ts              → Fire error toast whenever error identity changes
 ├── useResizeObserver.hook.ts             → Low-level ResizeObserver lifecycle (lazy target, deferred initial measure, SSR-safe)
 ├── useStore.hook.ts                      → Lightweight external store (useSyncExternalStore-compatible)
 ├── useStoreSelector.hook.ts              → Subscribe to a slice of a useStore store (shared useSyncExternalStore wiring)
+├── useTranslations.hook.ts                     → Access TranslationsContext via React 19 use(); English without a provider
 ├── useTheme.hook.ts                      → Access ThemeContext via React 19 use()
 ├── useVirtualization.hook.ts             → Vertical virtual-scroll geometry computation (ResizeObserver-based)
 └── utils/
@@ -29,9 +31,11 @@ hooks/
 | `useElementSize`            | Layout        | `{ height, width }`                    | `useResizeObserver` on the ref element       |
 | `useResizeObserver`         | Layout        | `void`                                 | `ResizeObserver` on a lazily-resolved target |
 | `useInfiniteScrollObserver` | Layout/scroll | `void`                                 | `IntersectionObserver` on a sentinel element |
-| `useNotifyOnError`          | Notification  | `void`                                 | `useNotifyAction`, `useEffect`               |
+| `useNotifyOnError`          | Notification  | `void`                                 | `useNotifyAction`, `useTranslations`         |
 | `useStore`                  | State mgmt    | `TStore<TData>`                        | `useRef`, `isShallowEqual`                   |
 | `useStoreSelector`          | State mgmt    | `TSelected`                            | `useSyncExternalStore`, `TStore`             |
+| `useTranslations`           | Context       | `Translations`                         | `TranslationsContext`, `use()`               |
+| `useLanguage`               | Context       | `{ language, setLanguage }`            | `LanguageContext`, `usePersistCookieAction`  |
 | `useTheme`                  | Context       | `ThemeContextValue`                    | `ThemeContext`, `use()`                      |
 | `useVirtualization`         | Layout/scroll | `{ startIndex, endIndex, offsetY, … }` | `ResizeObserver` + RAF-batched scroll events |
 | `useBackNavigate`           | Navigation    | `(fallbackTo: string) => void`         | `useNavigate`, `history.state.idx`           |

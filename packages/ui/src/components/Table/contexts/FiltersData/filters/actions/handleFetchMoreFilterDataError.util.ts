@@ -13,6 +13,7 @@ type HandleFetchMoreFilterDataErrorArgs<TData> = {
   readonly columnKey: DataKey<TData>;
   readonly currentFilter: FilterData;
   readonly error: unknown;
+  readonly fallback: string;
   readonly filtersDataStore: TStore<FiltersDataState<TData>>;
 };
 
@@ -20,6 +21,7 @@ export const handleFetchMoreFilterDataError = <TData>({
   columnKey,
   currentFilter,
   error,
+  fallback,
   filtersDataStore,
 }: HandleFetchMoreFilterDataErrorArgs<TData>) => {
   setFilterSlice({
@@ -28,7 +30,7 @@ export const handleFetchMoreFilterDataError = <TData>({
       ...currentFilter,
       error: toTableResponseError({
         error,
-        fallback: 'Failed to load more data',
+        fallback,
       }),
       isLoadingMore: false,
     },

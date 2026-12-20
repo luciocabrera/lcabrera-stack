@@ -7,16 +7,18 @@ import type { DataState } from './fetchMoreData.types';
 type CommitFetchMoreErrorArgs<TData> = {
   readonly dataStore: TStore<DataState<TData>>;
   readonly error: unknown;
+  readonly fallback: string;
 };
 
 export const commitFetchMoreError = <TData>({
   dataStore,
   error,
+  fallback,
 }: CommitFetchMoreErrorArgs<TData>) => {
   dataStore.set({
     error: toTableResponseError({
       error,
-      fallback: 'Failed to load more data',
+      fallback,
     }),
     isLoadingMore: false,
   });

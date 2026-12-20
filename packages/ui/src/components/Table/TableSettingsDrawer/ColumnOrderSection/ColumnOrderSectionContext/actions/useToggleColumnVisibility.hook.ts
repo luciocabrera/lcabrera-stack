@@ -3,14 +3,15 @@ import type { ColumnVisibilityState } from '#ui/components/Table/Table.types';
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
 import { useGetTableGroupingCapabilities } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
-import { COLUMN_GROUPING_REFUSAL_MESSAGES } from '#ui/components/Table/TableSettingsDrawer/ColumnOrderSection/ColumnOrderSection.constants';
 import {
   useGetGroupingAggregates,
   useGetGroupingKeys,
 } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/selectors';
 import { useTableDrawerContextValue } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/useTableDrawerContextValue.hook';
 import { resolveDeclaredGroupingKeys } from '#ui/components/Table/utils/resolveDeclaredGroupingKeys.util';
+import { resolveGroupingRefusalMessage } from '#ui/components/Table/utils/resolveGroupingRefusalMessage.util';
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import {
   isColumnNamedByGrouping,
@@ -24,6 +25,7 @@ type UseToggleColumnVisibilityArgs = {
 };
 
 export const useToggleColumnVisibility = () => {
+  const translations = useTranslations();
   const { columnsStore: tableColumnsStore } = useTableConfigContextValue();
   const { columnsStore: drawerColumnsStore } = useTableDrawerContextValue();
   const { modalsStore } = useColumnOrderSectionContextValue();
@@ -59,13 +61,19 @@ export const useToggleColumnVisibility = () => {
           capability: capabilities[columnKey],
           column,
           groupingKeys,
+          translations,
         },
       );
 
       if (options.length === 0) {
         notify({
-          message: COLUMN_GROUPING_REFUSAL_MESSAGES[refusal],
-          title: `${column?.label ?? columnKey} is not in this grouping`,
+          message: resolveGroupingRefusalMessage({
+            refusal,
+            translations: translations.columnGroupingRefusals,
+          }),
+          title: translations.grouping.notInGrouping(
+            column?.label ?? columnKey,
+          ),
           variant: 'warning',
         });
         return;

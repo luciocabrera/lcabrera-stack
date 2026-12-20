@@ -1,24 +1,24 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import type { SidePanelResizeHandleProps } from './SidePanelResizeHandle.types';
 
 import { useSidePanelHostWidth } from '../hooks/useSidePanelHostWidth.hook';
 import { useSidePanelResize } from '../hooks/useSidePanelResize.hook';
-import {
-  SIDE_PANEL_MIN_WIDTH,
-  SIDE_PANEL_RESIZE_LABEL,
-} from '../SidePanel.constants';
+import { SIDE_PANEL_MIN_WIDTH } from '../SidePanel.constants';
 import { styles } from './SidePanelResizeHandle.stylex';
 
 export const SidePanelResizeHandle = ({
-  label = SIDE_PANEL_RESIZE_LABEL,
+  label,
   onWidthChange,
   onWidthCommit,
   onWidthReset,
   position,
   width,
 }: SidePanelResizeHandleProps) => {
+  const translations = useTranslations();
   const handleRef = useRef<HTMLButtonElement>(null);
   const hostWidth = useSidePanelHostWidth({ ref: handleRef });
   const currentWidth =
@@ -35,12 +35,12 @@ export const SidePanelResizeHandle = ({
 
   return (
     <button
-      aria-label={label}
+      aria-label={label ?? translations.sidePanel.resize}
       aria-orientation='vertical'
       aria-valuemax={Math.round(bounds.maxWidth)}
       aria-valuemin={bounds.minWidth}
       aria-valuenow={Math.round(currentWidth)}
-      aria-valuetext={`${Math.round(currentWidth)} pixels`}
+      aria-valuetext={translations.common.pixels(Math.round(currentWidth))}
       data-testid='side-panel-resize-handle'
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}

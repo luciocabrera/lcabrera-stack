@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableColumnGroupingCapability } from '#ui/components/Table/Table.types';
 
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+
 import { resolveAddableAggregates } from './resolveAddableAggregates.util';
 
 const numericCapability: TableColumnGroupingCapability = {
@@ -38,6 +40,12 @@ const unsupportedCapability: TableColumnGroupingCapability = {
   typeName: 'jsonb',
 };
 
+const EVERY_NUMERIC_AGGREGATE = [
+  { columnKey: 'total_amount', fn: 'avg' },
+  { columnKey: 'total_amount', fn: 'count' },
+  { columnKey: 'total_amount', fn: 'sum' },
+] as const;
+
 describe('resolveAddableAggregates', () => {
   it('offers every legal function while the column carries none', () => {
     expect(
@@ -46,6 +54,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({
       gap: undefined,
@@ -64,6 +73,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'sum']);
   });
@@ -75,6 +85,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['sum', 'avg']);
   });
@@ -89,6 +100,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'sum', 'avg']);
   });
@@ -96,14 +108,11 @@ describe('resolveAddableAggregates', () => {
   it('reports exhaustion once every legal function is applied', () => {
     expect(
       resolveAddableAggregates({
-        applied: [
-          { columnKey: 'total_amount', fn: 'avg' },
-          { columnKey: 'total_amount', fn: 'count' },
-          { columnKey: 'total_amount', fn: 'sum' },
-        ],
+        applied: EVERY_NUMERIC_AGGREGATE,
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'column-exhausted', options: [] });
   });
@@ -115,6 +124,7 @@ describe('resolveAddableAggregates', () => {
         capability: unsupportedCapability,
         columnKey: 'doc',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: undefined, options: [] });
   });
@@ -126,6 +136,7 @@ describe('resolveAddableAggregates', () => {
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: true,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: undefined, options: [] });
   });
@@ -137,6 +148,7 @@ describe('resolveAddableAggregates', () => {
         capability: undefined,
         columnKey: '',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: undefined, options: [] });
   });
@@ -148,6 +160,7 @@ describe('resolveAddableAggregates', () => {
         capability: textCapability,
         columnKey: 'order_status',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'min', 'max']);
   });
@@ -159,6 +172,7 @@ describe('resolveAddableAggregates', () => {
         capability: textCapability,
         columnKey: 'order_status',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }).options.map(({ value }) => value),
     ).toStrictEqual(['count', 'countDistinct', 'min', 'max']);
   });
@@ -173,6 +187,7 @@ describe('resolveAddableAggregates', () => {
         capability: countOnlyCapability,
         columnKey: 'order_status',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'count-distinct-spent', options: [] });
   });
@@ -187,6 +202,7 @@ describe('resolveAddableAggregates', () => {
         capability: countOnlyCapability,
         columnKey: 'order_status',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'column-exhausted', options: [] });
   });
@@ -196,13 +212,12 @@ describe('resolveAddableAggregates', () => {
       resolveAddableAggregates({
         applied: [
           { columnKey: 'shipped_city', fn: 'countDistinct' },
-          { columnKey: 'total_amount', fn: 'avg' },
-          { columnKey: 'total_amount', fn: 'count' },
-          { columnKey: 'total_amount', fn: 'sum' },
+          ...EVERY_NUMERIC_AGGREGATE,
         ],
         capability: numericCapability,
         columnKey: 'total_amount',
         isGroupKey: false,
+        translations: DEFAULT_TRANSLATIONS.aggregates,
       }),
     ).toStrictEqual({ gap: 'column-exhausted', options: [] });
   });

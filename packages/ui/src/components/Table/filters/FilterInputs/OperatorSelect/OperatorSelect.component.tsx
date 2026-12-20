@@ -1,4 +1,5 @@
 import { VirtualSelect } from '#ui/components/VirtualSelect';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { OperatorSelectProps } from './OperatorSelect.types';
 
@@ -16,8 +17,9 @@ export const OperatorSelect = ({
   onChange,
   onOpenChange,
 }: OperatorSelectProps) => {
+  const translations = useTranslations();
   const operator = getOperatorFromFilter({ dataType, filter });
-  const operatorOptions = getOperatorOptions({ dataType });
+  const operatorOptions = getOperatorOptions({ dataType, translations });
   const operatorLabels = operatorOptions.map((op) => op.label);
 
   const selectedOperatorLabel = getSelectedOperatorLabel({
@@ -45,7 +47,7 @@ export const OperatorSelect = ({
       onChange={handleOperatorChange}
       onOpenChange={onOpenChange}
       options={operatorLabels}
-      placeholder='Select operator...'
+      placeholder={translations.filters.operatorPlaceholder}
       selected={selectedOperatorLabel}
     />
   );

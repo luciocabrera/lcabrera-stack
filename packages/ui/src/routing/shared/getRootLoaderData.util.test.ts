@@ -59,6 +59,7 @@ describe('getRootLoaderData', () => {
     expect(result).toEqual({
       cspNonce: 'nonce-abc',
       globalSettings: { navigation: { size: 'large' }, pinning: {} },
+      language: 'en',
       theme: 'dark',
     });
   });
@@ -84,6 +85,28 @@ describe('getRootLoaderData', () => {
       cookieString: undefined,
       fallback: { navigation: {}, pinning: {} },
     });
+  });
+
+  it.each([
+    { cookie: 'language=nl', expected: 'nl', reader: 'has picked one' },
+    { cookie: 'other=1', expected: 'es', reader: 'has not picked one' },
+    {
+      cookie: 'language=fr',
+      expected: 'es',
+      reader: 'picked one the app dropped',
+    },
+  ])('answers $expected for a reader who $reader', ({ cookie, expected }) => {
+    const request = new Request('https://example.test/', {
+      headers: { Cookie: cookie },
+    });
+
+    const { language } = getRootLoaderData({
+      defaultLanguage: 'es',
+      languages: ['es', 'nl'],
+      request,
+    });
+
+    expect(language).toBe(expected);
   });
 
   it('scopes the cookie reads with the provided appId', () => {

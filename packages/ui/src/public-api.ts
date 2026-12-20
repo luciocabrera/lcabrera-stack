@@ -108,9 +108,16 @@ export type {
   TrendSparklineProps,
   TrendSparklineTone,
 } from './components/TrendSparkline/TrendSparkline.types';
+export { TranslationsProvider } from './contexts/TranslationsContext/TranslationsContext.provider';
+export type {
+  TranslationOverrides,
+  TranslationsProviderProps,
+} from './contexts/TranslationsContext/TranslationsContext.types';
 export { hydrateApp } from './entry/hydrateApp.util';
+export { useLanguage } from './hooks/useLanguage.hook';
 export { useNotifyOnError } from './hooks/useNotifyOnError.hook';
 export { useTableRoutePage } from './hooks/useTableRoutePage.hook';
+export type { ThemeOverrides } from './types/theme.types';
 export type {
   LayoutProps,
   Pagination,

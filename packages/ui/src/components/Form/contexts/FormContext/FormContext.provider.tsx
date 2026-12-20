@@ -1,6 +1,7 @@
 import { useEffect, useId } from 'react';
 
 import { useStore } from '#ui/hooks';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 import { syncStoreFromProps } from '#ui/hooks/utils/syncStoreFromProps.util';
 
@@ -27,6 +28,9 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   submission,
   submitLabel,
 }: FormProviderProps<TValues>) => {
+  const translations = useTranslations();
+  const resolvedCancelLabel = cancelLabel ?? translations.form.cancel;
+  const resolvedSubmitLabel = submitLabel ?? translations.form.submit;
   const formId = useId();
   const leafFields = flattenFields(fields);
 
@@ -35,14 +39,14 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   );
   const metaStore = useStore<FormMetaState<TValues>>(
     getInitialFormMetaState({
-      cancelLabel,
+      cancelLabel: resolvedCancelLabel,
       cancelTo,
       fields,
       formId,
       leafFields,
       mode,
       submission,
-      submitLabel,
+      submitLabel: resolvedSubmitLabel,
     }),
   );
 
@@ -52,8 +56,15 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   }, [fieldsStore, serverErrors]);
 
   useEffect(() => {
-    syncStoreFromProps({ next: { mode }, store: metaStore });
-  }, [metaStore, mode]);
+    syncStoreFromProps({
+      next: {
+        cancelLabel: resolvedCancelLabel,
+        mode,
+        submitLabel: resolvedSubmitLabel,
+      },
+      store: metaStore,
+    });
+  }, [metaStore, mode, resolvedCancelLabel, resolvedSubmitLabel]);
 
   useEffect(() => {
     if (metaStore.get().fields === fields) return;

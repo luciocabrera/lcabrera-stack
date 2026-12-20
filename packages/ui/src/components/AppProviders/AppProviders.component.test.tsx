@@ -86,7 +86,11 @@ vi.mock('#ui/contexts/NotificationContext', () => ({
   ),
 }));
 
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import { AppProviders } from './AppProviders.component';
+
+const AcceptLabel = () => <p>{useTranslations().common.accept}</p>;
 
 const globalSettings: GlobalSettingsState = {
   grouping: {},
@@ -156,6 +160,16 @@ describe('AppProviders', () => {
     expect(screen.getByTestId('global-settings-provider').dataset.appId).toBe(
       'showcase',
     );
+  });
+
+  it('hands its translations to the tree below', () => {
+    render(
+      <AppProviders translations={{ common: { accept: 'Aceptar' } }}>
+        <AcceptLabel />
+      </AppProviders>,
+    );
+
+    expect(screen.getByText('Aceptar')).toBeDefined();
   });
 
   it('falls back to defaultTheme on a root route with no loader data', () => {

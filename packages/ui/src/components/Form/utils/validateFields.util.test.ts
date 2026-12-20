@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
 
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+
 import { validateFields } from './validateFields.util';
 
 type Values = { readonly age: number; readonly name: string };
@@ -19,6 +21,7 @@ describe('validateFields', () => {
 
     const errors = validateFields<Values>({
       leafFields,
+      translations: DEFAULT_TRANSLATIONS.form,
       values: { age: 0, name: '' },
     });
 
@@ -37,6 +40,7 @@ describe('validateFields', () => {
 
     const errors = validateFields<Values>({
       leafFields,
+      translations: DEFAULT_TRANSLATIONS.form,
       values: { age: 0, name: 'Ada' },
     });
 
@@ -55,6 +59,7 @@ describe('validateFields', () => {
 
     const errors = validateFields<Values>({
       leafFields,
+      translations: DEFAULT_TRANSLATIONS.form,
       values: { age: 5, name: '' },
     });
 
@@ -68,6 +73,7 @@ describe('validateFields', () => {
 
     const errors = validateFields<Values>({
       leafFields,
+      translations: DEFAULT_TRANSLATIONS.form,
       values: { age: 0, name: '' },
     });
 

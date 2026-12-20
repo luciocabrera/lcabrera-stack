@@ -2,11 +2,13 @@ import type { LoaderFunctionArgs } from 'react-router';
 
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { APP_ID } from '@/constants/app.constants';
+
 import { loader } from './root.loader';
 
-const invokeLoader = () =>
+const invokeLoader = (cookie = '') =>
   loader({
-    request: new Request('http://localhost/'),
+    request: new Request('http://localhost/', { headers: { Cookie: cookie } }),
   } as LoaderFunctionArgs);
 
 describe('root loader', () => {
@@ -22,5 +24,13 @@ describe('root loader', () => {
     vi.stubEnv('EVALS_DASHBOARD', '0');
 
     expect(invokeLoader().isEvalsDashboardEnabled).toBe(false);
+  });
+
+  it('answers in English until the reader saved a language the app offers', () => {
+    expect([
+      invokeLoader().language,
+      invokeLoader(`${APP_ID}-language=es`).language,
+      invokeLoader(`${APP_ID}-language=fr`).language,
+    ]).toEqual(['en', 'es', 'en']);
   });
 });

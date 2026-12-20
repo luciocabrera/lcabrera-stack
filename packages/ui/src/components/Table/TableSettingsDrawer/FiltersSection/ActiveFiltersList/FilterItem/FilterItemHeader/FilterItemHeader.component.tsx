@@ -6,6 +6,7 @@ import { useGetDeclaredColumn } from '#ui/components/Table/contexts/TableConfig/
 import { useSetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import { useGetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { FilterItemHeaderProps } from './FilterItemHeader.types';
 
@@ -18,6 +19,7 @@ export const FilterItemHeader = ({
   columnKey,
   isBusy,
 }: FilterItemHeaderProps) => {
+  const translations = useTranslations();
   const filters = useGetColumnFilters();
   const column = useGetDeclaredColumn(columnKey);
   const expandedFilters = useGetTableSettingsExpandedFilters();
@@ -54,17 +56,20 @@ export const FilterItemHeader = ({
         <span {...stylex.props(styles.filterItemLabel)}>
           {label}
           {!isValid && (
-            <span {...stylex.props(styles.invalidBadge)}> ⚠️ Invalid</span>
+            <span {...stylex.props(styles.invalidBadge)}>
+              {' '}
+              ⚠️ {translations.tableSettings.invalidFilter}
+            </span>
           )}
         </span>
       </button>
       <Button
-        aria-label={`Remove ${label} filter`}
+        aria-label={translations.tableSettings.removeFilter(label)}
         icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
         isBusy={isBusy}
         onClick={handleRemove}
         size='mini'
-        tooltipContent={`Remove ${label} filter`}
+        tooltipContent={translations.tableSettings.removeFilter(label)}
         variant='ghost'
       />
     </div>

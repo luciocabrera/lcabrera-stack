@@ -4,6 +4,7 @@ import { useNavigate, useRevalidator } from 'react-router';
 import { Button } from '#ui/components/Button';
 import { ErrorDescriptive } from '#ui/components/Icons';
 import { Title } from '#ui/components/Title';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { RouteErrorBoundaryProps } from './RouteErrorBoundary.types';
 
@@ -13,8 +14,9 @@ export const RouteErrorBoundary = ({
   defaultMessage,
   error,
   icon,
-  title = 'An error occurred',
+  title,
 }: RouteErrorBoundaryProps) => {
+  const { errors } = useTranslations();
   const { revalidate } = useRevalidator();
   const navigate = useNavigate();
 
@@ -29,15 +31,15 @@ export const RouteErrorBoundary = ({
 
   return (
     <div {...stylex.props(styles.container)}>
-      <Title icon={icon}>{title}</Title>
+      <Title icon={icon}>{title ?? errors.routeTitle}</Title>
       <ErrorDescriptive />
       <p>{details}</p>
       <div {...stylex.props(styles.actions)}>
         <Button onClick={handleNavigateHome} variant='primary'>
-          Home
+          {errors.home}
         </Button>
         <Button onClick={revalidate} variant='outline'>
-          Retry
+          {errors.retry}
         </Button>
       </div>
     </div>

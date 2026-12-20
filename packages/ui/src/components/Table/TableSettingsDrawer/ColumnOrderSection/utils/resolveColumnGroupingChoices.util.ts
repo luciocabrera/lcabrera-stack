@@ -4,6 +4,7 @@ import type {
   TableColumnAggregate,
   TableColumnGroupingCapability,
 } from '#ui/components/Table/Table.types';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
@@ -20,6 +21,7 @@ type ResolveColumnGroupingChoicesArgs<TData> = {
   readonly capability: TableColumnGroupingCapability | undefined;
   readonly column: TableColumn<TData> | undefined;
   readonly groupingKeys: readonly string[];
+  readonly translations: Pick<Translations, 'aggregates' | 'grouping'>;
 };
 
 type ResolveColumnGroupingChoicesResult = {
@@ -32,6 +34,7 @@ export const resolveColumnGroupingChoices = <TData>({
   capability,
   column,
   groupingKeys,
+  translations,
 }: ResolveColumnGroupingChoicesArgs<TData>): ResolveColumnGroupingChoicesResult => {
   if (column === undefined) return { options: [], refusal: 'not-offered' };
 
@@ -49,21 +52,23 @@ export const resolveColumnGroupingChoices = <TData>({
       capability,
       columnKey,
       isGroupKey,
+      translations: translations.aggregates,
     });
 
   const options: readonly RadioOption<ColumnGroupingChoice>[] = [
     ...(canAddGroupKey
       ? [
           {
-            description:
-              'Renders the column as a group key, one level of the grouping.',
-            label: 'Group by this column',
+            description: translations.grouping.choiceKeyDescription,
+            label: translations.grouping.choiceKey,
             value: 'group-key' as const,
           },
         ]
       : []),
     ...aggregateOptions.map((option) => ({
-      description: `Renders one column summarising each group by ${option.label.toLowerCase()}.`,
+      description: translations.grouping.choiceAggregateDescription(
+        option.label,
+      ),
       label: option.label,
       value: option.value,
     })),

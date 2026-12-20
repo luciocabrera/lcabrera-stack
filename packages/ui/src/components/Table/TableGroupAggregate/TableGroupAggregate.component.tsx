@@ -6,14 +6,11 @@ import {
   useGetNormalizedColumn,
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { useGetTableLocale } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import {
-  TABLE_GROUP_FILTERED_AGGREGATE_LABEL,
-  TABLE_GROUP_NO_AGGREGATE_GLYPH,
-  TABLE_GROUP_NO_AGGREGATE_LABEL,
-} from '#ui/components/Table/Table.constants';
+import { TABLE_GROUP_NO_AGGREGATE_GLYPH } from '#ui/components/Table/Table.constants';
 import { renderCellContent } from '#ui/components/Table/TableBodyCell/utils/renderCellContent.util';
 import { toTableAggregateToken } from '#ui/components/Table/utils/tableAggregateToken.util';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableGroupAggregateProps } from './TableGroupAggregate.types';
 
@@ -25,6 +22,7 @@ export const TableGroupAggregate = ({
   columnKey,
   summary,
 }: TableGroupAggregateProps) => {
+  const translations = useTranslations();
   const aggregate = summary.aggregates.find(
     (entry) =>
       entry.alias === columnKey || toTableAggregateToken(entry) === columnKey,
@@ -43,7 +41,7 @@ export const TableGroupAggregate = ({
       >
         <span aria-hidden='true'>{TABLE_GROUP_NO_AGGREGATE_GLYPH}</span>
         <span {...stylex.props(accessibility.visuallyHidden)}>
-          {TABLE_GROUP_NO_AGGREGATE_LABEL}
+          {translations.grouping.noAggregate}
         </span>
       </span>
     );
@@ -76,11 +74,11 @@ export const TableGroupAggregate = ({
         <span
           {...stylex.props(tableGroupAggregateStyles.filterIndicator)}
           data-testid='table-group-aggregate-filtered'
-          title={TABLE_GROUP_FILTERED_AGGREGATE_LABEL}
+          title={translations.grouping.filteredAggregate}
         >
           <FilterIcon size={12} />
           <span {...stylex.props(accessibility.visuallyHidden)}>
-            {TABLE_GROUP_FILTERED_AGGREGATE_LABEL}
+            {translations.grouping.filteredAggregate}
           </span>
         </span>
       )}

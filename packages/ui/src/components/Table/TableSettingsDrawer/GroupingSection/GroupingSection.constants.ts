@@ -3,5 +3,3 @@ export const GROUPING_SUBTAB_KEYS = {
   aggregates: 'grouping-aggregates',
   keys: 'grouping-keys',
 } as const;
-
-export const GROUPING_SUBTAB_LABEL = 'Grouping settings tabs';

@@ -10,6 +10,8 @@ import type { InfiniteScroll, PrefetchCache } from '#ui/types/ui.types';
 
 export type FetchFilterDataActionArgs<TData, TResponse> = {
   readonly columnKey: DataKey<TData>;
+  /** Shown when the failure carries no message of its own. */
+  readonly errorFallback: string;
   readonly filtersDataStore: TStore<FiltersDataState<TData>>;
   readonly metaStore: TStore<TableMetaState>;
   readonly prefetchRef?: RefObject<PrefetchCache<TResponse>>;

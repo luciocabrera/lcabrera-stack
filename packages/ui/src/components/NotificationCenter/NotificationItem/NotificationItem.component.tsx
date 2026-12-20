@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { MenuCloseIcon } from '#ui/components/Icons';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { NotificationItemProps } from './NotificationItem.types';
 
@@ -11,6 +12,7 @@ export const NotificationItem = ({
   notification,
   onDismiss,
 }: NotificationItemProps) => {
+  const translations = useTranslations();
   const handleDismissClick = () => {
     onDismiss(notification.id);
   };
@@ -32,7 +34,7 @@ export const NotificationItem = ({
             <p {...stylex.props(styles.message)}>{notification.message}</p>
           </div>
           <button
-            aria-label='Dismiss notification'
+            aria-label={translations.common.dismissNotification}
             onClick={handleDismissClick}
             type='button'
             {...stylex.props(

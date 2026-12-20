@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import type {
   NumberFilterInputProps,
   UpdateFilterArgs,
@@ -15,6 +17,7 @@ export const NumberFilterInput = <TData,>({
   onChange,
   operator,
 }: NumberFilterInputProps<TData>) => {
+  const translations = useTranslations();
   const initialValue = computeInitialValue(filter);
   const initialMaxValue = computeInitialMaxValue(filter);
 
@@ -61,16 +64,18 @@ export const NumberFilterInput = <TData,>({
           <input
             {...NO_AUTOFILL_INPUT_PROPS}
             onChange={handleValueChange}
-            placeholder='Min'
+            placeholder={translations.filters.min}
             type='number'
             value={value}
             {...stylex.props(styles.input)}
           />
-          <span {...stylex.props(styles.separator)}>to</span>
+          <span {...stylex.props(styles.separator)}>
+            {translations.filters.rangeSeparator}
+          </span>
           <input
             {...NO_AUTOFILL_INPUT_PROPS}
             onChange={handleMaxValueChange}
-            placeholder='Max'
+            placeholder={translations.filters.max}
             type='number'
             value={maxValue}
             {...stylex.props(styles.input)}
@@ -80,7 +85,7 @@ export const NumberFilterInput = <TData,>({
         <input
           {...NO_AUTOFILL_INPUT_PROPS}
           onChange={handleValueChange}
-          placeholder='Enter number...'
+          placeholder={translations.filters.numberPlaceholder}
           type='number'
           value={value}
           {...stylex.props(styles.input)}

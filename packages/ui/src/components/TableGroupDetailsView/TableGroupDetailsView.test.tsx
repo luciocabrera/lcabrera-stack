@@ -62,11 +62,12 @@ const LOCKED: TableLockedFilters = {
 };
 
 type RenderArgs = {
+  readonly fallbackTitle?: string;
   readonly lockedFilters?: TableLockedFilters;
   readonly search: string;
 };
 
-const renderAt = ({ lockedFilters, search }: RenderArgs) => {
+const renderAt = ({ fallbackTitle, lockedFilters, search }: RenderArgs) => {
   const router = createMemoryRouter(
     [
       { element: <p>closed</p>, path: '/' },
@@ -74,6 +75,7 @@ const renderAt = ({ lockedFilters, search }: RenderArgs) => {
         element: (
           <TableGroupDetailsView<Row, Page>
             closePath='/'
+            fallbackTitle={fallbackTitle}
             fetchPage={fetchPage}
           />
         ),
@@ -104,7 +106,13 @@ describe('TableGroupDetailsView', () => {
     expect(await screen.findByLabelText('Status: Open')).toBeDefined();
   });
 
-  it('falls back to the given title when the loader states no group', async () => {
+  it('prefers the given title to the translated one', async () => {
+    renderAt({ fallbackTitle: 'Orders of the group', search: '?group=token' });
+
+    expect(await screen.findByLabelText('Orders of the group')).toBeDefined();
+  });
+
+  it('falls back to the translated title when the loader states no group', async () => {
     renderAt({ search: '?group=token' });
 
     expect(await screen.findByLabelText('Group')).toBeDefined();

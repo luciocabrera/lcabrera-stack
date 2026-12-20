@@ -26,6 +26,7 @@ describe('commitFetchMoreError', () => {
     commitFetchMoreError({
       dataStore: dataStore as never,
       error: new Error('network timeout'),
+      fallback: 'Failed to load more data',
     });
 
     expect(dataStore.get()).toMatchObject({
@@ -40,6 +41,7 @@ describe('commitFetchMoreError', () => {
     commitFetchMoreError({
       dataStore: dataStore as never,
       error: 'string error',
+      fallback: 'Failed to load more data',
     });
 
     expect(dataStore.get()).toMatchObject({
@@ -54,6 +56,7 @@ describe('commitFetchMoreError', () => {
     commitFetchMoreError({
       dataStore: dataStore as never,
       error: new DOMException('The user aborted a request.', 'AbortError'),
+      fallback: 'Failed to load more data',
     });
 
     expect(dataStore.get().error).toEqual({

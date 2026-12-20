@@ -7,6 +7,7 @@ import {
   TableActionsPopoverSeparator,
   tableActionsPopoverStyles,
 } from '#ui/components/Table/TableActionsPopover';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableActionMenuProps } from './TableActionMenu.types';
 
@@ -19,6 +20,7 @@ export const TableActionMenu = ({
   resolvedTitleSingular,
   rowId,
 }: TableActionMenuProps) => {
+  const translations = useTranslations();
   return (
     <div {...stylex.props(tableActionsPopoverStyles.menuActions)}>
       {Boolean(crud.read) && (
@@ -34,7 +36,7 @@ export const TableActionMenu = ({
           to={`view/${String(rowId)}`}
           variant='ghost'
         >
-          {`View ${resolvedTitleSingular}`}
+          {translations.table.view(resolvedTitleSingular)}
         </NavLink>
       )}
       {Boolean(crud.update) && (
@@ -50,7 +52,7 @@ export const TableActionMenu = ({
           to={`edit/${String(rowId)}`}
           variant='ghost'
         >
-          {`Edit ${resolvedTitleSingular}`}
+          {translations.table.edit(resolvedTitleSingular)}
         </NavLink>
       )}
       {Boolean(crud.delete) && (
@@ -66,7 +68,7 @@ export const TableActionMenu = ({
           size='mini'
           variant='ghost'
         >
-          {`Delete ${resolvedTitleSingular}`}
+          {translations.table.delete(resolvedTitleSingular)}
         </Button>
       )}
       {Boolean(customActions) && (

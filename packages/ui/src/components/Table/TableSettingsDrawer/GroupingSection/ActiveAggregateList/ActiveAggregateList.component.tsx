@@ -9,6 +9,7 @@ import {
   SidePanelSectionHeader,
 } from '#ui/components/SidePanel';
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ActiveAggregateListProps } from './ActiveAggregateList.types';
 
@@ -22,11 +23,16 @@ import { AggregateItemContent } from './AggregateItemContent';
 export const ActiveAggregateList = ({
   isBusy = false,
 }: ActiveAggregateListProps) => {
+  const translations = useTranslations();
   const columns = useGetColumns();
   const aggregates = useGetGroupingAggregates();
   const reorderColumnAggregates = useReorderColumnAggregates();
 
-  const aggregateItems = toAggregateItems({ aggregates, columns });
+  const aggregateItems = toAggregateItems({
+    aggregates,
+    columns,
+    translations,
+  });
 
   const handleReorder = (reorderedItems: DraggableItem[]) => {
     reorderColumnAggregates(reorderedItems.map((item) => item.id));
@@ -41,7 +47,7 @@ export const ActiveAggregateList = ({
   return (
     <SidePanelSection>
       <SidePanelSectionHeader
-        title={`Aggregates (${aggregateItems.length})`}
+        title={translations.grouping.aggregates(aggregateItems.length)}
         toolbar={
           <GroupingSectionToolbar
             isBusy={isBusy}
@@ -51,10 +57,7 @@ export const ActiveAggregateList = ({
         }
       />
       {aggregateItems.length === 0 ? (
-        <InfoBox>
-          No aggregates selected. Every group still shows how many rows it
-          covers.
-        </InfoBox>
+        <InfoBox>{translations.grouping.aggregatesEmpty}</InfoBox>
       ) : (
         <div {...stylex.props(styles.aggregateList)}>
           <DraggableList

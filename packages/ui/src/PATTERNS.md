@@ -86,10 +86,10 @@ nesting:
 
 ```ts
 // ✅ keeps the resting border AND adds the focus accent
-borderColor: { default: colors.borderPrimary, ':focus-visible': colors.brandPrimary }
+borderColor: { default: colors.borderPrimary, ':focus-visible': colors.brandPrimaryCardText }
 
 // ❌ silently drops the resting border
-borderColor: { ':focus-visible': colors.brandPrimary }
+borderColor: { ':focus-visible': colors.brandPrimaryCardText }
 ```
 
 **Composing a shared surface recipe:** merge it inside the `*.stylex.ts`, not at

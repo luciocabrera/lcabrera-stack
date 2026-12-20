@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { LockIcon } from '#ui/components/Icons';
 import { ToggleSwitch } from '#ui/components/ToggleSwitch';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ColumnOrderItemContentProps } from './ColumnOrderItemContent.types';
 
@@ -20,6 +21,7 @@ export const ColumnOrderItemContent = ({
   isVisible,
   label,
 }: ColumnOrderItemContentProps) => {
+  const translations = useTranslations();
   const toggleColumnPin = useToggleColumnPin();
   const toggleColumnVisibility = useToggleColumnVisibility();
 
@@ -43,14 +45,14 @@ export const ColumnOrderItemContent = ({
         isBusy={isBusy}
         isChecked={isPinned}
         isDisabled={isLocked}
-        label='Pin'
+        label={translations.tableSettings.pinColumn}
         onChange={handlePinChange}
       />
       <ToggleSwitch
         isBusy={isBusy}
         isChecked={isVisible}
         isDisabled={isLocked}
-        label='Show'
+        label={translations.tableSettings.showColumn}
         onChange={handleVisibilityChange}
       />
     </div>

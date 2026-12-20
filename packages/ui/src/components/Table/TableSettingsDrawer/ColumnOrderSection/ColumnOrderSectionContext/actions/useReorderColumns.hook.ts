@@ -8,12 +8,14 @@ import {
 } from '#ui/components/Table/TableSettingsDrawer/ColumnOrderSection/utils';
 import { useTableDrawerContextValue } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/useTableDrawerContextValue.hook';
 import { useGetGlobalOrderConflictResolutionPreference } from '#ui/contexts/GlobalSettingsContext/selectors';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { useColumnOrderSectionContextValue } from '../useColumnOrderSectionContextValue.hook';
 import { useAcceptOrderConflict } from './useAcceptOrderConflict.hook';
 import { resolveOrderConflictUpdate } from './utils/resolveOrderConflictUpdate.util';
 
 export const useReorderColumns = () => {
+  const translations = useTranslations();
   const { columnsStore: tableColumnsStore } = useTableConfigContextValue();
   const { columnsStore: drawerColumnsStore } = useTableDrawerContextValue();
   const { modalsStore } = useColumnOrderSectionContextValue();
@@ -46,8 +48,7 @@ export const useReorderColumns = () => {
 
     const resolvedUpdate = resolveOrderConflictUpdate({
       columnPinning: recalculatedPinning,
-      conflictDescription:
-        'Dragging this column broke the pinning layout. Pinned columns must stay at the edges. Choose how to proceed:',
+      conflictDescription: translations.pinning.orderConflictDragged,
       newOrder: finalOrder,
       orderConflictResolutionPreference,
       staticKeys,

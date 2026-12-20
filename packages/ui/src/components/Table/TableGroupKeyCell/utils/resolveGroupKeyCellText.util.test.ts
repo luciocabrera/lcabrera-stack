@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableGroupRowSummary } from '#ui/components/Table/Table.types';
 
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+
 import { resolveGroupKeyCellText } from './resolveGroupKeyCellText.util';
 
 const GROUPING_KEYS = ['city', 'district'];
@@ -31,6 +33,7 @@ const resolve = ({ columnKey, summary }: ResolveArgs) =>
     columnKey,
     groupingKeys: GROUPING_KEYS,
     summary,
+    translations: DEFAULT_TRANSLATIONS.grouping,
   });
 
 const FULL_PATH = [

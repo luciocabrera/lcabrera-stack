@@ -5,6 +5,7 @@ import {
   MAX_TABLE_GROUP_KEYS,
   TABLE_AGGREGATE_FNS,
   TABLE_AGGREGATE_LABELS,
+  TABLE_DENSITY_LABELS,
   TABLE_DENSITY_LEVELS,
   TABLE_DENSITY_SCALE,
 } from './Table.constants';
@@ -34,6 +35,21 @@ describe('countDistinct budget', () => {
     expect(Number.isSafeInteger(MAX_TABLE_COUNT_DISTINCT_AGGREGATES)).toBe(
       true,
     );
+  });
+});
+
+describe('TABLE_DENSITY_LABELS', () => {
+  it('gives every density level its own label', () => {
+    const labels = TABLE_DENSITY_LEVELS.map(
+      (level) => TABLE_DENSITY_LABELS[level],
+    );
+
+    expect(labels).toStrictEqual([
+      'Dense',
+      'Compact',
+      'Comfortable',
+      'Spacious',
+    ]);
   });
 });
 

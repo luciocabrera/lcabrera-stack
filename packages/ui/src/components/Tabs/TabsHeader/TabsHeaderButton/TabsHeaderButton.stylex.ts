@@ -17,7 +17,7 @@ export const styles = stylex.create({
     },
     outline: {
       default: 'none',
-      ':focus-visible': `2px solid ${colors.brandPrimary}`,
+      ':focus-visible': `2px solid ${colors.brandPrimaryCardText}`,
     },
     paddingBlock: spacing.sm,
     paddingInline: spacing.md,

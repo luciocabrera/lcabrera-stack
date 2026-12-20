@@ -2,10 +2,10 @@ import * as stylex from '@stylexjs/stylex';
 
 import { Button } from '#ui/components/Button';
 import { MaximizeIcon, MinimizeIcon } from '#ui/components/Icons';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { NavigationHeaderActionsProps } from './NavigationHeaderActions.types';
 
-import { resolveExpandButtonLabel } from '../utils';
 import { headerActionsStyles } from './NavigationHeaderActions.stylex';
 
 export const NavigationHeaderActions = ({
@@ -16,7 +16,10 @@ export const NavigationHeaderActions = ({
   isExpanded,
   onToggleExpanded,
 }: NavigationHeaderActionsProps) => {
-  const expandButtonLabel = resolveExpandButtonLabel(isExpanded);
+  const { navigation } = useTranslations();
+  const expandButtonLabel = isExpanded
+    ? navigation.collapse
+    : navigation.expand;
 
   return (
     <div

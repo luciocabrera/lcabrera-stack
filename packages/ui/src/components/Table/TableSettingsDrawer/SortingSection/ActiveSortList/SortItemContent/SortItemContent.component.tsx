@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Button } from '#ui/components/Button';
 import { MenuCloseIcon, SortAscIcon, SortDescIcon } from '#ui/components/Icons';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SortItemContentProps } from './SortItemContent.types';
 
@@ -14,6 +15,7 @@ export const SortItemContent = ({
   onRemove,
   onToggleDirection,
 }: SortItemContentProps) => {
+  const translations = useTranslations();
   const handleRemove = () => {
     onRemove(item.columnKey);
   };
@@ -27,7 +29,10 @@ export const SortItemContent = ({
       </span>
       <div {...stylex.props(styles.sortItemControls)}>
         <Button
-          aria-label={`Sort ${item.label} ${item.direction === 'asc' ? 'ascending' : 'descending'}`}
+          aria-label={translations.tableSettings.sortBy({
+            column: item.label,
+            direction: item.direction ?? 'desc',
+          })}
           icon={
             item.direction === 'asc' ? (
               <SortAscIcon size={ICON_SIZE_MD} />
@@ -38,16 +43,19 @@ export const SortItemContent = ({
           isBusy={isBusy}
           onClick={handleToggleDirection}
           size='mini'
-          tooltipContent={`Sort ${item.label} ${item.direction === 'asc' ? 'ascending' : 'descending'}`}
+          tooltipContent={translations.tableSettings.sortBy({
+            column: item.label,
+            direction: item.direction ?? 'desc',
+          })}
           variant='ghost'
         />
         <Button
-          aria-label={`Remove ${item.label} sort`}
+          aria-label={translations.tableSettings.removeSort(item.label)}
           icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
           isBusy={isBusy}
           onClick={handleRemove}
           size='mini'
-          tooltipContent={`Remove ${item.label} sort`}
+          tooltipContent={translations.tableSettings.removeSort(item.label)}
           variant='ghost'
         />
       </div>

@@ -15,6 +15,7 @@ import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfi
 import { useGetTableColumnSelectedKey } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { SortingSectionProps } from './SortingSection.types';
 
@@ -24,16 +25,15 @@ import { styles } from './SortingSection.stylex';
 import { SortingSectionToolbar } from './SortingSectionToolbar';
 
 export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
+  const translations = useTranslations();
   const sortDirection = useGetColumnSorting();
   const setColumnSorting = useSetColumnSorting();
   const columnKey = useGetTableColumnSelectedKey();
   const column = useGetNormalizedColumn<Record<string, unknown>>(columnKey);
   const { isSortable } = resolveColumnCapabilities(column);
 
-  const { icon: SortAscendingCommandIcon, label: ascendingLabel } =
-    SORT_ASCENDING_COMMAND;
-  const { icon: SortDescendingCommandIcon, label: descendingLabel } =
-    SORT_DESCENDING_COMMAND;
+  const { icon: SortAscendingCommandIcon } = SORT_ASCENDING_COMMAND;
+  const { icon: SortDescendingCommandIcon } = SORT_DESCENDING_COMMAND;
   const { isActive: isAscending, isEnabled: isAscendingEnabled } =
     deriveToggleCommandState({
       current: sortDirection,
@@ -59,7 +59,7 @@ export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
     <SidePanelSectionMain>
       <SidePanelSection>
         <SidePanelSectionHeader
-          title='Column Sorting'
+          title={translations.columnSettings.sorting}
           toolbar={<SortingSectionToolbar isBusy={isBusy} variant='toolbar' />}
         />
         <div {...stylex.props(styles.list)}>
@@ -71,7 +71,7 @@ export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
             size='sm'
             variant={isAscending ? 'primary' : 'outline'}
           >
-            {ascendingLabel}
+            {translations.commands.sortAscending}
           </Button>
           <Button
             icon={<SortDescendingCommandIcon size={ICON_SIZE_MD} />}
@@ -81,7 +81,7 @@ export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
             size='sm'
             variant={isDescending ? 'primary' : 'outline'}
           >
-            {descendingLabel}
+            {translations.commands.sortDescending}
           </Button>
         </div>
       </SidePanelSection>

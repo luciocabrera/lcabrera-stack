@@ -1,10 +1,7 @@
 import { InfoBox } from '#ui/components/InfoBox';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 export const GeneralSectionBody = () => {
-  return (
-    <InfoBox>
-      Select a preset to adjust this column&apos;s width. Changes will be
-      reflected after clicking Accept.
-    </InfoBox>
-  );
+  const translations = useTranslations();
+  return <InfoBox>{translations.columnSettings.widthHint}</InfoBox>;
 };

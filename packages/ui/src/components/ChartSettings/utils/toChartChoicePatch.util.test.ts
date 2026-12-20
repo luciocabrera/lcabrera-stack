@@ -22,6 +22,6 @@ describe('toChartChoicePatch', () => {
     { key: 'tickCount', value: '-2' },
     { key: 'axisLabelStep', value: 'two' },
   ] as const)('stages nothing for %o', (args) => {
-    expect(toChartChoicePatch(args)).toEqual({});
+    expect(toChartChoicePatch(args)).toStrictEqual({});
   });
 });

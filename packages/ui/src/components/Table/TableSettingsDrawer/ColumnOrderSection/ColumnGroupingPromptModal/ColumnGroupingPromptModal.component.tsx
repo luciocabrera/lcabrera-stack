@@ -5,6 +5,7 @@ import {
   useGetGroupingAggregates,
   useGetGroupingKeys,
 } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/selectors';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import {
   useAcceptColumnGroupingPrompt,
@@ -14,6 +15,7 @@ import { useGetColumnGroupingPrompt } from '../ColumnOrderSectionContext/selecto
 import { resolveColumnGroupingChoices } from '../utils';
 
 export const ColumnGroupingPromptModal = () => {
+  const translations = useTranslations();
   const { columnKey, isOpen } = useGetColumnGroupingPrompt();
   const aggregates = useGetGroupingAggregates();
   const capabilities = useGetTableGroupingCapabilities();
@@ -30,6 +32,7 @@ export const ColumnGroupingPromptModal = () => {
     capability: capabilities[columnKey],
     column,
     groupingKeys,
+    translations,
   });
   const [firstOption] = options;
 
@@ -38,18 +41,15 @@ export const ColumnGroupingPromptModal = () => {
   return (
     <ChoiceModal
       defaultValue={firstOption.value}
-      description={
-        <>
-          The grouping decides which columns the grid shows. Add{' '}
-          <strong>{column?.label ?? columnKey}</strong> to it as:
-        </>
-      }
+      description={translations.grouping.choicePrompt(
+        column?.label ?? columnKey,
+      )}
       isOpen={isOpen}
       onAccept={acceptColumnGroupingPrompt}
       onCancel={cancelColumnGroupingPrompt}
       options={options}
       radioName='column-grouping-choice'
-      title='Show Column'
+      title={translations.grouping.choiceTitle}
     />
   );
 };

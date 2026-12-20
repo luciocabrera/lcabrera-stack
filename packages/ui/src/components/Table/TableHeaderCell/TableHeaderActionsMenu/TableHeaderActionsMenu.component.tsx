@@ -6,6 +6,7 @@ import {
   TableActionsPopoverSeparator,
   tableActionsPopoverStyles,
 } from '#ui/components/Table/TableActionsPopover';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableHeaderActionsMenuProps } from './TableHeaderActionsMenu.types';
 
@@ -24,6 +25,7 @@ export const TableHeaderActionsMenu = <TData,>({
   pinSide,
   sortDirection,
 }: TableHeaderActionsMenuProps<TData>) => {
+  const translations = useTranslations();
   const isGroupingEnabled = useGetTableIsGroupingEnabled();
   const hasSorting = Boolean(isSortable);
   const hasPinAndHide = !isStatic;
@@ -36,9 +38,9 @@ export const TableHeaderActionsMenu = <TData,>({
 
   return (
     <TableActionsPopover
-      ariaLabel={`${columnLabel} column actions`}
+      ariaLabel={translations.table.columnActions(columnLabel)}
       customStylex={tableHeaderActionsMenuStyles.trigger}
-      label={`${columnLabel} column actions`}
+      label={translations.table.columnActions(columnLabel)}
     >
       {({ closeMenu }) => (
         <div {...stylex.props(tableActionsPopoverStyles.menuActions)}>

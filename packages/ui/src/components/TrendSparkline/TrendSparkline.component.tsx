@@ -1,5 +1,6 @@
 import { ChartSettings } from '#ui/components/ChartSettings/ChartSettings.component';
 import { CHART_DEFAULT_DENSITY } from '#ui/components/ChartSettings/ChartSettings.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TrendSparklineProps } from './TrendSparkline.types';
 
@@ -10,6 +11,7 @@ export const TrendSparkline = ({
   features,
   ...props
 }: TrendSparklineProps) => {
+  const { charts } = useTranslations();
   const initialSettings = {
     density,
     isConnected:
@@ -23,7 +25,7 @@ export const TrendSparkline = ({
   return (
     <ChartSettings
       initialSettings={initialSettings}
-      label={`Settings for ${props.label}`}
+      label={charts.settings(props.label)}
       layout='inline'
       renderChart={(settings) => (
         <TrendSparklineFigure {...props} settings={settings} />

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+
 import { toTableEmptyStateNotice } from './toTableEmptyStateNotice.util';
 
 describe('toTableEmptyStateNotice', () => {
@@ -8,6 +10,7 @@ describe('toTableEmptyStateNotice', () => {
       columnName: undefined,
       error: undefined,
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('Order');
@@ -25,6 +28,7 @@ describe('toTableEmptyStateNotice', () => {
         reason: 'column-not-groupable',
       },
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('Grouping by Total Amount was refused');
@@ -45,6 +49,7 @@ describe('toTableEmptyStateNotice', () => {
         reason: 'estimate-too-large',
       },
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('This grouping was refused');
@@ -63,6 +68,7 @@ describe('toTableEmptyStateNotice', () => {
         reason: 'aggregate-not-legal',
       },
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('This grouping was refused');
@@ -78,6 +84,7 @@ describe('toTableEmptyStateNotice', () => {
         reason: 'too-many-keys',
       },
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.title).toBe('This grouping was refused');
@@ -91,11 +98,13 @@ describe('toTableEmptyStateNotice', () => {
       columnName: undefined,
       error: { kind: 'db-canceled', message: 'The query was cancelled.' },
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
     const failed = toTableEmptyStateNotice({
       columnName: undefined,
       error: { kind: 'db-failed', message: 'The database rejected the read.' },
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(canceled.title).toBe('This query took too long');
@@ -112,6 +121,7 @@ describe('toTableEmptyStateNotice', () => {
         message: 'The request could not be completed.',
       },
       titleSingular: 'Order',
+      translations: DEFAULT_TRANSLATIONS.table,
     });
 
     expect(notice.message).not.toMatch(/No records match the current view/);

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
 
+import type { Translations } from '#ui/contexts/TranslationsContext';
+
 import { Tag } from '#ui/components/Tag';
 
 import type { VirtualSelectMode } from '../../VirtualSelect.types';
@@ -15,6 +17,7 @@ type RenderTriggerContentArgs = {
   readonly overflowCount: number;
   readonly placeholder: string;
   readonly selected: readonly string[];
+  readonly translations: Translations['select'];
   readonly visibleTags: readonly string[];
 };
 
@@ -25,6 +28,7 @@ export const renderTriggerContent = ({
   overflowCount,
   placeholder,
   selected,
+  translations,
   visibleTags,
 }: RenderTriggerContentArgs): ReactNode => {
   if (!hasSelection) {
@@ -54,7 +58,7 @@ export const renderTriggerContent = ({
       ))}
       {overflowCount > 0 && (
         <span data-overflow {...stylex.props(styles.overflowTag)}>
-          +{overflowCount} more
+          {translations.overflow(overflowCount)}
         </span>
       )}
     </>

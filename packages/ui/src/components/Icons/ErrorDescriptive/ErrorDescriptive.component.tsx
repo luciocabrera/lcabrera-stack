@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import { BrokenLink } from './BrokenLink';
 import { ConnectionPulse } from './ConnectionPulse';
 import { DisruptionParticles } from './DisruptionParticles';
@@ -10,6 +12,7 @@ import { ServerRack } from './ServerRack';
 import { WarningBadge } from './WarningBadge';
 
 export const ErrorDescriptive = () => {
+  const { errors } = useTranslations();
   const titleId = useId();
   const descId = useId();
 
@@ -23,11 +26,8 @@ export const ErrorDescriptive = () => {
       width='100%'
       xmlns='http://www.w3.org/2000/svg'
     >
-      <title id={titleId}>Data fetch error</title>
-      <desc id={descId}>
-        Two data blocks with a breaking link and a subtle warning badge
-        indicating a fetch error.
-      </desc>
+      <title id={titleId}>{errors.imageTitle}</title>
+      <desc id={descId}>{errors.imageDescription}</desc>
 
       <ServerRack />
       <LaptopClient />

@@ -5,6 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { ButtonsSection } from './ButtonsSection';
 import { CardsSection } from './CardsSection';
+import { LanguageSwitch } from './LanguageSwitch';
 import { styles } from './ShowcasePage.stylex';
 import { SidePanelSection } from './SidePanelSection';
 
@@ -18,6 +19,7 @@ export const ShowcasePage = () => {
           <Title level={1} variant='plain'>
             Design System Showcase
           </Title>
+          <LanguageSwitch />
           <Button onClick={toggleTheme} variant='ghost'>
             {isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
           </Button>

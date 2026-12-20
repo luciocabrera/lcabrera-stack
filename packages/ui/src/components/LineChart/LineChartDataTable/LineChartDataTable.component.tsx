@@ -2,9 +2,9 @@ import * as stylex from '@stylexjs/stylex';
 import { Link } from 'react-router';
 
 import { chartDataTableStyles } from '#ui/components/ChartSettings/chartDataTable.stylex';
-import { LINE_CHART_TABLE_HEADINGS } from '#ui/components/LineChart/LineChart.constants';
 import { getDataTableRows } from '#ui/components/LineChart/utils/getDataTableRows.util';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { LineChartDataTableProps } from './LineChartDataTable.types';
 
@@ -13,9 +13,10 @@ export const LineChartDataTable = ({
   isVisible,
   series,
   title,
-  xLabel = LINE_CHART_TABLE_HEADINGS.x,
-  yLabel = LINE_CHART_TABLE_HEADINGS.y,
+  xLabel,
+  yLabel,
 }: LineChartDataTableProps) => {
+  const { charts } = useTranslations();
   const cell = stylex.props(isVisible && chartDataTableStyles.cell);
 
   return (
@@ -28,18 +29,22 @@ export const LineChartDataTable = ({
       <thead>
         <tr>
           <th scope='col' {...cell}>
-            {LINE_CHART_TABLE_HEADINGS.series}
+            {charts.series}
           </th>
           <th scope='col' {...cell}>
-            {xLabel}
+            {xLabel ?? charts.x}
           </th>
           <th scope='col' {...cell}>
-            {yLabel}
+            {yLabel ?? charts.y}
           </th>
         </tr>
       </thead>
       <tbody>
-        {getDataTableRows({ formatters, series }).map((row) => (
+        {getDataTableRows({
+          formatters,
+          missingValue: charts.missingValue,
+          series,
+        }).map((row) => (
           <tr key={row.key}>
             <th scope='row' {...cell}>
               {row.series}

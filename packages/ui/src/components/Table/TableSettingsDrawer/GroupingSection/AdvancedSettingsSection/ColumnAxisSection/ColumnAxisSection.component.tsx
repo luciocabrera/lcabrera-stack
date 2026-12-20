@@ -7,6 +7,7 @@ import {
   useGetTableIsGroupingLocked,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { VirtualSelect } from '#ui/components/VirtualSelect';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ColumnAxisSectionProps } from './ColumnAxisSection.types';
 
@@ -16,17 +17,13 @@ import {
   useGetGroupingKeys,
 } from '../../../TableDrawerContext/selectors';
 import { toGroupKeyColumnOptions } from '../../utils';
-import {
-  COLUMN_AXIS_NONE_OPTION,
-  COLUMN_AXIS_NONE_VALUE,
-  COLUMN_AXIS_PLACEHOLDER,
-  COLUMN_AXIS_SECTION_TITLE,
-} from './ColumnAxisSection.constants';
+import { COLUMN_AXIS_NONE_VALUE } from './ColumnAxisSection.constants';
 import { styles } from './ColumnAxisSection.stylex';
 
 export const ColumnAxisSection = ({
   isBusy = false,
 }: ColumnAxisSectionProps) => {
+  const translations = useTranslations();
   const columns = useGetColumns();
   const capabilities = useGetTableGroupingCapabilities();
   const groupingKeys = useGetGroupingKeys();
@@ -37,7 +34,7 @@ export const ColumnAxisSection = ({
   if (isGroupingLocked) return;
 
   const options = [
-    COLUMN_AXIS_NONE_OPTION,
+    { label: translations.common.none, value: COLUMN_AXIS_NONE_VALUE },
     ...toGroupKeyColumnOptions({
       allowRequiredPeriod: false,
       capabilities,
@@ -48,7 +45,7 @@ export const ColumnAxisSection = ({
 
   return (
     <div {...stylex.props(styles.container)} data-testid='column-axis-section'>
-      <SidePanelSectionHeader title={COLUMN_AXIS_SECTION_TITLE} />
+      <SidePanelSectionHeader title={translations.grouping.columnAxis} />
       <VirtualSelect
         isBusy={isBusy}
         isDisabled={groupingKeys.length === 0}
@@ -61,7 +58,7 @@ export const ColumnAxisSection = ({
           setColumnAxis(isCleared ? undefined : next);
         }}
         options={options}
-        placeholder={COLUMN_AXIS_PLACEHOLDER}
+        placeholder={translations.tableSettings.columnPlaceholder}
         selected={[
           columnAxis === undefined ? COLUMN_AXIS_NONE_VALUE : columnAxis,
         ]}

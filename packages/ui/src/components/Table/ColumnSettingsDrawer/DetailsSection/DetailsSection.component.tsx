@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { DetailItem, DetailsSectionProps } from './DetailsSection.types';
 
@@ -11,39 +12,45 @@ import { getBadgeStyle } from './utils';
 export const DetailsSection = <TData,>({
   columnKey,
 }: DetailsSectionProps<TData>) => {
+  const translations = useTranslations();
   const column = useGetNormalizedColumn<TData>(columnKey);
 
-  const {
-    dataType: displayedDataType = '—',
-    key,
-    label,
-    maxWidth,
-    minWidth,
-    sortDirection: displayedSortDirection = 'None',
-  } = column;
+  const { dataType, key, label, maxWidth, minWidth, sortDirection } = column;
   const { isFilterable, isSortable } = resolveColumnCapabilities(column);
 
   const details: DetailItem[] = [
-    { label: 'Label', value: label },
-    { isMono: true, label: 'Key', value: key },
-    { label: 'Data Type', value: displayedDataType },
+    { label: translations.columnSettings.label, value: label },
+    { isMono: true, label: translations.columnSettings.key, value: key },
     {
-      isBadge: true,
-      label: 'Sortable',
-      value: isSortable ? 'Yes' : 'No',
+      label: translations.columnSettings.dataType,
+      value: dataType === undefined ? '—' : translations.dataTypes[dataType],
     },
     {
       isBadge: true,
-      label: 'Filterable',
-      value: isFilterable ? 'Yes' : 'No',
+      label: translations.columnSettings.sortable,
+      value: isSortable ? translations.common.yes : translations.common.no,
     },
     {
       isBadge: true,
-      label: 'Sort Direction',
-      value: displayedSortDirection,
+      label: translations.columnSettings.filterable,
+      value: isFilterable ? translations.common.yes : translations.common.no,
     },
-    { label: 'Min Width', value: minWidth ? `${String(minWidth)}px` : '—' },
-    { label: 'Max Width', value: maxWidth ? `${String(maxWidth)}px` : '—' },
+    {
+      isBadge: true,
+      label: translations.columnSettings.sortDirection,
+      value:
+        sortDirection === undefined
+          ? translations.common.none
+          : translations.sortDirections[sortDirection],
+    },
+    {
+      label: translations.columnSettings.minWidth,
+      value: minWidth ? `${String(minWidth)}px` : '—',
+    },
+    {
+      label: translations.columnSettings.maxWidth,
+      value: maxWidth ? `${String(maxWidth)}px` : '—',
+    },
   ];
 
   return (
@@ -52,7 +59,15 @@ export const DetailsSection = <TData,>({
         const isLast = index === details.length - 1;
         const monoStyle = detail.isMono ? styles.mono : undefined;
         const valueElement = detail.isBadge ? (
-          <span {...stylex.props(styles.badge, getBadgeStyle(detail.value))}>
+          <span
+            {...stylex.props(
+              styles.badge,
+              getBadgeStyle({
+                translations: translations.common,
+                value: detail.value,
+              }),
+            )}
+          >
             {detail.value}
           </span>
         ) : (

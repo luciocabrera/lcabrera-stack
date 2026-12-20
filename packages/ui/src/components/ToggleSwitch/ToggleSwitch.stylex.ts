@@ -50,7 +50,7 @@ export const styles = stylex.create({
     opacity: 0.5,
   },
   trackFocus: {
-    outline: `1px solid ${colors.brandPrimary}`,
+    outline: `1px solid ${colors.brandPrimaryCardText}`,
     outlineOffset: '1px',
   },
   thumb: {

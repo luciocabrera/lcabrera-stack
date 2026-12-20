@@ -13,13 +13,15 @@ const fields: readonly LeafFieldDef<Values>[] = [
 ];
 
 describe('getInitialFormMetaState', () => {
-  it('resolves label and submission defaults', () => {
+  it('resolves the submission default', () => {
     const state = getInitialFormMetaState<Values>({
+      cancelLabel: 'Cancel',
       cancelTo: '/users',
       fields,
       formId: ':r1:',
       leafFields: fields,
       mode: 'create',
+      submitLabel: 'Accept',
     });
 
     expect(state).toEqual({

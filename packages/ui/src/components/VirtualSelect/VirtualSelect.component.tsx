@@ -1,5 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import type { VirtualSelectProps } from './VirtualSelect.types';
 
 import { VirtualSelectProvider } from './contexts';
@@ -28,11 +30,12 @@ export const VirtualSelect = ({
   onFetchMore,
   onOpenChange,
   options = [],
-  placeholder = 'Select...',
+  placeholder,
   placement,
   selected,
   shouldFillHeight = false,
 }: VirtualSelectProps) => {
+  const translations = useTranslations();
   const { containerRef, selectedLabels, ...shell } = useVirtualSelect({
     dataState,
     isAlwaysOpen,
@@ -73,7 +76,7 @@ export const VirtualSelect = ({
         mode,
         onCloseDropdown: shell.closeDropdown,
         onToggleDropdown: shell.toggleDropdown,
-        placeholder,
+        placeholder: placeholder ?? translations.select.placeholder,
         placement,
       }}
     >

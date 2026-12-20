@@ -37,6 +37,8 @@ export type DataState<TData> = {
 export type ExecuteFetchMoreArgs<TData, TResponse> = {
   readonly args: FetchMoreDataArgs<TData, TResponse>;
   readonly dataStore: TStore<DataState<TData>>;
+  /** Shown when the failure carries no message of its own. */
+  readonly errorFallback: string;
   readonly isFetchingRef: RefObject<boolean>;
   readonly metaStore: TStore<TableMetaState>;
   readonly prefetchRef: RefObject<PrefetchCache<TResponse>>;

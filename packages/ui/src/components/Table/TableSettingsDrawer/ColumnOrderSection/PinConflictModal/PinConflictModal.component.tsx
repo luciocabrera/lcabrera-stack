@@ -1,5 +1,7 @@
 import { ChoiceModal } from '#ui/components/ChoiceModal';
 import { PIN_CONFLICT_OPTIONS } from '#ui/constants/pinningPreferences.constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { withOptionTranslations } from '#ui/utils/withOptionTranslations.util';
 
 import {
   useAcceptPinConflict,
@@ -8,36 +10,35 @@ import {
 import { useGetConflictModal } from '../ColumnOrderSectionContext/selectors';
 
 export const PinConflictModal = () => {
+  const translations = useTranslations();
   const { columnLabel, isOpen, side } = useGetConflictModal();
   const acceptPinConflict = useAcceptPinConflict();
   const cancelPinConflict = useCancelPinConflict();
 
-  const options = PIN_CONFLICT_OPTIONS.map((option) => {
-    if (option.value === 'move-column') {
-      return {
-        ...option,
-        label: `Move column next to ${side}-pinned columns`,
-      };
-    }
-
-    return option;
+  const options = withOptionTranslations({
+    options: PIN_CONFLICT_OPTIONS,
+    translations: {
+      ...translations.pinConflictOptions,
+      'move-column': {
+        ...translations.pinConflictOptions['move-column'],
+        label: translations.pinning.moveNextTo(side),
+      },
+    },
   });
 
   return (
     <ChoiceModal
       defaultValue='move-column'
-      description={
-        <>
-          <strong>{columnLabel}</strong> is not adjacent to the {side}-pinned
-          columns. Choose how to resolve this:
-        </>
-      }
+      description={translations.pinning.pinConflictPrompt({
+        column: columnLabel,
+        side,
+      })}
       isOpen={isOpen}
       onAccept={acceptPinConflict}
       onCancel={cancelPinConflict}
       options={options}
       radioName='pin-conflict-resolution'
-      title='Pin Conflict'
+      title={translations.pinning.pinConflictTitle}
     />
   );
 };

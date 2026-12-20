@@ -6,7 +6,9 @@ import { InfoBox } from '#ui/components/InfoBox';
 import { SidePanelSectionHeader } from '#ui/components/SidePanel';
 import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
 import { useGetTableGroupingCapabilities } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { resolveGroupingRefusalMessage } from '#ui/components/Table/utils/resolveGroupingRefusalMessage.util';
 import { VirtualSelect } from '#ui/components/VirtualSelect';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AddAggregateSectionProps } from './AddAggregateSection.types';
 
@@ -19,12 +21,12 @@ import {
   resolveAddableAggregates,
   toAggregatableColumnOptions,
 } from '../utils';
-import { AGGREGATE_PICKER_GAP_MESSAGES } from './AddAggregateSection.constants';
 import { styles } from './AddAggregateSection.stylex';
 
 export const AddAggregateSection = ({
   isBusy = false,
 }: AddAggregateSectionProps) => {
+  const translations = useTranslations();
   const columns = useGetColumns();
   const capabilities = useGetTableGroupingCapabilities();
   const groupingKeys = useGetGroupingKeys();
@@ -45,9 +47,15 @@ export const AddAggregateSection = ({
     capability: capabilities[selectedColumn],
     columnKey: selectedColumn,
     isGroupKey: stagedGroupKeys.has(selectedColumn),
+    translations: translations.aggregates,
   });
   const gapMessage =
-    gap === undefined ? undefined : AGGREGATE_PICKER_GAP_MESSAGES[gap];
+    gap === undefined
+      ? undefined
+      : resolveGroupingRefusalMessage({
+          refusal: gap,
+          translations: translations.columnGroupingRefusals,
+        });
   const selectedOption = fnOptions.find(
     (option) => option.value === selectedFn,
   );
@@ -67,13 +75,13 @@ export const AddAggregateSection = ({
 
   return (
     <div {...stylex.props(styles.container)}>
-      <SidePanelSectionHeader title='Add Aggregate' />
+      <SidePanelSectionHeader title={translations.grouping.add} />
       <VirtualSelect
         isBusy={isBusy}
         mode='single'
         onChange={handleColumnChange}
         options={columnOptions}
-        placeholder='Select a column...'
+        placeholder={translations.tableSettings.columnPlaceholder}
         selected={selectedColumn ? [selectedColumn] : []}
       />
       {gapMessage === undefined ? (
@@ -85,7 +93,7 @@ export const AddAggregateSection = ({
             setSelectedFn(values[0] ?? '');
           }}
           options={fnOptions}
-          placeholder='Select a function...'
+          placeholder={translations.grouping.functionPlaceholder}
           selected={selectedOption ? [selectedOption.value] : []}
         />
       ) : (
@@ -97,7 +105,7 @@ export const AddAggregateSection = ({
         onClick={handleAddAggregate}
         variant='primary'
       >
-        Add
+        {translations.common.add}
       </Button>
     </div>
   );

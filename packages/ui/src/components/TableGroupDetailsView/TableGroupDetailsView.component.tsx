@@ -8,21 +8,21 @@ import { Modal } from '#ui/components/Modal';
 import { TABLE_NESTED_URL_STATE_PREFIX } from '#ui/components/Table/Table.constants';
 import { toLockedFiltersHeading } from '#ui/components/Table/utils';
 import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableGroupDetailsViewProps } from './TableGroupDetailsView.types';
 
 import { styles } from './TableGroupDetailsView.stylex';
-
-const DEFAULT_TITLE = 'Group';
 
 export const TableGroupDetailsView = <
   TData extends Record<string, unknown>,
   TResponse extends TablePageResponse<TData>,
 >({
   closePath,
-  fallbackTitle = DEFAULT_TITLE,
+  fallbackTitle,
   fetchPage,
 }: TableGroupDetailsViewProps<TData, TResponse>) => {
+  const { grouping } = useTranslations();
   const { metaState } = useLoaderData<TableRouteLoaderData<TData, TResponse>>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -47,7 +47,11 @@ export const TableGroupDetailsView = <
       customStylex={styles.dialog}
       isOpen
       onClose={handleClose}
-      title={toLockedFiltersHeading(metaState.lockedFilters) ?? fallbackTitle}
+      title={
+        toLockedFiltersHeading(metaState.lockedFilters) ??
+        fallbackTitle ??
+        grouping.group
+      }
     >
       <TableRouteView<TData, TResponse>
         fetchPage={(query) => fetchPage({ ...query, group })}

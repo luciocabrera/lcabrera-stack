@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 export type AppDocumentProps = {
   readonly children: ReactNode;
+  /** BCP 47 tag for the document's `<html lang>`. Defaults to the root loader's `language`, then `en`. */
+  readonly lang?: string;
   readonly rootData?: AppDocumentRootData;
   /** Omit it when a route `links` descriptor links the stylesheet with `precedence`; passing it renders a second `<link>`. */
   readonly stylexCssHref?: string;
@@ -9,4 +11,5 @@ export type AppDocumentProps = {
 
 type AppDocumentRootData = {
   readonly cspNonce?: string;
+  readonly language?: string;
 };

@@ -13,6 +13,7 @@ export const ThemeProvider = ({
   children,
   defaultTheme = 'light',
   initialTheme = defaultTheme,
+  themeOverrides,
 }: ThemeProviderProps) => {
   const [themeState, setThemeState] = useState<ThemeMode>(() => initialTheme);
 
@@ -29,6 +30,7 @@ export const ThemeProvider = ({
     isDarkMode: themeState === 'dark',
     setTheme,
     theme: themeState,
+    themeOverrides,
     toggleTheme,
   };
 

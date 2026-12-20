@@ -4,6 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { createRoutesStub, MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { expectServerMarkupMatchesClient } from '#ui/utils/tests/expectServerMarkupMatchesClient.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
@@ -51,6 +52,18 @@ describe('Breadcrumbs', () => {
 
     expect(list.tagName).toBe('OL');
     expect(within(list).getAllByRole('listitem')).toHaveLength(ITEMS.length);
+  });
+
+  it('names the landmark from the translations', () => {
+    render(
+      <TranslationsProvider
+        translations={{ navigation: { breadcrumb: 'Ruta' } }}
+      >
+        <Breadcrumbs items={[{ label: 'Home' }]} />
+      </TranslationsProvider>,
+    );
+
+    expect(screen.getByRole('navigation', { name: 'Ruta' })).toBeDefined();
   });
 
   it('names the landmark from the label prop', () => {

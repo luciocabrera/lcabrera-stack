@@ -327,7 +327,7 @@ a wide display is handed back on a narrow one, where the gesture has not run and
 only the CSS stands between the panel and the far edge of the screen.
 
 **The splitter's accessible name is the consumer's to give.** It defaults to
-`SIDE_PANEL_RESIZE_LABEL` — "Resize panel", the package's own noun — and
+the `sidePanel.resize` label — "Resize panel", the package's own noun — and
 `resizeLabel` overrides it, the way the column splitter builds its label from
 the `columnLabel` it is handed. A published component naming one consumer's use
 of it ("settings panel") is the same mistake `.claude/rules/package-rationale.md`

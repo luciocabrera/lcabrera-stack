@@ -22,7 +22,9 @@ export const styles = stylex.create({
     backdropFilter: backdropBlur.floating,
     boxShadow: shadows.md,
     zIndex: zIndex.popover,
+    maxWidth: 'min(24rem, 100vw)',
     minWidth: '12rem',
+    width: 'max-content',
   },
   menuActions: {
     gap: spacing.xxs,
@@ -41,7 +43,10 @@ export const styles = stylex.create({
     justifyContent: 'center',
     minWidth: '1rem',
   },
+  // A button is a size container, which reports no width of its own; without
+  // the reset the menu could not grow to fit its longest label.
   menuItem: {
+    containerType: 'normal',
     justifyContent: 'flex-start',
     textAlign: 'left',
     width: '100%',

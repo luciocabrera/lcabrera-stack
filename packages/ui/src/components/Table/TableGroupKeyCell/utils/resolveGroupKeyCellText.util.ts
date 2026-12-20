@@ -1,26 +1,24 @@
 import type { TableGroupRowSummary } from '#ui/components/Table/Table.types';
-
-import {
-  TABLE_GROUP_GRAND_TOTAL_LABEL,
-  TABLE_GROUP_SUBTOTAL_SUFFIX,
-} from '#ui/components/Table/Table.constants';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type ResolveGroupKeyCellTextArgs = {
   readonly columnKey: string;
   readonly groupingKeys: readonly string[];
   readonly summary: TableGroupRowSummary;
+  readonly translations: Translations['grouping'];
 };
 
 export const resolveGroupKeyCellText = ({
   columnKey,
   groupingKeys,
   summary,
+  translations,
 }: ResolveGroupKeyCellTextArgs) => {
   const entry = summary.path.find((level) => level.columnKey === columnKey);
 
   if (entry === undefined) {
     return groupingKeys[0] === columnKey && summary.path.length === 0
-      ? { isInnermost: true, text: TABLE_GROUP_GRAND_TOTAL_LABEL }
+      ? { isInnermost: true, text: translations.grandTotal }
       : undefined;
   }
 
@@ -30,7 +28,7 @@ export const resolveGroupKeyCellText = ({
     isInnermost,
     text:
       isInnermost && summary.isSubtotal
-        ? `${entry.label} ${TABLE_GROUP_SUBTOTAL_SUFFIX}`
+        ? translations.subtotal(entry.label)
         : entry.label,
   };
 };

@@ -2,6 +2,7 @@ import { use } from 'react';
 
 import { Button } from '#ui/components/Button';
 import { SettingsIcon } from '#ui/components/Icons';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableTitleActionsProps } from './TableTitleActions.types';
 
@@ -18,6 +19,7 @@ import {
 import { TableCreateLink } from '../../TableCreateLink';
 
 export const TableTitleActions = ({ actions }: TableTitleActionsProps) => {
+  const translations = useTranslations();
   const crud = useGetTableCrud();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
@@ -26,10 +28,10 @@ export const TableTitleActions = ({ actions }: TableTitleActionsProps) => {
   const { features } = use(TablePresentationContext);
 
   const isBusy = isLoading || isLoadingMore;
-  const resolvedTitleSingular = titleSingular ?? 'Record';
+  const resolvedTitleSingular = titleSingular ?? translations.table.record;
   const settingsButton = features.settings ? (
     <Button
-      aria-label='Table settings'
+      aria-label={translations.table.settings}
       icon={<SettingsIcon size={16} />}
       isBusy={isBusy}
       onClick={toggleTableIsTableSettingsOpen}

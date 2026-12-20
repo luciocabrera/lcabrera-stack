@@ -7,6 +7,7 @@ import {
 import { useColumnResize } from '#ui/components/Table/hooks';
 import { resolveColumnMinWidth } from '#ui/components/Table/utils/resolveColumnMinWidth.util';
 import { resolveColumnStartWidth } from '#ui/components/Table/utils/resolveColumnStartWidth.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ResizeHandleProps } from './ResizeHandle.types';
 
@@ -16,6 +17,7 @@ export const ResizeHandle = <TData,>({
   columnKey,
   columnLabel,
 }: ResizeHandleProps<TData>) => {
+  const translations = useTranslations();
   const column = useGetNormalizedColumn<TData>(columnKey);
   const storedWidth = useGetColumnWidth<TData>(columnKey);
   const { maxWidth } = column;
@@ -32,12 +34,12 @@ export const ResizeHandle = <TData,>({
 
   return (
     <div
-      aria-label={`Resize ${columnLabel} column`}
+      aria-label={translations.table.resizeColumn(columnLabel)}
       aria-orientation='vertical'
       aria-valuemax={bounds.maxWidth}
       aria-valuemin={bounds.minWidth}
       aria-valuenow={width}
-      aria-valuetext={`${width} pixels`}
+      aria-valuetext={translations.common.pixels(width)}
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
       onMouseDown={onMouseDown}

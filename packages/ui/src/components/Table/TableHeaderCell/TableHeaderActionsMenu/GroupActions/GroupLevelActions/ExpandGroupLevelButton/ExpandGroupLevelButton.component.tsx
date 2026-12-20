@@ -4,6 +4,7 @@ import { Button } from '#ui/components/Button';
 import { EXPAND_GROUP_LEVEL_COMMAND } from '#ui/components/Table/commands';
 import { useTableGroupLevelFold } from '#ui/components/Table/hooks';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ExpandGroupLevelButtonProps } from './ExpandGroupLevelButton.types';
 
@@ -11,10 +12,10 @@ export const ExpandGroupLevelButton = ({
   columnKey,
   onClose,
 }: ExpandGroupLevelButtonProps) => {
+  const translations = useTranslations();
   const { isExpandLevelEnabled, setGroupLevelExpanded } =
     useTableGroupLevelFold(columnKey);
-  const { icon: ExpandGroupLevelCommandIcon, label } =
-    EXPAND_GROUP_LEVEL_COMMAND;
+  const { icon: ExpandGroupLevelCommandIcon } = EXPAND_GROUP_LEVEL_COMMAND;
 
   const handleExpandLevel = () => {
     setGroupLevelExpanded({ columnKey, isExpanded: true });
@@ -35,7 +36,7 @@ export const ExpandGroupLevelButton = ({
       size='mini'
       variant='ghost'
     >
-      {label}
+      {translations.commands.expandGroupLevel}
     </Button>
   );
 };

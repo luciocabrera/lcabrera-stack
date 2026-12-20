@@ -1,6 +1,7 @@
 import { ActionButtons } from '#ui/components/ActionButtons';
 import { SidePanelFooter } from '#ui/components/SidePanel';
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableSettingsDrawerFooterProps } from './TableSettingsDrawerFooter.types';
 
@@ -13,6 +14,7 @@ import { useGetColumnFilters } from '../TableDrawerContext/selectors';
 export const TableSettingsDrawerFooter = ({
   isBusy = false,
 }: TableSettingsDrawerFooterProps) => {
+  const translations = useTranslations();
   const batchSetTableDrawerSettings = useBatchSetTableDrawerSettings();
   const cancelTableSettings = useCancelTableSettings({ isBusy });
   const closeTableSettingsIfUnpinned = useCloseTableSettingsIfUnpinned();
@@ -28,9 +30,9 @@ export const TableSettingsDrawerFooter = ({
 
     if (!areFiltersValid) {
       notify({
-        message: 'Fix invalid filters before accepting table settings.',
+        message: translations.tableSettings.invalidFilters,
         placement: 'bottom-right',
-        title: 'Invalid filters',
+        title: translations.tableSettings.invalidFiltersTitle,
         variant: 'warning',
       });
       return;
@@ -44,9 +46,13 @@ export const TableSettingsDrawerFooter = ({
     <SidePanelFooter>
       <ActionButtons
         actions={[
-          { label: 'Accept', onClick: handleAccept, variant: 'primary' },
           {
-            label: 'Cancel',
+            label: translations.common.accept,
+            onClick: handleAccept,
+            variant: 'primary',
+          },
+          {
+            label: translations.common.cancel,
             onClick: cancelTableSettings,
           },
         ]}

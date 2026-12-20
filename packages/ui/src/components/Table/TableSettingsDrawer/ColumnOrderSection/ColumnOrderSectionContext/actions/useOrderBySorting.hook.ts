@@ -3,6 +3,7 @@ import type { SortingState } from '#ui/components/Table/Table.types';
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
 import { useTableDrawerContextValue } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/useTableDrawerContextValue.hook';
 import { orderColumnsByKeys } from '#ui/components/Table/utils/orderColumnsByKeys.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { useColumnOrderSectionContextValue } from '../useColumnOrderSectionContextValue.hook';
 import { buildOrderBySorting } from './utils/buildOrderBySorting.util';
@@ -10,6 +11,7 @@ import { readPinActionState } from './utils/readPinActionState.util';
 import { resolveOrderConflictUpdate } from './utils/resolveOrderConflictUpdate.util';
 
 export const useOrderBySorting = () => {
+  const translations = useTranslations();
   const { columnsStore: tableColumnsStore } = useTableConfigContextValue();
   const { columnsStore: drawerColumnsStore } = useTableDrawerContextValue();
   const { modalsStore } = useColumnOrderSectionContextValue();
@@ -41,8 +43,7 @@ export const useOrderBySorting = () => {
 
     const resolvedUpdate = resolveOrderConflictUpdate({
       columnPinning,
-      conflictDescription:
-        'Reordering columns by sorting will move pinned columns out of their pinned positions. Choose how to proceed:',
+      conflictDescription: translations.pinning.orderConflictSorted,
       newOrder,
       staticKeys,
     });

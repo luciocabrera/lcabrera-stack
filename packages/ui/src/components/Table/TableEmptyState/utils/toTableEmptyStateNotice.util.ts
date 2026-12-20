@@ -1,36 +1,36 @@
 import type { TableResponseError } from '#ui/components/Table/Table.types';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type ToTableEmptyStateNoticeArgs = {
   readonly columnName: string | undefined;
   readonly error: TableResponseError | undefined;
   readonly titleSingular: string | undefined;
+  readonly translations: Translations['table'];
 };
-
-const DEFAULT_MESSAGE =
-  'No records match the current view. Try adjusting your filters or refreshing the table.';
 
 export const toTableEmptyStateNotice = ({
   columnName,
   error,
   titleSingular,
+  translations,
 }: ToTableEmptyStateNoticeArgs) => {
   if (error === undefined)
-    return { message: DEFAULT_MESSAGE, title: titleSingular };
+    return { message: translations.empty, title: titleSingular };
 
   if (error.kind === 'grouping-refused')
     return {
       message: error.message,
       title:
         columnName === undefined || error.reason !== 'column-not-groupable'
-          ? 'This grouping was refused'
-          : `Grouping by ${columnName} was refused`,
+          ? translations.groupingRefused
+          : translations.groupingByColumnRefused(columnName),
     };
 
   return {
     message: error.message,
     title:
       error.kind === 'db-canceled'
-        ? 'This query took too long'
-        : 'This table could not be loaded',
+        ? translations.timedOut
+        : translations.loadFailed,
   };
 };

@@ -7,6 +7,7 @@ import {
 import { useSetTableIsTableSettingsPinned } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import { useGetTableIsTableSettingsPinned } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_LG } from '#ui/design-system/constants';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableSettingsDrawerHeaderProps } from './TableSettingsDrawerHeader.types';
 
@@ -15,6 +16,7 @@ import { useCancelTableSettings } from '../hooks/useCancelTableSettings.hook';
 export const TableSettingsDrawerHeader = ({
   isBusy = false,
 }: TableSettingsDrawerHeaderProps) => {
+  const translations = useTranslations();
   const cancelTableSettings = useCancelTableSettings({ isBusy });
   const isPinned = useGetTableIsTableSettingsPinned();
   const setTableIsTableSettingsPinned = useSetTableIsTableSettingsPinned();
@@ -39,7 +41,7 @@ export const TableSettingsDrawerHeader = ({
       }
     >
       <SidePanelTitle icon={<SettingsIcon size={ICON_SIZE_LG} />}>
-        Table Settings
+        {translations.tableSettings.title}
       </SidePanelTitle>
     </SidePanelHeader>
   );

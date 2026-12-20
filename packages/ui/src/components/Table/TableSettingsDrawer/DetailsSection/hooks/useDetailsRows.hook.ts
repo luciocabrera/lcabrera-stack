@@ -5,6 +5,7 @@ import {
   useGetTableTotalLoadedRows,
   useGetTableTotalRows,
 } from '#ui/components/Table/contexts/TableData/data/selectors';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { DetailsRow } from '../DetailsSection.types';
 
@@ -17,6 +18,7 @@ import { useDetailsConfigMeta } from './useDetailsConfigMeta.hook';
 import { useDetailsIdentityMeta } from './useDetailsIdentityMeta.hook';
 
 export const useDetailsRows = (): readonly DetailsRow[] => {
+  const translations = useTranslations();
   const columns = useGetColumns();
   const totalLoadedRows = useGetTableTotalLoadedRows();
   const totalRows = useGetTableTotalRows();
@@ -34,9 +36,23 @@ export const useDetailsRows = (): readonly DetailsRow[] => {
       formatInteger,
       totalLoadedRows,
       totalRows,
+      translations: translations.tableSettings,
     }),
-    ...buildIdentityRows({ schemaName, tableName, title }),
-    ...buildTechnicalRows({ ...config, formatInteger }),
-    ...buildCustomMetadataRows(additionalMetadata),
+    ...buildIdentityRows({
+      schemaName,
+      tableName,
+      title,
+      translations: translations.tableSettings,
+    }),
+    ...buildTechnicalRows({
+      ...config,
+      density: translations.densities[config.density],
+      formatInteger,
+      translations,
+    }),
+    ...buildCustomMetadataRows({
+      additionalMetadata,
+      translations: translations.common,
+    }),
   ];
 };

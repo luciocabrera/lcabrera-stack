@@ -1,12 +1,13 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 
-export const openChartSettings = (label: string) => {
-  fireEvent.click(
-    screen.getByRole('button', { name: `Settings for ${label}` }),
-  );
+export const openChartSettingsByName = (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name }));
 
   return within(screen.getByTestId('side-panel'));
 };
+
+export const openChartSettings = (label: string) =>
+  openChartSettingsByName(`Settings for ${label}`);
 
 export const acceptChartSettings = (
   drawer: ReturnType<typeof openChartSettings>,

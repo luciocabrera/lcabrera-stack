@@ -31,6 +31,7 @@ export const formInputStyles = stylex.create({
     },
     boxSizing: 'border-box',
     color: colors.textPrimary,
+    fontFamily: typography.fontFamily,
     fontSize: typography.fontSizeSm,
     height: '2.25rem',
     width: '100%',

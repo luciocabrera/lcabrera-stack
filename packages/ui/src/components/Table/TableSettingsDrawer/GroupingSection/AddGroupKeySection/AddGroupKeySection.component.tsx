@@ -12,6 +12,7 @@ import {
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
 import { VirtualSelect } from '#ui/components/VirtualSelect';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { AddGroupKeySectionProps } from './AddGroupKeySection.types';
 
@@ -24,6 +25,7 @@ export const AddGroupKeySection = ({
   isBusy = false,
   onDropdownOpenChange,
 }: AddGroupKeySectionProps) => {
+  const translations = useTranslations();
   const columns = useGetColumns();
   const capabilities = useGetTableGroupingCapabilities();
   const groupingKeys = useGetGroupingKeys();
@@ -65,10 +67,10 @@ export const AddGroupKeySection = ({
 
   return (
     <div {...stylex.props(styles.container)}>
-      <SidePanelSectionHeader title='Add Group Key' />
+      <SidePanelSectionHeader title={translations.grouping.addKey} />
       {isAtDepthCap ? (
         <InfoBox>
-          {`Grouping is limited to ${MAX_TABLE_GROUP_KEYS} keys. Remove one to add another.`}
+          {translations.grouping.keyLimit(MAX_TABLE_GROUP_KEYS)}
         </InfoBox>
       ) : (
         <>
@@ -80,7 +82,7 @@ export const AddGroupKeySection = ({
             }}
             onOpenChange={handleOpenChange}
             options={availableColumnOptions}
-            placeholder='Select a column...'
+            placeholder={translations.tableSettings.columnPlaceholder}
             selected={selectedColumn ? [selectedColumn] : []}
           />
           {!isDropdownOpen && (
@@ -90,7 +92,7 @@ export const AddGroupKeySection = ({
               onClick={handleAddGroupKey}
               variant='primary'
             >
-              Add
+              {translations.common.add}
             </Button>
           )}
         </>

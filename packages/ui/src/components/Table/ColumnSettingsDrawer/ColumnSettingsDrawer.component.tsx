@@ -13,6 +13,7 @@ import {
   useGetTableIsLoadingMore,
 } from '#ui/components/Table/contexts/TableData/data/selectors';
 import { useTableWrapperRef } from '#ui/components/Table/contexts/TableWrapper';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { ColumnSettingsDrawerBody } from './ColumnSettingsDrawerBody/ColumnSettingsDrawerBody.component';
 import { ColumnSettingsDrawerFooter } from './ColumnSettingsDrawerFooter/ColumnSettingsDrawerFooter.component';
@@ -20,6 +21,7 @@ import { ColumnSettingsDrawerHeader } from './ColumnSettingsDrawerHeader/ColumnS
 import { useCancelColumnSettings } from './hooks/useCancelColumnSettings.hook';
 
 export const ColumnSettingsDrawer = () => {
+  const translations = useTranslations();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isPinned = useGetTableIsColumnSettingsPinned();
@@ -42,7 +44,7 @@ export const ColumnSettingsDrawer = () => {
       onWidthReset={resetPanelWidth}
       portalContainer={wrapperRef}
       position='right'
-      resizeLabel='Resize column settings panel'
+      resizeLabel={translations.columnSettings.resize}
       size='md'
       {...(panelWidth !== undefined && { width: panelWidth })}
     >

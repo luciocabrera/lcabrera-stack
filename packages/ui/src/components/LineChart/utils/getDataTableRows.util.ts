@@ -6,15 +6,15 @@ import type {
   LineSeries,
 } from '#ui/components/LineChart/LineChart.types';
 
-import { LINE_CHART } from '#ui/components/LineChart/LineChart.constants';
-
 type GetDataTableRowsArgs = {
   readonly formatters: LineChartFormatters;
+  readonly missingValue: string;
   readonly series: readonly LineSeries[];
 };
 
 export const getDataTableRows = ({
   formatters,
+  missingValue,
   series,
 }: GetDataTableRowsArgs) =>
   series.flatMap(({ id, label, points }) =>
@@ -22,11 +22,7 @@ export const getDataTableRows = ({
       key: `${id}-${String(index)}`,
       series: label,
       to: point.to,
-      x: isFiniteChartValue(point.x)
-        ? formatters.x(point.x)
-        : LINE_CHART.missingValue,
-      y: isFiniteNumber(point.y)
-        ? formatters.y(point.y)
-        : LINE_CHART.missingValue,
+      x: isFiniteChartValue(point.x) ? formatters.x(point.x) : missingValue,
+      y: isFiniteNumber(point.y) ? formatters.y(point.y) : missingValue,
     })),
   );

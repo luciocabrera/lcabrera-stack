@@ -1,6 +1,8 @@
 import type { TabItem } from '#ui/components/Tabs';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import { Tabs } from '#ui/components/Tabs';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { GroupingSettingsTab } from '../GroupingSettingsTab';
 import { NavigationSettingsTab } from '../NavigationSettingsTab';
@@ -8,34 +10,38 @@ import { PinningSettingsTab } from '../PinningSettingsTab';
 import { TableDisplaySettingsTab } from '../TableDisplaySettingsTab';
 import { TablePanelSettingsTab } from '../TablePanelSettingsTab';
 
-const TABS: readonly TabItem[] = [
+const toTabs = (
+  settingsPage: Translations['settingsPage'],
+): readonly TabItem[] => [
   {
     children: <NavigationSettingsTab />,
-    header: 'Navigation',
+    header: settingsPage.navigationTab,
     key: 'navigation',
   },
   {
     children: <PinningSettingsTab />,
-    header: 'Pinning',
+    header: settingsPage.pinningTab,
     key: 'pinning',
   },
   {
     children: <GroupingSettingsTab />,
-    header: 'Grouping',
+    header: settingsPage.groupingTab,
     key: 'grouping',
   },
   {
     children: <TableDisplaySettingsTab />,
-    header: 'Table Display',
+    header: settingsPage.tableDisplayTab,
     key: 'table-display',
   },
   {
     children: <TablePanelSettingsTab />,
-    header: 'Table Panel',
+    header: settingsPage.tablePanelTab,
     key: 'table-panel',
   },
 ];
 
-export const SettingsTabs = () => (
-  <Tabs defaultSelectedTab='pinning' tabs={TABS} />
-);
+export const SettingsTabs = () => {
+  const { settingsPage } = useTranslations();
+
+  return <Tabs defaultSelectedTab='pinning' tabs={toTabs(settingsPage)} />;
+};

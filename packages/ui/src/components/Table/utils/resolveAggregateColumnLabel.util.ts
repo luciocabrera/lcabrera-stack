@@ -1,17 +1,18 @@
 import type { TableColumn } from '#ui/components/Table/Table.types';
-
-import { TABLE_AGGREGATE_LABELS } from '#ui/components/Table/Table.constants';
+import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import { parseTableAggregateToken } from './tableAggregateToken.util';
 
 type ResolveAggregateColumnLabelArgs<TData> = {
   readonly columnKey: string;
   readonly columns: readonly TableColumn<TData>[];
+  readonly translations: Pick<Translations, 'aggregates' | 'grouping'>;
 };
 
 export const resolveAggregateColumnLabel = <TData>({
   columnKey,
   columns,
+  translations,
 }: ResolveAggregateColumnLabelArgs<TData>) => {
   if (columns.some((column) => String(column.key) === columnKey)) return;
 
@@ -23,5 +24,8 @@ export const resolveAggregateColumnLabel = <TData>({
     (column) => String(column.key) === aggregate.columnKey,
   );
 
-  return `${TABLE_AGGREGATE_LABELS[aggregate.fn]} of ${source?.label ?? aggregate.columnKey}`;
+  return translations.grouping.aggregateOf({
+    aggregate: translations.aggregates[aggregate.fn],
+    column: source?.label ?? aggregate.columnKey,
+  });
 };

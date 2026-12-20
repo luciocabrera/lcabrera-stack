@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import { FloatingParticles } from './FloatingParticles';
 import { MagnifyingGlass } from './MagnifyingGlass';
 import { styles } from './NoDataDescriptive.stylex';
@@ -8,6 +10,7 @@ import { PulseHalo } from './PulseHalo';
 import { TableSheet } from './TableSheet';
 
 export const NoDataDescriptive = () => {
+  const translations = useTranslations();
   const titleId = useId();
   const descId = useId();
 
@@ -21,11 +24,8 @@ export const NoDataDescriptive = () => {
       width='100%'
       xmlns='http://www.w3.org/2000/svg'
     >
-      <title id={titleId}>No data found</title>
-      <desc id={descId}>
-        An empty table sheet with a magnifying glass, indicating that no records
-        matched.
-      </desc>
+      <title id={titleId}>{translations.table.emptyImageTitle}</title>
+      <desc id={descId}>{translations.table.emptyImageDescription}</desc>
 
       <PulseHalo />
       <TableSheet />

@@ -1,12 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { useGetTableLocale } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import {
-  TABLE_SHARE_OF_TOTAL_LABEL,
-  TABLE_SHARE_UNAVAILABLE_GLYPH,
-  TABLE_SHARE_UNAVAILABLE_LABEL,
-} from '#ui/components/Table/Table.constants';
+import { TABLE_SHARE_UNAVAILABLE_GLYPH } from '#ui/components/Table/Table.constants';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableGroupShareValueProps } from './TableGroupShareValue.types';
 
@@ -20,6 +17,7 @@ export const TableGroupShareValue = ({
   fn,
   value,
 }: TableGroupShareValueProps) => {
+  const translations = useTranslations();
   const denominator = useGetTableShareDenominator({ columnKey, fn });
   const locale = useGetTableLocale();
 
@@ -33,7 +31,7 @@ export const TableGroupShareValue = ({
       >
         <span aria-hidden='true'>{TABLE_SHARE_UNAVAILABLE_GLYPH}</span>
         <span {...stylex.props(accessibility.visuallyHidden)}>
-          {TABLE_SHARE_UNAVAILABLE_LABEL}
+          {translations.grouping.shareUnavailable}
         </span>
       </span>
     );
@@ -50,7 +48,7 @@ export const TableGroupShareValue = ({
       <span {...stylex.props(tableGroupShareStyles.value)}>
         <span aria-hidden='true'>{formatted}</span>
         <span {...stylex.props(accessibility.visuallyHidden)}>
-          {`${formatted} ${TABLE_SHARE_OF_TOTAL_LABEL}`}
+          {translations.grouping.shareOfTotal(formatted)}
         </span>
       </span>
       <span

@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { createPortal } from 'react-dom';
 
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
 import type { PinnedSidePanelProps } from './PinnedSidePanel.types';
 
 import { sidePanelStyles } from '../SidePanel.stylex';
@@ -15,6 +17,7 @@ export const PinnedSidePanel = ({
   width,
   ...props
 }: PinnedSidePanelProps) => {
+  const translations = useTranslations();
   const panelStyles = resolveSidePanelSurfaceStyles({
     isOpen: true,
     isPinned: true,
@@ -26,7 +29,7 @@ export const PinnedSidePanel = ({
 
   const aside = (
     <aside
-      aria-label='Settings panel'
+      aria-label={translations.sidePanel.label}
       data-testid='side-panel'
       {...props}
       {...panelStyles}
