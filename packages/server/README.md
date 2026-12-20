@@ -524,15 +524,14 @@ export const handleLogin = async (request: Request) => {
 - **Counts live in the memory of one process.** They are gone after a restart, and
   with several processes each one allows the full limit. Pass a `store` to keep
   them elsewhere.
-- **The memory store holds at most 100,000 keys** per limiter; set `maxKeys`, up to
-  1,000,000, to change that. Its size also grows with `limit`, because the time of
-  every counted attempt is kept. A full store where each key has used up its limit
-  takes about 30 MB at a `limit` of 1, 155 MB at 20 and 670 MB at 100. Lower
-  `maxKeys` when you raise `limit`. At the maximum number of keys, a new key
-  replaces the key whose last counted attempt is the longest ago, whether or not
-  that attempt was given back. Every key whose attempts have all expired comes
-  before any key with a newer attempt, so expired keys go first. Someone who can
-  use that many different keys can therefore erase their own count.
+- **The memory store holds at most 100,000 keys** per limiter; set `maxKeys`, up
+  to 1,000,000, to change that. Its size also grows with `limit`, because the time
+  of every counted attempt is kept, so lower `maxKeys` when you raise `limit`. At
+  the maximum number of keys, a new key replaces the key whose last counted
+  attempt is the longest ago, whether or not that attempt was given back. Every
+  key whose attempts have all expired comes before any key with a newer attempt,
+  so expired keys go first. Someone who can use that many different keys can
+  therefore erase their own count.
 - **Limit by address before you limit by email**, so one visitor cannot fill the
   store with invented email addresses.
 - **A limit by email lets anyone lock that person out**, by failing on purpose with
