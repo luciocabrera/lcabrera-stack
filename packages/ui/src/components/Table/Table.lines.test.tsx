@@ -243,6 +243,11 @@ describe('Table row lines', () => {
         hasStylexStyle({ element, style: referenceStyles.setsHeaderRowLine }),
       ),
     ).toBe(true);
+    expect(
+      elementsOf('thead tr').some((element) =>
+        hasStylexStyle({ element, style: referenceStyles.setsBodyRowLine }),
+      ),
+    ).toBe(false);
   });
 
   it('stay on the row in the virtual layout, so no cell draws a second one', () => {

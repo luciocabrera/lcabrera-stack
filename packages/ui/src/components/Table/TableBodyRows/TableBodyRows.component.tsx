@@ -41,7 +41,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const pinnedOffsets = useGetPinnedColumnOffsets();
   const appliedGroupingKeys = useGetTableGroupingKeys();
   const { renderers, tone } = useTableCellRendering();
-  const isTableStriped = useGetTableIsStriped();
+  const isStriped = useGetTableIsStriped();
   const { layout } = use(TablePresentationContext);
   const cellCalls = resolveTableCellCalls({
     columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols],
@@ -98,7 +98,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
             aria-rowindex={ariaRowIndex}
             customStylex={resolveGroupRowStyle(groupSummary)}
             data-testid={isGroupRow ? 'table-group-header-row' : undefined}
-            isStriped={isTableStriped && !isGroupRow}
+            isStriped={isStriped}
             key={rowKey}
           >
             {renderTableBodyPinnedGroup({
