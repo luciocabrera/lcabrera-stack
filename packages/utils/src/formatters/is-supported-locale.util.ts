@@ -3,7 +3,7 @@ import { memoizeByKey } from './memoize-by-key.util';
 const readIsSupported = memoizeByKey({
   create: (locale: string) => {
     try {
-      return Intl.NumberFormat.supportedLocalesOf(locale).length > 0;
+      return Intl.NumberFormat.supportedLocalesOf(locale)[0] !== undefined;
     } catch {
       return false;
     }

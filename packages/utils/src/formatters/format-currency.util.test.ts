@@ -67,8 +67,13 @@ describe('formatCurrency', () => {
     { currency: 'TRY', expected: '₺ -1.234,50', locale: 'tr' },
     { currency: 'USD', expected: 'USD\u{A0}-1,234.50', locale: 'es-MX' },
     { currency: 'BDT', expected: '-১,২৩৪.৫০৳', locale: 'bn' },
+    {
+      currency: 'PKR',
+      expected: '\u{200E}-Rs\u{A0}1,235',
+      locale: 'ur',
+    },
   ])(
-    'keeps the minus of $currency in $locale beside the number',
+    'keeps the minus of $currency where $locale writes it',
     ({ expected, ...options }) => {
       expect(formatCurrency({ ...options, value: -1234.5 })).toBe(expected);
     },

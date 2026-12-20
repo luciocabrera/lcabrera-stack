@@ -12,5 +12,5 @@ export const toAxisHeaderLabel = ({ locale, value }: ToAxisHeaderLabelArgs) => {
     return String(value);
   }
 
-  return value instanceof Date ? formatDate({ locale, value }) : '';
+  return formatDate({ locale, value });
 };

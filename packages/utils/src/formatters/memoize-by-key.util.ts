@@ -19,7 +19,7 @@ export const memoizeByKey = <TArgs, TValue>({
 
     const value = create(args);
 
-    if (cache.size >= MAX_ENTRIES) cache.clear();
+    if (cache.size === MAX_ENTRIES) cache.clear();
 
     cache.set(key, { value });
 

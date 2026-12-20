@@ -6,8 +6,8 @@ import { getNumberFormatter } from './get-number-formatter.util';
 import { resolveLocale } from './resolve-locale.util';
 
 const MINUS_BEFORE_SYMBOL = /^-([^\p{Nd}]+)(?=\d)/u;
-const ANY_PREFIX = /^([^\d-]+)([-\d])/;
-const TIGHT_SYMBOL = /^([^\p{Nd}-]*[^\p{Nd}\p{Cf}\p{Sm}\s-])([-\d])/u;
+const ANY_PREFIX = /[^\d-](?=[-\d])/;
+const TIGHT_SYMBOL = /^[^\p{Nd}-]*[^\p{Nd}\p{Cf}\p{Sm}\s-](?=[-\d])/u;
 
 type FormatCurrencyArgs = CurrencyFormatOptions & {
   readonly value: number;
@@ -29,7 +29,7 @@ export const formatCurrency = ({
     })
       .format(value)
       .replace(MINUS_BEFORE_SYMBOL, '$1-')
-      .replace(gap, '$1 $2');
+      .replace(gap, '$& ');
   } catch {
     return `${currency} ${String(value)}`;
   }
