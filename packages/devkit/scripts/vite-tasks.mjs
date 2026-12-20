@@ -23,14 +23,9 @@ const packagePathFor = ({ root, workspaceRoot }) => {
  */
 export const viteTaskNames = ({ graph, root }) => {
   const workspaceRoot = graph?.workspaceRoot;
-  const tasks = graph?.tasks;
-  if (typeof workspaceRoot !== 'string' || typeof tasks !== 'object') {
-    return [];
-  }
+  if (typeof workspaceRoot !== 'string') return [];
   const packagePath = packagePathFor({ root, workspaceRoot });
-  return Object.values(tasks ?? {})
-    .filter(
-      (task) => task?.package === packagePath && typeof task.name === 'string',
-    )
+  return Object.values(graph.tasks ?? {})
+    .filter((task) => task.package === packagePath)
     .map((task) => task.name);
 };

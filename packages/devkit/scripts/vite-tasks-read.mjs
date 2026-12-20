@@ -29,25 +29,20 @@ const ancestorsOf = (directory) => {
     : [directory, ...ancestorsOf(parent)];
 };
 
-const installedManifest = (root) =>
+const installedManifests = (root) =>
   ancestorsOf(resolve(root))
     .map((directory) =>
       join(directory, 'node_modules', VITE_PLUS, 'package.json'),
     )
-    .find((path) => existsSync(path));
+    .filter((path) => existsSync(path))
+    .slice(0, 1);
 
-const installedBin = (root) => {
-  const manifestPath = installedManifest(root);
-  if (manifestPath === undefined) return;
+const binsOf = (manifestPath) => {
   try {
-    const bin = JSON.parse(readFileSync(manifestPath, 'utf8')).bin?.[
-      VITE_PLUS_BIN
-    ];
-    return typeof bin === 'string'
-      ? join(dirname(manifestPath), bin)
-      : undefined;
+    const { bin } = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    return [join(dirname(manifestPath), bin[VITE_PLUS_BIN])];
   } catch {
-    return;
+    return [];
   }
 };
 
@@ -66,17 +61,21 @@ const printedGraph = ({ bin, root }) => {
   }
 };
 
-/**
- * @param {{ dependencies: readonly string[], root: string }} args
- * @returns {string[]} the tasks Vite+ can run in the package at `root`
- */
-export const readViteTasks = ({ dependencies, root }) => {
-  if (!dependencies.includes(VITE_PLUS)) return [];
-  const bin = installedBin(root);
-  if (bin === undefined) return [];
+const tasksFrom = ({ bin, root }) => {
   const canonicalRoot = realpathSync(root);
   return viteTaskNames({
     graph: printedGraph({ bin, root: canonicalRoot }),
     root: canonicalRoot,
   });
 };
+
+/**
+ * @param {{ dependencies: readonly string[], root: string }} args
+ * @returns {string[]} the tasks Vite+ can run in the package at `root`
+ */
+export const readViteTasks = ({ dependencies, root }) =>
+  dependencies.includes(VITE_PLUS)
+    ? installedManifests(root)
+        .flatMap((manifestPath) => binsOf(manifestPath))
+        .flatMap((bin) => tasksFrom({ bin, root }))
+    : [];

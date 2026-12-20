@@ -20,21 +20,29 @@ const INSTALLED_VITE_PLUS = dirname(
 
 const DECLARED = ['vite-plus'];
 
+const DECLARING = { devDependencies: { 'vite-plus': '1' } };
+
+const writeJson = (path, value) =>
+  writeFileSync(path, `${JSON.stringify(value)}\n`);
+
+const installVitePlus = (directory) => {
+  mkdirSync(join(directory, 'node_modules'));
+  symlinkSync(
+    INSTALLED_VITE_PLUS,
+    join(directory, 'node_modules', 'vite-plus'),
+    'junction',
+  );
+};
+
 const appWithConfig = ({ config, installed = true }) => {
   const root = scratch.make();
-  writeFileSync(
-    join(root, 'package.json'),
-    `${JSON.stringify({ devDependencies: { 'vite-plus': '1' }, name: 'app', scripts: { build: 'true' } })}\n`,
-  );
+  writeJson(join(root, 'package.json'), {
+    ...DECLARING,
+    name: 'app',
+    scripts: { build: 'true' },
+  });
   writeFileSync(join(root, 'vite.config.ts'), config);
-  if (installed) {
-    mkdirSync(join(root, 'node_modules'));
-    symlinkSync(
-      INSTALLED_VITE_PLUS,
-      join(root, 'node_modules', 'vite-plus'),
-      'junction',
-    );
-  }
+  if (installed) installVitePlus(root);
   return root;
 };
 
@@ -65,6 +73,21 @@ const TEST_TASK_CONFIG = [
   '',
 ].join('\n');
 
+const packageInWorkspace = () => {
+  const workspace = scratch.make();
+  const root = join(workspace, 'packages', 'a');
+  mkdirSync(root, { recursive: true });
+  writeJson(join(workspace, 'package.json'), { ...DECLARING, name: 'mono' });
+  writeFileSync(
+    join(workspace, 'pnpm-workspace.yaml'),
+    'packages:\n  - packages/*\n',
+  );
+  writeJson(join(root, 'package.json'), { ...DECLARING, name: 'a' });
+  writeFileSync(join(root, 'vite.config.ts'), TEST_TASK_CONFIG);
+  installVitePlus(workspace);
+  return root;
+};
+
 describe('readViteTasks', () => {
   test('names a task the config defines beside the scripts', () => {
     const root = appWithConfig({ config: TEST_TASK_CONFIG });
@@ -72,6 +95,12 @@ describe('readViteTasks', () => {
     expect(readViteTasks({ dependencies: DECLARED, root })).toEqual(
       expect.arrayContaining(['build', 'test']),
     );
+  });
+
+  test('names the tasks of a package whose workspace root installed Vite+', () => {
+    expect(
+      readViteTasks({ dependencies: DECLARED, root: packageInWorkspace() }),
+    ).toEqual(['test']);
   });
 
   test('names none where the manifest does not declare Vite+', () => {
