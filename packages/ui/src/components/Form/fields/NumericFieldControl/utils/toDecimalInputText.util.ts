@@ -10,8 +10,7 @@ export const toDecimalInputText = ({
   locale,
   value,
 }: ToDecimalInputTextArgs) => {
-  const text = toValueText(value);
   const [decimal = '.'] = getDecimalMarks({ locale });
 
-  return /^-?\d+\.\d+$/u.test(text) ? text.split('.').join(decimal) : text;
+  return toValueText(value).split('.').join(decimal);
 };

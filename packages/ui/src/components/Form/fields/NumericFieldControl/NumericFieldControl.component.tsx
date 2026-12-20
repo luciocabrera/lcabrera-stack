@@ -23,11 +23,13 @@ export const NumericFieldControl = <TValues extends Record<string, unknown>>({
     useFormField<TValues>(field);
   const locale = useLocale();
   const isHydrated = useIsHydrated();
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState<string>();
 
-  const text = Object.is(parseDecimalInput({ locale, text: draft }), value)
-    ? draft
-    : toDecimalInputText({ locale, value });
+  const text =
+    draft !== undefined &&
+    Object.is(parseDecimalInput({ locale, text: draft }), value)
+      ? draft
+      : toDecimalInputText({ locale, value });
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextText = event.target.value;

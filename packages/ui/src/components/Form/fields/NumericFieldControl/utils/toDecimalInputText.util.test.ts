@@ -20,8 +20,12 @@ describe('toDecimalInputText', () => {
     expect(toDecimalInputText({ locale: 'es', value })).toBe('');
   });
 
-  it('keeps a text that is not a plain decimal as it is', () => {
+  it('keeps a text without a point as it is', () => {
     expect(toDecimalInputText({ locale: 'es', value: 'abc' })).toBe('abc');
+  });
+
+  it('writes the point of an exponent form with the mark of the locale', () => {
+    expect(toDecimalInputText({ locale: 'es', value: 1.5e-7 })).toBe('1,5e-7');
   });
 
   it('keeps an exponent as it is', () => {
