@@ -626,11 +626,12 @@ One `Table` component has two layouts, picked by `layout`
 ([ADR-146](../../../docs/decisions/ADR-146-build-application-ui-from-the-component-library.md) (b)).
 Pick by what the reader does with the table, not by how many rows it has today.
 
-| Use                                                                                        | Layout                    |
-| ------------------------------------------------------------------------------------------ | ------------------------- |
-| A handful of rows in a card or a page section: a summary, a comparison, a list with links  | `'static'`                |
-| Rows that grow without bound, load more on scroll, or that a reader sorts, filters or pins | `'virtual'` (the default) |
-| A table that fills a region of the page and scrolls inside it                              | `'virtual'`               |
+| Use                                                                                        | Layout                             |
+| ------------------------------------------------------------------------------------------ | ---------------------------------- |
+| A handful of rows in a card or a page section: a summary, a comparison, a list with links  | `'static'`                         |
+| Rows that grow without bound, load more on scroll, or that a reader sorts, filters or pins | `'virtual'` (the default)          |
+| A table that fills a region of the page and scrolls inside it                              | `'virtual'`                        |
+| The same, with rows of different heights, such as a row that opens a form                  | `'static'` with `shouldFillHeight` |
 
 ```tsx
 // ✅ a short summary: every row, as tall as its rows, links on the normal tab order
@@ -649,6 +650,12 @@ mounts no filter, global-settings or notification provider, which is what keeps 
 page of many small tables cheap. A tree of group rows renders flat in the static
 layout, every row shown, because nothing there can fold it. If a reader needs to
 fold groups, use the virtual layout.
+
+`shouldFillHeight` gives a static table the height of its parent, so it scrolls
+under its header like a virtual one. It still renders every row, so keep it to
+the rows a reader looks through, not a data set that grows without bound. Its
+scroll area is a Tab stop, which a table without the option does not have
+([ADR-160](../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
 
 `isStriped` and `hasColumnLines` are on in both layouts. Turn both off for a
 table that should show the lines between its rows only. Do not reach for a colour

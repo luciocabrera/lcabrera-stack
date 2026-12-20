@@ -517,6 +517,7 @@ export const translationsEs: TranslationOverrides = {
     retry: 'Reintentar',
     row: 'Fila',
     rowActions: 'Acciones de la fila',
+    scrollArea: 'Filas de la tabla',
     settings: 'Configuración de la tabla',
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',

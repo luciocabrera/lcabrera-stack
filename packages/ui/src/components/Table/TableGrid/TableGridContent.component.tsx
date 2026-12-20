@@ -37,6 +37,7 @@ export const TableGridContent = <
     isStriped,
     layout,
     onLoadMore,
+    shouldFillHeight,
     titleDensity,
     titleLevel,
   } = own;
@@ -73,7 +74,10 @@ export const TableGridContent = <
           >
             <TablePresentationContext value={presentation}>
               {isStatic ? (
-                <TableStaticContent<TData, TResponse> {...contentProps} />
+                <TableStaticContent<TData, TResponse>
+                  {...contentProps}
+                  shouldFillHeight={shouldFillHeight}
+                />
               ) : (
                 <TableContent
                   {...contentProps}

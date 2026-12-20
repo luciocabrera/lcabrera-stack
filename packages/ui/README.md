@@ -261,6 +261,46 @@ table and shows in its title bar when the toolbar is on, and `footer` renders as
 one `<tfoot>` row across every column, in either layout. A static row is at least the density's row height and grows to fit
 its content.
 
+### A static table in a box of fixed height
+
+Set `shouldFillHeight` and a static table takes the height of its parent. The
+rows scroll inside the table and the header stays in view. Use it when the rows
+differ in height, such as a row that opens a form, which the virtual layout does
+not fit.
+
+```tsx
+const styles = stylex.create({
+  box: { display: 'flex', flexDirection: 'column', height: '24rem' },
+});
+
+<div {...stylex.props(styles.box)}>
+  <Table
+    columns={columns}
+    layout='static'
+    response={entries}
+    shouldFillHeight
+    title='Entries'
+  />
+</div>;
+```
+
+The parent decides the height. In a flex column the table takes the space its
+siblings leave, and with a `max-height` there a short table stays as tall as its
+rows. In any other parent the table is the parent's full height. A parent with
+no height of its own gives a table as tall as its rows, as without the option.
+
+- The title bar stays above the rows. The footer is the last row and scrolls
+  with them.
+- The scroll area is one Tab stop, named as the table is: by `aria-labelledby`,
+  then `aria-label`, then `title`. A table with none of them takes the
+  `table.scrollArea` text. The arrow keys, Page Up, Page Down, Home and End
+  scroll it, and a control that takes the focus is scrolled clear of the header.
+- A row that grows while it is open pushes the rows below it down. The header
+  stays where it is.
+- Pinned columns stay put when the rows scroll sideways.
+- The option does nothing in the virtual layout, which always scrolls inside
+  itself.
+
 ### Stripes and lines
 
 A table gives every second row another background and draws a line between its

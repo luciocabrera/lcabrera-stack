@@ -12,4 +12,10 @@ export const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
   },
+  tableRegion: {
+    display: 'flex',
+    flexDirection: 'column',
+    flexShrink: 0,
+    maxHeight: '16rem',
+  },
 });
