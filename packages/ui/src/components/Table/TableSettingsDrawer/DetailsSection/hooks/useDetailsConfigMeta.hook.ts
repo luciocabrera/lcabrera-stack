@@ -1,6 +1,7 @@
 import {
   useGetTableDensity,
   useGetTableEnablePrefetch,
+  useGetTableHasColumnLines,
   useGetTableInitialPageSize,
   useGetTableIsBordered,
   useGetTableIsStriped,
@@ -15,6 +16,7 @@ export const useDetailsConfigMeta = () => {
   return {
     density: useGetTableDensity(),
     enablePrefetch: useGetTableEnablePrefetch(),
+    hasColumnLines: useGetTableHasColumnLines(),
     initialPageSize: useGetTableInitialPageSize(),
     isBordered: useGetTableIsBordered(),
     isStriped: useGetTableIsStriped(),

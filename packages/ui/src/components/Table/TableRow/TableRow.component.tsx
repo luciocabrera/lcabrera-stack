@@ -33,6 +33,10 @@ export const TableRow = ({
         isStriped && tableRowStyles.striped,
         isHeader && tableRowStyles.header,
         isStatic && tableRowStyles.staticLayout(rowHeight),
+        isStatic &&
+          (isHeader
+            ? tableRowStyles.staticHeaderLines
+            : tableRowStyles.staticBodyLines),
         customStylex,
       )}
     >

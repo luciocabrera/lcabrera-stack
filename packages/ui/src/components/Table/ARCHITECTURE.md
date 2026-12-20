@@ -86,6 +86,13 @@ it there, so neither prop is drilled and neither is written to a store.
   the row is an inner flex box, and the static label is kept out of the
   column's width: its cells size the column, down to the virtual layout's
   minimum width.
+- The lines a row draws sit on its cells in the static layout: a border on an
+  element with `display: table-row` is not painted while the table keeps
+  `border-collapse: separate`, which sticky cells need. `TableRow` sets
+  `tableLineVars.rowLineWidth` and the static body, header and band cells read
+  it. The last body row sets it to zero, because the footer or the frame closes
+  the table there. The rule above a grand total takes the same route through
+  `rowRuleWidth`. The virtual layout keeps both borders on the row.
 - A header cell stays `position: sticky` in the static layout, so a pinned
   column's header pins with its body cells. A header band spans its columns
   with `colSpan` and is sized by the table, not by summed widths.
@@ -115,6 +122,18 @@ decides it. `tabIndex` and `aria-rowcount` do not pass through in the virtual
 layout, because the grid owns its roving tab stop and row count; they do in the
 static layout. `className` and `style` are replaced by the table's own styles;
 `customStylex` is the way to style it.
+
+`isStriped` and `hasColumnLines` are on by default in both layouts, so they are
+props of their own and not members of `features`, whose default depends on the
+layout. They travel in `TablePresentationContext` and neither is written to a
+store. `useGetTableIsStriped` and `useGetTableHasColumnLines` return the
+`metaStore`'s value when it holds one, then the prop, the order density follows.
+`TableBodyRows` gives the stripes to each `TableRow`. The column lines subscribe
+no cell: `TableBase` sets the line widths on `<table>` as values of
+`tableLineVars` (`TableBase/tableLines.stylex.ts`), and every body and header
+cell reads its border width from them, the pinned edge included. The cells are
+`border-box`, so leaving the lines out changes no column width and no row height
+in the virtual layout.
 
 ## Component Hierarchy
 

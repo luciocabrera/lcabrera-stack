@@ -526,6 +526,7 @@ export const translationsEs: TranslationOverrides = {
     addFilter: 'Agregar un filtro',
     addSort: 'Agregar una columna de orden',
     bordered: 'Con bordes',
+    columnLines: 'Con líneas entre columnas',
     columnOrder: ({ total, visible }) =>
       `Orden y visibilidad de las columnas ${toCount({ count: visible, limit: total })}`,
     columnOrderBySorting: 'Ordenar según la clasificación',

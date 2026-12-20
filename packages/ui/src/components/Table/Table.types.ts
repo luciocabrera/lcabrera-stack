@@ -210,6 +210,8 @@ export type TableChromeState = {
   /** Unset falls back to the `Table`'s `density` prop, then to the global default, then to `compact`. */
   readonly density?: TableDensity;
   readonly drawersSyncNonce?: number;
+  /** Unset falls back to the `Table`'s `hasColumnLines` prop, then to on. */
+  readonly hasColumnLines?: boolean;
   /** Unset falls back to the `Table`'s `headerDensity` prop, then to the global default, then to the density. */
   readonly headerDensity?: TableDensity;
   readonly initialPageSize: number;
@@ -219,7 +221,8 @@ export type TableChromeState = {
   readonly isColumnSettingsPinned: boolean;
   /** Off by default — the table is square. */
   readonly isRounded: boolean;
-  readonly isStriped: boolean;
+  /** Unset falls back to the `Table`'s `isStriped` prop, then to on. */
+  readonly isStriped?: boolean;
   readonly isTableSettingsOpen: boolean;
   readonly isTableSettingsPinned: boolean;
   readonly loadMorePageSize: number;
@@ -534,11 +537,15 @@ export type TableProps<
     readonly features?: TableFeatures;
     /** One row spanning every column, in `<tfoot>`. */
     readonly footer?: ReactNode;
+    /** The lines between columns when the meta state holds no choice; on by default in both layouts. */
+    readonly hasColumnLines?: boolean;
     /** The header row's level when the meta state holds none; outranks the global default, then defaults to the density. */
     readonly headerDensity?: TableDensity;
     /** Defaults to on in the virtual layout and off in the static one. */
     readonly isFlexWrapperEnabled?: boolean;
     readonly isLoading?: boolean;
+    /** The alternating row background when the meta state holds no choice; on by default in both layouts. */
+    readonly isStriped?: boolean;
     /** `'static'` renders every row at its content's height, as `role="table"`; defaults to `'virtual'`. */
     readonly layout?: TableLayoutMode;
     /** Read only when the Table mounts its own providers. */

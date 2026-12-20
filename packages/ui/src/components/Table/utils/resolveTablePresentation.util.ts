@@ -4,12 +4,16 @@ import type { TableFeatures, TableLayoutMode } from '../Table.types';
 
 type ResolveTablePresentationArgs = {
   readonly features?: TableFeatures;
+  readonly hasColumnLines?: boolean;
+  readonly isStriped?: boolean;
   readonly layout?: TableLayoutMode;
   readonly titleLevel?: TitleLevel;
 };
 
 export const resolveTablePresentation = ({
   features = {},
+  hasColumnLines = true,
+  isStriped = true,
   layout = 'virtual',
   titleLevel = 2,
 }: ResolveTablePresentationArgs) => {
@@ -22,6 +26,8 @@ export const resolveTablePresentation = ({
       settings: features.settings ?? isOnByDefault,
       toolbar: features.toolbar ?? isOnByDefault,
     },
+    hasColumnLines,
+    isStriped,
     layout,
     titleLevel,
   };

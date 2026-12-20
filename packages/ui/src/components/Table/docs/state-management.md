@@ -21,7 +21,7 @@ graph LR
     subgraph metaStore["metaStore state"]
         direction TB
         density["density"]
-        bordered["isBordered / isStriped"]
+        bordered["isBordered / isStriped / hasColumnLines"]
         title["title / persistenceKey"]
         uiState["isColumnSettingsOpen<br/>isTableSettingsOpen<br/>selectedColumnKey"]
         drawerState["columnDrawerSettings<br/>tableDrawerSettings"]

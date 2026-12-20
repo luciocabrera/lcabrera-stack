@@ -31,8 +31,10 @@ export const TableGridContent = <
     density,
     features,
     footer,
+    hasColumnLines,
     headerDensity,
     icon,
+    isStriped,
     layout,
     onLoadMore,
     titleDensity,
@@ -41,6 +43,8 @@ export const TableGridContent = <
   const globalDensity = useGlobalTableDensityDefaults();
   const presentation = resolveTablePresentation({
     features,
+    hasColumnLines,
+    isStriped,
     layout,
     titleLevel,
   });

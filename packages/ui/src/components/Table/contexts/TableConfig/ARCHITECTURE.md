@@ -73,6 +73,7 @@ TableConfig/
 │       ├── useGetTableColumnSelectedKey.hook.ts          → Selected column key
 │       ├── useGetTableAdditionalMetadata.hook.ts         → Optional custom metadata map
 │       ├── useGetTableDensity.hook.ts                    → Resolved body density level
+│       ├── useGetTableHasColumnLines.hook.ts             → Column lines toggle
 │       ├── useGetTableHeaderDensity.hook.ts              → Resolved header density level
 │       ├── useGetTableHeaderRowHeight.hook.ts            → Resolved header row height
 │       ├── useGetTableInitialPageSize.hook.ts            → Initial page size value
@@ -489,6 +490,7 @@ a subscription effect in the provider.
 | `useGetTableAdditionalMetadata`      | `Record<string, TableMetadataValue \| null \| undefined> \| undefined` | Optional custom metadata map        |
 | `useGetTableColumnSelectedKey`       | `string \| null`                                                       | Currently selected column key       |
 | `useGetTableDensity`                 | `TableDensity`                                                         | Resolved body density level         |
+| `useGetTableHasColumnLines`          | `boolean`                                                              | Whether column lines are drawn      |
 | `useGetTableHeaderDensity`           | `TableDensity`                                                         | Resolved header density level       |
 | `useGetTableHeaderRowHeight`         | `number`                                                               | Resolved header row height          |
 | `useGetTableDrawersSyncNonce`        | `number`                                                               | Drawer remount nonce for panel sync |

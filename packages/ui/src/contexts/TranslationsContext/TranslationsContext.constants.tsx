@@ -567,6 +567,7 @@ export const DEFAULT_TRANSLATIONS = {
     addFilter: 'Add Filter',
     addSort: 'Add Sort Column',
     bordered: 'Bordered',
+    columnLines: 'Column Lines',
     columnOrder: ({
       total,
       visible,

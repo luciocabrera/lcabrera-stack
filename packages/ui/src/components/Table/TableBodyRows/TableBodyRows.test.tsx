@@ -140,6 +140,10 @@ vi.mock('#ui/components/Table/TableGroupAggregate', () => ({
   },
 }));
 
+vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
+  useGetTableIsStriped: () => true,
+}));
+
 vi.mock('#ui/components/Table/contexts/TableConfig/grouping/selectors', () => ({
   useGetTableGroupingKeys: useGetTableGroupingKeysMock,
 }));

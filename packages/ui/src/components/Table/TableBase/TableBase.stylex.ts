@@ -6,6 +6,7 @@ import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 import { tableDensityVars } from './tableDensity.stylex';
+import { tableLineVars } from './tableLines.stylex';
 
 const baseStyles = stylex.create({
   table: {
@@ -23,6 +24,17 @@ const baseStyles = stylex.create({
 const tableVariants = stylex.create({
   borderless: {
     borderWidth: 0,
+  },
+});
+
+const columnLineStyles = stylex.create({
+  hidden: {
+    [tableLineVars.columnLineWidth]: '0px',
+    [tableLineVars.pinnedEdgeWidth]: '0px',
+  },
+  shown: {
+    [tableLineVars.columnLineWidth]: '1px',
+    [tableLineVars.pinnedEdgeWidth]: '2px',
   },
 });
 
@@ -64,5 +76,6 @@ const resolveDensityVariables = ({
 export const tableStyles = {
   base: baseStyles.table,
   density: resolveDensityVariables,
+  lines: columnLineStyles,
   variants: tableVariants,
 };

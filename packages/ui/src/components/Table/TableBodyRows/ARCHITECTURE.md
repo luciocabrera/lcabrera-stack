@@ -287,7 +287,8 @@ that question first would paint the end of the table as one more level total.
 The empty `path` is what separates them.
 
 A detail row gets no ground and keeps `TableRow`'s striping — the one row kind
-whose alternation carries no false meaning.
+whose alternation carries no false meaning. A table with `isStriped` off stripes
+none of them.
 
 **Colour and weight only.** `TableRow` pins `height`/`minHeight`/`maxHeight` to
 the store's `rowHeight` and `TableBody` derives `<tbody>`'s height from that same

@@ -13,6 +13,7 @@ import type { TableBaseProps } from './TableBase.types';
 
 import {
   useGetTableDensity,
+  useGetTableHasColumnLines,
   useGetTableHeaderDensity,
   useGetTableIsBordered,
   useGetTableIsStriped,
@@ -35,6 +36,7 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
 }: TableBaseProps<TData, TResponse>) => {
   const body = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const header = TABLE_DENSITY_SCALE[useGetTableHeaderDensity()];
+  const hasColumnLines = useGetTableHasColumnLines();
   const isBordered = useGetTableIsBordered();
   const isStriped = useGetTableIsStriped();
   const title = useGetTableTitlePlural();
@@ -66,6 +68,7 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
       {...stylex.props(
         tableStyles.base,
         tableStyles.density({ body, header }),
+        hasColumnLines ? tableStyles.lines.shown : tableStyles.lines.hidden,
         !isBordered && tableStyles.variants.borderless,
         customStylex,
       )}

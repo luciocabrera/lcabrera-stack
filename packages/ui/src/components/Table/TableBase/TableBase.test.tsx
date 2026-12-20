@@ -19,6 +19,7 @@ import { tableDensityVars } from './tableDensity.stylex';
 
 const {
   useGetTableDensityMock,
+  useGetTableHasColumnLinesMock,
   useGetTableHeaderDensityMock,
   useGetTableIsBorderedMock,
   useGetTableIsLoadingMock,
@@ -29,6 +30,7 @@ const {
   useTableGroupTreeMock,
 } = vi.hoisted(() => ({
   useGetTableDensityMock: vi.fn(),
+  useGetTableHasColumnLinesMock: vi.fn(),
   useGetTableHeaderDensityMock: vi.fn(),
   useGetTableIsBorderedMock: vi.fn(),
   useGetTableIsLoadingMock: vi.fn(),
@@ -41,6 +43,7 @@ const {
 
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableDensity: useGetTableDensityMock,
+  useGetTableHasColumnLines: useGetTableHasColumnLinesMock,
   useGetTableHeaderDensity: useGetTableHeaderDensityMock,
   useGetTableIsBordered: useGetTableIsBorderedMock,
   useGetTableIsStriped: useGetTableIsStripedMock,
@@ -106,6 +109,7 @@ describe('TableBase', () => {
   beforeEach(() => {
     useGetTableDensityMock.mockReturnValue('comfortable');
     useGetTableHeaderDensityMock.mockReturnValue('comfortable');
+    useGetTableHasColumnLinesMock.mockReturnValue(true);
     useGetTableIsBorderedMock.mockReturnValue(true);
     useGetTableIsStripedMock.mockReturnValue(false);
     useGetTableIsLoadingMock.mockReturnValue(false);
