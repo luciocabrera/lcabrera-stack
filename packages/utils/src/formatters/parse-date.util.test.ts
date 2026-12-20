@@ -25,6 +25,10 @@ describe('parseDate', () => {
     expect(parseDate('not-a-date')).toBeUndefined();
   });
 
+  it('returns undefined for an invalid Date object', () => {
+    expect(parseDate(new Date('not-a-date'))).toBeUndefined();
+  });
+
   it('returns undefined for null', () => {
     expect(parseDate(undefined)).toBeUndefined();
   });
