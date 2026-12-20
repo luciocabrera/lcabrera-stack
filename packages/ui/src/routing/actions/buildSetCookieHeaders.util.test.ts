@@ -36,11 +36,10 @@ describe('buildSetCookieHeaders', () => {
     );
   });
 
-  it('skips entries missing a key or a value', () => {
+  it('skips entries missing a key', () => {
     const headers = buildSetCookieHeaders({
       entries: [
         { key: '', value: 'orphan-value' },
-        { key: 'orphan-key', value: '' },
         { key: 'kept', value: 'yes' },
       ],
       expiresAt,
@@ -49,7 +48,17 @@ describe('buildSetCookieHeaders', () => {
     const setCookie = headers.get('set-cookie') ?? '';
     expect(setCookie).toContain('kept=yes');
     expect(setCookie).not.toContain('orphan-value');
-    expect(setCookie).not.toContain('orphan-key');
+  });
+
+  it('expires the cookie of an entry with an empty value', () => {
+    const headers = buildSetCookieHeaders({
+      entries: [{ key: 'theme', value: '' }],
+      expiresAt,
+    });
+
+    expect(headers.get('set-cookie')).toContain(
+      'theme=; expires=Thu, 01 Jan 1970 00:00:00 GMT',
+    );
   });
 
   it('returns empty Set-Cookie when no entry qualifies', () => {
