@@ -777,6 +777,23 @@ To set translations for part of a tree, or without `AppProviders`, wrap it in
 `TranslationsProvider`. A provider inside another adds to it: a text it leaves out keeps the
 outer provider's.
 
+### A button as wide as its content
+
+A `Button` takes the full width of its parent. `customStylex` is applied after
+its own styles, so it can size the button to its content. Set both properties: a
+`Button` is a size container, and with `width` alone it collapses to its padding.
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { Button } from '@lcabrera/ui';
+
+const styles = stylex.create({
+  content: { containerType: 'normal', width: 'fit-content' },
+});
+
+<Button customStylex={styles.content}>Save</Button>;
+```
+
 ### Virtualization on its own
 
 The table's virtualization is available as a hook if that is the only part you
