@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { formatCurrency } from './format-currency.util';
 
+const NO_BREAK_SPACE = '\u{A0}';
+const RIGHT_TO_LEFT_MARK = '\u{200F}';
+const LEFT_TO_RIGHT_MARK = '\u{200E}';
+
 describe('formatCurrency', () => {
   it('formats USD by default', () => {
     const result = formatCurrency({ value: 1234.56 });
@@ -42,15 +46,23 @@ describe('formatCurrency', () => {
 
   it.each([
     { currency: undefined, expected: '$ 1,234.50', locale: undefined },
-    { currency: 'CHF', expected: 'CHF\u{A0}1,234.50', locale: undefined },
-    { currency: 'EUR', expected: '1234,50\u{A0}€', locale: 'es' },
-    { currency: 'EUR', expected: '1.234,50\u{A0}€', locale: 'de' },
-    { currency: 'EUR', expected: '€\u{A0}1.234,50', locale: 'nl' },
-    { currency: 'SEK', expected: '1\u{A0}234,50\u{A0}kr', locale: 'sv' },
+    {
+      currency: 'CHF',
+      expected: `CHF${NO_BREAK_SPACE}1,234.50`,
+      locale: undefined,
+    },
+    { currency: 'EUR', expected: `1234,50${NO_BREAK_SPACE}€`, locale: 'es' },
+    { currency: 'EUR', expected: `1.234,50${NO_BREAK_SPACE}€`, locale: 'de' },
+    { currency: 'EUR', expected: `€${NO_BREAK_SPACE}1.234,50`, locale: 'nl' },
+    {
+      currency: 'SEK',
+      expected: `1${NO_BREAK_SPACE}234,50${NO_BREAK_SPACE}kr`,
+      locale: 'sv',
+    },
     { currency: 'JPY', expected: 'JP¥ 1,235', locale: 'en-GB' },
     {
       currency: 'EGP',
-      expected: '\u{200F}١٬٢٣٤٫٥٠\u{A0}ج.م.\u{200F}',
+      expected: `${RIGHT_TO_LEFT_MARK}١٬٢٣٤٫٥٠${NO_BREAK_SPACE}ج.م.${RIGHT_TO_LEFT_MARK}`,
       locale: 'ar-EG',
     },
   ])(
@@ -62,15 +74,27 @@ describe('formatCurrency', () => {
 
   it.each([
     { currency: 'USD', expected: '$ -1,234.50', locale: undefined },
-    { currency: 'CHF', expected: 'CHF\u{A0}-1,234.50', locale: undefined },
-    { currency: 'EUR', expected: '€\u{A0}-1.234,50', locale: 'nl' },
-    { currency: 'SEK', expected: '−1\u{A0}234,50\u{A0}kr', locale: 'sv' },
+    {
+      currency: 'CHF',
+      expected: `CHF${NO_BREAK_SPACE}-1,234.50`,
+      locale: undefined,
+    },
+    { currency: 'EUR', expected: `€${NO_BREAK_SPACE}-1.234,50`, locale: 'nl' },
+    {
+      currency: 'SEK',
+      expected: `−1${NO_BREAK_SPACE}234,50${NO_BREAK_SPACE}kr`,
+      locale: 'sv',
+    },
     { currency: 'TRY', expected: '₺ -1.234,50', locale: 'tr' },
-    { currency: 'USD', expected: 'USD\u{A0}-1,234.50', locale: 'es-MX' },
+    {
+      currency: 'USD',
+      expected: `USD${NO_BREAK_SPACE}-1,234.50`,
+      locale: 'es-MX',
+    },
     { currency: 'BDT', expected: '-১,২৩৪.৫০৳', locale: 'bn' },
     {
       currency: 'PKR',
-      expected: '\u{200E}-Rs\u{A0}1,235',
+      expected: `${LEFT_TO_RIGHT_MARK}-Rs${NO_BREAK_SPACE}1,235`,
       locale: 'ur',
     },
   ])(

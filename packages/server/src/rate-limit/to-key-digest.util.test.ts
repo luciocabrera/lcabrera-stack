@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { toKeyDigest } from './to-key-digest.util.ts';
 
+const FIRST_HIGH_SURROGATE = '\u{D800}';
+const SECOND_HIGH_SURROGATE = '\u{D801}';
+
 describe('toKeyDigest', () => {
   it('has one length for every key and does not contain the key', () => {
     const digests = ['', '__proto__', 'a'.repeat(1_000_000)].map((key) =>
@@ -18,6 +21,8 @@ describe('toKeyDigest', () => {
   });
 
   it('keeps two unpaired surrogates apart', () => {
-    expect(toKeyDigest('\u{D800}')).not.toBe(toKeyDigest('\u{D801}'));
+    expect(toKeyDigest(FIRST_HIGH_SURROGATE)).not.toBe(
+      toKeyDigest(SECOND_HIGH_SURROGATE),
+    );
   });
 });

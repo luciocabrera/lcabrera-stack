@@ -8,14 +8,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+const ESCAPE = '\u{1B}';
+
 const BASELINE_FILE = resolve(process.cwd(), 'lighthouse-baseline.json');
 const colors = {
-  blue: '\u{1B}[34m',
-  dim: '\u{1B}[2m',
-  green: '\u{1B}[32m',
-  red: '\u{1B}[31m',
-  reset: '\u{1B}[0m',
-  yellow: '\u{1B}[33m',
+  blue: `${ESCAPE}[34m`,
+  dim: `${ESCAPE}[2m`,
+  green: `${ESCAPE}[32m`,
+  red: `${ESCAPE}[31m`,
+  reset: `${ESCAPE}[0m`,
+  yellow: `${ESCAPE}[33m`,
 };
 
 const scoreRow = ({ baselineScores, category, data, thresholds }) => {

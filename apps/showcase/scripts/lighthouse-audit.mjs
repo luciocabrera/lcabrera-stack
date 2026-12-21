@@ -21,6 +21,8 @@ import { resolve } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
+const ESCAPE = '\u{1B}';
+
 const PORT = 3000;
 const AUDIT_URL = `http://localhost:${PORT}`;
 const CHROME_DEBUG_PORT = 9222;
@@ -32,11 +34,11 @@ const TIMESTAMP = new Date()
   .slice(0, -5);
 
 const colors = {
-  blue: '\u{1B}[34m',
-  green: '\u{1B}[32m',
-  red: '\u{1B}[31m',
-  reset: '\u{1B}[0m',
-  yellow: '\u{1B}[33m',
+  blue: `${ESCAPE}[34m`,
+  green: `${ESCAPE}[32m`,
+  red: `${ESCAPE}[31m`,
+  reset: `${ESCAPE}[0m`,
+  yellow: `${ESCAPE}[33m`,
 };
 
 function getErrorMessage(error) {

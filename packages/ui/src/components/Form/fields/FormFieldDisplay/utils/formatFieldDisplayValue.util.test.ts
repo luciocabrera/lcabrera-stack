@@ -6,6 +6,8 @@ import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { formatFieldDisplayValue } from './formatFieldDisplayValue.util';
 
+const NO_BREAK_SPACE = '\u{A0}';
+
 type Values = Record<string, unknown>;
 
 describe('formatFieldDisplayValue', () => {
@@ -157,7 +159,11 @@ describe('formatFieldDisplayValue', () => {
 
   it.each([
     { expected: '1.234.567,5', type: 'number', value: 1_234_567.5 },
-    { expected: '1.234.567,50\u{A0}US$', type: 'currency', value: 1_234_567.5 },
+    {
+      expected: `1.234.567,50${NO_BREAK_SPACE}US$`,
+      type: 'currency',
+      value: 1_234_567.5,
+    },
     { expected: '19 jul 2026', type: 'date', value: '2026-07-19T12:00:00' },
     { expected: '19 jul 2026', type: 'datetime', value: '2026-07-19T12:00:00' },
   ] as const)(
