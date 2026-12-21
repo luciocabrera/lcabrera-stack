@@ -13,7 +13,7 @@ describe('toAxisHeaderLabel', () => {
   });
 
   it('renders a driver null as an empty header', () => {
-    expect(toAxisHeaderLabel({ value: JSON.parse('null') })).toBe('');
+    expect(toAxisHeaderLabel({ value: null })).toBe('');
   });
 
   it('renders a number as decimal text', () => {

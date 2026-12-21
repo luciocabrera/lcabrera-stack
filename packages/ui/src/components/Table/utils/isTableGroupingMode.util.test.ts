@@ -21,6 +21,6 @@ describe('isTableGroupingMode', () => {
   });
 
   it('refuses a JSON null, which is how an absent value arrives', () => {
-    expect(isTableGroupingMode(JSON.parse('null'))).toBe(false);
+    expect(isTableGroupingMode(null)).toBe(false);
   });
 });

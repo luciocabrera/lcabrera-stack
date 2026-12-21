@@ -10,7 +10,7 @@ const files = await readJsonFiles({
   directory: fileURLToPath(new URL('.', import.meta.url)),
 });
 
-const SQL_NULL: unknown = JSON.parse('null');
+const SQL_NULL: unknown = null;
 
 const fixture = adjudicationEnvelopeSchema.parse(
   files.get('fixtures/adjudication.json'),

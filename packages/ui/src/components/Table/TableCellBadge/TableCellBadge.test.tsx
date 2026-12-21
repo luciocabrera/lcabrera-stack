@@ -85,7 +85,7 @@ describe('TABLE_CELL_BADGE_RENDERER', () => {
         params: PARAMS,
         row: {},
         tone,
-        value: JSON.parse('null'),
+        value: null,
       }),
     ).toBeUndefined();
   });

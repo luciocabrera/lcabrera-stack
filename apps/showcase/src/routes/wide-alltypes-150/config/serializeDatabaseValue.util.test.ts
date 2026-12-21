@@ -33,6 +33,6 @@ describe('serializeDatabaseValue', () => {
     expect(serializeDatabaseValue('vchar_7_1')).toBe('vchar_7_1');
     expect(serializeDatabaseValue(12)).toBe(12);
     expect(serializeDatabaseValue(false)).toBe(false);
-    expect(serializeDatabaseValue(JSON.parse('null'))).toBeNull();
+    expect(serializeDatabaseValue(null)).toBeNull();
   });
 });

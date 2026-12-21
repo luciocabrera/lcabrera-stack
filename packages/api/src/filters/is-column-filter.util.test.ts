@@ -25,7 +25,7 @@ describe('isColumnFilter', () => {
 
   it.each([
     { label: 'a non-object', value: 'text' },
-    { label: 'JSON null', value: JSON.parse('null') },
+    { label: 'JSON null', value: null },
     { label: 'an array', value: [{ type: 'boolean', value: true }] },
     { label: 'an unknown type', value: { type: 'range', value: 1 } },
     {

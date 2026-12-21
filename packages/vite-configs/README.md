@@ -112,8 +112,15 @@ value and never a `null` type, so a ref, a DOM value or a Web API result typed
 because from `eslint-plugin-unicorn` 81 it reports types too and has no option
 to skip them. Files matching `**/scripts/**/*.{js,mjs,cjs}`,
 `**/*.config.{js,mjs,cjs}` or `**/*.stylex.ts` are exempt, as in the ESLint
-factories; a `.ts` script or a `vite.config.ts` is not. If you pass `toolingScriptPatterns` to an ESLint
-factory, pass the same patterns to `createLintConfig`.
+factories; a `.ts` script or a `vite.config.ts` is not. Test files
+(`**/*.test.*`, `**/*.spec.*`) are exempt too, so a test can feed the `null`
+that `formData.get`, `headers.get` or a database row really returns. If you pass
+`toolingScriptPatterns` to an ESLint factory, pass the same patterns to
+`createLintConfig`.
+
+When you turn a returned `null` into `undefined` to satisfy the rule, check
+every `=== null` and `!== null` on that value: the rule doesn't report them,
+and they silently stop matching.
 
 ### Import boundaries are tables you pass in
 

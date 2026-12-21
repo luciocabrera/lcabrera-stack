@@ -220,7 +220,7 @@ describe('a truncated group key', () => {
   it('still says IS NULL for a NULL period group', () => {
     const drill = drillPeriod({
       truncations: { order_date: { isZoned: false, period: 'month' } },
-      value: JSON.parse('null') as unknown,
+      value: null,
     });
 
     expect(drill.kind === 'drillable' && drill.read.filters).toStrictEqual([

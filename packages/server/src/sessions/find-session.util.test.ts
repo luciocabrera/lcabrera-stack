@@ -12,7 +12,7 @@ import { toTokenHash } from './to-token-hash.util.ts';
 vi.mock('../db/get-pool.util.ts', () => ({ getPool: vi.fn() }));
 
 const query = vi.fn();
-const ABSENT_COOKIE = JSON.parse('null') as null;
+const ABSENT_COOKIE = null;
 const token = 'a'.repeat(43);
 const target = { schema: 'app', table: 'sessions' };
 

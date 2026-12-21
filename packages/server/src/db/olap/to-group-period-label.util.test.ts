@@ -84,7 +84,7 @@ describe('toGroupPeriodLabel', () => {
       toGroupPeriodLabel({
         isZoned: false,
         period: 'month',
-        value: JSON.parse('null') as unknown,
+        value: null,
       }),
     ).toBeUndefined();
     expect(

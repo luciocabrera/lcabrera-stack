@@ -4,7 +4,7 @@ import type { LineSeries } from '#ui/components/LineChart/LineChart.types';
 
 import { getSeriesGeometry } from './getSeriesGeometry.util';
 
-const GAP: null = JSON.parse('null');
+const GAP: null = null;
 
 const formatters = { x: String, y: String };
 const scales = {

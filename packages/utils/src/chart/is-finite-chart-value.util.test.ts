@@ -17,7 +17,7 @@ describe('isFiniteChartValue', () => {
     expect(isFiniteChartValue(invalidDate)).toBe(false);
     expect(isFiniteChartValue(Number('NaN'))).toBe(false);
     expect(isFiniteChartValue(Number('Infinity'))).toBe(false);
-    expect(isFiniteChartValue(JSON.parse('null'))).toBe(false);
+    expect(isFiniteChartValue(null)).toBe(false);
     expect(isFiniteChartValue(undefined)).toBe(false);
     expect(isFiniteChartValue('1')).toBe(false);
   });

@@ -28,7 +28,7 @@ const MODEL = 'claude-opus-5-5';
 const STEADY = 'skills/react-19/trigger-1';
 const DROPPED = 'skills/react-19/trigger-2';
 const WOBBLY = 'skills/react-19/trigger-3';
-const SQL_NULL: unknown = JSON.parse('null');
+const SQL_NULL: unknown = null;
 
 const skillsBase = markedEnvelopes({
   marker: 'unused',

@@ -33,7 +33,7 @@ it('drops entries that are not sort rules at all', () => {
   expect(
     toQuerySortRules({
       sorting: [
-        JSON.parse('null'),
+        null,
         'name',
         42,
         { columnKey: 7, direction: 'asc' },

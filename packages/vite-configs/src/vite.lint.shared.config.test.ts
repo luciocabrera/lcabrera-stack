@@ -23,7 +23,7 @@ describe('createLintConfig', () => {
     expect(config.rules?.[rule]).toBe('error');
   });
 
-  it('turns unicorn/no-null off for the ESLint factories’ tooling scripts, StyleX files and the caller’s script patterns', () => {
+  it('turns unicorn/no-null off for the ESLint factories’ tooling scripts, StyleX files, tests and the caller’s script patterns', () => {
     const { overrides } = createLintConfig({
       toolingScriptPatterns: ['tools/**/*.mjs'],
     });
@@ -35,6 +35,8 @@ describe('createLintConfig', () => {
     ).toEqual([
       ...createToolingScriptFileConfig().files,
       '**/*.stylex.ts',
+      '**/*.test.*',
+      '**/*.spec.*',
       'tools/**/*.mjs',
     ]);
   });

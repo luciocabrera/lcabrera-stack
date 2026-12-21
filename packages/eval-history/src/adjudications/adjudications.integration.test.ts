@@ -56,7 +56,7 @@ const { minTrialsForRate } = await loadRegressionConfig({
   ),
 });
 
-const SQL_NULL: unknown = JSON.parse('null');
+const SQL_NULL: unknown = null;
 
 const fixtures = await readJsonFiles({
   directory: fileURLToPath(new URL('../envelope/fixtures', import.meta.url)),

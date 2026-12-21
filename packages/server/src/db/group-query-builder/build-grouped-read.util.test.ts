@@ -538,7 +538,7 @@ describe('a column axis', () => {
         columnAxis: {
           key: 'order_status',
           maxDistinct: 10,
-          values: [JSON.parse('null')],
+          values: [null],
         },
         keys: ['shipping_country'],
       }),

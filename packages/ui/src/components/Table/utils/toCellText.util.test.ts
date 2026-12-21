@@ -26,7 +26,7 @@ describe('toCellText', () => {
 
   it('writes nothing for a missing value or one JSON cannot hold', () => {
     expect(toCellText(undefined)).toBe('');
-    expect(toCellText(JSON.parse('null'))).toBe('');
+    expect(toCellText(null)).toBe('');
     expect(toCellText(() => undefined)).toBe('');
   });
 });

@@ -152,7 +152,7 @@ describe('deriveLocalRows', () => {
   });
 
   describe('orders blank and missing cells as Postgres does', () => {
-    const JSON_NULL: unknown = JSON.parse('null');
+    const JSON_NULL: unknown = null;
     const cells: readonly Record<string, unknown>[] = [
       { value: 'b' },
       { value: JSON_NULL },

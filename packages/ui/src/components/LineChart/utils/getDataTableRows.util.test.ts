@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { getDataTableRows } from './getDataTableRows.util';
 
-const GAP: null = JSON.parse('null');
+const GAP: null = null;
 
 const formatters = {
   x: (x: Date | number) => `x${String(x)}`,

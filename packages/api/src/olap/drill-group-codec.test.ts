@@ -11,7 +11,7 @@ const params = (value: string) =>
 
 const rawParams = (payload: unknown) => params(JSON.stringify(payload));
 
-const NULL_VALUE: unknown = JSON.parse('null');
+const NULL_VALUE: unknown = null;
 
 const roundTrip = (request: OlapDrillRequest) =>
   parseDrillGroup(

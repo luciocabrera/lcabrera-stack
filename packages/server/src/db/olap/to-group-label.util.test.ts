@@ -25,7 +25,7 @@ describe('toGroupLabel', () => {
   });
 
   it('reads a NULL key as a group rather than a missing one', () => {
-    expect(toGroupLabel(JSON.parse('null'))).toBe('(empty)');
+    expect(toGroupLabel(null)).toBe('(empty)');
     expect(toGroupLabel(undefined)).toBe('(empty)');
   });
 

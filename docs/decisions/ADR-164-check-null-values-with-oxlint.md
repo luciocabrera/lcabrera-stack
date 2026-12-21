@@ -11,6 +11,8 @@ governs:
 
 **Issue:** [#1788](https://github.com/luciocabrera/lcabrera-stack/issues/1788)
 
+**Amended:** 2026-12-21 — [#1800](https://github.com/luciocabrera/lcabrera-stack/issues/1800) exempts test files, below.
+
 ## Context
 
 `undefined` is the repository's absent value, and `unicorn/no-null` has enforced
@@ -46,6 +48,14 @@ show. A StyleX file writes `null` to unset a style. `createLintConfig` takes the
 same `toolingScriptPatterns` option as the ESLint factories, for scripts kept
 somewhere else.
 
+Test files (`**/*.test.*`, `**/*.spec.*`) are exempt as well. A test often feeds
+what the platform really returns, such as `formData.get` for a missing field,
+`headers.get` with no header or a nullable column from `pg`, and that input is
+`null`. Of the first repositories to adopt the rule, one wrote `oxlint-disable`
+comments for those cases and another held its update back on them. This one
+wrote `JSON.parse('null')` across its tests to build a `null` the rule couldn't
+see.
+
 ## Alternatives considered
 
 - **Keep the rule in ESLint and change the code.** About 95 files would
@@ -60,8 +70,9 @@ somewhere else.
 
 ## Consequences
 
-- A `null` value is reported in the same files as before, now by Oxlint. A
-  `null` type is reported by neither linter.
+- A `null` value is reported by Oxlint in the source files ESLint checked
+  before. Test files are no longer checked, since the amendment above. A `null`
+  type is reported by neither linter.
 - `null` values in files Oxlint doesn't read are no longer checked. In this
   repository those are the app trees devkit ships, which the root Oxlint config
   ignores. The repository devkit creates runs Oxlint on them.

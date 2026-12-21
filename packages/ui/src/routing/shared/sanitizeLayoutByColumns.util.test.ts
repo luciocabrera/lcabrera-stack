@@ -130,7 +130,7 @@ describe('sanitizeLayoutByColumns', () => {
       columnOrder: 'x' as unknown as ColumnOrderState<Row>,
       columnPinning: 'x' as unknown as ColumnPinningState<Row>,
       columns,
-      columnSizing: JSON.parse('null') as ColumnSizingState<Row>,
+      columnSizing: null as unknown as ColumnSizingState<Row>,
       columnVisibility: 'x' as unknown as ColumnVisibilityState<Row>,
       sorting: 'x' as unknown as SortingState<Row>,
     });

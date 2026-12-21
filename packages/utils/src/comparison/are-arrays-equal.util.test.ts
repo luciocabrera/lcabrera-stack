@@ -22,7 +22,7 @@ describe('areArraysEqual', () => {
   });
 
   it('returns false when a plain-JS caller passes null on either side', () => {
-    const fromPlainJs: readonly string[] = JSON.parse('null');
+    const fromPlainJs = null as unknown as readonly string[];
 
     expect(areArraysEqual({ left: fromPlainJs, right: ['a'] })).toBe(false);
     expect(areArraysEqual({ left: ['a'], right: fromPlainJs })).toBe(false);

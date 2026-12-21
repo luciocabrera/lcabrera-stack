@@ -26,6 +26,6 @@ describe('parseTrialId', () => {
   });
 
   it('ignores a missing parameter', () => {
-    expect(parseTrialId(JSON.parse('null') as null)).toBeUndefined();
+    expect(parseTrialId(null)).toBeUndefined();
   });
 });

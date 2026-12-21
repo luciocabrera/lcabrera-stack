@@ -51,7 +51,7 @@ const SCRATCH = `evals_report_${String(process.pid)}_${String(Date.now())}`;
 const FEATURE = 'feat/1234-tighten-react-19';
 const THRESHOLDS = regressionConfigFixture();
 const RULE_SCRATCH = `${SCRATCH}_rule`;
-const SQL_NULL: unknown = JSON.parse('null');
+const SQL_NULL: unknown = null;
 const HIDDEN = 'feat/1274-hide-react-19';
 
 const fixtures = await readJsonFiles({

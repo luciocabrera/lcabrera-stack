@@ -7,10 +7,7 @@ describe('isTableCellParamsRecord', () => {
     expect(isTableCellParamsRecord({ a: 1 })).toBe(true);
   });
 
-  it.each([[[]], [JSON.parse('null')], ['x'], [3], [undefined]])(
-    'rejects %j',
-    (value) => {
-      expect(isTableCellParamsRecord(value)).toBe(false);
-    },
-  );
+  it.each([[[]], [null], ['x'], [3], [undefined]])('rejects %j', (value) => {
+    expect(isTableCellParamsRecord(value)).toBe(false);
+  });
 });
