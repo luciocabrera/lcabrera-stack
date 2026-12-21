@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { createToolingScriptFileConfig } from './eslint.rules.shared.mjs';
 import { createLintConfig } from './vite.lint.shared.config.ts';
 
 describe('createLintConfig', () => {
@@ -22,7 +23,7 @@ describe('createLintConfig', () => {
     expect(config.rules?.[rule]).toBe('error');
   });
 
-  it('turns unicorn/no-null off for tooling scripts, StyleX files and the caller’s script patterns', () => {
+  it('turns unicorn/no-null off for the ESLint factories’ tooling scripts, StyleX files and the caller’s script patterns', () => {
     const { overrides } = createLintConfig({
       toolingScriptPatterns: ['tools/**/*.mjs'],
     });
@@ -32,8 +33,7 @@ describe('createLintConfig', () => {
         (override) => override.rules?.['unicorn/no-null'] === 'off',
       )?.files,
     ).toEqual([
-      '**/scripts/**/*.{js,mjs,cjs}',
-      '**/*.config.{js,mjs,cjs}',
+      ...createToolingScriptFileConfig().files,
       '**/*.stylex.ts',
       'tools/**/*.mjs',
     ]);
