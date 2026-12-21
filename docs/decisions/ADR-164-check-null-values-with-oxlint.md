@@ -11,6 +11,8 @@ governs:
 
 **Issue:** [#1788](https://github.com/luciocabrera/lcabrera-stack/issues/1788)
 
+**Amended:** 2026-12-21 — [#1800](https://github.com/luciocabrera/lcabrera-stack/issues/1800) exempts test files, below.
+
 ## Context
 
 `undefined` is the repository's absent value, and `unicorn/no-null` has enforced
@@ -45,6 +47,14 @@ still are. In a script,
 show. A StyleX file writes `null` to unset a style. `createLintConfig` takes the
 same `toolingScriptPatterns` option as the ESLint factories, for scripts kept
 somewhere else.
+
+Test files (`**/*.test.*`, `**/*.spec.*`) are exempt as well. A test often feeds
+what the platform really returns, such as `formData.get` for a missing field,
+`headers.get` with no header or a nullable column from `pg`, and that input is
+`null`. Of the first repositories to adopt the rule, one wrote `oxlint-disable`
+comments for those cases and another held its update back on them. This one
+wrote `JSON.parse('null')` in 53 test files to build a `null` the rule couldn't
+see.
 
 ## Alternatives considered
 

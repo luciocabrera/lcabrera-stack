@@ -55,10 +55,17 @@ const TOOLING_SCRIPT_FILES = [
   '**/*.config.{js,mjs,cjs}',
 ];
 
+const TEST_FILES = ['**/*.test.*', '**/*.spec.*'];
+
 const nullValueOverride = (
   toolingScriptPatterns: readonly string[],
 ): OxlintConfigOverride => ({
-  files: [...TOOLING_SCRIPT_FILES, '**/*.stylex.ts', ...toolingScriptPatterns],
+  files: [
+    ...TOOLING_SCRIPT_FILES,
+    '**/*.stylex.ts',
+    ...TEST_FILES,
+    ...toolingScriptPatterns,
+  ],
   rules: { 'unicorn/no-null': 'off' },
 });
 
