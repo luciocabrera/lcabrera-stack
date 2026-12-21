@@ -2,7 +2,7 @@
 id: unicorn-81-code-1787
 title: Pass the unicorn 81 rules that have a code fix
 owner: agent:claude
-status: active
+status: review
 branch: refactor/1787-unicorn-81-code-fixes
 area:
   - apps/showcase/scripts/check-lighthouse-scores.mjs
@@ -38,7 +38,7 @@ area:
 started: 2026-12-21
 updated: 2026-12-21
 plan: (none)
-pr: (none)
+pr: #1789
 issue: #1787
 ---
 
