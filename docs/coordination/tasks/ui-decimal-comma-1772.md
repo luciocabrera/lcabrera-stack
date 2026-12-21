@@ -2,7 +2,7 @@
 id: ui-decimal-comma-1772
 title: Keep a decimal comma in a Form currency or number field
 owner: agent:claude
-status: active
+status: review
 branch: fix/1772-ui-decimal-comma
 area:
   - packages/ui/src/components/Form/**
@@ -14,9 +14,9 @@ area:
   - reports/api-surface/ui.txt
   - .changeset/ui-form-decimal-comma.md
 started: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 plan: (none)
-pr: (none)
+pr: #1780
 issue: #1772
 ---
 
