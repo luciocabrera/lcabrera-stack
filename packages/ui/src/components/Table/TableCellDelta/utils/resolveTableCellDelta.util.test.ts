@@ -49,7 +49,7 @@ describe('resolveTableCellDelta', () => {
     ).toBe('decrease');
   });
 
-  it.each([['n/a'], [JSON.parse('null')], [Infinity]])(
+  it.each([['n/a'], [JSON.parse('null')], [Number.POSITIVE_INFINITY]])(
     'answers undefined for %j',
     (value) => {
       expect(

@@ -10,8 +10,8 @@ describe('resolveSettingsPanelWidth', () => {
   it('refuses what a cookie can hold but a width cannot be', () => {
     expect([
       resolveSettingsPanelWidth('480'),
-      resolveSettingsPanelWidth(NaN),
-      resolveSettingsPanelWidth(Infinity),
+      resolveSettingsPanelWidth(Number.NaN),
+      resolveSettingsPanelWidth(Number.POSITIVE_INFINITY),
       resolveSettingsPanelWidth(0),
       resolveSettingsPanelWidth(-320),
       resolveSettingsPanelWidth(undefined),

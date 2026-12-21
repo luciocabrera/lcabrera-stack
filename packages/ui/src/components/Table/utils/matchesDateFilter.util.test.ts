@@ -97,7 +97,7 @@ describe('matchesDateFilter', () => {
     ).toBe(true);
   });
 
-  it.each([' ', NaN, new Date('not a date')])(
+  it.each([' ', Number.NaN, new Date('not a date')])(
     'never matches the unreadable value %o',
     (value) => {
       expect(

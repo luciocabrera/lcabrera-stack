@@ -18,7 +18,7 @@ describe('isNumberFilterValid', () => {
       isNumberFilterValid({
         operator: 'equals',
         type: 'number',
-        value: NaN,
+        value: Number.NaN,
       }),
     ).toBe(false);
   });

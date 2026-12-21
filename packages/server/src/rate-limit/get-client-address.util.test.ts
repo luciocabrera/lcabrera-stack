@@ -68,7 +68,7 @@ describe('getClientAddress', () => {
     expect(answers).toEqual(['2001:db8:1:2::/64', '2001:db8:1:2::/64']);
   });
 
-  it.each([0, -1, 1.5, NaN, Infinity])(
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
     'throws for %s trusted proxies',
     (trustedProxies) => {
       expect(() =>

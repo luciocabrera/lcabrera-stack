@@ -10,7 +10,7 @@ describe('isEmptyCellValue', () => {
     },
   );
 
-  it.each([[0], [false], ['0'], [' '], [NaN], [new Date(0)], [[]]])(
+  it.each([[0], [false], ['0'], [' '], [Number.NaN], [new Date(0)], [[]]])(
     'treats %j as a value',
     (value) => {
       expect(isEmptyCellValue(value)).toBe(false);

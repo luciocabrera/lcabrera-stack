@@ -119,21 +119,21 @@ describe('resolveRowKey', () => {
       resolveRowKey<Row>({
         columns,
         index: 8,
-        row: { order_id: NaN, order_number: 'ORD-9' },
+        row: { order_id: Number.NaN, order_number: 'ORD-9' },
       }),
     ).toBe('idx:8');
     expect(
       resolveRowKey<Row>({
         columns,
         index: 9,
-        row: { order_id: Infinity, order_number: 'ORD-9' },
+        row: { order_id: Number.POSITIVE_INFINITY, order_number: 'ORD-9' },
       }),
     ).toBe('idx:9');
     expect(
       resolveRowKey<Row>({
         columns,
         index: 10,
-        row: { order_id: -Infinity, order_number: 'ORD-9' },
+        row: { order_id: Number.NEGATIVE_INFINITY, order_number: 'ORD-9' },
       }),
     ).toBe('idx:10');
   });

@@ -55,7 +55,7 @@ describe('bandPath', () => {
           { lower: 1, upper: 3, x: 0 },
           { upper: 4, x: 1 },
           { lower: 2, upper: 6, x: 2 },
-          { lower: 4, upper: NaN, x: 3 },
+          { lower: 4, upper: Number.NaN, x: 3 },
           { lower: -1, upper: 1, x: 4 },
         ],
         x: identity,

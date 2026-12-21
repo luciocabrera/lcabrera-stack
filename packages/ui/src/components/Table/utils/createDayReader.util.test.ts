@@ -83,10 +83,16 @@ describe('createDayReader', () => {
     expect(toIsoDay(day)).toBe('2026-01-01');
   });
 
-  it.each(['soon', ' ', '', NaN, new Date('soon'), JSON_NULL, undefined, {}])(
-    'reads no day from %o',
-    (value) => {
-      expect(createDayReader('UTC')(value)).toBeUndefined();
-    },
-  );
+  it.each([
+    'soon',
+    ' ',
+    '',
+    Number.NaN,
+    new Date('soon'),
+    JSON_NULL,
+    undefined,
+    {},
+  ])('reads no day from %o', (value) => {
+    expect(createDayReader('UTC')(value)).toBeUndefined();
+  });
 });

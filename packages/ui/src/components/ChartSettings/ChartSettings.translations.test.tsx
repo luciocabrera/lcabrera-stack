@@ -29,7 +29,7 @@ const LINE = [
     id: 'a',
     label: '1',
     points: [
-      { x: 0, y: NaN },
+      { x: 0, y: Number.NaN },
       { x: 1, y: 2 },
     ],
   },

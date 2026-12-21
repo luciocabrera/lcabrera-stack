@@ -237,8 +237,8 @@ values ($1, '2025-01-01T00:00:00Z', $2, $3, $4, $5)`,
 
     return {
       milliseconds:
-        (plan?.['Planning Time'] ?? Infinity) +
-        (plan?.['Execution Time'] ?? Infinity),
+        (plan?.['Planning Time'] ?? Number.POSITIVE_INFINITY) +
+        (plan?.['Execution Time'] ?? Number.POSITIVE_INFINITY),
       results,
     };
   };
@@ -301,8 +301,8 @@ group by trial.run_id`,
       const want = expected.get(run.runId);
 
       expect(run.computedTrials).toBe(run.trials);
-      expect(run.computedUsd).toBeCloseTo(want?.computed ?? NaN, 6);
-      expect(run.reportedUsd).toBeCloseTo(want?.reported ?? NaN, 6);
+      expect(run.computedUsd).toBeCloseTo(want?.computed ?? Number.NaN, 6);
+      expect(run.reportedUsd).toBeCloseTo(want?.reported ?? Number.NaN, 6);
       expect(run.computedUsd).not.toBeCloseTo(run.reportedUsd ?? 0, 6);
     }
 

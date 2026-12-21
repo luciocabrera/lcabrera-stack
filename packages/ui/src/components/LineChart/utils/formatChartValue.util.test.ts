@@ -41,7 +41,7 @@ describe('formatChartValue', () => {
         value: new Date('2026-03-04T00:00:00Z'),
       }),
       formatChartValue({ locale: 'es', value: INVALID_DATE }),
-      formatChartValue({ locale: 'es', value: Infinity }),
+      formatChartValue({ locale: 'es', value: Number.POSITIVE_INFINITY }),
     ]).toStrictEqual(['0,25', '4 mar 2026', 'Invalid Date', 'Infinity']);
   });
 });
