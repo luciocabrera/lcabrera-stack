@@ -1,5 +1,19 @@
 # @lcabrera/devkit
 
+## 0.12.1
+
+### Patch Changes
+
+- c23e29a: `devkit closure` no longer reports a skill's mention of a file its framework places in the application. A skill lists those files under `app-files:` in its `SKILL.md` frontmatter, and closure skips a backticked path in that skill's markdown only when it equals an entry exactly, so a misspelt path is still reported. The shipped `react-router-framework-mode` skill declares `app/root.tsx`, `app/routes.ts`, `app/entry.client.tsx` and `app/entry.server.tsx`, which an application on the agent profile saw as seven escapes.
+- 3aa97e2: `init` reads the tasks a Vite+ repository defines in `vite.config` under `run.tasks`, by asking the installed Vite+ for its task graph (`vp run --json`). A `test` task defined there, with no `test` script in `package.json`, now makes `commands.test` `vp run test` instead of `vp test run`. A repository that does not declare Vite+, has not installed it, or whose config does not load is inferred as before.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/vite-config` `>=0.16.0 <1.0.0` (was `>=0.15.0 <1.0.0`) in the workspace catalog
+  - `@lcabrera/ui` `>=0.20.0 <1.0.0` (was `>=0.19.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+
 ## 0.12.0
 
 ### Minor Changes
