@@ -33,7 +33,9 @@ describe('resolveStaticFilterOptions', () => {
   it('keeps the hasMore ? Infinity : length total convention', () => {
     const { dataTotalSelector } = resolveStaticFilterOptions(descriptor);
 
-    expect(dataTotalSelector({ hasMore: true, values: ['a'] })).toBe(Infinity);
+    expect(dataTotalSelector({ hasMore: true, values: ['a'] })).toBe(
+      Number.POSITIVE_INFINITY,
+    );
     expect(dataTotalSelector({ hasMore: false, values: ['a', 'b'] })).toBe(2);
   });
 

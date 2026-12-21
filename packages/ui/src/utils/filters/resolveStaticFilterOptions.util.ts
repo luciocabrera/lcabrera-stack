@@ -9,7 +9,7 @@ export const resolveStaticFilterOptions = (
 ) => ({
   dataSelector: (response: FilterOptionsResponse) => response.values,
   dataTotalSelector: (response: FilterOptionsResponse) =>
-    response.hasMore ? Infinity : response.values.length,
+    response.hasMore ? Number.POSITIVE_INFINITY : response.values.length,
   onLoadMore: ({ limit, skip }: Pagination) =>
     Promise.resolve({
       hasMore: skip + limit < descriptor.values.length,

@@ -23,7 +23,7 @@ describe('findTableCellBadgeRuleIssue', () => {
     },
     {
       message: 'gte and lt must be finite numbers',
-      rule: { lt: NaN, tone: 'success' },
+      rule: { lt: Number.NaN, tone: 'success' },
     },
     {
       message: 'equals must be a string, a finite number or a boolean',

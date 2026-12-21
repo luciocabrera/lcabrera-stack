@@ -187,7 +187,7 @@ describe.skipIf(!IS_SMOKE_ENABLED)(
         0,
       );
       const reported = Number(
-        group.aggregates.find(({ fn }) => fn === 'sum')?.value ?? NaN,
+        group.aggregates.find(({ fn }) => fn === 'sum')?.value ?? Number.NaN,
       );
 
       expect(reported).not.toBeNaN();
@@ -273,7 +273,7 @@ describe.skipIf(!IS_SMOKE_ENABLED)(
         0,
       );
       const reported = Number(
-        group.aggregates.find(({ fn }) => fn === 'sum')?.value ?? NaN,
+        group.aggregates.find(({ fn }) => fn === 'sum')?.value ?? Number.NaN,
       );
 
       expect(reported).not.toBeNaN();

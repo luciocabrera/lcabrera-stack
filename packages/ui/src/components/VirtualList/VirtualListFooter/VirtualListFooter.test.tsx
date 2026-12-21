@@ -104,7 +104,9 @@ describe('VirtualListFooter', () => {
 
   it('leaves out a total that is not a finite number', () => {
     render(
-      <ProviderShell dataState={{ ...loadedDataState, totalCount: Infinity }}>
+      <ProviderShell
+        dataState={{ ...loadedDataState, totalCount: Number.POSITIVE_INFINITY }}
+      >
         <VirtualListFooter />
       </ProviderShell>,
     );

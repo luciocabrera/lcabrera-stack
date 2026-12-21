@@ -63,12 +63,14 @@ describe('compareCellValues', () => {
 
   it('orders NaN after every other number and level with another NaN', () => {
     expect(
-      compareCellValues({ compareText, left: NaN, right: 5 }),
+      compareCellValues({ compareText, left: Number.NaN, right: 5 }),
     ).toBeGreaterThan(0);
     expect(
-      compareCellValues({ compareText, left: 5, right: NaN }),
+      compareCellValues({ compareText, left: 5, right: Number.NaN }),
     ).toBeLessThan(0);
-    expect(compareCellValues({ compareText, left: NaN, right: NaN })).toBe(0);
+    expect(
+      compareCellValues({ compareText, left: Number.NaN, right: Number.NaN }),
+    ).toBe(0);
   });
 
   it('compares objects through their JSON text', () => {

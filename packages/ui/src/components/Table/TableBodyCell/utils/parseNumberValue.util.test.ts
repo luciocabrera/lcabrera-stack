@@ -12,7 +12,7 @@ describe('parseNumberValue', () => {
   });
 
   it.each([
-    NaN,
+    Number.NaN,
     '',
     ' '.repeat(3),
     'abc',

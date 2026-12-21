@@ -81,10 +81,20 @@ export const SHARED_PLUGIN_RULE_SEVERITIES = {
     'error',
     { checkArguments: false, checkArrowFunctionBody: false },
   ],
+  // One spelling of NaN and Infinity for every analyser: the global constants
+  // are reported in favour of `Number.NaN` and `Number.POSITIVE_INFINITY`,
+  // which is also what Biome's `useNumberNamespace` and Sonar's S7773 ask for.
+  // The recommended preset ships the opposite rule on as well, and no code can
+  // satisfy both.
+  'unicorn/prefer-global-number-constants': 'off',
   // The auto-fixer rewrites http:// to https:// inside string literals, which
   // silently corrupts test fixtures and local-dev URLs — a fixture asserting
   // that an http origin is rejected became https, and the test inverted.
   'unicorn/prefer-https': 'off',
+  'unicorn/prefer-number-properties': [
+    'error',
+    { checkInfinity: true, checkNaN: true },
+  ],
   'unicorn/prefer-query-selector': 'off',
   // The rule merges an `if` that returns with the `return` after it.
   // `only-single-line` keeps that where the condition and both values each fit

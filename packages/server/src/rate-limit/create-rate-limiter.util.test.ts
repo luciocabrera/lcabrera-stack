@@ -483,7 +483,7 @@ describe('createRateLimiter', () => {
     await expect(countAllowed({ key: 'a', times: 3 })).resolves.toBe(2);
   });
 
-  it.each([NaN, Infinity, -Infinity])(
+  it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
     'rejects when the clock answers %s, and counts nothing',
     async (reading) => {
       const { clock, countAllowed, limitAttempt } = setUp();
@@ -504,7 +504,7 @@ describe('createRateLimiter', () => {
     { name: 'limit', options: { limit: 0 } },
     { name: 'limit', options: { limit: 1.5 } },
     { name: 'windowMs', options: { windowMs: 0 } },
-    { name: 'windowMs', options: { windowMs: NaN } },
+    { name: 'windowMs', options: { windowMs: Number.NaN } },
     { name: 'totalLimit', options: { totalLimit: 0 } },
     { name: 'maxKeys', options: { maxKeys: 0 } },
     { name: 'maxKeys', options: { maxKeys: 1_000_001 } },

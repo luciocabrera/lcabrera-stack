@@ -63,7 +63,7 @@ describe('isColumnFilter', () => {
     },
     {
       label: 'a number filter with a non-finite value',
-      value: { operator: 'equals', type: 'number', value: NaN },
+      value: { operator: 'equals', type: 'number', value: Number.NaN },
     },
     {
       label: 'a number filter with a string upper bound',

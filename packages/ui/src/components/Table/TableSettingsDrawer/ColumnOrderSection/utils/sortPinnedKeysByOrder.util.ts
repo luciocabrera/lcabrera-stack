@@ -12,6 +12,8 @@ export const sortPinnedKeysByOrder = ({
   const orderIndex = new Map(newOrder.map((key, i) => [key, i]));
 
   return [...keys].toSorted(
-    (a, b) => (orderIndex.get(a) ?? Infinity) - (orderIndex.get(b) ?? Infinity),
+    (a, b) =>
+      (orderIndex.get(a) ?? Number.POSITIVE_INFINITY) -
+      (orderIndex.get(b) ?? Number.POSITIVE_INFINITY),
   );
 };

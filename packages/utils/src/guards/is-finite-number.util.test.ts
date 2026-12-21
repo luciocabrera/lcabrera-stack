@@ -10,9 +10,9 @@ describe('isFiniteNumber', () => {
   });
 
   it('rejects NaN and the infinities', () => {
-    expect(isFiniteNumber(NaN)).toBe(false);
-    expect(isFiniteNumber(Infinity)).toBe(false);
-    expect(isFiniteNumber(-Infinity)).toBe(false);
+    expect(isFiniteNumber(Number.NaN)).toBe(false);
+    expect(isFiniteNumber(Number.POSITIVE_INFINITY)).toBe(false);
+    expect(isFiniteNumber(Number.NEGATIVE_INFINITY)).toBe(false);
   });
 
   it('rejects a numeric string and other non-numbers', () => {

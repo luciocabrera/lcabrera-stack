@@ -61,7 +61,7 @@ describe('createSession', () => {
     expect(query).not.toHaveBeenCalled();
   });
 
-  it.each([0, -60, 1.5, NaN, Infinity])(
+  it.each([0, -60, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
     'refuses a lifetime of %s seconds before it reaches the database',
     async (lifetimeSeconds) => {
       const creating = createSession({ ...session, lifetimeSeconds });

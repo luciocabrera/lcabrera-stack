@@ -15,7 +15,7 @@ export const resolveDistinctFilterOptions = (
 ) => ({
   dataSelector: (response: FilterOptionsResponse) => response.values,
   dataTotalSelector: (response: FilterOptionsResponse) =>
-    response.hasMore ? Infinity : response.values.length,
+    response.hasMore ? Number.POSITIVE_INFINITY : response.values.length,
   onLoadMore: async ({ limit, skip }: Pagination) => {
     const page = await fetchDistinctValues({
       baseUrl: getFilterOptionsBaseUrl(descriptor.transport),

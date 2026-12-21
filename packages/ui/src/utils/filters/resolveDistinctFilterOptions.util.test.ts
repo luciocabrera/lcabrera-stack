@@ -85,7 +85,9 @@ describe('resolveDistinctFilterOptions', () => {
       resolveDistinctFilterOptions(descriptor);
 
     expect(dataSelector({ hasMore: true, values: ['a'] })).toEqual(['a']);
-    expect(dataTotalSelector({ hasMore: true, values: ['a'] })).toBe(Infinity);
+    expect(dataTotalSelector({ hasMore: true, values: ['a'] })).toBe(
+      Number.POSITIVE_INFINITY,
+    );
     expect(dataTotalSelector({ hasMore: false, values: ['a', 'b'] })).toBe(2);
   });
 });

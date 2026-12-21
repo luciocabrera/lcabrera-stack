@@ -53,7 +53,7 @@ describe('linePath', () => {
           { x: 0, y: 1 },
           { x: 1 },
           { x: 2, y: 3 },
-          { x: 3, y: NaN },
+          { x: 3, y: Number.NaN },
           { x: 4, y: 5 },
           { x: 5, y: undefined },
           { x: 6, y: 7 },
@@ -108,7 +108,7 @@ describe('linePath', () => {
   it('returns an empty path when no value is finite', () => {
     expect(
       linePath({
-        points: [{ x: 0 }, { x: 1, y: Infinity }],
+        points: [{ x: 0 }, { x: 1, y: Number.POSITIVE_INFINITY }],
         x: identity,
         y: identity,
       }),
