@@ -13,8 +13,8 @@ type RunHealthArgs = {
   readonly runs: readonly RunFigures[];
 };
 
-const classId = ({ errorClass, outcome }: HealthCount) =>
-  `${outcome}/${errorClass ?? UNCLASSIFIED}`;
+const classId = ({ errorClass = UNCLASSIFIED, outcome }: HealthCount) =>
+  `${outcome}/${errorClass}`;
 
 const isRateLimit = ({ errorClass = '' }: Pick<HealthCount, 'errorClass'>) =>
   RATE_LIMIT_CLASSES.includes(errorClass);

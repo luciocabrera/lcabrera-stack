@@ -11,11 +11,11 @@ type ToGroupKeyTruncationsArgs = {
 
 export const toGroupKeyTruncations = ({
   capabilities,
-  periods,
+  periods = {},
 }: ToGroupKeyTruncationsArgs): Readonly<Record<string, GroupKeyTruncation>> => {
   const truncations: Record<string, GroupKeyTruncation> = {};
 
-  const requested = Object.entries(periods ?? {});
+  const requested = Object.entries(periods);
 
   for (const [column, period] of requested) {
     const capability = capabilities[column];

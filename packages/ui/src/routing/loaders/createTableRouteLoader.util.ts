@@ -143,14 +143,15 @@ export const createTableRouteLoader = <
     });
     void dataPromise.catch(() => undefined);
 
-    const [groupingCapabilities, lockedFilters] = await Promise.all([
-      startInjectedResolver(() =>
-        resolveGroupingCapabilities && capabilityMeta.isGroupingEnabled
-          ? resolveGroupingCapabilities()
-          : NO_GROUPING_CAPABILITIES,
-      ),
-      startInjectedResolver(() => resolveLockedFilters?.({ request })),
-    ]);
+    const [groupingCapabilities, lockedFilters = declaredLockedFilters] =
+      await Promise.all([
+        startInjectedResolver(() =>
+          resolveGroupingCapabilities && capabilityMeta.isGroupingEnabled
+            ? resolveGroupingCapabilities()
+            : NO_GROUPING_CAPABILITIES,
+        ),
+        startInjectedResolver(() => resolveLockedFilters?.({ request })),
+      ]);
 
     return {
       columnsState: {
@@ -181,7 +182,7 @@ export const createTableRouteLoader = <
           defaultGrouping !== undefined && capabilityMeta.isGroupingEnabled,
         isColumnLayoutTransient,
         isUrlStateNested,
-        lockedFilters: lockedFilters ?? declaredLockedFilters,
+        lockedFilters,
         preferredGroupingMode: groupingPreferences.mode,
         settingsTabOrder,
         ...capabilityMeta,

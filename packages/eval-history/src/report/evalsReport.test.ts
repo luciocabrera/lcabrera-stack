@@ -156,7 +156,7 @@ const SQL_NULL: unknown = JSON.parse('null');
 
 const asDatabaseRow = (value: object) =>
   Object.fromEntries(
-    Object.entries(value).map(([key, field]) => [key, field ?? SQL_NULL]),
+    Object.entries(value).map(([key, field = SQL_NULL]) => [key, field]),
   );
 
 const JUDGE_ROW = {

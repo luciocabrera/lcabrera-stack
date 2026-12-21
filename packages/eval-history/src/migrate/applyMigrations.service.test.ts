@@ -26,7 +26,7 @@ const fakeClient = ({ applied = [], failOn }: FakeArgs = {}) => {
   const statements: string[] = [];
   const rows = [...applied];
   const client: MigrationClient = {
-    query: async ({ text, values }) => {
+    query: async ({ text, values = [] }) => {
       statements.push(text);
 
       if (text === failOn) {
@@ -34,7 +34,7 @@ const fakeClient = ({ applied = [], failOn }: FakeArgs = {}) => {
       }
 
       if (text.startsWith('insert into evals.schema_migration')) {
-        const [version, name, sha256] = values ?? [];
+        const [version, name, sha256] = values;
 
         rows.push({
           name: String(name),

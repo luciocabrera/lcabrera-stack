@@ -9,10 +9,10 @@ type CollectGroupLevelFoldPathsArgs = {
 
 export const collectGroupLevelFoldPaths = ({
   columnKey,
-  rowMeta,
+  rowMeta = [],
 }: CollectGroupLevelFoldPathsArgs): ReadonlySet<string> =>
   new Set(
-    (rowMeta ?? []).flatMap(({ levelDisclosures }) =>
+    rowMeta.flatMap(({ levelDisclosures }) =>
       levelDisclosures
         .filter((disclosure) => disclosure.columnKey === columnKey)
         .map(({ path }) => resolveGroupPathKey(path)),

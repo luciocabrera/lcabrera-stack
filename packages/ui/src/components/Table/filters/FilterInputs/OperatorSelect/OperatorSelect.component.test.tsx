@@ -24,7 +24,7 @@ const MockVirtualSelect = ({
   onOpenChange,
   options,
   placeholder,
-  selected,
+  selected = [],
 }: MockVirtualSelectProps) => {
   return (
     <div>
@@ -32,7 +32,7 @@ const MockVirtualSelect = ({
         {String(customStylex !== undefined)}
       </span>
       <span data-testid='placeholder'>{placeholder}</span>
-      <span data-testid='selected'>{(selected ?? []).join('|')}</span>
+      <span data-testid='selected'>{selected.join('|')}</span>
       <span data-testid='options'>{options.join('|')}</span>
       {options.map((option) => (
         <button

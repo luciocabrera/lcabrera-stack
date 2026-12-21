@@ -13,11 +13,11 @@ type BuildCustomMetadataRowsArgs = {
 };
 
 export const buildCustomMetadataRows = ({
-  additionalMetadata,
+  additionalMetadata = {},
   locale,
   translations,
 }: BuildCustomMetadataRowsArgs): readonly DetailsRow[] => {
-  return Object.entries(additionalMetadata ?? {})
+  return Object.entries(additionalMetadata)
     .filter(([, value]) => value !== null && value !== undefined)
     .map(([key, value]) => ({
       key: `metadata-${key}`,

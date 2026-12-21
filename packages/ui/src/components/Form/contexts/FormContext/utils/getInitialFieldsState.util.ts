@@ -12,12 +12,12 @@ type GetInitialFieldsStateArgs<TValues extends Record<string, unknown>> = {
 export const getInitialFieldsState = <TValues extends Record<string, unknown>>({
   initialValues,
   leafFields,
-  serverErrors,
+  serverErrors = {},
 }: GetInitialFieldsStateArgs<TValues>): FormFieldsState<TValues> => {
   const values = getInitialValues({ initialValues, leafFields });
 
   return {
-    errors: serverErrors ?? {},
+    errors: serverErrors,
     initialValues: values,
     isErrorFocusPending: false,
     values,
