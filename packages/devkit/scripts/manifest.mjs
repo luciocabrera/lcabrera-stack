@@ -139,16 +139,16 @@ export const nextManifest = ({ entries, previous, tasks, version }) => {
 
 const sortedByKey = (record) =>
   Object.fromEntries(
-    Object.entries(record ?? {}).toSorted(([left], [right]) =>
+    Object.entries(record).toSorted(([left], [right]) =>
       left.localeCompare(right),
     ),
   );
 
 export const serialiseManifest = (manifest) => {
-  const tasks = sortedByKey(manifest.tasks);
+  const tasks = sortedByKey(manifest.tasks ?? {});
   return `${JSON.stringify(
     {
-      files: sortedByKey(manifest.files),
+      files: sortedByKey(manifest.files ?? {}),
       packageVersion: manifest.packageVersion,
       ...(Object.keys(tasks).length > 0 && { tasks }),
       version: manifest.version,

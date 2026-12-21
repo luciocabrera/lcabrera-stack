@@ -39,7 +39,7 @@ const DEFAULT_BRANCH = readConventions().defaultBranch;
 const HEADS_PREFIX = 'refs/heads/';
 
 export const parseLsRemoteHeads = (stdout, defaultBranch = DEFAULT_BRANCH) =>
-  String(stdout ?? '')
+  String(stdout)
     .split('\n')
     .map((line) => line.split('\t'))
     .filter(([sha, ref]) => sha && ref?.startsWith(HEADS_PREFIX))

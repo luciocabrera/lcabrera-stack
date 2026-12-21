@@ -174,7 +174,7 @@ export const renderFinding = ({
   rule,
   severity,
 }) => {
-  const [repoPath] = typeof id === 'string' ? id.split('::', 1) : [];
+  const repoPath = typeof id === 'string' ? id.split('::', 1)[0] : undefined;
   const label = severity === undefined ? rule : `${rule} (${severity})`;
   return `  ${repoPath || normalizedFilePath}:${line}  ${label}\n      ${message}`;
 };

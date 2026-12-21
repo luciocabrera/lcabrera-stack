@@ -67,12 +67,10 @@ const ownBins = () =>
 const configuredCommands = (root) =>
   resolveConfig(readFileSync(join(root, CONFIG_FILE_NAME), 'utf8')).commands;
 
-const wiredTasks = (root) => {
-  const { scripts } = JSON.parse(
-    readFileSync(join(root, 'package.json'), 'utf8'),
+const wiredTasks = (root) =>
+  Object.keys(
+    JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {},
   );
-  return Object.keys(scripts ?? {});
-};
 
 const identityIn = (cwd) => ({
   email: readGit({ args: ['config', '--get', 'user.email'], cwd }),

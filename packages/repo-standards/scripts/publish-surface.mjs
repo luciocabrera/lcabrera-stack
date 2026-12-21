@@ -48,7 +48,7 @@ export const isPublishedTargetCorrect = ({ published, sourceTarget }) => {
 
 export const buildPublishExports = (exports_) =>
   Object.fromEntries(
-    Object.entries(exports_ ?? {}).map(([subpath, sourceTarget]) => [
+    Object.entries({ ...exports_ }).map(([subpath, sourceTarget]) => [
       subpath,
       toBuiltPaths(sourceTarget),
     ]),
@@ -95,8 +95,8 @@ export const packedSurfaceProblems = ({
   sourceExports,
 }) => {
   const { extra, missing } = diffSubpaths({
-    published: Object.keys(packedExports ?? {}),
-    source: Object.keys(sourceExports ?? {}),
+    published: Object.keys({ ...packedExports }),
+    source: Object.keys({ ...sourceExports }),
   });
   return [
     ...missing.map(
@@ -107,7 +107,7 @@ export const packedSurfaceProblems = ({
       (subpath) =>
         `${label}: the packed tarball exports \`${subpath}\`, which \`exports\` no longer has — it was renamed or removed. Run with --write.`,
     ),
-    ...Object.entries(packedExports ?? {}).flatMap(([subpath, target]) =>
+    ...Object.entries({ ...packedExports }).flatMap(([subpath, target]) =>
       targetProblems({ files, label, subpath, target }),
     ),
   ];

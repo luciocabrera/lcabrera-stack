@@ -54,8 +54,22 @@ describe('summarizeThreads', () => {
     expect(only).toMatchObject({ author: 'unknown', body: '', path: '' });
   });
 
+  it('reads a thread with no comment nodes and no flags as an empty one', () => {
+    expect(summarizeThreads([{ comments: {} }]).unresolved).toStrictEqual([
+      {
+        author: 'unknown',
+        body: '',
+        id: '',
+        isOutdated: false,
+        line: undefined,
+        path: '',
+      },
+    ]);
+  });
+
   it('reads no threads from a null node list', () => {
     expect(summarizeThreads(undefined)).toEqual({ total: 0, unresolved: [] });
+    expect(summarizeThreads(null)).toEqual({ total: 0, unresolved: [] });
   });
 });
 const rendered = (summarised) =>

@@ -39,6 +39,15 @@ describe('reportFindings', () => {
     ).toEqual([]);
   });
 
+  it('reads a file entry whose suppressions are null as clean', () => {
+    expect(
+      reportFindings({
+        analysis: 'suppressions',
+        report: { files: [{ path: 'a.ts', suppressions: null }] },
+      }),
+    ).toEqual([]);
+  });
+
   it('reads a suppression report with no files as clean', () => {
     expect(reportFindings({ analysis: 'suppressions', report: {} })).toEqual(
       [],

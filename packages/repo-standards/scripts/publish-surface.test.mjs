@@ -129,6 +129,10 @@ describe('buildPublishExports', () => {
     expect(Object.keys(built)).toEqual(['./b', './a']);
     expect(built['./a'].types).toBe('./dist/a.util.d.mts');
   });
+
+  it.each([null, undefined])('maps %s exports to none', (exports_) => {
+    expect(buildPublishExports(exports_)).toEqual({});
+  });
 });
 
 describe('collectTargets', () => {
@@ -208,4 +212,34 @@ describe('packedSurfaceProblems', () => {
       }).join('\n'),
     ).toContain('absent from the packed tarball');
   });
+
+  it.each([null, undefined])(
+    'reads %s packed exports as a tarball exporting nothing',
+    (packedExports) => {
+      expect(
+        packedSurfaceProblems({ files, label, packedExports, sourceExports }),
+      ).toEqual(
+        packedSurfaceProblems({
+          files,
+          label,
+          packedExports: {},
+          sourceExports,
+        }),
+      );
+    },
+  );
+
+  it.each([null, undefined])(
+    'reads %s source exports as a package exporting nothing',
+    (sourceExports_) => {
+      expect(
+        packedSurfaceProblems({
+          files,
+          label,
+          packedExports: sourceExports,
+          sourceExports: sourceExports_,
+        }).join('\n'),
+      ).toContain('which `exports` no longer has');
+    },
+  );
 });

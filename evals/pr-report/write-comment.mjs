@@ -85,8 +85,9 @@ const databaseRunIds = async (args) => {
   if (result.exitCode !== 0) {
     return [];
   }
-  const { comparisons } = JSON.parse(result.stdout[0] ?? '{}');
-  return (comparisons ?? []).map(({ b }) => b?.runId);
+  return (JSON.parse(result.stdout[0] ?? '{}').comparisons ?? []).map(
+    ({ b }) => b?.runId,
+  );
 };
 
 const fromDatabase = async ({ pr, report }) => {
