@@ -69,6 +69,24 @@ describe('the shared ESLint configs', () => {
       reported: true,
       rule: 'unicorn/prefer-smaller-scope',
     },
+    {
+      code: 'export const missing = () => NaN;\n',
+      filePath: 'src/probe.ts',
+      reported: true,
+      rule: 'unicorn/prefer-number-properties',
+    },
+    {
+      code: 'export const unbounded = () => Infinity;\n',
+      filePath: 'src/probe.ts',
+      reported: true,
+      rule: 'unicorn/prefer-number-properties',
+    },
+    {
+      code: 'export const missing = () => Number.NaN;\n',
+      filePath: 'src/probe.ts',
+      reported: false,
+      rule: 'unicorn/prefer-global-number-constants',
+    },
   ])(
     'reports $rule in $filePath: $reported',
     async ({ code, filePath, reported, rule }) => {
