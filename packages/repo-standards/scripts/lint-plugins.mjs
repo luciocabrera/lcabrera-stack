@@ -86,6 +86,11 @@ export const RULE_PROBES = [
     rule: 'always-return',
   },
   {
+    code: 'export const a = () => null;\n',
+    plugin: 'unicorn',
+    rule: 'no-null',
+  },
+  {
     code: 'export const A = () => {\n  const B = () => <div />;\n  return <B />;\n};\n',
     ext: 'tsx',
     plugin: 'react',
@@ -95,11 +100,6 @@ export const RULE_PROBES = [
     code: 'export const a = (xs: readonly number[]) =>\n  [...xs].sort((p, q) => p - q);\n',
     plugin: 'unicorn',
     rule: 'no-array-sort',
-  },
-  {
-    code: 'export const a = () => null;\n',
-    plugin: 'unicorn',
-    rule: 'no-null',
   },
   {
     code: "it('plants a test without an assertion', () => {\n  globalThis.name = 'x';\n});\n",
