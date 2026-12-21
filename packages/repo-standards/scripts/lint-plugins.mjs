@@ -97,6 +97,11 @@ export const RULE_PROBES = [
     rule: 'no-array-sort',
   },
   {
+    code: 'export const a = () => null;\n',
+    plugin: 'unicorn',
+    rule: 'no-null',
+  },
+  {
     code: "it('plants a test without an assertion', () => {\n  globalThis.name = 'x';\n});\n",
     plugin: 'vitest',
     rule: 'expect-expect',
