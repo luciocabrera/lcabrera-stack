@@ -213,6 +213,7 @@ export const DEFAULT_TRANSLATIONS = {
     discardDescription: 'You have unsaved changes. Leaving now will lose them.',
     discardTitle: 'Discard changes?',
     invalid: (fieldLabel: string) => `${fieldLabel} is invalid.`,
+    notANumber: (fieldLabel: string) => `${fieldLabel} is not a number.`,
     required: (fieldLabel: string) => `${fieldLabel} is required.`,
     submit: 'Accept',
     toggleSection: 'Toggle section',

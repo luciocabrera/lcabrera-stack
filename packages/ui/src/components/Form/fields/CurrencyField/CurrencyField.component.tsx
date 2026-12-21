@@ -22,8 +22,6 @@ export const CurrencyField = <TValues extends Record<string, unknown>>({
         </span>
       }
       field={field}
-      inputMode='decimal'
-      step='0.01'
     />
   );
 };

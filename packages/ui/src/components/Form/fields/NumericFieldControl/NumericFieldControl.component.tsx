@@ -1,29 +1,40 @@
 import * as stylex from '@stylexjs/stylex';
+import { useState } from 'react';
 
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
 import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
+import { useLocale } from '#ui/hooks/useLocale.hook';
 
 import type { NumericFieldControlProps } from './NumericFieldControl.types';
 
 import { styles } from './NumericFieldControl.stylex';
+import { useIsHydrated } from './useIsHydrated.hook';
+import { parseDecimalInput } from './utils/parseDecimalInput.util';
+import { toDecimalInputText } from './utils/toDecimalInputText.util';
+import { toValueText } from './utils/toValueText.util';
 
 export const NumericFieldControl = <TValues extends Record<string, unknown>>({
   adornment,
   field,
-  inputMode,
-  step,
 }: NumericFieldControlProps<TValues>) => {
   const { ariaProps, error, fieldId, isDisabled, setValue, value } =
     useFormField<TValues>(field);
+  const locale = useLocale();
+  const isHydrated = useIsHydrated();
+  const [draft, setDraft] = useState<string>();
 
-  const stringValue =
-    value === undefined || value === '' ? '' : String(value as number);
+  const text =
+    draft !== undefined &&
+    Object.is(parseDecimalInput({ locale, text: draft }), value)
+      ? draft
+      : toDecimalInputText({ locale, value });
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextValue = event.target.value;
-    setValue(nextValue === '' ? undefined : Number(nextValue));
+    const nextText = event.target.value;
+    setDraft(nextText);
+    setValue(parseDecimalInput({ locale, text: nextText }));
   };
 
   return (
@@ -41,22 +52,27 @@ export const NumericFieldControl = <TValues extends Record<string, unknown>>({
           {...ariaProps}
           disabled={isDisabled}
           id={fieldId}
-          inputMode={inputMode}
-          max={field.clientValidation?.max}
-          min={field.clientValidation?.min}
-          name={field.accessor}
+          inputMode='decimal'
+          name={isHydrated ? undefined : field.accessor}
           onChange={handleChange}
           placeholder={field.placeholder}
           required={field.clientValidation?.required}
-          step={step}
-          type='number'
-          value={stringValue}
+          type='text'
+          value={text}
           {...stylex.props(
             formInputStyles.input,
             styles.input,
             adornment !== undefined && styles.inputWithAdornment,
           )}
         />
+        {isHydrated && (
+          <input
+            disabled={isDisabled}
+            name={field.accessor}
+            type='hidden'
+            value={toValueText(value)}
+          />
+        )}
       </div>
     </FormFieldChrome>
   );

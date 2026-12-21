@@ -65,8 +65,8 @@ const second: LeafFieldDef<Values> = {
 const FIELD_CASES: readonly FieldCase[] = [
   { extra: { type: 'text' }, name: 'text', role: 'textbox' },
   { extra: { type: 'textarea' }, name: 'textarea', role: 'textbox' },
-  { extra: { type: 'number' }, name: 'number', role: 'spinbutton' },
-  { extra: { type: 'currency' }, name: 'currency', role: 'spinbutton' },
+  { extra: { type: 'number' }, name: 'number', role: 'textbox' },
+  { extra: { type: 'currency' }, name: 'currency', role: 'textbox' },
   {
     extra: { options: OPTIONS, type: 'select' },
     name: 'select',

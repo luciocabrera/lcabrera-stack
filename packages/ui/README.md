@@ -533,6 +533,15 @@ inactive tab that holds the field opens first.
 - A `custom` field takes part when it puts `fieldId` on an element that can take
   the focus. Without one, the form scrolls to the error and the focus stays put.
 
+**A `number` or `currency` field** reads what is typed in the locale in use
+([below](#dates-numbers-and-sorting-in-your-language)): in Spanish 45,5 is 45.5.
+A point is read as the decimal mark too, unless the locale groups thousands with
+one, as Spanish and German do. The field holds the value as a number, and the
+action receives it written with a point, so `Number(formData.get('price'))` reads
+it in any locale. Text that does not read as a number, such as `1.234,5` or `abc`,
+stops the submit: nothing is sent, and the field shows `form.notANumber` and keeps
+the text as it was typed. Thousands separators are not read. A phone shows its decimal keypad.
+
 **With JavaScript off** the browser posts the form itself, in both submission
 modes, and the page comes back with the action's result in `useActionData`:
 
@@ -540,6 +549,7 @@ modes, and the page comes back with the action's result in `useActionData`:
   the action returns it and you pass it as `initialValues`, as above. With
   JavaScript on the form keeps the text itself and ignores later `initialValues`.
 - `clientValidation` does not run, so check every field in the action.
+- A `number` or `currency` field posts its text as it was typed, such as `45,5`.
 - A `clientAction` does not run either. If the action throws, the reader gets the
   `ErrorBoundary`.
 - A form in `edit` mode cannot be sent. Its submit button is disabled until a value
@@ -990,7 +1000,8 @@ Three things do not follow the locale:
 - The time zone. A date cell is written in the zone of the runtime, so a server and a
   browser in different zones can show different days. Name a `timeZone` on the column to
   [keep them on one day](#the-time-zone-and-time-of-a-date-column).
-- The browser's own date and number inputs, which follow the browser.
+- The browser's own date inputs, and the number inputs of a table filter, which
+  follow the browser.
 - Text your server already formatted.
 
 ### The time zone and time of a date column

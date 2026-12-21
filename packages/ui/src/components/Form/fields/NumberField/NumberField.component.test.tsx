@@ -63,19 +63,49 @@ const renderNumberField = ({
   );
 };
 
-const getAmountInput = () =>
-  screen.getByRole<HTMLInputElement>('spinbutton', { name: /Amount/ });
+const getAmountInput = () => screen.getByLabelText<HTMLInputElement>(/Amount/);
 
 describe('NumberField', () => {
-  it('renders a labelled number input wired to the field accessor', () => {
+  it('renders a labelled text input that asks for a decimal keypad', () => {
     renderNumberField({
       field: { accessor: 'amount', label: 'Amount', type: 'number' },
     });
 
     const input = getAmountInput();
-    expect(input.type).toBe('number');
-    expect(input.name).toBe('amount');
+    expect(input.type).toBe('text');
+    expect(input.inputMode).toBe('decimal');
   });
+
+  it('posts the stored number through a hidden input named by the accessor', () => {
+    const { container } = renderNumberField({
+      field: { accessor: 'amount', label: 'Amount', type: 'number' },
+    });
+
+    fireEvent.change(getAmountInput(), { target: { value: '45.5' } });
+
+    expect(getAmountInput().name).toBe('');
+    expect(
+      container.querySelector<HTMLInputElement>('input[type="hidden"]'),
+    ).toMatchObject({ name: 'amount', value: '45.5' });
+  });
+
+  it.each([
+    { stored: 'number:42', typed: '42' },
+    { stored: 'number:45.5', typed: '45.50' },
+    { stored: 'number:NaN', typed: '45,5' },
+  ])(
+    'stores "$typed" as $stored and keeps the text as typed',
+    ({ stored, typed }) => {
+      renderNumberField({
+        field: { accessor: 'amount', label: 'Amount', type: 'number' },
+      });
+
+      fireEvent.change(getAmountInput(), { target: { value: typed } });
+
+      expect(screen.getByRole('status').textContent).toBe(stored);
+      expect(getAmountInput().value).toBe(typed);
+    },
+  );
 
   it('renders the default value as an empty input', () => {
     renderNumberField({
@@ -95,33 +125,16 @@ describe('NumberField', () => {
     expect(getAmountInput().value).toBe('');
   });
 
-  it('stringifies an initial numeric value', () => {
+  it.each([
+    { amount: 42, expected: '42' },
+    { amount: 0, expected: '0' },
+  ])('renders an initial $amount as "$expected"', ({ amount, expected }) => {
     renderNumberField({
       field: { accessor: 'amount', label: 'Amount', type: 'number' },
-      initialValues: { amount: 42 },
+      initialValues: { amount },
     });
 
-    expect(getAmountInput().value).toBe('42');
-  });
-
-  it('renders a zero value as "0" rather than an empty input', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-      initialValues: { amount: 0 },
-    });
-
-    expect(getAmountInput().value).toBe('0');
-  });
-
-  it('stores a typed entry as a number, not the raw input string', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-    });
-
-    fireEvent.change(getAmountInput(), { target: { value: '42' } });
-
-    expect(screen.getByRole('status').textContent).toBe('number:42');
-    expect(getAmountInput().value).toBe('42');
+    expect(getAmountInput().value).toBe(expected);
   });
 
   it('stores undefined when the input is cleared', () => {
@@ -134,31 +147,6 @@ describe('NumberField', () => {
 
     expect(screen.getByRole('status').textContent).toBe('undefined:undefined');
     expect(getAmountInput().value).toBe('');
-  });
-
-  it('applies min and max constraints from clientValidation', () => {
-    renderNumberField({
-      field: {
-        accessor: 'amount',
-        clientValidation: { max: 100, min: 5 },
-        label: 'Amount',
-        type: 'number',
-      },
-    });
-
-    const input = getAmountInput();
-    expect(input.min).toBe('5');
-    expect(input.max).toBe('100');
-  });
-
-  it('omits min and max when clientValidation is absent', () => {
-    renderNumberField({
-      field: { accessor: 'amount', label: 'Amount', type: 'number' },
-    });
-
-    const input = getAmountInput();
-    expect(input.min).toBe('');
-    expect(input.max).toBe('');
   });
 
   it('marks the input required and flags the label when required', () => {

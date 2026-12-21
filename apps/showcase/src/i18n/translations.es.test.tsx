@@ -57,6 +57,7 @@ describe('translationsEs', () => {
       charts?.settings?.('suma'),
       common?.remove?.('suma'),
       form?.invalid?.('suma'),
+      form?.notANumber?.('suma'),
       form?.required?.('suma'),
       grouping?.aggregateOf?.({ aggregate: 'suma', column: 'precio' }),
       grouping?.choiceAggregateDescription?.('Suma'),

@@ -15,6 +15,8 @@ export const validateField = <TValues extends Record<string, unknown>>({
   translations,
   value,
 }: ValidateFieldArgs<TValues>) => {
+  if (Number.isNaN(value)) return translations.notANumber(field.label);
+
   const validation = field.clientValidation;
   if (!validation) return;
 

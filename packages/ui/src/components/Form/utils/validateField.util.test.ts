@@ -129,4 +129,36 @@ describe('validateField', () => {
       }),
     ).toBe('Name must be at least 3 chars');
   });
+  it('answers that a value which did not read as a number is not one', () => {
+    const field: LeafFieldDef<Values> = {
+      accessor: 'age',
+      label: 'Age',
+      type: 'number',
+    };
+
+    expect(
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: Number.NaN,
+      }),
+    ).toBe('Age is not a number.');
+  });
+
+  it('puts the not-a-number answer before a custom message', () => {
+    const field: LeafFieldDef<Values> = {
+      accessor: 'age',
+      clientValidation: { message: 'Pick an age.', min: 0, required: true },
+      label: 'Age',
+      type: 'number',
+    };
+
+    expect(
+      validateField({
+        field,
+        translations: { ...DEFAULT_TRANSLATIONS.form, notANumber: () => 'No.' },
+        value: Number.NaN,
+      }),
+    ).toBe('No.');
+  });
 });

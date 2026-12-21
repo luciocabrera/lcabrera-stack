@@ -33,8 +33,8 @@ const CASES: readonly FieldCase[] = [
     name: 'toggle',
     role: 'switch',
   },
-  { extra: { type: 'currency' }, name: 'currency', role: 'spinbutton' },
-  { extra: { type: 'number' }, name: 'number', role: 'spinbutton' },
+  { extra: { type: 'currency' }, name: 'currency', role: 'textbox' },
+  { extra: { type: 'number' }, name: 'number', role: 'textbox' },
   {
     extra: { options: OPTIONS, type: 'radio' },
     name: 'radio',
