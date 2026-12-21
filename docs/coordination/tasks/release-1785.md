@@ -2,7 +2,7 @@
 id: release-1785
 title: Version and publish the changesets queued since #1771
 owner: agent:claude
-status: active
+status: review
 branch: chore/1785-release-versions
 area:
   - .changeset/**
@@ -13,6 +13,7 @@ area:
 started: 2026-12-21
 updated: 2026-12-21
 plan: (none)
+pr: #1786
 issue: #1785
 ---
 
@@ -23,4 +24,4 @@ the merge publishes.
 
 ## Status / next
 
-Versioned locally; open the version PR next.
+Version PR open; check npm and the tags after it merges.
