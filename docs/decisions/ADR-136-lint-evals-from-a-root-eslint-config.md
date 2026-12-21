@@ -9,6 +9,8 @@ governs:
 
 **Issue:** [#1345](https://github.com/luciocabrera/lcabrera-stack/issues/1345)
 
+**Amended:** 2026-12-21 — [ADR-164](ADR-164-check-null-values-with-oxlint.md) moves `unicorn/no-null` from ESLint to Oxlint. The tooling-script block no longer switches it off; the `evals/` exemption now comes from `toolingScriptPatterns` in the root `vite.config.ts`.
+
 ## Context
 
 The eslint pass runs per workspace: each workspace has an `eslint.config.mjs`
