@@ -36,8 +36,10 @@ Oxlint ships its own `unicorn/no-null`, and it reports values only:
 The shared ESLint rules turn `unicorn/no-null` off, and the Oxlint config from
 `@lcabrera/vite-config/lint` turns Oxlint's `unicorn/no-null` on.
 
-The files the ESLint factories exempted stay exempt: scripts under a `scripts`
-directory, `*.config.{js,mjs,cjs}` files and `.stylex.ts` files. In a script,
+The files the ESLint factories exempted stay exempt:
+`**/scripts/**/*.{js,mjs,cjs}`, `**/*.config.{js,mjs,cjs}` and
+`**/*.stylex.ts`. A `.ts` script and a `vite.config.ts` were checked before and
+still are. In a script,
 `null` is usually another API's value (`RegExp#exec`, a child process's
 `status`, `JSON.stringify`'s second argument) or an absence a report should
 show. A StyleX file writes `null` to unset a style. `createLintConfig` takes the
