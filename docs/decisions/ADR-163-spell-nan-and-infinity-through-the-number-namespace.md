@@ -11,7 +11,7 @@ governs:
 
 **Issue:** [#1781](https://github.com/luciocabrera/lcabrera-stack/issues/1781)
 
-**Amends:** [ADR-035](ADR-035-biome-third-linter.md) §7 — the `useNumberNamespace` entry. It names the global `NaN` and `Infinity` as the repo's convention, and that convention is reversed here. The rest of the entry stands: Biome's rule stays off, now as a duplicate rather than a conflict, and the caveat about probing a rule's direction is how this conflict was confirmed.
+**Amends:** [ADR-035](ADR-035-biome-third-linter.md) §7 — the `useNumberNamespace` entry. It names the global `NaN` and `Infinity` as the repo's convention, and that convention is reversed here. Biome's rule, which that entry kept off, is turned on. The caveat about probing a rule's direction stands, and it is how this conflict was confirmed.
 
 ## Context
 
@@ -42,8 +42,10 @@ The shared ESLint rules in `@lcabrera/vite-config` turn
 convention is enforced in every workspace before Sonar sees it. Existing uses
 were rewritten by that rule's autofix.
 
-Biome's `useNumberNamespace` stays off: with unicorn enforcing the same
-direction it would only repeat the finding.
+Biome's `useNumberNamespace` is turned on as well. The ESLint pass runs per
+workspace, and the root pass reads only `evals/`, so the root `scripts/` and the
+skill scripts reach Biome and SonarCloud but no ESLint rule. The Biome rule
+covers those files, and inside the workspaces it agrees with unicorn.
 
 ## Alternatives considered
 

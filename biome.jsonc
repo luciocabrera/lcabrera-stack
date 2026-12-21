@@ -105,10 +105,11 @@
         // (RR routes, config, entry/root, eslint rules) are exempt in the override
         // below; keep that list in sync when a new such file class appears.
         "noDefaultExport": "error",
-        // NOTE: useNumberNamespace is not enabled. ESLint's
-        // `unicorn/prefer-number-properties` enforces the same direction
-        // (`Number.NaN`, `Number.POSITIVE_INFINITY`) in every workspace, so this
-        // would be a duplicate. See ADR-163, which reversed ADR-035 §7's conflict.
+        // `Number.NaN` and `Number.POSITIVE_INFINITY`, not the globals (ADR-163).
+        // ESLint's `unicorn/prefer-number-properties` enforces the same in each
+        // workspace; this rule covers the files no ESLint pass reads, such as
+        // the root `scripts/`.
+        "useNumberNamespace": "error",
       },
       "performance": {
         "noDelete": "error", // aligns with immutability (Rule 6)
