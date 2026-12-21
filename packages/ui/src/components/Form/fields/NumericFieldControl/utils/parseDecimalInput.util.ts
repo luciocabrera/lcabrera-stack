@@ -5,7 +5,7 @@ type ParseDecimalInputArgs = {
   readonly text: string;
 };
 
-const POINT_DECIMAL = /^-?\d*\.?\d*$/u;
+const DIGITS = /^\d*$/u;
 
 export const parseDecimalInput = ({ locale, text }: ParseDecimalInputArgs) => {
   const trimmed = text.trim();
@@ -17,8 +17,10 @@ export const parseDecimalInput = ({ locale, text }: ParseDecimalInputArgs) => {
     trimmed.replaceAll('\u{2212}', '-'),
   );
   const isPlainDecimal =
-    POINT_DECIMAL.test(pointed) &&
+    (pointed.startsWith('-') ? pointed.slice(1) : pointed)
+      .split('.')
+      .every((part) => DIGITS.test(part)) &&
     (marks.includes('.') || !trimmed.includes('.'));
 
-  return Number(isPlainDecimal ? pointed : 'not a number');
+  return isPlainDecimal ? Number(pointed) : NaN;
 };
