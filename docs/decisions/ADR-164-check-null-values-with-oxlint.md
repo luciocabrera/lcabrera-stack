@@ -53,7 +53,7 @@ what the platform really returns, such as `formData.get` for a missing field,
 `headers.get` with no header or a nullable column from `pg`, and that input is
 `null`. Of the first repositories to adopt the rule, one wrote `oxlint-disable`
 comments for those cases and another held its update back on them. This one
-wrote `JSON.parse('null')` in 53 test files to build a `null` the rule couldn't
+wrote `JSON.parse('null')` across its tests to build a `null` the rule couldn't
 see.
 
 ## Alternatives considered
