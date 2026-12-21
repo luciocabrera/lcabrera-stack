@@ -6,4 +6,4 @@ The `eslint-plugin-unicorn` peer moves to `^81.0.2`. In 81, `unicorn/no-magic-es
 
 `unicorn/no-null` moves from the ESLint factories to `./lint`. From 81 the ESLint rule also reports `null` in a type, which a ref, a DOM value or a Web API result forces, and it has no option to skip types, so the ESLint factories now turn it off. `createLintConfig` turns Oxlint's `unicorn/no-null` on instead, which reports `null` values only. Scripts, `*.config.*` files and `.stylex.ts` files stay exempt, and `createLintConfig` takes a `toolingScriptPatterns` option, like the ESLint factories, for scripts kept elsewhere.
 
-**This is the breaking part:** a consumer on 80 gets an unmet peer until it moves to 81. A project that uses the ESLint factories without `./lint` no longer gets a `null` check from this package.
+**This is the breaking part:** a consumer on 80 gets an unmet peer until it moves to 81. A project that uses the ESLint factories without `./lint` no longer gets a `null` check from this package. A project that uses `./lint` without the ESLint factories gets one for the first time: its `null` values start failing `vp lint`.
