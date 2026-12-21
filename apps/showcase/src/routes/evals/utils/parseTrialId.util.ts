@@ -9,5 +9,5 @@ export const parseTrialId = (value: null | string) => {
 
   const id = BigInt(value);
 
-  return id >= 1n && id <= MAX_BIGINT ? id.toString() : undefined;
+  return id >= 1n && id <= MAX_BIGINT ? String(id) : undefined;
 };
