@@ -2,7 +2,7 @@
 id: unicorn-81-bump-1788
 title: Move to unicorn 81 and check null values with Oxlint
 owner: agent:claude
-status: active
+status: review
 branch: build/1788-unicorn-81-no-null-oxlint
 area:
   - pnpm-workspace.yaml
@@ -21,6 +21,7 @@ area:
 started: 2026-12-21
 updated: 2026-12-21
 plan: (none)
+pr: #1790
 issue: #1788
 ---
 
@@ -31,4 +32,4 @@ off and Oxlint's on, with the same exemptions, and record it in ADR-164.
 
 ## Status / next
 
-Waits for #1787, which fixes the other 81 findings, before it can merge.
+PR #1790 open; #1789 fixed the other 81 findings.
