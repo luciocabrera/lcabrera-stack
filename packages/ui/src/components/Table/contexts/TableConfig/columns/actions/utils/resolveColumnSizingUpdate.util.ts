@@ -18,7 +18,7 @@ type ResolveColumnSizingUpdateArgs<TData> = {
 
 export const resolveColumnSizingUpdate = <TData>({
   columnKey,
-  columnPinning,
+  columnPinning = { left: [], right: [] },
   columnSizingState,
   effectiveColumns,
   width,
@@ -32,7 +32,7 @@ export const resolveColumnSizingUpdate = <TData>({
   return {
     columnSizing,
     pinnedColumnOffsets: getPinnedColumnOffsets<TData>({
-      columnPinning: columnPinning ?? { left: [], right: [] },
+      columnPinning,
       columnSizing,
       effectiveColumns,
     }),

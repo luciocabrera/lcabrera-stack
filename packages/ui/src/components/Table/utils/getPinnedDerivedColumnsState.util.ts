@@ -34,7 +34,7 @@ type GetPinnedDerivedColumnsStateArgs<TData> = {
 export const getPinnedDerivedColumnsState = <TData>({
   aggregates,
   columnAxis,
-  columnAxisEmitted,
+  columnAxisEmitted = [],
   columnOrder,
   columnPinning,
   columns,
@@ -51,7 +51,7 @@ export const getPinnedDerivedColumnsState = <TData>({
     columnVisibility,
     groupingKeys,
     ...(columnAxis !== undefined && {
-      columnAxis: { emitted: columnAxisEmitted ?? [] },
+      columnAxis: { emitted: columnAxisEmitted },
     }),
   });
 

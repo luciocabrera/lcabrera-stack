@@ -31,21 +31,21 @@ const excerpt = (body) => {
 };
 
 export const summarizeThreads = (nodes) => {
-  const threads = nodes ?? [];
-  const unresolved = threads
-    .filter((thread) => thread.isResolved !== true)
-    .map((thread) => {
-      const opener = thread.comments?.nodes?.[0] ?? {};
-      return {
-        author: opener.author?.login ?? 'unknown',
-        body: (opener.body ?? '').trim(),
-        id: thread.id ?? '',
-        isOutdated: thread.isOutdated === true,
-        line: opener.line ?? undefined,
-        path: opener.path ?? '',
-      };
-    });
-  return { total: threads.length, unresolved };
+  const unresolved =
+    nodes
+      ?.filter((thread) => thread.isResolved !== true)
+      .map((thread) => {
+        const opener = thread.comments?.nodes?.[0] ?? {};
+        return {
+          author: opener.author?.login ?? 'unknown',
+          body: (opener.body ?? '').trim(),
+          id: thread.id ?? '',
+          isOutdated: thread.isOutdated === true,
+          line: opener.line ?? undefined,
+          path: opener.path ?? '',
+        };
+      }) ?? [];
+  return { total: nodes?.length ?? 0, unresolved };
 };
 
 const where = (thread) => {

@@ -26,18 +26,18 @@ const isAdjudicated = ({ adjudicated, kind, path, reason, today }) => {
 };
 
 const suppressionFindings = ({ adjudicated = [], report, today }) =>
-  (report.files ?? []).flatMap(({ path, suppressions }) =>
-    (suppressions ?? [])
+  (report.files ?? []).flatMap((file) =>
+    (file.suppressions ?? [])
       .filter(
         ({ kind, reason }) =>
-          !isAdjudicated({ adjudicated, kind, path, reason, today }),
+          !isAdjudicated({ adjudicated, kind, path: file.path, reason, today }),
       )
       .map(({ kind, line, reason }) => ({
         detail: reason
           ? `fallow-ignore ${kind} (${reason})`
           : `fallow-ignore ${kind}`,
         line,
-        path,
+        path: file.path,
       })),
   );
 

@@ -17,6 +17,8 @@ import {
   TABLE_GROUP_ROW_FIELD,
 } from '#ui/components/Table/Table.constants';
 
+const RIGHT_SINGLE_QUOTATION_MARK = '\u{2019}';
+
 const {
   appliedAggregatesRef,
   capabilityRef,
@@ -341,7 +343,7 @@ describe('GroupActions', () => {
     expect(getButton('Clear Grouping').disabled).toBe(false);
   });
 
-  it('clears grouping from an ungroupable column\u{2019}s menu', () => {
+  it(`clears grouping from an ungroupable column${RIGHT_SINGLE_QUOTATION_MARK}s menu`, () => {
     normalizedColumnRef.current = { isGroupable: false };
     groupingKeysRef.current = ['priority'];
 
@@ -818,7 +820,7 @@ describe('GroupActions', () => {
       expect(screen.getByText('Collapse All Groups')).not.toBeNull();
     });
 
-    it('folds this column\u{2019}s level and closes the menu', () => {
+    it(`folds this column${RIGHT_SINGLE_QUOTATION_MARK}s level and closes the menu`, () => {
       dataRef.current = rollupRows;
       groupingKeysRef.current = GROUP_FIXTURE_KEYS;
 

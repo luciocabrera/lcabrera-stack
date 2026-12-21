@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { formatNumber } from './format-number.util';
 
+const NO_BREAK_SPACE = '\u{A0}';
+
 describe('formatNumber', () => {
   it('formats a number with default locale', () => {
     const result = formatNumber({ value: 1_234_567 });
@@ -37,7 +39,7 @@ describe('formatNumber', () => {
     { expected: '1.234.567,5', locale: 'es' },
     { expected: '1.234.567,5', locale: 'nl' },
     { expected: '۱٬۲۳۴٬۵۶۷٫۵', locale: 'fa' },
-    { expected: '1\u{A0}234\u{A0}567,5', locale: 'sv' },
+    { expected: `1${NO_BREAK_SPACE}234${NO_BREAK_SPACE}567,5`, locale: 'sv' },
     { expected: '1,234,567.5', locale: 'es_ES' },
   ])('writes $expected for $locale', ({ expected, locale }) => {
     expect(formatNumber({ locale, value: 1_234_567.5 })).toBe(expected);

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { parseDecimalInput } from './parseDecimalInput.util';
 
+const MINUS_SIGN = '\u{2212}';
+
 describe('parseDecimalInput', () => {
   it.each([
     { expected: 45.5, locale: 'es', text: '45,5' },
@@ -13,7 +15,7 @@ describe('parseDecimalInput', () => {
     { expected: 45, locale: 'es', text: '45,' },
     { expected: 0.5, locale: 'es', text: ',5' },
     { expected: -45.5, locale: 'es', text: '-45,5' },
-    { expected: -45.5, locale: 'sv', text: '\u{2212}45,5' },
+    { expected: -45.5, locale: 'sv', text: `${MINUS_SIGN}45,5` },
     { expected: 45.5, locale: 'es', text: ' 45,5 ' },
     { expected: 0, locale: 'en-US', text: '0' },
   ])('reads "$text" in $locale as $expected', ({ expected, ...args }) => {

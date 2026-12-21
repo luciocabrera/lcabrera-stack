@@ -1,5 +1,7 @@
 import { getDecimalMarks } from './getDecimalMarks.util';
 
+const MINUS_SIGN = '\u{2212}';
+
 type ParseDecimalInputArgs = {
   readonly locale: string;
   readonly text: string;
@@ -14,7 +16,7 @@ export const parseDecimalInput = ({ locale, text }: ParseDecimalInputArgs) => {
   const marks = getDecimalMarks({ locale });
   const pointed = marks.reduce(
     (current, mark) => current.replaceAll(mark, '.'),
-    trimmed.replaceAll('\u{2212}', '-'),
+    trimmed.replaceAll(MINUS_SIGN, '-'),
   );
   const isPlainDecimal =
     (pointed.startsWith('-') ? pointed.slice(1) : pointed)

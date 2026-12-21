@@ -11,24 +11,19 @@ type GetNewPinningBasedOnColumnKeyArgs<TData> = {
 export const getNewPinningBasedOnColumnKey = <TData>({
   columnKey,
   columnPinning,
-  existingPinning,
+  existingPinning = { left: [], right: [] },
   staticKeys,
 }: GetNewPinningBasedOnColumnKeyArgs<TData>) => {
-  const currentPinning = existingPinning ?? {
-    left: [],
-    right: [],
-  };
-
   const newPinning: ColumnPinningState<TData> = columnPinning
     ? applyPin<TData>({
         columnKey,
-        columnPinning: currentPinning,
+        columnPinning: existingPinning,
         side: columnPinning,
         staticKeys,
       })
     : {
-        left: currentPinning.left.filter((k) => k !== columnKey),
-        right: currentPinning.right.filter((k) => k !== columnKey),
+        left: existingPinning.left.filter((k) => k !== columnKey),
+        right: existingPinning.right.filter((k) => k !== columnKey),
       };
 
   return newPinning;

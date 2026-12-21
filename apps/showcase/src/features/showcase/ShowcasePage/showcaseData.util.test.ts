@@ -32,10 +32,8 @@ describe('the mock table data', () => {
 
   it('spans the primitive shapes the column types produce', async () => {
     const { data } = await loadRows();
-    const [first] = data;
-    const kinds = new Set(
-      Object.values(first ?? {}).map((cell) => typeof cell),
-    );
+    const [first = {}] = data;
+    const kinds = new Set(Object.values(first).map((cell) => typeof cell));
 
     expect(kinds).toEqual(new Set(['boolean', 'number', 'string']));
   });

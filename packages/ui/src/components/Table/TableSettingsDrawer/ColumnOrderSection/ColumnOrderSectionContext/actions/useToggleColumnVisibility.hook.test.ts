@@ -123,13 +123,13 @@ type ToggleArgs = {
 
 const toggleColumnVisibility = ({
   columnKey,
-  columns,
+  columns = [],
   groupingKeys = [],
   hiddenKeys,
   isVisible,
   staticKeys,
 }: ToggleArgs) => {
-  setColumns(columns ?? []);
+  setColumns(columns);
   setGroupingKeys(groupingKeys);
   setStaticKeys(staticKeys === undefined ? new Set() : new Set(staticKeys));
   setDrawerState(

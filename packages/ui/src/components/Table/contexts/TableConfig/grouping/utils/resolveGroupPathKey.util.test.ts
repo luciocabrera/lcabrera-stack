@@ -7,6 +7,8 @@ import { resolveRowKey } from '#ui/components/Table/TableBodyRows/utils/resolveR
 
 import { resolveGroupPathKey } from './resolveGroupPathKey.util';
 
+const LONE_HIGH_SURROGATE = '\u{D800}';
+
 describe('resolveGroupPathKey', () => {
   it('keys a group by its labels in key order, so the order is part of the identity', () => {
     const forward = resolveGroupPathKey([
@@ -82,7 +84,11 @@ describe('resolveGroupPathKey', () => {
   it('does not throw on a lone surrogate, because it runs on the render path', () => {
     expect(() =>
       resolveGroupPathKey([
-        { columnKey: 'city', label: '\u{D800}', value: '\u{D800}' },
+        {
+          columnKey: 'city',
+          label: LONE_HIGH_SURROGATE,
+          value: LONE_HIGH_SURROGATE,
+        },
       ]),
     ).not.toThrow();
   });

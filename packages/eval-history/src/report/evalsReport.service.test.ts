@@ -92,7 +92,7 @@ const readEnvelope: ReadEnvelope = (file) => {
 
 const asDatabaseRow = (value: object) =>
   Object.fromEntries(
-    Object.entries(value).map(([key, field]) => [key, field ?? SQL_NULL]),
+    Object.entries(value).map(([key, field = SQL_NULL]) => [key, field]),
   );
 
 const storedRows = (run: ReportRun) => ({

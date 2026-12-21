@@ -145,8 +145,8 @@ describe('the README HTTP API example', () => {
     listenerCount.mockReturnValue(1);
 
     await request({ path: '/items' });
-    const [registration, ...extra] = poolListeners;
-    const [event, onError] = registration ?? [];
+    const [registration = [], ...extra] = poolListeners;
+    const [event, onError] = registration;
 
     expect(extra).toStrictEqual([]);
     expect(event).toBe('error');

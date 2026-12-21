@@ -10,6 +10,8 @@ import type { FieldNode, FormMode } from './Form.types';
 
 import { Form } from './Form.component';
 
+const NO_BREAK_SPACE = '\u{A0}';
+
 type Values = {
   readonly placedOn: string;
   readonly quantity: number;
@@ -62,11 +64,15 @@ describe('Form in the locale of the app', () => {
       locale: undefined,
     },
     {
-      expected: ['21 mar 2026', '12.345,5', '12.345,50\u{A0}US$'],
+      expected: ['21 mar 2026', '12.345,5', `12.345,50${NO_BREAK_SPACE}US$`],
       locale: 'es',
     },
     {
-      expected: ['21 mars 2026', '12\u{A0}345,5', '12\u{A0}345,50\u{A0}US$'],
+      expected: [
+        '21 mars 2026',
+        `12${NO_BREAK_SPACE}345,5`,
+        `12${NO_BREAK_SPACE}345,50${NO_BREAK_SPACE}US$`,
+      ],
       locale: 'sv',
     },
   ])('writes its values in $locale in view mode', ({ expected, locale }) => {

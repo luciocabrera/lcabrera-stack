@@ -15,13 +15,13 @@ type BuilderAccuracyArgs = {
 export const builderAccuracy = ({ cases, verdicts }: BuilderAccuracyArgs) =>
   [
     ...new Set(
-      cases.map(({ builderModel }) => builderModel ?? UNRECORDED_BUILDER),
+      cases.map(({ builderModel = UNRECORDED_BUILDER }) => builderModel),
     ),
   ]
     .toSorted((left, right) => left.localeCompare(right))
     .map((builder) => {
       const built = cases.filter(
-        ({ builderModel }) => (builderModel ?? UNRECORDED_BUILDER) === builder,
+        ({ builderModel = UNRECORDED_BUILDER }) => builderModel === builder,
       );
       const caseIds = new Set(built.map(({ caseId }) => caseId));
 

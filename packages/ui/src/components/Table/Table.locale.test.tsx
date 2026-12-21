@@ -19,6 +19,9 @@ import type { TableColumn } from './Table.types';
 
 import { Table } from './Table.component';
 
+const NO_BREAK_SPACE = '\u{A0}';
+const LEFT_TO_RIGHT_MARK = '\u{200E}';
+
 type Sale = {
   readonly amount: number;
   readonly change: number;
@@ -122,20 +125,35 @@ describe('Table in the locale of the app', () => {
 
   it.each([
     {
-      expected: ['12.345,50\u{A0}€', '1.234.567,5', '21 mar 2026', '▼ 1234,5'],
+      expected: [
+        `12.345,50${NO_BREAK_SPACE}€`,
+        '1.234.567,5',
+        '21 mar 2026',
+        '▼ 1234,5',
+      ],
       locale: 'es',
     },
     {
-      expected: ['12.345,50\u{A0}€', '1.234.567,5', '21.03.2026', '▼ 1.234,5'],
+      expected: [
+        `12.345,50${NO_BREAK_SPACE}€`,
+        '1.234.567,5',
+        '21.03.2026',
+        '▼ 1.234,5',
+      ],
       locale: 'de',
     },
     {
-      expected: ['€\u{A0}12.345,50', '1.234.567,5', '21 mrt 2026', '▼ 1.234,5'],
+      expected: [
+        `€${NO_BREAK_SPACE}12.345,50`,
+        '1.234.567,5',
+        '21 mrt 2026',
+        '▼ 1.234,5',
+      ],
       locale: 'nl',
     },
     {
       expected: [
-        '\u{200E}€۱۲٬۳۴۵٫۵۰',
+        `${LEFT_TO_RIGHT_MARK}€۱۲٬۳۴۵٫۵۰`,
         '۱٬۲۳۴٬۵۶۷٫۵',
         '۱ فروردین ۱۴۰۵',
         '▼ ۱٬۲۳۴٫۵',

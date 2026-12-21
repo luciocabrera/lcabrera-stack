@@ -4,9 +4,9 @@ type EncodeDrillGroupArgs = OlapDrillRequest;
 
 const WIRE_NULL: unknown = JSON.parse('null');
 
-const toWireEntry = ({ columnKey, value }: OlapGroupPathEntry) => ({
+const toWireEntry = ({ columnKey, value = WIRE_NULL }: OlapGroupPathEntry) => ({
   columnKey,
-  value: value ?? WIRE_NULL,
+  value,
 });
 
 export const encodeDrillGroup = ({

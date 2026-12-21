@@ -21,6 +21,8 @@ import {
 } from './adr-registry.mjs';
 import { DEFAULT_REGISTERS } from './config.mjs';
 
+const RIGHT_SINGLE_QUOTATION_MARK = '\u{2019}';
+
 const home = (dir, filenames) => ({
   dir,
   entries: filenames.map((filename) => ({
@@ -317,7 +319,7 @@ describe('renderIndex', () => {
     expect(index({})).not.toContain('adrGrandfatheredDuplicates');
   });
 
-  it('renders the branch this repository\u{2019}s registers imply', () => {
+  it(`renders the branch this repository${RIGHT_SINGLE_QUOTATION_MARK}s registers imply`, () => {
     const rendered = renderIndex(ADR_HOMES[0]);
 
     expect(rendered).toContain(

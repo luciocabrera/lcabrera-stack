@@ -24,9 +24,9 @@ const COUNTS_SQL =
 
 const readCounts = async (client: MigrationClient) => {
   const { rows } = await client.query({ text: COUNTS_SQL });
-  const [counts] = countsSchema.parse(rows);
+  const [counts = { runs: 0, trials: 0 }] = countsSchema.parse(rows);
 
-  return counts ?? { runs: 0, trials: 0 };
+  return counts;
 };
 
 type RunInOrderArgs = {

@@ -64,6 +64,7 @@ describe('parseLsRemoteHeads', () => {
   it('returns nothing for empty or absent output', () => {
     expect(parseLsRemoteHeads('')).toEqual([]);
     expect(parseLsRemoteHeads(undefined)).toEqual([]);
+    expect(parseLsRemoteHeads(null)).toEqual([]);
   });
 });
 

@@ -203,12 +203,19 @@ describe('validateBranchName', () => {
     const result = validateBranchName(branch);
     expect(result.exempt).toBe(true);
     expect(errorsOf(result)).toEqual([]);
+    expect(validateBranchName(` ${branch} `).exempt).toBe(true);
   });
 
-  it('rejects an empty branch name rather than exempting it', () => {
-    expect(validateBranchName('').exempt).toBe(false);
-    expect(errorsOf(validateBranchName(''))).not.toEqual([]);
-  });
+  it.each(['', null, undefined])(
+    'rejects an empty branch name (%s) rather than exempting it',
+    (branch) => {
+      expect(validateBranchName(branch)).toEqual({
+        errors: ['Branch name is empty.'],
+        exempt: false,
+        warnings: [],
+      });
+    },
+  );
 
   it('exempts the configured trunk, not the word `main`', () => {
     const onMaster = validateBranchName('master', { defaultBranch: 'master' });
@@ -232,6 +239,7 @@ describe('validateBranchName', () => {
 describe('validatePrBase — the #367 stacked-merge guard', () => {
   it('accepts `main` and release branches', () => {
     expect(errorsOf(validatePrBase('main'))).toEqual([]);
+    expect(errorsOf(validatePrBase(' main '))).toEqual([]);
     expect(errorsOf(validatePrBase('release-1.2'))).toEqual([]);
   });
 
@@ -254,6 +262,7 @@ describe('validatePrBase — the #367 stacked-merge guard', () => {
   it('does not check an empty base (local simulation with no PR context)', () => {
     expect(errorsOf(validatePrBase(''))).toEqual([]);
     expect(errorsOf(validatePrBase(undefined))).toEqual([]);
+    expect(errorsOf(validatePrBase(null))).toEqual([]);
   });
 
   it('allows a declared shared branch, but warns it must merge to main', () => {

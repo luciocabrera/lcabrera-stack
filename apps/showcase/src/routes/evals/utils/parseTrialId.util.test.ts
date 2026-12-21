@@ -4,6 +4,7 @@ import { parseTrialId } from './parseTrialId.util';
 
 describe('parseTrialId', () => {
   it.each([
+    { expected: '1', value: '1' },
     { expected: '7', value: '7' },
     { expected: '7', value: '007' },
     { expected: '9223372036854775807', value: '9223372036854775807' },

@@ -8,9 +8,9 @@ import { GlobalSettingsContext } from './GlobalSettingsContext.context';
 export const GlobalSettingsProvider = ({
   appId,
   children,
-  initialSettings,
+  initialSettings = INITIAL_GLOBAL_SETTINGS,
 }: GlobalSettingsProviderProps) => {
-  const settingsStore = useStore(initialSettings ?? INITIAL_GLOBAL_SETTINGS);
+  const settingsStore = useStore(initialSettings);
 
   return (
     <GlobalSettingsContext value={{ appId, settingsStore }}>

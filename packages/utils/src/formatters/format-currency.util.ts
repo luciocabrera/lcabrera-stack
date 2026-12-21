@@ -11,21 +11,19 @@ type FormatCurrencyArgs = CurrencyFormatOptions & {
 };
 
 export const formatCurrency = ({
-  currency: currencyCode,
+  currency: currencyCode = DEFAULT_CURRENCY,
   locale,
   value,
 }: FormatCurrencyArgs) => {
-  const currency = currencyCode ?? DEFAULT_CURRENCY;
-
   try {
     return getNumberFormatter({
       locale,
-      options: { currency, style: 'currency' },
+      options: { currency: currencyCode, style: 'currency' },
     })
       .format(value)
       .replace(MINUS_BEFORE_SYMBOL, '$1-')
       .replace(TIGHT_SYMBOL, '$& ');
   } catch {
-    return `${currency} ${String(value)}`;
+    return `${currencyCode} ${String(value)}`;
   }
 };

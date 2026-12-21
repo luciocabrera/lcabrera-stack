@@ -12,7 +12,7 @@
 /** @typedef {{ readonly [exportName: string]: string }} SubpathExports */
 /** @typedef {{ readonly [subpath: string]: SubpathExports }} Surface */
 
-const subpathsOf = (surface) => Object.keys(surface ?? {});
+const subpathsOf = (surface = {}) => Object.keys(surface);
 
 const exportsOf = (surface, subpath) => surface?.[subpath] ?? {};
 

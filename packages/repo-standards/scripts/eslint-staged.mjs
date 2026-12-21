@@ -133,11 +133,15 @@ export const workspaceEslintFlags = (script) => {
   return kept.length > 0 ? kept : DEFAULT_FLAGS;
 };
 
-export const eslintArguments = ({ files, fix, workspaceFlags }) => [
+export const eslintArguments = ({
+  files,
+  fix,
+  workspaceFlags = DEFAULT_FLAGS,
+}) => [
   '--config',
   CONFIG_NAME,
   '--no-warn-ignored',
-  ...(workspaceFlags ?? DEFAULT_FLAGS),
+  ...workspaceFlags,
   ...(fix ? ['--fix'] : []),
   '--',
   ...files,

@@ -11,6 +11,8 @@ import {
   staleAllowances,
 } from './departed-names.mjs';
 
+const NUL = '\u{0}';
+
 const roster = (extra = {}) =>
   JSON.stringify({
     names: [{ name: 'Oldprod' }, { name: 'apps/legacy' }],
@@ -195,7 +197,7 @@ describe('staleAllowances', () => {
     expect(
       staleAllowances({
         allow,
-        seen: new Set(['a.md\u{0}Oldprod']),
+        seen: new Set([`a.md${NUL}Oldprod`]),
         walked: new Set(['a.md']),
       }),
     ).toEqual([]);

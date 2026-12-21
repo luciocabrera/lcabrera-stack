@@ -11,6 +11,8 @@ const params = (value: string) =>
 
 const rawParams = (payload: unknown) => params(JSON.stringify(payload));
 
+const NULL_VALUE: unknown = JSON.parse('null');
+
 const roundTrip = (request: OlapDrillRequest) =>
   parseDrillGroup(
     new URLSearchParams({
@@ -44,6 +46,23 @@ describe('the drill-group codec round trip', () => {
     });
 
     expect(parsed?.group.path[0]?.value).toBeNull();
+  });
+
+  it('sends a null value as null, the same as a key with no value', () => {
+    const encoded = encodeDrillGroup({
+      group: {
+        isSubtotal: false,
+        path: [
+          { columnKey: 'status', value: NULL_VALUE },
+          { columnKey: 'region', value: undefined },
+        ],
+      },
+      groupKeys: ['status', 'region'],
+    });
+
+    expect(encoded).toContain(
+      '"path":[{"columnKey":"status","value":null},{"columnKey":"region","value":null}]',
+    );
   });
 
   it('preserves key order, because depth is read from position', () => {

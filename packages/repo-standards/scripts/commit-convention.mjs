@@ -352,7 +352,7 @@ export const validatePrBase = (
     sharedBranchesDir = DEFAULT_CONVENTIONS.sharedBranchesDir,
   } = {},
 ) => {
-  const name = (base ?? '').trim();
+  const name = base?.trim() ?? '';
   if (name === '' || isExemptBranch({ branch: name, defaultBranch })) {
     return { errors: [], warnings: [] };
   }
@@ -381,7 +381,7 @@ export const validateBranchName = (
   branch,
   { defaultBranch = DEFAULT_CONVENTIONS.defaultBranch } = {},
 ) => {
-  const name = (branch ?? '').trim();
+  const name = branch?.trim() ?? '';
   if (name === '') {
     return { errors: ['Branch name is empty.'], exempt: false, warnings: [] };
   }

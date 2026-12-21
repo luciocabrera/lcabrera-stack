@@ -182,6 +182,20 @@ describe('nextManifest', () => {
 });
 
 describe('serialiseManifest', () => {
+  test('writes null files and tasks as an empty manifest', () => {
+    const raw = serialiseManifest({
+      files: null,
+      packageVersion: '1.0.0',
+      tasks: null,
+      version: 1,
+    });
+    expect(JSON.parse(raw)).toEqual({
+      files: {},
+      packageVersion: '1.0.0',
+      version: 1,
+    });
+  });
+
   test('orders paths so a re-sync produces no incidental diff', () => {
     const raw = serialiseManifest({
       files: { 'a.md': B, 'b.md': A },
