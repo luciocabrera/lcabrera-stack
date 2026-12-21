@@ -1,6 +1,6 @@
 {
   "name": "@lcabrera/utils",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": false,
   "description": "Pure, framework-agnostic TypeScript utilities — no side effects, no dependencies, browser or server.",
   "keywords": [

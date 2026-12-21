@@ -1,5 +1,11 @@
 # @lcabrera/utils
 
+## 0.5.1
+
+### Patch Changes
+
+- 2267bbb: `formatCurrency` takes its fallback currency as a default parameter instead of `??`. `currency` is typed without `null`, so nothing changes at runtime.
+
 ## 0.5.0
 
 ### Minor Changes
