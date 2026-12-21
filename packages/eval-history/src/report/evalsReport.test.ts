@@ -152,7 +152,7 @@ const readEnvelope: ReadEnvelope = (file) => {
   );
 };
 
-const SQL_NULL: unknown = JSON.parse('null');
+const SQL_NULL: unknown = null;
 
 const asDatabaseRow = (value: object) =>
   Object.fromEntries(

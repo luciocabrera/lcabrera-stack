@@ -22,7 +22,7 @@ import { LineChart } from './LineChart.component';
 import { lineChartLayout } from './LineChart.stylex';
 import { lineChartLegendStyles } from './LineChartLegend/LineChartLegend.stylex';
 
-const GAP: null = JSON.parse('null');
+const GAP: null = null;
 
 afterEach(() => {
   cleanup();

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { mergeArrays } from './merge-arrays.util';
 
-const nullish: null | readonly number[] = JSON.parse('null');
+const nullish: null | readonly number[] = null;
 
 describe('mergeArrays', () => {
   describe('nullish inputs collapse to undefined', () => {

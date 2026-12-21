@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { createDayReader } from './createDayReader.util';
 
-const JSON_NULL: unknown = JSON.parse('null');
+const JSON_NULL: unknown = null;
 
 const toIsoDay = (day: number | undefined) =>
   day === undefined

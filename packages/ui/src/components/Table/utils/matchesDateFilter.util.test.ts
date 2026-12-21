@@ -6,7 +6,7 @@ import { createDayReader } from './createDayReader.util';
 import { matchesDateFilter } from './matchesDateFilter.util';
 
 const readDay = createDayReader('UTC');
-const JSON_NULL: unknown = JSON.parse('null');
+const JSON_NULL: unknown = null;
 
 describe('matchesDateFilter', () => {
   it('matches every row while the filter has no date', () => {

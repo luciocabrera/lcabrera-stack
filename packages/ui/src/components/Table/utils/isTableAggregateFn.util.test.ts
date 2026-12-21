@@ -21,7 +21,7 @@ describe('isTableAggregateFn', () => {
   });
 
   it('refuses a non-string', () => {
-    const parsedNull = JSON.parse('null') as unknown;
+    const parsedNull = null;
 
     expect(isTableAggregateFn(7)).toBe(false);
     expect(isTableAggregateFn(parsedNull)).toBe(false);

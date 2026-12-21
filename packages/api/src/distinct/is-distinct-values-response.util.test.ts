@@ -12,7 +12,7 @@ describe('isDistinctValuesResponse', () => {
 
   it('rejects non-objects and objects without the members', () => {
     expect(isDistinctValuesResponse(undefined)).toBe(false);
-    expect(isDistinctValuesResponse(JSON.parse('null'))).toBe(false);
+    expect(isDistinctValuesResponse(null)).toBe(false);
     expect(isDistinctValuesResponse('values')).toBe(false);
     expect(isDistinctValuesResponse([])).toBe(false);
   });

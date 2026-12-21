@@ -44,7 +44,7 @@ describe('selectColumnAxisValues', () => {
 
   it('normalizes a driver SQL NULL to undefined', async () => {
     query.mockResolvedValueOnce({
-      rows: [{ year: 2022 }, { year: JSON.parse('null') }],
+      rows: [{ year: 2022 }, { year: null }],
     });
 
     const values = await selectColumnAxisValues({

@@ -14,7 +14,7 @@ describe('findTableCellBadgeRuleIssue', () => {
   });
 
   it.each([
-    { message: 'a rule must be an object', rule: JSON.parse('null') },
+    { message: 'a rule must be an object', rule: null },
     { message: 'unknown rule key "gt"', rule: { gt: 4, tone: 'success' } },
     { message: 'a rule needs a tone name', rule: { gte: 4 } },
     {

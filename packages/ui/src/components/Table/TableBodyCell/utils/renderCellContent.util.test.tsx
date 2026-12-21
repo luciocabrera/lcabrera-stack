@@ -77,7 +77,7 @@ describe('renderCellContent', () => {
   it('falls back to the same text for every value the number columns cannot parse', () => {
     const date = new Date('2024-01-02T00:00:00.000Z');
     const fallbacks = (['currency', 'number'] as const).flatMap((dataType) =>
-      [JSON.parse('null') as unknown, undefined, date, true, 7n].map((value) =>
+      [null, undefined, date, true, 7n].map((value) =>
         renderCellContent({ dataType, value }),
       ),
     );

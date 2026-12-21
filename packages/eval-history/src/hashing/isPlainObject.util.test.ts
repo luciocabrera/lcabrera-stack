@@ -9,7 +9,7 @@ describe('isPlainObject', () => {
 
   it('rejects arrays, null, primitives and class instances', () => {
     expect(isPlainObject([])).toBe(false);
-    expect(isPlainObject(JSON.parse('null'))).toBe(false);
+    expect(isPlainObject(null)).toBe(false);
     expect(isPlainObject('a')).toBe(false);
     expect(isPlainObject(new Date(0))).toBe(false);
   });

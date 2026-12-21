@@ -4,7 +4,7 @@ import type { NumberFilter } from '#ui/types/filterOperators.types';
 
 import { matchesNumberFilter } from './matchesNumberFilter.util';
 
-const JSON_NULL: unknown = JSON.parse('null');
+const JSON_NULL: unknown = null;
 
 describe('matchesNumberFilter', () => {
   it('matches every row while the filter is still a draft', () => {

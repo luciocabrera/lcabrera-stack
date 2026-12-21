@@ -48,10 +48,7 @@ describe('isTablePageResponse', () => {
     expect(isTablePageResponse({ data: [] })).toBe(false);
   });
 
-  it.each([undefined, JSON.parse('null'), 'page', 42, []])(
-    'rejects %p',
-    (value) => {
-      expect(isTablePageResponse(value)).toBe(false);
-    },
-  );
+  it.each([undefined, null, 'page', 42, []])('rejects %p', (value) => {
+    expect(isTablePageResponse(value)).toBe(false);
+  });
 });

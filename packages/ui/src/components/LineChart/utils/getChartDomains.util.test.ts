@@ -4,7 +4,7 @@ import { getChartDomains } from './getChartDomains.util';
 
 const INVALID_DATE = new Date(Number('NaN'));
 
-const GAP: null = JSON.parse('null');
+const GAP: null = null;
 
 describe('getChartDomains', () => {
   it('spans every point, band and marker', () => {

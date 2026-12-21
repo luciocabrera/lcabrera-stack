@@ -24,7 +24,7 @@ const base: RunEnvelope = runEnvelopeSchema.parse(fixtures.get('skills.json'));
 
 const CONFIG = regressionConfigFixture();
 const PASSES = ['pass', 'pass', 'pass'] as const;
-const SQL_NULL: unknown = JSON.parse('null');
+const SQL_NULL: unknown = null;
 const MODEL = 'claude-opus-5-5';
 const NEXT_MODEL = 'claude-next-1';
 const FEATURE = 'feat/1274-hide-react-19';

@@ -5,7 +5,7 @@ import { compareCellValues } from './compareCellValues.util';
 
 const { compare: compareText } = getCollator({ options: { numeric: true } });
 
-const JSON_NULL: unknown = JSON.parse('null');
+const JSON_NULL: unknown = null;
 
 describe('compareCellValues', () => {
   it('orders numbers by value, not by their text', () => {

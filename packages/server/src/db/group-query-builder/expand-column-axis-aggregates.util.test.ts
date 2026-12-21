@@ -49,7 +49,7 @@ describe('expandColumnAxisAggregates', () => {
         aggregates: [{ fn: 'count' }],
         columnAxis: {
           key: 'order_status',
-          values: [JSON.parse('null')],
+          values: [null],
         },
       })[0]?.axisValue,
     ).toBeUndefined();

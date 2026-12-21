@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { isDrawnPoint } from './isDrawnPoint.util';
 
-const GAP: null = JSON.parse('null');
+const GAP: null = null;
 
 describe('isDrawnPoint', () => {
   it.each([

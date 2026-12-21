@@ -34,7 +34,7 @@ describe('parseTableCellDeltaParams', () => {
     { message: 'increase must be a tone name', params: { increase: 3 } },
     {
       message: 'unchanged must be a tone name',
-      params: { unchanged: JSON.parse('null') },
+      params: { unchanged: null },
     },
     {
       message: 'precision must be an integer from 0 to 20',

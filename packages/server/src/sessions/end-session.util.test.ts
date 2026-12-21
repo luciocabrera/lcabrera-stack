@@ -32,7 +32,7 @@ describe('endSession', () => {
     });
   });
 
-  it.each([undefined, JSON.parse('null') as null, 'not-a-token'])(
+  it.each([undefined, null, 'not-a-token'])(
     'has nothing to end for %s',
     async (malformed) => {
       await expect(endOn(malformed)).resolves.toEqual({

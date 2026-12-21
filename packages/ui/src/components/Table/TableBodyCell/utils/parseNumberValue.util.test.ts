@@ -11,16 +11,10 @@ describe('parseNumberValue', () => {
     expect(parseNumberValue(' 4.25 ')).toBe(4.25);
   });
 
-  it.each([
-    Number.NaN,
-    '',
-    ' '.repeat(3),
-    'abc',
-    JSON.parse('null'),
-    undefined,
-    true,
-    {},
-  ])('answers undefined for %s', (value) => {
-    expect(parseNumberValue(value)).toBeUndefined();
-  });
+  it.each([Number.NaN, '', ' '.repeat(3), 'abc', null, undefined, true, {}])(
+    'answers undefined for %s',
+    (value) => {
+      expect(parseNumberValue(value)).toBeUndefined();
+    },
+  );
 });

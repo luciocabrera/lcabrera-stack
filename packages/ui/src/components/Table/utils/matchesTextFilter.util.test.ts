@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { matchesTextFilter } from './matchesTextFilter.util';
 
-const JSON_NULL: unknown = JSON.parse('null');
+const JSON_NULL: unknown = null;
 
 describe('matchesTextFilter', () => {
   it('matches every row while the filter text is empty', () => {

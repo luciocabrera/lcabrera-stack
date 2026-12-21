@@ -17,7 +17,7 @@ const envelope: AdjudicationEnvelope = adjudicationEnvelopeSchema.parse(
 
 const SHA = 'c'.repeat(64);
 
-const SQL_NULL: unknown = JSON.parse('null');
+const SQL_NULL: unknown = null;
 
 type FakeArgs = {
   readonly failOn?: string;

@@ -6,7 +6,7 @@ import { createDayReader } from './createDayReader.util';
 import { matchesColumnFilter } from './matchesColumnFilter.util';
 
 const readDay = createDayReader();
-const JSON_NULL: unknown = JSON.parse('null');
+const JSON_NULL: unknown = null;
 
 describe('matchesColumnFilter', () => {
   it('matches a boolean by value, read through its text', () => {
@@ -75,7 +75,7 @@ describe('matchesColumnFilter', () => {
 });
 
 describe('matchesColumnFilter, blank and missing cells, against the server’s SQL', () => {
-  const JSON_NULL: unknown = JSON.parse('null');
+  const JSON_NULL: unknown = null;
   const NULL_CELLS = [JSON_NULL, undefined];
   const BLANK_CELLS = ['', ' '];
   const KEEPS_BLANK_TEXT = new Set(['notContains', 'notEquals']);

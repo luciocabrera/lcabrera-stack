@@ -11,7 +11,7 @@ describe('isSessionToken', () => {
 
   it.each([
     { name: 'undefined', token: undefined },
-    { name: 'null', token: JSON.parse('null') as null },
+    { name: 'null', token: null },
     { name: 'an empty text', token: '' },
     { name: 'one character too few', token: TOKEN.slice(1) },
     { name: 'one character too many', token: `${TOKEN}a` },
