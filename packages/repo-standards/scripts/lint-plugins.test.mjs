@@ -1,9 +1,12 @@
+import { createLintConfig } from '@lcabrera/vite-config/lint';
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
   familyPlacements,
   mergePlacements,
   multiplyClassifiedWorkspaces,
+  namedRules,
+  placeRuleProbes,
   PLUGIN_PROBES,
   pluginsWithoutCoverage,
   probeCode,
@@ -165,6 +168,15 @@ describe('PLUGIN_PROBES', () => {
     'react(exhaustive-effect-dependencies)',
   ])('proves %s fires, not only that react loads', (code) => {
     expect(PLUGIN_PROBES.map((probe) => probeCode(probe))).toContain(code);
+  });
+
+  it('has a probe for every rule the shared lint config turns on by name', () => {
+    const { missing } = placeRuleProbes({
+      dir: 'probes',
+      probes: [...PLUGIN_PROBES, ...RULE_PROBES],
+      rules: namedRules(createLintConfig()),
+    });
+    expect(missing).toEqual([]);
   });
 
   it('gives every probe code to violate', () => {

@@ -106,6 +106,15 @@ reads, a missing `useInsertionEffect` dependency, and a missing local function
 whose body only calls a state setter. A prop an effect reads and leaves out of
 its array is reported by both rules, and one fix clears both.
 
+`./lint` also enables `unicorn/no-null`. Oxlint's version reports a `null`
+value and never a `null` type, so a ref, a DOM value or a Web API result typed
+`T | null` stays as it is. The ESLint factories leave `unicorn/no-null` off,
+because from `eslint-plugin-unicorn` 81 it reports types too and has no option
+to skip them. Files matching `**/scripts/**/*.{js,mjs,cjs}`,
+`**/*.config.{js,mjs,cjs}` or `**/*.stylex.ts` are exempt, as in the ESLint
+factories; a `.ts` script or a `vite.config.ts` is not. If you pass `toolingScriptPatterns` to an ESLint
+factory, pass the same patterns to `createLintConfig`.
+
 ### Import boundaries are tables you pass in
 
 `createCustomRulesLintConfig` takes your boundaries rather than switching ours

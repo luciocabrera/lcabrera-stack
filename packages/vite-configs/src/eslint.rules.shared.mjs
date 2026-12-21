@@ -54,6 +54,10 @@ export const SHARED_PLUGIN_RULE_SEVERITIES = {
   // Purely stylistic: it rejects the ` * ` line prefix that editors insert
   // into every JSDoc block. It changes no behaviour and catches no bug.
   'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+  // From 81 it also reports `null` in a type, which a ref, a DOM value or a
+  // Web API forces, and it has no option to skip types. Oxlint's
+  // `unicorn/no-null` in `./lint` checks `null` values only (ADR-164).
+  'unicorn/no-null': 'off',
   // Each report is a pure factory call — `export default defineConfig(...)`,
   // `export default createRule(...)`, a config array — and the only fix is to
   // bind the same call to a variable first.
@@ -173,14 +177,6 @@ export const createNodeScriptFileConfig = ({ globals }) => ({
  * source keeps three, and real complexity is measured rather than approximated
  * by nesting depth — that is what the fallow health thresholds are for.
  *
- * `unicorn/no-null` is off for a reason that is not style. In a file like this
- * `null` is usually somebody else's value or a visible one: it is what
- * `RegExp#exec` returns and what `child_process` puts in `status` for a signal,
- * it is the second argument `JSON.stringify` takes, and in a report it is an
- * absence a reader can see where `undefined` is a key that vanishes. The rest
- * are tests whose subject is `null` itself. `undefined` remains the repository's
- * absent value everywhere the rule still applies.
- *
  * `patterns` adds further positions with the same fact: a repository whose
  * own commands live in a directory not named `scripts/` names it here, and
  * the block applies there as it does under `scripts/`.
@@ -209,7 +205,6 @@ export const createToolingScriptFileConfig = (patterns = []) => ({
     'security/detect-non-literal-regexp': 'off',
     'security/detect-unsafe-regex': 'off',
     'unicorn/max-nested-calls': ['error', { max: 4 }],
-    'unicorn/no-null': 'off',
   },
 });
 

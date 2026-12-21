@@ -297,10 +297,10 @@ HTML — Biome just cannot see through the component boundary — so
 a bare `<label>` with no control still fails. Add future input-rendering
 components to that list.
 
-**Biome conflicts with eslint on how to return "nothing" from a `map` callback.**
-`useIterableCallbackReturn` demands a returned value, while `unicorn/no-null`
-bans `null` and `unicorn/no-useless-undefined` bans `undefined` — all three
-spellings fail one linter or the other. Restructure instead: `filter` the empty
+**Biome conflicts with the unicorn rules on how to return "nothing" from a `map` callback.**
+`useIterableCallbackReturn` demands a returned value, while Oxlint's
+`unicorn/no-null` bans `null` and eslint's `unicorn/no-useless-undefined` bans
+`undefined` — all three spellings fail one linter or the other. Restructure instead: `filter` the empty
 cases out before the `map`, so the callback always returns an element
 (`NotificationCenter.component.tsx` is the worked example). The same pairing
 bites nullish checks: `== undefined` trips Biome's `noDoubleEquals` and `== null`

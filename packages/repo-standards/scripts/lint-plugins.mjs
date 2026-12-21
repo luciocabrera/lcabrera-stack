@@ -86,6 +86,11 @@ export const RULE_PROBES = [
     rule: 'always-return',
   },
   {
+    code: 'export const a = () => null;\n',
+    plugin: 'unicorn',
+    rule: 'no-null',
+  },
+  {
     code: 'export const A = () => {\n  const B = () => <div />;\n  return <B />;\n};\n',
     ext: 'tsx',
     plugin: 'react',
