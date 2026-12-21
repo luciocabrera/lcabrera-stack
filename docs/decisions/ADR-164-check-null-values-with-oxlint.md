@@ -70,8 +70,9 @@ see.
 
 ## Consequences
 
-- A `null` value is reported in the same files as before, now by Oxlint. A
-  `null` type is reported by neither linter.
+- A `null` value is reported by Oxlint in the source files ESLint checked
+  before. Test files are no longer checked, since the amendment above. A `null`
+  type is reported by neither linter.
 - `null` values in files Oxlint doesn't read are no longer checked. In this
   repository those are the app trees devkit ships, which the root Oxlint config
   ignores. The repository devkit creates runs Oxlint on them.
