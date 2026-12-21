@@ -1,5 +1,15 @@
 # @lcabrera/server
 
+## 0.11.1
+
+### Patch Changes
+
+- 2267bbb: `PersistenceError` and `toGroupKeyTruncations` take their fallbacks for an omitted `message` or `periods` as default parameters instead of `??`. Both inputs are typed without `null`, so nothing changes at runtime.
+- Updated dependencies [2267bbb]
+- Updated dependencies [2267bbb]
+  - @lcabrera/api@0.6.3
+  - @lcabrera/utils@0.5.1
+
 ## 0.11.0
 
 ### Minor Changes

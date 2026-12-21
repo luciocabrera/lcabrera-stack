@@ -1,5 +1,22 @@
 # @lcabrera/devkit
 
+## 0.12.2
+
+### Patch Changes
+
+- 2267bbb: Rewrites two fallbacks for an absent `scripts`, `files` or `tasks` entry so they read the entry where it is used. `create` and `serialiseManifest` still treat a missing or `null` entry as empty, so nothing changes at runtime.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/vite-config` `>=0.17.0 <1.0.0` (was `>=0.16.0 <1.0.0`) in the workspace catalog
+  - `@lcabrera/api` `>=0.6.3 <1.0.0` (was `>=0.6.2 <1.0.0`) in the application manifest
+  - `@lcabrera/server` `>=0.11.1 <1.0.0` (was `>=0.11.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.20.1 <1.0.0` (was `>=0.20.0 <1.0.0`) in the application manifest
+  - `@lcabrera/utils` `>=0.5.1 <1.0.0` (was `>=0.5.0 <1.0.0`) in the application manifest
+  - `@lcabrera/repo-standards` `>=0.13.1 <1.0.0` (was `>=0.13.0 <1.0.0`) in the toolchain ranges `devkit create` writes
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+
 ## 0.12.1
 
 ### Patch Changes
