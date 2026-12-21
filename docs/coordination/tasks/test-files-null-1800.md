@@ -2,7 +2,7 @@
 id: test-files-null-1800
 title: Let tests feed a real null
 owner: agent:claude
-status: active
+status: review
 branch: feat/1800-test-files-null
 area:
   - packages/vite-configs/src/vite.lint.shared.config.ts
@@ -16,6 +16,7 @@ area:
 started: 2026-12-21
 updated: 2026-12-21
 plan: (none)
+pr: #1801
 issue: #1800
 ---
 
@@ -27,4 +28,4 @@ Exempt test files from Oxlint's `unicorn/no-null` in `./lint`, replace
 
 ## Status / next
 
-Built locally; open the PR next.
+PR #1801 open.
