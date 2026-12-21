@@ -6,6 +6,7 @@
 **Amended:** 2026-09-08 — §4 reverses the check-only decision: Biome writes in the pre-commit hook, under the one glob every fixer shares, with a format-only pass last.
 **Amended:** 2026-10-19 — §7 adds Phase 5, the opt-in rules the tree was already clean on.
 **Amended:** 2026-11-29 — §7 moves the rules Biome 2.6 graduated out of `nursery` to their stable groups, and corrects why the Playwright rules are named one by one.
+**Amended:** 2026-12-21 — [ADR-163](ADR-163-spell-nan-and-infinity-through-the-number-namespace.md) reverses the `useNumberNamespace` entry's convention: the repo now writes `Number.NaN`, and `useNumberNamespace` stays off as a duplicate rather than a conflict.
 
 ## Context
 
