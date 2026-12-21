@@ -140,7 +140,7 @@ describe('validateField', () => {
       validateField({
         field,
         translations: DEFAULT_TRANSLATIONS.form,
-        value: NaN,
+        value: Number.NaN,
       }),
     ).toBe('Age is not a number.');
   });
@@ -157,7 +157,7 @@ describe('validateField', () => {
       validateField({
         field,
         translations: { ...DEFAULT_TRANSLATIONS.form, notANumber: () => 'No.' },
-        value: NaN,
+        value: Number.NaN,
       }),
     ).toBe('No.');
   });

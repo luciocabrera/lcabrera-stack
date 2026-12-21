@@ -22,5 +22,5 @@ export const parseDecimalInput = ({ locale, text }: ParseDecimalInputArgs) => {
       .every((part) => DIGITS.test(part)) &&
     (marks.includes('.') || !trimmed.includes('.'));
 
-  return isPlainDecimal ? Number(pointed) : NaN;
+  return isPlainDecimal ? Number(pointed) : Number.NaN;
 };
