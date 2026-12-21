@@ -58,9 +58,9 @@ describe('the shared ESLint configs', () => {
       rule: 'unicorn/prefer-smaller-scope',
     },
     {
-      code: 'export const empty = () => null;\n',
+      code: 'export type Slot = { readonly value: number | null };\nexport const empty = () => null;\n',
       filePath: 'src/probe.ts',
-      reported: true,
+      reported: false,
       rule: 'unicorn/no-null',
     },
     {

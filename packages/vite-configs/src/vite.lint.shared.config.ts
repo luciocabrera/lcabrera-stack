@@ -29,6 +29,7 @@ export type WorkspaceRuntimes = {
 
 type CreateLintConfigArgs = {
   readonly overrides?: readonly OxlintConfigOverride[];
+  readonly toolingScriptPatterns?: readonly string[];
   readonly workspaceRuntimes?: WorkspaceRuntimes;
 };
 
@@ -49,6 +50,18 @@ const NODE_TOOLING_OVERRIDE: OxlintConfigOverride = {
   files: ['**/*.mjs', '**/*.cjs', 'scripts/**'],
 };
 
+const TOOLING_SCRIPT_FILES = [
+  '**/scripts/**/*.{js,mjs,cjs}',
+  '**/*.config.{js,mjs,cjs}',
+];
+
+const nullValueOverride = (
+  toolingScriptPatterns: readonly string[],
+): OxlintConfigOverride => ({
+  files: [...TOOLING_SCRIPT_FILES, '**/*.stylex.ts', ...toolingScriptPatterns],
+  rules: { 'unicorn/no-null': 'off' },
+});
+
 const runtimeOverrides = ({
   browser = [],
   node = [],
@@ -61,6 +74,7 @@ const runtimeOverrides = ({
 
 export const createLintConfig = ({
   overrides = [],
+  toolingScriptPatterns = [],
   workspaceRuntimes = {},
 }: CreateLintConfigArgs = {}): OxlintConfig => ({
   categories: { correctness: 'error' },
@@ -76,6 +90,7 @@ export const createLintConfig = ({
   overrides: [
     ...runtimeOverrides(workspaceRuntimes),
     NODE_TOOLING_OVERRIDE,
+    nullValueOverride(toolingScriptPatterns),
     ...overrides,
   ],
   plugins: [...PLUGINS],
@@ -84,5 +99,6 @@ export const createLintConfig = ({
     'promise/no-callback-in-promise': ['error', { exceptions: ['next'] }],
     'react/exhaustive-effect-dependencies': 'error',
     'react/no-unstable-nested-components': 'error',
+    'unicorn/no-null': 'error',
   },
 });

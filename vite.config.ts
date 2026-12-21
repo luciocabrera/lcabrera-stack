@@ -109,6 +109,7 @@ const sharedLintConfig = createLintConfig({
       },
     },
   ],
+  toolingScriptPatterns: ['evals/**/*.mjs'],
   workspaceRuntimes: WORKSPACE_RUNTIMES,
 });
 

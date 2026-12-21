@@ -300,7 +300,6 @@ export const createCustomRulesLintConfig = async ({
         'local-rules/destructuring-for-functions': 'off',
         'perfectionist/sort-object-types': 'off',
         'perfectionist/sort-objects': 'off',
-        'unicorn/no-null': 'off',
       },
     },
     {
