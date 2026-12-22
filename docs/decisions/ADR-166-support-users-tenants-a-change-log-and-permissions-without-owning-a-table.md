@@ -94,22 +94,28 @@ test a shared one against.
    `app.tenant_id` set in an earlier transaction, `current_setting('app.tenant_id', true)`
    returns `''` rather than null, and `''::uuid` throws. The column default and
    the policy both read `NULLIF(current_setting('app.tenant_id', true), '')::uuid`,
-   so with no tenant a read returns no rows and an insert fails on `NOT NULL`.
+   so with no tenant a read returns no rows. An insert by the app role is
+   refused by the policy's `WITH CHECK` (`42501`) before the `NOT NULL`
+   constraint is checked. Either way the insert fails cleanly.
 2. **`FORCE` and the owner.** Row-level security does not apply to the table's
    owner unless the table has `FORCE ROW LEVEL SECURITY`, and it never applies to
    a superuser or a `BYPASSRLS` role. Every tenant table gets `FORCE`, so
    connecting as the owner by mistake does not lift the policy. The app connects
    as its own role, created `NOSUPERUSER NOBYPASSRLS`, with explicit grants on
-   the tables it uses.
+   the tables it uses. The role that creates the two login functions must be a
+   superuser or have `BYPASSRLS`. The functions run as that role, and under
+   `FORCE` the policy applies to it too, so without one of those they find
+   nothing.
 3. **The default `EXECUTE` to `PUBLIC`.** A new function can be run by every
    role. The generated SQL revokes `EXECUTE` from `PUBLIC` before it grants
    anything, so the app role runs the two login functions and nothing else the
    owner owns.
 4. **A definer function's `search_path`.** `login_memberships` and
    `login_temporary_passwords` are `SECURITY DEFINER`, because a login reads
-   memberships before any tenant is set. Each pins its `search_path`, with
-   `pg_temp` last or schema-qualified names, since Postgres searches `pg_temp`
-   first unless the path names it. Each returns only the columns a login needs,
+   memberships before any tenant is set. Each carries
+   `SET search_path = pg_catalog, <schema>, pg_temp`, because Postgres searches
+   `pg_temp` first unless the path names it, and its body schema-qualifies every
+   table. Each returns only the columns a login needs,
    for the id it is given.
 5. **A transaction-local `set_config`.** `setActor`, `withActor` and
    `withTenant` call `set_config(…, true)`. A session-level setting would stay on
