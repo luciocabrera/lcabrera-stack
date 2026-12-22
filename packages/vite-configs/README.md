@@ -196,8 +196,17 @@ export const runConfig = createReactRouterRunConfig({
   // `react-router-serve` inherits no environment at all, which is the failure
   // this exists for.
   envFiles: ['../../.env', './.env'],
+  // Variables the build reads besides NODE_ENV. Wildcards such as 'VITE_*'
+  // work. None by default.
+  buildEnv: ['GIT_SHA'],
 });
 ```
+
+`build` passes `react-router build` only `NODE_ENV`, the names in `buildEnv`
+and the system variables Vite Task always passes, and it keys its cache on the
+first two. A variable the build reads that is not in `buildEnv` is empty in the
+build. Its value is also missing from the cache key, so a change replays the
+previous output.
 
 `start` runs uncached, as `test` and `test:coverage` do. It serves until it is
 stopped, so it has no finished run to replay, and Vite Task tracks a cached

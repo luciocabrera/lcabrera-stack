@@ -17,6 +17,7 @@ export const VITEST_COVERAGE_FLAGS =
   '--coverage --coverage.provider=v8 --coverage.reporter=json --coverage.reporter=json-summary --coverage.reportsDirectory=coverage';
 
 type CreateReactRouterRunConfigArgs = {
+  readonly buildEnv?: readonly string[];
   readonly envFiles?: readonly string[];
 };
 
@@ -30,12 +31,13 @@ export const createLoadLocalEnv = (
 ) => `set -a; ${envFiles.map((file) => sourceEnvFile(file)).join(' ')} set +a;`;
 
 export const createReactRouterRunConfig = ({
+  buildEnv = [],
   envFiles = DEFAULT_ENV_FILES,
 }: CreateReactRouterRunConfigArgs = {}) => ({
   tasks: {
     build: {
       cache: {
-        env: ['NODE_ENV'],
+        env: ['NODE_ENV', ...buildEnv],
         input: [
           { auto: true },
           '!build/**',

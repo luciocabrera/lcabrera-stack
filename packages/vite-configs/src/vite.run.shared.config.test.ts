@@ -86,6 +86,21 @@ describe('createLoadLocalEnv', () => {
   });
 });
 
+describe('createReactRouterRunConfig build task', () => {
+  it('keys the build cache on NODE_ENV alone by default', () => {
+    expect(createReactRouterRunConfig().tasks.build.cache.env).toEqual([
+      'NODE_ENV',
+    ]);
+  });
+
+  it('adds the buildEnv names, so each reaches the build and keys its cache', () => {
+    expect(
+      createReactRouterRunConfig({ buildEnv: ['GIT_SHA', 'VITE_*'] }).tasks
+        .build.cache.env,
+    ).toEqual(['NODE_ENV', 'GIT_SHA', 'VITE_*']);
+  });
+});
+
 describe('createReactRouterRunConfig start task', () => {
   it('loads the given env files before serving the production build', () => {
     const { command } = createReactRouterRunConfig({
