@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 
 import { ActionButtons } from '#ui/components/ActionButtons';
 import { Modal } from '#ui/components/Modal';
@@ -13,19 +13,26 @@ export const ConfirmDialog = ({
   isOpen,
   onCancel,
   onConfirm,
+  submit,
   title,
 }: ConfirmDialogProps) => {
   const translations = useTranslations();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const descriptionId = useId();
+  const hasDescription = Boolean(description);
+  const DescriptionElement = typeof description === 'string' ? 'p' : 'div';
 
   return (
     <Modal
+      aria-describedby={hasDescription ? descriptionId : undefined}
       footer={
         <ActionButtons
           actions={[
             {
+              ...submit,
               label: confirmLabel ?? translations.common.confirm,
               onClick: onConfirm,
+              type: submit === undefined ? 'button' : 'submit',
               variant: 'error',
             },
             {
@@ -42,7 +49,11 @@ export const ConfirmDialog = ({
       onClose={onCancel}
       title={title}
     >
-      {Boolean(description) && <p>{description}</p>}
+      {hasDescription && (
+        <DescriptionElement id={descriptionId}>
+          {description}
+        </DescriptionElement>
+      )}
     </Modal>
   );
 };
