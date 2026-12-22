@@ -7,6 +7,8 @@ governs:
 
 **Status:** Accepted
 
+**Amended:** [ADR-165](ADR-165-colour-tokens-default-to-the-built-in-palette.md) gives every `colors` token a real default, so the empty default described below no longer exists.
+
 ## Context
 
 `AppBackground` applied the built-in light or dark theme and took nothing from

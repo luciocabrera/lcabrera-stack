@@ -2,16 +2,18 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { compileStylexCode } from '#ui/utils/tests/compileStylexCode.util';
 
-const THEMES_PATH = './builtIn.stylex.ts';
+import { colors } from './colors.stylex';
 
-const sources = import.meta.glob<string>('./builtIn.stylex.ts', {
+const THEMES_PATH = './colors.stylex.ts';
+
+const sources = import.meta.glob<string>('./colors.stylex.ts', {
   eager: true,
   import: 'default',
   query: '?raw',
 });
 
 const code = await compileStylexCode({
-  path: 'design-system/themes/builtIn.stylex.ts',
+  path: 'design-system/tokens/colors.stylex.ts',
   source: sources[THEMES_PATH] ?? '',
 });
 
@@ -29,11 +31,38 @@ const RULES = code
     isDarkDevice: rule.startsWith('@media (prefers-color-scheme: dark){'),
   }));
 
+const TOKEN_COUNT = Object.keys(colors).filter(
+  (name) => name !== '__varGroupHash__',
+).length;
+
+const toDeclarationList = (declarations = '') =>
+  declarations
+    .split(';')
+    .filter(Boolean)
+    .toSorted((first, second) => first.localeCompare(second));
+
+describe('colors', () => {
+  it('defaults every token to the light value, and to the dark one on a dark device', () => {
+    const [defaults, darkDefaults, light, dark] = RULES;
+
+    expect(toDeclarationList(defaults?.declarations)).toHaveLength(TOKEN_COUNT);
+    expect(toDeclarationList(defaults?.declarations)).toEqual(
+      toDeclarationList(light?.declarations),
+    );
+    expect(darkDefaults?.isDarkDevice).toBe(true);
+    expect(toDeclarationList(darkDefaults?.declarations)).toEqual(
+      toDeclarationList(dark?.declarations),
+    );
+  });
+});
+
 describe('systemTheme', () => {
   it('is the light theme, with the dark one on a dark device', () => {
-    const [light, dark, systemLight, systemDark] = RULES;
+    const [light, dark, systemLight, systemDark] = RULES.slice(2);
 
     expect(RULES.map(({ isDarkDevice }) => isDarkDevice)).toEqual([
+      false,
+      true,
       false,
       false,
       false,

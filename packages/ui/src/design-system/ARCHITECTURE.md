@@ -15,11 +15,9 @@ src/design-system/
 ├── constants/
 │   ├── iconSizes.constants.ts   # Named pixel values for icon sizes (XXS–LG)
 │   └── index.ts                 # Barrel for constants
-├── themes/
-│   └── builtIn.stylex.ts        # Light, dark and system theme overrides (createTheme)
 └── tokens/
     ├── base.stylex.ts           # Structural tokens: spacing, typography, radius, shadow, z-index, timing
-    ├── colors.stylex.ts         # Semantic color tokens: theme-variable CSS custom properties
+    ├── colors.stylex.ts         # Semantic color tokens, their built-in values and the light, dark and system themes
     ├── commons.stylex.ts        # Reusable style recipes: interactive elements, ripple, variants, skeleton
     ├── drawerSection.stylex.ts  # Shared layout styles for Table Settings Drawer sections
     ├── filters.stylex.ts        # Shared input styles for filter components
@@ -153,7 +151,7 @@ theirs from the theme's `glassBackdropFilter*` color tokens.
 
 ### `tokens/colors.stylex.ts` — Semantic Color Tokens
 
-Defines CSS custom property placeholders with `stylex.defineVars`. Values are CSS variable references (`var(--brand-primary)`, etc.) — the actual colors are injected by the active theme.
+Defines the color tokens with `stylex.defineVars`. Each defaults to its built-in value: the light one, and the dark one under `prefers-color-scheme: dark`. A theme that names only some tokens leaves the rest on those values, wherever it is applied ([ADR-165](../../../../docs/decisions/ADR-165-colour-tokens-default-to-the-built-in-palette.md)).
 
 Color categories:
 
@@ -319,9 +317,9 @@ different, shadow-based lift over an opaque `surfacePrimary` fill at
 
 ---
 
-### `themes/` — Theme Overrides
+### Built-in themes
 
-`builtIn.stylex.ts` holds one table with the dark and the light value of every token in `colors.stylex.ts` and calls `stylex.createTheme` three times on it: `lightTheme`, `darkTheme`, and `systemTheme`, which takes the light values and, under `prefers-color-scheme: dark`, the dark ones. All three share one module because StyleX evaluates theme values within a file only ([ADR-154](../../../../docs/decisions/ADR-154-the-system-theme-is-decided-in-css.md)).
+`colors.stylex.ts` holds one table with the dark and the light value of every token. The token defaults come from it, and so do the three `stylex.createTheme` calls: `lightTheme`, `darkTheme`, and `systemTheme`, which takes the light values and, under `prefers-color-scheme: dark`, the dark ones. The table, the defaults and the themes share one module because StyleX evaluates values within a file only ([ADR-154](../../../../docs/decisions/ADR-154-the-system-theme-is-decided-in-css.md)).
 
 The themes share the same base anchors for semantic colors (`success`, `error`, `warning`, `info`) but invert neutral scales:
 
@@ -392,7 +390,7 @@ import {
   darkTheme,
   lightTheme,
   systemTheme,
-} from '@/design-system/themes/builtIn.stylex';
+} from '@/design-system/tokens/colors.stylex';
 
 // Icon size constants
 import { ICON_SIZE_MD } from '@/design-system/constants';

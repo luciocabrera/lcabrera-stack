@@ -7,6 +7,8 @@ governs:
 
 **Status:** Accepted
 
+**Amended:** [ADR-165](ADR-165-colour-tokens-default-to-the-built-in-palette.md) moves the table and the three themes into `tokens/colors.stylex.ts`, where the same table also supplies the token defaults.
+
 ## Context
 
 `defaultTheme='system'` shows the theme of the reader's device. A server cannot

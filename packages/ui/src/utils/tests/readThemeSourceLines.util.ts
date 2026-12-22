@@ -5,10 +5,10 @@
 
 import type { ThemeName } from './tests.types';
 
-const THEMES_PATH = '../../design-system/themes/builtIn.stylex.ts';
+const THEMES_PATH = '../../design-system/tokens/colors.stylex.ts';
 
 const THEME_SOURCES = import.meta.glob<string>(
-  '../../design-system/themes/builtIn.stylex.ts',
+  '../../design-system/tokens/colors.stylex.ts',
   { eager: true, import: 'default', query: '?raw' },
 );
 
