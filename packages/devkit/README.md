@@ -620,8 +620,8 @@ every workspace the `packages:` globs name are left alone, because they declare
 their own `typescript`. The hook reads globs made of literal names, `*` and `**`
 segments, and `!` exclusions; a brace set such as `{apps,libs}/*` names nothing
 to it, so list those directories one glob each. So the catalog can move to TypeScript 7, with `tsc` and
-Vite+ on it, and the shared ESLint config still runs. While the catalog names
-TypeScript 6, as a created tree's does, or names no version the hook can read,
+Vite+ on it, and the shared ESLint config still runs. While the catalog names a
+TypeScript below 7, as a created tree's does, or names no version the hook can read,
 it changes nothing. The hook stops the install
 with the package's name when that package declares a `typescript` peer that
 excludes the TypeScript 6 it installs, or a range it cannot read.

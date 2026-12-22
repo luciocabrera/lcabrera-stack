@@ -18,7 +18,7 @@ const CATALOG_ENTRY_INDENT = ' '.repeat(4);
 
 const TYPESCRIPT_6 = '6.0.3';
 
-const TYPESCRIPT_6_MAJOR = `^${TYPESCRIPT_6.split('.', 1)[0]}.0.0`;
+const BELOW_TYPESCRIPT_7 = '<7.0.0';
 
 /**
  * @param {string} range a semver range as written in a manifest
@@ -84,7 +84,7 @@ const workspaceGlobs = (workspaceYaml) =>
 const doesNeedTypeScript6 = (manifest, { catalogVersion, workspaceNames }) => {
   if (
     catalogVersion === null ||
-    doesSatisfy(catalogVersion, TYPESCRIPT_6_MAJOR) ||
+    doesSatisfy(catalogVersion, BELOW_TYPESCRIPT_7) ||
     workspaceNames.has(manifest.name)
   ) {
     return false;

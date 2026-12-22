@@ -131,7 +131,7 @@ describe('doesNeedTypeScript6', () => {
     ).toBe(false);
   });
 
-  it('leaves every package while the catalog is on TypeScript 6 or unread', () => {
+  it('leaves every package while the catalog is below TypeScript 7 or unread', () => {
     const plugin = {
       name: 'plugin',
       peerDependencies: { eslint: '*', typescript: '>=6.1.0' },
@@ -142,6 +142,15 @@ describe('doesNeedTypeScript6', () => {
     ).toBe(false);
     expect(
       doesNeedTypeScript6(plugin, { ...context, catalogVersion: null }),
+    ).toBe(false);
+    expect(
+      doesNeedTypeScript6(
+        {
+          name: 'old-plugin',
+          peerDependencies: { eslint: '*', typescript: '>=4.3.5 <5.5.0' },
+        },
+        { ...context, catalogVersion: '5.9.2' },
+      ),
     ).toBe(false);
   });
 
