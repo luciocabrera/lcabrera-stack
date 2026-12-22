@@ -66,6 +66,25 @@ const changeState = async () => {
   });
 };
 
+const restoreAfterChange = async () => {
+  const { name } = await createBackup({ dependencies, options });
+
+  await changeState();
+
+  const result = await restoreBackup({
+    confirm: async () => 'restore',
+    dependencies,
+    name,
+    options,
+  });
+
+  if (result.status !== 'restored') {
+    throw new Error('the restore did not run');
+  }
+
+  return result;
+};
+
 const readItems = async () => {
   const { rows } = await getPool().query<{ readonly name: string }>(
     'SELECT name FROM item ORDER BY name',
@@ -140,20 +159,7 @@ describe.runIf(DATABASE_URL)('backup and restore against Postgres', () => {
   });
 
   it('saves the current state, then puts the folders and the database back', async () => {
-    const { name } = await createBackup({ dependencies, options });
-
-    await changeState();
-
-    const result = await restoreBackup({
-      confirm: async () => 'restore',
-      dependencies,
-      name,
-      options,
-    });
-
-    if (result.status !== 'restored') {
-      throw new Error('the restore did not run');
-    }
+    const result = await restoreAfterChange();
 
     await expect(readItems()).resolves.toEqual([{ name: 'saved' }]);
     await expect(readNames(UPLOADS)).resolves.toEqual(['saved.txt']);
@@ -169,20 +175,7 @@ describe.runIf(DATABASE_URL)('backup and restore against Postgres', () => {
   });
 
   it('puts the saved state back in turn, so a restore can be undone', async () => {
-    const { name } = await createBackup({ dependencies, options });
-
-    await changeState();
-
-    const result = await restoreBackup({
-      confirm: async () => 'restore',
-      dependencies,
-      name,
-      options,
-    });
-
-    if (result.status !== 'restored') {
-      throw new Error('the restore did not run');
-    }
+    const result = await restoreAfterChange();
 
     await restoreBackup({
       confirm: async () => 'unused',
