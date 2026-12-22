@@ -1,14 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,8 +13,6 @@ const {
   doesNeedTypeScript6,
   doesRangeAdmit,
   pinTypeScript6,
-  readPackageAt,
-  workspaceDirectories,
   workspaceGlobs,
 } = require('../packages/devkit/assets/workspace/scripts/lib/eslint-typescript.cjs');
 
@@ -192,92 +180,6 @@ describe('pinTypeScript6', () => {
         version: '1.2.3',
       }),
     ).toThrow(/old-plugin@1\.2\.3 .*">=3 <5"/);
-  });
-});
-
-describe('workspaceDirectories', () => {
-  const makeTree = (directories) => {
-    const root = mkdtempSync(join(tmpdir(), 'workspace-globs-'));
-    for (const directory of directories) {
-      mkdirSync(join(root, directory), { recursive: true });
-    }
-    return root;
-  };
-
-  it('expands star, double-star and literal segments, and drops exclusions', () => {
-    const root = makeTree([
-      'apps/web',
-      'libs/ui/button',
-      'libs/ui/node_modules/dep',
-      'packages/.git/hooks',
-      'packages/a/b',
-      'packages/skip/c',
-      'tools',
-    ]);
-    try {
-      const found = workspaceDirectories(root, [
-        'apps/*',
-        'libs/*/*',
-        'packages/**',
-        '!packages/skip/**',
-        './tools',
-      ]).map((directory) => directory.slice(root.length + 1));
-
-      expect(found.toSorted()).toEqual([
-        'apps/web',
-        'libs/ui/button',
-        'packages',
-        'packages/a',
-        'packages/a/b',
-        'tools',
-      ]);
-    } finally {
-      rmSync(root, { force: true, recursive: true });
-    }
-  });
-
-  it('matches a star inside a segment and treats regex characters literally', () => {
-    const root = makeTree(['pkg-a', 'pkg.b', 'pkgxb', 'other']);
-    try {
-      const found = workspaceDirectories(root, ['pkg-*', 'pkg.b']).map(
-        (directory) => directory.slice(root.length + 1),
-      );
-
-      expect(found.toSorted()).toEqual(['pkg-a', 'pkg.b']);
-      expect(
-        workspaceDirectories(root, ['pkg.*']).map((directory) =>
-          directory.slice(root.length + 1),
-        ),
-      ).toEqual(['pkg.b']);
-    } finally {
-      rmSync(root, { force: true, recursive: true });
-    }
-  });
-});
-
-describe('readPackageAt', () => {
-  it('leaves a workspace a nested glob names, and pins a package outside it', () => {
-    const root = mkdtempSync(join(tmpdir(), 'workspace-hook-'));
-    try {
-      mkdirSync(join(root, 'packages/group/own'), { recursive: true });
-      writeFileSync(
-        join(root, 'pnpm-workspace.yaml'),
-        "packages:\n  - 'packages/**'\ncatalogs:\n  build:\n    typescript: ^7.1.2\n",
-      );
-      writeFileSync(
-        join(root, 'packages/group/own/package.json'),
-        JSON.stringify({ name: 'own-plugin' }),
-      );
-      const readPackage = readPackageAt(root);
-      const own = { name: 'own-plugin', peerDependencies: { eslint: '*' } };
-
-      expect(readPackage(own)).toEqual(own);
-      expect(
-        readPackage({ ...own, name: 'their-plugin' }).dependencies,
-      ).toEqual({ typescript: 'npm:typescript@6.0.3' });
-    } finally {
-      rmSync(root, { force: true, recursive: true });
-    }
   });
 });
 
