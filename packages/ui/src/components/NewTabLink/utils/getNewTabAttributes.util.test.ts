@@ -3,24 +3,24 @@ import { describe, expect, it } from 'vite-plus/test';
 import { getNewTabAttributes } from './getNewTabAttributes.util';
 
 describe('getNewTabAttributes', () => {
-  it('opens a new tab without giving it the opener', () => {
+  it('opens a new tab without giving it the opener or the referrer', () => {
     expect(
       getNewTabAttributes({
         opensInNewTab: true,
         rel: undefined,
         target: undefined,
       }),
-    ).toStrictEqual({ rel: 'noopener', target: '_blank' });
+    ).toStrictEqual({ rel: 'noopener noreferrer', target: '_blank' });
   });
 
-  it('keeps the caller target and rel over the defaults', () => {
+  it('keeps the caller target and adds the caller rel to the defaults', () => {
     expect(
       getNewTabAttributes({
         opensInNewTab: true,
-        rel: 'noopener noreferrer',
+        rel: 'external',
         target: 'docs',
       }),
-    ).toStrictEqual({ rel: 'noopener noreferrer', target: 'docs' });
+    ).toStrictEqual({ rel: 'noopener noreferrer external', target: 'docs' });
   });
 
   it('adds nothing when the link stays in this tab', () => {

@@ -4,7 +4,7 @@ import type { NewTabLinkProps } from './NewTabLink.types';
 
 import { useNewTabHint } from './hooks/useNewTabHint.hook';
 import { NewTabHint } from './NewTabHint/NewTabHint.component';
-import { getNewTabAttributes, getNewTabRel, withNewTabHint } from './utils';
+import { getNewTabAttributes, withNewTabHint } from './utils';
 
 const renderVisuallyHiddenHint = (hint: string) => <NewTabHint hint={hint} />;
 
@@ -25,7 +25,7 @@ export const NewTabLink = ({
       {...props}
       {...getNewTabAttributes({
         opensInNewTab: true,
-        rel: getNewTabRel(rel),
+        rel,
         target: undefined,
       })}
       aria-label={withNewTabHint({ ariaLabel, hint, opensInNewTab: true })}

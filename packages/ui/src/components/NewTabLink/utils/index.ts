@@ -1,3 +1,3 @@
+export { formatNewTabHint } from './formatNewTabHint.util';
 export { getNewTabAttributes } from './getNewTabAttributes.util';
-export { getNewTabRel } from './getNewTabRel.util';
 export { withNewTabHint } from './withNewTabHint.util';

@@ -37,13 +37,14 @@ describe('NewTabLink', () => {
     );
   });
 
-  it('ends its accessible name with a visually hidden English hint', () => {
+  it('ends its text and its accessible name with a visually hidden English hint', () => {
     render(<NewTabLink href={HREF}>Docs</NewTabLink>);
     const link = screen.getByRole('link', {
-      name: /^Docs ?Opens in a new tab$/u,
+      name: /^Docs ?\(Opens in a new tab\)$/u,
     });
-    const hint = within(link).getByText('Opens in a new tab');
+    const hint = within(link).getByText('(Opens in a new tab)');
 
+    expect(link.textContent).toBe('Docs (Opens in a new tab)');
     expect(
       hasStylexStyle({ element: hint, style: accessibility.visuallyHidden }),
     ).toBe(true);
@@ -62,8 +63,9 @@ describe('NewTabLink', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: /^Docs ?Opens elsewhere$/u }),
-    ).toBeDefined();
+      screen.getByRole('link', { name: /^Docs ?\(Opens elsewhere\)$/u })
+        .textContent,
+    ).toBe('Docs (Opens elsewhere)');
   });
 
   it('takes the hint prop over the translations', () => {
@@ -78,9 +80,37 @@ describe('NewTabLink', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: /^Docs ?New window$/u }),
-    ).toBeDefined();
+      screen.getByRole('link', { name: /^Docs ?\(New window\)$/u }).textContent,
+    ).toBe('Docs (New window)');
   });
+
+  it.each([
+    'opens in a new tab',
+    ' (opens in a new tab)',
+    '(opens in a new tab) ',
+  ])(
+    'separates the hint %j from the text and from an aria-label the same way, once',
+    (hint) => {
+      render(
+        <>
+          <NewTabLink hint={hint} href={HREF}>
+            Book now
+          </NewTabLink>
+          <NewTabLink aria-label='Book now' hint={hint} href={HREF}>
+            <span aria-hidden>icon</span>
+          </NewTabLink>
+        </>,
+      );
+      const [hidden, labelled] = screen.getAllByRole('link', {
+        name: /^Book now ?\(opens in a new tab\)$/u,
+      });
+
+      expect(hidden?.textContent).toBe('Book now (opens in a new tab)');
+      expect(labelled?.getAttribute('aria-label')).toBe(
+        'Book now (opens in a new tab)',
+      );
+    },
+  );
 
   it('appends the hint to an aria-label in parentheses', () => {
     render(

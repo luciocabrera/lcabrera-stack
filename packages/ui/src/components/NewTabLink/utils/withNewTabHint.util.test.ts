@@ -11,6 +11,16 @@ describe('withNewTabHint', () => {
     ).toBe('Chat (Opens in a new tab)');
   });
 
+  it('does not double a hint that brings its own space and parentheses', () => {
+    expect(
+      withNewTabHint({
+        ariaLabel: 'Chat',
+        hint: ' (Opens in a new tab)',
+        opensInNewTab: true,
+      }),
+    ).toBe('Chat (Opens in a new tab)');
+  });
+
   it('keeps the label of a link that stays in this tab', () => {
     expect(
       withNewTabHint({ ariaLabel: 'Chat', hint: HINT, opensInNewTab: false }),
