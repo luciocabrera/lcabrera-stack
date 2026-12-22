@@ -88,6 +88,24 @@ describe('workspaceDirectories', () => {
 });
 
 describe('readPackageAt', () => {
+  it('reads no workspace glob while the catalog is below TypeScript 7', () => {
+    const root = mkdtempSync(join(tmpdir(), 'workspace-hook-'));
+    try {
+      writeFileSync(
+        join(root, 'pnpm-workspace.yaml'),
+        "packages:\n  - '{apps,packages}/*'\ncatalogs:\n  build:\n    typescript: ^6.0.3\n",
+      );
+      const plugin = {
+        name: 'their-plugin',
+        peerDependencies: { eslint: '*' },
+      };
+
+      expect(readPackageAt(root)(plugin)).toBe(plugin);
+    } finally {
+      rmSync(root, { force: true, recursive: true });
+    }
+  });
+
   it('leaves a workspace a nested glob names, and pins a package outside it', () => {
     const root = mkdtempSync(join(tmpdir(), 'workspace-hook-'));
     try {

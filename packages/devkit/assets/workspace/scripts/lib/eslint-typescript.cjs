@@ -77,16 +77,19 @@ const workspaceGlobs = (workspaceYaml) =>
     );
 
 /**
+ * @param {string | null} catalogVersion the `build` catalog's TypeScript floor, as `catalogTypeScript` reads it
+ * @returns {boolean} whether the hook leaves every package as published
+ */
+const isInert = (catalogVersion) =>
+  catalogVersion === null || doesSatisfy(catalogVersion, BELOW_TYPESCRIPT_7);
+
+/**
  * @param {{ name: string, peerDependencies?: Record<string, string> }} manifest
  * @param {{ catalogVersion: string | null, workspaceNames: ReadonlySet<string> }} context
  * @returns {boolean}
  */
 const doesNeedTypeScript6 = (manifest, { catalogVersion, workspaceNames }) => {
-  if (
-    catalogVersion === null ||
-    doesSatisfy(catalogVersion, BELOW_TYPESCRIPT_7) ||
-    workspaceNames.has(manifest.name)
-  ) {
+  if (isInert(catalogVersion) || workspaceNames.has(manifest.name)) {
     return false;
   }
   const peers = manifest.peerDependencies ?? {};
@@ -222,8 +225,12 @@ const readPackageAt = (rootDirectory) => {
     path.join(rootDirectory, 'pnpm-workspace.yaml'),
     'utf8',
   );
+  const catalogVersion = catalogTypeScript(workspaceYaml);
+  if (isInert(catalogVersion)) {
+    return (manifest) => manifest;
+  }
   const context = {
-    catalogVersion: catalogTypeScript(workspaceYaml),
+    catalogVersion,
     workspaceNames: new Set(
       [
         readManifestName(rootDirectory),
