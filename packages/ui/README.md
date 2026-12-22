@@ -165,15 +165,15 @@ Anything reachable from the root barrel needs no subpath at all.
 
 ### Everything else
 
-| Subpath                        | What it holds                                                             |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                             |
-| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider     |
-| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation |
-| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                    |
-| `@lcabrera/ui/types/*`         | Shared type definitions                                                   |
-| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                            |
-| `@lcabrera/ui/server`          | `createHandleRequest` — the SSR request handler — and `cspNonceContext`   |
+| Subpath                        | What it holds                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                              |
+| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                      |
+| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                  |
+| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                     |
+| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                    |
+| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                             |
+| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers) and `cspNonceContext` |
 
 ## Usage
 
@@ -598,37 +598,19 @@ not overwrite each other's preferences.
 A policy such as `script-src 'self' 'nonce-…'` blocks every inline script without
 the nonce, and React Router needs its inline scripts to hydrate the page. Give this
 package the nonce of the request and it puts it on every script of the document.
-Your app sends the policy. There are two ways to supply the nonce.
+There are two ways to supply the nonce.
 
-**Your app makes the nonce.** Set it on `cspNonceContext` in a middleware of the
-root route. This works with `react-router-serve`, where you control neither the
-server nor the request headers.
+**Your app makes the nonce.** Add `createSecurityHeadersMiddleware` to the root
+route. This works with `react-router-serve`, where you control neither the server
+nor the request headers.
 
 ```ts
 // app/root.middleware.ts
-import type { MiddlewareFunction } from 'react-router';
+import { createSecurityHeadersMiddleware } from '@lcabrera/ui/server';
 
-import { cspNonceContext } from '@lcabrera/ui/server';
-import { randomBytes } from 'node:crypto';
-
-const addContentSecurityPolicy: MiddlewareFunction<Response> = async (
-  { context },
-  next,
-) => {
-  const nonce = randomBytes(16).toString('base64');
-  context.set(cspNonceContext, nonce);
-
-  const response = await next();
-  response.headers.set(
-    'Content-Security-Policy',
-    `script-src 'self' 'nonce-${nonce}'`,
-  );
-  response.headers.set('Cache-Control', 'no-store');
-
-  return response;
-};
-
-export const middleware = [addContentSecurityPolicy];
+export const middleware = [
+  createSecurityHeadersMiddleware({ isDevelopment: import.meta.env.DEV }),
+];
 ```
 
 ```ts
@@ -659,53 +641,121 @@ export { streamTimeout };
 export default handleRequest;
 ```
 
-If you wrap `handleRequest`, pass its fifth argument on: that is the request
-context. The middleware also covers redirects and error pages. React Router runs no
-middleware for a URL that matches no route, so add a catch-all route, or your 404
-page goes out without a policy:
+For each response the middleware makes a new 16-byte nonce with `node:crypto`,
+sets it on `cspNonceContext` before the route runs, and then sends these headers:
+
+| Header                    | Value                                                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Content-Security-Policy` | the policy below                                                                                                |
+| `Referrer-Policy`         | `strict-origin-when-cross-origin`                                                                               |
+| `X-Content-Type-Options`  | `nosniff`                                                                                                       |
+| `X-Frame-Options`         | `SAMEORIGIN`                                                                                                    |
+| `Permissions-Policy`      | `accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()` |
+| `Cache-Control`           | `no-store`, on a `text/html` response only                                                                      |
+
+```text
+default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'none'; object-src 'none'
+```
+
+A header the route already set on its response is kept, the policy included. The
+one exception is `Cache-Control` on HTML: a cached page repeats its nonce, so an
+HTML response always gets `no-store`. Any other response, such as an image or a
+feed from a resource route, keeps the `Cache-Control` it had, or none.
+
+Change the policy and the headers without restating the defaults:
 
 ```ts
-// app/routes.ts, as the last route
-route('*', 'routes/not-found.tsx'),
+createSecurityHeadersMiddleware({
+  directives: { 'img-src': ["'self'", 'data:', 'https://cdn.example'] },
+  extendDirectives: { 'connect-src': ['wss://live.example'] },
+  headers: { 'Cross-Origin-Opener-Policy': 'same-origin' },
+  isDevelopment: import.meta.env.DEV,
+});
 ```
 
-```tsx
-// app/routes/not-found.tsx
-import { data } from 'react-router';
+- `directives` replaces the sources of each directive it names. The others keep
+  their defaults, and `script-src` always gets the nonce.
+- `extendDirectives` adds sources to each directive it names, after the defaults
+  or after the `directives` replacement. A directive with an empty list is sent as
+  its name alone, such as `'upgrade-insecure-requests': []`.
+- `headers` adds headers or replaces the defaults, by name in any case. The policy
+  comes from the directives only.
+- `isDevelopment` adds `'unsafe-inline'` to `style-src`, because the Vite dev
+  server injects styles inline. Leave it off in production.
 
-export const loader = () => {
-  throw data(null, { status: 404 });
-};
+`Strict-Transport-Security` is not sent. It belongs to the server or proxy that
+terminates TLS.
 
-export default function NotFound() {
-  return null;
-}
-```
+**Traps.**
+
+- If you wrap `handleRequest`, pass its fifth argument on: that is the request
+  context, and without it the page loses the nonce.
+- `getRootLoaderData` reads the nonce from `context`, so pass it, as above. A test
+  that calls the loader passes `context: new RouterContextProvider()`.
+- zod 4 tries `new Function` to compile its object parsers. It falls back when the
+  policy blocks it, but a `script-src` without `'unsafe-eval'` still reports each
+  try as a violation. Call `z.config({ jitless: true })` before any schema is
+  built, in a module the root module imports first:
+
+  ```ts
+  // app/zod.config.ts
+  import { z } from 'zod';
+
+  z.config({ jitless: true });
+  ```
+
+  ```tsx
+  // app/root.tsx, as the first import
+  import './zod.config';
+  ```
+
+- React Router runs no middleware for a URL that matches no route, so add a
+  catch-all route, or your 404 page goes out without the headers:
+
+  ```ts
+  // app/routes.ts, as the last route
+  route('*', 'routes/not-found.tsx'),
+  ```
+
+  ```tsx
+  // app/routes/not-found.tsx
+  import { data } from 'react-router';
+
+  export const loader = () => {
+    throw data(null, { status: 404 });
+  };
+
+  export default function NotFound() {
+    return null;
+  }
+  ```
+
+- Do not prerender a page that needs a nonce. A prerendered page is a file that
+  every visitor gets with the same nonce, and no middleware runs for it.
 
 **A proxy or a custom server makes the nonce.** It sends the nonce to the app in the
 `x-csp-nonce` request header, and the same value to the browser in the policy. The
-app needs no extra code. A custom server can also set `cspNonceContext` in the
-context it passes to React Router.
+app needs no extra code, and does not add the middleware. A custom server can also
+set `cspNonceContext` in the context it passes to React Router.
 
 **Which one wins.** A nonce on `cspNonceContext` wins, and the header is then
-ignored. Without one the header is used, and without either the page has no nonce.
+ignored. The middleware always sets one. Without one the header is used, and
+without either the page has no nonce.
 
 **Do not trust the header from a visitor.** If you rely on `x-csp-nonce`, the proxy
 must set it on every request and replace whatever the client sent, and nobody may
 reach the app around the proxy. Otherwise a visitor can choose the nonce.
 
-**Make a new nonce for every response**, from a secure random source and at least
-16 bytes long, as above. Never use a constant, a build id, a counter or
-`Math.random()`.
-
-**Do not cache the page where others can get it.** A cached page repeats its nonce,
-and an attacker who can read the nonce can use it. Send `Cache-Control: no-store`, and
-do not prerender a page that needs a nonce.
+**If you send the policy yourself**, make a new nonce for every response, from a
+secure random source and at least 16 bytes long. Never use a constant, a build id,
+a counter or `Math.random()`. Send `Cache-Control: no-store` on the HTML response,
+and only there: on every response it overwrites the caching a resource route sets.
 
 **Styles.** The stylesheets are files, so `style-src 'self'` allows them. The
 components also write sizes and positions, such as the column widths of a table,
-into `style` attributes, and a nonce cannot allow an attribute. If your policy limits
-styles, add `style-src-attr 'unsafe-inline'`.
+into `style` attributes, and a nonce cannot allow an attribute. That is why the
+default policy has `style-src-attr 'unsafe-inline'`; keep it if you replace the
+style directives.
 
 ### Your own language and theme
 
