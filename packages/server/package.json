@@ -19,6 +19,9 @@
     "url": "git+https://github.com/luciocabrera/lcabrera-stack.git",
     "directory": "packages/server"
   },
+  "bin": {
+    "lcabrera-backup": "./dist/backup/backup.bin.mjs"
+  },
   "files": [
     "dist",
     "src",
@@ -33,6 +36,15 @@
     "./audit/to-audit-function-sql.util": "./src/audit/to-audit-function-sql.util.ts",
     "./audit/to-audit-log-table-sql.util": "./src/audit/to-audit-log-table-sql.util.ts",
     "./audit/to-audit-trigger-sql.util": "./src/audit/to-audit-trigger-sql.util.ts",
+    "./backup/backup-not-found.error": "./src/backup/backup-not-found.error.ts",
+    "./backup/backup.types": "./src/backup/backup.types.ts",
+    "./backup/createBackup.service": "./src/backup/createBackup.service.ts",
+    "./backup/createNodeBackupDependencies.service": "./src/backup/createNodeBackupDependencies.service.ts",
+    "./backup/incomplete-dump.error": "./src/backup/incomplete-dump.error.ts",
+    "./backup/listBackups.service": "./src/backup/listBackups.service.ts",
+    "./backup/process-failed.error": "./src/backup/process-failed.error.ts",
+    "./backup/pruneBackups.service": "./src/backup/pruneBackups.service.ts",
+    "./backup/restoreBackup.service": "./src/backup/restoreBackup.service.ts",
     "./crypto/hash-secret.util": "./src/crypto/hash-secret.util.ts",
     "./crypto/is-login-secret-valid.util": "./src/crypto/is-login-secret-valid.util.ts",
     "./crypto/is-secret-hash-valid.util": "./src/crypto/is-secret-hash-valid.util.ts",
@@ -141,6 +153,42 @@
       "./audit/to-audit-trigger-sql.util": {
         "types": "./dist/audit/to-audit-trigger-sql.util.d.mts",
         "default": "./dist/audit/to-audit-trigger-sql.util.mjs"
+      },
+      "./backup/backup-not-found.error": {
+        "types": "./dist/backup/backup-not-found.error.d.mts",
+        "default": "./dist/backup/backup-not-found.error.mjs"
+      },
+      "./backup/backup.types": {
+        "types": "./dist/backup/backup.types.d.mts",
+        "default": "./dist/backup/backup.types.mjs"
+      },
+      "./backup/createBackup.service": {
+        "types": "./dist/backup/createBackup.service.d.mts",
+        "default": "./dist/backup/createBackup.service.mjs"
+      },
+      "./backup/createNodeBackupDependencies.service": {
+        "types": "./dist/backup/createNodeBackupDependencies.service.d.mts",
+        "default": "./dist/backup/createNodeBackupDependencies.service.mjs"
+      },
+      "./backup/incomplete-dump.error": {
+        "types": "./dist/backup/incomplete-dump.error.d.mts",
+        "default": "./dist/backup/incomplete-dump.error.mjs"
+      },
+      "./backup/listBackups.service": {
+        "types": "./dist/backup/listBackups.service.d.mts",
+        "default": "./dist/backup/listBackups.service.mjs"
+      },
+      "./backup/process-failed.error": {
+        "types": "./dist/backup/process-failed.error.d.mts",
+        "default": "./dist/backup/process-failed.error.mjs"
+      },
+      "./backup/pruneBackups.service": {
+        "types": "./dist/backup/pruneBackups.service.d.mts",
+        "default": "./dist/backup/pruneBackups.service.mjs"
+      },
+      "./backup/restoreBackup.service": {
+        "types": "./dist/backup/restoreBackup.service.d.mts",
+        "default": "./dist/backup/restoreBackup.service.mjs"
       },
       "./crypto/hash-secret.util": {
         "types": "./dist/crypto/hash-secret.util.d.mts",
@@ -546,5 +594,8 @@
     "vite": "catalog:build",
     "vite-plus": "catalog:build",
     "vitest": "catalog:test"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

@@ -479,6 +479,63 @@ against a real Postgres 18.
 
 ---
 
+## `src/backup/`
+
+Backups of a database and its folders, and their restore. Every effect goes
+through `BackupDependencies`, so all of it but the `*.service.ts` files runs
+against `testing/fakeBackupDependencies.service.ts`. The first four utils,
+`createNodeBackupDependencies`, `backup.types` and the three errors are exported
+per-file; the rest is private to this folder. `backup.integration.test.ts` runs
+them against a real Postgres with the real `pg_dump` and `psql`.
+
+| Artifact                       | Location                                         | Description                                                                                                                                                          |
+| ------------------------------ | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createBackup`                 | `backup/createBackup.service.ts`                 | Dumps into `<name>.partial`, refuses a dump without the completion line, copies the folders, renames, then prunes everything but the new backup and `protectedNames` |
+| `restoreBackup`                | `backup/restoreBackup.service.ts`                | Checks the name and the dump, asks `confirm` unless `isConfirmed`, saves the current state, then restores the folders and the database                               |
+| `listBackups`                  | `backup/listBackups.service.ts`                  | The finished backup names in the directory, oldest first                                                                                                             |
+| `pruneBackups`                 | `backup/pruneBackups.service.ts`                 | Removes and answers the backups `selectExpiredBackups` picks                                                                                                         |
+| `createNodeBackupDependencies` | `backup/createNodeBackupDependencies.service.ts` | `process.env`, the clock, `createNodeFileSystem` and `createNodeProcessRunner` as one `BackupDependencies`                                                           |
+| `createNodeFileSystem`         | `backup/createNodeFileSystem.service.ts`         | `BackupFileSystem` over `node:fs/promises`, whose functions it takes so a failure can be planted                                                                     |
+| `createNodeProcessRunner`      | `backup/createNodeProcessRunner.service.ts`      | `RunProcess` over `spawn` with no shell, standard input and output from files, failing with `ProcessFailedError`                                                     |
+| `createTerminalConfirm`        | `backup/createTerminalConfirm.service.ts`        | The `confirm` the command uses: one question on a terminal                                                                                                           |
+| `runBackupCli`                 | `backup/runBackupCli.service.ts`                 | The command: parses the arguments, reads the JSON configuration, runs one command and answers its exit code                                                          |
+| `runBackupCommand`             | `backup/runBackupCommand.service.ts`             | Runs `create`, `list`, `prune` or `restore` and answers the lines to print with the exit code                                                                        |
+| `backup.bin`                   | `backup/backup.bin.ts`                           | The `lcabrera-backup` bin, wiring `runBackupCli` to the process                                                                                                      |
+| `backupConfigSchema`           | `backup/backupConfig.schema.ts`                  | The shape of the command's JSON configuration                                                                                                                        |
+| `toBackupOptions`              | `backup/to-backup-options.util.ts`               | A parsed configuration → `BackupOptions`, its paths resolved against the file's folder and its hooks made runs                                                       |
+| `toHook`                       | `backup/to-hook.util.ts`                         | An argument list → a hook that runs it with `BACKUP_NAME` and `BACKUP_SAVED_AS`                                                                                      |
+| `resolveRunnerPaths`           | `backup/resolve-runner-paths.util.ts`            | A runner with `binDirectory` or `composeFile` resolved against a folder                                                                                              |
+| `parseBackupArgs`              | `backup/parse-backup-args.util.ts`               | The command line → help, or a command with its name, configuration path and `--yes`                                                                                  |
+| `isBackupCommand`              | `backup/is-backup-command.util.ts`               | Whether a word is one of the four commands                                                                                                                           |
+| `toBackupListing`              | `backup/to-backup-listing.util.ts`               | Backup names → the lines `list` prints                                                                                                                               |
+| `toCliErrorMessage`            | `backup/to-cli-error-message.util.ts`            | An error → the line the command prints, naming the configuration file when it is the cause                                                                           |
+| `assertBackupOptions`          | `backup/assert-backup-options.util.ts`           | Refuses any option that would reach a command line or a path unchecked                                                                                               |
+| `assertAbsolutePath`           | `backup/assert-absolute-path.util.ts`            | Refuses a relative path or one holding a NUL                                                                                                                         |
+| `assertDumpFlags`              | `backup/assert-dump-flags.util.ts`               | Refuses a dump flag that is not long, holds a line break, or names the output, format or connection, abbreviated or not                                              |
+| `assertFolders`                | `backup/assert-folders.util.ts`                  | Refuses a folder name that is not a safe path segment, a relative path or a repeated name                                                                            |
+| `assertPattern`                | `backup/assert-pattern.util.ts`                  | Refuses a value a pattern does not match, naming the option and the rule                                                                                             |
+| `assertRetention`              | `backup/assert-retention.util.ts`                | Refuses a count that is not a whole number from 1 or an age that is not positive                                                                                     |
+| `assertRunner`                 | `backup/assert-runner.util.ts`                   | Refuses a Compose service name that is not one, or a relative program folder or Compose file                                                                         |
+| `assertDumpComplete`           | `backup/assertDumpComplete.service.ts`           | Throws `IncompleteDumpError` unless the end of the dump holds pg_dump's completion line                                                                              |
+| `copyBackupFolders`            | `backup/copyBackupFolders.service.ts`            | Copies each folder into a draft backup, or makes an empty one for a missing folder                                                                                   |
+| `restoreBackupFolders`         | `backup/restoreBackupFolders.service.ts`         | Replaces each folder a backup holds with its copy                                                                                                                    |
+| `selectExpiredBackups`         | `backup/select-expired-backups.util.ts`          | The names a count or an age no longer keeps, oldest first, never a protected one                                                                                     |
+| `toDatedBackups`               | `backup/to-dated-backups.util.ts`                | Names → the backup ones with their times, oldest first                                                                                                               |
+| `toBackupName`                 | `backup/to-backup-name.util.ts`                  | A date → its UTC name, which sorts as time does                                                                                                                      |
+| `toBackupTime`                 | `backup/to-backup-time.util.ts`                  | A backup name → its time, or undefined for any other name                                                                                                            |
+| `toPostgresCommand`            | `backup/to-postgres-command.util.ts`             | A program and its arguments → the local or `docker compose exec` argument list, variables passed by name                                                             |
+| `toPostgresEnv`                | `backup/to-postgres-env.util.ts`                 | The named connection variables → `PGDATABASE` and the rest; throws for one that is unset                                                                             |
+| `toRestoreArgs`                | `backup/to-restore-args.util.ts`                 | The `psql` arguments of a restore: one transaction, stop on error, the schemas emptied, the dump on standard input                                                   |
+| `toSchemaResetArgs`            | `backup/to-schema-reset-args.util.ts`            | The commands that empty one schema, `public` made again as a new database has it                                                                                     |
+| `isMissingFileError`           | `backup/is-missing-file-error.util.ts`           | Whether an error is `ENOENT`                                                                                                                                         |
+| `IncompleteDumpError`          | `backup/incomplete-dump.error.ts`                | A dump that does not end with the completion line, with its `path`                                                                                                   |
+| `BackupNotFoundError`          | `backup/backup-not-found.error.ts`               | A restore of a name that is not a finished backup, with the `available` ones                                                                                         |
+| `ProcessFailedError`           | `backup/process-failed.error.ts`                 | A command that exited with an error, with its `command` and `exitCode`                                                                                               |
+| `backup.types`                 | `backup/backup.types.ts`                         | `BackupOptions`, `BackupDependencies` and the shapes a fake file system or runner implements                                                                         |
+| `backup.constants`             | `backup/backup.constants.ts`                     | The name pattern, the dump file and trailer, the defaults and the command's usage                                                                                    |
+
+---
+
 ## `src/tickets/`
 
 Reusable, DB-free **stateless capability** primitives. A ticket
@@ -523,10 +580,11 @@ supplies any token `prefix` it wants (`acme_`), or none at all.
 Test support shared by this package's own suites. Left out of the tarball by
 `files`, and never in `exports`.
 
-| Artifact                    | Location                             | Description                                                                                                                                                                                                                 |
-| --------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `withTransaction`, `fakeTx` | `testing/fakeTransaction.service.ts` | A `vi.fn` stand-in for `db/with-transaction.util.ts` that runs the callback on one fake client, for a suite testing what a wrapper does inside the transaction                                                              |
-| `useScratchDatabase`        | `testing/scratchDatabase.service.ts` | A database and roles of a suite's own on the server `SERVER_TEST_DATABASE_URL` names, migrated before and dropped after; beside `runAsRole` and `toDatabaseGate`, which skips locally and fails under CI without a database |
+| Artifact                       | Location                                    | Description                                                                                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `withTransaction`, `fakeTx`    | `testing/fakeTransaction.service.ts`        | A `vi.fn` stand-in for `db/with-transaction.util.ts` that runs the callback on one fake client, for a suite testing what a wrapper does inside the transaction                                                              |
+| `useScratchDatabase`           | `testing/scratchDatabase.service.ts`        | A database and roles of a suite's own on the server `SERVER_TEST_DATABASE_URL` names, migrated before and dropped after; beside `runAsRole` and `toDatabaseGate`, which skips locally and fails under CI without a database |
+| `createFakeBackupDependencies` | `testing/fakeBackupDependencies.service.ts` | Backup dependencies in memory: a file system that records each change, a runner that records each call and answers through `onRun`, and a fixed clock                                                                       |
 
 ---
 

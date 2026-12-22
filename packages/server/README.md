@@ -17,7 +17,7 @@ CI.
 npm install @lcabrera/server
 ```
 
-`pg` and `zod` come along as regular dependencies. Requires Node 20+.
+`pg` and `zod` come along as regular dependencies. Requires Node 26 or later.
 
 ## Exports
 
@@ -256,6 +256,24 @@ Requires Postgres 18 or later.
 | `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role  |
 | `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares         |
 | `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log |
+
+### Backups — `@lcabrera/server/backup/*`
+
+Dated backups of a Postgres database and any folders beside it, and a restore
+that asks first and saves the current state before it overwrites anything. The
+same steps run as the `lcabrera-backup` command.
+
+| Import                                 | What it does                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `createBackup.service`                 | Dumps the database, checks the dump is whole, copies the folders, then prunes; answers the name  |
+| `restoreBackup.service`                | Asks for the confirmation word, saves the current state, restores the folders, then the database |
+| `listBackups.service`                  | The finished backups in the directory, oldest first                                              |
+| `pruneBackups.service`                 | Removes the backups the retention no longer keeps, oldest first; answers their names             |
+| `createNodeBackupDependencies.service` | The disk, `child_process`, the process environment and the clock, for the four above             |
+| `backup.types`                         | `BackupOptions` and the dependency shapes, for fakes of your own                                 |
+| `incomplete-dump.error`                | Thrown for a dump that does not end with pg_dump's completion line                               |
+| `backup-not-found.error`               | Thrown by a restore for a name that is not a finished backup                                     |
+| `process-failed.error`                 | Thrown when `pg_dump`, `psql` or a hook command exits with an error                              |
 
 ## Usage
 
@@ -1236,6 +1254,106 @@ Passing the **requested** subject rather than one parsed out of the ticket is wh
 makes the check meaningful: a valid ticket for a different subject fails. The
 caller supplies `expiresAt` and `now`, which keeps both functions pure and makes
 expiry trivially testable.
+
+### Back up and restore a database and its folders
+
+Each backup is a folder in `directory`, named by its UTC time
+(`2026-12-20T16-30-05-123Z`), holding `database.sql` and a copy of each folder
+under `folders/<name>`. It is written as `<name>.partial` and renamed only when
+it is complete, so a backup that is listed is a whole one.
+
+```ts
+import { createBackup } from '@lcabrera/server/backup/createBackup.service';
+import { createNodeBackupDependencies } from '@lcabrera/server/backup/createNodeBackupDependencies.service';
+import { restoreBackup } from '@lcabrera/server/backup/restoreBackup.service';
+
+const options = {
+  connection: {
+    database: 'PGDATABASE_NAME',
+    password: 'PGSECRET',
+    user: 'PGROLE',
+  },
+  directory: '/var/backups/my-service',
+  dumpFlags: ['--no-owner', '--exclude-table-data=sessions'],
+  folders: [{ name: 'uploads', path: '/srv/my-service/uploads' }],
+  retention: { count: 14 },
+  runner: { kind: 'compose', service: 'postgres' },
+} as const;
+const dependencies = createNodeBackupDependencies();
+
+const { name, removed } = await createBackup({ dependencies, options });
+
+await restoreBackup({
+  confirm: async ({ name, word }) =>
+    askSomeone(`Type ${word} to restore ${name}`),
+  dependencies,
+  name,
+  options,
+});
+```
+
+- **`connection` names environment variables, not values.** Each one is read
+  from `dependencies.env` and handed to `pg_dump` and `psql` as `PGDATABASE`,
+  `PGUSER`, `PGPASSWORD`, `PGHOST` and `PGPORT`, so the password never appears
+  on a command line. An unset variable stops the backup before anything runs.
+- **`runner`** is `{ kind: 'local' }` by default: `pg_dump` and `psql` from
+  `PATH`, or from `binDirectory`. `{ kind: 'compose', service }` runs them with
+  `docker compose exec` in that service, passing the variables by name only;
+  leave `host` and `port` out there, since the programs connect inside the
+  container. Every command is an argument list with no shell in between.
+- **A dump is trusted only when its end holds pg_dump's completion line.** One
+  that stops early, as after a full disk, throws `IncompleteDumpError` and its
+  folder is removed. A failing `pg_dump` removes it too.
+- **`retention`** is `{ count }`, the newest kept, or `{ maxAgeDays }`, read from
+  the names. Pruning runs after each backup, oldest first, and never removes the
+  backup just made. Without it every backup is kept.
+- **`dumpFlags`** take long flags only. The flags that set the output, the
+  format or the connection are refused, abbreviations included, because the
+  backup needs a plain dump on its own standard output.
+- **A restore changes nothing until the person types `confirmationWord`**
+  (`restore` by default), or the caller passes `isConfirmed: true`. It then
+  makes a backup of the current state, kept even if the retention would prune
+  it, replaces each folder the backup holds, and reads the dump back in with
+  `psql` in one transaction after emptying `schemas` (`['public']` by default).
+  An error in the dump leaves the database as it was, and the saved state puts
+  the folders back like any other backup.
+- **`hooks`** run `beforeBackup` and `afterBackup` around every backup, the one
+  a restore makes included, and `beforeRestore` and `afterRestore` around the
+  restore itself, with the names of the restored and the saved backup. Running
+  migrations after a restore, or copying a backup elsewhere, goes there.
+
+The command reads the same options from a JSON file, `backup.config.json` in
+the working folder by default, with every path relative to that file:
+
+```json
+{
+  "connection": {
+    "database": "PGDATABASE_NAME",
+    "user": "PGROLE",
+    "password": "PGSECRET"
+  },
+  "directory": "backups",
+  "folders": [{ "name": "uploads", "path": "uploads" }],
+  "retention": { "maxAgeDays": 30 },
+  "runner": { "kind": "compose", "service": "postgres" },
+  "hooks": { "afterRestore": ["npm", "run", "migrate"] }
+}
+```
+
+```bash
+lcabrera-backup create
+lcabrera-backup list
+lcabrera-backup prune
+lcabrera-backup restore                 # lists the backups
+lcabrera-backup restore 2026-12-20T16-30-05-123Z
+lcabrera-backup restore 2026-12-20T16-30-05-123Z --yes --config ops/backup.json
+```
+
+A hook in the file is an argument list run in the file's folder, with
+`BACKUP_NAME` set to the backup and, around a restore, `BACKUP_SAVED_AS` set to
+the backup of the state it replaced. The command exits 0 when it is done, 1 when
+it failed or a restore was not confirmed, and 2 when it could not read its
+command line.
 
 ## Serve an HTTP API
 

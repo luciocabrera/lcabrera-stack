@@ -1,0 +1,4 @@
+{
+  "connection": { "database": "BACKUP_CLI_TEST_DB" },
+  "directory": "no-backups"
+}
