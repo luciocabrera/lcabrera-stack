@@ -237,8 +237,19 @@ for you: install the set for the subpaths you use.
 
 So a project that lints with `./lint` alone and never runs ESLint installs no
 ESLint package, and no `typescript-eslint` peer range constrains the
-`typescript` it picks. An ESLint subpath imported without its set fails at
-load with `ERR_MODULE_NOT_FOUND`, naming the first package it could not find.
+`typescript` it picks. A missing package fails at a different moment in each
+ESLint subpath:
+
+- `./eslint-base-custom-rules` imports its whole set statically, so the
+  `import` itself fails with `ERR_MODULE_NOT_FOUND`: "Cannot find package
+  '@eslint/js' imported from …", naming the first package it could not find.
+- `./eslint-custom-rules` imports only `@lcabrera/eslint-plugin` statically.
+  Without it, the `import` fails with `ERR_MODULE_NOT_FOUND`, as above. The
+  rest of its set is resolved from your `tsconfigRootDir` when
+  `createCustomRulesLintConfig()` runs, so the `import` succeeds and the
+  awaited call rejects with `MODULE_NOT_FOUND`: "Cannot find module
+  'typescript-eslint'", followed by a require stack naming your project's
+  `package.json`.
 
 One trap worth stating plainly: `./eslint-custom-rules` resolves its plugins
 from **the consuming project's** `tsconfigRootDir`, not from this package. Under

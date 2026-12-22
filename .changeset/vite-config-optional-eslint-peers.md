@@ -11,4 +11,6 @@ Every ESLint package is now an optional peer, so a project that uses no ESLint s
 - `./eslint-base-custom-rules`: `eslint`, `@lcabrera/eslint-plugin`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-perfectionist`, `eslint-plugin-security`, `eslint-plugin-unicorn`, `globals`.
 - `./eslint-custom-rules`: the same set, plus `eslint-plugin-react-x`, `eslint-plugin-react-dom`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and `@stylexjs/eslint-plugin`.
 
-Without them, importing either subpath fails at load with `ERR_MODULE_NOT_FOUND` naming the missing package. `./fmt`, `./lint`, `./pack`, `./run`, `./eslint-restrictions` and `./fixReactRouterAssets` need only `vite-plus`.
+Without them, the two subpaths fail at different moments. `./eslint-base-custom-rules` imports its set statically, so the `import` fails with `ERR_MODULE_NOT_FOUND` ("Cannot find package '@eslint/js' imported from …"). `./eslint-custom-rules` imports only `@lcabrera/eslint-plugin` statically; without it the `import` fails the same way. It resolves the rest from your `tsconfigRootDir` when `createCustomRulesLintConfig()` runs, so with only `@lcabrera/eslint-plugin` installed the `import` succeeds and the awaited call rejects with `MODULE_NOT_FOUND` ("Cannot find module 'typescript-eslint'", with a require stack naming your `package.json`).
+
+`./fmt`, `./lint`, `./pack`, `./run`, `./eslint-restrictions` and `./fixReactRouterAssets` need only `vite-plus`.
