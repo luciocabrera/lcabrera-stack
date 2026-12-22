@@ -8,8 +8,10 @@ import type { TabFieldNode } from '#ui/components/Form/Form.types';
 import { FormProvider } from '#ui/components/Form/contexts';
 import { FormFieldsRendererContext } from '#ui/components/Form/FormFields/contexts/FormFieldsRendererContext/FormFieldsRendererContext.context';
 import { FormFieldsList } from '#ui/components/Form/FormFields/FormFieldsList/FormFieldsList.component';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import { FormFieldTabs } from './FormFieldTabs.component';
+import { styles } from './FormFieldTabs.stylex';
 
 afterEach(() => {
   cleanup();
@@ -44,6 +46,21 @@ const buildField = (): TabFieldNode<Values> => ({
 });
 
 describe('FormFieldTabs', () => {
+  it('insets every tab panel so a focused field ring is not clipped', () => {
+    renderTabs(buildField());
+
+    expect(
+      screen.getAllByRole('tabpanel', { hidden: true }).map(
+        (panel) =>
+          panel.firstElementChild !== null &&
+          hasStylexStyle({
+            element: panel.firstElementChild,
+            style: styles.panel,
+          }),
+      ),
+    ).toEqual([true, true]);
+  });
+
   it('renders a tab header for every tab', () => {
     renderTabs(buildField());
 

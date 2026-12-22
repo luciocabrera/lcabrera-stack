@@ -223,7 +223,7 @@ form submission) and therefore cannot be hoisted into a host's own footer slot.
 ```mermaid
 graph TD
   form["&lt;form&gt; — flex column, flex: 1 1 auto, minHeight: 0"]
-  form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0)<br/>+ styles.scroll unless a lone tab child already scrolls"]
+  form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0, paddingBlockEnd)<br/>+ styles.scroll unless a lone tab child already scrolls"]
   form --> footer["FormFooter → FormFooterActions<br/>flexShrink: 0, padding + border-top"]
 ```
 
@@ -250,15 +250,28 @@ Two more consequences worth knowing before changing it:
   containers put the footer back inside the outer one, which is exactly the bug
   this replaced.
 - **`overflow-y: auto` computes `overflow-x` to `auto`**, so the fields region
-  clips horizontally. It carries `spacing.xxs` of padding for that reason — a
-  focused field's outline ring (`2px` + `2px` offset) would otherwise be cut off
-  at the edges. `VirtualSelect`'s dropdown is absolutely positioned rather than
-  portalled, so it is clipped by this region near the bottom of a tall form.
+  clips on every edge, and a focus ring is ink overflow that no scroll range
+  reaches. `styles.scroll` therefore carries `spacing.xxs` of block-start and
+  inline padding, and `styles.region` `spacing.md` of block-end padding — the
+  widest ring a field control draws (`2px` + `2px` offset) would otherwise be
+  cut off at the edges. `FormFields.focusRing.test.ts` compiles the control
+  styles and fails if either inset drops below that ring. A tabbed form
+  scrolls one level down: `TabsContent` puts `overflow: auto` on the wrapper
+  around its panels (`styles.tabContent`, applied because `FormFieldTabs`
+  leaves `shouldFillHeight` at its `true` default), and each panel sits flush
+  inside that wrapper with no block padding. `FormFieldTabs` therefore wraps
+  each panel's fields in `spacing.xxs` of block padding; the panel's own
+  `spacing.sm` inline padding already clears the ring. `VirtualSelect`'s dropdown
+  is absolutely positioned rather than portalled, so it is clipped by this
+  region near the bottom of a tall form.
 - **The footer carries its own chrome**, matching `SidePanelFooter` (the table
   settings drawer's): `spacing.sm` padding and a `borderPrimary` rule on top,
   which is what separates a pinned action row from the content scrolling behind
   it. The form therefore sets **no `gap`** — the rule belongs directly under the
-  content it cuts off, not floating in dead space above it. A host that wants
+  content it cuts off, not floating in dead space above it. The space between
+  the last field and the rule is the root list's own block-end padding, which
+  sits inside the scroll region, and a lone tab child keeps it because
+  `styles.region` applies with or without `styles.scroll`. A host that wants
   the footer flush against its own edge drops its block-end padding.
 - **A scroll container reserves its gutter on both edges**
   (`scrollbarGutter: stable both-edges`) so no field resizes the moment content
