@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { cleanup, render, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
@@ -10,12 +10,32 @@ import { FormProvider } from '#ui/components/Form/contexts';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 import { FormFieldsList } from './FormFieldsList.component';
 import { styles } from './FormFieldsList.stylex';
 
+type Heights = {
+  readonly clientHeight: number;
+  readonly scrollHeight: number;
+};
+
+const stubLayout = ({ clientHeight, scrollHeight }: Heights) => {
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(
+    clientHeight,
+  );
+  vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(
+    scrollHeight,
+  );
+
+  return stubResizeObserver();
+};
+
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 type FindByStyleArgs = {
@@ -114,13 +134,66 @@ describe('FormFieldsList', () => {
     ).toEqual([spacing.md, spacing.xxs, spacing.xxs]);
   });
 
-  it('reserves the scroll bar gutter on the inline end edge only', () => {
-    const { container } = renderList(NESTED_FIELDS);
+  it('renders server markup that reserves no scroll bar gutter', () => {
+    const container = renderServerMarkup(
+      <FormProvider<Values> cancelTo='/' fields={NESTED_FIELDS} mode='create'>
+        <FormFieldsList<Values> fields={NESTED_FIELDS} />
+      </FormProvider>,
+    );
     const [root = container] = findByStyle({ container, style: styles.scroll });
 
     expect(
       readDeclaration({ element: root, property: 'scrollbar-gutter' }),
-    ).toBe('stable');
+    ).toBeUndefined();
+  });
+
+  it('reserves no scroll bar gutter while the fields fit', async () => {
+    const observer = stubLayout({ clientHeight: 300, scrollHeight: 300 });
+    const { container } = renderList(NESTED_FIELDS);
+    const [root = container] = findByStyle({ container, style: styles.scroll });
+
+    await waitFor(() => expect(observer.callbacks).toHaveLength(1));
+    observer.resize();
+
+    expect(
+      readDeclaration({ element: root, property: 'scrollbar-gutter' }),
+    ).toBeUndefined();
+  });
+
+  it('reserves the scroll bar gutter on the inline end edge once the fields overflow', async () => {
+    stubLayout({ clientHeight: 300, scrollHeight: 600 });
+    const { container } = renderList(NESTED_FIELDS);
+    const [root = container] = findByStyle({ container, style: styles.scroll });
+
+    await waitFor(() =>
+      expect(
+        readDeclaration({ element: root, property: 'scrollbar-gutter' }),
+      ).toBe('stable'),
+    );
+  });
+
+  it('reserves the gutter on the root list only, and never on a lone tab node', async () => {
+    const observer = stubLayout({ clientHeight: 300, scrollHeight: 600 });
+    const nested = renderList(NESTED_FIELDS);
+    const tabbed = renderList(TABBED_FIELDS);
+    const [root] = findByStyle({
+      container: nested.container,
+      style: styles.scroll,
+    });
+
+    await waitFor(() =>
+      expect(
+        findByStyle({ container: nested.container, style: styles.gutter }),
+      ).toHaveLength(1),
+    );
+    observer.resize();
+
+    expect(
+      findByStyle({ container: nested.container, style: styles.gutter }),
+    ).toEqual([root]);
+    expect(
+      findByStyle({ container: tabbed.container, style: styles.gutter }),
+    ).toHaveLength(0);
   });
 
   it('puts the focus-ring inset outside the host content edge', () => {

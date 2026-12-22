@@ -543,8 +543,11 @@ form when the action's result says it was sent.
 **The edges are the container's.** The fields and the first button start where
 the content of the element around the form starts, and a focused field's ring
 reaches `spacing.xxs` past that edge. Give that element at least that much
-inline padding. In a `Modal`, keep the body's padding and turn off only its
-scrollbar gutter through `bodyStylex`. A form whose only node is a tab group is
+inline padding. Until the fields scroll, they end where the last button ends.
+Once they have scrolled, the list keeps a scroll bar's width free at its end
+edge, so the bar does not resize them when it comes and goes. In a `Modal`,
+keep the body's padding and turn off only its scrollbar gutter through
+`bodyStylex`. A form whose only node is a tab group is
 the exception: the tabs inset their fields and the buttons follow, so there the
 `Modal` body can drop its inline padding too.
 
