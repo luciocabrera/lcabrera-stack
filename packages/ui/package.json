@@ -67,6 +67,7 @@
     "./components/MarkdownRenderer": "./src/components/MarkdownRenderer/index.ts",
     "./components/Modal": "./src/components/Modal/index.ts",
     "./components/NavLink": "./src/components/NavLink/index.ts",
+    "./components/NewTabLink": "./src/components/NewTabLink/index.ts",
     "./components/Navbar/Navbar.types": "./src/components/Navbar/Navbar.types.ts",
     "./components/PageHeader": "./src/components/PageHeader/index.ts",
     "./components/RootErrorBoundary": "./src/components/RootErrorBoundary/index.ts",

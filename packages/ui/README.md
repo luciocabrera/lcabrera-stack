@@ -129,7 +129,7 @@ section above.
 ### Root barrel — `@lcabrera/ui`
 
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
-`Heatmap`, `JsonExplorer`, `LineChart`, `NavLink`, `PageHeader`,
+`Heatmap`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
 `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
@@ -137,7 +137,7 @@ section above.
 `ChartTone`, `ChartX`, `FieldNode`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
-`LineSeries`, `NavLinkProps`, `NavLinkVariant`, `PageHeaderProps`, `Pagination`,
+`LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
@@ -1121,6 +1121,29 @@ Two kinds of value need care:
   filter still uses the day in the value.
 
 A `timeZone` the runtime does not know gives the date as an ISO string.
+
+### A link that opens in a new tab, without the theme
+
+`NewTabLink` is a plain `<a>` with no styles of its own, and it needs no
+`AppProviders`, no `TranslationsProvider` and no router. It renders
+`target="_blank"` and `rel="noopener noreferrer"`, and any `rel` you pass is
+added to those two. A visually hidden hint after the children tells assistive
+technology that the link opens a new tab; with an `aria-label`, the hint is
+appended to the label in parentheses.
+
+The hint is the `hint` prop. Without it, the link reads `navigation.opensInNewTab`
+from a mounted `TranslationsProvider`, and with no provider it uses the English
+default. `renderHint` replaces the hidden hint with your own node, and
+`customStylex` styles the anchor. `NavLink`'s `opensInNewTab` renders the same
+hint, from the same code.
+
+```tsx
+import { NewTabLink } from '@lcabrera/ui/components/NewTabLink';
+
+<NewTabLink href='https://example.com/docs' rel='external'>
+  Documentation
+</NewTabLink>;
+```
 
 ### A button as wide as its content
 
