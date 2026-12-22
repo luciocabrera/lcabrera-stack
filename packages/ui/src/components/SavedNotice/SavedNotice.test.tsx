@@ -318,4 +318,46 @@ describe('SavedNotice', () => {
 
     expect(onDismiss).not.toHaveBeenCalled();
   });
+
+  it.each([
+    {
+      change: 'a new duration',
+      nextProps: { dismissAfterMs: 200, shouldAutoDismiss: true },
+    },
+    {
+      change: 'auto-dismiss turned off and on again',
+      nextProps: { dismissAfterMs: 100, shouldAutoDismiss: false },
+    },
+  ])(
+    'calls onDismiss once when $change arrives after it dismissed',
+    ({ nextProps }) => {
+      vi.useFakeTimers();
+      const onDismiss = vi.fn();
+
+      const { rerender } = renderNotice(
+        <SavedNotice
+          dismissAfterMs={100}
+          onDismiss={onDismiss}
+          shouldAutoDismiss
+        />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      rerender(<SavedNotice onDismiss={onDismiss} {...nextProps} />);
+      rerender(
+        <SavedNotice
+          dismissAfterMs={nextProps.dismissAfterMs}
+          onDismiss={onDismiss}
+          shouldAutoDismiss
+        />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+
+      expect(onDismiss).toHaveBeenCalledOnce();
+      expect(screen.queryByRole('status')).toBeNull();
+    },
+  );
 });

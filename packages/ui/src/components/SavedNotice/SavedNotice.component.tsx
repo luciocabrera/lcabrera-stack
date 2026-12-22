@@ -35,12 +35,12 @@ export const SavedNotice = ({
   });
 
   useEffect(() => {
-    if (!shouldAutoDismiss || isPaused) return;
+    if (isDismissed || !shouldAutoDismiss || isPaused) return;
 
     const timeoutId = setTimeout(dismiss, dismissAfterMs);
 
     return () => clearTimeout(timeoutId);
-  }, [dismissAfterMs, isPaused, shouldAutoDismiss]);
+  }, [dismissAfterMs, isDismissed, isPaused, shouldAutoDismiss]);
 
   if (isDismissed) return;
 
