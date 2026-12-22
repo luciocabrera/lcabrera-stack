@@ -2,7 +2,7 @@
 id: ui-security-headers-middleware
 title: Ship a security-headers middleware for the root route from @lcabrera/ui/server
 owner: agent:claude
-status: active
+status: review
 branch: feat/1816-ui-security-headers-middleware
 area:
   - packages/ui/src/server.ts
@@ -16,7 +16,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1817
 issue: #1816
 ---
 
