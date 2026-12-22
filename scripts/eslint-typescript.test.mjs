@@ -131,6 +131,20 @@ describe('doesNeedTypeScript6', () => {
     ).toBe(false);
   });
 
+  it('leaves every package while the catalog is on TypeScript 6 or unread', () => {
+    const plugin = {
+      name: 'plugin',
+      peerDependencies: { eslint: '*', typescript: '>=6.1.0' },
+    };
+
+    expect(
+      doesNeedTypeScript6(plugin, { ...context, catalogVersion: '6.0.3' }),
+    ).toBe(false);
+    expect(
+      doesNeedTypeScript6(plugin, { ...context, catalogVersion: null }),
+    ).toBe(false);
+  });
+
   it('leaves a workspace project, which declares its own typescript', () => {
     expect(
       doesNeedTypeScript6(

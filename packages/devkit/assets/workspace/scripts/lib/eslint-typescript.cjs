@@ -16,6 +16,10 @@ const { doesSatisfy } = require('./semver-range.cjs');
 
 const CATALOG_ENTRY_INDENT = ' '.repeat(4);
 
+const TYPESCRIPT_6 = '6.0.3';
+
+const TYPESCRIPT_6_MAJOR = `^${TYPESCRIPT_6.split('.', 1)[0]}.0.0`;
+
 /**
  * @param {string} range a semver range as written in a manifest
  * @param {string} version an exact version
@@ -78,7 +82,11 @@ const workspaceGlobs = (workspaceYaml) =>
  * @returns {boolean}
  */
 const doesNeedTypeScript6 = (manifest, { catalogVersion, workspaceNames }) => {
-  if (workspaceNames.has(manifest.name)) {
+  if (
+    catalogVersion === null ||
+    doesSatisfy(catalogVersion, TYPESCRIPT_6_MAJOR) ||
+    workspaceNames.has(manifest.name)
+  ) {
     return false;
   }
   const peers = manifest.peerDependencies ?? {};
@@ -87,7 +95,6 @@ const doesNeedTypeScript6 = (manifest, { catalogVersion, workspaceNames }) => {
   }
   return (
     peers.typescript !== undefined &&
-    catalogVersion !== null &&
     !doesRangeAdmit(peers.typescript, catalogVersion)
   );
 };
@@ -96,8 +103,6 @@ const withoutTypeScript = (record = {}) =>
   Object.fromEntries(
     Object.entries(record).filter(([name]) => name !== 'typescript'),
   );
-
-const TYPESCRIPT_6 = '6.0.3';
 
 /**
  * @template {{ name: string, version?: string, dependencies?: Record<string, string>, peerDependencies?: Record<string, string>, peerDependenciesMeta?: Record<string, unknown> }} T

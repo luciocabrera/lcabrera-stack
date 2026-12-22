@@ -100,6 +100,20 @@ describe('the rungs that install the ESLint toolchain', () => {
   });
 });
 
+describe('the emitted hook, on the catalog the tree is created with', () => {
+  test('leaves every package as published, and fails no install', async () => {
+    const readPackage = await readPackageIn(createdTree('monorepo'));
+    const plugin = {
+      name: 'some-eslint-plugin',
+      peerDependencies: { eslint: '^9.0.0', typescript: '>=6.1.0' },
+      version: '2.0.0',
+    };
+
+    expect(readPackage(TYPESCRIPT_ESLINT)).toEqual(TYPESCRIPT_ESLINT);
+    expect(readPackage(plugin)).toEqual(plugin);
+  });
+});
+
 describe('the emitted hook, with the catalog moved to TypeScript 7', () => {
   test('gives a package that runs inside ESLint TypeScript 6 in place of its peer', async () => {
     const readPackage = await readPackageOnTypeScript7();
@@ -150,6 +164,7 @@ describe('the emitted hook, with the catalog moved to TypeScript 7', () => {
 
   test('still loads when a workspace glob names a directory the tree removed', async () => {
     const tree = createdTree('monorepo');
+    moveCatalogToTypeScript7(tree);
     rmSync(join(tree, 'packages'), { force: true, recursive: true });
     const readPackage = await readPackageIn(tree);
 
