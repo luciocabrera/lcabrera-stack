@@ -8,6 +8,7 @@ import type { NavbarItemProps } from './NavbarItem.types';
 import { getCompactControlStyle } from '../utils/getCompactControlStyle.util';
 import { styles } from './NavbarItem.stylex';
 import { getCompactItemStyle } from './utils/getCompactItemStyle.util';
+import { toNavLinkProps } from './utils/toNavLinkProps.util';
 
 export const NavbarItem = ({
   isCompact,
@@ -47,7 +48,11 @@ export const NavbarItem = ({
           {item.label}
         </Button>
       ) : (
-        <NavLink {...sharedControlProps} end={item.end} to={item.to}>
+        <NavLink
+          {...toNavLinkProps(item)}
+          {...sharedControlProps}
+          aria-label={item['aria-label'] ?? sharedControlProps['aria-label']}
+        >
           {item.label}
         </NavLink>
       )}
