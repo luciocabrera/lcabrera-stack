@@ -34,10 +34,10 @@ export const getButtonElement = ({
         buttonStyles.orientation[orientation],
         buttonStyles.size[size],
         buttonStyles.variant[variant],
+        isPrimary && buttonStyles.overlayHost,
         isIconOnly && buttonStyles.iconOnly,
         isBusy && buttonStyles.busyState,
         customStylex,
-        isPrimary && buttonStyles.overlayParent,
       )}
     >
       {Boolean(isBusy) && (
