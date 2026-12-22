@@ -89,6 +89,8 @@ export { RootComponent } from './components/RootComponent/RootComponent.componen
 export type { RootComponentProps } from './components/RootComponent/RootComponent.types';
 export { RootErrorBoundary } from './components/RootErrorBoundary/RootErrorBoundary.component';
 export { RouteErrorBoundary } from './components/RouteErrorBoundary/RouteErrorBoundary.component';
+export { SavedNotice } from './components/SavedNotice/SavedNotice.component';
+export type { SavedNoticeProps } from './components/SavedNotice/SavedNotice.types';
 export { SectionCard } from './components/SectionCard/SectionCard.component';
 export { Select } from './components/Select/Select.component';
 export type {

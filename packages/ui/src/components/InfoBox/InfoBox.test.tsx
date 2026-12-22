@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
@@ -17,6 +18,10 @@ const TONES: readonly InfoBoxTone[] = [
   'success',
   'warning',
 ];
+
+const customStyles = stylex.create({
+  plain: { backgroundColor: 'transparent' },
+});
 
 afterEach(cleanup);
 
@@ -89,5 +94,29 @@ describe('InfoBox', () => {
 
     expect(box.id).toBe('notice');
     expect(box.getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('lets a customStylex override win over the tone', () => {
+    render(
+      <InfoBox
+        customStylex={customStyles.plain}
+        data-testid='box'
+        tone='success'
+      >
+        Saved
+      </InfoBox>,
+    );
+
+    const box = screen.getByTestId('box');
+
+    expect(hasStylexStyle({ element: box, style: customStyles.plain })).toBe(
+      true,
+    );
+    expect(hasStylexStyle({ element: box, style: styles.tone.success })).toBe(
+      false,
+    );
+    expect(hasStylexStyle({ element: box, style: styles.container })).toBe(
+      true,
+    );
   });
 });

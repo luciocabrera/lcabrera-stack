@@ -73,6 +73,7 @@
     "./components/PageHeader": "./src/components/PageHeader/index.ts",
     "./components/RootErrorBoundary": "./src/components/RootErrorBoundary/index.ts",
     "./components/RouteErrorBoundary": "./src/components/RouteErrorBoundary/index.ts",
+    "./components/SavedNotice": "./src/components/SavedNotice/index.ts",
     "./components/SectionCard": "./src/components/SectionCard/index.ts",
     "./components/Select": "./src/components/Select/index.ts",
     "./components/Settings/Settings.component": "./src/components/Settings/Settings.component.tsx",

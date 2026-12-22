@@ -76,6 +76,7 @@
   "src/components/PageHeader/PageHeader.stylex.ts",
   "src/components/RadioOptionGroup/RadioOptionGroup.stylex.ts",
   "src/components/RouteErrorBoundary/RouteErrorBoundary.stylex.ts",
+  "src/components/SavedNotice/SavedNotice.stylex.ts",
   "src/components/SectionCard/SectionCard.stylex.ts",
   "src/components/Settings/Settings.stylex.ts",
   "src/components/Settings/SettingsOptionGroup/SettingsOptionGroup.stylex.ts",

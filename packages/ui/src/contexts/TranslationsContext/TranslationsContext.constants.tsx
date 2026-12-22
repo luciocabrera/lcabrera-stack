@@ -448,6 +448,10 @@ export const DEFAULT_TRANSLATIONS = {
       label: 'Pin to the right',
     },
   },
+  savedNotice: {
+    link: 'See the result',
+    message: 'Saved.',
+  },
   select: {
     clearSearch: 'Clear search',
     deselectAll: 'Deselect All',
