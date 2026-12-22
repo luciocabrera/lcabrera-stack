@@ -2,7 +2,7 @@
 id: navlink-opens-in-new-tab
 title: Open a NavLink in a new tab with a screen-reader hint
 owner: agent:claude
-status: active
+status: review
 branch: feat/1815-navlink-opens-in-new-tab
 area:
   - packages/ui/src/components/NavLink/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1818
 issue: #1815
 ---
 
