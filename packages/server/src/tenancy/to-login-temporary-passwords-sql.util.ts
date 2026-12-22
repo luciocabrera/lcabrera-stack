@@ -21,9 +21,12 @@ export const toLoginTemporaryPasswordsSql = ({
   table,
 }: ToLoginTemporaryPasswordsSqlArgs) => {
   const target = toSessionTarget({ schema, table });
+  const selected = COLUMNS.map((column) => `temporary_password.${column}`).join(
+    ', ',
+  );
 
   return toLoginFunctionSql({
-    body: `  SELECT ${COLUMNS.map((column) => `temporary_password.${column}`).join(', ')}
+    body: `  SELECT ${selected}
   FROM ${target} AS temporary_password
   WHERE temporary_password.user_id = login_temporary_passwords.user_id
     AND temporary_password.used_at IS NULL
