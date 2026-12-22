@@ -139,21 +139,69 @@ const readManifestName = (directory) => {
   }
 };
 
-const subdirectories = (parent) => {
+const SKIPPED_DIRECTORIES = new Set(['.git', 'node_modules']);
+
+const childDirectories = (parent) => {
   try {
     return readdirSync(parent, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter(
+        (entry) => entry.isDirectory() && !SKIPPED_DIRECTORIES.has(entry.name),
+      )
       .map((entry) => path.join(parent, entry.name));
   } catch {
     return [];
   }
 };
 
-const namesUnder = (rootDirectory, glob) => {
-  const parent = path.join(rootDirectory, glob.replace(/\/\*$/, ''));
-  return glob.endsWith('/*')
-    ? subdirectories(parent).map((directory) => readManifestName(directory))
-    : [readManifestName(parent)];
+const descendants = (directory) => [
+  directory,
+  ...childDirectories(directory).flatMap((child) => descendants(child)),
+];
+
+const segmentPattern = (segment) =>
+  new RegExp(
+    `^${segment
+      .split('*')
+      .map((part) => part.replaceAll(/[.+?^${}()|[\]\\]/g, String.raw`\$&`))
+      .join('[^/]*')}$`,
+    'u',
+  );
+
+const expandSegments = (directory, [segment, ...rest]) => {
+  if (segment === undefined) {
+    return [directory];
+  }
+  if (segment === '**') {
+    return descendants(directory).flatMap((match) =>
+      expandSegments(match, rest),
+    );
+  }
+  if (!segment.includes('*')) {
+    return expandSegments(path.join(directory, segment), rest);
+  }
+  const pattern = segmentPattern(segment);
+  return childDirectories(directory)
+    .filter((child) => pattern.test(path.basename(child)))
+    .flatMap((match) => expandSegments(match, rest));
+};
+
+/**
+ * @param {string} rootDirectory the directory holding `pnpm-workspace.yaml`
+ * @param {string[]} globs the `packages:` globs, `!` exclusions included
+ * @returns {string[]} the directories the globs name, without the excluded ones
+ */
+const workspaceDirectories = (rootDirectory, globs) => {
+  const expand = (glob) =>
+    expandSegments(rootDirectory, glob.replace(/^\.\//u, '').split('/'));
+  const excluded = new Set(
+    globs
+      .filter((glob) => glob.startsWith('!'))
+      .flatMap((glob) => expand(glob.slice(1))),
+  );
+  return globs
+    .filter((glob) => !glob.startsWith('!'))
+    .flatMap((glob) => expand(glob))
+    .filter((directory) => !excluded.has(directory));
 };
 
 /**
@@ -170,9 +218,10 @@ const readPackageAt = (rootDirectory) => {
     workspaceNames: new Set(
       [
         readManifestName(rootDirectory),
-        ...workspaceGlobs(workspaceYaml).flatMap((glob) =>
-          namesUnder(rootDirectory, glob),
-        ),
+        ...workspaceDirectories(
+          rootDirectory,
+          workspaceGlobs(workspaceYaml),
+        ).map((directory) => readManifestName(directory)),
       ].filter(Boolean),
     ),
   };
@@ -189,5 +238,6 @@ module.exports = {
   pinTypeScript6,
   readPackageAt,
   TYPESCRIPT_6,
+  workspaceDirectories,
   workspaceGlobs,
 };

@@ -617,7 +617,9 @@ way. pnpm runs the hook's `readPackage` on every install, and it replaces the
 that declares an ESLint peer, and one whose own `typescript` peer range excludes
 the version the `build` catalog in `pnpm-workspace.yaml` names. The root and
 every workspace the `packages:` globs name are left alone, because they declare
-their own `typescript`. So the catalog can move to TypeScript 7, with `tsc` and
+their own `typescript`. The hook reads globs made of literal names, `*` and `**`
+segments, and `!` exclusions; a brace set such as `{apps,libs}/*` names nothing
+to it, so list those directories one glob each. So the catalog can move to TypeScript 7, with `tsc` and
 Vite+ on it, and the shared ESLint config still runs. While the catalog names
 TypeScript 6, as a created tree's does, or names no version the hook can read,
 it changes nothing. The hook stops the install
@@ -629,7 +631,7 @@ they are unedited, and reports an edit. pnpm keeps a checksum of
 `.pnpmfile.cjs` in the lockfile, so a sync that changes the hook makes a
 `--frozen-lockfile` install fail until a plain install writes the new checksum.
 The checksum does not cover the two modules, so after a sync that changes
-either, run `pnpm dedupe` and commit the lockfile it writes.
+either, run `vp dedupe` and commit the lockfile it writes.
 
 **The hook is temporary.** typescript-eslint's TypeScript 7 support is tracked
 in [typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940).
