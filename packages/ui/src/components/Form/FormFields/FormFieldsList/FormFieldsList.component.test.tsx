@@ -23,7 +23,7 @@ type FindByStyleArgs = {
   readonly style: stylex.StyleXStyles;
 };
 
-type ReadPaddingArgs = {
+type ReadDeclarationArgs = {
   readonly element: Element;
   readonly property: string;
 };
@@ -66,7 +66,7 @@ const rules = await compileStylexRules([
 
 const PADDINGS = ['padding-bottom', 'padding-top', 'padding-inline'] as const;
 
-const readPadding = ({ element, property }: ReadPaddingArgs) =>
+const readDeclaration = ({ element, property }: ReadDeclarationArgs) =>
   readStylexDeclaration({ className: element.className, property, rules });
 
 const findByStyle = ({ container, style }: FindByStyleArgs) => {
@@ -110,8 +110,32 @@ describe('FormFieldsList', () => {
     const [root = container] = findByStyle({ container, style: styles.scroll });
 
     expect(
-      PADDINGS.map((property) => readPadding({ element: root, property })),
+      PADDINGS.map((property) => readDeclaration({ element: root, property })),
     ).toEqual([spacing.md, spacing.xxs, spacing.xxs]);
+  });
+
+  it('reserves the scroll bar gutter on the inline end edge only', () => {
+    const { container } = renderList(NESTED_FIELDS);
+    const [root = container] = findByStyle({ container, style: styles.scroll });
+
+    expect(
+      readDeclaration({ element: root, property: 'scrollbar-gutter' }),
+    ).toBe('stable');
+  });
+
+  it('puts the focus-ring inset outside the host content edge', () => {
+    const { container } = renderList(NESTED_FIELDS);
+    const [root = container] = findByStyle({ container, style: styles.scroll });
+    const inset = readDeclaration({
+      element: root,
+      property: 'padding-inline',
+    });
+
+    expect(inset).toBe(spacing.xxs);
+
+    expect(readDeclaration({ element: root, property: 'margin-inline' })).toBe(
+      `calc(-1 * ${inset ?? ''})`,
+    );
   });
 
   it('keeps nested lists free of the root inset', () => {
@@ -126,7 +150,7 @@ describe('FormFieldsList', () => {
     expect(
       nested
         .flatMap((element) =>
-          PADDINGS.map((property) => readPadding({ element, property })),
+          PADDINGS.map((property) => readDeclaration({ element, property })),
         )
         .filter((value) => value !== undefined),
     ).toEqual([]);
@@ -136,7 +160,7 @@ describe('FormFieldsList', () => {
     const { container } = renderList(TABBED_FIELDS);
     const [root = container] = findByStyle({ container, style: styles.region });
 
-    expect(readPadding({ element: root, property: 'padding-bottom' })).toBe(
+    expect(readDeclaration({ element: root, property: 'padding-bottom' })).toBe(
       spacing.md,
     );
   });

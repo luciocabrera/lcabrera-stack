@@ -506,6 +506,12 @@ is submitted with the fields.
 **A message after sending** is yours to render, as above: show it in place of the
 form when the action's result says it was sent.
 
+**The edges are the container's.** The fields and the first button start where
+the content of the element around the form starts, and a focused field's ring
+reaches `spacing.xxs` past that edge. Give that element at least that much
+inline padding. In a `Modal`, keep the body's padding and turn off only its
+scrollbar gutter through `bodyStylex`.
+
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the
 action redirects or the page needs no answer. Otherwise keep the default,

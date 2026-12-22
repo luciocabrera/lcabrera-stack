@@ -224,7 +224,7 @@ form submission) and therefore cannot be hoisted into a host's own footer slot.
 graph TD
   form["&lt;form&gt; — flex column, flex: 1 1 auto, minHeight: 0"]
   form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0, paddingBlockEnd)<br/>+ styles.scroll unless a lone tab child already scrolls"]
-  form --> footer["FormFooter → FormFooterActions<br/>flexShrink: 0, padding + border-top"]
+  form --> footer["FormFooter → FormFooterActions<br/>flexShrink: 0, block padding + border-top"]
 ```
 
 The scroll boundary is the **fields region**, never the form itself, so the
@@ -254,7 +254,11 @@ Two more consequences worth knowing before changing it:
   reaches. `styles.scroll` therefore carries `spacing.xxs` of block-start and
   inline padding, and `styles.region` `spacing.md` of block-end padding — the
   widest ring a field control draws (`2px` + `2px` offset) would otherwise be
-  cut off at the edges. `FormFields.focusRing.test.ts` compiles the control
+  cut off at the edges. The inline padding is cancelled by an equal negative
+  inline margin, so the fields start on the host's content edge and the ring
+  room is borrowed from the host's own inline padding. A host therefore needs
+  at least `spacing.xxs` of inline padding around a form; with none, the list
+  overflows it by that much. `FormFields.focusRing.test.ts` compiles the control
   styles and fails if either inset drops below that ring. A tabbed form
   scrolls one level down: `TabsContent` puts `overflow: auto` on the wrapper
   around its panels (`styles.tabContent`, applied because `FormFieldTabs`
@@ -264,19 +268,22 @@ Two more consequences worth knowing before changing it:
   `spacing.sm` inline padding already clears the ring. `VirtualSelect`'s dropdown
   is absolutely positioned rather than portalled, so it is clipped by this
   region near the bottom of a tall form.
-- **The footer carries its own chrome**, matching `SidePanelFooter` (the table
-  settings drawer's): `spacing.sm` padding and a `borderPrimary` rule on top,
-  which is what separates a pinned action row from the content scrolling behind
-  it. The form therefore sets **no `gap`** — the rule belongs directly under the
+- **The footer carries its own rule, not its own inline inset**: `spacing.sm`
+  of block padding and a `borderPrimary` rule on top, which is what separates a
+  pinned action row from the content scrolling behind it. It has no inline
+  padding, so its first button starts on the same edge as the fields and the
+  host's own content. The form therefore sets **no `gap`** — the rule belongs directly under the
   content it cuts off, not floating in dead space above it. The space between
   the last field and the rule is the root list's own block-end padding, which
   sits inside the scroll region, and a lone tab child keeps it because
   `styles.region` applies with or without `styles.scroll`. A host that wants
   the footer flush against its own edge drops its block-end padding.
-- **A scroll container reserves its gutter on both edges**
-  (`scrollbarGutter: stable both-edges`) so no field resizes the moment content
-  grows past the cap. Reserving a single edge would trade the reflow for
-  permanently off-centre content.
+- **The fields region reserves its gutter on the inline end edge only**
+  (`scrollbarGutter: stable`), so no field resizes or moves the moment content
+  grows past the cap, and the inline start edge stays the host's. Reserving
+  both edges insets the start edge by a bar's width even when nothing scrolls.
+  The end edge keeps that reservation on a platform whose scroll bars take
+  space; CSS cannot reserve a gutter only in a host that will scroll.
 - **Exactly one container in the chain should scroll**, because a reservation
   costs its inline space whether or not the bar ever appears — and they stack.
   A tabbed form scrolls at `TabsContent`; an untabbed one at the fields region.
@@ -285,9 +292,10 @@ Two more consequences worth knowing before changing it:
     `styles.region`, the height a tab panel's `height: 100%` needs) when its
     only child is a `tab` node, which already scrolls.
   - `bodyStylex` on `Modal` — a host rendering a Form in a modal zeroes the
-    body's inline padding _and_ its gutter, since a Form takes the body's full
-    height and can never scroll it (see `Modal/ARCHITECTURE.md` → Layout
-    Sections).
+    body's gutter, since a Form takes the body's full height and can never
+    scroll it (see `Modal/ARCHITECTURE.md` → Layout Sections). It keeps the
+    body's inline padding, which is the edge the fields and the footer start on
+    and the room the focus ring borrows.
 
 ## Submission Flow
 
