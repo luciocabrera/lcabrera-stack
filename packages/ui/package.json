@@ -59,6 +59,7 @@
     "./components/DescriptionList": "./src/components/DescriptionList/index.ts",
     "./components/Form": "./src/components/Form/index.ts",
     "./components/Form/Form.types": "./src/components/Form/Form.types.ts",
+    "./components/FormPreview": "./src/components/FormPreview/index.ts",
     "./components/Heatmap": "./src/components/Heatmap/index.ts",
     "./components/HelpGuide": "./src/components/HelpGuide/index.ts",
     "./components/Icons": "./src/components/Icons/index.ts",
