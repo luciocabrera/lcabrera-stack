@@ -30,6 +30,14 @@ export type {
 } from './components/DescriptionList/DescriptionList.types';
 export { Form } from './components/Form/Form.component';
 export type { FieldNode } from './components/Form/Form.types';
+export { FormPreview } from './components/FormPreview/FormPreview.component';
+export type {
+  FormPreviewOption,
+  FormPreviewPathArgs,
+  FormPreviewProps,
+  FormPreviewSaveChoice,
+  FormPreviewScreen,
+} from './components/FormPreview/FormPreview.types';
 export { Heatmap } from './components/Heatmap/Heatmap.component';
 export type {
   HeatmapAxisItem,

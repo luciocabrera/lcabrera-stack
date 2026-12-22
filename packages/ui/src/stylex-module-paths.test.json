@@ -38,6 +38,7 @@
   "src/components/Form/fields/RadioField/RadioField.stylex.ts",
   "src/components/Form/fields/TextField/TextField.stylex.ts",
   "src/components/Form/fields/formInput.stylex.ts",
+  "src/components/FormPreview/FormPreview.stylex.ts",
   "src/components/Heatmap/Heatmap.stylex.ts",
   "src/components/Heatmap/HeatmapAxisLabels/HeatmapAxisLabels.stylex.ts",
   "src/components/Heatmap/HeatmapCellMark/HeatmapCellMark.stylex.ts",

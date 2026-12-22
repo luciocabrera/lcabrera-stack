@@ -129,12 +129,13 @@ section above.
 ### Root barrel — `@lcabrera/ui`
 
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
-`Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
+`FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
 `assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
-`ChartTone`, `ChartX`, `FieldNode`, `HeatmapAxisItem`, `HeatmapCell`,
+`ChartTone`, `ChartX`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
+`FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideProps`,
 `HelpGuideRenderers`, `HelpGuideRenderIntroArgs`, `HelpGuideRenderLinkArgs`,
@@ -171,15 +172,15 @@ Anything reachable from the root barrel needs no subpath at all.
 
 ### Everything else
 
-| Subpath                        | What it holds                                                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                              |
-| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                      |
-| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                  |
-| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                     |
-| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                    |
-| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                             |
-| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers) and `cspNonceContext` |
+| Subpath                        | What it holds                                                                                                                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                                                                                                                   |
+| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                                                                                                           |
+| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                                                                                                       |
+| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                                                                                                          |
+| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                                                                                                         |
+| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                                                                                                                  |
+| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers), `cspNonceContext`, and `formPreviewMiddleware` with `formPreviewContext` (a preview route's unsaved form) |
 
 ## Usage
 
@@ -1400,6 +1401,149 @@ follow. While focus or the pointer is inside the notice, the timer stops, so
 nobody loses the link or an action they are reaching for. It counts the full
 duration again once they leave. Give it a new `key` for each save to start the
 timer again.
+
+### A preview of an unsaved form
+
+`FormPreview` shows the real page with the form's unsaved values, before anything
+is saved. It posts the values into a named `iframe`, and the page's route reads
+them as an override of its own data. Two pieces work together: the dialog from
+`@lcabrera/ui`, and a middleware from `@lcabrera/ui/server` for the preview
+route.
+
+Open the dialog with the form's `FormData`, and close it by setting it back to
+`undefined`. Render it outside the form, because the dialog holds a form of its
+own and forms do not nest:
+
+```tsx
+import { FormPreview } from '@lcabrera/ui';
+import { useState } from 'react';
+import { Form } from 'react-router';
+
+type ArticleEditorProps = {
+  readonly validate: (formData: FormData) => readonly string[];
+};
+
+const PAGES = [
+  { label: 'Article', value: 'article' },
+  { label: 'Front page', value: 'front' },
+] as const;
+
+const LANGUAGES = [
+  { label: 'English', value: 'en' },
+  { label: 'Dutch', value: 'nl' },
+] as const;
+
+const SCREENS = [
+  { label: 'Phone', value: 'phone', width: 390 },
+  { label: 'Desktop', value: 'desktop', width: 1280 },
+] as const;
+
+const SAVE_CHOICES = [
+  { label: 'Save as draft', overrides: { status: 'draft' } },
+  { label: 'Publish', overrides: { status: 'published' } },
+] as const;
+
+const ArticleEditor = ({ validate }: ArticleEditorProps) => {
+  const [formData, setFormData] = useState<FormData>();
+
+  return (
+    <>
+      <Form id='article' method='post'>
+        <input aria-label='Title' name='title' />
+        <button
+          onClick={(event) =>
+            setFormData(new FormData(event.currentTarget.form ?? undefined))
+          }
+          type='button'
+        >
+          Preview
+        </button>
+      </Form>
+      <FormPreview
+        errors={formData === undefined ? [] : validate(formData)}
+        formData={formData}
+        getPath={({ language, page }) => `/${language}/preview/${page}`}
+        languages={LANGUAGES}
+        onClose={() => setFormData(undefined)}
+        pages={PAGES}
+        saveChoices={SAVE_CHOICES}
+        screens={SCREENS}
+      />
+    </>
+  );
+};
+```
+
+What the dialog does:
+
+- It posts every text entry of the form, plus the chosen page under
+  `preview-page` and the chosen language under `preview-language`, to
+  `getPath({ language, page })`, into a frame named `form-preview`. It posts
+  again when the page or the language changes. `pageFieldName`,
+  `languageFieldName` and `frameName` rename them. A file entry is not posted,
+  because a hidden field cannot carry a file.
+- Each toggle shows only when it has two or more options. `languages` and
+  `screens` are optional. Without a language, `language` is `undefined` and no
+  language field is posted. Without screens, the frame takes the dialog's width.
+  A screen's `width` sets the frame's width, and the page is scaled down when
+  the dialog is narrower than that.
+- While `errors` has any entry, the dialog lists them in a warning `InfoBox`
+  instead of the frame, posts nothing, and offers only keep editing.
+  `renderErrors` replaces the box.
+- The footer has a keep-editing action, which calls `onClose`, and the save
+  choices. Each choice submits the values with its `overrides` set on top,
+  through the router, to `action` or the current route. The last choice is the
+  primary button. Without `saveChoices` there is one, labelled "Save". The save
+  choices are disabled while the router navigates. The dialog stays open after
+  a save until you close it, unless `shouldCloseOnSave` is on. It is off by default.
+- The texts come from the `formPreview` translations. Override them for the
+  whole app, or pass `labels` for one dialog. `customStylex` styles the dialog.
+
+**The preview route** answers at the path `getPath` builds. Add
+`formPreviewMiddleware` to it. On a POST, the middleware puts the posted
+`FormData` on `formPreviewContext` and leaves the request body readable. On any
+other method the context holds `undefined`. Every response of the route gets
+`X-Robots-Tag: noindex`, so a search engine does not index a preview.
+
+```ts
+// app/routes/article-preview.tsx
+import type { LoaderFunctionArgs } from 'react-router';
+
+import { formPreviewContext, formPreviewMiddleware } from '@lcabrera/ui/server';
+
+import { requireEditor } from '~/auth/requireEditor.middleware';
+import { findArticle, parseArticleForm } from '~/articles/articles.server';
+
+export const middleware = [requireEditor, formPreviewMiddleware];
+
+export const loader = async ({ context, params }: LoaderFunctionArgs) => {
+  const article = await findArticle(params.id);
+  const unsaved = context.get(formPreviewContext);
+
+  return unsaved === undefined
+    ? article
+    : { ...article, ...parseArticleForm(unsaved) };
+};
+
+export const action = () => ({});
+```
+
+The route needs an `action` so that it accepts the POST, but the action has
+nothing to do. On a document POST, React Router runs the action and then the
+loaders in the same request, so the loader sees the override.
+
+Two things are yours to add:
+
+- **Authorisation.** The middleware checks nobody. A preview route renders
+  whatever is posted to it, so put your own guard before
+  `formPreviewMiddleware`, as `requireEditor` is above, and let only an editor
+  through.
+- **Framing.** The page loads inside a frame on your own origin, so the
+  preview route's `Content-Security-Policy` must allow `frame-ancestors 'self'`.
+  The policy `createSecurityHeadersMiddleware` sends already does, together with
+  `frame-src 'self'`, `form-action 'self'` and `X-Frame-Options: SAMEORIGIN`. If
+  you replace `frame-ancestors`, keep `'self'` in it. If you set
+  `X-Frame-Options: DENY`, the preview stays blank.
 
 ### Virtualization on its own
 
