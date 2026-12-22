@@ -126,15 +126,16 @@ const mixedItems = [
 
 ### NavbarLinkItem
 
-| Prop           | Type        | Required | Description            |
-| -------------- | ----------- | -------- | ---------------------- |
-| `type`         | `'link'`    | ✅       | Item type              |
-| `to`           | `string`    | ✅       | Navigation target      |
-| `label`        | `string`    | ✅       | Link text              |
-| `icon`         | `ReactNode` | -        | Optional icon          |
-| `end`          | `boolean`   | -        | Match exact path only  |
-| `aria-current` | `string`    | -        | Current page indicator |
-| `data-testid`  | `string`    | -        | Test identifier        |
+| Prop            | Type        | Required | Description                                       |
+| --------------- | ----------- | -------- | ------------------------------------------------- |
+| `type`          | `'link'`    | ✅       | Item type                                         |
+| `to`            | `string`    | ✅       | Navigation target                                 |
+| `label`         | `string`    | ✅       | Link text                                         |
+| `icon`          | `ReactNode` | -        | Optional icon                                     |
+| `end`           | `boolean`   | -        | Match exact path only                             |
+| `aria-current`  | `string`    | -        | Current page indicator                            |
+| `opensInNewTab` | `boolean`   | -        | Open in a new tab, with a hint for screen readers |
+| `data-testid`   | `string`    | -        | Test identifier                                   |
 
 ## Responsive Behavior
 

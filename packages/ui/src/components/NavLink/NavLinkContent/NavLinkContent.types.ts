@@ -6,4 +6,5 @@ export type NavLinkContentProps = {
   readonly isBusy: boolean;
   readonly isIconOnly: boolean;
   readonly isInline: boolean;
+  readonly opensInNewTab: boolean;
 };
