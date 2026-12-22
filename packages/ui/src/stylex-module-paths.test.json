@@ -45,6 +45,7 @@
   "src/components/Heatmap/HeatmapLegend/HeatmapLegend.stylex.ts",
   "src/components/Heatmap/HeatmapPatternDefs/HeatmapPatternDefs.stylex.ts",
   "src/components/Heatmap/HeatmapPlot/HeatmapPlot.stylex.ts",
+  "src/components/HelpGuide/HelpGuide.stylex.ts",
   "src/components/Icons/ErrorDescriptive/BrokenLink/BrokenLink.stylex.ts",
   "src/components/Icons/ErrorDescriptive/ConnectionPulse/ConnectionPulse.stylex.ts",
   "src/components/Icons/ErrorDescriptive/ErrorDescriptive.stylex.ts",

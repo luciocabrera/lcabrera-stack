@@ -129,13 +129,18 @@ section above.
 ### Root barrel — `@lcabrera/ui`
 
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
-`Heatmap`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
+`Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
-`useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
+`assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `FieldNode`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
+`HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideProps`,
+`HelpGuideRenderers`, `HelpGuideRenderIntroArgs`, `HelpGuideRenderLinkArgs`,
+`HelpGuideRenderNoteArgs`, `HelpGuideRenderQuestionArgs`,
+`HelpGuideRenderStepArgs`, `HelpGuideSubheadingLevel`, `HelpLinkProps`,
+`HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TitleLevel`,
@@ -600,6 +605,78 @@ modes, and the page comes back with the action's result in `useActionData`:
   `ErrorBoundary`.
 - A form in `edit` mode cannot be sent. Its submit button is disabled until a value
   changes, and that needs JavaScript.
+
+### A help guide, and a link to it from a field
+
+`HelpGuide` draws a help page from data. Each topic is anchored at its `id`, so
+type the ids as a union and every place that names one is checked:
+
+```tsx
+import type { HelpTopic } from '@lcabrera/ui';
+import { HelpGuide, HelpLink } from '@lcabrera/ui';
+
+type TopicId = 'export' | 'import';
+
+const TOPICS: readonly HelpTopic<TopicId>[] = [
+  {
+    id: 'import',
+    intro: 'Bring rows in from a spreadsheet.',
+    link: { label: 'Open the importer', to: '/import' },
+    notes: ['Empty rows are skipped.'],
+    steps: ['Choose the file.', 'Press Import.'],
+    title: 'Import a file',
+  },
+  {
+    id: 'export',
+    questions: [{ answer: 'Comma-separated.', question: 'Which format?' }],
+    title: 'Export a file',
+  },
+];
+
+<HelpGuide headingLevel={2} topics={TOPICS} />;
+
+<HelpLink<TopicId> helpPath='/help' topic='import' />;
+```
+
+The guide opens with an index of the topics (`hasIndex={false}` leaves it out),
+and each topic ends with a link back to it. Topic titles take `headingLevel`
+(default `2`) and the headings inside a topic sit one level below. Steps are an
+ordered list; notes follow under a heading; each question is a heading with its
+answer below. `renderers` replaces a piece, for example to add an image to a
+step:
+
+```tsx
+<HelpGuide
+  renderers={{
+    step: ({ index, step, topic }) => (
+      <>
+        {step}
+        <img alt='' src={`/help/${topic.id}-${index + 1}.png`} />
+      </>
+    ),
+  }}
+  topics={TOPICS}
+/>
+```
+
+`HelpLink` is an inline `NavLink` to `${helpPath}#${topic}`. It opens in a new
+tab, so that nothing typed on the screen it sits on is lost; pass
+`opensInNewTab={false}` to stay. Its text is `children`, or the `help.link`
+translation. The guide's own texts are the other `help` translations, and its
+`labels` prop overrides them for one guide.
+
+A test can check that every topic a link names exists. `assertHelpTopicsExist`
+throws an error that names each missing id, and needs no test runner:
+
+```ts
+import { assertHelpTopicsExist } from '@lcabrera/ui';
+
+it('links only to topics that exist', () => {
+  expect(() =>
+    assertHelpTopicsExist({ ids: ['import', 'export'], topics: TOPICS }),
+  ).not.toThrow();
+});
+```
 
 ### The app shell
 

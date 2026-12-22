@@ -1,0 +1,98 @@
+import * as stylex from '@stylexjs/stylex';
+import { Fragment } from 'react';
+
+import { Title } from '#ui/components/Title';
+
+import type { HelpTopicSectionProps } from './HelpTopicSection.types';
+
+import { SUBHEADING_LEVELS } from '../HelpGuide.constants';
+import { styles } from '../HelpGuide.stylex';
+import { HelpTopicList } from '../HelpTopicList/HelpTopicList.component';
+import {
+  renderIntro as renderDefaultIntro,
+  renderLink as renderDefaultLink,
+  renderNote as renderDefaultNote,
+  renderQuestion as renderDefaultQuestion,
+  renderStep as renderDefaultStep,
+} from '../utils/defaultRenderers.util';
+import { keyItems } from '../utils/keyItems.util';
+
+export const HelpTopicSection = <TId extends string>({
+  headingLevel,
+  indexId,
+  labels,
+  renderers: {
+    intro: renderIntro = renderDefaultIntro,
+    link: renderLink = renderDefaultLink,
+    note: renderNote = renderDefaultNote,
+    question: renderQuestion = renderDefaultQuestion,
+    step: renderStep = renderDefaultStep,
+  },
+  topic,
+}: HelpTopicSectionProps<TId>) => {
+  const {
+    id,
+    intro,
+    link,
+    notes = [],
+    questions = [],
+    steps = [],
+    title,
+  } = topic;
+  const subheadingLevel = SUBHEADING_LEVELS[headingLevel];
+  const titleId = `${id}-title`;
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      id={id}
+      {...stylex.props(styles.section)}
+    >
+      <Title id={titleId} level={headingLevel} variant='plain'>
+        {title}
+      </Title>
+      {intro !== undefined && renderIntro({ intro, topic })}
+      <HelpTopicList
+        isOrdered
+        items={steps}
+        renderItem={({ index, item }) =>
+          renderStep({ index, step: item, topic })
+        }
+      />
+      <HelpTopicList
+        heading={
+          <Title level={subheadingLevel} variant='plain'>
+            {labels.notes}
+          </Title>
+        }
+        isOrdered={false}
+        items={notes}
+        renderItem={({ index, item }) =>
+          renderNote({ index, note: item, topic })
+        }
+      />
+      {keyItems({
+        items: questions,
+        toText: ({ question }) => question,
+      }).map(({ item, key }) => (
+        <Fragment key={key}>
+          {renderQuestion({
+            headingLevel: subheadingLevel,
+            question: item,
+            topic,
+          })}
+        </Fragment>
+      ))}
+      {(link !== undefined || indexId !== undefined) && (
+        <p {...stylex.props(styles.links)}>
+          {link !== undefined && renderLink({ link, topic })}
+          {indexId !== undefined && (
+            <a href={`#${indexId}`} {...stylex.props(styles.anchor)}>
+              {labels.backToIndex}
+            </a>
+          )}
+        </p>
+      )}
+    </section>
+  );
+};

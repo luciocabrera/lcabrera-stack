@@ -13,7 +13,7 @@ import { styles } from './Title.stylex';
 
 afterEach(cleanup);
 
-const LEVELS: readonly TitleLevel[] = [1, 2, 3];
+const LEVELS: readonly TitleLevel[] = [1, 2, 3, 4, 5, 6];
 const SIZES: readonly TitleSize[] = ['sm', 'md', 'lg', 'xl'];
 
 describe('Title', () => {

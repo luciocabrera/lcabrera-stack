@@ -1,7 +1,7 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
 import type { ComponentProps, ReactNode } from 'react';
 
-export type TitleLevel = 1 | 2 | 3;
+export type TitleLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 export type TitleProps = Omit<ComponentProps<'div'>, 'className' | 'style'> & {
   readonly actions?: ReactNode;
