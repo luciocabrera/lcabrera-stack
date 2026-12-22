@@ -286,20 +286,17 @@ left: after it the hooks, the workflows and the gate tasks find their binaries,
 and `devkit init --upgrade` has no task left to add. `init` in a repository that
 already exists still decides by what is installed.
 
-**Within a day of a release, lift pnpm's delay for that install.** pnpm holds
+**Within a day of a release, install with pnpm's delay left on.** pnpm holds
 back any version younger than its minimum release age, a day by default, and
 every `@lcabrera/*` floor in the created tree is the version released with the
 kit that wrote it. Until that release is a day old, no version the floors admit
-is old enough. With the delay at its default, pnpm installs those versions
-anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`,
-so the new tree starts with a modified file. Lift the delay for the first
-install:
-
-```bash
-pnpm_config_minimum_release_age=0 pnpm install
-```
-
-After the day has passed, a plain install works.
+is old enough, so pnpm installs those versions anyway and appends each to
+`minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. `create` commits that file
+with the lockfile, so the tree still starts clean. Do not lift the delay with
+`pnpm_config_minimum_release_age=0` for that install: it also admits any young
+third-party version, the committed lockfile then pins it, and
+`vp install --frozen-lockfile` at the default age, which is what CI runs,
+refuses that lockfile until the version is a day old.
 
 **The per-platform binaries are excluded from that delay.** The blueprint's
 `pnpm-workspace.yaml` lists name patterns under `minimumReleaseAgeExclude` for
