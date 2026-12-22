@@ -2,7 +2,7 @@
 id: devkit-created-tree-feedback
 title: fix(devkit): keep the created tree on the catalog and explain a taken database port
 owner: agent:claude
-status: active
+status: review
 branch: fix/1844-devkit-created-tree-feedback
 area:
   - packages/devkit/**
@@ -12,7 +12,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: '#1845'
 issue: #1844
 ---
 
@@ -22,6 +22,6 @@ fix(devkit): keep the created tree on the catalog and explain a taken database p
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: four commits pushed, PR #1845 ready for review
 - Blockers: none
 - Next:

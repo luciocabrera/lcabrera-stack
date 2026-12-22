@@ -734,7 +734,7 @@ included, has to be installed on the host.
 - `db-port.mjs`, in the root `scripts` directory, runs first in `db:up`. When
   another process already holds `DB_PORT` on the loopback interface, it stops
   the task before compose runs, names the port, and says to set `DB_PORT` in
-  `docker/local/.env`. Docker reports the same collision only as a failed port
+  the `.env` beside the compose file. Docker reports the same collision only as a failed port
   forward. A port held by this tree's own running database is not refused, so
   `db:seed` can run `db:up` again.
 - `setup_enterprise_orders.sql`, in the application's `db` directory, creates

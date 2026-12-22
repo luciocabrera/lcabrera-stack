@@ -19,9 +19,9 @@ import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import process from 'node:process';
 
-export const ENVIRONMENT_FILE = 'docker/local/.env';
+const ENVIRONMENT_FILE = 'docker/local/.env';
 
-export const COMPOSE_FILE = 'docker/local/docker-compose.yml';
+const COMPOSE_FILE = 'docker/local/docker-compose.yml';
 
 export const LOOPBACK = '127.0.0.1';
 
@@ -71,7 +71,7 @@ export const isPublishedBy = ({ port, published }) =>
  * @param {number} port
  * @returns {string}
  */
-export const portTakenMessage = (port) =>
+const portTakenMessage = (port) =>
   [
     `db:up: port ${port} on ${LOOPBACK} is already in use, so the database container cannot publish it.`,
     `Stop what holds it, or set DB_PORT in ${ENVIRONMENT_FILE} to a free port. That file is the one the compose file, the application's seed and its server read the port from.`,
@@ -81,7 +81,7 @@ export const portTakenMessage = (port) =>
  * @param {string} value
  * @returns {string}
  */
-export const invalidPortMessage = (value) =>
+const invalidPortMessage = (value) =>
   `db:up: DB_PORT is "${value}" in ${ENVIRONMENT_FILE} or the shell, which is not a port. Set it to a number from 1 to 65535.`;
 
 const publishedPort = () => {
