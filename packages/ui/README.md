@@ -353,6 +353,11 @@ initial sort. Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
+A cell that is `null` or `undefined` counts as missing: it sorts after every
+value in an ascending sort and before them in a descending one. An empty string
+is not missing; it is text, and sorts before any other text. Give a row
+`undefined`, not `''`, for a value that should sort as missing.
+
 ### Stripes and lines
 
 A table gives every second row another background and draws a line between its
