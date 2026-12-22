@@ -452,7 +452,8 @@ await withActor({
 `resolveTenant({ env, schema, table })` reads `TENANT_KEY` from `env` and
 returns the `id` of the row of `schema.table` whose `key` column equals it. The
 table is yours; the package reads its `id` and `key` columns and creates
-nothing. Call it once, at startup, and keep the result:
+nothing, so it checks the key it is given: it throws when no row or more than
+one row has that key, naming both. Call it once, at startup, and keep the result:
 
 ```ts
 import { resolveTenant } from '@lcabrera/server/db/resolve-tenant.util';

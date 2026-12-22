@@ -31,17 +31,23 @@ describe('resolveTenant', () => {
     ]);
   });
 
-  it('names the key and the table when no row has that key', async () => {
-    query.mockResolvedValue({ rows: [] });
+  it.each([
+    { count: 'no row', rows: [] },
+    { count: 'more than one row', rows: [{ id: TENANT }, { id: TENANT }] },
+  ])(
+    'names the key and the table when $count has that key',
+    async ({ count, rows }) => {
+      query.mockResolvedValue({ rows });
 
-    await expect(
-      resolveTenant({ ...tenants, env: { TENANT_KEY: 'acme' } }),
-    ).rejects.toThrow(
-      new Error(
-        'TENANT_KEY is "acme", and no row of app.tenants has that key.',
-      ),
-    );
-  });
+      await expect(
+        resolveTenant({ ...tenants, env: { TENANT_KEY: 'acme' } }),
+      ).rejects.toThrow(
+        new Error(
+          `TENANT_KEY is "acme", and ${count} of app.tenants has that key.`,
+        ),
+      );
+    },
+  );
 
   it('fails before it queries when TENANT_KEY is unset', async () => {
     await expect(resolveTenant({ ...tenants, env: {} })).rejects.toThrow(

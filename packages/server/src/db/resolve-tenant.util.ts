@@ -23,7 +23,13 @@ export const resolveTenant = async ({
     text: `SELECT "id"::text AS "id" FROM ${quoteIdentifier(schema)}.${quoteIdentifier(table)} WHERE "key" = $1`,
     values: [key],
   });
-  const [row] = rows;
+  const [row, other] = rows;
+
+  if (other !== undefined) {
+    throw new Error(
+      `TENANT_KEY is "${key}", and more than one row of ${schema}.${table} has that key.`,
+    );
+  }
 
   if (row === undefined) {
     throw new Error(
