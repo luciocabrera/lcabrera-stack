@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { toAuditLogTableSql } from './to-audit-log-table-sql.util.ts';
 
 describe('toAuditLogTableSql', () => {
-  it('creates the log table under the tenant policy, readable and appendable by the app role', () => {
+  it('creates the log table under the tenant policy, readable and not writable by the app role', () => {
     expect(toAuditLogTableSql({ role: 'app_user', schema: 'app' })).toBe(
       `CREATE TABLE "app"."audit_log" (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -23,7 +23,7 @@ ALTER TABLE "app"."audit_log" FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON "app"."audit_log"
   USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
   WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
-GRANT SELECT, INSERT ON TABLE "app"."audit_log" TO "app_user";`,
+GRANT SELECT ON TABLE "app"."audit_log" TO "app_user";`,
     );
   });
 

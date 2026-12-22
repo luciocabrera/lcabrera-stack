@@ -251,11 +251,11 @@ SQL text for your migrations, for tables whose changes you need to answer for: w
 changed which row, when, and from what to what. Nothing here opens a connection.
 Requires Postgres 18 or later.
 
-| Import                        | What it does                                                                                          |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` and `INSERT` for the role |
-| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                     |
-| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log             |
+| Import                        | What it does                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role  |
+| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares         |
+| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log |
 
 ## Usage
 
@@ -1145,9 +1145,10 @@ CREATE TABLE app.audit_log (
 ```
 
 It gets an index on `(tenant_id, at)`, the same row-level security as a tenant table
-(`toRowSecuritySql`), and no trigger of its own. The app role gets `SELECT` and
-`INSERT` and nothing more, so an update or a delete as that role fails with `42501`.
-Delete old rows as the owner role.
+(`toRowSecuritySql`), and no trigger of its own. The app role can read the log but not
+write it; only the trigger appends. It gets `SELECT` and nothing more, so an insert, an
+update, a delete or a truncate as that role fails with `42501`. Delete old rows as the
+owner role.
 
 | Column           | Holds                                                                                               |
 | ---------------- | --------------------------------------------------------------------------------------------------- |

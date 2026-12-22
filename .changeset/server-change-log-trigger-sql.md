@@ -4,7 +4,7 @@
 
 `@lcabrera/server/audit/*` returns the SQL for a change log in Postgres 18, for an app to paste into its migrations:
 
-- `toAuditLogTableSql`, the `audit_log` table with the tenant policy, on which the app role gets `SELECT` and `INSERT` only, so the log is append-only for it;
+- `toAuditLogTableSql`, the `audit_log` table with the tenant policy, on which the app role gets `SELECT` only: it can read the log but not write it, and only the trigger appends;
 - `toAuditFunctionSql`, `audit_row()`, the one `SECURITY DEFINER` trigger function every audited table shares;
 - `toAuditTriggerSql({ schema, table, key, ignore, redact })`, the two triggers that put one table in the log.
 

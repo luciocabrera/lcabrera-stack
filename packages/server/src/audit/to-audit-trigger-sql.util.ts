@@ -1,4 +1,3 @@
-import { assertSafeIdentifier } from '../db/query-builder/assert-safe-identifier.util.ts';
 import { toSessionTarget } from '../sessions/to-session-target.util.ts';
 import { toSafeName } from '../tenancy/to-safe-name.util.ts';
 import {
@@ -6,6 +5,7 @@ import {
   AUDIT_FUNCTION,
   AUDIT_LOG_TABLE,
 } from './audit.constants.ts';
+import { toColumnList } from './to-column-list.util.ts';
 
 type ToAuditTriggerSqlArgs = {
   readonly ignore?: readonly string[];
@@ -13,14 +13,6 @@ type ToAuditTriggerSqlArgs = {
   readonly redact?: readonly string[];
   readonly schema: string;
   readonly table: string;
-};
-
-const toColumnList = (columns: readonly string[]) => {
-  for (const column of columns) {
-    assertSafeIdentifier(column);
-  }
-
-  return `'{${columns.join(',')}}'`;
 };
 
 export const toAuditTriggerSql = ({

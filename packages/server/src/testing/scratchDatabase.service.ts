@@ -32,6 +32,7 @@ export const toDatabaseGate = ({
   const isCi = !['', '0', 'false'].includes(ci);
 
   return {
+    ciFailure: 'SERVER_TEST_DATABASE_URL must be set under CI',
     ciTitle: `has a database for the ${subject} tests under CI`,
     isCi,
     skipNote:
@@ -51,10 +52,7 @@ export const requireDatabaseUnderCi = (subject: string) => {
   process.stderr.write(gate.skipNote);
 
   it.runIf(gate.isCi)(gate.ciTitle, () => {
-    expect(
-      DATABASE_URL,
-      'SERVER_TEST_DATABASE_URL must be set under CI',
-    ).toBeTruthy();
+    expect(DATABASE_URL, gate.ciFailure).toBeTruthy();
   });
 };
 

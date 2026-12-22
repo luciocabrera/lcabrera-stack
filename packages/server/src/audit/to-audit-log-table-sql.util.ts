@@ -30,5 +30,5 @@ export const toAuditLogTableSql = ({
 );
 CREATE INDEX ON ${target} (tenant_id, at);
 ${toRowSecuritySql(auditLog)}
-GRANT SELECT, INSERT ON TABLE ${target} TO ${toSafeName(role)};`;
+GRANT SELECT ON TABLE ${target} TO ${toSafeName(role)};`;
 };

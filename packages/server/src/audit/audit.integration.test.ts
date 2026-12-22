@@ -420,6 +420,11 @@ describe.runIf(DATABASE_URL)('the change log in Postgres', () => {
         name: 'an update',
         text: `UPDATE ${SCHEMA}.audit_log SET action = 'x'`,
       },
+      {
+        name: 'an insert',
+        text: `INSERT INTO ${SCHEMA}.audit_log (tenant_id, table_name, row_key, action, changes, actor_kind)
+          VALUES ('${TENANT_A}', 'notes', '{}', 'insert', '{}', 'user')`,
+      },
       { name: 'a delete', text: `DELETE FROM ${SCHEMA}.audit_log` },
       { name: 'a truncate', text: `TRUNCATE ${SCHEMA}.audit_log` },
     ])('refuses $name by the app role', async ({ text }) => {
@@ -431,7 +436,7 @@ describe.runIf(DATABASE_URL)('the change log in Postgres', () => {
       await expect(readLog()).resolves.toHaveLength(1);
     });
 
-    it('grants the app role SELECT and INSERT and nothing more', async () => {
+    it('grants the app role SELECT and nothing more', async () => {
       const privileges = [
         'SELECT',
         'INSERT',
@@ -449,7 +454,7 @@ describe.runIf(DATABASE_URL)('the change log in Postgres', () => {
 
       expect(rows.map((row) => row.allowed)).toEqual([
         true,
-        true,
+        false,
         false,
         false,
         false,

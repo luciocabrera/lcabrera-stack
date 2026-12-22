@@ -466,14 +466,15 @@ exported per-file in the `exports` map; the rest is private to this folder.
 
 SQL text for a change log, which an app pastes into its own migrations; nothing here
 opens a connection. The three generators are exported per-file in the `exports` map;
-`audit.constants` is private to this folder. `audit.integration.test.ts` runs the output
+`audit.constants` and `toColumnList` are private to this folder. `audit.integration.test.ts` runs the output
 against a real Postgres 18.
 
 | Artifact             | Location                               | Description                                                                                                                                                                                         |
 | -------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toAuditLogTableSql` | `audit/to-audit-log-table-sql.util.ts` | The `audit_log` table under the tenant policy, with a nullable `tenant_id`; grants the app role `SELECT` and `INSERT` only, so the log is append-only for it                                        |
+| `toAuditLogTableSql` | `audit/to-audit-log-table-sql.util.ts` | The `audit_log` table under the tenant policy, with a nullable `tenant_id`; grants the app role `SELECT` only, so only the trigger appends to it                                                    |
 | `toAuditFunctionSql` | `audit/to-audit-function-sql.util.ts`  | `audit_row()`, the one `SECURITY DEFINER` trigger function: stamps `created_*`/`updated_*` before a write and appends the log row after it, reading the actor through the `NULLIF`-guarded settings |
 | `toAuditTriggerSql`  | `audit/to-audit-trigger-sql.util.ts`   | The two triggers for one table, passing its `key`, its ignored columns (always `updated_at` and `updated_by`) and its redacted columns                                                              |
+| `toColumnList`       | `audit/to-column-list.util.ts`         | Private. Checks each column name and writes the list as the text-array literal a trigger argument takes, such as `'{tenant_id,id}'`                                                                 |
 | `AUDIT_LOG_TABLE`    | `audit/audit.constants.ts`             | The log table and trigger function names, beside `ALWAYS_IGNORED_COLUMNS`                                                                                                                           |
 
 ---

@@ -23,6 +23,7 @@ describe('toDatabaseGate', () => {
     'reads CI=$ci with url=$url as isCi $isCi',
     ({ ci, isCi, skipNote, url }) => {
       expect(toDatabaseGate({ ci, subject: 'change-log', url })).toEqual({
+        ciFailure: 'SERVER_TEST_DATABASE_URL must be set under CI',
         ciTitle: 'has a database for the change-log tests under CI',
         isCi,
         skipNote,
@@ -35,19 +36,33 @@ describe('requireDatabaseUnderCi', () => {
   const write = vi
     .spyOn(process.stderr, 'write')
     .mockImplementation(() => true);
+  const register = vi.fn();
+  const runIf = vi
+    .spyOn(it, 'runIf')
+    .mockReturnValue(register as unknown as ReturnType<typeof it.runIf>);
 
   requireDatabaseUnderCi('probe');
   const written = write.mock.calls.map(([chunk]) => chunk);
+  const conditions = runIf.mock.calls.map(([condition]) => condition);
+  const titles = register.mock.calls.map(([title]) => title);
   write.mockRestore();
+  runIf.mockRestore();
+
+  const gate = toDatabaseGate({
+    ci: process.env.CI,
+    subject: 'probe',
+    url: process.env.SERVER_TEST_DATABASE_URL,
+  });
 
   it('writes the skip note of this environment', () => {
-    expect(written).toEqual([
-      toDatabaseGate({
-        ci: process.env.CI,
-        subject: 'probe',
-        url: process.env.SERVER_TEST_DATABASE_URL,
-      }).skipNote,
-    ]);
+    expect(written).toEqual([gate.skipNote]);
+  });
+
+  it('registers the database check under CI only, without running it here', () => {
+    expect({ conditions, titles }).toEqual({
+      conditions: [gate.isCi],
+      titles: [gate.ciTitle],
+    });
   });
 });
 
