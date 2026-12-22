@@ -2,11 +2,10 @@
  * The actor and tenant helpers against a real Postgres, on a pool of one connection so
  * every transaction reuses the connection the last one released: whether a setting dies
  * with its transaction is a claim only the server can answer. SERVER_TEST_DATABASE_URL
- * names any database on a scratch server, with a user that may create databases. Unset,
- * it skips locally and fails under CI.
+ * names any database on a scratch server; the suite works in a schema of its own there
+ * and drops it afterwards. Unset, it skips locally and fails under CI.
  */
 
-import { Client } from 'pg';
 import {
   afterAll,
   beforeAll,
@@ -28,7 +27,7 @@ import { withTenant } from './with-tenant.util.ts';
 
 const DATABASE_URL = process.env.SERVER_TEST_DATABASE_URL;
 const IS_CI = !['', '0', 'false'].includes(process.env.CI ?? '');
-const SCRATCH = `server_tenancy_${String(process.pid)}_${String(Date.now())}`;
+const SCHEMA = `server_tenancy_${String(process.pid)}_${String(Date.now())}`;
 
 const TENANT = '0198c0de-0000-7000-8000-00000000000a';
 const OTHER_TENANT = '0198c0de-0000-7000-8000-00000000000b';
@@ -52,20 +51,9 @@ const readSettings = async (tx?: TransactionClient) => {
   return rows[0];
 };
 
-const runOnServer = async (text: string) => {
-  const client = new Client({ connectionString: DATABASE_URL });
-  await client.connect();
-
-  try {
-    await client.query(text);
-  } finally {
-    await client.end();
-  }
-};
-
 const readNotes = async () => {
   const { rows } = await getPool().query<{ readonly body: string }>(
-    'SELECT body FROM app.notes ORDER BY body',
+    `SELECT body FROM ${SCHEMA}.notes ORDER BY body`,
   );
 
   return rows.map((row) => row.body);
@@ -99,30 +87,34 @@ it.runIf(IS_CI)(
 describe.runIf(DATABASE_URL)(
   'actor and tenant transactions in Postgres',
   () => {
-    beforeAll(async () => {
+    beforeAll(() => {
       const url = new URL(String(DATABASE_URL));
+      const poolEnv = {
+        DB_HOST: url.hostname,
+        DB_NAME: decodeURIComponent(url.pathname.slice(1)),
+        DB_PASSWORD: decodeURIComponent(url.password) || 'unused',
+        DB_POOL_MAX: '1',
+        DB_PORT: url.port || '5432',
+        DB_USER: decodeURIComponent(url.username),
+      };
 
-      await runOnServer(`CREATE DATABASE ${SCRATCH}`);
-      vi.stubEnv('DB_HOST', url.hostname);
-      vi.stubEnv('DB_NAME', SCRATCH);
-      vi.stubEnv('DB_PASSWORD', decodeURIComponent(url.password) || 'unused');
-      vi.stubEnv('DB_PORT', url.port || '5432');
-      vi.stubEnv('DB_POOL_MAX', '1');
-      vi.stubEnv('DB_USER', decodeURIComponent(url.username));
+      for (const [name, value] of Object.entries(poolEnv)) {
+        vi.stubEnv(name, value);
+      }
     });
 
     afterAll(async () => {
+      await getPool().query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
       await closePool();
       vi.unstubAllEnvs();
-      await runOnServer(`DROP DATABASE IF EXISTS ${SCRATCH} WITH (FORCE)`);
     });
 
     beforeEach(async () => {
       await getPool().query(`
-      DROP SCHEMA IF EXISTS app CASCADE;
-      CREATE SCHEMA app;
-      CREATE TABLE app.notes (body text PRIMARY KEY);
-      CREATE TABLE app.tenants (id uuid PRIMARY KEY, key text NOT NULL UNIQUE);
+      DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE;
+      CREATE SCHEMA ${SCHEMA};
+      CREATE TABLE ${SCHEMA}.notes (body text PRIMARY KEY);
+      CREATE TABLE ${SCHEMA}.tenants (id uuid PRIMARY KEY, key text NOT NULL UNIQUE);
     `);
     });
 
@@ -164,7 +156,9 @@ describe.runIf(DATABASE_URL)(
           run: async (tx) => {
             const settings = await readSettings(tx);
             seen.pid = settings?.pid;
-            await tx.query(`INSERT INTO app.notes (body) VALUES ('written')`);
+            await tx.query(
+              `INSERT INTO ${SCHEMA}.notes (body) VALUES ('written')`,
+            );
             throw new Error('roll back');
           },
           tenantId: TENANT,
@@ -183,7 +177,9 @@ describe.runIf(DATABASE_URL)(
           run: async (tx) => {
             const settings = await readSettings(tx);
             seen.pid = settings?.pid;
-            await tx.query(`INSERT INTO app.notes (body) VALUES ('written')`);
+            await tx.query(
+              `INSERT INTO ${SCHEMA}.notes (body) VALUES ('written')`,
+            );
             await tx.query('SELECT 1 / 0');
           },
           tenantId: TENANT,
@@ -194,10 +190,34 @@ describe.runIf(DATABASE_URL)(
       await expectClean(seen.pid);
     });
 
+    it('refuses an invalid tenant or actor before a query reaches the pool', async () => {
+      const pool = getPool();
+      const connect = vi.spyOn(pool, 'connect');
+      const query = vi.spyOn(pool, 'query');
+      const run = vi.fn();
+
+      await expect(withTenant({ run, tenantId: 'acme' })).rejects.toThrow(
+        RangeError,
+      );
+      await expect(
+        withActor({
+          actor: { id: 'nightly-import', kind: 'user' },
+          run,
+          tenantId: TENANT,
+        }),
+      ).rejects.toThrow(RangeError);
+      expect(connect).not.toHaveBeenCalled();
+      expect(query).not.toHaveBeenCalled();
+      expect(run).not.toHaveBeenCalled();
+
+      connect.mockRestore();
+      query.mockRestore();
+    });
+
     it('commits what a run wrote', async () => {
       await withTenant({
         run: async (tx) => {
-          await tx.query(`INSERT INTO app.notes (body) VALUES ('kept')`);
+          await tx.query(`INSERT INTO ${SCHEMA}.notes (body) VALUES ('kept')`);
         },
         tenantId: TENANT,
       });
@@ -237,31 +257,31 @@ describe.runIf(DATABASE_URL)(
 
     it('resolves the configured tenant key to its id', async () => {
       await getPool().query(
-        `INSERT INTO app.tenants (id, key) VALUES ($1, 'acme'), ($2, 'other')`,
+        `INSERT INTO ${SCHEMA}.tenants (id, key) VALUES ($1, 'acme'), ($2, 'other')`,
         [TENANT, OTHER_TENANT],
       );
 
       await expect(
         resolveTenant({
           env: { TENANT_KEY: 'acme' },
-          schema: 'app',
+          schema: SCHEMA,
           table: 'tenants',
         }),
       ).resolves.toBe(TENANT);
       await expect(
         resolveTenant({
           env: { TENANT_KEY: 'missing' },
-          schema: 'app',
+          schema: SCHEMA,
           table: 'tenants',
         }),
-      ).rejects.toThrow('no row of app.tenants has that key');
+      ).rejects.toThrow(`no row of ${SCHEMA}.tenants has that key`);
     });
 
     it('surfaces a missing tenants table as a database error', async () => {
       await expect(
         resolveTenant({
           env: { TENANT_KEY: 'acme' },
-          schema: 'app',
+          schema: SCHEMA,
           table: 'absent',
         }),
       ).rejects.toBeInstanceOf(PersistenceError);

@@ -24,7 +24,8 @@
     "src",
     "CHANGELOG.md",
     "!src/**/*.test.*",
-    "!src/**/*.md"
+    "!src/**/*.md",
+    "!src/testing"
   ],
   "type": "module",
   "sideEffects": false,

@@ -501,6 +501,15 @@ Hashing a token's secret half is **not** here — it is
 These are fully generic — no product-specific value is baked in; the caller
 supplies any token `prefix` it wants (`acme_`), or none at all.
 
+## `src/testing/`
+
+Test doubles shared by this package's own suites. Left out of the tarball by
+`files`, and never in `exports`.
+
+| Artifact                    | Location                             | Description                                                                                                                                                    |
+| --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `withTransaction`, `fakeTx` | `testing/fakeTransaction.service.ts` | A `vi.fn` stand-in for `db/with-transaction.util.ts` that runs the callback on one fake client, for a suite testing what a wrapper does inside the transaction |
+
 ---
 
 ## Keeping This Inventory Current

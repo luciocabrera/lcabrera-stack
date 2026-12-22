@@ -1,117 +1,76 @@
-import type { Pool, PoolClient } from 'pg';
-
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { Actor } from './db.types.ts';
 
-import { getPool } from './get-pool.util.ts';
+import { fakeTx as tx } from '../testing/fakeTransaction.service.ts';
+import { setActor } from './set-actor.util.ts';
 import { withActor } from './with-actor.util.ts';
+import { withTransaction } from './with-transaction.util.ts';
 
-vi.mock('./get-pool.util.ts', () => ({ getPool: vi.fn() }));
+vi.mock(
+  './with-transaction.util.ts',
+  () => import('../testing/fakeTransaction.service.ts'),
+);
+vi.mock('./set-actor.util.ts', () => ({ setActor: vi.fn() }));
 
 const TENANT = '0198c0de-0000-7000-8000-00000000000a';
-const USER = '0198c0de-0000-7000-8000-000000000002';
-const actor: Actor = { id: USER, kind: 'user' };
-
-const query = vi.fn();
-const release = vi.fn();
-const connect = vi.fn();
-const poolQuery = vi.fn();
-
-const statements = () => query.mock.calls.map(([text]) => text);
+const actor: Actor = {
+  id: '0198c0de-0000-7000-8000-000000000002',
+  kind: 'user',
+};
 
 beforeEach(() => {
-  query.mockReset();
-  release.mockReset();
-  connect.mockReset();
-  poolQuery.mockReset();
-  query.mockResolvedValue({ rowCount: 1, rows: [] });
-  connect.mockResolvedValue({ query, release } as unknown as PoolClient);
-  vi.mocked(getPool).mockReturnValue({
-    connect,
-    query: poolQuery,
-  } as unknown as Pool);
+  vi.clearAllMocks();
 });
 
 describe('withActor', () => {
-  it('sets the tenant and the actor inside the transaction before it runs', async () => {
-    const result = await withActor({
-      actor,
-      run: async (tx) => {
-        await tx.query('SELECT 1');
+  it('sets the actor and the tenant on the transaction, then runs on it', async () => {
+    const run = vi.fn(async () => {
+      expect(setActor).toHaveBeenCalledWith({ actor, tenantId: TENANT, tx });
 
-        return 7;
-      },
-      tenantId: TENANT,
+      return 7;
     });
 
-    expect(result).toBe(7);
-    expect(statements()).toEqual([
-      'BEGIN',
-      expect.stringContaining(`set_config('app.tenant_id', $1, true)`),
-      expect.stringContaining(`set_config('app.actor_id', $1, true)`),
-      'SELECT 1',
-      'COMMIT',
-    ]);
-    expect(query.mock.calls[1]?.[1]).toEqual([TENANT]);
-    expect(query.mock.calls[2]?.[1]).toEqual([USER, 'user']);
-    expect(release).toHaveBeenCalledTimes(1);
+    await expect(withActor({ actor, run, tenantId: TENANT })).resolves.toBe(7);
+    expect(run).toHaveBeenCalledWith(tx);
   });
 
-  it('hands the callback the borrowed connection', async () => {
-    const run = vi.fn().mockResolvedValue(undefined);
+  it('does not run when setActor refuses', async () => {
+    const run = vi.fn();
+    vi.mocked(setActor).mockRejectedValueOnce(new Error('another tenant'));
 
-    await withActor({ actor, run, tenantId: TENANT });
-
-    expect(run).toHaveBeenCalledWith(await connect.mock.results[0]?.value);
-  });
-
-  it('rolls back and rethrows when the callback rejects', async () => {
-    const failure = new Error('write exploded');
-
-    await expect(
-      withActor({
-        actor,
-        run: async () => {
-          throw failure;
-        },
-        tenantId: TENANT,
-      }),
-    ).rejects.toBe(failure);
-    expect(statements().at(-1)).toBe('ROLLBACK');
-    expect(release).toHaveBeenCalledTimes(1);
+    await expect(withActor({ actor, run, tenantId: TENANT })).rejects.toThrow(
+      'another tenant',
+    );
+    expect(run).not.toHaveBeenCalled();
   });
 
   it.each([
     {
-      actor,
+      given: actor,
+      message: 'tenantId must be a uuid.',
+      name: 'a tenant key',
+      tenantId: 'acme',
+    },
+    {
+      given: actor,
       message: 'tenantId must be a uuid.',
       name: 'a missing tenant',
       tenantId: undefined as unknown as string,
     },
     {
-      actor,
-      message: 'tenantId must be a uuid.',
-      name: 'a tenant that is not a uuid',
-      tenantId: 'acme',
-    },
-    {
-      actor: { id: 'nightly-import', kind: 'user' } as Actor,
+      given: { id: 'nightly-import', kind: 'user' } as Actor,
       message: 'a user must have a uuid id',
-      name: 'a user whose id is not a uuid',
+      name: 'a user id that is not a uuid',
       tenantId: TENANT,
     },
   ])(
-    'throws on $name before a query reaches the pool',
-    async ({ actor: given, message, tenantId }) => {
-      const run = vi.fn();
-
-      await expect(withActor({ actor: given, run, tenantId })).rejects.toThrow(
-        message,
-      );
-      expect(connect).not.toHaveBeenCalled();
-      expect(poolQuery).not.toHaveBeenCalled();
-      expect(run).not.toHaveBeenCalled();
+    'throws on $name before it opens a transaction',
+    async ({ given, message, tenantId }) => {
+      await expect(
+        withActor({ actor: given, run: vi.fn(), tenantId }),
+      ).rejects.toThrow(message);
+      expect(withTransaction).not.toHaveBeenCalled();
     },
   );
 });

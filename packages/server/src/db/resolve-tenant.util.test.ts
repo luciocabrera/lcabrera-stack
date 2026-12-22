@@ -51,15 +51,16 @@ describe('resolveTenant', () => {
   });
 
   it.each([
-    { schema: 'app"; DROP TABLE x; --', table: 'tenants' },
-    { schema: 'app', table: 'Tenants' },
-  ])(
-    'refuses an unsafe identifier before it queries: $schema.$table',
-    async ({ schema, table }) => {
-      await expect(
-        resolveTenant({ env: { TENANT_KEY: 'acme' }, schema, table }),
-      ).rejects.toThrow('Unsafe identifier');
-      expect(query).not.toHaveBeenCalled();
+    {
+      name: 'a quoted schema',
+      schema: 'app"; DROP TABLE x; --',
+      table: 'tenants',
     },
-  );
+    { name: 'an upper-case table', schema: 'app', table: 'Tenants' },
+  ])('refuses $name before it queries', async ({ schema, table }) => {
+    await expect(
+      resolveTenant({ env: { TENANT_KEY: 'acme' }, schema, table }),
+    ).rejects.toThrow('Unsafe identifier');
+    expect(query).not.toHaveBeenCalled();
+  });
 });

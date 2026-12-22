@@ -14,6 +14,7 @@ area:
   - packages/server/src/db/with-tenant.util*
   - packages/server/src/db/resolve-tenant.util*
   - packages/server/src/db/tenant-transactions.integration.test.ts
+  - packages/server/src/testing/**
   - packages/server/src/db/env.schema*
   - packages/server/src/db/ARCHITECTURE.md
   - packages/server/src/INVENTORY.md
