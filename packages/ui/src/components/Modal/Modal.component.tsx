@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { AppBackground } from '#ui/components/AppBackground';
 import { AppDotted } from '#ui/components/AppDotted';
@@ -15,27 +15,34 @@ import type { ModalProps } from './Modal.types';
 import { modalStyles } from './Modal.stylex';
 
 export const Modal = ({
+  'aria-label': ariaLabel,
   bodyStylex,
   children,
   customStylex,
   footer,
+  initialFocusRef,
   isOpen,
   onClose,
   title,
 }: ModalProps) => {
   const translations = useTranslations();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const hasTitle = Boolean(title);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     if (isOpen) {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        initialFocusRef?.current?.focus();
+      }
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [isOpen]);
+  }, [initialFocusRef, isOpen]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -53,12 +60,14 @@ export const Modal = ({
 
   return (
     <dialog
+      aria-label={hasTitle ? undefined : ariaLabel}
+      aria-labelledby={hasTitle ? titleId : undefined}
       ref={dialogRef}
       {...stylex.props(surfaceStyles.glass, modalStyles.dialog, customStylex)}
     >
       <AppBackground shouldFillViewport={false}>
         <AppDotted>
-          {Boolean(title) && (
+          {hasTitle && (
             <Title
               actions={
                 <Button
@@ -70,7 +79,7 @@ export const Modal = ({
                 />
               }
             >
-              {title}
+              <span id={titleId}>{title}</span>
             </Title>
           )}
           <div {...stylex.props(modalStyles.body, bodyStylex)}>{children}</div>

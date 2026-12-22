@@ -1,6 +1,6 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
 import type {
-  ComponentPropsWithoutRef,
+  ComponentPropsWithRef,
   MouseEventHandler,
   ReactNode,
 } from 'react';
@@ -12,7 +12,7 @@ import type {
 } from '#ui/types/design-system.types';
 
 export type ButtonProps = Omit<
-  ComponentPropsWithoutRef<'button'>,
+  ComponentPropsWithRef<'button'>,
   'color' | 'onClick'
 > & {
   readonly customStylex?: StyleXStyles;

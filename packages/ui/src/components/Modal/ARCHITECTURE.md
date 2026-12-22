@@ -115,27 +115,6 @@ The dialog **hugs its content** vertically — `maxHeight` is a cap, not a fixed
 
 The interior is a flex column (via `AppDotted`): the body has `flex: 1 1 auto` + `minHeight: 0`, so it absorbs any spare height (pushing the footer to the bottom edge) and scrolls internally when content exceeds the cap, while the header and footer (`flexShrink: 0`) stay pinned. To get a constant-size modal instead of content-hugging, change the dialog's `maxHeight` to `height` — the body/footer distribution handles both cases.
 
-## Props
-
-| Prop           | Type           | Required | Description                                                                                                                           |
-| -------------- | -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `children`     | `ReactNode`    | ✓        | Scrollable body content                                                                                                               |
-| `isOpen`       | `boolean`      | ✓        | Controls `showModal()` / `close()`                                                                                                    |
-| `onClose`      | `() => void`   | ✓        | Called when close button clicked or Esc pressed                                                                                       |
-| `customStylex` | `StyleXStyles` | —        | Consumer override on the `<dialog>` frame — composed last, so it wins over `modalStyles.dialog` (see Sizing)                          |
-| `bodyStylex`   | `StyleXStyles` | —        | Consumer override on the body region — composed last. Use it to drop the default inset for self-padding content (see Layout Sections) |
-| `title`        | `string`       | —        | Renders the header section with title + close button                                                                                  |
-| `footer`       | `ReactNode`    | —        | Renders the footer section (typically action buttons)                                                                                 |
-
-## Accessibility
-
-| Feature        | Implementation                                             |
-| -------------- | ---------------------------------------------------------- |
-| Focus trap     | Native `<dialog>` `showModal()` traps focus automatically  |
-| Esc key        | Native `<dialog>` fires `close` event → `onClose()` called |
-| Backdrop click | Not natively handled — add `onClick` on backdrop if needed |
-| `aria-label`   | Close button has `aria-label='Close'`                      |
-
 ## Usage Pattern
 
 ```tsx

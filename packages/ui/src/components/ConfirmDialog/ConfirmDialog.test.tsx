@@ -89,4 +89,12 @@ describe('ConfirmDialog', () => {
       screen.getByRole('button', { hidden: true, name: 'Keep editing' }),
     ).not.toBeNull();
   });
+
+  it('focuses Cancel when it opens, so Enter does not confirm', () => {
+    render(<ConfirmDialog {...defaultProps} />);
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { hidden: true, name: 'Cancel' }),
+    );
+  });
 });
