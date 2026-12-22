@@ -9,6 +9,7 @@ import type { HelpTopicSectionProps } from './HelpTopicSection.types';
 import { SUBHEADING_LEVELS } from '../HelpGuide.constants';
 import { styles } from '../HelpGuide.stylex';
 import { HelpTopicList } from '../HelpTopicList/HelpTopicList.component';
+import { hasNotesHeading } from '../utils/hasNotesHeading.util';
 import { renderIntro as renderDefaultIntro } from '../utils/renderIntro.util';
 import { renderLink as renderDefaultLink } from '../utils/renderLink.util';
 import { renderNote as renderDefaultNote } from '../utils/renderNote.util';
@@ -19,6 +20,7 @@ export const HelpTopicSection = <TId extends string>({
   headingLevel,
   indexId,
   labels,
+  notesHeading,
   renderers: {
     intro: renderIntro = renderDefaultIntro,
     link: renderLink = renderDefaultLink,
@@ -26,6 +28,8 @@ export const HelpTopicSection = <TId extends string>({
     question: renderQuestion = renderDefaultQuestion,
     step: renderStep = renderDefaultStep,
   },
+  sectionStylex,
+  titleStylex,
   topic,
 }: HelpTopicSectionProps<TId>) => {
   const {
@@ -44,9 +48,14 @@ export const HelpTopicSection = <TId extends string>({
     <section
       aria-labelledby={titleId}
       id={id}
-      {...stylex.props(styles.section)}
+      {...stylex.props(styles.section, sectionStylex)}
     >
-      <Title id={titleId} level={headingLevel} variant='plain'>
+      <Title
+        customStylex={titleStylex}
+        id={titleId}
+        level={headingLevel}
+        variant='plain'
+      >
         {title}
       </Title>
       {intro !== undefined && renderIntro({ intro, topic })}
@@ -59,9 +68,11 @@ export const HelpTopicSection = <TId extends string>({
       />
       <HelpTopicList
         heading={
-          <Title level={subheadingLevel} variant='plain'>
-            {labels.notes}
-          </Title>
+          hasNotesHeading({ notesHeading, steps }) && (
+            <Title level={subheadingLevel} variant='plain'>
+              {labels.notes}
+            </Title>
+          )
         }
         isOrdered={false}
         items={notes}

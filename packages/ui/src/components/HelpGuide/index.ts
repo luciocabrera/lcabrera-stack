@@ -2,6 +2,7 @@ export { HelpGuide } from './HelpGuide.component';
 export type {
   HelpGuideHeadingLevel,
   HelpGuideLabels,
+  HelpGuideNotesHeading,
   HelpGuideProps,
   HelpGuideRenderers,
   HelpGuideRenderIntroArgs,
