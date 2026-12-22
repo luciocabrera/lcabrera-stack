@@ -35,6 +35,11 @@ const CORE_ENTRIES = [
 const IMPORT_SPECIFIER =
   /(?:\bfrom\s+|\bimport\s*\(\s*|^\s*import\s+)['"]([^'"]+)['"]/gmu;
 
+const WORKSPACE_RESOLVER_CALL =
+  /\b(?:fromWorkspace|importFromWorkspace|resolveWorkspaceImportSpecifier)\(([^)]*)\)/gu;
+
+const STRING_LITERAL = /['"]([^'"]+)['"]/u;
+
 const manifest: Manifest = JSON.parse(
   MANIFEST_SOURCE['../package.json'] ?? '{}',
 );
@@ -55,11 +60,15 @@ const sourceOf = (file: string) => {
   return source;
 };
 
-const specifiersIn = (file: string) =>
-  sourceOf(file)
+const specifiersIn = (file: string) => [
+  ...sourceOf(file)
     .matchAll(IMPORT_SPECIFIER)
-    .map(([, specifier = '']) => specifier)
-    .toArray();
+    .map(([, specifier = '']) => specifier),
+  ...sourceOf(file)
+    .matchAll(WORKSPACE_RESOLVER_CALL)
+    .map(([, args = '']) => STRING_LITERAL.exec(args)?.[1])
+    .filter((specifier) => specifier !== undefined),
+];
 
 type ResolveRelativeArgs = {
   readonly file: string;
@@ -143,6 +152,7 @@ describe('peer dependencies', () => {
     ];
 
     expect(eslintPeers).toContain('@lcabrera/eslint-plugin');
+    expect(eslintPeers).toContain('eslint-plugin-react-x');
     expect(eslintPeers.filter((peer) => !isOptional(peer))).toEqual([]);
   });
 });
