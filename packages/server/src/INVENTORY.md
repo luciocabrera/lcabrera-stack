@@ -436,7 +436,7 @@ the rest is private to this folder. `sessions.integration.test.ts` runs them aga
 | `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                           |
 | `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                          |
 | `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                           |
-| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/` uses it too                                |
+| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/` and `audit/` use it too                    |
 | `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                     |
 
 ---
@@ -457,8 +457,24 @@ exported per-file in the `exports` map; the rest is private to this folder.
 | `toLoginMembershipsSql`        | `tenancy/to-login-memberships-sql.util.ts`         | `login_memberships(user_id)`, a `SECURITY DEFINER` function answering one person's active and invited memberships across tenants     |
 | `toLoginTemporaryPasswordsSql` | `tenancy/to-login-temporary-passwords-sql.util.ts` | `login_temporary_passwords(user_id)`, answering one person's unused, unexpired temporary passwords under the try cap                 |
 | `toLoginFunctionSql`           | `tenancy/to-login-function-sql.util.ts`            | The shared `SECURITY DEFINER` function with a fixed `search_path`, revoked from `PUBLIC` and granted to one role                     |
-| `toSafeName`                   | `tenancy/to-safe-name.util.ts`                     | One checked and quoted identifier, for a role or a schema on its own                                                                 |
+| `toSafeName`                   | `tenancy/to-safe-name.util.ts`                     | One checked and quoted identifier, for a role or a schema on its own; `audit/` uses it too                                           |
 | `TenantTable`                  | `tenancy/tenancy.types.ts`                         | The `schema` and `table` of a tenant table, beside `LoginFunctionTarget`, the role and schema of a login function                    |
+
+---
+
+## `src/audit/`
+
+SQL text for a change log, which an app pastes into its own migrations; nothing here
+opens a connection. The three generators are exported per-file in the `exports` map;
+`audit.constants` is private to this folder. `audit.integration.test.ts` runs the output
+against a real Postgres 18.
+
+| Artifact             | Location                               | Description                                                                                                                                                                                         |
+| -------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toAuditLogTableSql` | `audit/to-audit-log-table-sql.util.ts` | The `audit_log` table under the tenant policy, with a nullable `tenant_id`; grants the app role `SELECT` and `INSERT` only, so the log is append-only for it                                        |
+| `toAuditFunctionSql` | `audit/to-audit-function-sql.util.ts`  | `audit_row()`, the one `SECURITY DEFINER` trigger function: stamps `created_*`/`updated_*` before a write and appends the log row after it, reading the actor through the `NULLIF`-guarded settings |
+| `toAuditTriggerSql`  | `audit/to-audit-trigger-sql.util.ts`   | The two triggers for one table, passing its `key`, its ignored columns (always `updated_at` and `updated_by`) and its redacted columns                                                              |
+| `AUDIT_LOG_TABLE`    | `audit/audit.constants.ts`             | The log table and trigger function names, beside `ALWAYS_IGNORED_COLUMNS`                                                                                                                           |
 
 ---
 
@@ -503,12 +519,13 @@ supplies any token `prefix` it wants (`acme_`), or none at all.
 
 ## `src/testing/`
 
-Test doubles shared by this package's own suites. Left out of the tarball by
+Test support shared by this package's own suites. Left out of the tarball by
 `files`, and never in `exports`.
 
 | Artifact                    | Location                             | Description                                                                                                                                                    |
 | --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `withTransaction`, `fakeTx` | `testing/fakeTransaction.service.ts` | A `vi.fn` stand-in for `db/with-transaction.util.ts` that runs the callback on one fake client, for a suite testing what a wrapper does inside the transaction |
+| `useScratchDatabase`        | `testing/scratchDatabase.service.ts` | A database and roles of a suite's own on the server `SERVER_TEST_DATABASE_URL` names, migrated before and dropped after; beside `runAsRole` and the CI gate    |
 
 ---
 

@@ -1,25 +1,22 @@
 /**
  * The tenancy generators against a real Postgres 18 or later: whether a policy, a grant or
- * a function attribute holds is a claim the text alone cannot prove. SERVER_TEST_DATABASE_URL
- * names any database on a scratch server, with a superuser. The suite creates a database and
- * two roles of its own and drops them afterwards. Unset, it skips locally and fails under CI.
+ * a function attribute holds is a claim the text alone cannot prove. The scratch database
+ * and its two roles come from `testing/scratchDatabase.service.ts`.
  */
 
-import { Client } from 'pg';
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import type { TransactionClient } from '../db/db.types.ts';
 
-import { closePool, getPool } from '../db/get-pool.util.ts';
-import { withTransaction } from '../db/with-transaction.util.ts';
+import { getPool } from '../db/get-pool.util.ts';
+import {
+  DATABASE_URL,
+  readBackendPid,
+  requireDatabaseUnderCi,
+  runAsRole,
+  SUFFIX,
+  useScratchDatabase,
+} from '../testing/scratchDatabase.service.ts';
 import {
   POSTGRES_VERSION_GUARD_SQL,
   TENANT_ID_COLUMN_SQL,
@@ -29,9 +26,6 @@ import { toLoginMembershipsSql } from './to-login-memberships-sql.util.ts';
 import { toLoginTemporaryPasswordsSql } from './to-login-temporary-passwords-sql.util.ts';
 import { toRowSecuritySql } from './to-row-security-sql.util.ts';
 
-const DATABASE_URL = process.env.SERVER_TEST_DATABASE_URL;
-const IS_CI = !['', '0', 'false'].includes(process.env.CI ?? '');
-const SUFFIX = `${String(process.pid)}_${String(Date.now())}`;
 const SCRATCH = `server_tenancy_1821_${SUFFIX}`;
 const OWNER = `tenancy_owner_${SUFFIX}`;
 const APP = `tenancy_app_${SUFFIX}`;
@@ -120,18 +114,10 @@ type AsRoleArgs<TResult> = {
 };
 
 const asRole = <TResult>({ role = APP, run, tenant }: AsRoleArgs<TResult>) =>
-  withTransaction({
-    run: async (tx) => {
-      await tx.query(`SET LOCAL ROLE ${role}`);
-
-      if (tenant !== undefined) {
-        await tx.query("SELECT set_config('app.tenant_id', $1, true)", [
-          tenant,
-        ]);
-      }
-
-      return run(tx);
-    },
+  runAsRole({
+    role,
+    run,
+    settings: tenant === undefined ? {} : { 'app.tenant_id': tenant },
   });
 
 const readBodies = async (tx: TransactionClient) => {
@@ -151,14 +137,6 @@ const readAllNotes = async () => {
   return rows;
 };
 
-const readBackendPid = async (tx: TransactionClient) => {
-  const { rows } = await tx.query<{ readonly pid: number }>(
-    'SELECT pg_backend_pid() AS pid',
-  );
-
-  return rows[0]?.pid;
-};
-
 const stubVersion = (version: string) =>
   POSTGRES_VERSION_GUARD_SQL.replace(VERSION_SOURCE, () => `'${version}'`);
 
@@ -170,52 +148,10 @@ const isGuardedTablePresent = async () => {
   return rows[0]?.present;
 };
 
-if (!DATABASE_URL && !IS_CI) {
-  process.stderr.write(
-    'Skipping the Postgres tenancy tests: SERVER_TEST_DATABASE_URL is unset.\n',
-  );
-}
-
-it.runIf(IS_CI)('has a database for the tenancy tests under CI', () => {
-  expect(
-    DATABASE_URL,
-    'SERVER_TEST_DATABASE_URL must be set under CI',
-  ).toBeTruthy();
-});
+requireDatabaseUnderCi('tenancy');
 
 describe.runIf(DATABASE_URL)('tenant isolation in Postgres', () => {
-  const server = new Client({ connectionString: DATABASE_URL });
-
-  beforeAll(async () => {
-    const url = new URL(String(DATABASE_URL));
-    const scratchEnv = {
-      DB_HOST: url.hostname,
-      DB_NAME: SCRATCH,
-      DB_PASSWORD: decodeURIComponent(url.password) || 'unused',
-      DB_POOL_MAX: '1',
-      DB_PORT: url.port || '5432',
-      DB_USER: decodeURIComponent(url.username),
-    };
-
-    await server.connect();
-    await server.query(`CREATE DATABASE ${SCRATCH}`);
-    await server.query(`CREATE ROLE ${OWNER} NOLOGIN NOSUPERUSER BYPASSRLS`);
-
-    for (const [name, value] of Object.entries(scratchEnv)) {
-      vi.stubEnv(name, value);
-    }
-
-    await getPool().query(migration());
-  });
-
-  afterAll(async () => {
-    await closePool();
-    vi.unstubAllEnvs();
-    await server.query(`DROP DATABASE IF EXISTS ${SCRATCH} WITH (FORCE)`);
-    await server.query(`DROP ROLE IF EXISTS ${APP}`);
-    await server.query(`DROP ROLE IF EXISTS ${OWNER}`);
-    await server.end();
-  });
+  useScratchDatabase({ migration, name: SCRATCH, owner: OWNER, roles: [APP] });
 
   beforeEach(async () => {
     await seed();
