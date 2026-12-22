@@ -8,6 +8,7 @@ area:
   - packages/ui/src/components/Form/**
   - .changeset/ui-form-field-edges.md
   - packages/ui/README.md
+  - packages/ui/src/components/Modal/ARCHITECTURE.md
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)

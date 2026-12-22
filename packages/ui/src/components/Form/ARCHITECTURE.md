@@ -268,16 +268,27 @@ Two more consequences worth knowing before changing it:
   `spacing.sm` inline padding already clears the ring. `VirtualSelect`'s dropdown
   is absolutely positioned rather than portalled, so it is clipped by this
   region near the bottom of a tall form.
-- **The footer carries its own rule, not its own inline inset**: `spacing.sm`
-  of block padding and a `borderPrimary` rule on top, which is what separates a
-  pinned action row from the content scrolling behind it. It has no inline
-  padding, so its first button starts on the same edge as the fields and the
-  host's own content. The form therefore sets **no `gap`** — the rule belongs directly under the
+- **The footer carries its own rule and takes the fields' inline inset**:
+  `spacing.sm` of block padding and a `borderPrimary` rule on top, which is
+  what separates a pinned action row from the content scrolling behind it. Its
+  inline padding is whatever the fields start on, so the first button lines up
+  with the first field. Who owns that inset depends on the root node:
+  - fields in the root list bring none, so the footer has none either, and
+    both start on the host's content edge;
+  - a lone tab node brings a `Tabs` strip, whose panel insets the fields by
+    `spacing.sm` (`TabsContent.stylex` → `tabPanel`), so the footer
+    (`FormFooterActions`, `styles.tabbed`, selected through
+    `hasScrollOwningChild.util`) takes the same `spacing.sm`. The panel's
+    both-edges gutter is not matched, so on a platform whose scroll bars take
+    space the fields still start a bar's width further in.
+
+  The form therefore sets **no `gap`** — the rule belongs directly under the
   content it cuts off, not floating in dead space above it. The space between
   the last field and the rule is the root list's own block-end padding, which
   sits inside the scroll region, and a lone tab child keeps it because
   `styles.region` applies with or without `styles.scroll`. A host that wants
   the footer flush against its own edge drops its block-end padding.
+
 - **The fields region reserves its gutter on the inline end edge only**
   (`scrollbarGutter: stable`), so no field resizes or moves the moment content
   grows past the cap, and the inline start edge stays the host's. Reserving
@@ -293,9 +304,12 @@ Two more consequences worth knowing before changing it:
     only child is a `tab` node, which already scrolls.
   - `bodyStylex` on `Modal` — a host rendering a Form in a modal zeroes the
     body's gutter, since a Form takes the body's full height and can never
-    scroll it (see `Modal/ARCHITECTURE.md` → Layout Sections). It keeps the
+    scroll it (see `Modal/ARCHITECTURE.md` → Layout Sections, which states the
+    same contract). For a form whose fields are in the root list it keeps the
     body's inline padding, which is the edge the fields and the footer start on
-    and the room the focus ring borrows.
+    and the room the focus ring borrows. For a form whose only node is a tab
+    group it zeroes the inline padding too, because the `Tabs` strip and the
+    footer bring their own.
 
 ## Submission Flow
 

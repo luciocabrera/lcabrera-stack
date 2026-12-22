@@ -95,14 +95,21 @@ reflow for permanently off-centre content.
 
 `padding.lg` is tuned for plain content. A child that carries its own
 edge-to-edge chrome — a `Tabs` strip, which brings its own inline padding and
-gutter — should zero the inline half via `bodyStylex` rather than stack two
-insets. Keep the block padding, or the strip collides with the title rule and the
-footer sits on the bottom edge.
+gutter, or a `Form` whose only node is a tab group, whose footer then takes the
+tab panel's inset — should zero the inline half via `bodyStylex` rather than
+stack two insets. Keep the block padding, or the strip collides with the title
+rule and the footer sits on the bottom edge.
 
-Such a child should zero the **gutter** through the same prop
-(`scrollbarGutter: 'auto'`). A reservation costs its inline space whether or not
-a bar ever appears, so a body that can never scroll — because its child took the
-full height — is otherwise paying for one twice over.
+A `Form` whose fields are not in a tab group brings **no** inline inset: its
+fields and footer start on the body's content edge, and its focus rings borrow
+`spacing.xxs` of the body's inline padding. Keep the inline padding for it
+(`Form/ARCHITECTURE.md` → Layout states the same contract from the form's side).
+
+A child that takes the body's full height, which every `Form` does, should zero
+the **gutter** through the same prop (`scrollbarGutter: 'auto'`). A reservation
+costs its inline space whether or not a bar ever appears, so a body that can
+never scroll — because its child took the full height — is otherwise paying for
+one twice over.
 
 ## Sizing
 
