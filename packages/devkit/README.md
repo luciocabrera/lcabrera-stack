@@ -629,6 +629,28 @@ it changes nothing. The hook stops the install
 with the package's name when that package declares a `typescript` peer that
 excludes the TypeScript 6 it installs, or a range it cannot read.
 
+**Moving a tree to TypeScript 7 is an edit to the kit's `build` group**, so
+`vp run devkit:check` then fails with `pnpm-workspace.yaml` reported as
+`modified`. Make the edit, install, and acknowledge it:
+
+```bash
+# pnpm-workspace.yaml, under `catalogs:` → `build:`: typescript: ^7.0.0
+vp install
+vp run typecheck:all
+vp exec devkit doctor --accept pnpm-workspace.yaml \
+  --reason "the build catalog names TypeScript 7"
+vp run devkit:check
+git add pnpm-workspace.yaml pnpm-lock.yaml .devkit-accepted.json
+```
+
+Acknowledge after the install, not before it: an install can append entries to
+`minimumReleaseAgeExclude` in the same file, and the acknowledgement is keyed to
+the file's hash, so a later change reports the file as modified again. An
+acknowledged file is not written by `sync`, so a release of this kit that
+changes `pnpm-workspace.yaml` is held back for that file;
+[Acknowledging a deliberate edit](#acknowledging-a-deliberate-edit) covers
+finding and taking it.
+
 The three files are seeds like the rest of the rung: `sync` updates them while
 they are unedited, and reports an edit. pnpm keeps a checksum of
 `.pnpmfile.cjs` in the lockfile, so a sync that changes the hook makes a
