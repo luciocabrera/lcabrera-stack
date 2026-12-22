@@ -587,11 +587,13 @@ them. Your own dependencies go in the default `catalog:`, which is where
 leaves `doctor --check` green and the rest of the file still takes updates.
 Adding to a named group is an edit to the kit's part of the file, and it is
 reported like any other. A version repeated in prose is a second declaration
-nothing keeps in step. The `typescript-config` workspace the rung
-places is the exception, and deliberately: it pins its dependencies outright, so
-it installs into a tree whose own `pnpm-workspace.yaml` was kept on a conflict
-and declares no catalogs. Its ranges and the catalog's are held equal by a test
-in this package.
+nothing keeps in step. Every workspace the rung places, the `typescript-config`
+one included, takes each version a named group declares through `catalog:`, so
+moving a group moves every workspace that names it. A test in this package fails
+on a shipped manifest that writes one of those packages as a literal range. A
+tree whose own `pnpm-workspace.yaml` was kept on a conflict therefore has to
+declare the kit's groups, or the install stops on the first catalog entry it
+cannot find.
 
 **Your first install fetches an ESLint toolchain this rung does not use**, and it
 is worth knowing why before you go looking for the config that wants it. There is
@@ -626,6 +628,28 @@ TypeScript below 7, as a created tree's does, or names no version the hook can r
 it changes nothing. The hook stops the install
 with the package's name when that package declares a `typescript` peer that
 excludes the TypeScript 6 it installs, or a range it cannot read.
+
+**Moving a tree to TypeScript 7 is an edit to the kit's `build` group**, so
+`vp run devkit:check` then fails with `pnpm-workspace.yaml` reported as
+`modified`. Make the edit, install, and acknowledge it:
+
+```bash
+# pnpm-workspace.yaml, under `catalogs:` → `build:`: typescript: ^7.0.0
+vp install
+vp run typecheck:all
+vp exec devkit doctor --accept pnpm-workspace.yaml \
+  --reason "the build catalog names TypeScript 7"
+vp run devkit:check
+git add pnpm-workspace.yaml pnpm-lock.yaml .devkit-accepted.json
+```
+
+Acknowledge after the install, not before it: an install can append entries to
+`minimumReleaseAgeExclude` in the same file, and the acknowledgement is keyed to
+the file's hash, so a later change reports the file as modified again. An
+acknowledged file is not written by `sync`, so a release of this kit that
+changes `pnpm-workspace.yaml` is held back for that file;
+[Acknowledging a deliberate edit](#acknowledging-a-deliberate-edit) covers
+finding and taking it.
 
 The three files are seeds like the rest of the rung: `sync` updates them while
 they are unedited, and reports an edit. pnpm keeps a checksum of
@@ -707,6 +731,13 @@ included, has to be installed on the host.
   volume, set to the repository's name. Postgres reads the credentials only
   when it first creates its volume, so changing them later means `db:down` and
   removing that volume too.
+- `db-port.mjs`, in the root `scripts` directory with its logic in `lib`
+  beside it, runs first in `db:up`. When
+  another process already holds `DB_PORT` on the loopback interface, it stops
+  the task before compose runs, names the port, and says to set `DB_PORT` in
+  the `.env` beside the compose file. Docker reports the same collision only as a failed port
+  forward. A port held by this tree's own running database is not refused, so
+  `db:seed` can run `db:up` again.
 - `setup_enterprise_orders.sql`, in the application's `db` directory, creates
   the `enterprise_orders` table and fills it with 1,000 rows. Every value derives from the row number,
   so every seed writes the same table, and the seed takes well under a second.

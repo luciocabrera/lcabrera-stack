@@ -16,6 +16,7 @@ import { describe, expect, test } from 'vite-plus/test';
 
 import { configs } from '../assets/workspace/packages/typescript-config/tsconfig.entries.ts';
 import { initialManifest, TOOLCHAIN_RANGES } from './create.mjs';
+import { readFilesUnder } from './files.mjs';
 import {
   APP_WORKSPACE,
   BLUEPRINT_TASK_NAMES,
@@ -71,6 +72,40 @@ const catalogGroups = (workspaceFile) => {
     groups.get(current).push([entry[1], unquote(entry[2].trim())]);
   }
   return groups;
+};
+
+const DEPENDENCY_FIELDS = [
+  'dependencies',
+  'devDependencies',
+  'optionalDependencies',
+  'peerDependencies',
+];
+
+const shippedManifests = () =>
+  ['workspace', 'full'].flatMap((group) =>
+    readFilesUnder({
+      directory: join(dirname(BLUEPRINT), group),
+      root: dirname(BLUEPRINT),
+    }).filter(({ path }) => path.endsWith('/package.json')),
+  );
+
+const catalogedLiterals = ({ groups, manifest }) => {
+  const owners = new Map(
+    groups
+      .entries()
+      .flatMap(([group, entries]) => entries.map(([name]) => [name, group])),
+  );
+  return DEPENDENCY_FIELDS.flatMap((field) =>
+    Object.entries(manifest[field] ?? {}),
+  )
+    .filter(
+      ([name, specifier]) =>
+        owners.has(name) && specifier !== `catalog:${owners.get(name)}`,
+    )
+    .map(
+      ([name, specifier]) =>
+        `${name}: ${specifier}, not catalog:${owners.get(name)}`,
+    );
 };
 
 describe('nodeEngineBand', () => {
@@ -171,21 +206,45 @@ describe('the tasks name what the blueprint holds', () => {
     }
   });
 
-  test('the blueprint workspace pins the range the catalog declares', () => {
-    const ranges = new Map(
-      catalogGroups(read('pnpm-workspace.yaml'))
-        .values()
-        .flatMap((group) => [...group]),
+  test('a shipped manifest takes a version the catalog declares from the catalog', () => {
+    const groups = catalogGroups(read('pnpm-workspace.yaml'));
+    const manifests = shippedManifests();
+    expect(groups.keys().toArray()).toEqual(
+      expect.arrayContaining(['build', 'stack', 'test', 'types']),
     );
-    const declared = Object.entries(
-      JSON.parse(read('packages', 'typescript-config', 'package.json'))
-        .devDependencies ?? {},
+    expect(manifests.map(({ path }) => path)).toEqual(
+      expect.arrayContaining([
+        'full/apps/web/package.json',
+        'workspace/apps/web/package.json',
+        'workspace/packages/typescript-config/package.json',
+      ]),
     );
-    expect(declared.length).toBeGreaterThan(0);
-    for (const [name, range] of declared) {
-      expect(range.startsWith('catalog:')).toBe(false);
-      expect(ranges.get(name)).toBe(range);
+    const cataloged = new Set(
+      groups.values().flatMap((entries) => entries.map(([name]) => name)),
+    );
+    for (const { content } of manifests) {
+      const names = DEPENDENCY_FIELDS.flatMap((field) =>
+        Object.keys(JSON.parse(content)[field] ?? {}),
+      );
+      expect(names.some((name) => cataloged.has(name))).toBe(true);
     }
+    const literals = manifests.flatMap(({ content, path }) =>
+      catalogedLiterals({ groups, manifest: JSON.parse(content) }).map(
+        (entry) => `${path}: ${entry}`,
+      ),
+    );
+    expect(literals).toEqual([]);
+  });
+
+  test('the catalog check refuses a literal range the catalog also declares', () => {
+    const groups = catalogGroups(read('pnpm-workspace.yaml'));
+    const manifest = {
+      devDependencies: { typescript: '^6.0.3', 'vite-plus': 'catalog:test' },
+    };
+    expect(catalogedLiterals({ groups, manifest })).toEqual([
+      'typescript: ^6.0.3, not catalog:build',
+      'vite-plus: catalog:test, not catalog:build',
+    ]);
   });
 });
 

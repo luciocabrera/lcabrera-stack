@@ -120,6 +120,10 @@ const COMPOSE = 'docker compose -f docker/local/docker-compose.yml';
 
 const COMPOSE_WITH_ENV = `${COMPOSE} --env-file docker/local/.env`;
 
+export const DATABASE_PORT_SCRIPT = 'scripts/db-port.mjs';
+
+const DATABASE_PORT_CHECK = `node --env-file-if-exists=docker/local/.env ${DATABASE_PORT_SCRIPT}`;
+
 /** @type {ReadonlyArray<{ command: string, name: string }>} */
 export const DATABASE_TASKS = [
   { command: `${COMPOSE_WITH_ENV} down`, name: 'db:down' },
@@ -128,7 +132,10 @@ export const DATABASE_TASKS = [
     name: 'db:seed',
   },
   { command: `${COMPOSE_WITH_ENV} ps`, name: 'db:status' },
-  { command: `${COMPOSE_WITH_ENV} up -d --wait postgres`, name: 'db:up' },
+  {
+    command: `${DATABASE_PORT_CHECK} && ${COMPOSE_WITH_ENV} up -d --wait postgres`,
+    name: 'db:up',
+  },
 ];
 
 const RUNG_TASKS = [

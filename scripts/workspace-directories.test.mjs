@@ -63,7 +63,10 @@ describe('workspaceDirectories', () => {
     'refuses %s, which it cannot expand, instead of matching nothing',
     (glob) => {
       expect(() => workspaceDirectories('/nowhere', [glob])).toThrow(
-        new RegExp(`"${glob.replaceAll(/[?[\]{}*]/gu, String.raw`\$&`)}"`, 'u'),
+        new RegExp(
+          `^\\.pnpmfile\\.cjs: unsupported workspace glob "${glob.replaceAll(/[?[\]{}*]/gu, String.raw`\$&`)}"\nThis hook reads`,
+          'u',
+        ),
       );
     },
   );

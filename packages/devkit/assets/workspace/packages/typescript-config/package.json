@@ -9,10 +9,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "devDependencies": {
-    "@lcabrera/tsconfig": ">=0.2.2 <1.0.0",
-    "@types/node": "^26.4.1",
-    "typescript": "^6.0.3",
-    "vite-plus": "1.11.1",
-    "vitest": "5.1.2"
+    "@lcabrera/tsconfig": "catalog:stack",
+    "@types/node": "catalog:types",
+    "typescript": "catalog:build",
+    "vite-plus": "catalog:build",
+    "vitest": "catalog:test"
   }
 }

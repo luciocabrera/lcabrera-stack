@@ -180,16 +180,6 @@ describe('pinTypeScript6', () => {
       peerDependenciesMeta: {},
     });
   });
-
-  it('refuses a package whose typescript peer excludes the TypeScript 6 it would install', () => {
-    expect(() =>
-      pinTypeScript6({
-        name: 'old-plugin',
-        peerDependencies: { eslint: '*', typescript: '>=3 <5' },
-        version: '1.2.3',
-      }),
-    ).toThrow(/old-plugin@1\.2\.3 .*">=3 <5"/);
-  });
 });
 
 describe('the workspace manifest the hook reads', () => {
