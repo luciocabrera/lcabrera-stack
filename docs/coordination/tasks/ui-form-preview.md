@@ -2,11 +2,14 @@
 id: ui-form-preview
 title: feat(ui): preview an unsaved form in the real page before saving
 owner: agent:claude
-status: active
+status: review
 branch: feat/1856-ui-form-preview
 area:
   - packages/ui/src/components/FormPreview/**
-  - packages/ui/src/server/**
+  - packages/ui/src/server.ts
+  - packages/ui/src/entry/entry.constants.ts
+  - packages/ui/src/entry/formPreviewMiddleware.util*
+  - packages/ui/src/stylex-module-paths.test.json
   - packages/ui/src/public-api.ts
   - packages/ui/src/INVENTORY.md
   - packages/ui/README.md
@@ -17,7 +20,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: "#1870"
 issue: #1856
 ---
 
@@ -27,6 +30,6 @@ feat(ui): preview an unsaved form in the real page before saving
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #1870
 - Blockers: none
-- Next:
+- Next: review, then merge
