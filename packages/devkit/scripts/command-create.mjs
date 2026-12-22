@@ -33,6 +33,7 @@ import {
 import { readSetupFlags, SEED_TASK } from './create-setup.mjs';
 import {
   abandonedNotice,
+  amendArgs,
   ancestorsOf,
   commitIdentityArgs,
   CREATE_BRANCH,
@@ -44,6 +45,7 @@ import {
   hooksPathArgs,
   INITIAL_COMMIT_MESSAGE,
   initialManifest,
+  INSTALLED_FILES_ADD_ARGS,
   missingGitRefusal,
   packageNameFor,
   unfinishedNotice,
@@ -172,6 +174,20 @@ const halted = ({ failure, notice }) => {
   return 1;
 };
 
+const installAmended = ({ absolute, target }) =>
+  gitStep({
+    args: INSTALLED_FILES_ADD_ARGS,
+    cwd: absolute,
+    step: 'add',
+    target,
+  }) ??
+  gitStep({
+    args: amendArgs(identityIn(absolute)),
+    cwd: absolute,
+    step: 'commit --amend',
+    target,
+  });
+
 const finishedSetup = ({ absolute, flags, hooksPath, packageName, target }) => {
   const environmentCopied = copyEnvironmentTemplate({ absolute, packageName });
   const commands = configuredCommands(absolute);
@@ -184,18 +200,23 @@ const finishedSetup = ({ absolute, flags, hooksPath, packageName, target }) => {
     target,
   });
   if (setup.failure !== undefined) console.error(`\n${setup.failure}`);
+  const amendFailure = setup.installed
+    ? installAmended({ absolute, target })
+    : undefined;
+  if (amendFailure !== undefined) console.error(`\n${amendFailure}`);
   console.log(
     `\n${createSummary({
       branch: CREATE_BRANCH,
       commands,
       environmentCopied,
       hooksPath,
+      installCommitted: setup.installed && amendFailure === undefined,
       setup,
       target,
       tasks,
     })}`,
   );
-  return setup.code;
+  return amendFailure === undefined ? setup.code : 1;
 };
 
 const scaffold = ({ absolute, flags, profile, target }) => {

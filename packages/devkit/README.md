@@ -229,6 +229,15 @@ After the commit, `create` finishes the setup itself:
    `db:up`, waits until Postgres answers on the configured port (90 seconds at
    most), then runs `db:seed`.
 
+When the install succeeds, `create` amends the initial commit with what the
+install wrote: the lockfile and the files the `prepare` task generates. The
+history still starts with one commit, and `git status` is clean afterwards. The
+amend stages everything git does not ignore except `node_modules`, so the copied
+environment file stays out. It runs with `--no-verify`, because the commit it
+amends was made before the repository's hooks were pointed at. A failed install
+is not committed: the initial commit stays as it was, and the summary says that
+what the install wrote is uncommitted.
+
 The run then prints only the steps it did not do. After a full run that is
 `cd` into the directory and the `dev` task. A step this machine cannot take is
 named with the command to run later, and the run still exits 0: no `vp` and no

@@ -256,6 +256,30 @@ export const commitIdentityArgs = ({ email = '', name = '' } = {}) =>
     : [];
 
 /**
+ * @type {readonly string[]}
+ */
+export const INSTALLED_FILES_ADD_ARGS = [
+  'add',
+  '-A',
+  '--',
+  '.',
+  ':(exclude,glob)**/node_modules/**',
+];
+
+/**
+ * @param {{ email?: string, name?: string }} identity
+ * @returns {string[]}
+ */
+export const amendArgs = (identity) => [
+  ...commitIdentityArgs(identity),
+  'commit',
+  '--quiet',
+  '--amend',
+  '--no-edit',
+  '--no-verify',
+];
+
+/**
  * `create` makes a git repository, so a machine without git cannot be told
  * afterwards — the directory would be written and then have nothing to commit
  * to. The fixed install locations are named because they are what was looked at
@@ -385,11 +409,23 @@ const nextSteps = ({ run, setup, target, tasks }) => {
   ];
 };
 
+const committedClause = ({ installCommitted, setup }) => {
+  if (setup.installed !== true) {
+    return setup.failure === undefined
+      ? 'with everything above committed.'
+      : 'with everything above committed except what the failed install wrote, which is left uncommitted.';
+  }
+  return installCommitted
+    ? 'with everything above committed in one commit, the lockfile and the files the install generated included.'
+    : 'with everything above committed except what the install wrote, which is left uncommitted because adding it to the commit failed.';
+};
+
 /**
  * @param {{ branch: string, commands?: { run?: string },
  *           environmentCopied?: string, hooksPath?: string,
- *           setup?: { installed?: boolean, notes?: string[], run?: string,
- *                     seeded?: boolean },
+ *           installCommitted?: boolean,
+ *           setup?: { failure?: string, installed?: boolean,
+ *                     notes?: string[], run?: string, seeded?: boolean },
  *           target: string, tasks?: readonly string[] }} args
  */
 export const createSummary = ({
@@ -397,12 +433,13 @@ export const createSummary = ({
   commands = {},
   environmentCopied,
   hooksPath,
+  installCommitted,
   setup = {},
   target,
   tasks = [],
 }) =>
   [
-    `Created \`${target}\`: a git repository on \`${branch}\`, with everything above committed.`,
+    `Created \`${target}\`: a git repository on \`${branch}\`, ${committedClause({ installCommitted, setup })}`,
     ...(hooksPath === undefined
       ? []
       : [
