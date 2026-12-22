@@ -43,7 +43,24 @@ const TROUBLE: HelpTopic<TopicId> = {
 
 const TOPICS = [IMPORT, EXPORT, TROUBLE];
 
-const overrides = stylex.create({ guide: { maxWidth: '40rem' } });
+const overrides = stylex.create({
+  guide: { maxWidth: '40rem' },
+  index: { borderRadius: '2px' },
+  indexList: { columnCount: 2, marginBlockStart: 0 },
+  section: { scrollMarginTop: '5rem' },
+  title: { fontFamily: 'serif', justifyContent: 'flex-start' },
+});
+
+const STEPLESS: HelpTopic<TopicId> = {
+  id: 'export',
+  notes: ['Exports keep the filters.'],
+  title: 'Export a file',
+};
+
+const getNotesHeadings = () =>
+  screen
+    .queryAllByRole('heading', { level: 3, name: 'Good to know' })
+    .map((heading) => heading.closest('section')?.id);
 
 type RenderGuideArgs = {
   readonly props?: Partial<HelpGuideProps<TopicId>>;
@@ -396,5 +413,108 @@ describe('HelpGuide', () => {
         style: styles.links,
       }),
     ).toBe(true);
+  });
+
+  it('applies each slot style after its defaults', () => {
+    renderGuide({
+      props: {
+        indexListStylex: overrides.indexList,
+        indexStylex: overrides.index,
+        sectionStylex: overrides.section,
+        titleStylex: overrides.title,
+      },
+    });
+
+    const index = screen.getByRole('navigation', { name: 'Topics' });
+    const indexBox = index.firstElementChild as Element;
+    const indexList = within(index).getByRole('list');
+    const sections = TOPICS.map(({ title }) => getSection(title));
+    const titles = sections.map(
+      (section) =>
+        within(section).getAllByRole('heading')[0]?.parentElement
+          ?.parentElement as Element,
+    );
+
+    expect(hasStylexStyle({ element: indexBox, style: overrides.index })).toBe(
+      true,
+    );
+    expect([
+      hasStylexStyle({ element: indexList, style: overrides.indexList }),
+      hasStylexStyle({ element: indexList, style: styles.indexTopics }),
+    ]).toStrictEqual([true, false]);
+    expect(
+      sections.map((section) => [
+        hasStylexStyle({ element: section, style: overrides.section }),
+        hasStylexStyle({ element: section, style: styles.section }),
+      ]),
+    ).toStrictEqual([
+      [true, false],
+      [true, false],
+      [true, false],
+    ]);
+    expect(
+      titles.map((title) =>
+        hasStylexStyle({ element: title, style: overrides.title }),
+      ),
+    ).toStrictEqual([true, true, true]);
+  });
+
+  it('renders the same tree when the slot styles are left unset', () => {
+    const { container: without } = render(
+      <MemoryRouter>
+        <HelpGuide topics={TOPICS} />
+      </MemoryRouter>,
+    );
+    const { container: withUnset } = render(
+      <MemoryRouter>
+        <HelpGuide
+          indexListStylex={undefined}
+          indexStylex={undefined}
+          sectionStylex={undefined}
+          titleStylex={undefined}
+          topics={TOPICS}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(withUnset.isEqualNode(without)).toBe(true);
+  });
+
+  it('heads the notes of every topic by default', () => {
+    renderGuide({ props: { topics: [IMPORT, STEPLESS] } });
+
+    expect(getNotesHeadings()).toStrictEqual(['import', 'export']);
+  });
+
+  it('heads the notes of every topic when notesHeading is always', () => {
+    renderGuide({
+      props: { notesHeading: 'always', topics: [IMPORT, STEPLESS] },
+    });
+
+    expect(getNotesHeadings()).toStrictEqual(['import', 'export']);
+  });
+
+  it('heads no notes when notesHeading is never, and still lists them', () => {
+    renderGuide({
+      props: { notesHeading: 'never', topics: [IMPORT, STEPLESS] },
+    });
+
+    expect(getNotesHeadings()).toStrictEqual([]);
+    expect(
+      within(getSection('Export a file'))
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent),
+    ).toStrictEqual(['Exports keep the filters.']);
+  });
+
+  it('heads the notes only of a topic with steps when notesHeading is withSteps', () => {
+    renderGuide({
+      props: { notesHeading: 'withSteps', topics: [IMPORT, STEPLESS] },
+    });
+
+    expect(getNotesHeadings()).toStrictEqual(['import']);
+    expect(
+      within(getSection('Export a file')).getAllByRole('listitem'),
+    ).toHaveLength(1);
   });
 });

@@ -15,8 +15,13 @@ export const HelpGuide = <TId extends string>({
   hasIndex,
   headingLevel = 2,
   indexId = DEFAULT_HELP_INDEX_ID,
+  indexListStylex,
+  indexStylex,
   labels,
+  notesHeading = 'always',
   renderers = NO_RENDERERS,
+  sectionStylex,
+  titleStylex,
   topics,
   ...rest
 }: HelpGuideProps<TId>) => {
@@ -27,11 +32,11 @@ export const HelpGuide = <TId extends string>({
     <div {...rest} {...stylex.props(styles.guide, customStylex)}>
       {hasIndex !== false && (
         <nav aria-labelledby={indexId}>
-          <InfoBox>
+          <InfoBox customStylex={indexStylex}>
             <Title id={indexId} level={headingLevel} variant='plain'>
               {index}
             </Title>
-            <ul {...stylex.props(styles.indexTopics)}>
+            <ul {...stylex.props(styles.indexTopics, indexListStylex)}>
               {topics.map(({ id, title }) => (
                 <li key={id}>
                   <a href={`#${id}`} {...stylex.props(styles.anchor)}>
@@ -49,7 +54,10 @@ export const HelpGuide = <TId extends string>({
           indexId={hasIndex === false ? undefined : indexId}
           key={topic.id}
           labels={{ backToIndex, notes }}
+          notesHeading={notesHeading}
           renderers={renderers}
+          sectionStylex={sectionStylex}
+          titleStylex={titleStylex}
           topic={topic}
         />
       ))}

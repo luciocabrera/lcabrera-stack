@@ -9,6 +9,7 @@ export type HelpGuideLabels = Pick<
   Translations['help'],
   'backToIndex' | 'index' | 'notes'
 >;
+export type HelpGuideNotesHeading = 'always' | 'never' | 'withSteps';
 
 export type HelpGuideProps<TId extends string = string> = Omit<
   ComponentPropsWithoutRef<'div'>,
@@ -21,9 +22,19 @@ export type HelpGuideProps<TId extends string = string> = Omit<
   readonly headingLevel?: HelpGuideHeadingLevel;
   /** The index's anchor. Defaults to `help-index`. */
   readonly indexId?: string;
+  /** Reaches the index's list of topic links, after its default styles. */
+  readonly indexListStylex?: StyleXStyles;
+  /** Reaches the box that holds the index, after its default styles. */
+  readonly indexStylex?: StyleXStyles;
   /** Replaces the `help` translations for this guide only. */
   readonly labels?: Partial<HelpGuideLabels>;
+  /** When a topic's notes get their heading. Defaults to `always`. */
+  readonly notesHeading?: HelpGuideNotesHeading;
   readonly renderers?: HelpGuideRenderers<TId>;
+  /** Reaches each topic's section, after its default styles. */
+  readonly sectionStylex?: StyleXStyles;
+  /** Reaches each topic title's container, after its default styles; inherited properties such as the font reach the heading. */
+  readonly titleStylex?: StyleXStyles;
   readonly topics: readonly HelpTopic<TId>[];
 };
 

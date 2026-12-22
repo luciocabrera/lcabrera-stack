@@ -51,6 +51,7 @@ export { HelpGuide } from './components/HelpGuide/HelpGuide.component';
 export type {
   HelpGuideHeadingLevel,
   HelpGuideLabels,
+  HelpGuideNotesHeading,
   HelpGuideProps,
   HelpGuideRenderers,
   HelpGuideRenderIntroArgs,

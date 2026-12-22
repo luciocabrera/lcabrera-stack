@@ -137,7 +137,7 @@ section above.
 `ChartTone`, `ChartX`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
-`HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideProps`,
+`HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideNotesHeading`, `HelpGuideProps`,
 `HelpGuideRenderers`, `HelpGuideRenderIntroArgs`, `HelpGuideRenderLinkArgs`,
 `HelpGuideRenderNoteArgs`, `HelpGuideRenderQuestionArgs`,
 `HelpGuideRenderStepArgs`, `HelpGuideSubheadingLevel`, `HelpLinkProps`,
@@ -675,6 +675,28 @@ step:
   }}
   topics={TOPICS}
 />
+```
+
+`customStylex` styles the guide's root. Four more props each take a StyleX
+style and apply it after the defaults: `indexStylex` (the box that holds the
+index), `indexListStylex` (its list of links), `sectionStylex` (each topic) and
+`titleStylex` (each topic title's container, whose font the heading inherits).
+`notesHeading` decides when the notes get their heading: `'always'` (the
+default), `'never'`, or `'withSteps'`, which heads them only in a topic that also
+has steps:
+
+```tsx
+const guide = stylex.create({
+  indexList: { columnCount: { default: 1, '@media (min-width: 60rem)': 2 } },
+  title: { fontFamily: 'Georgia, serif' },
+});
+
+<HelpGuide
+  indexListStylex={guide.indexList}
+  notesHeading='withSteps'
+  titleStylex={guide.title}
+  topics={TOPICS}
+/>;
 ```
 
 `HelpLink` is an inline `NavLink` to `${helpPath}#${topic}`. It opens in a new
