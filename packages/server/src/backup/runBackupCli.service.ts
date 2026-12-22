@@ -33,12 +33,15 @@ const parse = ({ argv, cwd }: ParseArgs) => {
     return parsed.kind === 'help'
       ? parsed
       : {
-          ...parsed,
+          command: parsed.command,
           configPath: resolveInsideFolder({
             folder: cwd,
             label: '--config',
             path: parsed.configPath,
           }),
+          isConfirmed: parsed.isConfirmed,
+          kind: parsed.kind,
+          name: parsed.name,
         };
   } catch (error) {
     return {
