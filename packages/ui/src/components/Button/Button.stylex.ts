@@ -36,7 +36,13 @@ const buttonSpecificStyles = stylex.create({
   labelHidden: {
     display: 'none',
   },
-  overlayOverwrite: { filter: null },
+  overlayHost: {
+    isolation: 'isolate',
+  },
+  overlayOverwrite: {
+    backgroundColor: 'transparent',
+    filter: null,
+  },
 });
 
 const loadingStyles = stylex.create({
@@ -60,10 +66,11 @@ export const buttonStyles = {
   label: baseInteractiveStyles.label,
   labelHidden: buttonSpecificStyles.labelHidden,
   orientation: orientationVariants,
+  overlay: overlayStyles.overlay,
+  overlayHost: buttonSpecificStyles.overlayHost,
+  linear: overlayStyles.linear,
   busyOverlay: [skeleton.loadingOverlay, loadingStyles.overlay],
   busyWave: skeleton.shimmerWave,
   overlayOverwrite: buttonSpecificStyles.overlayOverwrite,
   size: sizeVariants,
-  // width: '100%',
-  ...overlayStyles,
 };

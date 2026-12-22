@@ -835,7 +835,10 @@ export const SignInLayout = ({ children }: SignInLayoutProps) => (
 It is as tall as the screen and does not scroll, so give long content its own
 scrolling element.
 
-`gradientOpacityPrimary: '0'` turns off the gradient behind the app. Pass at most
+`gradientOpacityPrimary: '0'` turns off the gradient behind the app.
+`gradientOpacitySecondary` is how strongly the gradient decorates the primary
+button over its `brandSecondary` fill; at `'0'` the button is plain
+`brandSecondary` with `brandSecondaryText` on it. Pass at most
 one theme per token group in a list; the last one wins. Setting a
 brand colour does not recompute its hover, active or text tokens, so name those
 too when the brand colour changes. `borderFocus` is the colour of the focus ring on
