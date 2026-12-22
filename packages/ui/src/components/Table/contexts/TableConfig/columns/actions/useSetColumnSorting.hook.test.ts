@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
 
 import { act, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import type { TableColumnAggregate } from '#ui/components/Table/Table.types';
+import type {
+  TableColumnAggregate,
+  TableSortMode,
+} from '#ui/components/Table/Table.types';
+
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { resolveTablePresentation } from '#ui/components/Table/utils/resolveTablePresentation.util';
 
 import { useSetColumnSorting } from './useSetColumnSorting.hook';
 
@@ -102,8 +109,15 @@ vi.mock('./hooks/usePersistTableStateAction.hook', () => ({
   usePersistTableStateAction: mockUsePersistTableStateAction,
 }));
 
-const renderSetColumnSorting = () =>
-  renderHook(() => useSetColumnSorting<Row>()).result;
+const renderSetColumnSorting = (sortMode?: TableSortMode) =>
+  renderHook(() => useSetColumnSorting<Row>(), {
+    wrapper: ({ children }) =>
+      createElement(
+        TablePresentationContext,
+        { value: resolveTablePresentation({ sortMode }) },
+        children,
+      ),
+  }).result;
 
 describe('useSetColumnSorting', () => {
   beforeEach(() => {
@@ -139,6 +153,44 @@ describe('useSetColumnSorting', () => {
       searchParamValue: '{"status":"asc","priority":"desc"}',
     });
     expect(mockMetaStore.set).toHaveBeenCalledWith({ drawersSyncNonce: 2 });
+  });
+
+  it('replaces the sorted column with the picked one in single mode', () => {
+    const result = renderSetColumnSorting('single');
+
+    act(() => {
+      result.current({ columnKey: 'status', direction: 'desc' });
+    });
+
+    act(() => {
+      result.current({ columnKey: 'priority', direction: 'asc' });
+    });
+
+    expect(mockColumnsStore.set).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sorting: [{ columnKey: 'priority', direction: 'asc' }],
+      }),
+    );
+    expect(mockPersistTableState).toHaveBeenLastCalledWith({
+      searchParamKey: 'sorting',
+      searchParamValue: '{"priority":"asc"}',
+    });
+  });
+
+  it('clears the only sorted column in single mode', () => {
+    const result = renderSetColumnSorting('single');
+
+    act(() => {
+      result.current({ columnKey: 'status', direction: 'desc' });
+    });
+
+    act(() => {
+      result.current({ columnKey: 'status', direction: undefined });
+    });
+
+    expect(mockColumnsStore.set).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sorting: [] }),
+    );
   });
 
   it('writes a lookup that still holds the measure columns', () => {

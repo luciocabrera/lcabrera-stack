@@ -58,6 +58,24 @@ describe('resolveColumnSortingUpdate', () => {
     expect(result).toEqual({ kind: 'unchanged' });
   });
 
+  it('replaces the sort with the picked column and persists only it in single mode', () => {
+    const result = resolveColumnSortingUpdate<Row>({
+      ...baseArgs(),
+      existingSorting: [{ columnKey: 'status', direction: 'desc' }],
+      sort: { columnKey: 'priority', direction: 'asc' },
+      sortMode: 'single',
+    });
+
+    expect(result).toMatchObject({
+      kind: 'updated',
+      persistenceEntry: {
+        searchParamKey: 'sorting',
+        searchParamValue: '{"priority":"asc"}',
+      },
+      sorting: [{ columnKey: 'priority', direction: 'asc' }],
+    });
+  });
+
   it('returns updated sorting and a persistence entry when sorting changes', () => {
     const result = resolveColumnSortingUpdate<Row>({
       ...baseArgs(),

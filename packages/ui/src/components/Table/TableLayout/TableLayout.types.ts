@@ -22,7 +22,7 @@ export type TableLayoutProps<
 ) &
   Pick<
     TableProps<TData, TResponse>,
-    'actions' | 'cellPalette' | 'cellRenderers'
+    'actions' | 'cellPalette' | 'cellRenderers' | 'sortMode'
   > & {
     readonly columnsState: TableColumnsStateInput<TData>;
     readonly groupingState?: Partial<TableGroupingState>;

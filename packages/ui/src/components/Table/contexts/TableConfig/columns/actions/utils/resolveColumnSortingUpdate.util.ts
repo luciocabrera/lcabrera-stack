@@ -6,6 +6,7 @@ import type {
   SortingState,
   TableColumn,
   TableColumnAggregate,
+  TableSortMode,
 } from '#ui/components/Table/Table.types';
 import type { ColumnAxisEmittedAggregate } from '#ui/components/Table/utils/columnAxisEmitted.types';
 import type { Sorting } from '#ui/types/ui.types';
@@ -26,6 +27,7 @@ type ResolveColumnSortingUpdateArgs<TData> = {
   readonly existingSorting?: SortingState<TData>;
   readonly groupingKeys: readonly string[];
   readonly sort: Sorting<TData>;
+  readonly sortMode?: TableSortMode;
 };
 
 type ResolveColumnSortingUpdateResult<TData> =
@@ -57,6 +59,7 @@ export const resolveColumnSortingUpdate = <TData>({
   existingSorting = [],
   groupingKeys,
   sort,
+  sortMode,
 }: ResolveColumnSortingUpdateArgs<TData>): ResolveColumnSortingUpdateResult<TData> => {
   const { columnKey, direction } = sort;
 
@@ -76,6 +79,7 @@ export const resolveColumnSortingUpdate = <TData>({
     columnKey,
     existingSorting,
     sorting: direction,
+    sortMode,
   });
 
   return {

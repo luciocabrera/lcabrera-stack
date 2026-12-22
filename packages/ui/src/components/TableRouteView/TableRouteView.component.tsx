@@ -14,6 +14,7 @@ export const TableRouteView = <
   dataSelector = (response) => response.data,
   dataTotalSelector = (response) => response.total,
   fetchPage,
+  sortMode,
 }: TableRouteViewProps<TData, TResponse>) => {
   const { columnsState, dataPromise, groupingState, metaState, onLoadMore } =
     useTableRoutePage<TData, TResponse>({ fetchPage });
@@ -29,6 +30,7 @@ export const TableRouteView = <
       groupingState={groupingState}
       metaState={metaState}
       onLoadMore={onLoadMore}
+      sortMode={sortMode}
     />
   );
 };

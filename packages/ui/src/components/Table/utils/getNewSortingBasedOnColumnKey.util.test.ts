@@ -76,4 +76,39 @@ describe('getNewSortingBasedOnColumnKey', () => {
 
     expect(result).toStrictEqual([{ columnKey: 'id', direction: 'asc' }]);
   });
+
+  it('appends a second column after the first in the default multiple mode', () => {
+    const result = getNewSortingBasedOnColumnKey<Row>({
+      columnKey: 'name',
+      existingSorting: [{ columnKey: 'age', direction: 'desc' }],
+      sorting: 'asc',
+    });
+
+    expect(result).toStrictEqual([
+      { columnKey: 'age', direction: 'desc' },
+      { columnKey: 'name', direction: 'asc' },
+    ]);
+  });
+
+  it('replaces the whole sort with the picked column in single mode', () => {
+    const result = getNewSortingBasedOnColumnKey<Row>({
+      columnKey: 'name',
+      existingSorting: [{ columnKey: 'age', direction: 'desc' }],
+      sorting: 'asc',
+      sortMode: 'single',
+    });
+
+    expect(result).toStrictEqual([{ columnKey: 'name', direction: 'asc' }]);
+  });
+
+  it('clears the sorted column in single mode', () => {
+    const result = getNewSortingBasedOnColumnKey<Row>({
+      columnKey: 'name',
+      existingSorting: [{ columnKey: 'name', direction: 'asc' }],
+      sorting: undefined,
+      sortMode: 'single',
+    });
+
+    expect(result).toStrictEqual([]);
+  });
 });

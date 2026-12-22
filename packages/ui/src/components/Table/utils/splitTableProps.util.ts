@@ -15,61 +15,51 @@ type SplitTablePropsArgs<
   readonly response?: unknown;
 };
 
+const OWN_TABLE_PROP_KEYS = {
+  actions: true,
+  cellPalette: true,
+  cellRenderers: true,
+  columns: true,
+  customStylex: true,
+  dataErrorSelector: true,
+  dataSelector: true,
+  dataTotalSelector: true,
+  density: true,
+  features: true,
+  footer: true,
+  hasColumnLines: true,
+  headerDensity: true,
+  icon: true,
+  isFlexWrapperEnabled: true,
+  isLoading: true,
+  isStriped: true,
+  layout: true,
+  onLoadMore: true,
+  response: true,
+  shouldFillHeight: true,
+  sortMode: true,
+  title: true,
+  titleDensity: true,
+  titleLevel: true,
+} as const satisfies Record<OwnTablePropKey, true>;
+
+const isOwnTablePropKey = (key: string) =>
+  Object.hasOwn(OWN_TABLE_PROP_KEYS, key);
+
 export const splitTableProps = <
   TData extends Record<string, unknown>,
   TResponse,
->({
-  actions,
-  cellPalette,
-  cellRenderers,
-  columns,
-  customStylex,
-  dataErrorSelector,
-  dataSelector,
-  dataTotalSelector,
-  density,
-  features,
-  footer,
-  hasColumnLines,
-  headerDensity,
-  icon,
-  isFlexWrapperEnabled,
-  isLoading,
-  isStriped,
-  layout,
-  onLoadMore,
-  response,
-  shouldFillHeight,
-  title,
-  titleDensity,
-  titleLevel,
-  ...tableProps
-}: SplitTablePropsArgs<TData, TResponse>) => ({
-  own: {
-    actions,
-    cellPalette,
-    cellRenderers,
-    columns,
-    customStylex,
-    dataErrorSelector,
-    dataSelector,
-    dataTotalSelector,
-    density,
-    features,
-    footer,
-    hasColumnLines,
-    headerDensity,
-    icon,
-    isFlexWrapperEnabled,
-    isLoading,
-    isStriped,
-    layout,
-    onLoadMore,
-    response,
-    shouldFillHeight,
-    title,
-    titleDensity,
-    titleLevel,
-  } satisfies Record<OwnTablePropKey, unknown>,
-  tableProps,
-});
+>(
+  props: SplitTablePropsArgs<TData, TResponse>,
+) => {
+  const entries = Object.entries(props);
+
+  return {
+    own: Object.fromEntries(
+      entries.filter(([key]) => isOwnTablePropKey(key)),
+    ) as Pick<SplitTablePropsArgs<TData, TResponse>, OwnTablePropKey>,
+    tableProps: Object.fromEntries(
+      entries.filter(([key]) => !isOwnTablePropKey(key)),
+    ) as Omit<SplitTablePropsArgs<TData, TResponse>, OwnTablePropKey>,
+  };
+};

@@ -29,6 +29,7 @@ export const TableLayout = <
     columnsState,
     groupingState,
     metaState,
+    sortMode,
   } = props;
   const persistence = useTablePersistence();
   const { columns } = columnsState;
@@ -43,6 +44,7 @@ export const TableLayout = <
             actions={actions}
             columns={columns}
             response={rows}
+            sortMode={sortMode}
           />
         )}
       </TableSuspenseBoundary>
@@ -60,6 +62,7 @@ export const TableLayout = <
             dataTotalSelector={props.dataTotalSelector}
             onLoadMore={props.onLoadMore}
             response={response}
+            sortMode={sortMode}
           />
         )}
       </TableSuspenseBoundary>
@@ -76,6 +79,7 @@ export const TableLayout = <
             columnsState={columnsState}
             groupingState={groupingState}
             metaState={metaState}
+            sortMode={sortMode}
           >
             <TableFocusProvider>
               <FiltersDataProvider<TData> columns={columnsState.columns}>

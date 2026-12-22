@@ -38,6 +38,7 @@ export const TableGridContent = <
     layout,
     onLoadMore,
     shouldFillHeight,
+    sortMode,
     titleDensity,
     titleLevel,
   } = own;
@@ -47,6 +48,7 @@ export const TableGridContent = <
     hasColumnLines,
     isStriped,
     layout,
+    sortMode,
     titleLevel,
   });
   const isStatic = presentation.layout === 'static';

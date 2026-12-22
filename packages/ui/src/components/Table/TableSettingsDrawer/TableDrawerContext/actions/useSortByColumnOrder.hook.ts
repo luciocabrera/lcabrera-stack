@@ -1,4 +1,8 @@
+import { use } from 'react';
+
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
+import { limitSortingToSortMode } from '#ui/components/Table/utils/limitSortingToSortMode.util';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 
 import { useTableDrawerContextValue } from '../useTableDrawerContextValue.hook';
@@ -6,6 +10,7 @@ import { useTableDrawerContextValue } from '../useTableDrawerContextValue.hook';
 export const useSortByColumnOrder = () => {
   const { columnsStore } = useTableConfigContextValue();
   const { columnsStore: columnsDrawerStore } = useTableDrawerContextValue();
+  const { sortMode } = use(TablePresentationContext);
 
   return () => {
     const columnsState = columnsStore.get();
@@ -33,7 +38,7 @@ export const useSortByColumnOrder = () => {
     }));
 
     columnsDrawerStore.set({
-      sorting,
+      sorting: limitSortingToSortMode({ sorting, sortMode }),
     });
   };
 };

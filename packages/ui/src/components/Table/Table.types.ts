@@ -554,6 +554,8 @@ export type TableProps<
     readonly layout?: TableLayoutMode;
     /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
     readonly shouldFillHeight?: boolean;
+    /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key. */
+    readonly sortMode?: TableSortMode;
     /** Read only when the Table mounts its own providers. */
     readonly title?: string;
     /** The title bar's level when the meta state holds none; outranks the global default, then defaults to the density. */
@@ -633,6 +635,8 @@ export type TableSettingsTabRole =
   | 'general'
   | 'grouping'
   | 'sorting';
+
+export type TableSortMode = 'multiple' | 'single';
 
 export type TableTitle = {
   readonly plural: string;

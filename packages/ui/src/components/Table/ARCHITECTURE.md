@@ -133,6 +133,16 @@ layout, because the grid owns its roving tab stop and row count; they do in the
 static layout. `className` and `style` are replaced by the table's own styles;
 `customStylex` is the way to style it.
 
+`sortMode` resolves into `TablePresentationContext` with the rest, defaulting to
+`'multiple'`. Every action that writes a sort reads it there rather than from a
+store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
+`getNewSortingBasedOnColumnKey`, which in `'single'` returns the picked column
+alone, and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
+keep one key of the list they write. `TableLayout` passes the same prop to
+`TableConfigProvider`, which keeps only the first key of a seeded or resynced
+`columnsState.sorting` in single mode (`limitSortingToSortMode`), so the
+drawers, their resets and every write start from at most one key.
+
 `isStriped` and `hasColumnLines` are on by default in both layouts, so they are
 props of their own and not members of `features`, whose default depends on the
 layout. They travel in `TablePresentationContext` and neither is written to a

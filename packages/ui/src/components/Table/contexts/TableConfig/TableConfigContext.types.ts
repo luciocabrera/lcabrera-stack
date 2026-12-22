@@ -3,6 +3,7 @@ import type {
   TableGroupExpansionState,
   TableGroupingState,
   TableMetaState,
+  TableSortMode,
 } from '#ui/components/Table/Table.types';
 import type { ColumnAxisEmittedAggregate } from '#ui/components/Table/utils/columnAxisEmitted.types';
 import type { TStore } from '#ui/hooks/useStore.hook';
@@ -21,6 +22,7 @@ export type TableConfigProviderProps<TData extends Record<string, unknown>> = {
   readonly columnsState?: Partial<TableColumnsState<TData>>;
   readonly groupingState?: Partial<TableGroupingState>;
   readonly metaState?: Partial<TableMetaState>;
+  readonly sortMode?: TableSortMode;
 };
 
 export type TablePersistence = {

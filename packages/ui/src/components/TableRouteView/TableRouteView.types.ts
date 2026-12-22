@@ -8,7 +8,11 @@ export type TableRouteViewProps<
   TResponse extends TablePageResponse<TData>,
 > = Pick<
   TableLayoutProps<TData, TResponse>,
-  'actions' | 'dataErrorSelector' | 'dataSelector' | 'dataTotalSelector'
+  | 'actions'
+  | 'dataErrorSelector'
+  | 'dataSelector'
+  | 'dataTotalSelector'
+  | 'sortMode'
 > & {
   /** Defaults to a fetcher for the `pagePath` the route loader declares. */
   readonly fetchPage?: (query: PaginatedQuery) => Promise<TResponse>;
