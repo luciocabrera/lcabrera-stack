@@ -289,12 +289,21 @@ Two more consequences worth knowing before changing it:
   `styles.region` applies with or without `styles.scroll`. A host that wants
   the footer flush against its own edge drops its block-end padding.
 
-- **The fields region reserves its gutter on the inline end edge only**
-  (`scrollbarGutter: stable`), so no field resizes or moves the moment content
-  grows past the cap, and the inline start edge stays the host's. Reserving
-  both edges insets the start edge by a bar's width even when nothing scrolls.
-  The end edge keeps that reservation on a platform whose scroll bars take
-  space; CSS cannot reserve a gutter only in a host that will scroll.
+- **The fields region reserves a gutter only once it has overflowed.** Until
+  then it reserves none, so in a page, or in a host below its height cap, the
+  fields end where the footer's rule and last button end. `useHasOverflowed`
+  watches the region with a `ResizeObserver` and reports `true` the first time
+  its content is taller than its box; the list then adds `styles.gutter`
+  (`scrollbarGutter: stable`, the inline end edge only) and keeps it for as
+  long as it is mounted. So a bar that goes away and comes back as fields or
+  messages change never resizes the fields. A list that already overflows when
+  it mounts has its bar from the first layout, so its fields never change
+  width. One resize is left: a list that first fits and
+  then grows past the cap narrows by a bar's width once, when the bar first
+  appears. CSS cannot tell a host that will scroll from one that will not, so
+  no reservation can avoid both that resize and the gap in a page. The server
+  renders no gutter, which is the layout of a list that fits. A tabbed form's
+  `TabsContent` keeps its own both-edges gutter.
 - **Exactly one container in the chain should scroll**, because a reservation
   costs its inline space whether or not the bar ever appears — and they stack.
   A tabbed form scrolls at `TabsContent`; an untabbed one at the fields region.
