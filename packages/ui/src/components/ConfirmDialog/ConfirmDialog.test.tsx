@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
+import type { SubmitEvent as ReactSubmitEvent } from 'react';
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -34,6 +37,26 @@ const defaultProps = {
   onCancel: vi.fn(),
   onConfirm: vi.fn(),
   title: 'Discard changes?',
+};
+
+const ClosingOnConfirmHarness = ({
+  onSubmit,
+}: {
+  readonly onSubmit: (event: ReactSubmitEvent<HTMLFormElement>) => void;
+}) => {
+  const [isOpen, setIsOpen] = useState(true);
+  return (
+    <form onSubmit={onSubmit}>
+      <ConfirmDialog
+        {...defaultProps}
+        isOpen={isOpen}
+        onConfirm={() => {
+          setIsOpen(false);
+        }}
+        submit={{ name: 'intent', value: 'delete' }}
+      />
+    </form>
+  );
 };
 
 describe('ConfirmDialog', () => {
@@ -96,5 +119,91 @@ describe('ConfirmDialog', () => {
     expect(document.activeElement).toBe(
       screen.getByRole('button', { hidden: true, name: 'Cancel' }),
     );
+  });
+
+  it('renders a plain confirm button that submits nothing by default', () => {
+    const onSubmit = vi.fn((event: ReactSubmitEvent<HTMLFormElement>) => {
+      event.preventDefault();
+    });
+    render(
+      <form onSubmit={onSubmit}>
+        <ConfirmDialog {...defaultProps} description='Plain text.' />
+      </form>,
+    );
+
+    const confirm = screen.getByRole<HTMLButtonElement>('button', {
+      hidden: true,
+      name: 'Confirm',
+    });
+    fireEvent.click(confirm);
+
+    expect(confirm.type).toBe('button');
+    expect(confirm.hasAttribute('form')).toBe(false);
+    expect(confirm.hasAttribute('name')).toBe(false);
+    expect(confirm.hasAttribute('value')).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText('Plain text.').tagName).toBe('P');
+  });
+
+  it('makes the confirm button the submitter of a form outside the dialog', () => {
+    const submissions: {
+      readonly data: FormData;
+      readonly submitter: HTMLElement | null;
+    }[] = [];
+    const onConfirm = vi.fn();
+    render(
+      <>
+        <form
+          id='delete-form'
+          onSubmit={(event) => {
+            event.preventDefault();
+            const { submitter } = event.nativeEvent as SubmitEvent;
+            submissions.push({
+              data: new FormData(event.currentTarget, submitter),
+              submitter,
+            });
+          }}
+        >
+          <input name='id' readOnly value='42' />
+        </form>
+        <ConfirmDialog
+          {...defaultProps}
+          onConfirm={onConfirm}
+          submit={{ form: 'delete-form', name: 'intent', value: 'delete' }}
+        />
+      </>,
+    );
+
+    const confirm = screen.getByRole<HTMLButtonElement>('button', {
+      hidden: true,
+      name: 'Confirm',
+    });
+    fireEvent.click(confirm);
+
+    expect(confirm.type).toBe('submit');
+    expect(confirm.getAttribute('form')).toBe('delete-form');
+    expect(confirm.name).toBe('intent');
+    expect(confirm.value).toBe('delete');
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(submissions).toHaveLength(1);
+    expect(submissions[0]?.submitter).toBe(confirm);
+    expect(Object.fromEntries(submissions[0]?.data ?? [])).toStrictEqual({
+      id: '42',
+      intent: 'delete',
+    });
+  });
+
+  it('still submits when onConfirm closes the dialog', () => {
+    const onSubmit = vi.fn((event: ReactSubmitEvent<HTMLFormElement>) => {
+      event.preventDefault();
+    });
+    render(<ClosingOnConfirmHarness onSubmit={onSubmit} />);
+
+    fireEvent.click(
+      screen.getByRole('button', { hidden: true, name: 'Confirm' }),
+    );
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('dialog')?.open).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ export const ConfirmDialog = ({
   isOpen,
   onCancel,
   onConfirm,
+  submit,
   title,
 }: ConfirmDialogProps) => {
   const translations = useTranslations();
@@ -24,8 +25,10 @@ export const ConfirmDialog = ({
         <ActionButtons
           actions={[
             {
+              ...submit,
               label: confirmLabel ?? translations.common.confirm,
               onClick: onConfirm,
+              type: submit === undefined ? 'button' : 'submit',
               variant: 'error',
             },
             {

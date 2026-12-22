@@ -149,7 +149,7 @@ CardHeader [const] ({ children, ...props }: CardHeaderProps) => JSX.Element
 CardTitle [const] ({ children, icon, ...props }: CardTitleProps) => JSX.Element
 
 ## ./components/ConfirmDialog
-ConfirmDialog [const] ({ cancelLabel, confirmLabel, description, isOpen, onCancel, onConfirm, title, }: ConfirmDialogProps) => JSX.Element
+ConfirmDialog [const] ({ cancelLabel, confirmLabel, description, isOpen, onCancel, onConfirm, submit, title, }: ConfirmDialogProps) => JSX.Element
 
 ## ./components/DescriptionList
 DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionListProps) => JSX.Element
