@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import { ActionButtons } from '#ui/components/ActionButtons';
 import { Modal } from '#ui/components/Modal';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
@@ -14,6 +16,7 @@ export const ConfirmDialog = ({
   title,
 }: ConfirmDialogProps) => {
   const translations = useTranslations();
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Modal
@@ -28,11 +31,13 @@ export const ConfirmDialog = ({
             {
               label: cancelLabel ?? translations.common.cancel,
               onClick: onCancel,
+              ref: cancelRef,
               variant: 'outline',
             },
           ]}
         />
       }
+      initialFocusRef={cancelRef}
       isOpen={isOpen}
       onClose={onCancel}
       title={title}

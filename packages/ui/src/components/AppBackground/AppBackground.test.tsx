@@ -61,6 +61,25 @@ afterEach(() => {
 });
 
 describe('AppBackground', () => {
+  it('renders without a ThemeProvider and leaves the inherited theme alone', () => {
+    render(
+      <AppBackground>
+        <p>Content</p>
+      </AppBackground>,
+    );
+
+    const base = [
+      ...(screen.getByText('Content').parentElement?.parentElement
+        ?.parentElement?.classList ?? []),
+    ];
+    const builtInClasses = new Set(
+      [darkTheme, lightTheme, systemTheme].flatMap((theme) => classesOf(theme)),
+    );
+
+    expect(base.length).toBeGreaterThan(0);
+    expect(base.filter((name) => builtInClasses.has(name))).toEqual([]);
+  });
+
   it.each([
     { defaultTheme: 'dark', theme: darkTheme },
     { defaultTheme: 'light', theme: lightTheme },

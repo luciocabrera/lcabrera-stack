@@ -122,7 +122,7 @@ useRouteBreadcrumbs [const] () => BreadcrumbItem[]
 
 ## ./components/Button
 Button [const] ({ tooltipContent, tooltipPlacement, ...rest }: ButtonProps) => JSX.Element
-ButtonProps [type] Omit< ComponentPropsWithoutRef<'button'>, 'color' | 'onClick' > & { readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly isBusy?: boolean; readonly isDisabled?: boolean; readonly isIconOnly?: boolean; readonly onClick?: (() => void) | MouseEventHandler<HTMLButtonElement>; readonly orientation?: DesignSystemOrientation; readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; readonly variant?: DesignSystemColor; }
+ButtonProps [type] Omit< ComponentProps<'button'>, 'color' | 'onClick' > & { readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly isBusy?: boolean; readonly isDisabled?: boolean; readonly isIconOnly?: boolean; readonly onClick?: (() => void) | MouseEventHandler<HTMLButtonElement>; readonly orientation?: DesignSystemOrientation; readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; readonly variant?: DesignSystemColor; }
 
 ## ./components/Card
 Card [const] ({ children, color, customStylex, elevation, interactive, padding, ...props }: CardProps) => JSX.Element
@@ -147,6 +147,9 @@ CardHeader [const] ({ children, ...props }: CardHeaderProps) => JSX.Element
 
 ## ./components/Card/CardTitle
 CardTitle [const] ({ children, icon, ...props }: CardTitleProps) => JSX.Element
+
+## ./components/ConfirmDialog
+ConfirmDialog [const] ({ cancelLabel, confirmLabel, description, isOpen, onCancel, onConfirm, title, }: ConfirmDialogProps) => JSX.Element
 
 ## ./components/DescriptionList
 DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionListProps) => JSX.Element
@@ -261,7 +264,7 @@ LineSeries [type] { readonly band?: readonly LineBandPoint[]; readonly id: strin
 MarkdownRenderer [const] ({ content }: MarkdownRendererProps) => JSX.Element
 
 ## ./components/Modal
-Modal [const] ({ bodyStylex, children, customStylex, footer, isOpen, onClose, title, }: ModalProps) => JSX.Element
+Modal [const] ({ "aria-label": ariaLabel, bodyStylex, children, customStylex, footer, initialFocusRef, isOpen, onClose, title, }: ModalProps) => JSX.Element
 
 ## ./components/Navbar/Navbar.types
 NavbarButtonConfig [type] Omit<ButtonProps, 'children' | 'width'> & { readonly icon?: ReactNode; readonly label: string; readonly type: 'button'; }

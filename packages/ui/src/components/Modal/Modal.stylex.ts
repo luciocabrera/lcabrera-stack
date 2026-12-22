@@ -36,6 +36,7 @@ export const modalStyles = stylex.create({
     borderRadius: borderRadius.lg,
     borderStyle: 'solid',
     borderWidth: '1px',
+    overscrollBehavior: 'contain',
     transition: `transform ${transitions.normal} ${easing.easeInOut}`,
     boxShadow: '0 12px 40px 20px #6a6a6a80',
     color: colors.textPrimary,
@@ -43,6 +44,8 @@ export const modalStyles = stylex.create({
     maxHeight: 'min(85vh, 600px)',
     width: 'min(90vw, 520px)',
     '::backdrop': {
+      overflow: 'hidden',
+      overscrollBehavior: 'contain',
       transition: `opacity ${transitions.normal} ${easing.easeInOut}`,
       backdropFilter: 'blur(2px)',
       backgroundColor: colors.overlay,

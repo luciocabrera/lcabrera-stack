@@ -350,7 +350,7 @@ Named pixel values for icon sizes consumed wherever the `size` prop on Icon comp
 
 ## Theme Application Flow
 
-`ThemeProvider` holds the reader's preference: the saved choice, else `defaultTheme`. `AppBackground` applies the built-in theme and the `color-scheme` of that preference, and the app's `themeOverrides` entry inside them ([ADR-152](../../../../docs/decisions/ADR-152-app-themes-layer-inside-the-built-in-theme.md)). It renders from `preference` and never from `isDarkMode`, which is unknown on the server under `system`.
+`ThemeProvider` holds the reader's preference: the saved choice, else `defaultTheme`. `AppBackground` applies the built-in theme and the `color-scheme` of that preference, and the app's `themeOverrides` entry inside them ([ADR-152](../../../../docs/decisions/ADR-152-app-themes-layer-inside-the-built-in-theme.md)). It renders from `preference` and never from `isDarkMode`, which is unknown on the server under `system`. Outside a `ThemeProvider` it applies no theme, so the tokens keep what an ancestor set.
 
 Components never reference a theme directly — they consume `colors.*` tokens, which resolve automatically via CSS custom properties.
 

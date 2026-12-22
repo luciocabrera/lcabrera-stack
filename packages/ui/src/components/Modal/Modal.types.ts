@@ -1,11 +1,15 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 export type ModalProps = {
+  /** Names the dialog when it has no `title`. */
+  readonly 'aria-label'?: string;
   readonly bodyStylex?: StyleXStyles;
   readonly children: ReactNode;
   readonly customStylex?: StyleXStyles;
   readonly footer?: ReactNode;
+  /** Receives focus when the dialog opens. Unset, the browser focuses the first focusable element, the close button when there is a `title`. */
+  readonly initialFocusRef?: RefObject<HTMLElement | null>;
   readonly isOpen: boolean;
   readonly onClose: () => void;
   readonly title?: string;

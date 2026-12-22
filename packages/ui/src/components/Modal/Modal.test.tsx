@@ -2,6 +2,7 @@
 
 import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -163,5 +164,51 @@ describe('Modal', () => {
     );
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('is named by its title', () => {
+    render(
+      <Modal isOpen onClose={() => void 0} title='Delete photo'>
+        <span>content</span>
+      </Modal>,
+    );
+
+    expect(
+      screen.getByRole('dialog', { hidden: true, name: 'Delete photo' }),
+    ).not.toBeNull();
+  });
+
+  it('is named by aria-label when it has no title', () => {
+    render(
+      <Modal aria-label='Preview' isOpen onClose={() => void 0}>
+        <span>content</span>
+      </Modal>,
+    );
+
+    expect(
+      screen.getByRole('dialog', { hidden: true, name: 'Preview' }),
+    ).not.toBeNull();
+  });
+
+  it('focuses initialFocusRef when it opens', () => {
+    const initialFocusRef = createRef<HTMLButtonElement>();
+
+    render(
+      <Modal
+        footer={
+          <button ref={initialFocusRef} type='button'>
+            Cancel
+          </button>
+        }
+        initialFocusRef={initialFocusRef}
+        isOpen
+        onClose={() => void 0}
+        title='Delete photo'
+      >
+        <span>content</span>
+      </Modal>,
+    );
+
+    expect(document.activeElement).toBe(initialFocusRef.current);
   });
 });

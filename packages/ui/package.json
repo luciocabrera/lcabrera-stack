@@ -55,6 +55,7 @@
     "./components/Card/CardFooter": "./src/components/Card/CardFooter/index.ts",
     "./components/Card/CardHeader": "./src/components/Card/CardHeader/index.ts",
     "./components/Card/CardTitle": "./src/components/Card/CardTitle/index.ts",
+    "./components/ConfirmDialog": "./src/components/ConfirmDialog/index.ts",
     "./components/DescriptionList": "./src/components/DescriptionList/index.ts",
     "./components/Form": "./src/components/Form/index.ts",
     "./components/Form/Form.types": "./src/components/Form/Form.types.ts",

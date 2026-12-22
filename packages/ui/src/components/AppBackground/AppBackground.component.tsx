@@ -1,11 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
+import { ThemeContext } from '#ui/contexts/ThemeContext';
 import {
   darkTheme,
   lightTheme,
   systemTheme,
 } from '#ui/design-system/tokens/colors.stylex';
-import { useTheme } from '#ui/hooks/useTheme.hook';
 import { toInheritingTheme } from '#ui/utils/theme';
 
 import type { AppBackgroundProps } from './AppBackground.types';
@@ -22,15 +23,19 @@ export const AppBackground = ({
   children,
   shouldFillViewport = true,
 }: AppBackgroundProps) => {
-  const { preference, themeOverrides } = useTheme();
-  const themeOverride = themeOverrides?.[preference];
+  const theme = use(ThemeContext);
+  const preference = theme?.preference;
+  const themeOverride =
+    preference === undefined ? undefined : theme?.themeOverrides?.[preference];
 
   return (
     <div
       {...stylex.props(
         styles.themeBase,
-        colorSchemes[preference],
-        BUILT_IN_THEMES[preference],
+        preference !== undefined && [
+          colorSchemes[preference],
+          BUILT_IN_THEMES[preference],
+        ],
       )}
     >
       <div
