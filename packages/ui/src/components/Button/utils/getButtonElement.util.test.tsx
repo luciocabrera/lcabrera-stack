@@ -1,9 +1,20 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { fillProbes } from '../Button.fixtures.stylex';
 import { getButtonElement } from './getButtonElement.util';
+
+const classesOf = (style: stylex.StyleXStyles) =>
+  (stylex.props(style).className ?? '').split(' ').filter(Boolean);
+
+const renderPrimary = (args: Parameters<typeof getButtonElement>[0]) => {
+  render(getButtonElement({ variant: 'primary', ...args }));
+
+  return [...screen.getByTestId('button').classList];
+};
 
 afterEach(cleanup);
 
@@ -90,5 +101,42 @@ describe('getButtonElement', () => {
 
     expect(firstClassName).toBeTruthy();
     expect(firstClassName).toBe(secondRender.getByTestId('button').className);
+  });
+
+  it.each([
+    { args: {}, name: 'resting' },
+    { args: { isDisabled: true }, name: 'disabled' },
+    { args: { isBusy: true }, name: 'busy' },
+  ])(
+    'keeps the brand fill under the overlay on a $name primary button',
+    ({ args }) => {
+      const classes = renderPrimary({ children: 'Save', ...args });
+
+      expect(classes).toEqual(
+        expect.arrayContaining([
+          ...classesOf(fillProbes.brandFill),
+          ...classesOf(fillProbes.isolated),
+        ]),
+      );
+      expect(
+        classes.filter((name) =>
+          classesOf(fillProbes.transparentFill).includes(name),
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  it('lets customStylex replace the primary fill', () => {
+    const classes = renderPrimary({
+      children: 'Save',
+      customStylex: fillProbes.transparentFill,
+    });
+
+    expect(classes).toEqual(
+      expect.arrayContaining(classesOf(fillProbes.transparentFill)),
+    );
+    expect(
+      classes.filter((name) => classesOf(fillProbes.brandFill).includes(name)),
+    ).toEqual([]);
   });
 });

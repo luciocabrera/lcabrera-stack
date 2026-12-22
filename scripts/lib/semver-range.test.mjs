@@ -8,7 +8,9 @@ import { describe, expect, it } from 'vite-plus/test';
 import { parseAllDocuments } from 'yaml';
 
 const require = createRequire(import.meta.url);
-const { satisfies } = require('./semver-range.cjs');
+const {
+  doesSatisfy,
+} = require('../../packages/devkit/assets/workspace/scripts/lib/semver-range.cjs');
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -128,7 +130,7 @@ describe('satisfies agrees with semver.satisfies', () => {
   it.each(validRanges)('on %j', (range) => {
     const disagreements = VERSIONS.filter(
       (version) =>
-        satisfies(version, range) !== semver.satisfies(version, range),
+        doesSatisfy(version, range) !== semver.satisfies(version, range),
     );
     expect(disagreements).toStrictEqual([]);
   });
@@ -140,7 +142,7 @@ describe('satisfies refuses what it cannot read', () => {
       .filter((range) => semver.validRange(range) === null)
       .filter((range) => {
         try {
-          satisfies('6.0.3', range);
+          doesSatisfy('6.0.3', range);
           return true;
         } catch {
           return false;
@@ -160,13 +162,15 @@ describe('satisfies refuses what it cannot read', () => {
     '1.x.3',
     'x.2.3',
   ])('throws on the range %j', (range) => {
-    expect(() => satisfies('6.0.3', range)).toThrow(/cannot read/);
+    expect(() => doesSatisfy('6.0.3', range)).toThrow(/cannot read/);
   });
 
   it.each(['6', '6.0', 'latest', '6.0.3.1'])(
     'throws on the version %j',
     (version) => {
-      expect(() => satisfies(version, '*')).toThrow(/cannot read the version/);
+      expect(() => doesSatisfy(version, '*')).toThrow(
+        /cannot read the version/,
+      );
     },
   );
 });

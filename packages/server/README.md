@@ -123,7 +123,7 @@ optional `tx` and translates driver rejections (see the two sections below).
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `get-pool.util`                  | `getPool` / `closePool` — a lazily-initialised `pg.Pool` singleton that survives an idle-connection failure |
 | `env.schema`                     | `readEnvConfig` — Zod-validated `DB_*` credentials plus optional pool tuning                                |
-| `db.types`                       | `ExecutorOptions` (the optional `tx`) and `TransactionClient`                                               |
+| `db.types`                       | `ExecutorOptions` (the optional `tx`), `TransactionClient`, `Actor` and `ActorKind`                         |
 | `select-rows.util`               | Builds a select descriptor and runs it; reads the relation map first when it joins and carries none         |
 | `get-foreign-key-relations.util` | The foreign keys a read with `joins` may follow, in one catalogue round trip                                |
 | `insert-row.util`                | Builds an insert and runs it; defaults to `RETURNING *`                                                     |
@@ -132,6 +132,10 @@ optional `tx` and translates driver rejections (see the two sections below).
 | `get-max-value.util`             | Returns the numeric `MAX(col)`, or 0 for an empty table                                                     |
 | `with-transaction.util`          | Runs a callback on one pooled connection in BEGIN/COMMIT/ROLLBACK, always releasing                         |
 | `run-in-transaction.util`        | The same, over a connection you opened yourself; opens and closes nothing                                   |
+| `with-tenant.util`               | `withTenant` — `withTransaction` with `app.tenant_id` set for that transaction only                         |
+| `with-actor.util`                | `withActor` — the same with `app.actor_id` and `app.actor_kind` set as well                                 |
+| `set-actor.util`                 | `setActor` — sets the tenant and the actor on a transaction you already hold                                |
+| `resolve-tenant.util`            | `resolveTenant` — the id of the one tenant `TENANT_KEY` names, for a process that serves a single tenant    |
 
 ### Typed errors — `@lcabrera/server/errors/*`
 
@@ -226,6 +230,20 @@ Logins the server can end, in a table of your own. Each function takes `schema`,
 | `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password                                |
 | `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                          |
 | `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                       |
+
+### Tenant isolation — `@lcabrera/server/tenancy/*`
+
+SQL text for your migrations, for tables that hold the rows of several tenants. Nothing
+here opens a connection. Requires Postgres 18 or later.
+
+| Import                                  | What it does                                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `tenancy.constants`                     | `TENANT_ID_COLUMN_SQL`, the column definition; `POSTGRES_VERSION_GUARD_SQL`; `CURRENT_TENANT_SQL`       |
+| `to-row-security-sql.util`              | `{ schema, table }` → `ENABLE` and `FORCE ROW LEVEL SECURITY` and the one policy for reads and writes   |
+| `to-app-role-sql.util`                  | The role the app connects as: no superuser, no `BYPASSRLS`, DML on the tables you name and nothing else |
+| `to-login-memberships-sql.util`         | `login_memberships(user_id)`: one person's active and invited memberships, across tenants               |
+| `to-login-temporary-passwords-sql.util` | `login_temporary_passwords(user_id)`: one person's temporary passwords that can still be used           |
+| `tenancy.types`                         | `TenantTable` and `LoginFunctionTarget`, for a wrapper of your own                                      |
 
 ## Usage
 
@@ -387,6 +405,72 @@ transaction, and commits on its own. And **a transaction alone does not close a
 read-then-write race**: under READ COMMITTED two sessions can still read the same
 `MAX`. Take a lock (`pg_advisory_xact_lock`) or retry on the typed `23505`; better
 still, give the column a sequence.
+
+### Run a transaction as an actor and a tenant
+
+Row-level security policies and change-log triggers read the tenant and the
+acting person from settings of the current transaction: `app.tenant_id`,
+`app.actor_id` and `app.actor_kind`. These helpers set them with
+`set_config(name, value, true)` and bound parameters, so each setting ends with
+its transaction, on commit and on rollback alike, and the pooled connection goes
+back to the pool with no tenant and no actor.
+
+```ts
+import { insertRow } from '@lcabrera/server/db/insert-row.util';
+import { selectRows } from '@lcabrera/server/db/select-rows.util';
+import { withActor } from '@lcabrera/server/db/with-actor.util';
+import { withTenant } from '@lcabrera/server/db/with-tenant.util';
+
+const rows = await withTenant({
+  run: (tx) => selectRows({ schema: 'sales', table: 'orders', tx }),
+  tenantId,
+});
+
+await withActor({
+  actor: { id: userId, kind: 'user' },
+  run: (tx) => insertRow({ schema: 'sales', table: 'orders', tx, values }),
+  tenantId,
+});
+```
+
+- **A tenant is required.** `withTenant` and `withActor` throw a `RangeError`
+  before they borrow a connection when `tenantId` is missing or not a uuid, so
+  nothing ever runs without a tenant.
+- **An actor** is `{ id, kind }`, where `kind` is `user`, `visitor`, `script` or
+  `system`. The id is sent as text; a `user` id must be a uuid, and an invalid
+  actor is refused the same way, before any query.
+- **`setActor({ tx, actor, tenantId })`** is for code that already holds a
+  transaction. It sets the tenant too. When the transaction already runs for a
+  different tenant it throws instead of switching, so one transaction never
+  writes for two tenants; the same tenant again is accepted. Call it inside a
+  transaction: outside one, Postgres discards a transaction-local setting at once.
+- **`withTenant` sets no actor.** Use it for reads, and `withActor` for writes a
+  change log should attribute.
+
+#### A process that serves one tenant
+
+`resolveTenant({ env, schema, table })` reads `TENANT_KEY` from `env` and
+returns the `id` of the row of `schema.table` whose `key` column equals it. The
+table is yours; the package reads its `id` and `key` columns and creates
+nothing, so it checks the key it is given: it throws when no row or more than
+one row has that key, naming both. Call it once, at startup, and keep the result:
+
+```ts
+import { resolveTenant } from '@lcabrera/server/db/resolve-tenant.util';
+
+const tenantId = await resolveTenant({
+  env: process.env,
+  schema: 'app',
+  table: 'tenants',
+});
+```
+
+A top-level `await` in your server entry makes a missing or empty `TENANT_KEY`,
+or a key no row has, stop the process before it serves a request, with a
+message that names the variable or the key. Pass the value to `withTenant` for
+a request that has no session. `readTenantKey` in `env.schema` reads the
+variable on its own; it is not part of `readEnvConfig`, so a pool never
+requires it.
 
 ### Map a table's filter state into a query
 
@@ -863,6 +947,141 @@ logged in:
 no read, but nothing can end it before it expires: not a logout, not a changed
 password, not an administrator. Use a session for a login. Use a ticket for something
 short, such as the connection in the next section.
+
+### Keep tenants apart in one database
+
+Each tenant table carries a `tenant_id`, and row-level security lets a transaction see
+and write only the rows of the tenant it set. The generators return SQL text.
+**Paste the text into a migration file. Do not call the generators while
+migrating.** Their output can change from one version of this package to the next,
+and a migration that has run must stay the same. Generate the text once, check it,
+and commit it with the migration.
+
+```ts
+import { POSTGRES_VERSION_GUARD_SQL } from '@lcabrera/server/tenancy/tenancy.constants';
+import { toAppRoleSql } from '@lcabrera/server/tenancy/to-app-role-sql.util';
+import { toLoginMembershipsSql } from '@lcabrera/server/tenancy/to-login-memberships-sql.util';
+import { toLoginTemporaryPasswordsSql } from '@lcabrera/server/tenancy/to-login-temporary-passwords-sql.util';
+import { toRowSecuritySql } from '@lcabrera/server/tenancy/to-row-security-sql.util';
+
+const tables = ['memberships', 'temporary_passwords', 'projects', 'tasks'];
+
+console.log(
+  [
+    POSTGRES_VERSION_GUARD_SQL,
+    ...tables.map((table) => toRowSecuritySql({ schema: 'app', table })),
+    toAppRoleSql({
+      owner: 'app_owner',
+      role: 'app_user',
+      schema: 'app',
+      tables,
+    }),
+    toLoginMembershipsSql({
+      memberships: 'memberships',
+      role: 'app_user',
+      schema: 'app',
+      tenants: 'tenants',
+    }),
+    toLoginTemporaryPasswordsSql({
+      role: 'app_user',
+      schema: 'app',
+      table: 'temporary_passwords',
+    }),
+  ].join('\n'),
+);
+```
+
+**The order in the migration**
+
+1. `POSTGRES_VERSION_GUARD_SQL` first. On a server older than 18 it raises, so no
+   statement after it runs.
+2. The tables, with `TENANT_ID_COLUMN_SQL` as the definition of their `tenant_id`.
+3. `toRowSecuritySql` for each tenant table.
+4. `toAppRoleSql`, then the two login functions, which grant to that role.
+
+**The tenant of a transaction** is the setting `app.tenant_id`. Set it inside the
+transaction with `SELECT set_config('app.tenant_id', $1, true)`, so that it ends with
+the transaction. On a pooled connection that had a tenant in an earlier transaction,
+`current_setting('app.tenant_id', true)` reads back as `''` and not as `NULL`. Cast
+straight to `uuid`, `''` throws. The column default and the policy turn it into
+`NULL` first, so with no tenant set:
+
+- a read finds no rows;
+- an insert is refused. The app role gets the policy error (`42501`), because Postgres
+  checks the policy before the constraints. A role that bypasses row-level security
+  gets the `NOT NULL` error on `tenant_id` (`23502`).
+
+**The keys are yours to write, in this shape.** Put `tenant_id` first in the primary
+key and in every unique constraint, and point a child row at its parent through both
+columns. With a foreign key on `parent_id` alone, a child row can point into another
+tenant.
+
+```sql
+CREATE TABLE app.projects (
+  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
+  id uuid NOT NULL DEFAULT uuidv7(),
+  code text NOT NULL,
+  PRIMARY KEY (tenant_id, id),
+  UNIQUE (tenant_id, code)
+);
+
+CREATE TABLE app.tasks (
+  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
+  id uuid NOT NULL DEFAULT uuidv7(),
+  project_id uuid NOT NULL,
+  PRIMARY KEY (tenant_id, id),
+  FOREIGN KEY (tenant_id, project_id) REFERENCES app.projects (tenant_id, id)
+);
+```
+
+**The policy.** `toRowSecuritySql` adds one policy, `tenant_isolation`, for every
+command. Its `USING` hides the rows of other tenants from reads, updates and deletes,
+and its `WITH CHECK` refuses an insert or an update that names another tenant's id.
+`FORCE ROW LEVEL SECURITY` holds the table owner to the policy too, so an app that
+connects as the owner by mistake is still kept to one tenant. A superuser and a role
+with `BYPASSRLS` are never held to it.
+
+**The app role.** `toAppRoleSql` creates the role if it does not exist and then sets
+`LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION`, so a role that
+already existed with any of those rights loses it. Run it as a superuser. It sets no password:
+set one outside the migration with `ALTER ROLE app_user PASSWORD '…'`. Before it grants
+anything, it:
+
+- revokes `EXECUTE` on every function in the schema from `PUBLIC`, and does the same
+  for the functions `owner` creates later, through `ALTER DEFAULT PRIVILEGES`. Postgres
+  lets `PUBLIC` run a new function unless told otherwise. That default is global, and
+  a per-schema default can only add to a global one, so the later revoke has no
+  `IN SCHEMA` and covers every function `owner` creates in the database. Grant
+  `EXECUTE` explicitly on a function in another schema that `PUBLIC` should run.
+- revokes `CREATE` on the schema from `PUBLIC` and from the role.
+
+Then it grants `USAGE` on the schema and `SELECT, INSERT, UPDATE, DELETE` on each table
+in `tables`, and nothing else: no `TRUNCATE`, `REFERENCES` or `TRIGGER`. A `serial`
+column, or any default that calls `nextval`, needs `USAGE` on its sequence, so name
+those in `sequences` (`<table>_<column>_seq` unless you named it yourself). A column
+`GENERATED AS IDENTITY` needs no grant on its sequence.
+
+**The login functions.** A login has to read before it knows the tenant, so it cannot
+go through the policy. The two functions are `SECURITY DEFINER` with
+`SET search_path = pg_catalog, <schema>, pg_temp`, only the app role may run them, and each
+answers the rows of the one person whose id it is given. `pg_temp` comes last because
+Postgres otherwise searches a caller's temporary tables first, so a caller could
+shadow a table the function reads:
+
+| Function                             | Answers                                                                      | Only the rows where                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `login_memberships(user_id)`         | `tenant_id`, and the tenant's `key` and `name`, and the membership `status`  | `status` is `active` or `invited`                                                                 |
+| `login_temporary_passwords(user_id)` | `id`, `tenant_id`, `secret_hash`, `purpose`, `expires_at`, `failed_attempts` | `used_at` is null, `expires_at` is after `statement_timestamp()` and `failed_attempts` is below 5 |
+
+- **Their column names are fixed.** The memberships table has `tenant_id`, `user_id`
+  and `status`. The tenants table has `id`, `key` and `name`. The temporary-password
+  table has `user_id`, `used_at` and the six columns in the table above. The column
+  types are yours, and each function takes and answers them as you declared them.
+- **The role that creates them must bypass row-level security**, a superuser or a role
+  with `BYPASSRLS`. A function runs as its owner, and under `FORCE ROW LEVEL SECURITY`
+  an owner that does not bypass it finds nothing.
+- `statement_timestamp()` is the time the statement started, so a password that
+  expires during a long transaction stops being answered.
 
 ### Authorize a connection with no database in the path
 

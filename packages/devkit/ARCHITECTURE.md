@@ -243,6 +243,20 @@ no placed file imports a retired one. The database tasks join the blueprint's
 task group rather than forming their own, so a tree that took the blueprint
 gains them on its first run at `full`.
 
+**The install hook is a seed this repository runs from the asset tree.** The
+root `.pnpmfile.cjs` requires `assets/workspace/scripts/lib/eslint-typescript.cjs`
+in place, the way `config.mjs` imports the shipped `hooks-path.mjs`, so the rules
+pnpm applies here and the rules a consumer receives are one file. The hook itself
+cannot be shared, because pnpm reads it at the root and it resolves its helper
+relative to itself, so the root copy differs from `assets/workspace/.pnpmfile.cjs`
+only in that `require` path. `scripts/pnpmfile-shipped.test.mjs` fails on any
+other difference. It is temporary: when typescript-eslint and the plugins that
+load the compiler API accept TypeScript 7
+([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)),
+deleting the three assets and the root hook is the whole removal, because a
+file no rung ships is retired by the next `sync`
+([ADR-139](../../docs/decisions/ADR-139-typescript-7-everywhere-with-typescript-6-for-eslint.md)).
+
 **A seed refers to its own directory relatively, so the layout is never
 interpolated.** There is no `{{paths.*}}` placeholder and none is needed: the
 register's README ships _into_ the register, so it links `tasks/_TEMPLATE.md`;

@@ -4,6 +4,7 @@ import {
   readEnvConfig,
   readGroupStatementTimeoutMs,
   readPivotMaxDistinct,
+  readTenantKey,
 } from './env.schema.ts';
 
 const credentials = {
@@ -135,4 +136,29 @@ describe('readPivotMaxDistinct', () => {
       }),
     );
   });
+});
+
+describe('readTenantKey', () => {
+  it('reads the key without requiring a single credential', () => {
+    expect(readTenantKey({ env: { TENANT_KEY: 'acme' } })).toBe('acme');
+  });
+
+  it('trims the key', () => {
+    expect(readTenantKey({ env: { TENANT_KEY: '  acme\n' } })).toBe('acme');
+  });
+
+  it.each([
+    { env: {}, name: 'unset' },
+    { env: { TENANT_KEY: '' }, name: 'empty' },
+    { env: { TENANT_KEY: ' '.repeat(3) }, name: 'blank' },
+  ])(
+    'fails with a message that names the variable when it is $name',
+    ({ env }) => {
+      expect(() => readTenantKey({ env })).toThrow(
+        new Error(
+          'TENANT_KEY must name the tenant this process serves, and it is unset or empty.',
+        ),
+      );
+    },
+  );
 });

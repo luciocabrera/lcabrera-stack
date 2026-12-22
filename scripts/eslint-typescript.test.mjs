@@ -10,11 +10,11 @@ const require = createRequire(import.meta.url);
 const {
   TYPESCRIPT_6,
   catalogTypeScript,
-  needsTypeScript6,
+  doesNeedTypeScript6,
+  doesRangeAdmit,
   pinTypeScript6,
-  rangeAdmits,
   workspaceGlobs,
-} = require('./lib/eslint-typescript.cjs');
+} = require('../packages/devkit/assets/workspace/scripts/lib/eslint-typescript.cjs');
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -75,7 +75,7 @@ const reachableFrom = (roots, snapshots) => {
   return snapshots.filter((snapshot) => seen.has(snapshot.key));
 };
 
-describe('rangeAdmits', () => {
+describe('doesRangeAdmit', () => {
   it.each([
     ['>=4.8.4 <6.1.0', false],
     ['^5.0.0 || ^6.0.0', false],
@@ -86,24 +86,24 @@ describe('rangeAdmits', () => {
     ['^5.1.0 || ^6.0.0 || ^7.0.0', true],
     ['~7.0.0', true],
   ])('reads %s against 7.0.2 as %s', (range, admits) => {
-    expect(rangeAdmits(range, '7.0.2')).toBe(admits);
+    expect(doesRangeAdmit(range, '7.0.2')).toBe(admits);
   });
 
   it('throws on a range it cannot read, so the install fails', () => {
-    expect(() => rangeAdmits('not a range', '7.0.2')).toThrow(/cannot read/);
+    expect(() => doesRangeAdmit('not a range', '7.0.2')).toThrow(/cannot read/);
   });
 });
 
-describe('needsTypeScript6', () => {
+describe('doesNeedTypeScript6', () => {
   it('pins a package that runs inside ESLint, whatever its typescript peer says', () => {
     expect(
-      needsTypeScript6(
+      doesNeedTypeScript6(
         { name: 'plugin', peerDependencies: { eslint: '*', typescript: '*' } },
         context,
       ),
     ).toBe(true);
     expect(
-      needsTypeScript6(
+      doesNeedTypeScript6(
         { name: 'plugin', peerDependencies: { eslint: '*' } },
         context,
       ),
@@ -112,7 +112,7 @@ describe('needsTypeScript6', () => {
 
   it('pins a package whose typescript peer excludes the catalog version', () => {
     expect(
-      needsTypeScript6(
+      doesNeedTypeScript6(
         { name: 'parser', peerDependencies: { typescript: '>=4.8.4 <6.1.0' } },
         context,
       ),
@@ -121,7 +121,7 @@ describe('needsTypeScript6', () => {
 
   it('leaves a package whose typescript peer admits the catalog version', () => {
     expect(
-      needsTypeScript6(
+      doesNeedTypeScript6(
         {
           name: 'bundler',
           peerDependencies: { typescript: '^6.0.0 || ^7.0.0' },
@@ -131,9 +131,32 @@ describe('needsTypeScript6', () => {
     ).toBe(false);
   });
 
+  it('leaves every package while the catalog is below TypeScript 7 or unread', () => {
+    const plugin = {
+      name: 'plugin',
+      peerDependencies: { eslint: '*', typescript: '>=6.1.0' },
+    };
+
+    expect(
+      doesNeedTypeScript6(plugin, { ...context, catalogVersion: '6.0.3' }),
+    ).toBe(false);
+    expect(
+      doesNeedTypeScript6(plugin, { ...context, catalogVersion: null }),
+    ).toBe(false);
+    expect(
+      doesNeedTypeScript6(
+        {
+          name: 'old-plugin',
+          peerDependencies: { eslint: '*', typescript: '>=4.3.5 <5.5.0' },
+        },
+        { ...context, catalogVersion: '5.9.2' },
+      ),
+    ).toBe(false);
+  });
+
   it('leaves a workspace project, which declares its own typescript', () => {
     expect(
-      needsTypeScript6(
+      doesNeedTypeScript6(
         { name: '@scope/workspace', peerDependencies: { eslint: '*' } },
         context,
       ),
@@ -174,6 +197,19 @@ describe('the workspace manifest the hook reads', () => {
     const yaml = read('pnpm-workspace.yaml');
     expect(catalogTypeScript(yaml)).toMatch(/^\d+\.\d+\.\d+$/);
     expect(workspaceGlobs(yaml)).toContain('packages/*');
+  });
+
+  const catalogWith = (value) =>
+    `catalogs:\n  build:\n    typescript: ${value}\n`;
+
+  it.each([
+    ["'^7.1.2'", '7.1.2'],
+    ['"^7.1.2"', '7.1.2'],
+    ['^7.1.2 # pinned', '7.1.2'],
+    ['latest', null],
+    ['7.x', null],
+  ])('reads the catalog value %s as %s', (value, floor) => {
+    expect(catalogTypeScript(catalogWith(value))).toBe(floor);
   });
 });
 
@@ -218,7 +254,7 @@ describe('the installed lockfile', () => {
         return (
           range !== undefined &&
           version !== undefined &&
-          !rangeAdmits(range, version)
+          !doesRangeAdmit(range, version)
         );
       })
       .map((snapshot) => snapshot.key);

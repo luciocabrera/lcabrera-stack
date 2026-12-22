@@ -1,7 +1,6 @@
 /**
  * The subset of `semver.satisfies` the `.pnpmfile.cjs` hook needs, with no
- * dependency, because pnpm loads the hook before anything is installed
- * (ADR-139). `semver-range.test.mjs`, beside it, checks it against `semver`.
+ * dependency, because pnpm loads the hook before anything is installed.
  *
  * Usage: required by `scripts/lib/eslint-typescript.cjs`. It runs no command;
  * it throws on a version or range it cannot read.
@@ -39,8 +38,9 @@ const parseVersion = (text) => {
   };
 };
 
-const isWildcard = (part) =>
-  part === undefined || part === 'x' || part === 'X' || part === '*';
+const WILDCARDS = new Set(['*', 'x', 'X']);
+
+const isWildcard = (part) => part === undefined || WILDCARDS.has(part);
 
 const parsePartial = (text) => {
   const match = PARTIAL.exec(text);
@@ -49,7 +49,7 @@ const parsePartial = (text) => {
   }
   const [, major, minor, patch, prerelease] = match;
   const parts = [major, minor, patch];
-  const firstWild = parts.findIndex(isWildcard);
+  const firstWild = parts.findIndex((part) => isWildcard(part));
   const known = firstWild === -1 ? 3 : firstWild;
   if (parts.slice(known).some((part) => !isWildcard(part))) {
     throw unreadable('range part', text);
@@ -62,13 +62,13 @@ const parsePartial = (text) => {
 };
 
 const compareIdentifiers = (left, right) => {
-  const leftNumeric = /^\d+$/.test(left);
-  const rightNumeric = /^\d+$/.test(right);
-  if (leftNumeric && rightNumeric) {
+  const isLeftNumeric = /^\d+$/.test(left);
+  const isRightNumeric = /^\d+$/.test(right);
+  if (isLeftNumeric && isRightNumeric) {
     return Number(left) - Number(right);
   }
-  if (leftNumeric !== rightNumeric) {
-    return leftNumeric ? -1 : 1;
+  if (isLeftNumeric !== isRightNumeric) {
+    return isLeftNumeric ? -1 : 1;
   }
   if (left === right) {
     return 0;
@@ -111,8 +111,8 @@ const bump = ({ tuple }, at) =>
   );
 
 const caretBumpIndex = ({ known, tuple }) => {
-  if (tuple[0] !== 0 || known === 1) return 0;
-  if (tuple[1] !== 0 || known === 2) return 1;
+  if (known === 1 || tuple[0] !== 0) return 0;
+  if (known === 2 || tuple[1] !== 0) return 1;
   return 2;
 };
 
@@ -121,50 +121,73 @@ const NOTHING = [{ operator: '<', version: version([0, 0, 0], ['0']) }];
 const expandWildcardMajor = (operator) =>
   operator === '<' || operator === '>' ? NOTHING : [];
 
+const EXPANSIONS = new Map([
+  [
+    '<',
+    ({ isFull, lower, partial }) => [
+      {
+        operator: '<',
+        version: isFull ? lower : version(partial.tuple, ['0']),
+      },
+    ],
+  ],
+  [
+    '<=',
+    ({ above, isFull, lower }) => [
+      isFull
+        ? { operator: '<=', version: lower }
+        : { operator: '<', version: above },
+    ],
+  ],
+  [
+    '>',
+    ({ above, isFull, lower }) => [
+      isFull
+        ? { operator: '>', version: lower }
+        : { operator: '>=', version: version(above.tuple) },
+    ],
+  ],
+  ['>=', ({ lower }) => [{ operator: '>=', version: lower }]],
+  [
+    '^',
+    ({ lower, partial }) => [
+      { operator: '>=', version: lower },
+      { operator: '<', version: bump(partial, caretBumpIndex(partial)) },
+    ],
+  ],
+  [
+    '~',
+    ({ lower, partial }) => [
+      { operator: '>=', version: lower },
+      {
+        operator: '<',
+        version: bump(partial, Math.min(partial.known - 1, 1)),
+      },
+    ],
+  ],
+]);
+
+const expandExact = ({ above, isFull, lower }) =>
+  isFull
+    ? [{ operator: '=', version: lower }]
+    : [
+        { operator: '>=', version: lower },
+        { operator: '<', version: above },
+      ];
+
 const expand = (operator, text) => {
   const partial = parsePartial(text);
   if (partial.known === 0) {
     return expandWildcardMajor(operator);
   }
-  const lower = version(partial.tuple, partial.prerelease);
-  const full = partial.known === 3;
-  const above = full ? undefined : bump(partial, partial.known - 1);
-  switch (operator) {
-    case '>':
-      return full
-        ? [{ operator, version: lower }]
-        : [{ operator: '>=', version: version(above.tuple) }];
-    case '>=':
-      return [{ operator, version: lower }];
-    case '<':
-      return [
-        { operator, version: full ? lower : version(partial.tuple, ['0']) },
-      ];
-    case '<=':
-      return full
-        ? [{ operator, version: lower }]
-        : [{ operator: '<', version: above }];
-    case '~':
-      return [
-        { operator: '>=', version: lower },
-        {
-          operator: '<',
-          version: bump(partial, Math.min(partial.known - 1, 1)),
-        },
-      ];
-    case '^':
-      return [
-        { operator: '>=', version: lower },
-        { operator: '<', version: bump(partial, caretBumpIndex(partial)) },
-      ];
-    default:
-      return full
-        ? [{ operator: '=', version: lower }]
-        : [
-            { operator: '>=', version: lower },
-            { operator: '<', version: above },
-          ];
-  }
+  const isFull = partial.known === 3;
+  const bounds = {
+    above: isFull ? undefined : bump(partial, partial.known - 1),
+    isFull,
+    lower: version(partial.tuple, partial.prerelease),
+    partial,
+  };
+  return (EXPANSIONS.get(operator) ?? expandExact)(bounds);
 };
 
 const splitOperator = (token) => {
@@ -194,25 +217,27 @@ const hyphenRange = (low, high) => {
   return [...lower, upper];
 };
 
-const tokensOf = (set) => {
-  const tokens = [];
-  for (const word of set.split(/\s+/).filter(Boolean)) {
-    const previous = tokens.at(-1);
-    if (previous !== undefined && /^(?:[<>]=?|=|\^|~>?)$/.test(previous)) {
-      tokens[tokens.length - 1] = `${previous}${word}`;
-    } else {
-      tokens.push(word);
-    }
-  }
-  return tokens;
-};
+const BARE_OPERATOR = /^(?:[<>]=?|=|\^|~>?)$/;
+
+const tokensOf = (set) =>
+  set
+    .split(/\s+/)
+    .filter(Boolean)
+    .reduce((tokens, word) => {
+      const previous = tokens.at(-1);
+      if (previous !== undefined && BARE_OPERATOR.test(previous)) {
+        tokens[tokens.length - 1] = `${previous}${word}`;
+      } else {
+        tokens.push(word);
+      }
+      return tokens;
+    }, []);
 
 const comparatorsOf = (set) => {
   const words = set.split(/\s+/).filter(Boolean);
-  if (words.length === 3 && words[1] === '-') {
-    return hyphenRange(words[0], words[2]);
-  }
-  return tokensOf(set).flatMap((token) => expand(...splitOperator(token)));
+  return words.length === 3 && words[1] === '-'
+    ? hyphenRange(words[0], words[2])
+    : tokensOf(set).flatMap((token) => expand(...splitOperator(token)));
 };
 
 const holds = ({ operator, version: bound }, candidate) => {
@@ -240,7 +265,7 @@ const setAdmits = (comparators, candidate) =>
  * @param {string} range a semver range as written in a manifest
  * @returns {boolean} what `semver.satisfies(versionText, range)` returns
  */
-const satisfies = (versionText, range) => {
+const doesSatisfy = (versionText, range) => {
   const candidate = parseVersion(versionText);
   return range
     .split('||')
@@ -248,4 +273,4 @@ const satisfies = (versionText, range) => {
     .some((comparators) => setAdmits(comparators, candidate));
 };
 
-module.exports = { satisfies };
+module.exports = { doesSatisfy };

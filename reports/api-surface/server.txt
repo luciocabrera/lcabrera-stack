@@ -12,6 +12,8 @@ isLoginSecretValid [const] ({ secret, secretHash }: IsLoginSecretValidArgs) => P
 isSecretHashValid [const] ({ secret, secretHash }: IsSecretHashValidArgs) => boolean
 
 ## ./db/db.types
+Actor [type] { /** Sent to Postgres as text; a `user` id must be a uuid. */ readonly id: string; readonly kind: ActorKind; }
+ActorKind [type] 'script' | 'system' | 'user' | 'visitor'
 ExecutorOptions [type] { readonly tx?: TransactionClient; }
 TransactionClient [type] ClientBase
 
@@ -24,6 +26,7 @@ envSchema [const] z.ZodObject<{ DB_CONNECTION_TIMEOUT_MS: z.ZodDefault<z.ZodCoer
 readEnvConfig [const] ({ env }: ReadEnvConfigArgs) => EnvConfig
 readGroupStatementTimeoutMs [const] ({ env }: ReadEnvConfigArgs) => number
 readPivotMaxDistinct [const] ({ env }: ReadEnvConfigArgs) => number
+readTenantKey [const] ({ env }: ReadEnvConfigArgs) => string
 
 ## ./db/get-column-grouping-capabilities.util
 getColumnGroupingCapabilities [const] ({ tx, ...descriptor }: ColumnCapabilitiesQueryDescriptor & ExecutorOptions) => Promise<Readonly<Record<string, ColumnGroupingCapability>>>
@@ -189,6 +192,9 @@ SelectQueryDescriptor [type] { /** Opt-in: every fields/filter/sort column must 
 UnaryOperator [type] 'isNotNull' | 'isNull'
 UpdateQueryDescriptor [type] { /** Same opt-in authorization as `SelectQueryDescriptor`. */ readonly allowedColumns?: readonly string[]; /** At least one is required; an unfiltered UPDATE is refused. */ readonly filters: readonly QueryFilter[]; /** `['*']` returns the whole row and must stand alone. */ readonly returning?: readonly string[]; readonly schema: string; readonly table: string; readonly values: Readonly<Record<string, unknown>>; }
 
+## ./db/resolve-tenant.util
+resolveTenant [const] ({ env, schema, table }: ResolveTenantArgs) => Promise<string>
+
 ## ./db/run-in-transaction.util
 runInTransaction [const] <TResult>({ client, run }: RunInTransactionArgs<TResult>) => Promise<TResult>
 
@@ -204,8 +210,17 @@ selectGroupedRows [const] <TRow extends QueryResultRow>({ tx, ...descriptor }: E
 ## ./db/select-rows.util
 selectRows [const] <TRow extends QueryResultRow>({ tx, ...descriptor }: ExecutorOptions & SelectQueryDescriptor) => Promise<readonly TRow[]>
 
+## ./db/set-actor.util
+setActor [const] ({ actor, tenantId, tx }: SetActorArgs) => Promise<void>
+
 ## ./db/update-rows.util
 updateRows [const] <TRow extends QueryResultRow>({ tx, ...descriptor }: ExecutorOptions & UpdateQueryDescriptor) => Promise<readonly TRow[]>
+
+## ./db/with-actor.util
+withActor [const] <TResult>({ actor, run, tenantId }: WithActorArgs<TResult>) => Promise<TResult>
+
+## ./db/with-tenant.util
+withTenant [const] <TResult>({ run, tenantId }: WithTenantArgs<TResult>) => Promise<TResult>
 
 ## ./db/with-transaction.util
 withTransaction [const] <TResult>({ run }: WithTransactionArgs<TResult>) => Promise<TResult>
@@ -379,6 +394,28 @@ ToKeysetCursorArgs [type] { readonly cursor?: readonly unknown[]; readonly sort:
 
 ## ./table-page/to-refused-table-page.util
 toRefusedTablePage [const] (message: string) => TablePage<never>
+
+## ./tenancy/tenancy.constants
+CURRENT_TENANT_SQL [const] "NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+LOGIN_ATTEMPT_LIMIT [const] 5
+POSTGRES_VERSION_GUARD_SQL [const] "DO $$\nBEGIN\n IF pg_catalog.current_setting('server_version_num')::integer < 180000 THEN\n RAISE EXCEPTION 'Postgres 18 or later is required, this server runs %',\n pg_catalog.current_setting('server_version');\n END IF;\nEND\n$$;"
+TENANT_ID_COLUMN_SQL [const] "tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+
+## ./tenancy/tenancy.types
+LoginFunctionTarget [type] { /** The role that may run the function; PUBLIC may not. */ readonly role: string; readonly schema: string; }
+TenantTable [type] { readonly schema: string; readonly table: string; }
+
+## ./tenancy/to-app-role-sql.util
+toAppRoleSql [const] ({ owner, role, schema, sequences, tables }: ToAppRoleSqlArgs) => string
+
+## ./tenancy/to-login-memberships-sql.util
+toLoginMembershipsSql [const] ({ memberships, role, schema, tenants }: ToLoginMembershipsSqlArgs) => string
+
+## ./tenancy/to-login-temporary-passwords-sql.util
+toLoginTemporaryPasswordsSql [const] ({ role, schema, table }: ToLoginTemporaryPasswordsSqlArgs) => string
+
+## ./tenancy/to-row-security-sql.util
+toRowSecuritySql [const] (tenantTable: TenantTable) => string
 
 ## ./tickets/is-access-ticket-valid.util
 isAccessTicketValid [const] ({ now, secret, subject, ticket }: VerifyAccessTicketArgs) => boolean

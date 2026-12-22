@@ -2,7 +2,7 @@
   "name": "@lcabrera/server",
   "version": "0.11.1",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, and a login rate limiter.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, and tenant isolation SQL for migrations.",
   "keywords": [
     "node",
     "postgres",
@@ -24,7 +24,8 @@
     "src",
     "CHANGELOG.md",
     "!src/**/*.test.*",
-    "!src/**/*.md"
+    "!src/**/*.md",
+    "!src/testing"
   ],
   "type": "module",
   "sideEffects": false,
@@ -63,12 +64,16 @@
     "./db/query-builder/build-select-query.util": "./src/db/query-builder/build-select-query.util.ts",
     "./db/query-builder/build-update-query.util": "./src/db/query-builder/build-update-query.util.ts",
     "./db/query-builder/query-builder.types": "./src/db/query-builder/query-builder.types.ts",
+    "./db/resolve-tenant.util": "./src/db/resolve-tenant.util.ts",
     "./db/run-in-transaction.util": "./src/db/run-in-transaction.util.ts",
     "./db/select-distinct-rows.util": "./src/db/select-distinct-rows.util.ts",
     "./db/select-filter-options.util": "./src/db/select-filter-options.util.ts",
     "./db/select-grouped-rows.util": "./src/db/select-grouped-rows.util.ts",
     "./db/select-rows.util": "./src/db/select-rows.util.ts",
+    "./db/set-actor.util": "./src/db/set-actor.util.ts",
     "./db/update-rows.util": "./src/db/update-rows.util.ts",
+    "./db/with-actor.util": "./src/db/with-actor.util.ts",
+    "./db/with-tenant.util": "./src/db/with-tenant.util.ts",
     "./db/with-transaction.util": "./src/db/with-transaction.util.ts",
     "./errors/errors.types": "./src/errors/errors.types.ts",
     "./errors/foreign-key-violation.error": "./src/errors/foreign-key-violation.error.ts",
@@ -109,6 +114,12 @@
     "./table-page/to-integer-row-id.util": "./src/table-page/to-integer-row-id.util.ts",
     "./table-page/to-keyset-cursor.util": "./src/table-page/to-keyset-cursor.util.ts",
     "./table-page/to-refused-table-page.util": "./src/table-page/to-refused-table-page.util.ts",
+    "./tenancy/tenancy.constants": "./src/tenancy/tenancy.constants.ts",
+    "./tenancy/tenancy.types": "./src/tenancy/tenancy.types.ts",
+    "./tenancy/to-app-role-sql.util": "./src/tenancy/to-app-role-sql.util.ts",
+    "./tenancy/to-login-memberships-sql.util": "./src/tenancy/to-login-memberships-sql.util.ts",
+    "./tenancy/to-login-temporary-passwords-sql.util": "./src/tenancy/to-login-temporary-passwords-sql.util.ts",
+    "./tenancy/to-row-security-sql.util": "./src/tenancy/to-row-security-sql.util.ts",
     "./tickets/is-access-ticket-valid.util": "./src/tickets/is-access-ticket-valid.util.ts",
     "./tickets/sign-access-ticket.util": "./src/tickets/sign-access-ticket.util.ts",
     "./tokens/generate-api-token.util": "./src/tokens/generate-api-token.util.ts",
@@ -252,6 +263,10 @@
         "types": "./dist/db/query-builder/query-builder.types.d.mts",
         "default": "./dist/db/query-builder/query-builder.types.mjs"
       },
+      "./db/resolve-tenant.util": {
+        "types": "./dist/db/resolve-tenant.util.d.mts",
+        "default": "./dist/db/resolve-tenant.util.mjs"
+      },
       "./db/run-in-transaction.util": {
         "types": "./dist/db/run-in-transaction.util.d.mts",
         "default": "./dist/db/run-in-transaction.util.mjs"
@@ -272,9 +287,21 @@
         "types": "./dist/db/select-rows.util.d.mts",
         "default": "./dist/db/select-rows.util.mjs"
       },
+      "./db/set-actor.util": {
+        "types": "./dist/db/set-actor.util.d.mts",
+        "default": "./dist/db/set-actor.util.mjs"
+      },
       "./db/update-rows.util": {
         "types": "./dist/db/update-rows.util.d.mts",
         "default": "./dist/db/update-rows.util.mjs"
+      },
+      "./db/with-actor.util": {
+        "types": "./dist/db/with-actor.util.d.mts",
+        "default": "./dist/db/with-actor.util.mjs"
+      },
+      "./db/with-tenant.util": {
+        "types": "./dist/db/with-tenant.util.d.mts",
+        "default": "./dist/db/with-tenant.util.mjs"
       },
       "./db/with-transaction.util": {
         "types": "./dist/db/with-transaction.util.d.mts",
@@ -435,6 +462,30 @@
       "./table-page/to-refused-table-page.util": {
         "types": "./dist/table-page/to-refused-table-page.util.d.mts",
         "default": "./dist/table-page/to-refused-table-page.util.mjs"
+      },
+      "./tenancy/tenancy.constants": {
+        "types": "./dist/tenancy/tenancy.constants.d.mts",
+        "default": "./dist/tenancy/tenancy.constants.mjs"
+      },
+      "./tenancy/tenancy.types": {
+        "types": "./dist/tenancy/tenancy.types.d.mts",
+        "default": "./dist/tenancy/tenancy.types.mjs"
+      },
+      "./tenancy/to-app-role-sql.util": {
+        "types": "./dist/tenancy/to-app-role-sql.util.d.mts",
+        "default": "./dist/tenancy/to-app-role-sql.util.mjs"
+      },
+      "./tenancy/to-login-memberships-sql.util": {
+        "types": "./dist/tenancy/to-login-memberships-sql.util.d.mts",
+        "default": "./dist/tenancy/to-login-memberships-sql.util.mjs"
+      },
+      "./tenancy/to-login-temporary-passwords-sql.util": {
+        "types": "./dist/tenancy/to-login-temporary-passwords-sql.util.d.mts",
+        "default": "./dist/tenancy/to-login-temporary-passwords-sql.util.mjs"
+      },
+      "./tenancy/to-row-security-sql.util": {
+        "types": "./dist/tenancy/to-row-security-sql.util.d.mts",
+        "default": "./dist/tenancy/to-row-security-sql.util.mjs"
       },
       "./tickets/is-access-ticket-valid.util": {
         "types": "./dist/tickets/is-access-ticket-valid.util.d.mts",

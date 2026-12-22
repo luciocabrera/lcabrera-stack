@@ -375,7 +375,7 @@ overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vitest@*: 5.1.2
 
-pnpmfileChecksum: sha256-p0WjQlirACGOUiB45WJ0vvNX44jUWeINj3uttSujvrw=
+pnpmfileChecksum: sha256-6XV4XsYK9slw8ipCeDOaPaeefEJav5YEwv5NJVTRo6A=
 
 importers:
 
