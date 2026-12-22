@@ -2,7 +2,7 @@
 id: ui-table-single-sort
 title: feat(ui): let a table sort by one column at a time
 owner: agent:claude
-status: active
+status: review
 branch: feat/1836-ui-table-single-sort
 area:
   - packages/ui/src/components/Table/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1838
 issue: #1836
 ---
 
@@ -25,6 +25,6 @@ sort on every path that writes one; `'multiple'` stays the default.
 
 ## Status / next
 
-- Current step: implementing
+- Current step: in review on #1838
 - Blockers: none
-- Next:
+- Next: verifier and review, then merge
