@@ -2,7 +2,7 @@
 id: vite-config-build-env
 title: Let the build task take the env variables it reads
 owner: agent:claude
-status: active
+status: review
 branch: feat/1813-vite-config-build-env
 area:
   - packages/vite-configs/src/vite.run.shared.config.ts
@@ -12,7 +12,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1814
 issue: #1813
 ---
 
