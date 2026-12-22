@@ -2,7 +2,7 @@
 id: devkit-ts6-install-hook
 title: Ship the TypeScript 6 install hook for ESLint
 owner: agent:claude
-status: active
+status: review
 branch: feat/1811-devkit-ts6-install-hook
 area:
   - .pnpmfile.cjs
@@ -12,15 +12,13 @@ area:
   - packages/devkit/**
   - docs/decisions/ADR-139-*
   - .changeset/*devkit*
+  - scripts/pnpmfile-shipped.test.mjs
   - .fallowrc.json
   - pnpm-lock.yaml
-  - pnpm-workspace.yaml
-  - COMMANDS.md
-  - .github/workflows/check-safe.yml
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1812
 issue: #1811
 ---
 
@@ -30,6 +28,6 @@ Ship the TypeScript 6 install hook for ESLint
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: gate green, PR #1812 in draft for review
 - Blockers: none
-- Next:
+- Next: review
