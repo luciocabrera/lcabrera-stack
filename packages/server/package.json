@@ -24,7 +24,8 @@
     "src",
     "CHANGELOG.md",
     "!src/**/*.test.*",
-    "!src/**/*.md"
+    "!src/**/*.md",
+    "!src/testing"
   ],
   "type": "module",
   "sideEffects": false,
@@ -63,12 +64,16 @@
     "./db/query-builder/build-select-query.util": "./src/db/query-builder/build-select-query.util.ts",
     "./db/query-builder/build-update-query.util": "./src/db/query-builder/build-update-query.util.ts",
     "./db/query-builder/query-builder.types": "./src/db/query-builder/query-builder.types.ts",
+    "./db/resolve-tenant.util": "./src/db/resolve-tenant.util.ts",
     "./db/run-in-transaction.util": "./src/db/run-in-transaction.util.ts",
     "./db/select-distinct-rows.util": "./src/db/select-distinct-rows.util.ts",
     "./db/select-filter-options.util": "./src/db/select-filter-options.util.ts",
     "./db/select-grouped-rows.util": "./src/db/select-grouped-rows.util.ts",
     "./db/select-rows.util": "./src/db/select-rows.util.ts",
+    "./db/set-actor.util": "./src/db/set-actor.util.ts",
     "./db/update-rows.util": "./src/db/update-rows.util.ts",
+    "./db/with-actor.util": "./src/db/with-actor.util.ts",
+    "./db/with-tenant.util": "./src/db/with-tenant.util.ts",
     "./db/with-transaction.util": "./src/db/with-transaction.util.ts",
     "./errors/errors.types": "./src/errors/errors.types.ts",
     "./errors/foreign-key-violation.error": "./src/errors/foreign-key-violation.error.ts",
@@ -258,6 +263,10 @@
         "types": "./dist/db/query-builder/query-builder.types.d.mts",
         "default": "./dist/db/query-builder/query-builder.types.mjs"
       },
+      "./db/resolve-tenant.util": {
+        "types": "./dist/db/resolve-tenant.util.d.mts",
+        "default": "./dist/db/resolve-tenant.util.mjs"
+      },
       "./db/run-in-transaction.util": {
         "types": "./dist/db/run-in-transaction.util.d.mts",
         "default": "./dist/db/run-in-transaction.util.mjs"
@@ -278,9 +287,21 @@
         "types": "./dist/db/select-rows.util.d.mts",
         "default": "./dist/db/select-rows.util.mjs"
       },
+      "./db/set-actor.util": {
+        "types": "./dist/db/set-actor.util.d.mts",
+        "default": "./dist/db/set-actor.util.mjs"
+      },
       "./db/update-rows.util": {
         "types": "./dist/db/update-rows.util.d.mts",
         "default": "./dist/db/update-rows.util.mjs"
+      },
+      "./db/with-actor.util": {
+        "types": "./dist/db/with-actor.util.d.mts",
+        "default": "./dist/db/with-actor.util.mjs"
+      },
+      "./db/with-tenant.util": {
+        "types": "./dist/db/with-tenant.util.d.mts",
+        "default": "./dist/db/with-tenant.util.mjs"
       },
       "./db/with-transaction.util": {
         "types": "./dist/db/with-transaction.util.d.mts",

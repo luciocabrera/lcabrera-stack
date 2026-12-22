@@ -40,3 +40,20 @@ export const readGroupStatementTimeoutMs = ({ env }: ReadEnvConfigArgs) =>
 export const readPivotMaxDistinct = ({ env }: ReadEnvConfigArgs) =>
   envSchema.pick({ DB_PIVOT_MAX_DISTINCT: true }).parse(env)
     .DB_PIVOT_MAX_DISTINCT;
+
+const tenantEnvSchema = z.object({
+  TENANT_KEY: z.string().trim().min(1),
+});
+
+export const readTenantKey = ({ env }: ReadEnvConfigArgs) => {
+  const result = tenantEnvSchema.safeParse(env);
+
+  if (!result.success) {
+    throw new Error(
+      'TENANT_KEY must name the tenant this process serves, and it is unset or empty.',
+      { cause: result.error },
+    );
+  }
+
+  return result.data.TENANT_KEY;
+};
