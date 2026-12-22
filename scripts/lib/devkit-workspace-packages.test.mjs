@@ -63,6 +63,31 @@ describe('packageClosure', () => {
     ).toEqual({ missing: [], names: ['@lcabrera/api'] });
   });
 
+  it('does not follow an optional peer, which a consumer installs only by declaring it', () => {
+    expect(
+      packageClosure({
+        manifestOf: (name) =>
+          ({
+            '@lcabrera/eslint-plugin': {},
+            '@lcabrera/vite-config': {
+              peerDependencies: {
+                '@lcabrera/eslint-plugin': '>=0.4.4 <1.0.0',
+                '@lcabrera/utils': '>=0.1.0 <1.0.0',
+              },
+              peerDependenciesMeta: {
+                '@lcabrera/eslint-plugin': { optional: true },
+              },
+            },
+            '@lcabrera/utils': {},
+          })[name],
+        roots: ['@lcabrera/vite-config'],
+      }),
+    ).toEqual({
+      missing: [],
+      names: ['@lcabrera/utils', '@lcabrera/vite-config'],
+    });
+  });
+
   it('reports a package this checkout does not hold', () => {
     const { missing } = packageClosure({
       manifestOf: (name) => manifests[name],

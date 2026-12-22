@@ -45,6 +45,15 @@ export const installedManifest = (manifest) =>
     Object.entries(manifest).filter(([field]) => field !== 'devDependencies'),
   );
 
+const withoutOptionalPeers = (manifest) => ({
+  ...manifest,
+  peerDependencies: Object.fromEntries(
+    Object.entries(manifest.peerDependencies ?? {}).filter(
+      ([name]) => manifest.peerDependenciesMeta?.[name]?.optional !== true,
+    ),
+  ),
+});
+
 /**
  * @param {{ manifestOf: (name: string) => Record<string, unknown> | undefined,
  *           roots: readonly string[] }} args
@@ -63,7 +72,9 @@ export const packageClosure = ({ manifestOf, roots }) => {
       continue;
     }
     seen.add(name);
-    pending.push(...scopedNames(installedManifest(manifest)));
+    pending.push(
+      ...scopedNames(withoutOptionalPeers(installedManifest(manifest))),
+    );
   }
   const byName = (left, right) => left.localeCompare(right);
   return {
