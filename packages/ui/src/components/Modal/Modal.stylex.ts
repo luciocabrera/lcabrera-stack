@@ -22,6 +22,7 @@ export const modalStyles = stylex.create({
     padding: spacing.lg,
     flex: '1 1 auto',
     gap: spacing.md,
+    overscrollBehavior: 'contain',
     display: 'flex',
     flexDirection: 'column',
     minHeight: 0,

@@ -122,7 +122,7 @@ useRouteBreadcrumbs [const] () => BreadcrumbItem[]
 
 ## ./components/Button
 Button [const] ({ tooltipContent, tooltipPlacement, ...rest }: ButtonProps) => JSX.Element
-ButtonProps [type] Omit< ComponentProps<'button'>, 'color' | 'onClick' > & { readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly isBusy?: boolean; readonly isDisabled?: boolean; readonly isIconOnly?: boolean; readonly onClick?: (() => void) | MouseEventHandler<HTMLButtonElement>; readonly orientation?: DesignSystemOrientation; readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; readonly variant?: DesignSystemColor; }
+ButtonProps [type] Omit< ComponentPropsWithRef<'button'>, 'color' | 'onClick' > & { readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly isBusy?: boolean; readonly isDisabled?: boolean; readonly isIconOnly?: boolean; readonly onClick?: (() => void) | MouseEventHandler<HTMLButtonElement>; readonly orientation?: DesignSystemOrientation; readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; readonly variant?: DesignSystemColor; }
 
 ## ./components/Card
 Card [const] ({ children, color, customStylex, elevation, interactive, padding, ...props }: CardProps) => JSX.Element
