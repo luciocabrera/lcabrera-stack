@@ -27,6 +27,31 @@ const BELOW_TYPESCRIPT_7 = '<7.0.0';
  */
 const doesRangeAdmit = (range, version) => doesSatisfy(version, range);
 
+const refusal = (subject, detail) => `.pnpmfile.cjs: ${subject}\n${detail}`;
+
+const packageId = (manifest) => `${manifest.name}@${manifest.version ?? '?'}`;
+
+/**
+ * @param {{ name: string, version?: string, peerDependencies: { typescript: string } }} manifest
+ * @param {string} version an exact version
+ * @returns {boolean} whether the manifest's typescript peer admits `version`; throws, naming the package, on a range it cannot read
+ */
+const doesPeerAdmit = (manifest, version) => {
+  const declared = manifest.peerDependencies.typescript;
+  try {
+    return doesRangeAdmit(declared, version);
+  } catch (error) {
+    throw new Error(
+      refusal(
+        `${packageId(manifest)} has a typescript peer this hook cannot read`,
+        `Its range "${declared}" could not be read: ${error.message}. ` +
+          'The install stops rather than guess whether that range admits TypeScript 6.',
+      ),
+      { cause: error },
+    );
+  }
+};
+
 const blockLines = (text, header, indent) => {
   const lines = text.split('\n');
   const start = lines.indexOf(header);
@@ -102,8 +127,7 @@ const doesNeedTypeScript6 = (manifest, { catalogVersion, workspaceNames }) => {
     return true;
   }
   return (
-    peers.typescript !== undefined &&
-    !doesRangeAdmit(peers.typescript, catalogVersion)
+    peers.typescript !== undefined && !doesPeerAdmit(manifest, catalogVersion)
   );
 };
 
@@ -119,11 +143,13 @@ const withoutTypeScript = (record = {}) =>
  */
 const pinTypeScript6 = (manifest) => {
   const declared = manifest.peerDependencies?.typescript;
-  if (declared !== undefined && !doesRangeAdmit(declared, TYPESCRIPT_6)) {
+  if (declared !== undefined && !doesPeerAdmit(manifest, TYPESCRIPT_6)) {
     throw new Error(
-      `.pnpmfile.cjs: ${manifest.name}@${manifest.version ?? '?'} declares the typescript peer ` +
-        `"${declared}", which excludes the TypeScript ${TYPESCRIPT_6} this hook installs in its place. ` +
-        'Give it a TypeScript its range admits before installing.',
+      refusal(
+        `${packageId(manifest)} has a typescript peer that excludes TypeScript ${TYPESCRIPT_6}`,
+        `Its range "${declared}" excludes the TypeScript ${TYPESCRIPT_6} this hook installs in its place. ` +
+          'Give it a TypeScript its range admits before installing.',
+      ),
     );
   }
   return {
@@ -204,8 +230,11 @@ const workspaceDirectories = (rootDirectory, globs) => {
   const unsupported = globs.find((glob) => UNSUPPORTED_GLOB.test(glob));
   if (unsupported !== undefined) {
     throw new Error(
-      `.pnpmfile.cjs: the workspace glob "${unsupported}" uses a pattern this hook does not read. ` +
-        'List each directory with literal names, `*` and `**` segments, or `!` exclusions.',
+      refusal(
+        `unsupported workspace glob "${unsupported}"`,
+        'This hook reads literal names, `*` and `**` segments, and `!` exclusions. ' +
+          'List each directory with those instead.',
+      ),
     );
   }
   const expand = (glob) =>

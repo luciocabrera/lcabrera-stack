@@ -7,6 +7,8 @@ branch: fix/1844-devkit-created-tree-feedback
 area:
   - packages/devkit/**
   - .changeset/**
+  - scripts/eslint-typescript.test.mjs
+  - scripts/workspace-directories.test.mjs
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)

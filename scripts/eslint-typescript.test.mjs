@@ -154,6 +154,22 @@ describe('doesNeedTypeScript6', () => {
     ).toBe(false);
   });
 
+  it('refuses a typescript peer it cannot read, naming the package on the first line', () => {
+    const refusal = () =>
+      doesNeedTypeScript6(
+        {
+          name: 'odd-plugin',
+          peerDependencies: { typescript: 'not a range' },
+          version: '2.0.0',
+        },
+        context,
+      );
+
+    expect(refusal).toThrow(
+      /^\.pnpmfile\.cjs: odd-plugin@2\.0\.0 has a typescript peer this hook cannot read\nIts range "not a range" could not be read: semver-range: cannot read/u,
+    );
+  });
+
   it('leaves a workspace project, which declares its own typescript', () => {
     expect(
       doesNeedTypeScript6(
@@ -188,7 +204,9 @@ describe('pinTypeScript6', () => {
         peerDependencies: { eslint: '*', typescript: '>=3 <5' },
         version: '1.2.3',
       }),
-    ).toThrow(/old-plugin@1\.2\.3 .*">=3 <5"/);
+    ).toThrow(
+      /^\.pnpmfile\.cjs: old-plugin@1\.2\.3 has a typescript peer that excludes TypeScript 6\.0\.3\nIts range ">=3 <5"/u,
+    );
   });
 });
 
