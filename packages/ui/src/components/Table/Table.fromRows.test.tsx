@@ -12,6 +12,7 @@ import {
   within,
 } from '@testing-library/react';
 import { useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import {
   afterEach,
@@ -27,7 +28,7 @@ import { AppProviders } from '#ui/components/AppProviders';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 
-import type { TableColumn, TableProps } from './Table.types';
+import type { SortingState, TableColumn, TableProps } from './Table.types';
 import type { TableLayoutProps } from './TableLayout/TableLayout.types';
 
 import { FiltersDataProvider } from './contexts/FiltersData';
@@ -843,5 +844,168 @@ describe('Table sort mode with a seeded sort', () => {
     await acceptTableSettings();
 
     expect(sortedHeaders()).toStrictEqual([]);
+  });
+});
+
+const NEWEST_FIRST: SortingState<Order> = [
+  { columnKey: 'placedOn', direction: 'desc' },
+];
+
+const TOTAL_THEN_REFERENCE: SortingState<Order> = [
+  { columnKey: 'orderTotal', direction: 'desc' },
+  { columnKey: 'reference', direction: 'asc' },
+];
+
+const pressedOf = (command: 'Ascending' | 'Descending') =>
+  screen.getByText(command).closest('button')?.getAttribute('aria-pressed');
+
+const InitialSortSwitcher = () => {
+  const [initialSorting, setInitialSorting] =
+    useState<SortingState<Order>>(NEWEST_FIRST);
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setInitialSorting(TOTAL_THEN_REFERENCE);
+        }}
+        type='button'
+      >
+        Switch
+      </button>
+      <Table
+        columns={ORDER_COLUMNS}
+        initialSorting={initialSorting}
+        response={ORDERS}
+      />
+    </>
+  );
+};
+
+describe('Table with an initial sort', () => {
+  it('marks the header, the column menu and the row order on the first render', () => {
+    render(
+      <Table
+        columns={ORDER_COLUMNS}
+        initialSorting={NEWEST_FIRST}
+        response={ORDERS}
+      />,
+    );
+
+    expect(ariaSortOf('Placed On')).toBe('descending');
+    expect(sortedHeaders()).toStrictEqual(['descending']);
+    expect(columnValues('reference')).toStrictEqual(['Beta', 'Gamma', 'Alpha']);
+
+    openColumnActions('Placed On');
+
+    expect(pressedOf('Descending')).toBe('true');
+    expect(pressedOf('Ascending')).toBe('false');
+  });
+
+  it('carries the initial sort in the server markup', () => {
+    const markup = renderToStaticMarkup(
+      <Table
+        columns={ORDER_COLUMNS}
+        initialSorting={NEWEST_FIRST}
+        response={ORDERS}
+      />,
+    );
+
+    expect(markup).toContain('aria-sort="descending"');
+  });
+
+  it('applies every key in the default multiple mode', () => {
+    render(
+      <Table
+        columns={ORDER_COLUMNS}
+        initialSorting={TOTAL_THEN_REFERENCE}
+        response={ORDERS}
+      />,
+    );
+
+    expect(ariaSortOf('Order Total')).toBe('descending');
+    expect(ariaSortOf('Reference')).toBe('ascending');
+  });
+
+  it('keeps only the first key in single mode', () => {
+    render(
+      <Table
+        columns={ORDER_COLUMNS}
+        initialSorting={TOTAL_THEN_REFERENCE}
+        response={ORDERS}
+        sortMode='single'
+      />,
+    );
+
+    expect(ariaSortOf('Order Total')).toBe('descending');
+    expect(ariaSortOf('Reference')).toBe('none');
+    expect(sortedHeaders()).toStrictEqual(['descending']);
+    expect(columnValues('reference')).toStrictEqual(['Beta', 'Gamma', 'Alpha']);
+  });
+
+  it('returns the rows to their given order when the sort is cleared', async () => {
+    render(
+      <Table
+        columns={ORDER_COLUMNS}
+        initialSorting={NEWEST_FIRST}
+        response={ORDERS}
+      />,
+    );
+
+    expect(columnValues('reference')).toStrictEqual(['Beta', 'Gamma', 'Alpha']);
+
+    await sortColumn({ command: 'Clear Sorting', label: 'Placed On' });
+
+    expect(sortedHeaders()).toStrictEqual([]);
+    expect(columnValues('reference')).toStrictEqual(['Beta', 'Alpha', 'Gamma']);
+  });
+
+  it('keeps the reader’s sort when the initial sort changes after mount', async () => {
+    render(<InitialSortSwitcher />);
+
+    await sortColumn({ command: 'Ascending', label: 'Reference' });
+    fireEvent.click(screen.getByRole('button', { name: 'Switch' }));
+    await settle();
+
+    expect(ariaSortOf('Placed On')).toBe('descending');
+    expect(ariaSortOf('Reference')).toBe('ascending');
+    expect(ariaSortOf('Order Total')).toBe('none');
+  });
+
+  it('keeps the sort of a stack above it, which persists its own', () => {
+    render(
+      <NotificationProvider>
+        <TablePersistenceContext
+          value={{
+            columnSizing: vi.fn(),
+            tableState: vi.fn(),
+            uiFlags: vi.fn(),
+          }}
+        >
+          <TableConfigProvider<Order>
+            columnsState={{
+              ...createEmptyColumnsState({ columns: ORDER_COLUMNS }),
+              sorting: [{ columnKey: 'reference', direction: 'asc' }],
+            }}
+            metaState={{ persistenceKey: 'orders' }}
+          >
+            <TableFocusProvider>
+              <FiltersDataProvider<Order> columns={[...ORDER_COLUMNS]}>
+                <TableOwnStackContext value>
+                  <Table<Order, readonly Order[]>
+                    columns={ORDER_COLUMNS}
+                    initialSorting={TOTAL_THEN_REFERENCE}
+                    response={ORDERS}
+                  />
+                </TableOwnStackContext>
+              </FiltersDataProvider>
+            </TableFocusProvider>
+          </TableConfigProvider>
+        </TablePersistenceContext>
+      </NotificationProvider>,
+    );
+
+    expect(ariaSortOf('Reference')).toBe('ascending');
+    expect(ariaSortOf('Order Total')).toBe('none');
   });
 });

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { TableColumn } from '../Table.types';
+import type { TableColumn, TableProps } from '../Table.types';
 
 export type TableOwnStackChromeProvidersProps<
   TData extends Record<string, unknown>,
@@ -9,8 +9,10 @@ export type TableOwnStackChromeProvidersProps<
   readonly columns: readonly TableColumn<TData>[];
 };
 
-export type TableOwnStackProps<TData extends Record<string, unknown>> =
+export type TableOwnStackProps<TData extends Record<string, unknown>> = Pick<
+  TableProps<TData, readonly TData[]>,
+  'initialSorting' | 'sortMode' | 'title'
+> &
   TableOwnStackChromeProvidersProps<TData> & {
     readonly hasChrome: boolean;
-    readonly title?: string;
   };

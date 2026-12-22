@@ -16,7 +16,16 @@ import { resolveTablePresentation } from './utils/resolveTablePresentation.util'
 export const Table = <TData extends Record<string, unknown>, TResponse>(
   props: TableProps<TData, TResponse>,
 ) => {
-  const { columns, dataSelector, features, layout, response, title } = props;
+  const {
+    columns,
+    dataSelector,
+    features,
+    initialSorting,
+    layout,
+    response,
+    sortMode,
+    title,
+  } = props;
   const isNeedsOwnStack = needsOwnTableStack({
     hasConfig: use(TableConfigContext) !== undefined,
     isInOwnStack: use(TableOwnStackContext),
@@ -30,6 +39,8 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
         hasChrome={hasTableChrome(
           resolveTablePresentation({ features, layout }).features,
         )}
+        initialSorting={initialSorting}
+        sortMode={sortMode}
         title={title}
       >
         <Table<TData, TResponse> {...props} />

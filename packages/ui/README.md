@@ -324,6 +324,29 @@ listed, and **Sort by Column Order** sorts by the first sortable column.
 several keys, from `columnsState` or the URL, keeps only its first key in single
 mode.
 
+### Starting with a sort selected
+
+Rows often arrive already ordered, newest first for example. Pass that order as
+`initialSorting` so the table says so: the header carries `aria-sort`, the column
+menu marks the matching direction, and the rows are sorted by it from the first
+render, server render included.
+
+```tsx
+<Table
+  columns={columns}
+  initialSorting={[{ columnKey: 'placedOn', direction: 'desc' }]}
+  response={orders}
+/>
+```
+
+Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
+the first key applies. The prop is read once, when the table mounts its own
+providers. Changing it later does not reset a sort the reader picked, and
+clearing the sort returns the rows to the order they were given in, not to the
+initial sort. Under `TableLayout` the prop is not read: the layout's
+`columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
+`TableRouteView` gets it the same way.
+
 ### Stripes and lines
 
 A table gives every second row another background and draws a line between its

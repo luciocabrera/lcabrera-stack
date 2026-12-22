@@ -545,6 +545,8 @@ export type TableProps<
     readonly hasColumnLines?: boolean;
     /** The header row's level when the meta state holds none; outranks the global default, then defaults to the density. */
     readonly headerDensity?: TableDensity;
+    /** Seeds the sort of the providers the Table mounts for itself, once, on mount: a later change never resets the reader's sort, a stack above keeps its own, and clearing returns the given order. */
+    readonly initialSorting?: Readonly<SortingState<TData>>;
     /** Defaults to on in the virtual layout and off in the static one. */
     readonly isFlexWrapperEnabled?: boolean;
     readonly isLoading?: boolean;

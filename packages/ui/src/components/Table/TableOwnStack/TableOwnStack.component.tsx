@@ -13,6 +13,8 @@ export const TableOwnStack = <TData extends Record<string, unknown>>({
   children,
   columns,
   hasChrome,
+  initialSorting,
+  sortMode,
   title,
 }: TableOwnStackProps<TData>) => {
   const translations = useTranslations();
@@ -22,10 +24,12 @@ export const TableOwnStack = <TData extends Record<string, unknown>>({
     <TablePersistenceContext value={undefined}>
       <TableConfigProvider<TData>
         columnsState={{ columns: [...columns] }}
+        initialSorting={initialSorting}
         metaState={toOwnStackMetaState({
           singular: translations.table.row,
           title,
         })}
+        sortMode={sortMode}
       >
         <TableFocusProvider>
           {hasChrome ? (

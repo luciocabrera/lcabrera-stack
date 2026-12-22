@@ -2,6 +2,7 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import type {
@@ -29,6 +30,7 @@ import { useTableConfigContextValue } from './useTableConfigContextValue.hook';
 type HarnessProps = {
   readonly columnsState?: TableConfigProviderProps<TestRow>['columnsState'];
   readonly groupingState?: TableConfigProviderProps<TestRow>['groupingState'];
+  readonly initialSorting?: TableConfigProviderProps<TestRow>['initialSorting'];
   readonly metaState?: TableConfigProviderProps<TestRow>['metaState'];
   readonly revalidation: number;
 };
@@ -155,12 +157,14 @@ const Probe = () => {
 const Harness = ({
   columnsState = DEFAULT_COLUMNS_STATE,
   groupingState,
+  initialSorting,
   metaState = META_STATE,
   revalidation,
 }: HarnessProps) => (
   <TableConfigProvider<TestRow>
     columnsState={columnsState}
     groupingState={groupingState}
+    initialSorting={initialSorting}
     metaState={metaState}
   >
     <ConfigMountCounter />
@@ -257,6 +261,33 @@ describe('TableConfigProvider', () => {
 
     expect(readProbe('columns')).toBe('id,name');
     expect(readProbe('grouping')).toBe('priority');
+  });
+
+  it('seeds the sort from the initial sorting when the columns state carries none', () => {
+    render(
+      <Harness
+        initialSorting={[{ columnKey: 'id', direction: 'desc' }]}
+        revalidation={1}
+      />,
+    );
+
+    expect(readProbe('sorting')).toBe('id:desc');
+    expect(readProbe('id-sort-dir')).toBe('desc');
+  });
+
+  it('keeps the columns state’s sort over the initial sorting from the first render', () => {
+    const markup = renderToStaticMarkup(
+      <Harness
+        columnsState={{
+          columns: [ID_COLUMN, NAME_COLUMN],
+          sorting: [{ columnKey: 'name', direction: 'asc' }],
+        }}
+        initialSorting={[{ columnKey: 'id', direction: 'desc' }]}
+        revalidation={1}
+      />,
+    );
+
+    expect(markup).toContain('<output data-testid="sorting">name:asc</output>');
   });
 
   it('applies a later sorting snapshot without wiping a painted column axis', () => {

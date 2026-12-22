@@ -31,18 +31,22 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
   columnAxisEmitted,
   columnsState,
   groupingState,
+  initialSorting,
   metaState,
   sortMode,
 }: TableConfigProviderProps<TData>) => {
+  const seededSorting =
+    columnsState?.sorting ??
+    (initialSorting === undefined ? undefined : [...initialSorting]);
   const normalizedMetaState = getInitialMetaState({ ...metaState });
   const normalizedGroupingState = getInitialGroupingState({
     ...groupingState,
   });
   const normalizedColumnsState = getInitialColumnsState<TData>({
     ...columnsState,
-    ...(columnsState?.sorting !== undefined && {
+    ...(seededSorting !== undefined && {
       sorting: limitSortingToSortMode({
-        sorting: columnsState.sorting,
+        sorting: seededSorting,
         sortMode,
       }),
     }),

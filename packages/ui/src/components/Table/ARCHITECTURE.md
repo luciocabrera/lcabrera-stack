@@ -51,6 +51,14 @@ would clear whatever the user had sorted, filtered, pinned or sized whenever the
 parent re-rendered
 ([ADR-142](../../../../../docs/decisions/ADR-142-a-table-given-rows-keeps-its-state-in-memory-and-the-route-level-layout-supplies-persistence.md)).
 
+`initialSorting` therefore does not travel in `columnsState`. The own stack
+hands it to the provider's `initialSorting`, which seeds the columns store's
+first state only when `columnsState` carries no sorting, limited by the
+`sortMode` the stack also passes. No resync reads it, so a later value never
+resets the reader's sort, and a cleared sort is an empty one, which leaves the
+rows in their given order. A `Table` that reads a stack above it never reads the
+prop; that stack's sort governs.
+
 ## Static layout
 
 `layout` and `features` are resolved once, by `resolveTablePresentation`, and
@@ -140,7 +148,7 @@ store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 alone, and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write. `TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
-`columnsState.sorting` in single mode (`limitSortingToSortMode`), so the
+`columnsState.sorting`, or of an `initialSorting`, in single mode (`limitSortingToSortMode`), so the
 drawers, their resets and every write start from at most one key.
 
 `isStriped` and `hasColumnLines` are on by default in both layouts, so they are
