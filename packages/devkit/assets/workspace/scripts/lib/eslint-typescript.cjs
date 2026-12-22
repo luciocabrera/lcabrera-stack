@@ -45,7 +45,7 @@ const doesPeerAdmit = (manifest, version) => {
       refusal(
         `${packageId(manifest)} has a typescript peer this hook cannot read`,
         `Its range "${declared}" could not be read: ${error.message}. ` +
-          'The install stops rather than guess whether that range admits TypeScript 6.',
+          `The install stops rather than guess whether that range admits TypeScript ${version}.`,
       ),
       { cause: error },
     );

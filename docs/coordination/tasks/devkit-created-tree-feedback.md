@@ -8,6 +8,7 @@ area:
   - packages/devkit/**
   - .changeset/**
   - scripts/eslint-typescript.test.mjs
+  - scripts/eslint-typescript-refusals.test.mjs
   - scripts/workspace-directories.test.mjs
   - .fallowrc.json
 started: 2026-12-22
