@@ -7,6 +7,7 @@ import type {
   TableMetaState,
 } from '#ui/components/Table/Table.types';
 
+import { limitSortingToSortMode } from '#ui/components/Table/utils/limitSortingToSortMode.util';
 import { useStore } from '#ui/hooks';
 import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 import { syncStoreFromProps } from '#ui/hooks/utils/syncStoreFromProps.util';
@@ -31,6 +32,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
   columnsState,
   groupingState,
   metaState,
+  sortMode,
 }: TableConfigProviderProps<TData>) => {
   const normalizedMetaState = getInitialMetaState({ ...metaState });
   const normalizedGroupingState = getInitialGroupingState({
@@ -38,6 +40,12 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
   });
   const normalizedColumnsState = getInitialColumnsState<TData>({
     ...columnsState,
+    ...(columnsState?.sorting !== undefined && {
+      sorting: limitSortingToSortMode({
+        sorting: columnsState.sorting,
+        sortMode,
+      }),
+    }),
     aggregates: normalizedGroupingState.aggregates,
     crud: metaState?.crud,
     groupingKeys: normalizedGroupingState.keys,
@@ -67,6 +75,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
       columnsStore,
       groupingStore,
       metaStore,
+      sortMode,
     });
   });
 
@@ -93,8 +102,16 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
       columnsStore,
       groupingStore,
       metaStore,
+      sortMode,
     });
-  }, [columnAxisEmitted, columnsState, columnsStore, groupingStore, metaStore]);
+  }, [
+    columnAxisEmitted,
+    columnsState,
+    columnsStore,
+    groupingStore,
+    metaStore,
+    sortMode,
+  ]);
 
   useEffect(() => {
     if (metaState?.defaultGroupFold === undefined) return;

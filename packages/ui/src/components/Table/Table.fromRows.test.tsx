@@ -175,7 +175,7 @@ const sortFromColumnDrawer = async ({ command, label }: SortColumnArgs) => {
 const ariaSortOf = (label: string) =>
   screen
     .getAllByRole('columnheader')
-    .find((header) => header.textContent.includes(label))
+    .find((header) => header.textContent?.includes(label) === true)
     ?.getAttribute('aria-sort');
 
 const sortedHeaders = () =>
@@ -767,5 +767,81 @@ describe('Table sort mode', () => {
     expect(ariaSortOf('Order Total')).toBe('none');
     expect(sortedHeaders()).toStrictEqual(['ascending']);
     expect(columnValues('reference')).toStrictEqual(['Alpha', 'Beta', 'Gamma']);
+  });
+});
+
+const acceptTableSettings = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+  await settle();
+};
+
+describe('Table sort mode with a seeded sort', () => {
+  const SEEDED_SORTING = [
+    { columnKey: 'orderTotal', direction: 'asc' },
+    { columnKey: 'reference', direction: 'desc' },
+  ] as const;
+
+  const renderSeededLayout = () =>
+    renderRoute(
+      <TableLayout<Order, readonly Order[]>
+        columnsState={{
+          ...createEmptyColumnsState({ columns: ORDER_COLUMNS }),
+          sorting: [...SEEDED_SORTING],
+        }}
+        dataPromise={Promise.resolve(ORDERS)}
+        metaState={{
+          isTableSettingsOpen: true,
+          isTableSettingsPinned: true,
+          persistenceKey: 'orders',
+          tableSettingsSelectedTab: 'sorting',
+        }}
+        sortMode='single'
+      />,
+    );
+
+  it('keeps only the primary seeded key, so one header carries aria-sort', async () => {
+    await renderSeededLayout();
+    await screen.findByText('Beta');
+
+    expect(ariaSortOf('Order Total')).toBe('ascending');
+    expect(ariaSortOf('Reference')).toBe('none');
+    expect(sortedHeaders()).toStrictEqual(['ascending']);
+  });
+
+  it('keeps the seeded key with its new direction when the drawer toggles it', async () => {
+    await renderSeededLayout();
+    await screen.findByText('Beta');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sort Order Total ascending' }),
+    );
+    await acceptTableSettings();
+
+    expect(ariaSortOf('Order Total')).toBe('descending');
+    expect(sortedHeaders()).toStrictEqual(['descending']);
+  });
+
+  it('lists one sort key in the drawer, so there is nothing to reorder', async () => {
+    await renderSeededLayout();
+    await screen.findByText('Beta');
+
+    expect(
+      screen.queryByRole('button', { name: /^Sort Reference / }),
+    ).toBeNull();
+    expect(
+      screen.getAllByRole('button', { name: /^Remove .* sort$/ }),
+    ).toHaveLength(1);
+  });
+
+  it('leaves no sorted header when the drawer removes the seeded key', async () => {
+    await renderSeededLayout();
+    await screen.findByText('Beta');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remove Order Total sort' }),
+    );
+    await acceptTableSettings();
+
+    expect(sortedHeaders()).toStrictEqual([]);
   });
 });

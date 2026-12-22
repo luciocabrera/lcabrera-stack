@@ -320,8 +320,9 @@ the column picked last replaces the sort instead, so only one header carries
 The column menu, the column settings drawer and the table settings drawer all
 follow it. In the table settings drawer, adding a sort column replaces the one
 listed, and **Sort by Column Order** sorts by the first sortable column.
-`TableLayout` does not take the prop, so a route-level table sorts by several
-columns.
+`TableLayout` and `TableRouteView` take the same prop. A sort that arrives with
+several keys, from `columnsState` or the URL, keeps only its first key in single
+mode.
 
 ### Stripes and lines
 

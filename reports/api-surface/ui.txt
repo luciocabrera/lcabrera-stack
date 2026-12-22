@@ -71,7 +71,7 @@ Table [const] <TData extends Record<string, unknown>, TResponse>(props: TablePro
 TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ closePath, fallbackTitle, fetchPage, }: TableGroupDetailsViewProps<TData, TResponse>) => JSX.Element
 TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<string, unknown>>(props: TableLayoutProps<TData, TResponse>) => JSX.Element
 TablePageResponse [type] { readonly data: readonly TData[]; /** A refusal arrives as a successful response carrying data, not a rejected promise. */ readonly error?: TableResponseError; readonly hasMore?: boolean; readonly total?: number; }
-TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ actions, dataErrorSelector, dataSelector, dataTotalSelector, fetchPage, }: TableRouteViewProps<TData, TResponse>) => JSX.Element
+TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ actions, dataErrorSelector, dataSelector, dataTotalSelector, fetchPage, sortMode, }: TableRouteViewProps<TData, TResponse>) => JSX.Element
 Tabs [const] ({ defaultSelectedTab, isBusy, label, onSelectTab, selectedTab, shouldFillHeight, tabs, ...props }: TabsProps) => JSX.Element
 Tag [const] ({ label, labelId, onRemove }: TagProps) => JSX.Element
 TagProps [type] { readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }

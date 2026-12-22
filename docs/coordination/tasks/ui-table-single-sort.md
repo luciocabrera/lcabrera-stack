@@ -11,6 +11,7 @@ area:
   - packages/ui/api-surface/**
   - packages/ui/README.md
   - reports/api-surface/ui.txt
+  - packages/ui/src/components/TableRouteView/**
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
@@ -25,6 +26,6 @@ sort on every path that writes one; `'multiple'` stays the default.
 
 ## Status / next
 
-- Current step: in review on #1838
+- Current step: round 2 review fixes on #1838
 - Blockers: none
 - Next: verifier and review, then merge
