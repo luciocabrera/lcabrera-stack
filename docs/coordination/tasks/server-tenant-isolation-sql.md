@@ -2,7 +2,7 @@
 id: server-tenant-isolation-sql
 title: Generate tenant isolation SQL for an app's migrations in @lcabrera/server
 owner: agent:claude
-status: active
+status: review
 branch: feat/1821-server-tenant-isolation-sql
 area:
   - packages/server/src/tenancy/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1833
 issue: #1821
 ---
 
