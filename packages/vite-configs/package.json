@@ -92,13 +92,11 @@
     "lint:eslint:check": "eslint . --config eslint.config.mjs --max-warnings 0",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
-  "dependencies": {
-    "@lcabrera/eslint-plugin": "workspace:*"
-  },
   "devDependencies": {
     "@babel/core": "catalog:build",
     "@babel/preset-typescript": "catalog:build",
     "@eslint/js": "catalog:lint",
+    "@lcabrera/eslint-plugin": "workspace:*",
     "@react-router/dev": "catalog:react",
     "@stylexjs/eslint-plugin": "catalog:react",
     "@stylexjs/unplugin": "catalog:react",
@@ -123,6 +121,7 @@
   "peerDependencies": {
     "@babel/preset-typescript": "^7.29.7 || ^8.0.1",
     "@eslint/js": "catalog:lint",
+    "@lcabrera/eslint-plugin": ">=0.4.4 <1.0.0",
     "@react-router/dev": "catalog:react",
     "@stylexjs/eslint-plugin": "catalog:react",
     "@stylexjs/unplugin": "catalog:react",
@@ -145,13 +144,55 @@
     "@babel/preset-typescript": {
       "optional": true
     },
+    "@eslint/js": {
+      "optional": true
+    },
+    "@lcabrera/eslint-plugin": {
+      "optional": true
+    },
     "@react-router/dev": {
+      "optional": true
+    },
+    "@stylexjs/eslint-plugin": {
       "optional": true
     },
     "@stylexjs/unplugin": {
       "optional": true
     },
     "babel-plugin-react-compiler": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    },
+    "eslint-config-prettier": {
+      "optional": true
+    },
+    "eslint-plugin-perfectionist": {
+      "optional": true
+    },
+    "eslint-plugin-react-dom": {
+      "optional": true
+    },
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    },
+    "eslint-plugin-react-refresh": {
+      "optional": true
+    },
+    "eslint-plugin-react-x": {
+      "optional": true
+    },
+    "eslint-plugin-security": {
+      "optional": true
+    },
+    "eslint-plugin-unicorn": {
+      "optional": true
+    },
+    "globals": {
+      "optional": true
+    },
+    "typescript-eslint": {
       "optional": true
     },
     "vite-plugin-babel": {
