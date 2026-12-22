@@ -47,17 +47,6 @@ const NOBODY = '0198c0de-0000-7000-8000-000000000009';
 const TENANT_TABLES = ['memberships', 'temporary_passwords', 'notes'];
 const VERSION_SOURCE = "pg_catalog.current_setting('server_version_num')";
 
-const runOnServer = async (text: string) => {
-  const client = new Client({ connectionString: DATABASE_URL });
-  await client.connect();
-
-  try {
-    await client.query(text);
-  } finally {
-    await client.end();
-  }
-};
-
 const migration = () => `${POSTGRES_VERSION_GUARD_SQL}
 CREATE SCHEMA ${SCHEMA} AUTHORIZATION ${OWNER};
 SET ROLE ${OWNER};
@@ -195,26 +184,37 @@ it.runIf(IS_CI)('has a database for the tenancy tests under CI', () => {
 });
 
 describe.runIf(DATABASE_URL)('tenant isolation in Postgres', () => {
+  const server = new Client({ connectionString: DATABASE_URL });
+
   beforeAll(async () => {
     const url = new URL(String(DATABASE_URL));
+    const scratchEnv = {
+      DB_HOST: url.hostname,
+      DB_NAME: SCRATCH,
+      DB_PASSWORD: decodeURIComponent(url.password) || 'unused',
+      DB_POOL_MAX: '1',
+      DB_PORT: url.port || '5432',
+      DB_USER: decodeURIComponent(url.username),
+    };
 
-    await runOnServer(`CREATE DATABASE ${SCRATCH}`);
-    await runOnServer(`CREATE ROLE ${OWNER} NOLOGIN NOSUPERUSER BYPASSRLS`);
-    vi.stubEnv('DB_HOST', url.hostname);
-    vi.stubEnv('DB_NAME', SCRATCH);
-    vi.stubEnv('DB_PASSWORD', decodeURIComponent(url.password) || 'unused');
-    vi.stubEnv('DB_POOL_MAX', '1');
-    vi.stubEnv('DB_PORT', url.port || '5432');
-    vi.stubEnv('DB_USER', decodeURIComponent(url.username));
+    await server.connect();
+    await server.query(`CREATE DATABASE ${SCRATCH}`);
+    await server.query(`CREATE ROLE ${OWNER} NOLOGIN NOSUPERUSER BYPASSRLS`);
+
+    for (const [name, value] of Object.entries(scratchEnv)) {
+      vi.stubEnv(name, value);
+    }
+
     await getPool().query(migration());
   });
 
   afterAll(async () => {
     await closePool();
     vi.unstubAllEnvs();
-    await runOnServer(`DROP DATABASE IF EXISTS ${SCRATCH} WITH (FORCE)`);
-    await runOnServer(`DROP ROLE IF EXISTS ${APP}`);
-    await runOnServer(`DROP ROLE IF EXISTS ${OWNER}`);
+    await server.query(`DROP DATABASE IF EXISTS ${SCRATCH} WITH (FORCE)`);
+    await server.query(`DROP ROLE IF EXISTS ${APP}`);
+    await server.query(`DROP ROLE IF EXISTS ${OWNER}`);
+    await server.end();
   });
 
   beforeEach(async () => {
