@@ -3,7 +3,13 @@
 import type { ReactNode } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -182,6 +188,115 @@ describe('SavedNotice', () => {
     });
 
     expect(document.activeElement).toBe(saveButton);
+  });
+
+  it('stays while focus is inside it and keeps the focus there', () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+
+    renderNotice(
+      <SavedNotice
+        dismissAfterMs={100}
+        href='/result'
+        onDismiss={onDismiss}
+        shouldAutoDismiss
+      />,
+    );
+    const link = screen.getByRole('link');
+
+    act(() => {
+      link.focus();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByRole('status').contains(link)).toBe(true);
+    expect(document.activeElement).toBe(link);
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  it('counts the full duration again once focus leaves it', () => {
+    vi.useFakeTimers();
+
+    renderNotice(
+      <SavedNotice dismissAfterMs={100} href='/result' shouldAutoDismiss />,
+    );
+    const link = screen.getByRole('link');
+
+    act(() => {
+      vi.advanceTimersByTime(90);
+      link.focus();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+      link.blur();
+    });
+    act(() => {
+      vi.advanceTimersByTime(99);
+    });
+
+    expect(screen.getByRole('status').textContent).toContain('Saved.');
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('stays paused while focus moves between two controls inside it', () => {
+    vi.useFakeTimers();
+
+    renderNotice(
+      <SavedNotice
+        actions={<button type='button'>Undo</button>}
+        dismissAfterMs={100}
+        href='/result'
+        shouldAutoDismiss
+      />,
+    );
+    const link = screen.getByRole('link');
+    const undo = screen.getByRole('button', { name: 'Undo' });
+
+    fireEvent.focus(link);
+    fireEvent.blur(link, { relatedTarget: undo });
+    fireEvent.focus(undo);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByRole('status').contains(undo)).toBe(true);
+  });
+
+  it('stays while the pointer is over it and counts the full duration again once it leaves', () => {
+    vi.useFakeTimers();
+
+    renderNotice(<SavedNotice dismissAfterMs={100} shouldAutoDismiss />);
+    const region = screen.getByRole('status');
+
+    act(() => {
+      vi.advanceTimersByTime(90);
+    });
+    fireEvent.pointerEnter(region);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByRole('status')).toBe(region);
+
+    fireEvent.pointerLeave(region);
+    act(() => {
+      vi.advanceTimersByTime(99);
+    });
+
+    expect(screen.getByRole('status')).toBe(region);
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('does not dismiss after it is unmounted', () => {

@@ -1,3 +1,5 @@
+import type { FocusEvent } from 'react';
+
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import { InfoBox } from '#ui/components/InfoBox';
@@ -23,6 +25,9 @@ export const SavedNotice = ({
 }: SavedNoticeProps) => {
   const { savedNotice } = useTranslations();
   const [isDismissed, setIsDismissed] = useState(false);
+  const [hasFocusWithin, setHasFocusWithin] = useState(false);
+  const [isPointerOver, setIsPointerOver] = useState(false);
+  const isPaused = hasFocusWithin || isPointerOver;
 
   const dismiss = useEffectEvent(() => {
     setIsDismissed(true);
@@ -30,18 +35,28 @@ export const SavedNotice = ({
   });
 
   useEffect(() => {
-    if (!shouldAutoDismiss) return;
+    if (!shouldAutoDismiss || isPaused) return;
 
     const timeoutId = setTimeout(dismiss, dismissAfterMs);
 
     return () => clearTimeout(timeoutId);
-  }, [dismissAfterMs, shouldAutoDismiss]);
+  }, [dismissAfterMs, isPaused, shouldAutoDismiss]);
 
   if (isDismissed) return;
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+
+    setHasFocusWithin(false);
+  };
 
   return (
     <InfoBox
       customStylex={[styles.notice, customStylex]}
+      onBlur={handleBlur}
+      onFocus={() => setHasFocusWithin(true)}
+      onPointerEnter={() => setIsPointerOver(true)}
+      onPointerLeave={() => setIsPointerOver(false)}
       role='status'
       tone={tone}
     >

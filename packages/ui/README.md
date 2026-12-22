@@ -1378,7 +1378,10 @@ const SaveResult = ({ onDismiss, resultUrl }: SaveResultProps) => (
 
 It stays until you remove it. `shouldAutoDismiss` removes it after
 `dismissAfterMs` (5000 by default) and then calls `onDismiss`, so your state can
-follow. Give it a new `key` for each save to start the timer again.
+follow. While focus or the pointer is inside the notice, the timer stops, so
+nobody loses the link or an action they are reaching for. It counts the full
+duration again once they leave. Give it a new `key` for each save to start the
+timer again.
 
 ### Virtualization on its own
 
