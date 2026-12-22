@@ -27,7 +27,11 @@ import type { LayoutProps } from '#ui/types/ui.types';
 
 import { AppDocument } from '#ui/components/AppDocument';
 import { getRootLoaderData } from '#ui/routing/shared/getRootLoaderData.util';
-import { createHandleRequest, cspNonceContext } from '#ui/server';
+import {
+  createHandleRequest,
+  createSecurityHeadersMiddleware,
+  cspNonceContext,
+} from '#ui/server';
 
 type RequestArgs = {
   readonly header?: string;
@@ -300,6 +304,22 @@ describe('a nonce from the request context', () => {
     );
     expect(readScriptNonces(html)).toEqual(['from-app']);
     expect(html).not.toContain('from-visitor');
+  });
+
+  it('is made by the security-headers middleware for the policy too', async () => {
+    const response = await createApp(createSecurityHeadersMiddleware())(
+      requestFor({ header: 'from-visitor', path: '/page' }),
+    );
+    const html = await response.text();
+    const [nonce] = readScriptNonces(html);
+
+    expect(nonce).toMatch(/^[\w+/]{22}==$/u);
+    expect(response.headers.get('Content-Security-Policy')).toContain(
+      `script-src 'self' 'nonce-${nonce ?? ''}';`,
+    );
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(readScriptNonces(html)).toEqual([nonce]);
+    expect(html).toContain(DEFERRED_TEXT);
   });
 
   it('can go in the policy of a redirect', async () => {

@@ -1072,11 +1072,18 @@ inventory and is not backfilled here.
 
 ### `src/utils/security/`
 
-| Function              | Location                                     | Description                                                                                                  |
-| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `getRequestCspNonce`  | `utils/security/cspNonce.util.ts`            | The request's CSP nonce: the one on `cspNonceContext`, else the `x-csp-nonce` header; empty counts as none   |
-| `getDocumentCspNonce` | `utils/security/getDocumentCspNonce.util.ts` | Reads the nonce the current document was served with, so a later root-loader nonce never replaces it         |
-| `cspNonceContext`     | `utils/security/security.constants.ts`       | Router context an app sets its own CSP nonce on, for the handler and the root data; exported from `./server` |
+| Function                          | Location                                        | Description                                                                                                                                                                                               |
+| --------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getRequestCspNonce`              | `utils/security/cspNonce.util.ts`               | The request's CSP nonce: the one on `cspNonceContext`, else the `x-csp-nonce` header; empty counts as none                                                                                                |
+| `getDocumentCspNonce`             | `utils/security/getDocumentCspNonce.util.ts`    | Reads the nonce the current document was served with, so a later root-loader nonce never replaces it                                                                                                      |
+| `cspNonceContext`                 | `utils/security/security.constants.ts`          | Router context an app sets its own CSP nonce on, for the handler and the root data; exported from `./server`                                                                                              |
+| `createSecurityHeadersMiddleware` | `entry/createSecurityHeadersMiddleware.util.ts` | Root-route middleware factory, exported from `./server`: a 16-byte nonce per response on `cspNonceContext`, the policy with it in `script-src`, the default security headers, and `no-store` on HTML only |
+| `mergeCspDirectives`              | `utils/security/mergeCspDirectives.util.ts`     | Pure: the default directives with the replaced and extended ones, the nonce in `script-src`, and `'unsafe-inline'` in `style-src` in development                                                          |
+| `appendCspSources`                | `utils/security/appendCspSources.util.ts`       | Pure: appends sources to the directives they name, once each, keeping the directive order                                                                                                                 |
+| `serializeCspDirectives`          | `utils/security/serializeCspDirectives.util.ts` | Pure: writes directives as a `Content-Security-Policy` value                                                                                                                                              |
+| `buildSecurityHeaders`            | `utils/security/buildSecurityHeaders.util.ts`   | The default security headers with an app's additions or replacements, by case-insensitive name, and the policy                                                                                            |
+| `withSecurityHeaders`             | `utils/security/withSecurityHeaders.util.ts`    | A copy of a response's headers with each security header it lacks, and `Cache-Control: no-store` when it is HTML                                                                                          |
+| `hasHtmlContentType`              | `utils/security/hasHtmlContentType.util.ts`     | Whether headers carry a `text/html` content type, ignoring case and parameters                                                                                                                            |
 
 ### `src/utils/storage/`
 
