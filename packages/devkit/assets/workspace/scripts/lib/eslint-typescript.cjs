@@ -185,13 +185,13 @@ const expandSegments = (directory, [segment, ...rest]) => {
     .flatMap((match) => expandSegments(match, rest));
 };
 
+const UNSUPPORTED_GLOB = /[?[\]{}]/u;
+
 /**
  * @param {string} rootDirectory the directory holding `pnpm-workspace.yaml`
  * @param {string[]} globs the `packages:` globs, `!` exclusions included
  * @returns {string[]} the directories the globs name, without the excluded ones; throws on a glob using `?`, `[]` or `{}`
  */
-const UNSUPPORTED_GLOB = /[?[\]{}]/u;
-
 const workspaceDirectories = (rootDirectory, globs) => {
   const unsupported = globs.find((glob) => UNSUPPORTED_GLOB.test(glob));
   if (unsupported !== undefined) {
