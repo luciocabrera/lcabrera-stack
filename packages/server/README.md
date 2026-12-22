@@ -123,7 +123,7 @@ optional `tx` and translates driver rejections (see the two sections below).
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `get-pool.util`                  | `getPool` / `closePool` — a lazily-initialised `pg.Pool` singleton that survives an idle-connection failure |
 | `env.schema`                     | `readEnvConfig` — Zod-validated `DB_*` credentials plus optional pool tuning                                |
-| `db.types`                       | `ExecutorOptions` (the optional `tx`) and `TransactionClient`                                               |
+| `db.types`                       | `ExecutorOptions` (the optional `tx`), `TransactionClient`, `Actor` and `ActorKind`                         |
 | `select-rows.util`               | Builds a select descriptor and runs it; reads the relation map first when it joins and carries none         |
 | `get-foreign-key-relations.util` | The foreign keys a read with `joins` may follow, in one catalogue round trip                                |
 | `insert-row.util`                | Builds an insert and runs it; defaults to `RETURNING *`                                                     |
@@ -132,6 +132,10 @@ optional `tx` and translates driver rejections (see the two sections below).
 | `get-max-value.util`             | Returns the numeric `MAX(col)`, or 0 for an empty table                                                     |
 | `with-transaction.util`          | Runs a callback on one pooled connection in BEGIN/COMMIT/ROLLBACK, always releasing                         |
 | `run-in-transaction.util`        | The same, over a connection you opened yourself; opens and closes nothing                                   |
+| `with-tenant.util`               | `withTenant` — `withTransaction` with `app.tenant_id` set for that transaction only                         |
+| `with-actor.util`                | `withActor` — the same with `app.actor_id` and `app.actor_kind` set as well                                 |
+| `set-actor.util`                 | `setActor` — sets the tenant and the actor on a transaction you already hold                                |
+| `resolve-tenant.util`            | `resolveTenant` — the id of the one tenant `TENANT_KEY` names, for a process that serves a single tenant    |
 
 ### Typed errors — `@lcabrera/server/errors/*`
 
@@ -401,6 +405,71 @@ transaction, and commits on its own. And **a transaction alone does not close a
 read-then-write race**: under READ COMMITTED two sessions can still read the same
 `MAX`. Take a lock (`pg_advisory_xact_lock`) or retry on the typed `23505`; better
 still, give the column a sequence.
+
+### Run a transaction as an actor and a tenant
+
+Row-level security policies and change-log triggers read the tenant and the
+acting person from settings of the current transaction: `app.tenant_id`,
+`app.actor_id` and `app.actor_kind`. These helpers set them with
+`set_config(name, value, true)` and bound parameters, so each setting ends with
+its transaction, on commit and on rollback alike, and the pooled connection goes
+back to the pool with no tenant and no actor.
+
+```ts
+import { insertRow } from '@lcabrera/server/db/insert-row.util';
+import { selectRows } from '@lcabrera/server/db/select-rows.util';
+import { withActor } from '@lcabrera/server/db/with-actor.util';
+import { withTenant } from '@lcabrera/server/db/with-tenant.util';
+
+const rows = await withTenant({
+  run: (tx) => selectRows({ schema: 'sales', table: 'orders', tx }),
+  tenantId,
+});
+
+await withActor({
+  actor: { id: userId, kind: 'user' },
+  run: (tx) => insertRow({ schema: 'sales', table: 'orders', tx, values }),
+  tenantId,
+});
+```
+
+- **A tenant is required.** `withTenant` and `withActor` throw a `RangeError`
+  before they borrow a connection when `tenantId` is missing or not a uuid, so
+  nothing ever runs without a tenant.
+- **An actor** is `{ id, kind }`, where `kind` is `user`, `visitor`, `script` or
+  `system`. The id is sent as text; a `user` id must be a uuid, and an invalid
+  actor is refused the same way, before any query.
+- **`setActor({ tx, actor, tenantId })`** is for code that already holds a
+  transaction. It sets the tenant too. When the transaction already runs for a
+  different tenant it throws instead of switching, so one transaction never
+  writes for two tenants; the same tenant again is accepted. Call it inside a
+  transaction: outside one, Postgres discards a transaction-local setting at once.
+- **`withTenant` sets no actor.** Use it for reads, and `withActor` for writes a
+  change log should attribute.
+
+#### A process that serves one tenant
+
+`resolveTenant({ env, schema, table })` reads `TENANT_KEY` from `env` and
+returns the `id` of the row of `schema.table` whose `key` column equals it. The
+table is yours; the package reads its `id` and `key` columns and creates
+nothing. Call it once, at startup, and keep the result:
+
+```ts
+import { resolveTenant } from '@lcabrera/server/db/resolve-tenant.util';
+
+const tenantId = await resolveTenant({
+  env: process.env,
+  schema: 'app',
+  table: 'tenants',
+});
+```
+
+A top-level `await` in your server entry makes a missing or empty `TENANT_KEY`,
+or a key no row has, stop the process before it serves a request, with a
+message that names the variable or the key. Pass the value to `withTenant` for
+a request that has no session. `readTenantKey` in `env.schema` reads the
+variable on its own; it is not part of `readEnvConfig`, so a pool never
+requires it.
 
 ### Map a table's filter state into a query
 
