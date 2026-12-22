@@ -293,6 +293,18 @@ const OverriddenNewTabLink = () => (
   </NavLink>
 );
 
+const LabelledChatLink = () => (
+  <NavLink aria-label='Chat' opensInNewTab to={OFF_SITE_URL}>
+    <span aria-hidden>icon</span>
+  </NavLink>
+);
+
+const LabelledOverriddenChatLink = () => (
+  <NavLink aria-label='Chat' isActive={false} opensInNewTab to='/chat'>
+    <span aria-hidden>icon</span>
+  </NavLink>
+);
+
 const NoPage = () => undefined;
 
 const OffSiteLink = () => (
@@ -385,6 +397,22 @@ describe('NavLink opensInNewTab', () => {
 
     expect(
       await screen.findByRole('link', { name: /^Chat ?Neues Fenster$/ }),
+    ).toBeDefined();
+  });
+
+  it('appends the hint to an aria-label on the router-matched link', async () => {
+    await renderAt({ Component: LabelledChatLink, path: '/' });
+
+    expect(
+      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
+    ).toBeDefined();
+  });
+
+  it('appends the hint to an aria-label on the overridden link', async () => {
+    await renderAt({ Component: LabelledOverriddenChatLink, path: '/' });
+
+    expect(
+      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
     ).toBeDefined();
   });
 

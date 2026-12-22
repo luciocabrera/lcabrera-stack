@@ -3,6 +3,7 @@ import type { NavLinkRenderProps } from 'react-router';
 import { Link as RouterLink, NavLink as RouterNavLink } from 'react-router';
 
 import { Tooltip } from '#ui/components/Tooltip';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { NavLinkProps } from './NavLink.types';
 
@@ -13,9 +14,11 @@ import {
   getNewTabAttributes,
   resolveLinkMatch,
   toLinkProps,
+  withNewTabHint,
 } from './utils';
 
 export const NavLink = ({
+  'aria-label': ariaLabel,
   caseSensitive,
   children,
   customStylex,
@@ -42,7 +45,15 @@ export const NavLink = ({
     prefetch: requestedPrefetch,
     to: props.to,
   });
-  const newTabAttributes = getNewTabAttributes({ opensInNewTab, rel, target });
+  const { navigation } = useTranslations();
+  const anchorAttributes = {
+    ...getNewTabAttributes({ opensInNewTab, rel, target }),
+    'aria-label': withNewTabHint({
+      ariaLabel,
+      hint: navigation.opensInNewTab,
+      opensInNewTab,
+    }),
+  };
   const classNameFor = ({
     isActive,
     isPending,
@@ -76,7 +87,7 @@ export const NavLink = ({
         className={classNameFor}
         end={end}
         prefetch={prefetch}
-        {...newTabAttributes}
+        {...anchorAttributes}
         {...props}
       >
         {content}
@@ -86,7 +97,7 @@ export const NavLink = ({
         aria-disabled={isBusy || undefined}
         className={classNameFor({ isActive: activeOverride, isPending: false })}
         prefetch={prefetch}
-        {...newTabAttributes}
+        {...anchorAttributes}
         {...toLinkProps({ isActive: activeOverride, props })}
       >
         {content}
