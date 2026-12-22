@@ -536,7 +536,7 @@ describe.runIf(DATABASE_URL)('tenant isolation in Postgres', () => {
 
       expect(rows).toEqual(
         ['login_memberships', 'login_temporary_passwords'].map((proname) => ({
-          proconfig: [`search_path=pg_catalog, ${SCHEMA}`],
+          proconfig: [`search_path=pg_catalog, ${SCHEMA}, pg_temp`],
           proname,
           prosecdef: true,
         })),

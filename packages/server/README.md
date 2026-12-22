@@ -990,8 +990,10 @@ those in `sequences` (`<table>_<column>_seq` unless you named it yourself). A co
 
 **The login functions.** A login has to read before it knows the tenant, so it cannot
 go through the policy. The two functions are `SECURITY DEFINER` with
-`SET search_path = pg_catalog, <schema>`, only the app role may run them, and each
-answers the rows of the one person whose id it is given:
+`SET search_path = pg_catalog, <schema>, pg_temp`, only the app role may run them, and each
+answers the rows of the one person whose id it is given. `pg_temp` comes last because
+Postgres otherwise searches a caller's temporary tables first, so a caller could
+shadow a table the function reads:
 
 | Function                             | Answers                                                                      | Only the rows where                                                                               |
 | ------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |

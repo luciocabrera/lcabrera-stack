@@ -19,7 +19,7 @@ RETURNS TABLE (
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog, "app"
+SET search_path = pg_catalog, "app", pg_temp
 AS $$
   SELECT temporary_password.id, temporary_password.tenant_id, temporary_password.secret_hash, temporary_password.purpose, temporary_password.expires_at, temporary_password.failed_attempts
   FROM "app"."temporary_passwords" AS temporary_password

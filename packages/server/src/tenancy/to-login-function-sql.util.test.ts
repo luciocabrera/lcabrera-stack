@@ -22,7 +22,7 @@ RETURNS TABLE (
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog, "app"
+SET search_path = pg_catalog, "app", pg_temp
 AS $$
   SELECT 1
 $$;

@@ -27,7 +27,7 @@ ${columns.map((column) => `  ${column}`).join(',\n')}
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog, ${schemaName}
+SET search_path = pg_catalog, ${schemaName}, pg_temp
 AS $$
 ${body}
 $$;
