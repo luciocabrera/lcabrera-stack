@@ -237,7 +237,9 @@ that compose file, which git ignores. `devkit create` writes it from the
 `.env.example` there and runs `db:up` and `db:seed` once. In a tree that has no
 `.env` yet, create it as a copy of that template before the first of them runs.
 
-- `{{commands.run}} db:up` — start the database and wait until it answers.
+- `{{commands.run}} db:up` — start the database and wait until it answers. It
+  stops first, naming the port, when another process already holds `DB_PORT`;
+  set a free one in the `.env` file.
 - `{{commands.run}} db:down` — stop it. Its data volume is kept.
 - `{{commands.run}} db:status` — show whether it is running.
 - `{{commands.run}} db:seed` — start it, then create the application's database

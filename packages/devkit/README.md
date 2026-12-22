@@ -731,6 +731,12 @@ included, has to be installed on the host.
   volume, set to the repository's name. Postgres reads the credentials only
   when it first creates its volume, so changing them later means `db:down` and
   removing that volume too.
+- `db-port.mjs`, in the root `scripts` directory, runs first in `db:up`. When
+  another process already holds `DB_PORT` on the loopback interface, it stops
+  the task before compose runs, names the port, and says to set `DB_PORT` in
+  `docker/local/.env`. Docker reports the same collision only as a failed port
+  forward. A port held by this tree's own running database is not refused, so
+  `db:seed` can run `db:up` again.
 - `setup_enterprise_orders.sql`, in the application's `db` directory, creates
   the `enterprise_orders` table and fills it with 1,000 rows. Every value derives from the row number,
   so every seed writes the same table, and the seed takes well under a second.
