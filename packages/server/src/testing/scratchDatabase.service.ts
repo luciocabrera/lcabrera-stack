@@ -16,18 +16,41 @@ import { toSafeName } from '../tenancy/to-safe-name.util.ts';
 
 export const DATABASE_URL = process.env.SERVER_TEST_DATABASE_URL;
 
-const IS_CI = !['', '0', 'false'].includes(process.env.CI ?? '');
-
 export const SUFFIX = `${String(process.pid)}_${String(Date.now())}`;
 
-export const requireDatabaseUnderCi = (subject: string) => {
-  if (!DATABASE_URL && !IS_CI) {
-    process.stderr.write(
-      `Skipping the Postgres ${subject} tests: SERVER_TEST_DATABASE_URL is unset.\n`,
-    );
-  }
+type ToDatabaseGateArgs = {
+  readonly ci?: string;
+  readonly subject: string;
+  readonly url?: string;
+};
 
-  it.runIf(IS_CI)(`has a database for the ${subject} tests under CI`, () => {
+export const toDatabaseGate = ({
+  ci = '',
+  subject,
+  url,
+}: ToDatabaseGateArgs) => {
+  const isCi = !['', '0', 'false'].includes(ci);
+
+  return {
+    ciTitle: `has a database for the ${subject} tests under CI`,
+    isCi,
+    skipNote:
+      url || isCi
+        ? ''
+        : `Skipping the Postgres ${subject} tests: SERVER_TEST_DATABASE_URL is unset.\n`,
+  };
+};
+
+export const requireDatabaseUnderCi = (subject: string) => {
+  const gate = toDatabaseGate({
+    ci: process.env.CI,
+    subject,
+    url: DATABASE_URL,
+  });
+
+  process.stderr.write(gate.skipNote);
+
+  it.runIf(gate.isCi)(gate.ciTitle, () => {
     expect(
       DATABASE_URL,
       'SERVER_TEST_DATABASE_URL must be set under CI',
@@ -65,7 +88,9 @@ export const useScratchDatabase = ({
     };
 
     await server.connect();
+    // fallow-ignore-next-line security-sink -- false positive, case FP-0003: the database name is checked and quoted by toSafeName, and CREATE DATABASE takes no bind parameter
     await server.query(`CREATE DATABASE ${database}`);
+    // fallow-ignore-next-line security-sink -- false positive, case FP-0004: the role name is checked and quoted by toSafeName, and CREATE ROLE takes no bind parameter
     await server.query(
       `CREATE ROLE ${ownerRole} NOLOGIN NOSUPERUSER BYPASSRLS`,
     );
@@ -80,7 +105,9 @@ export const useScratchDatabase = ({
   afterAll(async () => {
     await closePool();
     vi.unstubAllEnvs();
+    // fallow-ignore-next-line security-sink -- false positive, case FP-0005: the database name is checked and quoted by toSafeName, and DROP DATABASE takes no bind parameter
     await server.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
+    // fallow-ignore-next-line security-sink -- false positive, case FP-0006: each role name is checked and quoted by toSafeName, and DROP ROLE takes no bind parameter
     await server.query(`DROP ROLE IF EXISTS ${droppedRoles.join(', ')}`);
 
     await server.end();

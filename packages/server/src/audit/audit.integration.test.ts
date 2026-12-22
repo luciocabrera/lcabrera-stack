@@ -347,6 +347,8 @@ describe.runIf(DATABASE_URL)('the change log in Postgres', () => {
         return readBackendPid(tx);
       });
 
+      expect(pid).toEqual(expect.any(Number));
+
       await actAs({
         run: async (tx) => {
           expect(await readBackendPid(tx)).toBe(pid);

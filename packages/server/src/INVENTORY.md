@@ -522,10 +522,10 @@ supplies any token `prefix` it wants (`acme_`), or none at all.
 Test support shared by this package's own suites. Left out of the tarball by
 `files`, and never in `exports`.
 
-| Artifact                    | Location                             | Description                                                                                                                                                    |
-| --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `withTransaction`, `fakeTx` | `testing/fakeTransaction.service.ts` | A `vi.fn` stand-in for `db/with-transaction.util.ts` that runs the callback on one fake client, for a suite testing what a wrapper does inside the transaction |
-| `useScratchDatabase`        | `testing/scratchDatabase.service.ts` | A database and roles of a suite's own on the server `SERVER_TEST_DATABASE_URL` names, migrated before and dropped after; beside `runAsRole` and the CI gate    |
+| Artifact                    | Location                             | Description                                                                                                                                                                                                                 |
+| --------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `withTransaction`, `fakeTx` | `testing/fakeTransaction.service.ts` | A `vi.fn` stand-in for `db/with-transaction.util.ts` that runs the callback on one fake client, for a suite testing what a wrapper does inside the transaction                                                              |
+| `useScratchDatabase`        | `testing/scratchDatabase.service.ts` | A database and roles of a suite's own on the server `SERVER_TEST_DATABASE_URL` names, migrated before and dropped after; beside `runAsRole` and `toDatabaseGate`, which skips locally and fails under CI without a database |
 
 ---
 

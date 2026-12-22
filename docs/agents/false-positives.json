@@ -18,5 +18,45 @@
     "file": "packages/ui/src/components/VirtualSelect/VirtualSelect.component.tsx",
     "lines": 1,
     "rule": "complexity"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0003",
+    "contentHash": "cd42953f4e767497e85449014953597b0f8829ea05db544a10ce6576458c4f43",
+    "evidence": "docs/agents/adjudications/FP-0003.json",
+    "expires": "2027-06-22",
+    "file": "packages/server/src/testing/scratchDatabase.service.ts",
+    "lines": 1,
+    "rule": "security-sink"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0004",
+    "contentHash": "57db8bec16c14f46e8e213b9ac0f16cb2457c5fa5d9845a4518eb7199842345c",
+    "evidence": "docs/agents/adjudications/FP-0004.json",
+    "expires": "2027-06-22",
+    "file": "packages/server/src/testing/scratchDatabase.service.ts",
+    "lines": 1,
+    "rule": "security-sink"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0005",
+    "contentHash": "ab24a34aaa16a23953fda328461b678a226d6b8e55ac26561601ab15b35fcd7a",
+    "evidence": "docs/agents/adjudications/FP-0005.json",
+    "expires": "2027-06-22",
+    "file": "packages/server/src/testing/scratchDatabase.service.ts",
+    "lines": 1,
+    "rule": "security-sink"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0006",
+    "contentHash": "7f3170aeb0430fcb84acba22f885080c61d88667b71840fd15103103d5dd992d",
+    "evidence": "docs/agents/adjudications/FP-0006.json",
+    "expires": "2027-06-22",
+    "file": "packages/server/src/testing/scratchDatabase.service.ts",
+    "lines": 1,
+    "rule": "security-sink"
   }
 ]

@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "a56f1f542a0ce917761f3af680216870b71e86c4",
+    "case_id": "FP-0006",
+    "content_hash": "7f3170aeb0430fcb84acba22f885080c61d88667b71840fd15103103d5dd992d",
+    "created_at": "2026-12-22T14:23:09.755Z",
+    "file": "packages/server/src/testing/scratchDatabase.service.ts",
+    "finding_id": "packages/server/src/testing/scratchDatabase.service.ts:84:tainted-sink",
+    "head_sha": "54f4960b423b5f9c7fab4985613858c8e0c282e2",
+    "pr": 1841,
+    "rule": "security-sink"
+  },
+  "outcome": "dismissed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.1125304,
+      "duration_ms": 36836,
+      "evidence": "Evidence:\n- **The flagged line:** line 84 of `packages/server/src/testing/scratchDatabase.service.ts` runs `server.query(\\`DROP ROLE IF EXISTS ${droppedRoles.join(', ')}\\`)`. Postgres cannot take a role name as a bound parameter, so the template string itself is not the bug. What matters is whether anything unchecked can reach it.\n- **Where the values come from:** `droppedRoles` is a local constant built on line 54 as `[...roles, owner].map((role) => toSafeName(role))`. Nothing else writes to it, so every element goes through `toSafeName` before line 84 sees it.\n- **What `toSafeName` does** (`packages/server/src/tenancy/to-safe-name.util.ts`): it first calls `assertSafeIdentifier`, which throws unless the name matches `/^[a-z_][a-z0-9_]*$/` (`db/query-builder/assert-safe-identifier.util.ts`). It then wraps the name in double quotes and doubles any quote inside it (`db/query-builder/quote-identifier.util.ts`). A name that passes contains no quote, semicolon, space or comma, so it cannot break out of its identifier.\n- **The join:** the `', '` separator is a constant in the code. The query can only ever be a comma-separated list of checked, quoted identifiers.\n- **Tests:** `to-safe-name.util.test.ts` shows `'app\"; DROP ROLE x; --'`, `\"o'brien\"`, `'App'` and the empty string all being rejected with \"Unsafe identifier\".\n- **Callers:** the only two are `audit/audit.integration.test.ts:155` and `tenancy/tenancy.integration.test.ts:154`. Both pass names built in the test file from fixed text plus `SUFFIX`, which is the process id and a timestamp.\n- **The analyzer's own trace:** it has only a sink step and no source, and reports `reachable_from_untrusted_source: false` and `reachable_from_entry: false`. This is test-only code.\n\nCheck: The finding would be real if some caller or code path could put an unchecked string into `droppedRoles` or the `DROP ROLE` text, for example a role pushed after line 54 or a second call that skips `toSafeName`. I looked for one in `packages/server/src/testing/scratchDatabase.service.ts`, in every caller found by a repo-wide grep for `useScratchDatabase` (`packages/server/src/audit/audit.integration.test.ts`, `packages/server/src/tenancy/tenancy.integration.test.ts`), and in `packages/server/src/tenancy/to-safe-name.util.ts`, `packages/server/src/db/query-builder/assert-safe-identifier.util.ts` and `packages/server/src/db/query-builder/quote-identifier.util.ts`. It is not there: every element is checked by the identifier pattern and quoted before it is interpolated.",
+      "model": "claude-opus-5-5",
+      "role": "judge",
+      "tokens_in": 1260,
+      "tokens_out": 2086,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.05652950000000001,
+      "duration_ms": 18252,
+      "evidence": "Evidence:\n- **Flagged code:** Line 84 of `packages/server/src/testing/scratchDatabase.service.ts` runs `` DROP ROLE IF EXISTS ${droppedRoles.join(', ')} `` in the `afterAll` hook of a test helper.\n- **Where the names come from:** `droppedRoles` is built at line 54 as `[...roles, owner].map((role) => toSafeName(role))`.\n- **What `toSafeName` does:** In `packages/server/src/tenancy/to-safe-name.util.ts` it calls `assertSafeIdentifier`, then `quoteIdentifier`.\n  - `assertSafeIdentifier` (`db/query-builder/assert-safe-identifier.util.ts`) throws unless the name matches `/^[a-z_][a-z0-9_]*$/`.\n  - `quoteIdentifier` wraps the name in double quotes and doubles any embedded quotes.\n- **Why this is correct:** Postgres can't bind identifiers as `$n` parameters. Validating and quoting is the right way to interpolate them, and it is what this code does.\n- **Where the inputs come from:** The only callers are `audit.integration.test.ts` and `tenancy.integration.test.ts`. Their role names are constants of the form `audit_owner_${SUFFIX}` and `tenancy_app_${SUFFIX}`. `SUFFIX` is built from `process.pid` and `Date.now()`.\n- **Analyzer's own report:** It says `reachable_from_entry` and `reachable_from_untrusted_source` are both false, and that no client/server or module boundary is crossed. The file is test-only and runs against a scratch database.\n\nCheck: The rule would be real if some caller passed an attacker-controlled or unvalidated role name that reached line 84 without passing through `toSafeName`. I searched for `useScratchDatabase` across the tree. Only `audit.integration.test.ts` and `tenancy.integration.test.ts` call it; the other hits are the definition, `INVENTORY.md` and the case file. I also read the `SCRATCH`, `OWNER` and `APP` constants in `packages/server/src`. They are fixed literals plus a numeric suffix, and no unsanitized path exists. `judgeBackfill.integration.test.ts` matched the filename search only, and has no `useScratchDatabase` call.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1260,
+      "tokens_out": 2129,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.342859,
+      "duration_ms": 36425,
+      "evidence": "Evidence: The flagged line 84 of `packages/server/src/testing/scratchDatabase.service.ts` interpolates `droppedRoles.join(', ')` into `DROP ROLE IF EXISTS`. Every element of `droppedRoles` comes from line 54, `[...roles, owner].map((role) => toSafeName(role))`, and nothing else is interpolated into that statement.\n- **The guard:** `toSafeName` (`packages/server/src/tenancy/to-safe-name.util.ts`) calls `assertSafeIdentifier` and then `quoteIdentifier`. `assertSafeIdentifier` (`packages/server/src/db/query-builder/assert-safe-identifier.util.ts`) throws unless the name matches `/^[a-z_][a-z0-9_]*$/`. `quoteIdentifier` then wraps the name in double quotes and doubles any embedded quote.\n- **When it runs:** the guard runs synchronously in the body of `useScratchDatabase`, before `beforeAll` is registered, so an unsafe name throws before any query is sent.\n- **The callers:** there are only two, `packages/server/src/audit/audit.integration.test.ts:155` and `packages/server/src/tenancy/tenancy.integration.test.ts:154`. Both pass module constants of the form `audit_owner_${SUFFIX}` / `tenancy_app_${SUFFIX}`, where `SUFFIX` is `${process.pid}_${Date.now()}` — digits and an underscore only.\n- **The analyzer's own view:** the case file reports `reachable_from_entry: false`, `reachable_from_untrusted_source: false`, no source in the trace, and severity low. It describes the finding as an unverified syntactic candidate.\n- **Why not bind parameters:** PostgreSQL does not accept bind parameters for identifiers in `DROP ROLE`, so allowlist-then-quote is the available correct form.\n\nCheck: I could not run anything; every attack below was by reading the code, and each failed.\n1. **Unvalidated element reaching the join** (`scratchDatabase.service.ts` lines 45–88): `droppedRoles` is a `const` built only on line 54, never mutated, and every element passes through `toSafeName`.\n2. **Regex bypass with a trailing newline or multi-line payload** (`assert-safe-identifier.util.ts`): the pattern has no `m` flag, and in JavaScript `$` without it matches only at the true end of input, so `\"a\\n; DROP ...\"` is rejected.\n3. **Metacharacters, quotes, uppercase, empty string** (`assert-safe-identifier.util.test.ts`, `to-safe-name.util.test.ts`): the tests pin rejection of `foo;bar`, `foo\"bar`, `foo bar`, `foo.bar`, `*`, `''`, `App`, `o'brien` and `app\"; DROP ROLE x; --`.\n4. **Empty list producing malformed SQL** (line 54): `owner` is always appended, so the list has at least one element.\n5. **Non-string value at runtime** (`quote-identifier.util.ts`): an array or number that coerced past `RegExp.test` would throw at `identifier.replaceAll`, and any string that passes the regex contains no quote to escape.\n6. **A caller passing external input** (searched all `*.ts` for `useScratchDatabase`, `scratchDatabase` and `toSafeName`; read `packages/server/src/INVENTORY.md:528`): only the two integration tests call it, with pid/timestamp constants. The file sits under `testing/` and imports `vite-plus/test`, so it is not reachable from a request path.\n7. **Environment-controlled input** (`SERVER_TEST_DATABASE_URL`, `CI`): the URL goes only to the `pg` `Client` connection string and to `vi.stubEnv`, never into SQL text; `CI` only gates a skip.\n8. **A future caller passing a hostile name:** it would hit the same `toSafeName` throw at call time, before `server.connect()`.",
+      "model": "claude-fable-5-2",
+      "role": "adversary",
+      "tokens_in": 1260,
+      "tokens_out": 3035,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}

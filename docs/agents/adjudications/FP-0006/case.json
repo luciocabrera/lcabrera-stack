@@ -1,0 +1,76 @@
+{
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "a56f1f542a0ce917761f3af680216870b71e86c4",
+    "case_id": "FP-0006",
+    "content_hash": "7f3170aeb0430fcb84acba22f885080c61d88667b71840fd15103103d5dd992d",
+    "created_at": "2026-12-22T14:23:09.755Z",
+    "file": "packages/server/src/testing/scratchDatabase.service.ts",
+    "finding_id": "packages/server/src/testing/scratchDatabase.service.ts:84:tainted-sink",
+    "head_sha": "54f4960b423b5f9c7fab4985613858c8e0c282e2",
+    "pr": 1841,
+    "rule": "security-sink"
+  },
+  "code": {
+    "content_hash": "7f3170aeb0430fcb84acba22f885080c61d88667b71840fd15103103d5dd992d",
+    "context": "   74        vi.stubEnv(variable, value);\n   75      }\n   76  \n   77      await getPool().query(migration());\n   78    });\n   79  \n   80    afterAll(async () => {\n   81      await closePool();\n   82      vi.unstubAllEnvs();\n   83      await server.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);\n   84      await server.query(`DROP ROLE IF EXISTS ${droppedRoles.join(', ')}`);\n   85  \n   86      await server.end();\n   87    });\n   88  };\n   89  \n   90  type RunAsRoleArgs<TResult> = {\n   91    readonly role: string;\n   92    readonly run: (tx: TransactionClient) => Promise<TResult>;\n   93    readonly settings?: Readonly<Record<string, string>>;\n   94  };",
+    "context_end": 94,
+    "context_start": 74,
+    "end": 84,
+    "start": 84
+  },
+  "completion": null,
+  "explain": "Tainted Sink Candidates\nsecurity/tainted-sink\n\nSyntactic security sink candidates require verification\n\nWhy it matters\nCovers all `fallow security` tainted-sink categories. Findings are unverified candidates that link known input sources to matched sinks with CWE metadata; they do not prove attacker control, missing sanitization, or exploitability.\n\nExample\nA non-literal request field reaches a sink such as `security/sql-injection` or `security/dangerous-html`. The finding is an unverified candidate that needs trace review.\n\nHow to fix\nTrace the source, sink, sanitization, and runtime context. Fix confirmed vulnerabilities with parameterization, escaping, validation, or safer APIs, and suppress reviewed false positives with a reason.\n\nDocs: https://fallow.tools/docs/rules/tainted-sink/\n",
+  "finding": [
+    {
+      "finding_id": "e2946e0c84fdca36",
+      "stable_finding_id": "sec1:75bc757fbc81a2cb",
+      "kind": "tainted-sink",
+      "category": "sql-injection",
+      "cwe": 89,
+      "path": "packages/server/src/testing/scratchDatabase.service.ts",
+      "line": 84,
+      "col": 10,
+      "evidence": "Non-literal SQL (server.query() called with a string concatenation or interpolated template). Candidate for verification: confirm the query uses parameterized bindings, not string building, for untrusted input.",
+      "severity": "low",
+      "trace": [
+        {
+          "path": "packages/server/src/testing/scratchDatabase.service.ts",
+          "line": 84,
+          "col": 10,
+          "role": "sink"
+        }
+      ],
+      "actions": [
+        {
+          "type": "suppress-file",
+          "auto_fixable": false,
+          "description": "Suppress with a file-level comment at the top of the file",
+          "comment": "// fallow-ignore-file security-sink"
+        }
+      ],
+      "reachability": {
+        "reachable_from_entry": false,
+        "reachable_from_untrusted_source": false,
+        "blast_radius": 2,
+        "crosses_boundary": false
+      },
+      "candidate": {
+        "sink": {
+          "path": "packages/server/src/testing/scratchDatabase.service.ts",
+          "line": 84,
+          "col": 10,
+          "category": "sql-injection",
+          "cwe": 89,
+          "callee": "server.query"
+        },
+        "boundary": {
+          "client_server": false,
+          "cross_module": false
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

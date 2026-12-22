@@ -8,6 +8,9 @@ area:
   - packages/server/**
   - .changeset/**
   - reports/api-surface/server.txt
+  - docs/agents/adjudications/FP-000[3-6]/**
+  - docs/agents/adjudications/FP-000[3-6].json
+  - docs/agents/false-positives.json
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
