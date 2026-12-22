@@ -731,7 +731,8 @@ included, has to be installed on the host.
   volume, set to the repository's name. Postgres reads the credentials only
   when it first creates its volume, so changing them later means `db:down` and
   removing that volume too.
-- `db-port.mjs`, in the root `scripts` directory, runs first in `db:up`. When
+- `db-port.mjs`, in the root `scripts` directory with its logic in `lib`
+  beside it, runs first in `db:up`. When
   another process already holds `DB_PORT` on the loopback interface, it stops
   the task before compose runs, names the port, and says to set `DB_PORT` in
   the `.env` beside the compose file. Docker reports the same collision only as a failed port

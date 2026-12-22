@@ -17,6 +17,7 @@
     "packages/*/scripts/**/*.test.mjs",
     "apps/*/scripts/**/*.test.mjs",
     "evals/**/*.test.mjs",
+    "packages/devkit/assets/full/scripts/db-port.mjs",
     "packages/devkit/assets/workspace/.pnpmfile.cjs",
     "packages/devkit/assets/workspace/packages/typescript-config/generate.ts",
     "apps/showcase/lighthouse.config.js",

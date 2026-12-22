@@ -208,7 +208,27 @@ describe('the tasks name what the blueprint holds', () => {
 
   test('a shipped manifest takes a version the catalog declares from the catalog', () => {
     const groups = catalogGroups(read('pnpm-workspace.yaml'));
-    const literals = shippedManifests().flatMap(({ content, path }) =>
+    const manifests = shippedManifests();
+    expect(groups.keys().toArray()).toEqual(
+      expect.arrayContaining(['build', 'stack', 'test', 'types']),
+    );
+    expect(manifests.map(({ path }) => path)).toEqual(
+      expect.arrayContaining([
+        'full/apps/web/package.json',
+        'workspace/apps/web/package.json',
+        'workspace/packages/typescript-config/package.json',
+      ]),
+    );
+    const cataloged = new Set(
+      groups.values().flatMap((entries) => entries.map(([name]) => name)),
+    );
+    for (const { content } of manifests) {
+      const names = DEPENDENCY_FIELDS.flatMap((field) =>
+        Object.keys(JSON.parse(content)[field] ?? {}),
+      );
+      expect(names.some((name) => cataloged.has(name))).toBe(true);
+    }
+    const literals = manifests.flatMap(({ content, path }) =>
       catalogedLiterals({ groups, manifest: JSON.parse(content) }).map(
         (entry) => `${path}: ${entry}`,
       ),

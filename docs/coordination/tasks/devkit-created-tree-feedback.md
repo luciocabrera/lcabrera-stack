@@ -9,6 +9,7 @@ area:
   - .changeset/**
   - scripts/eslint-typescript.test.mjs
   - scripts/workspace-directories.test.mjs
+  - .fallowrc.json
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
