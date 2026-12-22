@@ -198,6 +198,19 @@ describe('the workspace manifest the hook reads', () => {
     expect(catalogTypeScript(yaml)).toMatch(/^\d+\.\d+\.\d+$/);
     expect(workspaceGlobs(yaml)).toContain('packages/*');
   });
+
+  const catalogWith = (value) =>
+    `catalogs:\n  build:\n    typescript: ${value}\n`;
+
+  it.each([
+    ["'^7.1.2'", '7.1.2'],
+    ['"^7.1.2"', '7.1.2'],
+    ['^7.1.2 # pinned', '7.1.2'],
+    ['latest', null],
+    ['7.x', null],
+  ])('reads the catalog value %s as %s', (value, floor) => {
+    expect(catalogTypeScript(catalogWith(value))).toBe(floor);
+  });
 });
 
 describe('the installed lockfile', () => {

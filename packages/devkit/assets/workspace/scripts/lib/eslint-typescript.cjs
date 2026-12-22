@@ -43,6 +43,15 @@ const blockLines = (text, header, indent) => {
   return end === -1 ? rest : rest.slice(0, end);
 };
 
+const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/u;
+
+/**
+ * @param {string} value a YAML value as it follows the key or the list dash
+ * @returns {string} the value without a trailing comment or its quotes
+ */
+const yamlScalar = (value) =>
+  value.split('#', 1)[0].trim().replaceAll(/['"]/gu, '');
+
 /**
  * @param {string} workspaceYaml the text of `pnpm-workspace.yaml`
  * @returns {string | null} the lowest version the `build` catalog's `typescript` range names
@@ -55,13 +64,11 @@ const catalogTypeScript = (workspaceYaml) => {
   if (line === undefined) {
     return null;
   }
-  const floor = line
-    .slice(line.indexOf(':') + 1)
-    .trim()
-    .replace(/^[\^~>=v]+/, '');
-  return floor.split('.', 4).length === 3 && doesSatisfy(floor, '*')
-    ? floor
-    : null;
+  const floor = yamlScalar(line.slice(line.indexOf(':') + 1)).replace(
+    /^[\^~>=v]+/,
+    '',
+  );
+  return EXACT_VERSION.test(floor) ? floor : null;
 };
 
 /**
@@ -72,9 +79,7 @@ const workspaceGlobs = (workspaceYaml) =>
   blockLines(workspaceYaml, 'packages:', '  ')
     .map((line) => line.trim())
     .filter((line) => line.startsWith('- '))
-    .map((line) =>
-      line.slice(2).split('#', 1)[0].trim().replaceAll(/['"]/g, ''),
-    );
+    .map((line) => yamlScalar(line.slice(2)));
 
 /**
  * @param {string | null} catalogVersion the `build` catalog's TypeScript floor, as `catalogTypeScript` reads it
