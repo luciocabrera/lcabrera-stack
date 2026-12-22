@@ -1,3 +1,5 @@
+import { formatNewTabHint } from './formatNewTabHint.util';
+
 type WithNewTabHintArgs = {
   readonly ariaLabel: string | undefined;
   readonly hint: string;
@@ -10,5 +12,5 @@ export const withNewTabHint = ({
   opensInNewTab,
 }: WithNewTabHintArgs) =>
   opensInNewTab && ariaLabel !== undefined
-    ? `${ariaLabel} (${hint})`
+    ? `${ariaLabel}${formatNewTabHint(hint)}`
     : ariaLabel;

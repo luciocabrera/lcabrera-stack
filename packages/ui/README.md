@@ -1238,13 +1238,23 @@ A `timeZone` the runtime does not know gives the date as an ISO string.
 `target="_blank"` and `rel="noopener noreferrer"`, and any `rel` you pass is
 added to those two. A visually hidden hint after the children tells assistive
 technology that the link opens a new tab; with an `aria-label`, the hint is
-appended to the label in parentheses.
+appended to the label instead. Both put a space and parentheses between the text
+and the hint, so `Book now` with the hint `opens in a new tab` reads
+`Book now (opens in a new tab)`. A hint that already starts with a space or sits
+in its own parentheses gets them once.
+
+`NavLink`'s `opensInNewTab` follows the same `rel` rule, and so do `HelpLink`
+and the `SavedNotice` link built on it: `noopener noreferrer`, with your `rel`
+values after them. `noreferrer` stops the browser from sending this page's
+address to the site the new tab opens. A link that must send it sets `target`
+and `rel` itself on a `NavLink` without `opensInNewTab`, which passes both
+through unchanged, and then carries no hint.
 
 The hint is the `hint` prop. Without it, the link reads `navigation.opensInNewTab`
 from a mounted `TranslationsProvider`, and with no provider it uses the English
-default. `renderHint` replaces the hidden hint with your own node, and
-`customStylex` styles the anchor. `NavLink`'s `opensInNewTab` renders the same
-hint, from the same code.
+default. `renderHint` replaces the hidden hint with your own node; it receives
+the hint as given, without the space and parentheses. `customStylex` styles the
+anchor. `NavLink`'s `opensInNewTab` renders the same hint, from the same code.
 
 ```tsx
 import { NewTabLink } from '@lcabrera/ui/components/NewTabLink';

@@ -276,7 +276,7 @@ const ChatLink = () => (
 const SameTabChatLink = () => <NavLink to={OFF_SITE_URL}>Chat</NavLink>;
 
 const ChatLinkWithRel = () => (
-  <NavLink opensInNewTab rel='noopener noreferrer' to={OFF_SITE_URL}>
+  <NavLink opensInNewTab rel='external noopener' to={OFF_SITE_URL}>
     Chat
   </NavLink>
 );
@@ -334,11 +334,11 @@ const renderAt = async ({
 };
 
 describe('NavLink opensInNewTab', () => {
-  it('opens a new tab without giving it the opener only when asked', async () => {
+  it('opens a new tab without the opener or the referrer only when asked', async () => {
     const link = await renderAt({ Component: ChatLink, path: '/' });
 
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
 
     cleanup();
 
@@ -352,32 +352,33 @@ describe('NavLink opensInNewTab', () => {
     expect(plain.textContent).toBe('Chat');
   });
 
-  it('keeps a caller rel and still opens a new tab', async () => {
+  it('adds a caller rel to the defaults and still opens a new tab', async () => {
     const link = await renderAt({
       Component: ChatLinkWithRel,
       path: '/',
     });
 
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer external');
     expect(link.getAttribute('target')).toBe('_blank');
   });
 
-  it('keeps a caller target and still drops the opener', async () => {
+  it('keeps a caller target and still drops the opener and the referrer', async () => {
     const link = await renderAt({
       Component: ChatLinkWithTarget,
       path: '/',
     });
 
     expect(link.getAttribute('target')).toBe('chat');
-    expect(link.getAttribute('rel')).toBe('noopener');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('says in its accessible name that it opens a new tab, in a visually hidden hint', async () => {
     const link = await renderAt({ Component: ChatLink, path: '/' });
-    const hint = within(link).getByText('Opens in a new tab');
+    const hint = within(link).getByText('(Opens in a new tab)');
 
+    expect(link.textContent).toBe('Chat (Opens in a new tab)');
     expect(
-      screen.getByRole('link', { name: /^Chat ?Opens in a new tab$/ }),
+      screen.getByRole('link', { name: /^Chat ?\(Opens in a new tab\)$/u }),
     ).toBe(link);
     expect(
       hasStylexStyle({ element: hint, style: accessibility.visuallyHidden }),
@@ -395,9 +396,11 @@ describe('NavLink opensInNewTab', () => {
       </TranslationsProvider>,
     );
 
-    expect(
-      await screen.findByRole('link', { name: /^Chat ?Neues Fenster$/ }),
-    ).toBeDefined();
+    const link = await screen.findByRole('link', {
+      name: /^Chat ?\(Neues Fenster\)$/u,
+    });
+
+    expect(link.textContent).toBe('Chat (Neues Fenster)');
   });
 
   it('appends the hint to an aria-label on the router-matched link', async () => {
@@ -423,8 +426,8 @@ describe('NavLink opensInNewTab', () => {
     });
 
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener');
-    expect(within(link).getByText('Opens in a new tab')).toBeDefined();
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(within(link).getByText('(Opens in a new tab)')).toBeDefined();
   });
 });
 

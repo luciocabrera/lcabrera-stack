@@ -61,8 +61,8 @@ describe('SavedNotice', () => {
 
     expect(link.getAttribute('href')).toBe('/result');
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener');
-    expect(link.textContent).toBe('See the resultOpens in a new tab');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.textContent).toBe('See the result (Opens in a new tab)');
   });
 
   it('reads the message and the link label from the translations', () => {
