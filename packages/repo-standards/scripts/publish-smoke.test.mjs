@@ -6,8 +6,13 @@ import {
   unimportableProblems,
 } from './publish-smoke.mjs';
 
-const packed = ({ dependencies = {}, exports_ = {}, name }) => ({
-  manifest: { dependencies, exports: exports_ },
+const packed = ({
+  dependencies = {},
+  exports_ = {},
+  name,
+  peerDependencies = {},
+}) => ({
+  manifest: { dependencies, exports: exports_, peerDependencies },
   name,
 });
 
@@ -92,6 +97,30 @@ describe('selfContained', () => {
     expect(
       selfContained([utils, plugin, config]).map(({ name }) => name),
     ).toEqual(['@lcabrera/utils']);
+  });
+
+  it('drops a package with a peer, optional or not, that is not packed', () => {
+    const config = packed({
+      name: '@lcabrera/vite-config',
+      peerDependencies: { eslint: '^10.0.0', 'vite-plus': '1.0.0' },
+    });
+
+    expect(selfContained([utils, config]).map(({ name }) => name)).toEqual([
+      '@lcabrera/utils',
+    ]);
+  });
+
+  it('keeps a package whose peer is packed alongside it', () => {
+    const standards = packed({ name: '@lcabrera/repo-standards' });
+    const devkit = packed({
+      name: '@lcabrera/devkit',
+      peerDependencies: { '@lcabrera/repo-standards': '>=0.1.0 <1.0.0' },
+    });
+
+    expect(selfContained([standards, devkit]).map(({ name }) => name)).toEqual([
+      '@lcabrera/repo-standards',
+      '@lcabrera/devkit',
+    ]);
   });
 
   it('tolerates a dependency cycle among packed packages', () => {
