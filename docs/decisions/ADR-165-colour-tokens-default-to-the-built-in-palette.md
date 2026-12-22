@@ -48,8 +48,11 @@ consumer's `createTheme` targets.
 - The built-in themes are now exported from the public
   `design-system/tokens/colors.stylex` path, so an app can force a mode on a
   subtree.
-- A page that set the old `--brand-primary`-style custom properties in its own
-  CSS no longer changes any token. Nothing in the package documented them.
+- A page that sets the old custom properties, such as `--brand-primary`, in its
+  own CSS no longer changes any token. An earlier release already told apps to
+  move `--brand-primary-text-active` into `themeOverrides`; that now applies to
+  every token. A colour is set through `themeOverrides` or a `createTheme` on
+  `colors`.
 
 ## Alternatives considered
 
