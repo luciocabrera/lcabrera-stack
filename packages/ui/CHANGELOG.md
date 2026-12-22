@@ -1,5 +1,29 @@
 # @lcabrera/ui
 
+## 0.22.0
+
+### Minor Changes
+
+- dddf9de: `ConfirmDialog`'s `description` accepts any `ReactNode`, and it is now the dialog's accessible description.
+
+  - A string still renders as a paragraph. Any other node renders inside a `<div>`, so block content stays valid HTML.
+  - The dialog's `aria-describedby` names the description, whether it is a string or a node, and is absent without one.
+  - `Modal` takes an `aria-describedby` prop, passed to its `<dialog>`.
+
+- dddf9de: `ConfirmDialog` can now submit a form.
+
+  `submit` (`{ form?, name?, value? }`) renders the confirm button as `type="submit"` with those attributes, so it is the form's submitter and its name and value arrive with the form data. With `form` set to a form's `id`, the dialog does not have to sit inside that form. `onConfirm` still runs on the click, before the submission; the dialog closes when `isOpen` turns false, and must stay mounted until then.
+
+  Without `submit` the confirm button stays `type="button"`, and every other prop behaves as before.
+
+- d6cee21: `Table` takes `sortMode`. With `sortMode='single'`, the column picked last replaces the sort instead of becoming the next sort key, so the rows follow that column and only its header carries `aria-sort`. Clearing it leaves the table unsorted. The column menu, the column settings drawer and the table settings drawer all follow the mode; in the table settings drawer an added sort column replaces the listed one, and Sort by Column Order sorts by the first sortable column. `TableLayout` and `TableRouteView` take the same prop, and in single mode a sort that arrives with several keys, from `columnsState` or the URL, keeps only its first. The default, `'multiple'`, keeps the current behaviour. The type is `TableSortMode` in `@lcabrera/ui/components/Table/Table.types`.
+
+### Patch Changes
+
+- 7346ba7: `Form` now leaves space between the last field and the footer. Before, the footer's top border touched the last input, because the fields list had a gap between fields but none after the last one. The same edge cut off a focused field's focus ring: the list scrolls, and a scroll container clips whatever is drawn past its edges. The list now has block-end padding of `spacing.md`, and `spacing.xxs` at block-start and on both inline edges. That clears the widest ring a field control draws, which is a `2px` outline at a `2px` offset. A form whose only node is a tab group keeps the footer gap too, and each tab panel's fields get `spacing.xxs` of block padding, because the tabs scroll in a container around the panels and each panel sits flush against its top and bottom edges.
+- @lcabrera/api@0.6.3
+  - @lcabrera/utils@0.5.1
+
 ## 0.21.0
 
 ### Minor Changes

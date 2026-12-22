@@ -1,5 +1,26 @@
 # @lcabrera/devkit
 
+## 0.14.0
+
+### Minor Changes
+
+- 7fd3533: At the `full` rung, `db:up` now runs `db-port.mjs`, a script the rung places in the tree's root `scripts` directory, before compose starts the database. When another process already holds `DB_PORT` on `127.0.0.1`, the task stops with a message that names the port and says to set `DB_PORT` in `docker/local/.env`, the file the compose file, the application's seed and its server all read. Docker's own report of the same collision is a failed port forward that names neither. A port held by the tree's own running database is not refused, so `db:seed` can still run `db:up` while the database is up. A `DB_PORT` that is not a port is refused by name. An unset one is left to compose, which already names it. A tree that has not edited its `db:up` task picks up the new command on its next `sync`, and the script arrives with it.
+
+### Patch Changes
+
+- 7fd3533: The README's install-hook section now gives the commands for moving a created tree to TypeScript 7. Editing the `build` catalog group makes `devkit doctor --check` report `pnpm-workspace.yaml` as modified. The section shows how to acknowledge that edit with `devkit doctor --accept` and a reason, says to do it after the install because an install can rewrite the same file, and notes that a later `sync` holds back the acknowledged file.
+- 7fd3533: The install hook's refusals now open with a short first line, `.pnpmfile.cjs:` followed by the glob or the package it refused, and put the explanation on the next line. pnpm prints a hook failure as one long line followed by a stack trace, so the subject now comes before the detail. A `typescript` peer range the hook cannot read used to fail the install with the range reader's own message, which named neither the hook nor the package; it now names both, and keeps the reader's message as the cause.
+- 7fd3533: The `typescript-config` workspace the `monorepo` rung places now takes `@lcabrera/tsconfig`, `@types/node`, `typescript`, `vite-plus` and `vitest` from the catalog groups in `pnpm-workspace.yaml` instead of pinning each one as a literal range. Before, moving a group left that workspace behind: with the `build` group on TypeScript 7, the workspace's own `typecheck` still ran TypeScript 6, and a `vite-plus` bump left it on the previous release beside every other workspace. A tree whose own `pnpm-workspace.yaml` was kept on a conflict has to declare the kit's catalog groups, which the application workspace placed beside it already required.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/vite-config` `>=0.20.0 <1.0.0` (was `>=0.19.0 <1.0.0`) in the workspace catalog
+  - `@lcabrera/server` `>=0.13.0 <1.0.0` (was `>=0.12.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.22.0 <1.0.0` (was `>=0.21.0 <1.0.0`) in the application manifest
+  - `@lcabrera/repo-standards` `>=0.13.2 <1.0.0` (was `>=0.13.1 <1.0.0`) in the toolchain ranges `devkit create` writes
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+
 ## 0.13.0
 
 ### Minor Changes
