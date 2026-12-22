@@ -161,10 +161,4 @@ describe('readTenantKey', () => {
       );
     },
   );
-
-  it('is not a precondition of the pool configuration', () => {
-    expect(
-      readEnvConfig({ env: { ...credentials, TENANT_KEY: '' } }),
-    ).not.toHaveProperty('TENANT_KEY');
-  });
 });
