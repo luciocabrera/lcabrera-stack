@@ -9,8 +9,9 @@
  * whose `exports` still point at `src` fails here with the very error the
  * manifest exists to prevent — see ADR-073.
  *
- * Only packages whose runtime dependencies are all in the packed set can be
- * imported without a registry; the caller refuses a run that smoke-tests none.
+ * Only packages whose dependencies and peers, optional ones included, are all in
+ * the packed set can be imported without a registry; the caller refuses a run
+ * that smoke-tests none.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -61,7 +62,10 @@ export const selfContained = (packages) => {
   const packed = new Map(packages.map((entry) => [entry.name, entry]));
 
   const isClosurePacked = (entry, seen) =>
-    Object.keys(entry.manifest.dependencies ?? {}).every((dependency) => {
+    Object.keys({
+      ...entry.manifest.dependencies,
+      ...entry.manifest.peerDependencies,
+    }).every((dependency) => {
       const packedDependency = packed.get(dependency);
       if (packedDependency === undefined) {
         return false;

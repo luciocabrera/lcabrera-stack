@@ -191,7 +191,9 @@ by inspection:
   browser-only consumer should not be forced to install it.
   `@lcabrera/vite-config` is the same shape at a larger scale — every ESLint and
   Vite plugin it composes is a peer, so a consumer never resolves a second copy
-  of one, and the five that only `./plugins` reaches are optional peers.
+  of one. Each is reached by only some of its subpaths, so all of them are
+  optional peers and `vite-plus` is the one required peer: a project that lints
+  with Oxlint alone installs no ESLint package.
 - **A `.mjs` source is still a built entry.** `@lcabrera/vite-config` ships
   ESLint flat configs, which are JavaScript; tsdown builds them like any other
   entry, but emits their `.d.mts` only when the workspace's **generated**

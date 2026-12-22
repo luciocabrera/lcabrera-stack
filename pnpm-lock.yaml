@@ -1037,10 +1037,6 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(jsdom@31.3.0)
 
   packages/vite-configs:
-    dependencies:
-      '@lcabrera/eslint-plugin':
-        specifier: workspace:*
-        version: link:../eslint-local-rules
     devDependencies:
       '@babel/core':
         specifier: catalog:build
@@ -1051,6 +1047,9 @@ importers:
       '@eslint/js':
         specifier: catalog:lint
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
+      '@lcabrera/eslint-plugin':
+        specifier: workspace:*
+        version: link:../eslint-local-rules
       '@react-router/dev':
         specifier: catalog:react
         version: 8.5.5(@react-router/serve@8.5.5(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.1.2)
