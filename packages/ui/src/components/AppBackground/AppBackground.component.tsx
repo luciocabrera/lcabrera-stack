@@ -4,7 +4,7 @@ import {
   darkTheme,
   lightTheme,
   systemTheme,
-} from '#ui/design-system/themes/builtIn.stylex';
+} from '#ui/design-system/tokens/colors.stylex';
 import { useTheme } from '#ui/hooks/useTheme.hook';
 import { toInheritingTheme } from '#ui/utils/theme';
 

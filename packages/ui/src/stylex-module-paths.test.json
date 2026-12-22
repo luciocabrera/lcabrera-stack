@@ -183,7 +183,6 @@
   "src/components/VirtualSelect/VirtualSelectDropdown/VirtualSelectDropdown.stylex.ts",
   "src/components/VirtualSelect/VirtualSelectHeader/VirtualSelectHeader.stylex.ts",
   "src/components/VirtualSelect/VirtualSelectTrigger/VirtualSelectTrigger.stylex.ts",
-  "src/design-system/themes/builtIn.stylex.ts",
   "src/design-system/tokens/base.stylex.ts",
   "src/design-system/tokens/colors.stylex.ts",
   "src/design-system/tokens/commons.stylex.ts",

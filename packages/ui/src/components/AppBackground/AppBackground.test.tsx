@@ -15,7 +15,7 @@ import {
   darkTheme,
   lightTheme,
   systemTheme,
-} from '#ui/design-system/themes/builtIn.stylex';
+} from '#ui/design-system/tokens/colors.stylex';
 
 import { AppBackground } from './AppBackground.component';
 import {
