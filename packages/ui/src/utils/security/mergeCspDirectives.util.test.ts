@@ -1,21 +1,14 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { mergeCspDirectives } from './mergeCspDirectives.util';
+import { DEFAULT_CSP_DIRECTIVES } from './security.constants';
 
-const DEFAULTS_WITH_NONCE = Object.fromEntries([
-  ['default-src', ["'self'"]],
-  ['script-src', ["'self'", "'nonce-abc'"]],
-  ['style-src', ["'self'"]],
-  ['style-src-attr', ["'unsafe-inline'"]],
-  ['img-src', ["'self'", 'data:']],
-  ['font-src', ["'self'"]],
-  ['connect-src', ["'self'"]],
-  ['frame-src', ["'self'"]],
-  ['frame-ancestors', ["'self'"]],
-  ['form-action', ["'self'"]],
-  ['base-uri', ["'none'"]],
-  ['object-src', ["'none'"]],
-]);
+const DEFAULTS_WITH_NONCE = Object.fromEntries(
+  DEFAULT_CSP_DIRECTIVES.map(([name, sources]) => [
+    name,
+    name === 'script-src' ? [...sources, "'nonce-abc'"] : sources,
+  ]),
+);
 
 describe('mergeCspDirectives', () => {
   it('is the default policy with the nonce in script-src', () => {
