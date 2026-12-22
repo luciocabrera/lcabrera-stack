@@ -50,6 +50,9 @@ describe('isOtherOrigin', () => {
       isOtherOrigin({ origin: undefined, to: 'https://app.example/docs' }),
     ).toBe(true);
     expect(isOtherOrigin({ origin: undefined, to: '/docs' })).toBe(false);
+    expect(isOtherOrigin({ origin: undefined, to: '//other.example/' })).toBe(
+      true,
+    );
   });
 
   it('matches a scheme case-insensitively', () => {
@@ -60,5 +63,8 @@ describe('isOtherOrigin', () => {
 
   it('needs the scheme at the start of the string', () => {
     expect(isOtherOrigin({ origin: ORIGIN, to: 'docs/https://x' })).toBe(false);
+    expect(isOtherOrigin({ origin: undefined, to: 'docs/https://x' })).toBe(
+      false,
+    );
   });
 });
