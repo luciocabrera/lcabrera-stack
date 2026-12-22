@@ -218,6 +218,16 @@ export const DEFAULT_TRANSLATIONS = {
     submit: 'Accept',
     toggleSection: 'Toggle section',
   },
+  formPreview: {
+    errors: 'Fix these before the page can be shown:',
+    frameTitle: 'Preview of the page',
+    keepEditing: 'Keep editing',
+    language: 'Language',
+    page: 'Page',
+    save: 'Save',
+    screen: 'Screen',
+    title: 'Preview',
+  },
   groupFoldDescriptions: {
     collapsed:
       'Every group opens closed, so a grouped table lands on its summary rows.',
