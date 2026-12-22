@@ -1,15 +1,20 @@
 // @vitest-environment jsdom
 
+import type { ReactNode } from 'react';
+
 import {
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { createRoutesStub, MemoryRouter, useSearchParams } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
+import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { expectServerMarkupMatchesClient } from '#ui/utils/tests/expectServerMarkupMatchesClient.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
@@ -257,5 +262,202 @@ describe('NavLink isActive under a data router', () => {
         </NavLink>
       </MemoryRouter>,
     );
+  });
+});
+
+const OFF_SITE_URL = 'https://other.example/chat';
+
+const ChatLink = () => (
+  <NavLink opensInNewTab to={OFF_SITE_URL} variant='inline'>
+    Chat
+  </NavLink>
+);
+
+const SameTabChatLink = () => <NavLink to={OFF_SITE_URL}>Chat</NavLink>;
+
+const ChatLinkWithRel = () => (
+  <NavLink opensInNewTab rel='noopener noreferrer' to={OFF_SITE_URL}>
+    Chat
+  </NavLink>
+);
+
+const ChatLinkWithTarget = () => (
+  <NavLink opensInNewTab target='chat' to={OFF_SITE_URL}>
+    Chat
+  </NavLink>
+);
+
+const OverriddenNewTabLink = () => (
+  <NavLink isActive={false} opensInNewTab to='/docs'>
+    docs
+  </NavLink>
+);
+
+const LabelledChatLink = () => (
+  <NavLink aria-label='Chat' opensInNewTab to={OFF_SITE_URL}>
+    <span aria-hidden>icon</span>
+  </NavLink>
+);
+
+const LabelledOverriddenChatLink = () => (
+  <NavLink aria-label='Chat' isActive={false} opensInNewTab to='/chat'>
+    <span aria-hidden>icon</span>
+  </NavLink>
+);
+
+const NoPage = () => undefined;
+
+const OffSiteLink = () => (
+  <NavLink to='https://other.example/' variant='inline'>
+    other
+  </NavLink>
+);
+
+const ForcedActiveOffSiteLink = () => (
+  <NavLink isActive to={OFF_SITE_URL} variant='inline'>
+    other
+  </NavLink>
+);
+
+const renderAt = async ({
+  Component,
+  path,
+}: {
+  readonly Component: () => ReactNode;
+  readonly path: string;
+}) => {
+  const Stub = createRoutesStub([{ Component, path: '*' }]);
+
+  render(<Stub initialEntries={[path]} />);
+
+  return screen.findByRole('link');
+};
+
+describe('NavLink opensInNewTab', () => {
+  it('opens a new tab without giving it the opener only when asked', async () => {
+    const link = await renderAt({ Component: ChatLink, path: '/' });
+
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
+
+    cleanup();
+
+    const plain = await renderAt({
+      Component: SameTabChatLink,
+      path: '/',
+    });
+
+    expect(plain.hasAttribute('target')).toBe(false);
+    expect(plain.hasAttribute('rel')).toBe(false);
+    expect(plain.textContent).toBe('Chat');
+  });
+
+  it('keeps a caller rel and still opens a new tab', async () => {
+    const link = await renderAt({
+      Component: ChatLinkWithRel,
+      path: '/',
+    });
+
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('keeps a caller target and still drops the opener', async () => {
+    const link = await renderAt({
+      Component: ChatLinkWithTarget,
+      path: '/',
+    });
+
+    expect(link.getAttribute('target')).toBe('chat');
+    expect(link.getAttribute('rel')).toBe('noopener');
+  });
+
+  it('says in its accessible name that it opens a new tab, in a visually hidden hint', async () => {
+    const link = await renderAt({ Component: ChatLink, path: '/' });
+    const hint = within(link).getByText('Opens in a new tab');
+
+    expect(
+      screen.getByRole('link', { name: /^Chat ?Opens in a new tab$/ }),
+    ).toBe(link);
+    expect(
+      hasStylexStyle({ element: hint, style: accessibility.visuallyHidden }),
+    ).toBe(true);
+  });
+
+  it('reads the hint from the translations', async () => {
+    const Stub = createRoutesStub([{ Component: ChatLink, path: '/' }]);
+
+    render(
+      <TranslationsProvider
+        translations={{ navigation: { opensInNewTab: 'Neues Fenster' } }}
+      >
+        <Stub />
+      </TranslationsProvider>,
+    );
+
+    expect(
+      await screen.findByRole('link', { name: /^Chat ?Neues Fenster$/ }),
+    ).toBeDefined();
+  });
+
+  it('appends the hint to an aria-label on the router-matched link', async () => {
+    await renderAt({ Component: LabelledChatLink, path: '/' });
+
+    expect(
+      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
+    ).toBeDefined();
+  });
+
+  it('appends the hint to an aria-label on the overridden link', async () => {
+    await renderAt({ Component: LabelledOverriddenChatLink, path: '/' });
+
+    expect(
+      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
+    ).toBeDefined();
+  });
+
+  it('carries the hint on the overridden link too', async () => {
+    const link = await renderAt({
+      Component: OverriddenNewTabLink,
+      path: '/',
+    });
+
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
+    expect(within(link).getByText('Opens in a new tab')).toBeDefined();
+  });
+});
+
+describe('NavLink to another origin', () => {
+  it('is never the current page when the router would match it', async () => {
+    const Stub = createRoutesStub([
+      {
+        children: [{ Component: NoPage, path: '*' }],
+        Component: OffSiteLink,
+        path: '/',
+      },
+    ]);
+
+    render(<Stub initialEntries={['/https:/other.example/']} />);
+
+    const link = await screen.findByRole('link');
+
+    expect(link.getAttribute('href')).toBe('https://other.example/');
+    expect(link.getAttribute('aria-current')).toBeNull();
+    expect(
+      hasStylexStyle({ element: link, style: linkItemStyles.inline.active }),
+    ).toBe(false);
+  });
+
+  it('is never the current page when the override says so', async () => {
+    const link = await renderAt({
+      Component: ForcedActiveOffSiteLink,
+      path: '/',
+    });
+
+    expect(link.getAttribute('aria-current')).toBeNull();
+    expect(
+      hasStylexStyle({ element: link, style: linkItemStyles.inline.active }),
+    ).toBe(false);
   });
 });

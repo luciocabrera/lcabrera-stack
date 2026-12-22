@@ -23,9 +23,11 @@ export type NavLinkProps = Omit<RouterNavLinkProps, 'children' | 'color'> &
     readonly children: ReactNode;
     readonly customStylex?: StyleXStyles;
     readonly icon?: ReactNode;
-    /** Replaces the router's pathname match for `aria-current` and the active style, and turns off the pending style; unset, the router decides. */
+    /** Replaces the router's pathname match for `aria-current` and the active style, and turns off the pending style; unset, the router decides. An absolute URL on another origin is never active and is never prefetched, whatever this or `prefetch` says. */
     readonly isActive?: boolean;
     readonly isBusy?: boolean;
+    /** Sets `target="_blank"` and `rel="noopener"` unless given, and appends the `navigation.opensInNewTab` text, visually hidden or in parentheses after an `aria-label`. */
+    readonly opensInNewTab?: boolean;
     /** Ignored by the `inline` variant, which flows with the surrounding text. */
     readonly orientation?: DesignSystemOrientation;
     /** Ignored by the `inline` variant, which takes the surrounding font size. */

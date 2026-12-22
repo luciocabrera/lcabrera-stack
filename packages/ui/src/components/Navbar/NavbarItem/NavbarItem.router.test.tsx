@@ -47,6 +47,57 @@ describe('NavbarItem link', () => {
     );
   });
 
+  it('opens a link item in a new tab with the hint when the item asks for it', () => {
+    render(
+      <MemoryRouter>
+        <ul>
+          <NavbarItem
+            isCompact={false}
+            item={{
+              label: 'Chat',
+              opensInNewTab: true,
+              to: 'https://other.example/chat',
+              type: 'link',
+            }}
+            orientation='vertical'
+            size='md'
+          />
+        </ul>
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', {
+      name: /^Chat ?Opens in a new tab$/,
+    });
+
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener');
+  });
+
+  it('announces the new-tab hint on a compact link item', () => {
+    render(
+      <MemoryRouter>
+        <ul>
+          <NavbarItem
+            isCompact
+            item={{
+              label: 'Chat',
+              opensInNewTab: true,
+              to: 'https://other.example/chat',
+              type: 'link',
+            }}
+            orientation='vertical'
+            size='md'
+          />
+        </ul>
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
+    ).toBeDefined();
+  });
+
   it('keeps the item aria-label over the label when compact', () => {
     expect(renderLink(true).getAttribute('aria-label')).toBe(
       'View the site. Opens in a new tab',
