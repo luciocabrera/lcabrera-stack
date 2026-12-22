@@ -1,0 +1,25 @@
+---
+id: devkit-created-tree-feedback
+title: fix(devkit): keep the created tree on the catalog and explain a taken database port
+owner: agent:claude
+status: active
+branch: fix/1844-devkit-created-tree-feedback
+area:
+  - packages/devkit/**
+  - .changeset/**
+started: 2026-12-22
+updated: 2026-12-22
+plan: (none)
+pr: (none)
+issue: #1844
+---
+
+## What
+
+fix(devkit): keep the created tree on the catalog and explain a taken database port
+
+## Status / next
+
+- Current step: just claimed
+- Blockers: none
+- Next:
