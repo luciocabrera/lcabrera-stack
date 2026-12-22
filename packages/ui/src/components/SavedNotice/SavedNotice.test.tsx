@@ -8,10 +8,9 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { styles as infoBoxStyles } from '#ui/components/InfoBox/InfoBox.stylex';
+import { SavedNotice } from '#ui/components/SavedNotice';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
-
-import { SavedNotice } from './SavedNotice.component';
 
 type WrapperProps = { readonly children: ReactNode };
 
