@@ -1,5 +1,28 @@
 # @lcabrera/server
 
+## 0.12.0
+
+### Minor Changes
+
+- 77f8159: Run a transaction as an actor and a tenant. `withTenant({ tenantId, run })` opens a transaction with `app.tenant_id` set, and `withActor({ actor, tenantId, run })` sets `app.actor_id` and `app.actor_kind` as well, for row-level security policies and change-log triggers to read. `setActor({ tx, actor, tenantId })` does the same on a transaction you already hold, and throws rather than switch a transaction that already runs for another tenant. Every setting goes through `set_config(…, true)` with bound parameters, so it ends with its transaction and a pooled connection returns to the pool with no tenant and no actor, after a commit, a rollback or an aborted transaction. A missing or non-uuid `tenantId`, an actor kind other than `user`, `visitor`, `script` or `system`, or a `user` id that is not a uuid throws a `RangeError` before a connection is borrowed. An actor id is sent as text.
+
+  `resolveTenant({ env, schema, table })` is the single-tenant form: it reads `TENANT_KEY` and returns the `id` of the row of your tenants table whose `key` equals it, failing with a message when the variable is unset or no row has the key. Call it once at startup. `readTenantKey` in `db/env.schema` reads the variable alone; `readEnvConfig` does not include it, so the pool never requires it. `Actor` and `ActorKind` are exported from `db/db.types`.
+
+- 0c98fb5: `@lcabrera/server/tenancy/*` returns the SQL that keeps tenants apart in one Postgres 18 database, for an app to paste into its migrations:
+
+  - `TENANT_ID_COLUMN_SQL`, a `tenant_id` column that defaults to the tenant of the transaction;
+  - `toRowSecuritySql`, which enables and forces row-level security with one policy for reads and writes;
+  - `toAppRoleSql`, a role without superuser or `BYPASSRLS` that may run no function in the schema until one is granted, with DML on the named tables only;
+  - `toLoginMembershipsSql` and `toLoginTemporaryPasswordsSql`, the two `SECURITY DEFINER` functions a login needs before it knows the tenant;
+  - `POSTGRES_VERSION_GUARD_SQL`, which stops a migration on a server older than 18.
+
+  The tenant comes from the setting `app.tenant_id`. On a pooled connection that had a tenant in an earlier transaction the setting reads back as `''`, so the column default and the policy read `''` as no tenant: a read then finds no rows and an insert is refused, where `''::uuid` would have thrown. Paste the text instead of calling the generators while migrating, because their output can change between versions and an applied migration must not.
+
+### Patch Changes
+
+- @lcabrera/api@0.6.3
+  - @lcabrera/utils@0.5.1
+
 ## 0.11.1
 
 ### Patch Changes

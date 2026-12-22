@@ -1,5 +1,50 @@
 # @lcabrera/ui
 
+## 0.21.0
+
+### Minor Changes
+
+- a95dfb8: Every colour token now defaults to its built-in value: the light one, and the dark one on a device set to dark. Before, each defaulted to a custom property the package never set, so an app theme made with `stylex.createTheme(colors, {...})` left every token it did not name empty wherever the app applied it. Buttons lost their fill, the modal backdrop was transparent and modal titles were invisible. Such a theme now changes the tokens it names and keeps the built-in palette for the rest.
+
+  `design-system/tokens/colors.stylex` also exports `lightTheme`, `darkTheme` and `systemTheme`, so an app can force a mode on part of the page. **If you set custom properties such as `--brand-primary` in your own CSS, move them.** They no longer reach any token, as `--brand-primary-text-active` already stopped doing. Pass the colours in `themeOverrides`, or in a `stylex.createTheme(colors, {...})`, instead.
+
+- 56cafe1: `ConfirmDialog` is exported from `@lcabrera/ui/components/ConfirmDialog`. It focuses Cancel when it opens, so pressing Enter does not confirm a destructive action.
+
+  `Modal` now works on a page without the package's `ThemeProvider`: its background then applies no theme and keeps the tokens an ancestor set. The dialog is named by its `title`, or by a new `aria-label` prop when it has none. A new `initialFocusRef` prop chooses the element that gets focus when it opens. Scrolling inside the dialog or over its backdrop no longer scrolls the page behind it, in browsers that apply `overscroll-behavior` to containers that cannot scroll.
+
+  `AppBackground` outside a `ThemeProvider` renders with no theme where it used to throw.
+
+  `Button` accepts a `ref` to its `<button>`, and so does each action of `ActionButtons`.
+
+- 977e0f3: `NavLink` takes `opensInNewTab`. When set, the link gets `target="_blank"` and `rel="noopener"`, and a visually hidden hint is appended to its content, so a screen reader announces that the link opens a new tab. A `target` or `rel` you pass wins over these defaults. The hint is the new translations key `navigation.opensInNewTab`, `Opens in a new tab` in English; override it like any other text. A navbar link item takes the prop too. A link with an `aria-label`, such as a compact navbar item, announces the hint too: its label becomes `Label (Opens in a new tab)`.
+
+  A `NavLink` whose `to` is an absolute URL on another origin is no longer marked as the current page or given the active style, with or without `isActive`, and its `prefetch` is `none`. On the server and while hydrating, where the page's origin is unknown, every absolute URL counts as another origin.
+
+- 865b033: The primary `Button` now paints its `brandSecondary` fill under the gradient
+  overlay. Before, the fill was replaced by a transparent background, so the only
+  colour came from the overlay: a theme that set `gradientOpacitySecondary` to `0`
+  got a see-through button with `brandSecondaryText` on the page, and a theme could
+  not make the primary button its brand colour.
+
+  The overlay now decorates the fill. It screens only the gradient over
+  `brandSecondary`, without the page colour under it, so the default primary
+  button is a deeper blue-violet than before in the light theme and a lighter one
+  in the dark theme. At `gradientOpacitySecondary: '0'` it is a plain
+  `brandSecondary` button. A `customStylex` background on a primary button now
+  applies instead of being replaced.
+
+- 8b7eb2c: `@lcabrera/ui/server` exports `createSecurityHeadersMiddleware`, a middleware for the root route. For each response it makes a new 16-byte nonce, sets it on `cspNonceContext`, and sends a `Content-Security-Policy` with the nonce in `script-src`, plus `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options` and `Permissions-Policy`. An HTML response gets `Cache-Control: no-store`; any other response keeps its own caching. A header the route already set is kept, except `Cache-Control` on HTML.
+
+  `directives` replaces the sources of a directive and `extendDirectives` adds to them, while the other directives keep their defaults. `headers` adds or replaces headers, and `isDevelopment` adds `'unsafe-inline'` to `style-src` for a dev server that injects styles inline.
+
+  The README's CSP section now uses the middleware. Its earlier example sent `Cache-Control: no-store` on every response, which overwrote the caching a resource route set on its own response. If you copied that example, send `no-store` on HTML responses only, or switch to the middleware.
+
+### Patch Changes
+
+- ef52dbe: A navbar link item now passes all of its router link props to the anchor, such as `target`, `rel`, `aria-label`, `state` and `prefetch`. Before, only `to` and `end` reached it, so an item meant to open in a new tab opened in the same one. An `aria-label` on the item wins over the label a compact navbar sets.
+- @lcabrera/api@0.6.3
+  - @lcabrera/utils@0.5.1
+
 ## 0.20.1
 
 ### Patch Changes
