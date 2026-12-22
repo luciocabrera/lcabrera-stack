@@ -51,7 +51,7 @@ export type FormPreviewProps<
   readonly saveChoices?: readonly FormPreviewSaveChoice[];
   /** The first one is shown first; the toggle appears when there are two or more. Without any, the frame takes the dialog's width. */
   readonly screens?: readonly FormPreviewScreen[];
-  /** Defaults to `false`: the dialog stays open, its save choices disabled, until the parent closes it. */
+  /** Defaults to `false`: the dialog stays open until the parent closes it, and its save choices are disabled only while the router navigates. */
   readonly shouldCloseOnSave?: boolean;
 };
 
