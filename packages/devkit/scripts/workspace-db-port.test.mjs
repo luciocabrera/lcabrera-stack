@@ -7,9 +7,8 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +25,7 @@ import {
   PUBLISHED_PORT_COMMAND,
   publishedPort,
 } from '../assets/full/scripts/lib/db-port.mjs';
+import { scratchDirectories } from './create-fixtures.mjs';
 import { DATABASE_PORT_SCRIPT, DATABASE_TASKS } from './workspace.mjs';
 
 const FULL_ASSETS = join(
@@ -40,7 +40,7 @@ const REAL_SOCKET_DEADLINE_MS = 1000;
 
 const listeners = [];
 
-const scratch = [];
+const scratch = scratchDirectories('devkit-db-port-');
 
 afterEach(async () => {
   await Promise.all(
@@ -48,9 +48,7 @@ afterEach(async () => {
       .splice(0)
       .map((server) => new Promise((resolve) => server.close(resolve))),
   );
-  for (const directory of scratch.splice(0)) {
-    rmSync(directory, { force: true, recursive: true });
-  }
+  scratch.drain();
 });
 
 const outcome = async (promise) => {
@@ -129,8 +127,7 @@ const refusalFor = ({ free = true, port, published = '' }) =>
   });
 
 const runIn = ({ port }) => {
-  const root = mkdtempSync(join(tmpdir(), 'devkit-db-port-'));
-  scratch.push(root);
+  const root = scratch.make();
   return spawnSync(
     process.execPath,
     [join(FULL_ASSETS, DATABASE_PORT_SCRIPT)],
