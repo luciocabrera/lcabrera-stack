@@ -211,4 +211,51 @@ describe('Modal', () => {
 
     expect(document.activeElement).toBe(initialFocusRef.current);
   });
+
+  it('names a titled dialog only through its title, and an untitled one only through aria-label', () => {
+    const { rerender } = render(
+      <Modal
+        aria-label='Preview'
+        isOpen
+        onClose={() => void 0}
+        title='Delete photo'
+      >
+        <span>content</span>
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+
+    expect(dialog.hasAttribute('aria-label')).toBe(false);
+
+    rerender(
+      <Modal aria-label='Preview' isOpen onClose={() => void 0}>
+        <span>content</span>
+      </Modal>,
+    );
+
+    expect(dialog.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('does not reopen a dialog that is already open when it re-renders', () => {
+    dialogMocksRef.current.restoreMockDialog();
+    const setup = mockDialogElement();
+    dialogMocksRef.current = {
+      closeMock: setup.closeMock,
+      restoreMockDialog: setup.restore,
+      showModalMock: setup.showModalMock,
+    };
+    const { rerender } = render(
+      <Modal initialFocusRef={createRef()} isOpen onClose={() => void 0}>
+        <span>content</span>
+      </Modal>,
+    );
+
+    rerender(
+      <Modal initialFocusRef={createRef()} isOpen onClose={() => void 0}>
+        <span>content</span>
+      </Modal>,
+    );
+
+    expect(setup.showModalMock).toHaveBeenCalledTimes(1);
+  });
 });
