@@ -618,8 +618,9 @@ that declares an ESLint peer, and one whose own `typescript` peer range excludes
 the version the `build` catalog in `pnpm-workspace.yaml` names. The root and
 every workspace the `packages:` globs name are left alone, because they declare
 their own `typescript`. The hook reads globs made of literal names, `*` and `**`
-segments, and `!` exclusions; a brace set such as `{apps,libs}/*` names nothing
-to it, so list those directories one glob each. So the catalog can move to TypeScript 7, with `tsc` and
+segments, and `!` exclusions; a glob using `?`, `[]` or a brace set such as
+`{apps,libs}/*` stops the install with the glob's text, so list those
+directories one glob each. So the catalog can move to TypeScript 7, with `tsc` and
 Vite+ on it, and the shared ESLint config still runs. While the catalog names a
 TypeScript below 7, as a created tree's does, or names no version the hook can read,
 it changes nothing. The hook stops the install

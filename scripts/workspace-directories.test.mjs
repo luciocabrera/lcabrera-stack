@@ -59,6 +59,15 @@ describe('workspaceDirectories', () => {
     }
   });
 
+  it.each(['{apps,libs}/*', 'packages/?', 'packages/[ab]'])(
+    'refuses %s, which it cannot expand, instead of matching nothing',
+    (glob) => {
+      expect(() => workspaceDirectories('/nowhere', [glob])).toThrow(
+        new RegExp(`"${glob.replaceAll(/[?[\]{}*]/gu, String.raw`\$&`)}"`, 'u'),
+      );
+    },
+  );
+
   it('matches a star inside a segment and treats regex characters literally', () => {
     const root = makeTree(['pkg-a', 'pkg.b', 'pkgxb', 'other']);
     try {

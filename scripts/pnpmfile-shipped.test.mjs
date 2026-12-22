@@ -1,3 +1,12 @@
+/**
+ * Keeps the root install hook identical to the one devkit ships, except for its
+ * `require` path. pnpm resolves the hook's requires relative to the hook file,
+ * so the root one cannot simply require the shipped one, and this test is what
+ * stops the two drifting apart.
+ *
+ * Usage: vp test run scripts/pnpmfile-shipped.test.mjs (exits non-zero on drift)
+ */
+
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
