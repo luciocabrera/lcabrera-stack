@@ -1,11 +1,11 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { Text } from '#ui/components/Text';
+import { keyItems } from '#ui/utils/keyItems.util';
 
 import type { DescriptionListProps } from './DescriptionList.types';
 
 import { descriptionListStyles } from './DescriptionList.stylex';
-import { keyDescriptionListItems } from './utils/keyDescriptionListItems.util';
 
 export const DescriptionList = ({
   customStylex,
@@ -21,7 +21,7 @@ export const DescriptionList = ({
       customStylex,
     )}
   >
-    {keyDescriptionListItems(items).map(({ item, key }) => (
+    {keyItems({ items, toText: ({ term }) => term }).map(({ item, key }) => (
       <div key={key} {...stylex.props(descriptionListStyles.item[layout])}>
         <Text as='dt' size='sm' tone='secondary'>
           {item.term}

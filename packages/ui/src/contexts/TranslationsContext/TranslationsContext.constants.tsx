@@ -313,6 +313,12 @@ export const DEFAULT_TRANSLATIONS = {
     quarter: 'Quarter',
     year: 'Year',
   },
+  help: {
+    backToIndex: 'Back to topics',
+    index: 'Topics',
+    link: 'How do I do this?',
+    notes: 'Good to know',
+  },
   navigation: {
     breadcrumb: 'Breadcrumb',
     collapse: 'Collapse navigation',

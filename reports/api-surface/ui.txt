@@ -8,6 +8,7 @@ AppBackgroundProps [type] { readonly children?: ReactNode; /** As tall as the sc
 AppDocument [const] ({ children, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
 AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
+assertHelpTopicsExist [const] <TId extends string>({ ids, topics, }: AssertHelpTopicsExistArgs<TId>) => void
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
 Breadcrumbs [const] ({ items, label }: BreadcrumbsProps) => JSX.Element | undefined
@@ -41,6 +42,22 @@ HeatmapLegendItem [type] { readonly label: string; readonly pattern?: HeatmapPat
 HeatmapPattern [type] 'dots' | 'hatch'
 HeatmapProps [type] { readonly cells: readonly HeatmapCell[]; /** The cell size at the `compact` density; the other levels scale it. */ readonly cellSize?: number; readonly columns: readonly HeatmapAxisItem[]; /** The density the chart opens at; the reader can change it in the settings. */ readonly density?: ChartDensity; readonly description?: string; /** Each one unset is on. */ readonly features?: ChartFeatures; readonly hasDataTable?: boolean; readonly legend?: readonly HeatmapLegendItem[]; readonly rows: readonly HeatmapAxisItem[]; readonly scale?: HeatmapScale; readonly title: string; }
 HeatmapScale [type] | { readonly domain: readonly [number, number]; readonly kind: 'sequential' } | { readonly kind: 'tone' }
+HelpGuide [const] <TId extends string>({ customStylex, hasIndex, headingLevel, indexId, labels, renderers, topics, ...rest }: HelpGuideProps<TId>) => JSX.Element
+HelpGuideHeadingLevel [type] 1 | 2 | 3 | 4 | 5
+HelpGuideLabels [type] Pick< Translations['help'], 'backToIndex' | 'index' | 'notes' >
+HelpGuideProps [type] Omit< ComponentPropsWithoutRef<'div'>, 'children' | 'className' | 'style' > & { readonly customStylex?: StyleXStyles; /** Renders the linked list of topics above them, and a link back to it after each topic. Defaults to `true`. */ readonly hasIndex?: boolean; /** The level of the index heading and of each topic title; the headings inside a topic sit one level below. Defaults to `2`. */ readonly headingLevel?: HelpGuideHeadingLevel; /** The index's anchor. Defaults to `help-index`. */ readonly indexId?: string; /** Replaces the `help` translations for this guide only. */ readonly labels?: Partial<HelpGuideLabels>; readonly renderers?: HelpGuideRenderers<TId>; readonly topics: readonly HelpTopic<TId>[]; }
+HelpGuideRenderers [type] { /** Replaces the paragraph that holds the intro. */ readonly intro?: (args: HelpGuideRenderIntroArgs<TId>) => ReactNode; /** Replaces the link to where the task is done. */ readonly link?: (args: HelpGuideRenderLinkArgs<TId>) => ReactNode; /** Fills a note's list item. */ readonly note?: (args: HelpGuideRenderNoteArgs<TId>) => ReactNode; /** Replaces a question's heading and answer. */ readonly question?: (args: HelpGuideRenderQuestionArgs<TId>) => ReactNode; /** Fills a step's list item. */ readonly step?: (args: HelpGuideRenderStepArgs<TId>) => ReactNode; }
+HelpGuideRenderIntroArgs [type] { readonly intro: string; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderLinkArgs [type] { readonly link: HelpTopicLink; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderNoteArgs [type] { readonly index: number; readonly note: string; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderQuestionArgs [type] { readonly headingLevel: HelpGuideSubheadingLevel; readonly question: HelpTopicQuestion; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderStepArgs [type] { readonly index: number; readonly step: string; readonly topic: HelpTopic<TId>; }
+HelpGuideSubheadingLevel [type] 2 | 3 | 4 | 5 | 6
+HelpLink [const] <TId extends string>({ children, helpPath, opensInNewTab, topic, ...props }: HelpLinkProps<TId>) => JSX.Element
+HelpLinkProps [type] Omit< NavLinkProps, | 'children' | 'isIconOnly' | 'opensInNewTab' | 'orientation' | 'size' | 'to' | 'variant' > & { /** Defaults to the `help.link` translation. */ readonly children?: ReactNode; /** The path the guide is served at; the topic id is appended as its hash. */ readonly helpPath: string; /** Defaults to `true`. */ readonly opensInNewTab?: boolean; readonly topic: TId; }
+HelpTopic [type] { /** The topic's anchor, which a help link appends to the guide's path. */ readonly id: TId; readonly intro?: string; /** Where in the application the task is done. */ readonly link?: HelpTopicLink; readonly notes?: readonly string[]; readonly questions?: readonly HelpTopicQuestion[]; /** Rendered as an ordered list. */ readonly steps?: readonly string[]; readonly title: string; }
+HelpTopicLink [type] { readonly label: string; readonly to: string; }
+HelpTopicQuestion [type] { readonly answer: string; readonly question: string; }
 hydrateApp [const] () => void
 InfoBox [const] ({ tone, ...rest }: InfoBoxProps) => JSX.Element
 InfoBoxProps [type] Omit< ComponentPropsWithoutRef<'div'>, 'className' | 'style' > & { readonly tone?: InfoBoxTone; }
@@ -89,7 +106,7 @@ ThemeMode [type] 'dark' | 'light'
 ThemeOverrides [type] Readonly< Partial<Record<ThemePreference, ThemeStyles>> >
 ThemePreference [type] 'system' | ThemeMode
 Title [const] ({ actions, children, customStylex, icon, level, size, variant, ...props }: TitleProps) => JSX.Element | undefined
-TitleLevel [type] 1 | 2 | 3
+TitleLevel [type] 1 | 2 | 3 | 4 | 5 | 6
 TitleProps [type] Omit<ComponentProps<'div'>, 'className' | 'style'> & { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly level?: TitleLevel; /** The `toolbar` variant's density: a tighter block padding and a title size per step. Unset keeps the roomy toolbar with the `md` title size; `plain` ignores it. */ readonly size?: TitleSize; readonly variant?: TitleVariant; }
 TitleSize [type] 'lg' | 'md' | 'sm' | 'xl'
 TitleVariant [type] 'plain' | 'toolbar'
@@ -196,6 +213,25 @@ HeatmapLegendItem [type] { readonly label: string; readonly pattern?: HeatmapPat
 HeatmapPattern [type] 'dots' | 'hatch'
 HeatmapProps [type] { readonly cells: readonly HeatmapCell[]; /** The cell size at the `compact` density; the other levels scale it. */ readonly cellSize?: number; readonly columns: readonly HeatmapAxisItem[]; /** The density the chart opens at; the reader can change it in the settings. */ readonly density?: ChartDensity; readonly description?: string; /** Each one unset is on. */ readonly features?: ChartFeatures; readonly hasDataTable?: boolean; readonly legend?: readonly HeatmapLegendItem[]; readonly rows: readonly HeatmapAxisItem[]; readonly scale?: HeatmapScale; readonly title: string; }
 HeatmapScale [type] | { readonly domain: readonly [number, number]; readonly kind: 'sequential' } | { readonly kind: 'tone' }
+
+## ./components/HelpGuide
+assertHelpTopicsExist [const] <TId extends string>({ ids, topics, }: AssertHelpTopicsExistArgs<TId>) => void
+HelpGuide [const] <TId extends string>({ customStylex, hasIndex, headingLevel, indexId, labels, renderers, topics, ...rest }: HelpGuideProps<TId>) => JSX.Element
+HelpGuideHeadingLevel [type] 1 | 2 | 3 | 4 | 5
+HelpGuideLabels [type] Pick< Translations['help'], 'backToIndex' | 'index' | 'notes' >
+HelpGuideProps [type] Omit< ComponentPropsWithoutRef<'div'>, 'children' | 'className' | 'style' > & { readonly customStylex?: StyleXStyles; /** Renders the linked list of topics above them, and a link back to it after each topic. Defaults to `true`. */ readonly hasIndex?: boolean; /** The level of the index heading and of each topic title; the headings inside a topic sit one level below. Defaults to `2`. */ readonly headingLevel?: HelpGuideHeadingLevel; /** The index's anchor. Defaults to `help-index`. */ readonly indexId?: string; /** Replaces the `help` translations for this guide only. */ readonly labels?: Partial<HelpGuideLabels>; readonly renderers?: HelpGuideRenderers<TId>; readonly topics: readonly HelpTopic<TId>[]; }
+HelpGuideRenderers [type] { /** Replaces the paragraph that holds the intro. */ readonly intro?: (args: HelpGuideRenderIntroArgs<TId>) => ReactNode; /** Replaces the link to where the task is done. */ readonly link?: (args: HelpGuideRenderLinkArgs<TId>) => ReactNode; /** Fills a note's list item. */ readonly note?: (args: HelpGuideRenderNoteArgs<TId>) => ReactNode; /** Replaces a question's heading and answer. */ readonly question?: (args: HelpGuideRenderQuestionArgs<TId>) => ReactNode; /** Fills a step's list item. */ readonly step?: (args: HelpGuideRenderStepArgs<TId>) => ReactNode; }
+HelpGuideRenderIntroArgs [type] { readonly intro: string; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderLinkArgs [type] { readonly link: HelpTopicLink; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderNoteArgs [type] { readonly index: number; readonly note: string; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderQuestionArgs [type] { readonly headingLevel: HelpGuideSubheadingLevel; readonly question: HelpTopicQuestion; readonly topic: HelpTopic<TId>; }
+HelpGuideRenderStepArgs [type] { readonly index: number; readonly step: string; readonly topic: HelpTopic<TId>; }
+HelpGuideSubheadingLevel [type] 2 | 3 | 4 | 5 | 6
+HelpLink [const] <TId extends string>({ children, helpPath, opensInNewTab, topic, ...props }: HelpLinkProps<TId>) => JSX.Element
+HelpLinkProps [type] Omit< NavLinkProps, | 'children' | 'isIconOnly' | 'opensInNewTab' | 'orientation' | 'size' | 'to' | 'variant' > & { /** Defaults to the `help.link` translation. */ readonly children?: ReactNode; /** The path the guide is served at; the topic id is appended as its hash. */ readonly helpPath: string; /** Defaults to `true`. */ readonly opensInNewTab?: boolean; readonly topic: TId; }
+HelpTopic [type] { /** The topic's anchor, which a help link appends to the guide's path. */ readonly id: TId; readonly intro?: string; /** Where in the application the task is done. */ readonly link?: HelpTopicLink; readonly notes?: readonly string[]; readonly questions?: readonly HelpTopicQuestion[]; /** Rendered as an ordered list. */ readonly steps?: readonly string[]; readonly title: string; }
+HelpTopicLink [type] { readonly label: string; readonly to: string; }
+HelpTopicQuestion [type] { readonly answer: string; readonly question: string; }
 
 ## ./components/Icons
 BarChartIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -525,7 +561,7 @@ TextInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'size'
 
 ## ./components/Title
 Title [const] ({ actions, children, customStylex, icon, level, size, variant, ...props }: TitleProps) => JSX.Element | undefined
-TitleLevel [type] 1 | 2 | 3
+TitleLevel [type] 1 | 2 | 3 | 4 | 5 | 6
 TitleProps [type] Omit<ComponentProps<'div'>, 'className' | 'style'> & { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly level?: TitleLevel; /** The `toolbar` variant's density: a tighter block padding and a title size per step. Unset keeps the roomy toolbar with the `md` title size; `plain` ignores it. */ readonly size?: TitleSize; readonly variant?: TitleVariant; }
 TitleSize [type] 'lg' | 'md' | 'sm' | 'xl'
 TitleVariant [type] 'plain' | 'toolbar'

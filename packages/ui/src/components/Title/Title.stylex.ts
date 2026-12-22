@@ -98,6 +98,18 @@ const plainLevelVariants = stylex.create({
     fontSize: typography.fontSizeMd,
     fontWeight: typography.fontWeightSemibold,
   },
+  4: {
+    fontSize: typography.fontSizeMd,
+    fontWeight: typography.fontWeightMedium,
+  },
+  5: {
+    fontSize: typography.fontSizeSm,
+    fontWeight: typography.fontWeightSemibold,
+  },
+  6: {
+    fontSize: typography.fontSizeSm,
+    fontWeight: typography.fontWeightMedium,
+  },
 });
 
 export const styles = {

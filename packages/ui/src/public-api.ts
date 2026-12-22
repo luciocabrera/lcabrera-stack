@@ -39,6 +39,25 @@ export type {
   HeatmapProps,
   HeatmapScale,
 } from './components/Heatmap/Heatmap.types';
+export { HelpGuide } from './components/HelpGuide/HelpGuide.component';
+export type {
+  HelpGuideHeadingLevel,
+  HelpGuideLabels,
+  HelpGuideProps,
+  HelpGuideRenderers,
+  HelpGuideRenderIntroArgs,
+  HelpGuideRenderLinkArgs,
+  HelpGuideRenderNoteArgs,
+  HelpGuideRenderQuestionArgs,
+  HelpGuideRenderStepArgs,
+  HelpGuideSubheadingLevel,
+  HelpTopic,
+  HelpTopicLink,
+  HelpTopicQuestion,
+} from './components/HelpGuide/HelpGuide.types';
+export { HelpLink } from './components/HelpGuide/HelpLink/HelpLink.component';
+export type { HelpLinkProps } from './components/HelpGuide/HelpLink/HelpLink.types';
+export { assertHelpTopicsExist } from './components/HelpGuide/utils/assertHelpTopicsExist.util';
 export { InfoBox } from './components/InfoBox/InfoBox.component';
 export type {
   InfoBoxProps,
