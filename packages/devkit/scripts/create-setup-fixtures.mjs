@@ -1,7 +1,9 @@
 /*
  * Runs `devkit create` as a process against stub `vp`, `pnpm` and `docker`
  * executables and a stub Postgres listener, all recording into one log, so a
- * suite can read which steps ran and in what order.
+ * suite can read which steps ran and in what order. The stub install writes a
+ * lockfile, a generated tsconfig and a `node_modules` entry before it exits,
+ * whether or not it is told to fail, as a real one can.
  *
  * Test scaffolding: the `files` negation for `*-fixtures.*` keeps it out of the
  * tarball.
@@ -29,6 +31,9 @@ const stubScript = (name) =>
   [
     '#!/bin/sh',
     `echo "${name} $*" >> "$SETUP_LOG"`,
+    'if [ "$*" = "install" ]; then echo "lockfileVersion: stub" > pnpm-lock.yaml; echo "{}" > tsconfig.app.json; /bin/mkdir -p node_modules && echo stub > node_modules/installed; fi',
+    'if [ "$*" = "install" ] && [ -n "$LOCK_INDEX" ]; then echo locked > .git/index.lock; fi',
+    String.raw`if [ "$*" = "install" ] && [ -n "$FAIL_SIGNING" ]; then printf "[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = ./no-gpg\n" >> .git/config; fi`,
     'if [ "$*" = "run db:seed" ] && [ -n "$FAIL_SEED" ]; then exit 1; fi',
     'if [ "$*" = "install" ] && [ -n "$FAIL_INSTALL" ]; then exit 1; fi',
     'if [ "$*" = "run db:up" ]; then echo "DB_PORT=$STUB_PG_PORT" >> docker/local/.env; fi',
