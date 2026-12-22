@@ -2,7 +2,7 @@
 id: server-actor-tenant-transactions
 title: Run a transaction as an actor and a tenant in @lcabrera/server
 owner: agent:claude
-status: active
+status: review
 branch: feat/1823-server-actor-tenant-transactions
 area:
   - packages/server/src/db/db.types.ts
@@ -25,7 +25,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1832
 issue: #1823
 ---
 
