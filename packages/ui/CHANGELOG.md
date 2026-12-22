@@ -1,5 +1,47 @@
 # @lcabrera/ui
 
+## 0.23.0
+
+### Minor Changes
+
+- 6b7694f: `Table` takes `initialSorting`, a sort its own providers start with, typed against the row's keys. The matching header carries `aria-sort`, the column menu marks the direction, and the rows are sorted by it from the first render. It is read once, on mount: changing it later does not reset a sort the reader picked, clearing the sort returns the rows to the order they were given in, and `sortMode='single'` keeps its first key. A `Table` under `TableLayout` does not read it; the layout's `columnsState.sorting` is the sort.
+- 2887ec7: A `Form` whose fields are not in a tab group now starts them and its footer buttons on the content edge of the element around it, the same edge as that element's own title or text. Before, the fields sat a scroll bar's width plus `spacing.xxs` inside that edge and the buttons `spacing.sm` inside it, so a form showed three different left edges. The fields list reserves its scroll bar gutter on the inline end edge only, so the start edge no longer moves in by a bar's width, and a bar that appears still does not resize the fields. Its `spacing.xxs` of inline focus-ring room is cancelled by an equal negative margin, and the footer has block padding only.
+
+  A form whose only node is a tab group is different: its fields sit inside the tab panel's `spacing.sm` inset, so its footer keeps `spacing.sm` of inline padding and its first button stays in line with them.
+
+  The ring room of a form without tabs now comes from the surrounding element's inline padding. Give that element at least `spacing.xxs` of inline padding. A `Modal` that holds such a form should keep its body's inline padding and turn off only the body's scrollbar gutter through `bodyStylex`. With no padding, the list overflows its container by `spacing.xxs` on each side.
+
+- bc8e206: `HelpGuide` draws a help page from topic data, and `HelpLink` links to one of its topics.
+
+  A `HelpTopic<TId>` has an `id`, which is its anchor, a `title`, and optionally an `intro`, ordered `steps`, `notes`, `questions` with their answers and a `link` to where the task is done. `TId` is the union of the topic ids, so a topic, a link or a check that names an id outside it is a type error.
+
+  `HelpGuide` renders an index of in-page links to every topic, then one `section` per topic: the title as a heading at `headingLevel` (default `2`), the steps as an ordered list, the notes under a heading one level down, each question as a heading one level down with its answer, the topic's link and a link back to the index. `hasIndex={false}` leaves out the index and the links back to it, `indexId` sets its anchor (default `help-index`), and `renderers` replaces the intro, the content of a step or a note, a question or the link. `labels` overrides the texts for one guide, `customStylex` styles the root, and the other `div` attributes pass through.
+
+  `HelpLink` is an inline `NavLink` to `${helpPath}#${topic}`. It opens in a new tab unless `opensInNewTab` is `false`, and its text is `children` or the `help.link` translation.
+
+  `assertHelpTopicsExist({ ids, topics })` throws an `Error` that names each id in `ids` that no topic has, so a test can check that every help link resolves. It imports no test runner.
+
+  The new texts are the `help` section of the translations, in English: `backToIndex`, `index`, `link` and `notes`.
+
+  `Title` takes `level` 4, 5 and 6, which render `h4`–`h6` and size the `plain` variant one step down each; `TitleLevel` widens to `1 | 2 | 3 | 4 | 5 | 6`.
+
+  Everything is exported from `@lcabrera/ui` and from `@lcabrera/ui/components/HelpGuide`.
+
+- 116da7d: `NewTabLink` is a headless link that opens in a new tab, exported from the root barrel and from `@lcabrera/ui/components/NewTabLink`.
+
+  - It renders a plain `<a>` with `target="_blank"` and `rel="noopener noreferrer"`, plus any extra `rel` values, and needs no theme, provider or router.
+  - Its accessible name ends with a visually hidden hint: the `hint` prop, else the `navigation.opensInNewTab` translation, else the English default. With an `aria-label`, the hint is appended to it in parentheses.
+  - `renderHint` replaces the hidden hint, and `customStylex` styles the anchor.
+  - `NavLink`'s `opensInNewTab` now renders its hint and attributes through the same code, with the same output as before.
+
+- ad9504e: Adds `SavedNotice`, a `role="status"` notice to show after a save. `InfoBox` now takes `customStylex`.
+
+  - The message comes from the new `savedNotice.message` translation ("Saved."). Pass `message` to replace it.
+  - With an `href`, an inline link opens the result in a new tab and carries the new-tab hint. Its label comes from the new `savedNotice.link` translation ("See the result"), and `linkLabel` replaces it. Without an `href` there is no link.
+  - `tone` defaults to `success`. `actions` is a slot for your own controls, and `customStylex` styles the region.
+  - Auto-dismiss is off by default. `shouldAutoDismiss` removes the notice after `dismissAfterMs` (5000 by default) and calls `onDismiss`. The focus never moves. While focus or the pointer is inside the notice, the timer stops, and it starts over in full when they leave.
+  - `InfoBox` applies `customStylex` after its own styles, so an override wins over the tone.
+
 ## 0.22.0
 
 ### Minor Changes

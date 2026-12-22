@@ -1,5 +1,17 @@
 # @lcabrera/devkit
 
+## 0.14.1
+
+### Patch Changes
+
+- 93e163d: `devkit create` now amends its initial commit after a successful install, so the lockfile and the files the `prepare` task generates are tracked and `git status` is clean straight after the run. Ignored files, including the copied environment file, stay out of the commit, and so does `node_modules`. A failed install or a failed amend leaves the initial commit as it was, and the summary says that what the install wrote is uncommitted.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/ui` `>=0.23.0 <1.0.0` (was `>=0.22.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+
 ## 0.14.0
 
 ### Minor Changes
