@@ -8,6 +8,8 @@ area:
   - packages/ui/src/components/NavLink/**
   - packages/ui/src/components/Navbar/**
   - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
+  - packages/ui/src/components/Form/fields/NumericFieldControl/**
+  - packages/ui/src/hooks/useIsHydrated.hook*
   - packages/ui/src/INVENTORY.md
   - reports/api-surface/ui.txt
   - .changeset/ui-navlink-opens-in-new-tab.md

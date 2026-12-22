@@ -1,12 +1,4 @@
-import { useSyncExternalStore } from 'react';
-
-const unsubscribe = () => undefined;
-
-const subscribeToNothing = () => unsubscribe;
-
-const getOrigin = () => globalThis.location.origin;
-
-const getServerOrigin = () => undefined;
+import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 
 export const useCurrentOrigin = () =>
-  useSyncExternalStore(subscribeToNothing, getOrigin, getServerOrigin);
+  useIsHydrated() ? globalThis.location.origin : undefined;

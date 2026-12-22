@@ -5,12 +5,12 @@ import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
 import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
+import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 import { useLocale } from '#ui/hooks/useLocale.hook';
 
 import type { NumericFieldControlProps } from './NumericFieldControl.types';
 
 import { styles } from './NumericFieldControl.stylex';
-import { useIsHydrated } from './useIsHydrated.hook';
 import { parseDecimalInput } from './utils/parseDecimalInput.util';
 import { toDecimalInputText } from './utils/toDecimalInputText.util';
 import { toValueText } from './utils/toValueText.util';
