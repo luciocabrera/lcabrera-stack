@@ -1,3 +1,5 @@
+import { getNewTabRel } from './getNewTabRel.util';
+
 type GetNewTabAttributesArgs = {
   readonly opensInNewTab: boolean;
   readonly rel: string | undefined;
@@ -10,5 +12,5 @@ export const getNewTabAttributes = ({
   target,
 }: GetNewTabAttributesArgs) =>
   opensInNewTab
-    ? { rel: rel ?? 'noopener', target: target ?? '_blank' }
+    ? { rel: getNewTabRel(rel), target: target ?? '_blank' }
     : { rel, target };

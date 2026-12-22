@@ -52,8 +52,8 @@ describe('HelpLink', () => {
     expect([
       link.getAttribute('target'),
       link.getAttribute('rel'),
-    ]).toStrictEqual(['_blank', 'noopener']);
-    expect(link.textContent).toBe('How do I do this?Opens in a new tab');
+    ]).toStrictEqual(['_blank', 'noopener noreferrer']);
+    expect(link.textContent).toBe('How do I do this? (Opens in a new tab)');
   });
 
   it('stays in this tab when opensInNewTab is false', () => {
@@ -81,11 +81,11 @@ describe('HelpLink', () => {
           </TranslationsProvider>
         ),
       }).textContent,
-    ).toBe('HelpOpens in a new tab');
+    ).toBe('Help (Opens in a new tab)');
     cleanup();
     expect(
       renderLink({ props: { children: 'Read the guide' } }).textContent,
-    ).toBe('Read the guideOpens in a new tab');
+    ).toBe('Read the guide (Opens in a new tab)');
   });
 
   it('passes the other link props through', () => {

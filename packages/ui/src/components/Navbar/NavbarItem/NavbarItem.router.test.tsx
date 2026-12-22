@@ -67,11 +67,12 @@ describe('NavbarItem link', () => {
     );
 
     const link = screen.getByRole('link', {
-      name: /^Chat ?Opens in a new tab$/,
+      name: /^Chat ?\(Opens in a new tab\)$/u,
     });
 
+    expect(link.textContent).toBe('Chat (Opens in a new tab)');
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('announces the new-tab hint on a compact link item', () => {

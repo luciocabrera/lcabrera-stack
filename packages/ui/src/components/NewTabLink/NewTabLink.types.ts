@@ -7,7 +7,7 @@ export type NewTabLinkProps = Omit<
 > & {
   readonly children: ReactNode;
   readonly customStylex?: StyleXStyles;
-  /** Replaces the `navigation.opensInNewTab` translation, which falls back to its English default when no `TranslationsProvider` is mounted. */
+  /** Replaces the `navigation.opensInNewTab` translation, which falls back to its English default when no `TranslationsProvider` is mounted; rendered after a space and in parentheses, which a hint that already has them does not get twice. */
   readonly hint?: string;
   readonly href: string;
   /** Extra `rel` values, added to `noopener noreferrer`. */
