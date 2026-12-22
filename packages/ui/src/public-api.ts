@@ -62,6 +62,8 @@ export type {
   NavLinkProps,
   NavLinkVariant,
 } from './components/NavLink/NavLink.types';
+export { NewTabLink } from './components/NewTabLink/NewTabLink.component';
+export type { NewTabLinkProps } from './components/NewTabLink/NewTabLink.types';
 export { PageHeader } from './components/PageHeader/PageHeader.component';
 export type { PageHeaderProps } from './components/PageHeader/PageHeader.types';
 export { RootComponent } from './components/RootComponent/RootComponent.component';

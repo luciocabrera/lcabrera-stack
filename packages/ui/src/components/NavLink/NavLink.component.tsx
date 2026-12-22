@@ -2,20 +2,18 @@ import type { NavLinkRenderProps } from 'react-router';
 
 import { Link as RouterLink, NavLink as RouterNavLink } from 'react-router';
 
+import { useNewTabHint } from '#ui/components/NewTabLink/hooks/useNewTabHint.hook';
+import {
+  getNewTabAttributes,
+  withNewTabHint,
+} from '#ui/components/NewTabLink/utils';
 import { Tooltip } from '#ui/components/Tooltip';
-import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { NavLinkProps } from './NavLink.types';
 
 import { useCurrentOrigin } from './hooks/useCurrentOrigin.hook';
 import { NavLinkContent } from './NavLinkContent/NavLinkContent.component';
-import {
-  getNavLinkClassName,
-  getNewTabAttributes,
-  resolveLinkMatch,
-  toLinkProps,
-  withNewTabHint,
-} from './utils';
+import { getNavLinkClassName, resolveLinkMatch, toLinkProps } from './utils';
 
 export const NavLink = ({
   'aria-label': ariaLabel,
@@ -45,12 +43,12 @@ export const NavLink = ({
     prefetch: requestedPrefetch,
     to: props.to,
   });
-  const { navigation } = useTranslations();
+  const hint = useNewTabHint();
   const anchorAttributes = {
     ...getNewTabAttributes({ opensInNewTab, rel, target }),
     'aria-label': withNewTabHint({
       ariaLabel,
-      hint: navigation.opensInNewTab,
+      hint,
       opensInNewTab,
     }),
   };
