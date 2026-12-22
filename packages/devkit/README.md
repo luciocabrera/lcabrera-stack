@@ -429,12 +429,12 @@ A profile is a rung on a ladder, and each rung contains the one below it. A
 file lands on the lowest rung whose preconditions it can assume, and a rung
 without a gate of its own is a flag, not a rung.
 
-| Rung       | What it places                                                                                                                                                                                                                                                                                                               |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agent`    | What an agent reads: skills, path rules, subagent definitions, the contracts and coordination register they bind to, and the decision home's template and README.                                                                                                                                                            |
-| `repo`     | All of that, plus what CI and git run: the workflows, the git hooks, the pull-request and issue templates, and `COMMANDS.md`.                                                                                                                                                                                                |
-| `monorepo` | All of that, plus the workspace itself: the pnpm workspace file and its catalog, the Node pin and engine band, the root lint/format config, the Biome config, the dependency-advisory register, a tsconfig roster with the generator wired, and a React Router application rendering a table through the published packages. |
-| `full`     | All of that, plus a local database behind the application: a Postgres compose file and its environment template, the `enterprise_orders` DDL with a demo-sized seed, the seed runner, database tests gated on `SMOKE_DB`, four `db:*` root tasks, and a page that sorts, filters, groups, drills, pages and deletes in SQL.  |
+| Rung       | What it places                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent`    | What an agent reads: skills, path rules, subagent definitions, the contracts and coordination register they bind to, and the decision home's template and README.                                                                                                                                                                                                                      |
+| `repo`     | All of that, plus what CI and git run: the workflows, the git hooks, the pull-request and issue templates, and `COMMANDS.md`.                                                                                                                                                                                                                                                          |
+| `monorepo` | All of that, plus the workspace itself: the pnpm workspace file and its catalog, an install hook giving the ESLint toolchain TypeScript 6, the Node pin and engine band, the root lint/format config, the Biome config, the dependency-advisory register, a tsconfig roster with the generator wired, and a React Router application rendering a table through the published packages. |
+| `full`     | All of that, plus a local database behind the application: a Postgres compose file and its environment template, the `enterprise_orders` DDL with a demo-sized seed, the seed runner, database tests gated on `SMOKE_DB`, four `db:*` root tasks, and a page that sorts, filters, groups, drills, pages and deletes in SQL.                                                            |
 
 A consumer who wants the prose and keeps their own process takes `agent` and
 receives none of the scaffolding. `repo` is a governed single-package
@@ -605,6 +605,40 @@ that comes to on your tree. Nothing here imports them and nothing breaks: the tw
 subpaths this rung uses pull in `vite-plus` types and nothing else. Set
 `autoInstallPeers: false` in `pnpm-workspace.yaml` if you would rather not carry
 them, and take an unmet-peer warning on each resolving install instead.
+
+**Those plugins get TypeScript 6 from an install hook the rung places.** The
+rung writes `.pnpmfile.cjs` at the root, and the two modules it requires,
+`eslint-typescript.cjs` and `semver-range.cjs`, in a `lib` directory under
+`scripts`.
+typescript-eslint caps its `typescript` peer below 7 and refuses to load on
+TypeScript 7, and plugins that load the compiler API through it crash the same
+way. pnpm runs the hook's `readPackage` on every install, and it replaces the
+`typescript` peer with a TypeScript 6 dependency for two kinds of package: one
+that declares an ESLint peer, and one whose own `typescript` peer range excludes
+the version the `build` catalog in `pnpm-workspace.yaml` names. The root and
+every workspace the `packages:` globs name are left alone, because they declare
+their own `typescript`. The hook reads globs made of literal names, `*` and `**`
+segments, and `!` exclusions; a glob using `?`, `[]` or a brace set such as
+`{apps,libs}/*` stops the install with the glob's text, so list those
+directories one glob each. So the catalog can move to TypeScript 7, with `tsc` and
+Vite+ on it, and the shared ESLint config still runs. While the catalog names a
+TypeScript below 7, as a created tree's does, or names no version the hook can read,
+it changes nothing. The hook stops the install
+with the package's name when that package declares a `typescript` peer that
+excludes the TypeScript 6 it installs, or a range it cannot read.
+
+The three files are seeds like the rest of the rung: `sync` updates them while
+they are unedited, and reports an edit. pnpm keeps a checksum of
+`.pnpmfile.cjs` in the lockfile, so a sync that changes the hook makes a
+`--frozen-lockfile` install fail until a plain install writes the new checksum.
+The checksum does not cover the two modules, so after a sync that changes
+either, run `vp dedupe` and commit the lockfile it writes.
+
+**The hook is temporary.** typescript-eslint's TypeScript 7 support is tracked
+in [typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940).
+Once that lands and the plugins that load the compiler API accept TypeScript 7,
+a release of this kit stops shipping the three files. The next `sync` then
+retires each one you left unedited, and keeps and reports one you edited.
 
 **`full` used to be the name of what is now `repo`.** A config naming `full`
 from before the rename still resolves, to the top rung — which now places the

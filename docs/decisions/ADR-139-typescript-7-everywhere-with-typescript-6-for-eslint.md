@@ -7,6 +7,8 @@ governs:
 
 **Status:** Accepted
 
+**Amended:** 2026-12-22 — [#1811](https://github.com/luciocabrera/lcabrera-stack/issues/1811): `@lcabrera/devkit` ships the hook to the trees it sets up at the `monorepo` rung and above, as `.pnpmfile.cjs`, `scripts/lib/eslint-typescript.cjs` and `scripts/lib/semver-range.cjs`, so a consumer can move its catalog to TypeScript 7 and keep the shared ESLint config. The two modules moved to `packages/devkit/assets/workspace/scripts/lib/` and the root hook requires them there, so this repository installs through the shipped rules. The reader that builds the hook from a root moved into `eslint-typescript.cjs` as `readPackageAt`, and it skips a workspace glob whose directory is absent. The root hook differs from the shipped one only in its `require` path, and `scripts/pnpmfile-shipped.test.mjs` fails on any other difference. The consequence below saying a consumer neither copies nor needs the hook no longer holds. Removing the hook now also means deleting the three assets, which retires them from every consumer's tree on its next `sync`.
+
 **Issue:** [#1452](https://github.com/luciocabrera/lcabrera-stack/issues/1452)
 
 **Relates to:** [ADR-047](ADR-047-declare-optional-peer-dependencies.md) (an optional peer this repo relies on is declared)
