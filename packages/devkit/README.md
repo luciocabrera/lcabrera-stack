@@ -587,11 +587,13 @@ them. Your own dependencies go in the default `catalog:`, which is where
 leaves `doctor --check` green and the rest of the file still takes updates.
 Adding to a named group is an edit to the kit's part of the file, and it is
 reported like any other. A version repeated in prose is a second declaration
-nothing keeps in step. The `typescript-config` workspace the rung
-places is the exception, and deliberately: it pins its dependencies outright, so
-it installs into a tree whose own `pnpm-workspace.yaml` was kept on a conflict
-and declares no catalogs. Its ranges and the catalog's are held equal by a test
-in this package.
+nothing keeps in step. Every workspace the rung places, the `typescript-config`
+one included, takes each version a named group declares through `catalog:`, so
+moving a group moves every workspace that names it. A test in this package fails
+on a shipped manifest that writes one of those packages as a literal range. A
+tree whose own `pnpm-workspace.yaml` was kept on a conflict therefore has to
+declare the kit's groups, or the install stops on the first catalog entry it
+cannot find.
 
 **Your first install fetches an ESLint toolchain this rung does not use**, and it
 is worth knowing why before you go looking for the config that wants it. There is
