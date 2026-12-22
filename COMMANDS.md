@@ -526,10 +526,10 @@ the build that preceded it.
 
 Run `packages:build` **before** any step that reads a built package's
 `dist/`, directly or through its packed tarball: `publish:verify`,
-`publint:verify`, `api-surface:verify`, `attw:verify` and `shipped-docs:verify`.
-`workspace:verify` packs built packages too, and runs `packages:build` itself
-first. `tarball:verify` does not depend on the build: the packages it packs
-ship source. `check:safe` builds once ahead of all of them, and CI's Quality
+`publint:verify`, `api-surface:verify`, `attw:verify`, `shipped-docs:verify`
+and `tarball:verify`. `workspace:verify` packs built packages too, and runs `packages:build` itself
+first. `tarball:verify` reads the build for `@lcabrera/server`, whose bin runs
+from `dist`; the other packages it packs ship source. `check:safe` builds once ahead of all of them, and CI's Quality
 Gate runs the build as its own step ahead of the first, so each one checks the
 current source rather than an earlier build's `dist/`. With no `dist/` there is no artifact to check,
 and `publish:verify`, `api-surface:verify` and `attw:verify` **fail** rather

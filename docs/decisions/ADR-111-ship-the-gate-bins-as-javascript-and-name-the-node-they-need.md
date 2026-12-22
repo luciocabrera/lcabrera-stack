@@ -193,6 +193,18 @@ picked.
 reason ADR-107 rejected the same shape: a failure a consumer cannot distinguish
 from a bug is one they will file as a bug.
 
+## Amendments
+
+**2026-12-22 — a built package ships a bin (#1857).** `@lcabrera/server` ships
+`lcabrera-backup`. Its source is TypeScript, so the bin is the built
+`dist/backup/backup.bin.mjs`: JavaScript, as this decision requires, but no
+longer source. The package declares `engines.node` with the same floor, and
+`vp run tarball:verify` now packs it, so the gate that holds the floor reads its
+packed manifest and runs the bin with `--help` like every other. That makes
+`tarball:verify` read a build, so it runs after `packages:build`. The two
+workspace packages `@lcabrera/server` depends on are packed and installed beside
+it, because the versions it pins may not be on the registry yet.
+
 ## References
 
 - [#1096](https://github.com/luciocabrera/lcabrera-stack/issues/1096) — this decision

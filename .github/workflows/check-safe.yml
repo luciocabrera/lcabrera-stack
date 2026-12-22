@@ -260,8 +260,9 @@ jobs:
         # Every workspace here consumes these packages as `workspace:*`, which
         # resolves the source directory and ignores `files` entirely — so the
         # packed artifact, the only thing a consumer ever sees, is exercised by
-        # nothing else in this repository. This packs both, installs them into a
+        # nothing else in this repository. This packs them, installs them into a
         # scratch repository under the OS temp root, and runs every declared bin.
+        # @lcabrera/server's bin runs from dist, so this step follows the build.
         run: vp run tarball:verify
 
       - name: A tree created from the packed blueprint passes its own tasks
@@ -519,8 +520,8 @@ jobs:
 
       - name: publint reads every public package's packed tarball
         id: publint_gate
-        # tarball:verify packs only devkit, repo-standards and
-        # create-lcabrera-stack, so no built package's tarball was linted. This
+        # tarball:verify packs only the packages that ship a bin, so most built
+        # packages' tarballs were linted by nothing. This
         # packs every public package with pnpm after the build step, so publint
         # reads the `dist` targets publishConfig.exports names and fails one the
         # tarball does not hold (#1453, ADR-073).
@@ -759,6 +760,15 @@ jobs:
 
       - name: Install dependencies
         run: vp install --frozen-lockfile --ignore-scripts && vp config
+
+      - name: Install the Postgres 18 client
+        # packages/server's backup integration tests run pg_dump and psql
+        # against the service above, and pg_dump refuses a server of a newer
+        # major than its own. The runner image ships an older client.
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
 
       - name: Run the suites (changed on a base, all on main)
         # On a PR or a merge-group build, `test:changed --ci` runs only the
