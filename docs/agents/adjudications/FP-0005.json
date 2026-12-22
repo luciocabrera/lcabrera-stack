@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "a56f1f542a0ce917761f3af680216870b71e86c4",
+    "case_id": "FP-0005",
+    "content_hash": "ab24a34aaa16a23953fda328461b678a226d6b8e55ac26561601ab15b35fcd7a",
+    "created_at": "2026-12-22T14:23:08.962Z",
+    "file": "packages/server/src/testing/scratchDatabase.service.ts",
+    "finding_id": "packages/server/src/testing/scratchDatabase.service.ts:83:tainted-sink",
+    "head_sha": "54f4960b423b5f9c7fab4985613858c8e0c282e2",
+    "pr": 1841,
+    "rule": "security-sink"
+  },
+  "outcome": "dismissed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.1024582,
+      "duration_ms": 29719,
+      "evidence": "Evidence: The query at line 83 of `packages/server/src/testing/scratchDatabase.service.ts` is `` server.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`) ``. The only value put into the string is `database`, built on line 52 as `toSafeName(name)`. `toSafeName` in `packages/server/src/tenancy/to-safe-name.util.ts` does two things:\n- It calls `assertSafeIdentifier` (`packages/server/src/db/query-builder/assert-safe-identifier.util.ts`), which throws unless the name fully matches `/^[a-z_][a-z0-9_]*$/`. That rules out quotes, spaces, semicolons and every other character that could change the statement.\n- It then double-quotes the name with `quoteIdentifier` (`packages/server/src/db/query-builder/quote-identifier.util.ts`).\n\nPostgres won't accept a bound parameter in place of a database name in `DROP DATABASE`, so the analyzer's suggested fix, parameterized bindings, isn't possible here. Strict allowlist checking plus quoting is the right defence for an identifier, and this code already does it. There are only two callers:\n- `packages/server/src/audit/audit.integration.test.ts:155`\n- `packages/server/src/tenancy/tenancy.integration.test.ts:154`\n\nBoth pass fixed names (`server_audit_1822_${SUFFIX}` and `server_tenancy_1821_${SUFFIX}`). `SUFFIX` is the process id and `Date.now()` joined by `_`, so the names contain only digits and underscores after the fixed prefix. The analyzer's own reachability data says the same: `reachable_from_entry: false` and `reachable_from_untrusted_source: false`. The trace has only the sink and no source. This is test-only setup code.\n\nCheck: The finding would be real if some caller could get a `name` into line 83 without it going through `assertSafeIdentifier`'s allowlist. That would take one of three things: a `database` value not built by `toSafeName`, a `toSafeName` that skips the assertion, or a looser pattern in `assert-safe-identifier.util.ts`. I read `scratchDatabase.service.ts` (line 52 is the only place `database` is assigned), `to-safe-name.util.ts`, `assert-safe-identifier.util.ts` and `quote-identifier.util.ts`. I also searched `packages/server/src` for every `useScratchDatabase(` call, and found only the two test files above, both with fixed names. None of those cases is in the tree.",
+      "model": "claude-opus-5-5",
+      "role": "judge",
+      "tokens_in": 1260,
+      "tokens_out": 1828,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.045749700000000004,
+      "duration_ms": 11994,
+      "evidence": "Evidence:\n- The flagged line is `packages/server/src/testing/scratchDatabase.service.ts:83`. It runs `DROP DATABASE IF EXISTS ${database} WITH (FORCE)` through `server.query`.\n- `database` is set at line 52 as `toSafeName(name)`. `droppedRoles`, used on line 84, is built from `toSafeName` as well.\n- `toSafeName` (`tenancy/to-safe-name.util.ts`) first calls `assertSafeIdentifier`. That function throws unless the input matches `/^[a-z_][a-z0-9_]*$/`. It then calls `quoteIdentifier`, which wraps the name in double quotes and doubles any embedded quotes.\n- So the interpolated value is validated and quoted. It can't carry SQL, and a bad name makes the call throw. Postgres has no bind parameters for DDL identifiers, so this validate-and-quote step is the correct way to build such a statement.\n- The only callers are `audit.integration.test.ts` and `tenancy.integration.test.ts`. Both pass constants built from a literal prefix plus `process.pid` and `Date.now()` (`SUFFIX`).\n- The function lives in test-support code. The case's reachability data says `reachable_from_entry` and `reachable_from_untrusted_source` are both false.\n\nCheck: The finding would be real if a caller passed untrusted or unvalidated text as `name`, `owner` or `roles`, or if `toSafeName` were bypassed. I searched `packages/server/src` for `useScratchDatabase` and `scratchDatabase` and found only the two integration tests. I read `to-safe-name.util.ts`, `assert-safe-identifier.util.ts` and `quote-identifier.util.ts`. I also grepped for the `SCRATCH`, `OWNER` and `APP` definitions. Every caller passes a fixed literal plus a numeric suffix. No path feeds external input into these names, and `toSafeName` is not bypassed.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 1404,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.557203,
+      "duration_ms": 32093,
+      "evidence": "Evidence: The flagged line is `packages/server/src/testing/scratchDatabase.service.ts:83`, ``server.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`)``. The only interpolated value is `database`, assigned once at line 52 as `toSafeName(name)` and never reassigned. `packages/server/src/tenancy/to-safe-name.util.ts` first calls `assertSafeIdentifier`, which throws unless the string matches `/^[a-z_][a-z0-9_]*$/` (`packages/server/src/db/query-builder/assert-safe-identifier.util.ts`), then `quoteIdentifier`, which wraps it in double quotes and doubles any `\"` (`packages/server/src/db/query-builder/quote-identifier.util.ts`). `toSafeName` runs in the body of `useScratchDatabase`, so an unsafe name throws before the `beforeAll`/`afterAll` hooks are even registered. A database name cannot be sent as a bind parameter in a `DROP DATABASE` statement, so validate-and-quote is the available safe form. The analyzer's own report agrees on reach: `reachable_from_entry: false`, `reachable_from_untrusted_source: false`, a sink-only trace and severity low.\n\nCheck: Each attack below failed.\n- **Injection through a caller's `name`:** I searched `packages/` for `useScratchDatabase|scratchDatabase|SUFFIX`. The only callers are `packages/server/src/audit/audit.integration.test.ts:155` and `packages/server/src/tenancy/tenancy.integration.test.ts:154`. Both pass `server_audit_1822_${SUFFIX}` / `server_tenancy_1821_${SUFFIX}`, where `SUFFIX` is `${process.pid}_${Date.now()}` — literals plus digits, with no request, file or environment input. The `scratchDatabase` match in `packages/eval-history/src/grades/judgeBackfill.integration.test.ts:121` is an unrelated local function.\n- **Bypassing the allowlist:** The regex is anchored at both ends with no `m` flag, so in JavaScript `$` does not accept a trailing newline. No quote, space, semicolon, uppercase or non-ASCII character can pass. `packages/server/src/tenancy/to-safe-name.util.test.ts` asserts that `app\"; DROP ROLE x; --`, `App`, `o'brien` and the empty string all throw `Unsafe identifier`.\n- **Environment-controlled input (`SERVER_TEST_DATABASE_URL`):** It feeds only `new Client({ connectionString })` and the `DB_*` env stubs. It never reaches the SQL text on line 83.\n- **A value that skips validation between line 52 and line 83:** `database` is a `const` captured by the closure. The raw `name` is used only as the `DB_NAME` stub value, not in SQL.\n- **Shipping to consumers or reaching a production entry point:** `packages/server/package.json` excludes `src/testing` from `files` and has no `exports` entry for it. A grep of `packages/server/src` index files for `testing|scratchDatabase` found nothing. The module imports `vite-plus/test` and registers test hooks, so it only runs under the test runner.\n- **A future caller passing a hostile name:** It would still go through `toSafeName` and throw, because the guard is inside the flagged function rather than at the call sites.",
+      "model": "claude-fable-5-2",
+      "role": "adversary",
+      "tokens_in": 1258,
+      "tokens_out": 2872,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}
