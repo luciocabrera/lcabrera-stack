@@ -245,6 +245,18 @@ here opens a connection. Requires Postgres 18 or later.
 | `to-login-temporary-passwords-sql.util` | `login_temporary_passwords(user_id)`: one person's temporary passwords that can still be used           |
 | `tenancy.types`                         | `TenantTable` and `LoginFunctionTarget`, for a wrapper of your own                                      |
 
+### Change log — `@lcabrera/server/audit/*`
+
+SQL text for your migrations, for tables whose changes you need to answer for: who
+changed which row, when, and from what to what. Nothing here opens a connection.
+Requires Postgres 18 or later.
+
+| Import                        | What it does                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role  |
+| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares         |
+| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log |
+
 ## Usage
 
 ### Read a page of rows
@@ -1082,6 +1094,116 @@ shadow a table the function reads:
   an owner that does not bypass it finds nothing.
 - `statement_timestamp()` is the time the statement started, so a password that
   expires during a long transaction stops being answered.
+
+### Record who changed a row
+
+The trigger fills the audit columns of a table and appends one row to `audit_log` for
+each insert, update and delete. Like the tenant SQL, the generators return text:
+**paste it into a migration file, and do not call the generators while migrating.**
+
+```ts
+import { toAuditFunctionSql } from '@lcabrera/server/audit/to-audit-function-sql.util';
+import { toAuditLogTableSql } from '@lcabrera/server/audit/to-audit-log-table-sql.util';
+import { toAuditTriggerSql } from '@lcabrera/server/audit/to-audit-trigger-sql.util';
+
+console.log(
+  [
+    toAuditLogTableSql({ role: 'app_user', schema: 'app' }),
+    toAuditFunctionSql({ schema: 'app' }),
+    toAuditTriggerSql({
+      ignore: ['view_count'],
+      key: ['tenant_id', 'id'],
+      redact: ['secret_hash'],
+      schema: 'app',
+      table: 'projects',
+    }),
+    toAuditTriggerSql({ key: ['id'], schema: 'app', table: 'tenants' }),
+  ].join('\n'),
+);
+```
+
+Run it after `toAppRoleSql`, because the table grants to that role, and as the role
+that owns the schema. Do not list `audit_log` in `toAppRoleSql`'s `tables`: that
+grants `UPDATE` and `DELETE`.
+
+**The log table.** `toAuditLogTableSql` writes this table, so its column names are
+fixed:
+
+```sql
+CREATE TABLE app.audit_log (
+  id uuid PRIMARY KEY DEFAULT uuidv7(),
+  tenant_id uuid DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
+  table_name text NOT NULL,
+  row_key jsonb NOT NULL,
+  action text NOT NULL,
+  changes jsonb NOT NULL,
+  actor_id uuid,
+  actor_kind text NOT NULL,
+  at timestamptz NOT NULL DEFAULT now(),
+  transaction_id xid8 NOT NULL DEFAULT pg_current_xact_id()
+);
+```
+
+It gets an index on `(tenant_id, at)`, the same row-level security as a tenant table
+(`toRowSecuritySql`), and no trigger of its own. The app role can read the log but not
+write it; only the trigger appends. It gets `SELECT` and nothing more, so an insert, an
+update, a delete or a truncate as that role fails with `42501`. Delete old rows as the
+owner role.
+
+| Column           | Holds                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `tenant_id`      | The changed row's own `tenant_id`; for a table without one, the transaction's `app.tenant_id`       |
+| `table_name`     | The changed table, without its schema                                                               |
+| `row_key`        | The `key` columns as a JSON object, from the new row on insert and update and the old row on delete |
+| `action`         | `insert`, `update` or `delete`                                                                      |
+| `changes`        | On insert, the new row; on update, each changed column as `[old, new]`; on delete, the old row      |
+| `actor_id`       | `app.actor_id` as a uuid, or `NULL` when the setting is missing, empty or not a uuid                |
+| `actor_kind`     | `app.actor_kind`, or `system` when `app.actor_id` is missing or empty                               |
+| `at`             | The start of the transaction                                                                        |
+| `transaction_id` | `pg_current_xact_id()`, the same for every row one transaction writes                               |
+
+**A write with no actor still succeeds.** `app.actor_id` and `app.actor_kind` are read
+through `NULLIF(current_setting(…, true), '')`, like the tenant, so a missing setting
+and the `''` a pooled connection keeps after an earlier transaction both mean no
+actor: the row is logged with kind `system` and no `actor_id`. An actor whose id is not
+a uuid keeps its kind and logs no `actor_id`. Set both inside the transaction with
+`set_config(name, value, true)`, so they end with it.
+
+**A table with no tenant column**, such as one holding the people or the tenants
+themselves, is logged under the tenant the transaction set, so that tenant sees changes
+to its people in its own history. When the transaction set no tenant either, the write
+still succeeds and the log row has no tenant. The policy shows it to no tenant, so only
+the owner role, or another role that bypasses row-level security, can read it.
+
+**The audit columns.** Before each insert and update the trigger sets these columns,
+when the table has them:
+
+- on insert, `created_at` and `updated_at` to the start of the transaction, and
+  `created_by` and `updated_by` to the actor;
+- on update, `updated_at` and `updated_by` the same way, and `created_at` and
+  `created_by` back to their old values, whatever the update set them to.
+
+A value the statement passes for any of the four is replaced. Declare `created_by` and
+`updated_by` as nullable uuid columns, because a write with no actor sets them to
+`NULL`. A table without them is still logged.
+
+**`toAuditTriggerSql` options**
+
+- `key`: the primary key columns, at least one. A composite key is logged as one
+  object, such as `{ "tenant_id": "…", "id": 7 }`.
+- `ignore`: columns whose change alone writes no log row. `updated_at` and
+  `updated_by` are always ignored, so an update that touches only ignored columns
+  writes no log row.
+- `redact`: columns logged without their value. On update, a changed redacted column
+  appears in `changes` as `null` instead of `[old, new]`. On insert and delete, the
+  snapshot has the column with the value `null`.
+
+**The trigger function.** `audit_row()` is `SECURITY DEFINER` with
+`SET search_path = pg_catalog, <schema>, pg_temp`, and `EXECUTE` is revoked from
+`PUBLIC`. It writes the log row as its owner, which is how a row with no tenant gets
+past the policy. So, as with the login functions, **the role that creates it must be a
+superuser or have `BYPASSRLS`.** A row with a tenant is written under its own tenant,
+whatever the transaction set.
 
 ### Authorize a connection with no database in the path
 

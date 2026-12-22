@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import type { FieldNode } from '#ui/components/Form/Form.types';
@@ -8,6 +9,8 @@ import { findTabLabel } from '#ui/components/Form/FormFields/utils/findTabLabel.
 import { Tabs } from '#ui/components/Tabs';
 
 import type { FormFieldTabsProps } from './FormFieldTabs.types';
+
+import { styles } from './FormFieldTabs.stylex';
 
 export const FormFieldTabs = <TValues extends Record<string, unknown>>({
   field,
@@ -26,8 +29,12 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
       onSelectTab={setSelectedTab}
       selectedTab={selectedTab}
       tabs={field.tabs.map((tab) => ({
-        children: renderFields(
-          tab.fields as readonly FieldNode<Record<string, unknown>>[],
+        children: (
+          <div {...stylex.props(styles.panel)}>
+            {renderFields(
+              tab.fields as readonly FieldNode<Record<string, unknown>>[],
+            )}
+          </div>
         ),
         header: tab.label,
         key: tab.label,

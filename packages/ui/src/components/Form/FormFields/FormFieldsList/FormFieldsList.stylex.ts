@@ -7,6 +7,7 @@ export const styles = stylex.create({
   // then fills via its own `height: 100%`.
   region: {
     flex: '1 1 auto',
+    paddingBlockEnd: spacing.md,
     minHeight: 0,
   },
   // Root list only, and only when nothing inside it already scrolls (see
@@ -14,6 +15,8 @@ export const styles = stylex.create({
   // so the fields stay centred and do not resize when the bar appears.
   scroll: {
     scrollbarGutter: 'stable both-edges',
+    paddingInline: spacing.xxs,
+    paddingBlockStart: spacing.xxs,
     overflowY: 'auto',
   },
   stack: {

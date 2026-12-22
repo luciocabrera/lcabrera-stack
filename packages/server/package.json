@@ -1,8 +1,8 @@
 {
   "name": "@lcabrera/server",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, and tenant isolation SQL for migrations.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, and tenant isolation and change-log SQL for migrations.",
   "keywords": [
     "node",
     "postgres",
@@ -30,6 +30,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./audit/to-audit-function-sql.util": "./src/audit/to-audit-function-sql.util.ts",
+    "./audit/to-audit-log-table-sql.util": "./src/audit/to-audit-log-table-sql.util.ts",
+    "./audit/to-audit-trigger-sql.util": "./src/audit/to-audit-trigger-sql.util.ts",
     "./crypto/hash-secret.util": "./src/crypto/hash-secret.util.ts",
     "./crypto/is-login-secret-valid.util": "./src/crypto/is-login-secret-valid.util.ts",
     "./crypto/is-secret-hash-valid.util": "./src/crypto/is-secret-hash-valid.util.ts",
@@ -127,6 +130,18 @@
   },
   "publishConfig": {
     "exports": {
+      "./audit/to-audit-function-sql.util": {
+        "types": "./dist/audit/to-audit-function-sql.util.d.mts",
+        "default": "./dist/audit/to-audit-function-sql.util.mjs"
+      },
+      "./audit/to-audit-log-table-sql.util": {
+        "types": "./dist/audit/to-audit-log-table-sql.util.d.mts",
+        "default": "./dist/audit/to-audit-log-table-sql.util.mjs"
+      },
+      "./audit/to-audit-trigger-sql.util": {
+        "types": "./dist/audit/to-audit-trigger-sql.util.d.mts",
+        "default": "./dist/audit/to-audit-trigger-sql.util.mjs"
+      },
       "./crypto/hash-secret.util": {
         "types": "./dist/crypto/hash-secret.util.d.mts",
         "default": "./dist/crypto/hash-secret.util.mjs"

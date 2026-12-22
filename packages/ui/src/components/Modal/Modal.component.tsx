@@ -15,6 +15,7 @@ import type { ModalProps } from './Modal.types';
 import { modalStyles } from './Modal.stylex';
 
 export const Modal = ({
+  'aria-describedby': ariaDescribedBy,
   'aria-label': ariaLabel,
   bodyStylex,
   children,
@@ -60,6 +61,7 @@ export const Modal = ({
 
   return (
     <dialog
+      aria-describedby={ariaDescribedBy}
       aria-label={hasTitle ? undefined : ariaLabel}
       aria-labelledby={hasTitle ? titleId : undefined}
       ref={dialogRef}

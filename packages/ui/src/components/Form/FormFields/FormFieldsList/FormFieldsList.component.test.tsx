@@ -7,6 +7,9 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { FormProvider } from '#ui/components/Form/contexts';
+import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
+import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
 import { FormFieldsList } from './FormFieldsList.component';
 import { styles } from './FormFieldsList.stylex';
@@ -18,6 +21,11 @@ afterEach(() => {
 type FindByStyleArgs = {
   readonly container: HTMLElement;
   readonly style: stylex.StyleXStyles;
+};
+
+type ReadPaddingArgs = {
+  readonly element: Element;
+  readonly property: string;
 };
 
 type Values = { readonly city: string; readonly name: string };
@@ -42,6 +50,24 @@ const TABBED_FIELDS: readonly FieldNode<Values>[] = [
     type: 'tab',
   },
 ];
+
+const SOURCES = import.meta.glob<string>('./FormFieldsList.stylex.ts', {
+  eager: true,
+  import: 'default',
+  query: '?raw',
+});
+
+const rules = await compileStylexRules([
+  {
+    path: 'components/Form/FormFields/FormFieldsList/FormFieldsList.stylex.ts',
+    source: SOURCES['./FormFieldsList.stylex.ts'] ?? '',
+  },
+]);
+
+const PADDINGS = ['padding-bottom', 'padding-top', 'padding-inline'] as const;
+
+const readPadding = ({ element, property }: ReadPaddingArgs) =>
+  readStylexDeclaration({ className: element.className, property, rules });
 
 const findByStyle = ({ container, style }: FindByStyleArgs) => {
   const expected = (stylex.props(style).className ?? '')
@@ -77,5 +103,41 @@ describe('FormFieldsList', () => {
     expect(findByStyle({ container, style: styles.scroll })).toHaveLength(0);
 
     expect(findByStyle({ container, style: styles.region })).toHaveLength(1);
+  });
+
+  it('spaces the root list from the footer and insets it for a focus ring', () => {
+    const { container } = renderList(NESTED_FIELDS);
+    const [root = container] = findByStyle({ container, style: styles.scroll });
+
+    expect(
+      PADDINGS.map((property) => readPadding({ element: root, property })),
+    ).toEqual([spacing.md, spacing.xxs, spacing.xxs]);
+  });
+
+  it('keeps nested lists free of the root inset', () => {
+    const { container } = renderList(NESTED_FIELDS);
+    const regions = findByStyle({ container, style: styles.region });
+    const nested = findByStyle({ container, style: styles.stack }).filter(
+      (element) => !regions.includes(element),
+    );
+
+    expect(nested.length).toBeGreaterThan(0);
+
+    expect(
+      nested
+        .flatMap((element) =>
+          PADDINGS.map((property) => readPadding({ element, property })),
+        )
+        .filter((value) => value !== undefined),
+    ).toEqual([]);
+  });
+
+  it('still spaces a lone tab node from the footer', () => {
+    const { container } = renderList(TABBED_FIELDS);
+    const [root = container] = findByStyle({ container, style: styles.region });
+
+    expect(readPadding({ element: root, property: 'padding-bottom' })).toBe(
+      spacing.md,
+    );
   });
 });

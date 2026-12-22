@@ -2,6 +2,15 @@
 # Generated. Regenerate with: repo-verify-api-surface --write
 # One line per export: <name> <signature>. Do not edit by hand.
 
+## ./audit/to-audit-function-sql.util
+toAuditFunctionSql [const] ({ schema }: ToAuditFunctionSqlArgs) => string
+
+## ./audit/to-audit-log-table-sql.util
+toAuditLogTableSql [const] ({ role, schema }: ToAuditLogTableSqlArgs) => string
+
+## ./audit/to-audit-trigger-sql.util
+toAuditTriggerSql [const] ({ ignore, key, redact, schema, table }: ToAuditTriggerSqlArgs) => string
+
 ## ./crypto/hash-secret.util
 hashSecret [const] ({ secret }: HashSecretArgs) => string
 
