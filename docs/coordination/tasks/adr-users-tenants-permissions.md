@@ -2,14 +2,14 @@
 id: adr-users-tenants-permissions
 title: Record the users, tenants, change-log and permissions pattern in an ADR
 owner: agent:claude
-status: active
+status: review
 branch: docs/1820-adr-users-tenants-permissions
 area:
   - docs/decisions/ADR-166-*.md
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1834
 issue: #1820
 ---
 
