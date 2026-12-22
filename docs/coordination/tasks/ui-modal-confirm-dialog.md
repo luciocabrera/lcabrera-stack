@@ -2,7 +2,7 @@
 id: ui-modal-confirm-dialog
 title: Make Modal and ConfirmDialog usable in any app
 owner: agent:claude
-status: active
+status: review
 branch: fix/1806-ui-modal-confirm-dialog
 area:
   - packages/ui/src/components/Modal/**
@@ -11,7 +11,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1807
 issue: #1806
 ---
 
