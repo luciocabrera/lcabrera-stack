@@ -159,6 +159,33 @@ const sortColumn = async ({ command, label }: SortColumnArgs) => {
   await settle();
 };
 
+const sortFromColumnDrawer = async ({ command, label }: SortColumnArgs) => {
+  openColumnActions(label);
+  fireEvent.click(screen.getByText('Manage Column'));
+  await settle();
+  fireEvent.click(screen.getByRole('tab', { name: 'Sorting' }));
+  await settle();
+  fireEvent.click(
+    within(screen.getByRole('tabpanel')).getByRole('button', { name: command }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+  await settle();
+};
+
+const ariaSortOf = (label: string) =>
+  screen
+    .getAllByRole('columnheader')
+    .find((header) => header.textContent.includes(label))
+    ?.getAttribute('aria-sort');
+
+const sortedHeaders = () =>
+  screen
+    .getAllByRole('columnheader')
+    .map((header) => header.getAttribute('aria-sort'))
+    .filter(
+      (ariaSort) => ariaSort === 'ascending' || ariaSort === 'descending',
+    );
+
 const filterReference = async (value: string) => {
   openColumnActions('Reference');
   fireEvent.click(screen.getByText('Manage Column'));
@@ -688,5 +715,57 @@ describe('Table persistence inside a router', () => {
 
     expect(columnValues('reference')).toStrictEqual(['Alpha', 'Beta', 'Gamma']);
     expect(submissions).toStrictEqual([]);
+  });
+});
+
+describe('Table sort mode', () => {
+  it('adds a second sort key from the header menu by default', async () => {
+    render(<Table columns={ORDER_COLUMNS} response={ORDERS} />);
+
+    await sortColumn({ command: 'Descending', label: 'Order Total' });
+    await sortColumn({ command: 'Ascending', label: 'Reference' });
+
+    expect(ariaSortOf('Order Total')).toBe('descending');
+    expect(ariaSortOf('Reference')).toBe('ascending');
+    expect(columnValues('reference')).toStrictEqual(['Beta', 'Gamma', 'Alpha']);
+  });
+
+  it('replaces the sort with the column picked from the header menu in single mode', async () => {
+    render(
+      <Table columns={ORDER_COLUMNS} response={ORDERS} sortMode='single' />,
+    );
+
+    await sortColumn({ command: 'Descending', label: 'Order Total' });
+    await sortColumn({ command: 'Ascending', label: 'Reference' });
+
+    expect(ariaSortOf('Order Total')).toBe('none');
+    expect(ariaSortOf('Reference')).toBe('ascending');
+    expect(sortedHeaders()).toStrictEqual(['ascending']);
+    expect(columnValues('reference')).toStrictEqual(['Alpha', 'Beta', 'Gamma']);
+  });
+
+  it('clears the only sort from the header menu in single mode', async () => {
+    render(
+      <Table columns={ORDER_COLUMNS} response={ORDERS} sortMode='single' />,
+    );
+
+    await sortColumn({ command: 'Descending', label: 'Order Total' });
+    await sortColumn({ command: 'Clear Sorting', label: 'Order Total' });
+
+    expect(sortedHeaders()).toStrictEqual([]);
+    expect(columnValues('reference')).toStrictEqual(['Beta', 'Alpha', 'Gamma']);
+  });
+
+  it('replaces the sort with the column sorted from its settings drawer in single mode', async () => {
+    render(
+      <Table columns={ORDER_COLUMNS} response={ORDERS} sortMode='single' />,
+    );
+
+    await sortColumn({ command: 'Descending', label: 'Order Total' });
+    await sortFromColumnDrawer({ command: 'Ascending', label: 'Reference' });
+
+    expect(ariaSortOf('Order Total')).toBe('none');
+    expect(sortedHeaders()).toStrictEqual(['ascending']);
+    expect(columnValues('reference')).toStrictEqual(['Alpha', 'Beta', 'Gamma']);
   });
 });

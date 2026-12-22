@@ -301,6 +301,28 @@ no height of its own gives a table as tall as its rows, as without the option.
 - The option does nothing in the virtual layout, which always scrolls inside
   itself.
 
+### Sorting by one column at a time
+
+A table sorts by several columns: sorting a second column from its menu adds it
+as the next sort key, and the first stays in charge. Set `sortMode='single'` and
+the column picked last replaces the sort instead, so only one header carries
+`aria-sort`. Clearing that column leaves the rows unsorted.
+
+```tsx
+<Table
+  columns={columns}
+  features={{ columnMenu: true }}
+  response={orders}
+  sortMode='single'
+/>
+```
+
+The column menu, the column settings drawer and the table settings drawer all
+follow it. In the table settings drawer, adding a sort column replaces the one
+listed, and **Sort by Column Order** sorts by the first sortable column.
+`TableLayout` does not take the prop, so a route-level table sorts by several
+columns.
+
 ### Stripes and lines
 
 A table gives every second row another background and draws a line between its

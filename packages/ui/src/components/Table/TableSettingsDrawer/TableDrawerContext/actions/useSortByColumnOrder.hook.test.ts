@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { act, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import type { TableSortMode } from '#ui/components/Table/Table.types';
+
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { resolveTablePresentation } from '#ui/components/Table/utils/resolveTablePresentation.util';
 
 import { useSortByColumnOrder } from './useSortByColumnOrder.hook';
 
@@ -50,14 +56,23 @@ vi.mock('../useTableDrawerContextValue.hook', () => ({
 const sortByColumnOrder = ({
   columnOrder,
   columns,
+  sortMode,
 }: {
   readonly columnOrder?: readonly string[];
   readonly columns?: readonly TestColumn[];
+  readonly sortMode?: TableSortMode;
 }) => {
   setTableColumnsState(columns ? { columns } : undefined);
   setDrawerState(columnOrder ? { columnOrder } : undefined);
 
-  const { result } = renderHook(() => useSortByColumnOrder());
+  const { result } = renderHook(() => useSortByColumnOrder(), {
+    wrapper: ({ children }) =>
+      createElement(
+        TablePresentationContext,
+        { value: resolveTablePresentation({ sortMode }) },
+        children,
+      ),
+  });
 
   act(() => {
     result.current();
@@ -124,5 +139,17 @@ describe('useSortByColumnOrder', () => {
     sortByColumnOrder({});
 
     expect(drawerColumnsStore.set).toHaveBeenCalledWith({ sorting: [] });
+  });
+
+  it('sorts by the first sortable column only in single mode', () => {
+    sortByColumnOrder({
+      columnOrder: ['status', 'id'],
+      columns: [{ key: 'id' }, { key: 'status' }],
+      sortMode: 'single',
+    });
+
+    expect(drawerColumnsStore.set).toHaveBeenLastCalledWith({
+      sorting: [{ columnKey: 'status', direction: 'asc' }],
+    });
   });
 });

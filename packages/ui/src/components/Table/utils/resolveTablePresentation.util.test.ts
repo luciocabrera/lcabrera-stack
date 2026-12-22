@@ -14,6 +14,7 @@ describe('resolveTablePresentation', () => {
       hasColumnLines: true,
       isStriped: true,
       layout: 'virtual',
+      sortMode: 'multiple',
       titleLevel: 2,
     });
   });
@@ -29,6 +30,7 @@ describe('resolveTablePresentation', () => {
       hasColumnLines: true,
       isStriped: true,
       layout: 'static',
+      sortMode: 'multiple',
       titleLevel: 2,
     });
   });
@@ -44,6 +46,12 @@ describe('resolveTablePresentation', () => {
       ).toMatchObject({ hasColumnLines: false, isStriped: true });
     },
   );
+
+  it('keeps the sort mode the caller names', () => {
+    expect(resolveTablePresentation({ sortMode: 'single' })).toMatchObject({
+      sortMode: 'single',
+    });
+  });
 
   it('keeps each feature the caller names and defaults the rest', () => {
     expect(

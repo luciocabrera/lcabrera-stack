@@ -209,6 +209,7 @@ describe('useBatchSetColumnSettings', () => {
         columnSizing: 220,
         sorting: 'desc',
       },
+      sortMode: 'multiple',
     });
     expect(mockBuildPersistencePayload).toHaveBeenCalledWith({
       columnFilters: {

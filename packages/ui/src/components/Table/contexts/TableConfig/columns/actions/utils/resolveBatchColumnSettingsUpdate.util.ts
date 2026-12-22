@@ -3,6 +3,7 @@ import type {
   TableColumn,
   TableColumnAggregate,
   TableColumnsState,
+  TableSortMode,
 } from '#ui/components/Table/Table.types';
 import type { ColumnAxisEmittedAggregate } from '#ui/components/Table/utils/columnAxisEmitted.types';
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
@@ -35,6 +36,7 @@ type ResolveBatchColumnSettingsUpdateArgs<TData> = {
   readonly columnsState?: Partial<TableColumnsState<TData>>;
   readonly groupingKeys: readonly string[];
   readonly settings: BatchColumnSettingsUpdate<TData>;
+  readonly sortMode?: TableSortMode;
 };
 
 export const resolveBatchColumnSettingsUpdate = <TData>({
@@ -44,6 +46,7 @@ export const resolveBatchColumnSettingsUpdate = <TData>({
   columnsState,
   groupingKeys,
   settings,
+  sortMode,
 }: ResolveBatchColumnSettingsUpdateArgs<TData>) => {
   const { columnFilter, columnKey, columnPinning, columnSizing, sorting } =
     settings;
@@ -54,6 +57,7 @@ export const resolveBatchColumnSettingsUpdate = <TData>({
     columnKey,
     existingSorting: columnsState?.sorting,
     sorting,
+    sortMode,
   });
 
   const newColumnFilters = getNewColumnFiltersBasedOnColumnKey<TData>({

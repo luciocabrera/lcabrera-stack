@@ -9,6 +9,8 @@ area:
   - packages/ui/src/INVENTORY.md
   - .changeset/**
   - packages/ui/api-surface/**
+  - packages/ui/README.md
+  - reports/api-surface/ui.txt
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
@@ -18,10 +20,11 @@ issue: #1836
 
 ## What
 
-feat(ui): let a table sort by one column at a time
+Add `sortMode` to `Table`: `'single'` makes the column picked last replace the
+sort on every path that writes one; `'multiple'` stays the default.
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implementing
 - Blockers: none
 - Next:

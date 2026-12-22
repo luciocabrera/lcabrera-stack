@@ -1,4 +1,7 @@
+import { use } from 'react';
+
 import { usePersistTableUiFlagsAction } from '#ui/components/Table/contexts/TableConfig/meta/actions/usePersistTableUiFlagsAction.hook';
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
 import { useTableDataContextValue } from '#ui/components/Table/contexts/TableData/data/useTableDataContextValue.hook';
 import {
@@ -21,6 +24,7 @@ export const useBatchSetColumnSettings = <TData>() => {
   const { dataStore } = useTableDataContextValue<TData>();
   const persistTableState = usePersistTableStateAction();
   const persistUiFlags = usePersistTableUiFlagsAction();
+  const { sortMode } = use(TablePresentationContext);
 
   return (settings: BatchColumnSettingsUpdate<TData>) => {
     const columnsState = columnsStore.get();
@@ -32,6 +36,7 @@ export const useBatchSetColumnSettings = <TData>() => {
       columnsState,
       groupingKeys: grouping.keys,
       settings,
+      sortMode,
       ...toColumnAxisDerivationArgs({
         columnAxis: grouping.columnAxis,
         data: dataStore.get().data,
