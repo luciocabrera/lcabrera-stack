@@ -28,6 +28,7 @@ const OWN_KEYS = [
   'hasColumnLines',
   'headerDensity',
   'icon',
+  'initialSorting',
   'isFlexWrapperEnabled',
   'isLoading',
   'isStriped',

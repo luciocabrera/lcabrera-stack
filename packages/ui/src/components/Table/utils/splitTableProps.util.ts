@@ -30,6 +30,7 @@ const OWN_TABLE_PROP_KEYS = {
   hasColumnLines: true,
   headerDensity: true,
   icon: true,
+  initialSorting: true,
   isFlexWrapperEnabled: true,
   isLoading: true,
   isStriped: true,
