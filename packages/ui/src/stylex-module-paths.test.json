@@ -28,6 +28,7 @@
   "src/components/Form/FormFieldChrome/FormFieldChrome.stylex.ts",
   "src/components/Form/FormFields/FormFieldGroup/FormFieldGroup.stylex.ts",
   "src/components/Form/FormFields/FormFieldRow/FormFieldRow.stylex.ts",
+  "src/components/Form/FormFields/FormFieldTabs/FormFieldTabs.stylex.ts",
   "src/components/Form/FormFields/FormFieldsList/FormFieldsList.stylex.ts",
   "src/components/Form/FormFooter/FormFooterActions/FormFooterActions.stylex.ts",
   "src/components/Form/fields/CurrencyField/CurrencyField.stylex.ts",
