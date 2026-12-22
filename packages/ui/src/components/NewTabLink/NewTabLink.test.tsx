@@ -3,14 +3,13 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
+import type { NewTabLinkProps } from '#ui/components/NewTabLink';
+
+import { NewTabLink } from '#ui/components/NewTabLink';
 import { styles as textStyles } from '#ui/components/Text/Text.stylex';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
-
-import type { NewTabLinkProps } from './NewTabLink.types';
-
-import { NewTabLink } from './NewTabLink.component';
 
 afterEach(cleanup);
 
