@@ -130,7 +130,7 @@ section above.
 
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
 `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
-`RootErrorBoundary`, `RouteErrorBoundary`, `SectionCard`, `StatusBadge`,
+`RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
 `assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
@@ -143,6 +143,7 @@ section above.
 `HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
+`SavedNoticeProps`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
@@ -1351,6 +1352,36 @@ const rating: FieldNode<Values> = {
   type: 'custom',
 };
 ```
+
+### A notice after a save
+
+`SavedNotice` is a `role="status"` region, so a screen reader announces it
+without the focus moving. It reads "Saved." from `savedNotice.message`. With an
+`href` it adds a link, labelled from `savedNotice.link`, that opens in a new
+tab and says so. Without an `href` there is no link. Override the translations,
+or pass `message` and `linkLabel` for one notice. `actions` adds your own
+controls after the link, and `tone` (default `success`) and `customStylex`
+change how it looks:
+
+```tsx
+import { SavedNotice } from '@lcabrera/ui';
+
+type SaveResultProps = {
+  readonly onDismiss: () => void;
+  readonly resultUrl: string;
+};
+
+const SaveResult = ({ onDismiss, resultUrl }: SaveResultProps) => (
+  <SavedNotice href={resultUrl} onDismiss={onDismiss} shouldAutoDismiss />
+);
+```
+
+It stays until you remove it. `shouldAutoDismiss` removes it after
+`dismissAfterMs` (5000 by default) and then calls `onDismiss`, so your state can
+follow. While focus or the pointer is inside the notice, the timer stops, so
+nobody loses the link or an action they are reaching for. It counts the full
+duration again once they leave. Give it a new `key` for each save to start the
+timer again.
 
 ### Virtualization on its own
 
