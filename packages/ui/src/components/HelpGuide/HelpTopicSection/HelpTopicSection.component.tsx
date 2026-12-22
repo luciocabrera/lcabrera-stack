@@ -2,20 +2,18 @@ import * as stylex from '@stylexjs/stylex';
 import { Fragment } from 'react';
 
 import { Title } from '#ui/components/Title';
+import { keyItems } from '#ui/utils/keyItems.util';
 
 import type { HelpTopicSectionProps } from './HelpTopicSection.types';
 
 import { SUBHEADING_LEVELS } from '../HelpGuide.constants';
 import { styles } from '../HelpGuide.stylex';
 import { HelpTopicList } from '../HelpTopicList/HelpTopicList.component';
-import {
-  renderIntro as renderDefaultIntro,
-  renderLink as renderDefaultLink,
-  renderNote as renderDefaultNote,
-  renderQuestion as renderDefaultQuestion,
-  renderStep as renderDefaultStep,
-} from '../utils/defaultRenderers.util';
-import { keyItems } from '../utils/keyItems.util';
+import { renderIntro as renderDefaultIntro } from '../utils/renderIntro.util';
+import { renderLink as renderDefaultLink } from '../utils/renderLink.util';
+import { renderNote as renderDefaultNote } from '../utils/renderNote.util';
+import { renderQuestion as renderDefaultQuestion } from '../utils/renderQuestion.util';
+import { renderStep as renderDefaultStep } from '../utils/renderStep.util';
 
 export const HelpTopicSection = <TId extends string>({
   headingLevel,

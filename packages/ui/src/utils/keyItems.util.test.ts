@@ -28,4 +28,25 @@ describe('keyItems', () => {
   it('keys nothing when there is no item', () => {
     expect(keyItems({ items: [], toText: String })).toStrictEqual([]);
   });
+
+  it('keys description items by their term, and repeated terms apart', () => {
+    const items = [
+      { term: 'Owner', value: 'A' },
+      { term: 'Runs', value: 'B' },
+      { term: 'Owner', value: 'C' },
+    ];
+
+    expect(
+      keyItems({ items, toText: ({ term }) => term }).map(({ key }) => key),
+    ).toStrictEqual(['1:Owner', '1:Runs', '2:Owner']);
+  });
+
+  it('cannot collide with a text that looks like a generated key', () => {
+    const keys = keyItems({
+      items: ['a', 'a', '2:a'],
+      toText: String,
+    }).map(({ key }) => key);
+
+    expect(new Set(keys).size).toBe(3);
+  });
 });

@@ -1,9 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { keyItems } from '#ui/utils/keyItems.util';
+
 import type { HelpTopicListProps } from './HelpTopicList.types';
 
 import { styles } from '../HelpGuide.stylex';
-import { keyItems } from '../utils/keyItems.util';
 
 export const HelpTopicList = ({
   heading,

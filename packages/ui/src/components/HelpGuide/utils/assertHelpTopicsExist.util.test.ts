@@ -1,8 +1,8 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import type { HelpTopic } from '../HelpGuide.types';
+import type { HelpTopic } from '#ui/components/HelpGuide';
 
-import { assertHelpTopicsExist } from './assertHelpTopicsExist.util';
+import { assertHelpTopicsExist } from '#ui/components/HelpGuide';
 
 type TopicId = 'export' | 'import' | 'share';
 

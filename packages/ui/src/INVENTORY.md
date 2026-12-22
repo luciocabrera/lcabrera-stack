@@ -355,19 +355,16 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 | `getTrendPointsGeometry` | `components/TrendSparkline/utils/getTrendPointsGeometry.util.ts` | Places one dot per point on a zero-based, clamped scale inset from the edges, and the line through them when connected                                                          |
 | `getTrendValuesLine`     | `components/TrendSparkline/utils/getTrendValuesLine.util.ts`     | Draws a value series as a path across the full width, scaled from its lowest value to `max` or its highest                                                                      |
 
-### `src/components/DescriptionList/utils/` _(private delegates)_
-
-| Function                  | Location                                                           | Description                                                                                                                                   |
-| ------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keyDescriptionListItems` | `components/DescriptionList/utils/keyDescriptionListItems.util.ts` | Pairs each item with a React key made of its term and how many times that term has appeared so far, so repeated terms render as separate rows |
-
 ### `src/components/HelpGuide/utils/`
 
-| Function                                                                  | Location                                                   | Description                                                                                                                                                                                              |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `assertHelpTopicsExist`                                                   | `components/HelpGuide/utils/assertHelpTopicsExist.util.ts` | Public — throws one `Error` naming every referenced id that no topic has, each once, in the order referenced; `ids` is typed to the topics' id union, so a test can assert that every help link resolves |
-| `renderIntro`, `renderLink`, `renderNote`, `renderQuestion`, `renderStep` | `components/HelpGuide/utils/defaultRenderers.util.tsx`     | Private delegates — the pieces `HelpGuide` draws for a topic when `renderers` leaves them out                                                                                                            |
-| `keyItems`                                                                | `components/HelpGuide/utils/keyItems.util.ts`              | Private delegate — pairs each item with its position and a React key made of its text and how many times that text has appeared so far                                                                   |
+| Function                | Location                                                   | Description                                                                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assertHelpTopicsExist` | `components/HelpGuide/utils/assertHelpTopicsExist.util.ts` | Public — throws one `Error` naming every referenced id that no topic has, each once, in the order referenced; `ids` is typed to the topics' id union, so a test can assert that every help link resolves |
+| `renderIntro`           | `components/HelpGuide/utils/renderIntro.util.tsx`          | Private delegate — the default for `renderers.intro`: the intro as a paragraph                                                                                                                           |
+| `renderLink`            | `components/HelpGuide/utils/renderLink.util.tsx`           | Private delegate — the default for `renderers.link`: the topic's link as an inline `NavLink`                                                                                                             |
+| `renderNote`            | `components/HelpGuide/utils/renderNote.util.ts`            | Private delegate — the default for `renderers.note`: a note's text                                                                                                                                       |
+| `renderQuestion`        | `components/HelpGuide/utils/renderQuestion.util.tsx`       | Private delegate — the default for `renderers.question`: a question as a plain `Title` at the given level, followed by its answer                                                                        |
+| `renderStep`            | `components/HelpGuide/utils/renderStep.util.ts`            | Private delegate — the default for `renderers.step`: a step's text                                                                                                                                       |
 
 ### `src/components/VirtualSelect/VirtualSelectTrigger/utils/` _(private delegates)_
 
@@ -892,6 +889,12 @@ data context is re-created on every navigation.
 | Artifact                   | Location                                                                                         | Description                                                                                                               |
 | -------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `useGetRenderedColumnKeys` | `components/Table/TableSettingsDrawer/ColumnOrderSection/hooks/useGetRenderedColumnKeys.hook.ts` | The declared keys the grid would paint for the drawer's draft; the section's ticks, order and count all read it (ADR-096) |
+
+### `src/utils/`
+
+| Function   | Location                 | Description                                                                                                                                                                                                                                                           |
+| ---------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keyItems` | `utils/keyItems.util.ts` | Pairs each item with its position and a React key made of its text (`toText`) and how many times that text has appeared so far, so repeated texts render as separate elements; `DescriptionList` keys its rows and `HelpGuide` its steps, notes and questions with it |
 
 ### `src/utils/tests/`
 
