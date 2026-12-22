@@ -264,7 +264,7 @@ LineSeries [type] { readonly band?: readonly LineBandPoint[]; readonly id: strin
 MarkdownRenderer [const] ({ content }: MarkdownRendererProps) => JSX.Element
 
 ## ./components/Modal
-Modal [const] ({ "aria-label": ariaLabel, bodyStylex, children, customStylex, footer, initialFocusRef, isOpen, onClose, title, }: ModalProps) => JSX.Element
+Modal [const] ({ "aria-describedby": ariaDescribedBy, "aria-label": ariaLabel, bodyStylex, children, customStylex, footer, initialFocusRef, isOpen, onClose, title, }: ModalProps) => JSX.Element
 
 ## ./components/Navbar/Navbar.types
 NavbarButtonConfig [type] Omit<ButtonProps, 'children' | 'width'> & { readonly icon?: ReactNode; readonly label: string; readonly type: 'button'; }

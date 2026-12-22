@@ -1,7 +1,10 @@
+import type { ReactNode } from 'react';
+
 export type ConfirmDialogProps = {
   readonly cancelLabel?: string;
   readonly confirmLabel?: string;
-  readonly description?: string;
+  /** A string renders as a paragraph; any other node renders inside a block wrapper. Either way it is the dialog's accessible description. */
+  readonly description?: ReactNode;
   readonly isOpen: boolean;
   readonly onCancel: () => void;
   /** Runs on confirm, before the form submits when `submit` is set. The dialog closes only when `isOpen` turns false. */

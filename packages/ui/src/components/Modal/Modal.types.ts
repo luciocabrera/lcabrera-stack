@@ -2,6 +2,8 @@ import type { StyleXStyles } from '@stylexjs/stylex';
 import type { ReactNode, RefObject } from 'react';
 
 export type ModalProps = {
+  /** The `id` of the element that describes the dialog. */
+  readonly 'aria-describedby'?: string;
   /** Names the dialog when it has no `title`. */
   readonly 'aria-label'?: string;
   readonly bodyStylex?: StyleXStyles;

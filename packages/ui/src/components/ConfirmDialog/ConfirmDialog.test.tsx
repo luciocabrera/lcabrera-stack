@@ -206,4 +206,50 @@ describe('ConfirmDialog', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(document.querySelector('dialog')?.open).toBe(false);
   });
+
+  it('describes the dialog with a rich description in a block wrapper', () => {
+    render(
+      <ConfirmDialog
+        {...defaultProps}
+        description={
+          <>
+            <p>
+              This removes <strong>every</strong> row.
+            </p>
+            <p>It cannot be undone.</p>
+          </>
+        }
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    const describedBy = dialog.getAttribute('aria-describedby') ?? '';
+    const descriptionElement = document.getElementById(describedBy);
+
+    expect(screen.getByText('every').tagName).toBe('STRONG');
+    expect(descriptionElement?.tagName).toBe('DIV');
+    expect(descriptionElement?.textContent).toBe(
+      'This removes every row.It cannot be undone.',
+    );
+  });
+
+  it('describes the dialog with a string description', () => {
+    render(<ConfirmDialog {...defaultProps} description='Plain text.' />);
+
+    const dialog = screen.getByRole('dialog', { hidden: true });
+
+    expect(dialog.getAttribute('aria-describedby')).toBe(
+      screen.getByText('Plain text.').id,
+    );
+  });
+
+  it('leaves the dialog undescribed without a description', () => {
+    render(<ConfirmDialog {...defaultProps} />);
+
+    expect(
+      screen
+        .getByRole('dialog', { hidden: true })
+        .hasAttribute('aria-describedby'),
+    ).toBe(false);
+  });
 });
