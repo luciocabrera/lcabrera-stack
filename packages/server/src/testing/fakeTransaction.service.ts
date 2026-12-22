@@ -16,6 +16,6 @@ export const fakeTx = {
   query: () => undefined,
 } as unknown as TransactionClient;
 
-export const withTransaction = vi.fn(async ({ run }: FakeWithTransactionArgs) =>
-  run(fakeTx),
+export const withTransaction = vi.fn(({ run }: FakeWithTransactionArgs) =>
+  Promise.resolve(run(fakeTx)),
 );
