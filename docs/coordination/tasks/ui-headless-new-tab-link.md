@@ -2,7 +2,7 @@
 id: ui-headless-new-tab-link
 title: feat(ui): export a headless link that opens in a new tab
 owner: agent:claude
-status: active
+status: review
 branch: feat/1853-ui-headless-new-tab-link
 area:
   - packages/ui/src/components/NavLink/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-22
 updated: 2026-12-22
 plan: (none)
-pr: (none)
+pr: #1859
 issue: #1853
 ---
 
@@ -26,6 +26,6 @@ feat(ui): export a headless link that opens in a new tab
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:

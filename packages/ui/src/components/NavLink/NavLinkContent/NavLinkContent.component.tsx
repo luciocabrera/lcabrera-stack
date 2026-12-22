@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { accessibility } from '#ui/design-system/tokens/commons.stylex';
-import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { useNewTabHint } from '#ui/components/NewTabLink/hooks/useNewTabHint.hook';
+import { NewTabHint } from '#ui/components/NewTabLink/NewTabHint/NewTabHint.component';
 
 import type { NavLinkContentProps } from './NavLinkContent.types';
 
@@ -15,7 +15,7 @@ export const NavLinkContent = ({
   isInline,
   opensInNewTab,
 }: NavLinkContentProps) => {
-  const { navigation } = useTranslations();
+  const hint = useNewTabHint();
 
   return (
     <>
@@ -41,11 +41,7 @@ export const NavLinkContent = ({
       >
         {children}
       </span>
-      {Boolean(opensInNewTab) && (
-        <span {...stylex.props(accessibility.visuallyHidden)}>
-          {navigation.opensInNewTab}
-        </span>
-      )}
+      {Boolean(opensInNewTab) && <NewTabHint hint={hint} />}
     </>
   );
 };
