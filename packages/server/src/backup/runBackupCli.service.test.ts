@@ -75,6 +75,18 @@ describe('runBackupCli', () => {
     expect(cli.output).toEqual([]);
   });
 
+  it('refuses a configuration outside the working folder, before reading anything', async () => {
+    const cli = setup();
+
+    await expect(
+      cli.run({ argv: ['list', '-c', '../other/backup.json'] }),
+    ).resolves.toBe(2);
+    expect(cli.errors).toEqual([
+      `--config must name a file inside /srv/app; it is "../other/backup.json".\n\n${BACKUP_USAGE}`,
+    ]);
+    expect(cli.fake.events).toEqual([]);
+  });
+
   it('reads the configuration in the working folder and resolves its paths there', async () => {
     const cli = setup();
     const later = '2026-12-19T00-00-00-000Z';

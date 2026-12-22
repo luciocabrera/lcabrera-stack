@@ -8,7 +8,7 @@ import { assertPattern } from './assert-pattern.util.ts';
 import { assertRetention } from './assert-retention.util.ts';
 import { assertRunner } from './assert-runner.util.ts';
 
-const VARIABLE_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const VARIABLE_PATTERN = /^[A-Z_a-z]\w*$/;
 
 const WORD_PATTERN = /^[\p{L}\p{N}_-]+$/u;
 

@@ -1323,7 +1323,9 @@ await restoreBackup({
   migrations after a restore, or copying a backup elsewhere, goes there.
 
 The command reads the same options from a JSON file, `backup.config.json` in
-the working folder by default, with every path relative to that file:
+the working folder by default, with every path relative to that file. A
+`--config` path must stay inside the working folder; one that leaves it is a
+command-line error:
 
 ```json
 {
