@@ -1,3 +1,5 @@
+import { isEnclosedInParentheses } from './isEnclosedInParentheses.util';
+
 export const formatNewTabHint = (hint: string) => {
   const text = hint.trim();
 
@@ -5,5 +7,5 @@ export const formatNewTabHint = (hint: string) => {
     return '';
   }
 
-  return text.startsWith('(') && text.endsWith(')') ? ` ${text}` : ` (${text})`;
+  return isEnclosedInParentheses(text) ? ` ${text}` : ` (${text})`;
 };

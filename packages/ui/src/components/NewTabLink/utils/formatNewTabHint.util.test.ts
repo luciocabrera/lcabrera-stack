@@ -28,6 +28,9 @@ describe('formatNewTabHint', () => {
     expect(formatNewTabHint('opens in a new tab (beta)')).toBe(
       ' (opens in a new tab (beta))',
     );
+    expect(formatNewTabHint('(beta) opens in a new tab (gamma)')).toBe(
+      ' ((beta) opens in a new tab (gamma))',
+    );
   });
 
   it('adds nothing for a hint with no text', () => {
