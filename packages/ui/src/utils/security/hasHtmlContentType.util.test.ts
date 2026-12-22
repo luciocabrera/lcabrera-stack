@@ -9,6 +9,7 @@ describe('hasHtmlContentType', () => {
   it.each([
     'text/html',
     'text/html; charset=utf-8',
+    'text/html;charset=utf-8',
     'TEXT/HTML',
     ' text/html ;charset=utf-8',
   ])('is true for %j', (contentType) => {
@@ -20,6 +21,8 @@ describe('hasHtmlContentType', () => {
     '',
     'application/json',
     'text/htmlx',
+    'text/html-fragment; charset=utf-8',
+    'xtext/html',
     'text/plain; text/html',
     'application/xhtml+xml',
   ])('is false for %j', (contentType) => {
