@@ -979,7 +979,10 @@ anything, it:
 
 - revokes `EXECUTE` on every function in the schema from `PUBLIC`, and does the same
   for the functions `owner` creates later, through `ALTER DEFAULT PRIVILEGES`. Postgres
-  lets `PUBLIC` run a new function unless told otherwise.
+  lets `PUBLIC` run a new function unless told otherwise. That default is global, and
+  a per-schema default can only add to a global one, so the later revoke has no
+  `IN SCHEMA` and covers every function `owner` creates in the database. Grant
+  `EXECUTE` explicitly on a function in another schema that `PUBLIC` should run.
 - revokes `CREATE` on the schema from `PUBLIC` and from the role.
 
 Then it grants `USAGE` on the schema and `SELECT, INSERT, UPDATE, DELETE` on each table
