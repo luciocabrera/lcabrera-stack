@@ -15,6 +15,8 @@ type ValuesOfArgs = {
   readonly rules: readonly CompiledStylexRule[];
 };
 
+const FOCUS_PSEUDOS = new Set([':focus', ':focus-visible', ':focus-within']);
+
 const ROOT_PX = 16;
 
 const CONTROLS = [
@@ -94,7 +96,10 @@ const readRingExtent = async (path: string) => {
     ),
   );
   const halo = largest(
-    valuesOf({ property: 'box-shadow', rules })
+    valuesOf({
+      property: 'box-shadow',
+      rules: rules.filter((rule) => FOCUS_PSEUDOS.has(rule.pseudo)),
+    })
       .filter((value) => !value.startsWith('inset'))
       .map((value) =>
         lengthsIn(value).reduce((sum, px) => sum + Math.abs(px), 0),

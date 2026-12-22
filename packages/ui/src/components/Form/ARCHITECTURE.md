@@ -255,9 +255,13 @@ Two more consequences worth knowing before changing it:
   inline padding, and `styles.region` `spacing.md` of block-end padding — the
   widest ring a field control draws (`2px` + `2px` offset) would otherwise be
   cut off at the edges. `FormFields.focusRing.test.ts` compiles the control
-  styles and fails if either inset drops below that ring. A tab panel scrolls
-  too, so `FormFieldTabs` wraps each panel's fields in `spacing.xxs` of block
-  padding (`TabsContent` already insets it inline). `VirtualSelect`'s dropdown
+  styles and fails if either inset drops below that ring. A tabbed form
+  scrolls one level down: `TabsContent` puts `overflow: auto` on the wrapper
+  around its panels (`styles.tabContent`, applied because `FormFieldTabs`
+  leaves `shouldFillHeight` at its `true` default), and each panel sits flush
+  inside that wrapper with no block padding. `FormFieldTabs` therefore wraps
+  each panel's fields in `spacing.xxs` of block padding; the panel's own
+  `spacing.sm` inline padding already clears the ring. `VirtualSelect`'s dropdown
   is absolutely positioned rather than portalled, so it is clipped by this
   region near the bottom of a tall form.
 - **The footer carries its own chrome**, matching `SidePanelFooter` (the table
