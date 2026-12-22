@@ -4,12 +4,10 @@ import { cleanup, render } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import { HelpGuide, HelpLink } from '#ui/components/HelpGuide';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { listUnmarkedTexts } from '#ui/utils/tests/listUnmarkedTexts.util';
 import { markTranslations } from '#ui/utils/tests/markTranslations.util';
-
-import { HelpGuide } from './HelpGuide.component';
-import { HelpLink } from './HelpLink/HelpLink.component';
 
 const TranslatedHelp = () => (
   <TranslationsProvider translations={markTranslations()}>

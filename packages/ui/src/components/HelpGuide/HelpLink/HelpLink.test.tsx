@@ -6,13 +6,12 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import type { HelpLinkProps } from '#ui/components/HelpGuide';
+
+import { HelpLink } from '#ui/components/HelpGuide';
 import { linkItemStyles } from '#ui/components/NavLink/NavLink.stylex';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
-
-import type { HelpLinkProps } from './HelpLink.types';
-
-import { HelpLink } from './HelpLink.component';
 
 type RenderLinkArgs = {
   readonly props?: Partial<HelpLinkProps<TopicId>>;

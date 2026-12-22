@@ -7,12 +7,12 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import type { HelpGuideProps, HelpTopic } from '#ui/components/HelpGuide';
+
+import { HelpGuide } from '#ui/components/HelpGuide';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
-import type { HelpGuideProps, HelpTopic } from './HelpGuide.types';
-
-import { HelpGuide } from './HelpGuide.component';
 import { styles } from './HelpGuide.stylex';
 
 type TopicId = 'export' | 'import' | 'trouble';

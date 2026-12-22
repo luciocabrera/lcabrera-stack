@@ -1,7 +1,10 @@
 import { describe, expectTypeOf, it } from 'vite-plus/test';
 
-import type { HelpGuideProps, HelpTopic } from './HelpGuide.types';
-import type { HelpLinkProps } from './HelpLink/HelpLink.types';
+import type {
+  HelpGuideProps,
+  HelpLinkProps,
+  HelpTopic,
+} from '#ui/components/HelpGuide';
 
 type TopicId = 'export' | 'import';
 
