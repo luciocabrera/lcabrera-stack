@@ -380,6 +380,28 @@ ToKeysetCursorArgs [type] { readonly cursor?: readonly unknown[]; readonly sort:
 ## ./table-page/to-refused-table-page.util
 toRefusedTablePage [const] (message: string) => TablePage<never>
 
+## ./tenancy/tenancy.constants
+CURRENT_TENANT_SQL [const] "NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+LOGIN_ATTEMPT_LIMIT [const] 5
+POSTGRES_VERSION_GUARD_SQL [const] "DO $$\nBEGIN\n IF pg_catalog.current_setting('server_version_num')::integer < 180000 THEN\n RAISE EXCEPTION 'Postgres 18 or later is required, this server runs %',\n pg_catalog.current_setting('server_version');\n END IF;\nEND\n$$;"
+TENANT_ID_COLUMN_SQL [const] "tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid"
+
+## ./tenancy/tenancy.types
+LoginFunctionTarget [type] { /** The role that may run the function; PUBLIC may not. */ readonly role: string; readonly schema: string; }
+TenantTable [type] { readonly schema: string; readonly table: string; }
+
+## ./tenancy/to-app-role-sql.util
+toAppRoleSql [const] ({ owner, role, schema, sequences, tables }: ToAppRoleSqlArgs) => string
+
+## ./tenancy/to-login-memberships-sql.util
+toLoginMembershipsSql [const] ({ memberships, role, schema, tenants }: ToLoginMembershipsSqlArgs) => string
+
+## ./tenancy/to-login-temporary-passwords-sql.util
+toLoginTemporaryPasswordsSql [const] ({ role, schema, table }: ToLoginTemporaryPasswordsSqlArgs) => string
+
+## ./tenancy/to-row-security-sql.util
+toRowSecuritySql [const] (tenantTable: TenantTable) => string
+
 ## ./tickets/is-access-ticket-valid.util
 isAccessTicketValid [const] ({ now, secret, subject, ticket }: VerifyAccessTicketArgs) => boolean
 
