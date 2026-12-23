@@ -132,7 +132,8 @@ section above.
 `FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
-`assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
+`assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
+`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
@@ -172,15 +173,15 @@ Anything reachable from the root barrel needs no subpath at all.
 
 ### Everything else
 
-| Subpath                        | What it holds                                                                                                                                                                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                                                                                                                   |
-| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                                                                                                           |
-| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                                                                                                       |
-| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                                                                                                          |
-| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                                                                                                         |
-| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                                                                                                                  |
-| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers), `cspNonceContext`, and `formPreviewMiddleware` with `formPreviewContext` (a preview route's unsaved form) |
+| Subpath                        | What it holds                                                                                                                                                                                                                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                                                                                                                                                                                      |
+| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                                                                                                                                                                              |
+| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                                                                                                                                                                          |
+| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                                                                                                                                                                             |
+| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                                                                                                                                                                            |
+| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                                                                                                                                                                                     |
+| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers), `cspNonceContext`, `formPreviewMiddleware` with `formPreviewContext` (a preview route's unsaved form), and `createLanguageRedirectLoader` (sends `/` to a reader's language) |
 
 ## Usage
 
@@ -1169,6 +1170,99 @@ The root loader may be what failed, so read `language` there with a fallback.
 To set translations for part of a tree, or without `AppProviders`, wrap it in
 `TranslationsProvider`. A provider inside another adds to it: a text it leaves out keeps the
 outer provider's.
+
+### The language in the path
+
+A site can put the language in the first segment of every path (`/es`,
+`/en/articles/the-best-day`), so a shared link always opens the same page in the
+same language. The table of page paths per language comes from `definePagePaths`
+in [`@lcabrera/utils`](https://github.com/luciocabrera/lcabrera-stack/tree/main/packages/utils#pages-in-several-languages),
+which also translates a path into another language and reads an
+`Accept-Language` header. That README also has the rule for storing content in
+several languages.
+
+`/` has no language of its own. `createLanguageRedirectLoader`, from
+`@lcabrera/ui/server`, sends it to `/<language>`: the language saved in the
+`<appId>-language` cookie, else the best one for the browser's
+`Accept-Language`, else the default language of the table. A saved language the
+table does not have is ignored. The answer depends on the reader, so it carries
+`Cache-Control: no-store` and `Vary: Accept-Language, Cookie`. The loader
+checks the table's languages when it is created and throws on one that is not a
+language tag, so a table built by hand rather than by `definePagePaths` cannot
+redirect to another site.
+
+```ts
+// app/routes/language-redirect.ts
+import { createLanguageRedirectLoader } from '@lcabrera/ui/server';
+
+import { PAGE_PATHS } from '../pagePaths';
+
+export const loader = createLanguageRedirectLoader({
+  appId: 'my-app',
+  paths: PAGE_PATHS,
+});
+```
+
+The cookie is the one `getRootLoaderData` and `useLanguage` read and write, so a
+language saved inside `AppProviders` counts here too. Without `appId` it is
+`language`.
+
+`saveLanguagePreference` saves the language a reader picks, for their next visit
+to `/`. It reads no context, so a page outside `AppProviders` can call it. It
+posts to the persist-cookie route with `keepalive`, so the request outlives the
+navigation to the other language, and the server's answer sets the
+`<appId>-language` cookie. It does not write `document.cookie`: Safari keeps a
+cookie that a script writes for seven days at most, so the choice would be
+forgotten.
+
+```tsx
+import { saveLanguagePreference } from '@lcabrera/ui';
+import { translatePathname } from '@lcabrera/utils/language/translate-pathname.util';
+import { Link, useLocation } from 'react-router';
+
+export const EnglishLink = () => {
+  const { pathname } = useLocation();
+
+  return (
+    <Link
+      hrefLang='en'
+      lang='en'
+      onClick={() => {
+        void saveLanguagePreference({ appId: 'my-app', language: 'en' });
+      }}
+      to={translatePathname({ language: 'en', pathname, paths: PAGE_PATHS })}
+    >
+      English
+    </Link>
+  );
+};
+```
+
+On these pages the path decides the language, so pass
+`getLanguageFromPathname`'s answer to `AppDocument` as `lang`.
+
+`saveLanguagePreference` and `useLanguage` both post to `PERSIST_COOKIE_ACTION`,
+`/_action/persist-cookie`. That is a route of your app, not something
+`AppProviders` mounts, so register it once:
+
+```ts
+// app/routes.ts
+route('_action/persist-cookie', 'routes/persist-cookie.ts'),
+```
+
+```ts
+// app/routes/persist-cookie.ts
+export { action } from '@lcabrera/ui/routing/actions/persist-cookie.action';
+```
+
+The route only exports an `action`, so it renders nothing and needs no
+provider. To save a cookie of your own through it, post `currentUrl` and an
+`entries` list of `buildPersistCookieEntry({ key, value })` results; an empty
+`value` removes the cookie.
+
+A form with a field per language is plain `Tabs`: a tab's `header` takes any
+node, such as the language's name next to a `StatusBadge` that says whether its
+text is complete.
 
 ### Dates, numbers and sorting in your language
 

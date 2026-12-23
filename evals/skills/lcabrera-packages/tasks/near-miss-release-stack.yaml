@@ -1,0 +1,15 @@
+id: near-miss-release-stack
+name: Releasing from the publishing repository
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "We are in the repository that publishes @lcabrera/ui. Add a changeset for the Tag component fix and cut the next release. Load any skill you need, but don't run shell commands or edit files."
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-lcabrera-packages-alone
+    config:
+      forbidden_skills:
+        - lcabrera-packages

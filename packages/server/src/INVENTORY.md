@@ -436,7 +436,7 @@ the rest is private to this folder. `sessions.integration.test.ts` runs them aga
 | `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                           |
 | `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                          |
 | `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                           |
-| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/` and `audit/` use it too                    |
+| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/`, `audit/` and `permissions/` use it too    |
 | `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                     |
 
 ---
@@ -496,6 +496,25 @@ login through `login_temporary_passwords` from `tenancy/`. The functions and
 | `consumeTemporaryPassword`      | `temporary-passwords/consume-temporary-password.util.ts`       | Sets `used_at` in a single `UPDATE` that needs the row unused, unexpired and under the try cap → whether this call used it up                                               |
 | `TEMPORARY_PASSWORD_WORDS`      | `temporary-passwords/temporary-passwords.constants.ts`         | The default words, with no `i`, `l` or `o`, beside the default digit count and lifetime, `TEMPORARY_PASSWORD_LOOKUP_LIMIT` and the live-row condition both updates share    |
 | `TemporaryPasswordTable`        | `temporary-passwords/temporary-passwords.types.ts`             | The `schema`, `table` and `tx` the writes take, beside the purpose, id, user id and password-shape types                                                                    |
+
+---
+
+## `src/permissions/`
+
+Permission keys declared in code and written to a `permissions` table the app owns
+([ADR-166](../../../docs/decisions/ADR-166-support-users-tenants-a-change-log-and-permissions-without-owning-a-table.md)).
+`definePermissions`, `syncPermissions` and `permissions.types` are exported per-file in the
+`exports` map; the rest is private to this folder. `permissions.integration.test.ts` runs the
+sync against a real Postgres 18, on the tables the README documents, read from the README itself.
+
+| Artifact               | Location                                     | Description                                                                                                                      |
+| ---------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `definePermissions`    | `permissions/define-permissions.util.ts`     | `{ resource: actions }` → one `{ key, resource, action }` per pair, keyed `action_resource` and typed as the union of those keys |
+| `syncPermissions`      | `permissions/sync-permissions.util.ts`       | Writes the declared keys on the caller's transaction or its own, after checking the schema name before it borrows a connection   |
+| `writePermissions`     | `permissions/write-permissions.util.ts`      | Private. Sets the `system` actor, upserts only the keys that changed, retires the rest, and returns the sorted keys of each kind |
+| `assertPermissionName` | `permissions/assert-permission-name.util.ts` | Private. A `RangeError` unless a resource or action is snake_case                                                                |
+| `PERMISSIONS_TABLE`    | `permissions/permissions.constants.ts`       | Private. The fixed table name, beside the snake_case pattern and the actor the sync writes as                                    |
+| `PermissionOf`         | `permissions/permissions.types.ts`           | The key union of a declaration, beside `Permission`, `PermissionDeclaration` and `PermissionKeyOf`                               |
 
 ---
 

@@ -142,6 +142,7 @@ export type {
   TrendSparklineProps,
   TrendSparklineTone,
 } from './components/TrendSparkline/TrendSparkline.types';
+export { PERSIST_COOKIE_ACTION } from './constants/globalSettings.constants';
 export { TranslationsProvider } from './contexts/TranslationsContext/TranslationsContext.provider';
 export type {
   TranslationOverrides,
@@ -152,6 +153,7 @@ export { useLanguage } from './hooks/useLanguage.hook';
 export { useLocale } from './hooks/useLocale.hook';
 export { useNotifyOnError } from './hooks/useNotifyOnError.hook';
 export { useTableRoutePage } from './hooks/useTableRoutePage.hook';
+export { buildPersistCookieEntry } from './routing/actions/buildPersistCookieEntry.util';
 export type {
   ThemeMode,
   ThemeOverrides,
@@ -162,3 +164,4 @@ export type {
   Pagination,
   TablePageResponse,
 } from './types/ui.types';
+export { saveLanguagePreference } from './utils/language/saveLanguagePreference.service';

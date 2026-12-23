@@ -25,6 +25,8 @@ config package would fail when a consumer's Vite config loads it.
 | ------------------------------------------------ | --------------------------------------------------------------- |
 | `src/vite.fmt.shared.config.ts`                  | `createFmtConfig` — Oxfmt settings                              |
 | `src/vite.lint.shared.config.ts`                 | `createLintConfig` — the one Oxlint config, for the ROOT config |
+| `src/vite.optimizeDeps.shared.config.ts`         | `createSourceLibraryOptimizeDepsConfig` — dev pre-bundling      |
+| `src/toGlobPath.util.ts`                         | A resolved path, escaped so a glob reads it literally           |
 | `src/vite.pack.shared.config.ts`                 | `createPackConfig` — tsdown settings for a built package        |
 | `src/vite.plugins.shared.config.ts`              | `createReactRouterPluginsConfig` — StyleX/React Router/Babel    |
 | `src/vite.run.shared.config.ts`                  | `createReactRouterRunConfig`, `VITEST_COVERAGE_FLAGS`           |
