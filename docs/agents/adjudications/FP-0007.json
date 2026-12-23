@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "33d2ec75b302780076b12d5878c41919c0bd79ed",
+    "case_id": "FP-0007",
+    "content_hash": "e9858814ddfb7ae697f36ce1430e33c4552999ddd66b44734f1ffca6f69604c0",
+    "created_at": "2026-12-23T19:34:27.083Z",
+    "file": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+    "finding_id": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts:45:react-router-open-redirect",
+    "head_sha": "6dc408cf4f46f4fa2713fd9570d6880771e0014e",
+    "pr": 1893,
+    "rule": "security-sink"
+  },
+  "outcome": "dismissed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.056304099999999996,
+      "duration_ms": 11719,
+      "evidence": "Evidence:\n- **Sink:** `createLanguageRedirectLoader.util.ts:45` calls `redirect(\\`/${language}\\`)`. The target always starts with a literal `/` followed by `language`.\n- **Source of `language`:** it comes from one of three places.\n  - `getLanguageFromCookie` returns `languages.find((l) => l === saved)`. The result is an element of the configured list, or `undefined`.\n  - `getPreferredLanguage` looks up the parsed Accept-Language tags with `languages.find(...)`. It also returns only configured elements, or `undefined`.\n  - Otherwise `language` is `defaultLanguage`, which is configuration.\n- **Configured values:** `assertLanguageTags([...languages, defaultLanguage])` runs when the loader is created. It throws unless every tag matches `[a-z]{2,8}(-[a-z0-9]{1,8})*`. A configured value therefore cannot contain `/`, `\\`, `:` or `.`, so `//evil.com` cannot be built.\n- **Analyzer trace:** it is module-level only, with the source at line 1 (the file start), so it shows no real flow of attacker data to the sink. The request cookie and header are never interpolated into the target. They are only compared against the allowlist.\n\nCheck: The rule would be real if an attacker-controlled string reached the template. That could happen if the cookie or Accept-Language value were returned unfiltered, or if `languages` or `defaultLanguage` could hold values like `/evil.com`. I read `getLanguageFromCookie.util.ts`, `packages/utils/src/language/get-preferred-language.util.ts` and `assert-language-tags.util.ts`. Both getters return only elements of the allowlist, and the assertion validates the allowlist. I found no unfiltered path. I did not search the call sites of `createLanguageRedirectLoader`. The assertion validates whatever `paths` they pass, so it does not matter what they pass.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1258,
+      "tokens_out": 1482,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.33065940000000005,
+      "duration_ms": 24027,
+      "evidence": "Evidence: The redirect target at `packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts:45` is `/${language}`, and `language` can only be an element of the configured `paths.languages` or `paths.defaultLanguage`; no request text ever reaches it.\n- **Cookie branch:** `packages/ui/src/utils/language/getLanguageFromCookie.util.ts:21` returns `languages.find((language) => language === saved)`, which is the configured array element or `undefined`, never the cookie value.\n- **Accept-Language branch:** `packages/utils/src/language/get-preferred-language.util.ts:16-23` likewise returns `languages.find(...)`, so the header only selects among configured entries.\n- **Configured values are validated:** line 30 of the flagged file runs `assertLanguageTags([...languages, defaultLanguage])` when the loader is built, before any request is served. `packages/utils/src/language/assert-language-tags.util.ts` requires every hyphen-separated part to match `^[a-z]{2,8}$` (first) or `^[\\da-z]{1,8}$` (rest). That excludes `/`, `\\`, `.`, `%`, `:`, whitespace and the empty string, so the target is always a single same-origin path segment and cannot become `//host`, `/\\host` or an absolute URL.\n- **Tests cover the bypass shapes:** `packages/utils/src/language/assert-language-tags.util.test.ts` rejects `\\evil.example`, `/evil.example`, `es/mx`, `..`, `%2F` and the empty string. `packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.test.ts:90-115` shows a hand-built `PagePaths` with `/evil.example` or `\\evil.example` makes the factory throw, and lines 41-45 show an unlisted cookie value (`fr`) falls through to a configured language.\n- **Analyzer confidence:** the case file reports taint only at `\"taint_confidence\": \"module-level\"` with a sink-only trace; it shows no data-flow path from the request to the argument.\n\nCheck: The finding would be real if a caller could supply a `paths` table whose `languages` or `defaultLanguage` contains a slash, backslash or host-like string that skips validation, or if a branch returned the raw Cookie or Accept-Language value instead of the configured element. I searched for both in `packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts`, `packages/ui/src/utils/language/getLanguageFromCookie.util.ts`, `packages/utils/src/language/get-preferred-language.util.ts`, `packages/utils/src/language/assert-language-tags.util.ts`, `packages/utils/src/language/define-page-paths.util.ts`, `packages/ui/src/server.ts`, and all `*.ts`/`*.tsx` call sites of `createLanguageRedirectLoader` (only the two test files and the `server.ts` re-export). Neither is there: the assertion runs unconditionally inside the factory, and both selectors return only `languages.find(...)` results.",
+      "model": "claude-fable-5-2",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 2434,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.1571662,
+      "duration_ms": 33273,
+      "evidence": "Evidence: The redirect target is `` `/${language}` ``, set at `packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts:45`. `language` can only come from three places, and each one is an entry of the app's own configured `paths.languages` or `paths.defaultLanguage`. None of them passes request data through.\n- **Cookie:** `getLanguageFromCookie` (`packages/ui/src/utils/language/getLanguageFromCookie.util.ts`) reads the cookie value into `saved` and returns `languages.find((language) => language === saved)`. That is the configured string, never the cookie text.\n- **Accept-Language:** `getPreferredLanguage` (`packages/utils/src/language/get-preferred-language.util.ts`) returns `languages.find(...)`, either a direct match or a primary-subtag match. Again this is a configured entry, never the header tag.\n- **Fallback:** the configured `defaultLanguage`.\n\nWhen the loader is created, `assertLanguageTags([...languages, defaultLanguage])` (`packages/utils/src/language/assert-language-tags.util.ts`) throws unless every hyphen-separated part matches `^[a-z]{2,8}$` (first part) or `^[\\da-z]{1,8}$` (later parts). So every possible value is only letters, digits and hyphens. The target is always a same-origin path like `/en`, and `//host`, `/\\host` or a full URL cannot be produced. The tests (`createLanguageRedirectLoader.util.test.ts`) confirm an unknown cookie value like `fr` falls back, and that hand-built tables with `\\evil.example` or `/evil.example` throw at creation. The analyzer's trace has no real source: it starts at \"module-source\" line 1, col 0, with 0 hops, and calls the URL shape \"dynamic-origin\". That is a guess based on the template string, not a tracked flow.\n\nCheck: I tried six attacks and each failed.\n1. **Cookie injection** (`my-app-language=/evil.com`, `//evil.com`): `getLanguageFromCookie.util.ts` only returns a strictly equal entry of `languages`. Failed.\n2. **Accept-Language injection**, including case tricks and `-` suffixes: `get-preferred-language.util.ts` returns the configured `language`, never `tag`. Failed.\n3. **A malicious or hand-built `paths` table** (`\\evil.example`, `/evil.example`, `//x`): `assert-language-tags.util.ts` rejects any character outside `[a-z0-9-]`, and the test file checks this. Failed.\n4. **A caller skipping the check:** `createLanguageRedirectLoader` is only used in `packages/ui/src/server.ts` (re-export), its own test, `saveLanguagePreference.service.test.ts` and the README example. All go through the factory, so the check always runs. Failed.\n5. **A protocol-relative or backslash target from the leading `/`:** that needs `language` to start with `/` or `\\`, which the tag check rules out. Failed.\n6. **Changing the `languages` array after creation:** the parameter is `readonly`, the typed tables come from `definePagePaths`, and no caller in the repo changes them. It would also take the app's own code to do it, not an attacker. Failed.",
+      "model": "claude-opus-5-5",
+      "role": "adversary",
+      "tokens_in": 1260,
+      "tokens_out": 2185,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}

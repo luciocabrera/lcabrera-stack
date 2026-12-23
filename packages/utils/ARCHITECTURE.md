@@ -78,6 +78,12 @@ its own gate, not a shared value.
 - `./guards/is-object.util` — narrow `unknown` to a plain object record
 - `./guards/is-non-empty-array.util` — narrow an array to a tuple with a first element
 - `./json/safe-json-parse.util` — parse JSON, returning `undefined` instead of throwing
+- `./language/assert-language-tags.util` — throw on the first value that is not a language tag, so `/<language>` stays one path segment
+- `./language/define-page-paths.util` — a typed table of page paths per language, with collections whose items keep their id
+- `./language/get-language-from-pathname.util` — the language of a path's first segment, else the default
+- `./language/get-preferred-language.util` — the best supported language for an `Accept-Language` header
+- `./language/language.types` — the page-path table types
+- `./language/translate-pathname.util` — the same page in another language
 - `./numbers/parse-positive-integer.util` — parse a non-negative integer with a fallback
 - `./numbers/round-to-cents.util` — round a monetary amount to two decimal places
 - `./objects/drop-nullish-values.util` — omit null/undefined entries from a record
