@@ -8,7 +8,15 @@ import type {
 import { isLoginSecretValid } from '../crypto/is-login-secret-valid.util.ts';
 import { runQuery } from '../db/run-query.util.ts';
 import { toSafeName } from '../tenancy/to-safe-name.util.ts';
-import { LOGIN_TEMPORARY_PASSWORDS_FUNCTION } from './temporary-passwords.constants.ts';
+import {
+  LOGIN_TEMPORARY_PASSWORDS_FUNCTION,
+  TEMPORARY_PASSWORD_LOOKUP_LIMIT,
+} from './temporary-passwords.constants.ts';
+
+type CheckInTurnArgs = {
+  readonly password: string;
+  readonly secretHashes: readonly (string | undefined)[];
+};
 
 type FindTemporaryPasswordArgs = ExecutorOptions & {
   readonly password: string;
@@ -25,6 +33,16 @@ type LiveRow = {
   readonly tenant_id: string;
 };
 
+const checkInTurn = async ({ password, secretHashes }: CheckInTurnArgs) => {
+  const matches: boolean[] = [];
+
+  for (const secretHash of secretHashes) {
+    matches.push(await isLoginSecretValid({ secret: password, secretHash }));
+  }
+
+  return matches;
+};
+
 export const findTemporaryPassword = async ({
   password,
   schema,
@@ -32,18 +50,19 @@ export const findTemporaryPassword = async ({
   userId,
 }: FindTemporaryPasswordArgs) => {
   const { rows } = await runQuery<LiveRow>({
-    text: `SELECT "id", "tenant_id", "secret_hash", "purpose", "expires_at", "failed_attempts" FROM ${toSafeName(schema)}.${LOGIN_TEMPORARY_PASSWORDS_FUNCTION}($1)`,
+    text: `SELECT "id", "tenant_id", "secret_hash", "purpose", "expires_at", "failed_attempts" FROM ${toSafeName(schema)}.${LOGIN_TEMPORARY_PASSWORDS_FUNCTION}($1) ORDER BY "expires_at" DESC, "id" DESC LIMIT $2`,
     tx,
-    values: [userId],
+    values: [userId, TEMPORARY_PASSWORD_LOOKUP_LIMIT],
   });
-  const hashes =
-    rows.length === 0 ? [undefined] : rows.map((row) => row.secret_hash);
-  const matches = await Promise.all(
-    hashes.map((secretHash) =>
-      isLoginSecretValid({ secret: password, secretHash }),
+  const checked = rows.slice(0, TEMPORARY_PASSWORD_LOOKUP_LIMIT);
+  const matches = await checkInTurn({
+    password,
+    secretHashes: Array.from(
+      { length: TEMPORARY_PASSWORD_LOOKUP_LIMIT },
+      (_slot, index) => checked[index]?.secret_hash,
     ),
-  );
-  const candidates = rows.map((row) => ({
+  });
+  const candidates = checked.map((row) => ({
     expiresAt: row.expires_at,
     failedAttempts: row.failed_attempts,
     id: row.id,

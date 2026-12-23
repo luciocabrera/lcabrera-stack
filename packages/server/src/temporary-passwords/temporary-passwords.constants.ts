@@ -9,6 +9,8 @@ export const TEMPORARY_PASSWORD_DIGITS = 4;
 
 export const TEMPORARY_PASSWORD_LIFETIME_SECONDS = 48 * 60 * 60;
 
+export const TEMPORARY_PASSWORD_LOOKUP_LIMIT = 3;
+
 export const LOGIN_TEMPORARY_PASSWORDS_FUNCTION = 'login_temporary_passwords';
 
 export const LIVE_TEMPORARY_PASSWORD_SQL = `"used_at" IS NULL AND "expires_at" > statement_timestamp() AND "failed_attempts" < ${String(LOGIN_ATTEMPT_LIMIT)}`;

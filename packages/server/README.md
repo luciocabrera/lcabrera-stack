@@ -250,14 +250,14 @@ here opens a connection. Requires Postgres 18 or later.
 A password an owner hands to a person, which works once and expires, in a table of your
 own. The writes take `schema`, `table` and an optional `tx`.
 
-| Import                                  | What it does                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `generate-temporary-password.util`      | Two random words and four random digits, such as `amber-tundra-4821`; the words and digits are options |
-| `create-temporary-password.util`        | `userId` and `purpose` → `{ id, expiresAt, password }`; stores only the hash, 48 hours by default      |
-| `find-temporary-password.util`          | `userId` and `password` → `{ match, candidates }`, from the person's rows that can still be used       |
-| `count-temporary-password-failure.util` | Counts one wrong try in one statement that stops at 5 → the new count, or `undefined`                  |
-| `consume-temporary-password.util`       | Uses the password up in one statement → `true` only for the call that used it                          |
-| `temporary-passwords.types`             | `TemporaryPasswordTable`, `TemporaryPasswordPurpose` and the id types, for a wrapper of your own       |
+| Import                                  | What it does                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `generate-temporary-password.util`      | Two random words and four random digits, such as `amber-tundra-4821`; the words and digits are options    |
+| `create-temporary-password.util`        | `userId` and `purpose` → `{ id, expiresAt, password }`; stores only the hash, 48 hours by default         |
+| `find-temporary-password.util`          | `userId` and `password` → `{ match, candidates }`, from the person's 3 newest rows that can still be used |
+| `count-temporary-password-failure.util` | Counts one wrong try in one statement that stops at 5 → the new count, or `undefined`                     |
+| `consume-temporary-password.util`       | Uses the password up in one statement → `true` only for the call that used it                             |
+| `temporary-passwords.types`             | `TemporaryPasswordTable`, `TemporaryPasswordPurpose` and the id types, for a wrapper of your own          |
 
 ### Change log — `@lcabrera/server/audit/*`
 
@@ -1316,16 +1316,25 @@ const { expiresAt, password } = await withActor({
   accent. `generateTemporaryPassword` takes the same two options, for a password you
   need without a row.
 - Issuing another password leaves the earlier ones working until each is used, expires
-  or reaches 5 wrong tries. For a reset that replaces them, set `used_at` on the
+  or reaches 5 wrong tries, though a login checks only the 3 newest. For a reset that replaces them, set `used_at` on the
   person's unused rows in the same transaction, before you create the new one.
 
 **Checking one at a login.** A login does not know the tenant yet, so
 `findTemporaryPassword` reads through `login_temporary_passwords`, which answers the
-person's rows across tenants. It checks the password against every row with
-`isLoginSecretValid`: scrypt runs off the main thread and compares in constant time,
-and with no row at all it still does one check, so the time taken does not show
-whether the person has a temporary password. The writes then run under each row's own
-tenant:
+person's rows across tenants. It reads at most 3 of them
+(`TEMPORARY_PASSWORD_LOOKUP_LIMIT`), those whose `expires_at` is latest, which with one
+lifetime are the 3 issued last. An older row is not checked. It checks the password
+with `isLoginSecretValid`, which runs scrypt off the main thread and compares in
+constant time:
+
+- **Always 3 checks.** A slot with no row is checked against a placeholder, and the
+  match is picked only after all 3 have run. The time taken does not show how many rows
+  the person has, whether they have any, or which one matched.
+- **One check at a time.** The checks run one after another, so a lookup holds one
+  place in the login queue, as a password login does. A person with many rows cannot
+  fill the queue and refuse everyone else's login.
+
+The writes then run under each row's own tenant:
 
 ```ts
 import { withTenant } from '@lcabrera/server/db/with-tenant.util';

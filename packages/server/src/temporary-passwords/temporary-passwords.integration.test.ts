@@ -22,6 +22,7 @@ import type { TemporaryPasswordId } from './temporary-passwords.types.ts';
 import { toAuditFunctionSql } from '../audit/to-audit-function-sql.util.ts';
 import { toAuditLogTableSql } from '../audit/to-audit-log-table-sql.util.ts';
 import { toAuditTriggerSql } from '../audit/to-audit-trigger-sql.util.ts';
+import { hashSecret } from '../crypto/hash-secret.util.ts';
 import { isSecretHashValid } from '../crypto/is-secret-hash-valid.util.ts';
 import { getPool } from '../db/get-pool.util.ts';
 import {
@@ -262,6 +263,30 @@ describe.runIf(DATABASE_URL)('temporary passwords in Postgres', () => {
       find({ password: created.password, userId: USER_2 }),
     ).resolves.toEqual({
       candidates: [],
+      match: undefined,
+    });
+  });
+
+  it('checks only the newest rows of a person with more live rows than the login queue holds', async () => {
+    const oldest = await issue({ lifetimeSeconds: 3600 });
+    await getPool().query(
+      `INSERT INTO ${SCHEMA}.${TABLE} (tenant_id, user_id, secret_hash, purpose, expires_at)
+       SELECT $1, $2, $3, 'reset', statement_timestamp() + make_interval(hours => hour)
+       FROM generate_series(2, 37) AS hour`,
+      [TENANT_A, USER_1, hashSecret({ secret: 'filler-words-0000' })],
+    );
+    const newest = await Promise.all(
+      [38, 39, 40].map((hours) => issue({ lifetimeSeconds: hours * 3600 })),
+    );
+
+    const latest = newest.at(-1);
+    const found = await find({ password: String(latest?.password) });
+
+    expect(found.match?.id).toBe(latest?.id);
+    expect(found.candidates.map((candidate) => candidate.id)).toEqual(
+      newest.toReversed().map((created) => created.id),
+    );
+    await expect(find({ password: oldest.password })).resolves.toMatchObject({
       match: undefined,
     });
   });
