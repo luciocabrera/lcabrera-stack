@@ -66,6 +66,7 @@
     "./json/safe-json-parse.util": "./src/json/safe-json-parse.util.ts",
     "./language/define-page-paths.util": "./src/language/define-page-paths.util.ts",
     "./language/get-language-from-pathname.util": "./src/language/get-language-from-pathname.util.ts",
+    "./language/get-preferred-language.util": "./src/language/get-preferred-language.util.ts",
     "./language/language.types": "./src/language/language.types.ts",
     "./language/translate-pathname.util": "./src/language/translate-pathname.util.ts",
     "./numbers/parse-positive-integer.util": "./src/numbers/parse-positive-integer.util.ts",
@@ -223,6 +224,10 @@
       "./language/get-language-from-pathname.util": {
         "types": "./dist/language/get-language-from-pathname.util.d.mts",
         "default": "./dist/language/get-language-from-pathname.util.mjs"
+      },
+      "./language/get-preferred-language.util": {
+        "types": "./dist/language/get-preferred-language.util.d.mts",
+        "default": "./dist/language/get-preferred-language.util.mjs"
       },
       "./language/language.types": {
         "types": "./dist/language/language.types.d.mts",

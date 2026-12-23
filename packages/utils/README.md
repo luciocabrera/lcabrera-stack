@@ -59,6 +59,7 @@ export for each helper:
 | `json`       | `safeJsonParse`                                                                         | `@lcabrera/utils/json/safe-json-parse.util`                    |
 | `language`   | `definePagePaths`                                                                       | `@lcabrera/utils/language/define-page-paths.util`              |
 | `language`   | `getLanguageFromPathname`                                                               | `@lcabrera/utils/language/get-language-from-pathname.util`     |
+| `language`   | `getPreferredLanguage`                                                                  | `@lcabrera/utils/language/get-preferred-language.util`         |
 | `language`   | `translatePathname`                                                                     | `@lcabrera/utils/language/translate-pathname.util`             |
 | `language`   | `PagePaths`, `PagePathTable`                                                            | `@lcabrera/utils/language/language.types`                      |
 | `numbers`    | `parsePositiveInteger`                                                                  | `@lcabrera/utils/numbers/parse-positive-integer.util`          |
@@ -155,6 +156,11 @@ one item.
   another language. A collection item keeps its id, any other page maps by its
   page id, and a path that is not a page leads to the home of the language,
   `/<language>`.
+- `getPreferredLanguage({ acceptLanguage, languages })` answers the best of
+  `languages` for an `Accept-Language` header. It drops a `q=0` entry, tries the
+  highest `q` first, and matches the whole tag before its primary subtag, so
+  `es-MX` finds `es`. It answers `undefined` when nothing matches, `*` and an
+  empty header included, so the caller decides the fallback.
 
 Build the routes from the same table, so a route and a link cannot disagree:
 

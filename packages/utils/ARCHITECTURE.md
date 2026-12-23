@@ -80,6 +80,7 @@ its own gate, not a shared value.
 - `./json/safe-json-parse.util` — parse JSON, returning `undefined` instead of throwing
 - `./language/define-page-paths.util` — a typed table of page paths per language, with collections whose items keep their id
 - `./language/get-language-from-pathname.util` — the language of a path's first segment, else the default
+- `./language/get-preferred-language.util` — the best supported language for an `Accept-Language` header
 - `./language/language.types` — the page-path table types
 - `./language/translate-pathname.util` — the same page in another language
 - `./numbers/parse-positive-integer.util` — parse a non-negative integer with a fallback
