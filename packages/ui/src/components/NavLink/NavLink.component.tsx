@@ -58,6 +58,7 @@ export const NavLink = ({
   }: Pick<NavLinkRenderProps, 'isActive' | 'isPending'>) =>
     getNavLinkClassName({
       customStylex,
+      hasIcon: Boolean(icon),
       isActive,
       isBusy,
       isIconOnly,

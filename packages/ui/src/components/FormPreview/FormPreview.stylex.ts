@@ -49,6 +49,9 @@ export const styles = stylex.create({
   toggle: {
     width: 'auto',
   },
+  toggleOption: {
+    width: 'auto',
+  },
   toggles: {
     columnGap: spacing.lg,
     display: 'flex',

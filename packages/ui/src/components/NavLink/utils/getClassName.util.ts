@@ -12,6 +12,7 @@ import type { linkItemStyles } from '../NavLink.stylex';
 
 type GetClassNameArgs = {
   readonly customStylex?: StyleXStyles;
+  readonly hasIcon?: boolean;
   readonly isActive: boolean;
   readonly isBusy?: boolean;
   readonly isIconOnly?: boolean;
@@ -23,6 +24,7 @@ type GetClassNameArgs = {
 
 export const getClassName = ({
   customStylex,
+  hasIcon = false,
   isActive,
   isBusy = false,
   isIconOnly = false,
@@ -37,6 +39,7 @@ export const getClassName = ({
     styles.size[size],
     styles.variant[variant],
     styles.fullWidth,
+    hasIcon && styles.collapsible,
     isActive && styles.active,
     isBusy && styles.busyLink,
     isIconOnly && styles.iconOnly,

@@ -7,6 +7,7 @@ export type ColorMatrix = readonly [Rgb, Rgb, Rgb];
 
 export type CompiledStylexRule = {
   readonly className: string;
+  readonly condition: string;
   readonly property: string;
   readonly pseudo: string;
   readonly value: string;

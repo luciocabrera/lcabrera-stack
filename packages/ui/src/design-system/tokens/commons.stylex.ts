@@ -29,7 +29,6 @@ export const baseInteractiveStyles = stylex.create({
     alignItems: 'center',
     appearance: 'none',
     boxSizing: 'border-box',
-    containerType: 'inline-size',
     cursor: 'pointer',
     display: 'inline-flex',
     fontFamily: typography.fontFamily,
@@ -47,15 +46,35 @@ export const baseInteractiveStyles = stylex.create({
     width: '100%',
   },
 
+  collapsible: {
+    containerType: 'inline-size',
+  },
+
   label: {
     flex: '1 1 auto',
     overflow: 'hidden',
-    display: {
-      default: 'block',
-      '@container (max-width: 60px)': 'none',
-    },
+    display: 'block',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+  },
+
+  labelCollapsible: {
+    clipPath: {
+      default: 'none',
+      '@container (max-width: 60px)': 'inset(50%)',
+    },
+    position: {
+      default: 'static',
+      '@container (max-width: 60px)': 'absolute',
+    },
+    height: {
+      default: 'auto',
+      '@container (max-width: 60px)': '1px',
+    },
+    width: {
+      default: 'auto',
+      '@container (max-width: 60px)': '1px',
+    },
   },
 
   icon: {

@@ -6,6 +6,7 @@ import { getInlineClassName } from './getInlineClassName.util';
 import { getNavLinkClassName } from './getNavLinkClassName.util';
 
 const STATE = {
+  hasIcon: false,
   isActive: true,
   isBusy: false,
   isIconOnly: false,

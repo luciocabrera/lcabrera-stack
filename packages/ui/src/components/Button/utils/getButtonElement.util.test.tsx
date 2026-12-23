@@ -4,8 +4,38 @@ import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
+import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
+
 import { fillProbes } from '../Button.fixtures.stylex';
 import { getButtonElement } from './getButtonElement.util';
+
+type ReadArgs = {
+  readonly condition?: string;
+  readonly element: Element;
+  readonly property: string;
+};
+
+const COMMONS_PATH = 'design-system/tokens/commons.stylex.ts';
+
+const NARROW = '@container (max-width: 60px)';
+
+const SOURCES = import.meta.glob<string>(
+  '/src/design-system/tokens/commons.stylex.ts',
+  { eager: true, import: 'default', query: '?raw' },
+);
+
+const rules = await compileStylexRules([
+  { path: COMMONS_PATH, source: SOURCES[`/src/${COMMONS_PATH}`] ?? '' },
+]);
+
+const read = ({ condition, element, property }: ReadArgs) =>
+  readStylexDeclaration({
+    className: element.getAttribute('class') ?? undefined,
+    condition,
+    property,
+    rules,
+  });
 
 const classesOf = (style: stylex.StyleXStyles) =>
   (stylex.props(style).className ?? '').split(' ').filter(Boolean);
@@ -138,5 +168,49 @@ describe('getButtonElement', () => {
     expect(
       classes.filter((name) => classesOf(fillProbes.brandFill).includes(name)),
     ).toEqual([]);
+  });
+
+  it('keeps a text-only label on screen at any width, with no container to collapse in', () => {
+    render(getButtonElement({ children: 'Save changes' }));
+
+    const button = screen.getByRole('button', { name: 'Save changes' });
+    const label = screen.getByText('Save changes');
+
+    expect(read({ element: button, property: 'container-type' })).toBe(
+      undefined,
+    );
+    expect(read({ element: label, property: 'display' })).toBe('block');
+    expect(
+      read({ condition: NARROW, element: label, property: 'display' }),
+    ).toBeUndefined();
+    expect(
+      read({ condition: NARROW, element: label, property: 'clip-path' }),
+    ).toBeUndefined();
+  });
+
+  it('collapses an icon and label to the icon in a narrow button, keeping the label as its accessible name', () => {
+    render(
+      getButtonElement({
+        children: 'Favourite',
+        icon: <span aria-hidden='true'>★</span>,
+      }),
+    );
+
+    const button = screen.getByRole('button', { name: 'Favourite' });
+    const label = screen.getByText('Favourite');
+    const narrow = (property: string) =>
+      read({ condition: NARROW, element: label, property });
+
+    expect(read({ element: button, property: 'container-type' })).toBe(
+      'inline-size',
+    );
+    expect(read({ element: label, property: 'clip-path' })).toBe('none');
+    expect(narrow('display')).toBeUndefined();
+    expect([
+      narrow('clip-path'),
+      narrow('position'),
+      narrow('height'),
+      narrow('width'),
+    ]).toStrictEqual(['inset(50%)', 'absolute', '1px', '1px']);
   });
 });
