@@ -106,6 +106,19 @@ const sendSubmissions = () =>
     }),
   );
 
+const sendFetchedSave = async (save: () => unknown) => {
+  const fetchMock = vi.fn<
+    (path: string, init: { readonly body: FormData }) => Promise<Response>
+  >(() => Promise.resolve(new Response(undefined)));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await save();
+
+  const [path = '', init] = fetchMock.mock.calls[0] ?? [];
+
+  return sendAsBrowser({ body: init?.body ?? new FormData(), path });
+};
+
 const toCookieNames = (response: Response) =>
   response.headers.getSetCookie().map((cookie) => cookie.split('=', 1)[0]);
 
@@ -154,17 +167,8 @@ describe('persist-cookie.action, fed by the package’s own callers behind a TLS
   ] as const)(
     'persists setThemeCookie for appId $appId and $preference',
     async ({ appId, cookieName, preference }) => {
-      const fetchMock = vi.fn<
-        (path: string, init: { readonly body: FormData }) => Promise<Response>
-      >(() => Promise.resolve(new Response(undefined)));
-      vi.stubGlobal('fetch', fetchMock);
-
-      setThemeCookie({ appId, preference });
-
-      const [path = '', init] = fetchMock.mock.calls[0] ?? [];
-      const response = await sendAsBrowser({
-        body: init?.body ?? new FormData(),
-        path,
+      const response = await sendFetchedSave(() => {
+        setThemeCookie({ appId, preference });
       });
 
       expect(response.status).toBe(204);
@@ -178,19 +182,11 @@ describe('persist-cookie.action, fed by the package’s own callers behind a TLS
   ])(
     'persists saveLanguagePreference for appId $appId',
     async ({ appId, cookieName }) => {
-      const fetchMock = vi.fn<
-        (path: string, init: { readonly body: FormData }) => Promise<Response>
-      >(() => Promise.resolve(new Response(undefined)));
-      vi.stubGlobal('fetch', fetchMock);
       vi.stubGlobal('location', new URL('/es/page?view=2', BROWSER_ORIGIN));
 
-      await saveLanguagePreference({ appId, language: 'en' });
-
-      const [path = '', init] = fetchMock.mock.calls[0] ?? [];
-      const response = await sendAsBrowser({
-        body: init?.body ?? new FormData(),
-        path,
-      });
+      const response = await sendFetchedSave(() =>
+        saveLanguagePreference({ appId, language: 'en' }),
+      );
 
       expect(response.status).toBe(204);
       expect(toCookieNames(response)).toEqual([cookieName]);
