@@ -1,6 +1,7 @@
 import type { PagePaths } from './language.types';
 
 import { getLanguageFromPathname } from './get-language-from-pathname.util';
+import { trimTrailingSlashes } from './trim-trailing-slashes.util';
 
 type PathById = Readonly<Record<string, string>>;
 
@@ -23,7 +24,7 @@ export const translatePathname = <
   const sourceById: PathById = source;
   const targetById: PathById = target;
   const home = `/${language}`;
-  const path = pathname.replace(/\/+$/, '');
+  const path = trimTrailingSlashes(pathname);
   const page = Object.keys(sourceById).find((id) => sourceById[id] === path);
 
   if (page !== undefined) {
