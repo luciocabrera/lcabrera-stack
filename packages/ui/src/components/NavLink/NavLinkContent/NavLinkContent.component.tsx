@@ -16,6 +16,7 @@ export const NavLinkContent = ({
   opensInNewTab,
 }: NavLinkContentProps) => {
   const hint = useNewTabHint();
+  const hasIcon = Boolean(icon);
 
   return (
     <>
@@ -24,7 +25,7 @@ export const NavLinkContent = ({
           <span {...stylex.props(linkItemStyles.busyWave)} />
         </span>
       )}
-      {Boolean(icon) && (
+      {hasIcon && (
         <span
           {...stylex.props(
             isInline ? linkItemStyles.inline.icon : linkItemStyles.icon,
@@ -36,6 +37,7 @@ export const NavLinkContent = ({
       <span
         {...stylex.props(
           !isInline && linkItemStyles.label,
+          !isInline && hasIcon && linkItemStyles.labelCollapsible,
           isIconOnly && linkItemStyles.labelHidden,
         )}
       >

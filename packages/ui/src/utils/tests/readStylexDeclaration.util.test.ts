@@ -5,15 +5,41 @@ import type { CompiledStylexRule } from './tests.types';
 import { readStylexDeclaration } from './readStylexDeclaration.util';
 
 const RULES: readonly CompiledStylexRule[] = [
-  { className: 'x1', property: 'color', pseudo: '', value: 'red' },
-  { className: 'x2', property: 'outline', pseudo: '', value: 'none' },
+  {
+    className: 'x1',
+    condition: '',
+    property: 'color',
+    pseudo: '',
+    value: 'red',
+  },
+  {
+    className: 'x2',
+    condition: '',
+    property: 'outline',
+    pseudo: '',
+    value: 'none',
+  },
   {
     className: 'x3',
+    condition: '',
     property: 'outline',
     pseudo: ':focus-visible',
     value: '2px solid blue',
   },
-  { className: 'x4', property: 'color', pseudo: '', value: 'green' },
+  {
+    className: 'x4',
+    condition: '',
+    property: 'color',
+    pseudo: '',
+    value: 'green',
+  },
+  {
+    className: 'x5',
+    condition: '@container (max-width: 60px)',
+    property: 'color',
+    pseudo: '',
+    value: 'blue',
+  },
 ];
 
 describe('readStylexDeclaration', () => {
@@ -77,5 +103,23 @@ describe('readStylexDeclaration', () => {
         rules: RULES,
       }),
     ).toBeUndefined();
+  });
+
+  it('reads a declaration under an at-rule only when its condition is named', () => {
+    expect(
+      readStylexDeclaration({
+        className: 'x5',
+        property: 'color',
+        rules: RULES,
+      }),
+    ).toBeUndefined();
+    expect(
+      readStylexDeclaration({
+        className: 'x1 x5',
+        condition: '@container (max-width: 60px)',
+        property: 'color',
+        rules: RULES,
+      }),
+    ).toBe('blue');
   });
 });

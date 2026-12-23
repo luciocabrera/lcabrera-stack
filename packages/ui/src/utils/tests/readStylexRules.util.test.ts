@@ -11,18 +11,36 @@ describe('readStylexRules', () => {
     ].join('\n');
 
     expect(readStylexRules(code)).toEqual([
-      { className: 'x1', property: 'color', pseudo: '', value: 'red' },
-      { className: 'x2', property: 'color', pseudo: ':hover', value: 'blue' },
+      {
+        className: 'x1',
+        condition: '',
+        property: 'color',
+        pseudo: '',
+        value: 'red',
+      },
+      {
+        className: 'x2',
+        condition: '',
+        property: 'color',
+        pseudo: ':hover',
+        value: 'blue',
+      },
     ]);
   });
 
   it('skips a rule it cannot read', () => {
     expect(
       readStylexRules(
-        '_inject({ ltr: "@media (min-width: 1px){.x1{color:red}}" }); _inject({ ltr: ".x3{cursor:pointer}" });',
+        '_inject({ ltr: "@media (min-width: 1px){:root{--x1:red}}" }); _inject({ ltr: ".x3{cursor:pointer}" });',
       ),
     ).toEqual([
-      { className: 'x3', property: 'cursor', pseudo: '', value: 'pointer' },
+      {
+        className: 'x3',
+        condition: '',
+        property: 'cursor',
+        pseudo: '',
+        value: 'pointer',
+      },
     ]);
   });
 

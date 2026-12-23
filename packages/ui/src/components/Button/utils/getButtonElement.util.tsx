@@ -22,6 +22,7 @@ export const getButtonElement = ({
   ...rest
 }: ButtonElementArgs) => {
   const isPrimary = variant === 'primary';
+  const hasIcon = Boolean(icon);
 
   return (
     <button
@@ -34,6 +35,7 @@ export const getButtonElement = ({
         buttonStyles.orientation[orientation],
         buttonStyles.size[size],
         buttonStyles.variant[variant],
+        hasIcon && buttonStyles.collapsible,
         isPrimary && buttonStyles.overlayHost,
         isIconOnly && buttonStyles.iconOnly,
         isBusy && buttonStyles.busyState,
@@ -45,12 +47,11 @@ export const getButtonElement = ({
           <span {...stylex.props(buttonStyles.busyWave)} />
         </span>
       )}
-      {Boolean(icon) && (
-        <span {...stylex.props(buttonStyles.icon)}>{icon}</span>
-      )}
+      {hasIcon && <span {...stylex.props(buttonStyles.icon)}>{icon}</span>}
       <span
         {...stylex.props(
           buttonStyles.label,
+          hasIcon && buttonStyles.labelCollapsible,
           isIconOnly && buttonStyles.labelHidden,
         )}
       >

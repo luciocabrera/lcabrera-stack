@@ -24,8 +24,10 @@ import { buttonStyles } from '#ui/components/Button/Button.stylex';
 import { FormPreview } from '#ui/components/FormPreview';
 import { styles as infoBoxStyles } from '#ui/components/InfoBox/InfoBox.stylex';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
+import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
+import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
 type Language = 'en' | 'nl';
 
@@ -33,11 +35,49 @@ type Page = 'about' | 'contact' | 'home';
 
 type Props = FormPreviewProps<Page, Language>;
 
+type ReadDeclarationArgs = {
+  readonly condition?: string;
+  readonly element: Element;
+  readonly property: string;
+};
+
 type RenderArgs = {
   readonly action?: () => Promise<unknown>;
   readonly props?: Partial<Props>;
   readonly translations?: { readonly title: string };
 };
+
+const STYLE_MODULES = [
+  'design-system/tokens/commons.stylex.ts',
+  'components/FormPreview/FormPreview.stylex.ts',
+] as const;
+
+const STYLE_SOURCES = import.meta.glob<string>(
+  [
+    '/src/design-system/tokens/commons.stylex.ts',
+    '/src/components/FormPreview/FormPreview.stylex.ts',
+  ],
+  { eager: true, import: 'default', query: '?raw' },
+);
+
+const rules = await compileStylexRules(
+  STYLE_MODULES.map((path) => ({
+    path,
+    source: STYLE_SOURCES[`/src/${path}`] ?? '',
+  })),
+);
+
+const readDeclaration = ({
+  condition,
+  element,
+  property,
+}: ReadDeclarationArgs) =>
+  readStylexDeclaration({
+    className: element.getAttribute('class') ?? undefined,
+    condition,
+    property,
+    rules,
+  });
 
 const customStyles = stylex.create({
   wide: { width: '75rem' },
@@ -243,6 +283,32 @@ describe('FormPreview', () => {
     expect(
       hasStylexStyle({ element: home, style: buttonStyles.variant.outline }),
     ).toBe(true);
+  });
+
+  it('names every toggle option by its label, sized to it and never collapsed', () => {
+    renderPreview();
+
+    const options = ['Home', 'About', 'English', 'Dutch', 'Phone', 'Desktop'];
+
+    expect(
+      options.map((name) => {
+        const button = screen.getByRole('button', { name });
+        const label = screen.getByText(name, { selector: 'button > span' });
+
+        return [
+          name,
+          readDeclaration({ element: button, property: 'width' }),
+          readDeclaration({ element: button, property: 'container-type' }),
+          readDeclaration({
+            condition: '@container (max-width: 60px)',
+            element: label,
+            property: 'display',
+          }),
+        ];
+      }),
+    ).toStrictEqual(
+      options.map((name) => [name, 'auto', undefined, undefined]),
+    );
   });
 
   it('sizes the frame to the chosen screen width', () => {

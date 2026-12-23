@@ -16,6 +16,7 @@ export const FormPreviewToggle = <TValue extends string>({
     <ActionButtons
       actions={options.map((option) => ({
         'aria-pressed': option.value === value,
+        customStylex: styles.toggleOption,
         key: option.value,
         label: option.label,
         onClick: () => onChange(option.value),

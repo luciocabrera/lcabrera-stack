@@ -13,6 +13,7 @@ import { getInlineClassName } from './getInlineClassName.util';
 
 type GetNavLinkClassNameArgs = {
   readonly customStylex?: StyleXStyles;
+  readonly hasIcon: boolean;
   readonly isActive: boolean;
   readonly isBusy: boolean;
   readonly isIconOnly: boolean;
@@ -24,6 +25,7 @@ type GetNavLinkClassNameArgs = {
 
 export const getNavLinkClassName = ({
   customStylex,
+  hasIcon,
   isActive,
   isBusy,
   isIconOnly,
@@ -42,6 +44,7 @@ export const getNavLinkClassName = ({
       })
     : getClassName({
         customStylex,
+        hasIcon,
         isActive,
         isBusy,
         isIconOnly,

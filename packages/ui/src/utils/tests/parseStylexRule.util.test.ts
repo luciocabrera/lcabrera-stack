@@ -6,6 +6,7 @@ describe('parseStylexRule', () => {
   it('reads a class rule', () => {
     expect(parseStylexRule('.x1abc{color:red}')).toEqual({
       className: 'x1abc',
+      condition: '',
       property: 'color',
       pseudo: '',
       value: 'red',
@@ -17,6 +18,7 @@ describe('parseStylexRule', () => {
       parseStylexRule('.x2def:focus-visible{outline:2px solid var(--x3)}'),
     ).toEqual({
       className: 'x2def',
+      condition: '',
       property: 'outline',
       pseudo: ':focus-visible',
       value: '2px solid var(--x3)',
@@ -26,8 +28,21 @@ describe('parseStylexRule', () => {
     );
   });
 
+  it('reads a rule under an at-rule, with its condition, from a repeated class', () => {
+    expect(
+      parseStylexRule('@container (max-width: 60px){.x5gh.x5gh{display:none}}'),
+    ).toEqual({
+      className: 'x5gh',
+      condition: '@container (max-width: 60px)',
+      property: 'display',
+      pseudo: '',
+      value: 'none',
+    });
+  });
+
   it.each([
-    '@media (min-width: 1px){.x1{color:red}}',
+    '@media (min-width: 1px){:root{--x1:red}}',
+    '@media (min-width: 1px){.x1{color:red}',
     '.x1{color:red',
     'x1{color:red}',
     '.x1',

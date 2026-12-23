@@ -134,6 +134,35 @@ describe('NavLink', () => {
     ).toBe(false);
   });
 
+  it.each([
+    { icon: undefined, isCollapsible: false, name: 'Reports' },
+    {
+      icon: <span aria-hidden='true'>◆</span>,
+      isCollapsible: true,
+      name: 'Dashboard',
+    },
+  ])(
+    'collapses the label to the icon only when there is one: $name',
+    ({ icon, isCollapsible, name }) => {
+      render(
+        <NavLink icon={icon} to='/reports'>
+          {name}
+        </NavLink>,
+      );
+
+      expect([
+        hasStylexStyle({
+          element: screen.getByRole('link', { name }),
+          style: linkItemStyles.collapsible,
+        }),
+        hasStylexStyle({
+          element: screen.getByText(name),
+          style: linkItemStyles.labelCollapsible,
+        }),
+      ]).toStrictEqual([isCollapsible, isCollapsible]);
+    },
+  );
+
   it('renders the busy shimmer overlay and disables the link when isBusy is true', () => {
     const { container } = render(
       <NavLink isBusy to='/home'>
