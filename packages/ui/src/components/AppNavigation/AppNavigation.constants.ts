@@ -9,11 +9,7 @@ import {
   ICON_SIZE_XXS,
 } from '#ui/design-system/constants';
 
-type BrandIconBoxSize = 'md' | 'mini' | 'sm';
-
 type NavDensityConfig = {
-  readonly brandIconBoxSize: BrandIconBoxSize;
-  readonly brandIconSize: number;
   readonly collapsedSize: SidePanelSize;
   readonly controlButtonSize: 'md' | 'mini' | 'sm';
   readonly controlIconSize: number;
@@ -26,8 +22,6 @@ export const NAV_DENSITY: Record<
   NavDensityConfig
 > = {
   compact: {
-    brandIconBoxSize: 'mini',
-    brandIconSize: ICON_SIZE_XS,
     collapsedSize: 'xxs',
     controlButtonSize: 'mini',
     controlIconSize: ICON_SIZE_XXS,
@@ -35,8 +29,6 @@ export const NAV_DENSITY: Record<
     navIconSize: ICON_SIZE_SM,
   },
   large: {
-    brandIconBoxSize: 'md',
-    brandIconSize: ICON_SIZE_LG,
     collapsedSize: 'rail',
     controlButtonSize: 'md',
     controlIconSize: ICON_SIZE_LG,
@@ -44,8 +36,6 @@ export const NAV_DENSITY: Record<
     navIconSize: ICON_SIZE_LG,
   },
   medium: {
-    brandIconBoxSize: 'sm',
-    brandIconSize: ICON_SIZE_MD,
     collapsedSize: 'rail',
     controlButtonSize: 'sm',
     controlIconSize: ICON_SIZE_SM,
@@ -53,8 +43,6 @@ export const NAV_DENSITY: Record<
     navIconSize: ICON_SIZE_LG,
   },
   small: {
-    brandIconBoxSize: 'mini',
-    brandIconSize: ICON_SIZE_SM,
     collapsedSize: 'rail',
     controlButtonSize: 'mini',
     controlIconSize: ICON_SIZE_XS,
