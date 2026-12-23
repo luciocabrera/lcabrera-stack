@@ -28,6 +28,7 @@ const CORE_ENTRIES = [
   './fixReactRouterAssets',
   './fmt',
   './lint',
+  './optimizeDeps',
   './pack',
   './run',
 ];

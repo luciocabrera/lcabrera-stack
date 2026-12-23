@@ -347,6 +347,18 @@ ToSelectQueryFiltersArgs [type] { readonly column: string; readonly filter: Sele
 toTextQueryFilters [const] ({ column, filter }: ToTextQueryFiltersArgs) => readonly QueryFilter[]
 ToTextQueryFiltersArgs [type] { readonly column: string; readonly filter: TextFilter; }
 
+## ./permissions/define-permissions.util
+definePermissions [const] <const TDeclaration extends PermissionDeclaration>(declaration: TDeclaration) => readonly Permission<PermissionKeyOf<TDeclaration>>[]
+
+## ./permissions/permissions.types
+Permission [type] { readonly action: string; /** `action_resource`; never split back, since either part may hold an underscore. */ readonly key: TKey; readonly resource: string; }
+PermissionDeclaration [type] Readonly<Record<string, readonly string[]>>
+PermissionKeyOf [type] { readonly [TResource in keyof TDeclaration & string]: `${TDeclaration[TResource][number]}_${TResource}`; }[keyof TDeclaration & string]
+PermissionOf [type] TPermissions[number]['key']
+
+## ./permissions/sync-permissions.util
+syncPermissions [const] ({ permissions, schema, tx }: SyncPermissionsArgs) => Promise<{ added: string[]; retired: string[]; updated: string[]; }>
+
 ## ./rate-limit/create-rate-limiter.util
 createRateLimiter [const] ({ limit, maxKeys, now, store, totalLimit, windowMs }: CreateRateLimiterArgs) => ({ key }: LimitAttemptArgs) => Promise<RateLimitResult>
 
