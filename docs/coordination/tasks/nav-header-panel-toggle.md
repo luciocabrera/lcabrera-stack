@@ -2,7 +2,7 @@
 id: nav-header-panel-toggle
 title: feat(ui): replace the navigation header controls with a panel toggle
 owner: agent:claude
-status: active
+status: review
 branch: chore/1910-nav-header-panel-toggle
 area:
   - packages/ui/src/components/AppNavigation/**
@@ -10,7 +10,7 @@ area:
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: #1912
 issue: #1910
 ---
 
