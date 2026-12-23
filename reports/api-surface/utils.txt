@@ -117,6 +117,9 @@ isStringList [const] (value: unknown) => value is readonly string[]
 ## ./json/safe-json-parse.util
 safeJsonParse [const] (raw: null | string) => unknown
 
+## ./language/assert-language-tags.util
+assertLanguageTags [const] (languages: readonly string[]) => void
+
 ## ./language/define-page-paths.util
 definePagePaths [const] <TLanguage extends string, TPageId extends string>(args: DefinePagePathsArgs<TLanguage, TPageId>) => PagePaths<TLanguage, TPageId>
 

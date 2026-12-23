@@ -64,6 +64,7 @@
     "./guards/is-non-empty-array.util": "./src/guards/is-non-empty-array.util.ts",
     "./guards/is-string-list.util": "./src/guards/is-string-list.util.ts",
     "./json/safe-json-parse.util": "./src/json/safe-json-parse.util.ts",
+    "./language/assert-language-tags.util": "./src/language/assert-language-tags.util.ts",
     "./language/define-page-paths.util": "./src/language/define-page-paths.util.ts",
     "./language/get-language-from-pathname.util": "./src/language/get-language-from-pathname.util.ts",
     "./language/get-preferred-language.util": "./src/language/get-preferred-language.util.ts",
@@ -216,6 +217,10 @@
       "./json/safe-json-parse.util": {
         "types": "./dist/json/safe-json-parse.util.d.mts",
         "default": "./dist/json/safe-json-parse.util.mjs"
+      },
+      "./language/assert-language-tags.util": {
+        "types": "./dist/language/assert-language-tags.util.d.mts",
+        "default": "./dist/language/assert-language-tags.util.mjs"
       },
       "./language/define-page-paths.util": {
         "types": "./dist/language/define-page-paths.util.d.mts",

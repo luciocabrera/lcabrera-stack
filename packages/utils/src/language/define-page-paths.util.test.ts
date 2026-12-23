@@ -63,6 +63,45 @@ describe('definePagePaths', () => {
     ).toThrow(`The ${language} path ${path} is not under /${language}`);
   });
 
+  it.each([
+    { language: String.raw`\x` },
+    { language: '/x' },
+    { language: 'x/y' },
+    { language: '..' },
+    { language: '' },
+    { language: '%2F' },
+  ])('refuses the language $language', ({ language }) => {
+    const message = `The language ${JSON.stringify(language)} is not a language tag`;
+
+    expect(() =>
+      definePagePaths({
+        collections: [],
+        defaultLanguage: 'es',
+        languages: ['es', language],
+        pages: { es: { home: '/es' }, [language]: { home: `/${language}` } },
+      }),
+    ).toThrow(message);
+    expect(() =>
+      definePagePaths<string, 'home'>({
+        collections: [],
+        defaultLanguage: language,
+        languages: ['es'],
+        pages: { es: { home: '/es' } },
+      }),
+    ).toThrow(message);
+  });
+
+  it('accepts a language tag with a region', () => {
+    expect(
+      definePagePaths({
+        collections: [],
+        defaultLanguage: 'es-MX',
+        languages: ['es-MX'],
+        pages: { 'es-MX': { home: '/es-MX' } },
+      }).defaultLanguage,
+    ).toBe('es-MX');
+  });
+
   it('refuses a page or a language missing from the table', () => {
     expectTypeOf<Complete>().toExtend<Args>();
     expectTypeOf<

@@ -1,5 +1,7 @@
 import type { PagePaths, PagePathTable } from './language.types';
 
+import { assertLanguageTags } from './assert-language-tags.util';
+
 type DefinePagePathsArgs<TLanguage extends string, TPageId extends string> = {
   readonly collections: readonly NoInfer<TPageId>[];
   readonly defaultLanguage: NoInfer<TLanguage>;
@@ -13,6 +15,8 @@ export const definePagePaths = <
 >(
   args: DefinePagePathsArgs<TLanguage, TPageId>,
 ) => {
+  assertLanguageTags([...args.languages, args.defaultLanguage]);
+
   for (const language of args.languages) {
     const misplaced = Object.values<string>(args.pages[language]).find(
       (path) => path.split('/', 2)[1] !== language,

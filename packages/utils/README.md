@@ -57,6 +57,7 @@ export for each helper:
 | `guards`     | `isNonEmptyArray`                                                                       | `@lcabrera/utils/guards/is-non-empty-array.util`               |
 | `guards`     | `isStringList`                                                                          | `@lcabrera/utils/guards/is-string-list.util`                   |
 | `json`       | `safeJsonParse`                                                                         | `@lcabrera/utils/json/safe-json-parse.util`                    |
+| `language`   | `assertLanguageTags`                                                                    | `@lcabrera/utils/language/assert-language-tags.util`           |
 | `language`   | `definePagePaths`                                                                       | `@lcabrera/utils/language/define-page-paths.util`              |
 | `language`   | `getLanguageFromPathname`                                                               | `@lcabrera/utils/language/get-language-from-pathname.util`     |
 | `language`   | `getPreferredLanguage`                                                                  | `@lcabrera/utils/language/get-preferred-language.util`         |
@@ -143,8 +144,13 @@ export const PAGE_PATHS = definePagePaths({
 The languages and the page ids are inferred from the call, or named with
 `definePagePaths<Language, PageId>(…)`. These are type errors: a page missing
 from one language, a language with no pages, and a default language or a
-collection that is not in the table. A path that does not start with
-`/<language>` throws when the table is defined.
+collection that is not in the table. Two mistakes throw when the table is
+defined: a language or a default language that is not a language tag (letters,
+then `-` and letters or digits, such as `es` or `es-MX`), and a path that does
+not start with `/<language>`. A language is a path segment, so a value such as
+`/x`, `\x` or `..` would turn `/<language>` into a path of another site or
+another folder. `assertLanguageTags(languages)` is that language check on its
+own, for a table built without `definePagePaths`.
 
 A collection is a page whose path is followed by an item id that is the same in
 every language: `/es/articulos/the-best-day` and `/en/articles/the-best-day` are
