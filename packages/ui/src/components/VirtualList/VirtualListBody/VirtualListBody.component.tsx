@@ -9,6 +9,7 @@ import {
 } from '../contexts/list/selectors';
 import { resolveListHeight } from '../utils/resolveListHeight.util';
 import { ITEM_HEIGHT } from '../VirtualList.constants';
+import { VirtualListFooter } from '../VirtualListFooter';
 import { useListboxProps } from './hooks/useListboxProps.hook';
 import { useVirtualListInfiniteScroll } from './hooks/useVirtualListInfiniteScroll.hook';
 import { styles } from './VirtualListBody.stylex';
@@ -64,6 +65,7 @@ export const VirtualListBody = () => {
           />
         )}
       </div>
+      <VirtualListFooter />
     </div>
   );
 };

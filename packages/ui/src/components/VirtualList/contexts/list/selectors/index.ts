@@ -11,3 +11,4 @@ export { useGetListMaxHeight } from './useGetListMaxHeight.hook';
 export { useGetSearchInputName } from './useGetSearchInputName.hook';
 export { useGetSearchTerm } from './useGetSearchTerm.hook';
 export { useGetShouldFillHeight } from './useGetShouldFillHeight.hook';
+export { useGetShouldShowLoadedCount } from './useGetShouldShowLoadedCount.hook';

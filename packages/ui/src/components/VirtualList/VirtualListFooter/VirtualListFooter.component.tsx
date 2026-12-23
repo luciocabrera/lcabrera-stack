@@ -15,7 +15,10 @@ import {
   useGetSelectedCount,
   useGetTotalCount,
 } from '../contexts/data/selectors';
-import { useGetHasCheckboxes } from '../contexts/list/selectors';
+import {
+  useGetHasCheckboxes,
+  useGetShouldShowLoadedCount,
+} from '../contexts/list/selectors';
 import { ListFilterModeButton } from './ListFilterModeButton';
 import { styles } from './VirtualListFooter.stylex';
 
@@ -28,9 +31,10 @@ export const VirtualListFooter = () => {
   const isLoadingMore = useGetIsLoadingMore();
   const loadedCount = useGetLoadedCount();
   const selectedCount = useGetSelectedCount();
+  const shouldShowLoadedCount = useGetShouldShowLoadedCount();
   const totalCount = useGetTotalCount();
 
-  if (loadedCount === 0) return;
+  if (loadedCount === 0 || !(shouldShowLoadedCount || hasCheckboxes)) return;
   const modeConfig = {
     all: {
       count: loadedCount,
@@ -50,15 +54,17 @@ export const VirtualListFooter = () => {
   } as const;
   return (
     <div {...stylex.props(styles.footer)}>
-      <p {...stylex.props(styles.loadedCount)}>
-        {translations.select.loaded({
-          count: loadedCount,
-          ...(totalCount &&
-            Number.isFinite(totalCount) && { total: totalCount }),
-        })}
-        {isLoading && ` — ${translations.select.loading}`}
-        {isLoadingMore && ` — ${translations.select.loadingMore}`}
-      </p>
+      {shouldShowLoadedCount && (
+        <p {...stylex.props(styles.loadedCount)}>
+          {translations.select.loaded({
+            count: loadedCount,
+            ...(totalCount &&
+              Number.isFinite(totalCount) && { total: totalCount }),
+          })}
+          {isLoading && ` — ${translations.select.loading}`}
+          {isLoadingMore && ` — ${translations.select.loadingMore}`}
+        </p>
+      )}
       {hasCheckboxes && (
         <div {...stylex.props(styles.listFilterGroup)}>
           {MODES.map((mode) => {

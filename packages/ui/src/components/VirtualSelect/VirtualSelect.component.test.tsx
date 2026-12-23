@@ -90,6 +90,19 @@ afterEach(() => {
   cleanup();
 });
 
+const TEN_OPTIONS = [
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+];
+
 describe('VirtualSelect', () => {
   it('maps static options into the list and reports the newly selected value in single mode', async () => {
     const onChange = vi.fn();
@@ -124,6 +137,43 @@ describe('VirtualSelect', () => {
       expect(screen.queryByRole('listbox')).toBeNull();
     });
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('shows the loaded count by default, inside the panel that holds the listbox', () => {
+    render(
+      <VirtualSelect
+        mode='single'
+        onChange={vi.fn()}
+        options={TEN_OPTIONS}
+        selected={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select...' }));
+
+    const panel = screen.getByRole('listbox').parentElement;
+    if (!panel) {
+      throw new Error('Expected the listbox to sit in a panel');
+    }
+
+    expect(within(panel).getByText('Loaded: 10')).toBeTruthy();
+  });
+
+  it('renders no loaded count when shouldShowLoadedCount is false', () => {
+    render(
+      <VirtualSelect
+        mode='single'
+        onChange={vi.fn()}
+        options={TEN_OPTIONS}
+        selected={[]}
+        shouldShowLoadedCount={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select...' }));
+
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(screen.queryByText(/Loaded:/)).toBeNull();
   });
 
   it('does not notify onOpenChange on mount', () => {

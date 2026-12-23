@@ -117,6 +117,25 @@ isStringList [const] (value: unknown) => value is readonly string[]
 ## ./json/safe-json-parse.util
 safeJsonParse [const] (raw: null | string) => unknown
 
+## ./language/assert-language-tags.util
+assertLanguageTags [const] (languages: readonly string[]) => void
+
+## ./language/define-page-paths.util
+definePagePaths [const] <TLanguage extends string, TPageId extends string>(args: DefinePagePathsArgs<TLanguage, TPageId>) => PagePaths<TLanguage, TPageId>
+
+## ./language/get-language-from-pathname.util
+getLanguageFromPathname [const] <TLanguage extends string, TPageId extends string>({ pathname, paths }: GetLanguageFromPathnameArgs<TLanguage, TPageId>) => TLanguage
+
+## ./language/get-preferred-language.util
+getPreferredLanguage [const] <const TLanguage extends string>({ acceptLanguage, languages }: GetPreferredLanguageArgs<TLanguage>) => TLanguage | undefined
+
+## ./language/language.types
+PagePaths [type] { /** Pages whose path is followed by an item id that is the same in every language. */ readonly collections: readonly TPageId[]; readonly defaultLanguage: TLanguage; /** In the order a language switch lists them. */ readonly languages: readonly TLanguage[]; /** Every path starts with `/<language>`, the language it is written in. */ readonly pages: PagePathTable<TLanguage, TPageId>; }
+PagePathTable [type] { readonly [Language in TLanguage]: { readonly [PageId in TPageId]: string; }; }
+
+## ./language/translate-pathname.util
+translatePathname [const] <TLanguage extends string, TPageId extends string>({ language, pathname, paths }: TranslatePathnameArgs<TLanguage, TPageId>) => string
+
 ## ./numbers/parse-positive-integer.util
 parsePositiveInteger [const] ({ fallback, value }: ParsePositiveIntegerArgs) => number
 

@@ -31,4 +31,5 @@ export const INITIAL_LIST_STATE: Omit<VirtualListState, 'listboxId'> = {
   listMaxHeight: LIST_MAX_HEIGHT,
   searchTerm: '',
   shouldFillHeight: false,
+  shouldShowLoadedCount: true,
 };

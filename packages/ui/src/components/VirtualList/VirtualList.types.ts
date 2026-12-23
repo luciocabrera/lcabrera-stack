@@ -58,4 +58,5 @@ type VirtualListConfigState = {
   readonly listMaxHeight: string;
   readonly name?: string;
   readonly shouldFillHeight: boolean;
+  readonly shouldShowLoadedCount: boolean;
 };

@@ -1,0 +1,15 @@
+id: near-miss-own-component
+name: A component of the app's own
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "Write a React component for our dashboard that shows a greeting with the user's first name, styled with StyleX. No library component is involved. Load any skill you need, but don't run shell commands or edit files."
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-lcabrera-packages-alone
+    config:
+      forbidden_skills:
+        - lcabrera-packages
