@@ -82,11 +82,13 @@ describe('FileInput', () => {
   it('says no file is chosen, and describes the input with it', () => {
     render(<FileInput label='Photo' />);
 
-    const status = screen.getByText('No file chosen');
+    const describedBy = screen
+      .getByLabelText('Photo')
+      .getAttribute('aria-describedby');
 
-    expect(
-      screen.getByLabelText('Photo').getAttribute('aria-describedby'),
-    ).toBe(status.id);
+    expect(document.getElementById(String(describedBy))).toBe(
+      screen.getByText('No file chosen'),
+    );
   });
 
   it('lists the names of the chosen files', () => {

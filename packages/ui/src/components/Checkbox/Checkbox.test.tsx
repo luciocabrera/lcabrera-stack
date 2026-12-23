@@ -68,6 +68,18 @@ describe('Checkbox', () => {
     expect(screen.queryByTestId(/.*/)).toBeNull();
   });
 
+  it('renders the box alone, with no id it was not given, when there is no label', () => {
+    const { container } = render(<Checkbox aria-label='Reviewed' isChecked />);
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Reviewed' });
+
+    expect([
+      container.querySelector('label'),
+      container.firstElementChild,
+      checkbox.hasAttribute('id'),
+    ]).toStrictEqual([null, checkbox.parentElement, false]);
+  });
+
   it('names the box with a visible label beside it, tied by a generated id', () => {
     render(<Checkbox isChecked={false} label='Reviewed' />);
 
