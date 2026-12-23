@@ -22,21 +22,33 @@ beforeEach(() => {
 });
 
 describe('findSession', () => {
-  it('looks the hash up in one read and answers the session', async () => {
-    const expiresAt = new Date('2031-01-01T00:00:00Z');
-    query.mockResolvedValue({ rows: [{ expires_at: expiresAt, user_id: 7 }] });
+  it.each([
+    { scope: 'password', tenantId: '0198c0de-0000-7000-8000-0000000000aa' },
+    { scope: null, tenantId: null },
+  ])(
+    'looks the hash up in one read and answers the session with scope $scope',
+    async ({ scope, tenantId }) => {
+      const expiresAt = new Date('2031-01-01T00:00:00Z');
+      query.mockResolvedValue({
+        rows: [
+          { expires_at: expiresAt, scope, tenant_id: tenantId, user_id: 7 },
+        ],
+      });
 
-    await expect(findSession({ ...target, token })).resolves.toEqual({
-      expiresAt,
-      userId: 7,
-    });
-    expect(query.mock.calls).toEqual([
-      [
-        'SELECT "user_id", "expires_at" FROM "app"."sessions" WHERE "token_hash" = $1 AND "expires_at" > statement_timestamp()',
-        [toTokenHash(token)],
-      ],
-    ]);
-  });
+      await expect(findSession({ ...target, token })).resolves.toEqual({
+        expiresAt,
+        scope,
+        tenantId,
+        userId: 7,
+      });
+      expect(query.mock.calls).toEqual([
+        [
+          'SELECT "user_id", "expires_at", to_jsonb("session".*) ->> \'scope\' AS "scope", to_jsonb("session".*) ->> \'tenant_id\' AS "tenant_id" FROM "app"."sessions" AS "session" WHERE "token_hash" = $1 AND "expires_at" > statement_timestamp()',
+          [toTokenHash(token)],
+        ],
+      ]);
+    },
+  );
 
   it('answers undefined when the database has no such session', async () => {
     await expect(findSession({ ...target, token })).resolves.toBeUndefined();

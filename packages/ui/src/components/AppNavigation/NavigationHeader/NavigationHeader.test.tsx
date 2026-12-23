@@ -26,10 +26,6 @@ type MockHeaderActionsProps = {
   readonly onToggleExpanded: () => void;
 };
 
-vi.mock('#ui/components/Icons', () => ({
-  MenuIcon: () => <span>Menu icon</span>,
-}));
-
 vi.mock('#ui/contexts/GlobalSettingsContext/actions', () => ({
   useSetGlobalNavigationPreferences: () => setGlobalNavigationPreferencesMock,
 }));
@@ -107,5 +103,14 @@ describe('NavigationHeader', () => {
     render(<NavigationHeader />);
 
     expect(screen.getByTestId('header-actions').dataset.collapsed).toBe('true');
+  });
+
+  it('renders only the toggle when collapsed, without the title', () => {
+    collapsedPreferenceMock.mockReturnValue('collapsed');
+
+    render(<NavigationHeader />);
+
+    expect(screen.queryByText('Navigation')).toBeNull();
+    expect(screen.getByTestId('header-actions')).not.toBeNull();
   });
 });

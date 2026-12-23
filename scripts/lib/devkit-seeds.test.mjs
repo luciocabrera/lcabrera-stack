@@ -77,12 +77,8 @@ describe('forbiddenWords', () => {
 });
 
 describe('wordsFor', () => {
-  it('lets a blueprint seed name every package a consumer can install', () => {
-    const scoped = wordsFor({
-      installableNames,
-      path: 'workspace/package.json',
-      words,
-    });
+  it('lets a seed name every package a consumer can install', () => {
+    const scoped = wordsFor({ installableNames, words });
     expect(installableNames.length).toBeGreaterThan(1);
     for (const name of installableNames) expect(scoped).not.toContain(name);
     expect(
@@ -94,12 +90,19 @@ describe('wordsFor', () => {
     ).toEqual([]);
   });
 
-  it('holds a blueprint seed to everything else, the runner included', () => {
-    const scoped = wordsFor({
-      installableNames,
-      path: 'workspace/pnpm-workspace.yaml',
-      words,
-    });
+  it('lets a skill name the package it teaches', () => {
+    const scoped = wordsFor({ installableNames, words });
+    expect(
+      findingsIn({
+        content: "import { Table } from '@lcabrera/ui';",
+        path: 'skills/x/SKILL.md',
+        words: scoped,
+      }),
+    ).toEqual([]);
+  });
+
+  it('holds a seed to everything else, the runner included', () => {
+    const scoped = wordsFor({ installableNames, words });
     for (const word of [
       'a-slug',
       'an-owner',
@@ -126,21 +129,10 @@ describe('wordsFor', () => {
     ]);
   });
 
-  it('reads the full rung as blueprint, the runner still forbidden', () => {
-    const scoped = wordsFor({
-      installableNames,
-      path: 'full/apps/web/package.json',
-      words,
-    });
-    for (const name of installableNames) expect(scoped).not.toContain(name);
-    expect(scoped).toContain('vp ');
-    expect(scoped).toContain('apps/showcase');
-  });
-
-  it('leaves a seed outside the blueprint held to every word', () => {
-    expect(
-      wordsFor({ installableNames, path: 'skills/x/SKILL.md', words }),
-    ).toEqual(words);
+  it('forbids a published name again once the package is private', () => {
+    const scoped = wordsFor({ installableNames: ['@lcabrera/devkit'], words });
+    expect(scoped).toContain('@lcabrera/ui');
+    expect(scoped).not.toContain('@lcabrera/devkit');
   });
 });
 

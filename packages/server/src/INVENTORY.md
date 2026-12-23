@@ -427,17 +427,18 @@ Login sessions in a table the app owns
 The first five and `sessions.types` are exported per-file in the `exports` map;
 the rest is private to this folder. `sessions.integration.test.ts` runs them against a real Postgres.
 
-| Artifact                | Location                                   | Description                                                                                                                                 |
-| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createSession`         | `sessions/create-session.util.ts`          | Stores the hash of a new random token with an end set by the database clock → `{ token, expiresAt }`                                        |
-| `findSession`           | `sessions/find-session.util.ts`            | One read by primary key → `{ userId, expiresAt }`, or undefined for any token that is not a current session; throws when the database fails |
-| `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                           |
-| `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user                                                                                                           |
-| `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                           |
-| `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                          |
-| `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                           |
-| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/`, `audit/` and `permissions/` use it too    |
-| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                     |
+| Artifact                | Location                                   | Description                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createSession`         | `sessions/create-session.util.ts`          | Stores the hash of a new random token with an end set by the database clock, and the `scope` and `tenant_id` only when given → `{ token, expiresAt }`                                           |
+| `findSession`           | `sessions/find-session.util.ts`            | One read by primary key → `{ userId, expiresAt, scope, tenantId }`, `null` for a column the row lacks, or undefined for any token that is not a current session; throws when the database fails |
+| `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                                                                               |
+| `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user, or only those in one tenant                                                                                                                                  |
+| `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                                                                               |
+| `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                                                                              |
+| `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                                                                               |
+| `toOptionalColumns`     | `sessions/to-optional-columns.util.ts`     | Private. The `scope` and `tenant_id` columns `createSession` writes, only those given; a `RangeError` for an empty scope or a tenant id that is not a uuid, before any query                    |
+| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/`, `audit/` and `permissions/` use it too                                                        |
+| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                                                                         |
 
 ---
 
@@ -476,6 +477,26 @@ against a real Postgres 18.
 | `toAuditTriggerSql`  | `audit/to-audit-trigger-sql.util.ts`   | The two triggers for one table, passing its `key`, its ignored columns (always `updated_at` and `updated_by`) and its redacted columns                                                              |
 | `toColumnList`       | `audit/to-column-list.util.ts`         | Private. Checks each column name and writes the list as the text-array literal a trigger argument takes, such as `'{tenant_id,id}'`                                                                 |
 | `AUDIT_LOG_TABLE`    | `audit/audit.constants.ts`             | The log table and trigger function names, beside `ALWAYS_IGNORED_COLUMNS`                                                                                                                           |
+
+---
+
+## `src/temporary-passwords/`
+
+One-time passwords an owner hands to a person, in a tenant table the app owns, read at a
+login through `login_temporary_passwords` from `tenancy/`. The functions and
+`temporary-passwords.types` are exported per-file in the `exports` map;
+`temporary-passwords.constants` is private to this folder.
+`temporary-passwords.integration.test.ts` runs them against a real Postgres 18.
+
+| Artifact                        | Location                                                       | Description                                                                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generateTemporaryPassword`     | `temporary-passwords/generate-temporary-password.util.ts`      | Two random words and a run of random digits joined by hyphens; the word list and the digit count are options                                                                |
+| `createTemporaryPassword`       | `temporary-passwords/create-temporary-password.util.ts`        | Stores the `hashSecret` hash of a new password with an end set by the database clock, 48 hours by default → `{ id, expiresAt, password }`                                   |
+| `findTemporaryPassword`         | `temporary-passwords/find-temporary-password.util.ts`          | Reads one person's 3 newest live rows through the login function and runs 3 checks off the main thread, one at a time, padding with a placeholder → `{ match, candidates }` |
+| `countTemporaryPasswordFailure` | `temporary-passwords/count-temporary-password-failure.util.ts` | Adds one wrong try in a single `UPDATE` that stops at the try cap → the new count, or undefined when the row is no longer live                                              |
+| `consumeTemporaryPassword`      | `temporary-passwords/consume-temporary-password.util.ts`       | Sets `used_at` in a single `UPDATE` that needs the row unused, unexpired and under the try cap → whether this call used it up                                               |
+| `TEMPORARY_PASSWORD_WORDS`      | `temporary-passwords/temporary-passwords.constants.ts`         | The default words, with no `i`, `l` or `o`, beside the default digit count and lifetime, `TEMPORARY_PASSWORD_LOOKUP_LIMIT` and the live-row condition both updates share    |
+| `TemporaryPasswordTable`        | `temporary-passwords/temporary-passwords.types.ts`             | The `schema`, `table` and `tx` the writes take, beside the purpose, id, user id and password-shape types                                                                    |
 
 ---
 
