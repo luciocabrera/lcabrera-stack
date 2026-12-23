@@ -31,4 +31,5 @@ export type VirtualListStateProps = Omit<
 > & {
   readonly labelId?: string;
   readonly listboxId?: string;
+  readonly shouldShowLoadedCount?: boolean;
 };

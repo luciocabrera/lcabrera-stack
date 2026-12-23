@@ -34,6 +34,7 @@ import { useGetListMaxHeight } from './selectors/useGetListMaxHeight.hook';
 import { useGetSearchInputName } from './selectors/useGetSearchInputName.hook';
 import { useGetSearchTerm } from './selectors/useGetSearchTerm.hook';
 import { useGetShouldFillHeight } from './selectors/useGetShouldFillHeight.hook';
+import { useGetShouldShowLoadedCount } from './selectors/useGetShouldShowLoadedCount.hook';
 
 type SetupArgs = {
   readonly listState?: Partial<VirtualListState>;
@@ -57,6 +58,7 @@ const setup = ({ listState = {} }: SetupArgs = {}) => {
     name: 'fruit-search',
     searchTerm: '',
     shouldFillHeight: false,
+    shouldShowLoadedCount: true,
     ...listState,
   });
   const dataStore = createMockStore<VirtualListDataStoreState>({
@@ -122,6 +124,12 @@ describe('VirtualList list hooks', () => {
         wrapper: setup({ listState: { isTopAttached: true } }).wrapper,
       }).result.current,
     ).toBe(true);
+
+    expect(
+      renderHook(() => useGetShouldShowLoadedCount(), {
+        wrapper: setup({ listState: { shouldShowLoadedCount: false } }).wrapper,
+      }).result.current,
+    ).toBe(false);
 
     const withoutCheckboxes = setup({ listState: { hasCheckboxes: false } });
 

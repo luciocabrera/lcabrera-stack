@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
+import { borderRadius } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
@@ -8,7 +8,6 @@ export const styles = stylex.create({
     borderColor: colors.borderPrimary,
     borderStyle: 'solid',
     borderWidth: '1px',
-    gap: spacing.xs,
     overflow: 'hidden',
     backgroundColor: colors.surfacePrimary,
     boxSizing: 'border-box',

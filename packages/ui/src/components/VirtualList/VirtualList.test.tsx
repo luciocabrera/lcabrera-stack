@@ -282,6 +282,17 @@ describe('VirtualList', () => {
     ).toHaveLength(0);
   });
 
+  it('draws the footer inside the bordered box that holds the listbox', () => {
+    render(<VirtualList dataState={baseDataState} onChange={vi.fn()} />);
+
+    const panel = screen.getByRole('listbox').parentElement;
+    if (!panel) {
+      throw new Error('Expected the listbox to sit in a panel');
+    }
+
+    expect(within(panel).getByText(/Loaded: 3/)).toBeTruthy();
+  });
+
   it('applies the name to the search input', () => {
     render(
       <VirtualList
