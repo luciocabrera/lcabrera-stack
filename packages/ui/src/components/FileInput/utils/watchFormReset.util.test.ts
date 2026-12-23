@@ -77,7 +77,7 @@ describe('watchFormReset', () => {
     expect(onReset).toHaveBeenCalledOnce();
   });
 
-  it('stops listening, and drops a pending call, once stopped', () => {
+  it('stops listening once stopped, and still delivers a reset that came before', () => {
     vi.useFakeTimers();
     const { form, input } = mountForm();
     const onReset = vi.fn();
@@ -89,7 +89,7 @@ describe('watchFormReset', () => {
     form.reset();
     vi.runAllTimers();
 
-    expect(onReset).not.toHaveBeenCalled();
+    expect(onReset).toHaveBeenCalledOnce();
   });
 
   it('does nothing for an input outside any form', () => {

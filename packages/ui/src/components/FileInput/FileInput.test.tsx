@@ -123,6 +123,29 @@ describe('FileInput', () => {
     expect(screen.queryByText('front.png')).toBeNull();
   });
 
+  it('still empties its list when it re-renders before the reset settles', async () => {
+    const { rerender } = render(
+      <form>
+        <FileInput label='Photo' />
+        <button type='reset'>Reset</button>
+      </form>,
+    );
+
+    chooseFiles({
+      input: screen.getByLabelText('Photo'),
+      names: ['front.png'],
+    });
+    fireEvent.click(screen.getByText('Reset'));
+    rerender(
+      <form>
+        <FileInput buttonLabel='Browse' label='Photo' />
+        <button type='reset'>Reset</button>
+      </form>,
+    );
+
+    expect(await screen.findByText('No file chosen')).not.toBeNull();
+  });
+
   it('follows a reset called on its form from script', async () => {
     render(
       <form aria-label='Upload'>
