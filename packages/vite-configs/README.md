@@ -259,7 +259,11 @@ It returns:
 - `optimizeDeps.exclude`: each library.
 - `optimizeDeps.include`: `@stylexjs/stylex` and `react/compiler-runtime`. The
   compilers `./plugins` sets up add those imports to the files they compile, so
-  no scan finds them.
+  no scan finds them. Vite resolves them from the app at startup, so the app
+  needs `@stylexjs/stylex` and React 19, which ships `react/compiler-runtime`,
+  and Vite warns about one it cannot resolve. An app that does not run one of
+  those compilers passes `withStylexInclude: false` or
+  `withReactCompilerInclude: false`.
 - `cacheDir`, only when you pass a non-empty one.
 
 `appDirectory` defaults to `src` and `rootRouteFile`, which is relative to it,
@@ -300,6 +304,10 @@ for you: install the set for the subpaths you use.
 | `./plugins`                                                                                               | `@react-router/dev`, `@stylexjs/unplugin`, `vite-plugin-babel`, `@babel/preset-typescript`, `babel-plugin-react-compiler`                                                                     |
 | `./eslint-base-custom-rules`                                                                              | `eslint`, `@lcabrera/eslint-plugin`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-perfectionist`, `eslint-plugin-security`, `eslint-plugin-unicorn`, `globals` |
 | `./eslint-custom-rules`                                                                                   | the `./eslint-base-custom-rules` set, plus `eslint-plugin-react-x`, `eslint-plugin-react-dom`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and `@stylexjs/eslint-plugin`       |
+
+`./optimizeDeps` imports nothing from another package. The two dependencies
+its `include` names are resolved from the app rather than from this package,
+because they belong to the code the app compiles, so they are not peers here.
 
 So a project that lints with `./lint` alone and never runs ESLint installs no
 ESLint package, and no `typescript-eslint` peer range constrains the

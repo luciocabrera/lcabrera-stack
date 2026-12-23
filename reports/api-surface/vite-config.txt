@@ -30,7 +30,7 @@ createLintConfig [const] ({ overrides, toolingScriptPatterns, workspaceRuntimes 
 WorkspaceRuntimes [type] { readonly agnostic?: readonly string[]; readonly browser?: readonly string[]; readonly node?: readonly string[]; }
 
 ## ./optimizeDeps
-createSourceLibraryOptimizeDepsConfig [const] ({ appDirectory, appRootUrl, cacheDir, entries, exclude, include, libraries, rootRouteFile }: CreateSourceLibraryOptimizeDepsConfigArgs) => { cacheDir?: string | undefined; optimizeDeps: { entries: string[]; exclude: string[]; include: string[]; }; }
+createSourceLibraryOptimizeDepsConfig [const] ({ appDirectory, appRootUrl, cacheDir, entries, exclude, include, libraries, rootRouteFile, withReactCompilerInclude, withStylexInclude }: CreateSourceLibraryOptimizeDepsConfigArgs) => { cacheDir?: string | undefined; optimizeDeps: { entries: string[]; exclude: string[]; include: string[]; }; }
 SourceLibrary [type] { /** Scan roots as globs relative to the folder of the library's main entry; default: the main entry alone. */ readonly entries?: readonly string[]; /** The package name, resolved from the app's location. */ readonly name: string; }
 
 ## ./pack

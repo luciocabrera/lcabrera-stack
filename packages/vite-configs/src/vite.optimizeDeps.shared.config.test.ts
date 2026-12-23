@@ -167,6 +167,37 @@ describe('createSourceLibraryOptimizeDepsConfig', () => {
     ]);
   });
 
+  it.each([
+    {
+      expected: ['react/compiler-runtime', 'zod'],
+      withReactCompilerInclude: true,
+      withStylexInclude: false,
+    },
+    {
+      expected: ['@stylexjs/stylex', 'zod'],
+      withReactCompilerInclude: false,
+      withStylexInclude: true,
+    },
+    {
+      expected: ['zod'],
+      withReactCompilerInclude: false,
+      withStylexInclude: false,
+    },
+  ])(
+    'drops the include of a compiler the app does not run: $expected',
+    ({ expected, withReactCompilerInclude, withStylexInclude }) => {
+      expect(
+        createSourceLibraryOptimizeDepsConfig({
+          appRootUrl: FIRST_APP_URL,
+          include: ['zod'],
+          libraries: [],
+          withReactCompilerInclude,
+          withStylexInclude,
+        }).optimizeDeps.include,
+      ).toStrictEqual(expected);
+    },
+  );
+
   it.each([undefined, ''])(
     'leaves the cache folder to Vite when cacheDir is %j',
     (cacheDir) => {

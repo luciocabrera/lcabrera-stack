@@ -21,18 +21,15 @@ export type SourceLibrary = {
 type CreateSourceLibraryOptimizeDepsConfigArgs = {
   readonly appDirectory?: string;
   readonly appRootUrl: string;
-  readonly cacheDir?: string | undefined;
+  readonly cacheDir?: string;
   readonly entries?: readonly string[];
   readonly exclude?: readonly string[];
   readonly include?: readonly string[];
   readonly libraries: readonly SourceLibrary[];
   readonly rootRouteFile?: string;
+  readonly withReactCompilerInclude?: boolean;
+  readonly withStylexInclude?: boolean;
 };
-
-const COMPILER_INJECTED_DEPENDENCIES = [
-  '@stylexjs/stylex',
-  'react/compiler-runtime',
-] as const;
 
 const NON_ENTRY_FILES = '**/*.{test,spec,stories}.*';
 
@@ -47,6 +44,8 @@ export const createSourceLibraryOptimizeDepsConfig = ({
   include = [],
   libraries,
   rootRouteFile = 'root.tsx',
+  withReactCompilerInclude = true,
+  withStylexInclude = true,
 }: CreateSourceLibraryOptimizeDepsConfigArgs) => {
   const appRequire = createRequire(appRootUrl);
   const appSource = toGlobPath(
@@ -80,7 +79,11 @@ export const createSourceLibraryOptimizeDepsConfig = ({
         ...entries,
       ],
       exclude: [...libraries.map(({ name }) => name), ...exclude],
-      include: [...COMPILER_INJECTED_DEPENDENCIES, ...include],
+      include: [
+        ...(withStylexInclude ? ['@stylexjs/stylex'] : []),
+        ...(withReactCompilerInclude ? ['react/compiler-runtime'] : []),
+        ...include,
+      ],
     },
   };
 };
