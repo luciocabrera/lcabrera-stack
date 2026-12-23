@@ -2,7 +2,7 @@
 id: ui-form-controls
 title: Export Checkbox and ToggleSwitch and add Textarea and a file input
 owner: agent:claude
-status: active
+status: review
 branch: feat/1890-ui-form-controls
 area:
   - packages/ui/src/components/Checkbox/**
@@ -25,7 +25,7 @@ area:
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: '#1892'
 issue: #1890
 ---
 
@@ -35,6 +35,6 @@ Export Checkbox and ToggleSwitch and add Textarea and a file input
 
 ## Status / next
 
-- Current step: building the four controls, one commit each
+- Current step: four controls built, gate green, PR ready for review
 - Blockers: none
 - Next:
