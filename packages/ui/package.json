@@ -92,6 +92,7 @@
     "./components/Table/utils/inferTableColumnsFromJson.util": "./src/components/Table/utils/inferTableColumnsFromJson.util.ts",
     "./components/Tag": "./src/components/Tag/index.ts",
     "./components/Text": "./src/components/Text/index.ts",
+    "./components/Textarea": "./src/components/Textarea/index.ts",
     "./components/TextInput": "./src/components/TextInput/index.ts",
     "./components/Title": "./src/components/Title/index.ts",
     "./components/ToggleSwitch": "./src/components/ToggleSwitch/index.ts",

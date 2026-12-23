@@ -4,6 +4,7 @@ import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
 import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
+import { Textarea } from '#ui/components/Textarea';
 import { TextInput } from '#ui/components/TextInput';
 
 import type { TextFieldProps } from './TextField.types';
@@ -38,9 +39,10 @@ export const TextField = <TValues extends Record<string, unknown>>({
       label={field.label}
     >
       {field.type === 'textarea' ? (
-        <textarea
+        <Textarea
           {...ariaProps}
           autoComplete={field.autoComplete}
+          customStylex={styles.textareaOverride}
           disabled={isDisabled}
           id={fieldId}
           maxLength={field.clientValidation?.maxLength}
@@ -50,7 +52,6 @@ export const TextField = <TValues extends Record<string, unknown>>({
           placeholder={field.placeholder}
           required={field.clientValidation?.required}
           value={stringValue}
-          {...stylex.props(formInputStyles.input, styles.textareaOverride)}
         />
       ) : (
         <div {...stylex.props(formInputStyles.inputWrapper)}>

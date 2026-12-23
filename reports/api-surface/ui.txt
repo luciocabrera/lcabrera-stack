@@ -106,6 +106,8 @@ Tabs [const] ({ defaultSelectedTab, isBusy, label, onSelectTab, selectedTab, sho
 Tag [const] ({ label, labelId, onRemove }: TagProps) => JSX.Element
 TagProps [type] { readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
+Textarea [const] ({ customStylex, id, label, size, ...rest }: TextareaProps) => JSX.Element
+TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Sets the font size, padding and corner radius; the height follows `rows` and the reader's resizing. */ readonly size?: DesignSystemSize; }
 TextElement [type] | 'dd' | 'div' | 'dt' | 'figcaption' | 'label' | 'p' | 'span'
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element
 TextInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly size?: DesignSystemSize; }
@@ -584,6 +586,10 @@ TextProps [type] Omit< ComponentPropsWithoutRef<TElement>, 'children' | 'classNa
 TextSize [type] 'lg' | 'md' | 'sm' | 'xs'
 TextTone [type] | 'error' | 'info' | 'primary' | 'secondary' | 'success' | 'tertiary' | 'warning'
 TextWeight [type] 'bold' | 'medium' | 'normal' | 'semibold'
+
+## ./components/Textarea
+Textarea [const] ({ customStylex, id, label, size, ...rest }: TextareaProps) => JSX.Element
+TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Sets the font size, padding and corner radius; the height follows `rows` and the reader's resizing. */ readonly size?: DesignSystemSize; }
 
 ## ./components/TextInput
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element

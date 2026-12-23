@@ -124,6 +124,8 @@ export type {
   TextTone,
   TextWeight,
 } from './components/Text/Text.types';
+export { Textarea } from './components/Textarea/Textarea.component';
+export type { TextareaProps } from './components/Textarea/Textarea.types';
 export { TextInput } from './components/TextInput/TextInput.component';
 export type { TextInputProps } from './components/TextInput/TextInput.types';
 export { Title } from './components/Title/Title.component';

@@ -131,7 +131,7 @@ section above.
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Checkbox`, `Form`,
 `FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
-`Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `ToggleSwitch`, `TrendSparkline`, `hydrateApp`,
+`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `hydrateApp`,
 `assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
@@ -145,7 +145,7 @@ section above.
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
 `SavedNoticeProps`,
-`TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TitleLevel`,
+`TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
 
@@ -666,6 +666,17 @@ a loading shimmer while a change is saved:
   name='published'
   onChange={setIsPublished}
 />
+```
+
+`Textarea` is a native `<textarea>` with the label, `size` and `customStylex`
+of `TextInput`, drawn with the same field styles. Its height follows `rows`, and
+the reader can drag it taller. Like `TextInput` it is uncontrolled with
+`defaultValue` and controlled with `value` and `onChange`, and it takes the
+native textarea attributes and `ref`. A `Form` field of type `textarea` renders
+it:
+
+```tsx
+<Textarea defaultValue={comment} label='Comment' name='comment' rows={4} />
 ```
 
 ### A help guide, and a link to it from a field
