@@ -33,6 +33,8 @@ import { MenuCloseIcon } from './MenuCloseIcon';
 import { MenuIcon } from './MenuIcon';
 import { MinimizeIcon } from './MinimizeIcon';
 import { MoreVerticalIcon } from './MoreVerticalIcon';
+import { PanelLeftCloseIcon } from './PanelLeftCloseIcon';
+import { PanelLeftOpenIcon } from './PanelLeftOpenIcon';
 import { PinIcon } from './PinIcon';
 import { PinLeftIcon } from './PinLeftIcon';
 import { PinOffIcon } from './PinOffIcon';
@@ -73,6 +75,12 @@ const iconComponents = [
   { Component: MenuIcon, defaultSize: 24, name: 'MenuIcon' },
   { Component: MinimizeIcon, defaultSize: 16, name: 'MinimizeIcon' },
   { Component: MoreVerticalIcon, defaultSize: 12, name: 'MoreVerticalIcon' },
+  {
+    Component: PanelLeftCloseIcon,
+    defaultSize: 24,
+    name: 'PanelLeftCloseIcon',
+  },
+  { Component: PanelLeftOpenIcon, defaultSize: 24, name: 'PanelLeftOpenIcon' },
   { Component: PinIcon, defaultSize: 24, name: 'PinIcon' },
   { Component: PinLeftIcon, defaultSize: 24, name: 'PinLeftIcon' },
   { Component: PinOffIcon, defaultSize: 24, name: 'PinOffIcon' },

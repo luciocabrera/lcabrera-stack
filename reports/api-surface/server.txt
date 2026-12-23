@@ -372,7 +372,7 @@ RateLimitResult [type] { /** Removes this attempt after a success. Does nothing 
 RateLimitStore [type] { /** Counts the attempt if both limits allow it, as one atomic step. A refused attempt is not counted. */ readonly countIfAllowed: (attempt: RateLimitAttempt) => Promise<RateLimitDecision>; }
 
 ## ./sessions/create-session.util
-createSession [const] ({ lifetimeSeconds, schema, table, tx, userId }: CreateSessionArgs) => Promise<{ expiresAt: Date; token: string; }>
+createSession [const] ({ lifetimeSeconds, schema, scope, table, tenantId, tx, userId }: CreateSessionArgs) => Promise<{ expiresAt: Date; token: string; }>
 
 ## ./sessions/delete-expired-sessions.util
 deleteExpiredSessions [const] ({ schema, table, tx }: SessionTable) => Promise<void>
@@ -381,10 +381,10 @@ deleteExpiredSessions [const] ({ schema, table, tx }: SessionTable) => Promise<v
 endSession [const] ({ token, ...target }: EndSessionArgs) => Promise<void>
 
 ## ./sessions/end-user-sessions.util
-endUserSessions [const] ({ userId, ...target }: EndUserSessionsArgs) => Promise<void>
+endUserSessions [const] ({ tenantId, userId, ...target }: EndUserSessionsArgs) => Promise<void>
 
 ## ./sessions/find-session.util
-findSession [const] ({ schema, table, token, tx }: FindSessionArgs) => Promise<{ expiresAt: Date; userId: SessionUserId; } | undefined>
+findSession [const] ({ schema, table, token, tx }: FindSessionArgs) => Promise<{ expiresAt: Date; scope: string | null; tenantId: string | null; userId: SessionUserId; } | undefined>
 
 ## ./sessions/sessions.types
 SessionTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
@@ -456,6 +456,28 @@ ToKeysetCursorArgs [type] { readonly cursor?: readonly unknown[]; readonly sort:
 
 ## ./table-page/to-refused-table-page.util
 toRefusedTablePage [const] (message: string) => TablePage<never>
+
+## ./temporary-passwords/consume-temporary-password.util
+consumeTemporaryPassword [const] ({ id, schema, table, tx }: ConsumeTemporaryPasswordArgs) => Promise<boolean>
+
+## ./temporary-passwords/count-temporary-password-failure.util
+countTemporaryPasswordFailure [const] ({ id, schema, table, tx }: CountTemporaryPasswordFailureArgs) => Promise<number | undefined>
+
+## ./temporary-passwords/create-temporary-password.util
+createTemporaryPassword [const] ({ digits, lifetimeSeconds, purpose, schema, table, tx, userId, words }: CreateTemporaryPasswordArgs) => Promise<{ expiresAt: Date; id: TemporaryPasswordId; password: string; }>
+
+## ./temporary-passwords/find-temporary-password.util
+findTemporaryPassword [const] ({ password, schema, tx, userId }: FindTemporaryPasswordArgs) => Promise<{ candidates: { expiresAt: Date; failedAttempts: number; id: TemporaryPasswordId; purpose: TemporaryPasswordPurpose; tenantId: string; }[]; match: { expiresAt: Date; failedAttempts: number; id: TemporaryPasswordId; purpose: TemporaryPasswordPurpose; tenantId: string; } | undefined; }>
+
+## ./temporary-passwords/generate-temporary-password.util
+generateTemporaryPassword [const] ({ digits, words }?: TemporaryPasswordShape) => string
+
+## ./temporary-passwords/temporary-passwords.types
+TemporaryPasswordId [type] number | string
+TemporaryPasswordPurpose [type] 'first' | 'reset'
+TemporaryPasswordShape [type] { /** How many random digits follow the two words; 4 by default. */ readonly digits?: number; /** The words to draw two from, each with the same chance; the package's own list by default. */ readonly words?: readonly string[]; }
+TemporaryPasswordTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
+TemporaryPasswordUserId [type] number | string
 
 ## ./tenancy/tenancy.constants
 CURRENT_TENANT_SQL [const] "NULLIF(current_setting('app.tenant_id', true), '')::uuid"
