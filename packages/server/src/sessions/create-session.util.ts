@@ -4,9 +4,9 @@ import type { SessionTable, SessionUserId } from './sessions.types.ts';
 
 import { quoteIdentifier } from '../db/query-builder/quote-identifier.util.ts';
 import { runQuery } from '../db/run-query.util.ts';
-import { toTenantId } from '../db/to-tenant-id.util.ts';
 import { PersistenceError } from '../errors/persistence.error.ts';
 import { assertWholeNumber } from '../rate-limit/assert-whole-number.util.ts';
+import { toOptionalColumns } from './to-optional-columns.util.ts';
 import { toSessionTarget } from './to-session-target.util.ts';
 import { toTokenHash } from './to-token-hash.util.ts';
 
@@ -18,23 +18,6 @@ type CreateSessionArgs = SessionTable & {
   readonly scope?: string;
   readonly tenantId?: string;
   readonly userId: SessionUserId;
-};
-
-const toOptionalColumns = ({
-  scope,
-  tenantId,
-}: Pick<CreateSessionArgs, 'scope' | 'tenantId'>) => {
-  if (scope === '') {
-    throw new RangeError('scope must not be empty.');
-  }
-
-  return [
-    { name: 'scope', value: scope },
-    {
-      name: 'tenant_id',
-      value: tenantId === undefined ? undefined : toTenantId({ tenantId }),
-    },
-  ].filter((column) => column.value !== undefined);
 };
 
 export const createSession = async ({
