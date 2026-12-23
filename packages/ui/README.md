@@ -1186,7 +1186,10 @@ several languages.
 `<appId>-language` cookie, else the best one for the browser's
 `Accept-Language`, else the default language of the table. A saved language the
 table does not have is ignored. The answer depends on the reader, so it carries
-`Cache-Control: no-store` and `Vary: Accept-Language, Cookie`.
+`Cache-Control: no-store` and `Vary: Accept-Language, Cookie`. The loader
+checks the table's languages when it is created and throws on one that is not a
+language tag, so a table built by hand rather than by `definePagePaths` cannot
+redirect to another site.
 
 ```ts
 // app/routes/language-redirect.ts

@@ -1,3 +1,5 @@
+import type { PagePaths } from '@lcabrera/utils/language/language.types';
+
 import { definePagePaths } from '@lcabrera/utils/language/define-page-paths.util';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -84,4 +86,31 @@ describe('createLanguageRedirectLoader', () => {
 
     expect(response.headers.get('Location')).toBe('/en');
   });
+
+  it.each([
+    {
+      defaultLanguage: 'es',
+      invalid: String.raw`\evil.example`,
+      languages: ['es', String.raw`\evil.example`],
+    },
+    {
+      defaultLanguage: '/evil.example',
+      invalid: '/evil.example',
+      languages: ['es'],
+    },
+  ])(
+    'refuses a table built by hand with the language $invalid',
+    ({ defaultLanguage, invalid, languages }) => {
+      const handMade: PagePaths<string, 'home'> = {
+        collections: [],
+        defaultLanguage,
+        languages,
+        pages: {},
+      };
+
+      expect(() => createLanguageRedirectLoader({ paths: handMade })).toThrow(
+        `The language ${JSON.stringify(invalid)} is not a language tag`,
+      );
+    },
+  );
 });

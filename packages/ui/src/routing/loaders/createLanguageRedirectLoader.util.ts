@@ -1,5 +1,6 @@
 import type { PagePaths } from '@lcabrera/utils/language/language.types';
 
+import { assertLanguageTags } from '@lcabrera/utils/language/assert-language-tags.util';
 import { getPreferredLanguage } from '@lcabrera/utils/language/get-preferred-language.util';
 import { redirect } from 'react-router';
 
@@ -17,13 +18,18 @@ type LanguageRedirectLoaderArgs = {
   readonly request: Request;
 };
 
-export const createLanguageRedirectLoader =
-  <TLanguage extends string, TPageId extends string>({
-    appId,
-    paths,
-  }: CreateLanguageRedirectLoaderArgs<TLanguage, TPageId>) =>
-  ({ request }: LanguageRedirectLoaderArgs) => {
-    const { languages } = paths;
+export const createLanguageRedirectLoader = <
+  TLanguage extends string,
+  TPageId extends string,
+>({
+  appId,
+  paths,
+}: CreateLanguageRedirectLoaderArgs<TLanguage, TPageId>) => {
+  const { defaultLanguage, languages } = paths;
+
+  assertLanguageTags([...languages, defaultLanguage]);
+
+  return ({ request }: LanguageRedirectLoaderArgs) => {
     const language =
       getLanguageFromCookie({
         appId,
@@ -34,7 +40,7 @@ export const createLanguageRedirectLoader =
         acceptLanguage: request.headers.get('Accept-Language'),
         languages,
       }) ??
-      paths.defaultLanguage;
+      defaultLanguage;
 
     return redirect(`/${language}`, {
       headers: {
@@ -43,3 +49,4 @@ export const createLanguageRedirectLoader =
       },
     });
   };
+};
