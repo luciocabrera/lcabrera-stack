@@ -479,6 +479,26 @@ against a real Postgres 18.
 
 ---
 
+## `src/temporary-passwords/`
+
+One-time passwords an owner hands to a person, in a tenant table the app owns, read at a
+login through `login_temporary_passwords` from `tenancy/`. The functions and
+`temporary-passwords.types` are exported per-file in the `exports` map;
+`temporary-passwords.constants` is private to this folder.
+`temporary-passwords.integration.test.ts` runs them against a real Postgres 18.
+
+| Artifact                        | Location                                                       | Description                                                                                                                                |
+| ------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `generateTemporaryPassword`     | `temporary-passwords/generate-temporary-password.util.ts`      | Two random words and a run of random digits joined by hyphens; the word list and the digit count are options                               |
+| `createTemporaryPassword`       | `temporary-passwords/create-temporary-password.util.ts`        | Stores the `hashSecret` hash of a new password with an end set by the database clock, 48 hours by default → `{ id, expiresAt, password }`  |
+| `findTemporaryPassword`         | `temporary-passwords/find-temporary-password.util.ts`          | Reads one person's live rows through the login function and checks the password against each off the main thread → `{ match, candidates }` |
+| `countTemporaryPasswordFailure` | `temporary-passwords/count-temporary-password-failure.util.ts` | Adds one wrong try in a single `UPDATE` that stops at the try cap → the new count, or undefined when the row is no longer live             |
+| `consumeTemporaryPassword`      | `temporary-passwords/consume-temporary-password.util.ts`       | Sets `used_at` in a single `UPDATE` that needs the row unused, unexpired and under the try cap → whether this call used it up              |
+| `TEMPORARY_PASSWORD_WORDS`      | `temporary-passwords/temporary-passwords.constants.ts`         | The default words, with no `i`, `l` or `o`, beside the default digit count and lifetime and the live-row condition both updates share      |
+| `TemporaryPasswordTable`        | `temporary-passwords/temporary-passwords.types.ts`             | The `schema`, `table` and `tx` the writes take, beside the purpose, id, user id and password-shape types                                   |
+
+---
+
 ## `src/backup/`
 
 Backups of a database and its folders, and their restore. Every effect goes
