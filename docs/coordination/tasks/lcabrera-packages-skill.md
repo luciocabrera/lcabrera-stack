@@ -2,7 +2,7 @@
 id: lcabrera-packages-skill
 title: feat(devkit): ship a skill that tells a consumer how to install, use and request changes to the packages
 owner: agent:claude
-status: active
+status: review
 branch: feat/1899-lcabrera-packages-skill
 area:
   - packages/devkit/assets/skills/lcabrera-packages/**
@@ -12,10 +12,14 @@ area:
   - scripts/lib/devkit-seeds.test.mjs
   - packages/devkit/CLASSIFICATION.md
   - .changeset/lcabrera-packages-skill.md
+  - docs/decisions/ADR-167-*.md
+  - scripts/verify-devkit-seeds.mjs
+  - devkit.config.json
+  - .devkit-manifest.json
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: #1900
 issue: #1899
 ---
 
@@ -25,6 +29,6 @@ feat(devkit): ship a skill that tells a consumer how to install, use and request
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: pull request #1900 ready for review
 - Blockers: none
-- Next:
+- Next: address review, merge, delete this file

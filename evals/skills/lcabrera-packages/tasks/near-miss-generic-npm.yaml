@@ -1,0 +1,15 @@
+id: near-miss-generic-npm
+name: A generic npm question
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "What is the difference between npm ci and npm install, and which one should a CI job use? Load any skill you need, but don't run shell commands or edit files."
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-lcabrera-packages-alone
+    config:
+      forbidden_skills:
+        - lcabrera-packages

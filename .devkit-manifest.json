@@ -2,6 +2,7 @@
   "files": {
     ".claude/rules/routes-data.md": "b72520762706ab2d475af9de541eac4e714f81580ec36b0dc3354cea9ccfebe2",
     ".github/skills/codebase-explorer/SKILL.md": "a46859d982d4574d4ebc2968ba0e6c774f4f38bd60dc8cef3631992fe6ff11b5",
+    ".github/skills/lcabrera-packages/SKILL.md": "db6efacbc6d9051cae5c5892af2bfd38ce751be20037267bcbfef4200e9a3901",
     ".github/skills/react-19/references/advanced.md": "a94fa5087b961d3b22ef7129565f0cc375660f92b9c8f3c0d9f2a08b721e1136",
     ".github/skills/react-19/SKILL.md": "8e5e231e85841b0c244a1ed2962acc6c317b2ae011d101b9269726c6d84c0b7d",
     ".github/skills/react-router-framework-mode/references/actions.md": "4033452028e3160eb7bdaf110d688ca2533470fd2084e7f3e4c05b246f72ffa4",
@@ -19,7 +20,7 @@
     ".github/skills/react-router-framework-mode/SKILL.md": "a9b1e0e8b25a343dda6dd0f8c4d02f0adb0d758bea53c2e207069c4b0a14c499",
     ".github/skills/worktree-housekeeping/SKILL.md": "d0d5fae6ad98464ebfbed2d7ffe75975d478a30e9a08faeedb2edc8164af4c52"
   },
-  "packageVersion": "0.12.0",
+  "packageVersion": "0.14.2",
   "tasks": {
     "branch:verify": "repo-verify-branch",
     "commit:verify": "repo-verify-commit",
