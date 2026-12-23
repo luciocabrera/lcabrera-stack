@@ -1,5 +1,25 @@
 # @lcabrera/devkit
 
+## 0.15.0
+
+### Minor Changes
+
+- fc0d589: New `lcabrera-packages` skill, placed with the other skills at every rung. It tells an agent working in an application that installs the `@lcabrera/*` packages what each package is for, where its documentation is, how to install and upgrade the packages together, how to check a package before writing a component or helper in the application, and how to file a bug report or a feature request with the repository that publishes them, written in the package's words rather than the application's. The issue tracker and its template are read from the installed package's manifest, so the skill names no repository.
+
+### Patch Changes
+
+- 5ad1b4a: The Vite config of the application the `monorepo` and `full` rungs place now takes its pre-bundling settings from `createSourceLibraryOptimizeDepsConfig` in `@lcabrera/vite-config/optimizeDeps`. With an empty Vite cache, the dev server pre-bundles what the component library's components import before the first page loads, instead of finding those dependencies in the browser and optimizing them mid-session.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/vite-config` `>=0.21.0 <1.0.0` (was `>=0.20.0 <1.0.0`) in the workspace catalog
+  - `@lcabrera/api` `>=0.6.4 <1.0.0` (was `>=0.6.3 <1.0.0`) in the application manifest
+  - `@lcabrera/server` `>=0.15.0 <1.0.0` (was `>=0.14.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.25.0 <1.0.0` (was `>=0.24.0 <1.0.0`) in the application manifest
+  - `@lcabrera/utils` `>=0.6.0 <1.0.0` (was `>=0.5.1 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.14.2
 
 ### Patch Changes
