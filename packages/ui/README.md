@@ -132,7 +132,8 @@ section above.
 `FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
-`assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
+`assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
+`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
@@ -1202,6 +1203,63 @@ export const loader = createLanguageRedirectLoader({
 The cookie is the one `getRootLoaderData` and `useLanguage` read and write, so a
 language saved inside `AppProviders` counts here too. Without `appId` it is
 `language`.
+
+`saveLanguagePreference` saves the language a reader picks, for their next visit
+to `/`. It reads no context, so a page outside `AppProviders` can call it. It
+posts to the persist-cookie route with `keepalive`, so the request outlives the
+navigation to the other language, and the server's answer sets the
+`<appId>-language` cookie. It does not write `document.cookie`: Safari keeps a
+cookie that a script writes for seven days at most, so the choice would be
+forgotten.
+
+```tsx
+import { saveLanguagePreference } from '@lcabrera/ui';
+import { translatePathname } from '@lcabrera/utils/language/translate-pathname.util';
+import { Link, useLocation } from 'react-router';
+
+export const EnglishLink = () => {
+  const { pathname } = useLocation();
+
+  return (
+    <Link
+      hrefLang='en'
+      lang='en'
+      onClick={() => {
+        void saveLanguagePreference({ appId: 'my-app', language: 'en' });
+      }}
+      to={translatePathname({ language: 'en', pathname, paths: PAGE_PATHS })}
+    >
+      English
+    </Link>
+  );
+};
+```
+
+On these pages the path decides the language, so pass
+`getLanguageFromPathname`'s answer to `AppDocument` as `lang`.
+
+`saveLanguagePreference` and `useLanguage` both post to `PERSIST_COOKIE_ACTION`,
+`/_action/persist-cookie`. That is a route of your app, not something
+`AppProviders` mounts, so register it once:
+
+```ts
+// app/routes.ts
+route('_action/persist-cookie', 'routes/persist-cookie.ts'),
+```
+
+```ts
+// app/routes/persist-cookie.ts
+export { action } from '@lcabrera/ui/routing/actions/persist-cookie.action';
+```
+
+The route only exports an `action`, so it renders nothing and needs no
+provider. To save a cookie of your own through it, post `currentUrl` and an
+`entries` list of `buildPersistCookieEntry({ key, value })` results; an empty
+`value` removes the cookie.
+
+A form with a field per language is plain `Tabs`: a tab's `header` takes any
+node, such as the language's name next to a `StatusBadge` that says whether its
+text is complete.
 
 ### Dates, numbers and sorting in your language
 

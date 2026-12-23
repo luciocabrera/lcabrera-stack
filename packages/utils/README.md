@@ -177,6 +177,10 @@ export default PAGE_PATHS.languages.flatMap((language) => {
 });
 ```
 
+Sending `/` to a saved or preferred language, and saving the language a reader
+picks, are in
+[`@lcabrera/ui`](https://github.com/luciocabrera/lcabrera-stack/tree/main/packages/ui#the-language-in-the-path).
+
 ### Content in several languages
 
 How the content is stored decides what a missing translation does:
