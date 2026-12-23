@@ -1,7 +1,7 @@
 import { definePagePaths } from '@lcabrera/utils/language/define-page-paths.util';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { createLanguageRedirectLoader } from './createLanguageRedirectLoader.util';
+import { createLanguageRedirectLoader } from '#ui/server';
 
 const paths = definePagePaths({
   collections: [],
