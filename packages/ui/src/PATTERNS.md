@@ -719,9 +719,8 @@ pick one for its size.
   `Title`'s container, so a margin goes there; the heading's own size, weight
   and colour come from its level.
 - **An application draws no raw table, control or heading.** It renders
-  `Table`, `Select`, `TextInput`, `Button` and `Title` instead of `<table>`,
-  `<select>`, `<input>`, `<button>` and `<h1>`–`<h3>`, and a multi-line field
-  through a `Form` field of type `textarea`
+  `Table`, `Select`, `TextInput`, `Textarea`, `Button` and `Title` instead of
+  `<table>`, `<select>`, `<input>`, `<textarea>`, `<button>` and `<h1>`–`<h3>`
   ([ADR-146](../../../docs/decisions/ADR-146-build-application-ui-from-the-component-library.md) (c)).
   The `no-raw-ui-primitives` rule of `@lcabrera/eslint-plugin` reports a raw one
   in application code. An `<input type='hidden'>` is the exception: it carries
@@ -748,10 +747,12 @@ All form-like components are **fully controlled** — no internal state for the 
 
 **Exception:** UI-only state (open/closed, hover, focus) is always local.
 
-**The native controls are the other exception.** `Select` and `TextInput` wrap
-one native element and take its attributes, so they are uncontrolled with
+**The native controls are the other exception.** `Select`, `TextInput` and
+`Textarea` wrap one native element and take its attributes, so they are uncontrolled with
 `defaultValue` and controlled with `value` + `onChange`, as the element is. The
-next section is when to use which.
+next section is when to use which. `FileInput` is always uncontrolled, because a
+file input takes no value from script: the form submits the files it holds, and
+the names it lists are UI state read from its change event.
 
 ---
 
@@ -775,13 +776,15 @@ const [q, setQ] = useState('');
 <Button onClick={() => navigate(`?q=${q}`)}>Apply</Button>;
 ```
 
-- **Pick the control by when it must work.** `Select` and `TextInput` are native
-  elements and submit with no script. `VirtualSelect` with `name` submits through
+- **Pick the control by when it must work.** `Select`, `TextInput` and
+  `Textarea` are native elements and submit with no script. `VirtualSelect` with `name` submits through
   hidden inputs, which hold the parent's selection state, so it fits a long or
   loaded-on-demand list in a page that is already hydrated.
 - **Ids come from `useId`.** A `label` is tied to its control by a generated id
   unless the caller passes `id`, so the server and the client render the same
-  markup.
+  markup. A control whose label sits above it renders through the private
+  `LabelledControl`, which draws that label in the shared field wrapper, so the
+  label is written once rather than in each control.
 - **Test it as a browser would.** Build the routes with
   `createGetFormRoutesStub`, render them with `renderServerMarkup` and read the
   query from the server markup's form with `getFormQuery`; then

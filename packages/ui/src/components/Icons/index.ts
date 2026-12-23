@@ -27,6 +27,8 @@ export { MenuIcon } from './MenuIcon';
 export { MinimizeIcon } from './MinimizeIcon';
 export { MoreVerticalIcon } from './MoreVerticalIcon';
 export { NoDataDescriptive } from './NoDataDescriptive';
+export { PanelLeftCloseIcon } from './PanelLeftCloseIcon';
+export { PanelLeftOpenIcon } from './PanelLeftOpenIcon';
 export { PinIcon } from './PinIcon';
 export { PinLeftIcon } from './PinLeftIcon';
 export { PinOffIcon } from './PinOffIcon';

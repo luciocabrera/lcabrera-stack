@@ -195,6 +195,11 @@ export const DEFAULT_TRANSLATIONS = {
     rootTitle: 'Oops!',
     routeTitle: 'An error occurred',
   },
+  fileInput: {
+    choose: 'Choose file',
+    chooseMultiple: 'Choose files',
+    empty: 'No file chosen',
+  },
   filters: {
     all: 'All',
     false: 'False',
