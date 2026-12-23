@@ -15,3 +15,14 @@ export type PermissionKeyOf<TDeclaration extends PermissionDeclaration> = {
 
 export type PermissionOf<TPermissions extends readonly Permission[]> =
   TPermissions[number]['key'];
+
+export type RoleLabel = {
+  readonly description?: string;
+  readonly name: string;
+};
+
+export type StartingRole<TKey extends string = string> = RoleLabel & {
+  /** snake_case, listed once, and never `owner`, which every tenant gets as its system role. */
+  readonly key: string;
+  readonly permissions: readonly TKey[];
+};

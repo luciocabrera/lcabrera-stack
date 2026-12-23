@@ -2,7 +2,7 @@
   "name": "@lcabrera/server",
   "version": "0.14.0",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, tenant isolation and change-log SQL for migrations, and permission keys declared in code.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, and a per-tenant role seed.",
   "keywords": [
     "node",
     "postgres",
@@ -110,7 +110,9 @@
     "./filters/to-text-query-filters.util": "./src/filters/to-text-query-filters.util.ts",
     "./permissions/define-permissions.util": "./src/permissions/define-permissions.util.ts",
     "./permissions/permissions.types": "./src/permissions/permissions.types.ts",
+    "./permissions/seed-tenant-roles.util": "./src/permissions/seed-tenant-roles.util.ts",
     "./permissions/sync-permissions.util": "./src/permissions/sync-permissions.util.ts",
+    "./permissions/to-roles-schema-sql.util": "./src/permissions/to-roles-schema-sql.util.ts",
     "./rate-limit/create-rate-limiter.util": "./src/rate-limit/create-rate-limiter.util.ts",
     "./rate-limit/get-client-address.util": "./src/rate-limit/get-client-address.util.ts",
     "./rate-limit/rate-limit.types": "./src/rate-limit/rate-limit.types.ts",
@@ -453,9 +455,17 @@
         "types": "./dist/permissions/permissions.types.d.mts",
         "default": "./dist/permissions/permissions.types.mjs"
       },
+      "./permissions/seed-tenant-roles.util": {
+        "types": "./dist/permissions/seed-tenant-roles.util.d.mts",
+        "default": "./dist/permissions/seed-tenant-roles.util.mjs"
+      },
       "./permissions/sync-permissions.util": {
         "types": "./dist/permissions/sync-permissions.util.d.mts",
         "default": "./dist/permissions/sync-permissions.util.mjs"
+      },
+      "./permissions/to-roles-schema-sql.util": {
+        "types": "./dist/permissions/to-roles-schema-sql.util.d.mts",
+        "default": "./dist/permissions/to-roles-schema-sql.util.mjs"
       },
       "./rate-limit/create-rate-limiter.util": {
         "types": "./dist/rate-limit/create-rate-limiter.util.d.mts",

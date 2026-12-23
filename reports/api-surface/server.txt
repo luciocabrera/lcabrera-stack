@@ -355,9 +355,17 @@ Permission [type] { readonly action: string; /** `action_resource`; never split 
 PermissionDeclaration [type] Readonly<Record<string, readonly string[]>>
 PermissionKeyOf [type] { readonly [TResource in keyof TDeclaration & string]: `${TDeclaration[TResource][number]}_${TResource}`; }[keyof TDeclaration & string]
 PermissionOf [type] TPermissions[number]['key']
+RoleLabel [type] { readonly description?: string; readonly name: string; }
+StartingRole [type] RoleLabel & { /** snake_case, listed once, and never `owner`, which every tenant gets as its system role. */ readonly key: string; readonly permissions: readonly TKey[]; }
+
+## ./permissions/seed-tenant-roles.util
+seedTenantRoles [const] ({ owner, roles, schema, tenantId, tx }: SeedTenantRolesArgs) => Promise<{ created: string[]; }>
 
 ## ./permissions/sync-permissions.util
 syncPermissions [const] ({ permissions, schema, tx }: SyncPermissionsArgs) => Promise<{ added: string[]; retired: string[]; updated: string[]; }>
+
+## ./permissions/to-roles-schema-sql.util
+toRolesSchemaSql [const] ({ appRole, membersTable, schema }: ToRolesSchemaSqlArgs) => string
 
 ## ./rate-limit/create-rate-limiter.util
 createRateLimiter [const] ({ limit, maxKeys, now, store, totalLimit, windowMs }: CreateRateLimiterArgs) => ({ key }: LimitAttemptArgs) => Promise<RateLimitResult>

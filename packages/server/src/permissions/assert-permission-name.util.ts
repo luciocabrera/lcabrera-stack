@@ -5,7 +5,7 @@ import {
 
 type AssertPermissionNameArgs = {
   readonly name: string;
-  readonly part: 'action' | 'resource';
+  readonly part: 'action' | 'resource' | 'role';
 };
 
 export const assertPermissionName = ({

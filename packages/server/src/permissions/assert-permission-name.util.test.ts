@@ -34,9 +34,9 @@ describe('assertPermissionName', () => {
     );
   });
 
-  it('names the part it refuses', () => {
+  it.each(['resource', 'role'] as const)('names the %s it refuses', (part) => {
     expect(() => {
-      assertPermissionName({ name: 'Notes', part: 'resource' });
-    }).toThrow('The resource "Notes" must be snake_case');
+      assertPermissionName({ name: 'Notes', part });
+    }).toThrow(`The ${part} "Notes" must be snake_case`);
   });
 });
