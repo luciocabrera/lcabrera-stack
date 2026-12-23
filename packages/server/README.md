@@ -245,6 +245,20 @@ here opens a connection. Requires Postgres 18 or later.
 | `to-login-temporary-passwords-sql.util` | `login_temporary_passwords(user_id)`: one person's temporary passwords that can still be used           |
 | `tenancy.types`                         | `TenantTable` and `LoginFunctionTarget`, for a wrapper of your own                                      |
 
+### Temporary passwords — `@lcabrera/server/temporary-passwords/*`
+
+A password an owner hands to a person, which works once and expires, in a table of your
+own. The writes take `schema`, `table` and an optional `tx`.
+
+| Import                                  | What it does                                                                                              |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `generate-temporary-password.util`      | Two random words and four random digits, such as `amber-tundra-4821`; the words and digits are options    |
+| `create-temporary-password.util`        | `userId` and `purpose` → `{ id, expiresAt, password }`; stores only the hash, 48 hours by default         |
+| `find-temporary-password.util`          | `userId` and `password` → `{ match, candidates }`, from the person's 3 newest rows that can still be used |
+| `count-temporary-password-failure.util` | Counts one wrong try in one statement that stops at 5 → the new count, or `undefined`                     |
+| `consume-temporary-password.util`       | Uses the password up in one statement → `true` only for the call that used it                             |
+| `temporary-passwords.types`             | `TemporaryPasswordTable`, `TemporaryPasswordPurpose` and the id types, for a wrapper of your own          |
+
 ### Change log — `@lcabrera/server/audit/*`
 
 SQL text for your migrations, for tables whose changes you need to answer for: who
@@ -1273,6 +1287,172 @@ A value the statement passes for any of the four is replaced. Declare `created_b
 past the policy. So, as with the login functions, **the role that creates it must be a
 superuser or have `BYPASSRLS`.** A row with a tenant is written under its own tenant,
 whatever the transaction set.
+
+### Hand out a temporary password
+
+When an owner adds a person or resets a password, `createTemporaryPassword` gives out a
+password that works once. It lives in a table of its own, never in the password column,
+so a login can tell the two apart. Copy this into a migration and change the schema,
+the table and the type of `user_id`:
+
+```sql
+CREATE TABLE app.temporary_passwords (
+  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
+  id uuid NOT NULL DEFAULT uuidv7(),
+  user_id uuid NOT NULL,
+  secret_hash text NOT NULL,
+  purpose text NOT NULL CHECK (purpose IN ('first', 'reset')),
+  expires_at timestamptz NOT NULL,
+  failed_attempts integer NOT NULL DEFAULT 0,
+  used_at timestamptz,
+  PRIMARY KEY (tenant_id, id)
+);
+CREATE INDEX ON app.temporary_passwords (user_id);
+```
+
+It is a tenant table, so it goes through the steps of
+[the tenant section](#keep-tenants-apart-in-one-database): `toRowSecuritySql`, a place in
+`toAppRoleSql`'s `tables`, and `toLoginTemporaryPasswordsSql`, which a login reads it
+through. If you keep a change log, give the table its trigger with the hash redacted:
+
+```ts
+toAuditTriggerSql({
+  key: ['tenant_id', 'id'],
+  redact: ['secret_hash'],
+  schema: 'app',
+  table: 'temporary_passwords',
+});
+```
+
+**The table**
+
+- **The column names are fixed**, and so are `expires_at` as `timestamptz` and
+  `failed_attempts` as an integer. The types of `id` and `user_id` are yours; the
+  functions answer them as `pg` reads them, so an `integer` is a number and a `uuid` is
+  a string. Add a foreign key from `user_id` to your own people table.
+- **Only the hash is stored**: `secret_hash` holds the `hashSecret` scrypt hash with its
+  own salt, so a copy of the table or of a backup logs nobody in. Because the salt
+  differs per row, a password cannot be looked up by its hash: a login finds the rows by
+  person and then checks each hash.
+- Nothing deletes old rows. A used or expired row is never answered again, so delete
+  it whenever you like.
+
+**Issuing one.** Run it under the tenant the person belongs to, and show the password to
+the owner once. Do not log it, and do not put it in a URL:
+
+```ts
+import { withActor } from '@lcabrera/server/db/with-actor.util';
+import { createTemporaryPassword } from '@lcabrera/server/temporary-passwords/create-temporary-password.util';
+
+const { expiresAt, password } = await withActor({
+  actor: { id: ownerId, kind: 'user' },
+  run: (tx) =>
+    createTemporaryPassword({
+      purpose: 'reset',
+      schema: 'app',
+      table: 'temporary_passwords',
+      tx,
+      userId: personId,
+    }),
+  tenantId,
+});
+```
+
+- `purpose` is `first` for a person just added and `reset` for a forgotten password.
+- `lifetimeSeconds` is 48 hours unless you pass it, in whole seconds. **The database
+  clock sets the end**, as for a session.
+- `words` and `digits` change what the password looks like. The default is two words
+  from the package's own list and four digits. The list is lower-case English with no
+  `i`, `l` or `o`, so nothing in a word can be read as `1` or `0`, and no word has an
+  accent. `generateTemporaryPassword` takes the same two options, for a password you
+  need without a row.
+- Issuing another password leaves the earlier ones working until each is used, expires
+  or reaches 5 wrong tries, though a login checks only the 3 newest. For a reset that replaces them, set `used_at` on the
+  person's unused rows in the same transaction, before you create the new one.
+
+**Checking one at a login.** A login does not know the tenant yet, so
+`findTemporaryPassword` reads through `login_temporary_passwords`, which answers the
+person's rows across tenants. It reads at most 3 of them
+(`TEMPORARY_PASSWORD_LOOKUP_LIMIT`), those whose `expires_at` is latest, which with one
+lifetime are the 3 issued last. An older row is not checked. It checks the password
+with `isLoginSecretValid`, which runs scrypt off the main thread and compares in
+constant time:
+
+- **Always 3 checks.** A slot with no row is checked against a placeholder, and the
+  match is picked only after all 3 have run. The time taken does not show how many rows
+  the person has, whether they have any, or which one matched.
+- **One check at a time.** The checks run one after another, so a lookup holds one
+  place in the login queue, as a password login does. A person with many rows cannot
+  fill the queue and refuse everyone else's login.
+
+The writes then run under each row's own tenant:
+
+```ts
+import { withTenant } from '@lcabrera/server/db/with-tenant.util';
+import { consumeTemporaryPassword } from '@lcabrera/server/temporary-passwords/consume-temporary-password.util';
+import { countTemporaryPasswordFailure } from '@lcabrera/server/temporary-passwords/count-temporary-password-failure.util';
+import { findTemporaryPassword } from '@lcabrera/server/temporary-passwords/find-temporary-password.util';
+
+const temporaryPasswords = { schema: 'app', table: 'temporary_passwords' };
+
+export const logInWithTemporaryPassword = async ({
+  password,
+  userId,
+}: {
+  readonly password: string;
+  readonly userId: string;
+}) => {
+  const { candidates, match } = await findTemporaryPassword({
+    password,
+    schema: 'app',
+    userId,
+  });
+
+  if (match === undefined) {
+    for (const candidate of candidates) {
+      await withTenant({
+        run: (tx) =>
+          countTemporaryPasswordFailure({
+            ...temporaryPasswords,
+            id: candidate.id,
+            tx,
+          }),
+        tenantId: candidate.tenantId,
+      });
+    }
+    return undefined;
+  }
+
+  const isUsed = await withTenant({
+    run: (tx) =>
+      consumeTemporaryPassword({ ...temporaryPasswords, id: match.id, tx }),
+    tenantId: match.tenantId,
+  });
+
+  return isUsed ? match : undefined;
+};
+```
+
+A `match` that comes back means "log the person in and send them to choose a password";
+`match.purpose` says which of the two pages to show. Choosing the password is yours.
+
+- **A wrong try is counted in one statement.** `countTemporaryPasswordFailure` adds 1 to
+  `failed_attempts` only while the row is unused, unexpired and below 5, so ten wrong
+  tries at once leave it at 5, never at 1 and never at 10. A row at 5 is answered by
+  neither the login function nor the other two functions.
+- **Using a password up is one statement too.** `consumeTemporaryPassword` sets
+  `used_at` only while `used_at` is null, `failed_attempts` is below 5 and
+  `expires_at` is after `statement_timestamp()`. Of two logins with the same password,
+  one gets `true`. A row that reached 5 wrong tries or expired between the check and
+  this statement is refused.
+- **Put the login limits in front.** A wrong try is counted after its check, so
+  guesses that arrive at the same moment are all checked before the count stops them.
+  The limiters in [the login section](#limit-attempts-and-check-a-login) count each
+  attempt when they allow it, and `isLoginSecretValid` refuses what its queue cannot
+  hold.
+- **The password is never logged.** None of the functions logs, and none puts the
+  password in an error. Keep it out of your own logs, and redact `secret_hash` in the
+  change log as shown above.
 
 ### Declare the permissions your code checks
 

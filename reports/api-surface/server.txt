@@ -457,6 +457,28 @@ ToKeysetCursorArgs [type] { readonly cursor?: readonly unknown[]; readonly sort:
 ## ./table-page/to-refused-table-page.util
 toRefusedTablePage [const] (message: string) => TablePage<never>
 
+## ./temporary-passwords/consume-temporary-password.util
+consumeTemporaryPassword [const] ({ id, schema, table, tx }: ConsumeTemporaryPasswordArgs) => Promise<boolean>
+
+## ./temporary-passwords/count-temporary-password-failure.util
+countTemporaryPasswordFailure [const] ({ id, schema, table, tx }: CountTemporaryPasswordFailureArgs) => Promise<number | undefined>
+
+## ./temporary-passwords/create-temporary-password.util
+createTemporaryPassword [const] ({ digits, lifetimeSeconds, purpose, schema, table, tx, userId, words }: CreateTemporaryPasswordArgs) => Promise<{ expiresAt: Date; id: TemporaryPasswordId; password: string; }>
+
+## ./temporary-passwords/find-temporary-password.util
+findTemporaryPassword [const] ({ password, schema, tx, userId }: FindTemporaryPasswordArgs) => Promise<{ candidates: { expiresAt: Date; failedAttempts: number; id: TemporaryPasswordId; purpose: TemporaryPasswordPurpose; tenantId: string; }[]; match: { expiresAt: Date; failedAttempts: number; id: TemporaryPasswordId; purpose: TemporaryPasswordPurpose; tenantId: string; } | undefined; }>
+
+## ./temporary-passwords/generate-temporary-password.util
+generateTemporaryPassword [const] ({ digits, words }?: TemporaryPasswordShape) => string
+
+## ./temporary-passwords/temporary-passwords.types
+TemporaryPasswordId [type] number | string
+TemporaryPasswordPurpose [type] 'first' | 'reset'
+TemporaryPasswordShape [type] { /** How many random digits follow the two words; 4 by default. */ readonly digits?: number; /** The words to draw two from, each with the same chance; the package's own list by default. */ readonly words?: readonly string[]; }
+TemporaryPasswordTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
+TemporaryPasswordUserId [type] number | string
+
 ## ./tenancy/tenancy.constants
 CURRENT_TENANT_SQL [const] "NULLIF(current_setting('app.tenant_id', true), '')::uuid"
 LOGIN_ATTEMPT_LIMIT [const] 5

@@ -132,6 +132,12 @@
     "./table-page/to-integer-row-id.util": "./src/table-page/to-integer-row-id.util.ts",
     "./table-page/to-keyset-cursor.util": "./src/table-page/to-keyset-cursor.util.ts",
     "./table-page/to-refused-table-page.util": "./src/table-page/to-refused-table-page.util.ts",
+    "./temporary-passwords/consume-temporary-password.util": "./src/temporary-passwords/consume-temporary-password.util.ts",
+    "./temporary-passwords/count-temporary-password-failure.util": "./src/temporary-passwords/count-temporary-password-failure.util.ts",
+    "./temporary-passwords/create-temporary-password.util": "./src/temporary-passwords/create-temporary-password.util.ts",
+    "./temporary-passwords/find-temporary-password.util": "./src/temporary-passwords/find-temporary-password.util.ts",
+    "./temporary-passwords/generate-temporary-password.util": "./src/temporary-passwords/generate-temporary-password.util.ts",
+    "./temporary-passwords/temporary-passwords.types": "./src/temporary-passwords/temporary-passwords.types.ts",
     "./tenancy/tenancy.constants": "./src/tenancy/tenancy.constants.ts",
     "./tenancy/tenancy.types": "./src/tenancy/tenancy.types.ts",
     "./tenancy/to-app-role-sql.util": "./src/tenancy/to-app-role-sql.util.ts",
@@ -540,6 +546,30 @@
       "./table-page/to-refused-table-page.util": {
         "types": "./dist/table-page/to-refused-table-page.util.d.mts",
         "default": "./dist/table-page/to-refused-table-page.util.mjs"
+      },
+      "./temporary-passwords/consume-temporary-password.util": {
+        "types": "./dist/temporary-passwords/consume-temporary-password.util.d.mts",
+        "default": "./dist/temporary-passwords/consume-temporary-password.util.mjs"
+      },
+      "./temporary-passwords/count-temporary-password-failure.util": {
+        "types": "./dist/temporary-passwords/count-temporary-password-failure.util.d.mts",
+        "default": "./dist/temporary-passwords/count-temporary-password-failure.util.mjs"
+      },
+      "./temporary-passwords/create-temporary-password.util": {
+        "types": "./dist/temporary-passwords/create-temporary-password.util.d.mts",
+        "default": "./dist/temporary-passwords/create-temporary-password.util.mjs"
+      },
+      "./temporary-passwords/find-temporary-password.util": {
+        "types": "./dist/temporary-passwords/find-temporary-password.util.d.mts",
+        "default": "./dist/temporary-passwords/find-temporary-password.util.mjs"
+      },
+      "./temporary-passwords/generate-temporary-password.util": {
+        "types": "./dist/temporary-passwords/generate-temporary-password.util.d.mts",
+        "default": "./dist/temporary-passwords/generate-temporary-password.util.mjs"
+      },
+      "./temporary-passwords/temporary-passwords.types": {
+        "types": "./dist/temporary-passwords/temporary-passwords.types.d.mts",
+        "default": "./dist/temporary-passwords/temporary-passwords.types.mjs"
       },
       "./tenancy/tenancy.constants": {
         "types": "./dist/tenancy/tenancy.constants.d.mts",
