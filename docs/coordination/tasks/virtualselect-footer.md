@@ -2,7 +2,7 @@
 id: virtualselect-footer
 title: Honour shouldShowLoadedCount and keep the VirtualSelect footer in its panel
 owner: agent:claude
-status: active
+status: review
 branch: fix/1884-virtualselect-footer
 area:
   - packages/ui/src/components/VirtualSelect/**
@@ -11,7 +11,7 @@ area:
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: '#1886'
 issue: #1884
 ---
 
@@ -21,6 +21,6 @@ Honour shouldShowLoadedCount and keep the VirtualSelect footer in its panel
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: PR #1886 ready for review
 - Blockers: none
-- Next:
+- Next: review and merge
