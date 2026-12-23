@@ -27,7 +27,7 @@ type `textarea` now renders it, and looks as it did.
 Add `FileInput`, exported from the package root and from
 `@lcabrera/ui/components/FileInput`. It renders a native
 `<input type="file">` behind a button-styled label and lists the names of the
-chosen files beside it. It takes an optional visible `label`, `size` on the
+chosen files beside it, back to the empty text when its form resets. It takes an optional visible `label`, `size` on the
 `Button` scale for the button (`sm` by default), `customStylex` applied last to
 the button, and the native input attributes such as `accept`, `multiple` and
 `name`, and `ref`. Its texts come from a new `fileInput` translation section

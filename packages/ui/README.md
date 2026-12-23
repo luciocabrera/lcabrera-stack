@@ -685,7 +685,10 @@ button's, `sm` by default), plus the native attributes such as `accept`,
 `multiple` and `name`, and `ref`. Beside the button it lists the names of the
 chosen files. The button reads `fileInput.choose`, or `fileInput.chooseMultiple`
 with `multiple`, and until a file is chosen the list reads `fileInput.empty`;
-`buttonLabel` and `emptyLabel` replace them. A file input takes no value from
+`buttonLabel` and `emptyLabel` replace them. A reset of its form, by a
+`type='reset'` button or `form.reset()`, empties the input's files without a
+change event, so the list goes back to the empty text then too, unless a reset
+listener cancels it. A file input takes no value from
 script, so it is always uncontrolled: put it in a router `<Form>` with
 `encType='multipart/form-data'` and read the files in the action:
 

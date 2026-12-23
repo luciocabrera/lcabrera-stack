@@ -104,6 +104,72 @@ describe('FileInput', () => {
     );
   });
 
+  it('says no file is chosen again after its form resets', async () => {
+    render(
+      <form>
+        <FileInput label='Photo' />
+        <button type='reset'>Reset</button>
+      </form>,
+    );
+
+    const input = screen.getByLabelText('Photo');
+
+    chooseFiles({ input, names: ['front.png'] });
+    fireEvent.click(screen.getByText('Reset'));
+
+    const empty = await screen.findByText('No file chosen');
+
+    expect(empty.id).toBe(input.getAttribute('aria-describedby'));
+    expect(screen.queryByText('front.png')).toBeNull();
+  });
+
+  it('follows a reset called on its form from script', async () => {
+    render(
+      <form aria-label='Upload'>
+        <FileInput label='Photo' />
+      </form>,
+    );
+
+    chooseFiles({
+      input: screen.getByLabelText('Photo'),
+      names: ['front.png'],
+    });
+    screen.getByRole<HTMLFormElement>('form', { name: 'Upload' }).reset();
+
+    expect(await screen.findByText('No file chosen')).not.toBeNull();
+  });
+
+  it('keeps its names through a cancelled reset and a reset of another form', async () => {
+    render(
+      <>
+        <form
+          aria-label='Upload'
+          onReset={(event) => {
+            event.preventDefault();
+          }}
+        >
+          <FileInput label='Photo' />
+          <button type='reset'>Reset upload</button>
+        </form>
+        <form aria-label='Other'>
+          <button type='reset'>Reset other</button>
+        </form>
+      </>,
+    );
+
+    chooseFiles({
+      input: screen.getByLabelText('Photo'),
+      names: ['front.png'],
+    });
+    fireEvent.click(screen.getByText('Reset upload'));
+    fireEvent.click(screen.getByText('Reset other'));
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+
+    expect(screen.getByText('front.png').tagName).toBe('SPAN');
+  });
+
   it('asks for files when it takes more than one', () => {
     render(<FileInput label='Photos' multiple />);
 

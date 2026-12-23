@@ -11,6 +11,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import type { FileInputProps } from './FileInput.types';
 
 import { styles } from './FileInput.stylex';
+import { watchFormReset } from './utils';
 
 export const FileInput = ({
   'aria-describedby': describedBy,
@@ -33,6 +34,16 @@ export const FileInput = ({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const namesId = `${inputId}-names`;
+
+  const handleButtonRef = ({ control }: HTMLLabelElement) =>
+    control instanceof HTMLInputElement
+      ? watchFormReset({
+          input: control,
+          onReset: () => {
+            setFileNames([]);
+          },
+        })
+      : undefined;
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setFileNames(Array.from(event.target.files ?? [], ({ name }) => name));
@@ -66,6 +77,7 @@ export const FileInput = ({
         />
         <label
           htmlFor={inputId}
+          ref={handleButtonRef}
           {...stylex.props(
             styles.button,
             controlSizeVariants[size],
