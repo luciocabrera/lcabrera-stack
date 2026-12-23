@@ -19,12 +19,12 @@ VirtualList/
 │   ├── list/                        → listStore: config mirror + list-owned UI state (slice: list/)
 │   └── data/                        → dataStore: props mirror + pre-computed derived state (slice: data/)
 │
-├── VirtualListContent/              → Provider-less composition: container + Header/Body/Footer
+├── VirtualListContent/              → Provider-less composition: container + Header/Body
 │                                      (zero props — layout via list selectors; exported for composed-provider use)
 │
 ├── VirtualListHeader/               → Self-connected search input and clear button (zero props)
 │
-├── VirtualListBody/                 → Scroll container + infinite-scroll sentinel (zero props — layout via list selectors)
+├── VirtualListBody/                 → Bordered panel: scroll container + infinite-scroll sentinel, then the footer (zero props — layout via list selectors)
 │   ├── hooks/useVirtualListInfiniteScroll.hook.ts
 │   │                                → Observer wiring: sentinel only in the `list` content mode; suppresses fill-fetch while a client filter is active
 │   ├── VirtualListBodyChildren/     → useVirtualization + content-mode dispatch (prop: scrollContainerRef)
@@ -55,7 +55,7 @@ graph TD
   PROV --> VLC["VirtualListContent (provider-less)"]
   VLC --> VLH["VirtualListHeader"]
   VLC --> VLB["VirtualListBody (scroll container + sentinel)"]
-  VLC --> VLF["VirtualListFooter"]
+  VLB --> VLF["VirtualListFooter"]
   VLB --> VLBC["VirtualListBodyChildren (useVirtualization + mode dispatch)"]
   VLBC -->|loading| SKO["SkeletonOptions"]
   VLBC -->|empty| IB["InfoBox 'No options found'"]
@@ -79,7 +79,7 @@ Every store slice is read — and every action dispatched — inside the compone
 | `VirtualListBodyChildren`                              | `useGetContentMode`, `useGetTotalItems` (data), `useGetActiveIndex` (list, scrolls it into view)                                                                                                                                                   | —                                                                                                  | `scrollContainerRef` (producer→child)                  |
 | `VirtualListBodyOptions`                               | `useGetFilteredOptions`, `useGetShouldShowSelectAll` (data), `useGetActiveIndex` (list)                                                                                                                                                            | —                                                                                                  | `startIndex`, `endIndex`, `offsetY`, `totalHeight`     |
 | `VirtualizedOption`                                    | `useGetFilteredOptions`, `useGetHasMore`, `useGetIsAllSelected`, `useGetIsLoadingOptions`, `useGetSelectedValues`, `useGetShouldShowSelectAll`, `useGetTotalItems` (data), `useGetHasCheckboxes`, `useGetIsActiveOption`, `useGetListboxId` (list) | `useToggleOption`, `useToggleSelectAll`, `useSetActiveIndex`                                       | `index`                                                |
-| `VirtualListFooter`                                    | `useGetIsLoading`, `useGetIsLoadingMore`, `useGetLoadedCount`, `useGetSelectedCount`, `useGetTotalCount` (data), `useGetHasCheckboxes` (list)                                                                                                      | —                                                                                                  | none                                                   |
+| `VirtualListFooter`                                    | `useGetIsLoading`, `useGetIsLoadingMore`, `useGetLoadedCount`, `useGetSelectedCount`, `useGetTotalCount` (data), `useGetHasCheckboxes`, `useGetShouldShowLoadedCount` (list)                                                                       | —                                                                                                  | none                                                   |
 | `ListFilterModeButton`                                 | `useGetListFilterMode` (list)                                                                                                                                                                                                                      | `useSetListFilterMode`                                                                             | `count`, `icon`, `mode`, `tooltip` (presentation only) |
 | `SelectAllOption` / `SelectOption` / `SkeletonOptions` | — (pure presentational leaves; `VirtualizedOption`/`VirtualListBodyChildren` are their store-connected owners)                                                                                                                                     | —                                                                                                  | full presentational surface                            |
 
@@ -188,7 +188,7 @@ The initial fetch (`onFetchInitial`) fires once from a `VirtualListProvider` eff
 | `onFetchMore`      | `() => Promise<void> \| void`     | —            | Fetches next page when near bottom               |
 | `shouldFillHeight` | `boolean`                         | `false`      | Expand list to fill all available vertical space |
 
-The search box and the option list draw as one bordered group, with no gap between them and the outer corners rounded; the footer sits apart below it. `isTopAttached` is not a prop: it is list UI state, kept across a config re-sync like `searchTerm`, and written through `useSetIsTopAttached`. It squares the group's top corners for a control drawn flush on top of it; `VirtualSelectDropdown` sets it while the list sits under the select's trigger.
+The search box and the option list draw as one bordered group, with no gap between them and the outer corners rounded. The footer is the last row of the option list's bordered box, under a divider, so it is drawn on the list's own background wherever the list is placed. It renders nothing until an option has loaded. `shouldShowLoadedCount` is not a `VirtualList` prop: a composing provider sets it on `listState` (`VirtualSelect` passes its own prop of that name), it defaults to `true`, and with it `false` the footer drops the count line and renders nothing at all when there are no checkboxes to filter by. `isTopAttached` is not a prop: it is list UI state, kept across a config re-sync like `searchTerm`, and written through `useSetIsTopAttached`. It squares the group's top corners for a control drawn flush on top of it; `VirtualSelectDropdown` sets it while the list sits under the select's trigger.
 
 Every option row, the Select All row and each skeleton row is exactly `ITEM_HEIGHT` tall, applied from the constant through `styles.option`, so the scroll area the virtualizer computes (`count × ITEM_HEIGHT`) is the height the rows actually take. A row sized by its padding and content overflowed that area once the list stopped having a fixed height, and showed a scrollbar on a list that fit.
 

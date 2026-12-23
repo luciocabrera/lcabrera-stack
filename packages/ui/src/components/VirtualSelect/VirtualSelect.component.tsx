@@ -38,6 +38,7 @@ export const VirtualSelect = ({
   placement,
   selected,
   shouldFillHeight = false,
+  shouldShowLoadedCount,
 }: VirtualSelectProps) => {
   const translations = useTranslations();
   const { containerRef, selectedLabels, triggerRef, ...shell } =
@@ -72,6 +73,7 @@ export const VirtualSelect = ({
         onFetchInitial,
         onFetchMore,
         shouldFillHeight,
+        shouldShowLoadedCount,
       }}
       metaState={{
         attachedEdge,

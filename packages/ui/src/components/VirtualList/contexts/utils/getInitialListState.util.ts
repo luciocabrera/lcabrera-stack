@@ -24,6 +24,7 @@ export const getInitialListState = ({
   onFetchMore,
   searchTerm = INITIAL_LIST_STATE.searchTerm,
   shouldFillHeight = false,
+  shouldShowLoadedCount = INITIAL_LIST_STATE.shouldShowLoadedCount,
 }: GetInitialListStateArgs) => {
   const state: VirtualListState = {
     activeIndex,
@@ -39,6 +40,7 @@ export const getInitialListState = ({
     name,
     searchTerm,
     shouldFillHeight,
+    shouldShowLoadedCount,
   };
 
   return state;

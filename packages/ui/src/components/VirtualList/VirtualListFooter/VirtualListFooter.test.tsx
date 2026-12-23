@@ -17,6 +17,7 @@ type ProviderShellProps = {
   readonly dataState: VirtualListDataState;
   readonly hasCheckboxes?: boolean;
   readonly selectedValues?: readonly string[];
+  readonly shouldShowLoadedCount?: boolean;
 };
 
 const ProviderShell = ({
@@ -24,11 +25,17 @@ const ProviderShell = ({
   dataState,
   hasCheckboxes = true,
   selectedValues = [],
+  shouldShowLoadedCount,
 }: ProviderShellProps) => (
   <VirtualListProvider
     dataState={dataState}
     filter={{ type: 'select', values: selectedValues }}
-    listState={{ hasCheckboxes, hasSelectAll: true, onChange: vi.fn() }}
+    listState={{
+      hasCheckboxes,
+      hasSelectAll: true,
+      onChange: vi.fn(),
+      shouldShowLoadedCount,
+    }}
   >
     {children}
   </VirtualListProvider>
@@ -112,6 +119,31 @@ describe('VirtualListFooter', () => {
     );
 
     expect(screen.getByText('Loaded: 3')).toBeTruthy();
+  });
+
+  it('hides the loaded count and keeps the filter-mode buttons', () => {
+    render(
+      <ProviderShell dataState={loadedDataState} shouldShowLoadedCount={false}>
+        <VirtualListFooter />
+      </ProviderShell>,
+    );
+
+    expect(screen.queryByText(/Loaded:/)).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(3);
+  });
+
+  it('renders nothing with the count hidden and no checkboxes', () => {
+    const { container } = render(
+      <ProviderShell
+        dataState={loadedDataState}
+        hasCheckboxes={false}
+        shouldShowLoadedCount={false}
+      >
+        <VirtualListFooter />
+      </ProviderShell>,
+    );
+
+    expect(container.firstChild).toBeNull();
   });
 
   it('says that the options are loading again', () => {

@@ -62,5 +62,6 @@ export type VirtualSelectProps = {
   readonly placement?: VirtualSelectPlacement;
   readonly selected: readonly string[];
   readonly shouldFillHeight?: boolean;
+  /** Shows how many options are loaded in the list's footer. Defaults to `true`. */
   readonly shouldShowLoadedCount?: boolean;
 };

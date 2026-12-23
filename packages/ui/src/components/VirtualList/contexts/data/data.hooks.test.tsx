@@ -58,6 +58,7 @@ const setup = ({
     listMaxHeight: '18.75rem',
     searchTerm: '',
     shouldFillHeight: false,
+    shouldShowLoadedCount: true,
     ...listState,
   });
   const dataStore = createMockStore<VirtualListDataStoreState>({

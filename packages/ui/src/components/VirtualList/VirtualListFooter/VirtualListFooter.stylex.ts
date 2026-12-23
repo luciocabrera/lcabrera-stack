@@ -5,10 +5,15 @@ import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
   footer: {
+    gap: spacing.xs,
+    paddingInline: spacing.sm,
     alignItems: 'center',
     display: 'flex',
     flexShrink: 0,
     justifyContent: 'space-between',
+    borderTopColor: colors.borderPrimary,
+    borderTopStyle: 'solid',
+    borderTopWidth: '1px',
     height: spacing.xl,
   },
   loadedCount: {
@@ -19,5 +24,6 @@ export const styles = stylex.create({
   listFilterGroup: {
     gap: spacing.xxs,
     display: 'flex',
+    marginInlineStart: 'auto',
   },
 });

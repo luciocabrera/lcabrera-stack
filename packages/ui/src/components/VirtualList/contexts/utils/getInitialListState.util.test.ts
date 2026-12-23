@@ -29,6 +29,7 @@ describe('getInitialListState', () => {
       name: 'country-filter',
       searchTerm: '',
       shouldFillHeight: false,
+      shouldShowLoadedCount: true,
     });
   });
 
@@ -58,6 +59,7 @@ describe('getInitialListState', () => {
       name: undefined,
       searchTerm: '',
       shouldFillHeight: true,
+      shouldShowLoadedCount: true,
     });
   });
 
@@ -78,7 +80,18 @@ describe('getInitialListState', () => {
       name: undefined,
       searchTerm: '',
       shouldFillHeight: false,
+      shouldShowLoadedCount: true,
     });
+  });
+
+  it('carries a hidden loaded count through', () => {
+    expect(
+      getInitialListState({
+        listboxId: 'listbox-id',
+        onChange: () => {},
+        shouldShowLoadedCount: false,
+      }).shouldShowLoadedCount,
+    ).toBe(false);
   });
 
   it('carries the top-attached layout flag through', () => {
