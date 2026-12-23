@@ -22,6 +22,8 @@ export type {
   ChartDensity,
   ChartFeatures,
 } from './components/ChartSettings/ChartSettings.types';
+export { Checkbox } from './components/Checkbox/Checkbox.component';
+export type { CheckboxProps } from './components/Checkbox/Checkbox.types';
 export { DescriptionList } from './components/DescriptionList/DescriptionList.component';
 export type {
   DescriptionListItem,

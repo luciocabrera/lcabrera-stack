@@ -10,7 +10,17 @@ area:
   - packages/ui/src/components/Textarea/**
   - packages/ui/src/components/FileInput/**
   - packages/ui/src/components/Form/fields/TextField/**
+  - packages/ui/src/components/TextInput/**
+  - packages/ui/src/components/Select/Select.component.tsx
+  - packages/ui/src/components/Form/fields/LabelledControl/**
+  - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
   - packages/ui/src/public-api.ts
+  - packages/ui/src/stylex-module-paths.test.json
+  - packages/ui/package.json
+  - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
+  - packages/ui/src/PATTERNS.md
+  - reports/api-surface/ui.txt
   - .changeset/ui-form-controls.md
 started: 2026-12-23
 updated: 2026-12-23
@@ -25,6 +35,6 @@ Export Checkbox and ToggleSwitch and add Textarea and a file input
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: building the four controls, one commit each
 - Blockers: none
 - Next:

@@ -29,6 +29,8 @@ ChartMarker [type] { readonly label: string; readonly to?: To; readonly tone?: C
 ChartPoint [type] { readonly label?: string; readonly to?: To; readonly tone?: ChartTone; readonly x: ChartX; readonly y: null | number; }
 ChartTone [type] | 'error' | 'info' | 'neutral' | 'secondary' | 'success' | 'warning'
 ChartX [type] Date | number
+Checkbox [const] ({ customStylex, dataTestId, id, isChecked, isDisabled, isReadOnly, label, onChange, ...props }: CheckboxProps) => JSX.Element
+CheckboxProps [type] Omit< ComponentPropsWithRef<'input'>, | 'checked' | 'className' | 'disabled' | 'onChange' | 'readOnly' | 'style' | 'type' > & { /** Applied last to the box. */ readonly customStylex?: StyleXStyles; readonly dataTestId?: string; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly isReadOnly?: boolean; /** Drawn beside the box and tied to it by `id`, or by a generated id when there is none. */ readonly label?: string; readonly onChange?: ChangeEventHandler<HTMLInputElement>; }
 DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionListProps) => JSX.Element
 DescriptionListItem [type] { readonly term: string; readonly value: ReactNode; }
 DescriptionListLayout [type] 'grid' | 'inline'
@@ -175,6 +177,10 @@ CardHeader [const] ({ children, ...props }: CardHeaderProps) => JSX.Element
 
 ## ./components/Card/CardTitle
 CardTitle [const] ({ children, icon, ...props }: CardTitleProps) => JSX.Element
+
+## ./components/Checkbox
+Checkbox [const] ({ customStylex, dataTestId, id, isChecked, isDisabled, isReadOnly, label, onChange, ...props }: CheckboxProps) => JSX.Element
+CheckboxProps [type] Omit< ComponentPropsWithRef<'input'>, | 'checked' | 'className' | 'disabled' | 'onChange' | 'readOnly' | 'style' | 'type' > & { /** Applied last to the box. */ readonly customStylex?: StyleXStyles; readonly dataTestId?: string; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly isReadOnly?: boolean; /** Drawn beside the box and tied to it by `id`, or by a generated id when there is none. */ readonly label?: string; readonly onChange?: ChangeEventHandler<HTMLInputElement>; }
 
 ## ./components/ConfirmDialog
 ConfirmDialog [const] ({ cancelLabel, confirmLabel, description, isOpen, onCancel, onConfirm, submit, title, }: ConfirmDialogProps) => JSX.Element

@@ -1,11 +1,25 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { Checkbox } from './Checkbox.component';
+import { Checkbox } from '#ui/components/Checkbox';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
+
+import { styles } from './Checkbox.stylex';
+
+const overrideStyles = stylex.create({
+  large: { height: 24, width: 24 },
+});
+
+const unmounts: (() => void)[] = [];
 
 afterEach(() => {
+  for (const unmount of unmounts.splice(0)) unmount();
   cleanup();
 });
 
@@ -52,5 +66,77 @@ describe('Checkbox', () => {
     render(<Checkbox isChecked />);
 
     expect(screen.queryByTestId(/.*/)).toBeNull();
+  });
+
+  it('names the box with a visible label beside it, tied by a generated id', () => {
+    render(<Checkbox isChecked={false} label='Reviewed' />);
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Reviewed' });
+    const label = screen.getByText('Reviewed');
+
+    expect(label.tagName).toBe('LABEL');
+    expect(checkbox.id).not.toBe('');
+    expect(label.getAttribute('for')).toBe(checkbox.id);
+  });
+
+  it('keeps an id it is given, and labels through it', () => {
+    render(<Checkbox id='reviewed' isChecked={false} label='Reviewed' />);
+
+    expect(screen.getByLabelText('Reviewed').id).toBe('reviewed');
+    expect(screen.getByText('Reviewed').getAttribute('for')).toBe('reviewed');
+  });
+
+  it('toggles from a click on its label', () => {
+    const onChange = vi.fn();
+
+    render(<Checkbox isChecked={false} label='Reviewed' onChange={onChange} />);
+
+    fireEvent.click(screen.getByText('Reviewed'));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('hands its ref the native input', () => {
+    const ref = createRef<HTMLInputElement>();
+
+    render(<Checkbox isChecked={false} label='Reviewed' ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole('checkbox'));
+  });
+
+  it('applies customStylex last, over its own box style', () => {
+    render(
+      <Checkbox
+        aria-label='Reviewed'
+        customStylex={overrideStyles.large}
+        isChecked={false}
+      />,
+    );
+
+    const checkbox = screen.getByRole('checkbox');
+
+    expect(
+      hasStylexStyle({ element: checkbox, style: overrideStyles.large }),
+    ).toBe(true);
+    expect(hasStylexStyle({ element: checkbox, style: styles.input })).toBe(
+      false,
+    );
+  });
+
+  it('hydrates the generated label id without a mismatch', async () => {
+    const tree = (
+      <Checkbox isChecked={false} label='Reviewed' name='reviewed' />
+    );
+    const container = renderServerMarkup(tree);
+    const serverId = container.querySelector('input')?.id;
+    const { onRecoverableError, unmount } = await hydrateServerMarkup({
+      container,
+      tree,
+    });
+
+    unmounts.push(unmount);
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Reviewed').id).toBe(serverId);
   });
 });
