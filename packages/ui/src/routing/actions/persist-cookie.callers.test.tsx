@@ -24,6 +24,7 @@ import { usePersistGlobalSettingsAction } from '#ui/contexts/GlobalSettingsConte
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { LanguageContext } from '#ui/contexts/LanguageContext';
 import { useLanguage } from '#ui/hooks/useLanguage.hook';
+import { saveLanguagePreference } from '#ui/utils/language/saveLanguagePreference.service';
 import { TablePersistenceWrapper } from '#ui/utils/tests/tablePersistenceWrapper.util';
 import { setThemeCookie } from '#ui/utils/theme/setThemeCookie.service';
 
@@ -159,6 +160,31 @@ describe('persist-cookie.action, fed by the package’s own callers behind a TLS
       vi.stubGlobal('fetch', fetchMock);
 
       setThemeCookie({ appId, preference });
+
+      const [path = '', init] = fetchMock.mock.calls[0] ?? [];
+      const response = await sendAsBrowser({
+        body: init?.body ?? new FormData(),
+        path,
+      });
+
+      expect(response.status).toBe(204);
+      expect(toCookieNames(response)).toEqual([cookieName]);
+    },
+  );
+
+  it.each([
+    { appId: 'my-app', cookieName: 'my-app-language' },
+    { appId: undefined, cookieName: 'language' },
+  ])(
+    'persists saveLanguagePreference for appId $appId',
+    async ({ appId, cookieName }) => {
+      const fetchMock = vi.fn<
+        (path: string, init: { readonly body: FormData }) => Promise<Response>
+      >(() => Promise.resolve(new Response(undefined)));
+      vi.stubGlobal('fetch', fetchMock);
+      vi.stubGlobal('location', new URL('/es/page?view=2', BROWSER_ORIGIN));
+
+      await saveLanguagePreference({ appId, language: 'en' });
 
       const [path = '', init] = fetchMock.mock.calls[0] ?? [];
       const response = await sendAsBrowser({

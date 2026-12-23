@@ -9,3 +9,5 @@ It answers `400`, and sets no cookie, when `entries` is not a JSON list of entri
 It answers `403` when `Sec-Fetch-Site` is anything but `same-origin`. Without that header, it answers `403` when the `Origin` host is not the request's host, read from `request.url`, `Host` or the first `X-Forwarded-Host`. The scheme is not compared, so a save behind a proxy that ends TLS still passes. A request with neither header is still accepted.
 
 An entry that only changes a query param no longer sets a cookie named `undefined`.
+
+`saveLanguagePreference` now posts `currentUrl` as the page's path and query rather than its full URL, so the action accepts it.

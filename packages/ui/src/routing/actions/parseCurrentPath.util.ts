@@ -1,4 +1,4 @@
-const PATH_BASE = 'http://path.invalid';
+const PATH_BASE = 'https://path.invalid';
 
 const PRINTABLE_ASCII = /^[!-~]+$/u;
 

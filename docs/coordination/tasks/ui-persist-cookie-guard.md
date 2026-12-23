@@ -9,12 +9,13 @@ area:
   - packages/ui/src/utils/storage/**
   - packages/ui/src/components/Table/utils/**
   - packages/ui/src/utils/theme/**
+  - packages/ui/src/utils/language/saveLanguagePreference.service*.ts
   - packages/ui/src/components/Table/contexts/TableConfig/meta/actions/utils/buildUiFlagsCookieEntry.util.ts
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - .changeset/ui-persist-cookie-guard.md
 started: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 plan: (none)
 pr: '#1913'
 issue: #1911
