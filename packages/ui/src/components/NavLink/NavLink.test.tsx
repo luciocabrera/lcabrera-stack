@@ -163,6 +163,29 @@ describe('NavLink', () => {
     },
   );
 
+  it('never collapses the label of an inline link, which flows with the text, even beside an icon', () => {
+    render(
+      <NavLink
+        icon={<span aria-hidden='true'>◆</span>}
+        to='/reports'
+        variant='inline'
+      >
+        Dashboard
+      </NavLink>,
+    );
+
+    expect([
+      hasStylexStyle({
+        element: screen.getByRole('link', { name: 'Dashboard' }),
+        style: linkItemStyles.collapsible,
+      }),
+      hasStylexStyle({
+        element: screen.getByText('Dashboard'),
+        style: linkItemStyles.labelCollapsible,
+      }),
+    ]).toStrictEqual([false, false]);
+  });
+
   it('renders the busy shimmer overlay and disables the link when isBusy is true', () => {
     const { container } = render(
       <NavLink isBusy to='/home'>
