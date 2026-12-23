@@ -18,8 +18,16 @@ export const styles = stylex.create({
     paddingInlineStart: spacing.lg,
   },
   footer: {
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
+    display: 'grid',
+    gridAutoColumns: {
+      default: 'minmax(0, 12rem)',
+      '@media (max-width: 767px)': '1fr',
+    },
+    gridAutoFlow: {
+      default: 'column',
+      '@media (max-width: 767px)': 'row',
+    },
+    justifyContent: 'end',
   },
   frame: {
     borderStyle: 'none',

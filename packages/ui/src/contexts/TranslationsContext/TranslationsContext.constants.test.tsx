@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { DEFAULT_TRANSLATIONS } from './TranslationsContext.constants';
 
-const { grouping, select, table, tableSettings } = DEFAULT_TRANSLATIONS;
+const { grouping, navigation, select, table, tableSettings } =
+  DEFAULT_TRANSLATIONS;
 
 type GetBlankTextsArgs = {
   readonly path?: string;
@@ -62,6 +63,10 @@ describe('DEFAULT_TRANSLATIONS', () => {
       select.loaded({ count: 3 }),
       select.loaded({ count: 3, total: 10 }),
     ]).toEqual(['Loaded: 3', 'Loaded: 3 / 10']);
+  });
+
+  it('starts the new-tab hint in lower case, for the parentheses after a label', () => {
+    expect(navigation.opensInNewTab).toBe('opens in a new tab');
   });
 
   it('asks how a column joins the grouping in one sentence', () => {

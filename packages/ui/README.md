@@ -678,10 +678,12 @@ step:
 />
 ```
 
-`customStylex` styles the guide's root. Four more props each take a StyleX
+`customStylex` styles the guide's root. Five more props each take a StyleX
 style and apply it after the defaults: `indexStylex` (the box that holds the
-index), `indexListStylex` (its list of links), `sectionStylex` (each topic) and
-`titleStylex` (each topic title's container, whose font the heading inherits).
+index), `indexListStylex` (its list of links), `sectionStylex` (each topic),
+`titleStylex` (each topic title's container, whose font family the heading
+inherits) and `titleHeadingStylex` (each topic title's heading, so a font size
+set there sizes it).
 `notesHeading` decides when the notes get their heading: `'always'` (the
 default), `'never'`, or `'withSteps'`, which heads them only in a topic that also
 has steps:
@@ -690,11 +692,13 @@ has steps:
 const guide = stylex.create({
   indexList: { columnCount: { default: 1, '@media (min-width: 60rem)': 2 } },
   title: { fontFamily: 'Georgia, serif' },
+  titleHeading: { fontSize: '1.75rem' },
 });
 
 <HelpGuide
   indexListStylex={guide.indexList}
   notesHeading='withSteps'
+  titleHeadingStylex={guide.titleHeading}
   titleStylex={guide.title}
   topics={TOPICS}
 />;
@@ -1607,7 +1611,8 @@ What the dialog does:
   instead of the frame, posts nothing, and offers only keep editing.
   `renderErrors` replaces the box.
 - The footer has a keep-editing action, which calls `onClose`, and the save
-  choices. Each choice submits the values with its `overrides` set on top,
+  choices, as outlined buttons of one width aligned to the end, or stacked at
+  the full width of a narrow dialog. Each choice submits the values with its `overrides` set on top,
   through the router, to `action` or the current route. The last choice is the
   primary button. Without `saveChoices` there is one, labelled "Save". The save
   choices are disabled while the router navigates. The dialog stays open after

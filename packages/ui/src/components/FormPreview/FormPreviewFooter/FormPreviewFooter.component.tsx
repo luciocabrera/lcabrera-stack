@@ -32,7 +32,7 @@ export const FormPreviewFooter = ({
   return (
     <ActionButtons
       actions={[
-        { label: keepEditingLabel, onClick: onClose, variant: 'ghost' },
+        { label: keepEditingLabel, onClick: onClose, variant: 'outline' },
         ...saveChoices.map((choice, index) => ({
           isDisabled: isNavigating,
           label: choice.label,

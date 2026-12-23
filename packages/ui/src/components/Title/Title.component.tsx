@@ -8,6 +8,7 @@ export const Title = ({
   actions,
   children,
   customStylex,
+  headingStylex,
   icon,
   level = 2,
   size,
@@ -39,6 +40,7 @@ export const Title = ({
               isToolbar
                 ? [styles.title, styles.toolbarTitleSize[size ?? 'md']]
                 : [styles.plainTitle, styles.plainLevel[level]],
+              headingStylex,
             )}
           >
             {children}

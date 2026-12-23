@@ -374,11 +374,11 @@ describe('NavLink opensInNewTab', () => {
 
   it('says in its accessible name that it opens a new tab, in a visually hidden hint', async () => {
     const link = await renderAt({ Component: ChatLink, path: '/' });
-    const hint = within(link).getByText('(Opens in a new tab)');
+    const hint = within(link).getByText('(opens in a new tab)');
 
-    expect(link.textContent).toBe('Chat (Opens in a new tab)');
+    expect(link.textContent).toBe('Chat (opens in a new tab)');
     expect(
-      screen.getByRole('link', { name: /^Chat ?\(Opens in a new tab\)$/u }),
+      screen.getByRole('link', { name: /^Chat ?\(opens in a new tab\)$/u }),
     ).toBe(link);
     expect(
       hasStylexStyle({ element: hint, style: accessibility.visuallyHidden }),
@@ -407,7 +407,7 @@ describe('NavLink opensInNewTab', () => {
     await renderAt({ Component: LabelledChatLink, path: '/' });
 
     expect(
-      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
+      screen.getByRole('link', { name: 'Chat (opens in a new tab)' }),
     ).toBeDefined();
   });
 
@@ -415,7 +415,7 @@ describe('NavLink opensInNewTab', () => {
     await renderAt({ Component: LabelledOverriddenChatLink, path: '/' });
 
     expect(
-      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
+      screen.getByRole('link', { name: 'Chat (opens in a new tab)' }),
     ).toBeDefined();
   });
 
@@ -427,7 +427,7 @@ describe('NavLink opensInNewTab', () => {
 
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(within(link).getByText('(Opens in a new tab)')).toBeDefined();
+    expect(within(link).getByText('(opens in a new tab)')).toBeDefined();
   });
 });
 

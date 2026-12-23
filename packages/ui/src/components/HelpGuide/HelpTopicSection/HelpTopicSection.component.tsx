@@ -29,6 +29,7 @@ export const HelpTopicSection = <TId extends string>({
     step: renderStep = renderDefaultStep,
   },
   sectionStylex,
+  titleHeadingStylex,
   titleStylex,
   topic,
 }: HelpTopicSectionProps<TId>) => {
@@ -52,6 +53,7 @@ export const HelpTopicSection = <TId extends string>({
     >
       <Title
         customStylex={titleStylex}
+        headingStylex={titleHeadingStylex}
         id={titleId}
         level={headingLevel}
         variant='plain'

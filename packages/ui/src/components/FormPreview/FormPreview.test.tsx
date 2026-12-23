@@ -497,7 +497,7 @@ describe('FormPreview', () => {
     expect(
       hasStylexStyle({
         element: keepEditing,
-        style: buttonStyles.variant.ghost,
+        style: buttonStyles.variant.outline,
       }),
     ).toBe(true);
   });
