@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { borderRadius } from '#ui/design-system/tokens/base.stylex';
+import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
@@ -39,5 +39,18 @@ export const styles = stylex.create({
   },
   inputDisabled: {
     cursor: 'not-allowed',
+  },
+  field: {
+    gap: spacing.xs,
+    alignItems: 'center',
+    display: 'inline-flex',
+  },
+  label: {
+    cursor: 'pointer',
+    userSelect: 'none',
+  },
+  labelDisabled: {
+    cursor: 'not-allowed',
+    opacity: 0.5,
   },
 });

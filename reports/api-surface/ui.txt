@@ -30,11 +30,15 @@ ChartMarker [type] { readonly label: string; readonly to?: To; readonly tone?: C
 ChartPoint [type] { readonly label?: string; readonly to?: To; readonly tone?: ChartTone; readonly x: ChartX; readonly y: null | number; }
 ChartTone [type] | 'error' | 'info' | 'neutral' | 'secondary' | 'success' | 'warning'
 ChartX [type] Date | number
+Checkbox [const] ({ customStylex, dataTestId, id, isChecked, isDisabled, isReadOnly, label, onChange, ...props }: CheckboxProps) => JSX.Element
+CheckboxProps [type] Omit< ComponentPropsWithRef<'input'>, | 'checked' | 'className' | 'disabled' | 'onChange' | 'readOnly' | 'style' | 'type' > & { /** Applied last to the box. */ readonly customStylex?: StyleXStyles; readonly dataTestId?: string; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly isReadOnly?: boolean; /** Drawn beside the box and tied to it by `id`, or by a generated id when there is none. */ readonly label?: string; readonly onChange?: ChangeEventHandler<HTMLInputElement>; }
 DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionListProps) => JSX.Element
 DescriptionListItem [type] { readonly term: string; readonly value: ReactNode; }
 DescriptionListLayout [type] 'grid' | 'inline'
 DescriptionListProps [type] Omit< ComponentPropsWithoutRef<'dl'>, 'children' | 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly items: readonly DescriptionListItem[]; readonly layout?: DescriptionListLayout; }
 FieldNode [type] | GroupFieldNode<TValues> | LeafFieldDef<TValues> | RowFieldNode<TValues> | TabFieldNode<TValues>
+FileInput [const] ({ "aria-describedby": describedBy, buttonLabel, customStylex, disabled, emptyLabel, id, label, multiple, onBlur, onChange, onFocus, size, ...rest }: FileInputProps) => JSX.Element
+FileInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'defaultValue' | 'size' | 'style' | 'type' | 'value' > & { /** Defaults to the `fileInput.choose` translation, or `fileInput.chooseMultiple` with `multiple`. */ readonly buttonLabel?: string; /** Applied last to the button. */ readonly customStylex?: StyleXStyles; /** Shown until a file is chosen. Defaults to the `fileInput.empty` translation. */ readonly emptyLabel?: string; readonly label?: string; /** The button's size on the `Button` scale. Defaults to `sm`. */ readonly size?: DesignSystemSize; }
 Form [const] <TValues extends Record<string, unknown>>({ action, children, method, ...providerProps }: FormProps<TValues>) => JSX.Element
 FormPreview [const] <TPage extends string = string, TLanguage extends string = string>({ formData, ...props }: FormPreviewProps<TPage, TLanguage>) => JSX.Element | undefined
 FormPreviewOption [type] { readonly label: string; readonly value: TValue; }
@@ -107,6 +111,8 @@ Tabs [const] ({ defaultSelectedTab, isBusy, label, onSelectTab, selectedTab, sho
 Tag [const] ({ label, labelId, onRemove }: TagProps) => JSX.Element
 TagProps [type] { readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
+Textarea [const] ({ customStylex, id, label, size, ...rest }: TextareaProps) => JSX.Element
+TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Sets the font size, padding and corner radius; the height follows `rows` and the reader's resizing. */ readonly size?: DesignSystemSize; }
 TextElement [type] | 'dd' | 'div' | 'dt' | 'figcaption' | 'label' | 'p' | 'span'
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element
 TextInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly size?: DesignSystemSize; }
@@ -122,6 +128,8 @@ TitleLevel [type] 1 | 2 | 3 | 4 | 5 | 6
 TitleProps [type] Omit<ComponentProps<'div'>, 'className' | 'style'> & { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly level?: TitleLevel; /** The `toolbar` variant's density: a tighter block padding and a title size per step. Unset keeps the roomy toolbar with the `md` title size; `plain` ignores it. */ readonly size?: TitleSize; readonly variant?: TitleVariant; }
 TitleSize [type] 'lg' | 'md' | 'sm' | 'xl'
 TitleVariant [type] 'plain' | 'toolbar'
+ToggleSwitch [const] ({ customStylex, isBusy, isChecked, isDisabled, label, onChange, ...props }: ToggleSwitchProps) => JSX.Element
+ToggleSwitchProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'onChange' | 'style' | 'type' > & { /** Applied last to the track. */ readonly customStylex?: StyleXStyles; readonly isBusy?: boolean; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly label?: string; readonly onChange: (isChecked: boolean) => void; }
 Tooltip [const] ({ children, content, placement, }: TooltipProps) => JSX.Element
 TooltipPlacement [type] 'bottom' | 'left' | 'right' | 'top'
 TooltipProps [type] { readonly children: ReactNode; readonly content: ReactNode; readonly placement?: TooltipPlacement; }
@@ -179,6 +187,10 @@ CardHeader [const] ({ children, ...props }: CardHeaderProps) => JSX.Element
 ## ./components/Card/CardTitle
 CardTitle [const] ({ children, icon, ...props }: CardTitleProps) => JSX.Element
 
+## ./components/Checkbox
+Checkbox [const] ({ customStylex, dataTestId, id, isChecked, isDisabled, isReadOnly, label, onChange, ...props }: CheckboxProps) => JSX.Element
+CheckboxProps [type] Omit< ComponentPropsWithRef<'input'>, | 'checked' | 'className' | 'disabled' | 'onChange' | 'readOnly' | 'style' | 'type' > & { /** Applied last to the box. */ readonly customStylex?: StyleXStyles; readonly dataTestId?: string; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly isReadOnly?: boolean; /** Drawn beside the box and tied to it by `id`, or by a generated id when there is none. */ readonly label?: string; readonly onChange?: ChangeEventHandler<HTMLInputElement>; }
+
 ## ./components/ConfirmDialog
 ConfirmDialog [const] ({ cancelLabel, confirmLabel, description, isOpen, onCancel, onConfirm, submit, title, }: ConfirmDialogProps) => JSX.Element
 
@@ -187,6 +199,10 @@ DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionLi
 DescriptionListItem [type] { readonly term: string; readonly value: ReactNode; }
 DescriptionListLayout [type] 'grid' | 'inline'
 DescriptionListProps [type] Omit< ComponentPropsWithoutRef<'dl'>, 'children' | 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly items: readonly DescriptionListItem[]; readonly layout?: DescriptionListLayout; }
+
+## ./components/FileInput
+FileInput [const] ({ "aria-describedby": describedBy, buttonLabel, customStylex, disabled, emptyLabel, id, label, multiple, onBlur, onChange, onFocus, size, ...rest }: FileInputProps) => JSX.Element
+FileInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'defaultValue' | 'size' | 'style' | 'type' | 'value' > & { /** Defaults to the `fileInput.choose` translation, or `fileInput.chooseMultiple` with `multiple`. */ readonly buttonLabel?: string; /** Applied last to the button. */ readonly customStylex?: StyleXStyles; /** Shown until a file is chosen. Defaults to the `fileInput.empty` translation. */ readonly emptyLabel?: string; readonly label?: string; /** The button's size on the `Button` scale. Defaults to `sm`. */ readonly size?: DesignSystemSize; }
 
 ## ./components/Form
 createFieldBuilders [const] <TValues extends Record<string, unknown>>() => { choiceField: <T extends ChoiceFieldType>(args: ChoiceFieldArgs<TValues, T>) => { description?: string | undefined; clientValidation?: FieldClientValidation; accessor: keyof TValues & string; label: string; options: readonly FieldOption[]; type: T; }; field: <T extends BaseFieldType>(args: FieldArgs<TValues, T>) => { disabled?: boolean | undefined; description?: string | undefined; clientValidation?: FieldClientValidation; accessor: keyof TValues & string; label: string; type: T; }; fieldGroup: (args: FieldGroupArgs<TValues>) => { defaultCollapsed?: boolean | undefined; collapsible?: boolean | undefined; fields: readonly FieldNode<TValues>[]; label: string; type: "group"; }; fieldRow: (args: FieldRowArgs<TValues>) => { fields: readonly FieldNode<TValues>[]; type: "row"; spans?: undefined; } | { fields: readonly FieldNode<TValues>[]; spans: readonly number[]; type: "row"; }; toggleField: (args: ToggleFieldArgs<TValues>) => { accessor: keyof TValues & string; label: string; type: "boolean"; variant: "toggle"; }; }
@@ -582,6 +598,10 @@ TextSize [type] 'lg' | 'md' | 'sm' | 'xs'
 TextTone [type] | 'error' | 'info' | 'primary' | 'secondary' | 'success' | 'tertiary' | 'warning'
 TextWeight [type] 'bold' | 'medium' | 'normal' | 'semibold'
 
+## ./components/Textarea
+Textarea [const] ({ customStylex, id, label, size, ...rest }: TextareaProps) => JSX.Element
+TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Sets the font size, padding and corner radius; the height follows `rows` and the reader's resizing. */ readonly size?: DesignSystemSize; }
+
 ## ./components/TextInput
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element
 TextInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly size?: DesignSystemSize; }
@@ -592,6 +612,10 @@ TitleLevel [type] 1 | 2 | 3 | 4 | 5 | 6
 TitleProps [type] Omit<ComponentProps<'div'>, 'className' | 'style'> & { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; readonly level?: TitleLevel; /** The `toolbar` variant's density: a tighter block padding and a title size per step. Unset keeps the roomy toolbar with the `md` title size; `plain` ignores it. */ readonly size?: TitleSize; readonly variant?: TitleVariant; }
 TitleSize [type] 'lg' | 'md' | 'sm' | 'xl'
 TitleVariant [type] 'plain' | 'toolbar'
+
+## ./components/ToggleSwitch
+ToggleSwitch [const] ({ customStylex, isBusy, isChecked, isDisabled, label, onChange, ...props }: ToggleSwitchProps) => JSX.Element
+ToggleSwitchProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'onChange' | 'style' | 'type' > & { /** Applied last to the track. */ readonly customStylex?: StyleXStyles; readonly isBusy?: boolean; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly label?: string; readonly onChange: (isChecked: boolean) => void; }
 
 ## ./components/Tooltip
 Tooltip [const] ({ children, content, placement, }: TooltipProps) => JSX.Element

@@ -22,12 +22,16 @@ export type {
   ChartDensity,
   ChartFeatures,
 } from './components/ChartSettings/ChartSettings.types';
+export { Checkbox } from './components/Checkbox/Checkbox.component';
+export type { CheckboxProps } from './components/Checkbox/Checkbox.types';
 export { DescriptionList } from './components/DescriptionList/DescriptionList.component';
 export type {
   DescriptionListItem,
   DescriptionListLayout,
   DescriptionListProps,
 } from './components/DescriptionList/DescriptionList.types';
+export { FileInput } from './components/FileInput/FileInput.component';
+export type { FileInputProps } from './components/FileInput/FileInput.types';
 export { Form } from './components/Form/Form.component';
 export type { FieldNode } from './components/Form/Form.types';
 export { FormPreview } from './components/FormPreview/FormPreview.component';
@@ -122,6 +126,8 @@ export type {
   TextTone,
   TextWeight,
 } from './components/Text/Text.types';
+export { Textarea } from './components/Textarea/Textarea.component';
+export type { TextareaProps } from './components/Textarea/Textarea.types';
 export { TextInput } from './components/TextInput/TextInput.component';
 export type { TextInputProps } from './components/TextInput/TextInput.types';
 export { Title } from './components/Title/Title.component';
@@ -131,6 +137,8 @@ export type {
   TitleSize,
   TitleVariant,
 } from './components/Title/Title.types';
+export { ToggleSwitch } from './components/ToggleSwitch/ToggleSwitch.component';
+export type { ToggleSwitchProps } from './components/ToggleSwitch/ToggleSwitch.types';
 export { Tooltip } from './components/Tooltip/Tooltip.component';
 export type {
   TooltipPlacement,
