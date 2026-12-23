@@ -128,14 +128,14 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Form`,
+`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Checkbox`, `FileInput`, `Form`,
 `FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
-`Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
+`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
-`ChartTone`, `ChartX`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
+`ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideNotesHeading`, `HelpGuideProps`,
@@ -146,8 +146,8 @@ section above.
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
 `SavedNoticeProps`,
-`TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TitleLevel`,
-`TitleProps`, `TitleVariant`, `TrendPoint`, `TrendSparklineProps` and
+`TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `TitleLevel`,
+`TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
 
 ### Subpaths
@@ -624,6 +624,103 @@ modes, and the page comes back with the action's result in `useActionData`:
   `ErrorBoundary`.
 - A form in `edit` mode cannot be sent. Its submit button is disabled until a value
   changes, and that needs JavaScript.
+
+### Controls outside a `Form`
+
+`Checkbox` is a native checkbox drawn as a box with a check icon. It is
+controlled: `isChecked` sets it and `onChange` receives the native change event.
+`label` draws a visible label beside it, tied to the box by `id`, or by a
+`useId` id when you pass none, so a click on the label toggles it.
+`customStylex` is applied last, to the box, and the native input attributes and
+`ref` reach the `<input>`:
+
+```tsx
+import { Checkbox } from '@lcabrera/ui';
+import { useState } from 'react';
+
+export const ReviewedBox = () => {
+  const [isReviewed, setIsReviewed] = useState(false);
+
+  return (
+    <Checkbox
+      isChecked={isReviewed}
+      label='Reviewed'
+      name='reviewed'
+      onChange={(event) => setIsReviewed(event.target.checked)}
+    />
+  );
+};
+```
+
+Inside a router `<Form>`, a checked box with a `name` posts `on`, or its `value`.
+
+`ToggleSwitch` is the same native checkbox with `role="switch"`, drawn as a
+track and a thumb. It is controlled too, and its `onChange` receives the new
+`boolean` rather than the event. Its `label` is tied to the switch the same
+way, `customStylex` is applied last to the track, and `isBusy` disables it under
+a loading shimmer while a change is saved:
+
+```tsx
+<ToggleSwitch
+  isChecked={isPublished}
+  label='Published'
+  name='published'
+  onChange={setIsPublished}
+/>
+```
+
+`Textarea` is a native `<textarea>` with the label, `size` and `customStylex`
+of `TextInput`, drawn with the same field styles. Its height follows `rows`, and
+the reader can drag it taller. Like `TextInput` it is uncontrolled with
+`defaultValue` and controlled with `value` and `onChange`, and it takes the
+native textarea attributes and `ref`. A `Form` field of type `textarea` renders
+it:
+
+```tsx
+<Textarea defaultValue={comment} label='Comment' name='comment' rows={4} />
+```
+
+`FileInput` is a native `<input type="file">` behind a button. It takes the
+same `label`, `customStylex` (applied last, to the button) and `size` (the
+button's, `sm` by default), plus the native attributes such as `accept`,
+`multiple` and `name`, and `ref`. Beside the button it lists the names of the
+chosen files. The button reads `fileInput.choose`, or `fileInput.chooseMultiple`
+with `multiple`, and until a file is chosen the list reads `fileInput.empty`;
+`buttonLabel` and `emptyLabel` replace them. A reset of its form, by a
+`type='reset'` button or `form.reset()`, empties the input's files without a
+change event, so the list goes back to the empty text then too, unless a reset
+listener cancels it. A file input takes no value from
+script, so it is always uncontrolled: put it in a router `<Form>` with
+`encType='multipart/form-data'` and read the files in the action:
+
+```tsx
+// app/routes/photos/Photos.component.tsx
+import { Button, FileInput } from '@lcabrera/ui';
+import { Form } from 'react-router';
+
+export const Photos = () => (
+  <Form encType='multipart/form-data' method='post'>
+    <FileInput accept='image/*' label='Photos' multiple name='photos' />
+    <Button type='submit'>Upload</Button>
+  </Form>
+);
+
+// app/routes/photos/photos.action.ts
+import type { ActionFunctionArgs } from 'react-router';
+
+export const action = async ({ request }: ActionFunctionArgs) => {
+  const formData = await request.formData();
+  const photos = formData
+    .getAll('photos')
+    .filter((entry) => entry instanceof File && entry.size > 0);
+
+  return { count: photos.length };
+};
+```
+
+With no file chosen the browser still sends one empty, unnamed file, which is
+what the `size` check drops. The browser posts the files with JavaScript off
+too; the chosen names are listed once the page is hydrated.
 
 ### A help guide, and a link to it from a field
 

@@ -11,6 +11,7 @@ import type { ToggleSwitchProps } from './ToggleSwitch.types';
 import { busyStyles, styles } from './ToggleSwitch.stylex';
 
 export const ToggleSwitch = ({
+  customStylex,
   isBusy = false,
   isChecked,
   isDisabled,
@@ -46,6 +47,7 @@ export const ToggleSwitch = ({
           isChecked && styles.trackChecked,
           isDisabled && styles.trackDisabled,
           isFocused && styles.trackFocus,
+          customStylex,
         )}
         htmlFor={id}
       >
