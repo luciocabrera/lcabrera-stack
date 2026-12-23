@@ -427,17 +427,18 @@ Login sessions in a table the app owns
 The first five and `sessions.types` are exported per-file in the `exports` map;
 the rest is private to this folder. `sessions.integration.test.ts` runs them against a real Postgres.
 
-| Artifact                | Location                                   | Description                                                                                                                                 |
-| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createSession`         | `sessions/create-session.util.ts`          | Stores the hash of a new random token with an end set by the database clock → `{ token, expiresAt }`                                        |
-| `findSession`           | `sessions/find-session.util.ts`            | One read by primary key → `{ userId, expiresAt }`, or undefined for any token that is not a current session; throws when the database fails |
-| `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                           |
-| `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user                                                                                                           |
-| `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                           |
-| `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                          |
-| `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                           |
-| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/` and `audit/` use it too                    |
-| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                     |
+| Artifact                | Location                                   | Description                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createSession`         | `sessions/create-session.util.ts`          | Stores the hash of a new random token with an end set by the database clock, and the `scope` and `tenant_id` only when given → `{ token, expiresAt }`                                           |
+| `findSession`           | `sessions/find-session.util.ts`            | One read by primary key → `{ userId, expiresAt, scope, tenantId }`, `null` for a column the row lacks, or undefined for any token that is not a current session; throws when the database fails |
+| `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                                                                               |
+| `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user, or only those in one tenant                                                                                                                                  |
+| `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                                                                               |
+| `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                                                                              |
+| `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                                                                               |
+| `toOptionalColumns`     | `sessions/to-optional-columns.util.ts`     | Private. The `scope` and `tenant_id` columns `createSession` writes, only those given; a `RangeError` for an empty scope or a tenant id that is not a uuid, before any query                    |
+| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/`, `audit/` and `permissions/` use it too                                                        |
+| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                                                                         |
 
 ---
 
@@ -476,6 +477,25 @@ against a real Postgres 18.
 | `toAuditTriggerSql`  | `audit/to-audit-trigger-sql.util.ts`   | The two triggers for one table, passing its `key`, its ignored columns (always `updated_at` and `updated_by`) and its redacted columns                                                              |
 | `toColumnList`       | `audit/to-column-list.util.ts`         | Private. Checks each column name and writes the list as the text-array literal a trigger argument takes, such as `'{tenant_id,id}'`                                                                 |
 | `AUDIT_LOG_TABLE`    | `audit/audit.constants.ts`             | The log table and trigger function names, beside `ALWAYS_IGNORED_COLUMNS`                                                                                                                           |
+
+---
+
+## `src/permissions/`
+
+Permission keys declared in code and written to a `permissions` table the app owns
+([ADR-166](../../../docs/decisions/ADR-166-support-users-tenants-a-change-log-and-permissions-without-owning-a-table.md)).
+`definePermissions`, `syncPermissions` and `permissions.types` are exported per-file in the
+`exports` map; the rest is private to this folder. `permissions.integration.test.ts` runs the
+sync against a real Postgres 18, on the tables the README documents, read from the README itself.
+
+| Artifact               | Location                                     | Description                                                                                                                      |
+| ---------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `definePermissions`    | `permissions/define-permissions.util.ts`     | `{ resource: actions }` → one `{ key, resource, action }` per pair, keyed `action_resource` and typed as the union of those keys |
+| `syncPermissions`      | `permissions/sync-permissions.util.ts`       | Writes the declared keys on the caller's transaction or its own, after checking the schema name before it borrows a connection   |
+| `writePermissions`     | `permissions/write-permissions.util.ts`      | Private. Sets the `system` actor, upserts only the keys that changed, retires the rest, and returns the sorted keys of each kind |
+| `assertPermissionName` | `permissions/assert-permission-name.util.ts` | Private. A `RangeError` unless a resource or action is snake_case                                                                |
+| `PERMISSIONS_TABLE`    | `permissions/permissions.constants.ts`       | Private. The fixed table name, beside the snake_case pattern and the actor the sync writes as                                    |
+| `PermissionOf`         | `permissions/permissions.types.ts`           | The key union of a declaration, beside `Permission`, `PermissionDeclaration` and `PermissionKeyOf`                               |
 
 ---
 

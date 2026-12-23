@@ -61,6 +61,16 @@
   },
   {
     "analyzer": "fallow",
+    "case": "FP-0007",
+    "contentHash": "e9858814ddfb7ae697f36ce1430e33c4552999ddd66b44734f1ffca6f69604c0",
+    "evidence": "docs/agents/adjudications/FP-0007.json",
+    "expires": "2027-06-23",
+    "file": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+    "lines": 1,
+    "rule": "security-sink"
+  },
+  {
+    "analyzer": "fallow",
     "case": "FP-0008",
     "contentHash": "949773dadecd0e59ff64a4c03239fe3f3ea8e8c3ac34840e68f3b5c34c80485a",
     "evidence": "docs/agents/adjudications/FP-0008.json",

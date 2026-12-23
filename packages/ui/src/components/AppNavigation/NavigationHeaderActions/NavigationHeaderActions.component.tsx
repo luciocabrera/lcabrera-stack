@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { Button } from '#ui/components/Button';
-import { MaximizeIcon, MinimizeIcon } from '#ui/components/Icons';
+import { PanelLeftCloseIcon, PanelLeftOpenIcon } from '#ui/components/Icons';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { NavigationHeaderActionsProps } from './NavigationHeaderActions.types';
@@ -32,9 +32,9 @@ export const NavigationHeaderActions = ({
         aria-label={expandButtonLabel}
         icon={
           isExpanded ? (
-            <MinimizeIcon size={controlIconSize} />
+            <PanelLeftCloseIcon size={controlIconSize} />
           ) : (
-            <MaximizeIcon size={controlIconSize} />
+            <PanelLeftOpenIcon size={controlIconSize} />
           )
         }
         isIconOnly

@@ -14,6 +14,7 @@ vi.mock('../db/get-pool.util.ts', () => ({ getPool: vi.fn() }));
 
 const query = vi.fn();
 const expiresAt = new Date('2031-01-01T00:00:00Z');
+const TENANT_ID = '0198c0de-0000-7000-8000-0000000000aa';
 const session = {
   lifetimeSeconds: 3600,
   schema: 'app',
@@ -39,6 +40,54 @@ describe('createSession', () => {
       ],
     ]);
   });
+
+  it.each([
+    {
+      columns: ', "scope", "tenant_id"',
+      extra: { scope: 'password', tenantId: TENANT_ID },
+      placeholders: ', $4, $5',
+      values: ['password', TENANT_ID],
+    },
+    {
+      columns: ', "scope"',
+      extra: { scope: 'password' },
+      placeholders: ', $4',
+      values: ['password'],
+    },
+    {
+      columns: ', "tenant_id"',
+      extra: { tenantId: TENANT_ID.toUpperCase() },
+      placeholders: ', $4',
+      values: [TENANT_ID],
+    },
+  ])(
+    'stores the columns$columns it is given and no other',
+    async ({ columns, extra, placeholders, values }) => {
+      const created = await createSession({ ...session, ...extra });
+
+      expect(query.mock.calls).toEqual([
+        [
+          `INSERT INTO "app"."sessions" ("token_hash", "user_id", "expires_at"${columns}) VALUES ($1, $2, statement_timestamp() + make_interval(secs => $3)${placeholders}) RETURNING "expires_at"`,
+          [toTokenHash(created.token), 7, 3600, ...values],
+        ],
+      ]);
+    },
+  );
+
+  it.each([
+    { extra: { scope: '' }, message: 'scope must not be empty' },
+    { extra: { tenantId: 'tenant-1' }, message: 'tenantId must be a uuid' },
+    { extra: { tenantId: '' }, message: 'tenantId must be a uuid' },
+  ])(
+    'refuses $extra before it reaches the database',
+    async ({ extra, message }) => {
+      const creating = createSession({ ...session, ...extra });
+
+      await expect(creating).rejects.toThrow(RangeError);
+      await expect(creating).rejects.toThrow(message);
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
 
   it('makes a new token every time', async () => {
     const first = await createSession(session);

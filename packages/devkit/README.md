@@ -529,13 +529,17 @@ error boundary answers by replacing the table. The page route also exports the l
 revalidation predicate, which keeps a state write that changed no search
 parameter from re-running the loader.
 
-Three settings in that workspace's Vite config are load-bearing and travel
+Four settings in that workspace's Vite config are load-bearing and travel
 together, because the component library publishes TypeScript source rather than
 a build. StyleX has to see the library's own files to emit their styles, so the
 plugin is given an alias resolved from the installed package; the client bundler
-must not pre-bundle those files past the plugin; and the server build must not
-externalise them, because Node refuses to strip types under `node_modules` and
-the failure then lands when the server starts rather than when it builds.
+must not pre-bundle those files past the plugin; the dependency scan has to read
+the application's pages and the library's components, so what they import is
+pre-bundled before the first page loads rather than found by the browser; and
+the server build must not externalise the library, because Node refuses to strip
+types under `node_modules` and the failure then lands when the server starts
+rather than when it builds. The second and third come from one call,
+`createSourceLibraryOptimizeDepsConfig` in `@lcabrera/vite-config/optimizeDeps`.
 
 The ranges are written as a floor and a bound at the next major
 (`>=0.7.0 <1.0.0`) rather than as a caret. Below 1.0.0 a caret stops at the next

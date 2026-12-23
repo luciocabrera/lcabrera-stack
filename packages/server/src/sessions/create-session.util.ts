@@ -2,34 +2,53 @@ import { randomBytes } from 'node:crypto';
 
 import type { SessionTable, SessionUserId } from './sessions.types.ts';
 
+import { quoteIdentifier } from '../db/query-builder/quote-identifier.util.ts';
 import { runQuery } from '../db/run-query.util.ts';
 import { PersistenceError } from '../errors/persistence.error.ts';
 import { assertWholeNumber } from '../rate-limit/assert-whole-number.util.ts';
+import { toOptionalColumns } from './to-optional-columns.util.ts';
 import { toSessionTarget } from './to-session-target.util.ts';
 import { toTokenHash } from './to-token-hash.util.ts';
 
 const TOKEN_BYTES = 32;
+const FIXED_VALUE_COUNT = 3;
 
 type CreateSessionArgs = SessionTable & {
   readonly lifetimeSeconds: number;
+  readonly scope?: string;
+  readonly tenantId?: string;
   readonly userId: SessionUserId;
 };
 
 export const createSession = async ({
   lifetimeSeconds,
   schema,
+  scope,
   table,
+  tenantId,
   tx,
   userId,
 }: CreateSessionArgs) => {
   assertWholeNumber({ name: 'lifetimeSeconds', value: lifetimeSeconds });
 
+  const optional = toOptionalColumns({ scope, tenantId });
   const target = toSessionTarget({ schema, table });
   const token = randomBytes(TOKEN_BYTES).toString('base64url');
+  const columns = optional
+    .map((column) => `, ${quoteIdentifier(column.name)}`)
+    .join('');
+  const placeholders = optional
+    .map((_column, index) => `, $${String(FIXED_VALUE_COUNT + index + 1)}`)
+    .join('');
   const result = await runQuery<{ readonly expires_at: Date }>({
-    text: `INSERT INTO ${target} ("token_hash", "user_id", "expires_at") VALUES ($1, $2, statement_timestamp() + make_interval(secs => $3)) RETURNING "expires_at"`,
+    text: `INSERT INTO ${target} ("token_hash", "user_id", "expires_at"${columns}) VALUES ($1, $2, statement_timestamp() + make_interval(secs => $3)${placeholders}) RETURNING "expires_at"`,
     tx,
-    values: [toTokenHash(token), userId, lifetimeSeconds],
+    values: [
+      toTokenHash(token),
+      userId,
+      lifetimeSeconds,
+      ...optional.map((column) => column.value),
+    ],
   });
   const [row] = result.rows;
 

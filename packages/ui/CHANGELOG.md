@@ -1,5 +1,31 @@
 # @lcabrera/ui
 
+## 0.26.0
+
+### Minor Changes
+
+- 82ac63e: The `AppNavigation` header no longer shows the menu icon box beside the title. That box looked like a button but did nothing. With the navigation expanded, the header shows the title and the toggle. Collapsed, it shows only the toggle.
+
+  The toggle now uses two new icons, `PanelLeftCloseIcon` and `PanelLeftOpenIcon`, in place of `MinimizeIcon` and `MaximizeIcon`. Each draws a sidebar with a chevron pointing the way it will move. Both are exported from `@lcabrera/ui/components/Icons`.
+
+## 0.25.0
+
+### Minor Changes
+
+- 9708340: `createLanguageRedirectLoader`, from `@lcabrera/ui/server`, builds the loader of `/` for a site whose language is the first segment of the path. It redirects to `/<language>`: the language saved in the `<appId>-language` cookie, else the best one for `Accept-Language`, else the default language of a `definePagePaths` table from `@lcabrera/utils`. The redirect carries `Cache-Control: no-store` and `Vary: Accept-Language, Cookie`. It throws when it is created if a language of the table is not a language tag, so a table built by hand cannot send `/` to another site.
+
+  `saveLanguagePreference({ appId, language })` saves the language a reader picks without any provider, so a page outside `AppProviders` can call it. It posts to the persist-cookie action with `keepalive`, and the server's answer sets the same `<appId>-language` cookie, so nothing writes `document.cookie` in the browser. `buildPersistCookieEntry` and `PERSIST_COOKIE_ACTION` are exported from the root barrel too, for a cookie of your own. The persist-cookie action is a route the app registers at `/_action/persist-cookie`; the README shows it.
+
+### Patch Changes
+
+- d5ecf17: `VirtualSelect` now honours `shouldShowLoadedCount`. It defaults to `true`, so a select that does not set it still shows the count. With `false`, the footer leaves out the loaded count, and a select without checkboxes (`mode='single'`) renders no footer at all.
+
+  The list footer, in `VirtualSelect` and in a standalone `VirtualList`, is now the last row of the option list's bordered box, under a divider and on the list's background. It used to sit below that box on whatever was behind it, which in an open dropdown meant the transparent popover over the page.
+
+- Updated dependencies [9708340]
+  - @lcabrera/utils@0.6.0
+  - @lcabrera/api@0.6.4
+
 ## 0.24.0
 
 ### Minor Changes

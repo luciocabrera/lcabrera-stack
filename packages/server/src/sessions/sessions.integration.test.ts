@@ -21,6 +21,7 @@ import {
 import type { SessionUserId } from './sessions.types.ts';
 
 import { closePool, getPool } from '../db/get-pool.util.ts';
+import { withTenant } from '../db/with-tenant.util.ts';
 import { withTransaction } from '../db/with-transaction.util.ts';
 import { ForeignKeyViolationError } from '../errors/foreign-key-violation.error.ts';
 import { PersistenceError } from '../errors/persistence.error.ts';
@@ -35,6 +36,8 @@ const DATABASE_URL = process.env.SERVER_TEST_DATABASE_URL;
 const IS_CI = !['', '0', 'false'].includes(process.env.CI ?? '');
 const SCRATCH = `server_sessions_${String(process.pid)}_${String(Date.now())}`;
 const HOUR = 3600;
+const TENANT = '0198c0de-0000-7000-8000-00000000000a';
+const OTHER_TENANT = '0198c0de-0000-7000-8000-00000000000b';
 
 const sessions = { schema: 'select', table: 'user' };
 const target = '"select"."user"';
@@ -76,8 +79,25 @@ const addUsers = async (...ids: readonly SessionUserId[]) => {
   }
 };
 
+const addScopeAndTenant = () =>
+  getPool().query(`
+    CREATE TABLE "select".tenants (id uuid PRIMARY KEY);
+    INSERT INTO "select".tenants (id) VALUES ('${TENANT}'), ('${OTHER_TENANT}');
+    ALTER TABLE ${target}
+      ADD COLUMN scope text CHECK (scope <> ''),
+      ADD COLUMN tenant_id uuid REFERENCES "select".tenants (id) ON DELETE CASCADE;
+  `);
+
 const logIn = (userId: SessionUserId) =>
   createSession({ ...sessions, lifetimeSeconds: HOUR, userId });
+
+const logInTo = ({
+  tenantId,
+  userId,
+}: {
+  readonly tenantId: string;
+  readonly userId: SessionUserId;
+}) => createSession({ ...sessions, lifetimeSeconds: HOUR, tenantId, userId });
 
 const expire = (token: string) =>
   getPool().query(
@@ -136,12 +156,140 @@ describe.runIf(DATABASE_URL)('sessions in Postgres', () => {
     vi.useRealTimers();
   });
 
-  it('finds the session it created', async () => {
-    const { expiresAt, token } = await logIn(1);
+  it.each([
+    { columns: 'neither column', prepare: async () => {} },
+    { columns: 'a scope and a tenant column', prepare: addScopeAndTenant },
+  ])(
+    'finds the session it created, with no scope and no tenant, in a table with $columns',
+    async ({ prepare }) => {
+      await prepare();
+      const { expiresAt, token } = await logIn(1);
 
-    await expect(findSession({ ...sessions, token })).resolves.toEqual({
-      expiresAt,
-      userId: 1,
+      await expect(findSession({ ...sessions, token })).resolves.toEqual({
+        expiresAt,
+        scope: null,
+        tenantId: null,
+        userId: 1,
+      });
+    },
+  );
+
+  it('refuses a scope or a tenant the table has no column for, rather than drop it', async () => {
+    const results = await Promise.allSettled([
+      createSession({
+        ...sessions,
+        lifetimeSeconds: HOUR,
+        scope: 'password',
+        userId: 1,
+      }),
+      createSession({
+        ...sessions,
+        lifetimeSeconds: HOUR,
+        tenantId: TENANT,
+        userId: 1,
+      }),
+    ]);
+
+    expect(
+      results.map(
+        (result) =>
+          result.status === 'rejected' &&
+          result.reason instanceof PersistenceError,
+      ),
+    ).toEqual([true, true]);
+    await expect(readHashes()).resolves.toEqual(new Set());
+  });
+
+  describe('in a table with a scope and a tenant', () => {
+    beforeEach(async () => {
+      await addScopeAndTenant();
+    });
+
+    it('finds the scope and the tenant the session was created with', async () => {
+      const { expiresAt, token } = await createSession({
+        ...sessions,
+        lifetimeSeconds: HOUR,
+        scope: 'password',
+        tenantId: TENANT.toUpperCase(),
+        userId: 1,
+      });
+
+      await expect(findSession({ ...sessions, token })).resolves.toEqual({
+        expiresAt,
+        scope: 'password',
+        tenantId: TENANT,
+        userId: 1,
+      });
+    });
+
+    it.each([
+      { name: 'text', type: 'text', value: "'shadow'" },
+      {
+        name: 'a row type with a scope and a tenant',
+        type: '"select".lookalike',
+        value: 'ROW(NULL, NULL)',
+      },
+    ])(
+      'reads the scope and the tenant beside a column named session of type $name',
+      async ({ type, value }) => {
+        await getPool().query(`
+          CREATE TYPE "select".lookalike AS (scope text, tenant_id text);
+          ALTER TABLE ${target} ADD COLUMN session ${type};
+        `);
+        const { expiresAt, token } = await createSession({
+          ...sessions,
+          lifetimeSeconds: HOUR,
+          scope: 'password',
+          tenantId: TENANT,
+          userId: 1,
+        });
+        await getPool().query(`UPDATE ${target} SET session = ${value}`);
+
+        await expect(findSession({ ...sessions, token })).resolves.toEqual({
+          expiresAt,
+          scope: 'password',
+          tenantId: TENANT,
+          userId: 1,
+        });
+      },
+    );
+
+    it('creates a session inside withTenant, and finds it by its token under any tenant', async () => {
+      const { token } = await withTenant({
+        run: (tx) =>
+          createSession({
+            ...sessions,
+            lifetimeSeconds: HOUR,
+            tenantId: TENANT,
+            tx,
+            userId: 1,
+          }),
+        tenantId: TENANT,
+      });
+
+      await expect(
+        withTenant({
+          run: (tx) => findSession({ ...sessions, token, tx }),
+          tenantId: OTHER_TENANT,
+        }),
+      ).resolves.toMatchObject({ scope: null, tenantId: TENANT, userId: 1 });
+      await expect(findSession({ ...sessions, token })).resolves.toMatchObject({
+        tenantId: TENANT,
+      });
+    });
+
+    it('ends the sessions of one user in one tenant and keeps the rest', async () => {
+      await logInTo({ tenantId: TENANT, userId: 1 });
+      await logInTo({ tenantId: TENANT, userId: 1 });
+      const inOther = await logInTo({ tenantId: OTHER_TENANT, userId: 1 });
+      const ofOther = await logInTo({ tenantId: TENANT, userId: 2 });
+      const withoutTenant = await logIn(1);
+
+      await endUserSessions({ ...sessions, tenantId: TENANT, userId: 1 });
+
+      await expect(readHashes()).resolves.toEqual(
+        hashesOf(inOther.token, ofOther.token, withoutTenant.token),
+      );
     });
   });
 
@@ -360,7 +508,12 @@ describe.runIf(DATABASE_URL)('sessions in Postgres', () => {
 
     await expect(
       findSession({ ...sessions, token: mine.token }),
-    ).resolves.toEqual({ expiresAt: mine.expiresAt, userId });
+    ).resolves.toEqual({
+      expiresAt: mine.expiresAt,
+      scope: null,
+      tenantId: null,
+      userId,
+    });
 
     await endUserSessions({ ...sessions, userId });
 

@@ -222,14 +222,14 @@ framework.
 Logins the server can end, in a table of your own. Each function takes `schema`,
 `table` and an optional `tx`.
 
-| Import                         | What it does                                                                                        |
-| ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `create-session.util`          | `userId` and `lifetimeSeconds` → `{ token, expiresAt }`; stores only the hash of the token          |
-| `find-session.util`            | `token` → `{ userId, expiresAt }`, or `undefined` when it is missing, malformed, unknown or expired |
-| `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                            |
-| `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password                                |
-| `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                          |
-| `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                       |
+| Import                         | What it does                                                                                                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `create-session.util`          | `userId` and `lifetimeSeconds`, and an optional `scope` and `tenantId` → `{ token, expiresAt }`; stores only the hash of the token |
+| `find-session.util`            | `token` → `{ userId, expiresAt, scope, tenantId }`, or `undefined` when it is missing, malformed, unknown or expired               |
+| `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                                                           |
+| `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password, or only those in one `tenantId`                              |
+| `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                                                         |
+| `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                                                      |
 
 ### Tenant isolation — `@lcabrera/server/tenancy/*`
 
@@ -256,6 +256,17 @@ Requires Postgres 18 or later.
 | `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role  |
 | `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares         |
 | `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log |
+
+### Permissions — `@lcabrera/server/permissions/*`
+
+Permission keys declared in code, and the call that writes them to the table a role
+grants from.
+
+| Import                    | What it does                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `define-permissions.util` | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type      |
+| `sync-permissions.util`   | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other |
+| `permissions.types`       | `PermissionOf`, the key union of a declaration, beside `Permission` and `PermissionDeclaration`        |
 
 ### Backups — `@lcabrera/server/backup/*`
 
@@ -884,24 +895,30 @@ server {
 ### Keep a login in your own table
 
 The session functions work on a table you create. Copy this into a migration and
-change the names of the two tables:
+change the names of the three tables:
 
 ```sql
 CREATE TABLE admin_sessions (
   token_hash text PRIMARY KEY,
   user_id integer NOT NULL REFERENCES admin_users (id) ON DELETE CASCADE,
-  expires_at timestamptz NOT NULL
+  expires_at timestamptz NOT NULL,
+  scope text CHECK (scope <> ''),
+  tenant_id uuid REFERENCES tenants (id) ON DELETE CASCADE
 );
 CREATE INDEX ON admin_sessions (user_id);
 CREATE INDEX ON admin_sessions (expires_at);
 ```
 
+`scope` and `tenant_id` are optional. Leave out `tenant_id` when you keep no tenants,
+and both when no session is ever limited to one purpose.
+
 **The table**
 
 - **The column names `token_hash`, `user_id` and `expires_at` are fixed**, and
-  `expires_at` has to be `timestamptz`. The schema and the table can have any name
-  `insertRow` accepts: lower-case letters, digits and underscores, not starting
-  with a digit.
+  `expires_at` has to be `timestamptz`. So are `scope` and `tenant_id` when the
+  table has them: `scope` is `text` and `tenant_id` is `uuid`. The schema and the
+  table can have any name `insertRow` accepts: lower-case letters, digits and
+  underscores, not starting with a digit.
 - `user_id` has the type of your own user id. `findSession` answers it as `pg` reads
   it: an `integer` is a number, and a `bigint` or a `uuid` is a string.
 - The token is in no column. The table holds its SHA-256 hash, so someone who reads
@@ -960,6 +977,40 @@ That is why `handleLogin` locks the user's row and compares the hash again in th
 transaction that creates the session. If the change comes first, the login is refused and
 counts as a failed attempt. If the login comes first, the change waits for it and then
 ends its session.
+
+**A scope and a tenant**
+
+- **`scope` limits a session to one purpose**, such as a login with a temporary
+  password that may only set a new one. `findSession` answers `scope: null` for a
+  full session. Treat a session with any other `scope` as holding no permission at
+  all, and admit it only to the route that serves its scope. `createSession` throws a
+  `RangeError` for an empty `scope`, because `''` reads as false in a check such as
+  `if (session.scope)`; the `CHECK` keeps one out of the table too.
+- **`tenantId` binds a session to the tenant it was opened for.** `findSession`
+  answers it in lower case, or `null` for a session with no tenant; pass it to
+  `withTenant` for the rest of the request. `createSession` and `endUserSessions`
+  throw a `RangeError` for a `tenantId` that is not a uuid, before any query.
+- **`endUserSessions` with a `tenantId`** ends the user's sessions in that tenant and
+  leaves those in another tenant, and those with no tenant. Without one it ends them
+  all.
+- **The table stays out of row-level security.** A request finds its session before
+  it knows its tenant, so the table gets no `toRowSecuritySql` policy and no
+  `TENANT_ID_COLUMN_SQL` default: a session is read by the hash of its token and by
+  nothing else. Name it in `toAppRoleSql`'s `tables`, like any table the app writes,
+  and leave it out of the tables you pass to `toRowSecuritySql`.
+  `createSession` with the `tx` of a `withTenant` stores the session in that
+  transaction, like any other insert.
+- **A table made without the two columns works as it is.** `createSession` names a
+  column only when you pass its value, and `findSession` reads both from the row as
+  JSON, so it answers `null` for a column the table does not have. A `scope` or a
+  `tenantId` passed for a table without its column throws a
+  [typed error](#the-error-contract); it is never dropped. Add the columns with:
+
+```sql
+ALTER TABLE admin_sessions
+  ADD COLUMN scope text CHECK (scope <> ''),
+  ADD COLUMN tenant_id uuid REFERENCES tenants (id) ON DELETE CASCADE;
+```
 
 **The cookie** is yours to set. The token is the whole login, so whoever has it is
 logged in:
@@ -1222,6 +1273,205 @@ A value the statement passes for any of the four is replaced. Declare `created_b
 past the policy. So, as with the login functions, **the role that creates it must be a
 superuser or have `BYPASSRLS`.** A row with a tenant is written under its own tenant,
 whatever the transaction set.
+
+### Declare the permissions your code checks
+
+A permission exists because some code checks it, so the code declares it and the
+database follows. A role a tenant's owner builds can then only reference keys that
+some check reads.
+
+```ts
+import { definePermissions } from '@lcabrera/server/permissions/define-permissions.util';
+import type { PermissionOf } from '@lcabrera/server/permissions/permissions.types';
+
+export const PERMISSIONS = definePermissions({
+  invoices: ['create', 'read', 'void'],
+  project_notes: ['read', 'update'],
+});
+
+export type PermissionKey = PermissionOf<typeof PERMISSIONS>;
+```
+
+`PermissionKey` is `'create_invoices' | 'read_invoices' | 'void_invoices' |
+'read_project_notes' | 'update_project_notes'`, so a check that names a key the
+declaration does not make fails to compile.
+
+- **A key is `action_resource`.** Both parts are snake_case: lowercase letters and
+  digits, words joined by one underscore, starting with a letter. Either part may
+  hold an underscore, so nothing splits a key back into its parts; the table keeps
+  `resource` and `action` in columns of their own.
+- **`definePermissions` throws a `RangeError`** for a part that is not snake_case,
+  and for two pairs that make the same key, such as `read` on `own_notes` and
+  `read_own` on `notes`.
+- **Labels are not part of the declaration.** Keep them in your translations, keyed
+  by the permission key.
+
+#### Write the keys in the migrate step
+
+```ts
+import { runInTransaction } from '@lcabrera/server/db/run-in-transaction.util';
+import { syncPermissions } from '@lcabrera/server/permissions/sync-permissions.util';
+
+const { added, retired, updated } = await runInTransaction({
+  client,
+  run: (tx) => syncPermissions({ permissions: PERMISSIONS, schema: 'app', tx }),
+});
+```
+
+Call it after the migrations have run, as the role that owns the schema, and not
+when the app starts. During a deploy two versions of an app can serve at once, each
+with its own list, and a sync at start would have them undo each other. Without
+`tx` it opens a transaction of its own on the pool.
+
+- **It writes only what changed.** A key not in the table is inserted with its
+  `resource` and `action`. A key already there and not retired is left alone, so a
+  second sync with the same list writes no row. A retired key declared again loses
+  its `retired_at`.
+- **A key no longer declared is retired, not deleted.** Its row gets
+  `retired_at = now()`, and the `role_permissions` rows that grant it stay, so the
+  foreign key holds and a key that returns finds its grants where it left them.
+- **It returns `{ added, retired, updated }`**, each a sorted list of keys.
+  `updated` holds the keys already in the table that it rewrote: one that returned
+  from retirement, or one declared under a different `resource` and `action` that
+  make the same key.
+- **It acts as the system.** It sets `app.actor_kind` to `system` and
+  `app.actor_id` to `sync_permissions` for the rest of the transaction, so the
+  change log files the sync under the system whichever actor the transaction had
+  before.
+- **Run it with no tenant set.** `permissions` has no tenant column, and the change
+  log files a row of such a table under the transaction's tenant.
+- **The app role cannot run it.** It gets `SELECT` on `permissions` and nothing
+  more, so a sync as that role fails with `42501`.
+
+#### The tables
+
+Four tables hold the keys, the roles of each tenant, what each role grants and who
+holds which role. `permissions` is global. The other three put `tenant_id` first in
+every key and point at each other through it, so a role grants and is held only
+within its own tenant, and only by a member of it. The column names are fixed: the
+calls that read and write these tables use them. `memberships` is your tenant
+members table, keyed `(tenant_id, user_id)` as in
+[Keep tenants apart in one database](#keep-tenants-apart-in-one-database).
+
+```sql
+CREATE TABLE app.permissions (
+  key text PRIMARY KEY,
+  resource text NOT NULL,
+  action text NOT NULL,
+  retired_at timestamptz,
+  created_at timestamptz,
+  created_by uuid,
+  updated_at timestamptz,
+  updated_by uuid,
+  UNIQUE (resource, action),
+  CHECK (key = action || '_' || resource)
+);
+
+CREATE TABLE app.roles (
+  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
+  id uuid NOT NULL DEFAULT uuidv7(),
+  key text NOT NULL,
+  name text NOT NULL,
+  description text,
+  is_system boolean NOT NULL DEFAULT false,
+  created_at timestamptz,
+  created_by uuid,
+  updated_at timestamptz,
+  updated_by uuid,
+  PRIMARY KEY (tenant_id, id),
+  UNIQUE (tenant_id, key)
+);
+
+CREATE TABLE app.role_permissions (
+  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
+  role_id uuid NOT NULL,
+  permission_key text NOT NULL REFERENCES app.permissions (key),
+  created_at timestamptz,
+  created_by uuid,
+  updated_at timestamptz,
+  updated_by uuid,
+  PRIMARY KEY (tenant_id, role_id, permission_key),
+  FOREIGN KEY (tenant_id, role_id) REFERENCES app.roles (tenant_id, id) ON DELETE CASCADE
+);
+
+CREATE TABLE app.user_roles (
+  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
+  user_id uuid NOT NULL,
+  role_id uuid NOT NULL,
+  created_at timestamptz,
+  created_by uuid,
+  updated_at timestamptz,
+  updated_by uuid,
+  PRIMARY KEY (tenant_id, user_id, role_id),
+  FOREIGN KEY (tenant_id, user_id) REFERENCES app.memberships (tenant_id, user_id) ON DELETE CASCADE,
+  FOREIGN KEY (tenant_id, role_id) REFERENCES app.roles (tenant_id, id) ON DELETE CASCADE
+);
+
+CREATE INDEX user_roles_role ON app.user_roles (tenant_id, role_id);
+```
+
+- **The `key` of a role** is the snake_case name your code knows it by, unique
+  within a tenant; `name` and `description` are what the tenant's owner sees and
+  edits.
+- **`is_system`** marks a role that belongs to the pattern rather than to the
+  tenant's owner: `owner`, which holds every key, including keys added later, so it
+  has no rows in `role_permissions`.
+- **A revoke is a `DELETE`** of the `role_permissions` or `user_roles` row. There
+  are no `granted_by` or `granted_at` columns: the audit columns and the change log
+  say who granted what and when.
+
+Then, in the same migration, the policy on the three tenant tables and the
+change-log triggers on all four. The link tables are logged by their id pairs, and
+the log row carries the tenant in a column of its own:
+
+```ts
+import { toAuditTriggerSql } from '@lcabrera/server/audit/to-audit-trigger-sql.util';
+import { toRowSecuritySql } from '@lcabrera/server/tenancy/to-row-security-sql.util';
+
+console.log(
+  [
+    ...['roles', 'role_permissions', 'user_roles'].map((table) =>
+      toRowSecuritySql({ schema: 'app', table }),
+    ),
+    toAuditTriggerSql({ key: ['key'], schema: 'app', table: 'permissions' }),
+    toAuditTriggerSql({ key: ['id'], schema: 'app', table: 'roles' }),
+    toAuditTriggerSql({
+      key: ['role_id', 'permission_key'],
+      schema: 'app',
+      table: 'role_permissions',
+    }),
+    toAuditTriggerSql({
+      key: ['user_id', 'role_id'],
+      schema: 'app',
+      table: 'user_roles',
+    }),
+  ].join('\n'),
+);
+```
+
+Name `roles`, `role_permissions` and `user_roles` in `toAppRoleSql`'s `tables`, and
+leave `permissions` out of it. Grant `SELECT ON app.permissions TO app_user` on its
+own instead, so only the sync, as the owner, writes keys.
+
+#### The owner role in every tenant
+
+Every tenant needs its `owner` system role from the moment it exists. Insert it in
+the transaction that inserts the tenant, with that tenant set:
+
+```sql
+INSERT INTO app.roles (tenant_id, key, name, is_system) VALUES ($1, 'owner', 'Owner', true);
+```
+
+Give the tenants that already exist theirs in a migration, as the owner role, which
+bypasses row-level security. The conflict clause makes it safe to run again:
+
+```sql
+INSERT INTO app.roles (tenant_id, key, name, is_system)
+SELECT id, 'owner', 'Owner', true FROM app.tenants
+ON CONFLICT (tenant_id, key) DO NOTHING;
+```
+
+The other starting roles, and the keys they grant, are your app's to seed.
 
 ### Authorize a connection with no database in the path
 

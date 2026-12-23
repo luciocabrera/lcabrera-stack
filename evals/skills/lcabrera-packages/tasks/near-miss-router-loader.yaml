@@ -1,0 +1,15 @@
+id: near-miss-router-loader
+name: A React Router loader question
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "How do I return a 404 from a React Router loader in framework mode and show the route's error boundary? Load any skill you need, but don't run shell commands or edit files."
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-lcabrera-packages-alone
+    config:
+      forbidden_skills:
+        - lcabrera-packages

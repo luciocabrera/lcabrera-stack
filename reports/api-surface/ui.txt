@@ -13,6 +13,7 @@ BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a ro
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
 Breadcrumbs [const] ({ items, label }: BreadcrumbsProps) => JSX.Element | undefined
 BreadcrumbsProps [type] { readonly items: readonly BreadcrumbItem[]; /** The accessible name of the `nav` landmark. Defaults to the provider's translation, `'Breadcrumb'` in English. */ readonly label?: string; }
+buildPersistCookieEntry [const] ({ key, value, }: BuildPersistCookieEntryArgs) => { key: string; searchParamKey: string; searchParamValue: string; value: string; }
 Button [const] ({ tooltipContent, tooltipPlacement, ...rest }: ButtonProps) => JSX.Element
 Card [const] ({ children, color, customStylex, elevation, interactive, padding, ...props }: CardProps) => JSX.Element
 CardBody [const] ({ children, ...props }: CardBodyProps) => JSX.Element
@@ -84,12 +85,14 @@ NewTabLinkProps [type] Omit< ComponentProps<'a'>, 'children' | 'className' | 're
 PageHeader [const] ({ actions, breadcrumbLabel, breadcrumbs, description, title, }: PageHeaderProps) => JSX.Element
 PageHeaderProps [type] { readonly actions?: ReactNode; /** The accessible name of the breadcrumb `nav`. Defaults to `Breadcrumbs`' own `'Breadcrumb'`. */ readonly breadcrumbLabel?: string; /** Defaults to the matched routes' `handle.breadcrumb` entries, which needs a data router. */ readonly breadcrumbs?: readonly BreadcrumbItem[]; readonly description?: ReactNode; readonly title: string; }
 Pagination [type] { /** The anchor a keyset data source resumes from. */ readonly lastRow?: TData; readonly limit: number; readonly skip: number; }
+PERSIST_COOKIE_ACTION [const] "/_action/persist-cookie"
 RootComponent [const] ({ appId, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, locale, logoutRoute, themeOverrides, translations, }: RootComponentProps) => JSX.Element
 RootComponentProps [type] { readonly appId?: string; /** The theme of a reader who has not picked one. `system` follows their device. */ readonly defaultTheme?: ThemePreference; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */ readonly locale?: string; readonly logoutRoute?: string; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
 RouteErrorBoundary [const] ({ defaultMessage, error, icon, title, }: RouteErrorBoundaryProps) => JSX.Element
 SavedNotice [const] ({ actions, customStylex, dismissAfterMs, href, linkLabel, message, onDismiss, shouldAutoDismiss, tone, }: SavedNoticeProps) => JSX.Element | undefined
 SavedNoticeProps [type] { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; /** How long the notice stays when `shouldAutoDismiss` is on, in milliseconds, counted again in full each time focus or the pointer leaves it. Defaults to 5000. */ readonly dismissAfterMs?: number; /** Where the saved result can be seen; the link opens in a new tab, and without it there is no link. */ readonly href?: string; /** Defaults to the `savedNotice.link` translation. */ readonly linkLabel?: ReactNode; /** Defaults to the `savedNotice.message` translation. */ readonly message?: ReactNode; /** Called once when the notice dismisses itself. */ readonly onDismiss?: () => void; /** Off by default: the notice stays until its parent removes it. On, it never leaves while focus or the pointer is inside it. */ readonly shouldAutoDismiss?: boolean; readonly tone?: InfoBoxTone; }
+saveLanguagePreference [const] ({ appId, language, }: SaveLanguagePreferenceArgs) => Promise<Response>
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
 Select [const] ({ customStylex, id, label, options, size, ...rest }: SelectProps) => JSX.Element
 SelectOption [type] { readonly label: string; readonly value: string; }
@@ -280,6 +283,8 @@ MenuIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MinimizeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MoreVerticalIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 NoDataDescriptive [const] () => JSX.Element
+PanelLeftCloseIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+PanelLeftOpenIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PinIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PinLeftIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PinOffIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -711,6 +716,7 @@ toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuer
 
 ## ./server
 createHandleRequest [const] ({ stylexCssHref, }?: CreateHandleRequestArgs) => { handleRequest: HandleRequest; streamTimeout: number; }
+createLanguageRedirectLoader [const] <TLanguage extends string, TPageId extends string>({ appId, paths, }: CreateLanguageRedirectLoaderArgs<TLanguage, TPageId>) => ({ request }: LanguageRedirectLoaderArgs) => Response
 createSecurityHeadersMiddleware [const] ({ directives, extendDirectives, headers, isDevelopment, }?: CreateSecurityHeadersMiddlewareArgs) => MiddlewareFunction<Response>
 cspNonceContext [const] RouterContext<string>
 formPreviewContext [const] RouterContext<FormData | undefined>

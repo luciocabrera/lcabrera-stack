@@ -347,6 +347,18 @@ ToSelectQueryFiltersArgs [type] { readonly column: string; readonly filter: Sele
 toTextQueryFilters [const] ({ column, filter }: ToTextQueryFiltersArgs) => readonly QueryFilter[]
 ToTextQueryFiltersArgs [type] { readonly column: string; readonly filter: TextFilter; }
 
+## ./permissions/define-permissions.util
+definePermissions [const] <const TDeclaration extends PermissionDeclaration>(declaration: TDeclaration) => readonly Permission<PermissionKeyOf<TDeclaration>>[]
+
+## ./permissions/permissions.types
+Permission [type] { readonly action: string; /** `action_resource`; never split back, since either part may hold an underscore. */ readonly key: TKey; readonly resource: string; }
+PermissionDeclaration [type] Readonly<Record<string, readonly string[]>>
+PermissionKeyOf [type] { readonly [TResource in keyof TDeclaration & string]: `${TDeclaration[TResource][number]}_${TResource}`; }[keyof TDeclaration & string]
+PermissionOf [type] TPermissions[number]['key']
+
+## ./permissions/sync-permissions.util
+syncPermissions [const] ({ permissions, schema, tx }: SyncPermissionsArgs) => Promise<{ added: string[]; retired: string[]; updated: string[]; }>
+
 ## ./rate-limit/create-rate-limiter.util
 createRateLimiter [const] ({ limit, maxKeys, now, store, totalLimit, windowMs }: CreateRateLimiterArgs) => ({ key }: LimitAttemptArgs) => Promise<RateLimitResult>
 
@@ -360,7 +372,7 @@ RateLimitResult [type] { /** Removes this attempt after a success. Does nothing 
 RateLimitStore [type] { /** Counts the attempt if both limits allow it, as one atomic step. A refused attempt is not counted. */ readonly countIfAllowed: (attempt: RateLimitAttempt) => Promise<RateLimitDecision>; }
 
 ## ./sessions/create-session.util
-createSession [const] ({ lifetimeSeconds, schema, table, tx, userId }: CreateSessionArgs) => Promise<{ expiresAt: Date; token: string; }>
+createSession [const] ({ lifetimeSeconds, schema, scope, table, tenantId, tx, userId }: CreateSessionArgs) => Promise<{ expiresAt: Date; token: string; }>
 
 ## ./sessions/delete-expired-sessions.util
 deleteExpiredSessions [const] ({ schema, table, tx }: SessionTable) => Promise<void>
@@ -369,10 +381,10 @@ deleteExpiredSessions [const] ({ schema, table, tx }: SessionTable) => Promise<v
 endSession [const] ({ token, ...target }: EndSessionArgs) => Promise<void>
 
 ## ./sessions/end-user-sessions.util
-endUserSessions [const] ({ userId, ...target }: EndUserSessionsArgs) => Promise<void>
+endUserSessions [const] ({ tenantId, userId, ...target }: EndUserSessionsArgs) => Promise<void>
 
 ## ./sessions/find-session.util
-findSession [const] ({ schema, table, token, tx }: FindSessionArgs) => Promise<{ expiresAt: Date; userId: SessionUserId; } | undefined>
+findSession [const] ({ schema, table, token, tx }: FindSessionArgs) => Promise<{ expiresAt: Date; scope: string | null; tenantId: string | null; userId: SessionUserId; } | undefined>
 
 ## ./sessions/sessions.types
 SessionTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
