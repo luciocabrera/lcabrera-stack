@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@lcabrera/api": ">=0.6.3 <1.0.0",
-    "@lcabrera/server": ">=0.13.0 <1.0.0",
-    "@lcabrera/ui": ">=0.23.0 <1.0.0",
+    "@lcabrera/server": ">=0.14.0 <1.0.0",
+    "@lcabrera/ui": ">=0.24.0 <1.0.0",
     "@lcabrera/utils": ">=0.5.1 <1.0.0",
     "@react-router/serve": "catalog:react",
     "@stylexjs/stylex": "catalog:react",

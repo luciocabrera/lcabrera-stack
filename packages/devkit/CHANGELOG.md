@@ -1,5 +1,18 @@
 # @lcabrera/devkit
 
+## 0.14.2
+
+### Patch Changes
+
+- 3675b36: The README no longer advises lifting pnpm's minimum release age for the first install. With the delay lifted, young third-party versions reach the committed lockfile and a frozen install at the default age refuses it for a day. Left on, pnpm appends only the new `@lcabrera/*` versions to `minimumReleaseAgeExclude`, and `create` commits that file with the lockfile.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/server` `>=0.14.0 <1.0.0` (was `>=0.13.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.24.0 <1.0.0` (was `>=0.23.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+
 ## 0.14.1
 
 ### Patch Changes

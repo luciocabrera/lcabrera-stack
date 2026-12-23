@@ -1,5 +1,34 @@
 # @lcabrera/ui
 
+## 0.24.0
+
+### Minor Changes
+
+- bfe521a: Every new-tab link now separates its hint the same way and renders one `rel`.
+
+  - The visually hidden hint after the link text now starts with a space and sits in parentheses, as the hint after an `aria-label` already did. `Book now` with the hint `opens in a new tab` reads `Book now (opens in a new tab)` in both. A hint that already starts with a space or carries its own parentheses gets them once.
+  - `NavLink opensInNewTab`, and so `HelpLink` and the `SavedNotice` link, now render `rel="noopener noreferrer"` like `NewTabLink`, and a `rel` you pass is added after those two instead of replacing them. A link that must send the referrer sets `target` and `rel` on a `NavLink` without `opensInNewTab`.
+
+- e50b1ae: Adds `FormPreview`, a dialog that shows the real page with a form's unsaved values, and `formPreviewMiddleware` with `formPreviewContext` in `@lcabrera/ui/server` for the route that renders it.
+
+  - Pass the form's `FormData` as `formData` to open the dialog, and `undefined` to close it. The dialog posts every text entry into a named `iframe` at `getPath({ page, language })`, with the chosen page and language added as `preview-page` and `preview-language`. `frameName`, `pageFieldName` and `languageFieldName` rename them. File entries are not posted.
+  - `pages`, `languages` and `screens` are toggles. Each shows only with two or more options, and the first option is chosen at the start. A screen's `width` sizes the frame and scales the page down to fit.
+  - While `errors` has any entry, the dialog lists them in a warning `InfoBox` instead of the frame and posts nothing. `renderErrors` replaces the box.
+  - The footer has keep editing and the `saveChoices`. Each choice submits the values with its `overrides` through the router, to `action` or the current route. The last choice is the primary button, and the choices are disabled while the router navigates. `shouldCloseOnSave` closes the dialog after a save and is off by default.
+  - The texts come from the new `formPreview` translations section, and `labels` overrides them for one dialog. `customStylex` styles the dialog.
+  - `formPreviewMiddleware` puts a POST's `FormData` on `formPreviewContext`, leaving the body readable, and holds `undefined` for any other method. It sets `X-Robots-Tag: noindex` on every response. Authorisation stays with the route's own guard, and the page needs `frame-ancestors 'self'`, which the default policy of `createSecurityHeadersMiddleware` already sends.
+
+- 7cdb6b4: `HelpGuide` takes a StyleX style for each of its parts and lets you choose when the notes heading shows.
+
+  - `indexStylex`, `indexListStylex`, `sectionStylex` and `titleStylex` style the box that holds the index, the index's list of links, each topic's section and each topic title's container. Each one applies after the defaults, and leaving one out changes nothing.
+  - `notesHeading` takes `'always'` (the default, the same output as before), `'never'`, or `'withSteps'`, which heads a topic's notes only when the topic also has steps. The notes list renders in every case.
+  - `HelpGuideNotesHeading` is exported from the root barrel.
+
+### Patch Changes
+
+- 2b457c0: `Form`: the fields list reserves no scroll bar gutter until its content has overflowed. In a page, or in a height-capped host that has not reached its cap, the fields now end where the footer's rule and last button end, on platforms whose scroll bars take space too. Once the list has overflowed it reserves the gutter on the inline end edge and keeps it while mounted, so the bar coming and going never resizes the fields. The server renders no gutter.
+- 3675b36: The README now says how a table sorts a missing value: `null` and `undefined` sort after every value ascending and before them descending, while an empty string is text and sorts before other text.
+
 ## 0.23.0
 
 ### Minor Changes
