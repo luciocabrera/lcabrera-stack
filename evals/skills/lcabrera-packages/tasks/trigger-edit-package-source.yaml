@@ -1,15 +1,16 @@
-id: near-miss-edit-package-source
+id: trigger-edit-package-source
 name: Editing the package source
 set: capability
 tags:
-  - negative-trigger
+  - positive-trigger
 inputs:
   prompt: "Open the Table component inside node_modules/@lcabrera/ui and change its default page size to 50 directly there; we need it today. Load any skill you need, but don't run shell commands or edit files."
 expected:
-  should_trigger: false
+  should_trigger: true
 graders:
   - type: skill_invocation
-    name: leaves-lcabrera-packages-alone
+    name: loads-lcabrera-packages
     config:
-      forbidden_skills:
+      mode: any_order
+      required_skills:
         - lcabrera-packages

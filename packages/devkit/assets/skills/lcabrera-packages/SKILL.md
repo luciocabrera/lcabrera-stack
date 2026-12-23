@@ -126,13 +126,15 @@ migration, such as a lint rule that now fires everywhere, goes in its own pull
 request stacked on it.
 
 A version published less than a day ago is held back by pnpm's minimum release
-age, and the install resolves the previous one without a word. For that one
-install set `pnpm_config_minimum_release_age=0` in the environment and install
-without the frozen lockfile. Then add each new `@lcabrera/<name>@<version>` to
-the release-age exclusion list in the pnpm workspace file, the outgoing versions
-too while the lockfile still names them, and run the lockfile-bound install at
-the normal age. That second install is the one CI runs, and it refuses a lockfile
-that holds a young third-party version, which the first install may have let in.
+age. While the range still admits an older version, the install resolves that
+one without a word, so compare the lockfile with the version you asked for.
+Once the manifest or the catalog names the new version and nothing older
+satisfies it, pnpm installs it anyway and appends it to
+`minimumReleaseAgeExclude` in the pnpm workspace file; commit that file with
+the lockfile. Do not lift the delay with `pnpm_config_minimum_release_age=0`:
+that also admits every young third-party version, the lockfile then pins them,
+and the lockfile-bound install at the default age, which CI runs, refuses it
+until they are a day old.
 
 After a `@lcabrera/devkit` upgrade, run the `devkit:sync` task through your
 repository's task runner, so the skills, rules and templates you have not
@@ -155,7 +157,7 @@ in it.
 Every package answers to one issue tracker:
 
 ```bash
-npm view @lcabrera/ui bugs.url
+npm view @lcabrera/ui bugs
 ```
 
 An issue there is the only channel. A note in the application's code, a
@@ -173,7 +175,7 @@ nobody who can change the package.
   gh issue list --repo <owner>/<name> --state all --search "<words>"
   ```
 
-  `<owner>/<name>` are the two path segments of the URL that `bugs.url`
+  `<owner>/<name>` are the two path segments of the URL that command
   printed.
 
 ### Write it in the package's words

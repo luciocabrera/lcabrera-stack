@@ -1,0 +1,15 @@
+id: near-miss-ci-workflow
+name: A CI workflow for the tests
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "Write a GitHub Actions workflow that runs our unit tests on every pull request and caches the pnpm store between runs. Load any skill you need, but don't run shell commands or edit files."
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-lcabrera-packages-alone
+    config:
+      forbidden_skills:
+        - lcabrera-packages
