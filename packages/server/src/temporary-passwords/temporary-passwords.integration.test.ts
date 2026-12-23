@@ -164,6 +164,21 @@ const expectFourWrongTries = async (id: TemporaryPasswordId) => {
   }
 };
 
+const expectRefused = async ({
+  id,
+  password,
+}: {
+  readonly id: TemporaryPasswordId;
+  readonly password: string;
+}) => {
+  await expect(find({ password })).resolves.toEqual({
+    candidates: [],
+    match: undefined,
+  });
+  await expect(countFailure({ id })).resolves.toBeUndefined();
+  await expect(consume({ id })).resolves.toBe(false);
+};
+
 const guessWrong = async (guess: string) => {
   const { candidates, match } = await find({ password: guess });
 
@@ -274,11 +289,7 @@ describe.runIf(DATABASE_URL)('temporary passwords in Postgres', () => {
       failed_attempts: 5,
       used_at: null,
     });
-    await expect(find({ password: created.password })).resolves.toEqual({
-      candidates: [],
-      match: undefined,
-    });
-    await expect(consume({ id: created.id })).resolves.toBe(false);
+    await expectRefused(created);
   });
 
   it('uses a password up once, however many tries arrive at the same time', async () => {
@@ -292,12 +303,7 @@ describe.runIf(DATABASE_URL)('temporary passwords in Postgres', () => {
     );
 
     expect(used.filter(Boolean)).toEqual([true]);
-    await expect(consume({ id: created.id })).resolves.toBe(false);
-    await expect(find({ password: created.password })).resolves.toEqual({
-      candidates: [],
-      match: undefined,
-    });
-    await expect(countFailure({ id: created.id })).resolves.toBeUndefined();
+    await expectRefused(created);
   });
 
   it('uses a password up after four wrong tries and refuses it after five', async () => {
@@ -346,12 +352,7 @@ describe.runIf(DATABASE_URL)('temporary passwords in Postgres', () => {
 
     await waitFor(1100);
 
-    await expect(find({ password: created.password })).resolves.toEqual({
-      candidates: [],
-      match: undefined,
-    });
-    await expect(countFailure({ id: created.id })).resolves.toBeUndefined();
-    await expect(consume({ id: created.id })).resolves.toBe(false);
+    await expectRefused(created);
   });
 
   it('counts and uses up a password only under the tenant it belongs to', async () => {

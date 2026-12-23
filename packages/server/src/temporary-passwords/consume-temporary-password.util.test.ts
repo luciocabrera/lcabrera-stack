@@ -9,18 +9,18 @@ import { consumeTemporaryPassword } from './consume-temporary-password.util.ts';
 
 vi.mock('../db/get-pool.util.ts', () => ({ getPool: vi.fn() }));
 
-const query = vi.fn();
-const target = { id: 3, schema: 'app', table: 'temporary_passwords' };
+const txQuery = vi.fn();
+const tx = { query: txQuery } as unknown as TransactionClient;
+const consuming = { id: 3, schema: 'app', table: 'temporary_passwords', tx };
 
 beforeEach(() => {
-  query.mockReset().mockResolvedValue({ rows: [{ id: 3 }] });
-  vi.mocked(getPool).mockReturnValue({ query } as unknown as Pool);
+  txQuery.mockReset().mockResolvedValue({ rows: [{ id: 3 }] });
 });
 
 describe('consumeTemporaryPassword', () => {
   it('uses the password up in a single update that needs it unused, unexpired and under five wrong tries', async () => {
-    await expect(consumeTemporaryPassword(target)).resolves.toBe(true);
-    expect(query.mock.calls).toEqual([
+    await expect(consumeTemporaryPassword(consuming)).resolves.toBe(true);
+    expect(txQuery.mock.calls).toEqual([
       [
         'UPDATE "app"."temporary_passwords" SET "used_at" = statement_timestamp() WHERE "id" = $1 AND "used_at" IS NULL AND "expires_at" > statement_timestamp() AND "failed_attempts" < 5 RETURNING "id"',
         [3],
@@ -29,27 +29,25 @@ describe('consumeTemporaryPassword', () => {
   });
 
   it('answers false when no row could be used up', async () => {
-    query.mockResolvedValue({ rows: [] });
+    txQuery.mockResolvedValue({ rows: [] });
 
-    await expect(consumeTemporaryPassword(target)).resolves.toBe(false);
+    await expect(consumeTemporaryPassword(consuming)).resolves.toBe(false);
   });
 
-  it('runs on the transaction client when tx is passed, not on the pool', async () => {
-    const txQuery = vi.fn().mockResolvedValue({ rows: [] });
+  it('runs on the pool when no tx is passed', async () => {
+    const query = vi.fn().mockResolvedValue({ rows: [] });
+    vi.mocked(getPool).mockReturnValue({ query } as unknown as Pool);
 
-    await consumeTemporaryPassword({
-      ...target,
-      tx: { query: txQuery } as unknown as TransactionClient,
-    });
+    await consumeTemporaryPassword({ ...consuming, tx: undefined });
 
-    expect(txQuery).toHaveBeenCalledOnce();
-    expect(query).not.toHaveBeenCalled();
+    expect(query).toHaveBeenCalledOnce();
+    expect(txQuery).not.toHaveBeenCalled();
   });
 
   it('refuses an unsafe schema name before it reaches the database', async () => {
     await expect(
-      consumeTemporaryPassword({ ...target, schema: 'app"' }),
+      consumeTemporaryPassword({ ...consuming, schema: 'app"' }),
     ).rejects.toThrow('Unsafe identifier');
-    expect(query).not.toHaveBeenCalled();
+    expect(txQuery).not.toHaveBeenCalled();
   });
 });

@@ -87,7 +87,9 @@ describe('createTemporaryPassword', () => {
       tx: { query: txQuery } as unknown as TransactionClient,
     });
 
-    expect(txQuery).toHaveBeenCalledOnce();
+    expect(txQuery.mock.calls).toEqual([
+      [expect.stringMatching(/^INSERT INTO /), expect.any(Array)],
+    ]);
     expect(query).not.toHaveBeenCalled();
   });
 
