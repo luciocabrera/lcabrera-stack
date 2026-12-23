@@ -38,7 +38,9 @@ type WrapperProps = {
   readonly children: ReactNode;
 };
 
-const ORIGIN = 'https://app.test';
+const BROWSER_ORIGIN = 'https://app.test';
+
+const SERVER_ORIGIN = 'http://app.test';
 
 const { submitMock } = vi.hoisted(() => ({
   submitMock:
@@ -83,9 +85,9 @@ vi.mock('#ui/contexts/NotificationContext/actions', () => ({
 
 const sendAsBrowser = ({ body, path }: SendAsBrowserArgs) =>
   action({
-    request: new Request(`${ORIGIN}${path}`, {
+    request: new Request(`${SERVER_ORIGIN}${path}`, {
       body,
-      headers: { Origin: ORIGIN, 'Sec-Fetch-Site': 'same-origin' },
+      headers: { Origin: BROWSER_ORIGIN, 'Sec-Fetch-Site': 'same-origin' },
       method: 'POST',
     }),
   } as ActionFunctionArgs);
@@ -133,7 +135,7 @@ const SLICE_VALUES: readonly {
   { slice: 'columnVisibility', valueSlice: new Set(['id']) },
 ];
 
-describe('persist-cookie.action, fed by the package’s own callers', () => {
+describe('persist-cookie.action, fed by the package’s own callers behind a TLS proxy', () => {
   beforeEach(() => {
     submitMock.mockReset();
     tableState.meta = { appId: 'my-app', persistenceKey: 'grid' };

@@ -2,28 +2,68 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { isSameOriginRequest } from './isSameOriginRequest.util';
 
-const requestWith = (headers: Readonly<Record<string, string>>) =>
-  new Request('https://example.com/_action/persist-cookie', {
-    headers,
-    method: 'POST',
-  });
+type RequestCase = {
+  readonly headers: Readonly<Record<string, string>>;
+  readonly url?: string;
+};
+
+const requestWith = ({
+  headers,
+  url = 'https://example.com/_action/persist-cookie',
+}: RequestCase) => new Request(url, { headers, method: 'POST' });
 
 describe('isSameOriginRequest', () => {
-  it.each<Readonly<Record<string, string>>>([
-    {},
-    { Origin: 'https://example.com' },
-    { 'Sec-Fetch-Site': 'same-origin' },
-  ])('accepts %o', (headers) => {
-    expect(isSameOriginRequest(requestWith(headers))).toBe(true);
+  it.each<RequestCase>([
+    { headers: {} },
+    { headers: { Origin: 'https://example.com' } },
+    { headers: { Origin: 'http://example.com' } },
+    { headers: { 'Sec-Fetch-Site': 'same-origin' } },
+    {
+      headers: {
+        Origin: 'https://evil.example',
+        'Sec-Fetch-Site': 'same-origin',
+      },
+    },
+    {
+      headers: {
+        Origin: 'https://example.com',
+        'Sec-Fetch-Site': 'same-origin',
+      },
+      url: 'http://example.com/_action/persist-cookie',
+    },
+    {
+      headers: { Host: 'example.com', Origin: 'https://example.com' },
+      url: 'http://internal:3000/_action/persist-cookie',
+    },
+    {
+      headers: {
+        Origin: 'https://example.com',
+        'X-Forwarded-Host': 'example.com',
+      },
+      url: 'http://internal:3000/_action/persist-cookie',
+    },
+  ])('accepts $headers on $url', (requestCase) => {
+    expect(isSameOriginRequest(requestWith(requestCase))).toBe(true);
   });
 
-  it.each<Readonly<Record<string, string>>>([
-    { 'Sec-Fetch-Site': 'cross-site' },
-    { 'Sec-Fetch-Site': 'same-site' },
-    { Origin: 'https://evil.example' },
-    { Origin: 'null' },
-    { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin' },
-  ])('refuses %o', (headers) => {
-    expect(isSameOriginRequest(requestWith(headers))).toBe(false);
+  it.each<RequestCase>([
+    { headers: { 'Sec-Fetch-Site': 'cross-site' } },
+    { headers: { 'Sec-Fetch-Site': 'same-site' } },
+    { headers: { 'Sec-Fetch-Site': 'none' } },
+    {
+      headers: {
+        Origin: 'https://example.com',
+        'Sec-Fetch-Site': 'cross-site',
+      },
+    },
+    { headers: { Origin: 'https://evil.example' } },
+    { headers: { Origin: 'https://example.com:8443' } },
+    { headers: { Origin: 'null' } },
+    {
+      headers: { Host: 'internal:3000', Origin: 'https://example.com' },
+      url: 'http://internal:3000/_action/persist-cookie',
+    },
+  ])('refuses $headers on $url', (requestCase) => {
+    expect(isSameOriginRequest(requestWith(requestCase))).toBe(false);
   });
 });

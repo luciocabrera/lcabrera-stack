@@ -781,15 +781,19 @@ and a refused request sets no cookie at all.
   package does not build, or one with a space, a control character, `;`, `,`,
   `=`, `"` or `\` in it; a theme other than `light`, `dark` or empty; a settings
   or table value that is not the package's versioned payload; any value longer
-  than `MAX_COOKIE_ENTRY_VALUE_LENGTH`; a `currentUrl` on another origin than the
-  request's. A redirect therefore always stays on the request's own origin.
-- **`403`**: a request whose `Sec-Fetch-Site` is anything but `same-origin`, or
-  whose `Origin` is not the request's. A request that sends neither header is
-  accepted, because a browser posting from another site sends at least one of
-  them, and a client that is not a browser can only set cookies in its own jar.
+  than `MAX_COOKIE_ENTRY_VALUE_LENGTH`; a `currentUrl` that is not a path. A
+  path starts with one `/`, has no `\`, no space or control character and no
+  scheme, and does not normalise to one starting with `//`. The redirect's
+  `Location` is that path and its query, never an absolute URL.
+- **`403`**: a request whose `Sec-Fetch-Site` is anything but `same-origin`.
+  When a browser sends that header it decides alone, because a page cannot set
+  it. Without it, a request whose `Origin` host is not the request's host is
+  refused. The host is read from `request.url`, `Host` and the first
+  `X-Forwarded-Host`; the scheme is never compared, so a proxy that ends TLS and
+  forwards plain `http://` still passes. A request that sends neither header is
+  accepted: a browser posting from another site sends at least one of them, and
+  a client that is not a browser can only set cookies in its own jar.
 
-Both checks compare against `request.url`, so behind a proxy it must carry the
-origin the browser sees, as React Router's own action check already requires.
 An `appId` and a table's `persistenceKey` end up in the cookie name, so keep
 them to letters, digits, `-` and `_`.
 

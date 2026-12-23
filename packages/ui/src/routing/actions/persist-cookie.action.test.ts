@@ -13,6 +13,7 @@ type CallActionArgs = {
   readonly entries?: readonly PersistCookieEntry[];
   readonly entriesRaw?: string;
   readonly headers?: Readonly<Record<string, string>>;
+  readonly requestOrigin?: string;
 };
 
 const ORIGIN = 'https://example.com';
@@ -36,12 +37,13 @@ const callAction = async ({
   entries = [],
   entriesRaw = JSON.stringify(entries),
   headers = {},
+  requestOrigin = ORIGIN,
 }: CallActionArgs) => {
   const formData = new FormData();
   formData.set('currentUrl', currentUrl);
   formData.set('entries', entriesRaw);
 
-  const request = new Request(`${ORIGIN}/_action/persist-cookie`, {
+  const request = new Request(`${requestOrigin}/_action/persist-cookie`, {
     body: formData,
     headers,
     method: 'POST',
@@ -67,9 +69,7 @@ describe('persist-cookie.action', () => {
       });
 
       expect(response.status).toBe(302);
-      expect(response.headers.get('location')).toBe(
-        `${ORIGIN}/grid?page=1&sort=desc`,
-      );
+      expect(response.headers.get('location')).toBe('/grid?page=1&sort=desc');
       expect(response.headers.get('set-cookie')).toContain(
         `table-state-grid-sorting=${encodeURIComponent(value)}`,
       );
@@ -116,7 +116,7 @@ describe('persist-cookie.action', () => {
       });
 
       expect(response.status).toBe(302);
-      expect(response.headers.get('location')).toBe(`${ORIGIN}/grid?page=1`);
+      expect(response.headers.get('location')).toBe('/grid?page=1');
     });
 
     it('sets no cookie for an entry that only changes a query param', async () => {
@@ -275,10 +275,20 @@ describe('persist-cookie.action', () => {
       '//evil.example',
       String.raw`/\evil.example`,
       String.raw`\\evil.example`,
+      '/.//evil.example/',
+      '/..//evil.example',
+      '/a/..//evil.example',
       'http://example.com/grid',
+      `${ORIGIN}/grid`,
+      'grid',
+      '',
       'javascript:alert(1)',
       'http://[',
-    ])('refuses %s and sends no Location', async (currentUrl) => {
+      '/grid\tx',
+      '/grid\nx',
+      '/grid x',
+      '/gridé',
+    ])('refuses %j and sends no Location', async (currentUrl) => {
       const response = await callAction({
         currentUrl,
         entries: [{ searchParamKey: 'q', searchParamValue: '1' }],
@@ -289,14 +299,15 @@ describe('persist-cookie.action', () => {
     });
 
     it.each([
+      { currentUrl: '/grid', location: '/grid?q=1' },
+      { currentUrl: '/grid?page=2#top', location: '/grid?page=2&q=1' },
+      { currentUrl: '/a/../grid', location: '/grid?q=1' },
       {
-        currentUrl: '/.//evil.example/',
-        location: `${ORIGIN}//evil.example/?q=1`,
+        currentUrl: '/%2F%2Fevil.example',
+        location: '/%2F%2Fevil.example?q=1',
       },
-      { currentUrl: `${ORIGIN}/grid`, location: `${ORIGIN}/grid?q=1` },
-      { currentUrl: 'grid', location: `${ORIGIN}/_action/grid?q=1` },
     ])(
-      'redirects $currentUrl to a path on the request origin',
+      'redirects $currentUrl to the relative path $location',
       async ({ currentUrl, location }) => {
         const response = await callAction({
           currentUrl,
@@ -315,9 +326,10 @@ describe('persist-cookie.action', () => {
       { 'Sec-Fetch-Site': 'same-site' },
       { 'Sec-Fetch-Site': 'none' },
       { Origin: 'https://evil.example' },
-      { Origin: 'http://example.com' },
+      { Origin: 'https://example.com.evil.example' },
+      { Origin: 'https://example.com:8443' },
       { Origin: 'null' },
-      { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin' },
+      { Origin: 'not a url' },
       { Origin: ORIGIN, 'Sec-Fetch-Site': 'cross-site' },
     ])('refuses a request with %o', async (headers) => {
       const response = await callAction({
@@ -334,6 +346,8 @@ describe('persist-cookie.action', () => {
       { Origin: ORIGIN },
       { 'Sec-Fetch-Site': 'same-origin' },
       { Origin: ORIGIN, 'Sec-Fetch-Site': 'same-origin' },
+      { Origin: 'http://example.com' },
+      { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'same-origin' },
     ])('accepts a request with %o', async (headers) => {
       const response = await callAction({
         entries: [cookieEntry({ key: 'theme', value: 'dark' })],
@@ -342,6 +356,59 @@ describe('persist-cookie.action', () => {
 
       expect(response.status).toBe(204);
       expect(response.headers.get('set-cookie')).toContain('theme=dark');
+    });
+
+    describe('behind a proxy that ends TLS, with request.url on http://', () => {
+      const requestOrigin = 'http://example.com';
+
+      it.each<Readonly<Record<string, string>>>([
+        { Origin: ORIGIN, 'Sec-Fetch-Site': 'same-origin' },
+        { Origin: ORIGIN },
+        { Host: 'example.com', Origin: ORIGIN },
+      ])('saves and redirects a browser request with %o', async (headers) => {
+        const response = await callAction({
+          currentUrl: '/grid?page=1',
+          entries: [
+            {
+              key: 'my-app-theme',
+              searchParamKey: 'page',
+              searchParamValue: '2',
+              value: 'dark',
+            },
+          ],
+          headers,
+          requestOrigin,
+        });
+
+        expect(response.status).toBe(302);
+        expect(response.headers.get('location')).toBe('/grid?page=2');
+        expect(response.headers.get('set-cookie')).toContain(
+          'my-app-theme=dark',
+        );
+      });
+
+      it('matches the Origin host against the first X-Forwarded-Host', async () => {
+        const response = await callAction({
+          entries: [cookieEntry({ key: 'theme', value: 'dark' })],
+          headers: {
+            Origin: ORIGIN,
+            'X-Forwarded-Host': 'example.com, proxy.internal',
+          },
+          requestOrigin: 'http://internal:3000',
+        });
+
+        expect(response.status).toBe(204);
+      });
+
+      it('refuses an Origin host that no server-side host names', async () => {
+        const response = await callAction({
+          entries: [cookieEntry({ key: 'theme', value: 'dark' })],
+          headers: { Host: 'internal:3000', Origin: ORIGIN },
+          requestOrigin: 'http://internal:3000',
+        });
+
+        expect(response.status).toBe(403);
+      });
     });
   });
 

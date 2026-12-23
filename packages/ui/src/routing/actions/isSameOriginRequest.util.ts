@@ -1,8 +1,23 @@
-export const isSameOriginRequest = ({ headers, url }: Request) => {
-  const { origin } = new URL(url);
-  const fetchSite = headers.get('Sec-Fetch-Site') ?? 'same-origin';
+const readServerHosts = ({ headers, url }: Request) =>
+  [
+    new URL(url).host,
+    headers.get('Host'),
+    headers.get('X-Forwarded-Host')?.split(',', 1)[0]?.trim(),
+  ].filter((host) => typeof host === 'string' && host !== '');
+
+const isOriginOnServerHost = (request: Request) => {
+  const origin = request.headers.get('Origin');
 
   return (
-    fetchSite === 'same-origin' && (headers.get('Origin') ?? origin) === origin
+    origin === null ||
+    readServerHosts(request).includes(URL.parse(origin)?.host ?? '')
   );
+};
+
+export const isSameOriginRequest = (request: Request) => {
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+
+  return fetchSite === null
+    ? isOriginOnServerHost(request)
+    : fetchSite === 'same-origin';
 };

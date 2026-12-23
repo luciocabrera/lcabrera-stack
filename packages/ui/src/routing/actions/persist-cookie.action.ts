@@ -6,6 +6,7 @@ import { applySearchParamUpdates } from './applySearchParamUpdates.util';
 import { buildSetCookieHeaders } from './buildSetCookieHeaders.util';
 import { isPersistableCookieEntry } from './isPersistableCookieEntry.util';
 import { isSameOriginRequest } from './isSameOriginRequest.util';
+import { parseCurrentPath } from './parseCurrentPath.util';
 import { parsePersistCookieEntries } from './parsePersistCookieEntries.util';
 
 const refuse = (reason: string) => new Response(reason, { status: 400 });
@@ -41,10 +42,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     return refuse('Refused cookie entry');
   }
 
-  const url = URL.parse(currentUrl, request.url);
+  const url = parseCurrentPath(currentUrl);
 
-  if (url?.origin !== new URL(request.url).origin) {
-    return refuse('currentUrl is not on this origin');
+  if (url === undefined) {
+    return refuse('currentUrl is not a path');
   }
 
   const expiresAt = new Date();
@@ -68,5 +69,5 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   url.search = searchParams.toString();
-  return redirect(url.href, { headers });
+  return redirect(`${url.pathname}${url.search}`, { headers });
 };
