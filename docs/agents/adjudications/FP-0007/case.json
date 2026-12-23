@@ -1,0 +1,109 @@
+{
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "33d2ec75b302780076b12d5878c41919c0bd79ed",
+    "case_id": "FP-0007",
+    "content_hash": "e9858814ddfb7ae697f36ce1430e33c4552999ddd66b44734f1ffca6f69604c0",
+    "created_at": "2026-12-23T19:34:27.083Z",
+    "file": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+    "finding_id": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts:45:react-router-open-redirect",
+    "head_sha": "6dc408cf4f46f4fa2713fd9570d6880771e0014e",
+    "pr": 1893,
+    "rule": "security-sink"
+  },
+  "code": {
+    "content_hash": "e9858814ddfb7ae697f36ce1430e33c4552999ddd66b44734f1ffca6f69604c0",
+    "context": "   35          appId,\n   36          cookieHeader: request.headers.get('Cookie') ?? undefined,\n   37          languages,\n   38        }) ??\n   39        getPreferredLanguage({\n   40          acceptLanguage: request.headers.get('Accept-Language'),\n   41          languages,\n   42        }) ??\n   43        defaultLanguage;\n   44  \n   45      return redirect(`/${language}`, {\n   46        headers: {\n   47          'Cache-Control': 'no-store',\n   48          Vary: 'Accept-Language, Cookie',\n   49        },\n   50      });\n   51    };\n   52  };\n   53  ",
+    "context_end": 53,
+    "context_start": 35,
+    "end": 45,
+    "start": 45
+  },
+  "completion": null,
+  "explain": "React Router open redirect sink\nsecurity/react-router-open-redirect\n\nCatalogue security candidate for CWE-601\n\nWhy it matters\nThe loader or action redirects users to a URL from input. An attacker can abuse a trusted link on your domain to send users to a phishing page.\n\nExample\n`return redirect(new URL(request.url).searchParams.get('next') ?? '/');`\n\n  app/routes/login.tsx\n    import { redirect } from \"react-router\";\n    \n    export const loader = ({ request }: { request: Request }): Response => {\n      const next = new URL(request.url).searchParams.get(\"next\") ?? \"/\";\n      return redirect(next);\n    };\n\nHow to fix\nInspect the trace before acting. Verify attacker control, missing sanitization, and runtime reachability, then switch to a safer API or add a reviewed suppression with a reason.\n\nDocs: https://fallow.tools/docs/rules/react-router-open-redirect/\n",
+  "finding": [
+    {
+      "finding_id": "dcc75f50d420d4b2",
+      "stable_finding_id": "sec1:9654f8a3abed46cd",
+      "kind": "tainted-sink",
+      "category": "react-router-open-redirect",
+      "cwe": 601,
+      "path": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+      "line": 45,
+      "col": 11,
+      "evidence": "Non-literal target passed to React Router redirect(). Candidate for verification: confirm the redirect target is a relative path or allowlisted host, not attacker-controlled.",
+      "severity": "medium",
+      "trace": [
+        {
+          "path": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+          "line": 45,
+          "col": 11,
+          "role": "sink"
+        }
+      ],
+      "actions": [
+        {
+          "type": "suppress-file",
+          "auto_fixable": false,
+          "description": "Suppress with a file-level comment at the top of the file",
+          "comment": "// fallow-ignore-file security-sink"
+        }
+      ],
+      "reachability": {
+        "reachable_from_entry": true,
+        "reachable_from_untrusted_source": true,
+        "taint_confidence": "module-level",
+        "untrusted_source_hop_count": 0,
+        "untrusted_source_trace": [
+          {
+            "path": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+            "line": 1,
+            "col": 0,
+            "role": "module-source"
+          },
+          {
+            "path": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+            "line": 45,
+            "col": 11,
+            "role": "sink"
+          }
+        ],
+        "blast_radius": 7,
+        "crosses_boundary": false
+      },
+      "candidate": {
+        "sink": {
+          "path": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+          "line": 45,
+          "col": 11,
+          "category": "react-router-open-redirect",
+          "cwe": 601,
+          "callee": "redirect",
+          "url_shape": "dynamic-origin"
+        },
+        "boundary": {
+          "client_server": false,
+          "cross_module": false
+        }
+      },
+      "taint_flow": {
+        "source": {
+          "path": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+          "line": 1,
+          "col": 0
+        },
+        "sink": {
+          "path": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+          "line": 45,
+          "col": 11
+        },
+        "path": {
+          "intra_module": true,
+          "cross_module_hops": 0
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

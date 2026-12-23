@@ -57,6 +57,12 @@ export for each helper:
 | `guards`     | `isNonEmptyArray`                                                                       | `@lcabrera/utils/guards/is-non-empty-array.util`               |
 | `guards`     | `isStringList`                                                                          | `@lcabrera/utils/guards/is-string-list.util`                   |
 | `json`       | `safeJsonParse`                                                                         | `@lcabrera/utils/json/safe-json-parse.util`                    |
+| `language`   | `assertLanguageTags`                                                                    | `@lcabrera/utils/language/assert-language-tags.util`           |
+| `language`   | `definePagePaths`                                                                       | `@lcabrera/utils/language/define-page-paths.util`              |
+| `language`   | `getLanguageFromPathname`                                                               | `@lcabrera/utils/language/get-language-from-pathname.util`     |
+| `language`   | `getPreferredLanguage`                                                                  | `@lcabrera/utils/language/get-preferred-language.util`         |
+| `language`   | `translatePathname`                                                                     | `@lcabrera/utils/language/translate-pathname.util`             |
+| `language`   | `PagePaths`, `PagePathTable`                                                            | `@lcabrera/utils/language/language.types`                      |
 | `numbers`    | `parsePositiveInteger`                                                                  | `@lcabrera/utils/numbers/parse-positive-integer.util`          |
 | `numbers`    | `roundToCents`                                                                          | `@lcabrera/utils/numbers/round-to-cents.util`                  |
 | `objects`    | `dropNullishValues`                                                                     | `@lcabrera/utils/objects/drop-nullish-values.util`             |
@@ -112,6 +118,89 @@ linePath({
 
 The package is published as compiled ESM (`.mjs` + `.d.mts`) with source maps, mirroring
 the source tree one file per module.
+
+## Pages in several languages
+
+The `language` helpers serve a site whose language is the first segment of the
+path (`/es`, `/en/articles/the-best-day`), so a link always opens the same page
+in the same language. They read one table, made with `definePagePaths`: the
+path of every page in every language, the order of the languages, the default
+language, and which pages are collections.
+
+```ts
+import { definePagePaths } from '@lcabrera/utils/language/define-page-paths.util';
+
+export const PAGE_PATHS = definePagePaths({
+  collections: ['articles'],
+  defaultLanguage: 'es',
+  languages: ['es', 'en'],
+  pages: {
+    en: { about: '/en/about', articles: '/en/articles', home: '/en' },
+    es: { about: '/es/sobre', articles: '/es/articulos', home: '/es' },
+  },
+});
+```
+
+The languages and the page ids are inferred from the call, or named with
+`definePagePaths<Language, PageId>(…)`. These are type errors: a page missing
+from one language, a language with no pages, and a default language or a
+collection that is not in the table. Three mistakes throw when the table is
+defined: a language or a default language that is not a language tag (letters,
+then `-` and letters or digits, such as `es` or `es-MX`), a path that does not
+start with `/<language>`, and a path that ends with `/`. Write a language's home
+as `/<language>`: `translatePathname` drops the trailing slashes of the path it
+reads, so a table path ending with `/` could never match. A language is a path segment, so a value such as
+`/x`, `\x` or `..` would turn `/<language>` into a path of another site or
+another folder. `assertLanguageTags(languages)` is that language check on its
+own, for a table built without `definePagePaths`.
+
+A collection is a page whose path is followed by an item id that is the same in
+every language: `/es/articulos/the-best-day` and `/en/articles/the-best-day` are
+one item.
+
+- `getLanguageFromPathname({ pathname, paths })` answers the language of the
+  first path segment, or the default language.
+- `translatePathname({ language, pathname, paths })` answers the same page in
+  another language. A collection item keeps its id, any other page maps by its
+  page id, and a path that is not a page leads to the home of the language,
+  `/<language>`.
+- `getPreferredLanguage({ acceptLanguage, languages })` answers the best of
+  `languages` for an `Accept-Language` header. It drops a `q=0` entry, tries the
+  highest `q` first, and matches the whole tag before its primary subtag, so
+  `es-MX` finds `es`. It answers `undefined` when nothing matches, `*` and an
+  empty header included, so the caller decides the fallback.
+
+Build the routes from the same table, so a route and a link cannot disagree:
+
+```ts
+export default PAGE_PATHS.languages.flatMap((language) => {
+  const { about, articles } = PAGE_PATHS.pages[language];
+
+  return [
+    route(about, 'routes/about.tsx', { id: `about-${language}` }),
+    route(`${articles}/:id`, 'routes/article.tsx', {
+      id: `article-${language}`,
+    }),
+  ];
+});
+```
+
+Sending `/` to a saved or preferred language, and saving the language a reader
+picks, are in
+[`@lcabrera/ui`](https://github.com/luciocabrera/lcabrera-stack/tree/main/packages/ui#the-language-in-the-path).
+
+### Content in several languages
+
+How the content is stored decides what a missing translation does:
+
+- Text with its own completeness or publish state in each language, such as the
+  body of an article, is a row per language.
+- A short label that travels with the item, such as its name, is a column per
+  language.
+- A page with no text in the reader's language shows the text of the default
+  language, marked with that language's `lang`. It never answers 404, and the
+  text is never machine-translated.
+- The sitemap lists a page only in the languages it exists in.
 
 ## Adding a utility
 
