@@ -526,9 +526,16 @@ the build that preceded it.
 
 Run `packages:build` **before** any step that reads a built package's
 `dist/`, directly or through its packed tarball: `publish:verify`,
-`publint:verify`, `api-surface:verify`, `attw:verify` and `shipped-docs:verify`.
-`workspace:verify` packs built packages too, and runs `packages:build` itself
-first. `tarball:verify` does not depend on the build: the packages it packs
+`publint:verify`, `api-surface:verify`, `attw:verify`, `shipped-docs:verify`
+and `tarball:verify`. `workspace:verify` packs built packages too, and runs `packages:build` itself
+first. `tarball:verify` is the one of them that runs code from `dist/`: it packs
+`@lcabrera/server`, which publishes its build, and runs its `lcabrera-backup`
+bin from the installed tarball with `--help`. The bin is
+`dist/backup/backup.bin.mjs`, so without a build the tarball holds neither
+the bin nor the files its exports name, and the gate fails on both before
+the probe runs. `@lcabrera/api` and `@lcabrera/utils` are packed and
+installed beside it because `@lcabrera/server` depends on them; they publish
+`dist/` too, and only `devkit`, `repo-standards` and `create-lcabrera-stack`
 ship source. `check:safe` builds once ahead of all of them, and CI's Quality
 Gate runs the build as its own step ahead of the first, so each one checks the
 current source rather than an earlier build's `dist/`. With no `dist/` there is no artifact to check,

@@ -16,6 +16,10 @@
  * packing, the installing, the executing and the exit code. publint reads each
  * tarball at error level through `./lib/devkit-tarball-publint.mjs`.
  *
+ * `@lcabrera/server` is packed for its bin, which runs from `dist`, so this
+ * gate reads a build. The workspace packages it depends on are packed and
+ * installed beside it, since the registry may not hold the versions it pins.
+ *
  * The size gate's planted file is sized from the ceiling the scratch consumer
  * resolves, not from a constant: a fixed plant stops being oversized the moment
  * `gates.scriptSize.ceiling` is raised past it, and the control then proves
@@ -68,7 +72,14 @@ import {
 
 const REPO_ROOT = process.cwd();
 
-const DISTRIBUTED = ['devkit', 'repo-standards', 'create-lcabrera-stack'];
+const DISTRIBUTED = [
+  'devkit',
+  'repo-standards',
+  'create-lcabrera-stack',
+  'server',
+];
+
+const INSTALLED_ALONGSIDE = ['api', 'utils'];
 
 const packedPathsOf = (tarball) =>
   run('tar', ['-tzf', tarball], REPO_ROOT)
@@ -244,6 +255,9 @@ const main = async () => {
     const packed = DISTRIBUTED.map((directory) =>
       packOne({ directory, into: staging, repoRoot: REPO_ROOT }),
     );
+    const alongside = INSTALLED_ALONGSIDE.map((directory) =>
+      packOne({ directory, into: staging, repoRoot: REPO_ROOT }),
+    );
 
     const contents = packed.flatMap(({ manifest, tarball }) => [
       ...tarballFindings({
@@ -265,7 +279,12 @@ const main = async () => {
 
     run(
       'npm',
-      ['install', '--no-audit', '--no-fund', ...packed.map((p) => p.tarball)],
+      [
+        'install',
+        '--no-audit',
+        '--no-fund',
+        ...[...packed, ...alongside].map((p) => p.tarball),
+      ],
       consumer,
     );
 
