@@ -396,22 +396,22 @@ describe.runIf(DATABASE_URL)('the roles schema against Postgres', () => {
       await seedAsOwner({ tenantId: TENANT_A });
     });
 
-    it.each([APP, OWNER])(
-      'refuses deleting the system role as %s',
-      async (role) => {
-        await expect(
-          runAsRole({
-            role,
-            run: (tx) =>
-              tx.query(`DELETE FROM ${SCHEMA}.roles WHERE key = 'owner'`),
-            settings: { 'app.tenant_id': TENANT_A },
-          }),
-        ).rejects.toMatchObject({
-          code: RESTRICT_VIOLATION,
-          message: 'The system role "owner" cannot be deleted.',
-        });
-      },
-    );
+    it.each([
+      { label: 'the app role', role: APP },
+      { label: 'the owner role', role: OWNER },
+    ])('refuses deleting the system role as $label', async ({ role }) => {
+      await expect(
+        runAsRole({
+          role,
+          run: (tx) =>
+            tx.query(`DELETE FROM ${SCHEMA}.roles WHERE key = 'owner'`),
+          settings: { 'app.tenant_id': TENANT_A },
+        }),
+      ).rejects.toMatchObject({
+        code: RESTRICT_VIOLATION,
+        message: 'The system role "owner" cannot be deleted.',
+      });
+    });
 
     it.each([
       { change: "key = 'admin'" },
@@ -649,6 +649,13 @@ describe.runIf(DATABASE_URL)('the roles schema against Postgres', () => {
         table_name: 'permissions',
         tenant_id: TENANT_A,
       });
+
+      const { rows: untenanted } = await getPool().query(
+        `SELECT action, count(*)::int AS count FROM ${SCHEMA}.audit_log
+         WHERE table_name = 'permissions' AND tenant_id IS NULL GROUP BY action`,
+      );
+
+      expect(untenanted).toEqual([{ action: 'insert', count: 4 }]);
       expect(await count('roles_log')).toEqual([
         { count: 2, table_name: 'role_permissions', tenant_id: TENANT_A },
         { count: 2, table_name: 'roles', tenant_id: TENANT_A },

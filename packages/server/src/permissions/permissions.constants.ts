@@ -15,3 +15,9 @@ export const ROLE_PERMISSIONS_TABLE = 'role_permissions';
 export const USER_ROLES_TABLE = 'user_roles';
 
 export const ROLES_LOG_VIEW = 'roles_log';
+
+export const ROLE_TENANT_TABLES = [
+  ROLES_TABLE,
+  ROLE_PERMISSIONS_TABLE,
+  USER_ROLES_TABLE,
+];

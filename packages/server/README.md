@@ -1575,11 +1575,16 @@ these tables use them.
 - **The change-log triggers** are keyed `{key}` on `permissions`, `{id}` on
   `roles`, `{role_id,permission_key}` on `role_permissions` and `{user_id,role_id}`
   on `user_roles`. The log row carries the tenant in a column of its own.
-- **`roles_log`** is a view over `audit_log` holding the rows of `roles`,
-  `role_permissions` and `user_roles`. It reads the log with the rights of the role
-  that queries it (`security_invoker`), so each tenant sees only its own rows, and
-  the app role may read it and not write it. `permissions` is left out: its rows
-  have no tenant, so the log's tenant policy shows them to no tenant.
+- **`roles_log`** is a view over `audit_log` that keeps only the rows whose
+  `table_name` is `roles`, `role_permissions` or `user_roles`, so no change to
+  `permissions` appears in it. It reads the log with the rights of the role that
+  queries it (`security_invoker`), so each tenant sees only its own rows, and the
+  app role may read it and not write it. In `audit_log` itself, a `permissions`
+  row carries the tenant the sync's transaction had set, because the table has no
+  tenant column. A sync run with no tenant set, as
+  [Write the keys in the migrate step](#write-the-keys-in-the-migrate-step) asks,
+  leaves that `tenant_id` null, and the tenant policy then shows the row to no
+  tenant.
 - **A revoke is a `DELETE`** of the `role_permissions` or `user_roles` row. There
   are no `granted_by` or `granted_at` columns: the audit columns and the change log
   say who granted what and when. Deleting a role deletes its grants and its holders
