@@ -1,5 +1,23 @@
 # @lcabrera/ui
 
+## 0.25.0
+
+### Minor Changes
+
+- 9708340: `createLanguageRedirectLoader`, from `@lcabrera/ui/server`, builds the loader of `/` for a site whose language is the first segment of the path. It redirects to `/<language>`: the language saved in the `<appId>-language` cookie, else the best one for `Accept-Language`, else the default language of a `definePagePaths` table from `@lcabrera/utils`. The redirect carries `Cache-Control: no-store` and `Vary: Accept-Language, Cookie`. It throws when it is created if a language of the table is not a language tag, so a table built by hand cannot send `/` to another site.
+
+  `saveLanguagePreference({ appId, language })` saves the language a reader picks without any provider, so a page outside `AppProviders` can call it. It posts to the persist-cookie action with `keepalive`, and the server's answer sets the same `<appId>-language` cookie, so nothing writes `document.cookie` in the browser. `buildPersistCookieEntry` and `PERSIST_COOKIE_ACTION` are exported from the root barrel too, for a cookie of your own. The persist-cookie action is a route the app registers at `/_action/persist-cookie`; the README shows it.
+
+### Patch Changes
+
+- d5ecf17: `VirtualSelect` now honours `shouldShowLoadedCount`. It defaults to `true`, so a select that does not set it still shows the count. With `false`, the footer leaves out the loaded count, and a select without checkboxes (`mode='single'`) renders no footer at all.
+
+  The list footer, in `VirtualSelect` and in a standalone `VirtualList`, is now the last row of the option list's bordered box, under a divider and on the list's background. It used to sit below that box on whatever was behind it, which in an open dropdown meant the transparent popover over the page.
+
+- Updated dependencies [9708340]
+  - @lcabrera/utils@0.6.0
+  - @lcabrera/api@0.6.4
+
 ## 0.24.0
 
 ### Minor Changes

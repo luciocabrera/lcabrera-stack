@@ -2,7 +2,7 @@
 id: release-wave-5
 title: Version and publish the changesets queued since #1881
 owner: agent:claude
-status: active
+status: review
 branch: chore/1922-release-wave-5
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: #1923
 issue: #1922
 ---
 
@@ -26,6 +26,6 @@ Version and publish the changesets queued since #1881
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: versions written; pull request #1923 under verification
 - Blockers: none
-- Next:
+- Next: merge, then check npm and the tags
