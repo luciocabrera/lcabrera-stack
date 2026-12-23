@@ -2,7 +2,7 @@
 id: release-1880
 title: Version and publish the changesets queued since #1869
 owner: agent:claude
-status: active
+status: review
 branch: chore/1880-release-wave-4
 area:
   - .changeset/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: '#1881'
 issue: #1880
 ---
 
@@ -25,4 +25,4 @@ the merge publishes.
 
 ## Status / next
 
-Versioning on the branch.
+Version PR open; check npm and the tags after it merges.
