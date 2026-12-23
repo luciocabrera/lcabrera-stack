@@ -11,6 +11,8 @@ area:
   - packages/devkit/assets/**/package.json
   - packages/devkit/assets/**/pnpm-workspace.yaml
   - packages/devkit/scripts/create.mjs
+  - scripts/lib/shipped-floors.mjs
+  - scripts/lib/release-version.test.mjs
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)

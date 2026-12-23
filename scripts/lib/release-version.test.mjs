@@ -124,8 +124,9 @@ describe('release-version', () => {
     expect(changelogOf(root)).toContain(
       '`@lcabrera/ui` `>=0.9.0 <1.0.0` (was `>=0.8.1 <1.0.0`) in the application manifest',
     );
-    expect(changelogOf(root)).toContain(
-      'pnpm_config_minimum_release_age=0 pnpm install',
+    expect(changelogOf(root)).toContain('Leave the delay on for that install');
+    expect(changelogOf(root)).not.toContain(
+      'pnpm_config_minimum_release_age=0',
     );
     expect(changelogOf(root)).not.toContain('packages/devkit');
   });

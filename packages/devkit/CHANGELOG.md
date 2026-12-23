@@ -11,7 +11,7 @@
   - `@lcabrera/server` `>=0.14.0 <1.0.0` (was `>=0.13.0 <1.0.0`) in the application manifest
   - `@lcabrera/ui` `>=0.24.0 <1.0.0` (was `>=0.23.0 <1.0.0`) in the application manifest
 
-  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so a plain install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. A repository created in that window keeps that file unchanged by running its first install as `pnpm_config_minimum_release_age=0 pnpm install`.
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
 
 ## 0.14.1
 
