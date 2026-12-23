@@ -2,7 +2,7 @@
 id: release-ui-panel-toggle
 title: chore(release): version the changesets queued since #1912
 owner: agent:claude
-status: active
+status: review
 branch: chore/1926-release-ui-panel-toggle
 area:
   - .changeset/**
@@ -12,7 +12,7 @@ area:
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: #1927
 issue: #1926
 ---
 
