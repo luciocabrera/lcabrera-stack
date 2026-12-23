@@ -42,6 +42,7 @@ export const createLanguageRedirectLoader = <
       }) ??
       defaultLanguage;
 
+    // fallow-ignore-next-line security-sink -- false positive, case FP-0007: the target is always one of the configured languages, each checked as a language tag
     return redirect(`/${language}`, {
       headers: {
         'Cache-Control': 'no-store',

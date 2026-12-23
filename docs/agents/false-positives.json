@@ -58,5 +58,15 @@
     "file": "packages/server/src/testing/scratchDatabase.service.ts",
     "lines": 1,
     "rule": "security-sink"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0007",
+    "contentHash": "e9858814ddfb7ae697f36ce1430e33c4552999ddd66b44734f1ffca6f69604c0",
+    "evidence": "docs/agents/adjudications/FP-0007.json",
+    "expires": "2027-06-23",
+    "file": "packages/ui/src/routing/loaders/createLanguageRedirectLoader.util.ts",
+    "lines": 1,
+    "rule": "security-sink"
   }
 ]
