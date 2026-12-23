@@ -222,14 +222,14 @@ framework.
 Logins the server can end, in a table of your own. Each function takes `schema`,
 `table` and an optional `tx`.
 
-| Import                         | What it does                                                                                        |
-| ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `create-session.util`          | `userId` and `lifetimeSeconds` → `{ token, expiresAt }`; stores only the hash of the token          |
-| `find-session.util`            | `token` → `{ userId, expiresAt }`, or `undefined` when it is missing, malformed, unknown or expired |
-| `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                            |
-| `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password                                |
-| `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                          |
-| `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                       |
+| Import                         | What it does                                                                                                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `create-session.util`          | `userId` and `lifetimeSeconds`, and an optional `scope` and `tenantId` → `{ token, expiresAt }`; stores only the hash of the token |
+| `find-session.util`            | `token` → `{ userId, expiresAt, scope, tenantId }`, or `undefined` when it is missing, malformed, unknown or expired               |
+| `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                                                           |
+| `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password, or only those in one `tenantId`                              |
+| `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                                                         |
+| `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                                                      |
 
 ### Tenant isolation — `@lcabrera/server/tenancy/*`
 
@@ -884,24 +884,30 @@ server {
 ### Keep a login in your own table
 
 The session functions work on a table you create. Copy this into a migration and
-change the names of the two tables:
+change the names of the three tables:
 
 ```sql
 CREATE TABLE admin_sessions (
   token_hash text PRIMARY KEY,
   user_id integer NOT NULL REFERENCES admin_users (id) ON DELETE CASCADE,
-  expires_at timestamptz NOT NULL
+  expires_at timestamptz NOT NULL,
+  scope text CHECK (scope <> ''),
+  tenant_id uuid REFERENCES tenants (id) ON DELETE CASCADE
 );
 CREATE INDEX ON admin_sessions (user_id);
 CREATE INDEX ON admin_sessions (expires_at);
 ```
 
+`scope` and `tenant_id` are optional. Leave out `tenant_id` when you keep no tenants,
+and both when no session is ever limited to one purpose.
+
 **The table**
 
 - **The column names `token_hash`, `user_id` and `expires_at` are fixed**, and
-  `expires_at` has to be `timestamptz`. The schema and the table can have any name
-  `insertRow` accepts: lower-case letters, digits and underscores, not starting
-  with a digit.
+  `expires_at` has to be `timestamptz`. So are `scope` and `tenant_id` when the
+  table has them: `scope` is `text` and `tenant_id` is `uuid`. The schema and the
+  table can have any name `insertRow` accepts: lower-case letters, digits and
+  underscores, not starting with a digit.
 - `user_id` has the type of your own user id. `findSession` answers it as `pg` reads
   it: an `integer` is a number, and a `bigint` or a `uuid` is a string.
 - The token is in no column. The table holds its SHA-256 hash, so someone who reads
@@ -960,6 +966,40 @@ That is why `handleLogin` locks the user's row and compares the hash again in th
 transaction that creates the session. If the change comes first, the login is refused and
 counts as a failed attempt. If the login comes first, the change waits for it and then
 ends its session.
+
+**A scope and a tenant**
+
+- **`scope` limits a session to one purpose**, such as a login with a temporary
+  password that may only set a new one. `findSession` answers `scope: null` for a
+  full session. Treat a session with any other `scope` as holding no permission at
+  all, and admit it only to the route that serves its scope. `createSession` throws a
+  `RangeError` for an empty `scope`, because `''` reads as false in a check such as
+  `if (session.scope)`; the `CHECK` keeps one out of the table too.
+- **`tenantId` binds a session to the tenant it was opened for.** `findSession`
+  answers it in lower case, or `null` for a session with no tenant; pass it to
+  `withTenant` for the rest of the request. `createSession` and `endUserSessions`
+  throw a `RangeError` for a `tenantId` that is not a uuid, before any query.
+- **`endUserSessions` with a `tenantId`** ends the user's sessions in that tenant and
+  leaves those in another tenant, and those with no tenant. Without one it ends them
+  all.
+- **The table stays out of row-level security.** A request finds its session before
+  it knows its tenant, so the table gets no `toRowSecuritySql` policy and no
+  `TENANT_ID_COLUMN_SQL` default: a session is read by the hash of its token and by
+  nothing else. Name it in `toAppRoleSql`'s `tables`, like any table the app writes,
+  and leave it out of the tables you pass to `toRowSecuritySql`.
+  `createSession` with the `tx` of a `withTenant` stores the session in that
+  transaction, like any other insert.
+- **A table made without the two columns works as it is.** `createSession` names a
+  column only when you pass its value, and `findSession` reads both from the row as
+  JSON, so it answers `null` for a column the table does not have. A `scope` or a
+  `tenantId` passed for a table without its column throws a
+  [typed error](#the-error-contract); it is never dropped. Add the columns with:
+
+```sql
+ALTER TABLE admin_sessions
+  ADD COLUMN scope text CHECK (scope <> ''),
+  ADD COLUMN tenant_id uuid REFERENCES tenants (id) ON DELETE CASCADE;
+```
 
 **The cookie** is yours to set. The token is the whole login, so whoever has it is
 logged in:

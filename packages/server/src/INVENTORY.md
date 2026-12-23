@@ -427,17 +427,17 @@ Login sessions in a table the app owns
 The first five and `sessions.types` are exported per-file in the `exports` map;
 the rest is private to this folder. `sessions.integration.test.ts` runs them against a real Postgres.
 
-| Artifact                | Location                                   | Description                                                                                                                                 |
-| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createSession`         | `sessions/create-session.util.ts`          | Stores the hash of a new random token with an end set by the database clock → `{ token, expiresAt }`                                        |
-| `findSession`           | `sessions/find-session.util.ts`            | One read by primary key → `{ userId, expiresAt }`, or undefined for any token that is not a current session; throws when the database fails |
-| `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                           |
-| `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user                                                                                                           |
-| `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                           |
-| `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                          |
-| `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                           |
-| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/` and `audit/` use it too                    |
-| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                     |
+| Artifact                | Location                                   | Description                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createSession`         | `sessions/create-session.util.ts`          | Stores the hash of a new random token with an end set by the database clock, and the `scope` and `tenant_id` only when given → `{ token, expiresAt }`                                           |
+| `findSession`           | `sessions/find-session.util.ts`            | One read by primary key → `{ userId, expiresAt, scope, tenantId }`, `null` for a column the row lacks, or undefined for any token that is not a current session; throws when the database fails |
+| `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                                                                               |
+| `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user, or only those in one tenant                                                                                                                                  |
+| `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                                                                               |
+| `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                                                                              |
+| `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                                                                               |
+| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/` and `audit/` use it too                                                                        |
+| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                                                                         |
 
 ---
 
