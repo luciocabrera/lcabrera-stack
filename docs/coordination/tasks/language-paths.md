@@ -2,7 +2,7 @@
 id: language-paths
 title: Share the path-based language plumbing apps repeat
 owner: agent:claude
-status: active
+status: review
 branch: feat/1891-language-paths
 area:
   - packages/utils/src/language/**
