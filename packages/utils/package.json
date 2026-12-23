@@ -64,6 +64,10 @@
     "./guards/is-non-empty-array.util": "./src/guards/is-non-empty-array.util.ts",
     "./guards/is-string-list.util": "./src/guards/is-string-list.util.ts",
     "./json/safe-json-parse.util": "./src/json/safe-json-parse.util.ts",
+    "./language/define-page-paths.util": "./src/language/define-page-paths.util.ts",
+    "./language/get-language-from-pathname.util": "./src/language/get-language-from-pathname.util.ts",
+    "./language/language.types": "./src/language/language.types.ts",
+    "./language/translate-pathname.util": "./src/language/translate-pathname.util.ts",
     "./numbers/parse-positive-integer.util": "./src/numbers/parse-positive-integer.util.ts",
     "./numbers/round-to-cents.util": "./src/numbers/round-to-cents.util.ts",
     "./objects/drop-nullish-values.util": "./src/objects/drop-nullish-values.util.ts",
@@ -211,6 +215,22 @@
       "./json/safe-json-parse.util": {
         "types": "./dist/json/safe-json-parse.util.d.mts",
         "default": "./dist/json/safe-json-parse.util.mjs"
+      },
+      "./language/define-page-paths.util": {
+        "types": "./dist/language/define-page-paths.util.d.mts",
+        "default": "./dist/language/define-page-paths.util.mjs"
+      },
+      "./language/get-language-from-pathname.util": {
+        "types": "./dist/language/get-language-from-pathname.util.d.mts",
+        "default": "./dist/language/get-language-from-pathname.util.mjs"
+      },
+      "./language/language.types": {
+        "types": "./dist/language/language.types.d.mts",
+        "default": "./dist/language/language.types.mjs"
+      },
+      "./language/translate-pathname.util": {
+        "types": "./dist/language/translate-pathname.util.d.mts",
+        "default": "./dist/language/translate-pathname.util.mjs"
       },
       "./numbers/parse-positive-integer.util": {
         "types": "./dist/numbers/parse-positive-integer.util.d.mts",
