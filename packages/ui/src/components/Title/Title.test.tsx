@@ -204,6 +204,36 @@ describe('Title', () => {
     ).toBe(true);
   });
 
+  it.each(['plain', 'toolbar'] as const)(
+    'applies headingStylex to the %s heading after its default size',
+    (variant) => {
+      render(
+        <Title
+          data-testid='title'
+          headingStylex={styles.toolbarTitleSize.xl}
+          level={3}
+          size='sm'
+          variant={variant}
+        >
+          Sized
+        </Title>,
+      );
+
+      const heading = screen.getByRole('heading', { name: 'Sized' });
+      const defaultSize =
+        variant === 'plain' ? styles.plainLevel[3] : styles.toolbarTitleSize.sm;
+
+      expect([
+        hasStylexStyle({ element: heading, style: styles.toolbarTitleSize.xl }),
+        hasStylexStyle({ element: heading, style: defaultSize }),
+        hasStylexStyle({
+          element: screen.getByTestId('title'),
+          style: styles.toolbarTitleSize.xl,
+        }),
+      ]).toStrictEqual([true, false, false]);
+    },
+  );
+
   it.each([
     { level: 2, variant: 'toolbar' },
     { level: 1, variant: 'plain' },

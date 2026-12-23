@@ -33,7 +33,9 @@ export type HelpGuideProps<TId extends string = string> = Omit<
   readonly renderers?: HelpGuideRenderers<TId>;
   /** Reaches each topic's section, after its default styles. */
   readonly sectionStylex?: StyleXStyles;
-  /** Reaches each topic title's container, after its default styles; inherited properties such as the font reach the heading. */
+  /** Reaches each topic title's heading element, after its default styles, so a font size set here sizes the title. */
+  readonly titleHeadingStylex?: StyleXStyles;
+  /** Reaches each topic title's container, after its default styles; of what it sets, only inherited properties such as the font family reach the heading. */
   readonly titleStylex?: StyleXStyles;
   readonly topics: readonly HelpTopic<TId>[];
 };

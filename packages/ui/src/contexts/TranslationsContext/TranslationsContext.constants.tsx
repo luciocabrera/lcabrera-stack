@@ -343,7 +343,7 @@ export const DEFAULT_TRANSLATIONS = {
     lightMode: 'Light Mode',
     links: 'Main navigation links',
     logOut: 'Log out',
-    opensInNewTab: 'Opens in a new tab',
+    opensInNewTab: 'opens in a new tab',
     systemMode: 'System Mode',
     title: 'Navigation',
   },

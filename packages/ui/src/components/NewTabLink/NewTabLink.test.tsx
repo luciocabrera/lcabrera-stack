@@ -40,11 +40,11 @@ describe('NewTabLink', () => {
   it('ends its text and its accessible name with a visually hidden English hint', () => {
     render(<NewTabLink href={HREF}>Docs</NewTabLink>);
     const link = screen.getByRole('link', {
-      name: /^Docs ?\(Opens in a new tab\)$/u,
+      name: /^Docs ?\(opens in a new tab\)$/u,
     });
-    const hint = within(link).getByText('(Opens in a new tab)');
+    const hint = within(link).getByText('(opens in a new tab)');
 
-    expect(link.textContent).toBe('Docs (Opens in a new tab)');
+    expect(link.textContent).toBe('Docs (opens in a new tab)');
     expect(
       hasStylexStyle({ element: hint, style: accessibility.visuallyHidden }),
     ).toBe(true);
@@ -120,7 +120,7 @@ describe('NewTabLink', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: 'Read the docs (Opens in a new tab)' }),
+      screen.getByRole('link', { name: 'Read the docs (opens in a new tab)' }),
     ).toBeDefined();
   });
 

@@ -49,6 +49,7 @@ const overrides = stylex.create({
   indexList: { columnCount: 2, marginBlockStart: 0 },
   section: { scrollMarginTop: '5rem' },
   title: { fontFamily: 'serif', justifyContent: 'flex-start' },
+  titleHeading: { fontSize: '2.5rem' },
 });
 
 const STEPLESS: HelpTopic<TopicId> = {
@@ -459,6 +460,28 @@ describe('HelpGuide', () => {
     ).toStrictEqual([true, true, true]);
   });
 
+  it('sizes each topic heading with titleHeadingStylex, not its container', () => {
+    renderGuide({ props: { titleHeadingStylex: overrides.titleHeading } });
+
+    const headings = TOPICS.map(
+      ({ title }) => within(getSection(title)).getAllByRole('heading')[0],
+    ).map((heading) => heading as Element);
+
+    expect(
+      headings.map((heading) =>
+        hasStylexStyle({ element: heading, style: overrides.titleHeading }),
+      ),
+    ).toStrictEqual([true, true, true]);
+    expect(
+      headings.map((heading) =>
+        hasStylexStyle({
+          element: heading.parentElement?.parentElement as Element,
+          style: overrides.titleHeading,
+        }),
+      ),
+    ).toStrictEqual([false, false, false]);
+  });
+
   it('renders the same tree when the slot styles are left unset', () => {
     const { container: without } = render(
       <MemoryRouter>
@@ -471,6 +494,7 @@ describe('HelpGuide', () => {
           indexListStylex={undefined}
           indexStylex={undefined}
           sectionStylex={undefined}
+          titleHeadingStylex={undefined}
           titleStylex={undefined}
           topics={TOPICS}
         />

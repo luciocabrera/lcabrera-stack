@@ -15,6 +15,7 @@ export type HelpTopicSectionProps<TId extends string> = {
   readonly notesHeading: HelpGuideNotesHeading;
   readonly renderers: HelpGuideRenderers<TId>;
   readonly sectionStylex?: StyleXStyles;
+  readonly titleHeadingStylex?: StyleXStyles;
   readonly titleStylex?: StyleXStyles;
   readonly topic: HelpTopic<TId>;
 };

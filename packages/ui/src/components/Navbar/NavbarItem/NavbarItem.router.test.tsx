@@ -67,10 +67,10 @@ describe('NavbarItem link', () => {
     );
 
     const link = screen.getByRole('link', {
-      name: /^Chat ?\(Opens in a new tab\)$/u,
+      name: /^Chat ?\(opens in a new tab\)$/u,
     });
 
-    expect(link.textContent).toBe('Chat (Opens in a new tab)');
+    expect(link.textContent).toBe('Chat (opens in a new tab)');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
@@ -95,7 +95,7 @@ describe('NavbarItem link', () => {
     );
 
     expect(
-      screen.getByRole('link', { name: 'Chat (Opens in a new tab)' }),
+      screen.getByRole('link', { name: 'Chat (opens in a new tab)' }),
     ).toBeDefined();
   });
 

@@ -21,6 +21,7 @@ export const HelpGuide = <TId extends string>({
   notesHeading = 'always',
   renderers = NO_RENDERERS,
   sectionStylex,
+  titleHeadingStylex,
   titleStylex,
   topics,
   ...rest
@@ -57,6 +58,7 @@ export const HelpGuide = <TId extends string>({
           notesHeading={notesHeading}
           renderers={renderers}
           sectionStylex={sectionStylex}
+          titleHeadingStylex={titleHeadingStylex}
           titleStylex={titleStylex}
           topic={topic}
         />
