@@ -18,6 +18,7 @@ npm install --save-dev @lcabrera/vite-config
 | ---------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
 | `./fmt`                      | `createFmtConfig`                                     | Oxfmt settings, with extra `ignorePatterns` and overrides         |
 | `./lint`                     | `createLintConfig`                                    | The one Oxlint config — for the **root** config only, see below   |
+| `./optimizeDeps`             | `createSourceLibraryOptimizeDepsConfig`               | Dev pre-bundling for an app that compiles a library from source   |
 | `./pack`                     | `createPackConfig`                                    | `vp pack` (tsdown) settings for a package that ships built `dist` |
 | `./plugins`                  | `createReactRouterPluginsConfig`                      | StyleX + React Router + Babel plugin list                         |
 | `./run`                      | `createReactRouterRunConfig`, `VITEST_COVERAGE_FLAGS` | The `build`/`start`/`test` task set, and the coverage flags       |
@@ -26,8 +27,8 @@ npm install --save-dev @lcabrera/vite-config
 | `./eslint-restrictions`      | the generic restriction tables                        | Compose them into your own `no-restricted-*` values               |
 | `./fixReactRouterAssets`     | `fixReactRouterAssets`                                | Vite plugin: pre-create the CSS assets an SSR build never emitted |
 
-`./fmt`, `./lint`, `./pack`, `./run`, `./eslint-restrictions` and
-`./fixReactRouterAssets` need only `vite-plus`. `./plugins` needs the Vite
+`./fmt`, `./lint`, `./optimizeDeps`, `./pack`, `./run`, `./eslint-restrictions`
+and `./fixReactRouterAssets` need only `vite-plus`. `./plugins` needs the Vite
 plugins, and the two ESLint factories need the ESLint packages. Both sets are
 optional peers, so nothing installs them for you — see **Peer dependencies**
 below.
@@ -220,6 +221,71 @@ A task cannot share its name with a `package.json` script. If a project keeps a
 package.json script of the same name". Delete the script, or move its
 command into the task by overriding that task in the config.
 
+## Pre-bundling a library compiled from source
+
+A library that ships TypeScript source is compiled by the app, so it goes in
+`optimizeDeps.exclude`: pre-bundled, its files would never reach StyleX or the
+React Compiler. Vite's dependency scan stops at an excluded package, so nothing
+the library imports is pre-bundled at startup, and React Router's plugin gives
+the scan no entries of its own unless `future.unstable_optimizeDeps` is on. The
+browser then finds those dependencies on the first page load. Vite optimizes
+them mid-session and can reload the page ("optimized dependencies changed.
+reloading"), which can leave the page with two copies of React. A CommonJS
+dependency of the library can also reach the browser without being
+pre-bundled and fail to load. Production builds are not affected.
+
+`createSourceLibraryOptimizeDepsConfig` returns the settings that avoid it.
+Spread them into the config:
+
+```ts
+import { createSourceLibraryOptimizeDepsConfig } from '@lcabrera/vite-config/optimizeDeps';
+import { defineConfig } from 'vite-plus';
+
+export default defineConfig({
+  ...createSourceLibraryOptimizeDepsConfig({
+    appRootUrl: import.meta.url,
+    libraries: [{ entries: ['components/**/*.tsx'], name: '@acme/ui' }],
+  }),
+});
+```
+
+It returns:
+
+- `optimizeDeps.entries`: the app's `.tsx` files under `appDirectory`, except
+  the root route, `*.server.*` files and test, spec and story files; then each
+  library's scan roots, again without its test, spec and story files. The root
+  route is left out because it usually re-exports the root loader, and the scan
+  would follow it into server code.
+- `optimizeDeps.exclude`: each library.
+- `optimizeDeps.include`: `@stylexjs/stylex` and `react/compiler-runtime`. The
+  compilers `./plugins` sets up add those imports to the files they compile, so
+  no scan finds them.
+- `cacheDir`, only when you pass a non-empty one.
+
+`appDirectory` defaults to `src` and `rootRouteFile`, which is relative to it,
+to `root.tsx`. Pass the values your React Router config uses: its own default
+directory is `app`.
+
+Each library is resolved from `appRootUrl` with `require.resolve`, so the paths
+are those of the copy the app installed, wherever the package manager put it.
+Its main entry must resolve under the `require` or `default` condition. A
+library's `entries` are globs relative to the folder holding that main entry.
+Without them the scan starts from the main entry alone, which misses a module
+the app reaches only through a deep import. List the folders that hold the
+library's browser code, not the whole library: the dependencies of a
+server-only module in the scan are pre-bundled for the browser, and one that
+imports an optional peer the app did not install stops the optimizer with "The
+following dependencies are imported but could not be resolved".
+
+`entries`, `exclude` and `include` are added after the defaults. An `entries`
+pattern is relative to Vite's `root`, as Vite reads it. A dependency that only a
+file outside the scan imports, such as the root route, goes in `include`.
+
+Two dev servers for the same app share its cache folder, `node_modules/.vite`,
+so one re-optimizing can break the pages the other is serving. Give the second
+one its own with `cacheDir`, for example from an environment variable that only
+the second server sets: an unset or empty value leaves Vite's default.
+
 ## Peer dependencies
 
 The peer list is long on purpose: this package composes other people's ESLint
@@ -228,12 +294,12 @@ failure mode that would otherwise be silent. `vite-plus` is the only required
 peer. Every other peer is optional, so a package manager installs none of them
 for you: install the set for the subpaths you use.
 
-| Subpaths                                                                                | Install                                                                                                                                                                                       |
-| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./fmt`, `./lint`, `./pack`, `./run`, `./eslint-restrictions`, `./fixReactRouterAssets` | `vite-plus`                                                                                                                                                                                   |
-| `./plugins`                                                                             | `@react-router/dev`, `@stylexjs/unplugin`, `vite-plugin-babel`, `@babel/preset-typescript`, `babel-plugin-react-compiler`                                                                     |
-| `./eslint-base-custom-rules`                                                            | `eslint`, `@lcabrera/eslint-plugin`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-perfectionist`, `eslint-plugin-security`, `eslint-plugin-unicorn`, `globals` |
-| `./eslint-custom-rules`                                                                 | the `./eslint-base-custom-rules` set, plus `eslint-plugin-react-x`, `eslint-plugin-react-dom`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and `@stylexjs/eslint-plugin`       |
+| Subpaths                                                                                                  | Install                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./fmt`, `./lint`, `./optimizeDeps`, `./pack`, `./run`, `./eslint-restrictions`, `./fixReactRouterAssets` | `vite-plus`                                                                                                                                                                                   |
+| `./plugins`                                                                                               | `@react-router/dev`, `@stylexjs/unplugin`, `vite-plugin-babel`, `@babel/preset-typescript`, `babel-plugin-react-compiler`                                                                     |
+| `./eslint-base-custom-rules`                                                                              | `eslint`, `@lcabrera/eslint-plugin`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-perfectionist`, `eslint-plugin-security`, `eslint-plugin-unicorn`, `globals` |
+| `./eslint-custom-rules`                                                                                   | the `./eslint-base-custom-rules` set, plus `eslint-plugin-react-x`, `eslint-plugin-react-dom`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` and `@stylexjs/eslint-plugin`       |
 
 So a project that lints with `./lint` alone and never runs ESLint installs no
 ESLint package, and no `typescript-eslint` peer range constrains the
