@@ -22,7 +22,7 @@ area:
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: '#1893'
 issue: #1891
 ---
 
@@ -32,6 +32,6 @@ Share the path-based language plumbing apps repeat
 
 ## Status / next
 
-- Current step: implementing the utils helpers, then the ui loader and save
-- Blockers: none
-- Next:
+- Current step: items 1-5 built; the gate is green except `fallow:security`
+- Blockers: `fallow:security` reports `react-router-open-redirect` on the redirect loader; it needs a false-positive ruling before the pre-push hook lets the branch push
+- Next: rule on the candidate, push, ready the PR
