@@ -5,13 +5,21 @@ import { describe, expect, it } from 'vite-plus/test';
 import { toGlobPath } from './toGlobPath.util.ts';
 import { createSourceLibraryOptimizeDepsConfig } from './vite.optimizeDeps.shared.config.ts';
 
-const LIBRARY = '@lcabrera/ui';
-const LIBRARY_ROOT = join(import.meta.dirname, '..', '..', 'ui');
-const LIBRARY_SOURCE = toGlobPath(join(LIBRARY_ROOT, 'src'));
-const LIBRARY_APP_URL = pathToFileURL(
-  join(LIBRARY_ROOT, 'vite.config.ts'),
-).href;
-const LIBRARY_APP_GLOB = toGlobPath(LIBRARY_ROOT);
+const FIXTURES = join(import.meta.dirname, '..', 'test-fixtures');
+const FIRST_APP = join(FIXTURES, 'first-app');
+const SECOND_APP = join(FIXTURES, 'second-app');
+const FIRST_APP_URL = pathToFileURL(join(FIRST_APP, 'vite.config.ts')).href;
+const SECOND_APP_URL = pathToFileURL(join(SECOND_APP, 'vite.config.ts')).href;
+const FIRST_APP_GLOB = toGlobPath(FIRST_APP);
+const FIRST_LIBRARY_SOURCE = toGlobPath(
+  join(FIRST_APP, 'node_modules', 'source-lib', 'src'),
+);
+const OTHER_LIBRARY_SOURCE = toGlobPath(
+  join(FIRST_APP, 'node_modules', 'other-lib', 'source'),
+);
+const SECOND_LIBRARY_SOURCE = toGlobPath(
+  join(SECOND_APP, 'node_modules', 'source-lib', 'lib'),
+);
 const OWN_URL = pathToFileURL(
   join(import.meta.dirname, '..', 'vite.config.ts'),
 ).href;
@@ -20,33 +28,46 @@ describe('createSourceLibraryOptimizeDepsConfig', () => {
   it('scans the app pages and the library main entry, and pre-bundles what the compilers inject', () => {
     expect(
       createSourceLibraryOptimizeDepsConfig({
-        appRootUrl: LIBRARY_APP_URL,
-        libraries: [{ name: LIBRARY }],
+        appRootUrl: FIRST_APP_URL,
+        libraries: [{ name: 'source-lib' }],
       }),
     ).toStrictEqual({
       optimizeDeps: {
         entries: [
-          `${LIBRARY_APP_GLOB}/src/**/*.tsx`,
-          `!${LIBRARY_APP_GLOB}/src/root.tsx`,
-          `!${LIBRARY_APP_GLOB}/src/**/*.server.*`,
-          `!${LIBRARY_APP_GLOB}/src/**/*.{test,spec,stories}.*`,
-          `${LIBRARY_SOURCE}/public-api.ts`,
-          `!${LIBRARY_SOURCE}/**/*.server.*`,
-          `!${LIBRARY_SOURCE}/**/*.{test,spec,stories}.*`,
+          `${FIRST_APP_GLOB}/src/**/*.tsx`,
+          `!${FIRST_APP_GLOB}/src/root.tsx`,
+          `!${FIRST_APP_GLOB}/src/**/*.server.*`,
+          `!${FIRST_APP_GLOB}/src/**/*.{test,spec,stories}.*`,
+          `${FIRST_LIBRARY_SOURCE}/index.ts`,
+          `!${FIRST_LIBRARY_SOURCE}/**/*.server.*`,
+          `!${FIRST_LIBRARY_SOURCE}/**/*.{test,spec,stories}.*`,
         ],
-        exclude: [LIBRARY],
+        exclude: ['source-lib'],
         include: ['@stylexjs/stylex', 'react/compiler-runtime'],
       },
     });
   });
 
-  it('resolves a library from the app location, which this package cannot resolve it from', () => {
+  it('resolves each library from the app that names it, so two apps get their own copies', () => {
+    const [first, second] = [FIRST_APP_URL, SECOND_APP_URL].map(
+      (appRootUrl) =>
+        createSourceLibraryOptimizeDepsConfig({
+          appRootUrl,
+          libraries: [{ name: 'source-lib' }],
+        }).optimizeDeps.entries,
+    );
+
+    expect(first).toContain(`${FIRST_LIBRARY_SOURCE}/index.ts`);
+    expect(second).toContain(`${SECOND_LIBRARY_SOURCE}/main.ts`);
+  });
+
+  it('fails when the app cannot resolve a library, as this package itself cannot', () => {
     expect(() =>
       createSourceLibraryOptimizeDepsConfig({
         appRootUrl: OWN_URL,
-        libraries: [{ name: LIBRARY }],
+        libraries: [{ name: 'source-lib' }],
       }),
-    ).toThrow(`Cannot find module '${LIBRARY}'`);
+    ).toThrow("Cannot find module 'source-lib'");
   });
 
   it('escapes glob syntax in the app path, so the scan reads it literally', () => {
@@ -63,50 +84,54 @@ describe('createSourceLibraryOptimizeDepsConfig', () => {
 
   it('reads library entries as globs under the folder of its main entry, still without server-only, test or story files', () => {
     const { entries } = createSourceLibraryOptimizeDepsConfig({
-      appRootUrl: LIBRARY_APP_URL,
+      appRootUrl: FIRST_APP_URL,
       libraries: [
-        { entries: ['components/**/*.tsx', 'hooks/*.ts'], name: LIBRARY },
+        { entries: ['components/**/*.tsx', 'hooks/*.ts'], name: 'source-lib' },
+        { name: 'other-lib' },
       ],
     }).optimizeDeps;
 
     expect(entries.slice(4)).toStrictEqual([
-      `${LIBRARY_SOURCE}/components/**/*.tsx`,
-      `${LIBRARY_SOURCE}/hooks/*.ts`,
-      `!${LIBRARY_SOURCE}/**/*.server.*`,
-      `!${LIBRARY_SOURCE}/**/*.{test,spec,stories}.*`,
+      `${FIRST_LIBRARY_SOURCE}/components/**/*.tsx`,
+      `${FIRST_LIBRARY_SOURCE}/hooks/*.ts`,
+      `!${FIRST_LIBRARY_SOURCE}/**/*.server.*`,
+      `!${FIRST_LIBRARY_SOURCE}/**/*.{test,spec,stories}.*`,
+      `${OTHER_LIBRARY_SOURCE}/entry.tsx`,
+      `!${OTHER_LIBRARY_SOURCE}/**/*.server.*`,
+      `!${OTHER_LIBRARY_SOURCE}/**/*.{test,spec,stories}.*`,
     ]);
   });
 
   it('takes the app directory and root route the router is configured with', () => {
     const { entries } = createSourceLibraryOptimizeDepsConfig({
       appDirectory: 'app',
-      appRootUrl: LIBRARY_APP_URL,
+      appRootUrl: FIRST_APP_URL,
       libraries: [],
       rootRouteFile: 'root.jsx',
     }).optimizeDeps;
 
     expect(entries).toStrictEqual([
-      `${LIBRARY_APP_GLOB}/app/**/*.tsx`,
-      `!${LIBRARY_APP_GLOB}/app/root.jsx`,
-      `!${LIBRARY_APP_GLOB}/app/**/*.server.*`,
-      `!${LIBRARY_APP_GLOB}/app/**/*.{test,spec,stories}.*`,
+      `${FIRST_APP_GLOB}/app/**/*.tsx`,
+      `!${FIRST_APP_GLOB}/app/root.jsx`,
+      `!${FIRST_APP_GLOB}/app/**/*.server.*`,
+      `!${FIRST_APP_GLOB}/app/**/*.{test,spec,stories}.*`,
     ]);
   });
 
   it('appends the app own entries, exclusions and includes after the defaults', () => {
     const { optimizeDeps } = createSourceLibraryOptimizeDepsConfig({
-      appRootUrl: LIBRARY_APP_URL,
+      appRootUrl: FIRST_APP_URL,
       entries: ['scripts/preview.tsx', '!src/legacy/**'],
       exclude: ['linked-lib'],
       include: ['zod'],
-      libraries: [{ name: LIBRARY }],
+      libraries: [{ name: 'source-lib' }],
     });
 
     expect(optimizeDeps.entries.slice(-2)).toStrictEqual([
       'scripts/preview.tsx',
       '!src/legacy/**',
     ]);
-    expect(optimizeDeps.exclude).toStrictEqual([LIBRARY, 'linked-lib']);
+    expect(optimizeDeps.exclude).toStrictEqual(['source-lib', 'linked-lib']);
     expect(optimizeDeps.include).toStrictEqual([
       '@stylexjs/stylex',
       'react/compiler-runtime',
