@@ -138,11 +138,7 @@ const main = () => {
       findingsIn({
         content: seed.content,
         path: seed.path,
-        words: wordsFor({
-          installableNames: installable,
-          path: seed.path,
-          words,
-        }),
+        words: wordsFor({ installableNames: installable, words }),
       }),
     ),
   });
