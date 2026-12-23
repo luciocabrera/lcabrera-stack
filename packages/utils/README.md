@@ -144,10 +144,12 @@ export const PAGE_PATHS = definePagePaths({
 The languages and the page ids are inferred from the call, or named with
 `definePagePaths<Language, PageId>(…)`. These are type errors: a page missing
 from one language, a language with no pages, and a default language or a
-collection that is not in the table. Two mistakes throw when the table is
+collection that is not in the table. Three mistakes throw when the table is
 defined: a language or a default language that is not a language tag (letters,
-then `-` and letters or digits, such as `es` or `es-MX`), and a path that does
-not start with `/<language>`. A language is a path segment, so a value such as
+then `-` and letters or digits, such as `es` or `es-MX`), a path that does not
+start with `/<language>`, and a path that ends with `/`. Write a language's home
+as `/<language>`: `translatePathname` drops the trailing slashes of the path it
+reads, so a table path ending with `/` could never match. A language is a path segment, so a value such as
 `/x`, `\x` or `..` would turn `/<language>` into a path of another site or
 another folder. `assertLanguageTags(languages)` is that language check on its
 own, for a table built without `definePagePaths`.

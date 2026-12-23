@@ -23,7 +23,7 @@ describe('definePagePaths', () => {
   it('answers the table it was given, typed by its languages and page ids', () => {
     const table = {
       en: { articles: '/en/articles', home: '/en' },
-      es: { articles: '/es/articulos', home: '/es/' },
+      es: { articles: '/es/articulos', home: '/es' },
     };
 
     const paths = definePagePaths({
@@ -62,6 +62,33 @@ describe('definePagePaths', () => {
       }),
     ).toThrow(`The ${language} path ${path} is not under /${language}`);
   });
+
+  it.each([
+    { language: 'es', path: '/es/' },
+    { language: 'en', path: '/en/articles/' },
+    { language: 'en', path: '/en/articles//' },
+  ])(
+    'refuses the $language path $path, which ends with /',
+    ({ language, path }) => {
+      expect(() =>
+        definePagePaths({
+          collections: [],
+          defaultLanguage: 'es',
+          languages: ['es', 'en'],
+          pages: {
+            en: {
+              articles: language === 'en' ? path : '/en/articles',
+              home: '/en',
+            },
+            es: {
+              articles: '/es/articulos',
+              home: language === 'es' ? path : '/es',
+            },
+          },
+        }),
+      ).toThrow(`The ${language} path ${path} ends with /`);
+    },
+  );
 
   it.each([
     { language: String.raw`\x` },

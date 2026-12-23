@@ -27,6 +27,14 @@ export const definePagePaths = <
         `The ${language} path ${misplaced} is not under /${language}`,
       );
     }
+
+    const slashed = Object.values<string>(args.pages[language]).find((path) =>
+      path.endsWith('/'),
+    );
+
+    if (slashed !== undefined) {
+      throw new Error(`The ${language} path ${slashed} ends with /`);
+    }
   }
 
   const paths: PagePaths<TLanguage, TPageId> = args;
