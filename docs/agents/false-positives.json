@@ -58,5 +58,15 @@
     "file": "packages/server/src/testing/scratchDatabase.service.ts",
     "lines": 1,
     "rule": "security-sink"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0008",
+    "contentHash": "949773dadecd0e59ff64a4c03239fe3f3ea8e8c3ac34840e68f3b5c34c80485a",
+    "evidence": "docs/agents/adjudications/FP-0008.json",
+    "expires": "2027-06-23",
+    "file": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+    "lines": 1,
+    "rule": "security-sink"
   }
 ]

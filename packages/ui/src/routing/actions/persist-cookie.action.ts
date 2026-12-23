@@ -69,5 +69,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   url.search = searchParams.toString();
+  // fallow-ignore-next-line security-sink -- false positive, case FP-0008: parseCurrentPath admits only a single-slash relative path
   return redirect(`${url.pathname}${url.search}`, { headers });
 };
