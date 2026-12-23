@@ -222,6 +222,38 @@ describe.runIf(DATABASE_URL)('sessions in Postgres', () => {
       });
     });
 
+    it.each([
+      { name: 'text', type: 'text', value: "'shadow'" },
+      {
+        name: 'a row type with a scope and a tenant',
+        type: '"select".lookalike',
+        value: 'ROW(NULL, NULL)',
+      },
+    ])(
+      'reads the scope and the tenant beside a column named session of type $name',
+      async ({ type, value }) => {
+        await getPool().query(`
+          CREATE TYPE "select".lookalike AS (scope text, tenant_id text);
+          ALTER TABLE ${target} ADD COLUMN session ${type};
+        `);
+        const { expiresAt, token } = await createSession({
+          ...sessions,
+          lifetimeSeconds: HOUR,
+          scope: 'password',
+          tenantId: TENANT,
+          userId: 1,
+        });
+        await getPool().query(`UPDATE ${target} SET session = ${value}`);
+
+        await expect(findSession({ ...sessions, token })).resolves.toEqual({
+          expiresAt,
+          scope: 'password',
+          tenantId: TENANT,
+          userId: 1,
+        });
+      },
+    );
+
     it('creates a session inside withTenant, and finds it by its token under any tenant', async () => {
       const { token } = await withTenant({
         run: (tx) =>

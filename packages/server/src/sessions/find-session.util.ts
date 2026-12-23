@@ -31,7 +31,7 @@ export const findSession = async ({
   }
 
   const result = await runQuery<SessionRow>({
-    text: `SELECT "user_id", "expires_at", to_jsonb("session") ->> 'scope' AS "scope", to_jsonb("session") ->> 'tenant_id' AS "tenant_id" FROM ${toSessionTarget({ schema, table })} AS "session" WHERE "token_hash" = $1 AND "expires_at" > statement_timestamp()`,
+    text: `SELECT "user_id", "expires_at", to_jsonb("session".*) ->> 'scope' AS "scope", to_jsonb("session".*) ->> 'tenant_id' AS "tenant_id" FROM ${toSessionTarget({ schema, table })} AS "session" WHERE "token_hash" = $1 AND "expires_at" > statement_timestamp()`,
     tx,
     values: [toTokenHash(token)],
   });

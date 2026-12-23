@@ -43,7 +43,7 @@ describe('findSession', () => {
       });
       expect(query.mock.calls).toEqual([
         [
-          'SELECT "user_id", "expires_at", to_jsonb("session") ->> \'scope\' AS "scope", to_jsonb("session") ->> \'tenant_id\' AS "tenant_id" FROM "app"."sessions" AS "session" WHERE "token_hash" = $1 AND "expires_at" > statement_timestamp()',
+          'SELECT "user_id", "expires_at", to_jsonb("session".*) ->> \'scope\' AS "scope", to_jsonb("session".*) ->> \'tenant_id\' AS "tenant_id" FROM "app"."sessions" AS "session" WHERE "token_hash" = $1 AND "expires_at" > statement_timestamp()',
           [toTokenHash(token)],
         ],
       ]);
