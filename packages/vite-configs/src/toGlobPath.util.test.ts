@@ -19,9 +19,9 @@ describe('toGlobPath', () => {
     );
   });
 
-  it('escapes an extglob opener and a leading negation', () => {
-    expect(toGlobPath('!/a+(b)/c@(d)/e!(f)')).toBe(
-      String.raw`\!/a\+\(b\)/c\@\(d\)/e\!\(f\)`,
+  it('escapes every negation mark and an extglob opener', () => {
+    expect(toGlobPath('!/a+(b)/c@(d)/e!(f)/g!h')).toBe(
+      String.raw`\!/a\+\(b\)/c\@\(d\)/e\!\(f\)/g\!h`,
     );
   });
 
