@@ -2,7 +2,7 @@
 id: vite-optimize-deps
 title: Pre-bundle what a source-compiled library imports in dev
 owner: agent:claude
-status: active
+status: review
 branch: fix/1882-vite-optimize-deps
 area:
   - packages/vite-configs/**
@@ -10,10 +10,11 @@ area:
   - packages/devkit/README.md
   - .changeset/vite-*.md
   - .changeset/devkit-*.md
+  - reports/api-surface/vite-config.txt
 started: 2026-12-23
 updated: 2026-12-23
 plan: (none)
-pr: (none)
+pr: '#1883'
 issue: #1882
 ---
 
