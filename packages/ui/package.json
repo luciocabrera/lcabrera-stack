@@ -94,6 +94,7 @@
     "./components/Text": "./src/components/Text/index.ts",
     "./components/TextInput": "./src/components/TextInput/index.ts",
     "./components/Title": "./src/components/Title/index.ts",
+    "./components/ToggleSwitch": "./src/components/ToggleSwitch/index.ts",
     "./components/Tooltip": "./src/components/Tooltip/index.ts",
     "./components/TrendSparkline": "./src/components/TrendSparkline/index.ts",
     "./components/VirtualList": "./src/components/VirtualList/index.ts",

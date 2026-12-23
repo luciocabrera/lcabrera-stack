@@ -131,7 +131,7 @@ section above.
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Checkbox`, `Form`,
 `FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
-`Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `TrendSparkline`, `hydrateApp`,
+`Table`, `TableLayout`, `Tabs`, `Text`, `Title`, `ToggleSwitch`, `TrendSparkline`, `hydrateApp`,
 `assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
@@ -146,7 +146,7 @@ section above.
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
 `SavedNoticeProps`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TitleLevel`,
-`TitleProps`, `TitleVariant`, `TrendPoint`, `TrendSparklineProps` and
+`TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
 
 ### Subpaths
@@ -652,6 +652,21 @@ export const ReviewedBox = () => {
 ```
 
 Inside a router `<Form>`, a checked box with a `name` posts `on`, or its `value`.
+
+`ToggleSwitch` is the same native checkbox with `role="switch"`, drawn as a
+track and a thumb. It is controlled too, and its `onChange` receives the new
+`boolean` rather than the event. Its `label` is tied to the switch the same
+way, `customStylex` is applied last to the track, and `isBusy` disables it under
+a loading shimmer while a change is saved:
+
+```tsx
+<ToggleSwitch
+  isChecked={isPublished}
+  label='Published'
+  name='published'
+  onChange={setIsPublished}
+/>
+```
 
 ### A help guide, and a link to it from a field
 

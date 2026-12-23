@@ -133,6 +133,8 @@ export type {
   TitleSize,
   TitleVariant,
 } from './components/Title/Title.types';
+export { ToggleSwitch } from './components/ToggleSwitch/ToggleSwitch.component';
+export type { ToggleSwitchProps } from './components/ToggleSwitch/ToggleSwitch.types';
 export { Tooltip } from './components/Tooltip/Tooltip.component';
 export type {
   TooltipPlacement,
