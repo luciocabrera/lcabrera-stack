@@ -172,15 +172,15 @@ Anything reachable from the root barrel needs no subpath at all.
 
 ### Everything else
 
-| Subpath                        | What it holds                                                                                                                                                                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                                                                                                                   |
-| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                                                                                                           |
-| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                                                                                                       |
-| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                                                                                                          |
-| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                                                                                                         |
-| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                                                                                                                  |
-| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers), `cspNonceContext`, and `formPreviewMiddleware` with `formPreviewContext` (a preview route's unsaved form) |
+| Subpath                        | What it holds                                                                                                                                                                                                                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                                                                                                                                                                                      |
+| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                                                                                                                                                                              |
+| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                                                                                                                                                                          |
+| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                                                                                                                                                                             |
+| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                                                                                                                                                                            |
+| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                                                                                                                                                                                     |
+| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers), `cspNonceContext`, `formPreviewMiddleware` with `formPreviewContext` (a preview route's unsaved form), and `createLanguageRedirectLoader` (sends `/` to a reader's language) |
 
 ## Usage
 
@@ -1169,6 +1169,39 @@ The root loader may be what failed, so read `language` there with a fallback.
 To set translations for part of a tree, or without `AppProviders`, wrap it in
 `TranslationsProvider`. A provider inside another adds to it: a text it leaves out keeps the
 outer provider's.
+
+### The language in the path
+
+A site can put the language in the first segment of every path (`/es`,
+`/en/articles/the-best-day`), so a shared link always opens the same page in the
+same language. The table of page paths per language comes from `definePagePaths`
+in [`@lcabrera/utils`](https://github.com/luciocabrera/lcabrera-stack/tree/main/packages/utils#pages-in-several-languages),
+which also translates a path into another language and reads an
+`Accept-Language` header. That README also has the rule for storing content in
+several languages.
+
+`/` has no language of its own. `createLanguageRedirectLoader`, from
+`@lcabrera/ui/server`, sends it to `/<language>`: the language saved in the
+`<appId>-language` cookie, else the best one for the browser's
+`Accept-Language`, else the default language of the table. A saved language the
+table does not have is ignored. The answer depends on the reader, so it carries
+`Cache-Control: no-store` and `Vary: Accept-Language, Cookie`.
+
+```ts
+// app/routes/language-redirect.ts
+import { createLanguageRedirectLoader } from '@lcabrera/ui/server';
+
+import { PAGE_PATHS } from '../pagePaths';
+
+export const loader = createLanguageRedirectLoader({
+  appId: 'my-app',
+  paths: PAGE_PATHS,
+});
+```
+
+The cookie is the one `getRootLoaderData` and `useLanguage` read and write, so a
+language saved inside `AppProviders` counts here too. Without `appId` it is
+`language`.
 
 ### Dates, numbers and sorting in your language
 

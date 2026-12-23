@@ -711,6 +711,7 @@ toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuer
 
 ## ./server
 createHandleRequest [const] ({ stylexCssHref, }?: CreateHandleRequestArgs) => { handleRequest: HandleRequest; streamTimeout: number; }
+createLanguageRedirectLoader [const] <TLanguage extends string, TPageId extends string>({ appId, paths, }: CreateLanguageRedirectLoaderArgs<TLanguage, TPageId>) => ({ request }: LanguageRedirectLoaderArgs) => Response
 createSecurityHeadersMiddleware [const] ({ directives, extendDirectives, headers, isDevelopment, }?: CreateSecurityHeadersMiddlewareArgs) => MiddlewareFunction<Response>
 cspNonceContext [const] RouterContext<string>
 formPreviewContext [const] RouterContext<FormData | undefined>
