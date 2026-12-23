@@ -37,6 +37,7 @@
     "./eslint-restrictions": "./src/eslint.restrictions.shared.mjs",
     "./fixReactRouterAssets": "./src/fixReactRouterAssets.plugin.ts",
     "./lint": "./src/vite.lint.shared.config.ts",
+    "./optimizeDeps": "./src/vite.optimizeDeps.shared.config.ts",
     "./pack": "./src/vite.pack.shared.config.ts",
     "./plugins": "./src/vite.plugins.shared.config.ts",
     "./run": "./src/vite.run.shared.config.ts"
@@ -66,6 +67,10 @@
       "./lint": {
         "types": "./dist/vite.lint.shared.config.d.mts",
         "default": "./dist/vite.lint.shared.config.mjs"
+      },
+      "./optimizeDeps": {
+        "types": "./dist/vite.optimizeDeps.shared.config.d.mts",
+        "default": "./dist/vite.optimizeDeps.shared.config.mjs"
       },
       "./pack": {
         "types": "./dist/vite.pack.shared.config.d.mts",
