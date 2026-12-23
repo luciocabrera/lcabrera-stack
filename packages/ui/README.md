@@ -128,13 +128,13 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Checkbox`, `Form`,
+`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Checkbox`, `FileInput`, `Form`,
 `FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `hydrateApp`,
 `assertHelpTopicsExist`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
-`ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FormPreviewOption`, `FormPreviewPathArgs`,
+`ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideNotesHeading`, `HelpGuideProps`,
@@ -678,6 +678,45 @@ it:
 ```tsx
 <Textarea defaultValue={comment} label='Comment' name='comment' rows={4} />
 ```
+
+`FileInput` is a native `<input type="file">` behind a button. It takes the
+same `label`, `customStylex` (applied last, to the button) and `size` (the
+button's, `sm` by default), plus the native attributes such as `accept`,
+`multiple` and `name`, and `ref`. Beside the button it lists the names of the
+chosen files. The button reads `fileInput.choose`, or `fileInput.chooseMultiple`
+with `multiple`, and until a file is chosen the list reads `fileInput.empty`;
+`buttonLabel` and `emptyLabel` replace them. A file input takes no value from
+script, so it is always uncontrolled: put it in a router `<Form>` with
+`encType='multipart/form-data'` and read the files in the action:
+
+```tsx
+// app/routes/photos/Photos.component.tsx
+import { Button, FileInput } from '@lcabrera/ui';
+import { Form } from 'react-router';
+
+export const Photos = () => (
+  <Form encType='multipart/form-data' method='post'>
+    <FileInput accept='image/*' label='Photos' multiple name='photos' />
+    <Button type='submit'>Upload</Button>
+  </Form>
+);
+
+// app/routes/photos/photos.action.ts
+import type { ActionFunctionArgs } from 'react-router';
+
+export const action = async ({ request }: ActionFunctionArgs) => {
+  const formData = await request.formData();
+  const photos = formData
+    .getAll('photos')
+    .filter((entry) => entry instanceof File && entry.size > 0);
+
+  return { count: photos.length };
+};
+```
+
+With no file chosen the browser still sends one empty, unnamed file, which is
+what the `size` check drops. The browser posts the files with JavaScript off
+too; the chosen names are listed once the page is hydrated.
 
 ### A help guide, and a link to it from a field
 

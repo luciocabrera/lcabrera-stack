@@ -58,6 +58,7 @@
     "./components/Checkbox": "./src/components/Checkbox/index.ts",
     "./components/ConfirmDialog": "./src/components/ConfirmDialog/index.ts",
     "./components/DescriptionList": "./src/components/DescriptionList/index.ts",
+    "./components/FileInput": "./src/components/FileInput/index.ts",
     "./components/Form": "./src/components/Form/index.ts",
     "./components/Form/Form.types": "./src/components/Form/Form.types.ts",
     "./components/FormPreview": "./src/components/FormPreview/index.ts",

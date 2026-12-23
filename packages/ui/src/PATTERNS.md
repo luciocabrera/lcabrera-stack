@@ -750,7 +750,9 @@ All form-like components are **fully controlled** — no internal state for the 
 **The native controls are the other exception.** `Select`, `TextInput` and
 `Textarea` wrap one native element and take its attributes, so they are uncontrolled with
 `defaultValue` and controlled with `value` + `onChange`, as the element is. The
-next section is when to use which.
+next section is when to use which. `FileInput` is always uncontrolled, because a
+file input takes no value from script: the form submits the files it holds, and
+the names it lists are UI state read from its change event.
 
 ---
 

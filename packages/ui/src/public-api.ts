@@ -30,6 +30,8 @@ export type {
   DescriptionListLayout,
   DescriptionListProps,
 } from './components/DescriptionList/DescriptionList.types';
+export { FileInput } from './components/FileInput/FileInput.component';
+export type { FileInputProps } from './components/FileInput/FileInput.types';
 export { Form } from './components/Form/Form.component';
 export type { FieldNode } from './components/Form/Form.types';
 export { FormPreview } from './components/FormPreview/FormPreview.component';
