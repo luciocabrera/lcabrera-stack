@@ -33,15 +33,20 @@ The folder is split by concern:
 
 ## `actions/`
 
-| File                                          | Description                                                                                                             |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `persist-cookie.action.ts`                    | Action behind `/_action/persist-cookie` (Set-Cookie persistence)                                                        |
-| `buildSetCookieHeaders.util.ts`               | Pure: builds a fresh `Headers` with one `Set-Cookie` per entry that has both key and value (reuses `buildCookieString`) |
-| `applySearchParamUpdates.util.ts`             | Pure: applies search-param updates to a `URLSearchParams` (empty value deletes), returns the next params + change flag  |
-| `buildPersistCookieEntry.util.ts`             | Pure builder for a cookie-only `/_action/persist-cookie` entry                                                          |
-| `isPersistCookieAction.util.ts`               | Matches a request path against `PERSIST_COOKIE_ACTION`                                                                  |
-| `shouldRevalidatePersistCookieAction.util.ts` | `shouldRevalidate` helper that skips revalidation for cookie-persist submissions, unless one asks for it                |
-| `routing.types.ts`                            | The shared `PersistCookieEntry` client-submit shape                                                                     |
+| File                                          | Description                                                                                                                                                                                           |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `persist-cookie.action.ts`                    | Action behind `/_action/persist-cookie`: refuses a cross-origin request, malformed entries, a cookie the package does not build and an off-origin `currentUrl`, then returns the `Set-Cookie` headers |
+| `parsePersistCookieEntries.util.ts`           | Pure: the posted `entries` JSON as `PersistCookieEntry[]`, or `undefined` when malformed                                                                                                              |
+| `isPersistableCookieEntry.util.ts`            | Pure: whether an entry names a cookie the package builds, with a value it accepts, within `MAX_COOKIE_ENTRY_VALUE_LENGTH`                                                                             |
+| `isSameOriginRequest.util.ts`                 | Pure: refuses a request by `Sec-Fetch-Site` or `Origin`; one with neither header passes                                                                                                               |
+| `buildSetCookieHeaders.util.ts`               | Pure: builds a fresh `Headers` with one `Set-Cookie` per entry that has both key and value (reuses `buildCookieString`)                                                                               |
+| `applySearchParamUpdates.util.ts`             | Pure: applies search-param updates to a `URLSearchParams` (empty value deletes), returns the next params + change flag                                                                                |
+| `buildPersistCookieEntry.util.ts`             | Pure builder for a cookie-only `/_action/persist-cookie` entry                                                                                                                                        |
+| `isPersistCookieAction.util.ts`               | Matches a request path against `PERSIST_COOKIE_ACTION`                                                                                                                                                |
+| `shouldRevalidatePersistCookieAction.util.ts` | `shouldRevalidate` helper that skips revalidation for cookie-persist submissions, unless one asks for it                                                                                              |
+| `routing.types.ts`                            | The shared `PersistCookieEntry` client-submit shape                                                                                                                                                   |
+
+The action writes only the cookie names the package builds. `isPersistableCookieEntry` recognises them with matchers that share their parts with the builders: `isAppScopedCookieKey` with `getAppScopedCookieKey`, `isTableStateCookieKey` with `getSliceStorageKey`. A new cookie written through the action has to be added to that list, or every write of it gets a `400`.
 
 ## `shared/`
 

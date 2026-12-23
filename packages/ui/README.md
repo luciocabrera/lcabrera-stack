@@ -756,6 +756,43 @@ navigation has no theme button, and a theme saved earlier is ignored.
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
 
+### The cookie route
+
+The theme, the language, the global settings and every table's saved state
+reach the browser as a `Set-Cookie` from one action. Register it at
+`/_action/persist-cookie`:
+
+```ts
+// app/routes.ts
+route('_action/persist-cookie', 'routes/persist-cookie.ts'),
+```
+
+```ts
+// app/routes/persist-cookie.ts
+export { action } from '@lcabrera/ui/routing/actions/persist-cookie.action';
+```
+
+The action writes only the cookies this package builds: the theme, language and
+global-settings cookies, with or without an `appId` prefix, and a table's
+`table-state-…` cookie for one of its saved slices. Everything else is refused,
+and a refused request sets no cookie at all.
+
+- **`400`**: `entries` that is not a JSON list of entries; a cookie name the
+  package does not build, or one with a space, a control character, `;`, `,`,
+  `=`, `"` or `\` in it; a theme other than `light`, `dark` or empty; a settings
+  or table value that is not the package's versioned payload; any value longer
+  than `MAX_COOKIE_ENTRY_VALUE_LENGTH`; a `currentUrl` on another origin than the
+  request's. A redirect therefore always stays on the request's own origin.
+- **`403`**: a request whose `Sec-Fetch-Site` is anything but `same-origin`, or
+  whose `Origin` is not the request's. A request that sends neither header is
+  accepted, because a browser posting from another site sends at least one of
+  them, and a client that is not a browser can only set cookies in its own jar.
+
+Both checks compare against `request.url`, so behind a proxy it must carry the
+origin the browser sees, as React Router's own action check already requires.
+An `appId` and a table's `persistenceKey` end up in the cookie name, so keep
+them to letters, digits, `-` and `_`.
+
 ### A nonce-based Content-Security-Policy
 
 A policy such as `script-src 'self' 'nonce-…'` blocks every inline script without
