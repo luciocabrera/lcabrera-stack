@@ -1,11 +1,10 @@
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 import type { BackupDependencies, ConfirmRestoreArgs } from './backup.types.ts';
 
 import { BACKUP_USAGE } from './backup.constants.ts';
 import { backupConfigSchema } from './backupConfig.schema.ts';
 import { parseBackupArgs } from './parse-backup-args.util.ts';
-import { resolveInsideFolder } from './resolve-inside-folder.util.ts';
 import { runBackupCommand } from './runBackupCommand.service.ts';
 import { toBackupOptions } from './to-backup-options.util.ts';
 import { toCliErrorMessage } from './to-cli-error-message.util.ts';
@@ -21,28 +20,9 @@ type RunBackupCliArgs = {
 
 const USAGE_EXIT_CODE = 2;
 
-type ParseArgs = {
-  readonly argv: readonly string[];
-  readonly cwd: string;
-};
-
-const parse = ({ argv, cwd }: ParseArgs) => {
+const parse = (argv: readonly string[]) => {
   try {
-    const parsed = parseBackupArgs(argv);
-
-    return parsed.kind === 'help'
-      ? parsed
-      : {
-          command: parsed.command,
-          configPath: resolveInsideFolder({
-            folder: cwd,
-            label: '--config',
-            path: parsed.configPath,
-          }),
-          isConfirmed: parsed.isConfirmed,
-          kind: parsed.kind,
-          name: parsed.name,
-        };
+    return parseBackupArgs(argv);
   } catch (error) {
     return {
       kind: 'usage' as const,
@@ -59,7 +39,7 @@ export const runBackupCli = async ({
   write,
   writeError,
 }: RunBackupCliArgs) => {
-  const parsed = parse({ argv, cwd });
+  const parsed = parse(argv);
 
   if (parsed.kind === 'help') {
     write(BACKUP_USAGE);
@@ -71,7 +51,7 @@ export const runBackupCli = async ({
     return USAGE_EXIT_CODE;
   }
 
-  const { configPath } = parsed;
+  const configPath = resolve(cwd, parsed.configPath);
 
   try {
     const config = backupConfigSchema.parse(
