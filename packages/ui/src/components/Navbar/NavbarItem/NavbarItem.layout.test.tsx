@@ -9,18 +9,12 @@ import type {
   DesignSystemSize,
 } from '#ui/types/design-system.types';
 
-import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
-import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
+import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 
 import type { NavbarItemConfig } from '../Navbar.types';
 
 import { itemProbes } from '../Navbar.fixtures.stylex';
 import { NavbarItem } from './NavbarItem.component';
-
-type ReadArgs = {
-  readonly element: Element;
-  readonly property: string;
-};
 
 type RenderArgs = {
   readonly isCompact?: boolean;
@@ -42,19 +36,7 @@ const SOURCES = import.meta.glob<string>(
   { eager: true, import: 'default', query: '?raw' },
 );
 
-const rules = await compileStylexRules(
-  Object.entries(SOURCES).map(([path, source]) => ({
-    path: path.replace(/^\/src\//u, ''),
-    source,
-  })),
-);
-
-const read = ({ element, property }: ReadArgs) =>
-  readStylexDeclaration({
-    className: element.getAttribute('class') ?? undefined,
-    property,
-    rules,
-  });
+const read = await createStylexDeclarationReader(SOURCES);
 
 const THEME_BUTTON: NavbarItemConfig = {
   'aria-pressed': true,

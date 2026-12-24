@@ -9,6 +9,8 @@ export type TextareaProps = Omit<
 > & {
   readonly customStylex?: StyleXStyles;
   readonly label?: string;
-  /** Sets the font size, padding and corner radius; the height follows `rows` and the reader's resizing. */
+  /** Lines the field grows to before it scrolls, 20 by default; `rows` wins when it is larger. */
+  readonly maxRows?: number;
+  /** Sets the font size, padding and corner radius; the height grows with the text from `rows` lines to `maxRows`. */
   readonly size?: DesignSystemSize;
 };

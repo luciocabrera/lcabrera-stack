@@ -674,14 +674,23 @@ a loading shimmer while a change is saved:
 ```
 
 `Textarea` is a native `<textarea>` with the label, `size` and `customStylex`
-of `TextInput`, drawn with the same field styles. Its height follows `rows`, and
-the reader can drag it taller. Like `TextInput` it is uncontrolled with
-`defaultValue` and controlled with `value` and `onChange`, and it takes the
-native textarea attributes and `ref`. A `Form` field of type `textarea` renders
-it:
+of `TextInput`, drawn with the same field styles. It starts `rows` lines tall
+(two when `rows` is unset) and grows with its text up to `maxRows` lines, 20 by
+default, then scrolls; `rows` wins when it is the larger of the two. The growth
+is `field-sizing: content`, so a browser without it keeps the fixed height
+`rows` gives. The reader can still drag the field, up to the `maxRows` height.
+Like `TextInput` it is uncontrolled with `defaultValue` and controlled with
+`value` and `onChange`, and it takes the native textarea attributes and `ref`.
+A `Form` field of type `textarea` renders it:
 
 ```tsx
-<Textarea defaultValue={comment} label='Comment' name='comment' rows={4} />
+<Textarea
+  defaultValue={comment}
+  label='Comment'
+  maxRows={12}
+  name='comment'
+  rows={4}
+/>
 ```
 
 `FileInput` is a native `<input type="file">` behind a button. It takes the
