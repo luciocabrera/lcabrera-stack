@@ -30,10 +30,12 @@ one `GlobalSettingsContext` sits on the other side of.
 | `navigationFooter`   | `ReactNode`          | —         | `NavigationFooter`                          |
 
 The three slots are the one exception to the line above: they are React
-elements, and an app may pass new ones after mount. A new element re-renders
-every reader of this context, not only the one that shows it. The readers are the shell's own frame,
-so that costs little. Content that changes often keeps its own state inside the
-element the app passes, so the element itself stays the same.
+elements, and an app may pass new ones after mount. A store would gain nothing,
+because the component that reads a slot renders it anyway. A new element does
+re-render every reader of this context, though, and that includes
+`NavigationBody` and its links, not only the components that show a slot. An
+element written inline in the app's root is a new one each time the root
+renders, so the README asks for each slot element to be built once.
 
 `DEFAULT_LOGOUT_ROUTE` is a default rather than a constant the components read
 directly: a published package cannot assume a consumer's route table, and an app

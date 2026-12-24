@@ -10,6 +10,7 @@ import {
   useGetAppAfterContent,
   useGetAppBeforeContent,
 } from '#ui/contexts/AppConfigContext/selectors';
+import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { AppBackground } from '../AppBackground';
@@ -33,7 +34,10 @@ export const AppShell = () => {
       <a
         href={`#${mainId}`}
         onClick={handleSkipToContent}
-        {...stylex.props(styles.skipLink)}
+        {...stylex.props(
+          accessibility.visuallyHiddenUntilFocused,
+          styles.skipLink,
+        )}
       >
         {navigation.skipToContent}
       </a>

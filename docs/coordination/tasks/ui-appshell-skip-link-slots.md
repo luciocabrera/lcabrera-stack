@@ -11,6 +11,8 @@ area:
   - packages/ui/src/contexts/AppConfigContext/**
   - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
   - packages/ui/src/INVENTORY.md
+  - packages/ui/src/PATTERNS.md
+  - packages/ui/src/design-system/tokens/commons.stylex.ts
   - packages/ui/README.md
   - reports/api-surface/ui.txt
   - .changeset/ui-appshell-skip-link-slots.md

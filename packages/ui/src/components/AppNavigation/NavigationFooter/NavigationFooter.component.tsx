@@ -24,7 +24,7 @@ export const NavigationFooter = () => {
         <div {...stylex.props(styles.footer)}>
           {!isThemeFixed && <NavigationThemeControl />}
           {isAuthEnabled && <NavigationSessionActions />}
-          {hasAppContent && navigationFooter}
+          {navigationFooter}
         </div>
       </SidePanelFooter>
     )

@@ -867,12 +867,18 @@ Three props place your own content in the shell. Leave one out and nothing
 renders in its place.
 
 ```tsx
-<RootComponent
-  afterContent={<SiteFooter />}
-  beforeContent={<ReleaseNotice />}
-  getNavigationItems={getNavigationItems}
-  navigationFooter={<VersionLine />}
-/>
+const releaseNotice = <ReleaseNotice />;
+const siteFooter = <SiteFooter />;
+const versionLine = <VersionLine />;
+
+export const Root = () => (
+  <RootComponent
+    afterContent={siteFooter}
+    beforeContent={releaseNotice}
+    getNavigationItems={getNavigationItems}
+    navigationFooter={versionLine}
+  />
+);
 ```
 
 - `beforeContent` renders above `<main>`, and `afterContent` below it. Both sit
@@ -882,6 +888,10 @@ renders in its place.
   and session controls, in the sidebar and in the phone menu. At phone width the
   hidden sidebar stays mounted, so while the menu is open your element is in the
   page twice: give it no `id`, and keep any state it holds outside it.
+
+Build each slot element once, at the top of a module, the way you build the
+translations. An element written inline in the root is a new one every time the
+root renders, and a new one renders the navigation again.
 
 ### The cookie route
 

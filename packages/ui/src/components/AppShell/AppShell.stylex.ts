@@ -32,10 +32,11 @@ export const styles = stylex.create({
   main: {
     flex: '1 1 auto',
     outline: {
-      ':focus': 'none',
+      ':focus-visible': `2px solid ${colors.borderFocus}`,
     },
     display: 'flex',
     flexDirection: 'column',
+    outlineOffset: '-2px',
     minHeight: 0,
   },
   skipLink: {
@@ -43,22 +44,17 @@ export const styles = stylex.create({
     outline: {
       ':focus-visible': `2px solid ${colors.borderFocus}`,
     },
-    overflow: 'hidden',
     paddingBlock: {
-      default: 0,
+      default: null,
       ':focus': spacing.xs,
     },
     paddingInline: {
-      default: 0,
+      default: null,
       ':focus': spacing.md,
     },
     textDecoration: 'none',
     backgroundColor: colors.surfacePrimary,
     boxShadow: shadows.md,
-    clipPath: {
-      default: 'inset(50%)',
-      ':focus': 'none',
-    },
     color: colors.textPrimary,
     fontFamily: typography.fontFamily,
     fontSize: typography.fontSizeSm,
@@ -69,15 +65,6 @@ export const styles = stylex.create({
       ':focus-visible': '2px',
     },
     position: 'fixed',
-    whiteSpace: 'nowrap',
     zIndex: zIndex.tooltip,
-    height: {
-      default: '1px',
-      ':focus': 'auto',
-    },
-    width: {
-      default: '1px',
-      ':focus': 'auto',
-    },
   },
 });
