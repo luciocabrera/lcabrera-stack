@@ -1,27 +1,17 @@
 /**
- * The permission sync against a real Postgres 18 or later, on the tables the README
- * documents: the suite runs that README's SQL as written, so the text an app pastes is
- * the text these tests prove. The scratch database and its roles come from
- * `testing/scratchDatabase.service.ts`.
+ * The permission sync against a real Postgres 18 or later, on the tables
+ * `toRolesSchemaSql` generates. The scratch database and its roles come from
+ * `testing/scratchDatabase.service.ts`, and the migration from
+ * `testing/rolesMigration.service.ts`.
  */
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import type { TransactionClient } from '../db/db.types.ts';
 import type { Permission } from './permissions.types.ts';
 
-import { toAuditFunctionSql } from '../audit/to-audit-function-sql.util.ts';
-import { toAuditLogTableSql } from '../audit/to-audit-log-table-sql.util.ts';
-import { toAuditTriggerSql } from '../audit/to-audit-trigger-sql.util.ts';
 import { getPool } from '../db/get-pool.util.ts';
-import {
-  POSTGRES_VERSION_GUARD_SQL,
-  TENANT_ID_COLUMN_SQL,
-} from '../tenancy/tenancy.constants.ts';
-import { toAppRoleSql } from '../tenancy/to-app-role-sql.util.ts';
-import { toRowSecuritySql } from '../tenancy/to-row-security-sql.util.ts';
+import { toRolesMigrationSql } from '../testing/rolesMigration.service.ts';
 import {
   DATABASE_URL,
   requireDatabaseUnderCi,
@@ -41,61 +31,8 @@ const TENANT_A = '0198c0de-0000-7000-8000-00000000000a';
 const TENANT_B = '0198c0de-0000-7000-8000-00000000000b';
 const USER_1 = '0198c0de-0000-7000-8000-000000000001';
 
-const TENANT_TABLES = [
-  'memberships',
-  'roles',
-  'role_permissions',
-  'user_roles',
-];
-
-const README_SQL = readFileSync(
-  join(import.meta.dirname, '..', '..', 'README.md'),
-  'utf8',
-)
-  .split('```sql\n')
-  .slice(1)
-  .map((block) => block.slice(0, block.indexOf('\n```')));
-
-const readmeSql = (opening: string) => {
-  const blocks = README_SQL.filter((block) => block.startsWith(opening));
-
-  if (blocks.length !== 1) {
-    throw new Error(
-      `The README has ${String(blocks.length)} blocks opening with ${opening}.`,
-    );
-  }
-
-  return String(blocks[0]);
-};
-
-const TABLES_SQL = readmeSql(`CREATE TABLE ${SCHEMA}.permissions (`);
-const OWNER_ROLES_SQL = readmeSql(
-  `INSERT INTO ${SCHEMA}.roles (tenant_id, key, name, is_system)\nSELECT`,
-);
-
-const migration = () => `${POSTGRES_VERSION_GUARD_SQL}
-CREATE SCHEMA ${SCHEMA} AUTHORIZATION ${OWNER};
-SET ROLE ${OWNER};
-CREATE TABLE ${SCHEMA}.tenants (id uuid PRIMARY KEY, key text NOT NULL UNIQUE, name text NOT NULL);
-CREATE TABLE ${SCHEMA}.memberships (
-  ${TENANT_ID_COLUMN_SQL} REFERENCES ${SCHEMA}.tenants (id),
-  user_id uuid NOT NULL,
-  status text NOT NULL,
-  PRIMARY KEY (tenant_id, user_id)
-);
-${TABLES_SQL}
-${TENANT_TABLES.map((table) => toRowSecuritySql({ schema: SCHEMA, table })).join('\n')}
-RESET ROLE;
-${toAppRoleSql({ owner: OWNER, role: APP, schema: SCHEMA, tables: TENANT_TABLES })}
-GRANT SELECT ON ${SCHEMA}.permissions TO ${APP};
-SET ROLE ${OWNER};
-${toAuditLogTableSql({ role: APP, schema: SCHEMA })}
-${toAuditFunctionSql({ schema: SCHEMA })}
-${toAuditTriggerSql({ key: ['key'], schema: SCHEMA, table: 'permissions' })}
-${toAuditTriggerSql({ key: ['id'], schema: SCHEMA, table: 'roles' })}
-${toAuditTriggerSql({ key: ['role_id', 'permission_key'], schema: SCHEMA, table: 'role_permissions' })}
-${toAuditTriggerSql({ key: ['user_id', 'role_id'], schema: SCHEMA, table: 'user_roles' })}
-RESET ROLE;`;
+const migration = () =>
+  toRolesMigrationSql({ app: APP, owner: OWNER, schema: SCHEMA });
 
 const FIRST = definePermissions({
   invoices: ['create', 'read'],
@@ -347,13 +284,43 @@ describe.runIf(DATABASE_URL)('syncPermissions against Postgres', () => {
     ).resolves.toMatchObject({ rows: [{ count: 0 }] });
   });
 
-  it('refuses a key the documented check does not make', async () => {
-    await expect(
-      getPool().query(
-        `INSERT INTO ${SCHEMA}.permissions (key, resource, action) VALUES ('read_notes', 'project_notes', 'read')`,
-      ),
-    ).rejects.toMatchObject({ code: '23514' });
-  });
+  it.each([
+    { action: 'read', key: 'read_notes', resource: 'project_notes' },
+    { action: 'read', key: 'project_notes_read', resource: 'project_notes' },
+    { action: 'read', key: 'readproject_notes', resource: 'project_notes' },
+    { action: 'read', key: 'read__project_notes', resource: 'project_notes' },
+    { action: 'read_own', key: 'read_notes', resource: 'own_notes' },
+  ])(
+    'refuses the key $key for $action on $resource, which the check does not make',
+    async ({ action, key, resource }) => {
+      await expect(
+        getPool().query(
+          `INSERT INTO ${SCHEMA}.permissions (key, resource, action) VALUES ($1, $2, $3)`,
+          [key, resource, action],
+        ),
+      ).rejects.toMatchObject({
+        code: '23514',
+        constraint: 'permissions_check',
+      });
+    },
+  );
+
+  it.each([
+    { action: 'read', key: 'read_project_notes', resource: 'project_notes' },
+    { action: 'read_own', key: 'read_own_notes', resource: 'notes' },
+  ])(
+    'accepts the key $key for $action on $resource',
+    async ({ action, key, resource }) => {
+      await getPool().query(
+        `INSERT INTO ${SCHEMA}.permissions (key, resource, action) VALUES ($1, $2, $3)`,
+        [key, resource, action],
+      );
+
+      expect(await readPermissions()).toEqual([
+        { action, key, resource, retired: false },
+      ]);
+    },
+  );
 
   it('refuses a role held across tenants through the composite keys', async () => {
     await expect(
@@ -376,20 +343,6 @@ describe.runIf(DATABASE_URL)('syncPermissions against Postgres', () => {
         settings: { 'app.tenant_id': TENANT_A },
       }),
     ).rejects.toMatchObject({ code: '23503' });
-  });
-
-  it('gives each tenant one owner system role, however often the migration runs', async () => {
-    await getPool().query(OWNER_ROLES_SQL);
-    await getPool().query(OWNER_ROLES_SQL);
-
-    const { rows } = await getPool().query(
-      `SELECT tenant_id::text AS tenant_id, key, is_system FROM ${SCHEMA}.roles ORDER BY tenant_id`,
-    );
-
-    expect(rows).toEqual([
-      { is_system: true, key: 'owner', tenant_id: TENANT_A },
-      { is_system: true, key: 'owner', tenant_id: TENANT_B },
-    ]);
   });
 });
 

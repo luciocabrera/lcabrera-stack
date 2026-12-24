@@ -273,14 +273,16 @@ Requires Postgres 18 or later.
 
 ### Permissions — `@lcabrera/server/permissions/*`
 
-Permission keys declared in code, and the call that writes them to the table a role
-grants from.
+Permission keys declared in code, the call that writes them to the table a role
+grants from, the SQL for the roles tables, and the call that gives a tenant its roles.
 
-| Import                    | What it does                                                                                           |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `define-permissions.util` | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type      |
-| `sync-permissions.util`   | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other |
-| `permissions.types`       | `PermissionOf`, the key union of a declaration, beside `Permission` and `PermissionDeclaration`        |
+| Import                     | What it does                                                                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `define-permissions.util`  | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type                                            |
+| `sync-permissions.util`    | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other                                       |
+| `to-roles-schema-sql.util` | `{ appRole, membersTable, schema }` → the four tables, their policies, grants and change-log triggers, the system role guard and `roles_log` |
+| `seed-tenant-roles.util`   | `{ roles, schema, tenantId, tx }` → a tenant's `owner` system role and starting roles, writing none it already has                           |
+| `permissions.types`        | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration` and `StartingRole`                              |
 
 ### Backups — `@lcabrera/server/backup/*`
 
@@ -1525,133 +1527,164 @@ with its own list, and a sync at start would have them undo each other. Without
 
 #### The tables
 
-Four tables hold the keys, the roles of each tenant, what each role grants and who
-holds which role. `permissions` is global. The other three put `tenant_id` first in
-every key and point at each other through it, so a role grants and is held only
-within its own tenant, and only by a member of it. The column names are fixed: the
-calls that read and write these tables use them. `memberships` is your tenant
-members table, keyed `(tenant_id, user_id)` as in
-[Keep tenants apart in one database](#keep-tenants-apart-in-one-database).
-
-```sql
-CREATE TABLE app.permissions (
-  key text PRIMARY KEY,
-  resource text NOT NULL,
-  action text NOT NULL,
-  retired_at timestamptz,
-  created_at timestamptz,
-  created_by uuid,
-  updated_at timestamptz,
-  updated_by uuid,
-  UNIQUE (resource, action),
-  CHECK (key = action || '_' || resource)
-);
-
-CREATE TABLE app.roles (
-  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
-  id uuid NOT NULL DEFAULT uuidv7(),
-  key text NOT NULL,
-  name text NOT NULL,
-  description text,
-  is_system boolean NOT NULL DEFAULT false,
-  created_at timestamptz,
-  created_by uuid,
-  updated_at timestamptz,
-  updated_by uuid,
-  PRIMARY KEY (tenant_id, id),
-  UNIQUE (tenant_id, key)
-);
-
-CREATE TABLE app.role_permissions (
-  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
-  role_id uuid NOT NULL,
-  permission_key text NOT NULL REFERENCES app.permissions (key),
-  created_at timestamptz,
-  created_by uuid,
-  updated_at timestamptz,
-  updated_by uuid,
-  PRIMARY KEY (tenant_id, role_id, permission_key),
-  FOREIGN KEY (tenant_id, role_id) REFERENCES app.roles (tenant_id, id) ON DELETE CASCADE
-);
-
-CREATE TABLE app.user_roles (
-  tenant_id uuid NOT NULL DEFAULT NULLIF(current_setting('app.tenant_id', true), '')::uuid,
-  user_id uuid NOT NULL,
-  role_id uuid NOT NULL,
-  created_at timestamptz,
-  created_by uuid,
-  updated_at timestamptz,
-  updated_by uuid,
-  PRIMARY KEY (tenant_id, user_id, role_id),
-  FOREIGN KEY (tenant_id, user_id) REFERENCES app.memberships (tenant_id, user_id) ON DELETE CASCADE,
-  FOREIGN KEY (tenant_id, role_id) REFERENCES app.roles (tenant_id, id) ON DELETE CASCADE
-);
-
-CREATE INDEX user_roles_role ON app.user_roles (tenant_id, role_id);
-```
-
-- **The `key` of a role** is the snake_case name your code knows it by, unique
-  within a tenant; `name` and `description` are what the tenant's owner sees and
-  edits.
-- **`is_system`** marks a role that belongs to the pattern rather than to the
-  tenant's owner: `owner`, which holds every key, including keys added later, so it
-  has no rows in `role_permissions`.
-- **A revoke is a `DELETE`** of the `role_permissions` or `user_roles` row. There
-  are no `granted_by` or `granted_at` columns: the audit columns and the change log
-  say who granted what and when.
-
-Then, in the same migration, the policy on the three tenant tables and the
-change-log triggers on all four. The link tables are logged by their id pairs, and
-the log row carries the tenant in a column of its own:
+`toRolesSchemaSql` writes the four tables that hold the keys, the roles of each
+tenant, what each role grants and who holds which role, with the policies,
+grants and triggers around them. Like the other generators it returns text:
+**paste it into a migration file, and do not call it while migrating.**
 
 ```ts
-import { toAuditTriggerSql } from '@lcabrera/server/audit/to-audit-trigger-sql.util';
-import { toRowSecuritySql } from '@lcabrera/server/tenancy/to-row-security-sql.util';
+import { toRolesSchemaSql } from '@lcabrera/server/permissions/to-roles-schema-sql.util';
 
 console.log(
-  [
-    ...['roles', 'role_permissions', 'user_roles'].map((table) =>
-      toRowSecuritySql({ schema: 'app', table }),
-    ),
-    toAuditTriggerSql({ key: ['key'], schema: 'app', table: 'permissions' }),
-    toAuditTriggerSql({ key: ['id'], schema: 'app', table: 'roles' }),
-    toAuditTriggerSql({
-      key: ['role_id', 'permission_key'],
-      schema: 'app',
-      table: 'role_permissions',
-    }),
-    toAuditTriggerSql({
-      key: ['user_id', 'role_id'],
-      schema: 'app',
-      table: 'user_roles',
-    }),
-  ].join('\n'),
+  toRolesSchemaSql({
+    appRole: 'app_user',
+    membersTable: 'memberships',
+    schema: 'app',
+  }),
 );
 ```
 
-Name `roles`, `role_permissions` and `user_roles` in `toAppRoleSql`'s `tables`, and
-leave `permissions` out of it. Grant `SELECT ON app.permissions TO app_user` on its
-own instead, so only the sync, as the owner, writes keys.
+Run it as the role that owns the schema, after `toAppRoleSql`, `toAuditLogTableSql`
+and `toAuditFunctionSql`: it grants to the app role, puts the four tables in the
+change log, and reads that log in a view. `membersTable` is your tenant members
+table, keyed `(tenant_id, user_id)` as in
+[Keep tenants apart in one database](#keep-tenants-apart-in-one-database). Leave the
+four tables out of `toAppRoleSql`'s `tables`, because this text grants the app role
+what it needs on each.
 
-#### The owner role in every tenant
+| Table              | Primary key                             | Columns and references                                                                                            |
+| ------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `permissions`      | `key`                                   | `resource`, `action`, `retired_at`; `UNIQUE (resource, action)` and `CHECK (key = action \|\| '_' \|\| resource)` |
+| `roles`            | `(tenant_id, id)`, `id` from `uuidv7()` | `key`, snake_case and unique within the tenant; `name`; `description`; `is_system`                                |
+| `role_permissions` | `(tenant_id, role_id, permission_key)`  | references `roles` with `ON DELETE CASCADE`, and `permissions`                                                    |
+| `user_roles`       | `(tenant_id, user_id, role_id)`         | references the members table and `roles`, both with `ON DELETE CASCADE`; indexed on `(tenant_id, role_id)`        |
 
-Every tenant needs its `owner` system role from the moment it exists. Insert it in
-the transaction that inserts the tenant, with that tenant set:
+Each table also has `created_at`, `created_by`, `updated_at` and `updated_by`, which
+the change log fills. The column names are fixed: the calls that read and write
+these tables use them.
 
-```sql
-INSERT INTO app.roles (tenant_id, key, name, is_system) VALUES ($1, 'owner', 'Owner', true);
+- **The `key` of a role** is the snake_case name your code knows it by; `name` and
+  `description` are what the tenant's owner sees and edits.
+- **Row-level security** covers the three tenant tables, through `toRowSecuritySql`.
+  `permissions` is global and has none. Every key of a tenant table starts with
+  `tenant_id`, and the tables point at each other through it, so a role grants and
+  is held only within its own tenant, and only by a member of it.
+- **The app role gets `SELECT` on `permissions` and nothing more**, so only the
+  sync, as the owner, writes keys. On the three tenant tables it gets `SELECT`,
+  `INSERT`, `UPDATE` and `DELETE`.
+- **The change-log triggers** are keyed `{key}` on `permissions`, `{id}` on
+  `roles`, `{role_id,permission_key}` on `role_permissions` and `{user_id,role_id}`
+  on `user_roles`. The log row carries the tenant in a column of its own.
+- **`roles_log`** is a view over `audit_log` that keeps only the rows whose
+  `table_name` is `roles`, `role_permissions` or `user_roles`, so no change to
+  `permissions` appears in it. It reads the log with the rights of the role that
+  queries it (`security_invoker`), so each tenant sees only its own rows, and the
+  app role may read it and not write it. In `audit_log` itself, a `permissions`
+  row carries the tenant the sync's transaction had set, because the table has no
+  tenant column. A sync run with no tenant set, as
+  [Write the keys in the migrate step](#write-the-keys-in-the-migrate-step) asks,
+  leaves that `tenant_id` null, and the tenant policy then shows the row to no
+  tenant.
+- **A revoke is a `DELETE`** of the `role_permissions` or `user_roles` row. There
+  are no `granted_by` or `granted_at` columns: the audit columns and the change log
+  say who granted what and when. Deleting a role deletes its grants and its holders
+  with it.
+
+**The system role.** `owner` is the one role with `is_system`. It holds every key,
+including keys added later, so it has no rows in `role_permissions`. Its `name` and
+`description` may change; nothing else about it may:
+
+| Refused                                                                   | By                                                                                             | SQLSTATE         |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------- |
+| Deleting the system role, as any role                                     | the trigger `system_role_guard` on `roles`                                                     | `23001`          |
+| Changing its `key`, `id` or `tenant_id`                                   | the same trigger                                                                               | `23001`          |
+| Setting or clearing `is_system` on any role                               | the same trigger                                                                               | `23001`          |
+| A `role_permissions` row for the system role, inserted or moved onto it   | the trigger `system_role_guard` on `role_permissions`                                          | `23001`          |
+| A second system role, or a role keyed `owner` that is not the system role | `roles_system_is_owner`, `CHECK (is_system = (key = 'owner'))`, with `UNIQUE (tenant_id, key)` | `23514`, `23505` |
+| A role `key` that is not snake_case                                       | `roles_key_snake_case`                                                                         | `23514`          |
+
+A tenant's second system role is refused by constraints rather than by the trigger.
+A concurrent insert cannot slip past a unique key, and the seed's `ON CONFLICT`
+can skip an `owner` that is already there, where a `BEFORE INSERT` trigger would
+refuse it before the conflict was checked. The trigger refuses deleting the system
+role to the owner role too, so removing a tenant's roles takes the trigger
+disabled.
+
+#### Seed each tenant its roles
+
+```ts
+import type { StartingRole } from '@lcabrera/server/permissions/permissions.types';
+
+export const STARTING_ROLES: readonly StartingRole<PermissionKey>[] = [
+  {
+    key: 'editor',
+    name: 'Editor',
+    permissions: ['read_project_notes', 'update_project_notes'],
+  },
+  {
+    description: 'Reads invoices and notes',
+    key: 'viewer',
+    name: 'Viewer',
+    permissions: ['read_invoices', 'read_project_notes'],
+  },
+];
 ```
 
-Give the tenants that already exist theirs in a migration, as the owner role, which
-bypasses row-level security. The conflict clause makes it safe to run again:
+Every tenant needs its `owner` role from the moment it exists, so give a new tenant
+its roles in the transaction that inserts it:
 
-```sql
-INSERT INTO app.roles (tenant_id, key, name, is_system)
-SELECT id, 'owner', 'Owner', true FROM app.tenants
-ON CONFLICT (tenant_id, key) DO NOTHING;
+```ts
+import { seedTenantRoles } from '@lcabrera/server/permissions/seed-tenant-roles.util';
+
+await seedTenantRoles({ roles: STARTING_ROLES, schema: 'app', tenantId, tx });
 ```
 
-The other starting roles, and the keys they grant, are your app's to seed.
+As the app role, that transaction must run for the same tenant, such as through
+`withTenant`; for any other tenant the policy refuses the rows with `42501`.
+
+- **It writes `owner` as the system role**, with no rows in `role_permissions`,
+  then each starting role with the keys it lists. `owner` takes the
+  `{ name, description }` you pass as `owner`, or the name `Owner`.
+- **It writes only the roles a tenant does not have.** A role whose `key` is
+  already there is left as it is, with its grants, however the tenant's owner has
+  edited it. So a second run changes nothing, and a starting role you add to the
+  list later reaches every tenant that lacks it.
+- **It returns `{ created }`**, the sorted keys of the roles it wrote.
+- **It throws a `RangeError` before it borrows a connection** for a `tenantId` that
+  is not a uuid, a role `key` that is not snake_case, `owner` among the starting
+  roles, or a `key` listed twice. A permission key the sync never wrote fails the
+  foreign key (`23503`), and nothing is written.
+- Without `tx` it opens a transaction of its own on the pool.
+
+**The tenants that already exist** get theirs in the migrate step, after
+`syncPermissions`, because the starting roles grant keys the sync writes. Run it as
+the owner role, which must bypass row-level security to write the rows of every
+tenant:
+
+```ts
+await runInTransaction({
+  client,
+  run: async (tx) => {
+    await syncPermissions({ permissions: PERMISSIONS, schema: 'app', tx });
+
+    const { rows } = await tx.query('SELECT id FROM app.tenants');
+
+    for (const { id } of rows) {
+      await seedTenantRoles({
+        roles: STARTING_ROLES,
+        schema: 'app',
+        tenantId: id,
+        tx,
+      });
+    }
+  },
+});
+```
+
+**After the first bootstrap, only `syncPermissions` adds or retires a permission
+key, never a migration.** Declare the key in code and the next migrate step writes
+it. A key a migration inserted is one the code does not declare, so the next sync
+retires it.
 
 ### Authorize a connection with no database in the path
 

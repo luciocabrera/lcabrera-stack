@@ -504,18 +504,28 @@ login through `login_temporary_passwords` from `tenancy/`. The functions and
 
 Permission keys declared in code and written to a `permissions` table the app owns
 ([ADR-166](../../../docs/decisions/ADR-166-support-users-tenants-a-change-log-and-permissions-without-owning-a-table.md)).
-`definePermissions`, `syncPermissions` and `permissions.types` are exported per-file in the
-`exports` map; the rest is private to this folder. `permissions.integration.test.ts` runs the
-sync against a real Postgres 18, on the tables the README documents, read from the README itself.
+`definePermissions`, `syncPermissions`, `toRolesSchemaSql`, `seedTenantRoles` and
+`permissions.types` are exported per-file in the `exports` map; the rest is private to this
+folder. `permissions.integration.test.ts` runs the sync and `roles.integration.test.ts` the
+roles schema and the seed against a real Postgres 18, both on the tables `toRolesSchemaSql`
+generates.
 
-| Artifact               | Location                                     | Description                                                                                                                      |
-| ---------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `definePermissions`    | `permissions/define-permissions.util.ts`     | `{ resource: actions }` → one `{ key, resource, action }` per pair, keyed `action_resource` and typed as the union of those keys |
-| `syncPermissions`      | `permissions/sync-permissions.util.ts`       | Writes the declared keys on the caller's transaction or its own, after checking the schema name before it borrows a connection   |
-| `writePermissions`     | `permissions/write-permissions.util.ts`      | Private. Sets the `system` actor, upserts only the keys that changed, retires the rest, and returns the sorted keys of each kind |
-| `assertPermissionName` | `permissions/assert-permission-name.util.ts` | Private. A `RangeError` unless a resource or action is snake_case                                                                |
-| `PERMISSIONS_TABLE`    | `permissions/permissions.constants.ts`       | Private. The fixed table name, beside the snake_case pattern and the actor the sync writes as                                    |
-| `PermissionOf`         | `permissions/permissions.types.ts`           | The key union of a declaration, beside `Permission`, `PermissionDeclaration` and `PermissionKeyOf`                               |
+| Artifact                    | Location                                             | Description                                                                                                                                                                                                    |
+| --------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `definePermissions`         | `permissions/define-permissions.util.ts`             | `{ resource: actions }` → one `{ key, resource, action }` per pair, keyed `action_resource` and typed as the union of those keys                                                                               |
+| `syncPermissions`           | `permissions/sync-permissions.util.ts`               | Writes the declared keys on the caller's transaction or its own, after checking the schema name before it borrows a connection                                                                                 |
+| `writePermissions`          | `permissions/write-permissions.util.ts`              | Private. Sets the `system` actor, upserts only the keys that changed, retires the rest, and returns the sorted keys of each kind                                                                               |
+| `toRolesSchemaSql`          | `permissions/to-roles-schema-sql.util.ts`            | `permissions`, `roles`, `role_permissions` and `user_roles`, with the tenant policy on the three tenant tables, the app role's grants, the system role guard, the change-log triggers and the `roles_log` view |
+| `toRolesTablesSql`          | `permissions/to-roles-tables-sql.util.ts`            | Private. The four `CREATE TABLE` statements with their tenant-first keys, the key checks and the `(tenant_id, role_id)` index on `user_roles`                                                                  |
+| `toSystemRoleGuardSql`      | `permissions/to-system-role-guard-sql.util.ts`       | Private. The `roles` trigger that refuses deleting the system role, changing its key, id or tenant, and changing any role's `is_system`                                                                        |
+| `toSystemRoleGrantGuardSql` | `permissions/to-system-role-grant-guard-sql.util.ts` | Private. The `role_permissions` trigger that refuses a row pointing at the system role                                                                                                                         |
+| `toRolesLogViewSql`         | `permissions/to-roles-log-view-sql.util.ts`          | Private. The `security_invoker` `roles_log` view over the change log of the three tenant tables, readable by the app role                                                                                      |
+| `seedTenantRoles`           | `permissions/seed-tenant-roles.util.ts`              | Writes a tenant's `owner` system role and starting roles on the caller's transaction or its own, after checking the tenant, the schema and the role keys                                                       |
+| `writeTenantRoles`          | `permissions/write-tenant-roles.util.ts`             | Private. One statement that inserts the roles a tenant lacks, then the keys of the starting roles it created, and returns their sorted keys                                                                    |
+| `assertStartingRoles`       | `permissions/assert-starting-roles.util.ts`          | Private. A `RangeError` for a role key that is not snake_case, is `owner`, or is listed twice                                                                                                                  |
+| `assertPermissionName`      | `permissions/assert-permission-name.util.ts`         | Private. A `RangeError` unless a resource, an action or a role key is snake_case                                                                                                                               |
+| `PERMISSIONS_TABLE`         | `permissions/permissions.constants.ts`               | Private. The fixed table and view names and the three tenant tables, beside the snake_case pattern, the actor the sync writes as and the `owner` role                                                          |
+| `PermissionOf`              | `permissions/permissions.types.ts`                   | The key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionKeyOf`, `StartingRole` and `RoleLabel`                                                                                |
 
 ---
 
@@ -624,6 +634,7 @@ Test support shared by this package's own suites. Left out of the tarball by
 | ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `withTransaction`, `fakeTx`    | `testing/fakeTransaction.service.ts`        | A `vi.fn` stand-in for `db/with-transaction.util.ts` that runs the callback on one fake client, for a suite testing what a wrapper does inside the transaction                                                              |
 | `useScratchDatabase`           | `testing/scratchDatabase.service.ts`        | A database and roles of a suite's own on the server `SERVER_TEST_DATABASE_URL` names, migrated before and dropped after; beside `runAsRole` and `toDatabaseGate`, which skips locally and fails under CI without a database |
+| `toRolesMigrationSql`          | `testing/rolesMigration.service.ts`         | The migration the permission and role suites share: tenants, members under the tenant policy, the app role, the change log and the generated roles schema                                                                   |
 | `createFakeBackupDependencies` | `testing/fakeBackupDependencies.service.ts` | Backup dependencies in memory: a file system that records each change, a runner that records each call and answers through `onRun`, and a fixed clock                                                                       |
 
 ---
