@@ -2,7 +2,7 @@
 id: ui-control-invalid
 title: Show an invalid TextInput, Textarea and Checkbox
 owner: agent:claude
-status: active
+status: review
 branch: feat/2003-ui-control-invalid
 area:
   - packages/ui/src/components/TextInput/**
@@ -20,7 +20,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#2004'
 issue: #2003
 ---
 
@@ -30,6 +30,6 @@ Show an invalid TextInput, Textarea and Checkbox
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #2004; gate, CI and review green
 - Blockers: none
-- Next:
+- Next: merge once the threads are resolved
