@@ -43,8 +43,42 @@ const FormPage = () => (
   <Form<Values> cancelTo='/' fields={FIELDS} mode='create' />
 );
 
-const renderForm = () => {
-  const Stub = createRoutesStub([{ Component: FormPage, path: '/' }]);
+const FLOATING_FIELDS: readonly FieldNode<Values>[] = [
+  ...FIELDS,
+  {
+    accessor: 'name',
+    label: 'Popover list',
+    renderField: () => (
+      <div popover='manual'>
+        <input aria-label='Popover search' />
+      </div>
+    ),
+    type: 'custom',
+  },
+  {
+    accessor: 'name',
+    label: 'Dialog list',
+    renderField: () => (
+      <dialog open>
+        <input aria-label='Dialog search' />
+      </dialog>
+    ),
+    type: 'custom',
+  },
+];
+
+const FloatingFormPage = () => (
+  <Form<Values> cancelTo='/' fields={FLOATING_FIELDS} mode='create' />
+);
+
+const FormInDialogPage = () => (
+  <dialog open>
+    <FormPage />
+  </dialog>
+);
+
+const renderForm = (Component = FormPage) => {
+  const Stub = createRoutesStub([{ Component, path: '/' }]);
 
   return render(<Stub />);
 };
@@ -216,6 +250,29 @@ describe('Form footer and the focused field', () => {
     runFrames();
 
     expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('leaves a control inside a popover or a dialog in the fields alone', () => {
+    renderForm(FloatingFormPage);
+    stubLayout({ fieldBottom: FOOTER_TOP + 20, footerTop: FOOTER_TOP });
+
+    fireEvent.focusIn(
+      screen.getByRole('textbox', { hidden: true, name: 'Popover search' }),
+    );
+    fireEvent.focusIn(screen.getByRole('textbox', { name: 'Dialog search' }));
+    runFrames();
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('still brings a covered field into view when the form itself is in a dialog', () => {
+    renderForm(FormInDialogPage);
+    stubLayout({ fieldBottom: FOOTER_TOP + 20, footerTop: FOOTER_TOP });
+
+    focusField();
+    runFrames();
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
   it('does nothing when the form is gone before the frame runs', () => {

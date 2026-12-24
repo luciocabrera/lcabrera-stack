@@ -96,7 +96,11 @@ surface under the form shows through the row unchanged.
   after the last field.
 - `FormBody` handles `focus` on the `<form>`. One frame after a control before
   the footer receives focus, if the control's bottom edge is below the footer's
-  top edge, it scrolls the control to the middle of its scroll container.
+  top edge, it scrolls the control to the middle of its scroll container. A
+  control inside a popover or a `dialog` within the form is not scrolled: such
+  a layer floats over the form, out of its scroll flow, and places itself.
+  `VirtualSelect`'s list is one, and its search box takes focus with
+  `preventScroll` when the list opens.
 
 ## Consequences
 

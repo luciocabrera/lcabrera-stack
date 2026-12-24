@@ -573,7 +573,9 @@ Elsewhere, Firefox and Safari included, it stays after the last field, as
 before, so there the buttons of a tall, uncapped form are below the fold until
 the reader scrolls to them. In a container that already caps the form, such as
 a `Modal` body, nothing changes in any browser. Tabbing to a field the footer
-covers scrolls the field to the middle.
+covers scrolls the field to the middle. A control inside a popover or a
+`dialog` that a field renders, such as `VirtualSelect`'s search box, is left
+where its own component put it.
 
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the

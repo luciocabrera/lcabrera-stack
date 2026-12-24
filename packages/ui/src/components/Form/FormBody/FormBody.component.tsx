@@ -19,6 +19,8 @@ import { useFooterBlockSize } from './useFooterBlockSize.hook';
 import { useIsFormEndBelowFold } from './useIsFormEndBelowFold.hook';
 import { useSyncIsFormSubmitting } from './useSyncIsFormSubmitting.hook';
 
+const FLOATING_LAYER = '[popover], dialog';
+
 export const FormBody = ({
   action,
   children,
@@ -43,7 +45,14 @@ export const FormBody = ({
     }
   };
 
-  const handleFocus = ({ target }: FocusEvent<HTMLFormElement>) => {
+  const handleFocus = ({
+    currentTarget,
+    target,
+  }: FocusEvent<HTMLFormElement>) => {
+    const floatingLayer = target.closest(FLOATING_LAYER);
+
+    if (floatingLayer && currentTarget.contains(floatingLayer)) return;
+
     requestAnimationFrame(() => {
       const footer = footerRef.current;
 

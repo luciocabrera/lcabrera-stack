@@ -340,9 +340,11 @@ Two more consequences worth knowing before changing it:
     `formFooterVars.blockSize` on the `<form>`, which the list reads;
   - `FormBody`'s `onFocus` waits a frame, then scrolls a control that precedes
     the footer to the middle of its scroll container if the footer covers its
-    bottom edge, which keyboard focus otherwise leaves behind the row. It reads
-    the footer through a ref that `FormFooter` passes to the sticky wrapper,
-    the same ref the size is measured from.
+    bottom edge, which keyboard focus otherwise leaves behind the row. A
+    target inside a `[popover]` or `dialog` within the form is skipped,
+    because that layer floats over the form and places itself. It reads the
+    footer through a ref that `FormFooter` passes to the sticky wrapper, the
+    same ref the size is measured from.
 - **The fields region reserves a gutter only once it has overflowed.** Until
   then it reserves none, so in a page, or in a host below its height cap, the
   fields end where the footer's rule and last button end. `useHasOverflowed`
