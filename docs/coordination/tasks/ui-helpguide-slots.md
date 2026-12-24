@@ -8,6 +8,7 @@ area:
   - packages/ui/src/components/HelpGuide/**
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
+  - packages/ui/src/public-api.ts
   - reports/api-surface/ui.txt
   - .changeset/ui-helpguide-slots.md
 started: 2026-12-24
