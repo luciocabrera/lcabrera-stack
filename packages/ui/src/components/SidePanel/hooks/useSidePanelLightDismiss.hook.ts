@@ -2,8 +2,9 @@
  * The light-dismiss fallback for a browser without `closedby`: a press and a
  * release that both land outside the open dialog, or an Escape nothing prevented
  * on a dialog shown without a backdrop, fire a cancelable `cancel` and then
- * `close()` unless it was prevented, the order `closedby="any"` follows. Where
- * `closedby` exists the browser does this itself, so nothing is attached
+ * `close()` unless it was prevented, the order `closedby="any"` follows. Like
+ * the browser, it acts only while no dialog opened after this one is still open.
+ * Where `closedby` exists the browser does this itself, so nothing is attached
  * (ADR-170).
  */
 import type { RefObject } from 'react';
@@ -29,6 +30,26 @@ const requestDialogClose = (dialog: HTMLDialogElement) => {
   }
 };
 
+const watchDialogsOpenedLater = (dialog: HTMLDialogElement) => {
+  const dialogsOpenedLater = new Set<HTMLDialogElement>();
+  const observer = new MutationObserver((records) => {
+    for (const { target } of records) {
+      if (target !== dialog && target instanceof HTMLDialogElement) {
+        dialogsOpenedLater.add(target);
+      }
+    }
+  });
+  observer.observe(dialog.ownerDocument, {
+    attributeFilter: ['open'],
+    subtree: true,
+  });
+
+  return {
+    isTopmost: () => [...dialogsOpenedLater].every((other) => !other.open),
+    observer,
+  };
+};
+
 export const useSidePanelLightDismiss = ({
   dialogRef,
   isEnabled,
@@ -40,6 +61,7 @@ export const useSidePanelLightDismiss = ({
     const hasNativeLightDismiss = 'closedBy' in HTMLDialogElement.prototype;
     if (!dialog || !isEnabled || !isOpen || hasNativeLightDismiss) return;
 
+    const { isTopmost, observer } = watchDialogsOpenedLater(dialog);
     const isOutsideDialog = (event: PointerEvent) => {
       if (event.target !== dialog) {
         return !(event.target instanceof Node && dialog.contains(event.target));
@@ -58,7 +80,7 @@ export const useSidePanelLightDismiss = ({
     };
     const handlePointerUp = (event: PointerEvent) => {
       const shouldClose =
-        press.isOutside && dialog.open && isOutsideDialog(event);
+        press.isOutside && dialog.open && isTopmost() && isOutsideDialog(event);
       press.isOutside = false;
 
       if (shouldClose) {
@@ -67,7 +89,7 @@ export const useSidePanelLightDismiss = ({
     };
     const pendingEscape: { timer?: ReturnType<typeof setTimeout> } = {};
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || !isTopmost()) return;
 
       clearTimeout(pendingEscape.timer);
       pendingEscape.timer = setTimeout(() => {
@@ -97,6 +119,7 @@ export const useSidePanelLightDismiss = ({
 
     return () => {
       controller.abort();
+      observer.disconnect();
       clearTimeout(pendingEscape.timer);
     };
   }, [dialogRef, isEnabled, isModal, isOpen]);

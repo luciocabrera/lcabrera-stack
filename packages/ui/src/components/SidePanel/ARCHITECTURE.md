@@ -300,6 +300,15 @@ the dispatch that prevents the key keeps the panel open, and one that only stops
 propagation does not, as on the native path. Without `isLightDismiss`, Escape
 does not close a panel without an overlay on either path.
 
+The browser sends a light dismiss or Escape only to the dialog on top, and the
+fallback has to do the same without seeing the browser's list of open dialogs.
+While it is attached, a `MutationObserver` on the document records every other
+`<dialog>` whose `open` attribute changes. The panel takes a press or Escape
+only while none of those is open, so a `Modal` or a second panel opened over it
+gets the event instead. The check runs when the press is released and when
+Escape is pressed. By the time the deferred Escape decision runs, Escape may
+already have closed the modal on top.
+
 Outside means what the browser takes it to mean. A target that is not the dialog
 and not inside it is outside. The dialog itself is the target for its backdrop
 and for its own padding alike, so for that target the pointer position against

@@ -5,7 +5,7 @@ governs:
 
 # ADR-170 — A dialog side panel opts into light dismiss with a boolean, and backs `closedby` with a pointer fallback
 
-**Status:** Accepted, amended 2026-12-24 for the fallback's `cancel` and Escape ([#1984](https://github.com/luciocabrera/lcabrera-stack/issues/1984))
+**Status:** Accepted, amended 2026-12-24 for the fallback's `cancel`, Escape and stacked dialogs ([#1984](https://github.com/luciocabrera/lcabrera-stack/issues/1984))
 
 ## Context
 
@@ -84,9 +84,36 @@ headless Chromium on the `closedby="any"` path:
   panel open.
 
 To read whether the `keydown` was prevented, the hook has to wait until every
-handler has run. It listens in the capture phase, so that stopping
-propagation cannot hide the key from it, and decides in a task queued after the
-dispatch, checking `defaultPrevented` there.
+handler has run. It decides in a task queued after the dispatch and checks
+`defaultPrevented` there. It listens on the document in the capture phase, so a
+handler on an element, or on the document in the bubble phase, cannot hide the
+key from it by stopping propagation. A capture-phase listener on the window
+that stops propagation can: it runs before the document hears the key. No script
+can listen ahead of every other listener, so the fallback cannot close that gap
+and the native path, which is not a listener, does not have it.
+
+### The fallback acts only for the topmost dialog
+
+The browser sends a close request, and a light dismiss, to the dialog on top.
+With a modal dialog opened over a panel, Escape closes the modal and a press
+inside the modal leaves the panel open. With two light-dismiss panels open, a
+press outside both closes only the one opened last. The fallback has no access
+to the browser's list of open dialogs, so it keeps its own record of what
+opened after the panel. While the panel is open, a `MutationObserver` on its
+document watches the `open` attribute, and every other `<dialog>` whose `open`
+changes is remembered. The panel is topmost while none of those is open. A
+dialog that was already open beneath the panel is not remembered, and one that
+closes and opens again is above the panel again, as in the browser's own list.
+
+The hook asks this when the press is released and when Escape is pressed, not
+when the deferred Escape decision runs. By then, Escape has already closed a
+modal on top, and the panel would look topmost.
+
+An observer was chosen over two other ways of finding the dialog on top. One was
+to skip only when the event target is inside another open dialog. That gets a
+press outside two panels wrong, because the target is in neither. The other was
+a registry of open panels kept in the package, which cannot see a dialog the
+package did not open, such as a consumer's own modal.
 
 `Modal` does not share the hook. It has no light-dismiss option, and adding
 one is a separate decision. The hook takes only a dialog ref and boolean flags,
@@ -98,26 +125,33 @@ so it can move to `src/hooks/` once a second component needs it.
   browser that implements `closedby`, and through the fallback in one that does
   not, which today is Safari. The fallback was checked in Chromium with the
   attribute and the property removed, not in Safari itself.
-- The fallback listens in the capture phase so that a page handler which stops
-  propagation cannot keep the panel open, which is what the native behaviour
-  does. The cost is a second listener pair on the document while the panel is
-  open.
+- The fallback listens on the document in the capture phase, so a handler
+  below it that stops propagation cannot keep the panel open, which is what the
+  native behaviour does. A capture-phase listener on the window that stops
+  propagation does keep it open on the fallback. The cost is a second listener
+  pair on the document while the panel is open.
 - Both paths fire `cancel` before `close`, for an outside press and for
   Escape, and `preventDefault()` on it keeps the panel open on both. The
   fallback's `cancel` is always cancelable. The browser makes an Escape `cancel`
-  cancelable only when the page has history-action user activation, so a
-  repeated Escape with no click in between can close the native panel
-  where the fallback would still let `onCancel` keep it open.
+  cancelable only when the page has history-action user activation. In headless
+  Chromium, after `onCancel` had prevented one Escape, a second Escape with no
+  user activation in between fired a `cancel` that was not cancelable and closed
+  the native panel. The fallback lets `onCancel` keep it open again.
 - A panel without `isLightDismiss` is untouched: Escape does not close one shown
   without an overlay, on either path, and it closes one shown with an overlay,
   as the browser does by default.
 - The fallback's Escape runs one task after the `keydown`, not during its
   default action, so `cancel` and `close` arrive a task later than they would
   natively.
-- Each fallback panel listens for Escape on its own. Natively only the topmost
-  dialog takes the close request, so with two panels open, or a modal dialog
-  over a panel shown without an overlay, one Escape closes one dialog. On the
-  fallback it can close the panel as well.
+- Both paths leave a panel alone while a dialog opened after it is still open.
+  The browser also groups dialogs opened with no user activation between them,
+  and one Escape closes the whole group. In headless Chromium, two panels
+  opened together on page load both closed on one Escape. The fallback closes
+  only the one opened last. When the second panel was opened by a click, both
+  paths closed only that one.
+- While a fallback panel is open, a `MutationObserver` on its document reports
+  every `open` attribute change, and the panel remembers every other dialog
+  whose `open` changed.
 - A caller that passed `closedby` through the spread props keeps that
   behaviour without the fallback, as before, unless it also sets
   `isLightDismiss`.
@@ -128,5 +162,5 @@ so it can move to `src/hooks/` once a second component needs it.
 
 - Issue [#1960](https://github.com/luciocabrera/lcabrera-stack/issues/1960)
 - Issue [#1984](https://github.com/luciocabrera/lcabrera-stack/issues/1984), the
-  fallback's `cancel` and Escape
+  fallback's `cancel`, Escape and stacked dialogs
 - HTML Standard, the dialog `closedby` attribute and the light dismiss steps
