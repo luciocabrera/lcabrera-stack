@@ -81,7 +81,9 @@ it and the finding would be hidden instead of ruled.
   `scroll(root)` over the first 120px.
 - `band` is `position: sticky` at `top: 0` with `zIndex.sticky`. Its background
   and shadow animate from transparent to
-  `color-mix(in srgb, backgroundPrimary 86%, transparent)` and a shadow line.
+  `color-mix(in srgb, backgroundPrimary 86%, transparent)`, a `borderSecondary`
+  line and a soft shadow in `colors.overlay`. Like every shadow in the design
+  system, the shadow is black in both themes, and only its alpha changes.
 - `row`, `title` and `control` shrink, from `spacing.xxxl` to `spacing.xxl`,
   from `fontSize2xl` to `fontSizeLg`, and from the control's own height to
   `spacing.xl`. `foldOnCompact` takes a `spacing.xxl` secondary row to zero

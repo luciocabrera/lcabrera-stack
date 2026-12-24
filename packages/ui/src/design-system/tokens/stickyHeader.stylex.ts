@@ -31,7 +31,7 @@ const COMPACT_CONTROL = spacing.xl;
 const ANCHOR_GAP = spacing.md;
 
 const COMPACT_BACKGROUND = `color-mix(in srgb, ${colors.backgroundPrimary} 86%, transparent)`;
-const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary}, 0 12px 24px -20px ${colors.textPrimary}`;
+const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary}, 0 12px 24px -20px ${colors.overlay}`;
 
 const bandColours = stylex.keyframes({
   from: { backgroundColor: 'transparent', boxShadow: 'none' },

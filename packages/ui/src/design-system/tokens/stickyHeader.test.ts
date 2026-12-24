@@ -12,7 +12,7 @@ import { colors } from './colors.stylex';
 import { stickyHeaderStyles } from './stickyHeader.stylex';
 
 const SOURCES = import.meta.glob<string>(
-  ['./base.stylex.ts', './stickyHeader.stylex.ts'],
+  ['./base.stylex.ts', './colors.stylex.ts', './stickyHeader.stylex.ts'],
   { eager: true, import: 'default', query: '?raw' },
 );
 
@@ -23,7 +23,7 @@ const PHONE = '@media (max-width: 767px)';
 const SIZE_CONDITION = `${SCROLL_DRIVEN} ${MOTION_ALLOWED}`;
 
 const COMPACT_BACKGROUND = `color-mix(in srgb,${colors.backgroundPrimary} 86%,transparent)`;
-const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary},0 12px 24px -20px ${colors.textPrimary}`;
+const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary},0 12px 24px -20px ${colors.overlay}`;
 
 const recipeCode = await compileStylexCode({
   path: 'design-system/tokens/stickyHeader.stylex.ts',
@@ -32,6 +32,10 @@ const recipeCode = await compileStylexCode({
 const baseCode = await compileStylexCode({
   path: 'design-system/tokens/base.stylex.ts',
   source: SOURCES['./base.stylex.ts'] ?? '',
+});
+const colorsCode = await compileStylexCode({
+  path: 'design-system/tokens/colors.stylex.ts',
+  source: SOURCES['./colors.stylex.ts'] ?? '',
 });
 const rules = readStylexRules(recipeCode);
 
@@ -64,6 +68,15 @@ const readTokenNumber = (token: string) => {
   const start = baseCode.indexOf(`${name}:`) + name.length + 1;
 
   return Number(baseCode.slice(start, baseCode.indexOf(';', start)));
+};
+
+const readTokenValues = (token: string) => {
+  const name = token.slice('var('.length, -1);
+
+  return colorsCode
+    .split(`${name}:`)
+    .slice(1)
+    .map((rest) => rest.slice(0, rest.search(/[;}]/u)).trim());
 };
 
 const TIMED_HOOKS = [
@@ -116,6 +129,20 @@ describe('stickyHeaderStyles', () => {
     );
     expect(read({ property: 'box-shadow', style: band })).toBe(COMPACT_SHADOW);
     expect(read({ property: 'animation-name', style: band })).toBe('none');
+  });
+
+  it('casts the band shadow in black under every theme, varying only its alpha', () => {
+    const shadow = read({
+      property: 'box-shadow',
+      style: stickyHeaderStyles.band,
+    });
+    const shadowColour = shadow?.slice(shadow.lastIndexOf('var('));
+    const values = readTokenValues(shadowColour ?? '');
+
+    expect(values.length).toBeGreaterThanOrEqual(2);
+    expect(
+      values.filter((value) => !/^oklch\(0% 0 0 \/ [\d.]+\)$/u.test(value)),
+    ).toStrictEqual([]);
   });
 
   it('moves the band from transparent to its compact colours wherever scroll-driven animation is supported', () => {
