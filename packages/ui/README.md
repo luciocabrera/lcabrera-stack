@@ -509,6 +509,54 @@ it would be from the URL. A sort in the URL overrides it. Clearing the sort in
 the grid writes `sorting={}` to the URL, so the rows go back to primary-key
 order and stay there until the `sorting` param is removed.
 
+### Your own cell renderers on a route table
+
+A column's `cell` is a `{ kind, params }` call, so it travels in the loader
+data. The renderer that draws a kind is a function and cannot be serialized, so
+it is passed on the client. `TableRouteView` takes `cellRenderers` and
+`cellPalette` and hands both to `TableLayout` as they are:
+
+```tsx
+import type { TableCellRenderer } from '@lcabrera/ui/components/Table/Table.types';
+
+import { TableRouteView } from '@lcabrera/ui';
+
+const link: TableCellRenderer<{ readonly base: string }> = {
+  kind: 'link',
+  params: linkParamsSchema,
+  render: ({ params: { base }, value }) => (
+    <a href={`${base}/${String(value)}`}>{String(value)}</a>
+  ),
+};
+
+export const Orders = () => (
+  <TableRouteView<Order, OrdersPage>
+    cellPalette={{
+      held: {
+        dark: { background: '#5a3a00', text: '#fff4d6' },
+        light: { background: '#ffe9b3', text: '#3d2700' },
+      },
+    }}
+    cellRenderers={[link]}
+  />
+);
+```
+
+A renderer whose `kind` matches a built-in one (`badge`, `delta`, `text`)
+replaces it. `params` takes any Standard Schema, so a Zod schema works.
+
+What `render` returns goes into the cell as it is, and in the virtual layout
+`TableLayout` renders, a body cell is a flex container. Each part a renderer
+returns side by side becomes its own flex item, and the space between two of
+them is dropped, so `<a>…</a> <small>…</small>` draws the two with no gap.
+Return one `<span>` around the parts and the space stays.
+
+`createTableRouteLoader` can also send a `cellPalette`, in `columnsState`. When
+both are given, the two are merged tone by tone, and the prop wins: a tone both
+palettes name takes the prop's colours, and a tone only the loader names keeps
+the loader's. A tone neither names falls back to the built-in tones, then to
+`neutral`.
+
 ### A form that posts to its route
 
 `Form` renders a list of fields and posts them to the route's `action`. Leave out
@@ -565,7 +613,9 @@ keep the body's padding and turn off only its scrollbar gutter through
 `bodyStylex`. A form whose only node is a tab group is
 the exception: the tabs inset their fields and the buttons follow, so there the
 `Modal` body can drop its inline padding too. The tabs keep a scroll bar's width
-free at their end edge whether or not they scroll.
+free at their end edge whether or not they scroll. A tab group beside other
+nodes does not inset its fields, so they start on the tab strip and the first
+button, like the nodes around it.
 
 **The buttons stay in view.** In Chromium-based browsers the footer sticks to
 the bottom edge of the nearest element that scrolls: the page, the `AppShell`

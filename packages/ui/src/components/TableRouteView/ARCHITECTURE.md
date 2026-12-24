@@ -11,7 +11,8 @@ no sort composition and no table JSX.
 TableRouteView/
 ├── TableRouteView.component.tsx  → Thin shell: useTableRoutePage + TableLayout
 ├── TableRouteView.types.ts       → TableRouteViewProps
-└── TableRouteView.test.tsx       → Wiring + selector defaults
+├── TableRouteView.test.tsx       → Wiring + selector defaults
+└── TableRouteView.cellRenderers.test.tsx → Renderers and palettes, rendered
 ```
 
 No `.stylex.ts`: the component renders no element of its own. All layout comes
@@ -54,16 +55,19 @@ off, the hook builds a `createPaginatedFetcher` for the `pagePath` the loader's
 
 ## Props
 
-| Prop                | Type                                                | Required | Description                                                                |
-| ------------------- | --------------------------------------------------- | -------- | -------------------------------------------------------------------------- |
-| `actions`           | `ReactNode`                                         | No       | Toolbar content, forwarded to `TableLayout`                                |
-| `dataErrorSelector` | `(r: TResponse) => TableResponseError \| undefined` | No       | Defaults to `response.error` (ADR-068)                                     |
-| `dataSelector`      | `(r: TResponse) => readonly TData[]`                | No       | Defaults to `response.data`                                                |
-| `dataTotalSelector` | `(r: TResponse) => number \| undefined`             | No       | Defaults to `response.total`                                               |
-| `fetchPage`         | `(query: PaginatedQuery) => Promise<TRes>`          | No       | The route's paginated read; defaults to a fetcher for `metaState.pagePath` |
+`TableRouteViewProps` is a `Pick` of `TableLayoutProps` plus `fetchPage`, so a
+prop the two share cannot drift between them. The picked props are forwarded to
+`TableLayout` unchanged; only the three selectors get defaults.
 
-Every prop here is something only the component can supply — a function or a
-node. What the _endpoint_ can do is not a prop; see below.
+A prop is something the client supplies and the loader cannot: a function, a
+node, or the client half of a value the loader can also send. What the
+_endpoint_ can do is not a prop; see below.
+
+`cellRenderers` is a prop because a renderer is a function, and loader data is
+serialized. `cellPalette` is the one prop with a loader counterpart,
+`columnsState.cellPalette`: `TableLayout` stacks the loader's palette under the
+prop's, so a tone both name resolves to the prop's colours and a tone only the
+loader names keeps the loader's (ADR-132).
 
 `dataErrorSelector` is what makes a refused read visible instead of silently
 empty (ADR-068): an endpoint that declines a query — a grouping the catalogue
