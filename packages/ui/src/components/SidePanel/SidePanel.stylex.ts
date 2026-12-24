@@ -21,6 +21,7 @@ const baseStyles = stylex.create({
     borderStyle: 'none',
     borderWidth: 0,
     overflow: 'hidden',
+    overscrollBehavior: 'contain',
     transition: {
       default: 'none',
       '@media (prefers-reduced-motion: no-preference)': `transform ${transitions.normal} ${easing.easeInOut}, display ${transitions.normal} ${easing.easeInOut} allow-discrete, overlay ${transitions.normal} ${easing.easeInOut} allow-discrete`,
@@ -39,7 +40,7 @@ const baseStyles = stylex.create({
     position: 'fixed',
     zIndex: zIndex.sticky,
     bottom: 0,
-    height: '100vh',
+    height: '100dvh',
     maxHeight: 'none',
     maxWidth: 'none',
     top: 0,
@@ -47,6 +48,7 @@ const baseStyles = stylex.create({
 
   pinned: {
     overflow: 'hidden',
+    overscrollBehavior: 'auto',
     boxShadow: shadows.xl,
     display: 'flex',
     flexShrink: 0,
@@ -59,9 +61,10 @@ const baseStyles = stylex.create({
     height: '100%',
   },
 
-  // Style the native backdrop
   withBackdrop: {
     '::backdrop': {
+      overflow: 'hidden',
+      overscrollBehavior: 'contain',
       transition: `opacity ${transitions.normal} ${easing.easeInOut}`,
       backgroundColor: colors.overlay,
     },
