@@ -9,6 +9,8 @@ export type TableRouteViewProps<
 > = Pick<
   TableLayoutProps<TData, TResponse>,
   | 'actions'
+  | 'cellPalette'
+  | 'cellRenderers'
   | 'dataErrorSelector'
   | 'dataSelector'
   | 'dataTotalSelector'
