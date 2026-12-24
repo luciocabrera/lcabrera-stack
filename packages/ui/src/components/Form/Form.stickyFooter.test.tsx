@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import {
@@ -14,6 +15,7 @@ import {
 import type { FieldNode } from './Form.types';
 
 import { Form } from './Form.component';
+import { styles as formBodyStyles } from './FormBody/FormBody.stylex';
 
 type Layout = {
   readonly fieldBottom: number;
@@ -91,6 +93,23 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   cleanup();
+});
+
+describe('Form footer block size', () => {
+  it('hands the footer block size to the fields through the form', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(57);
+
+    const { container } = renderForm();
+    const form = container.querySelector('form');
+    const expected = Object.entries(
+      stylex.props(formBodyStyles.footerBlockSize('57px')).style ?? {},
+    );
+
+    expect(expected).not.toHaveLength(0);
+    expect(
+      expected.map(([property]) => form?.style.getPropertyValue(property)),
+    ).toEqual(expected.map(([, value]) => String(value)));
+  });
 });
 
 describe('Form footer and the focused field', () => {

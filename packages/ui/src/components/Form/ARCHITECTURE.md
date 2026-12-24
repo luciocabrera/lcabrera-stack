@@ -224,7 +224,7 @@ form submission) and therefore cannot be hoisted into a host's own footer slot.
 graph TD
   form["&lt;form&gt; — flex column, flex: 1 1 auto, minHeight: 0"]
   form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0)<br/>+ styles.scroll (paddingBlockEnd) unless a lone tab child already scrolls"]
-  form --> footer["FormFooter → FormFooterActions<br/>sticky wrapper (insetBlockEnd: 0, flexShrink: 0)<br/>→ action row: block padding + border-top + background while stuck"]
+  form --> footer["FormFooter → FormFooterActions<br/>sticky wrapper (insetBlockEnd: 0, flexShrink: 0)<br/>→ action row: block padding + border-top, no background"]
 ```
 
 The scroll boundary is the **fields region**, never the form itself, so the
@@ -292,29 +292,33 @@ Two more consequences worth knowing before changing it:
   `styles.scrollEnd` on each panel's fields inside `TabsContent`. A host that
   wants the footer flush against its own edge drops its block-end padding.
 
-- **The footer sticks to the nearest scroll container**, in a browser that
-  supports `scroll-state` container queries
-  ([ADR-171](../../../../../docs/decisions/ADR-171-stick-a-form-s-footer-and-paint-it-only-while-it-is-stuck.md)).
+- **The footer sticks to the nearest scroll container, and the fields are
+  clipped where it begins**, where the browser supports scroll-driven
+  animations and `scroll-state` queries
+  ([ADR-171](../../../../../docs/decisions/ADR-171-stick-a-form-s-footer-and-clip-the-fields-under-it.md)).
   `FormFooterActions` wraps the action row in `styles.sticky`:
-  `position: sticky` under `@supports (container-type: scroll-state)`, plus
-  `insetBlockEnd: 0`, `zIndex.base`, and a `scroll-state` container named
-  `form-footer`. The form is its containing block, so the row stays at the
-  scroll container's bottom edge while the form's top is in view and returns
-  to its place after the last field at the end. In a capped host it already
-  sits at that edge, so sticking moves it nowhere. A browser without the
-  query keeps the row in the flow, as before. Three pieces keep the fields
-  from showing through or hiding behind a stuck row:
-  - the row paints `backgroundPrimary` only under
-    `@container form-footer scroll-state(stuck: block-end)`, so a host where
-    it never sticks, glass or not, looks as before;
-  - under the same `@supports` condition, the root list's `region` style
-    carries `isolation: isolate`, so a field's positioned content, whatever
-    its `z-index`, stays inside the list's stacking context, under the footer
-    that follows it;
+  `position: sticky` under
+  `@supports (animation-timeline: view()) and (container-type: scroll-state)`,
+  plus `insetBlockEnd: 0`. The form is its containing block, so the row stays
+  at the scroll container's bottom edge while the form's top is in view and
+  returns to its place after the last field at the end. In a capped host it
+  already sits at that edge, so sticking moves it nowhere. A browser outside
+  the condition keeps the row in the flow, as before. The row paints no
+  background, so the fields must not paint under it:
+  - under the same condition, the root list's `region` style runs a
+    scroll-driven animation of its `clip-path` on a `view()` timeline whose
+    insets leave a zero-height range one pixel below the line where a stuck
+    footer begins. The clip's bottom edge follows that line, and once the
+    list ends above it the animation has no effect, so a capped host is never
+    clipped;
+  - the timeline needs the footer's block size. `FormBody` measures it with
+    `useFooterBlockSize` (a layout effect, then a `ResizeObserver`) and sets
+    `formFooterVars.blockSize` on the `<form>`, which the list reads;
   - `FormBody`'s `onFocus` waits a frame, then scrolls a control that precedes
     the footer to the middle of its scroll container if the footer covers its
     bottom edge, which keyboard focus otherwise leaves behind the row. It reads
-    the footer through a ref that `FormFooter` passes to the sticky wrapper.
+    the footer through a ref that `FormFooter` passes to the sticky wrapper,
+    the same ref the size is measured from.
 - **The fields region reserves a gutter only once it has overflowed.** Until
   then it reserves none, so in a page, or in a host below its height cap, the
   fields end where the footer's rule and last button end. `useHasOverflowed`

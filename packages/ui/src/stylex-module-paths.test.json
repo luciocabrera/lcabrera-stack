@@ -27,6 +27,7 @@
   "src/components/DraggableList/DraggableListItem/DraggableListItem.stylex.ts",
   "src/components/FileInput/FileInput.stylex.ts",
   "src/components/Form/FormBody/FormBody.stylex.ts",
+  "src/components/Form/FormBody/formFooter.stylex.ts",
   "src/components/Form/FormFieldChrome/FormFieldChrome.stylex.ts",
   "src/components/Form/FormFields/FormFieldGroup/FormFieldGroup.stylex.ts",
   "src/components/Form/FormFields/FormFieldRow/FormFieldRow.stylex.ts",

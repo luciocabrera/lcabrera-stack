@@ -557,19 +557,22 @@ the exception: the tabs inset their fields and the buttons follow, so there the
 `Modal` body can drop its inline padding too. The tabs keep a scroll bar's width
 free at their end edge whether or not they scroll.
 
-**The buttons stay in view.** In a browser that supports `scroll-state`
-container queries, the footer sticks to the bottom edge of the nearest element
-that scrolls: the page, the `AppShell` content area, or a panel body. While the
-top of the form is in view, the buttons sit at that edge and the fields scroll
-under them, and the footer takes the theme's primary background. At the end of
-the form the buttons sit after the last field, with no background. An
-application that capped the form's height, with a `minHeight: 0` flex parent,
-only to keep the buttons visible can drop the cap, and the page's own scroll
-area is then the only one. In a browser without those queries the footer stays
-after the last field, as before, so there the buttons of a tall, uncapped form
-are below the fold until the reader scrolls to them. In a container that
-already caps the form, such as a `Modal` body, nothing changes in any browser.
-Tabbing to a field the footer covers scrolls the field to the middle.
+**The buttons stay in view.** In Chromium-based browsers the footer sticks to
+the bottom edge of the nearest element that scrolls: the page, the `AppShell`
+content area, or a panel body. While the top of the form is in view, the
+buttons sit at that edge and the fields are cut off where the footer begins.
+The footer paints no background, so whatever the form sits on, a glass panel,
+the app background or a plain page, shows through it unchanged, and no field
+shows through it. At the end of the form the buttons sit after the last field.
+An application that capped the form's height, with a `minHeight: 0` flex
+parent, only to keep the buttons visible can drop the cap, and the page's own
+scroll area is then the only one. The footer sticks only where the browser
+supports both scroll-driven animations and `scroll-state` container queries.
+Elsewhere, Firefox and Safari included, it stays after the last field, as
+before, so there the buttons of a tall, uncapped form are below the fold until
+the reader scrolls to them. In a container that already caps the form, such as
+a `Modal` body, nothing changes in any browser. Tabbing to a field the footer
+covers scrolls the field to the middle.
 
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the

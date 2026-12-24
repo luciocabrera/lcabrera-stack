@@ -15,6 +15,7 @@ import { FormFooter } from '#ui/components/Form/FormFooter';
 import type { FormBodyProps } from './FormBody.types';
 
 import { styles } from './FormBody.stylex';
+import { useFooterBlockSize } from './useFooterBlockSize.hook';
 import { useSyncIsFormSubmitting } from './useSyncIsFormSubmitting.hook';
 
 export const FormBody = ({
@@ -27,6 +28,7 @@ export const FormBody = ({
   const submitForm = useSubmitForm();
   const fetcher = useFetcher({ key: formId });
   const footerRef = useRef<HTMLDivElement>(null);
+  const footerBlockSize = useFooterBlockSize({ ref: footerRef });
 
   useSyncIsFormSubmitting();
 
@@ -65,7 +67,10 @@ export const FormBody = ({
       noValidate
       onFocus={handleFocus}
       onSubmit={handleSubmit}
-      {...stylex.props(styles.form)}
+      {...stylex.props(
+        styles.form,
+        styles.footerBlockSize(`${footerBlockSize}px`),
+      )}
     >
       <input name='formId' type='hidden' value={formId} />
       <FormFields />

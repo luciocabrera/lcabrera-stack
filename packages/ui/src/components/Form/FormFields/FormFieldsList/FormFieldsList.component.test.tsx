@@ -7,7 +7,9 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { FormProvider } from '#ui/components/Form/contexts';
+import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { compileStylexCode } from '#ui/utils/tests/compileStylexCode.util';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
@@ -85,6 +87,16 @@ const rules = await compileStylexRules([
 ]);
 
 const PADDINGS = ['padding-bottom', 'padding-top', 'padding-inline'] as const;
+
+const TIMELINE_PROPERTIES = [
+  'animation-timeline',
+  'animation-fill-mode',
+  'animation-timing-function',
+  'animation-name',
+] as const;
+
+const WHERE_FIELDS_CLIP =
+  '@supports (animation-timeline: view()) and (container-type: scroll-state)';
 
 const readDeclaration = ({ element, property }: ReadDeclarationArgs) =>
   readStylexDeclaration({ className: element.className, property, rules });
@@ -243,27 +255,52 @@ describe('FormFieldsList', () => {
     ).toBeUndefined();
   });
 
-  it('isolates the root list where the footer can stick, so no field stacks above it', () => {
+  it('clips the root list along a scroll timeline that ends at the footer, where the footer can stick', () => {
     const nested = renderList(NESTED_FIELDS);
     const tabbed = renderList(TABBED_FIELDS);
     const roots = [nested.container, tabbed.container].flatMap((container) =>
       findByStyle({ container, style: styles.region }),
     );
+    const readAll = (condition?: string) =>
+      roots.map((element) =>
+        TIMELINE_PROPERTIES.map((property) =>
+          readStylexDeclaration({
+            className: element.className,
+            condition,
+            property,
+            rules,
+          }),
+        ),
+      );
+    const [timeline, fillMode, timing, name] =
+      readAll(WHERE_FIELDS_CLIP)[0] ?? [];
 
-    expect(
-      roots.map((element) =>
-        readStylexDeclaration({
-          className: element.className,
-          condition: '@supports (container-type: scroll-state)',
-          property: 'isolation',
-          rules,
-        }),
-      ),
-    ).toEqual(['isolate', 'isolate']);
-    expect(
-      roots.map((element) =>
-        readDeclaration({ element, property: 'isolation' }),
-      ),
-    ).toEqual([undefined, undefined]);
+    expect(readAll(WHERE_FIELDS_CLIP)[1]).toEqual([
+      timeline,
+      fillMode,
+      timing,
+      name,
+    ]);
+    expect([timeline, fillMode, timing]).toEqual([
+      `view(block calc(100% - ${formFooterVars.blockSize} + 1px) calc(${formFooterVars.blockSize} - 1px))`,
+      'backwards',
+      'linear',
+    ]);
+    expect(name).toMatch(/\S/u);
+    expect(readAll()).toEqual([
+      [undefined, undefined, undefined, undefined],
+      [undefined, undefined, undefined, undefined],
+    ]);
+  });
+
+  it('reveals the list down to one pixel above the end of the timeline and no further', async () => {
+    const code = await compileStylexCode({
+      path: 'components/Form/FormFields/FormFieldsList/FormFieldsList.stylex.ts',
+      source: SOURCES['./FormFieldsList.stylex.ts'] ?? '',
+    });
+
+    expect(code.replaceAll(/\s+/gu, ' ')).toContain(
+      'from{clip-path:inset(-100vmax -100vmax calc(100% + 1px) -100vmax);}to{clip-path:inset(-100vmax -100vmax 1px -100vmax);}',
+    );
   });
 });

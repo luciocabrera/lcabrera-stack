@@ -10,8 +10,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { Form } from '#ui/components/Form/Form.component';
-import { spacing, zIndex } from '#ui/design-system/tokens/base.stylex';
-import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
@@ -97,9 +96,8 @@ const renderFooter = (Component: ComponentType) => {
   return footer;
 };
 
-const STUCK = '@container form-footer scroll-state(stuck: block-end)';
-
-const WITH_SCROLL_STATE = '@supports (container-type: scroll-state)';
+const WHERE_FIELDS_CLIP =
+  '@supports (animation-timeline: view()) and (container-type: scroll-state)';
 
 const readDeclaration = ({
   condition,
@@ -169,7 +167,7 @@ describe('FormFooterActions', () => {
     ).toBe(inset);
   });
 
-  it('sticks to the block-end edge of the nearest scroll container where scroll-state queries exist', () => {
+  it('sticks to the block-end edge of the nearest scroll container where the fields can be clipped above it', () => {
     const { sticky } = renderStickyFooter();
 
     expect(
@@ -179,14 +177,14 @@ describe('FormFooterActions', () => {
     ).toEqual(['0', '0']);
     expect(
       readDeclaration({
-        condition: WITH_SCROLL_STATE,
+        condition: WHERE_FIELDS_CLIP,
         element: sticky,
         property: 'position',
       }),
     ).toBe('sticky');
   });
 
-  it('stays in the flow where scroll-state queries do not exist', () => {
+  it('stays in the flow where the fields cannot be clipped above it', () => {
     const { sticky } = renderStickyFooter();
 
     expect(
@@ -200,33 +198,19 @@ describe('FormFooterActions', () => {
     expect(sticky.parentElement?.tagName).toBe('FORM');
   });
 
-  it('stacks on the base layer, above the fields that scroll under it', () => {
-    const { sticky } = renderStickyFooter();
-
-    expect(readDeclaration({ element: sticky, property: 'z-index' })).toBe(
-      zIndex.base,
-    );
-  });
-
-  it('is the scroll-state container its stuck background queries', () => {
-    const { sticky } = renderStickyFooter();
-
-    expect(readDeclaration({ element: sticky, property: 'container' })).toBe(
-      'form-footer / scroll-state',
-    );
-  });
-
-  it('paints the primary background only while it is stuck', () => {
-    const { footer } = renderStickyFooter();
+  it('paints no background of its own, so the surface under the form shows through it', () => {
+    const { footer, sticky } = renderStickyFooter();
 
     expect(
-      [undefined, STUCK].map((condition) =>
-        readDeclaration({
-          condition,
-          element: footer,
-          property: 'background-color',
-        }),
+      [footer, sticky].flatMap((element) =>
+        [undefined, WHERE_FIELDS_CLIP].map((condition) =>
+          readDeclaration({
+            condition,
+            element,
+            property: 'background-color',
+          }),
+        ),
       ),
-    ).toEqual([undefined, colors.backgroundPrimary]);
+    ).toEqual([undefined, undefined, undefined, undefined]);
   });
 });
