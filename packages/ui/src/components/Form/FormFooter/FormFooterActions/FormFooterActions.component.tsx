@@ -22,6 +22,7 @@ import { styles } from './FormFooterActions.stylex';
 export const FormFooterActions = ({
   children,
   onCancelClick,
+  ref,
 }: FormFooterActionsProps) => {
   const mode = useGetFormMode();
   const cancelLabel = useGetFormCancelLabel();
@@ -55,9 +56,11 @@ export const FormFooterActions = ({
     cancelTo === undefined ? [submitAction] : [submitAction, cancelAction];
 
   return (
-    <div {...stylex.props(styles.footer, isTabbed && styles.tabbed)}>
-      <ActionButtons actions={actions} isBusy={isSubmitting} />
-      {children}
+    <div ref={ref} {...stylex.props(styles.sticky)}>
+      <div {...stylex.props(styles.footer, isTabbed && styles.tabbed)}>
+        <ActionButtons actions={actions} isBusy={isSubmitting} />
+        {children}
+      </div>
     </div>
   );
 };

@@ -557,6 +557,19 @@ the exception: the tabs inset their fields and the buttons follow, so there the
 `Modal` body can drop its inline padding too. The tabs keep a scroll bar's width
 free at their end edge whether or not they scroll.
 
+**The buttons stay in view.** The footer sticks to the bottom edge of the
+nearest element that scrolls: the page, the `AppShell` content area, or a panel
+body. While the top of the form is in view, the buttons sit at that edge and the
+fields scroll under them. At the end of the form they sit after the last field.
+An application that capped the form's height, with a `minHeight: 0` flex parent,
+only to keep the buttons visible can drop the cap, and the page's own scroll
+area is then the only one. In a container that already caps the form, such as a
+`Modal` body, the buttons stay where they were. While fields are under it, the
+footer takes the theme's primary background. Otherwise it is transparent in a
+browser that supports `scroll-state` container queries, and keeps that
+background in one that does not. Tabbing to a field the footer covers scrolls
+the field to the middle.
+
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the
 action redirects or the page needs no answer. Otherwise keep the default,

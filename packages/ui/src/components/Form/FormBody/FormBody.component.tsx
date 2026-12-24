@@ -1,6 +1,7 @@
-import type { SubmitEvent } from 'react';
+import type { FocusEvent, SubmitEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
+import { useRef } from 'react';
 import { Form as RouterForm, useFetcher } from 'react-router';
 
 import { useSubmitForm } from '#ui/components/Form/contexts/FormContext/actions';
@@ -25,6 +26,7 @@ export const FormBody = ({
   const submission = useGetFormSubmission();
   const submitForm = useSubmitForm();
   const fetcher = useFetcher({ key: formId });
+  const footerRef = useRef<HTMLDivElement>(null);
 
   useSyncIsFormSubmitting();
 
@@ -36,17 +38,38 @@ export const FormBody = ({
     }
   };
 
+  const handleFocus = ({ target }: FocusEvent<HTMLFormElement>) => {
+    requestAnimationFrame(() => {
+      const footer = footerRef.current;
+
+      if (
+        footer?.compareDocumentPosition(target) !==
+        Node.DOCUMENT_POSITION_PRECEDING
+      ) {
+        return;
+      }
+
+      if (
+        target.getBoundingClientRect().bottom >
+        footer.getBoundingClientRect().top
+      ) {
+        target.scrollIntoView({ behavior: 'instant', block: 'center' });
+      }
+    });
+  };
+
   return (
     <FormComponent
       action={action}
       method={method}
       noValidate
+      onFocus={handleFocus}
       onSubmit={handleSubmit}
       {...stylex.props(styles.form)}
     >
       <input name='formId' type='hidden' value={formId} />
       <FormFields />
-      <FormFooter>{children}</FormFooter>
+      <FormFooter ref={footerRef}>{children}</FormFooter>
     </FormComponent>
   );
 };

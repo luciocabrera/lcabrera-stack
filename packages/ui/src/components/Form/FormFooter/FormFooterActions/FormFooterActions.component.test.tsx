@@ -10,13 +10,15 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { Form } from '#ui/components/Form/Form.component';
-import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { spacing, zIndex } from '#ui/design-system/tokens/base.stylex';
+import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
 import { styles } from './FormFooterActions.stylex';
 
 type ReadDeclarationArgs = {
+  readonly condition?: string;
   readonly element: Element;
   readonly property: string;
 };
@@ -95,8 +97,28 @@ const renderFooter = (Component: ComponentType) => {
   return footer;
 };
 
-const readDeclaration = ({ element, property }: ReadDeclarationArgs) =>
-  readStylexDeclaration({ className: element.className, property, rules });
+const NOT_STUCK = '@container form-footer not scroll-state(stuck: block-end)';
+
+const readDeclaration = ({
+  condition,
+  element,
+  property,
+}: ReadDeclarationArgs) =>
+  readStylexDeclaration({
+    className: element.className,
+    condition,
+    property,
+    rules,
+  });
+
+const renderStickyFooter = () => {
+  const footer = renderFooter(PlainForm);
+  const sticky = footer.parentElement;
+
+  if (sticky === null) throw new Error('No element around the footer');
+
+  return { footer, sticky };
+};
 
 afterEach(cleanup);
 
@@ -143,5 +165,51 @@ describe('FormFooterActions', () => {
         property: 'padding-inline',
       }),
     ).toBe(inset);
+  });
+
+  it('sticks to the block-end edge of the nearest scroll container', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(
+      ['position', 'bottom', 'flex-shrink'].map((property) =>
+        readDeclaration({ element: sticky, property }),
+      ),
+    ).toEqual(['sticky', '0', '0']);
+  });
+
+  it('sits directly in the form, so the form is the range it sticks within', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(sticky.parentElement?.tagName).toBe('FORM');
+  });
+
+  it('stacks on the base layer, above the fields that scroll under it', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(readDeclaration({ element: sticky, property: 'z-index' })).toBe(
+      zIndex.base,
+    );
+  });
+
+  it('is the scroll-state container its stuck background queries', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(readDeclaration({ element: sticky, property: 'container' })).toBe(
+      'form-footer / scroll-state',
+    );
+  });
+
+  it('paints the primary background unless the browser reports it is not stuck', () => {
+    const { footer } = renderStickyFooter();
+
+    expect(
+      [undefined, NOT_STUCK].map((condition) =>
+        readDeclaration({
+          condition,
+          element: footer,
+          property: 'background-color',
+        }),
+      ),
+    ).toEqual([colors.backgroundPrimary, 'transparent']);
   });
 });

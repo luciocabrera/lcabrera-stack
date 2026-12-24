@@ -224,7 +224,7 @@ form submission) and therefore cannot be hoisted into a host's own footer slot.
 graph TD
   form["&lt;form&gt; — flex column, flex: 1 1 auto, minHeight: 0"]
   form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0)<br/>+ styles.scroll (paddingBlockEnd) unless a lone tab child already scrolls"]
-  form --> footer["FormFooter → FormFooterActions<br/>flexShrink: 0, block padding + border-top"]
+  form --> footer["FormFooter → FormFooterActions<br/>sticky wrapper (insetBlockEnd: 0, flexShrink: 0)<br/>→ action row: block padding + border-top + background while stuck"]
 ```
 
 The scroll boundary is the **fields region**, never the form itself, so the
@@ -232,8 +232,9 @@ action row stays pinned to the bottom edge no matter how tall the field tree
 gets. This only binds when a host constrains the form's height — `Modal`'s body
 is a flex column that hands its full height to a `flex: 1 1 auto` child (see
 `Modal/ARCHITECTURE.md`), which is what makes the pinning take effect there. On
-an unconstrained page the form hugs its content and nothing scrolls, so the same
-markup serves both.
+an unconstrained page the form hugs its content and the page's own scroll
+container scrolls it, and the footer sticks to that container's bottom edge
+instead (below), so the same markup serves both.
 
 There is **no wrapper element and no prop**: `FormFieldsList`'s existing root
 stack _is_ the scroll container, and it owns that style itself
@@ -291,6 +292,26 @@ Two more consequences worth knowing before changing it:
   `styles.scrollEnd` on each panel's fields inside `TabsContent`. A host that
   wants the footer flush against its own edge drops its block-end padding.
 
+- **The footer sticks to the nearest scroll container**
+  ([ADR-171](../../../../../docs/decisions/ADR-171-stick-a-form-s-footer-and-paint-it-only-while-it-is-stuck.md)).
+  `FormFooterActions` wraps the action row in `styles.sticky`:
+  `position: sticky`, `insetBlockEnd: 0`, `zIndex.base`, and a `scroll-state`
+  container named `form-footer`. The form is its containing block, so the row
+  stays at the scroll container's bottom edge while the form's top is in view
+  and returns to its place after the last field at the end. In a capped host
+  it already sits at that edge, so sticking moves it nowhere. Three pieces
+  keep the fields from showing through or hiding behind it:
+  - the row paints `backgroundPrimary` unless
+    `@container form-footer not scroll-state(stuck: block-end)` matches, so a
+    browser that evaluates the query paints it only while it is stuck and a
+    glass host looks as before; a browser without the query paints it always;
+  - the root list's `region` style carries `isolation: isolate`, so a field's
+    positioned content, whatever its `z-index`, stays inside the list's
+    stacking context, under the footer that follows it;
+  - `FormBody`'s `onFocus` waits a frame, then scrolls a control that precedes
+    the footer to the middle of its scroll container if the footer covers its
+    bottom edge, which keyboard focus otherwise leaves behind the row. It reads
+    the footer through a ref that `FormFooter` passes to the sticky wrapper.
 - **The fields region reserves a gutter only once it has overflowed.** Until
   then it reserves none, so in a page, or in a host below its height cap, the
   fields end where the footer's rule and last button end. `useHasOverflowed`

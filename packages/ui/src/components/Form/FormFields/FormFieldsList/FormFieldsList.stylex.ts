@@ -8,6 +8,7 @@ export const styles = stylex.create({
   },
   region: {
     flex: '1 1 auto',
+    isolation: 'isolate',
     minHeight: 0,
   },
   scroll: {

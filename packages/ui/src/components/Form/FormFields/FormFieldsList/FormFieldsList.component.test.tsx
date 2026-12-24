@@ -242,4 +242,18 @@ describe('FormFieldsList', () => {
       readDeclaration({ element: root, property: 'padding-bottom' }),
     ).toBeUndefined();
   });
+
+  it('isolates the root list, so no field stacks above the footer', () => {
+    const nested = renderList(NESTED_FIELDS);
+    const tabbed = renderList(TABBED_FIELDS);
+    const roots = [nested.container, tabbed.container].flatMap((container) =>
+      findByStyle({ container, style: styles.region }),
+    );
+
+    expect(
+      roots.map((element) =>
+        readDeclaration({ element, property: 'isolation' }),
+      ),
+    ).toEqual(['isolate', 'isolate']);
+  });
 });
