@@ -130,6 +130,7 @@ section above.
 
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Checkbox`, `FileInput`, `Form`,
 `FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
+`CalendarIcon`, `CameraIcon`, `ClockIcon`, `GlobeIcon`, `LifeBuoyIcon`, `LinkIcon`, `PriceTagIcon`, `ReceiptIcon`, `UsersIcon`,
 `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
@@ -159,7 +160,8 @@ internal by convention.
 
 Broadly: component barrels under `./components/*` (`Table`, `Form`, `Modal`,
 `SidePanel`, `VirtualList`, `VirtualSelect`, `Icons`, `Card` and its parts, and
-the rest), the Table's public types and utils, `./contexts/*` store providers,
+the rest), a subpath of its own for each icon the root barrel exports
+(`./components/Icons/ClockIcon` and the others), the Table's public types and utils, `./contexts/*` store providers,
 `./design-system/*` tokens and the CSS reset, `./routing/*` loader and action
 helpers, and `./entry/hydrateApp.util`.
 
