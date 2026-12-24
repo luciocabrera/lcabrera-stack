@@ -11,7 +11,7 @@ area:
   - packages/ui/src/components/Navbar/NavbarItem/NavbarItem.layout.test.tsx
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
-  - docs/decisions/ADR-170-*.md
+  - docs/decisions/ADR-171-*.md
   - reports/api-surface/ui.txt
   - .changeset/ui-textarea-field-sizing.md
 started: 2026-12-24
