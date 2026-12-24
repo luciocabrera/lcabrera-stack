@@ -1790,7 +1790,7 @@ the value in the route's action, or set the field before the dialog opens:
 ```tsx
 import { useState } from 'react';
 import { Form } from 'react-router';
-import { ConfirmDialog } from '@lcabrera/ui';
+import { ConfirmDialog } from '@lcabrera/ui/components/ConfirmDialog';
 
 type DeleteRowProps = { readonly id: string };
 
