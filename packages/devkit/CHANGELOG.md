@@ -1,5 +1,15 @@
 # @lcabrera/devkit
 
+## 0.15.7
+
+### Patch Changes
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/ui` `>=0.32.0 <1.0.0` (was `>=0.31.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.15.6
 
 ### Patch Changes
