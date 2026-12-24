@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import type { LeafFieldDef } from '#ui/components/Form/Form.types';
+import type {
+  FormFooterAction,
+  LeafFieldDef,
+} from '#ui/components/Form/Form.types';
 
 import { getInitialFormMetaState } from './getInitialFormMetaState.util';
 
@@ -11,6 +14,11 @@ type Values = {
 const fields: readonly LeafFieldDef<Values>[] = [
   { accessor: 'name', label: 'Name', type: 'text' },
 ];
+
+const preview: FormFooterAction<Values> = {
+  label: 'Preview',
+  onClick: () => undefined,
+};
 
 describe('getInitialFormMetaState', () => {
   it('resolves the submission default', () => {
@@ -28,7 +36,9 @@ describe('getInitialFormMetaState', () => {
       cancelLabel: 'Cancel',
       cancelTo: '/users',
       fields,
+      footerActions: [],
       formId: ':r1:',
+      hasSubmit: true,
       isSubmitting: false,
       leafFields: fields,
       mode: 'create',
@@ -42,7 +52,9 @@ describe('getInitialFormMetaState', () => {
       cancelLabel: 'Back',
       cancelTo: '/users',
       fields,
+      footerActions: [preview],
       formId: ':r1:',
+      hasSubmit: false,
       leafFields: fields,
       mode: 'edit',
       submission: 'fetcher',
@@ -50,6 +62,8 @@ describe('getInitialFormMetaState', () => {
     });
 
     expect(state.cancelLabel).toBe('Back');
+    expect(state.footerActions).toEqual([preview]);
+    expect(state.hasSubmit).toBe(false);
     expect(state.submission).toBe('fetcher');
     expect(state.submitLabel).toBe('Save');
   });

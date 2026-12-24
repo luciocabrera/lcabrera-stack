@@ -1,5 +1,6 @@
 import type {
   FieldNode,
+  FormFooterAction,
   FormMode,
   FormProps,
   FormSubmission,
@@ -10,7 +11,9 @@ type GetInitialFormMetaStateArgs<TValues extends Record<string, unknown>> = {
   readonly cancelLabel: string;
   readonly cancelTo?: string;
   readonly fields: readonly FieldNode<TValues>[];
+  readonly footerActions?: readonly FormFooterAction<TValues>[];
   readonly formId: string;
+  readonly hasSubmit?: boolean;
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
   readonly onValuesChange?: NonNullable<FormProps<TValues>['onValuesChange']>;
@@ -24,7 +27,9 @@ export const getInitialFormMetaState = <
   cancelLabel,
   cancelTo,
   fields,
+  footerActions = [],
   formId,
+  hasSubmit = true,
   leafFields,
   mode,
   onValuesChange,
@@ -35,7 +40,9 @@ export const getInitialFormMetaState = <
     cancelLabel,
     cancelTo,
     fields,
+    footerActions,
     formId,
+    hasSubmit,
     isSubmitting: false,
     leafFields,
     mode,

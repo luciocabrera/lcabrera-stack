@@ -1,5 +1,7 @@
 import type { HTMLInputAutoCompleteAttribute, ReactNode, Ref } from 'react';
 
+import type { ButtonProps } from '#ui/components/Button';
+
 export type BooleanFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
     readonly type: 'boolean';
@@ -48,6 +50,19 @@ export type FieldOption = {
   readonly value: string;
 };
 
+export type FormFooterAction<TValues extends Record<string, unknown>> = {
+  readonly isDisabled?: boolean;
+  readonly label: string;
+  /** Called with the values as they are at the click, edits not yet sent included. */
+  readonly onClick: (args: FormFooterActionArgs<TValues>) => void;
+  /** Left out, the button is drawn as an outline button. */
+  readonly variant?: ButtonProps['variant'];
+};
+
+export type FormFooterActionArgs<TValues extends Record<string, unknown>> = {
+  readonly values: TValues;
+};
+
 export type FormHandle<TValues extends Record<string, unknown>> = {
   /** Replaces the values and the dirty baseline, filling the fields left out as mount does; with no argument, goes back to the baseline. Drops every error. */
   readonly reset: (values?: Partial<TValues>) => void;
@@ -64,6 +79,10 @@ export type FormProps<TValues extends Record<string, unknown>> = {
   readonly cancelTo?: string;
   readonly children?: ReactNode;
   readonly fields: readonly FieldNode<TValues>[];
+  /** Drawn in the footer after Submit and Cancel. */
+  readonly footerActions?: readonly FormFooterAction<TValues>[];
+  /** Set to false, the footer has no Submit button and the form is never sent, by Enter or otherwise. */
+  readonly hasSubmit?: boolean;
   readonly initialValues?: Partial<TValues>;
   readonly method?: 'delete' | 'patch' | 'post' | 'put';
   readonly mode: FormMode;
