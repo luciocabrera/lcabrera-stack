@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { SyntheticEvent } from 'react';
+
 import {
   act,
   cleanup,
@@ -112,17 +114,23 @@ const renderResetPanel = ({ hasReset = true }: RenderResetPanelArgs = {}) => {
 
 type RenderLightDismissPanelArgs = {
   readonly hasOption?: boolean;
+  readonly onCancel?: (event: SyntheticEvent<HTMLDialogElement>) => void;
+  readonly shouldShowOverlay?: boolean;
 };
 
 const renderLightDismissPanel = ({
   hasOption = true,
+  onCancel,
+  shouldShowOverlay = true,
 }: RenderLightDismissPanelArgs = {}) => {
   const onClose = vi.fn();
 
-  render(
+  const view = render(
     <SidePanel
       isOpen
+      onCancel={onCancel}
       onClose={onClose}
+      shouldShowOverlay={shouldShowOverlay}
       {...(hasOption && { isLightDismiss: true })}
     >
       <span>Dialog content</span>
@@ -137,7 +145,18 @@ const renderLightDismissPanel = ({
     new DOMRect(600, 0, 400, 800),
   );
 
-  return { onClose, panel };
+  return { onClose, panel, unmount: view.unmount };
+};
+
+const preventDefault = (event: { readonly preventDefault: () => void }) => {
+  event.preventDefault();
+};
+
+const pressEscape = (target: Element = document.body) => {
+  fireEvent.keyDown(target, { key: 'Escape' });
+  act(() => {
+    vi.runAllTimers();
+  });
 };
 
 type PressArgs = {
@@ -155,6 +174,64 @@ const press = ({ down, downX = 100, up, upX = 100 }: PressArgs) => {
 const stopPropagation = (event: Event) => {
   event.stopPropagation();
 };
+
+const countEscapeOnBarePanel = ({
+  hasOption = true,
+}: RenderLightDismissPanelArgs = {}) => {
+  const onCancel = vi.fn();
+  const { onClose } = renderLightDismissPanel({
+    hasOption,
+    onCancel,
+    shouldShowOverlay: false,
+  });
+
+  pressEscape();
+
+  return {
+    cancel: onCancel.mock.calls.length,
+    onClose: onClose.mock.calls.length,
+  };
+};
+
+const appendOpenable = (tagName: 'details' | 'dialog') => {
+  const element = document.createElement(tagName);
+  const control = document.createElement('button');
+  element.append(control);
+  document.body.append(element);
+
+  return { control, element };
+};
+
+const flushObservers = async () => {
+  await act(async () => {
+    await Promise.resolve();
+  });
+};
+
+const openDialogOver = async () => {
+  const opened = appendOpenable('dialog');
+  opened.element.toggleAttribute('open', true);
+  await flushObservers();
+
+  return opened;
+};
+
+type RenderSecondPanelArgs = {
+  readonly onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
+};
+
+const renderSecondPanel = ({ onCancel }: RenderSecondPanelArgs) =>
+  render(
+    <SidePanel
+      isLightDismiss
+      isOpen
+      onCancel={onCancel}
+      position='left'
+      shouldShowOverlay={false}
+    >
+      <span>Second</span>
+    </SidePanel>,
+  );
 
 describe('SidePanel', () => {
   it('renders children content', () => {
@@ -597,8 +674,312 @@ describe('SidePanel', () => {
       }).toStrictEqual({ closedBy: null, onClose: 0 });
     });
 
+    it('fires a cancelable cancel before it closes, as the browser does', () => {
+      const events: string[] = [];
+      const { onClose } = renderLightDismissPanel({
+        onCancel: (event) => {
+          events.push(`cancel:${String(event.cancelable)}`);
+        },
+      });
+      onClose.mockImplementation(() => {
+        events.push('close');
+      });
+
+      press({ down: document.body, up: document.body });
+
+      expect(events).toStrictEqual(['cancel:true', 'close']);
+    });
+
+    it('stays open on an outside press when onCancel prevents the cancel', () => {
+      const { onClose, panel } = renderLightDismissPanel({
+        onCancel: preventDefault,
+      });
+
+      press({ down: document.body, up: document.body });
+
+      expect({
+        closed: dialogMocksRef.current.closeMock.mock.calls.length,
+        onClose: onClose.mock.calls.length,
+        open: panel.hasAttribute('open'),
+      }).toStrictEqual({ closed: 0, onClose: 0, open: true });
+    });
+
+    describe('on Escape', () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it('closes a panel without an overlay, cancel first, as closedby="any" does', () => {
+        expect(countEscapeOnBarePanel()).toStrictEqual({
+          cancel: 1,
+          onClose: 1,
+        });
+      });
+
+      it('stays open when onCancel prevents the cancel', () => {
+        const { onClose } = renderLightDismissPanel({
+          onCancel: preventDefault,
+          shouldShowOverlay: false,
+        });
+
+        pressEscape();
+
+        expect({
+          closed: dialogMocksRef.current.closeMock.mock.calls.length,
+          onClose: onClose.mock.calls.length,
+        }).toStrictEqual({ closed: 0, onClose: 0 });
+      });
+
+      it('stays open when a handler later in the dispatch prevents the keydown', () => {
+        const onCancel = vi.fn();
+        const { onClose } = renderLightDismissPanel({
+          onCancel,
+          shouldShowOverlay: false,
+        });
+        document.body.addEventListener('keydown', preventDefault);
+
+        pressEscape();
+        document.body.removeEventListener('keydown', preventDefault);
+
+        expect({
+          cancel: onCancel.mock.calls.length,
+          onClose: onClose.mock.calls.length,
+        }).toStrictEqual({ cancel: 0, onClose: 0 });
+      });
+
+      it('closes when a handler stops the keydown without preventing it', () => {
+        const { onClose } = renderLightDismissPanel({
+          shouldShowOverlay: false,
+        });
+        const pageControl = document.createElement('button');
+        pageControl.addEventListener('keydown', stopPropagation);
+        document.body.append(pageControl);
+
+        pressEscape(pageControl);
+        pageControl.remove();
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
+
+      it('decides once for Escapes that arrive before the first one settles', () => {
+        const onCancel = vi.fn();
+        renderLightDismissPanel({ onCancel, shouldShowOverlay: false });
+
+        fireEvent.keyDown(document.body, { key: 'Escape' });
+        pressEscape();
+
+        expect(onCancel).toHaveBeenCalledTimes(1);
+      });
+
+      it('ignores any key but Escape', () => {
+        const onCancel = vi.fn();
+        renderLightDismissPanel({ onCancel, shouldShowOverlay: false });
+
+        fireEvent.keyDown(document.body, { key: 'Enter' });
+        act(() => {
+          vi.runAllTimers();
+        });
+
+        expect(onCancel).not.toHaveBeenCalled();
+      });
+
+      it('leaves Escape on a panel with an overlay to the browser', () => {
+        const onCancel = vi.fn();
+        renderLightDismissPanel({ onCancel });
+
+        pressEscape();
+
+        expect({
+          cancel: onCancel.mock.calls.length,
+          closed: dialogMocksRef.current.closeMock.mock.calls.length,
+        }).toStrictEqual({ cancel: 0, closed: 0 });
+      });
+
+      it('leaves a panel the browser already closed alone', () => {
+        const onCancel = vi.fn();
+        const { panel } = renderLightDismissPanel({
+          onCancel,
+          shouldShowOverlay: false,
+        });
+        Object.defineProperty(panel, 'open', {
+          configurable: true,
+          value: false,
+        });
+
+        pressEscape();
+
+        expect(onCancel).not.toHaveBeenCalled();
+      });
+
+      it('fires nothing on a panel unmounted before the keydown settled', () => {
+        const onCancel = vi.fn();
+        const { panel, unmount } = renderLightDismissPanel({
+          shouldShowOverlay: false,
+        });
+        panel.addEventListener('cancel', onCancel);
+
+        fireEvent.keyDown(document.body, { key: 'Escape' });
+        unmount();
+        vi.runAllTimers();
+
+        expect(onCancel).not.toHaveBeenCalled();
+      });
+
+      it('does nothing on a panel without the option, as before', () => {
+        expect(countEscapeOnBarePanel({ hasOption: false })).toStrictEqual({
+          cancel: 0,
+          onClose: 0,
+        });
+      });
+    });
+
+    describe('under a dialog opened after it', () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+        for (const element of document.querySelectorAll('body > dialog')) {
+          element.remove();
+        }
+      });
+
+      it('leaves Escape to the dialog on top', async () => {
+        const onCancel = vi.fn();
+        renderLightDismissPanel({ onCancel, shouldShowOverlay: false });
+        const { control } = await openDialogOver();
+
+        pressEscape(control);
+
+        expect(onCancel).not.toHaveBeenCalled();
+      });
+
+      it('stays open on a press inside the dialog on top', async () => {
+        const onCancel = vi.fn();
+        const { onClose } = renderLightDismissPanel({ onCancel });
+        const { control } = await openDialogOver();
+
+        press({ down: control, up: control });
+
+        expect({
+          cancel: onCancel.mock.calls.length,
+          onClose: onClose.mock.calls.length,
+        }).toStrictEqual({ cancel: 0, onClose: 0 });
+      });
+
+      it('takes Escape again once every dialog on top has closed', async () => {
+        const onCancel = vi.fn();
+        renderLightDismissPanel({ onCancel, shouldShowOverlay: false });
+        const first = await openDialogOver();
+        const second = await openDialogOver();
+
+        first.element.toggleAttribute('open', false);
+        await flushObservers();
+        pressEscape();
+        const whileOneIsOpen = onCancel.mock.calls.length;
+        second.element.toggleAttribute('open', false);
+        await flushObservers();
+        pressEscape();
+
+        expect([whileOneIsOpen, onCancel.mock.calls.length]).toStrictEqual([
+          0, 1,
+        ]);
+      });
+
+      it('is not held open by a dialog removed while it was open', async () => {
+        const onCancel = vi.fn(preventDefault);
+        renderLightDismissPanel({ onCancel, shouldShowOverlay: false });
+        const { element } = await openDialogOver();
+
+        element.remove();
+        pressEscape();
+        press({ down: document.body, up: document.body });
+
+        expect({
+          cancel: onCancel.mock.calls.length,
+          stillOpen: element.open,
+        }).toStrictEqual({ cancel: 2, stillOpen: true });
+      });
+
+      it('is not held open by a dialog that was open before it', () => {
+        const below = appendOpenable('dialog');
+        below.element.toggleAttribute('open', true);
+        const { onClose } = renderLightDismissPanel();
+
+        press({ down: document.body, up: document.body });
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
+
+      it('is not held open by its own open attribute changing', async () => {
+        const { onClose, panel } = renderLightDismissPanel();
+        panel.toggleAttribute('open', false);
+        panel.toggleAttribute('open', true);
+        await flushObservers();
+
+        press({ down: document.body, up: document.body });
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
+
+      it('is not held open by a details element that opens', async () => {
+        const { onClose } = renderLightDismissPanel();
+        const details = appendOpenable('details');
+        details.element.toggleAttribute('open', true);
+        await flushObservers();
+
+        press({ down: document.body, up: document.body });
+        details.element.remove();
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
+
+      it('lets only the panel opened last take a press or Escape', async () => {
+        const onFirstCancel = vi.fn(preventDefault);
+        const onSecondCancel = vi.fn(preventDefault);
+        renderLightDismissPanel({
+          onCancel: onFirstCancel,
+          shouldShowOverlay: false,
+        });
+        renderSecondPanel({ onCancel: onSecondCancel });
+        await flushObservers();
+
+        press({ down: document.body, up: document.body });
+        pressEscape();
+
+        expect({
+          first: onFirstCancel.mock.calls.length,
+          second: onSecondCancel.mock.calls.length,
+        }).toStrictEqual({ first: 0, second: 2 });
+      });
+
+      it('stops watching other dialogs once it closes', () => {
+        const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
+        const { rerender } = render(
+          <SidePanel isLightDismiss isOpen>
+            <span>Dialog content</span>
+          </SidePanel>,
+        );
+        const beforeClosing = disconnect.mock.calls.length;
+
+        rerender(
+          <SidePanel isLightDismiss isOpen={false}>
+            <span>Dialog content</span>
+          </SidePanel>,
+        );
+
+        expect(disconnect.mock.calls.length).toBeGreaterThan(beforeClosing);
+      });
+    });
+
     describe('in a browser with closedby', () => {
       beforeEach(() => {
+        vi.useFakeTimers();
         Object.defineProperty(HTMLDialogElement.prototype, 'closedBy', {
           configurable: true,
           value: '',
@@ -607,6 +988,7 @@ describe('SidePanel', () => {
 
       afterEach(() => {
         Reflect.deleteProperty(HTMLDialogElement.prototype, 'closedBy');
+        vi.useRealTimers();
       });
 
       it('sets closedby and leaves the dismiss to the browser', () => {
@@ -618,6 +1000,13 @@ describe('SidePanel', () => {
           closedBy: panel.getAttribute('closedby'),
           onClose: onClose.mock.calls.length,
         }).toStrictEqual({ closedBy: 'any', onClose: 0 });
+      });
+
+      it('leaves Escape on a panel without an overlay to the browser', () => {
+        expect(countEscapeOnBarePanel()).toStrictEqual({
+          cancel: 0,
+          onClose: 0,
+        });
       });
     });
 

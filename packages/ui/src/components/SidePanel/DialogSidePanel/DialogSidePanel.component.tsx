@@ -59,7 +59,12 @@ export const DialogSidePanel = ({
     };
   }, [onClose]);
 
-  useSidePanelLightDismiss({ dialogRef, isEnabled: isLightDismiss, isOpen });
+  useSidePanelLightDismiss({
+    dialogRef,
+    isEnabled: isLightDismiss,
+    isModal: shouldShowOverlay,
+    isOpen,
+  });
 
   return (
     <dialog
