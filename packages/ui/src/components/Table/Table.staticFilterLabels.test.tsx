@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 
-import type { ReactNode } from 'react';
-
 import {
   act,
   cleanup,
@@ -11,7 +9,6 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import {
   afterEach,
   beforeAll,
@@ -22,9 +19,9 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import { AppProviders } from '#ui/components/AppProviders';
-import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { createStaticFilterOptions } from '#ui/utils/filters';
+import { renderTableCookieRoute } from '#ui/utils/tests/renderTableCookieRoute.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type { ColumnFiltersState, TableColumn } from './Table.types';
 
@@ -68,21 +65,7 @@ const RESTORED_FILTERS: Partial<ColumnFiltersState<Booking>> = {
   status: { operator: 'equals', type: 'select', values: ['no_show'] },
 };
 
-beforeAll(() => {
-  Object.assign(HTMLElement.prototype, {
-    hidePopover: () => {},
-    scrollTo: () => {},
-    showPopover: () => {},
-  });
-  Object.assign(HTMLDialogElement.prototype, {
-    close(this: HTMLDialogElement) {
-      this.removeAttribute('open');
-    },
-    showModal(this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    },
-  });
-});
+beforeAll(stubPopoverAndDialog);
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -141,41 +124,6 @@ const pickOption = async (name: string) => {
 const acceptSettings = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
   await settle();
-};
-
-type RecordSubmissionArgs = {
-  readonly request: Request;
-  readonly submissions: string[];
-};
-
-const recordSubmission = async ({
-  request,
-  submissions,
-}: RecordSubmissionArgs) => {
-  const formData = await request.formData();
-  const entries = formData.get('entries');
-
-  submissions.push(typeof entries === 'string' ? entries : '');
-
-  return { ok: true };
-};
-
-const renderRoute = async (element: ReactNode) => {
-  const submissions: string[] = [];
-  const router = createMemoryRouter([
-    { element: <AppProviders>{element}</AppProviders>, path: '/' },
-    {
-      action: async ({ request }) => recordSubmission({ request, submissions }),
-      path: PERSIST_COOKIE_ACTION,
-    },
-  ]);
-
-  await act(async () => {
-    render(<RouterProvider router={router} />);
-    await Promise.resolve();
-  });
-
-  return submissions;
 };
 
 describe('a static filter given labels', () => {
@@ -286,7 +234,7 @@ describe('a static filter given labels', () => {
   });
 
   it('writes the value, not the label, to the URL and to every saved entry', async () => {
-    const submissions = await renderRoute(
+    const submissions = await renderTableCookieRoute(
       <TableLayout<Booking, readonly Booking[]>
         columnsState={createEmptyColumnsState({ columns: LABELLED_COLUMNS })}
         dataPromise={Promise.resolve(BOOKINGS)}
@@ -320,7 +268,7 @@ describe('a static filter given labels', () => {
   });
 
   it('prints the label of a filter restored from the saved state', async () => {
-    await renderRoute(
+    await renderTableCookieRoute(
       <TableLayout<Booking, readonly Booking[]>
         columnsState={{
           ...createEmptyColumnsState({ columns: LABELLED_COLUMNS }),
