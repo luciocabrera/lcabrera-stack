@@ -10,7 +10,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: #1987
 issue: #1983
 ---
 
@@ -20,6 +20,6 @@ Draw ListOrderedIcon digits as paths, not text
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: digits redrawn as paths, sweep test added, gate next
 - Blockers: none
 - Next:
