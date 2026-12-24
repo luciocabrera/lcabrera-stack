@@ -104,6 +104,10 @@ document watches the `open` attribute, and every other `<dialog>` whose `open`
 changes is remembered. The panel is topmost while none of those is open. A
 dialog that was already open beneath the panel is not remembered, and one that
 closes and opens again is above the panel again, as in the browser's own list.
+A dialog removed from the document keeps its `open` attribute, which is what
+happens when a mounted modal is unmounted without being closed. The browser
+takes it out of its list, so the hook forgets every remembered dialog that is
+no longer connected.
 
 The hook asks this when the press is released and when Escape is pressed, not
 when the deferred Escape decision runs. By then, Escape has already closed a

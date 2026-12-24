@@ -44,10 +44,17 @@ const watchDialogsOpenedLater = (dialog: HTMLDialogElement) => {
     subtree: true,
   });
 
-  return {
-    isTopmost: () => [...dialogsOpenedLater].every((other) => !other.open),
-    observer,
+  const isTopmost = () => {
+    for (const other of dialogsOpenedLater) {
+      if (!other.isConnected) {
+        dialogsOpenedLater.delete(other);
+      }
+    }
+
+    return [...dialogsOpenedLater].every((other) => !other.open);
   };
+
+  return { isTopmost, observer };
 };
 
 export const useSidePanelLightDismiss = ({

@@ -303,9 +303,10 @@ does not close a panel without an overlay on either path.
 The browser sends a light dismiss or Escape only to the dialog on top, and the
 fallback has to do the same without seeing the browser's list of open dialogs.
 While it is attached, a `MutationObserver` on the document records every other
-`<dialog>` whose `open` attribute changes. The panel takes a press or Escape
-only while none of those is open, so a `Modal` or a second panel opened over it
-gets the event instead. The check runs when the press is released and when
+`<dialog>` whose `open` attribute changes, and forgets any that has left the
+document, since an unmounted dialog keeps `open`. The panel takes a press or
+Escape only while none of those is open, so a `Modal` or a second panel opened
+over it gets the event instead. The check runs when the press is released and when
 Escape is pressed. By the time the deferred Escape decision runs, Escape may
 already have closed the modal on top.
 

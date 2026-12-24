@@ -891,6 +891,21 @@ describe('SidePanel', () => {
         ]);
       });
 
+      it('is not held open by a dialog removed while it was open', async () => {
+        const onCancel = vi.fn(preventDefault);
+        renderLightDismissPanel({ onCancel, shouldShowOverlay: false });
+        const { element } = await openDialogOver();
+
+        element.remove();
+        pressEscape();
+        press({ down: document.body, up: document.body });
+
+        expect({
+          cancel: onCancel.mock.calls.length,
+          stillOpen: element.open,
+        }).toStrictEqual({ cancel: 2, stillOpen: true });
+      });
+
       it('is not held open by a dialog that was open before it', () => {
         const below = appendOpenable('dialog');
         below.element.toggleAttribute('open', true);
