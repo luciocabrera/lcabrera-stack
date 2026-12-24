@@ -20,7 +20,6 @@ export const DialogSidePanel = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const panelStyles = resolveSidePanelSurfaceStyles({
-    isOpen,
     position,
     shouldShowOverlay,
     size,
