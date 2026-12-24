@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
+import { isAriaInvalid } from '#ui/utils/isAriaInvalid.util';
 
 import type { DateFieldProps } from './DateField.types';
 
@@ -34,7 +35,10 @@ export const DateField = <TValues extends Record<string, unknown>>({
           required={field.clientValidation?.required}
           type={field.type === 'datetime' ? 'datetime-local' : 'date'}
           value={(value as string | undefined) ?? ''}
-          {...stylex.props(formInputStyles.input)}
+          {...stylex.props(
+            formInputStyles.input,
+            isAriaInvalid(ariaProps['aria-invalid']) && formInputStyles.invalid,
+          )}
         />
       </div>
     </FormFieldChrome>

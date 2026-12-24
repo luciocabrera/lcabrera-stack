@@ -458,7 +458,10 @@ Client validation (`validateFields.util.ts`) is progressive enhancement only
 — instant feedback, not authority. The consuming route's action + Zod schema
 is the real gate; `serverErrors` (from `useActionData()`) flows back in via
 `FormProvider`'s `serverErrors` prop and is re-synced into the store whenever
-it changes identity.
+it changes identity. The sync writes the errors and nothing else: it leaves
+`isErrorFocusPending` alone, so errors passed without a submit show at their
+fields and the focus stays put. An empty object clears them; `undefined` leaves
+them as they are.
 
 ## Focus After a Failed Submit
 
@@ -573,8 +576,11 @@ full tree.
 of the label, description and error from it. `FormFieldChrome` puts them on the
 elements; every leaf spreads `ariaProps` on its control, which carries
 `aria-invalid` and an `aria-describedby` that names the error, or the description
-while there is no error. `fieldId` sits on the control itself: the input, the
-checkbox, the select's trigger. A radio field is the exception, because its
+while there is no error. `TextInput`, `Textarea`, `Checkbox` and the number,
+currency and date inputs read that `aria-invalid` through `isAriaInvalid` and
+draw the error border, so the look follows the attribute inside `Form` and,
+for the three controls, out of it. `fieldId` sits on the control itself: the
+input, the checkbox, the select's trigger. A radio field is the exception, because its
 control is a group: `RadioOptionGroup` is the `radiogroup`, named by the label's
 id. A custom field gets `fieldId`, `describedBy` and `error` as `renderField`
 arguments and puts them on its own control.
