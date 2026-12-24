@@ -24,6 +24,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   fields,
   initialValues,
   mode,
+  onValuesChange,
   serverErrors,
   submission,
   submitLabel,
@@ -45,6 +46,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
       formId,
       leafFields,
       mode,
+      onValuesChange,
       submission,
       submitLabel: resolvedSubmitLabel,
     }),
@@ -60,11 +62,18 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
       next: {
         cancelLabel: resolvedCancelLabel,
         mode,
+        onValuesChange,
         submitLabel: resolvedSubmitLabel,
       },
       store: metaStore,
     });
-  }, [metaStore, mode, resolvedCancelLabel, resolvedSubmitLabel]);
+  }, [
+    metaStore,
+    mode,
+    onValuesChange,
+    resolvedCancelLabel,
+    resolvedSubmitLabel,
+  ]);
 
   useEffect(() => {
     if (metaStore.get().fields === fields) return;
