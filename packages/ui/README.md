@@ -1892,6 +1892,22 @@ to land outside the panel, so selecting text inside it and letting go over the
 backdrop leaves it open. The option is off by default, and a pinned panel
 ignores it.
 
+### A side panel title at another heading level
+
+`SidePanelTitle` renders an `h2`. Pass `level`, from 1 to 6, for another
+heading level. The styling is the same at every level, and the `id` still names
+the dialog through `aria-labelledby`:
+
+```tsx
+<SidePanelHeader>
+  <SidePanelTitle id='details-title' level={1}>
+    Details
+  </SidePanelTitle>
+</SidePanelHeader>
+```
+
+`level` takes the same values as `Title`'s `level`.
+
 ### A preview of an unsaved form
 
 `FormPreview` shows the real page with the form's unsaved values, before anything
