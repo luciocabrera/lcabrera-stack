@@ -1,5 +1,40 @@
 # @lcabrera/ui
 
+## 0.30.0
+
+### Minor Changes
+
+- c159341: A Form `group` node takes a `description` of any content, a sentence or a figure, and so does the `fieldGroup` builder. It renders under the group's heading and before its first field. A group with a description becomes a `role="group"`, named by its label, whose `aria-describedby` points at the description, and a collapsed group hides the description from view with its fields, while a screen reader still announces it on the group. A group without one renders as before.
+- 3fa1668: `HelpGuide` takes two more renderers and four more style slots.
+
+  - `renderers.media` gets `{ topic }` and draws its output between the topic's title and its intro, with no wrapper, so `null` or `undefined` leaves the topic unchanged.
+  - `renderers.indexItem` gets `{ topic, href }` and fills each index entry in place of the default link. `href` is the anchor that link points at, `#` followed by the topic id, and the entry must contain its own link to it.
+  - `stepsStylex` and `notesStylex` reach each topic's `<ol>` of steps and `<ul>` of notes after their default styles, so a step renderer that draws its own number can remove the list's with `listStyle: 'none'`. `stepStylex` and `noteStylex` reach each step's and each note's `<li>`.
+
+  `HelpGuideRenderIndexItemArgs` and `HelpGuideRenderMediaArgs` are exported. A guide that sets none of the new props renders the same markup as before.
+
+- 4dcb7a6: Nine icons join the set: `CalendarIcon`, `CameraIcon`, `ClockIcon`, `GlobeIcon`, `LifeBuoyIcon`, `LinkIcon`, `PriceTagIcon`, `ReceiptIcon` and `UsersIcon`. Each is drawn on the set's 24 by 24 view box with its 2-unit round stroke, renders 24 pixels square by default and takes the same `IconProps` as the other icons. Import them from `@lcabrera/ui`, from `@lcabrera/ui/components/Icons`, or each from its own subpath, such as `@lcabrera/ui/components/Icons/ClockIcon`.
+- 721ab80: `StatusBadgeTone`, the union of the tones a `StatusBadge` takes, is exported from the root and from `@lcabrera/ui/components/StatusBadge`. Code that maps its own statuses to a tone can name the type instead of writing `ComponentProps<typeof StatusBadge>['tone']`.
+
+  The README now says when `ConfirmDialog`'s `onConfirm` runs with `submit` set: in the confirm button's click handler, before the browser submits the form. A field of that form that `onConfirm` clears or changes is submitted with its new value, so read or change the value in the route's action, or set the field before the dialog opens. The behaviour itself is unchanged.
+
+### Patch Changes
+
+- dbd85fe: `AppBackground` and the reset's `body` follow the visible viewport with `100dvh`, keeping `100vh` as the fallback. A `Tabs` scroll area reserves its scroll bar gutter on the inline end edge only, so a tabbed form's fields start on its footer's first button, and a tabbed form's space above the footer scrolls with its fields. The navigation's log-out button draws an SVG icon and lines up with the links at every density, open, collapsed and in the phone menu.
+- c9bb1de: The document no longer scrolls under `AppShell`. `AppDotted`, the shell's scroll area, is now `position: relative`, so an absolutely positioned descendant, such as an element styled with `accessibility.visuallyHidden`, takes the scroll area as its containing block instead of the initial containing block. Before, such an element far down the content made the document taller than the viewport, and scrolling past the end of the content then scrolled the whole shell off screen. An absolutely positioned descendant of `AppDotted` with explicit insets now resolves them against `AppDotted` and scrolls with its content; one with a positioned ancestor of its own is unaffected.
+
+  `AppBackground` now clips its content with `overflow: clip` instead of `overflow: hidden`. It looks the same, but it can no longer be scrolled programmatically, so focusing an element that overflows it, or jumping to an anchor there, leaves the shell in place.
+
+- 772a2e0: A closed dialog `SidePanel` is now `display: none`, so none of its controls can take focus by Tab and it is no longer in the accessibility tree. Before, a closed panel was only moved off screen, so Tab could still reach its buttons and links after it closed.
+
+  The panel still slides out when it closes, and it now also slides in when it is mounted with `isOpen` already true. Under `prefers-reduced-motion: reduce` it opens and closes without the slide. A pinned `SidePanel` is unchanged.
+
+- 718f812: A dialog `SidePanel` now keeps the page behind it from scrolling. The dialog sets `overscroll-behavior: contain`, and its `::backdrop` sets `overflow: hidden` and `overscroll-behavior: contain`, as `Modal` already did. Wheeling over the backdrop, or past the end of `SidePanelBody`, no longer scrolls the page. Safari does not yet apply `overscroll-behavior` to a scroll container with nothing to scroll, so there the scroll still reaches the page.
+
+  The dialog's height is now `100dvh` instead of `100vh`, so on a mobile browser whose toolbar shrinks the viewport, the bottom of the panel is no longer hidden under the toolbar. A pinned `SidePanel` is unchanged: it keeps `height: 100%` and leaves the scroll chain alone.
+
+- 7a99662: A dialog `SidePanel` no longer extends past the viewport. On a screen narrower than its `size` preset, or than a resized width, the panel takes the full viewport width instead of cutting off its leading edge, and that includes the 320px floor of a resized width on a screen narrower than 320px. The dialog's border box is now capped at `max-width: 100%` with `box-sizing: border-box`. On a wider screen every preset paints at the same width as before. Without the package's CSS reset the panel's 1px border used to sit outside the preset's width, so the panel is now 1px narrower there. A pinned panel is unchanged.
+
 ## 0.29.0
 
 ### Minor Changes
