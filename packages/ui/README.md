@@ -1642,6 +1642,43 @@ const rating: FieldNode<Values> = {
 };
 ```
 
+### A description on a group of fields
+
+A `group` node takes a `description`, which can be any content: a sentence that
+applies to every field in it, or a figure. It shows under the group's heading and
+before its first field:
+
+```tsx
+import type { FieldNode } from '@lcabrera/ui';
+
+type Values = { readonly caption: string; readonly cover: string };
+
+const photos: FieldNode<Values> = {
+  description: (
+    <figure>
+      <img alt='The cover above the gallery' src='/sketches/gallery.svg' />
+      <figcaption>The cover shows above the gallery.</figcaption>
+    </figure>
+  ),
+  fields: [
+    { accessor: 'cover', label: 'Cover', type: 'text' },
+    { accessor: 'caption', label: 'Caption', type: 'text' },
+  ],
+  label: 'Photos',
+  type: 'group',
+};
+```
+
+A group with a description is a `role="group"`, named by its label, and its
+`aria-describedby` points at the description. A screen reader reads that
+description as flat text: a link or a button inside it is announced as its words,
+without its role. It still works where it sits, but a reader who hears the
+description does not learn it is there.
+
+A collapsed group hides its description with its fields, and opening the group
+shows both again. A group without a description renders as it did before, with
+no role and no `aria-describedby`.
+
 ### A notice after a save
 
 `SavedNotice` is a `role="status"` region, so a screen reader announces it
