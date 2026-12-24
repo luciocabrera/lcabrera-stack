@@ -2,7 +2,7 @@
 id: ui-static-filter-labels
 title: Display labels for a static filter's options
 owner: agent:claude
-status: active
+status: review
 branch: feat/2008-ui-static-filter-labels
 area:
   - packages/ui/src/components/Table/**
