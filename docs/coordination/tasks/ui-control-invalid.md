@@ -1,0 +1,33 @@
+---
+id: ui-control-invalid
+title: Show an invalid TextInput, Textarea and Checkbox
+owner: agent:claude
+status: active
+branch: feat/2003-ui-control-invalid
+area:
+  - packages/ui/src/components/TextInput/**
+  - packages/ui/src/components/Textarea/**
+  - packages/ui/src/components/Checkbox/**
+  - packages/ui/src/components/Form/fields/formInput.stylex.ts
+  - packages/ui/src/utils/isAriaInvalid*
+  - packages/ui/src/components/Form/Form.serverErrors.test.tsx
+  - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
+  - packages/ui/src/components/Form/ARCHITECTURE.md
+  - .changeset/ui-control-invalid.md
+started: 2026-12-24
+updated: 2026-12-24
+plan: (none)
+pr: (none)
+issue: #2003
+---
+
+## What
+
+Show an invalid TextInput, Textarea and Checkbox
+
+## Status / next
+
+- Current step: just claimed
+- Blockers: none
+- Next:
