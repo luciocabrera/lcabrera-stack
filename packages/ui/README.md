@@ -934,6 +934,86 @@ Build each slot element once, at the top of a module, the way you build the
 translations. An element written inline in the root is a new one every time the
 root renders, and a new one renders the navigation again.
 
+### A sticky header on a page whose document scrolls
+
+`AppShell` keeps its navigation in view by itself. A page outside the shell,
+where the document scrolls, can use `stickyHeaderStyles` instead: a header band
+that stays at the top of the viewport and becomes compact over the first 120px
+of scroll, with no script.
+
+Each hook goes on one element:
+
+| Hook                   | Element                     | What it does                                                                                                                   |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `root`                 | `<html>`                    | Keeps an anchor target or a focused element below the band, and holds the timeline the other hooks follow                      |
+| `rootWithSecondaryRow` | `<html>`                    | The same as `root`, for a band with a secondary row                                                                            |
+| `container`            | the band's parent           | Turns off scroll anchoring, which would otherwise move the page while the band shrinks                                         |
+| `band`                 | the `<header>`              | Sticks to the top, below the skip link. Its background and shadow go from transparent to a translucent fill with a shadow line |
+| `row`                  | the band's main row         | `spacing.xxxl` tall, and `spacing.xxl` once compact                                                                            |
+| `title`                | the heading in that row     | `fontSize2xl` (`fontSizeXl` on a phone), and `fontSizeLg` once compact                                                         |
+| `control`              | each control in that row    | Goes from its own height to `spacing.xl`. It needs a set height, which every `Button` size has                                 |
+| `foldOnCompact`        | an optional secondary row   | `spacing.xxl` tall. On a phone it folds away as the page scrolls, and its links can no longer take focus                       |
+| `skipLink`             | a skip link before the band | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                              |
+
+`AppDocument`'s `customStylex` styles its `<html>`, so that is where `root` goes.
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { AppDocument, Button } from '@lcabrera/ui';
+import { accessibility } from '@lcabrera/ui/design-system/tokens/commons.stylex';
+import { stickyHeaderStyles as header } from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const styles = stylex.create({
+  content: { containerType: 'normal', width: 'fit-content' },
+});
+
+export const Layout = ({ children }: LayoutProps) => (
+  <AppDocument customStylex={header.rootWithSecondaryRow}>
+    {children}
+  </AppDocument>
+);
+
+export const PricingPage = () => (
+  <div {...stylex.props(header.container)}>
+    <a
+      href='#content'
+      {...stylex.props(
+        accessibility.visuallyHiddenUntilFocused,
+        header.skipLink,
+      )}
+    >
+      Skip to content
+    </a>
+    <header {...stylex.props(header.band)}>
+      <div {...stylex.props(header.row)}>
+        <h1 {...stylex.props(header.title)}>Pricing</h1>
+        <Button customStylex={[styles.content, header.control]}>Sign in</Button>
+      </div>
+      <nav {...stylex.props(header.foldOnCompact)}>{/* links */}</nav>
+    </header>
+    <main id='content'>{/* the page */}</main>
+  </div>
+);
+```
+
+- The background and shadow change under Reduce Motion as well. The sizes change
+  only under `prefers-reduced-motion: no-preference`, so with Reduce Motion on the
+  band keeps its full height.
+- A browser that fails
+  `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))`
+  animates nothing. The band still sticks, at its full size, and has the compact
+  background and shadow from the start, so the page under it stays readable.
+- `root` and `rootWithSecondaryRow` pad the document's scroll by the band's full
+  height plus `spacing.md`. A target is then below the band whether the band is
+  full or compact. Use `rootWithSecondaryRow` whenever the band has a
+  `foldOnCompact` row, or a target can land under that row.
+- `root` gives `<html>` a hidden `::before`, 120px tall and pinned to the top of
+  the document. Its view timeline is the scroll timeline the other hooks follow.
+  Leave `html::before` to it. Without `root` on `<html>`, nothing animates and the
+  band behaves as in a browser without support.
+- The band sticks only while no ancestor between it and the document clips or
+  scrolls, so its parent must not set `overflow` to `hidden`, `auto` or `scroll`.
+
 ### The cookie route
 
 The theme, the language, the global settings and every table's saved state

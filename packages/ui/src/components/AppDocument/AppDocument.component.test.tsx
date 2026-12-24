@@ -1,5 +1,8 @@
+import * as stylex from '@stylexjs/stylex';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vite-plus/test';
+
+import { stickyHeaderStyles } from '#ui/design-system/tokens/stickyHeader.stylex';
 
 vi.mock('#ui/components/DevStyleXInject', () => ({
   DevStyleXInject: ({ cssHref }: { readonly cssHref?: string }) => (
@@ -82,6 +85,18 @@ describe('AppDocument', () => {
         </AppDocument>,
       ),
     ).toContain('<html lang="es">');
+  });
+
+  it('styles the html element with customStylex', () => {
+    const html = renderToStaticMarkup(
+      <AppDocument customStylex={stickyHeaderStyles.root} lang='en'>
+        <div />
+      </AppDocument>,
+    );
+
+    expect(html).toContain(
+      `<html lang="en" class="${stylex.props(stickyHeaderStyles.root).className ?? ''}">`,
+    );
   });
 
   it('passes stylexCssHref through to DevStyleXInject', () => {

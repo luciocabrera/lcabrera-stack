@@ -121,6 +121,7 @@
     "./design-system/tokens/base.stylex": "./src/design-system/tokens/base.stylex.ts",
     "./design-system/tokens/colors.stylex": "./src/design-system/tokens/colors.stylex.ts",
     "./design-system/tokens/commons.stylex": "./src/design-system/tokens/commons.stylex.ts",
+    "./design-system/tokens/stickyHeader.stylex": "./src/design-system/tokens/stickyHeader.stylex.ts",
     "./entry/hydrateApp.util": "./src/entry/hydrateApp.util.tsx",
     "./hooks": "./src/hooks/index.ts",
     "./hooks/useTheme.hook": "./src/hooks/useTheme.hook.ts",

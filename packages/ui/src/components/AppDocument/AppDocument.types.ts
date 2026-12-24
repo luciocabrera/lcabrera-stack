@@ -1,7 +1,10 @@
+import type { StyleXStyles } from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 
 export type AppDocumentProps = {
   readonly children: ReactNode;
+  /** Styles the `<html>` element, the document's scroll container. */
+  readonly customStylex?: StyleXStyles;
   /** BCP 47 tag for the document's `<html lang>`. Defaults to the root loader's `language`, then `en`. */
   readonly lang?: string;
   readonly rootData?: AppDocumentRootData;
