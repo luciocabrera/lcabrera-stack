@@ -8,10 +8,11 @@ type SetFieldValueArgs<TValues extends Record<string, unknown>> = {
 };
 
 export const useSetFieldValue = <TValues extends Record<string, unknown>>() => {
-  const { fieldsStore } = useFormContextValue<TValues>();
+  const { fieldsStore, metaStore } = useFormContextValue<TValues>();
 
   return ({ accessor, value }: SetFieldValueArgs<TValues>) => {
     const state = fieldsStore.get();
+    const { onValuesChange } = metaStore.get();
     const errors = {
       ...state.errors,
       [accessor]: undefined,
@@ -19,5 +20,9 @@ export const useSetFieldValue = <TValues extends Record<string, unknown>>() => {
     const values = { ...state.values, [accessor]: value } as TValues;
 
     fieldsStore.set({ errors, isErrorFocusPending: false, values });
+
+    if (Object.is(state.values[accessor], value)) return;
+
+    onValuesChange?.({ changedAccessor: accessor, values });
   };
 };
