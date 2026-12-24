@@ -22,11 +22,11 @@ one `GlobalSettingsContext` sits on the other side of.
 
 | Field                | Type                 | Default   | Read by                                     |
 | -------------------- | -------------------- | --------- | ------------------------------------------- |
+| `afterContent`       | `ReactNode`          | —         | `AppShell`                                  |
+| `beforeContent`      | `ReactNode`          | —         | `AppShell`                                  |
 | `getNavigationItems` | `GetNavigationItems` | —         | `NavigationBody`                            |
 | `isAuthEnabled`      | `boolean`            | `false`   | `NavigationFooter`                          |
 | `logoutRoute`        | `string`             | `/logout` | `NavigationFooter/NavigationSessionActions` |
-| `beforeContent`      | `ReactNode`          | —         | `AppShell`                                  |
-| `afterContent`       | `ReactNode`          | —         | `AppShell`                                  |
 | `navigationFooter`   | `ReactNode`          | —         | `NavigationFooter`                          |
 
 The three slots are the one exception to the line above: they are React
