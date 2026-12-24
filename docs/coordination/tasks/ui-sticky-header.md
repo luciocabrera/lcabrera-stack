@@ -2,7 +2,7 @@
 id: ui-sticky-header
 title: A sticky header for document-scrolled pages that compacts on scroll
 owner: agent:claude
-status: active
+status: review
 branch: feat/1973-ui-sticky-header
 area:
   - packages/ui/src/design-system/tokens/stickyHeader.stylex.ts
@@ -30,6 +30,6 @@ A sticky header for document-scrolled pages that compacts on scroll
 
 ## Status / next
 
-- Current step: implemented as the `stickyHeaderStyles` recipe; gate and PR
+- Current step: in review on #1988
 - Blockers: none
 - Next:
