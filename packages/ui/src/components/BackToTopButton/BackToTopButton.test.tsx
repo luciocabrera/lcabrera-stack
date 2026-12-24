@@ -207,12 +207,42 @@ describe('BackToTopButton visibility', () => {
     expect(states).toStrictEqual([false, true, true, false]);
   });
 
+  it('stays hidden within the first viewport of a page between two and three viewports long', () => {
+    render(<BackToTopButton label={LABEL} />);
+
+    const states = [172, 900, 901, 1071].map((scrollTop) => {
+      scrollTo({ documentHeight: 1971, scrollTop, viewportHeight: 900 });
+
+      return isShown();
+    });
+
+    expect(states).toStrictEqual([false, false, true, true]);
+  });
+
+  it('stays hidden while the document shrinks under a scroll near the top', () => {
+    render(<BackToTopButton label={LABEL} />);
+
+    const states = [
+      { documentHeight: 1738, scrollTop: 0 },
+      { documentHeight: 1720, scrollTop: 40 },
+      { documentHeight: 1700, scrollTop: 80 },
+      { documentHeight: 1664, scrollTop: 120 },
+      { documentHeight: 1664, scrollTop: 820 },
+    ].map((metrics) => {
+      scrollTo({ ...metrics, viewportHeight: 844 });
+
+      return isShown();
+    });
+
+    expect(states).toStrictEqual([false, false, false, false, false]);
+  });
+
   it('follows a resize that brings the end of the page into view', () => {
     render(<BackToTopButton label={LABEL} />);
 
     setScrollMetrics({
       documentHeight: 2800,
-      scrollTop: 1000,
+      scrollTop: 1100,
       viewportHeight: 800,
     });
     fireEvent.scroll(globalThis.window);
@@ -222,7 +252,7 @@ describe('BackToTopButton visibility', () => {
 
     setScrollMetrics({
       documentHeight: 2800,
-      scrollTop: 1000,
+      scrollTop: 1100,
       viewportHeight: 1000,
     });
     fireEvent(globalThis.window, new Event('resize'));

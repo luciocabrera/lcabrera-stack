@@ -10,7 +10,7 @@ governs:
 ## Context
 
 `BackToTopButton` scrolls a page to the top and shows only near the end of a
-long page. Three choices shape it, and each has an alternative that looks just
+long page. Four choices shape it, and each has an alternative that looks just
 as reasonable.
 
 A smooth scroll that respects Reduce Motion can come from two places. The
@@ -21,6 +21,10 @@ CSS reset sets no `scroll-behavior` on the root.
 The scroller can be the document, or a box that scrolls inside it. `AppShell`
 scrolls its routed content inside `AppDotted`, so a button that reads `window`
 never sees that box move.
+
+"Near the end" needs a rule that holds on pages of every length, including a
+page whose height changes while it scrolls, as it does under a header that
+compacts.
 
 A button that hides at the top of the page can hold focus at that moment. A
 reader who focuses it and then presses Home or Page Up scrolls the page behind
@@ -48,6 +52,16 @@ it. If the button then gets `visibility: hidden`, focus falls to `<body>`.
 5. **Keep the button shown while it has focus.** Chosen. `:focus` gives the
    hidden state the shown values, so a focused button never hides and focus
    never falls to `<body>`.
+6. **Show in the last viewport of a page more than two viewports long.**
+   Rejected. On a page between two and three viewports long the last viewport
+   begins inside the first, so the button showed near the top. And next to a
+   header that compacts as the page scrolls, the document's height crosses the
+   two-viewport threshold during the scroll, so the button showed and hid
+   again within the first few hundred pixels.
+7. **Show past the first viewport, once the end is less than a viewport
+   away.** Chosen. It has no threshold on the total height, so a height change
+   during a scroll moves the point where the button shows rather than
+   switching the rule on and off.
 
 ## Decision
 
@@ -55,9 +69,13 @@ it. If the button then gets `visibility: hidden`, focus falls to `<body>`.
 `window.scrollY` and `window.innerHeight` through `useSyncExternalStore`. Its
 `subscribe` adds passive `scroll` and `resize` listeners on `window` and reads
 the position at most once per animation frame. The server snapshot is
-`false`, so the server renders the button hidden. The button shows when the
-page is more than two viewports long and the viewport's bottom edge is past
-the start of the last viewport.
+`false`, so the server renders the button hidden. The button shows when
+`scrollTop > viewportHeight` and
+`documentHeight - scrollTop - viewportHeight < viewportHeight`: the page is
+scrolled past its first viewport, and its end is less than one viewport below
+the bottom of the viewport. On a page three or more viewports long that is the
+same as "the viewport has reached the last viewport". On a shorter page the
+first condition keeps the button out of the first viewport.
 
 The hidden state is `opacity: 0`, `translate: 0 12px` and
 `visibility: hidden`. `:focus` sets the shown values over it. Under
