@@ -858,6 +858,29 @@ navigation has no theme button, and a theme saved earlier is ignored.
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
 
+The shell starts with a skip link. It is the first tab stop on every page and is
+hidden until it has focus. Activating it moves focus to `<main>`, so a keyboard
+reader can pass over the navigation. Its text is `navigation.skipToContent` in
+`translations`.
+
+Three props place your own content in the shell. Leave one out and nothing
+renders in its place.
+
+```tsx
+<RootComponent
+  afterContent={<SiteFooter />}
+  beforeContent={<ReleaseNotice />}
+  getNavigationItems={getNavigationItems}
+  navigationFooter={<VersionLine />}
+/>
+```
+
+- `beforeContent` renders above `<main>`, and `afterContent` below it. Both sit
+  outside `<main>`, so the skip link passes over `beforeContent` and lands on the
+  page itself.
+- `navigationFooter` renders at the end of the navigation footer, after the theme
+  and session controls, in the sidebar and in the phone menu.
+
 ### A nonce-based Content-Security-Policy
 
 A policy such as `script-src 'self' 'nonce-…'` blocks every inline script without

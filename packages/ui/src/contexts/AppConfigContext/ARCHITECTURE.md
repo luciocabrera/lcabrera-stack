@@ -25,6 +25,15 @@ one `GlobalSettingsContext` sits on the other side of.
 | `getNavigationItems` | `GetNavigationItems` | —         | `NavigationBody`                            |
 | `isAuthEnabled`      | `boolean`            | `false`   | `NavigationFooter`                          |
 | `logoutRoute`        | `string`             | `/logout` | `NavigationFooter/NavigationSessionActions` |
+| `beforeContent`      | `ReactNode`          | —         | `AppShell`                                  |
+| `afterContent`       | `ReactNode`          | —         | `AppShell`                                  |
+| `navigationFooter`   | `ReactNode`          | —         | `NavigationFooter`                          |
+
+The three slots are the one exception to the line above: they are React
+elements, and an app may pass new ones after mount. A new element re-renders
+every reader of this context, not only the one that shows it. The readers are the shell's own frame,
+so that costs little. Content that changes often keeps its own state inside the
+element the app passes, so the element itself stays the same.
 
 `DEFAULT_LOGOUT_ROUTE` is a default rather than a constant the components read
 directly: a published package cannot assume a consumer's route table, and an app
@@ -38,6 +47,7 @@ exactly what it reads:
 - `useGetAppNavigationItems`
 - `useGetIsAuthEnabled`
 - `useGetAppLogoutRoute`
+- `useGetAppBeforeContent`, `useGetAppAfterContent`, `useGetAppNavigationFooter`
 
 `useAppConfigContextValue` throws when read outside `AppConfigProvider`, so a
 missing provider names its own fix instead of surfacing as `undefined` deeper in

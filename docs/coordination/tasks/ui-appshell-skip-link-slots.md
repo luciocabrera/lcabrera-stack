@@ -6,12 +6,18 @@ status: active
 branch: feat/1919-ui-appshell-skip-link-slots
 area:
   - packages/ui/src/components/AppShell/**
-  - packages/ui/src/i18n/**
-  - .changeset/**
+  - packages/ui/src/components/AppNavigation/NavigationFooter/**
+  - packages/ui/src/components/RootComponent/**
+  - packages/ui/src/contexts/AppConfigContext/**
+  - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
+  - packages/ui/src/INVENTORY.md
+  - packages/ui/README.md
+  - reports/api-surface/ui.txt
+  - .changeset/ui-appshell-skip-link-slots.md
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: #1932
 issue: #1919
 ---
 
