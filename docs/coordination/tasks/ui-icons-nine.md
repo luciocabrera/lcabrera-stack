@@ -2,7 +2,7 @@
 id: ui-icons-nine
 title: feat(ui): camera, clock, globe, price tag, link, life buoy, calendar, people and receipt icons
 owner: agent:claude
-status: active
+status: review
 branch: feat/1916-ui-icons-nine
 area:
   - packages/ui/src/components/Icons/**
@@ -15,7 +15,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: "#1950"
 issue: #1916
 ---
 
