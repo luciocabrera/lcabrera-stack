@@ -21,14 +21,19 @@ export const HelpTopicSection = <TId extends string>({
   indexId,
   labels,
   notesHeading,
+  notesStylex,
+  noteStylex,
   renderers: {
     intro: renderIntro = renderDefaultIntro,
     link: renderLink = renderDefaultLink,
+    media: renderMedia,
     note: renderNote = renderDefaultNote,
     question: renderQuestion = renderDefaultQuestion,
     step: renderStep = renderDefaultStep,
   },
   sectionStylex,
+  stepsStylex,
+  stepStylex,
   titleHeadingStylex,
   titleStylex,
   topic,
@@ -60,10 +65,13 @@ export const HelpTopicSection = <TId extends string>({
       >
         {title}
       </Title>
+      {renderMedia?.({ topic })}
       {intro !== undefined && renderIntro({ intro, topic })}
       <HelpTopicList
         isOrdered
         items={steps}
+        itemStylex={stepStylex}
+        listStylex={stepsStylex}
         renderItem={({ index, item }) =>
           renderStep({ index, step: item, topic })
         }
@@ -78,6 +86,8 @@ export const HelpTopicSection = <TId extends string>({
         }
         isOrdered={false}
         items={notes}
+        itemStylex={noteStylex}
+        listStylex={notesStylex}
         renderItem={({ index, item }) =>
           renderNote({ index, note: item, topic })
         }

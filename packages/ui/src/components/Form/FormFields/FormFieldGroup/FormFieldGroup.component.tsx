@@ -11,6 +11,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import type { FormFieldGroupProps } from './FormFieldGroup.types';
 
 import { styles } from './FormFieldGroup.stylex';
+import { useGroupDescription } from './useGroupDescription.hook';
 
 export const FormFieldGroup = <TValues extends Record<string, unknown>>({
   field,
@@ -18,6 +19,7 @@ export const FormFieldGroup = <TValues extends Record<string, unknown>>({
   const translations = useTranslations();
   const renderFields = useFormFieldsRendererContext();
   const bodyId = useId();
+  const { descriptionId, groupProps, labelId } = useGroupDescription(field);
   const [isCollapsed, setIsCollapsed] = useState(
     Boolean(field.defaultCollapsed),
   );
@@ -38,7 +40,7 @@ export const FormFieldGroup = <TValues extends Record<string, unknown>>({
   };
 
   return (
-    <div {...stylex.props(styles.card)}>
+    <div {...groupProps} {...stylex.props(styles.card)}>
       {Boolean(field.collapsible) && (
         <button
           aria-controls={bodyId}
@@ -52,7 +54,9 @@ export const FormFieldGroup = <TValues extends Record<string, unknown>>({
             isOpen && styles.headerOpen,
           )}
         >
-          <span {...stylex.props(styles.label)}>{field.label}</span>
+          <span id={labelId} {...stylex.props(styles.label)}>
+            {field.label}
+          </span>
           <span
             {...stylex.props(styles.caret, !isOpen && styles.caretCollapsed)}
           />
@@ -60,7 +64,9 @@ export const FormFieldGroup = <TValues extends Record<string, unknown>>({
       )}
       {!field.collapsible && Boolean(field.label) && (
         <div {...stylex.props(styles.header, styles.headerOpen)}>
-          <span {...stylex.props(styles.label)}>{field.label}</span>
+          <span id={labelId} {...stylex.props(styles.label)}>
+            {field.label}
+          </span>
         </div>
       )}
       <div
@@ -68,6 +74,11 @@ export const FormFieldGroup = <TValues extends Record<string, unknown>>({
         id={bodyId}
         {...stylex.props(styles.body, !isOpen && styles.bodyHidden)}
       >
+        {descriptionId !== undefined && (
+          <div id={descriptionId} {...stylex.props(styles.description)}>
+            {field.description}
+          </div>
+        )}
         {renderFields(
           field.fields as readonly FieldNode<Record<string, unknown>>[],
         )}

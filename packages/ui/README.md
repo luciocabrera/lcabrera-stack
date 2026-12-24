@@ -140,7 +140,8 @@ section above.
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideNotesHeading`, `HelpGuideProps`,
-`HelpGuideRenderers`, `HelpGuideRenderIntroArgs`, `HelpGuideRenderLinkArgs`,
+`HelpGuideRenderers`, `HelpGuideRenderIndexItemArgs`, `HelpGuideRenderIntroArgs`,
+`HelpGuideRenderLinkArgs`, `HelpGuideRenderMediaArgs`,
 `HelpGuideRenderNoteArgs`, `HelpGuideRenderQuestionArgs`,
 `HelpGuideRenderStepArgs`, `HelpGuideSubheadingLevel`, `HelpLinkProps`,
 `HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
@@ -777,12 +778,40 @@ step:
 />
 ```
 
-`customStylex` styles the guide's root. Five more props each take a StyleX
-style and apply it after the defaults: `indexStylex` (the box that holds the
+`renderers.media` draws something of its own between a topic's title and its
+intro, such as a picture. It gets `{ topic }`, and its output sits there with no
+wrapper, so returning `null` or `undefined` leaves the topic as it was.
+`renderers.indexItem` fills each index entry in place of the default link. It
+gets `{ topic, href }`, where `href` is the `#` anchor the default link points
+at. Your entry replaces that link, so it must contain a link to `href` itself,
+or the index no longer leads to the topic:
+
+```tsx
+<HelpGuide
+  renderers={{
+    indexItem: ({ href, topic }) => (
+      <a href={href}>
+        <img alt='' src={`/help/${topic.id}.svg`} />
+        {topic.title}
+      </a>
+    ),
+    media: ({ topic }) =>
+      topic.id === 'import' ? <img alt='' src='/help/import.png' /> : null,
+  }}
+  topics={TOPICS}
+/>
+```
+
+`customStylex` styles the guide's root. Each of these props takes a StyleX
+style and applies it after the defaults: `indexStylex` (the box that holds the
 index), `indexListStylex` (its list of links), `sectionStylex` (each topic),
 `titleStylex` (each topic title's container, whose font family the heading
-inherits) and `titleHeadingStylex` (each topic title's heading, so a font size
-set there sizes it).
+inherits), `titleHeadingStylex` (each topic title's heading, so a font size
+set there sizes it), `stepsStylex` and `notesStylex` (each topic's `<ol>` of
+steps and `<ul>` of notes), and `stepStylex` and `noteStylex` (each step's and
+each note's `<li>`, which have no default styles). A `renderers.step` that draws
+its own number can drop the list's with `listStyle: 'none'` in `stepsStylex`;
+the list stays an `<ol>`.
 `notesHeading` decides when the notes get their heading: `'always'` (the
 default), `'never'`, or `'withSteps'`, which heads them only in a topic that also
 has steps:
@@ -1678,6 +1707,46 @@ const rating: FieldNode<Values> = {
   type: 'custom',
 };
 ```
+
+### A description on a group of fields
+
+A `group` node takes a `description`, which can be any content: a sentence that
+applies to every field in it, or a figure. It shows under the group's heading and
+before its first field:
+
+```tsx
+import type { FieldNode } from '@lcabrera/ui';
+
+type Values = { readonly caption: string; readonly cover: string };
+
+const photos: FieldNode<Values> = {
+  description: (
+    <figure>
+      <img alt='The cover above the gallery' src='/sketches/gallery.svg' />
+      <figcaption>The cover shows above the gallery.</figcaption>
+    </figure>
+  ),
+  fields: [
+    { accessor: 'cover', label: 'Cover', type: 'text' },
+    { accessor: 'caption', label: 'Caption', type: 'text' },
+  ],
+  label: 'Photos',
+  type: 'group',
+};
+```
+
+A group with a description is a `role="group"`, named by its label, and its
+`aria-describedby` points at the description. A screen reader reads that
+description as flat text: a link or a button inside it is announced as its words,
+without its role. It still works where it sits, but a reader who hears the
+description does not learn it is there.
+
+A collapsed group hides its description from view with its fields, and opening
+the group shows both again. The description stays in the group's accessible
+description while it is hidden, because `aria-describedby` reads a hidden
+element it points at, so a screen reader still announces it on the collapsed
+group. A group without a description renders as it did before, with no role and
+no `aria-describedby`.
 
 ### A notice after a save
 

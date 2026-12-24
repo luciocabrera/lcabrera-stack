@@ -2,6 +2,7 @@ import { describe, expectTypeOf, it } from 'vite-plus/test';
 
 import type {
   HelpGuideProps,
+  HelpGuideRenderIndexItemArgs,
   HelpLinkProps,
   HelpTopic,
 } from '#ui/components/HelpGuide';
@@ -42,6 +43,12 @@ describe('help guide types', () => {
       readonly helpPath: string;
       readonly topic: 'print';
     }>().not.toExtend<HelpLinkProps<TopicId>>();
+  });
+
+  it('hands an index item the anchor of a topic in the union', () => {
+    expectTypeOf<HelpGuideRenderIndexItemArgs<TopicId>['href']>().toEqualTypeOf<
+      '#export' | '#import'
+    >();
   });
 
   it('needs the path the guide is served at', () => {

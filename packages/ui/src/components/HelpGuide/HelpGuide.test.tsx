@@ -47,7 +47,11 @@ const overrides = stylex.create({
   guide: { maxWidth: '40rem' },
   index: { borderRadius: '2px' },
   indexList: { columnCount: 2, marginBlockStart: 0 },
+  note: { fontStyle: 'italic' },
+  notes: { paddingInlineStart: '2rem' },
   section: { scrollMarginTop: '5rem' },
+  step: { fontWeight: 600 },
+  steps: { listStyle: 'none', paddingInlineStart: 0 },
   title: { fontFamily: 'serif', justifyContent: 'flex-start' },
   titleHeading: { fontSize: '2.5rem' },
 });
@@ -482,6 +486,142 @@ describe('HelpGuide', () => {
     ).toStrictEqual([false, false, false]);
   });
 
+  it('draws media between the title and the intro, or before the steps without an intro', () => {
+    renderGuide({
+      props: {
+        renderers: {
+          media: ({ topic }) => <img alt={`${topic.id} diagram`} src='' />,
+        },
+      },
+    });
+
+    const [importTitle, importMedia, importIntro] =
+      getSection('Import a file').children;
+    const [exportTitle, exportMedia, exportSteps] =
+      getSection('Export a file').children;
+
+    expect([
+      importTitle?.contains(
+        screen.getByRole('heading', { name: 'Import a file' }),
+      ),
+      importMedia?.getAttribute('alt'),
+      importIntro?.textContent,
+    ]).toStrictEqual([true, 'import diagram', IMPORT.intro]);
+    expect([
+      exportTitle?.contains(
+        screen.getByRole('heading', { name: 'Export a file' }),
+      ),
+      exportMedia?.getAttribute('alt'),
+      exportSteps?.tagName,
+    ]).toStrictEqual([true, 'export diagram', 'OL']);
+  });
+
+  it('leaves no element behind for media that renders nothing', () => {
+    const { container: without } = render(
+      <MemoryRouter>
+        <HelpGuide topics={TOPICS} />
+      </MemoryRouter>,
+    );
+    const { container: withNull } = render(
+      <MemoryRouter>
+        <HelpGuide renderers={{ media: () => null }} topics={TOPICS} />
+      </MemoryRouter>,
+    );
+    const { container: withUndefined } = render(
+      <MemoryRouter>
+        <HelpGuide renderers={{ media: () => undefined }} topics={TOPICS} />
+      </MemoryRouter>,
+    );
+
+    expect([
+      withNull.isEqualNode(without),
+      withUndefined.isEqualNode(without),
+    ]).toStrictEqual([true, true]);
+  });
+
+  it('fills each index entry with indexItem, given the topic and the href of its anchor', () => {
+    renderGuide({
+      props: {
+        renderers: {
+          indexItem: ({ href, topic }) => (
+            <a href={href}>
+              <strong>{topic.id}</strong>
+              {topic.title}
+            </a>
+          ),
+        },
+      },
+    });
+
+    const items = within(
+      screen.getByRole('navigation', { name: 'Topics' }),
+    ).getAllByRole('listitem');
+
+    expect(
+      items.map((item) => [
+        item.childNodes.length,
+        item.firstElementChild?.getAttribute('href'),
+        item.firstElementChild?.firstElementChild?.tagName,
+        item.textContent,
+      ]),
+    ).toStrictEqual([
+      [1, '#import', 'STRONG', 'importImport a file'],
+      [1, '#export', 'STRONG', 'exportExport a file'],
+      [1, '#trouble', 'STRONG', 'troubleWhen something goes wrong'],
+    ]);
+    expect(TOPICS.map(({ title }) => `#${getSection(title).id}`)).toStrictEqual(
+      ['#import', '#export', '#trouble'],
+    );
+  });
+
+  it('applies the list and item slot styles after the defaults, each to its own list', () => {
+    renderGuide({
+      props: {
+        notesStylex: overrides.notes,
+        noteStylex: overrides.note,
+        stepsStylex: overrides.steps,
+        stepStylex: overrides.step,
+        topics: [IMPORT],
+      },
+    });
+
+    const [steps, notes] = within(getSection('Import a file')).getAllByRole(
+      'list',
+    ) as [HTMLElement, HTMLElement];
+    const stepItems = within(steps).getAllByRole('listitem');
+    const noteItems = within(notes).getAllByRole('listitem');
+
+    expect([
+      hasStylexStyle({ element: steps, style: overrides.steps }),
+      hasStylexStyle({ element: steps, style: styles.list }),
+      hasStylexStyle({ element: steps, style: overrides.notes }),
+    ]).toStrictEqual([true, false, false]);
+    expect([
+      hasStylexStyle({ element: notes, style: overrides.notes }),
+      hasStylexStyle({ element: notes, style: styles.list }),
+      hasStylexStyle({ element: notes, style: overrides.steps }),
+    ]).toStrictEqual([true, false, false]);
+    expect(
+      stepItems.map((item) => [
+        hasStylexStyle({ element: item, style: overrides.step }),
+        hasStylexStyle({ element: item, style: overrides.note }),
+      ]),
+    ).toStrictEqual([
+      [true, false],
+      [true, false],
+      [true, false],
+    ]);
+    expect(
+      noteItems.map((item) => [
+        hasStylexStyle({ element: item, style: overrides.note }),
+        hasStylexStyle({ element: item, style: overrides.step }),
+      ]),
+    ).toStrictEqual([
+      [true, false],
+      [true, false],
+    ]);
+  });
+
   it('renders the same tree when the slot styles are left unset', () => {
     const { container: without } = render(
       <MemoryRouter>
@@ -493,7 +633,12 @@ describe('HelpGuide', () => {
         <HelpGuide
           indexListStylex={undefined}
           indexStylex={undefined}
+          notesStylex={undefined}
+          noteStylex={undefined}
+          renderers={{ indexItem: undefined, media: undefined }}
           sectionStylex={undefined}
+          stepsStylex={undefined}
+          stepStylex={undefined}
           titleHeadingStylex={undefined}
           titleStylex={undefined}
           topics={TOPICS}

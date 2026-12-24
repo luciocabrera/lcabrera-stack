@@ -5,6 +5,7 @@ import {
   easing,
   spacing,
   transitions,
+  typography,
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
@@ -40,6 +41,10 @@ export const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     flexShrink: 0,
+  },
+  description: {
+    color: colors.textSecondary,
+    fontSize: typography.fontSizeSm,
   },
   header: {
     padding: `${spacing.sm} ${spacing.md}`,
