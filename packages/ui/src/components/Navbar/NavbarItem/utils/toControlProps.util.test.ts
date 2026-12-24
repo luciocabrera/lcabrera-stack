@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { toNavLinkProps } from './toNavLinkProps.util';
+import { toControlProps } from './toControlProps.util';
 
-describe('toNavLinkProps', () => {
+const onClick = () => void 0;
+
+describe('toControlProps', () => {
   it('keeps the router link props and drops what the navbar renders itself', () => {
     expect(
-      toNavLinkProps({
+      toControlProps({
         'aria-label': 'View the site. Opens in a new tab',
         end: true,
         icon: 'icon',
@@ -23,6 +25,25 @@ describe('toNavLinkProps', () => {
       rel: 'noopener',
       target: '_blank',
       to: '/',
+    });
+  });
+
+  it('keeps the button props and drops what the navbar renders itself', () => {
+    expect(
+      toControlProps({
+        'aria-pressed': true,
+        icon: 'icon',
+        isDisabled: true,
+        label: 'Theme',
+        onClick,
+        size: 'mini',
+        type: 'button',
+        variant: 'ghost',
+      }),
+    ).toEqual({
+      'aria-pressed': true,
+      isDisabled: true,
+      onClick,
     });
   });
 });

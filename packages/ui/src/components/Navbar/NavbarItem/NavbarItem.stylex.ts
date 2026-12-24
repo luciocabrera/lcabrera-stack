@@ -3,6 +3,11 @@ import * as stylex from '@stylexjs/stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 
 export const styles = stylex.create({
+  labelledControl: {
+    textAlign: 'start',
+    width: '100%',
+  },
+
   navbarItem: {
     flex: '0 0 auto',
     display: 'flex',

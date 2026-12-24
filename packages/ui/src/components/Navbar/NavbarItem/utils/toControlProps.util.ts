@@ -1,4 +1,4 @@
-import type { NavbarLinkConfig } from '../../Navbar.types';
+import type { NavbarItemConfig } from '../../Navbar.types';
 
 type NavbarOwnKey = 'icon' | 'label' | 'size' | 'type' | 'variant';
 
@@ -10,7 +10,7 @@ const NAVBAR_OWN_KEYS: ReadonlySet<string> = new Set<NavbarOwnKey>([
   'variant',
 ]);
 
-export const toNavLinkProps = (item: NavbarLinkConfig) =>
+export const toControlProps = <TItem extends NavbarItemConfig>(item: TItem) =>
   Object.fromEntries(
     Object.entries(item).filter(([key]) => !NAVBAR_OWN_KEYS.has(key)),
-  ) as Omit<NavbarLinkConfig, NavbarOwnKey>;
+  ) as Omit<TItem, NavbarOwnKey>;
