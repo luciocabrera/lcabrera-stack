@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { cleanup, render, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { FieldNode, TabFieldNode } from '#ui/components/Form/Form.types';
 
@@ -11,14 +11,18 @@ import { FormFieldsList } from '#ui/components/Form/FormFields/FormFieldsList/Fo
 import { styles } from '#ui/components/Form/FormFields/FormFieldsList/FormFieldsList.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const tabsLayout = stylex.create({
   endSpace: { paddingBlockEnd: spacing.md },
   fill: { height: '100%' },
+  gutter: { scrollbarGutter: 'stable' },
   inset: { paddingInline: spacing.sm },
   scroll: { overflow: 'auto' },
 });
@@ -97,10 +101,11 @@ describe('FormFieldTabs scroll ownership', () => {
       [
         tabsLayout.endSpace,
         tabsLayout.fill,
+        tabsLayout.gutter,
         tabsLayout.inset,
         tabsLayout.scroll,
       ].map((style) => stylex.props(style).className?.split(' ').length),
-    ).toStrictEqual([1, 1, 1, 1]);
+    ).toStrictEqual([1, 1, 1, 1, 1]);
   });
 
   it('leaves the scroll to the root list when the tab has siblings around it', () => {
@@ -170,5 +175,44 @@ describe('FormFieldTabs scroll ownership', () => {
       nested: layoutOf('Nested').insets,
       root: layoutOf('Details').insets,
     }).toStrictEqual({ nested: true, root: false });
+  });
+});
+
+const renderLoneTab = (scrollHeight: number) => {
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(300);
+  vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(
+    scrollHeight,
+  );
+  const observer = stubResizeObserver();
+  const { container } = render(
+    <FormProvider<Values> cancelTo='/' fields={[DETAILS]} mode='create'>
+      <FormFieldsList<Values> fields={[DETAILS]} />
+    </FormProvider>,
+  );
+  const area = container.querySelector('#tabpanel-Details')?.parentElement;
+
+  if (!area) throw new Error('The Details tab is not rendered.');
+
+  return {
+    observer,
+    reservesGutter: () =>
+      hasStylexStyle({ element: area, style: tabsLayout.gutter }),
+  };
+};
+
+describe('FormFieldTabs scroll bar gutter', () => {
+  it('reserves no gutter on a lone root tab whose fields fit, so they end where the strip ends', async () => {
+    const { observer, reservesGutter } = renderLoneTab(300);
+
+    await waitFor(() => expect(observer.callbacks).not.toHaveLength(0));
+    observer.resize();
+
+    expect(reservesGutter()).toBe(false);
+  });
+
+  it('reserves the gutter once the fields of a lone root tab have overflowed', async () => {
+    const { reservesGutter } = renderLoneTab(600);
+
+    await waitFor(() => expect(reservesGutter()).toBe(true));
   });
 });

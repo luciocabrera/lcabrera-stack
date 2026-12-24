@@ -417,11 +417,18 @@ Two more consequences worth knowing before changing it:
   then grows past the cap narrows by a bar's width once, when the bar first
   appears. CSS cannot tell a host that will scroll from one that will not, so
   no reservation can avoid both that resize and the gap in a page. The server
-  renders no gutter, which is the layout of a list that fits. A tabbed form's
-  `TabsContent` reserves the same inline end edge, but from its first layout
-  rather than once it overflows, so on a platform whose bars take space a tab
-  whose fields fit still ends a bar's width before the last button. `Modal`'s body keeps `stable both-edges`, which centres plain content, and a host drops it
-  under a Form (below), so no field sits behind a both-edges gutter.
+  renders no gutter, which is the layout of a list that fits. A form whose
+  only root node is a tab scrolls at `TabsContent`, and the same rule holds
+  there: `FormFieldTabs` wraps that tab's `Tabs` in `TabsSharedEdgesContext`,
+  so `TabsContent` adds its own `styles.gutter` from `useHasOverflowed` too,
+  and a tab whose fields fit ends where the strip and the last button end. The
+  context reaches that one scroll area and no further: `TabsContent` resets it
+  for the panels' children, so a `Tabs` rendered inside a field keeps the
+  gutter a standalone `Tabs` reserves from its first layout, which is what
+  keeps a fixed-height `Tabs` from shifting sideways when a panel starts to
+  overflow. `Modal`'s body keeps `stable both-edges`, which centres plain
+  content, and a host drops it under a Form (below), so no field sits behind a
+  both-edges gutter.
 - **Exactly one container in the chain should scroll**, because a reservation
   costs its inline space whether or not the bar ever appears — and they stack.
   A form whose only root node is a tab scrolls at `TabsContent`; every other

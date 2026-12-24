@@ -4,8 +4,10 @@ import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
-  tabContent: {
+  gutter: {
     scrollbarGutter: 'stable',
+  },
+  tabContent: {
     flex: '1',
     overflow: 'auto',
     minHeight: 0,

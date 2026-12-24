@@ -1,21 +1,84 @@
 // @vitest-environment jsdom
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
+import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { TABS_FIXTURE as tabs } from '../Tabs.fixtures';
 import { TabsContent } from './TabsContent.component';
 
+type Heights = {
+  readonly clientHeight: number;
+  readonly scrollHeight: number;
+};
+
+type RenderScrollAreaArgs = {
+  readonly hasSharedEdges?: boolean;
+  readonly heights?: Heights;
+};
+
 const referenceStyles = stylex.create({
+  gutter: { scrollbarGutter: 'stable' },
   inset: { paddingInline: spacing.sm },
 });
 
+const FITS: Heights = { clientHeight: 300, scrollHeight: 300 };
+
+const OVERFLOWS: Heights = { clientHeight: 300, scrollHeight: 600 };
+
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
+
+const renderScrollArea = ({
+  hasSharedEdges = false,
+  heights = FITS,
+}: RenderScrollAreaArgs = {}) => {
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(
+    heights.clientHeight,
+  );
+  vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(
+    heights.scrollHeight,
+  );
+  const observer = stubResizeObserver();
+  const { container } = render(
+    <TabsSharedEdgesContext value={hasSharedEdges}>
+      <TabsContent
+        activeTab='outer'
+        shouldFillHeight
+        tabs={[
+          {
+            children: (
+              <TabsContent
+                activeTab='inner'
+                shouldFillHeight
+                tabs={[{ children: 'Inner', header: 'Inner', key: 'inner' }]}
+              />
+            ),
+            header: 'Outer',
+            key: 'outer',
+          },
+        ]}
+      />
+    </TabsSharedEdgesContext>,
+  );
+  const reservesGutter = (id: string) => {
+    const area = container.querySelector(`#tabpanel-${id}`)?.parentElement;
+
+    if (!area) throw new Error(`The ${id} panel is not rendered.`);
+
+    return hasStylexStyle({ element: area, style: referenceStyles.gutter });
+  };
+
+  return { observer, reservesGutter };
+};
 
 const toClassNames = (element: Element | null) =>
   (element?.getAttribute('class') ?? '').split(' ').filter(Boolean);
@@ -105,5 +168,42 @@ describe('TabsContent horizontal inset', () => {
       insetClassNames.some((className) => flush.includes(className)),
       '`hasPadding: false` left the inset declaration on the panel.',
     ).toBe(false);
+  });
+});
+
+describe('TabsContent scroll bar gutter', () => {
+  it('reserves the gutter from its first layout, before anything is measured', () => {
+    const { reservesGutter } = renderScrollArea();
+
+    expect(reservesGutter('outer')).toBe(true);
+  });
+
+  it('reserves no gutter while the panels fit, where they share the edges of the strip', async () => {
+    const { observer, reservesGutter } = renderScrollArea({
+      hasSharedEdges: true,
+    });
+
+    await waitFor(() => expect(observer.callbacks).not.toHaveLength(0));
+    observer.resize();
+
+    expect(reservesGutter('outer')).toBe(false);
+  });
+
+  it('reserves the gutter once the panels have overflowed, where they share the edges of the strip', async () => {
+    const { reservesGutter } = renderScrollArea({
+      hasSharedEdges: true,
+      heights: OVERFLOWS,
+    });
+
+    await waitFor(() => expect(reservesGutter('outer')).toBe(true));
+  });
+
+  it('keeps the shared edges to its own scroll area, so tabs inside a panel reserve their gutter', () => {
+    const { reservesGutter } = renderScrollArea({ hasSharedEdges: true });
+
+    expect([reservesGutter('outer'), reservesGutter('inner')]).toEqual([
+      false,
+      true,
+    ]);
   });
 });

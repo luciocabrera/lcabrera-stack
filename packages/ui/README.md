@@ -690,7 +690,7 @@ keep the body's padding and turn off only its scrollbar gutter through
 `bodyStylex`. A form whose only node is a tab group is
 the exception: the tabs inset their fields and the buttons follow, so there the
 `Modal` body can drop its inline padding too. The tabs keep a scroll bar's width
-free at their end edge whether or not they scroll. A tab group beside other
+free at their end edge once they have scrolled, as the list does. A tab group beside other
 nodes does not inset its fields, so they start on the tab strip and the first
 button, like the nodes around it.
 

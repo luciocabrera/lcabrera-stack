@@ -1,8 +1,11 @@
 import * as stylex from '@stylexjs/stylex';
-import { Activity } from 'react';
+import { Activity, use, useRef } from 'react';
+
+import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
 
 import type { TabsContentProps } from './TabsContent.types';
 
+import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { styles } from './TabsContent.stylex';
 
 export const TabsContent = ({
@@ -10,27 +13,40 @@ export const TabsContent = ({
   shouldFillHeight,
   tabs,
 }: TabsContentProps) => {
+  const hasSharedEdges = use(TabsSharedEdgesContext);
+  const ref = useRef<HTMLDivElement>(null);
+  const hasOverflowed = useHasOverflowed({ ref });
+  const hasGutter = shouldFillHeight && (!hasSharedEdges || hasOverflowed);
+
   return (
-    <div {...stylex.props(shouldFillHeight && styles.tabContent)}>
-      {tabs.map((tab) => (
-        <Activity
-          key={tab.key}
-          mode={activeTab === tab.key ? 'visible' : 'hidden'}
-        >
-          <div
-            {...stylex.props(
-              styles.tabPanel,
-              tab.hasPadding === false && styles.tabPanelFlush,
-            )}
-            aria-labelledby={`tab-${tab.key}`}
-            id={`tabpanel-${tab.key}`}
-            role='tabpanel'
-            tabIndex={0}
+    <div
+      ref={ref}
+      {...stylex.props(
+        shouldFillHeight && styles.tabContent,
+        hasGutter && styles.gutter,
+      )}
+    >
+      <TabsSharedEdgesContext value={false}>
+        {tabs.map((tab) => (
+          <Activity
+            key={tab.key}
+            mode={activeTab === tab.key ? 'visible' : 'hidden'}
           >
-            {tab.children}
-          </div>
-        </Activity>
-      ))}
+            <div
+              {...stylex.props(
+                styles.tabPanel,
+                tab.hasPadding === false && styles.tabPanelFlush,
+              )}
+              aria-labelledby={`tab-${tab.key}`}
+              id={`tabpanel-${tab.key}`}
+              role='tabpanel'
+              tabIndex={0}
+            >
+              {tab.children}
+            </div>
+          </Activity>
+        ))}
+      </TabsSharedEdgesContext>
     </div>
   );
 };
