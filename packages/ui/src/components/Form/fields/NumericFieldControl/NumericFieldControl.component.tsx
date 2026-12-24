@@ -7,6 +7,7 @@ import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldCh
 import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
 import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 import { useLocale } from '#ui/hooks/useLocale.hook';
+import { isAriaInvalid } from '#ui/utils/isAriaInvalid.util';
 
 import type { NumericFieldControlProps } from './NumericFieldControl.types';
 
@@ -63,6 +64,7 @@ export const NumericFieldControl = <TValues extends Record<string, unknown>>({
             formInputStyles.input,
             styles.input,
             adornment !== undefined && styles.inputWithAdornment,
+            isAriaInvalid(ariaProps['aria-invalid']) && formInputStyles.invalid,
           )}
         />
         {isHydrated && (

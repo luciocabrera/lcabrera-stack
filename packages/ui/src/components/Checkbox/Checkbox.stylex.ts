@@ -40,6 +40,9 @@ export const styles = stylex.create({
   inputDisabled: {
     cursor: 'not-allowed',
   },
+  inputInvalid: {
+    borderColor: colors.errorCardText,
+  },
   field: {
     gap: spacing.xs,
     alignItems: 'center',

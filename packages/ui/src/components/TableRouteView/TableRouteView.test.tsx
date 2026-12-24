@@ -13,6 +13,10 @@ import {
 } from 'vite-plus/test';
 
 import type { TableColumn } from '#ui/components/Table';
+import type {
+  TableCellPalette,
+  TableCellRenderer,
+} from '#ui/components/Table/Table.types';
 import type { TableLayoutProps } from '#ui/components/Table/TableLayout/TableLayout.types';
 
 import { TableRouteView } from './TableRouteView.component';
@@ -164,6 +168,46 @@ describe('TableRouteView', () => {
     );
 
     expect(lastProps().actions).toBeDefined();
+  });
+
+  it('forwards cellRenderers and cellPalette to TableLayout unchanged', () => {
+    const cellRenderers: readonly TableCellRenderer[] = [
+      {
+        kind: 'status',
+        params: {
+          '~standard': {
+            validate: () => ({ value: {} }),
+            vendor: 'test',
+            version: 1,
+          },
+        },
+        render: () => <span />,
+      },
+    ];
+    const cellPalette: TableCellPalette = {
+      held: {
+        dark: { background: '#300', text: '#fff' },
+        light: { background: '#fcc', text: '#000' },
+      },
+    };
+
+    render(
+      <TableRouteView<Row, Response>
+        cellPalette={cellPalette}
+        cellRenderers={cellRenderers}
+        fetchPage={fetchPage}
+      />,
+    );
+
+    expect(lastProps().cellRenderers).toBe(cellRenderers);
+    expect(lastProps().cellPalette).toBe(cellPalette);
+  });
+
+  it('passes no cellRenderers or cellPalette when given none', () => {
+    render(<TableRouteView<Row, Response> fetchPage={fetchPage} />);
+
+    expect(lastProps().cellRenderers).toBeUndefined();
+    expect(lastProps().cellPalette).toBeUndefined();
   });
 
   it('shapes the request from the loader meta rather than from a prop', async () => {

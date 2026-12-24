@@ -13,6 +13,7 @@ import type {
 } from './FormContext.types';
 
 import { flattenFields } from '../../utils/flattenFields.util';
+import { NO_FOOTER_ACTIONS } from './FormContext.constants';
 import { FormContext } from './FormContext.context';
 import { getInitialFieldsState } from './utils/getInitialFieldsState.util';
 import { getInitialFormMetaState } from './utils/getInitialFormMetaState.util';
@@ -22,6 +23,8 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   cancelTo,
   children,
   fields,
+  footerActions,
+  hasSubmit = true,
   initialValues,
   mode,
   onValuesChange,
@@ -43,7 +46,9 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
       cancelLabel: resolvedCancelLabel,
       cancelTo,
       fields,
+      footerActions,
       formId,
+      hasSubmit,
       leafFields,
       mode,
       onValuesChange,
@@ -61,6 +66,8 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
     syncStoreFromProps({
       next: {
         cancelLabel: resolvedCancelLabel,
+        footerActions: footerActions ?? NO_FOOTER_ACTIONS,
+        hasSubmit,
         mode,
         onValuesChange,
         submitLabel: resolvedSubmitLabel,
@@ -68,6 +75,8 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
       store: metaStore,
     });
   }, [
+    footerActions,
+    hasSubmit,
     metaStore,
     mode,
     onValuesChange,

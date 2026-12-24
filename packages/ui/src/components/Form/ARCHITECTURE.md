@@ -51,11 +51,12 @@ Form/
 │       ├── useMetaStore.hook.ts       → Shared useSyncExternalStore wrapper over metaStore (mirrors Table's useMetaStore)
 │       ├── actions/
 │       │   ├── useFocusInvalidField.hook.ts → Focuses one field and scrolls to it, once per submit
+│       │   ├── useReadFormValues.hook.ts → A reader of fieldsStore's values, called when a footer action is clicked, so the footer does not re-render per edit
 │       │   ├── useResetFormValues.hook.ts → The handle's reset: values and baseline together, or back to the baseline; drops every error
 │       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
 │       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)
-│       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (mode + leafFields) + fieldsStore, dirty-check + validateFields
+│       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (hasSubmit + mode + leafFields) + fieldsStore; refuses every submit when hasSubmit is false, else dirty-check + validateFields
 │       ├── selectors/
 │       │   ├── useGetAccessorToFocus.hook.ts → The first invalid field while a submit still owes it the focus
 │       │   ├── useGetFieldError.hook.ts   → useFieldsStore((s) => s.errors[accessor])
@@ -63,6 +64,8 @@ Form/
 │       │   ├── useGetFormCancelLabel.hook.ts → useMetaStore((s) => s.cancelLabel)
 │       │   ├── useGetFormCancelTo.hook.ts    → useMetaStore((s) => s.cancelTo)
 │       │   ├── useGetFormFields.hook.ts      → useMetaStore((s) => s.fields)
+│       │   ├── useGetFormFooterActions.hook.ts → useMetaStore((s) => s.footerActions)
+│       │   ├── useGetFormHasSubmit.hook.ts   → useMetaStore((s) => s.hasSubmit)
 │       │   ├── useGetFormId.hook.ts          → useMetaStore((s) => s.formId)
 │       │   ├── useGetFormLeafFields.hook.ts  → useMetaStore((s) => s.leafFields)
 │       │   ├── useGetFormMode.hook.ts        → useMetaStore((s) => s.mode)
@@ -458,7 +461,10 @@ Client validation (`validateFields.util.ts`) is progressive enhancement only
 — instant feedback, not authority. The consuming route's action + Zod schema
 is the real gate; `serverErrors` (from `useActionData()`) flows back in via
 `FormProvider`'s `serverErrors` prop and is re-synced into the store whenever
-it changes identity.
+it changes identity. The sync writes the errors and nothing else: it leaves
+`isErrorFocusPending` alone, so errors passed without a submit show at their
+fields and the focus stays put. An empty object clears them; `undefined` leaves
+them as they are.
 
 ## Focus After a Failed Submit
 
@@ -535,6 +541,20 @@ graph TD
   and "don't silently lose changes on cancel" (confirm-gated) are two
   faces of the same dirty check.
 
+## Footer Actions
+
+`footerActions` and `hasSubmit` reach the footer through `metaStore`, like
+`submitLabel` and `cancelTo`, and the provider re-syncs both on identity.
+`FormFooterActions` draws Submit when `hasSubmit` is set, Cancel when `cancelTo`
+is, and then each footer action as a `type="button"` button, `outline` unless
+it names a variant. A click reads the values through `useReadFormValues` at
+that moment instead of subscribing to them, so typing does not re-render the
+footer. With no button and no `children` the footer renders nothing.
+
+A form with no submit button is still sent by Enter when it has a single text
+input (implicit submission). So `useSubmitForm` refuses every submit while
+`hasSubmit` is false, and `FormBody` prevents the event.
+
 ## Registry Dispatch, Not a Switch
 
 `FormField.constants.ts`'s `fieldRegistry` maps `field.type` → component.
@@ -573,8 +593,11 @@ full tree.
 of the label, description and error from it. `FormFieldChrome` puts them on the
 elements; every leaf spreads `ariaProps` on its control, which carries
 `aria-invalid` and an `aria-describedby` that names the error, or the description
-while there is no error. `fieldId` sits on the control itself: the input, the
-checkbox, the select's trigger. A radio field is the exception, because its
+while there is no error. `TextInput`, `Textarea`, `Checkbox` and the number,
+currency and date inputs read that `aria-invalid` through `isAriaInvalid` and
+draw the error border, so the look follows the attribute inside `Form` and,
+for the three controls, out of it. `fieldId` sits on the control itself: the
+input, the checkbox, the select's trigger. A radio field is the exception, because its
 control is a group: `RadioOptionGroup` is the `radiogroup`, named by the label's
 id. A custom field gets `fieldId`, `describedBy` and `error` as `renderField`
 arguments and puts them on its own control.

@@ -4,6 +4,8 @@ export { useGetFieldValue } from './useGetFieldValue.hook';
 export { useGetFormCancelLabel } from './useGetFormCancelLabel.hook';
 export { useGetFormCancelTo } from './useGetFormCancelTo.hook';
 export { useGetFormFields } from './useGetFormFields.hook';
+export { useGetFormFooterActions } from './useGetFormFooterActions.hook';
+export { useGetFormHasSubmit } from './useGetFormHasSubmit.hook';
 export { useGetFormId } from './useGetFormId.hook';
 export { useGetFormLeafFields } from './useGetFormLeafFields.hook';
 export { useGetFormMode } from './useGetFormMode.hook';

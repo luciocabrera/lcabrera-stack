@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { LabelledControl } from '#ui/components/Form/fields/LabelledControl/LabelledControl.component';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
+import { isAriaInvalid } from '#ui/utils/isAriaInvalid.util';
 
 import type { TextareaProps } from './Textarea.types';
 
@@ -41,6 +42,7 @@ export const Textarea = ({
             maxRows,
             TEXTAREA_BLOCK_PADDING[size ?? 'default'],
           ),
+          isAriaInvalid(rest['aria-invalid']) && formInputStyles.invalid,
           customStylex,
         )}
       />
