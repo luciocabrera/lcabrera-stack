@@ -3,7 +3,7 @@
 import type { ReactElement } from 'react';
 
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { SidePanel } from '#ui/components/SidePanel/SidePanel.component';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
@@ -53,25 +53,37 @@ describe('SidePanelTitle', () => {
     });
   });
 
-  it('names the dialog it titles at any level', () => {
-    const { restore } = mockDialogElement();
+  describe('inside a dialog', () => {
+    const restoreDialogRef = { current: () => {} };
 
-    render(
-      <SidePanel aria-labelledby='details-title' isOpen onClose={() => void 0}>
-        <SidePanelTitle id='details-title' level={1}>
-          Details
-        </SidePanelTitle>
-      </SidePanel>,
-    );
+    beforeEach(() => {
+      restoreDialogRef.current = mockDialogElement().restore;
+    });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Details' }).id).toBe(
-      'details-title',
-    );
-    expect(screen.getByRole('dialog', { name: 'Details' }).tagName).toBe(
-      'DIALOG',
-    );
+    afterEach(() => {
+      restoreDialogRef.current();
+    });
 
-    restore();
+    it('names the dialog it titles at any level', () => {
+      render(
+        <SidePanel
+          aria-labelledby='details-title'
+          isOpen
+          onClose={() => void 0}
+        >
+          <SidePanelTitle id='details-title' level={1}>
+            Details
+          </SidePanelTitle>
+        </SidePanel>,
+      );
+
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Details' }).id,
+      ).toBe('details-title');
+      expect(screen.getByRole('dialog', { name: 'Details' }).tagName).toBe(
+        'DIALOG',
+      );
+    });
   });
 
   it('renders icon slot when provided', () => {
