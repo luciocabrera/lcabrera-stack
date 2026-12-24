@@ -31,7 +31,9 @@ utils/
 ├── getPinnedDerivedColumnsState.util.ts          → Build effective columns, groups, and pinned offsets
 ├── getPersistedUiState.util.ts                   → Extract the persisted meta UI slice from full table meta state
 ├── getStaticColumnKeys.util.ts                   → Extract non-reorderable column keys
+├── getSliceStorageKey.util.ts                    → Build one saved slice's cookie name
 ├── getStorageKey.util.ts                         → Build namespaced storage key
+├── isTableStateCookieKey.util.ts                 → Recognise a name getSliceStorageKey builds
 ├── orderColumnsByKeys.util.ts                    → Order columns to follow a key list, appending unmentioned ones
 ├── readPersistedStateFromCookie.util.ts          → SSR-safe cookie state read
 ├── readPersistedUiFlagsFromCookie.util.ts        → SSR-safe read of drawer open/pinned flags from cookie
@@ -275,6 +277,8 @@ graph LR
 | serializeStateSlice            | Convert a state slice to a `{ key, value }` payload (consumed by the cookie-entry builders)   |
 | readPersistedUiFlagsFromCookie | SSR-safe read of drawer open/pinned flags from cookie                                         |
 | getStorageKey                  | Build storage key, optionally `appId`-scoped                                                  |
+| getSliceStorageKey             | Build one slice's cookie name; every table cookie writer and reader builds it here            |
+| isTableStateCookieKey          | Recognise a name `getSliceStorageKey` builds (the persist-cookie action's table-name check)   |
 
 Persistence **writes** no longer live in this `utils/` layer. Drawer-UI-flag and
 column-sizing persistence moved to action hooks —

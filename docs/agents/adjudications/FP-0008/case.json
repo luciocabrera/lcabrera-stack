@@ -1,0 +1,109 @@
+{
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "42fb3c0b39adaac1f96589cb098eff3598006c0b",
+    "case_id": "FP-0008",
+    "content_hash": "949773dadecd0e59ff64a4c03239fe3f3ea8e8c3ac34840e68f3b5c34c80485a",
+    "created_at": "2026-12-23T20:57:13.583Z",
+    "file": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+    "finding_id": "packages/ui/src/routing/actions/persist-cookie.action.ts:72:tainted-sink",
+    "head_sha": "104ddf902ea69b1cd94887fdab9588395a5f8bac",
+    "pr": 1913,
+    "rule": "security-sink"
+  },
+  "code": {
+    "content_hash": "949773dadecd0e59ff64a4c03239fe3f3ea8e8c3ac34840e68f3b5c34c80485a",
+    "context": "   62        key: searchParamKey,\n   63        value: searchParamValue,\n   64      })),\n   65    });\n   66  \n   67    if (!changed) {\n   68      return new Response(undefined, { headers, status: 204 });\n   69    }\n   70  \n   71    url.search = searchParams.toString();\n   72    return redirect(`${url.pathname}${url.search}`, { headers });\n   73  };\n   74  ",
+    "context_end": 74,
+    "context_start": 62,
+    "end": 72,
+    "start": 72
+  },
+  "completion": null,
+  "explain": "Tainted Sink Candidates\nsecurity/tainted-sink\n\nSyntactic security sink candidates require verification\n\nWhy it matters\nCovers all `fallow security` tainted-sink categories. Findings are unverified candidates that link known input sources to matched sinks with CWE metadata; they do not prove attacker control, missing sanitization, or exploitability.\n\nExample\nA non-literal request field reaches a sink such as `security/sql-injection` or `security/dangerous-html`. The finding is an unverified candidate that needs trace review.\n\nHow to fix\nTrace the source, sink, sanitization, and runtime context. Fix confirmed vulnerabilities with parameterization, escaping, validation, or safer APIs, and suppress reviewed false positives with a reason.\n\nDocs: https://fallow.tools/docs/rules/tainted-sink/\n",
+  "finding": [
+    {
+      "finding_id": "dfe5d15c2d1dfe94",
+      "stable_finding_id": "sec1:fe72b0095e2b6a55",
+      "kind": "tainted-sink",
+      "category": "react-router-open-redirect",
+      "cwe": 601,
+      "path": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+      "line": 72,
+      "col": 9,
+      "evidence": "Non-literal target passed to React Router redirect(). Candidate for verification: confirm the redirect target is a relative path or allowlisted host, not attacker-controlled.",
+      "severity": "medium",
+      "trace": [
+        {
+          "path": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+          "line": 72,
+          "col": 9,
+          "role": "sink"
+        }
+      ],
+      "actions": [
+        {
+          "type": "suppress-file",
+          "auto_fixable": false,
+          "description": "Suppress with a file-level comment at the top of the file",
+          "comment": "// fallow-ignore-file security-sink"
+        }
+      ],
+      "reachability": {
+        "reachable_from_entry": true,
+        "reachable_from_untrusted_source": true,
+        "taint_confidence": "module-level",
+        "untrusted_source_hop_count": 0,
+        "untrusted_source_trace": [
+          {
+            "path": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+            "line": 1,
+            "col": 0,
+            "role": "module-source"
+          },
+          {
+            "path": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+            "line": 72,
+            "col": 9,
+            "role": "sink"
+          }
+        ],
+        "blast_radius": 4,
+        "crosses_boundary": false
+      },
+      "candidate": {
+        "sink": {
+          "path": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+          "line": 72,
+          "col": 9,
+          "category": "react-router-open-redirect",
+          "cwe": 601,
+          "callee": "redirect",
+          "url_shape": "dynamic-origin"
+        },
+        "boundary": {
+          "client_server": false,
+          "cross_module": false
+        }
+      },
+      "taint_flow": {
+        "source": {
+          "path": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+          "line": 1,
+          "col": 0
+        },
+        "sink": {
+          "path": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+          "line": 72,
+          "col": 9
+        },
+        "path": {
+          "intra_module": true,
+          "cross_module_hops": 0
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

@@ -18,7 +18,10 @@ export const saveLanguagePreference = ({
     value: language,
   });
   const body = new FormData();
-  body.set('currentUrl', globalThis.location.href);
+  body.set(
+    'currentUrl',
+    `${globalThis.location.pathname}${globalThis.location.search}`,
+  );
   body.set('entries', JSON.stringify([entry]));
 
   return globalThis.fetch(PERSIST_COOKIE_ACTION, {

@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "42fb3c0b39adaac1f96589cb098eff3598006c0b",
+    "case_id": "FP-0008",
+    "content_hash": "949773dadecd0e59ff64a4c03239fe3f3ea8e8c3ac34840e68f3b5c34c80485a",
+    "created_at": "2026-12-23T20:57:13.583Z",
+    "file": "packages/ui/src/routing/actions/persist-cookie.action.ts",
+    "finding_id": "packages/ui/src/routing/actions/persist-cookie.action.ts:72:tainted-sink",
+    "head_sha": "104ddf902ea69b1cd94887fdab9588395a5f8bac",
+    "pr": 1913,
+    "rule": "security-sink"
+  },
+  "outcome": "dismissed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.032991900000000005,
+      "duration_ms": 9865,
+      "evidence": "Evidence:\n- The sink is `redirect(`${url.pathname}${url.search}`)` at line 72 of `persist-cookie.action.ts`. The target is not attacker-controlled as a host.\n- `url` comes from `parseCurrentPath(currentUrl)`. That function accepts only strings that start with `/`, don't start with `//`, contain no backslash, and are entirely printable ASCII. That excludes tabs, newlines and spaces.\n- It then builds `new URL(currentUrl, 'http://path.invalid')`. After that normalization it rejects any `pathname` that starts with `//`. This closes the `/.//evil.com` case, because dot-segment removal would otherwise leave `//evil.com` as the pathname.\n- The redirect string is only `pathname + search`. The pathname always starts with a single `/`, so it is a same-origin relative path. The search string is serialized by `URLSearchParams` and can't change the host.\n- The action also calls `isSameOriginRequest` first. It refuses requests whose `Sec-Fetch-Site` header isn't `same-origin`. Without that header it falls back to an Origin-versus-Host check.\n- The analyzer's own explanation says its candidates \"do not prove attacker control, missing sanitization, or exploitability\". Its taint confidence is only \"module-level\", and its trace is just the module top, with no real data-flow path.\n\nCheck: The rule would be real if some `currentUrl` could produce a redirect target with an external host. Candidates were `//host`, `/\\host`, `/.//host`, control characters, and a bypass of the same-origin check. I read `parseCurrentPath.util.ts`, `isSameOriginRequest.util.ts` and the action itself, and each candidate is rejected by the checks above. I did not search for other callers or tests; the only input is the `currentUrl` form field, which is checked inside this action.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1254,
+      "tokens_out": 1180,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.3854,
+      "duration_ms": 32464,
+      "evidence": "Evidence: The rule (`react-router-open-redirect`, CWE-601) asks to confirm the `redirect()` target is a relative path or allowlisted host. I read `packages/ui/src/routing/actions/persist-cookie.action.ts`, its helpers and its tests; nothing was run, so this rests on reading the code and the test expectations.\n- **Source is attacker-influenced.** `currentUrl` comes straight from the posted form data (line 28), so the analyzer is right that the target is non-literal and request-derived.\n- **The only path to line 72 goes through `parseCurrentPath`.** In `parseCurrentPath.util.ts` the input must start with `/`, must not start with `//`, must contain no `\\`, and must be printable ASCII only (`/^[!-~]+$/`, so no space, tab, CR/LF or non-ASCII). It is then parsed against the fixed base `http://path.invalid`, and rejected if the normalised `pathname` starts with `//`. On any rejection the action returns 400 before reaching the sink (lines 45–49).\n- **The sink never emits an origin.** Line 72 builds the target from `url.pathname` and `url.search` only; scheme and host of the parsed URL are discarded. `pathname` always starts with exactly one `/`. The query is re-serialised by `URLSearchParams.toString()` in `applySearchParamUpdates.util.ts`, which percent-encodes, and it sits after `?`, so it cannot change the authority.\n- **Tests cover the bypass shapes.** `persist-cookie.action.test.ts` lines 272–299 expect 400 and no `Location` for `https://evil.example/`, `//evil.example`, `/\\evil.example`, `\\\\evil.example`, `/.//evil.example/`, `/..//evil.example`, `/a/..//evil.example`, `javascript:alert(1)`, tab, newline, space and non-ASCII inputs. Lines 301–320 expect accepted inputs to yield relative locations only, including `/%2F%2Fevil.example` staying percent-encoded.\n- **Same-origin gate.** `isSameOriginRequest.util.ts` returns 403 for cross-site posts before any of this runs.\n- **No other route in.** The two consumers, `apps/showcase/src/routes/api/persist-cookie/root.ts` and `packages/devkit/assets/workspace/apps/web/src/routes/api/persist-cookie/root.ts`, are bare re-exports of `action` with no wrapper that alters the target.\n\nCheck: The finding would be real if a `currentUrl` reached `redirect()` on line 72 as an absolute URL, a protocol-relative `//host`, a backslash or control-character variant, or a dot-segment or `%2e` form normalising to `//host`, or if a caller bypassed `parseCurrentPath`. I searched `packages/ui/src/routing/actions/persist-cookie.action.ts`, `parseCurrentPath.util.ts`, `parseCurrentPath.util.test.ts`, `applySearchParamUpdates.util.ts`, `isSameOriginRequest.util.ts`, `persist-cookie.action.test.ts`, the two `root.ts` re-exports above, and grepped `packages/ui/src` for other uses of `parseCurrentPath`; no such input or caller is there.",
+      "model": "claude-fable-5-2",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 3168,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.00454214,
+      "duration_ms": 14921,
+      "evidence": "Evidence:\n- `case.json` flags line 72, `redirect(\\`${url.pathname}${url.search}\\`, { headers })`, as CWE-601 open redirect. The analyzer's own trace is intra-module: the \"source\" is the module header at line 1 with `hop_count: 0`, and it reports `taint_confidence: module-level`. Its explanation calls the finding an unverified candidate.\n- `persist-cookie.action.ts` takes `currentUrl` from `formData`. It passes through `isSameOriginRequest`, then `parseCurrentPath`, and only then reaches the sink. The redirect is built from `url.pathname` and `url.search` of a URL parsed against a dummy base, so the `Location` value is never an absolute URL.\n- `parseCurrentPath.util.ts` accepts only input that starts with a single `/`, does not start with `//`, contains no `\\`, and is printable ASCII with no whitespace or control characters. It also rejects any parsed `pathname` that starts with `//`. So the redirect target always begins with exactly one `/` and no host or scheme. A browser cannot treat that as an off-site location, and `://`, `\\`, tab and newline bypasses are all excluded.\n- `parseCurrentPath.util.test.ts` covers the bypass shapes: `https://evil.example/`, `//evil.example`, `/\\evil.example`, `/.//evil.example`, `/..//evil.example`, `javascript:`, and tab or space inside the path.\n- `.changeset/ui-persist-cookie-guard.md` describes this exact change: `currentUrl` must be a path, and the `Location` is now that relative path where it used to be an absolute URL built from `request.url`. The sink is the one the changeset set out to make safe.\n\nCheck: Searched `packages/ui/src/routing/actions/**` and the repo for `persist-cookie`, `persistCookie` and related names. Attacks tried:\n- Absolute or protocol-relative `currentUrl` (`https://…`, `//…`): rejected by `isPathOnly` and by the `//` check in `parseCurrentPath.util.ts`.\n- Backslash variant `/\\evil`: rejected by the `\\` check, covered by the test.\n- Dot-segment variants `/.//x` and `/..//x`: normalize to a `//` pathname and are rejected by the post-parse check, covered by the test.\n- Whitespace or control characters smuggled into the path (tab, newline, space): rejected by the printable-ASCII regex, covered by the test.\n- Scheme injection (`javascript:`, `http:`): fails `startsWith('/')`, covered by the test.\n- Cross-origin callers to reach the sink: `isSameOriginRequest` returns 403 when `Sec-Fetch-Site` is not `same-origin`, or when `Origin` is foreign. Requests with neither header are still accepted, but that only affects who can trigger a same-origin redirect, not where it can point.\n- Tainted `url.search`: re-serialized through `searchParams.toString()`, so it cannot add a host or scheme to the target.\n\nThe one residual caveat is that requests without `Sec-Fetch-Site` or `Origin` are accepted. That is a CSRF-style concern on the cookie write, not an open redirect, because the redirect target stays a same-origin path under every input.",
+      "model": "claude-haiku-5-5",
+      "role": "adversary",
+      "tokens_in": 1256,
+      "tokens_out": 3104,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}

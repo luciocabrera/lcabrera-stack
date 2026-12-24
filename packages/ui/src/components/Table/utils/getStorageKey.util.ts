@@ -1,3 +1,8 @@
+import {
+  TABLE_STORAGE_KEY_PREFIX,
+  TABLE_STORAGE_KEY_SEPARATOR,
+} from './persistence.constants';
+
 type GetStorageKeyArgs = {
   readonly appId?: string;
   readonly persistenceKey: string;
@@ -5,5 +10,5 @@ type GetStorageKeyArgs = {
 
 export const getStorageKey = ({ appId, persistenceKey }: GetStorageKeyArgs) =>
   appId
-    ? `table-state-${appId}-${persistenceKey}`
-    : `table-state-${persistenceKey}`;
+    ? `${TABLE_STORAGE_KEY_PREFIX}${appId}${TABLE_STORAGE_KEY_SEPARATOR}${persistenceKey}`
+    : `${TABLE_STORAGE_KEY_PREFIX}${persistenceKey}`;

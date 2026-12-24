@@ -56,9 +56,7 @@ describe('saveLanguagePreference', () => {
 
     expect(input).toBe(PERSIST_COOKIE_ACTION);
     expect(init).toMatchObject({ keepalive: true, method: 'POST' });
-    expect(body.get('currentUrl')).toBe(
-      `${ORIGIN}/es/articulos/el-mejor-dia?page=2`,
-    );
+    expect(body.get('currentUrl')).toBe('/es/articulos/el-mejor-dia?page=2');
     expect(JSON.parse(body.get('entries') as string)).toStrictEqual([
       {
         key: 'my-app-language',
