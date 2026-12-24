@@ -9,7 +9,7 @@ import { readStylexRules } from '#ui/utils/tests/readStylexRules.util';
 
 import { spacing, typography, zIndex } from './base.stylex';
 import { colors } from './colors.stylex';
-import { stickyHeaderStyles } from './stickyHeader.stylex';
+import { stickyHeaderStyles, stickyHeaderVars } from './stickyHeader.stylex';
 
 const SOURCES = import.meta.glob<string>(
   ['./base.stylex.ts', './colors.stylex.ts', './stickyHeader.stylex.ts'],
@@ -23,6 +23,7 @@ const PHONE = '@media (max-width: 767px)';
 const SIZE_CONDITION = `${SCROLL_DRIVEN} ${MOTION_ALLOWED}`;
 
 const COMPACT_BACKGROUND = `color-mix(in srgb,${colors.backgroundPrimary} 86%,transparent)`;
+const COMPACT_CONTROL = `calc(${spacing.xl} + ${spacing.xs})`;
 const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary},0 12px 24px -20px ${colors.overlay}`;
 
 const recipeCode = await compileStylexCode({
@@ -36,6 +37,21 @@ const baseCode = await compileStylexCode({
 const colorsCode = await compileStylexCode({
   path: 'design-system/tokens/colors.stylex.ts',
   source: SOURCES['./colors.stylex.ts'] ?? '',
+});
+const appCode = await compileStylexCode({
+  path: 'design-system/tokens/stickyHeader.app.stylex.ts',
+  source: [
+    "import * as stylex from '@stylexjs/stylex';",
+    "import { stickyHeaderVars } from '#ui/design-system/tokens/stickyHeader.stylex';",
+    'export const app = stylex.create({',
+    '  fold: {',
+    '    [stickyHeaderVars.fold]: {',
+    "      default: 'none',",
+    "      '@media (max-width: 860px)': stickyHeaderVars.foldAnimation,",
+    '    },',
+    '  },',
+    '});',
+  ].join('\n'),
 });
 const rules = readStylexRules(recipeCode);
 
@@ -79,11 +95,38 @@ const readTokenValues = (token: string) => {
     .map((rest) => rest.slice(0, rest.search(/[;}]/u)).trim());
 };
 
+type ReadRecipeVarArgs = {
+  readonly condition?: string;
+  readonly token: string;
+};
+
+const VAR_RULES = recipeCode
+  .split('"')
+  .filter((text) => text.includes(':root, .'))
+  .map((text) => {
+    const [prefix = '', rule = ''] = text.split(':root, .', 2);
+
+    return {
+      body: rule.slice(rule.indexOf('{') + 1, rule.indexOf('}')),
+      condition: prefix.slice(0, -1),
+    };
+  });
+
+const readRecipeVar = ({ condition = '', token }: ReadRecipeVarArgs) => {
+  const name = token.slice('var('.length, -1);
+  const declaration = VAR_RULES.filter((rule) => rule.condition === condition)
+    .flatMap((rule) => rule.body.split(';'))
+    .find((entry) => entry.startsWith(`${name}:`));
+
+  return declaration?.slice(name.length + 1);
+};
+
 const TIMED_HOOKS = [
   { hook: 'band', style: stickyHeaderStyles.band },
   { hook: 'control', style: stickyHeaderStyles.control },
   { hook: 'foldOnCompact', style: stickyHeaderStyles.foldOnCompact },
   { hook: 'row', style: stickyHeaderStyles.row },
+  { hook: 'timeline', style: stickyHeaderStyles.timeline },
   { hook: 'title', style: stickyHeaderStyles.title },
 ] as const;
 
@@ -98,11 +141,13 @@ const ROOT_HOOKS = [
     hook: 'root',
     padding: `calc(${spacing.xxxl} + ${spacing.md})`,
     style: stickyHeaderStyles.root,
+    token: stickyHeaderVars.rootPadding,
   },
   {
     hook: 'rootWithSecondaryRow',
     padding: `calc(${spacing.xxxl} + ${spacing.xxl} + ${spacing.md})`,
     style: stickyHeaderStyles.rootWithSecondaryRow,
+    token: stickyHeaderVars.rootPaddingWithSecondaryRow,
   },
 ] as const;
 
@@ -145,7 +190,7 @@ describe('stickyHeaderStyles', () => {
     ).toStrictEqual([]);
   });
 
-  it('moves the band from transparent to its compact colours wherever scroll-driven animation is supported', () => {
+  it('moves the band from its opaque background to its compact colours wherever scroll-driven animation is supported', () => {
     const band = stickyHeaderStyles.band;
     const name = read({
       condition: SCROLL_DRIVEN,
@@ -154,7 +199,7 @@ describe('stickyHeaderStyles', () => {
     });
 
     expect(readKeyframes(name)).toBe(
-      `@keyframes ${name}{from{background-color:transparent;box-shadow:none;}to{background-color:${COMPACT_BACKGROUND};box-shadow:${COMPACT_SHADOW};}}`,
+      `@keyframes ${name}{from{background-color:${colors.backgroundPrimary};box-shadow:none;}to{background-color:${COMPACT_BACKGROUND};box-shadow:${COMPACT_SHADOW};}}`,
     );
     expect(
       read({
@@ -233,7 +278,7 @@ describe('stickyHeaderStyles', () => {
     );
   });
 
-  it('compacts a control to the small control height', () => {
+  it('compacts a control to the medium control height, which fits the compact row', () => {
     const name = read({
       condition: SIZE_CONDITION,
       property: 'animation-name',
@@ -241,17 +286,12 @@ describe('stickyHeaderStyles', () => {
     });
 
     expect(readKeyframes(name)).toBe(
-      `@keyframes ${name}{to{height:${spacing.xl};min-height:${spacing.xl};}}`,
+      `@keyframes ${name}{to{height:${COMPACT_CONTROL};min-height:${COMPACT_CONTROL};}}`,
     );
   });
 
-  it('folds the secondary row away only on a phone, and only when motion is allowed', () => {
+  it('folds the secondary row through stickyHeaderVars.fold, and only when motion is allowed', () => {
     const fold = stickyHeaderStyles.foldOnCompact;
-    const name = read({
-      condition: `${SIZE_CONDITION} ${PHONE}`,
-      property: 'animation-name',
-      style: fold,
-    });
 
     expect(read({ property: 'animation-name', style: fold })).toBe('none');
     expect(
@@ -267,11 +307,36 @@ describe('stickyHeaderStyles', () => {
         property: 'animation-name',
         style: fold,
       }),
-    ).toBe('none');
-    expect(read({ property: 'height', style: fold })).toBe(spacing.xxl);
+    ).toBe(stickyHeaderVars.fold);
+    expect(read({ property: 'height', style: fold })).toBe(
+      stickyHeaderVars.secondaryRowHeight,
+    );
     expect(read({ property: 'overflow', style: fold })).toBe('clip');
+  });
+
+  it('points stickyHeaderVars.fold at the fold animation on a phone only', () => {
+    const name = readRecipeVar({ token: stickyHeaderVars.foldAnimation });
+
+    expect(readRecipeVar({ token: stickyHeaderVars.fold })).toBe('none');
+    expect(
+      readRecipeVar({ condition: PHONE, token: stickyHeaderVars.fold }),
+    ).toBe(name);
+    expect(readRecipeVar({ token: stickyHeaderVars.secondaryRowHeight })).toBe(
+      spacing.xxl,
+    );
     expect(readKeyframes(name)).toBe(
       `@keyframes ${name}{to{padding-block:0;opacity:0;visibility:hidden;height:0;min-height:0;}}`,
+    );
+  });
+
+  it('lets an application fold the secondary row under its own breakpoint', () => {
+    const name = stickyHeaderVars.fold.slice('var('.length, -1);
+    const query = '@media (max-width: 860px){';
+    const block = appCode.slice(appCode.indexOf(query) + query.length);
+
+    expect(appCode).toContain(query);
+    expect(block.slice(block.indexOf('{') + 1, block.indexOf('}'))).toBe(
+      `${name}:${stickyHeaderVars.foldAnimation}`,
     );
   });
 
@@ -286,10 +351,11 @@ describe('stickyHeaderStyles', () => {
 
   it.each(ROOT_HOOKS)(
     'pads $hook past the full band and leaves its pseudo-elements alone',
-    ({ padding, style }) => {
+    ({ padding, style, token }) => {
       expect(read({ property: 'scroll-padding-block-start', style })).toBe(
-        padding,
+        token,
       );
+      expect(readRecipeVar({ token })).toBe(padding);
       expect(
         rules.filter(
           (rule) =>

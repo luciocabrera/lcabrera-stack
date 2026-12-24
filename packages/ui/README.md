@@ -1000,17 +1000,18 @@ of scroll, with no script.
 
 Each hook goes on one element:
 
-| Hook                   | Element                     | What it does                                                                                                                   |
-| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `root`                 | `<html>`                    | Keeps an anchor target or a focused element below the band                                                                     |
-| `rootWithSecondaryRow` | `<html>`                    | The same as `root`, for a band with a secondary row                                                                            |
-| `container`            | the band's parent           | Turns off scroll anchoring, which would otherwise move the page while the band shrinks                                         |
-| `band`                 | the `<header>`              | Sticks to the top, below the skip link. Its background and shadow go from transparent to a translucent fill with a shadow line |
-| `row`                  | the band's main row         | `spacing.xxxl` tall, and `spacing.xxl` once compact                                                                            |
-| `title`                | the heading in that row     | `fontSize2xl` (`fontSizeXl` on a phone), and `fontSizeLg` once compact                                                         |
-| `control`              | each control in that row    | Goes from its own height to `spacing.xl`. It needs a set height, which every `Button` size has                                 |
-| `foldOnCompact`        | an optional secondary row   | `spacing.xxl` tall. On a phone it folds away as the page scrolls, and its links can no longer take focus                       |
-| `skipLink`             | a skip link before the band | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                              |
+| Hook                   | Element                     | What it does                                                                                                             |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `root`                 | `<html>`                    | Keeps an anchor target or a focused element below the band                                                               |
+| `rootWithSecondaryRow` | `<html>`                    | The same as `root`, for a band with a secondary row                                                                      |
+| `container`            | the band's parent           | Turns off scroll anchoring, which would otherwise move the page while the band shrinks                                   |
+| `band`                 | the `<header>`              | Sticks to the top, below the skip link. Its background goes from opaque to a translucent fill, and a shadow line appears |
+| `row`                  | the band's main row         | `spacing.xxxl` tall, and `spacing.xxl` once compact                                                                      |
+| `title`                | the heading in that row     | `fontSize2xl` (`fontSizeXl` on a phone), and `fontSizeLg` once compact                                                   |
+| `control`              | each control in that row    | Goes from its own height to 40px, the medium `Button` height. It needs a set height, which every `Button` size has       |
+| `foldOnCompact`        | an optional secondary row   | `spacing.xxl` tall. Below 768px it folds away as the page scrolls, and its links can no longer take focus                |
+| `skipLink`             | a skip link before the band | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                        |
+| `timeline`             | any element of your own     | Runs that element's animation over the same first 120px of scroll, so it can compact along with the band                 |
 
 `AppDocument`'s `customStylex` styles its `<html>`, so that is where `root` goes.
 
@@ -1069,6 +1070,65 @@ export const PricingPage = () => (
   which `stylex.props` takes as it is and which nests in an array of your own.
 - The band sticks only while no ancestor between it and the document clips or
   scrolls, so its parent must not set `overflow` to `hidden`, `auto` or `scroll`.
+- The band sits at `zIndex.sticky`. Anything fixed at the top that must show over
+  it, such as a banner or a menu, needs a `z-index` above `zIndex.sticky`.
+- `control` animates `height` and `min-height` only. A square icon button would
+  keep its width and turn into a pill, so give it `aspectRatio: 1` and
+  `width: 'auto'` as well.
+- `foldOnCompact` sets `height` to `stickyHeaderVars.secondaryRowHeight`
+  (`spacing.xxl`). A style that changes the height at some width replaces the
+  whole property, so write the default in it too:
+  `height: { default: stickyHeaderVars.secondaryRowHeight, '@media (min-width: 1200px)': '3.5rem' }`.
+
+#### Your own breakpoint
+
+The fold and the root padding run through `stickyHeaderVars`, so an application
+can move them without restating the animation, its `@supports` gate or the
+Reduce Motion split:
+
+| Variable                      | Holds                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `fold`                        | The animation `foldOnCompact` runs once motion is allowed: `foldAnimation` below 768px, `none` above |
+| `foldAnimation`               | The fold keyframes                                                                                   |
+| `rootPadding`                 | The scroll padding `root` sets                                                                       |
+| `rootPaddingWithSecondaryRow` | The scroll padding `rootWithSecondaryRow` sets                                                       |
+| `secondaryRowHeight`          | The height `foldOnCompact` sets                                                                      |
+
+A secondary row that wraps below 860px folds from 860px down, and the anchor
+padding counts the row only where the row exists:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import {
+  stickyHeaderStyles as header,
+  stickyHeaderVars,
+} from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const NARROW = '@media (max-width: 860px)';
+
+const styles = stylex.create({
+  fold: {
+    [stickyHeaderVars.fold]: {
+      [NARROW]: stickyHeaderVars.foldAnimation,
+      default: 'none',
+    },
+  },
+  root: {
+    scrollPaddingBlockStart: {
+      [NARROW]: stickyHeaderVars.rootPaddingWithSecondaryRow,
+      default: stickyHeaderVars.rootPadding,
+    },
+  },
+});
+
+<AppDocument customStylex={[header.root, styles.root]}>{children}</AppDocument>;
+
+<nav {...stylex.props(header.foldOnCompact, styles.fold)}>{/* links */}</nav>;
+```
+
+The `fold` style goes on the row itself, after `foldOnCompact`. With `default:
+'none'`, the row does not fold above 860px. To fold at every width, set the
+variable to `stickyHeaderVars.foldAnimation` with no condition.
 
 ### The cookie route
 

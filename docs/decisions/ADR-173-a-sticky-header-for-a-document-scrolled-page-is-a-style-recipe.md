@@ -69,7 +69,7 @@ it and the finding would be hidden instead of ruled.
 ## Decision
 
 `@lcabrera/ui/design-system/tokens/stickyHeader.stylex` exports
-`stickyHeaderStyles`:
+`stickyHeaderStyles` and `stickyHeaderVars`:
 
 - `root`, or `rootWithSecondaryRow` for a band with a secondary row, is for
   `<html>`. It sets `scroll-padding-block-start` to the band's full height plus
@@ -78,16 +78,27 @@ it and the finding would be hidden instead of ruled.
 - `container` is for the band's parent and sets `overflow-anchor: none`.
 - `band`, `row`, `title`, `control` and `foldOnCompact` are each an array of
   `compaction.timeline` and the hook's own style, so each runs on
-  `scroll(root)` over the first 120px.
+  `scroll(root)` over the first 120px. `timeline` is that style on its own, for
+  an element of the application's that should compact with the band.
 - `band` is `position: sticky` at `top: 0` with `zIndex.sticky`. Its background
-  and shadow animate from transparent to
-  `color-mix(in srgb, backgroundPrimary 86%, transparent)`, a `borderSecondary`
+  animates from an opaque `backgroundPrimary` to
+  `color-mix(in srgb, backgroundPrimary 86%, transparent)`, and its shadow from
+  none to a `borderSecondary`
   line and a soft shadow in `colors.overlay`. Like every shadow in the design
   system, the shadow is black in both themes, and only its alpha changes.
 - `row`, `title` and `control` shrink, from `spacing.xxxl` to `spacing.xxl`,
   from `fontSize2xl` to `fontSizeLg`, and from the control's own height to
-  `spacing.xl`. `foldOnCompact` takes a `spacing.xxl` secondary row to zero
-  height, zero padding, zero opacity and `visibility: hidden`, on a phone only.
+  `spacing.xl + spacing.xs`, 40px. That is the medium `Button` height and the
+  tallest control the compact row holds inside its `spacing.xxs` padding.
+  `foldOnCompact` takes a `spacing.xxl` secondary row to zero height, zero
+  padding, zero opacity and `visibility: hidden`.
+- `stickyHeaderVars` holds what an application moves to its own breakpoint.
+  `foldOnCompact` runs `fold`, which is `foldAnimation` below 768px and `none`
+  above. An application sets `fold` on the row under its own media query, and
+  the `@supports` gate and the Reduce Motion split still apply. `rootPadding`
+  and `rootPaddingWithSecondaryRow` are the two root paddings, so an application
+  can count the secondary row only at the widths where the row exists, and
+  `secondaryRowHeight` is the row's height.
 - `skipLink` is fixed at `zIndex.tooltip`, above the band.
 
 Every `animation-name` is `none` outside
@@ -100,6 +111,18 @@ condition does not cancel an outer value.
 Without support, the band has the compact background and shadow at its full
 size, so text that scrolls under it stays readable.
 
+The band starts opaque, not transparent. A transparent start leaves the band
+mostly see-through over the first stretch of scroll, and on a phone the page's
+heading reads through the folding row. The issue asks only for the end state,
+and nothing in the package draws a hero for a transparent band to sit on. So no
+transparent-start hook ships. If an application needs one, it can be added later as a separate
+hook, without changing the default.
+
+A breakpoint cannot reach StyleX at runtime, and a `stylex.keyframes` name
+cannot be imported into another module's `stylex.create`. So the pieces an
+application needs are variables: StyleX resolves a `defineVars` group across
+modules, and a variable can hold a keyframes name.
+
 ## Consequences
 
 - An application puts a hook on each of several elements, rather than
@@ -111,6 +134,10 @@ size, so text that scrolls under it stays readable.
 - The `valid-styles` marker expires with its list entry in
   `docs/agents/false-positives.json`, and any edit to the flagged line voids it.
   If the plugin learns `animationRange` first, the marker goes.
+- An application that changes the fold's breakpoint sets one variable on the
+  row and leaves `foldOnCompact` as it is. One that changes the row's height at
+  some width restates `secondaryRowHeight` as the default, because its style
+  replaces the whole `height`.
 - The scroll padding is sized for the full band, not the compact one. A target
   lands a little lower than it needs to once the band is compact, but never under
   it, whatever the band's state and whether Reduce Motion is on.

@@ -1,8 +1,8 @@
 /**
  * The style recipe for a header band that stays at the top of a document-scrolled page
  * and compacts over the first stretch of the document's scroll, with no script.
- * Every animated hook composes `compaction.timeline`, which runs its animation on the
- * root scroller from scroll 0 to the compaction distance.
+ * Every animated hook composes `compaction.timeline`, scroll 0 to the compaction distance;
+ * `stickyHeaderVars` lets an application move the fold and the root padding to its own breakpoint.
  */
 
 import * as stylex from '@stylexjs/stylex';
@@ -27,14 +27,14 @@ const COMPACTION_DISTANCE = '120px';
 const FULL_ROW = spacing.xxxl;
 const COMPACT_ROW = spacing.xxl;
 const SECONDARY_ROW = spacing.xxl;
-const COMPACT_CONTROL = spacing.xl;
+const COMPACT_CONTROL = `calc(${spacing.xl} + ${spacing.xs})`;
 const ANCHOR_GAP = spacing.md;
 
 const COMPACT_BACKGROUND = `color-mix(in srgb, ${colors.backgroundPrimary} 86%, transparent)`;
 const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary}, 0 12px 24px -20px ${colors.overlay}`;
 
 const bandColours = stylex.keyframes({
-  from: { backgroundColor: 'transparent', boxShadow: 'none' },
+  from: { backgroundColor: colors.backgroundPrimary, boxShadow: 'none' },
   to: { backgroundColor: COMPACT_BACKGROUND, boxShadow: COMPACT_SHADOW },
 });
 
@@ -71,6 +71,14 @@ const compaction = stylex.create({
   },
 });
 
+export const stickyHeaderVars = stylex.defineVars({
+  fold: { default: 'none', [PHONE]: secondaryRowFold },
+  foldAnimation: secondaryRowFold,
+  rootPadding: `calc(${FULL_ROW} + ${ANCHOR_GAP})`,
+  rootPaddingWithSecondaryRow: `calc(${FULL_ROW} + ${SECONDARY_ROW} + ${ANCHOR_GAP})`,
+  secondaryRowHeight: SECONDARY_ROW,
+});
+
 const hooks = stylex.create({
   band: {
     animationName: {
@@ -100,22 +108,19 @@ const hooks = stylex.create({
     overflow: 'clip',
     animationName: {
       [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: {
-          [PHONE]: secondaryRowFold,
-          default: 'none',
-        },
+        [MOTION_ALLOWED]: stickyHeaderVars.fold,
         default: 'none',
       },
       default: 'none',
     },
     boxSizing: 'border-box',
-    height: SECONDARY_ROW,
+    height: stickyHeaderVars.secondaryRowHeight,
   },
   root: {
-    scrollPaddingBlockStart: `calc(${FULL_ROW} + ${ANCHOR_GAP})`,
+    scrollPaddingBlockStart: stickyHeaderVars.rootPadding,
   },
   rootWithSecondaryRow: {
-    scrollPaddingBlockStart: `calc(${FULL_ROW} + ${SECONDARY_ROW} + ${ANCHOR_GAP})`,
+    scrollPaddingBlockStart: stickyHeaderVars.rootPaddingWithSecondaryRow,
   },
   row: {
     gap: spacing.sm,
@@ -185,5 +190,6 @@ export const stickyHeaderStyles = {
   rootWithSecondaryRow: hooks.rootWithSecondaryRow,
   row: [compaction.timeline, hooks.row],
   skipLink: hooks.skipLink,
+  timeline: compaction.timeline,
   title: [compaction.timeline, hooks.title],
 } as const;
