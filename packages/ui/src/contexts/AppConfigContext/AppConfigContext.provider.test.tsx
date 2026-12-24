@@ -6,7 +6,10 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import type { NavbarItemConfig } from '#ui/components/Navbar/Navbar.types';
 
 import { AppConfigProvider } from './AppConfigContext.provider';
+import { useGetAppAfterContent } from './selectors/useGetAppAfterContent.hook';
+import { useGetAppBeforeContent } from './selectors/useGetAppBeforeContent.hook';
 import { useGetAppLogoutRoute } from './selectors/useGetAppLogoutRoute.hook';
+import { useGetAppNavigationFooter } from './selectors/useGetAppNavigationFooter.hook';
 import { useGetAppNavigationItems } from './selectors/useGetAppNavigationItems.hook';
 import { useGetIsAuthEnabled } from './selectors/useGetIsAuthEnabled.hook';
 
@@ -33,6 +36,14 @@ const ConfigProbe = () => {
     </div>
   );
 };
+
+const SlotProbe = () => (
+  <div>
+    <output data-testid='after'>{useGetAppAfterContent()}</output>
+    <output data-testid='before'>{useGetAppBeforeContent()}</output>
+    <output data-testid='footer'>{useGetAppNavigationFooter()}</output>
+  </div>
+);
 
 afterEach(() => {
   cleanup();
@@ -73,5 +84,34 @@ describe('AppConfigProvider', () => {
 
     expect(screen.getByTestId('auth').textContent).toBe('true');
     expect(screen.getByTestId('logout').textContent).toBe('/auth/sign-out');
+  });
+
+  it('publishes the content slots the app supplies', () => {
+    render(
+      <AppConfigProvider
+        afterContent='After'
+        beforeContent='Before'
+        getNavigationItems={getFixtureNavigationItems}
+        navigationFooter='Footer'
+      >
+        <SlotProbe />
+      </AppConfigProvider>,
+    );
+
+    expect(screen.getByTestId('after').textContent).toBe('After');
+    expect(screen.getByTestId('before').textContent).toBe('Before');
+    expect(screen.getByTestId('footer').textContent).toBe('Footer');
+  });
+
+  it('leaves every content slot empty by default', () => {
+    render(
+      <AppConfigProvider getNavigationItems={getFixtureNavigationItems}>
+        <SlotProbe />
+      </AppConfigProvider>,
+    );
+
+    expect(screen.getByTestId('after').childNodes).toHaveLength(0);
+    expect(screen.getByTestId('before').childNodes).toHaveLength(0);
+    expect(screen.getByTestId('footer').childNodes).toHaveLength(0);
   });
 });

@@ -136,12 +136,12 @@ graph LR
 graph TD
   A[Destructure props with defaults] --> D{isPinned?}
 
-  D -- Yes --> E["PinnedSidePanel: aside, open style, no backdrop, pinned"]
+  D -- Yes --> E["PinnedSidePanel: aside, no backdrop, pinned (display and transform held)"]
   E --> F{portalContainer?}
   F -- Yes --> G[createPortal into container]
   F -- No --> H[Return aside directly]
 
-  D -- No --> I["DialogSidePanel: dialog + panelStyles from isOpen/shouldShowOverlay"]
+  D -- No --> I["DialogSidePanel: dialog + panelStyles from shouldShowOverlay"]
   I --> J{isOpen?}
   J -- Yes --> K{shouldShowOverlay?}
   K -- Yes --> L["dialog.showModal()"]
@@ -223,11 +223,43 @@ graph LR
 
 - **Glass surface** from the shared `surfaceStyles.glassPanel` recipe
 - **Fixed positioning** with `height: 100vh`, slides in/out via `translateX`
+  while the native dialog is `[open]` (see below)
 - **Pinned mode** switches to `position: relative` with `flexShrink: 0`
 - **Native `::backdrop`** styled with overlay color or transparent
 - **Container query** enabled: `containerName: 'side-panel'`
 - **Rail size** provides a compact pinned navigation panel for consumers that
   rely on icon-only interactive controls.
+
+## A closed dialog is not painted, and the slide follows `[open]`
+
+The dialog surface is `display: none` unless the `<dialog>` carries the native
+`open` attribute, so a closed panel has nothing in the tab order and nothing in
+the accessibility tree. Its transform follows the same attribute: off its edge by
+default, `translateX(0)` while `[open]`, and an `@starting-style` that starts it
+off the edge again. That entry style is why a panel mounted with `isOpen`
+already true slides in. A class keyed on `isOpen` would be painted from the
+first frame, so the browser would see no change and run no transition.
+
+The styles read the attribute and not the `isOpen` prop because the two can
+disagree. Escape closes the native dialog before the consumer has re-rendered,
+and a consumer that ignores `onClose` never re-renders at all. Keyed on the
+attribute, the panel is hidden as soon as the browser closes it.
+
+The exit slide still plays because `display` and `overlay` transition with
+`allow-discrete`: the dialog stays painted, and in the top layer, until the
+transform has finished. A browser that does not transition `display` closes the
+panel without the slide. The transition is written as the shorthand, with
+`allow-discrete` on its last two entries, because StyleX's `valid-styles`
+rejects the `transitionBehavior` property. A browser that cannot parse the
+keyword drops the whole declaration and loses nothing by it: such a browser has
+no `@starting-style` and no discrete `display` transition either, so it would
+slide in neither direction. The whole transition sits under
+`@media (prefers-reduced-motion: no-preference)`, so under `reduce` the panel
+opens and closes at once.
+
+The pinned surface is an `<aside>` with no `open` attribute, so `pinned`
+declares `display: flex` and `transform: translateX(0)` itself and overrides
+both.
 
 ## Sub-Components
 
