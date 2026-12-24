@@ -188,12 +188,17 @@ describe('FormFieldsList', () => {
     );
     observer.resize();
 
+    const [tabbedRoot = tabbed.container] = findByStyle({
+      container: tabbed.container,
+      style: styles.region,
+    });
+
     expect(
       findByStyle({ container: nested.container, style: styles.gutter }),
     ).toEqual([root]);
     expect(
-      findByStyle({ container: tabbed.container, style: styles.gutter }),
-    ).toHaveLength(0);
+      readDeclaration({ element: tabbedRoot, property: 'scrollbar-gutter' }),
+    ).toBeUndefined();
   });
 
   it('puts the focus-ring inset outside the host content edge', () => {
@@ -229,12 +234,12 @@ describe('FormFieldsList', () => {
     ).toEqual([]);
   });
 
-  it('still spaces a lone tab node from the footer', () => {
+  it('leaves the space above the footer to a lone tab node, which scrolls it', () => {
     const { container } = renderList(TABBED_FIELDS);
     const [root = container] = findByStyle({ container, style: styles.region });
 
-    expect(readDeclaration({ element: root, property: 'padding-bottom' })).toBe(
-      spacing.md,
-    );
+    expect(
+      readDeclaration({ element: root, property: 'padding-bottom' }),
+    ).toBeUndefined();
   });
 });

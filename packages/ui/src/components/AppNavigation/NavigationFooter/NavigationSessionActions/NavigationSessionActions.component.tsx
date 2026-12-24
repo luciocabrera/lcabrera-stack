@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Form } from 'react-router';
 
 import { Button } from '#ui/components/Button';
+import { LogOutIcon } from '#ui/components/Icons/LogOutIcon';
 import { useGetAppLogoutRoute } from '#ui/contexts/AppConfigContext/selectors';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -24,7 +25,7 @@ export const NavigationSessionActions = () => {
       <Button
         aria-label={navigation.logOut}
         customStylex={isCollapsed ? undefined : styles.footerButtonExpanded}
-        icon='🚪'
+        icon={<LogOutIcon size={density.navIconSize} />}
         isIconOnly={isCollapsed}
         size={density.controlButtonSize}
         tooltipContent={isCollapsed ? navigation.logOut : undefined}

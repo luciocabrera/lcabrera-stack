@@ -6,4 +6,7 @@ export const styles = stylex.create({
   panel: {
     paddingBlock: spacing.xxs,
   },
+  scrollEnd: {
+    paddingBlockEnd: spacing.md,
+  },
 });

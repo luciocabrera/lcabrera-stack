@@ -553,7 +553,8 @@ edge, so the bar does not resize them when it comes and goes. In a `Modal`,
 keep the body's padding and turn off only its scrollbar gutter through
 `bodyStylex`. A form whose only node is a tab group is
 the exception: the tabs inset their fields and the buttons follow, so there the
-`Modal` body can drop its inline padding too.
+`Modal` body can drop its inline padding too. The tabs keep a scroll bar's width
+free at their end edge whether or not they scroll.
 
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the
@@ -1600,7 +1601,9 @@ const styles = stylex.create({
 ### Tabs as tall as their content
 
 `Tabs` fills the height of its parent, and a panel that is taller scrolls inside
-it. On a page that scrolls by itself, set `shouldFillHeight` to `false`:
+it. That scroll area keeps a scroll bar's width free at its end edge only, so the
+bar does not resize the panel and the panel starts where the tab strip starts. On
+a page that scrolls by itself, set `shouldFillHeight` to `false`:
 
 ```tsx
 import { Tabs } from '@lcabrera/ui';

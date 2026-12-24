@@ -8,12 +8,12 @@ export const styles = stylex.create({
   },
   region: {
     flex: '1 1 auto',
-    paddingBlockEnd: spacing.md,
     minHeight: 0,
   },
   scroll: {
     marginInline: `calc(-1 * ${spacing.xxs})`,
     paddingInline: spacing.xxs,
+    paddingBlockEnd: spacing.md,
     paddingBlockStart: spacing.xxs,
     overflowY: 'auto',
   },

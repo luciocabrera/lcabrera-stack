@@ -223,7 +223,7 @@ form submission) and therefore cannot be hoisted into a host's own footer slot.
 ```mermaid
 graph TD
   form["&lt;form&gt; — flex column, flex: 1 1 auto, minHeight: 0"]
-  form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0, paddingBlockEnd)<br/>+ styles.scroll unless a lone tab child already scrolls"]
+  form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0)<br/>+ styles.scroll (paddingBlockEnd) unless a lone tab child already scrolls"]
   form --> footer["FormFooter → FormFooterActions<br/>flexShrink: 0, block padding + border-top"]
 ```
 
@@ -252,7 +252,7 @@ Two more consequences worth knowing before changing it:
 - **`overflow-y: auto` computes `overflow-x` to `auto`**, so the fields region
   clips on every edge, and a focus ring is ink overflow that no scroll range
   reaches. `styles.scroll` therefore carries `spacing.xxs` of block-start and
-  inline padding, and `styles.region` `spacing.md` of block-end padding — the
+  inline padding and `spacing.md` of block-end padding — the
   widest ring a field control draws (`2px` + `2px` offset) would otherwise be
   cut off at the edges. The inline padding is cancelled by an equal negative
   inline margin, so the fields start on the host's content edge and the ring
@@ -278,16 +278,18 @@ Two more consequences worth knowing before changing it:
   - a lone tab node brings a `Tabs` strip, whose panel insets the fields by
     `spacing.sm` (`TabsContent.stylex` → `tabPanel`), so the footer
     (`FormFooterActions`, `styles.tabbed`, selected through
-    `hasScrollOwningChild.util`) takes the same `spacing.sm`. The panel's
-    both-edges gutter is not matched, so on a platform whose scroll bars take
-    space the fields still start a bar's width further in.
+    `hasScrollOwningChild.util`) takes the same `spacing.sm`. `TabsContent`
+    reserves its gutter on the inline end edge only, so the fields start on
+    the footer's first button there too.
 
   The form therefore sets **no `gap`** — the rule belongs directly under the
   content it cuts off, not floating in dead space above it. The space between
-  the last field and the rule is the root list's own block-end padding, which
-  sits inside the scroll region, and a lone tab child keeps it because
-  `styles.region` applies with or without `styles.scroll`. A host that wants
-  the footer flush against its own edge drops its block-end padding.
+  the last field and the rule is block-end padding inside whichever container
+  scrolls, so it shows under the last field once the fields are scrolled to
+  their end and the rule still sits where they are cut off before that: the
+  root list's `styles.scroll`, or, for a lone tab node, `FormFieldTabs`
+  `styles.scrollEnd` on each panel's fields inside `TabsContent`. A host that
+  wants the footer flush against its own edge drops its block-end padding.
 
 - **The fields region reserves a gutter only once it has overflowed.** Until
   then it reserves none, so in a page, or in a host below its height cap, the
@@ -303,7 +305,10 @@ Two more consequences worth knowing before changing it:
   appears. CSS cannot tell a host that will scroll from one that will not, so
   no reservation can avoid both that resize and the gap in a page. The server
   renders no gutter, which is the layout of a list that fits. A tabbed form's
-  `TabsContent` keeps its own both-edges gutter.
+  `TabsContent` reserves the same inline end edge, but from its first layout
+  rather than once it overflows, so on a platform whose bars take space a tab
+  whose fields fit still ends a bar's width before the last button. `Modal`'s body keeps `stable both-edges`, which centres plain content, and a host drops it
+  under a Form (below), so no field sits behind a both-edges gutter.
 - **Exactly one container in the chain should scroll**, because a reservation
   costs its inline space whether or not the bar ever appears — and they stack.
   A form whose only root node is a tab scrolls at `TabsContent`; every other

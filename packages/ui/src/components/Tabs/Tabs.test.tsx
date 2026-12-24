@@ -11,7 +11,7 @@ import { Tabs } from './Tabs.component';
 import { focusedTab, TABS_FIXTURE as tabs } from './Tabs.fixtures';
 
 const layout = stylex.create({
-  gutter: { scrollbarGutter: 'stable both-edges' },
+  gutter: { scrollbarGutter: 'stable' },
   height: { height: '100%' },
   inset: { paddingInline: spacing.sm },
   scroll: { overflow: 'auto' },

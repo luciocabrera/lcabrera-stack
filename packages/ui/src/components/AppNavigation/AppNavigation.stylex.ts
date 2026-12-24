@@ -23,18 +23,29 @@ export const styles = stylex.create({
     padding: spacing.md,
   },
   footer: {
+    flex: '1 1 auto',
     gap: spacing.sm,
     alignItems: 'stretch',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
-    width: '100%',
+    minWidth: 0,
   },
   footerButtonExpanded: {
+    justifyContent: 'flex-start',
+    textAlign: 'start',
     width: '100%',
+  },
+  footerDensityCompact: {
+    marginInline: `calc(${spacing.xs} - ${spacing.sm})`,
+  },
+  footerDensityLarge: {
+    marginInline: `calc(${spacing.md} - ${spacing.sm})`,
   },
   footerForm: {
     display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    justifyItems: 'center',
   },
   header: {
     padding: spacing.md,

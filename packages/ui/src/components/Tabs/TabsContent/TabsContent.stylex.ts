@@ -5,8 +5,7 @@ import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
   tabContent: {
-    // Reserve space for scrollbar on both edges to keep content visually centered
-    scrollbarGutter: 'stable both-edges',
+    scrollbarGutter: 'stable',
     flex: '1',
     overflow: 'auto',
     minHeight: 0,
