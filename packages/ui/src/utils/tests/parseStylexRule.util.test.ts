@@ -40,8 +40,25 @@ describe('parseStylexRule', () => {
     });
   });
 
+  it('joins the conditions of nested at-rules, outermost first', () => {
+    expect(
+      parseStylexRule(
+        '@supports (animation-timeline: scroll()){@media (max-width: 767px){.x6ij.x6ij.x6ij{animation-name:x7-B}}}',
+      ),
+    ).toEqual({
+      className: 'x6ij',
+      condition:
+        '@supports (animation-timeline: scroll()) @media (max-width: 767px)',
+      property: 'animation-name',
+      pseudo: '',
+      value: 'x7-B',
+    });
+  });
+
   it.each([
     '@media (min-width: 1px){:root{--x1:red}}',
+    '@supports (a: b){@media (min-width: 1px){.x1{color:red}}',
+    '@supports (a: b){@media (min-width: 1px).x1{color:red}}',
     '@media (min-width: 1px){.x1{color:red}',
     '.x1{color:red',
     'x1{color:red}',

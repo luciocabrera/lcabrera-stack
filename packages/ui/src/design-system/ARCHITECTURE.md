@@ -21,6 +21,7 @@ src/design-system/
     ├── commons.stylex.ts        # Reusable style recipes: interactive elements, ripple, variants, skeleton
     ├── drawerSection.stylex.ts  # Shared layout styles for Table Settings Drawer sections
     ├── filters.stylex.ts        # Shared input styles for filter components
+    ├── stickyHeader.stylex.ts   # Hooks for a header band that compacts as the document scrolls
     └── surfaces.stylex.ts       # Shared surface recipes: `glass`, `glassPanel`, `interactiveCard`
 ```
 
