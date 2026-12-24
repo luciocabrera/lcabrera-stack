@@ -2,7 +2,7 @@
 id: release-wave-10
 title: chore(release): version and publish release wave 10
 owner: agent:claude
-status: active
+status: review
 branch: chore/2001-release-wave-10
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: "#2002"
 issue: #2001
 ---
 
