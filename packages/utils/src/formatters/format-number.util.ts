@@ -10,12 +10,13 @@ export const formatNumber = ({
   locale,
   maximumFractionDigits,
   minimumFractionDigits,
+  useGrouping,
   value,
 }: FormatNumberArgs) => {
   try {
     return getNumberFormatter({
       locale,
-      options: { maximumFractionDigits, minimumFractionDigits },
+      options: { maximumFractionDigits, minimumFractionDigits, useGrouping },
     }).format(value);
   } catch {
     return String(value);

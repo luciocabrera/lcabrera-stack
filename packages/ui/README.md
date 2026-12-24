@@ -2023,6 +2023,34 @@ Two kinds of value need care:
 
 A `timeZone` the runtime does not know gives the date as an ISO string.
 
+### The digits of a number column
+
+A `number` column takes these options in `format.number`, beside `locale`:
+
+| Option                  | Sets                                     | Unset means                |
+| ----------------------- | ---------------------------------------- | -------------------------- |
+| `maximumFractionDigits` | the most digits after the decimal mark   | `3`                        |
+| `minimumFractionDigits` | the fewest digits after the decimal mark | `0`                        |
+| `useGrouping`           | `false` drops the group separators       | grouped as the locale does |
+
+`useGrouping: false` suits a number that names something rather than counts it,
+such as an id or a year:
+
+```tsx
+const columns: readonly TableColumn<Ticket>[] = [
+  {
+    dataType: 'number',
+    format: { number: { useGrouping: false } },
+    key: 'ticketNumber',
+    label: 'Ticket',
+  },
+];
+```
+
+With the value `1179` that cell reads `1179` in the `en-US` locale, not `1,179`. The
+column's group-row aggregates use the same options. `formatNumber` from
+`@lcabrera/utils/formatters/format-number.util` takes them too.
+
 ### A link that opens in a new tab, without the theme
 
 `NewTabLink` is a plain `<a>` with no styles of its own, and it needs no

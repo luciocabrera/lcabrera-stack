@@ -59,7 +59,7 @@ formatCurrency [const] ({ currency: currencyCode, locale, value }: FormatCurrenc
 formatDate [const] ({ locale, preset: presetOption, timeStyle, timeZone, value }: FormatDateArgs) => string
 
 ## ./formatters/format-number.util
-formatNumber [const] ({ locale, maximumFractionDigits, minimumFractionDigits, value }: FormatNumberArgs) => string
+formatNumber [const] ({ locale, maximumFractionDigits, minimumFractionDigits, useGrouping, value }: FormatNumberArgs) => string
 
 ## ./formatters/formatters.constants
 DEFAULT_CURRENCY [const] "USD"
@@ -70,7 +70,7 @@ DEFAULT_LOCALE [const] "en-US"
 CurrencyFormatOptions [type] { readonly currency?: string; readonly locale?: string; }
 DateFormatOptions [type] { readonly locale?: string; readonly preset?: DateFormatPreset; readonly timeStyle?: DateFormatPreset; /** IANA time zone. Omitted uses the runtime's zone, so SSR and browser can differ. */ readonly timeZone?: string; }
 DateFormatPreset [type] 'full' | 'long' | 'medium' | 'short'
-NumberFormatOptions [type] { readonly locale?: string; readonly maximumFractionDigits?: number; readonly minimumFractionDigits?: number; }
+NumberFormatOptions [type] { readonly locale?: string; readonly maximumFractionDigits?: number; readonly minimumFractionDigits?: number; /** `false` writes the digits without group separators. Omitted groups as the locale does. */ readonly useGrouping?: boolean; }
 
 ## ./formatters/get-collator.util
 getCollator [const] ({ locale, options }: GetCollatorArgs) => Intl.Collator

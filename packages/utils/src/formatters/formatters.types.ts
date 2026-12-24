@@ -17,4 +17,6 @@ export type NumberFormatOptions = {
   readonly locale?: string;
   readonly maximumFractionDigits?: number;
   readonly minimumFractionDigits?: number;
+  /** `false` writes the digits without group separators. Omitted groups as the locale does. */
+  readonly useGrouping?: boolean;
 };
