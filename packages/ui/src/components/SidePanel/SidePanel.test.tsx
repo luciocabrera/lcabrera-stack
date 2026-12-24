@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { SyntheticEvent } from 'react';
+
 import {
   act,
   cleanup,
@@ -112,16 +114,19 @@ const renderResetPanel = ({ hasReset = true }: RenderResetPanelArgs = {}) => {
 
 type RenderLightDismissPanelArgs = {
   readonly hasOption?: boolean;
+  readonly onCancel?: (event: SyntheticEvent<HTMLDialogElement>) => void;
 };
 
 const renderLightDismissPanel = ({
   hasOption = true,
+  onCancel,
 }: RenderLightDismissPanelArgs = {}) => {
   const onClose = vi.fn();
 
   render(
     <SidePanel
       isOpen
+      onCancel={onCancel}
       onClose={onClose}
       {...(hasOption && { isLightDismiss: true })}
     >
@@ -138,6 +143,10 @@ const renderLightDismissPanel = ({
   );
 
   return { onClose, panel };
+};
+
+const preventDefault = (event: { readonly preventDefault: () => void }) => {
+  event.preventDefault();
 };
 
 type PressArgs = {
@@ -595,6 +604,36 @@ describe('SidePanel', () => {
         closedBy: panel.getAttribute('closedby'),
         onClose: onClose.mock.calls.length,
       }).toStrictEqual({ closedBy: null, onClose: 0 });
+    });
+
+    it('fires a cancelable cancel before it closes, as the browser does', () => {
+      const events: string[] = [];
+      const { onClose } = renderLightDismissPanel({
+        onCancel: (event) => {
+          events.push(`cancel:${String(event.cancelable)}`);
+        },
+      });
+      onClose.mockImplementation(() => {
+        events.push('close');
+      });
+
+      press({ down: document.body, up: document.body });
+
+      expect(events).toStrictEqual(['cancel:true', 'close']);
+    });
+
+    it('stays open on an outside press when onCancel prevents the cancel', () => {
+      const { onClose, panel } = renderLightDismissPanel({
+        onCancel: preventDefault,
+      });
+
+      press({ down: document.body, up: document.body });
+
+      expect({
+        closed: dialogMocksRef.current.closeMock.mock.calls.length,
+        onClose: onClose.mock.calls.length,
+        open: panel.hasAttribute('open'),
+      }).toStrictEqual({ closed: 0, onClose: 0, open: true });
     });
 
     describe('in a browser with closedby', () => {

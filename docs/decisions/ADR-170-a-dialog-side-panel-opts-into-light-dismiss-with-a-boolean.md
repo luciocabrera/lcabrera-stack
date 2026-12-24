@@ -5,7 +5,7 @@ governs:
 
 # ADR-170 — A dialog side panel opts into light dismiss with a boolean, and backs `closedby` with a pointer fallback
 
-**Status:** Accepted
+**Status:** Accepted, amended 2026-12-24 for the fallback's `cancel` ([#1984](https://github.com/luciocabrera/lcabrera-stack/issues/1984))
 
 ## Context
 
@@ -46,8 +46,11 @@ panel forwards to `onClose`.
 dialog panel renders `closedby="any"` after the spread props, so it wins over a
 `closedby` the caller passed. `useSidePanelLightDismiss` adds the fallback where
 the dialog has no `closedBy` property. It listens for `pointerdown` and
-`pointerup` on the dialog's document in the capture phase, and closes the dialog
-with `close()` when both land outside it. A pinned panel ignores the prop.
+`pointerup` on the dialog's document in the capture phase. When both land
+outside the dialog, it dispatches a cancelable `cancel` on the dialog and calls
+`close()` only if nothing prevented it. That is the order the browser follows
+for `closedby="any"`, so an `onCancel` that calls `preventDefault()` keeps the
+panel open on both paths. A pinned panel ignores the prop.
 
 "Outside" is decided the way the browser decides it. A target that is not the
 dialog and not inside it is outside. A target that is the dialog itself is the
@@ -61,8 +64,8 @@ fallback closes through `close()`, so it reaches `onClose` through the same
 `close` event Escape does.
 
 `Modal` does not share the hook. It has no light-dismiss option, and adding
-one is a separate decision. The hook takes only a dialog ref and two flags, so
-it can move to `src/hooks/` once a second component needs it.
+one is a separate decision. The hook takes only a dialog ref and boolean flags,
+so it can move to `src/hooks/` once a second component needs it.
 
 ## Consequences
 
@@ -74,9 +77,8 @@ it can move to `src/hooks/` once a second component needs it.
   propagation cannot keep the panel open, which is what the native behaviour
   does. The cost is a second listener pair on the document while the panel is
   open.
-- The native path fires `cancel` before `close`. The fallback calls `close()`
-  and fires no `cancel`, so a `cancel` handler passed through the spread props
-  runs on the native path only. `onClose` runs on both.
+- Both paths fire a cancelable `cancel` before an outside press closes the
+  panel, and `preventDefault()` on it keeps the panel open on both.
 - A caller that passed `closedby` through the spread props keeps that
   behaviour without the fallback, as before, unless it also sets
   `isLightDismiss`.
@@ -86,4 +88,6 @@ it can move to `src/hooks/` once a second component needs it.
 ## References
 
 - Issue [#1960](https://github.com/luciocabrera/lcabrera-stack/issues/1960)
+- Issue [#1984](https://github.com/luciocabrera/lcabrera-stack/issues/1984), the
+  fallback's `cancel`
 - HTML Standard, the dialog `closedby` attribute and the light dismiss steps

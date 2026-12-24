@@ -1,8 +1,9 @@
 /**
  * The light-dismiss fallback for a browser without `closedby`: a press and a
- * release that both land outside the open dialog close it through `close()`,
- * the same `close` event Escape ends in. Where `closedby` exists the browser
- * does this itself, so nothing is attached (ADR-170).
+ * release that both land outside the open dialog fire a cancelable `cancel`
+ * and then `close()` unless it was prevented, the order `closedby="any"`
+ * follows. Where `closedby` exists the browser does this itself, so nothing is
+ * attached (ADR-170).
  */
 import type { RefObject } from 'react';
 
@@ -14,6 +15,16 @@ type UseSidePanelLightDismissArgs = {
   readonly dialogRef: RefObject<HTMLDialogElement | null>;
   readonly isEnabled: boolean;
   readonly isOpen: boolean;
+};
+
+const requestDialogClose = (dialog: HTMLDialogElement) => {
+  const isNotCancelled = dialog.dispatchEvent(
+    new Event('cancel', { cancelable: true }),
+  );
+
+  if (isNotCancelled) {
+    dialog.close();
+  }
 };
 
 export const useSidePanelLightDismiss = ({
@@ -48,21 +59,22 @@ export const useSidePanelLightDismiss = ({
       press.isOutside = false;
 
       if (shouldClose) {
-        dialog.close();
+        requestDialogClose(dialog);
       }
     };
 
     const controller = new AbortController();
-    const listenerOptions = { capture: true, signal: controller.signal };
-    dialog.ownerDocument.addEventListener(
+    const { ownerDocument } = dialog;
+    const captureOptions = { capture: true, signal: controller.signal };
+    ownerDocument.addEventListener(
       'pointerdown',
       handlePointerDown,
-      listenerOptions,
+      captureOptions,
     );
-    dialog.ownerDocument.addEventListener(
+    ownerDocument.addEventListener(
       'pointerup',
       handlePointerUp,
-      listenerOptions,
+      captureOptions,
     );
 
     return () => {

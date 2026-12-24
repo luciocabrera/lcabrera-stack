@@ -153,7 +153,7 @@ graph TD
   I --> O["Listen for native close event (ESC key, light dismiss)"]
   O --> P["Call onClose callback"]
   I --> Q{isLightDismiss?}
-  Q -- Yes --> R["closedby='any'; without native closedby, useSidePanelLightDismiss calls dialog.close()"]
+  Q -- Yes --> R["closedby='any'; without native closedby, useSidePanelLightDismiss fires cancel, then dialog.close() unless prevented"]
   R --> O
 ```
 
@@ -286,9 +286,11 @@ both.
 only on Escape and its close button. Set, a dialog panel renders
 `closedby="any"` and the browser closes it on a press outside. A browser with no
 `closedby` gets `useSidePanelLightDismiss` instead: a capture-phase
-`pointerdown`/`pointerup` pair on the document that closes the dialog with
-`close()` when both land outside it. Both paths end in the native `close` event,
-so `onClose` runs exactly as it does for Escape.
+`pointerdown`/`pointerup` pair on the document that acts when both land outside
+the dialog. It does what the browser does: it dispatches a cancelable `cancel`,
+then calls `close()` unless that was prevented. So an `onCancel` that calls
+`preventDefault()` keeps the panel open on both paths. Both paths end in the
+native `close` event, so `onClose` runs exactly as it does for Escape.
 
 Outside means what the browser takes it to mean. A target that is not the dialog
 and not inside it is outside. The dialog itself is the target for its backdrop
