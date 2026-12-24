@@ -1,8 +1,8 @@
 /**
  * The style recipe for a header band that stays at the top of a document-scrolled page
  * and compacts over the first stretch of the document's scroll, with no script.
- * `root`'s `::before` is a box pinned to the top of the document whose view timeline
- * runs from scroll 0 to the compaction distance; every animated hook reads that timeline.
+ * Every animated hook composes `compaction.timeline`, which runs its animation on the
+ * root scroller from scroll 0 to the compaction distance.
  */
 
 import * as stylex from '@stylexjs/stylex';
@@ -22,7 +22,6 @@ const SCROLL_DRIVEN =
 const MOTION_ALLOWED = '@media (prefers-reduced-motion: no-preference)';
 const PHONE = '@media (max-width: 767px)';
 
-const COMPACTION_TIMELINE = '--sticky-header-compaction';
 const COMPACTION_DISTANCE = '120px';
 
 const FULL_ROW = spacing.xxxl;
@@ -61,32 +60,19 @@ const secondaryRowFold = stylex.keyframes({
   },
 });
 
-const compactionTimeline = {
-  animationDuration: 'auto',
-  animationFillMode: 'both',
-  animationTimeline: COMPACTION_TIMELINE,
-  animationTimingFunction: 'linear',
-} as const;
-
-const compactionSource = {
-  timelineScope: COMPACTION_TIMELINE,
-  '::before': {
-    content: '""',
-    pointerEvents: 'none',
-    position: 'absolute',
-    viewTimelineInset: '0px 100%',
-    viewTimelineName: COMPACTION_TIMELINE,
-    visibility: 'hidden',
-    height: COMPACTION_DISTANCE,
-    left: 0,
-    top: 0,
-    width: '1px',
+const compaction = stylex.create({
+  timeline: {
+    // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0009: animation-range is valid CSS that StyleX compiles; the plugin's allowlist lacks it
+    animationRange: `0px ${COMPACTION_DISTANCE}`,
+    animationDuration: 'auto',
+    animationFillMode: 'both',
+    animationTimeline: 'scroll(root)',
+    animationTimingFunction: 'linear',
   },
-} as const;
+});
 
-export const stickyHeaderStyles = stylex.create({
+const hooks = stylex.create({
   band: {
-    ...compactionTimeline,
     animationName: {
       [SCROLL_DRIVEN]: bandColours,
       default: 'none',
@@ -102,7 +88,6 @@ export const stickyHeaderStyles = stylex.create({
     overflowAnchor: 'none',
   },
   control: {
-    ...compactionTimeline,
     animationName: {
       [SCROLL_DRIVEN]: {
         [MOTION_ALLOWED]: controlCompact,
@@ -112,7 +97,6 @@ export const stickyHeaderStyles = stylex.create({
     },
   },
   foldOnCompact: {
-    ...compactionTimeline,
     overflow: 'clip',
     animationName: {
       [SCROLL_DRIVEN]: {
@@ -128,15 +112,12 @@ export const stickyHeaderStyles = stylex.create({
     height: SECONDARY_ROW,
   },
   root: {
-    ...compactionSource,
     scrollPaddingBlockStart: `calc(${FULL_ROW} + ${ANCHOR_GAP})`,
   },
   rootWithSecondaryRow: {
-    ...compactionSource,
     scrollPaddingBlockStart: `calc(${FULL_ROW} + ${SECONDARY_ROW} + ${ANCHOR_GAP})`,
   },
   row: {
-    ...compactionTimeline,
     gap: spacing.sm,
     paddingBlock: spacing.xxs,
     paddingInline: {
@@ -175,7 +156,6 @@ export const stickyHeaderStyles = stylex.create({
     top: spacing.md,
   },
   title: {
-    ...compactionTimeline,
     margin: 0,
     overflow: 'hidden',
     animationName: {
@@ -195,3 +175,15 @@ export const stickyHeaderStyles = stylex.create({
     minWidth: 0,
   },
 });
+
+export const stickyHeaderStyles = {
+  band: [compaction.timeline, hooks.band],
+  container: hooks.container,
+  control: [compaction.timeline, hooks.control],
+  foldOnCompact: [compaction.timeline, hooks.foldOnCompact],
+  root: hooks.root,
+  rootWithSecondaryRow: hooks.rootWithSecondaryRow,
+  row: [compaction.timeline, hooks.row],
+  skipLink: hooks.skipLink,
+  title: [compaction.timeline, hooks.title],
+} as const;

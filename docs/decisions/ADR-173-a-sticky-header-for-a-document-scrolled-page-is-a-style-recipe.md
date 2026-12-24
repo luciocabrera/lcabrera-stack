@@ -31,13 +31,6 @@ A wrapper component around the band cannot style the parent it is placed in or
 the `<html>` element. It cannot wrap the band in an element of its own either,
 because a sticky element sticks only inside its parent's box.
 
-`@stylexjs/eslint-plugin`'s `valid-styles` rule rejects `animationRange`,
-`animationRangeStart` and `animationRangeEnd` in every spelling, because its
-property list predates the CSS property. That includes the latest published
-version. The StyleX compiler emits the property, but a style the gate rejects
-cannot ship. The rule does accept `animationTimeline`, `timelineScope`,
-`viewTimelineName` and `viewTimelineInset`.
-
 ## Options considered
 
 1. **A `StickyHeader` component with a compact slot.** It could render the band
@@ -48,18 +41,30 @@ cannot ship. The rule does accept `animationTimeline`, `timelineScope`,
    holds that element's whole behaviour: its stacking, its keyframes, the
    Reduce Motion split and the `@supports` gate. An application puts one hook on
    each element, whatever markup it uses. Chosen.
-3. **`scroll(root)` with `animation-range: 0px 120px` on every animated hook.**
-   This is the direct way to write the range, but no StyleX key for it passes
-   `valid-styles`. Moving the property into an object spread so the rule cannot
-   see it would hide the finding without fixing it. Rejected.
-4. **A view timeline on a box pinned to the top of the document.** The `root`
-   hook gives `<html>` a hidden, absolutely positioned `::before`, 120px tall at
-   the top of the document. Its `view-timeline-inset` of `0px 100%` collapses
-   the scrollport to its start edge. The timeline therefore runs from scroll 0,
-   when the box's top meets that edge, to scroll 120px, when its bottom does.
-   `timeline-scope` on `<html>` makes the name visible to the whole page. This is
-   the 0–120px range of the root scroller, written with keys the rule accepts.
-   Chosen, as the timeline under option 2.
+3. **The root scroll timeline with an animation range.** Every animated hook runs
+   on `scroll(root)` over `animation-range: 0px 120px`. The range is a property of
+   each animated element, so one style, `compaction.timeline`, holds it with the
+   other timeline properties, and each animated hook is that style composed with
+   the hook's own. Chosen, as the timeline under option 2.
+4. **A view timeline on a hidden box pinned to the top of the document.** The
+   `<html>` hook gave the element an absolutely positioned `::before`, 120px
+   tall, with `view-timeline-inset: 0px 100%`, and `timeline-scope` made its
+   timeline visible to the page. It reaches the same 0–120px range, but the
+   recipe owned `html::before`, which an application may style itself, and
+   nothing animated unless the `<html>` hook was applied. This was the first
+   version of the recipe, written only because of the lint finding below.
+   Superseded by option 3.
+
+`@stylexjs/eslint-plugin`'s `valid-styles` rule reports `animationRange`, and
+its longhands, as a key StyleX does not allow, though `animation-range` is valid
+CSS and the StyleX compiler emits it. The finding on `compaction.timeline` went
+to the false-positive panel as case
+[FP-0009](../agents/adjudications/FP-0009.json). No fix the panel gave could be
+applied, and the repository owner ruled it a false positive
+([ruling](https://github.com/luciocabrera/lcabrera-stack/pull/1988#issuecomment-8042190361)),
+so the line carries the marker that names the case. Option 3 puts the property
+on one line the rule sees, rather than in a spread, where the rule would not see
+it and the finding would be hidden instead of ruled.
 
 ## Decision
 
@@ -68,10 +73,12 @@ cannot ship. The rule does accept `animationTimeline`, `timelineScope`,
 
 - `root`, or `rootWithSecondaryRow` for a band with a secondary row, is for
   `<html>`. It sets `scroll-padding-block-start` to the band's full height plus
-  `spacing.md`, and it holds the timeline source described in option 4.
-  `AppDocument` takes `customStylex` for its `<html>`, so an application using
-  it can apply the hook.
+  `spacing.md`. `AppDocument` takes `customStylex` for its `<html>`, so an
+  application using it can apply the hook.
 - `container` is for the band's parent and sets `overflow-anchor: none`.
+- `band`, `row`, `title`, `control` and `foldOnCompact` are each an array of
+  `compaction.timeline` and the hook's own style, so each runs on
+  `scroll(root)` over the first 120px.
 - `band` is `position: sticky` at `top: 0` with `zIndex.sticky`. Its background
   and shadow animate from transparent to
   `color-mix(in srgb, backgroundPrimary 86%, transparent)` and a shadow line.
@@ -96,18 +103,18 @@ size, so text that scrolls under it stays readable.
 - An application puts a hook on each of several elements, rather than
   rendering one component. The README and the inventory row list which hook goes
   on which element.
-- The recipe owns `html::before`. An application that styles that
-  pseudo-element itself conflicts with it.
-- The timeline needs `root` on `<html>`. Without it, the named timeline does not
-  exist and nothing animates: the band behaves as in a browser without support.
+- An animated hook is an array of two compiled styles, not one. `stylex.props`
+  takes it as it takes any style, and it nests inside an application's own
+  array.
+- The `valid-styles` marker expires with its list entry in
+  `docs/agents/false-positives.json`, and any edit to the flagged line voids it.
+  If the plugin learns `animationRange` first, the marker goes.
 - The scroll padding is sized for the full band, not the compact one. A target
   lands a little lower than it needs to once the band is compact, but never under
   it, whatever the band's state and whether Reduce Motion is on.
 - `control` animates from the control's own height. A control without a set
   height jumps to the compact height halfway through the range instead of
   shrinking smoothly. Every `Button` size sets one.
-- When `valid-styles` learns `animationRange`, option 3 becomes available, and
-  replacing the sentinel with it is a change to this recipe alone.
 
 ## References
 

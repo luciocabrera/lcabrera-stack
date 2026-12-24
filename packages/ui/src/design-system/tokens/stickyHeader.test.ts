@@ -1,4 +1,4 @@
-import type { CompiledStyles } from '@stylexjs/stylex';
+import type { CompiledStyles, StyleXArray } from '@stylexjs/stylex';
 
 import * as stylex from '@stylexjs/stylex';
 import { describe, expect, it } from 'vite-plus/test';
@@ -21,7 +21,6 @@ const SCROLL_DRIVEN =
 const MOTION_ALLOWED = '@media (prefers-reduced-motion: no-preference)';
 const PHONE = '@media (max-width: 767px)';
 const SIZE_CONDITION = `${SCROLL_DRIVEN} ${MOTION_ALLOWED}`;
-const TIMELINE = '--sticky-header-compaction';
 
 const COMPACT_BACKGROUND = `color-mix(in srgb,${colors.backgroundPrimary} 86%,transparent)`;
 const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary},0 12px 24px -20px ${colors.textPrimary}`;
@@ -40,7 +39,7 @@ type ReadArgs = {
   readonly condition?: string;
   readonly property: string;
   readonly pseudo?: string;
-  readonly style: CompiledStyles;
+  readonly style: StyleXArray<CompiledStyles>;
 };
 
 const read = ({ condition, property, pseudo, style }: ReadArgs) =>
@@ -140,9 +139,12 @@ describe('stickyHeaderStyles', () => {
   });
 
   it.each(TIMED_HOOKS)(
-    'drives $hook from the compaction timeline',
+    'drives $hook over the first 120px of the root scroller',
     ({ style }) => {
-      expect(read({ property: 'animation-timeline', style })).toBe(TIMELINE);
+      expect(read({ property: 'animation-timeline', style })).toBe(
+        'scroll(root)',
+      );
+      expect(read({ property: 'animation-range', style })).toBe('0 120px');
       expect(read({ property: 'animation-duration', style })).toBe('auto');
       expect(read({ property: 'animation-fill-mode', style })).toBe('both');
       expect(read({ property: 'animation-timing-function', style })).toBe(
@@ -256,22 +258,21 @@ describe('stickyHeaderStyles', () => {
   });
 
   it.each(ROOT_HOOKS)(
-    'pads $hook past the full band and pins the compaction timeline to the top of the document',
+    'pads $hook past the full band and leaves its pseudo-elements alone',
     ({ padding, style }) => {
-      const sentinel = (property: string) =>
-        read({ property, pseudo: '::before', style });
-
       expect(read({ property: 'scroll-padding-block-start', style })).toBe(
         padding,
       );
-      expect(read({ property: 'timeline-scope', style })).toBe(TIMELINE);
-      expect(sentinel('view-timeline-name')).toBe(TIMELINE);
-      expect(sentinel('view-timeline-inset')).toBe('0 100%');
-      expect(sentinel('position')).toBe('absolute');
-      expect(sentinel('top')).toBe('0');
-      expect(sentinel('height')).toBe('120px');
-      expect(sentinel('pointer-events')).toBe('none');
-      expect(sentinel('visibility')).toBe('hidden');
+      expect(
+        rules.filter(
+          (rule) =>
+            stylex
+              .props(style)
+              .className?.split(' ')
+              .includes(rule.className) && rule.pseudo !== '',
+        ),
+      ).toStrictEqual([]);
+      expect(read({ property: 'animation-timeline', style })).toBeUndefined();
     },
   );
 });

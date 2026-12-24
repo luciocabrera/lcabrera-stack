@@ -963,7 +963,7 @@ Each hook goes on one element:
 
 | Hook                   | Element                     | What it does                                                                                                                   |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `root`                 | `<html>`                    | Keeps an anchor target or a focused element below the band, and holds the timeline the other hooks follow                      |
+| `root`                 | `<html>`                    | Keeps an anchor target or a focused element below the band                                                                     |
 | `rootWithSecondaryRow` | `<html>`                    | The same as `root`, for a band with a secondary row                                                                            |
 | `container`            | the band's parent           | Turns off scroll anchoring, which would otherwise move the page while the band shrinks                                         |
 | `band`                 | the `<header>`              | Sticks to the top, below the skip link. Its background and shadow go from transparent to a translucent fill with a shadow line |
@@ -1025,10 +1025,9 @@ export const PricingPage = () => (
   height plus `spacing.md`. A target is then below the band whether the band is
   full or compact. Use `rootWithSecondaryRow` whenever the band has a
   `foldOnCompact` row, or a target can land under that row.
-- `root` gives `<html>` a hidden `::before`, 120px tall and pinned to the top of
-  the document. Its view timeline is the scroll timeline the other hooks follow.
-  Leave `html::before` to it. Without `root` on `<html>`, nothing animates and the
-  band behaves as in a browser without support.
+- `band`, `row`, `title`, `control` and `foldOnCompact` each follow the
+  document's own scroll, over its first 120px. Each is an array of two styles,
+  which `stylex.props` takes as it is and which nests in an array of your own.
 - The band sticks only while no ancestor between it and the document clips or
   scrolls, so its parent must not set `overflow` to `hidden`, `auto` or `scroll`.
 
