@@ -56,10 +56,7 @@ export const getReadGroupingCapabilities = async ({
       );
     }),
   ];
-  const resolved =
-    tx === undefined
-      ? await Promise.all(reads.map(async (read) => read()))
-      : await readInOrder(reads);
+  const resolved = await readInOrder(reads);
 
   return Object.fromEntries(
     resolved.flatMap((capabilities) => Object.entries(capabilities)),

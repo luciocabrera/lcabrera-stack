@@ -70,13 +70,13 @@ second transaction.
 
 The functions the reader returns directly still run on the pool.
 
-**On a caller's `tx`, reads that run side by side on the pool run one after
-another.** One client runs one query at a time: pg queues a second query sent
-to a busy client and warns that its next major version refuses it. So the bound
-`selectPage` reads the rows and then the count, and
-`getReadGroupingCapabilities` reads a grouped read's joined sources in order
-whenever it has a `tx`, which is always on a grouped read. On the pool the row
-read and the count stay parallel, each on its own connection.
+**Reads that share one client run one after another.** One client runs one
+query at a time: pg queues a second query sent to a busy client and warns that
+its next major version refuses it. So the bound `selectPage` reads the rows and
+then the count, while the unbound one still reads both side by side, each on
+its own pooled connection. `getReadGroupingCapabilities` always reads a grouped
+read's joined sources in order, because a grouped read always holds one client:
+its own transaction or the caller's `tx`.
 
 `@lcabrera/ui`'s route loader needs no change. It returns the first page as a
 promise it does not await, so a transaction wrapped around the whole loader

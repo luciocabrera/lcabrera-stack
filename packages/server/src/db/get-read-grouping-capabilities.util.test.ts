@@ -135,19 +135,4 @@ describe('getReadGroupingCapabilities', () => {
     expect(tracked.peak).toBe(1);
     expect(query).not.toHaveBeenCalled();
   });
-
-  it('asks the pool for every source at once', async () => {
-    const { respond, tracked } = trackConcurrency();
-
-    query.mockImplementation(respond);
-
-    await getReadGroupingCapabilities({
-      references: ['status', { column: 'status', source: 'vendor' }],
-      schema: 'catalog',
-      scope: SCOPE,
-      table: 'items',
-    });
-
-    expect(tracked.peak).toBe(2);
-  });
 });

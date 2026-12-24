@@ -63,10 +63,11 @@ block runs on a different connection, outside that transaction, and commits on i
 own. Nothing detects it — thread `tx` through every step that must be atomic.
 
 One client runs one query at a time. pg queues a query sent to a busy client and
-warns that its next major version refuses it, so reads that run side by side on
-the pool run one after another when they share a `tx`: the capabilities of a
-grouped read's joined sources here, and the rows and count of a table-page
-reader bound with `inTransaction` ([ADR-175](../../../../docs/decisions/ADR-175-bind-the-table-page-reader-to-a-caller-s-transaction.md)).
+warns that its next major version refuses it, so reads that share one client run
+one after another. A grouped read always holds one client, so
+`get-read-grouping-capabilities.util.ts` always asks for its joined sources in
+turn. A table-page reader bound with `inTransaction` reads its rows and then its
+count, where the unbound reader reads both side by side on the pool ([ADR-175](../../../../docs/decisions/ADR-175-bind-the-table-page-reader-to-a-caller-s-transaction.md)).
 
 `selectGroupedRows` is where that trap costs the most, and where it is closed on
 purpose. It always runs in a transaction — not for atomicity, a read needs none,
@@ -110,7 +111,7 @@ same reason — the one place in this folder where the seam is not optional.
 | `get-foreign-key-relations.util.ts`        | **Public entry point.** One catalogue round trip returning every foreign key declared on a read's base target and on the tables those keys reach, as deep as its join chain (ADR-143)                                                                                                                            |
 | `resolve-read-relations.util.ts`           | Private. The relation map a read is built against: the caller's, none without `joins`, or `getForeignKeyRelations`                                                                                                                                                                                               |
 | `get-read-grouping-capabilities.util.ts`   | Private. Capabilities per source a grouped read names; a joined column's entry is keyed `<alias>.<column>`                                                                                                                                                                                                       |
-| `read-in-order.util.ts`                    | Private. Async reads one after another, results in order — what a `tx` path uses where the pool path uses `Promise.all`                                                                                                                                                                                          |
+| `read-in-order.util.ts`                    | Private. Async reads one after another, results in order, for reads that share one client                                                                                                                                                                                                                        |
 | `get-rows-count.util.ts`                   | **Public entry point.** Runs a `count: true` read and returns the row count; requires an explicit `column` (never `count(*)`) so a page and its total share filters                                                                                                                                              |
 | `query-builder/`                           | Pure read (rows, count, distinct, grouped) and insert/update/delete/max construction — see `query-builder/ARCHITECTURE.md`                                                                                                                                                                                       |
 | `group-query-builder/`                     | Pure grouped-read construction and the ADR-058 legality gates — see `group-query-builder/ARCHITECTURE.md`                                                                                                                                                                                                        |
