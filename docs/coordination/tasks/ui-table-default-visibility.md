@@ -2,7 +2,7 @@
 id: ui-table-default-visibility
 title: Columns hidden by default on a route-loaded table
 owner: agent:claude
-status: active
+status: review
 branch: feat/2009-ui-table-default-visibility
 area:
   - packages/ui/src/routing/loaders/**
@@ -15,7 +15,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: #2015
 issue: #2009
 ---
 
@@ -25,6 +25,6 @@ Columns hidden by default on a route-loaded table
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented; gate green; PR #2015 ready for review
 - Blockers: none
-- Next:
+- Next: review and merge
