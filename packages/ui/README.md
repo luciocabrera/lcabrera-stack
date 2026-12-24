@@ -1059,19 +1059,19 @@ of scroll, with no script.
 
 Each hook goes on one element:
 
-| Hook                   | Element                              | What it does                                                                                                             |
-| ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `root`                 | `<html>`                             | Keeps an anchor target or a focused element below the band                                                               |
-| `rootWithSecondaryRow` | `<html>`                             | The same as `root`, for a band with a secondary row                                                                      |
-| `container`            | the band's parent                    | Turns off scroll anchoring, which would otherwise move the page while the band shrinks                                   |
-| `band`                 | the `<header>`                       | Sticks to the top, below the skip link. Its background goes from opaque to a translucent fill, and a shadow line appears |
-| `row`                  | the band's main row                  | `spacing.xxxl` tall, and `spacing.xxl` once compact                                                                      |
-| `title`                | the heading in that row              | `fontSize2xl` (`fontSizeXl` on a phone), and `fontSizeLg` once compact                                                   |
-| `control`              | each control in that row             | Goes from its own height to 40px, the medium `Button` height. It needs a set height, which every `Button` size has       |
-| `foldOnCompact`        | an optional secondary row            | `spacing.xxl` tall. Below 768px it folds away as the page scrolls. Its links stop taking focus halfway through, at 60px  |
-| `bandFocusable`        | any other link or button in the band | Stops focus on it from scrolling the page back, which the root padding would otherwise do. Carries nothing else          |
-| `skipLink`             | a skip link before the band          | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                        |
-| `timeline`             | any element of your own              | Runs that element's animation over the same first 120px of scroll, so it can compact along with the band                 |
+| Hook                   | Element                              | What it does                                                                                                                         |
+| ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `root`                 | `<html>`                             | Keeps an anchor target or a focused element below the band                                                                           |
+| `rootWithSecondaryRow` | `<html>`                             | The same as `root`, for a band with a secondary row                                                                                  |
+| `container`            | the band's parent                    | Turns off scroll anchoring, which would otherwise move the page while the band shrinks                                               |
+| `band`                 | the `<header>`                       | Sticks to the top, below the skip link. Its background goes from opaque to a translucent fill, and a shadow line appears             |
+| `row`                  | the band's main row                  | `spacing.xxxl` tall, and `spacing.xxl` once compact                                                                                  |
+| `title`                | the heading in that row              | `fontSize2xl` (`fontSizeXl` on a phone), and `fontSizeLg` once compact                                                               |
+| `control`              | each control in that row             | Goes from its own height to 40px, the medium `Button` height. It needs a set height, which every `Button` size has                   |
+| `foldOnCompact`        | an optional secondary row            | `spacing.xxl` tall. Below 768px it folds away as the page scrolls. Its links stop taking focus halfway through, at 60px              |
+| `bandFocusable`        | any other link or button in the band | Stops focus on it from scrolling the page back, which the root padding would otherwise do. Carries nothing else                      |
+| `skipLink`             | a skip link before the band          | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                                    |
+| `timeline`             | any element of your own              | Runs the animation you name in `animationName` over the same first 120px of scroll. Without support the element keeps its own styles |
 
 `AppDocument`'s `customStylex` styles its `<html>`, so that is where `root` goes.
 
@@ -1124,7 +1124,9 @@ export const PricingPage = () => (
 - A browser that fails
   `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))`
   animates nothing. The band still sticks, at its full size, and has the compact
-  background and shadow from the start, so the page under it stays readable.
+  background and shadow from the start, so the page under it stays readable. An
+  element of your own on `timeline` keeps its own styles there too, so give it
+  the start state of its animation and set `animationName` with no condition.
 - `root` and `rootWithSecondaryRow` pad the document's scroll by the band's full
   height plus `spacing.md`. A target is then below the band whether the band is
   full or compact. Use `rootWithSecondaryRow` whenever the band has a

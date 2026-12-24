@@ -225,11 +225,31 @@ describe('stickyHeaderStyles', () => {
         'scroll(root)',
       );
       expect(read({ property: 'animation-range', style })).toBe('0 120px');
-      expect(read({ property: 'animation-duration', style })).toBe('auto');
-      expect(read({ property: 'animation-fill-mode', style })).toBe('both');
+      expect(
+        read({
+          condition: SCROLL_DRIVEN,
+          property: 'animation-duration',
+          style,
+        }),
+      ).toBe('auto');
+      expect(
+        read({
+          condition: SCROLL_DRIVEN,
+          property: 'animation-fill-mode',
+          style,
+        }),
+      ).toBe('both');
       expect(read({ property: 'animation-timing-function', style })).toBe(
         'linear',
       );
+    },
+  );
+
+  it.each(TIMED_HOOKS)(
+    'leaves the duration and fill mode of $hook unset where scroll-driven animation is not supported, so an animation it carries shows its start state',
+    ({ style }) => {
+      expect(read({ property: 'animation-duration', style })).toBeUndefined();
+      expect(read({ property: 'animation-fill-mode', style })).toBeUndefined();
     },
   );
 

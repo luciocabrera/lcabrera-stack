@@ -64,8 +64,14 @@ const compaction = stylex.create({
   timeline: {
     // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0009: animation-range is valid CSS that StyleX compiles; the plugin's allowlist lacks it
     animationRange: `0px ${COMPACTION_DISTANCE}`,
-    animationDuration: 'auto',
-    animationFillMode: 'both',
+    animationDuration: {
+      [SCROLL_DRIVEN]: 'auto',
+      default: null,
+    },
+    animationFillMode: {
+      [SCROLL_DRIVEN]: 'both',
+      default: null,
+    },
     animationTimeline: 'scroll(root)',
     animationTimingFunction: 'linear',
   },

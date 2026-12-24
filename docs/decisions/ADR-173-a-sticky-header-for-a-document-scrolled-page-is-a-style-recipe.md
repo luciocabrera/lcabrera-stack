@@ -115,6 +115,20 @@ condition does not cancel an outer value.
 Without support, the band has the compact background and shadow at its full
 size, so text that scrolls under it stays readable.
 
+`timeline` sets no `animation-name`, because the application names its own
+animation, so the gate on `animation-name` does not reach that element. Outside
+the gate a browser drops `animation-timeline` and `animation-range` as unknown,
+and `animation-duration: auto` falls back to `0s`. A fill mode of `both` would
+then hold the animation's end state from the first paint, and the element would
+stay compact for good. So `compaction.timeline` sets `animation-duration` and
+`animation-fill-mode` only inside the gate, and outside it leaves both at their
+initial values, `0s` and `none`. The animation then applies nothing, and the
+element keeps its own styles, which are its start state. The other option was
+to export the `@supports` condition and have the application gate its own
+`animation-name` with it. That costs every application a nested condition on
+each element and leaves the hook wrong for any application that skips it, so the
+hook carries the gate instead.
+
 The band starts opaque, not transparent. A transparent start leaves the band
 mostly see-through over the first stretch of scroll, and on a phone the page's
 heading reads through the folding row. The issue asks only for the end state,
