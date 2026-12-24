@@ -25,7 +25,7 @@ const specific = stylex.create({
     height: '100%',
   },
   viewportHeight: {
-    height: '100vh',
+    height: stylex.firstThatWorks('100dvh', '100vh'),
   },
 });
 

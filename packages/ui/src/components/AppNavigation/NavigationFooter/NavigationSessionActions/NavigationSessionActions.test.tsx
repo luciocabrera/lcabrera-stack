@@ -20,8 +20,10 @@ const { collapsedPreferenceMock, logoutRouteMock, sizePreferenceMock } =
   }));
 
 type MockButtonProps = {
+  readonly 'aria-label'?: string;
   readonly children: ReactNode;
   readonly customStylex?: object;
+  readonly icon?: ReactNode;
   readonly isIconOnly?: boolean;
   readonly size?: string;
   readonly tooltipContent?: string;
@@ -30,21 +32,24 @@ type MockButtonProps = {
 
 vi.mock('#ui/components/Button', () => ({
   Button: ({
+    'aria-label': ariaLabel,
     children,
     customStylex,
+    icon,
     isIconOnly,
     size,
     tooltipContent = 'none',
     type,
   }: MockButtonProps) => (
     <button
-      aria-label='Log out'
+      aria-label={ariaLabel}
       data-fills-width={String(customStylex === styles.footerButtonExpanded)}
       data-icon-only={String(isIconOnly)}
       data-size={size}
       data-tooltip={tooltipContent}
       type={type === 'submit' ? 'submit' : 'button'}
     >
+      {icon}
       {children}
     </button>
   ),
@@ -154,4 +159,32 @@ describe('NavigationSessionActions', () => {
       screen.getByRole('button', { name: 'Log out' }).dataset.fillsWidth,
     ).toBe('false');
   });
+
+  it.each([
+    { iconSize: '14', size: 'compact' },
+    { iconSize: '16', size: 'small' },
+    { iconSize: '20', size: undefined },
+  ])(
+    'draws an svg icon at the $size density link icon size instead of a font glyph',
+    ({ iconSize, size }) => {
+      sizePreferenceMock.mockReturnValue(size);
+
+      render(<NavigationSessionActions />);
+
+      const button = screen.getByRole('button', { name: 'Log out' });
+      const icon = button.querySelector('svg');
+
+      expect({
+        emoji: /\p{Extended_Pictographic}/u.test(button.textContent),
+        height: icon?.getAttribute('height'),
+        label: button.textContent,
+        width: icon?.getAttribute('width'),
+      }).toStrictEqual({
+        emoji: false,
+        height: iconSize,
+        label: 'Log out',
+        width: iconSize,
+      });
+    },
+  );
 });

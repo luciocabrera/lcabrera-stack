@@ -37,6 +37,7 @@ import { ListCheckedIcon } from './ListCheckedIcon';
 import { ListOrderedIcon } from './ListOrderedIcon';
 import { ListUncheckedIcon } from './ListUncheckedIcon';
 import { LockIcon } from './LockIcon';
+import { LogOutIcon } from './LogOutIcon';
 import { MaximizeIcon } from './MaximizeIcon';
 import { MenuCloseIcon } from './MenuCloseIcon';
 import { MenuIcon } from './MenuIcon';
@@ -82,6 +83,7 @@ const iconComponents = [
   { Component: ListOrderedIcon, defaultSize: 16, name: 'ListOrderedIcon' },
   { Component: ListUncheckedIcon, defaultSize: 16, name: 'ListUncheckedIcon' },
   { Component: LockIcon, defaultSize: 24, name: 'LockIcon' },
+  { Component: LogOutIcon, defaultSize: 24, name: 'LogOutIcon' },
   { Component: MaximizeIcon, defaultSize: 16, name: 'MaximizeIcon' },
   { Component: MenuCloseIcon, defaultSize: 24, name: 'MenuCloseIcon' },
   { Component: MenuIcon, defaultSize: 24, name: 'MenuIcon' },

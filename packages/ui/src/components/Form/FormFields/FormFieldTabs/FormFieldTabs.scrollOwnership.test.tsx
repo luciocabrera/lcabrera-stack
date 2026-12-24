@@ -9,6 +9,7 @@ import type { FieldNode, TabFieldNode } from '#ui/components/Form/Form.types';
 import { FormProvider } from '#ui/components/Form/contexts';
 import { FormFieldsList } from '#ui/components/Form/FormFields/FormFieldsList/FormFieldsList.component';
 import { styles } from '#ui/components/Form/FormFields/FormFieldsList/FormFieldsList.stylex';
+import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 afterEach(() => {
@@ -16,6 +17,7 @@ afterEach(() => {
 });
 
 const tabsLayout = stylex.create({
+  endSpace: { paddingBlockEnd: spacing.md },
   fill: { height: '100%' },
   scroll: { overflow: 'auto' },
 });
@@ -61,16 +63,22 @@ const renderRoot = (fields: readonly FieldNode<Values>[]) => {
     hasStylexStyle({ element, style: styles.scroll }),
   );
   const layoutOf = (label: string) => {
-    const content = container.querySelector(
-      `#tabpanel-${label}`,
-    )?.parentElement;
+    const panel = container.querySelector(`#tabpanel-${label}`);
+    const content = panel?.parentElement;
     const root = content?.parentElement;
+    const fields = panel?.firstElementChild;
 
-    if (!content || !root) throw new Error(`The ${label} tab is not rendered.`);
+    if (!content || !root || !fields) {
+      throw new Error(`The ${label} tab is not rendered.`);
+    }
 
     return {
       fills: hasStylexStyle({ element: root, style: tabsLayout.fill }),
       scrolls: hasStylexStyle({ element: content, style: tabsLayout.scroll }),
+      spacesEnd: hasStylexStyle({
+        element: fields,
+        style: tabsLayout.endSpace,
+      }),
     };
   };
 
@@ -84,10 +92,10 @@ const renderRoot = (fields: readonly FieldNode<Values>[]) => {
 describe('FormFieldTabs scroll ownership', () => {
   it('compares with references of one class each', () => {
     expect(
-      [tabsLayout.fill, tabsLayout.scroll].map(
+      [tabsLayout.endSpace, tabsLayout.fill, tabsLayout.scroll].map(
         (style) => stylex.props(style).className?.split(' ').length,
       ),
-    ).toStrictEqual([1, 1]);
+    ).toStrictEqual([1, 1, 1]);
   });
 
   it('leaves the scroll to the root list when the tab has siblings around it', () => {
@@ -99,7 +107,7 @@ describe('FormFieldTabs scroll ownership', () => {
 
     expect({ isRootListScrolling, tab: layoutOf('Details') }).toStrictEqual({
       isRootListScrolling: true,
-      tab: { fills: false, scrolls: false },
+      tab: { fills: false, scrolls: false, spacesEnd: false },
     });
   });
 
@@ -108,7 +116,7 @@ describe('FormFieldTabs scroll ownership', () => {
 
     expect({ isRootListScrolling, tab: layoutOf('Details') }).toStrictEqual({
       isRootListScrolling: true,
-      tab: { fills: false, scrolls: false },
+      tab: { fills: false, scrolls: false, spacesEnd: false },
     });
   });
 
@@ -117,7 +125,7 @@ describe('FormFieldTabs scroll ownership', () => {
 
     expect({ isRootListScrolling, tab: layoutOf('Details') }).toStrictEqual({
       isRootListScrolling: false,
-      tab: { fills: true, scrolls: true },
+      tab: { fills: true, scrolls: true, spacesEnd: true },
     });
   });
 
@@ -131,9 +139,9 @@ describe('FormFieldTabs scroll ownership', () => {
       isRootListScrolling,
       outer: layoutOf('Outer'),
     }).toStrictEqual({
-      inner: { fills: false, scrolls: false },
+      inner: { fills: false, scrolls: false, spacesEnd: false },
       isRootListScrolling: false,
-      outer: { fills: true, scrolls: true },
+      outer: { fills: true, scrolls: true, spacesEnd: true },
     });
   });
 });

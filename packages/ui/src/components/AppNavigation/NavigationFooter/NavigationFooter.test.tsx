@@ -12,12 +12,17 @@ import {
   vi,
 } from 'vite-plus/test';
 
-const { isAuthEnabledMock, isThemeFixedMock, navigationFooterMock } =
-  vi.hoisted(() => ({
-    isAuthEnabledMock: vi.fn<() => boolean>(() => false),
-    isThemeFixedMock: vi.fn<() => boolean>(() => false),
-    navigationFooterMock: vi.fn<() => ReactNode>(),
-  }));
+const {
+  isAuthEnabledMock,
+  isThemeFixedMock,
+  navigationFooterMock,
+  sizePreferenceMock,
+} = vi.hoisted(() => ({
+  isAuthEnabledMock: vi.fn<() => boolean>(() => false),
+  isThemeFixedMock: vi.fn<() => boolean>(() => false),
+  navigationFooterMock: vi.fn<() => ReactNode>(),
+  sizePreferenceMock: vi.fn<() => string | undefined>(() => {}),
+}));
 
 vi.mock('#ui/components/SidePanel', () => ({
   SidePanelFooter: ({ children }: { readonly children: ReactNode }) => (
@@ -28,6 +33,11 @@ vi.mock('#ui/components/SidePanel', () => ({
 vi.mock('#ui/contexts/AppConfigContext/selectors', () => ({
   useGetAppNavigationFooter: () => navigationFooterMock(),
   useGetIsAuthEnabled: () => isAuthEnabledMock(),
+}));
+
+vi.mock('#ui/contexts/GlobalSettingsContext/selectors', () => ({
+  useGetGlobalNavigationCollapsedPreference: () => {},
+  useGetGlobalNavigationSizePreference: () => sizePreferenceMock(),
 }));
 
 vi.mock('#ui/hooks/useTheme.hook', () => ({
@@ -47,6 +57,9 @@ vi.mock(
   }),
 );
 
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+
+import { styles } from '../AppNavigation.stylex';
 import { NavigationFooter } from './NavigationFooter.component';
 
 afterEach(() => {
@@ -59,7 +72,24 @@ beforeEach(() => {
   isThemeFixedMock.mockReset();
   isThemeFixedMock.mockReturnValue(false);
   navigationFooterMock.mockReset();
+  sizePreferenceMock.mockReset();
+  sizePreferenceMock.mockReturnValue(undefined);
 });
+
+const DENSITY_STYLES = [
+  ['compact', styles.footerDensityCompact],
+  ['large', styles.footerDensityLarge],
+] as const;
+
+const footerContentInsets = () => {
+  const content = screen.getByTestId('theme-control').parentElement;
+
+  if (!content) throw new Error('The footer content is not rendered.');
+
+  return DENSITY_STYLES.filter(([, style]) =>
+    hasStylexStyle({ element: content, style }),
+  ).map(([size]) => size);
+};
 
 describe('NavigationFooter', () => {
   it('renders the theme control by default', () => {
@@ -132,4 +162,26 @@ describe('NavigationFooter', () => {
 
     expect(container.childElementCount).toBe(0);
   });
+
+  it.each(['compact', 'large'] as const)(
+    'insets its content like the links at the %s density',
+    (size) => {
+      sizePreferenceMock.mockReturnValue(size);
+
+      render(<NavigationFooter />);
+
+      expect(footerContentInsets()).toStrictEqual([size]);
+    },
+  );
+
+  it.each(['medium', 'small', undefined])(
+    'keeps the side panel footer inset at the %s density',
+    (size) => {
+      sizePreferenceMock.mockReturnValue(size);
+
+      render(<NavigationFooter />);
+
+      expect(footerContentInsets()).toStrictEqual([]);
+    },
+  );
 });

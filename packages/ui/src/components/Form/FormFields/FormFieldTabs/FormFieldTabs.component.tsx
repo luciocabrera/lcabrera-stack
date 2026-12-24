@@ -38,7 +38,9 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
       shouldFillHeight={isScrollOwner}
       tabs={field.tabs.map((tab) => ({
         children: (
-          <div {...stylex.props(styles.panel)}>
+          <div
+            {...stylex.props(styles.panel, isScrollOwner && styles.scrollEnd)}
+          >
             {renderFields(
               tab.fields as readonly FieldNode<Record<string, unknown>>[],
             )}
