@@ -172,21 +172,27 @@ describe('Form hasSubmit={false}', () => {
     expect(action).not.toHaveBeenCalled();
   });
 
-  it('still draws a footer for its children', () => {
-    renderForm({ children: <p>Saved a moment ago</p>, hasSubmit: false });
+  it.each([
+    { children: <p>Saved a moment ago</p>, text: 'Saved a moment ago' },
+    { children: 0, text: '0' },
+  ])('still draws a footer for the children $text', ({ children, text }) => {
+    renderForm({ children, hasSubmit: false });
 
     expect(screen.queryByRole('button')).toBeNull();
     expect(
       screen.getByTestId('action-buttons').parentElement?.textContent,
-    ).toBe('Saved a moment ago');
+    ).toBe(text);
   });
 
-  it('draws no footer with no Cancel, no actions and no children', () => {
-    renderForm({ hasSubmit: false });
+  it.each([undefined, null, false, ''])(
+    'draws no footer with no Cancel, no actions and %s children',
+    (children) => {
+      renderForm({ children, hasSubmit: false });
 
-    expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.queryByTestId('action-buttons')).toBeNull();
-  });
+      expect(screen.queryByRole('button')).toBeNull();
+      expect(screen.queryByTestId('action-buttons')).toBeNull();
+    },
+  );
 });
 
 describe('Form with a Submit button', () => {

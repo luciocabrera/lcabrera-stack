@@ -13,6 +13,7 @@ import type {
 } from './FormContext.types';
 
 import { flattenFields } from '../../utils/flattenFields.util';
+import { NO_FOOTER_ACTIONS } from './FormContext.constants';
 import { FormContext } from './FormContext.context';
 import { getInitialFieldsState } from './utils/getInitialFieldsState.util';
 import { getInitialFormMetaState } from './utils/getInitialFormMetaState.util';
@@ -65,7 +66,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
     syncStoreFromProps({
       next: {
         cancelLabel: resolvedCancelLabel,
-        footerActions: footerActions ?? [],
+        footerActions: footerActions ?? NO_FOOTER_ACTIONS,
         hasSubmit,
         mode,
         onValuesChange,

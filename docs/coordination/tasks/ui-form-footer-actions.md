@@ -2,7 +2,7 @@
 id: ui-form-footer-actions
 title: Application actions in a Form footer, and Submit made optional
 owner: agent:claude
-status: active
+status: review
 branch: feat/2006-ui-form-footer-actions
 area:
   - packages/ui/src/components/Form/Form.types.ts
@@ -18,7 +18,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#2010'
 issue: #2006
 ---
 

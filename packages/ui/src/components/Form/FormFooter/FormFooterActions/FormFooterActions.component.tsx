@@ -77,7 +77,9 @@ export const FormFooterActions = ({
     ...appActions,
   ];
 
-  if (children === undefined && actions.length === 0) return;
+  const hasChildren = Boolean(children) || children === 0;
+
+  if (!hasChildren && actions.length === 0) return;
 
   return (
     <div ref={ref} {...stylex.props(styles.sticky)}>
