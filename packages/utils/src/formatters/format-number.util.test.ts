@@ -45,6 +45,34 @@ describe('formatNumber', () => {
     expect(formatNumber({ locale, value: 1_234_567.5 })).toBe(expected);
   });
 
+  it('writes the digits without group separators when grouping is off', () => {
+    expect(
+      formatNumber({ locale: 'en', useGrouping: false, value: 1179 }),
+    ).toBe('1179');
+    expect(
+      formatNumber({ locale: 'es', useGrouping: false, value: 1_234_567.5 }),
+    ).toBe('1234567,5');
+  });
+
+  it('keeps the grouping of the locale when grouping is on', () => {
+    expect(formatNumber({ locale: 'en', useGrouping: true, value: 1179 })).toBe(
+      '1,179',
+    );
+  });
+
+  it.each([
+    { expected: ['98765', '98,765'], first: false, second: undefined },
+    { expected: ['98,765', '98765'], first: undefined, second: false },
+  ])(
+    'does not reuse the formatter of grouping $first for grouping $second',
+    ({ expected, first, second }) => {
+      expect([
+        formatNumber({ locale: 'en-GB', useGrouping: first, value: 98_765 }),
+        formatNumber({ locale: 'en-GB', useGrouping: second, value: 98_765 }),
+      ]).toStrictEqual(expected);
+    },
+  );
+
   it('writes the plain number when the digits are not valid', () => {
     expect(formatNumber({ maximumFractionDigits: -1, value: 1234.5 })).toBe(
       '1234.5',

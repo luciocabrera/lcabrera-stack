@@ -88,6 +88,7 @@ export const renderCellContent = ({
           }),
           maximumFractionDigits: format?.number?.maximumFractionDigits,
           minimumFractionDigits: format?.number?.minimumFractionDigits,
+          useGrouping: format?.number?.useGrouping,
           value: numValue,
         });
       }

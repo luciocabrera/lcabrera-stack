@@ -188,6 +188,23 @@ describe('Table in the locale of the app', () => {
     expect(cellTexts('amount')[0]).toBe('۱۲٬۳۴۵٫۵');
   });
 
+  it('writes a number column without group separators when it turns grouping off', () => {
+    renderSales({
+      columns: [
+        {
+          dataType: 'number',
+          format: { number: { locale: 'en', useGrouping: false } },
+          key: 'count',
+          label: 'Count',
+        },
+        { dataType: 'number', key: 'amount', label: 'Amount' },
+      ],
+    });
+
+    expect(cellTexts('count')[0]).toBe('1234567.5');
+    expect(cellTexts('amount')[0]).toBe('12,345.5');
+  });
+
   it.each([
     { expected: ['Almere', 'Zaandam', 'Åre', 'Örebro'], locale: 'sv' },
     { expected: ['Almere', 'Åre', 'Örebro', 'Zaandam'], locale: 'de' },

@@ -62,12 +62,20 @@ const COLUMNS: Record<string, TableColumn<Record<string, unknown>>> = {
     key: 'unit_price:avg',
     label: 'Average',
   },
+  'unit_price:sum': {
+    dataType: 'number',
+    format: { number: { useGrouping: false } },
+    headerGroupLabel: 'Unit Price',
+    key: 'unit_price:sum',
+    label: 'Sum',
+  },
 };
 
 const summary: TableGroupRowSummary = {
   aggregates: [
     { columnKey: 'total_amount', fn: 'sum', value: '302540833.38' },
     { columnKey: 'unit_price', fn: 'avg', value: '2503.3168000000000000' },
+    { columnKey: 'unit_price', fn: 'sum', value: '1179' },
     { columnKey: 'order_count', fn: 'count', value: '1380' },
     { columnKey: 'discount', fn: 'sum', value: '0.00' },
     { columnKey: 'ordered_at', fn: 'max', value: '2025-12-31T20:00:00Z' },
@@ -105,6 +113,13 @@ describe('TableGroupAggregate', () => {
     renderAggregate('unit_price:avg');
 
     expect(screen.getByText('2,503.32')).toBeTruthy();
+  });
+
+  it('honours the column’s grouping on a sum', () => {
+    renderAggregate('unit_price:sum');
+
+    expect(screen.getByText('1179')).toBeTruthy();
+    expect(screen.queryByText('1,179')).toBeNull();
   });
 
   it('writes the latest date in the zone and time style of its column', () => {
