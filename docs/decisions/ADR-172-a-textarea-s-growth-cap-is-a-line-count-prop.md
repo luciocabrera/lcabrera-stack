@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-171 — A Textarea's growth cap is a line-count prop
+# ADR-172 — A Textarea's growth cap is a line-count prop
 
 **Status:** Accepted
 
