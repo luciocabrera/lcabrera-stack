@@ -18,7 +18,7 @@ pattern) — including internal, non-barrel-exported delegates like `FormBody`,
 ```
 Form/
 ├── ARCHITECTURE.md
-├── Form.component.tsx        → Root: thin shell — FormProvider (owns all init) + FormBody
+├── Form.component.tsx        → Root: thin shell — FormProvider (owns all init) > FormHandle > FormBody
 ├── Form.test.tsx             → Integration tests via react-router's createRoutesStub
 ├── Form.requests.test.tsx    → What the README says about failed requests, JavaScript off, hidden inputs and results
 ├── Form.withoutCancel.test.tsx → The footer with and without `cancelTo`
@@ -32,6 +32,10 @@ Form/
 │   ├── FormBody.types.ts      → Pick<FormProps, 'action' | 'children' | 'method'>
 │   ├── useSyncIsFormSubmitting.hook.ts → Mirrors the router's submitting state into metaStore
 │   └── index.ts
+│
+├── FormHandle/
+│   ├── FormHandle.component.tsx → Renders its children (FormBody); binds `ref` to the setValues/reset actions with useImperativeHandle (ADR-176)
+│   └── FormHandle.types.ts
 │
 ├── hooks/
 │   └── useIsFormSubmitting.hook.ts → The router's submitting state for this formId, in both submission modes (+ .test)
@@ -47,7 +51,9 @@ Form/
 │       ├── useMetaStore.hook.ts       → Shared useSyncExternalStore wrapper over metaStore (mirrors Table's useMetaStore)
 │       ├── actions/
 │       │   ├── useFocusInvalidField.hook.ts → Focuses one field and scrolls to it, once per submit
+│       │   ├── useResetFormValues.hook.ts → The handle's reset: values and baseline together, or back to the baseline; drops every error
 │       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
+│       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)
 │       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (mode + leafFields) + fieldsStore, dirty-check + validateFields
 │       ├── selectors/
@@ -211,6 +217,22 @@ the stored value was already `Object.is` the new one. The write still happens in
 that case, because it also drops the field's error. Nothing else that changes
 `fieldsStore` reports: the first snapshot, `serverErrors`, a submit's errors and
 the focus flag are not edits.
+
+## Values From Outside
+
+A host puts values into a mounted form through `ref`, not through a prop
+(ADR-176). `Form` renders the private `FormHandle` inside `FormProvider`, around
+`FormBody`, and it binds the handle to two actions:
+
+- `useSetFormValues`: merges the given values over the current ones, drops those
+  fields' errors and keeps `initialValues`, so the dirty check compares against
+  what the form mounted with.
+- `useResetFormValues`: sets `values` and `initialValues` together, filling the
+  fields left out through `getInitialValues` and the leaf fields in `metaStore`,
+  or copies `initialValues` back when called with nothing. It drops every error.
+
+Both clear `isErrorFocusPending`, as an edit does, and neither calls
+`onValuesChange`.
 
 ### State Ownership Rule
 

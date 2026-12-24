@@ -600,6 +600,29 @@ It is not called when the form mounts, when `serverErrors` arrive, or for an edi
 that leaves the value as it was. Each render's function is the one called. How
 often to save is yours to decide: the form calls it on every keystroke.
 
+**A `ref` puts values in after mount**, for example a copy of unsaved work you
+kept, or the version a person chose after a save conflict:
+
+```tsx
+import type { FormHandle } from '@lcabrera/ui/components/Form/Form.types';
+
+const form = useRef<FormHandle<NoteValues>>(null);
+
+<Form<NoteValues> fields={FIELDS} mode='edit' ref={form} />;
+
+form.current?.setValues(savedCopy);
+form.current?.reset(theirs);
+```
+
+- `setValues(values)` changes the fields you pass and clears their errors. The
+  form compares against what it mounted with, so in `edit` mode it becomes
+  submittable wherever the values differ.
+- `reset(values)` makes the values the new starting point: the form is not
+  dirty afterwards, and the fields you leave out get their empty value.
+  `reset()` with nothing goes back to the starting point. Both clear every error.
+- Neither calls `onValuesChange`. Call the handle from an event or an effect:
+  it is empty during the server render.
+
 **When a request fails**, both modes do the same with the typed text:
 
 | What happened                       | What the reader sees                                                |

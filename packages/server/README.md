@@ -184,18 +184,18 @@ One table declared once, and the reads and request handlers bound to it. The
 handlers take a Web `Request` and return a `Response`, so they need no
 framework.
 
-| Import                           | What it does                                                                                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `create-table-page-reader.util`  | Schema, table, columns and primary key in → `selectPage`, `resolvePageRead` and the rest, a `pageLoader` and a grid `source`; every limit has a default |
-| `create-table-page-loader.util`  | A reader's `resolvePageRead` and `selectPage` → `({ request }) => Promise<Response>` with the page                                                      |
-| `parse-table-page-params.util`   | `limit`/`skip`/`cursor`/`filter`/`sort` search params → the params, or a refusal of the `filter`                                                        |
-| `create-row-delete-action.util`  | `({ request }) => Promise<Response>` that deletes the row a `{ intent: 'delete', id }` form names                                                       |
-| `create-table-loader-reads.util` | The first page's read for a table, from its sort, filters and grouping                                                                                  |
-| `create-group-detail-reads.util` | The reads for a page that opens one group's rows                                                                                                        |
-| `to-integer-row-id.util`         | A form value → a positive safe integer, or `undefined`                                                                                                  |
-| `to-refused-table-page.util`     | The empty page that carries a refusal message instead of rows                                                                                           |
-| `to-keyset-cursor.util`          | A client cursor → `QueryCursor` when it matches the sort and ends on a unique column, else offset                                                       |
-| `table-page.types`               | `TablePage`, `TablePageRead`, `TablePageTarget` and the other shapes the factories share                                                                |
+| Import                           | What it does                                                                                                                                                                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create-table-page-reader.util`  | Schema, table, columns and primary key in → `selectPage`, `resolvePageRead` and the rest, a `pageLoader` and a grid `source`; every limit has a default, and `inTransaction({ tx })` binds them all to a caller's transaction |
+| `create-table-page-loader.util`  | A reader's `resolvePageRead` and `selectPage` → `({ request }) => Promise<Response>` with the page; in a transaction, use `reader.inTransaction({ tx }).pageLoader({ request })`                                              |
+| `parse-table-page-params.util`   | `limit`/`skip`/`cursor`/`filter`/`sort` search params → the params, or a refusal of the `filter`                                                                                                                              |
+| `create-row-delete-action.util`  | `({ request }) => Promise<Response>` that deletes the row a `{ intent: 'delete', id }` form names                                                                                                                             |
+| `create-table-loader-reads.util` | The first page's read for a table, from its sort, filters and grouping                                                                                                                                                        |
+| `create-group-detail-reads.util` | The reads for a page that opens one group's rows                                                                                                                                                                              |
+| `to-integer-row-id.util`         | A form value → a positive safe integer, or `undefined`                                                                                                                                                                        |
+| `to-refused-table-page.util`     | The empty page that carries a refusal message instead of rows                                                                                                                                                                 |
+| `to-keyset-cursor.util`          | A client cursor → `QueryCursor` when it matches the sort and ends on a unique column, else offset                                                                                                                             |
+| `table-page.types`               | `TablePage`, `TablePageRead`, `TablePageTarget` and the other shapes the factories share                                                                                                                                      |
 
 ### Credentials — `@lcabrera/server/crypto/*`, `/tokens/*`, `/tickets/*`
 
@@ -352,6 +352,73 @@ export const orders = createTablePageReader<Order, 'id'>({
 that package's README shows the route and the view. `allowedColumns` is the
 whole surface a request can reach — the query builder rejects a filter, sort or
 cursor naming any other column before a statement is built.
+
+### Serve a tenant's rows from a table under row-level security
+
+`reader.inTransaction({ tx })` returns the reader's functions bound to `tx`, and
+each of them runs every query it issues on it: the rows and the count, the
+grouping capabilities, the grouped page, the truncations a group token needs,
+and the delete. Bind the `tx` of a `withTenant` transaction and a table with
+`FORCE ROW LEVEL SECURITY` answers with that tenant's rows. The functions the
+reader returns directly still run on the pool.
+
+```ts
+import { withTenant } from '@lcabrera/server/db/with-tenant.util';
+import { createRowDeleteAction } from '@lcabrera/server/table-page/create-row-delete-action.util';
+import { toIntegerRowId } from '@lcabrera/server/table-page/to-integer-row-id.util';
+
+type RouteArgs = { readonly request: Request };
+
+type FirstPageArgs = Parameters<typeof orders.source.fetchPage>[0] & RouteArgs;
+
+export const pageLoader = async ({ request }: RouteArgs) =>
+  withTenant({
+    run: (tx) => orders.inTransaction({ tx }).pageLoader({ request }),
+    tenantId: await readTenantId(request), // ← your own: the request's tenant
+  });
+
+export const tenantSource = {
+  ...orders.source,
+  fetchPage: async ({ request, ...page }: FirstPageArgs) =>
+    withTenant({
+      run: (tx) => orders.inTransaction({ tx }).source.fetchPage(page),
+      tenantId: await readTenantId(request),
+    }),
+};
+
+export const deleteAction = async ({ request }: RouteArgs) =>
+  withTenant({
+    run: (tx) =>
+      createRowDeleteAction({
+        deleteRow: orders.inTransaction({ tx }).deleteRow,
+        parseId: toIntegerRowId,
+      })({ request }),
+    tenantId: await readTenantId(request),
+  });
+```
+
+- **Bind once per request.** The reader is built once, and the tenant is known
+  only per request, so the transaction is the caller's to open and commit. The
+  bound functions keep the signatures of the unbound ones, so anything built
+  over a reader takes them as they are.
+- **Wrap the source's `fetchPage`, not the route loader.** `@lcabrera/ui`'s
+  `createTableRouteLoader` returns the first page as a promise it does not
+  await, so a transaction around the whole loader commits before that read
+  runs. The loader hands `fetchPage` the request, which is where the tenant
+  comes from.
+- **A view as the target must be created `WITH (security_invoker = true)`.**
+  Without it, the view reads its tables with its owner's rights and under its
+  owner's policies, not the app role's, and an owner that bypasses row-level
+  security returns every tenant's rows.
+- **The unbound reader, called inside the transaction, runs outside it**, on
+  another connection with no tenant, and under forced security it sees no rows.
+  Nothing reports it.
+- **One client runs one query at a time.** Bound, the reader reads the rows and
+  then the count, where on the pool it reads them side by side.
+- **A grouped read sets `statement_timeout` for the rest of the transaction**,
+  and it answers a failed read with an error page rather than a throw. After
+  one, the transaction is aborted: a later statement in it fails, and `COMMIT`
+  rolls it back.
 
 ### Take column names from a request
 

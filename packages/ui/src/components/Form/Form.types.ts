@@ -1,4 +1,4 @@
-import type { HTMLInputAutoCompleteAttribute, ReactNode } from 'react';
+import type { HTMLInputAutoCompleteAttribute, ReactNode, Ref } from 'react';
 
 export type BooleanFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
@@ -48,6 +48,13 @@ export type FieldOption = {
   readonly value: string;
 };
 
+export type FormHandle<TValues extends Record<string, unknown>> = {
+  /** Replaces the values and the dirty baseline, filling the fields left out as mount does; with no argument, goes back to the baseline. Drops every error. */
+  readonly reset: (values?: Partial<TValues>) => void;
+  /** Replaces the given fields' values and drops their errors; the baseline stays, so the form is dirty where they differ from it. */
+  readonly setValues: (values: Partial<TValues>) => void;
+};
+
 export type FormMode = 'create' | 'edit' | 'view';
 
 export type FormProps<TValues extends Record<string, unknown>> = {
@@ -62,6 +69,8 @@ export type FormProps<TValues extends Record<string, unknown>> = {
   readonly mode: FormMode;
   /** Called after each edit that changes a value. Not called on mount or for `serverErrors`. */
   readonly onValuesChange?: (args: FormValuesChangeArgs<TValues>) => void;
+  /** Neither method calls `onValuesChange`. */
+  readonly ref?: Ref<FormHandle<TValues>>;
   readonly serverErrors?: FieldErrors<TValues>;
   readonly submission?: FormSubmission;
   readonly submitLabel?: string;

@@ -1,5 +1,6 @@
 import type { QueryResultRow } from 'pg';
 
+import type { ExecutorOptions } from '../db/db.types.ts';
 import type { GroupKeyPeriod } from '../db/group-query-builder/group-query-builder.types.ts';
 import type { ColumnSort } from '../sort/sort.types.ts';
 import type {
@@ -59,7 +60,7 @@ export type TablePageGroupRestrictionArgs = Omit<
   'selectTruncations'
 >;
 
-export const createTablePageReader = <
+const bindTablePageReads = <
   TRow extends QueryResultRow,
   TKey extends keyof TRow & string,
 >({
@@ -73,7 +74,8 @@ export const createTablePageReader = <
   pagePath,
   primaryKey,
   target,
-}: CreateTablePageReaderArgs<TKey>) => {
+  tx,
+}: CreateTablePageReaderArgs<TKey> & ExecutorOptions) => {
   const sortRuleCeiling = maxSortRules ?? target.allowedColumns.length;
   const projection = fields ?? target.allowedColumns;
 
@@ -82,6 +84,7 @@ export const createTablePageReader = <
       columns: target.allowedColumns,
       schema: target.schema,
       table: target.table,
+      tx,
     });
 
   const selectGroupKeyTruncations = async (
@@ -96,6 +99,7 @@ export const createTablePageReader = <
         columns,
         schema: target.schema,
         table: target.table,
+        tx,
       }),
       periods,
     });
@@ -121,6 +125,7 @@ export const createTablePageReader = <
         sort: boundedSort,
         subtotalPlacement: totalsPlacement,
         target,
+        tx,
       });
     }
 
@@ -131,19 +136,24 @@ export const createTablePageReader = <
       uniqueColumn: primaryKey,
     });
 
-    const [data, total] = await Promise.all([
+    const readRows = async () =>
       selectRows<TRow>({
         ...target,
         fields: projection,
         filters,
         limit: boundedLimit,
         sort: boundedSort,
+        tx,
         ...(keysetCursor === undefined ? { offset } : { cursor: keysetCursor }),
-      }),
+      });
+    const readTotal = async () =>
       includeTotal
-        ? getRowsCount({ ...target, column: primaryKey, filters })
-        : undefined,
-    ]);
+        ? getRowsCount({ ...target, column: primaryKey, filters, tx })
+        : undefined;
+    const [data, total] =
+      tx === undefined
+        ? await Promise.all([readRows(), readTotal()])
+        : [await readRows(), await readTotal()];
 
     return {
       data,
@@ -193,6 +203,7 @@ export const createTablePageReader = <
     await deleteRows({
       ...target,
       filters: [{ column: primaryKey, operator: 'eq', value: id }],
+      tx,
     });
   };
 
@@ -217,6 +228,17 @@ export const createTablePageReader = <
     },
   };
 };
+
+export const createTablePageReader = <
+  TRow extends QueryResultRow,
+  TKey extends keyof TRow & string,
+>(
+  args: CreateTablePageReaderArgs<TKey>,
+) => ({
+  ...bindTablePageReads<TRow, TKey>(args),
+  inTransaction: ({ tx }: Required<ExecutorOptions>) =>
+    bindTablePageReads<TRow, TKey>({ ...args, tx }),
+});
 
 export type TablePageReader<
   TRow extends QueryResultRow = QueryResultRow,
