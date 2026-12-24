@@ -97,7 +97,9 @@ const renderFooter = (Component: ComponentType) => {
   return footer;
 };
 
-const NOT_STUCK = '@container form-footer not scroll-state(stuck: block-end)';
+const STUCK = '@container form-footer scroll-state(stuck: block-end)';
+
+const WITH_SCROLL_STATE = '@supports (container-type: scroll-state)';
 
 const readDeclaration = ({
   condition,
@@ -167,14 +169,29 @@ describe('FormFooterActions', () => {
     ).toBe(inset);
   });
 
-  it('sticks to the block-end edge of the nearest scroll container', () => {
+  it('sticks to the block-end edge of the nearest scroll container where scroll-state queries exist', () => {
     const { sticky } = renderStickyFooter();
 
     expect(
-      ['position', 'bottom', 'flex-shrink'].map((property) =>
+      ['bottom', 'flex-shrink'].map((property) =>
         readDeclaration({ element: sticky, property }),
       ),
-    ).toEqual(['sticky', '0', '0']);
+    ).toEqual(['0', '0']);
+    expect(
+      readDeclaration({
+        condition: WITH_SCROLL_STATE,
+        element: sticky,
+        property: 'position',
+      }),
+    ).toBe('sticky');
+  });
+
+  it('stays in the flow where scroll-state queries do not exist', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(
+      readDeclaration({ element: sticky, property: 'position' }),
+    ).toBeUndefined();
   });
 
   it('sits directly in the form, so the form is the range it sticks within', () => {
@@ -199,17 +216,17 @@ describe('FormFooterActions', () => {
     );
   });
 
-  it('paints the primary background unless the browser reports it is not stuck', () => {
+  it('paints the primary background only while it is stuck', () => {
     const { footer } = renderStickyFooter();
 
     expect(
-      [undefined, NOT_STUCK].map((condition) =>
+      [undefined, STUCK].map((condition) =>
         readDeclaration({
           condition,
           element: footer,
           property: 'background-color',
         }),
       ),
-    ).toEqual([colors.backgroundPrimary, 'transparent']);
+    ).toEqual([undefined, colors.backgroundPrimary]);
   });
 });

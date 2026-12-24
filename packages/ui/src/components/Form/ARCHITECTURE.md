@@ -292,22 +292,25 @@ Two more consequences worth knowing before changing it:
   `styles.scrollEnd` on each panel's fields inside `TabsContent`. A host that
   wants the footer flush against its own edge drops its block-end padding.
 
-- **The footer sticks to the nearest scroll container**
+- **The footer sticks to the nearest scroll container**, in a browser that
+  supports `scroll-state` container queries
   ([ADR-171](../../../../../docs/decisions/ADR-171-stick-a-form-s-footer-and-paint-it-only-while-it-is-stuck.md)).
   `FormFooterActions` wraps the action row in `styles.sticky`:
-  `position: sticky`, `insetBlockEnd: 0`, `zIndex.base`, and a `scroll-state`
-  container named `form-footer`. The form is its containing block, so the row
-  stays at the scroll container's bottom edge while the form's top is in view
-  and returns to its place after the last field at the end. In a capped host
-  it already sits at that edge, so sticking moves it nowhere. Three pieces
-  keep the fields from showing through or hiding behind it:
-  - the row paints `backgroundPrimary` unless
-    `@container form-footer not scroll-state(stuck: block-end)` matches, so a
-    browser that evaluates the query paints it only while it is stuck and a
-    glass host looks as before; a browser without the query paints it always;
-  - the root list's `region` style carries `isolation: isolate`, so a field's
-    positioned content, whatever its `z-index`, stays inside the list's
-    stacking context, under the footer that follows it;
+  `position: sticky` under `@supports (container-type: scroll-state)`, plus
+  `insetBlockEnd: 0`, `zIndex.base`, and a `scroll-state` container named
+  `form-footer`. The form is its containing block, so the row stays at the
+  scroll container's bottom edge while the form's top is in view and returns
+  to its place after the last field at the end. In a capped host it already
+  sits at that edge, so sticking moves it nowhere. A browser without the
+  query keeps the row in the flow, as before. Three pieces keep the fields
+  from showing through or hiding behind a stuck row:
+  - the row paints `backgroundPrimary` only under
+    `@container form-footer scroll-state(stuck: block-end)`, so a host where
+    it never sticks, glass or not, looks as before;
+  - under the same `@supports` condition, the root list's `region` style
+    carries `isolation: isolate`, so a field's positioned content, whatever
+    its `z-index`, stays inside the list's stacking context, under the footer
+    that follows it;
   - `FormBody`'s `onFocus` waits a frame, then scrolls a control that precedes
     the footer to the middle of its scroll container if the footer covers its
     bottom edge, which keyboard focus otherwise leaves behind the row. It reads

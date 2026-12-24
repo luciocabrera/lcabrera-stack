@@ -9,9 +9,9 @@ export const styles = stylex.create({
     paddingBlock: spacing.sm,
     paddingInline: 0,
     backgroundColor: {
-      default: colors.backgroundPrimary,
-      '@container form-footer not scroll-state(stuck: block-end)':
-        'transparent',
+      default: null,
+      '@container form-footer scroll-state(stuck: block-end)':
+        colors.backgroundPrimary,
     },
     display: 'flex',
     justifyContent: 'flex-end',
@@ -23,7 +23,10 @@ export const styles = stylex.create({
     container: 'form-footer / scroll-state',
     flexShrink: 0,
     insetBlockEnd: 0,
-    position: 'sticky',
+    position: {
+      default: null,
+      '@supports (container-type: scroll-state)': 'sticky',
+    },
     zIndex: zIndex.base,
   },
   tabbed: {

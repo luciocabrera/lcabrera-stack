@@ -243,7 +243,7 @@ describe('FormFieldsList', () => {
     ).toBeUndefined();
   });
 
-  it('isolates the root list, so no field stacks above the footer', () => {
+  it('isolates the root list where the footer can stick, so no field stacks above it', () => {
     const nested = renderList(NESTED_FIELDS);
     const tabbed = renderList(TABBED_FIELDS);
     const roots = [nested.container, tabbed.container].flatMap((container) =>
@@ -252,8 +252,18 @@ describe('FormFieldsList', () => {
 
     expect(
       roots.map((element) =>
-        readDeclaration({ element, property: 'isolation' }),
+        readStylexDeclaration({
+          className: element.className,
+          condition: '@supports (container-type: scroll-state)',
+          property: 'isolation',
+          rules,
+        }),
       ),
     ).toEqual(['isolate', 'isolate']);
+    expect(
+      roots.map((element) =>
+        readDeclaration({ element, property: 'isolation' }),
+      ),
+    ).toEqual([undefined, undefined]);
   });
 });
