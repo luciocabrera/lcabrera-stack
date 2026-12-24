@@ -12,10 +12,12 @@ import {
   vi,
 } from 'vite-plus/test';
 
-const { isAuthEnabledMock, isThemeFixedMock } = vi.hoisted(() => ({
-  isAuthEnabledMock: vi.fn<() => boolean>(() => false),
-  isThemeFixedMock: vi.fn<() => boolean>(() => false),
-}));
+const { isAuthEnabledMock, isThemeFixedMock, navigationFooterMock } =
+  vi.hoisted(() => ({
+    isAuthEnabledMock: vi.fn<() => boolean>(() => false),
+    isThemeFixedMock: vi.fn<() => boolean>(() => false),
+    navigationFooterMock: vi.fn<() => ReactNode>(),
+  }));
 
 vi.mock('#ui/components/SidePanel', () => ({
   SidePanelFooter: ({ children }: { readonly children: ReactNode }) => (
@@ -24,6 +26,7 @@ vi.mock('#ui/components/SidePanel', () => ({
 }));
 
 vi.mock('#ui/contexts/AppConfigContext/selectors', () => ({
+  useGetAppNavigationFooter: () => navigationFooterMock(),
   useGetIsAuthEnabled: () => isAuthEnabledMock(),
 }));
 
@@ -55,6 +58,7 @@ beforeEach(() => {
   isAuthEnabledMock.mockReturnValue(false);
   isThemeFixedMock.mockReset();
   isThemeFixedMock.mockReturnValue(false);
+  navigationFooterMock.mockReset();
 });
 
 describe('NavigationFooter', () => {
@@ -90,6 +94,39 @@ describe('NavigationFooter', () => {
 
   it('renders no footer when it has nothing to hold', () => {
     isThemeFixedMock.mockReturnValue(true);
+
+    const { container } = render(<NavigationFooter />);
+
+    expect(container.childElementCount).toBe(0);
+  });
+
+  it('renders the app content after the controls', () => {
+    navigationFooterMock.mockReturnValue(
+      <p data-testid='app-footer'>footer</p>,
+    );
+
+    render(<NavigationFooter />);
+
+    expect(screen.getByTestId('theme-control').nextElementSibling).toBe(
+      screen.getByTestId('app-footer'),
+    );
+  });
+
+  it('renders a footer for the app content alone when it has no controls', () => {
+    isThemeFixedMock.mockReturnValue(true);
+    navigationFooterMock.mockReturnValue(
+      <p data-testid='app-footer'>footer</p>,
+    );
+
+    render(<NavigationFooter />);
+
+    expect(screen.getByTestId('app-footer').textContent).toBe('footer');
+    expect(screen.queryByTestId('theme-control')).toBeNull();
+  });
+
+  it('renders no footer when the app content is empty and there are no controls', () => {
+    isThemeFixedMock.mockReturnValue(true);
+    navigationFooterMock.mockReturnValue(false);
 
     const { container } = render(<NavigationFooter />);
 

@@ -858,6 +858,41 @@ navigation has no theme button, and a theme saved earlier is ignored.
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
 
+The shell starts with a skip link. It is the first tab stop on every page and is
+hidden until it has focus. Activating it moves focus to `<main>`, so a keyboard
+reader can pass over the navigation. Its text is `navigation.skipToContent` in
+`translations`.
+
+Three props place your own content in the shell. Leave one out and nothing
+renders in its place.
+
+```tsx
+const releaseNotice = <ReleaseNotice />;
+const siteFooter = <SiteFooter />;
+const versionLine = <VersionLine />;
+
+export const Root = () => (
+  <RootComponent
+    afterContent={siteFooter}
+    beforeContent={releaseNotice}
+    getNavigationItems={getNavigationItems}
+    navigationFooter={versionLine}
+  />
+);
+```
+
+- `beforeContent` renders above `<main>`, and `afterContent` below it. Both sit
+  outside `<main>`, so the skip link passes over `beforeContent` and lands on the
+  page itself.
+- `navigationFooter` renders at the end of the navigation footer, after the theme
+  and session controls, in the sidebar and in the phone menu. At phone width the
+  hidden sidebar stays mounted, so while the menu is open your element is in the
+  page twice: give it no `id`, and keep any state it holds outside it.
+
+Build each slot element once, at the top of a module, the way you build the
+translations. An element written inline in the root is a new one every time the
+root renders, and a new one renders the navigation again.
+
 ### The cookie route
 
 The theme, the language, the global settings and every table's saved state
