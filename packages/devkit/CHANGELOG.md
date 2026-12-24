@@ -1,5 +1,18 @@
 # @lcabrera/devkit
 
+## 0.15.3
+
+### Patch Changes
+
+- 3acc4d1: The created tree's test for its persist-cookie route now submits the `language` cookie, one the action writes. It used to submit a cookie name the action did not build, which the action now refuses with a `400`, so the test failed in every tree created against the current `@lcabrera/ui`.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/server` `>=0.17.0 <1.0.0` (was `>=0.16.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.28.0 <1.0.0` (was `>=0.27.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.15.2
 
 ### Patch Changes
