@@ -1,5 +1,56 @@
 # @lcabrera/ui
 
+## 0.27.0
+
+### Minor Changes
+
+- b7a1594: Export `Checkbox` from the package root and from
+  `@lcabrera/ui/components/Checkbox`. It keeps its props (`isChecked`,
+  `isDisabled`, `isReadOnly`, `onChange`, `dataTestId`) and takes two more: an
+  optional `label`, drawn beside the box and tied to it by `id`, or by a `useId`
+  id when there is none, and `customStylex`, applied last to the box. It takes
+  the native input attributes and `ref`. Without a label it renders exactly the
+  box it rendered before.
+
+  Export `ToggleSwitch` from the package root and from
+  `@lcabrera/ui/components/ToggleSwitch`. It keeps its props and takes
+  `customStylex`, applied last to the track, and its props type carries the
+  input's `ref`.
+
+  Add `Textarea`, exported from the package root and from
+  `@lcabrera/ui/components/Textarea`. It renders one native `<textarea>` and
+  takes `TextInput`'s optional visible `label`, `size` and `customStylex`, over
+  the same field styles. Its height follows `rows` and the reader can resize it
+  vertically; `size` sets its font size, padding and corner radius. It takes the
+  native textarea attributes and `ref`, so it is uncontrolled with
+  `defaultValue` and controlled with `value` and `onChange`. A `Form` field of
+  type `textarea` now renders it, and looks as it did.
+
+  Add `FileInput`, exported from the package root and from
+  `@lcabrera/ui/components/FileInput`. It renders a native
+  `<input type="file">` behind a button-styled label and lists the names of the
+  chosen files beside it, back to the empty text when its form resets. It takes an optional visible `label`, `size` on the
+  `Button` scale for the button (`sm` by default), `customStylex` applied last to
+  the button, and the native input attributes such as `accept`, `multiple` and
+  `name`, and `ref`. Its texts come from a new `fileInput` translation section
+  (`choose`, `chooseMultiple` and `empty`), or from the `buttonLabel` and
+  `emptyLabel` props. In a router `<Form>` with `encType='multipart/form-data'`
+  the action reads the chosen files from the form data.
+
+- 548f0da: `HelpGuide` takes `titleHeadingStylex`, which reaches each topic title's heading after its default styles, so a font size set there sizes the title. `titleStylex` still reaches the title's container, where only inherited properties such as the font family reach the heading. `Title` takes the matching `headingStylex`.
+
+  The default English `navigation.opensInNewTab` text is now `'opens in a new tab'`. The hint always follows a label in parentheses, so a link reads "Docs (opens in a new tab)".
+
+  The `FormPreview` footer gives its buttons one width and aligns them to the end of a wide dialog, and stacks them at full width on a narrow screen. The keep-editing action is an outlined button instead of a borderless one.
+
+### Patch Changes
+
+- c227d51: A `Button` or `NavLink` without an `icon` keeps its text at every width. The shared interactive label used to hide in any button 60px wide or narrower, and since the button was its own size container, a text-only button in a shrink-to-fit parent measured its padding alone, stayed under 60px and showed an empty box with no accessible name. The button is now a size container only when it has an icon, so a text-only one sizes to its label, and its label never collapses.
+
+  A button or link with an icon still collapses to the icon in 60px or less, but the label is now visually hidden rather than `display: none`, so the control keeps the label as its accessible name.
+
+  `FormPreview`'s page, language and screen options are each as wide as their label.
+
 ## 0.26.0
 
 ### Minor Changes
