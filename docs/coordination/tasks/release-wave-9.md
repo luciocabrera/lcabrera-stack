@@ -2,7 +2,7 @@
 id: release-wave-9
 title: Version and publish the changesets queued since #1968
 owner: agent:claude
-status: active
+status: review
 branch: chore/1977-release-wave-9
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#1978'
 issue: #1977
 ---
 
