@@ -80,7 +80,7 @@ Form/
 │   │       └── useFormFieldsRendererContext.hook.ts → use(context) with guard (infra only)
 │   ├── FormFieldGroup/           → `group` node: bordered card section with an optional header; `collapsible`/`defaultCollapsed` make the header a toggle button (collapsed body is display:none, not unmounted, so values still submit) (.component + .types + .stylex + .test)
 │   ├── FormFieldRow/             → `row` node: horizontal cells of nested fields; equal-width by default, optional positional `spans` widen individual cells (per-cell grow factor via dynamic StyleX); the cells stack when the row is narrower than 26rem (.component + .types + .stylex + .test)
-│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab (.component + .types + .test)
+│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab; fills the height and scrolls only as the root's lone node (.component + .types + .test)
 │   └── utils/
 │       ├── collectAccessors.util.ts     → Node → flattened leaf accessors (recursive, + .test)
 │       ├── findTabLabel.util.ts         → Accessor → label of the tab that holds it (+ .test)
@@ -259,11 +259,11 @@ Two more consequences worth knowing before changing it:
   room is borrowed from the host's own inline padding. A host therefore needs
   at least `spacing.xxs` of inline padding around a form; with none, the list
   overflows it by that much. `FormFields.focusRing.test.ts` compiles the control
-  styles and fails if either inset drops below that ring. A tabbed form
-  scrolls one level down: `TabsContent` puts `overflow: auto` on the wrapper
-  around its panels (`styles.tabContent`, applied because `FormFieldTabs`
-  leaves `shouldFillHeight` at its `true` default), and each panel sits flush
-  inside that wrapper with no block padding. `FormFieldTabs` therefore wraps
+  styles and fails if either inset drops below that ring. A form whose only
+  root node is a tab scrolls one level down: `TabsContent` puts `overflow: auto`
+  on the wrapper around its panels (`styles.tabContent`, applied because
+  `FormFieldTabs` passes `shouldFillHeight` for that tab), and each panel sits
+  flush inside that wrapper with no block padding. `FormFieldTabs` therefore wraps
   each panel's fields in `spacing.xxs` of block padding; the panel's own
   `spacing.sm` inline padding already clears the ring. `VirtualSelect`'s dropdown
   is absolutely positioned rather than portalled, so it is clipped by this
@@ -306,11 +306,16 @@ Two more consequences worth knowing before changing it:
   `TabsContent` keeps its own both-edges gutter.
 - **Exactly one container in the chain should scroll**, because a reservation
   costs its inline space whether or not the bar ever appears — and they stack.
-  A tabbed form scrolls at `TabsContent`; an untabbed one at the fields region.
-  Two mechanisms keep it to one:
-  - `hasScrollOwningChild.util` — the root list drops `styles.scroll` (keeping
-    `styles.region`, the height a tab panel's `height: 100%` needs) when its
-    only child is a `tab` node, which already scrolls.
+  A form whose only root node is a tab scrolls at `TabsContent`; every other
+  form, including one whose root mixes a tab with other nodes, at the fields
+  region. Two mechanisms keep it to one:
+  - `hasScrollOwningChild.util`, read on both sides of the boundary — the root
+    list drops `styles.scroll` (keeping `styles.region`, the height a tab
+    panel's `height: 100%` needs) when its only child is a `tab` node, and
+    `FormFieldTabs` passes `shouldFillHeight` to `Tabs` only when it is that
+    node, matched by identity against the root fields. Any other tab, a root
+    sibling or one nested at any depth, is as tall as its open panel and
+    scrolls with the list around it.
   - `bodyStylex` on `Modal` — a host rendering a Form in a modal zeroes the
     body's gutter, since a Form takes the body's full height and can never
     scroll it (see `Modal/ARCHITECTURE.md` → Layout Sections, which states the
