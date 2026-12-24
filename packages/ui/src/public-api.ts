@@ -3,6 +3,8 @@ export type { AppBackgroundProps } from './components/AppBackground/AppBackgroun
 export { AppDocument } from './components/AppDocument/AppDocument.component';
 export { AppProviders } from './components/AppProviders/AppProviders.component';
 export { AppShell } from './components/AppShell/AppShell.component';
+export { BackToTopButton } from './components/BackToTopButton/BackToTopButton.component';
+export type { BackToTopButtonProps } from './components/BackToTopButton/BackToTopButton.types';
 export { Breadcrumbs } from './components/Breadcrumbs/Breadcrumbs.component';
 export type {
   BreadcrumbHandle,
@@ -73,6 +75,7 @@ export type {
 export { HelpLink } from './components/HelpGuide/HelpLink/HelpLink.component';
 export type { HelpLinkProps } from './components/HelpGuide/HelpLink/HelpLink.types';
 export { assertHelpTopicsExist } from './components/HelpGuide/utils/assertHelpTopicsExist.util';
+export { ArrowUpIcon } from './components/Icons/ArrowUpIcon/ArrowUpIcon.component';
 export { CalendarIcon } from './components/Icons/CalendarIcon/CalendarIcon.component';
 export { CameraIcon } from './components/Icons/CameraIcon/CameraIcon.component';
 export { ClockIcon } from './components/Icons/ClockIcon/ClockIcon.component';

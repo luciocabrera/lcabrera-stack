@@ -1,3 +1,4 @@
+export { ArrowUpIcon } from './ArrowUpIcon';
 export { BarChartIcon } from './BarChartIcon';
 
 export { CalendarIcon } from './CalendarIcon';

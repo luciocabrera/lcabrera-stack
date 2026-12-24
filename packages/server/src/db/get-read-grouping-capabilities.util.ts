@@ -5,6 +5,7 @@ import type {
 } from './query-builder/query-builder.types.ts';
 
 import { getColumnGroupingCapabilities } from './get-column-grouping-capabilities.util.ts';
+import { readInOrder } from './read-in-order.util.ts';
 
 type GetReadGroupingCapabilitiesArgs = ExecutorOptions & {
   readonly references: readonly ColumnReference[];
@@ -27,14 +28,17 @@ export const getReadGroupingCapabilities = async ({
     joinedReferences.some((reference) => reference.source === alias),
   );
 
-  const resolved = await Promise.all([
-    getColumnGroupingCapabilities({
-      columns: references.filter((reference) => typeof reference === 'string'),
-      schema,
-      table,
-      tx,
-    }),
-    ...sources.map(async ([alias, source]) => {
+  const reads = [
+    async () =>
+      getColumnGroupingCapabilities({
+        columns: references.filter(
+          (reference) => typeof reference === 'string',
+        ),
+        schema,
+        table,
+        tx,
+      }),
+    ...sources.map(([alias, source]) => async () => {
       const capabilities = await getColumnGroupingCapabilities({
         columns: joinedReferences
           .filter((reference) => reference.source === alias)
@@ -51,7 +55,8 @@ export const getReadGroupingCapabilities = async ({
         ]),
       );
     }),
-  ]);
+  ];
+  const resolved = await readInOrder(reads);
 
   return Object.fromEntries(
     resolved.flatMap((capabilities) => Object.entries(capabilities)),
