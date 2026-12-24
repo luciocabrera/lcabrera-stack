@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { Form } from '#ui/components/Form/Form.component';
+import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
@@ -17,6 +18,7 @@ import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.uti
 import { styles } from './FormFooterActions.stylex';
 
 type ReadDeclarationArgs = {
+  readonly condition?: string;
   readonly element: Element;
   readonly property: string;
 };
@@ -95,8 +97,29 @@ const renderFooter = (Component: ComponentType) => {
   return footer;
 };
 
-const readDeclaration = ({ element, property }: ReadDeclarationArgs) =>
-  readStylexDeclaration({ className: element.className, property, rules });
+const WHERE_FIELDS_CLIP =
+  '@supports (animation-timeline: view()) and (container-type: scroll-state)';
+
+const readDeclaration = ({
+  condition,
+  element,
+  property,
+}: ReadDeclarationArgs) =>
+  readStylexDeclaration({
+    className: element.className,
+    condition,
+    property,
+    rules,
+  });
+
+const renderStickyFooter = () => {
+  const footer = renderFooter(PlainForm);
+  const sticky = footer.parentElement;
+
+  if (sticky === null) throw new Error('No element around the footer');
+
+  return { footer, sticky };
+};
 
 afterEach(cleanup);
 
@@ -143,5 +166,52 @@ describe('FormFooterActions', () => {
         property: 'padding-inline',
       }),
     ).toBe(inset);
+  });
+
+  it('sticks to the block-end edge of the nearest scroll container while the form pins it, where the fields can be clipped above it', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(
+      ['bottom', 'flex-shrink'].map((property) =>
+        readDeclaration({ element: sticky, property }),
+      ),
+    ).toEqual(['0', '0']);
+    expect(
+      readDeclaration({
+        condition: WHERE_FIELDS_CLIP,
+        element: sticky,
+        property: 'position',
+      }),
+    ).toBe(formFooterVars.position);
+  });
+
+  it('stays in the flow where the fields cannot be clipped above it', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(
+      readDeclaration({ element: sticky, property: 'position' }),
+    ).toBeUndefined();
+  });
+
+  it('sits directly in the form, so the form is the range it sticks within', () => {
+    const { sticky } = renderStickyFooter();
+
+    expect(sticky.parentElement?.tagName).toBe('FORM');
+  });
+
+  it('paints no background of its own, so the surface under the form shows through it', () => {
+    const { footer, sticky } = renderStickyFooter();
+
+    expect(
+      [footer, sticky].flatMap((element) =>
+        [undefined, WHERE_FIELDS_CLIP].map((condition) =>
+          readDeclaration({
+            condition,
+            element,
+            property: 'background-color',
+          }),
+        ),
+      ),
+    ).toEqual([undefined, undefined, undefined, undefined]);
   });
 });

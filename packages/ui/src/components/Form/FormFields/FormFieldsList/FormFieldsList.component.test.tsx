@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { FormProvider } from '#ui/components/Form/contexts';
+import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
@@ -85,6 +86,16 @@ const rules = await compileStylexRules([
 ]);
 
 const PADDINGS = ['padding-bottom', 'padding-top', 'padding-inline'] as const;
+
+const TIMELINE_PROPERTIES = [
+  'animation-timeline',
+  'animation-fill-mode',
+  'animation-timing-function',
+  'animation-name',
+] as const;
+
+const WHERE_FIELDS_CLIP =
+  '@supports (animation-timeline: view()) and (container-type: scroll-state)';
 
 const readDeclaration = ({ element, property }: ReadDeclarationArgs) =>
   readStylexDeclaration({ className: element.className, property, rules });
@@ -241,5 +252,43 @@ describe('FormFieldsList', () => {
     expect(
       readDeclaration({ element: root, property: 'padding-bottom' }),
     ).toBeUndefined();
+  });
+
+  it('clips the root list along a scroll timeline that ends at the footer, with the animation the form binds while its footer is pinned', () => {
+    const nested = renderList(NESTED_FIELDS);
+    const tabbed = renderList(TABBED_FIELDS);
+    const roots = [nested.container, tabbed.container].flatMap((container) =>
+      findByStyle({ container, style: styles.region }),
+    );
+    const readAll = (condition?: string) =>
+      roots.map((element) =>
+        TIMELINE_PROPERTIES.map((property) =>
+          readStylexDeclaration({
+            className: element.className,
+            condition,
+            property,
+            rules,
+          }),
+        ),
+      );
+    const [timeline, fillMode, timing, name] =
+      readAll(WHERE_FIELDS_CLIP)[0] ?? [];
+
+    expect(readAll(WHERE_FIELDS_CLIP)[1]).toEqual([
+      timeline,
+      fillMode,
+      timing,
+      name,
+    ]);
+    expect([timeline, fillMode, timing, name]).toEqual([
+      `view(block calc(100% - ${formFooterVars.blockSize} + 1px) calc(${formFooterVars.blockSize} - 1px))`,
+      'backwards',
+      'linear',
+      formFooterVars.fieldsAnimation,
+    ]);
+    expect(readAll()).toEqual([
+      [undefined, undefined, undefined, undefined],
+      [undefined, undefined, undefined, undefined],
+    ]);
   });
 });
