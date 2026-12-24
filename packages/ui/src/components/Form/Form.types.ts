@@ -70,6 +70,8 @@ export type FormSubmission = 'fetcher' | 'navigation';
 export type GroupFieldNode<TValues extends Record<string, unknown>> = {
   readonly collapsible?: boolean;
   readonly defaultCollapsed?: boolean;
+  /** Shown under the heading, before the fields, and hidden with them while the group is collapsed. Assistive technology reads it as flat text. */
+  readonly description?: ReactNode;
   readonly fields: readonly FieldNode<TValues>[];
   readonly label?: string;
   readonly type: 'group';

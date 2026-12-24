@@ -144,4 +144,145 @@ describe('FormFieldGroup', () => {
 
     expect(screen.getByRole('button').getAttribute('aria-label')).toBeNull();
   });
+
+  it('renders a description after the heading and before the first field', () => {
+    renderGroup({
+      description: 'Every photo shows in the gallery.',
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      label: 'Photos',
+      type: 'group',
+    });
+
+    const heading = screen.getByText('Photos');
+    const description = screen.getByText('Every photo shows in the gallery.');
+    const firstField = screen.getByLabelText('Name', { exact: false });
+
+    expect(
+      heading.compareDocumentPosition(description) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      description.compareDocumentPosition(firstField) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('renders a description that is not text', () => {
+    renderGroup({
+      description: (
+        <figure>
+          <img alt='Where the photos appear' src='/sketch.svg' />
+        </figure>
+      ),
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      label: 'Photos',
+      type: 'group',
+    });
+
+    expect(screen.getByRole('figure')).not.toBeNull();
+    expect(screen.getByAltText('Where the photos appear')).not.toBeNull();
+  });
+
+  it('points the group at its description through aria-describedby', () => {
+    renderGroup({
+      description: 'Every photo shows in the gallery.',
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      label: 'Photos',
+      type: 'group',
+    });
+
+    const group = screen.getByRole('group', {
+      description: 'Every photo shows in the gallery.',
+      name: 'Photos',
+    });
+    const descriptionId = group.getAttribute('aria-describedby') ?? '';
+
+    expect(descriptionId).not.toBe('');
+    expect(document.getElementById(descriptionId)?.textContent).toBe(
+      'Every photo shows in the gallery.',
+    );
+  });
+
+  it('names a collapsible group after the label on its toggle', () => {
+    renderGroup({
+      collapsible: true,
+      description: 'Every photo shows in the gallery.',
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      label: 'Photos',
+      type: 'group',
+    });
+
+    expect(
+      screen.getByRole('group', {
+        description: 'Every photo shows in the gallery.',
+        name: 'Photos',
+      }),
+    ).not.toBeNull();
+  });
+
+  it('describes a group that has no label', () => {
+    renderGroup({
+      description: 'Every photo shows in the gallery.',
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      type: 'group',
+    });
+
+    const group = screen.getByRole('group', {
+      description: 'Every photo shows in the gallery.',
+    });
+
+    expect(group.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('renders a group without a description as a plain card', () => {
+    const { container } = renderGroup({
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      label: 'Personal details',
+      type: 'group',
+    });
+
+    const card = container.firstElementChild;
+
+    expect(card?.hasAttribute('aria-describedby')).toBe(false);
+    expect(card?.hasAttribute('aria-labelledby')).toBe(false);
+    expect(card?.hasAttribute('role')).toBe(false);
+    expect(screen.getByText('Personal details').hasAttribute('id')).toBe(false);
+    expect(screen.queryByRole('group')).toBeNull();
+    expect(
+      card?.lastElementChild?.firstElementChild?.contains(
+        screen.getByLabelText('Name', { exact: false }),
+      ),
+    ).toBe(true);
+  });
+
+  it('hides the description with the fields while the group is collapsed', () => {
+    renderGroup({
+      collapsible: true,
+      defaultCollapsed: true,
+      description: 'Every photo shows in the gallery.',
+      fields: [{ accessor: 'name', label: 'Name', type: 'text' }],
+      label: 'Photos',
+      type: 'group',
+    });
+
+    const toggle = screen.getByRole('button', { name: 'Photos' });
+    const body = document.getElementById(
+      toggle.getAttribute('aria-controls') ?? '',
+    );
+    const description = screen.getByText('Every photo shows in the gallery.');
+
+    expect(body?.hidden).toBe(true);
+    expect(body?.contains(description)).toBe(true);
+    expect(
+      screen.getByRole('group', {
+        description: 'Every photo shows in the gallery.',
+        name: 'Photos',
+      }),
+    ).toBeDefined();
+
+    fireEvent.click(toggle);
+
+    expect(body?.hidden).toBe(false);
+    expect(body?.contains(description)).toBe(true);
+  });
 });

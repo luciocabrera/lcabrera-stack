@@ -54,4 +54,19 @@ describe('fieldGroup', () => {
       type: 'group',
     });
   });
+
+  it('includes the description when provided', () => {
+    expect(
+      fieldGroup<TestValues>({
+        description: 'Applies to every flag.',
+        fields: [cell],
+        label: 'Flags',
+      }),
+    ).toStrictEqual({
+      description: 'Applies to every flag.',
+      fields: [cell],
+      label: 'Flags',
+      type: 'group',
+    });
+  });
 });

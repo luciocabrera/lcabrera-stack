@@ -128,10 +128,11 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `Checkbox`, `FileInput`, `Form`,
-`FormPreview`, `Heatmap`, `HelpGuide`, `HelpLink`, `JsonExplorer`, `LineChart`, `NavLink`, `NewTabLink`, `PageHeader`,
-`RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
-`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `hydrateApp`,
+`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
+`Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
+`JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
+`ReceiptIcon`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
+`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
@@ -160,7 +161,8 @@ internal by convention.
 
 Broadly: component barrels under `./components/*` (`Table`, `Form`, `Modal`,
 `SidePanel`, `VirtualList`, `VirtualSelect`, `Icons`, `Card` and its parts, and
-the rest), the Table's public types and utils, `./contexts/*` store providers,
+the rest), a subpath of its own for each icon the root barrel exports
+(`./components/Icons/ClockIcon` and the others), the Table's public types and utils, `./contexts/*` store providers,
 `./design-system/*` tokens and the CSS reset, `./routing/*` loader and action
 helpers, and `./entry/hydrateApp.util`.
 
@@ -1705,6 +1707,46 @@ const rating: FieldNode<Values> = {
   type: 'custom',
 };
 ```
+
+### A description on a group of fields
+
+A `group` node takes a `description`, which can be any content: a sentence that
+applies to every field in it, or a figure. It shows under the group's heading and
+before its first field:
+
+```tsx
+import type { FieldNode } from '@lcabrera/ui';
+
+type Values = { readonly caption: string; readonly cover: string };
+
+const photos: FieldNode<Values> = {
+  description: (
+    <figure>
+      <img alt='The cover above the gallery' src='/sketches/gallery.svg' />
+      <figcaption>The cover shows above the gallery.</figcaption>
+    </figure>
+  ),
+  fields: [
+    { accessor: 'cover', label: 'Cover', type: 'text' },
+    { accessor: 'caption', label: 'Caption', type: 'text' },
+  ],
+  label: 'Photos',
+  type: 'group',
+};
+```
+
+A group with a description is a `role="group"`, named by its label, and its
+`aria-describedby` points at the description. A screen reader reads that
+description as flat text: a link or a button inside it is announced as its words,
+without its role. It still works where it sits, but a reader who hears the
+description does not learn it is there.
+
+A collapsed group hides its description from view with its fields, and opening
+the group shows both again. The description stays in the group's accessible
+description while it is hidden, because `aria-describedby` reads a hidden
+element it points at, so a screen reader still announces it on the collapsed
+group. A group without a description renders as it did before, with no role and
+no `aria-describedby`.
 
 ### A notice after a save
 
