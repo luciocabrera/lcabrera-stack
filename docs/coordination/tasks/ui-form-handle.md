@@ -2,7 +2,7 @@
 id: ui-form-handle
 title: feat(ui): set a Form's values from outside through a ref
 owner: agent:claude
-status: active
+status: review
 branch: feat/1995-ui-form-handle
 area:
   - packages/ui/src/components/Form/Form.types.ts
@@ -19,7 +19,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#1996'
 issue: #1995
 ---
 
@@ -29,6 +29,6 @@ feat(ui): set a Form's values from outside through a ref
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #1996
 - Blockers: none
-- Next:
+- Next: merge on approval, then item 3 of #1972 once #1979 has merged
