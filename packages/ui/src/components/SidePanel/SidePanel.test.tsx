@@ -175,6 +175,24 @@ const stopPropagation = (event: Event) => {
   event.stopPropagation();
 };
 
+const countEscapeOnBarePanel = ({
+  hasOption = true,
+}: RenderLightDismissPanelArgs = {}) => {
+  const onCancel = vi.fn();
+  const { onClose } = renderLightDismissPanel({
+    hasOption,
+    onCancel,
+    shouldShowOverlay: false,
+  });
+
+  pressEscape();
+
+  return {
+    cancel: onCancel.mock.calls.length,
+    onClose: onClose.mock.calls.length,
+  };
+};
+
 const appendOpenable = (tagName: 'details' | 'dialog') => {
   const element = document.createElement(tagName);
   const control = document.createElement('button');
@@ -696,18 +714,10 @@ describe('SidePanel', () => {
       });
 
       it('closes a panel without an overlay, cancel first, as closedby="any" does', () => {
-        const onCancel = vi.fn();
-        const { onClose } = renderLightDismissPanel({
-          onCancel,
-          shouldShowOverlay: false,
+        expect(countEscapeOnBarePanel()).toStrictEqual({
+          cancel: 1,
+          onClose: 1,
         });
-
-        pressEscape();
-
-        expect({
-          cancel: onCancel.mock.calls.length,
-          onClose: onClose.mock.calls.length,
-        }).toStrictEqual({ cancel: 1, onClose: 1 });
       });
 
       it('stays open when onCancel prevents the cancel', () => {
@@ -820,19 +830,10 @@ describe('SidePanel', () => {
       });
 
       it('does nothing on a panel without the option, as before', () => {
-        const onCancel = vi.fn();
-        const { onClose } = renderLightDismissPanel({
-          hasOption: false,
-          onCancel,
-          shouldShowOverlay: false,
+        expect(countEscapeOnBarePanel({ hasOption: false })).toStrictEqual({
+          cancel: 0,
+          onClose: 0,
         });
-
-        pressEscape();
-
-        expect({
-          cancel: onCancel.mock.calls.length,
-          onClose: onClose.mock.calls.length,
-        }).toStrictEqual({ cancel: 0, onClose: 0 });
       });
     });
 
@@ -987,18 +988,10 @@ describe('SidePanel', () => {
       });
 
       it('leaves Escape on a panel without an overlay to the browser', () => {
-        const onCancel = vi.fn();
-        const { onClose } = renderLightDismissPanel({
-          onCancel,
-          shouldShowOverlay: false,
+        expect(countEscapeOnBarePanel()).toStrictEqual({
+          cancel: 0,
+          onClose: 0,
         });
-
-        pressEscape();
-
-        expect({
-          cancel: onCancel.mock.calls.length,
-          onClose: onClose.mock.calls.length,
-        }).toStrictEqual({ cancel: 0, onClose: 0 });
       });
     });
 
