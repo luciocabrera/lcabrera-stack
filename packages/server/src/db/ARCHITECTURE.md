@@ -62,6 +62,11 @@ The trap to know: an executor called **without** `tx` inside a `withTransaction`
 block runs on a different connection, outside that transaction, and commits on its
 own. Nothing detects it — thread `tx` through every step that must be atomic.
 
+One client runs one query at a time. pg queues a query sent to a busy client and
+warns that its next major version refuses it, so reads that run side by side on
+the pool run one after another when they share a `tx`, such as the capabilities
+of a grouped read's joined sources.
+
 `selectGroupedRows` is where that trap costs the most, and where it is closed on
 purpose. It always runs in a transaction — not for atomicity, a read needs none,
 but because a per-query `statement_timeout` can only be set for _this_ query by

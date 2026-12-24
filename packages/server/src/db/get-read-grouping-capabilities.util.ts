@@ -13,6 +13,14 @@ type GetReadGroupingCapabilitiesArgs = ExecutorOptions & {
   readonly table: string;
 };
 
+const readInOrder = async <TResult>(
+  reads: readonly (() => Promise<TResult>)[],
+) =>
+  reads.reduce<Promise<readonly TResult[]>>(
+    async (done, read) => [...(await done), await read()],
+    Promise.resolve([]),
+  );
+
 export const getReadGroupingCapabilities = async ({
   references,
   schema,
@@ -27,14 +35,17 @@ export const getReadGroupingCapabilities = async ({
     joinedReferences.some((reference) => reference.source === alias),
   );
 
-  const resolved = await Promise.all([
-    getColumnGroupingCapabilities({
-      columns: references.filter((reference) => typeof reference === 'string'),
-      schema,
-      table,
-      tx,
-    }),
-    ...sources.map(async ([alias, source]) => {
+  const reads = [
+    async () =>
+      getColumnGroupingCapabilities({
+        columns: references.filter(
+          (reference) => typeof reference === 'string',
+        ),
+        schema,
+        table,
+        tx,
+      }),
+    ...sources.map(([alias, source]) => async () => {
       const capabilities = await getColumnGroupingCapabilities({
         columns: joinedReferences
           .filter((reference) => reference.source === alias)
@@ -51,7 +62,11 @@ export const getReadGroupingCapabilities = async ({
         ]),
       );
     }),
-  ]);
+  ];
+  const resolved =
+    tx === undefined
+      ? await Promise.all(reads.map(async (read) => read()))
+      : await readInOrder(reads);
 
   return Object.fromEntries(
     resolved.flatMap((capabilities) => Object.entries(capabilities)),
