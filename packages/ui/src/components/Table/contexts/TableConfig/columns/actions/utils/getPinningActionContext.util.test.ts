@@ -25,6 +25,7 @@ describe('getPinningActionContext', () => {
       columnSizing: undefined,
       columnVisibility: undefined,
       drawersSyncNonce: 0,
+      hasDefaultSorting: false,
       persistenceKey: '',
       staticKeys: undefined,
     });
@@ -48,7 +49,11 @@ describe('getPinningActionContext', () => {
           }) as unknown as TableColumnsState<TData>,
       },
       metaStore: {
-        get: () => ({ drawersSyncNonce: 3, persistenceKey: 'orders-table' }),
+        get: () => ({
+          drawersSyncNonce: 3,
+          hasDefaultSorting: true,
+          persistenceKey: 'orders-table',
+        }),
       },
     });
 
@@ -62,6 +67,7 @@ describe('getPinningActionContext', () => {
     ]);
     expect(context.staticKeys).toEqual(new Set(['id']));
     expect(context.drawersSyncNonce).toBe(3);
+    expect(context.hasDefaultSorting).toBe(true);
     expect(context.persistenceKey).toBe('orders-table');
   });
 });
