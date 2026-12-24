@@ -11,5 +11,5 @@ export const isAppScopedCookieKey = ({
 }: IsAppScopedCookieKeyArgs) => {
   const suffix = `${APP_SCOPE_SEPARATOR}${key}`;
 
-  return name === key || (name.length > suffix.length && name.endsWith(suffix));
+  return name === key || (name !== suffix && name.endsWith(suffix));
 };

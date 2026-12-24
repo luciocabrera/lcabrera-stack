@@ -28,6 +28,7 @@ describe('isTableStateCookieKey', () => {
   it.each([
     'table-state-grid-session',
     'table-state--sorting',
+    'table-state-sorting',
     'grid-sorting',
     'table-state-gridsorting',
     'session',

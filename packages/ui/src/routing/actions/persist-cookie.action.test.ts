@@ -52,6 +52,15 @@ const callAction = async ({
   return action({ request } as ActionFunctionArgs);
 };
 
+const expectRefusedEntries = async (entries: readonly PersistCookieEntry[]) => {
+  const response = await callAction({ entries });
+
+  expect(response.status).toBe(400);
+  expect(await response.text()).toBe('Refused cookie entry');
+  expect(response.headers.get('set-cookie')).toBeNull();
+  expect(response.headers.get('location')).toBeNull();
+};
+
 describe('persist-cookie.action', () => {
   describe('what it writes', () => {
     it('redirects when a query param value changes and sets cookies', async () => {
@@ -128,16 +137,23 @@ describe('persist-cookie.action', () => {
       expect(response.headers.get('set-cookie')).toBeNull();
     });
 
-    it('expires a cookie the package builds when its value is empty', async () => {
-      const response = await callAction({
-        entries: [cookieEntry({ key: 'theme', value: '' })],
-      });
+    it.each<{ readonly entry: PersistCookieEntry; readonly kind: string }>([
+      { entry: cookieEntry({ key: 'theme', value: '' }), kind: 'empty' },
+      {
+        entry: { key: 'theme', searchParamKey: '', searchParamValue: '' },
+        kind: 'absent',
+      },
+    ])(
+      'expires a cookie the package builds when its value is $kind',
+      async ({ entry }) => {
+        const response = await callAction({ entries: [entry] });
 
-      expect(response.status).toBe(204);
-      expect(response.headers.get('set-cookie')).toContain(
-        'theme=; expires=Thu, 01 Jan 1970 00:00:00 GMT',
-      );
-    });
+        expect(response.status).toBe(204);
+        expect(response.headers.get('set-cookie')).toContain(
+          'theme=; expires=Thu, 01 Jan 1970 00:00:00 GMT',
+        );
+      },
+    );
   });
 
   describe('cookie names', () => {
@@ -164,24 +180,14 @@ describe('persist-cookie.action', () => {
       { key: 'a,b-language', reason: 'not a cookie name' },
       { key: 'a"b-language', reason: 'not a cookie name' },
     ])('refuses $key, $reason', async ({ key }) => {
-      const response = await callAction({
-        entries: [cookieEntry({ key, value: '' })],
-      });
-
-      expect(response.status).toBe(400);
-      expect(response.headers.get('set-cookie')).toBeNull();
+      await expectRefusedEntries([cookieEntry({ key, value: '' })]);
     });
 
     it('refuses the whole request when one of its names is refused', async () => {
-      const response = await callAction({
-        entries: [
-          cookieEntry({ key: 'theme', value: 'dark' }),
-          cookieEntry({ key: 'session', value: 'x' }),
-        ],
-      });
-
-      expect(response.status).toBe(400);
-      expect(response.headers.get('set-cookie')).toBeNull();
+      await expectRefusedEntries([
+        cookieEntry({ key: 'theme', value: 'dark' }),
+        cookieEntry({ key: 'session', value: 'x' }),
+      ]);
     });
   });
 
@@ -200,12 +206,9 @@ describe('persist-cookie.action', () => {
     it.each(['system', 'sunset', 'DARK'])(
       'refuses the theme value %s',
       async (value) => {
-        const response = await callAction({
-          entries: [cookieEntry({ key: 'my-app-theme', value })],
-        });
-
-        expect(response.status).toBe(400);
-        expect(response.headers.get('set-cookie')).toBeNull();
+        await expectRefusedEntries([
+          cookieEntry({ key: 'my-app-theme', value }),
+        ]);
       },
     );
 
@@ -215,15 +218,11 @@ describe('persist-cookie.action', () => {
     ])(
       'refuses a $kind value that is not the versioned payload',
       async ({ key }) => {
-        const responses = await Promise.all(
+        await Promise.all(
           ['plain', '[1]', '{"version":0,"value":{}}', 'null'].map((value) =>
-            callAction({ entries: [cookieEntry({ key, value })] }),
+            expectRefusedEntries([cookieEntry({ key, value })]),
           ),
         );
-
-        expect(responses.map(({ status }) => status)).toEqual([
-          400, 400, 400, 400,
-        ]);
       },
     );
 
@@ -241,31 +240,21 @@ describe('persist-cookie.action', () => {
     });
 
     it('refuses a value longer than MAX_COOKIE_ENTRY_VALUE_LENGTH', async () => {
-      const response = await callAction({
-        entries: [
-          cookieEntry({
-            key: 'my-app-language',
-            value: 'a'.repeat(MAX_COOKIE_ENTRY_VALUE_LENGTH + 1),
-          }),
-        ],
-      });
-
-      expect(response.status).toBe(400);
-      expect(response.headers.get('set-cookie')).toBeNull();
+      await expectRefusedEntries([
+        cookieEntry({
+          key: 'my-app-language',
+          value: 'a'.repeat(MAX_COOKIE_ENTRY_VALUE_LENGTH + 1),
+        }),
+      ]);
     });
 
     it('refuses a query param value longer than MAX_COOKIE_ENTRY_VALUE_LENGTH', async () => {
-      const response = await callAction({
-        entries: [
-          {
-            searchParamKey: 'filters',
-            searchParamValue: 'a'.repeat(MAX_COOKIE_ENTRY_VALUE_LENGTH + 1),
-          },
-        ],
-      });
-
-      expect(response.status).toBe(400);
-      expect(response.headers.get('location')).toBeNull();
+      await expectRefusedEntries([
+        {
+          searchParamKey: 'filters',
+          searchParamValue: 'a'.repeat(MAX_COOKIE_ENTRY_VALUE_LENGTH + 1),
+        },
+      ]);
     });
   });
 
@@ -295,6 +284,7 @@ describe('persist-cookie.action', () => {
       });
 
       expect(response.status).toBe(400);
+      expect(await response.text()).toBe('currentUrl is not a path');
       expect(response.headers.get('location')).toBeNull();
     });
 
@@ -338,6 +328,7 @@ describe('persist-cookie.action', () => {
       });
 
       expect(response.status).toBe(403);
+      expect(await response.text()).toBe('Cross-origin request');
       expect(response.headers.get('set-cookie')).toBeNull();
     });
 
@@ -408,6 +399,7 @@ describe('persist-cookie.action', () => {
         });
 
         expect(response.status).toBe(403);
+        expect(await response.text()).toBe('Cross-origin request');
       });
     });
   });
@@ -435,6 +427,7 @@ describe('persist-cookie.action', () => {
       const response = await callAction({ entriesRaw });
 
       expect(response.status).toBe(400);
+      expect(await response.text()).toBe('Malformed entries');
       expect(response.headers.get('set-cookie')).toBeNull();
     });
 
@@ -448,6 +441,27 @@ describe('persist-cookie.action', () => {
       const response = await action({ request } as ActionFunctionArgs);
 
       expect(response.status).toBe(400);
+      expect(await response.text()).toBe('Missing entries or currentUrl');
     });
+
+    it.each(['currentUrl', 'entries'])(
+      'answers 400 to a form with no %s',
+      async (field) => {
+        const formData = new FormData();
+        formData.set('currentUrl', '/grid');
+        formData.set('entries', '[]');
+        formData.delete(field);
+
+        const response = await action({
+          request: new Request(`${ORIGIN}/_action/persist-cookie`, {
+            body: formData,
+            method: 'POST',
+          }),
+        } as ActionFunctionArgs);
+
+        expect(response.status).toBe(400);
+        expect(await response.text()).toBe('Missing entries or currentUrl');
+      },
+    );
   });
 });

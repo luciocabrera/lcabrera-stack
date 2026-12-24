@@ -59,6 +59,9 @@ describe('isSameOriginRequest', () => {
     { headers: { Origin: 'https://evil.example' } },
     { headers: { Origin: 'https://example.com:8443' } },
     { headers: { Origin: 'null' } },
+    { headers: { Origin: 'null', 'X-Forwarded-Host': '' } },
+    { headers: { Origin: 'file://', 'X-Forwarded-Host': '' } },
+    { headers: { Origin: 'file://', 'X-Forwarded-Host': ', example.com' } },
     {
       headers: { Host: 'internal:3000', Origin: 'https://example.com' },
       url: 'http://internal:3000/_action/persist-cookie',

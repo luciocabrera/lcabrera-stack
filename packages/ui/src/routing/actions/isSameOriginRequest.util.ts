@@ -1,16 +1,22 @@
-const readServerHosts = ({ headers, url }: Request) =>
-  [
-    new URL(url).host,
-    headers.get('Host'),
-    headers.get('X-Forwarded-Host')?.split(',', 1)[0]?.trim(),
-  ].filter((host) => typeof host === 'string' && host !== '');
+const readServerHosts = ({ headers, url }: Request) => [
+  new URL(url).host,
+  headers.get('Host'),
+  headers.get('X-Forwarded-Host')?.split(',', 1)[0]?.trim(),
+];
 
 const isOriginOnServerHost = (request: Request) => {
   const origin = request.headers.get('Origin');
 
+  if (origin === null) {
+    return true;
+  }
+
+  const originHost = URL.parse(origin)?.host;
+
   return (
-    origin === null ||
-    readServerHosts(request).includes(URL.parse(origin)?.host ?? '')
+    typeof originHost === 'string' &&
+    originHost !== '' &&
+    readServerHosts(request).includes(originHost)
   );
 };
 

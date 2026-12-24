@@ -22,10 +22,10 @@ const MODULE = 'routes/api/persist-cookie/root.ts';
 const TRIGGER_LABEL = 'Persist';
 
 const ENTRY = {
-  key: 'demo-slice',
+  key: 'language',
   searchParamKey: 'demo',
   searchParamValue: 'applied',
-  value: 'stored',
+  value: 'en',
 };
 
 const actionPath = () => {

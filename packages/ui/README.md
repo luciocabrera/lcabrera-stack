@@ -776,7 +776,10 @@ export { action } from '@lcabrera/ui/routing/actions/persist-cookie.action';
 The action writes only the cookies this package builds: the theme, language and
 global-settings cookies, with or without an `appId` prefix, and a table's
 `table-state-…` cookie for one of its saved slices. Everything else is refused,
-and a refused request sets no cookie at all.
+and a refused request sets no cookie at all. A refusal's plain-text body says
+which check refused it: `Missing entries or currentUrl`, `Malformed entries`,
+`Refused cookie entry`, `currentUrl is not a path` or `Cross-origin request`.
+A cookie of your own needs an action of your own.
 
 - **`400`**: `entries` that is not a JSON list of entries; a cookie name the
   package does not build, or one with a space, a control character, `;`, `,`,
@@ -1297,9 +1300,9 @@ export { action } from '@lcabrera/ui/routing/actions/persist-cookie.action';
 ```
 
 The route only exports an `action`, so it renders nothing and needs no
-provider. To save a cookie of your own through it, post `currentUrl` and an
-`entries` list of `buildPersistCookieEntry({ key, value })` results; an empty
-`value` removes the cookie.
+provider. It writes only the cookies this package builds, as
+[the cookie route](#the-cookie-route) lists, and answers any other cookie name
+with a `400`.
 
 A form with a field per language is plain `Tabs`: a tab's `header` takes any
 node, such as the language's name next to a `StatusBadge` that says whether its

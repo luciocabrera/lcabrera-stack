@@ -14,6 +14,8 @@ area:
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - .changeset/ui-persist-cookie-guard.md
+  - .changeset/devkit-persist-cookie-template-entry.md
+  - packages/devkit/assets/workspace/apps/web/src/routes/api/persist-cookie/root.test.tsx
 started: 2026-12-23
 updated: 2026-12-24
 plan: (none)

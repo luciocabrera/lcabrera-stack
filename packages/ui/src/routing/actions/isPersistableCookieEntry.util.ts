@@ -47,9 +47,7 @@ const isWithinLimit = (field: string) =>
 const isVersionedPayload = ({ value, version }: IsVersionedPayloadArgs) => {
   const payload = safeJsonParse(value);
 
-  return (
-    isObject(payload) && !Array.isArray(payload) && payload.version === version
-  );
+  return isObject(payload) && payload.version === version;
 };
 
 const PACKAGE_COOKIES: readonly PackageCookie[] = [
