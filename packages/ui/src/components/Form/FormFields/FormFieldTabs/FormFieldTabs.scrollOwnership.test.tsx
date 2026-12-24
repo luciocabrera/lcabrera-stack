@@ -19,6 +19,7 @@ afterEach(() => {
 const tabsLayout = stylex.create({
   endSpace: { paddingBlockEnd: spacing.md },
   fill: { height: '100%' },
+  inset: { paddingInline: spacing.sm },
   scroll: { overflow: 'auto' },
 });
 
@@ -74,6 +75,7 @@ const renderRoot = (fields: readonly FieldNode<Values>[]) => {
 
     return {
       fills: hasStylexStyle({ element: root, style: tabsLayout.fill }),
+      insets: hasStylexStyle({ element: panel, style: tabsLayout.inset }),
       scrolls: hasStylexStyle({ element: content, style: tabsLayout.scroll }),
       spacesEnd: hasStylexStyle({
         element: fields,
@@ -92,10 +94,13 @@ const renderRoot = (fields: readonly FieldNode<Values>[]) => {
 describe('FormFieldTabs scroll ownership', () => {
   it('compares with references of one class each', () => {
     expect(
-      [tabsLayout.endSpace, tabsLayout.fill, tabsLayout.scroll].map(
-        (style) => stylex.props(style).className?.split(' ').length,
-      ),
-    ).toStrictEqual([1, 1, 1]);
+      [
+        tabsLayout.endSpace,
+        tabsLayout.fill,
+        tabsLayout.inset,
+        tabsLayout.scroll,
+      ].map((style) => stylex.props(style).className?.split(' ').length),
+    ).toStrictEqual([1, 1, 1, 1]);
   });
 
   it('leaves the scroll to the root list when the tab has siblings around it', () => {
@@ -107,7 +112,7 @@ describe('FormFieldTabs scroll ownership', () => {
 
     expect({ isRootListScrolling, tab: layoutOf('Details') }).toStrictEqual({
       isRootListScrolling: true,
-      tab: { fills: false, scrolls: false, spacesEnd: false },
+      tab: { fills: false, insets: false, scrolls: false, spacesEnd: false },
     });
   });
 
@@ -116,7 +121,7 @@ describe('FormFieldTabs scroll ownership', () => {
 
     expect({ isRootListScrolling, tab: layoutOf('Details') }).toStrictEqual({
       isRootListScrolling: true,
-      tab: { fills: false, scrolls: false, spacesEnd: false },
+      tab: { fills: false, insets: false, scrolls: false, spacesEnd: false },
     });
   });
 
@@ -125,7 +130,7 @@ describe('FormFieldTabs scroll ownership', () => {
 
     expect({ isRootListScrolling, tab: layoutOf('Details') }).toStrictEqual({
       isRootListScrolling: false,
-      tab: { fills: true, scrolls: true, spacesEnd: true },
+      tab: { fills: true, insets: true, scrolls: true, spacesEnd: true },
     });
   });
 
@@ -139,9 +144,31 @@ describe('FormFieldTabs scroll ownership', () => {
       isRootListScrolling,
       outer: layoutOf('Outer'),
     }).toStrictEqual({
-      inner: { fills: false, scrolls: false, spacesEnd: false },
+      inner: { fills: false, insets: true, scrolls: false, spacesEnd: false },
       isRootListScrolling: false,
-      outer: { fills: true, scrolls: true, spacesEnd: true },
+      outer: { fills: true, insets: true, scrolls: true, spacesEnd: true },
     });
+  });
+
+  it('keeps the inset on a tab nested in a group beside the root tab', () => {
+    const { layoutOf } = renderRoot([
+      ACTIVE,
+      DETAILS,
+      {
+        fields: [
+          buildTab({
+            fields: [{ accessor: 'city', label: 'City', type: 'text' }],
+            label: 'Nested',
+          }),
+        ],
+        label: 'Outer',
+        type: 'group',
+      },
+    ]);
+
+    expect({
+      nested: layoutOf('Nested').insets,
+      root: layoutOf('Details').insets,
+    }).toStrictEqual({ nested: true, root: false });
   });
 });

@@ -555,7 +555,9 @@ keep the body's padding and turn off only its scrollbar gutter through
 `bodyStylex`. A form whose only node is a tab group is
 the exception: the tabs inset their fields and the buttons follow, so there the
 `Modal` body can drop its inline padding too. The tabs keep a scroll bar's width
-free at their end edge whether or not they scroll.
+free at their end edge whether or not they scroll. A tab group beside other
+nodes does not inset its fields, so they start on the tab strip and the first
+button, like the nodes around it.
 
 **The buttons stay in view.** In Chromium-based browsers the footer sticks to
 the bottom edge of the nearest element that scrolls: the page, the `AppShell`
