@@ -1,6 +1,6 @@
 import { readFromCookie } from '#ui/utils/storage';
 
-import { getStorageKey } from './getStorageKey.util';
+import { getSliceStorageKey } from './getSliceStorageKey.util';
 import { parseVersionedPayload } from './parseVersionedPayload.util';
 import { UI_FLAGS_COOKIE_KEY_SUFFIX } from './persistence.constants';
 import { toPersistedUiState } from './toPersistedUiState.util';
@@ -16,7 +16,11 @@ export const readPersistedUiFlagsFromCookie = ({
   cookieString,
   persistenceKey,
 }: ReadPersistedUiFlagsFromCookieArgs) => {
-  const key = `${getStorageKey({ appId, persistenceKey })}-${UI_FLAGS_COOKIE_KEY_SUFFIX}`;
+  const key = getSliceStorageKey({
+    appId,
+    persistenceKey,
+    slice: UI_FLAGS_COOKIE_KEY_SUFFIX,
+  });
   const rawValue = readFromCookie({ cookieString, key });
 
   return rawValue

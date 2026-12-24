@@ -4,6 +4,8 @@
  * prefix is what keeps them apart.
  */
 
+import { APP_SCOPE_SEPARATOR } from './storage.constants';
+
 type GetAppScopedCookieKeyArgs = {
   readonly appId?: string;
   readonly key: string;
@@ -12,4 +14,5 @@ type GetAppScopedCookieKeyArgs = {
 export const getAppScopedCookieKey = ({
   appId,
   key,
-}: GetAppScopedCookieKeyArgs) => (appId ? `${appId}-${key}` : key);
+}: GetAppScopedCookieKeyArgs) =>
+  appId ? `${appId}${APP_SCOPE_SEPARATOR}${key}` : key;

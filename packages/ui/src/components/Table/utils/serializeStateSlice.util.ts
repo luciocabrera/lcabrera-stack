@@ -1,6 +1,6 @@
 import type { TablePersistenceConfig } from '../Table.types';
 
-import { getStorageKey } from './getStorageKey.util';
+import { getSliceStorageKey } from './getSliceStorageKey.util';
 import { PERSISTENCE_VERSION } from './persistence.constants';
 
 type SerializeStateSliceArgs = {
@@ -16,7 +16,7 @@ export const serializeStateSlice = ({
   slice,
   value,
 }: SerializeStateSliceArgs) => {
-  const key = `${getStorageKey({ appId, persistenceKey })}-${slice}`;
+  const key = getSliceStorageKey({ appId, persistenceKey, slice });
 
   const serializableValue =
     slice === 'columnVisibility' && value instanceof Set ? [...value] : value;
