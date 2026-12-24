@@ -235,10 +235,10 @@ describe('Icons', () => {
       const { container } = render(
         <a href='/x'>
           <Component />
-          Orders
+          Item label
         </a>,
       );
-      const link = within(container).getByRole('link', { name: 'Orders' });
+      const link = within(container).getByRole('link', { name: 'Item label' });
       const textNodes = document.evaluate(
         './/text()',
         link,
@@ -251,8 +251,8 @@ describe('Icons', () => {
           { length: textNodes.snapshotLength },
           (_, index) => textNodes.snapshotItem(index)?.textContent,
         ),
-      ).toStrictEqual(['Orders']);
-      expect(link.textContent).toBe('Orders');
+      ).toStrictEqual(['Item label']);
+      expect(link.textContent).toBe('Item label');
     },
   );
 
