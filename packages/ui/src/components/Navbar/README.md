@@ -132,8 +132,10 @@ style.
 
 A labelled item spans its row and aligns its label to the start at every size,
 button and link alike. A compact Navbar, or an item that sets `isIconOnly`,
-draws the item as a square sized to the Navbar's `size`, with the label as its
-accessible name and tooltip.
+draws the item and its list item as a square sized to the Navbar's `size`, with
+the label as its accessible name and tooltip. An item's own `isIconOnly` wins
+over the Navbar's `isCompact`, so `isIconOnly: false` keeps a labelled item in a
+compact Navbar.
 
 ### NavbarLinkItem
 

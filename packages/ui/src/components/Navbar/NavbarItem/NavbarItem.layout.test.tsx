@@ -4,6 +4,11 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import type {
+  DesignSystemOrientation,
+  DesignSystemSize,
+} from '#ui/types/design-system.types';
+
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
@@ -20,6 +25,8 @@ type ReadArgs = {
 type RenderArgs = {
   readonly isCompact?: boolean;
   readonly item: NavbarItemConfig;
+  readonly orientation?: DesignSystemOrientation;
+  readonly size?: DesignSystemSize;
 };
 
 const SOURCES = import.meta.glob<string>(
@@ -29,6 +36,7 @@ const SOURCES = import.meta.glob<string>(
     '/src/components/Navbar/Navbar.stylex.ts',
     '/src/components/Navbar/NavbarItem/NavbarItem.stylex.ts',
     '/src/components/NavLink/NavLink.stylex.ts',
+    '/src/components/Tooltip/TooltipContent/TooltipContent.stylex.ts',
     '/src/design-system/tokens/commons.stylex.ts',
   ],
   { eager: true, import: 'default', query: '?raw' },
@@ -61,15 +69,20 @@ const HOME_LINK: NavbarItemConfig = {
   type: 'link',
 };
 
-const renderItem = ({ isCompact = false, item }: RenderArgs) =>
+const renderItem = ({
+  isCompact = false,
+  item,
+  orientation = 'vertical',
+  size = 'mini',
+}: RenderArgs) =>
   render(
     <MemoryRouter>
       <ul>
         <NavbarItem
           isCompact={isCompact}
           item={item}
-          orientation='vertical'
-          size='mini'
+          orientation={orientation}
+          size={size}
         />
       </ul>
     </MemoryRouter>,
@@ -141,6 +154,102 @@ describe('NavbarItem at the mini size', () => {
 
     expect(read({ element: button, property: 'width' })).toBe('1.75rem');
     expect(button.getAttribute('aria-label')).toBe('Theme');
+  });
+});
+
+describe('NavbarItem icon-only items', () => {
+  it('sizes the list item of a compact item to the square control', () => {
+    renderItem({ isCompact: true, item: THEME_BUTTON });
+
+    const item = screen.getByRole('listitem');
+
+    expect(read({ element: item, property: 'width' })).toBe('1.75rem');
+    expect(read({ element: item, property: 'justify-content' })).toBe('center');
+  });
+
+  it('lets a labelled item in a compact navbar keep a list item as wide as its label', () => {
+    renderItem({
+      isCompact: true,
+      item: { ...THEME_BUTTON, isIconOnly: false },
+    });
+
+    const button = screen.getByRole('button', { name: 'Theme' });
+    const item = screen.getByRole('listitem');
+
+    expect(read({ element: item, property: 'width' })).toBeUndefined();
+    expect(
+      read({ element: item, property: 'justify-content' }),
+    ).toBeUndefined();
+    expect(read({ element: button, property: 'width' })).toBe('100%');
+    expect(button.getAttribute('aria-label')).toBeNull();
+    expect(
+      read({ element: within(button).getByText('Theme'), property: 'display' }),
+    ).toBe('block');
+  });
+
+  it('sizes the list item of an item that asks to be icon-only to the square control', () => {
+    renderItem({ item: { ...THEME_BUTTON, isIconOnly: true } });
+
+    expect(
+      read({ element: screen.getByRole('listitem'), property: 'width' }),
+    ).toBe('1.75rem');
+  });
+
+  it('shows the label of an icon-only item as its tooltip, to the right of the control', () => {
+    renderItem({ isCompact: true, item: THEME_BUTTON });
+
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+
+    expect(tooltip.textContent).toBe('Theme');
+    expect(read({ element: tooltip, property: 'position-area' })).toBe('right');
+  });
+
+  it('places the tooltip where the item asks', () => {
+    renderItem({
+      isCompact: true,
+      item: { ...THEME_BUTTON, tooltipPlacement: 'bottom' },
+    });
+
+    expect(
+      read({
+        element: screen.getByRole('tooltip', { hidden: true }),
+        property: 'position-area',
+      }),
+    ).toBe('bottom');
+  });
+
+  it('gives a labelled item no tooltip unless it asks for one', () => {
+    renderItem({ item: THEME_BUTTON });
+
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull();
+  });
+});
+
+describe('NavbarItem orientation', () => {
+  it('lays a control out along the navbar orientation', () => {
+    renderItem({ item: THEME_BUTTON, orientation: 'horizontal', size: 'md' });
+
+    expect(
+      read({
+        element: screen.getByRole('button', { name: 'Theme' }),
+        property: 'justify-content',
+      }),
+    ).toBe('center');
+  });
+
+  it('lets the item orientation win over the navbar orientation', () => {
+    renderItem({
+      item: { ...THEME_BUTTON, orientation: 'vertical' },
+      orientation: 'horizontal',
+      size: 'md',
+    });
+
+    expect(
+      read({
+        element: screen.getByRole('button', { name: 'Theme' }),
+        property: 'justify-content',
+      }),
+    ).toBe('flex-start');
   });
 });
 

@@ -41,8 +41,8 @@ export const NavbarItem = ({
       {...stylex.props(
         styles.navbarItem,
         orientation === 'horizontal' && styles.navbarItemResponsive,
-        isCompact && styles.navbarItemCompact,
-        isCompact && getCompactItemStyle(resolvedSize),
+        isIconOnly && styles.navbarItemCompact,
+        isIconOnly && getCompactItemStyle(resolvedSize),
       )}
     >
       {item.type === 'button' ? (
