@@ -2,7 +2,7 @@
 id: ui-helpguide-slots
 title: feat(ui): media, index item and list style slots on HelpGuide
 owner: agent:claude
-status: active
+status: review
 branch: feat/1915-ui-helpguide-slots
 area:
   - packages/ui/src/components/HelpGuide/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: "#1948"
 issue: #1915
 ---
 
