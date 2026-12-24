@@ -20,6 +20,6 @@ Place the error illustration's warning badge and let it bounce in place
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: PR #1944 ready for review, CI green
 - Blockers: none
-- Next:
+- Next: review and merge

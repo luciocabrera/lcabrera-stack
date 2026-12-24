@@ -112,7 +112,7 @@ describe('WarningBadge placement', () => {
     ).toStrictEqual([false]);
   });
 
-  it('bounces the badge about its own centre rather than a view box coordinate', () => {
+  it('sets the bounce group transform origin to its own centre, not a view box coordinate', () => {
     expect(
       declarationsOf({
         element: renderAnimated().animated,
