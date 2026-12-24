@@ -27,7 +27,7 @@ import {
   targetPathFor,
 } from './config.mjs';
 import {
-  consumerRegionKey,
+  consumerRegionOf,
   joinConsumerRegion,
   splitConsumerRegion,
 } from './consumer-region.mjs';
@@ -64,12 +64,11 @@ const unmetDeclaration = ({ config, content, peerVersions }) => {
 };
 
 const onDiskFor = ({ assetPath, onDiskContent, onDiskHash, targetPath }) => {
-  const key = consumerRegionKey(assetPath);
-  const content = key === undefined ? undefined : onDiskContent(targetPath);
+  const layout = consumerRegionOf(assetPath);
+  const content = layout === undefined ? undefined : onDiskContent(targetPath);
   if (content === undefined) return { hash: onDiskHash(targetPath) };
-  const { kit, region } = splitConsumerRegion({ content, key });
-  const hash = hashContent(kit);
-  return region === '' ? { hash } : { hash, region };
+  const { kit, region } = splitConsumerRegion({ content, layout });
+  return { hash: hashContent(kit), region };
 };
 
 const planEntryFor = ({
