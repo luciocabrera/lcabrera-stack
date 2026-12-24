@@ -1,22 +1,14 @@
 import type { PersistedState } from './persistence.types';
 
-import { getStorageKey } from './getStorageKey.util';
+import { getSliceStorageKey } from './getSliceStorageKey.util';
 import { parseVersionedPayload } from './parseVersionedPayload.util';
+import { PERSISTED_STATE_SLICES } from './persistence.constants';
 
 type CollectPersistedStateSlicesArgs = {
   readonly appId?: string;
   readonly persistenceKey: string;
   readonly readRawSlice: (sliceKey: string) => null | string | undefined;
 };
-
-const PERSISTED_SLICES = [
-  'sorting',
-  'columnFilters',
-  'columnOrder',
-  'columnPinning',
-  'columnSizing',
-  'columnVisibility',
-] as const;
 
 export const collectPersistedStateSlices = <TData = Record<string, unknown>>({
   appId,
@@ -26,10 +18,11 @@ export const collectPersistedStateSlices = <TData = Record<string, unknown>>({
   const result: {
     -readonly [K in keyof PersistedState<TData>]?: PersistedState<TData>[K];
   } = {};
-  const storageKey = getStorageKey({ appId, persistenceKey });
 
-  for (const slice of PERSISTED_SLICES) {
-    const rawValue = readRawSlice(`${storageKey}-${slice}`);
+  for (const slice of PERSISTED_STATE_SLICES) {
+    const rawValue = readRawSlice(
+      getSliceStorageKey({ appId, persistenceKey, slice }),
+    );
 
     if (!rawValue) {
       continue;

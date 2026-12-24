@@ -4,7 +4,7 @@ import type {
 } from '#ui/components/Table/Table.types';
 
 import { getPersistedUiState } from '#ui/components/Table/utils/getPersistedUiState.util';
-import { getStorageKey } from '#ui/components/Table/utils/getStorageKey.util';
+import { getSliceStorageKey } from '#ui/components/Table/utils/getSliceStorageKey.util';
 import {
   PERSISTENCE_VERSION,
   UI_FLAGS_COOKIE_KEY_SUFFIX,
@@ -32,7 +32,11 @@ export const buildUiFlagsCookieEntry = ({
     return;
   }
 
-  const key = `${getStorageKey({ appId: nextState.appId, persistenceKey })}-${UI_FLAGS_COOKIE_KEY_SUFFIX}`;
+  const key = getSliceStorageKey({
+    appId: nextState.appId,
+    persistenceKey,
+    slice: UI_FLAGS_COOKIE_KEY_SUFFIX,
+  });
   const value = JSON.stringify({
     value: getPersistedUiState({
       chrome: nextState,

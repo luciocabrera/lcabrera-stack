@@ -3,7 +3,7 @@ import type { ThemeMode } from '#ui/types/theme.types';
 import { getAppScopedCookieKey } from '#ui/utils/storage';
 import { readFromCookie } from '#ui/utils/storage/readFromCookie.util';
 
-import { THEME_COOKIE_NAME } from './theme.constants';
+import { THEME_COOKIE_NAME, THEME_MODES } from './theme.constants';
 
 type GetThemeFromCookieArgs = {
   readonly appId?: string;
@@ -19,5 +19,5 @@ export const getThemeFromCookie = ({
     key: getAppScopedCookieKey({ appId, key: THEME_COOKIE_NAME }),
   });
 
-  return theme === 'dark' || theme === 'light' ? theme : undefined;
+  return THEME_MODES.find((mode) => mode === theme);
 };
