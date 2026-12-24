@@ -71,6 +71,15 @@ export type {
 export { HelpLink } from './components/HelpGuide/HelpLink/HelpLink.component';
 export type { HelpLinkProps } from './components/HelpGuide/HelpLink/HelpLink.types';
 export { assertHelpTopicsExist } from './components/HelpGuide/utils/assertHelpTopicsExist.util';
+export { CalendarIcon } from './components/Icons/CalendarIcon/CalendarIcon.component';
+export { CameraIcon } from './components/Icons/CameraIcon/CameraIcon.component';
+export { ClockIcon } from './components/Icons/ClockIcon/ClockIcon.component';
+export { GlobeIcon } from './components/Icons/GlobeIcon/GlobeIcon.component';
+export { LifeBuoyIcon } from './components/Icons/LifeBuoyIcon/LifeBuoyIcon.component';
+export { LinkIcon } from './components/Icons/LinkIcon/LinkIcon.component';
+export { PriceTagIcon } from './components/Icons/PriceTagIcon/PriceTagIcon.component';
+export { ReceiptIcon } from './components/Icons/ReceiptIcon/ReceiptIcon.component';
+export { UsersIcon } from './components/Icons/UsersIcon/UsersIcon.component';
 export { InfoBox } from './components/InfoBox/InfoBox.component';
 export type {
   InfoBoxProps,
