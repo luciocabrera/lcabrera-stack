@@ -21,14 +21,20 @@ const baseStyles = stylex.create({
     borderStyle: 'none',
     borderWidth: 0,
     overflow: 'hidden',
-    transition: `transform ${transitions.normal} ${easing.easeInOut}`,
+    transition: {
+      default: 'none',
+      '@media (prefers-reduced-motion: no-preference)': `transform ${transitions.normal} ${easing.easeInOut}, display ${transitions.normal} ${easing.easeInOut} allow-discrete, overlay ${transitions.normal} ${easing.easeInOut} allow-discrete`,
+    },
     // The glass surface itself is `surfaceStyles.glassPanel`, composed ahead of
     // these styles by both delegates rather than inlined here — so the panel
     // and the table actions popover cannot drift apart.
     boxShadow: shadows.xl,
     containerName: 'side-panel',
     containerType: 'inline-size',
-    display: 'flex',
+    display: {
+      '[open]': 'flex',
+      default: 'none',
+    },
     flexDirection: 'column',
     position: 'fixed',
     zIndex: zIndex.sticky,
@@ -42,8 +48,10 @@ const baseStyles = stylex.create({
   pinned: {
     overflow: 'hidden',
     boxShadow: shadows.xl,
+    display: 'flex',
     flexShrink: 0,
     position: 'relative',
+    transform: 'translateX(0)',
     zIndex: 'auto',
     borderLeftColor: colors.borderPrimary,
     borderLeftStyle: 'solid',
@@ -75,33 +83,31 @@ const baseStyles = stylex.create({
 
 const positionVariants = stylex.create({
   left: {
+    transform: {
+      '[open]': {
+        '@starting-style': 'translateX(-100%)',
+        default: 'translateX(0)',
+      },
+      default: 'translateX(-100%)',
+    },
     borderRightStyle: 'solid',
     borderRightWidth: '1px',
     left: 0,
     right: 'auto',
   },
 
-  leftClosed: {
-    transform: 'translateX(-100%)',
-  },
-
-  leftOpen: {
-    transform: 'translateX(0)',
-  },
-
   right: {
+    transform: {
+      '[open]': {
+        '@starting-style': 'translateX(100%)',
+        default: 'translateX(0)',
+      },
+      default: 'translateX(100%)',
+    },
     borderLeftStyle: 'solid',
     borderLeftWidth: '1px',
     left: 'auto',
     right: 0,
-  },
-
-  rightClosed: {
-    transform: 'translateX(100%)',
-  },
-
-  rightOpen: {
-    transform: 'translateX(0)',
   },
 });
 
