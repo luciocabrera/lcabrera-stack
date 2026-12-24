@@ -86,7 +86,7 @@ describe('saveLanguagePreference', () => {
 
     expect(response.status).toBe(204);
     expect(cookie).toMatch(
-      /^my-app-language=en; expires=.+; path=\/; SameSite=Lax$/u,
+      /^my-app-language=en; expires=.+; path=\/; SameSite=Lax; Secure$/u,
     );
     expect(redirect.headers.get('Location')).toBe('/en');
     expect(document.cookie).toBe('');

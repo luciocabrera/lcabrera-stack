@@ -6,6 +6,7 @@ import { applySearchParamUpdates } from './applySearchParamUpdates.util';
 import { buildSetCookieHeaders } from './buildSetCookieHeaders.util';
 import { isPersistableCookieEntry } from './isPersistableCookieEntry.util';
 import { isSameOriginRequest } from './isSameOriginRequest.util';
+import { isSecureRequest } from './isSecureRequest.util';
 import { parseCurrentPath } from './parseCurrentPath.util';
 import { parsePersistCookieEntries } from './parsePersistCookieEntries.util';
 
@@ -54,6 +55,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const headers = buildSetCookieHeaders({
     entries: entries.map(({ key = '', value = '' }) => ({ key, value })),
     expiresAt,
+    secure: isSecureRequest(request),
   });
 
   const { changed, searchParams } = applySearchParamUpdates({

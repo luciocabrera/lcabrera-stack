@@ -404,6 +404,86 @@ describe('persist-cookie.action', () => {
     });
   });
 
+  describe('the Secure attribute', () => {
+    const themeAndDeletion = [
+      cookieEntry({ key: 'my-app-language', value: 'nl' }),
+      cookieEntry({ key: 'my-app-theme', value: '' }),
+    ];
+
+    it.each<{
+      readonly headers: Readonly<Record<string, string>>;
+      readonly requestOrigin: string;
+    }>([
+      { headers: {}, requestOrigin: ORIGIN },
+      {
+        headers: { Origin: ORIGIN, 'X-Forwarded-Proto': 'https' },
+        requestOrigin: 'http://example.com',
+      },
+    ])(
+      'marks every Set-Cookie Secure for $requestOrigin with $headers',
+      async ({ headers, requestOrigin }) => {
+        const response = await callAction({
+          entries: themeAndDeletion,
+          headers,
+          requestOrigin,
+        });
+
+        expect(response.status).toBe(204);
+        expect(response.headers.getSetCookie()).toHaveLength(2);
+        expect(
+          response.headers
+            .getSetCookie()
+            .every((cookie) => cookie.endsWith('; SameSite=Lax; Secure')),
+        ).toBe(true);
+      },
+    );
+
+    it.each<{
+      readonly headers: Readonly<Record<string, string>>;
+      readonly requestOrigin: string;
+    }>([
+      { headers: {}, requestOrigin: 'http://localhost:5173' },
+      {
+        headers: { Origin: 'http://example.com', 'X-Forwarded-Proto': 'http' },
+        requestOrigin: 'http://example.com',
+      },
+    ])(
+      'marks no Set-Cookie Secure for $requestOrigin with $headers',
+      async ({ headers, requestOrigin }) => {
+        const response = await callAction({
+          entries: themeAndDeletion,
+          headers,
+          requestOrigin,
+        });
+
+        expect(response.status).toBe(204);
+        expect(response.headers.getSetCookie()).toHaveLength(2);
+        expect(
+          response.headers
+            .getSetCookie()
+            .every((cookie) => cookie.endsWith('; SameSite=Lax')),
+        ).toBe(true);
+      },
+    );
+
+    it('marks the cookies of a redirect Secure too', async () => {
+      const response = await callAction({
+        currentUrl: '/grid?page=1',
+        entries: [
+          {
+            key: 'my-app-theme',
+            searchParamKey: 'page',
+            searchParamValue: '2',
+            value: 'dark',
+          },
+        ],
+      });
+
+      expect(response.status).toBe(302);
+      expect(response.headers.get('set-cookie')).toMatch(/; Secure$/u);
+    });
+  });
+
   describe('malformed input', () => {
     it.each([
       { entriesRaw: '{', kind: 'not JSON' },
