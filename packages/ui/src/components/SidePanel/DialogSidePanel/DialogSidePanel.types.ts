@@ -4,6 +4,7 @@ import type { SidePanelPosition, SidePanelSize } from '../SidePanel.types';
 
 export type DialogSidePanelProps = ComponentPropsWithoutRef<'dialog'> & {
   readonly children: ReactNode;
+  readonly isLightDismiss: boolean;
   readonly isOpen: boolean;
   readonly onClose?: () => void;
   readonly position: SidePanelPosition;

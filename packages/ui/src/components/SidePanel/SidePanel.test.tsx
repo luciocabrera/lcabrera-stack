@@ -22,12 +22,14 @@ import { SidePanel } from './SidePanel.component';
 
 const dialogMocksRef: {
   current: {
+    readonly closeMock: ReturnType<typeof vi.fn>;
     readonly restoreMockDialog: () => void;
     readonly showMock: ReturnType<typeof vi.fn>;
     readonly showModalMock: ReturnType<typeof vi.fn>;
   };
 } = {
   current: {
+    closeMock: vi.fn(),
     restoreMockDialog: () => {},
     showMock: vi.fn(),
     showModalMock: vi.fn(),
@@ -42,6 +44,7 @@ afterEach(() => {
 beforeEach(() => {
   const setup = mockDialogElement();
   dialogMocksRef.current = {
+    closeMock: setup.closeMock,
     restoreMockDialog: setup.restore,
     showMock: setup.showMock,
     showModalMock: setup.showModalMock,
@@ -105,6 +108,52 @@ const renderResetPanel = ({ hasReset = true }: RenderResetPanelArgs = {}) => {
     onWidthChange,
     onWidthReset,
   };
+};
+
+type RenderLightDismissPanelArgs = {
+  readonly hasOption?: boolean;
+};
+
+const renderLightDismissPanel = ({
+  hasOption = true,
+}: RenderLightDismissPanelArgs = {}) => {
+  const onClose = vi.fn();
+
+  render(
+    <SidePanel
+      isOpen
+      onClose={onClose}
+      {...(hasOption && { isLightDismiss: true })}
+    >
+      <span>Dialog content</span>
+    </SidePanel>,
+  );
+
+  const panel = screen.getByTestId('side-panel');
+  dialogMocksRef.current.closeMock.mockImplementation(() => {
+    fireEvent(panel, new Event('close'));
+  });
+  vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(600, 0, 400, 800),
+  );
+
+  return { onClose, panel };
+};
+
+type PressArgs = {
+  readonly down: Element;
+  readonly downX?: number;
+  readonly up: Element;
+  readonly upX?: number;
+};
+
+const press = ({ down, downX = 100, up, upX = 100 }: PressArgs) => {
+  fireEvent.pointerDown(down, { clientX: downX, clientY: 400 });
+  fireEvent.pointerUp(up, { clientX: upX, clientY: 400 });
+};
+
+const stopPropagation = (event: Event) => {
+  event.stopPropagation();
 };
 
 describe('SidePanel', () => {
@@ -438,5 +487,150 @@ describe('SidePanel', () => {
     );
 
     expect(portalNode.textContent).toContain('Portaled content');
+  });
+
+  describe('light dismiss', () => {
+    it('closes on a press and release outside it, through the onClose Escape calls', () => {
+      const { onClose } = renderLightDismissPanel();
+
+      press({ down: document.body, up: document.body });
+
+      expect({
+        closed: dialogMocksRef.current.closeMock.mock.calls.length,
+        onClose: onClose.mock.calls.length,
+      }).toStrictEqual({ closed: 1, onClose: 1 });
+    });
+
+    it('closes on the backdrop, which hits the dialog outside its rectangle', () => {
+      const { onClose, panel } = renderLightDismissPanel();
+
+      press({ down: panel, downX: 700, up: panel, upX: 700 });
+      const afterInsideRect = onClose.mock.calls.length;
+      press({ down: panel, up: panel });
+
+      expect([afterInsideRect, onClose.mock.calls.length]).toStrictEqual([
+        0, 1,
+      ]);
+    });
+
+    it('closes when the page stops the press from bubbling, as the browser does', () => {
+      const { onClose } = renderLightDismissPanel();
+      const pageControl = document.createElement('button');
+      pageControl.addEventListener('pointerdown', stopPropagation);
+      pageControl.addEventListener('pointerup', stopPropagation);
+      document.body.append(pageControl);
+
+      press({ down: pageControl, up: pageControl });
+      pageControl.remove();
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays open for a drag that starts inside and ends outside', () => {
+      const { onClose } = renderLightDismissPanel();
+
+      press({ down: screen.getByText('Dialog content'), up: document.body });
+      press({ down: document.body, up: screen.getByText('Dialog content') });
+
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('closes once per press, not again on a release with no press of its own', () => {
+      const { onClose } = renderLightDismissPanel();
+
+      press({ down: document.body, up: document.body });
+      fireEvent.pointerUp(document.body, { clientX: 100, clientY: 400 });
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a release outside that no press outside came before', () => {
+      const { onClose } = renderLightDismissPanel();
+
+      fireEvent.pointerUp(document.body, { clientX: 100, clientY: 400 });
+
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('leaves a dialog the browser already closed alone', () => {
+      const { onClose, panel } = renderLightDismissPanel();
+      Object.defineProperty(panel, 'open', {
+        configurable: true,
+        value: false,
+      });
+
+      press({ down: document.body, up: document.body });
+
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('stops listening once the panel is closed', () => {
+      const onClose = vi.fn();
+      const { rerender } = render(
+        <SidePanel isLightDismiss isOpen onClose={onClose}>
+          <span>Dialog content</span>
+        </SidePanel>,
+      );
+      dialogMocksRef.current.closeMock.mockImplementation(() => {});
+
+      rerender(
+        <SidePanel isLightDismiss isOpen={false} onClose={onClose}>
+          <span>Dialog content</span>
+        </SidePanel>,
+      );
+      const closedByProp = dialogMocksRef.current.closeMock.mock.calls.length;
+      press({ down: document.body, up: document.body });
+
+      expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(
+        closedByProp,
+      );
+    });
+
+    it('does nothing on an outside click without the option, as before', () => {
+      const { onClose, panel } = renderLightDismissPanel({ hasOption: false });
+
+      press({ down: document.body, up: document.body });
+
+      expect({
+        closedBy: panel.getAttribute('closedby'),
+        onClose: onClose.mock.calls.length,
+      }).toStrictEqual({ closedBy: null, onClose: 0 });
+    });
+
+    describe('in a browser with closedby', () => {
+      beforeEach(() => {
+        Object.defineProperty(HTMLDialogElement.prototype, 'closedBy', {
+          configurable: true,
+          value: '',
+        });
+      });
+
+      afterEach(() => {
+        Reflect.deleteProperty(HTMLDialogElement.prototype, 'closedBy');
+      });
+
+      it('sets closedby and leaves the dismiss to the browser', () => {
+        const { onClose, panel } = renderLightDismissPanel();
+
+        press({ down: document.body, up: document.body });
+
+        expect({
+          closedBy: panel.getAttribute('closedby'),
+          onClose: onClose.mock.calls.length,
+        }).toStrictEqual({ closedBy: 'any', onClose: 0 });
+      });
+    });
+
+    it('takes no light dismiss on a pinned panel', () => {
+      render(
+        <SidePanel isLightDismiss isOpen isPinned>
+          <span>Pinned content</span>
+        </SidePanel>,
+      );
+
+      expect(
+        screen.getByTestId('side-panel').getAttribute('closedby'),
+      ).toBeNull();
+    });
   });
 });

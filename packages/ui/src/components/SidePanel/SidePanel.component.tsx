@@ -6,6 +6,7 @@ import { SidePanelResizeHandle } from './SidePanelResizeHandle';
 
 export const SidePanel = ({
   children,
+  isLightDismiss = false,
   isOpen,
   isPinned,
   isResizable = false,
@@ -49,6 +50,7 @@ export const SidePanel = ({
 
   return (
     <DialogSidePanel
+      isLightDismiss={isLightDismiss}
       isOpen={isOpen}
       onClose={onClose}
       shouldShowOverlay={shouldShowOverlay}
