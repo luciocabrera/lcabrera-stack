@@ -2,6 +2,11 @@ import * as stylex from '@stylexjs/stylex';
 
 import { formFooterVars } from './formFooter.stylex';
 
+const revealAboveFooter = stylex.keyframes({
+  from: { clipPath: 'inset(-100vmax -100vmax calc(100% + 1px) -100vmax)' },
+  to: { clipPath: 'inset(-100vmax -100vmax 1px -100vmax)' },
+});
+
 export const styles = stylex.create({
   // `flex: 1 1 auto` + `minHeight: 0` so a height-constrained host (Modal, a
   // drawer, a split pane) hands the form its full height; in an unconstrained
@@ -19,4 +24,8 @@ export const styles = stylex.create({
   footerBlockSize: (blockSize: string) => ({
     [formFooterVars.blockSize]: blockSize,
   }),
+  pinnedFooter: {
+    [formFooterVars.fieldsAnimation]: revealAboveFooter,
+    [formFooterVars.position]: 'sticky',
+  },
 });

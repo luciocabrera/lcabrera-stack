@@ -9,7 +9,6 @@ import type { FieldNode } from '#ui/components/Form/Form.types';
 import { FormProvider } from '#ui/components/Form/contexts';
 import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
-import { compileStylexCode } from '#ui/utils/tests/compileStylexCode.util';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
@@ -255,7 +254,7 @@ describe('FormFieldsList', () => {
     ).toBeUndefined();
   });
 
-  it('clips the root list along a scroll timeline that ends at the footer, where the footer can stick', () => {
+  it('clips the root list along a scroll timeline that ends at the footer, with the animation the form binds while its footer is pinned', () => {
     const nested = renderList(NESTED_FIELDS);
     const tabbed = renderList(TABBED_FIELDS);
     const roots = [nested.container, tabbed.container].flatMap((container) =>
@@ -281,26 +280,15 @@ describe('FormFieldsList', () => {
       timing,
       name,
     ]);
-    expect([timeline, fillMode, timing]).toEqual([
+    expect([timeline, fillMode, timing, name]).toEqual([
       `view(block calc(100% - ${formFooterVars.blockSize} + 1px) calc(${formFooterVars.blockSize} - 1px))`,
       'backwards',
       'linear',
+      formFooterVars.fieldsAnimation,
     ]);
-    expect(name).toMatch(/\S/u);
     expect(readAll()).toEqual([
       [undefined, undefined, undefined, undefined],
       [undefined, undefined, undefined, undefined],
     ]);
-  });
-
-  it('reveals the list down to one pixel above the end of the timeline and no further', async () => {
-    const code = await compileStylexCode({
-      path: 'components/Form/FormFields/FormFieldsList/FormFieldsList.stylex.ts',
-      source: SOURCES['./FormFieldsList.stylex.ts'] ?? '',
-    });
-
-    expect(code.replaceAll(/\s+/gu, ' ')).toContain(
-      'from{clip-path:inset(-100vmax -100vmax calc(100% + 1px) -100vmax);}to{clip-path:inset(-100vmax -100vmax 1px -100vmax);}',
-    );
   });
 });

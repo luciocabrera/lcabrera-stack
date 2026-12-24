@@ -563,7 +563,8 @@ content area, or a panel body. While the top of the form is in view, the
 buttons sit at that edge and the fields are cut off where the footer begins.
 The footer paints no background, so whatever the form sits on, a glass panel,
 the app background or a plain page, shows through it unchanged, and no field
-shows through it. At the end of the form the buttons sit after the last field.
+shows through it. At the end of the form the buttons sit after the last field, and a form whose
+end is in view renders exactly as it did before the footer could stick.
 An application that capped the form's height, with a `minHeight: 0` flex
 parent, only to keep the buttons visible can drop the cap, and the page's own
 scroll area is then the only one. The footer sticks only where the browser

@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
@@ -20,7 +21,7 @@ export const styles = stylex.create({
     position: {
       default: null,
       '@supports (animation-timeline: view()) and (container-type: scroll-state)':
-        'sticky',
+        formFooterVars.position,
     },
   },
   tabbed: {

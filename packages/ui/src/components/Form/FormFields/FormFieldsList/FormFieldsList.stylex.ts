@@ -3,11 +3,6 @@ import * as stylex from '@stylexjs/stylex';
 import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 
-const revealAboveFooter = stylex.keyframes({
-  from: { clipPath: 'inset(-100vmax -100vmax calc(100% + 1px) -100vmax)' },
-  to: { clipPath: 'inset(-100vmax -100vmax 1px -100vmax)' },
-});
-
 export const styles = stylex.create({
   gutter: {
     scrollbarGutter: 'stable',
@@ -22,7 +17,7 @@ export const styles = stylex.create({
     animationName: {
       default: null,
       '@supports (animation-timeline: view()) and (container-type: scroll-state)':
-        revealAboveFooter,
+        formFooterVars.fieldsAnimation,
     },
     animationTimeline: {
       default: null,

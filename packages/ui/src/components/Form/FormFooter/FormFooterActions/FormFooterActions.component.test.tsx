@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
 import { Form } from '#ui/components/Form/Form.component';
+import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
@@ -167,7 +168,7 @@ describe('FormFooterActions', () => {
     ).toBe(inset);
   });
 
-  it('sticks to the block-end edge of the nearest scroll container where the fields can be clipped above it', () => {
+  it('sticks to the block-end edge of the nearest scroll container while the form pins it, where the fields can be clipped above it', () => {
     const { sticky } = renderStickyFooter();
 
     expect(
@@ -181,7 +182,7 @@ describe('FormFooterActions', () => {
         element: sticky,
         property: 'position',
       }),
-    ).toBe('sticky');
+    ).toBe(formFooterVars.position);
   });
 
   it('stays in the flow where the fields cannot be clipped above it', () => {

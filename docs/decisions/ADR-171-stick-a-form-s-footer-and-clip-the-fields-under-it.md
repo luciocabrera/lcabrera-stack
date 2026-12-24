@@ -42,8 +42,9 @@ The row paints nothing. The fields are clipped where the row begins, so the
 surface under the form shows through the row unchanged.
 
 - `FormFooterActions` wraps the action row in `styles.sticky`:
-  `position: sticky` and `inset-block-end: 0`. The row itself has no
-  background, as before this decision.
+  `inset-block-end: 0`, and a `position` read from
+  `formFooterVars.position`. The row itself has no background, as before this
+  decision.
 - The root fields list (`FormFieldsList.stylex` → `region`) runs a
   scroll-driven animation of its own `clip-path`. Its timeline is a `view()`
   timeline of the list in the nearest scroll container, with the insets
@@ -63,6 +64,24 @@ surface under the form shows through the row unchanged.
   and a scroll timeline counts that position as inside its range. A clip at
   the list's own bottom edge still changed pixels where the list meets the
   footer.
+- The footer is pinned, and the list clipped, only while the end of the form
+  is below the fold. Both a clipped element and a sticky one are stacking
+  contexts, and in Chromium an element carrying a `clip-path` animation is one
+  even when the animation has no effect. A stacking context changes how its
+  content composites with what is painted around it. `AppBackground`'s
+  gradient overlay is an absolutely positioned layer that blends over in-flow
+  content, so under it, with no `AppDotted` in between, a form that never
+  needs to stick rendered differently from before. `FormBody` therefore puts
+  a zero-height element after the footer and watches it with an
+  `IntersectionObserver` (`useIsFormEndBelowFold`), rooted at the nearest
+  scroll container. While that element is hidden below that container's
+  bottom edge, less 64 pixels, the form carries `styles.pinnedFooter`, which
+  sets `formFooterVars.position` to `sticky` and `formFooterVars.fieldsAnimation`
+  to the clip keyframes. Otherwise both variables keep their defaults,
+  `static` and `none`, and the form renders exactly as before this decision.
+  The 64 pixels pin the footer before it reaches the edge, so the observer's
+  delay does not show as the footer sliding past the edge and snapping back.
+  The state is first read in a layout effect, so the first paint has it.
 - `F` comes from `useFooterBlockSize` in `FormBody`. It reads the footer's
   `offsetHeight` in a layout effect, so the first paint already has it, then
   follows the footer's border-box block size through a `ResizeObserver`.
@@ -84,6 +103,13 @@ surface under the form shows through the row unchanged.
 - A stuck footer looks like the surface under the form, glass or not, light or
   dark, because it paints nothing, and no field shows through it, because no
   field paints below the line.
+- A form whose end is in view renders exactly as before this decision, in any
+  host. While a form is pinned, its fields and footer are stacking contexts.
+  Under `AppBackground` with no `AppDotted` in between, that lifts them above
+  the background's overlay, so they do not take its tint while pinned. Inside
+  `AppShell`, `AppDotted` is already a stacking context, and nothing changes.
+- Pinning is script: one `IntersectionObserver` per form, which fires only when
+  the end of the form crosses the fold.
 - Where the condition holds, an application can drop the height cap it used to
   keep the buttons visible. The page's own scroll container is then the only
   one.
@@ -99,8 +125,10 @@ surface under the form shows through the row unchanged.
 - While the clip is active, the list is its own stacking context, so field
   content cannot rise above the footer with `z-index`. An overlay that has to
   escape the form uses the top layer, as `VirtualSelect`'s list already does.
-- The footer's block size is script, measured once before the first paint and
-  again on each resize. The clip itself is CSS and moves with the scroll.
+- The footer's block size and whether the form's end is below the fold are
+  script, read once before the first paint and kept current by a
+  `ResizeObserver` and an `IntersectionObserver`. The clip itself is CSS and
+  moves with the scroll.
 - The reveal on focus is script. It runs only for a control the footer covers,
   which can only happen while the footer is stuck, so a field in a capped host
   or in a browser outside the condition is scrolled exactly as the browser
@@ -131,6 +159,14 @@ surface under the form shows through the row unchanged.
   visibility range.** Rejected: the StyleX lint plugin does not accept
   `animation-range`, and the insets give the same range with the default
   `cover`.
+- **Keep the footer sticky and the animation on at all times.** This was the
+  round before. Rejected: the stacking contexts they create changed the pixels
+  of every form under a bare `AppBackground`, including one that never
+  sticks.
+- **Give the clipped list a negative `z-index`, to keep it under the
+  background's overlay.** Rejected: a host's own block with a background,
+  between the form and the nearest stacking context, would then paint over
+  the fields.
 - **Gate on `animation-timeline: view()` alone.** Rejected for now: it would
   turn the change on in Safari, which was not available to measure it in.
 - **`scroll-padding-block-end` on the scroll container.** Rejected: the scroll

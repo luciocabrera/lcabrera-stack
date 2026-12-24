@@ -16,6 +16,7 @@ import type { FormBodyProps } from './FormBody.types';
 
 import { styles } from './FormBody.stylex';
 import { useFooterBlockSize } from './useFooterBlockSize.hook';
+import { useIsFormEndBelowFold } from './useIsFormEndBelowFold.hook';
 import { useSyncIsFormSubmitting } from './useSyncIsFormSubmitting.hook';
 
 export const FormBody = ({
@@ -29,6 +30,8 @@ export const FormBody = ({
   const fetcher = useFetcher({ key: formId });
   const footerRef = useRef<HTMLDivElement>(null);
   const footerBlockSize = useFooterBlockSize({ ref: footerRef });
+  const endRef = useRef<HTMLDivElement>(null);
+  const isEndBelowFold = useIsFormEndBelowFold({ endRef });
 
   useSyncIsFormSubmitting();
 
@@ -70,11 +73,13 @@ export const FormBody = ({
       {...stylex.props(
         styles.form,
         styles.footerBlockSize(`${footerBlockSize}px`),
+        isEndBelowFold && styles.pinnedFooter,
       )}
     >
       <input name='formId' type='hidden' value={formId} />
       <FormFields />
       <FormFooter ref={footerRef}>{children}</FormFooter>
+      <div ref={endRef} />
     </FormComponent>
   );
 };

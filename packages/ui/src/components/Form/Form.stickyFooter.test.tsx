@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import {
   afterEach,
@@ -109,6 +115,51 @@ describe('Form footer block size', () => {
     expect(
       expected.map(([property]) => form?.style.getPropertyValue(property)),
     ).toEqual(expected.map(([, value]) => String(value)));
+  });
+});
+
+describe('Form footer pinning', () => {
+  it('pins the footer and clips the fields only while the end of the form is below the fold', () => {
+    const callbacks: ((entries: readonly object[]) => void)[] = [];
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        public constructor(callback: (entries: readonly object[]) => void) {
+          callbacks.push(callback);
+        }
+
+        public disconnect() {}
+
+        public observe() {}
+      },
+    );
+
+    const { container } = renderForm();
+    const form = container.querySelector('form');
+    const pinned = (
+      stylex.props(formBodyStyles.pinnedFooter).className ?? ''
+    ).split(' ');
+    const isPinned = () =>
+      pinned.every((className) => form?.classList.contains(className));
+    const states = [false, true].map((isIntersecting) => {
+      act(() => {
+        for (const callback of callbacks)
+          callback([
+            {
+              boundingClientRect: { top: 950 },
+              isIntersecting,
+              rootBounds: { top: 0 },
+            },
+          ]);
+      });
+
+      return isPinned();
+    });
+
+    expect(form?.lastElementChild?.tagName).toBe('DIV');
+    expect(form?.lastElementChild?.childElementCount).toBe(0);
+    expect(states).toEqual([true, false]);
   });
 });
 

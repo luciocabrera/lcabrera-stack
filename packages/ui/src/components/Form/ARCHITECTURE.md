@@ -296,8 +296,8 @@ Two more consequences worth knowing before changing it:
   clipped where it begins**, where the browser supports scroll-driven
   animations and `scroll-state` queries
   ([ADR-171](../../../../../docs/decisions/ADR-171-stick-a-form-s-footer-and-clip-the-fields-under-it.md)).
-  `FormFooterActions` wraps the action row in `styles.sticky`:
-  `position: sticky` under
+  `FormFooterActions` wraps the action row in `styles.sticky`: a `position`
+  read from `formFooterVars.position` under
   `@supports (animation-timeline: view()) and (container-type: scroll-state)`,
   plus `insetBlockEnd: 0`. The form is its containing block, so the row stays
   at the scroll container's bottom edge while the form's top is in view and
@@ -305,6 +305,13 @@ Two more consequences worth knowing before changing it:
   already sits at that edge, so sticking moves it nowhere. A browser outside
   the condition keeps the row in the flow, as before. The row paints no
   background, so the fields must not paint under it:
+  - both the position and the list's animation are variables that default to
+    `static` and `none`. `FormBody` sets them to `sticky` and the clip
+    keyframes (`styles.pinnedFooter`) only while a zero-height element after
+    the footer is hidden below the nearest scroll container's bottom edge,
+    less 64 pixels (`useIsFormEndBelowFold`, an `IntersectionObserver`). A
+    sticky or clipped element is a stacking context, and a form that does not
+    need to stick must composite with its host exactly as before;
   - under the same condition, the root list's `region` style runs a
     scroll-driven animation of its `clip-path` on a `view()` timeline whose
     insets leave a zero-height range one pixel below the line where a stuck
