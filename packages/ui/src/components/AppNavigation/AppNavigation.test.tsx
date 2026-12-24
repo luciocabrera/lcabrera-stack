@@ -141,8 +141,11 @@ describe('AppNavigation', () => {
     });
 
     expect(
-      screen.getByRole('button', { name: /Collapse navigation/i }),
-    ).toBeDefined();
+      screen
+        .getByRole('button', { name: /Collapse navigation/i })
+        .querySelector('svg')
+        ?.getAttribute('width'),
+    ).toBe('12');
     expect(screen.getByRole('button', { name: /Dark Mode/i })).toBeDefined();
     expect(screen.getByRole('link', { name: /Home/i })).toBeDefined();
   });
