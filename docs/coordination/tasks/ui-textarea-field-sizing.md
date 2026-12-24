@@ -10,6 +10,7 @@ area:
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - docs/decisions/ADR-170-*.md
+  - reports/api-surface/ui.txt
   - .changeset/ui-textarea-field-sizing.md
 started: 2026-12-24
 updated: 2026-12-24
