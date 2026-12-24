@@ -13,6 +13,7 @@ export const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     maskImage: 'linear-gradient(to bottom, #000000, #000000)',
+    position: 'relative',
     scrollbarColor: `${colors.borderSecondary} transparent`,
     scrollbarWidth: 'thin',
     minHeight: 0,
