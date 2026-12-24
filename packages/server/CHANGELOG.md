@@ -1,5 +1,15 @@
 # @lcabrera/server
 
+## 0.18.0
+
+### Minor Changes
+
+- 47cd0eb: A table-page reader can run in a caller's transaction. `createTablePageReader` now also returns `inTransaction({ tx })`, which gives back the reader's functions bound to `tx`: `selectPage` (rows, count and the grouped page), `resolvePageRead`, `resolveGroupRead`, `resolveGroupRestriction`, `selectGroupingCapabilities`, `selectGroupKeyTruncations`, `deleteRow`, `pageLoader` and `source`. Each runs every query it issues on `tx`, so with the `tx` of a `withTenant` transaction a table with forced row-level security answers with that tenant's rows. The bound functions keep their signatures, so `createRowDeleteAction`, `createTablePageLoader` and the route loader's `source` take them unchanged. Bound to a `tx`, a page's row read and count run one after the other, because one client runs one query at a time. A grouped read now also asks for its joined sources' grouping capabilities one at a time on its connection, where it used to send them to that one client at once. The functions the reader returns directly still run on the pool, as before. The README notes that a view used as a target under row-level security must be created `WITH (security_invoker = true)`.
+
+### Patch Changes
+
+- 47cd0eb: `selectGroupedRows` asks for the grouping capabilities of a read's joined sources one at a time. A grouped read runs on one client, its own transaction or the caller's `tx`, and it used to send those lookups to that client at once. pg queues a query sent to a client that is already running one, and warns that its next major version refuses it.
+
 ## 0.17.0
 
 ### Minor Changes
