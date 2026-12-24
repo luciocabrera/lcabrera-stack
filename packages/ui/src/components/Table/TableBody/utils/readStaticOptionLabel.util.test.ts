@@ -47,6 +47,7 @@ describe('readStaticOptionLabel', () => {
     { case: 'an inherited property name', value: 'toString' },
     { case: 'an empty group', value: null },
     { case: 'a value that is neither text nor a number', value: true },
+    { case: 'a list whose string form names an option', value: ['no_show'] },
   ])('answers nothing for $case', ({ value }) => {
     expect(
       readStaticOptionLabel({ descriptor: LABELLED, value }),
