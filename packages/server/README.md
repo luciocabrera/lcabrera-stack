@@ -406,6 +406,10 @@ export const deleteAction = async ({ request }: RouteArgs) =>
   await, so a transaction around the whole loader commits before that read
   runs. The loader hands `fetchPage` the request, which is where the tenant
   comes from.
+- **A view as the target must be created `WITH (security_invoker = true)`.**
+  Without it, the view reads its tables with its owner's rights and under its
+  owner's policies, not the app role's, and an owner that bypasses row-level
+  security returns every tenant's rows.
 - **The unbound reader, called inside the transaction, runs outside it**, on
   another connection with no tenant, and under forced security it sees no rows.
   Nothing reports it.
