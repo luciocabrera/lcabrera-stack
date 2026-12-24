@@ -220,6 +220,18 @@ describe('renderCellContent', () => {
     });
   });
 
+  it('passes the grouping of the column on', () => {
+    renderCellContent({
+      dataType: 'number',
+      format: { number: { useGrouping: false } },
+      value: 1179,
+    });
+
+    expect(formatNumberMock).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ useGrouping: false, value: 1179 }),
+    );
+  });
+
   it.each([
     { dataType: 'currency', formatMock: formatCurrencyMock },
     { dataType: 'date', formatMock: formatDateMock },
