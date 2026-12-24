@@ -10,7 +10,7 @@ import type { FormFooterProps } from './FormFooter.types';
 import { FormFooterActions } from './FormFooterActions';
 import { useFormDiscardConfirm } from './hooks';
 
-export const FormFooter = ({ children }: FormFooterProps) => {
+export const FormFooter = ({ children, ref }: FormFooterProps) => {
   const translations = useTranslations();
   const mode = useGetFormMode();
   const isCancelable = useGetFormCancelTo() !== undefined;
@@ -27,7 +27,7 @@ export const FormFooter = ({ children }: FormFooterProps) => {
 
   return (
     <>
-      <FormFooterActions onCancelClick={handleCancelClick}>
+      <FormFooterActions onCancelClick={handleCancelClick} ref={ref}>
         {children}
       </FormFooterActions>
       {isCancelable && (
