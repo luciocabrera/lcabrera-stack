@@ -688,14 +688,23 @@ a loading shimmer while a change is saved:
 ```
 
 `Textarea` is a native `<textarea>` with the label, `size` and `customStylex`
-of `TextInput`, drawn with the same field styles. Its height follows `rows`, and
-the reader can drag it taller. Like `TextInput` it is uncontrolled with
-`defaultValue` and controlled with `value` and `onChange`, and it takes the
-native textarea attributes and `ref`. A `Form` field of type `textarea` renders
-it:
+of `TextInput`, drawn with the same field styles. It starts `rows` lines tall
+(two when `rows` is unset) and grows with its text up to `maxRows` lines, 20 by
+default, then scrolls; `rows` wins when it is the larger of the two. The growth
+is `field-sizing: content`, so a browser without it keeps the fixed height
+`rows` gives. The reader can still drag the field, up to the `maxRows` height.
+Like `TextInput` it is uncontrolled with `defaultValue` and controlled with
+`value` and `onChange`, and it takes the native textarea attributes and `ref`.
+A `Form` field of type `textarea` renders it:
 
 ```tsx
-<Textarea defaultValue={comment} label='Comment' name='comment' rows={4} />
+<Textarea
+  defaultValue={comment}
+  label='Comment'
+  maxRows={12}
+  name='comment'
+  rows={4}
+/>
 ```
 
 `FileInput` is a native `<input type="file">` behind a button. It takes the
@@ -1896,6 +1905,22 @@ as Safari, it listens for the press itself. Both the press and the release have
 to land outside the panel, so selecting text inside it and letting go over the
 backdrop leaves it open. The option is off by default, and a pinned panel
 ignores it.
+
+### A side panel title at another heading level
+
+`SidePanelTitle` renders an `h2`. Pass `level`, from 1 to 6, for another
+heading level. The styling is the same at every level, and the `id` still names
+the dialog through `aria-labelledby`:
+
+```tsx
+<SidePanelHeader>
+  <SidePanelTitle id='details-title' level={1}>
+    Details
+  </SidePanelTitle>
+</SidePanelHeader>
+```
+
+`level` takes the same values as `Title`'s `level`.
 
 ### A preview of an unsaved form
 

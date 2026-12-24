@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { Textarea } from '#ui/components/Textarea';
+import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
 import { expectFieldLabel } from '#ui/utils/tests/expectFieldLabel.util';
 import { expectServerMarkupMatchesClient } from '#ui/utils/tests/expectServerMarkupMatchesClient.util';
@@ -109,11 +110,15 @@ describe('Textarea', () => {
     expect(ref.current).toBe(screen.getByRole('textbox'));
   });
 
-  it('draws the shared input styles with a height that follows its rows', () => {
+  it('draws the shared input styles with a height that grows with its text', () => {
     render(<Textarea aria-label='Notes' />);
 
     expect(screen.getByRole('textbox').className).toBe(
-      stylex.props(formInputStyles.input, styles.textarea).className,
+      stylex.props(
+        formInputStyles.input,
+        styles.textarea,
+        styles.blockSize(2, 20, spacing.xs),
+      ).className,
     );
   });
 
@@ -127,8 +132,15 @@ describe('Textarea', () => {
         formInputStyles.input,
         controlSizeVariants[size],
         styles.textarea,
+        styles.blockSize(2, 20, spacing.xs),
       ).className,
     );
+  });
+
+  it('does not hand maxRows to the native textarea', () => {
+    render(<Textarea aria-label='Notes' maxRows={5} />);
+
+    expect(screen.getByRole('textbox').hasAttribute('maxrows')).toBe(false);
   });
 
   it('applies customStylex last, over its own height', () => {

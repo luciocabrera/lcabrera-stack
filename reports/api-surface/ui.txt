@@ -122,8 +122,8 @@ Tabs [const] ({ defaultSelectedTab, isBusy, label, onSelectTab, selectedTab, sho
 Tag [const] ({ label, labelId, onRemove }: TagProps) => JSX.Element
 TagProps [type] { readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
-Textarea [const] ({ customStylex, id, label, size, ...rest }: TextareaProps) => JSX.Element
-TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Sets the font size, padding and corner radius; the height follows `rows` and the reader's resizing. */ readonly size?: DesignSystemSize; }
+Textarea [const] ({ customStylex, id, label, maxRows, rows, size, ...rest }: TextareaProps) => JSX.Element
+TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Lines the field grows to before it scrolls, 20 by default; `rows` wins when it is larger. */ readonly maxRows?: number; /** Sets the font size, padding and corner radius; the height grows with the text from `rows` lines to `maxRows`. */ readonly size?: DesignSystemSize; }
 TextElement [type] | 'dd' | 'div' | 'dt' | 'figcaption' | 'label' | 'p' | 'span'
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element
 TextInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly size?: DesignSystemSize; }
@@ -449,7 +449,7 @@ SidePanelSectionHeader [const] ({ title, toolbar, ...props }: SidePanelSectionHe
 SidePanelSectionMain [const] ({ children, ...props }: SidePanelSectionMainProps) => JSX.Element
 SidePanelSectionOverlay [const] ({ children, isOpen, }: SidePanelSectionOverlayProps) => JSX.Element
 SidePanelSize [type] 'lg' | 'md' | 'rail' | 'sm' | 'xs' | 'xxs'
-SidePanelTitle [const] ({ children, icon, ...props }: SidePanelTitleProps) => JSX.Element
+SidePanelTitle [const] ({ children, icon, level, ...props }: SidePanelTitleProps) => JSX.Element
 
 ## ./components/StatusBadge
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
@@ -650,8 +650,8 @@ TextTone [type] | 'error' | 'info' | 'primary' | 'secondary' | 'success' | 'tert
 TextWeight [type] 'bold' | 'medium' | 'normal' | 'semibold'
 
 ## ./components/Textarea
-Textarea [const] ({ customStylex, id, label, size, ...rest }: TextareaProps) => JSX.Element
-TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Sets the font size, padding and corner radius; the height follows `rows` and the reader's resizing. */ readonly size?: DesignSystemSize; }
+Textarea [const] ({ customStylex, id, label, maxRows, rows, size, ...rest }: TextareaProps) => JSX.Element
+TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Lines the field grows to before it scrolls, 20 by default; `rows` wins when it is larger. */ readonly maxRows?: number; /** Sets the font size, padding and corner radius; the height grows with the text from `rows` lines to `maxRows`. */ readonly size?: DesignSystemSize; }
 
 ## ./components/TextInput
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element

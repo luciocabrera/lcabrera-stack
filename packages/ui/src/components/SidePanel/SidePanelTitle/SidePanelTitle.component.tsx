@@ -7,10 +7,13 @@ import { sidePanelTitleStyles } from './SidePanelTitle.stylex';
 export const SidePanelTitle = ({
   children,
   icon,
+  level = 2,
   ...props
 }: SidePanelTitleProps) => {
+  const Heading = `h${level}` as const;
+
   return (
-    <h2
+    <Heading
       data-testid='side-panel-title'
       {...props}
       {...stylex.props(sidePanelTitleStyles.title)}
@@ -19,6 +22,6 @@ export const SidePanelTitle = ({
         <span {...stylex.props(sidePanelTitleStyles.icon)}>{icon}</span>
       )}
       {children}
-    </h2>
+    </Heading>
   );
 };

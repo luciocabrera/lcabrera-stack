@@ -7,12 +7,19 @@ import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
 
 import type { TextareaProps } from './Textarea.types';
 
+import {
+  TEXTAREA_BLOCK_PADDING,
+  TEXTAREA_DEFAULT_MAX_ROWS,
+  TEXTAREA_DEFAULT_ROWS,
+} from './Textarea.constants';
 import { styles } from './Textarea.stylex';
 
 export const Textarea = ({
   customStylex,
   id,
   label,
+  maxRows = TEXTAREA_DEFAULT_MAX_ROWS,
+  rows,
   size,
   ...rest
 }: TextareaProps) => {
@@ -24,10 +31,16 @@ export const Textarea = ({
       <textarea
         {...rest}
         id={textareaId}
+        rows={rows}
         {...stylex.props(
           formInputStyles.input,
           size && controlSizeVariants[size],
           styles.textarea,
+          styles.blockSize(
+            rows ?? TEXTAREA_DEFAULT_ROWS,
+            maxRows,
+            TEXTAREA_BLOCK_PADDING[size ?? 'default'],
+          ),
           customStylex,
         )}
       />
