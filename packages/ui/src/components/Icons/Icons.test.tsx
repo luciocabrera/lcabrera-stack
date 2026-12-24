@@ -1,13 +1,19 @@
 // @vitest-environment jsdom
 
 import { render } from '@testing-library/react';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vite-plus/test';
 
+import * as iconBarrel from '#ui/components/Icons';
+import * as publicApi from '#ui/public-api';
+
 import { BarChartIcon } from './BarChartIcon';
+import { CalendarIcon } from './CalendarIcon';
+import { CameraIcon } from './CameraIcon';
 import { CheckIcon } from './CheckIcon';
+import { ClockIcon } from './ClockIcon';
 import { CollapseAllIcon } from './CollapseAllIcon';
 import { ColumnsOrderIcon } from './ColumnsOrderIcon';
 import { CopyIcon } from './CopyIcon';
@@ -19,10 +25,13 @@ import { EyeIcon } from './EyeIcon';
 import { EyeOffIcon } from './EyeOffIcon';
 import { FileTextIcon } from './FileTextIcon';
 import { FilterIcon } from './FilterIcon';
+import { GlobeIcon } from './GlobeIcon';
 import { GroupRowsIcon } from './GroupRowsIcon';
 import { HomeIcon } from './HomeIcon';
 import { capturedIconMarkup } from './Icons.fixtures';
 import { InfoIcon } from './InfoIcon';
+import { LifeBuoyIcon } from './LifeBuoyIcon';
+import { LinkIcon } from './LinkIcon';
 import { ListAllIcon } from './ListAllIcon';
 import { ListCheckedIcon } from './ListCheckedIcon';
 import { ListOrderedIcon } from './ListOrderedIcon';
@@ -40,6 +49,8 @@ import { PinLeftIcon } from './PinLeftIcon';
 import { PinOffIcon } from './PinOffIcon';
 import { PinRightIcon } from './PinRightIcon';
 import { PlusIcon } from './PlusIcon';
+import { PriceTagIcon } from './PriceTagIcon';
+import { ReceiptIcon } from './ReceiptIcon';
 import { RefreshIcon } from './RefreshIcon';
 import { SettingsIcon } from './SettingsIcon';
 import { SortAscIcon } from './SortAscIcon';
@@ -49,6 +60,7 @@ import { SortNeutralIcon } from './SortNeutralIcon';
 import { SuccessIcon } from './SuccessIcon';
 import { UngroupRowsIcon } from './UngroupRowsIcon';
 import { UserIcon } from './UserIcon';
+import { UsersIcon } from './UsersIcon';
 import { WarningIcon } from './WarningIcon';
 
 const iconComponents = [
@@ -99,7 +111,50 @@ const iconComponents = [
   { Component: UngroupRowsIcon, defaultSize: 16, name: 'UngroupRowsIcon' },
   { Component: UserIcon, defaultSize: 24, name: 'UserIcon' },
   { Component: WarningIcon, defaultSize: 24, name: 'WarningIcon' },
+  { Component: CalendarIcon, defaultSize: 24, name: 'CalendarIcon' },
+  { Component: CameraIcon, defaultSize: 24, name: 'CameraIcon' },
+  { Component: ClockIcon, defaultSize: 24, name: 'ClockIcon' },
+  { Component: GlobeIcon, defaultSize: 24, name: 'GlobeIcon' },
+  { Component: LifeBuoyIcon, defaultSize: 24, name: 'LifeBuoyIcon' },
+  { Component: LinkIcon, defaultSize: 24, name: 'LinkIcon' },
+  { Component: PriceTagIcon, defaultSize: 24, name: 'PriceTagIcon' },
+  { Component: ReceiptIcon, defaultSize: 24, name: 'ReceiptIcon' },
+  { Component: UsersIcon, defaultSize: 24, name: 'UsersIcon' },
 ] as const;
+
+const iconsOnTheSetGrid = [
+  { Component: CalendarIcon, name: 'CalendarIcon' },
+  { Component: CameraIcon, name: 'CameraIcon' },
+  { Component: ClockIcon, name: 'ClockIcon' },
+  { Component: GlobeIcon, name: 'GlobeIcon' },
+  { Component: LifeBuoyIcon, name: 'LifeBuoyIcon' },
+  { Component: LinkIcon, name: 'LinkIcon' },
+  { Component: PriceTagIcon, name: 'PriceTagIcon' },
+  { Component: ReceiptIcon, name: 'ReceiptIcon' },
+  { Component: UsersIcon, name: 'UsersIcon' },
+] as const;
+
+const gridAttributes = [
+  'fill',
+  'stroke',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-width',
+  'viewBox',
+] as const;
+
+const readGridAttributes = (svg?: Element) =>
+  gridAttributes.map((name) => [name, svg?.getAttribute(name)] as const);
+
+const iconDirectory = path.dirname(fileURLToPath(import.meta.url));
+
+const packageManifest: unknown = JSON.parse(
+  readFileSync(path.resolve(iconDirectory, '../../../package.json'), 'utf8'),
+);
+
+const rootExports = new Map(Object.entries(publicApi));
+
+const barrelExports = new Map(Object.entries(iconBarrel));
 
 const overridingProps = {
   className: 'icon-probe',
@@ -119,10 +174,7 @@ const toMarkup = (node: Node): string =>
     ? `<${node.localName}${serialiseAttributes(node)}>${Array.from(node.childNodes, toMarkup).join('')}</${node.localName}>`
     : (node.textContent ?? '');
 
-const iconDirectoryNames = readdirSync(
-  path.dirname(fileURLToPath(import.meta.url)),
-  { withFileTypes: true },
-)
+const iconDirectoryNames = readdirSync(iconDirectory, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && entry.name.endsWith('Icon'))
   .map((entry) => entry.name);
 
@@ -172,6 +224,49 @@ describe('Icons', () => {
         capturedIconMarkup[name].default,
         capturedIconMarkup[name].overridden,
       ]);
+    },
+  );
+
+  it.each(iconsOnTheSetGrid)(
+    '$name draws on the view box and stroke HomeIcon uses',
+    ({ Component }) => {
+      const { container } = render(
+        <>
+          <HomeIcon />
+          <Component />
+        </>,
+      );
+      const [reference, drawn] = [
+        ...container.querySelectorAll(':scope > svg'),
+      ];
+      expect(readGridAttributes(drawn)).toStrictEqual(
+        readGridAttributes(reference),
+      );
+      expect(readGridAttributes(reference)).toStrictEqual([
+        ['fill', 'none'],
+        ['stroke', 'currentColor'],
+        ['stroke-linecap', 'round'],
+        ['stroke-linejoin', 'round'],
+        ['stroke-width', '2'],
+        ['viewBox', '0 0 24 24'],
+      ]);
+      expect(
+        drawn?.querySelectorAll(
+          '[fill], [stroke], [stroke-width], [stroke-linecap], [stroke-linejoin]',
+        ),
+      ).toHaveLength(0);
+    },
+  );
+
+  it.each(iconsOnTheSetGrid)(
+    '$name is exported from the root, the Icons barrel and its own subpath',
+    ({ Component, name }) => {
+      expect(rootExports.get(name)).toBe(Component);
+      expect(barrelExports.get(name)).toBe(Component);
+      expect(packageManifest).toHaveProperty(
+        ['exports', `./components/Icons/${name}`],
+        `./src/components/Icons/${name}/index.ts`,
+      );
     },
   );
 });

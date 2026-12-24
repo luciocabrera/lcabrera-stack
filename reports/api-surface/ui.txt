@@ -15,6 +15,8 @@ Breadcrumbs [const] ({ items, label }: BreadcrumbsProps) => JSX.Element | undefi
 BreadcrumbsProps [type] { readonly items: readonly BreadcrumbItem[]; /** The accessible name of the `nav` landmark. Defaults to the provider's translation, `'Breadcrumb'` in English. */ readonly label?: string; }
 buildPersistCookieEntry [const] ({ key, value, }: BuildPersistCookieEntryArgs) => { key: string; searchParamKey: string; searchParamValue: string; value: string; }
 Button [const] ({ tooltipContent, tooltipPlacement, ...rest }: ButtonProps) => JSX.Element
+CalendarIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+CameraIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 Card [const] ({ children, color, customStylex, elevation, interactive, padding, ...props }: CardProps) => JSX.Element
 CardBody [const] ({ children, ...props }: CardBodyProps) => JSX.Element
 CardColor [type] | 'default' | 'error' | 'info' | 'primary' | 'secondary' | 'success' | 'warning'
@@ -32,6 +34,7 @@ ChartTone [type] | 'error' | 'info' | 'neutral' | 'secondary' | 'success' | 'war
 ChartX [type] Date | number
 Checkbox [const] ({ customStylex, dataTestId, id, isChecked, isDisabled, isReadOnly, label, onChange, ...props }: CheckboxProps) => JSX.Element
 CheckboxProps [type] Omit< ComponentPropsWithRef<'input'>, | 'checked' | 'className' | 'disabled' | 'onChange' | 'readOnly' | 'style' | 'type' > & { /** Applied last to the box. */ readonly customStylex?: StyleXStyles; readonly dataTestId?: string; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly isReadOnly?: boolean; /** Drawn beside the box and tied to it by `id`, or by a generated id when there is none. */ readonly label?: string; readonly onChange?: ChangeEventHandler<HTMLInputElement>; }
+ClockIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionListProps) => JSX.Element
 DescriptionListItem [type] { readonly term: string; readonly value: ReactNode; }
 DescriptionListLayout [type] 'grid' | 'inline'
@@ -46,6 +49,7 @@ FormPreviewPathArgs [type] { /** Unset when there are no `languages`. */ readonl
 FormPreviewProps [type] { /** The route a save choice submits to. Defaults to the current route. */ readonly action?: string; readonly customStylex?: StyleXStyles; /** While any is present the frame is not shown and nothing is posted to it. */ readonly errors?: readonly string[]; /** The form's values when the preview opened; the dialog is open while this is set. File entries are not sent to the frame. */ readonly formData: FormData | undefined; /** The `name` of the frame the values are posted into. Defaults to `form-preview`. */ readonly frameName?: string; readonly getPath: (args: FormPreviewPathArgs<TPage, TLanguage>) => string; /** Each one replaces the `formPreview` translation of the same key. */ readonly labels?: Partial<Translations['formPreview']>; /** The field the chosen language is posted under. Defaults to `preview-language`. */ readonly languageFieldName?: string; /** The first one is shown first; the toggle appears when there are two or more. */ readonly languages?: readonly FormPreviewOption<TLanguage>[]; readonly onClose: () => void; /** The field the chosen page is posted under. Defaults to `preview-page`. */ readonly pageFieldName?: string; /** The first one is shown first; the toggle appears when there are two or more. */ readonly pages: readonly [ FormPreviewOption<TPage>, ...FormPreviewOption<TPage>[], ]; /** Replaces the warning box that lists `errors`. */ readonly renderErrors?: (errors: readonly string[]) => ReactNode; /** The last one is the primary button. Defaults to one choice labelled by the `formPreview.save` translation. */ readonly saveChoices?: readonly FormPreviewSaveChoice[]; /** The first one is shown first; the toggle appears when there are two or more. Without any, the frame takes the dialog's width. */ readonly screens?: readonly FormPreviewScreen[]; /** Defaults to `false`: the dialog stays open until the parent closes it, and its save choices are disabled only while the router navigates. */ readonly shouldCloseOnSave?: boolean; }
 FormPreviewSaveChoice [type] { readonly label: string; /** Fields set on top of the form's values before it is submitted. */ readonly overrides?: Readonly<Record<string, string>>; }
 FormPreviewScreen [type] FormPreviewOption & { /** The frame's width in CSS pixels; the page is scaled down to fit when the dialog is narrower. */ readonly width: number; }
+GlobeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 Heatmap [const] ({ density, features, ...props }: HeatmapProps) => JSX.Element
 HeatmapAxisItem [type] { readonly key: string; readonly label: string; readonly to?: To; }
 HeatmapCell [type] { readonly column: string; readonly label: string; readonly pattern?: HeatmapPattern; readonly row: string; readonly to?: To; /** Under a sequential scale this applies only when `value` is not finite. */ readonly tone?: ChartTone; readonly value?: number; }
@@ -76,11 +80,13 @@ InfoBoxProps [type] Omit< ComponentPropsWithoutRef<'div'>, 'className' | 'style'
 InfoBoxTone [type] 'error' | 'info' | 'neutral' | 'success' | 'warning'
 JsonExplorer [const] ({ sections }: JsonExplorerProps) => JSX.Element
 LayoutProps [type] { readonly children: ReactNode; }
+LifeBuoyIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 LineBandPoint [type] { readonly lower: number; readonly upper: number; readonly x: ChartX; }
 LineChart [const] ({ density, features, hasMarkerLabels, points, ...props }: LineChartProps) => JSX.Element
 LineChartPointsMode [type] 'always' | 'auto' | 'never'
 LineChartProps [type] { /** The density the chart opens at; the reader can change it in the settings. */ readonly density?: ChartDensity; readonly description?: string; /** Each one unset is on. */ readonly features?: ChartFeatures; readonly hasDataTable?: boolean; /** Draws each marker's label in a list above the plot; `false` leaves the marker named only by its line's `<title>`. Defaults to `true`. */ readonly hasMarkerLabels?: boolean; /** The plot height at the `compact` density; the other levels scale it. */ readonly height?: number; readonly markers?: readonly ChartMarker[]; /** `auto` draws linked, toned and short-series points; a linked point is drawn in every mode, so its link stays reachable. */ readonly points?: LineChartPointsMode; readonly series: readonly LineSeries[]; readonly title: string; readonly xAxis?: ChartAxis<ChartX>; readonly yAxis?: ChartAxis<number>; }
 LineSeries [type] { readonly band?: readonly LineBandPoint[]; readonly id: string; readonly isDashed?: boolean; readonly label: string; readonly points: readonly ChartPoint[]; readonly tone?: ChartTone; }
+LinkIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 NavLink [const] ({ "aria-label": ariaLabel, caseSensitive, children, customStylex, end, icon, isActive: requestedActive, isBusy, isIconOnly, opensInNewTab, orientation, prefetch: requestedPrefetch, rel, size, target, tooltipContent, tooltipPlacement, variant, ...props }: NavLinkProps) => JSX.Element
 NavLinkProps [type] Omit<RouterNavLinkProps, 'children' | 'color'> & ( | { /** An inline link's text is its accessible name, so it cannot be icon-only. */ readonly isIconOnly?: false; readonly variant: 'inline'; } | { readonly isIconOnly?: boolean; readonly variant?: DesignSystemColor; } ) & { readonly children: ReactNode; readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; /** Replaces the router's pathname match for `aria-current` and the active style, and turns off the pending style; unset, the router decides. An absolute URL on another origin is never active and is never prefetched, whatever this or `prefetch` says. */ readonly isActive?: boolean; readonly isBusy?: boolean; /** Sets `target="_blank"` unless given and `rel="noopener noreferrer"` plus any `rel` given, and appends the `navigation.opensInNewTab` text after a space and in parentheses, visually hidden or after an `aria-label`. */ readonly opensInNewTab?: boolean; /** Ignored by the `inline` variant, which flows with the surrounding text. */ readonly orientation?: DesignSystemOrientation; /** Ignored by the `inline` variant, which takes the surrounding font size. */ readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; }
 NavLinkVariant [type] NonNullable<NavLinkProps['variant']>
@@ -90,6 +96,8 @@ PageHeader [const] ({ actions, breadcrumbLabel, breadcrumbs, description, title,
 PageHeaderProps [type] { readonly actions?: ReactNode; /** The accessible name of the breadcrumb `nav`. Defaults to `Breadcrumbs`' own `'Breadcrumb'`. */ readonly breadcrumbLabel?: string; /** Defaults to the matched routes' `handle.breadcrumb` entries, which needs a data router. */ readonly breadcrumbs?: readonly BreadcrumbItem[]; readonly description?: ReactNode; readonly title: string; }
 Pagination [type] { /** The anchor a keyset data source resumes from. */ readonly lastRow?: TData; readonly limit: number; readonly skip: number; }
 PERSIST_COOKIE_ACTION [const] "/_action/persist-cookie"
+PriceTagIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 RootComponent [const] ({ afterContent, appId, beforeContent, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, locale, logoutRoute, navigationFooter, themeOverrides, translations, }: RootComponentProps) => JSX.Element
 RootComponentProps [type] { /** Rendered after `<main>`, below the routed page. */ readonly afterContent?: ReactNode; readonly appId?: string; /** Rendered before `<main>`, above the routed page. */ readonly beforeContent?: ReactNode; /** The theme of a reader who has not picked one. `system` follows their device. */ readonly defaultTheme?: ThemePreference; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */ readonly locale?: string; readonly logoutRoute?: string; /** Rendered at the end of the navigation footer, after its theme and session controls. */ readonly navigationFooter?: ReactNode; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
@@ -144,6 +152,7 @@ useLanguage [const] () => { language: string; setLanguage: (newLanguage: string)
 useLocale [const] () => string
 useNotifyOnError [const] (error: unknown) => void
 useRouteBreadcrumbs [const] () => BreadcrumbItem[]
+UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 useTableRoutePage [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ fetchPage }?: UseTableRoutePageArgs<TResponse>) => { columnsState: { columnFilters: ColumnFiltersState<TData>; columnOrder: ColumnOrderState<TData>; columnPinning: ColumnPinningState<TData>; columns: TableColumn<TData>[]; columnSizing: ColumnSizingState<TData>; columnVisibility: ColumnVisibilityState<TData>; sorting: { columnKey: keyof TData & string; direction: "asc" | "desc"; }[]; cellPalette?: Readonly<Record<string, TableCellPaletteEntry>> | undefined; }; dataPromise: Promise<TResponse>; groupingState: { totalsPlacement: TableTotalsPlacement; aggregates: readonly TableColumnAggregate[]; columnAxis?: string; keys: readonly string[]; mode: TableGroupingMode; periods: Readonly<Record<string, TableGroupPeriod>>; shares: readonly TableColumnAggregate[]; }; metaState: { isGroupingEnabled: boolean; isGroupingLocked: boolean; isKeysetEnabled: boolean; isServerFilterEnabled: boolean; defaultGroupFold: TableGroupFold | undefined; groupDetailsPath: string | undefined; groupingCapabilities: Readonly<Record<string, TableColumnGroupingCapability>>; hasDefaultGrouping: boolean; isColumnLayoutTransient: boolean; isUrlStateNested: boolean; lockedFilters: TableLockedFilters | undefined; preferredGroupingMode: TableGroupingMode | undefined; settingsTabOrder: readonly TableSettingsTabRole[] | undefined; additionalMetadata?: Readonly<Record<string, null | TableMetadataValue | undefined>>; crud?: TableCrudConfig; deleteActionPath?: string; enablePrefetch?: boolean | undefined; locale?: string; pagePath?: string; schemaName?: string; tableName: string; title: TableTitle; appId: string; columnSelectedKey?: string; columnSettingsSelectedTab?: string; density?: TableDensity; drawersSyncNonce?: number; hasColumnLines?: boolean; headerDensity?: TableDensity; initialPageSize?: number | undefined; isBordered?: boolean | undefined; isColumnSettingsOpen?: boolean; isColumnSettingsPinned?: boolean; isRounded?: boolean | undefined; isStriped?: boolean; isTableSettingsOpen?: boolean; isTableSettingsPinned?: boolean; loadMorePageSize?: number | undefined; overscan?: number | undefined; persistenceKey: string; placeholderRowCount?: number | undefined; rowHeight?: number; settingsPanelWidth?: number; tableSettingsExpandedFilters?: readonly string[]; tableSettingsSelectedTab?: string; threshold?: number | undefined; titleDensity?: TableDensity; wasTableSettingsOpenBeforeColumnSettings?: boolean; }; onLoadMore: (({ lastRow, limit, skip }: Pagination<TData>) => Promise<TResponse>) | undefined; }
 
 ## ./components/AppDocument
@@ -272,7 +281,10 @@ HelpTopicQuestion [type] { readonly answer: string; readonly question: string; }
 
 ## ./components/Icons
 BarChartIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+CalendarIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+CameraIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 CheckIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+ClockIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 CollapseAllIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ColumnsOrderIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 CopyIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -284,10 +296,13 @@ ExpandAllIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 EyeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 EyeOffIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 FileTextIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+GlobeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 GroupRowsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 HomeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 IconProps [type] ComponentProps<'svg'> & { readonly size?: number; }
 InfoIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+LifeBuoyIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+LinkIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ListAllIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ListCheckedIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ListOrderedIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -306,6 +321,8 @@ PinLeftIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PinOffIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PinRightIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PlusIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+PriceTagIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 RefreshIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SettingsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SortAscIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -314,7 +331,35 @@ SortNeutralIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SuccessIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UngroupRowsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UserIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 WarningIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/CalendarIcon
+CalendarIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/CameraIcon
+CameraIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/ClockIcon
+ClockIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/GlobeIcon
+GlobeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/LifeBuoyIcon
+LifeBuoyIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/LinkIcon
+LinkIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/PriceTagIcon
+PriceTagIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/ReceiptIcon
+ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/UsersIcon
+UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/InfoBox
 InfoBox [const] ({ customStylex, tone, ...rest }: InfoBoxProps) => JSX.Element
