@@ -577,6 +577,11 @@ const deferredRows = () => {
   return rows;
 };
 
+const rowAndCountClients = () => [
+  firstSelect()?.tx,
+  vi.mocked(getRowsCount).mock.calls[0]?.[0].tx,
+];
+
 const capabilityClients = () =>
   vi.mocked(getColumnGroupingCapabilities).mock.calls.map(([args]) => args.tx);
 
@@ -598,8 +603,7 @@ describe('a reader bound to a caller’s transaction', () => {
   it('runs the row read and the count on the caller’s client', async () => {
     await inTx.selectPage(readArgs);
 
-    expect(firstSelect()?.tx).toBe(fakeTx);
-    expect(vi.mocked(getRowsCount).mock.calls[0]?.[0].tx).toBe(fakeTx);
+    expect(rowAndCountClients()).toStrictEqual([fakeTx, fakeTx]);
   });
 
   it('keeps the clamps the reader was declared with', async () => {
@@ -679,8 +683,7 @@ describe('a reader bound to a caller’s transaction', () => {
     });
 
     expect(capabilityClients()).toStrictEqual([fakeTx]);
-    expect(firstSelect()?.tx).toBe(fakeTx);
-    expect(vi.mocked(getRowsCount).mock.calls[0]?.[0].tx).toBe(fakeTx);
+    expect(rowAndCountClients()).toStrictEqual([fakeTx, fakeTx]);
   });
 
   it('opens the table’s first page on the caller’s client through the source', async () => {

@@ -170,39 +170,28 @@ describe.runIf(DATABASE_URL)(
 
     beforeEach(seed);
 
-    it('answers a page request with the tenant’s rows and none of another tenant’s', async () => {
-      const page = await withTenant({
-        run: async (tx) => {
-          await asApp(tx);
+    it.each([
+      { labels: ['a1', 'a2', 'a3'], tenantId: TENANT_A, total: 3 },
+      { labels: ['b1', 'b2'], tenantId: TENANT_B, total: 2 },
+    ])(
+      'answers a page request with the rows of tenant $tenantId and none of another tenant’s',
+      async ({ labels, tenantId, total }) => {
+        const page = await withTenant({
+          run: async (tx) => {
+            await asApp(tx);
 
-          return readLabels(
-            await items
-              .inTransaction({ tx })
-              .pageLoader({ request: pageRequest() }),
-          );
-        },
-        tenantId: TENANT_A,
-      });
+            return readLabels(
+              await items
+                .inTransaction({ tx })
+                .pageLoader({ request: pageRequest() }),
+            );
+          },
+          tenantId,
+        });
 
-      expect(page).toStrictEqual({ labels: ['a1', 'a2', 'a3'], total: 3 });
-    });
-
-    it('scopes every read to the tenant the transaction names', async () => {
-      const page = await withTenant({
-        run: async (tx) => {
-          await asApp(tx);
-
-          return readLabels(
-            await items
-              .inTransaction({ tx })
-              .pageLoader({ request: pageRequest() }),
-          );
-        },
-        tenantId: TENANT_B,
-      });
-
-      expect(page).toStrictEqual({ labels: ['b1', 'b2'], total: 2 });
-    });
+        expect(page).toStrictEqual({ labels, total });
+      },
+    );
 
     it('counts, groups and deletes in the transaction it was handed', async () => {
       await rolledBack({
