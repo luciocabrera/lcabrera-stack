@@ -42,8 +42,12 @@ const baseStyles = stylex.create({
     bottom: 0,
     height: '100dvh',
     maxHeight: 'none',
-    maxWidth: 'none',
     top: 0,
+  },
+
+  viewportCap: {
+    boxSizing: 'border-box',
+    maxWidth: '100%',
   },
 
   pinned: {
@@ -144,6 +148,7 @@ const sizeVariants = stylex.create({
 export const sidePanelStyles = {
   base: baseStyles.dialog,
   pinned: baseStyles.pinned,
+  viewportCap: baseStyles.viewportCap,
   withBackdrop: baseStyles.withBackdrop,
   withoutBackdrop: baseStyles.withoutBackdrop,
   content: baseStyles.content,

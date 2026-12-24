@@ -30,5 +30,5 @@ export const resolveSidePanelSurfaceStyles = ({
     shouldShowOverlay
       ? sidePanelStyles.withBackdrop
       : sidePanelStyles.withoutBackdrop,
-    isPinned && sidePanelStyles.pinned,
+    isPinned ? sidePanelStyles.pinned : sidePanelStyles.viewportCap,
   );
