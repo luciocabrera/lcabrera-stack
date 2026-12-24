@@ -8,6 +8,7 @@ import {
   render,
   screen,
 } from '@testing-library/react';
+import { useState } from 'react';
 import { createRoutesStub } from 'react-router';
 import {
   afterEach,
@@ -18,12 +19,17 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import type { FieldNode } from './Form.types';
+import type { FieldNode, FormFooterAction } from './Form.types';
 
 import { Form } from './Form.component';
 import { styles as formBodyStyles } from './FormBody/FormBody.stylex';
 
 type EndReport = (entries: readonly object[]) => void;
+
+type FooterObserver = {
+  readonly disconnect: ReturnType<typeof vi.fn>;
+  readonly targets: Element[];
+};
 
 type Layout = {
   readonly fieldBottom: number;
@@ -42,6 +48,12 @@ const FOOTER_TOP = 800;
 const scrollIntoView = vi.fn();
 const frames: FrameRequestCallback[] = [];
 const endReports: EndReport[] = [];
+const footerObservers: FooterObserver[] = [];
+
+const PREVIEW: FormFooterAction<Values> = {
+  label: 'Preview',
+  onClick: () => {},
+};
 
 const FormPage = () => (
   <Form<Values> cancelTo='/' fields={FIELDS} mode='create' />
@@ -79,6 +91,49 @@ const FormInDialogPage = () => (
   <dialog open>
     <FormPage />
   </dialog>
+);
+
+type TogglingFooterPageProps = {
+  readonly initialFooterActions: readonly FormFooterAction<Values>[];
+};
+
+const TogglingFooterPage = ({
+  initialFooterActions,
+}: TogglingFooterPageProps) => {
+  const [footerActions, setFooterActions] = useState(initialFooterActions);
+
+  return (
+    <>
+      <Form<Values>
+        fields={FIELDS}
+        footerActions={footerActions}
+        hasSubmit={false}
+        mode='create'
+      />
+      <button
+        onClick={() => {
+          setFooterActions([PREVIEW]);
+        }}
+        type='button'
+      >
+        Add footer
+      </button>
+      <button
+        onClick={() => {
+          setFooterActions([]);
+        }}
+        type='button'
+      >
+        Remove footer
+      </button>
+    </>
+  );
+};
+
+const LateFooterPage = () => <TogglingFooterPage initialFooterActions={[]} />;
+
+const EarlyFooterPage = () => (
+  <TogglingFooterPage initialFooterActions={[PREVIEW]} />
 );
 
 const renderForm = (Component = FormPage) => {
@@ -146,6 +201,57 @@ const runFrames = () => {
 
 const focusField = () => {
   fireEvent.focusIn(screen.getByRole('textbox', { name: 'Name' }));
+};
+
+const readBlockSize = (form: HTMLFormElement | null) =>
+  Object.keys(stylex.props(formBodyStyles.footerBlockSize('0px')).style ?? {})
+    .map((property) => form?.style.getPropertyValue(property))
+    .join(' ');
+
+const expectedBlockSize = (blockSize: string) =>
+  Object.values(
+    stylex.props(formBodyStyles.footerBlockSize(blockSize)).style ?? {},
+  )
+    .map(String)
+    .join(' ');
+
+const toggleFooter = (name: 'Add footer' | 'Remove footer') => {
+  fireEvent.click(screen.getByRole('button', { name }));
+};
+
+const getFooter = () =>
+  screen.getByRole('button', { name: 'Preview' }).closest('form > div');
+
+const observersOf = (target: Element | null) =>
+  footerObservers.filter(
+    ({ targets }) => target !== null && targets.includes(target),
+  );
+
+const stubFooterObserver = () => {
+  footerObservers.length = 0;
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(57);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      public disconnect = vi.fn();
+      public readonly targets: Element[] = [];
+
+      public constructor() {
+        footerObservers.push({
+          disconnect: this.disconnect,
+          targets: this.targets,
+        });
+      }
+
+      public observe(target: Element) {
+        this.targets.push(target);
+      }
+    },
+  );
+};
+
+const stubCoveredField = () => {
+  stubLayout({ fieldBottom: FOOTER_TOP + 20, footerTop: FOOTER_TOP });
 };
 
 beforeEach(() => {
@@ -357,6 +463,108 @@ describe('Form footer and the focused field', () => {
     unmount();
 
     expect(runFrames).not.toThrow();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+});
+
+describe('Form footer that mounts after the form', () => {
+  beforeEach(stubFooterObserver);
+
+  it('reserves no block size while the form has no footer', () => {
+    const { container } = renderForm(LateFooterPage);
+
+    expect(screen.queryByRole('button', { name: 'Preview' })).toBeNull();
+    expect(readBlockSize(container.querySelector('form'))).toBe(
+      expectedBlockSize('0px'),
+    );
+  });
+
+  it('measures and observes a footer that appears after mount', () => {
+    const { container } = renderForm(LateFooterPage);
+    toggleFooter('Add footer');
+
+    expect(readBlockSize(container.querySelector('form'))).toBe(
+      expectedBlockSize('57px'),
+    );
+    expect(observersOf(getFooter())).toHaveLength(1);
+  });
+
+  it('returns the block size to zero and stops observing when the footer goes', () => {
+    const { container } = renderForm(LateFooterPage);
+    toggleFooter('Add footer');
+    const footer = getFooter();
+    toggleFooter('Remove footer');
+
+    expect(readBlockSize(container.querySelector('form'))).toBe(
+      expectedBlockSize('0px'),
+    );
+    expect(observersOf(footer)[0]?.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns the block size to zero when a footer the form mounted with goes', () => {
+    const { container } = renderForm(EarlyFooterPage);
+    const form = container.querySelector('form');
+
+    expect(readBlockSize(form)).toBe(expectedBlockSize('57px'));
+
+    const footer = getFooter();
+    toggleFooter('Remove footer');
+
+    expect(readBlockSize(form)).toBe(expectedBlockSize('0px'));
+    expect(observersOf(footer)[0]?.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('measures and observes the footer again when it comes back', () => {
+    const { container } = renderForm(LateFooterPage);
+    toggleFooter('Add footer');
+    const removed = getFooter();
+    toggleFooter('Remove footer');
+    toggleFooter('Add footer');
+    const [observer, ...rest] = observersOf(getFooter());
+
+    expect(getFooter()).not.toBe(removed);
+    expect(readBlockSize(container.querySelector('form'))).toBe(
+      expectedBlockSize('57px'),
+    );
+    expect(rest).toHaveLength(0);
+    expect(observer?.disconnect).not.toHaveBeenCalled();
+  });
+
+  it('stops observing the footer when the form unmounts', () => {
+    const { unmount } = renderForm(EarlyFooterPage);
+    const footer = getFooter();
+    unmount();
+
+    expect(observersOf(footer)[0]?.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a focused field alone while there is no footer to cover it', () => {
+    renderForm(LateFooterPage);
+    stubCoveredField();
+    focusField();
+    runFrames();
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('brings a field the late footer covers into view', () => {
+    renderForm(LateFooterPage);
+    toggleFooter('Add footer');
+    stubCoveredField();
+    focusField();
+    runFrames();
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a focused field alone once the footer has gone', () => {
+    renderForm(LateFooterPage);
+    toggleFooter('Add footer');
+    toggleFooter('Remove footer');
+    stubCoveredField();
+    focusField();
+    runFrames();
+
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

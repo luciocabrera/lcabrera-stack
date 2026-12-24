@@ -31,8 +31,11 @@ export const FormBody = ({
   const submission = useGetFormSubmission();
   const submitForm = useSubmitForm();
   const fetcher = useFetcher({ key: formId });
-  const footerRef = useRef<HTMLDivElement>(null);
-  const footerBlockSize = useFooterBlockSize({ ref: footerRef });
+  const {
+    blockSize: footerBlockSize,
+    footer,
+    ref: attachFooter,
+  } = useFooterBlockSize();
   const endRef = useRef<HTMLDivElement>(null);
   const isEndBelowFold = useIsFormEndBelowFold({ endRef });
 
@@ -57,11 +60,10 @@ export const FormBody = ({
     if (floatingLayer && currentTarget.contains(floatingLayer)) return;
 
     requestAnimationFrame(() => {
-      const footer = footerRef.current;
-
       if (
-        footer?.compareDocumentPosition(target) !==
-        Node.DOCUMENT_POSITION_PRECEDING
+        !footer?.isConnected ||
+        footer.compareDocumentPosition(target) !==
+          Node.DOCUMENT_POSITION_PRECEDING
       ) {
         return;
       }
@@ -90,7 +92,7 @@ export const FormBody = ({
     >
       <input name='formId' type='hidden' value={formId} />
       <FormFields />
-      <FormFooter ref={footerRef}>{children}</FormFooter>
+      <FormFooter ref={attachFooter}>{children}</FormFooter>
       <div ref={endRef} />
     </FormComponent>
   );

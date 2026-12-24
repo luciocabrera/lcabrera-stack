@@ -1,32 +1,31 @@
-import type { RefObject } from 'react';
+import { useCallback, useState } from 'react';
 
-import { useLayoutEffect, useState } from 'react';
-
-type UseFooterBlockSizeArgs = {
-  readonly ref: RefObject<HTMLElement | null>;
-};
-
-export const useFooterBlockSize = ({ ref }: UseFooterBlockSizeArgs) => {
+export const useFooterBlockSize = () => {
+  const [footer, setFooter] = useState<HTMLElement>();
   const [blockSize, setBlockSize] = useState(0);
 
-  useLayoutEffect(() => {
-    const footer = ref.current;
+  const ref = useCallback((element: HTMLElement | null) => {
+    if (!element) return;
 
-    if (!footer) return;
+    setFooter(element);
+    setBlockSize(element.offsetHeight);
 
-    setBlockSize(footer.offsetHeight);
-
-    if (typeof ResizeObserver === 'undefined') return;
-
-    const observer = new ResizeObserver(([entry]) => {
-      setBlockSize(entry?.borderBoxSize[0]?.blockSize ?? footer.offsetHeight);
-    });
-    observer.observe(footer);
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(([entry]) => {
+            setBlockSize(
+              entry?.borderBoxSize[0]?.blockSize ?? element.offsetHeight,
+            );
+          });
+    observer?.observe(element);
 
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      setFooter(undefined);
+      setBlockSize(0);
     };
-  }, [ref]);
+  }, []);
 
-  return blockSize;
+  return { blockSize, footer, ref };
 };
