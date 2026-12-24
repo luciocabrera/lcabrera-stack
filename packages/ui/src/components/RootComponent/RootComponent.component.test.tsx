@@ -9,10 +9,13 @@ import type { NavbarItemConfig } from '#ui/components/Navbar/Navbar.types';
 import type { ThemeMode } from '#ui/types/theme.types';
 
 type MockAppConfigProviderProps = {
+  readonly afterContent?: ReactNode;
+  readonly beforeContent?: ReactNode;
   readonly children: ReactNode;
   readonly getNavigationItems: (iconSize: number) => readonly unknown[];
   readonly isAuthEnabled?: boolean;
   readonly logoutRoute?: string;
+  readonly navigationFooter?: ReactNode;
 };
 
 type MockAppProvidersProps = {
@@ -25,10 +28,13 @@ type MockAppProvidersProps = {
 
 vi.mock('#ui/contexts/AppConfigContext', () => ({
   AppConfigProvider: ({
+    afterContent,
+    beforeContent,
     children,
     getNavigationItems,
     isAuthEnabled,
     logoutRoute = 'none',
+    navigationFooter,
   }: MockAppConfigProviderProps) => (
     <div
       data-auth={String(isAuthEnabled)}
@@ -36,6 +42,9 @@ vi.mock('#ui/contexts/AppConfigContext', () => ({
       data-logout={logoutRoute}
       data-testid='app-config'
     >
+      <div data-testid='after-content'>{afterContent}</div>
+      <div data-testid='before-content'>{beforeContent}</div>
+      <div data-testid='navigation-footer'>{navigationFooter}</div>
       {children}
     </div>
   ),
@@ -154,5 +163,20 @@ describe('RootComponent', () => {
     expect(screen.getByTestId('app-providers').dataset.defaultTheme).toBe(
       'light',
     );
+  });
+
+  it('hands the content slots to the shell configuration', () => {
+    render(
+      <RootComponent
+        afterContent='After'
+        beforeContent='Before'
+        getNavigationItems={getFixtureNavigationItems}
+        navigationFooter='Footer'
+      />,
+    );
+
+    expect(screen.getByTestId('after-content').textContent).toBe('After');
+    expect(screen.getByTestId('before-content').textContent).toBe('Before');
+    expect(screen.getByTestId('navigation-footer').textContent).toBe('Footer');
   });
 });

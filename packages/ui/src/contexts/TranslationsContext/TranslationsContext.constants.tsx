@@ -344,6 +344,7 @@ export const DEFAULT_TRANSLATIONS = {
     links: 'Main navigation links',
     logOut: 'Log out',
     opensInNewTab: 'opens in a new tab',
+    skipToContent: 'Skip to main content',
     systemMode: 'System Mode',
     title: 'Navigation',
   },

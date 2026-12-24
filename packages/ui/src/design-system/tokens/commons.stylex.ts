@@ -384,6 +384,25 @@ export const accessibility = stylex.create({
     height: '1px',
     width: '1px',
   },
+  visuallyHiddenUntilFocused: {
+    padding: 0,
+    borderWidth: 0,
+    overflow: 'hidden',
+    clipPath: {
+      default: 'inset(50%)',
+      ':focus': 'none',
+    },
+    position: 'absolute',
+    whiteSpace: 'nowrap',
+    height: {
+      default: '1px',
+      ':focus': 'auto',
+    },
+    width: {
+      default: '1px',
+      ':focus': 'auto',
+    },
+  },
 });
 
 // parent

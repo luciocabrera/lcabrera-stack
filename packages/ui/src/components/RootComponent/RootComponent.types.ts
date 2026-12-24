@@ -1,9 +1,15 @@
+import type { ReactNode } from 'react';
+
 import type { GetNavigationItems } from '#ui/contexts/AppConfigContext/AppConfigContext.types';
 import type { TranslationOverrides } from '#ui/contexts/TranslationsContext';
 import type { ThemeOverrides, ThemePreference } from '#ui/types/theme.types';
 
 export type RootComponentProps = {
+  /** Rendered after `<main>`, below the routed page. */
+  readonly afterContent?: ReactNode;
   readonly appId?: string;
+  /** Rendered before `<main>`, above the routed page. */
+  readonly beforeContent?: ReactNode;
   /** The theme of a reader who has not picked one. `system` follows their device. */
   readonly defaultTheme?: ThemePreference;
   readonly getNavigationItems: GetNavigationItems;
@@ -13,6 +19,8 @@ export type RootComponentProps = {
   /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */
   readonly locale?: string;
   readonly logoutRoute?: string;
+  /** Rendered at the end of the navigation footer, after its theme and session controls. */
+  readonly navigationFooter?: ReactNode;
   readonly themeOverrides?: ThemeOverrides;
   /** The texts for the reader's language. Anything left out stays in English. */
   readonly translations?: TranslationOverrides;

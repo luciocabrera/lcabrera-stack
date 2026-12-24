@@ -1,5 +1,26 @@
 # @lcabrera/ui
 
+## 0.29.0
+
+### Minor Changes
+
+- e7de906: `AppShell` now starts with a skip link, the first tab stop on every page and hidden until it has focus. Activating it moves focus to `<main>`, which gets a `useId()` id and `tabIndex={-1}`. Its text is the new `navigation.skipToContent` translation, `Skip to main content` in English.
+
+  `RootComponent` takes three optional `ReactNode` slots: `beforeContent` and `afterContent` render on either side of `<main>`, outside it, and `navigationFooter` renders at the end of the navigation footer, after the theme and session controls. A slot left out renders nothing, and a navigation with no controls and no `navigationFooter` still renders no footer.
+
+  `accessibility` in `design-system/tokens/commons.stylex` adds `visuallyHiddenUntilFocused`: the `visuallyHidden` box, revealed at its natural size while the element has focus. The skip link composes it.
+
+### Patch Changes
+
+- 837d74f: `ErrorDescriptive`'s warning badge now renders on the top-left corner of the illustration's laptop and bounces in place. It used to bounce clipped at the illustration's top-left corner. The badge is now filled with the `warning` colour token and its `!` with `warningText`, so the mark is visible. It no longer inherits `currentColor`, so unlike the rest of the illustration it does not follow the surrounding text colour. Under `prefers-reduced-motion: reduce` it still stays in place.
+- 87d680f: A `Form` whose root fields mix a `tab` node with other nodes now has one scroll area, the fields list, instead of that list and the tab panel inside it. A `tab` node fills the form's height and scrolls inside only when it is the only node at the root. Any other `tab` node, beside other root nodes or nested inside a group, row or tab, is as tall as its open panel and scrolls with the fields around it.
+- ffab43b: At the `compact` navigation size, the sidebar's collapse and expand icon is drawn at 12px instead of 10px, the size the `small` density uses, so the panel chevron stays legible in its `mini` button. The other densities are unchanged.
+- d6c086a: A Navbar item with `type: 'button'` now sizes, aligns and takes its props the way a link item does. At the `mini` size a labelled button item used to keep the square `mini` box and clip its label. It now spans its row like a link item. Button and link items both align their label to the start, where a button item used to centre it.
+
+  Every `ButtonProps` member that `NavbarButtonConfig` accepts now reaches the rendered `Button`, so `aria-pressed`, `id`, `title` and the other native attributes are no longer dropped. On both item types, the `aria-label`, `customStylex`, `isIconOnly`, `orientation`, `tooltipContent` and `tooltipPlacement` an item sets now win over what the Navbar derives. An item's `customStylex` applies after the Navbar's own style. An item that sets `isIconOnly` is drawn square, with a square list item, and named by its label, as a compact item already was. An item that sets `isIconOnly: false` in a compact Navbar keeps its label, and its list item is as wide as the label. Compact items render as before.
+
+- a8825c7: The persist-cookie action (`@lcabrera/ui/routing/actions/persist-cookie.action`) now adds `Secure` to every cookie it sets, a deletion included, when the request came over HTTPS: `request.url` is `https:`, or the first `X-Forwarded-Proto` is `https`, as a proxy that ends TLS sends it. A plain-HTTP request with neither, such as development on `localhost`, still gets no `Secure`. There is no option to force it either way; a proxy that ends TLS without sending `X-Forwarded-Proto` should send it.
+
 ## 0.28.0
 
 ### Minor Changes
