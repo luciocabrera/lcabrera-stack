@@ -13,7 +13,6 @@ import { describe, expect, test } from 'vite-plus/test';
 
 import {
   consumerRegionOf,
-  isEmptyRegion,
   joinConsumerRegion,
   splitConsumerRegion,
 } from './consumer-region.mjs';
@@ -167,6 +166,16 @@ describe('splitConsumerRegion — the release-age pins', () => {
     ['a list with a range in it', "  - 'is-odd@3.0.1 || ^3.1.0'"],
     ['a trailing comment', '  - is-odd@3.0.1 # mine'],
     ['an unbalanced quote', "  - 'is-odd@3.0.1"],
+    [
+      'a closing quote that does not match the opening one',
+      '  - \'is-odd@3.0.1"',
+    ],
+    ['a quote inside the value', "  - 'is-o'd@3.0.1'"],
+    ['a scoped name with no version', "  - '@scope/kit'"],
+    ['a version with no name', "  - '1.2.3'"],
+    ['a name with a slash and no scope', '  - left/right@1.2.3'],
+    ['a version list with an empty member', "  - 'is-odd@3.0.1 ||'"],
+    ['an indented comment naming a version', '  # is-odd@3.0.1'],
   ])('leaves %s in the kit, where it reads as an edit', (_label, line) => {
     const added = appendedPins([line]);
 
@@ -183,20 +192,36 @@ describe('splitConsumerRegion — the release-age pins', () => {
     expect(split(removed).region.pins).toEqual(pins);
   });
 
+  test.each([
+    ['a one-letter name', '  - a@1.0.0'],
+    [
+      'a bare name that starts with the letter its version ends in',
+      '  - c@1.0.0-rc',
+    ],
+    ['spaces around the version separator', "  - 'is-odd@3.0.1   ||  3.0.2'"],
+  ])('takes %s', (_label, line) => {
+    expect(split(appendedPins([line]))).toEqual({
+      kit: KIT,
+      region: region({ pins: [line] }),
+    });
+  });
+
+  test('finds no pins in a file with no release-age list', () => {
+    const listless = 'packages:\n  - apps/*\n  - is-odd@3.0.1\n';
+
+    expect(split(listless)).toEqual({ kit: listless, region: region() });
+  });
+
+  test('leaves a closing comment in the kit of a file with no default catalog', () => {
+    const commented = `${KIT}# kept by the kit\n`;
+
+    expect(split(commented)).toEqual({ kit: commented, region: region() });
+  });
+
   test('takes no exact-version item from any other list', () => {
     const elsewhere = KIT.replace('  - apps/*', '  - apps/*\n  - is-odd@3.0.1');
 
     expect(split(elsewhere)).toEqual({ kit: elsewhere, region: region() });
-  });
-});
-
-describe('isEmptyRegion', () => {
-  test('is true only when neither part holds a line', () => {
-    expect(isEmptyRegion(region())).toBe(true);
-    expect(isEmptyRegion(region({ block: 'catalog:\n  a: ^1.0.0' }))).toBe(
-      false,
-    );
-    expect(isEmptyRegion(region({ pins: ['  - a@1.0.0'] }))).toBe(false);
   });
 });
 

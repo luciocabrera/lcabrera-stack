@@ -28,7 +28,6 @@ import {
 } from './config.mjs';
 import {
   consumerRegionOf,
-  isEmptyRegion,
   joinConsumerRegion,
   splitConsumerRegion,
 } from './consumer-region.mjs';
@@ -69,8 +68,7 @@ const onDiskFor = ({ assetPath, onDiskContent, onDiskHash, targetPath }) => {
   const content = layout === undefined ? undefined : onDiskContent(targetPath);
   if (content === undefined) return { hash: onDiskHash(targetPath) };
   const { kit, region } = splitConsumerRegion({ content, layout });
-  const hash = hashContent(kit);
-  return isEmptyRegion(region) ? { hash } : { hash, region };
+  return { hash: hashContent(kit), region };
 };
 
 const planEntryFor = ({

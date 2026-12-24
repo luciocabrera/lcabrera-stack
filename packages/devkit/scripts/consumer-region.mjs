@@ -54,30 +54,35 @@ const blockEnd = (lines, header) => {
   return header + lastFilled + 1;
 };
 
+const keySpan = (lines, key) => {
+  const header = lines.findIndex((line) => opensKey(line, key));
+  return header === -1 ? undefined : { end: blockEnd(lines, header), header };
+};
+
 const splitBlock = ({ content, key }) => {
   const lines = content.split('\n');
-  const header = lines.findIndex((line) => opensKey(line, key));
-  if (header === -1) return { block: '', kit: content };
+  const span = keySpan(lines, key);
+  if (span === undefined) return { block: '', kit: content };
 
-  const start = runStartingBefore(lines, header, isColumnComment);
-  const end = blockEnd(lines, header);
+  const start = runStartingBefore(lines, span.header, isColumnComment);
   const before = runStartingBefore(lines, start, isBlank);
-  const after = before === 0 ? runEndingAfter(lines, end, isBlank) : end;
+  const after =
+    before === 0 ? runEndingAfter(lines, span.end, isBlank) : span.end;
 
   return {
-    block: lines.slice(start, end).join('\n'),
+    block: lines.slice(start, span.end).join('\n'),
     kit: [...lines.slice(0, before), ...lines.slice(after)].join('\n'),
   };
 };
 
 const PACKAGE_NAME = /^(?:@[\w.~-]+\/)?[\w.~-]+$/;
 
-const unquoted = (value) => {
-  const quote = value[0];
-  if (quote !== "'" && quote !== '"') return value;
-  const inner = value.slice(1, -1);
-  return value.at(-1) === quote && !/['"\\]/.test(inner) ? inner : '';
-};
+const QUOTES = new Set(['"', "'"]);
+
+const unquoted = (value) =>
+  QUOTES.has(value[0]) && value.at(-1) === value[0]
+    ? value.slice(1, -1)
+    : value;
 
 const canonical = ({ build, version }) =>
   build.length === 0 ? version : `${version}+${build.join('.')}`;
@@ -89,30 +94,31 @@ const isExactVersion = (version) => {
 
 const isPinnedValue = (value) => {
   const at = value.lastIndexOf('@');
-  if (at < 1 || !PACKAGE_NAME.test(value.slice(0, at))) return false;
+  if (at === -1 || !PACKAGE_NAME.test(value.slice(0, at))) return false;
   return value
     .slice(at + 1)
-    .split(/\s*\|\|\s*/)
-    .every((version) => isExactVersion(version));
+    .split('||')
+    .every((version) => isExactVersion(version.trim()));
 };
 
 const isPinnedItem = (line) => {
-  const item = /^\s+- (\S.*)$/.exec(line.trimEnd());
-  return item !== null && isPinnedValue(unquoted(item[1]));
+  const item = line.trim();
+  return item.startsWith('- ') && isPinnedValue(unquoted(item.slice(2)));
 };
 
 const splitPinned = ({ content, key }) => {
   const lines = content.split('\n');
-  const header = lines.findIndex((line) => opensKey(line, key));
-  if (header === -1) return { kit: content, pins: [] };
+  const span = keySpan(lines, key);
+  if (span === undefined) return { kit: content, pins: [] };
 
-  const end = blockEnd(lines, header);
-  const isPin = (line, index) =>
-    index > header && index < end && isPinnedItem(line);
-
+  const body = lines.slice(span.header + 1, span.end);
   return {
-    kit: lines.filter((line, index) => !isPin(line, index)).join('\n'),
-    pins: lines.filter((line, index) => isPin(line, index)),
+    kit: [
+      ...lines.slice(0, span.header + 1),
+      ...body.filter((line) => !isPinnedItem(line)),
+      ...lines.slice(span.end),
+    ].join('\n'),
+    pins: body.filter((line) => isPinnedItem(line)),
   };
 };
 
@@ -127,19 +133,13 @@ export const splitConsumerRegion = ({ content, layout }) => {
   return { kit, region: { block, pinned: layout.pinned, pins } };
 };
 
-/**
- * @param {{ block: string, pins: readonly string[] }} region
- * @returns {boolean}
- */
-export const isEmptyRegion = ({ block, pins }) =>
-  block === '' && pins.length === 0;
-
 const withPins = ({ key, kit, pins }) => {
   const lines = kit.split('\n');
-  const header = lines.findIndex((line) => opensKey(line, key));
-  if (header === -1 || pins.length === 0) return kit;
-  const end = blockEnd(lines, header);
-  return [...lines.slice(0, end), ...pins, ...lines.slice(end)].join('\n');
+  const span = keySpan(lines, key);
+  if (span === undefined) return kit;
+  return [...lines.slice(0, span.end), ...pins, ...lines.slice(span.end)].join(
+    '\n',
+  );
 };
 
 const withBlock = ({ block, kit }) => {
