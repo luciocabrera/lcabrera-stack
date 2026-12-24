@@ -1,6 +1,7 @@
 import type {
   FieldNode,
   FormMode,
+  FormProps,
   FormSubmission,
   LeafFieldDef,
 } from '#ui/components/Form/Form.types';
@@ -12,6 +13,7 @@ type GetInitialFormMetaStateArgs<TValues extends Record<string, unknown>> = {
   readonly formId: string;
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
+  readonly onValuesChange?: FormProps<TValues>['onValuesChange'];
   readonly submission?: FormSubmission;
   readonly submitLabel: string;
 };
@@ -25,6 +27,7 @@ export const getInitialFormMetaState = <
   formId,
   leafFields,
   mode,
+  onValuesChange,
   submission = 'navigation',
   submitLabel,
 }: GetInitialFormMetaStateArgs<TValues>) => {
@@ -36,6 +39,7 @@ export const getInitialFormMetaState = <
     isSubmitting: false,
     leafFields,
     mode,
+    onValuesChange,
     submission,
     submitLabel,
   };

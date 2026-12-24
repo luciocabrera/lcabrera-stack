@@ -36,6 +36,7 @@ export type FormMetaState<
   readonly isSubmitting: boolean;
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
+  readonly onValuesChange?: FormProps<TValues>['onValuesChange'];
   readonly submission: FormSubmission;
   readonly submitLabel: string;
 };
@@ -47,6 +48,7 @@ export type FormProviderProps<TValues extends Record<string, unknown>> = Pick<
   | 'fields'
   | 'initialValues'
   | 'mode'
+  | 'onValuesChange'
   | 'serverErrors'
   | 'submission'
   | 'submitLabel'

@@ -562,6 +562,23 @@ empty, so the page cannot show the returned errors or a message. Use it when the
 action redirects or the page needs no answer. Otherwise keep the default,
 `'navigation'`.
 
+**`onValuesChange`** tells you about each edit as it happens. It is called after
+the edit, with every value and the accessor of the field that changed:
+
+```tsx
+<Form<NoteValues>
+  fields={FIELDS}
+  mode='edit'
+  onValuesChange={(values, changedAccessor) => {
+    saveDraft(values, changedAccessor);
+  }}
+/>
+```
+
+It is not called when the form mounts, when `serverErrors` arrive, or for an edit
+that leaves the value as it was. Each render's function is the one called. How
+often to save is yours to decide: the form calls it on every keystroke.
+
 **When a request fails**, both modes do the same with the typed text:
 
 | What happened                       | What the reader sees                                                |

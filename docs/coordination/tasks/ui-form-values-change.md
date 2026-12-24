@@ -2,7 +2,7 @@
 id: ui-form-values-change
 title: feat(ui): tell the application when a Form value changes
 owner: agent:claude
-status: active
+status: review
 branch: feat/1990-ui-form-values-change
 area:
   - packages/ui/src/components/Form/Form.types.ts
@@ -16,7 +16,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#1991'
 issue: #1990
 ---
 
@@ -26,6 +26,6 @@ feat(ui): tell the application when a Form value changes
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #1991
 - Blockers: none
-- Next:
+- Next: merge on approval, then item 2 of #1972 (values from outside)

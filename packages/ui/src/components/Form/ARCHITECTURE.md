@@ -48,7 +48,7 @@ Form/
 │       ├── actions/
 │       │   ├── useFocusInvalidField.hook.ts → Focuses one field and scrolls to it, once per submit
 │       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
-│       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore and drops that field's error (+ .test)
+│       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test)
 │       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (mode + leafFields) + fieldsStore, dirty-check + validateFields
 │       ├── selectors/
 │       │   ├── useGetAccessorToFocus.hook.ts → The first invalid field while a submit still owes it the focus
@@ -149,6 +149,7 @@ FormMetaState<TValues> = {
   isSubmitting: boolean;    // written by FormBody from the router's state
   leafFields: readonly LeafFieldDef<TValues>[];
   mode: FormMode;
+  onValuesChange?: (values, changedAccessor) => void; // synced on identity change
   submission: FormSubmission; // default resolved at init ('navigation')
   submitLabel: string;      // default resolved at init ('Accept')
 };
@@ -194,6 +195,21 @@ utils, mirroring `ColumnDrawerContext`'s `getInitialColumnsState`); it also
 re-syncs `serverErrors`, `mode`, and `fields` (definitions rebuilt from
 fresh loader data) when those prop identities change. `Form.component.tsx`
 is a pure composition shell. Labels and `submission` are init-only config.
+
+## Value Changes
+
+`onValuesChange` is form-level config, so it sits in `metaStore` and the
+provider re-syncs it with the labels and `mode`. A host that passes a new
+function on every render therefore writes `metaStore` once per render; every
+meta selector re-runs and none of them re-renders, since none selects the
+callback.
+
+`useSetFieldValue` is the only caller. It reads both stores once, writes the
+value, and then calls the callback with the new values and the accessor, unless
+the stored value was already `Object.is` the new one. The write still happens in
+that case, because it also drops the field's error. Nothing else that changes
+`fieldsStore` reports: the first snapshot, `serverErrors`, a submit's errors and
+the focus flag are not edits.
 
 ### State Ownership Rule
 
