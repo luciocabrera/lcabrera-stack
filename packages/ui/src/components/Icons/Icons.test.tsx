@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render } from '@testing-library/react';
+import { render, within } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -226,6 +226,33 @@ describe('Icons', () => {
         capturedIconMarkup[name].default,
         capturedIconMarkup[name].overridden,
       ]);
+    },
+  );
+
+  it.each(iconComponents)(
+    '$name holds no text node, so a link around it reads only its label',
+    ({ Component }) => {
+      const { container } = render(
+        <a href='/x'>
+          <Component />
+          Orders
+        </a>,
+      );
+      const link = within(container).getByRole('link', { name: 'Orders' });
+      const textNodes = document.evaluate(
+        './/text()',
+        link,
+        null,
+        XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,
+        null,
+      );
+      expect(
+        Array.from(
+          { length: textNodes.snapshotLength },
+          (_, index) => textNodes.snapshotItem(index)?.textContent,
+        ),
+      ).toStrictEqual(['Orders']);
+      expect(link.textContent).toBe('Orders');
     },
   );
 
