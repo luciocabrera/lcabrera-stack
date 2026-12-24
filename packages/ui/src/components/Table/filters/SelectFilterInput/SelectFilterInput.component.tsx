@@ -8,6 +8,7 @@ import { useGetFilterData } from '#ui/components/Table/contexts/FiltersData/filt
 import { useGetDeclaredColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { VirtualSelect } from '#ui/components/VirtualSelect';
 import { resolveFilterOptionsDescriptor } from '#ui/utils/filters/resolveFilterOptionsDescriptor.util';
+import { toStaticFilterOptionLabels } from '#ui/utils/filters/toStaticFilterOptionLabels.util';
 
 import type { SelectFilterInputProps } from './SelectFilterInput.types';
 
@@ -51,9 +52,15 @@ export const SelectFilterInput = <TData,>({
   };
 
   const selectedValues = filter?.values ?? [];
+  const optionLabels = toStaticFilterOptionLabels(
+    column?.filterOptionsDescriptor,
+  );
 
   const dataState = {
-    data: filterData.data,
+    data:
+      optionLabels === undefined
+        ? filterData.data
+        : filterData.data.map((value) => optionLabels.toLabel(value)),
     hasMore: filterData.hasMore,
     isLoading: filterData.isLoading,
     isLoadingMore: filterData.isLoadingMore,
@@ -75,6 +82,7 @@ export const SelectFilterInput = <TData,>({
       onChange={handleChange}
       onFetchInitial={handleFetchInitial}
       onFetchMore={handleFetchMore}
+      options={optionLabels?.options}
       selected={selectedValues}
       shouldFillHeight={shouldFillHeight}
     />

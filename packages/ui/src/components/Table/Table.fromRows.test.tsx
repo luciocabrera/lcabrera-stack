@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 
-import type { ReactNode } from 'react';
-
 import {
   act,
   cleanup,
@@ -13,7 +11,6 @@ import {
 } from '@testing-library/react';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import {
   afterEach,
   beforeAll,
@@ -24,9 +21,9 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import { AppProviders } from '#ui/components/AppProviders';
-import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
+import { renderTableCookieRoute } from '#ui/utils/tests/renderTableCookieRoute.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type { SortingState, TableColumn, TableProps } from './Table.types';
 import type { TableLayoutProps } from './TableLayout/TableLayout.types';
@@ -64,21 +61,7 @@ type OrderPage = {
   readonly total: number;
 };
 
-beforeAll(() => {
-  Object.assign(HTMLElement.prototype, {
-    hidePopover: () => {},
-    scrollTo: () => {},
-    showPopover: () => {},
-  });
-  Object.assign(HTMLDialogElement.prototype, {
-    close(this: HTMLDialogElement) {
-      this.removeAttribute('open');
-    },
-    showModal(this: HTMLDialogElement) {
-      this.setAttribute('open', '');
-    },
-  });
-});
+beforeAll(stubPopoverAndDialog);
 
 afterEach(cleanup);
 
@@ -532,41 +515,6 @@ const COLUMNS: readonly TableColumn<Order>[] = [
   { key: 'reference', label: 'Reference' },
 ];
 
-type RecordSubmissionArgs = {
-  readonly request: Request;
-  readonly submissions: string[];
-};
-
-const recordSubmission = async ({
-  request,
-  submissions,
-}: RecordSubmissionArgs) => {
-  const formData = await request.formData();
-  const entries = formData.get('entries');
-
-  submissions.push(typeof entries === 'string' ? entries : '');
-
-  return { ok: true };
-};
-
-const renderRoute = async (element: ReactNode) => {
-  const submissions: string[] = [];
-  const router = createMemoryRouter([
-    { element: <AppProviders>{element}</AppProviders>, path: '/' },
-    {
-      action: async ({ request }) => recordSubmission({ request, submissions }),
-      path: PERSIST_COOKIE_ACTION,
-    },
-  ]);
-
-  await act(async () => {
-    render(<RouterProvider router={router} />);
-    await Promise.resolve();
-  });
-
-  return submissions;
-};
-
 describe('Table given rows inside another grid', () => {
   const ENCLOSING_COLUMNS: readonly TableColumn<Order>[] = [
     { key: 'orderTotal', label: 'Enclosing Total' },
@@ -657,7 +605,7 @@ describe('Table persistence inside a router', () => {
 
   it('submits a sort to the cookie action from the route-level layout', async () => {
     const dataPromise = Promise.resolve({ data: ORDERS });
-    const submissions = await renderRoute(
+    const submissions = await renderTableCookieRoute(
       <TableLayout<Order, { readonly data: readonly Order[] }>
         columnsState={createEmptyColumnsState({ columns: COLUMNS })}
         dataPromise={dataPromise}
@@ -677,7 +625,7 @@ describe('Table persistence inside a router', () => {
   });
 
   it('keeps the layout’s stack and persistence when it reads a rows array with no selector', async () => {
-    const submissions = await renderRoute(
+    const submissions = await renderTableCookieRoute(
       <TableLayout<Order, readonly Order[]>
         columnsState={{
           ...createEmptyColumnsState({
@@ -702,7 +650,7 @@ describe('Table persistence inside a router', () => {
   });
 
   it('keeps a Table given rows in memory, submitting nothing', async () => {
-    const submissions = await renderRoute(
+    const submissions = await renderTableCookieRoute(
       <Table columns={COLUMNS} response={ORDERS} />,
     );
 
@@ -783,7 +731,7 @@ describe('Table sort mode with a seeded sort', () => {
   ] as const;
 
   const renderSeededLayout = () =>
-    renderRoute(
+    renderTableCookieRoute(
       <TableLayout<Order, readonly Order[]>
         columnsState={{
           ...createEmptyColumnsState({ columns: ORDER_COLUMNS }),
