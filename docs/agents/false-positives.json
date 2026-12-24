@@ -78,5 +78,15 @@
     "file": "packages/ui/src/routing/actions/persist-cookie.action.ts",
     "lines": 1,
     "rule": "security-sink"
+  },
+  {
+    "analyzer": "eslint",
+    "case": "FP-0009",
+    "contentHash": "7b7a6aeb5c35d9c0121beb85235a66868aea9522d62b2b0deb5de473c2b4e3b5",
+    "evidence": "docs/agents/adjudications/FP-0009.json",
+    "expires": "2027-06-24",
+    "file": "packages/ui/src/design-system/tokens/stickyHeader.stylex.ts",
+    "lines": 1,
+    "rule": "@stylexjs/valid-styles"
   }
 ]

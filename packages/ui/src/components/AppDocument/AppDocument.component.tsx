@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import { useSyncExternalStore } from 'react';
 import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
 
@@ -12,6 +13,7 @@ const subscribeToNothing = () => unsubscribe;
 
 export const AppDocument = ({
   children,
+  customStylex,
   rootData,
   lang = rootData?.language ?? DEFAULT_LANGUAGE,
   stylexCssHref,
@@ -23,7 +25,7 @@ export const AppDocument = ({
   );
 
   return (
-    <html lang={lang}>
+    <html lang={lang} {...stylex.props(customStylex)}>
       <head>
         <meta charSet='utf-8' />
         <meta content='width=device-width, initial-scale=1' name='viewport' />
