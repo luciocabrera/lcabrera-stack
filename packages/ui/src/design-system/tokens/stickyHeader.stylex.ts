@@ -79,6 +79,8 @@ export const stickyHeaderVars = stylex.defineVars({
   secondaryRowHeight: SECONDARY_ROW,
 });
 
+const BAND_SCROLL_MARGIN = `calc(-1 * max(${stickyHeaderVars.rootPadding}, ${stickyHeaderVars.rootPaddingWithSecondaryRow}))`;
+
 const hooks = stylex.create({
   band: {
     animationName: {
@@ -95,6 +97,9 @@ const hooks = stylex.create({
   container: {
     overflowAnchor: 'none',
   },
+  bandFocusable: {
+    scrollMarginBlockStart: BAND_SCROLL_MARGIN,
+  },
   control: {
     animationName: {
       [SCROLL_DRIVEN]: {
@@ -103,6 +108,7 @@ const hooks = stylex.create({
       },
       default: 'none',
     },
+    scrollMarginBlockStart: BAND_SCROLL_MARGIN,
   },
   foldOnCompact: {
     overflow: 'clip',
@@ -175,6 +181,7 @@ const hooks = stylex.create({
       default: typography.fontSize2xl,
     },
     lineHeight: typography.lineHeightTight,
+    scrollMarginBlockStart: BAND_SCROLL_MARGIN,
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     minWidth: 0,
@@ -183,6 +190,7 @@ const hooks = stylex.create({
 
 export const stickyHeaderStyles = {
   band: [compaction.timeline, hooks.band],
+  bandFocusable: hooks.bandFocusable,
   container: hooks.container,
   control: [compaction.timeline, hooks.control],
   foldOnCompact: [compaction.timeline, hooks.foldOnCompact],

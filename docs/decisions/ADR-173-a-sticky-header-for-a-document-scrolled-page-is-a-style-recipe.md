@@ -100,6 +100,9 @@ it and the finding would be hidden instead of ruled.
   and `rootPaddingWithSecondaryRow` are the two root paddings, so an application
   can count the secondary row only at the widths where the row exists, and
   `secondaryRowHeight` is the row's height.
+- `title`, `control` and `bandFocusable` set `scroll-margin-block-start` to
+  `calc(-1 * max(rootPadding, rootPaddingWithSecondaryRow))`. `bandFocusable`
+  sets nothing else, and is for any other link or button in the band.
 - `skipLink` is fixed at `zIndex.tooltip`, above the band.
 
 Every `animation-name` is `none` outside
@@ -123,6 +126,29 @@ A breakpoint cannot reach StyleX at runtime, and a `stylex.keyframes` name
 cannot be imported into another module's `stylex.create`. So the pieces an
 application needs are variables: StyleX resolves a `defineVars` group across
 modules, and a variable can hold a keyframes name.
+
+The root's scroll padding applies to focus as well as to anchor jumps. An
+element in the band sits inside the padded strip at the top of the viewport, so
+Chromium treats it as out of view and scrolls the page back, by up to the
+padding, each time a keyboard user tabs into the band. A negative scroll margin
+at least as large as the padding moves the element's scroll box below the strip,
+so the element counts as in view and the page stays put. A margin smaller than
+the padding in effect still lets the page jump, which happens when an
+application raises the padding at some width or under Reduce Motion. So the
+margin is not a fixed length: it is the larger of the same two variables the
+padding reads, and it grows with whichever one the application raises.
+
+Scroll margin belongs to the element being scrolled into view, so it has to be
+on each focusable element in the band. A StyleX style sets properties only on
+the element that carries it, even under `stylex.when`, so the band hook cannot
+set one on its links. The one mechanism that needs no hook per
+element drops the root padding while the band holds focus, with
+`html:has(<band> :focus)`. It stops the jump too, but for as long as focus stays
+in the band the page has no padding at all: a script that scrolls a target into
+view while a band button is focused puts the target under the band. The scroll
+margin exempts only the focused element and leaves the padding in place for
+everything else, so the margin goes on the hooks that already sit on band
+elements, `title` and `control`, plus `bandFocusable` for the rest.
 
 ## Consequences
 
@@ -149,6 +175,15 @@ modules, and a variable can hold a keyframes name.
 - The scroll padding is sized for the full band, not the compact one. A target
   lands a little lower than it needs to once the band is compact, but never under
   it, whatever the band's state and whether Reduce Motion is on.
+- An application puts `bandFocusable` on each focusable element in the band
+  that takes no other hook, such as the links in a `foldOnCompact` row or a home
+  link inside the heading. An element without a hook still scrolls the page when
+  it takes focus.
+- An application raises the root padding through `rootPadding` and
+  `rootPaddingWithSecondaryRow`, not by writing a length into
+  `scroll-padding-block-start`, or the margin stays short of it. The margin can
+  be larger than the padding in effect, for a band with no secondary row, and
+  that costs nothing: the element still counts as in view.
 - `control` animates from the control's own height. A control without a set
   height jumps to the compact height halfway through the range instead of
   shrinking smoothly. Every `Button` size sets one.

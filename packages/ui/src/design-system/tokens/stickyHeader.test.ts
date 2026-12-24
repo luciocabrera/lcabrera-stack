@@ -151,6 +151,14 @@ const ROOT_HOOKS = [
   },
 ] as const;
 
+const FOCUSABLE_HOOKS = [
+  { hook: 'bandFocusable', style: stickyHeaderStyles.bandFocusable },
+  { hook: 'control', style: stickyHeaderStyles.control },
+  { hook: 'title', style: stickyHeaderStyles.title },
+] as const;
+
+const BAND_SCROLL_MARGIN = `calc(-1 * max(${stickyHeaderVars.rootPadding},${stickyHeaderVars.rootPaddingWithSecondaryRow}))`;
+
 describe('stickyHeaderStyles', () => {
   it('sticks the band to the top, below the skip link', () => {
     const band = stickyHeaderStyles.band;
@@ -376,4 +384,25 @@ describe('stickyHeaderStyles', () => {
       expect(read({ property: 'animation-timeline', style })).toBeUndefined();
     },
   );
+
+  it.each(FOCUSABLE_HOOKS)(
+    'pulls $hook back by the larger root padding, so focusing it in the band does not scroll the page',
+    ({ style }) => {
+      expect(read({ property: 'scroll-margin-top', style })).toBe(
+        BAND_SCROLL_MARGIN,
+      );
+    },
+  );
+
+  it('carries nothing on bandFocusable but the scroll margin', () => {
+    const classNames =
+      stylex.props(stickyHeaderStyles.bandFocusable).className?.split(' ') ??
+      [];
+
+    expect(
+      rules
+        .filter((rule) => classNames.includes(rule.className))
+        .map((rule) => rule.property),
+    ).toStrictEqual(['scroll-margin-top']);
+  });
 });
