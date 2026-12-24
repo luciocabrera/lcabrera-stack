@@ -535,6 +535,12 @@ export const Orders = () => (
 A renderer whose `kind` matches a built-in one (`badge`, `delta`, `text`)
 replaces it. `params` takes any Standard Schema, so a Zod schema works.
 
+What `render` returns goes into the cell as it is, and in the virtual layout
+`TableLayout` renders, a body cell is a flex container. Each part a renderer
+returns side by side becomes its own flex item, and the space between two of
+them is dropped, so `<a>…</a> <small>…</small>` draws the two with no gap.
+Return one `<span>` around the parts and the space stays.
+
 `createTableRouteLoader` can also send a `cellPalette`, in `columnsState`. When
 both are given, the two are merged tone by tone, and the prop wins: a tone both
 palettes name takes the prop's colours, and a tone only the loader names keeps
