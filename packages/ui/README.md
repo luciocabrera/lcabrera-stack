@@ -557,6 +557,26 @@ the exception: the tabs inset their fields and the buttons follow, so there the
 `Modal` body can drop its inline padding too. The tabs keep a scroll bar's width
 free at their end edge whether or not they scroll.
 
+**The buttons stay in view.** In Chromium-based browsers the footer sticks to
+the bottom edge of the nearest element that scrolls: the page, the `AppShell`
+content area, or a panel body. While the top of the form is in view, the
+buttons sit at that edge and the fields are cut off where the footer begins.
+The footer paints no background, so whatever the form sits on, a glass panel,
+the app background or a plain page, shows through it unchanged, and no field
+shows through it. At the end of the form the buttons sit after the last field, and a form whose
+end is in view renders exactly as it did before the footer could stick.
+An application that capped the form's height, with a `minHeight: 0` flex
+parent, only to keep the buttons visible can drop the cap, and the page's own
+scroll area is then the only one. The footer sticks only where the browser
+supports both scroll-driven animations and `scroll-state` container queries.
+Elsewhere, Firefox and Safari included, it stays after the last field, as
+before, so there the buttons of a tall, uncapped form are below the fold until
+the reader scrolls to them. In a container that already caps the form, such as
+a `Modal` body, nothing changes in any browser. Tabbing to a field the footer
+covers scrolls the field to the middle. A control inside a popover or a
+`dialog` that a field renders, such as `VirtualSelect`'s search box, is left
+where its own component put it.
+
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the
 action redirects or the page needs no answer. Otherwise keep the default,
@@ -579,6 +599,43 @@ the edit with one object: `values`, every value of the form, and
 It is not called when the form mounts, when `serverErrors` arrive, or for an edit
 that leaves the value as it was. Each render's function is the one called. How
 often to save is yours to decide: the form calls it on every keystroke.
+
+**A `tab` node** can show a `badge` after each label, and you can decide which
+tab is open:
+
+```tsx
+const NoteForm = () => {
+  const [language, setLanguage] = useState('English');
+  const fields: readonly FieldNode<NoteValues>[] = [
+    {
+      onSelectedTabChange: setLanguage,
+      selectedTab: language,
+      tabs: [
+        {
+          badge: <StatusBadge label='ready' tone='success' />,
+          fields: [{ accessor: 'titleEn', label: 'Title', type: 'text' }],
+          label: 'English',
+        },
+        {
+          fields: [{ accessor: 'titleEs', label: 'Título', type: 'text' }],
+          label: 'Spanish',
+        },
+      ],
+      type: 'tab',
+    },
+  ];
+
+  return <Form<NoteValues> fields={fields} mode='edit' />;
+};
+```
+
+- The badge is read with the label, so a screen reader hears "English ready".
+- `onSelectedTabChange(label)` is called when the person picks a tab, and when a
+  failed submit opens the tab that holds the first invalid field.
+- With `selectedTab`, the open tab is yours: the form asks for the invalid
+  field's tab through `onSelectedTabChange`, and the field takes the focus once
+  you open it, so the type asks for both together. Leave `selectedTab` out and
+  the form keeps the open tab itself.
 
 **A `ref` puts values in after mount**, for example a copy of unsaved work you
 kept, or the version a person chose after a save conflict:

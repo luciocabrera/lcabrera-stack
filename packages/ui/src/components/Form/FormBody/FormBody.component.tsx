@@ -1,6 +1,7 @@
-import type { SubmitEvent } from 'react';
+import type { FocusEvent, SubmitEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
+import { useRef } from 'react';
 import { Form as RouterForm, useFetcher } from 'react-router';
 
 import { useSubmitForm } from '#ui/components/Form/contexts/FormContext/actions';
@@ -10,11 +11,16 @@ import {
 } from '#ui/components/Form/contexts/FormContext/selectors';
 import { FormFields } from '#ui/components/Form/FormFields/FormFields.component';
 import { FormFooter } from '#ui/components/Form/FormFooter';
+import { getVisibleBottom } from '#ui/components/Form/utils/getVisibleBottom.util';
 
 import type { FormBodyProps } from './FormBody.types';
 
 import { styles } from './FormBody.stylex';
+import { useFooterBlockSize } from './useFooterBlockSize.hook';
+import { useIsFormEndBelowFold } from './useIsFormEndBelowFold.hook';
 import { useSyncIsFormSubmitting } from './useSyncIsFormSubmitting.hook';
+
+const FLOATING_LAYER = '[popover], dialog';
 
 export const FormBody = ({
   action,
@@ -25,6 +31,10 @@ export const FormBody = ({
   const submission = useGetFormSubmission();
   const submitForm = useSubmitForm();
   const fetcher = useFetcher({ key: formId });
+  const footerRef = useRef<HTMLDivElement>(null);
+  const footerBlockSize = useFooterBlockSize({ ref: footerRef });
+  const endRef = useRef<HTMLDivElement>(null);
+  const isEndBelowFold = useIsFormEndBelowFold({ endRef });
 
   useSyncIsFormSubmitting();
 
@@ -36,17 +46,52 @@ export const FormBody = ({
     }
   };
 
+  const handleFocus = ({
+    currentTarget,
+    target,
+  }: FocusEvent<HTMLFormElement>) => {
+    if (!isEndBelowFold) return;
+
+    const floatingLayer = target.closest(FLOATING_LAYER);
+
+    if (floatingLayer && currentTarget.contains(floatingLayer)) return;
+
+    requestAnimationFrame(() => {
+      const footer = footerRef.current;
+
+      if (
+        footer?.compareDocumentPosition(target) !==
+        Node.DOCUMENT_POSITION_PRECEDING
+      ) {
+        return;
+      }
+
+      if (
+        getVisibleBottom({ boundary: currentTarget, element: target }) >
+        footer.getBoundingClientRect().top
+      ) {
+        target.scrollIntoView({ behavior: 'instant', block: 'center' });
+      }
+    });
+  };
+
   return (
     <FormComponent
       action={action}
       method={method}
       noValidate
+      onFocus={handleFocus}
       onSubmit={handleSubmit}
-      {...stylex.props(styles.form)}
+      {...stylex.props(
+        styles.form,
+        styles.footerBlockSize(`${footerBlockSize}px`),
+        isEndBelowFold && styles.pinnedFooter,
+      )}
     >
       <input name='formId' type='hidden' value={formId} />
       <FormFields />
-      <FormFooter>{children}</FormFooter>
+      <FormFooter ref={footerRef}>{children}</FormFooter>
+      <div ref={endRef} />
     </FormComponent>
   );
 };

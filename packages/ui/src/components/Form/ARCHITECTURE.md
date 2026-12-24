@@ -86,7 +86,7 @@ Form/
 │   │       └── useFormFieldsRendererContext.hook.ts → use(context) with guard (infra only)
 │   ├── FormFieldGroup/           → `group` node: bordered card section with an optional header; `collapsible`/`defaultCollapsed` make the header a toggle button (collapsed body is display:none, not unmounted, so values still submit) (.component + .types + .stylex + .test)
 │   ├── FormFieldRow/             → `row` node: horizontal cells of nested fields; equal-width by default, optional positional `spans` widen individual cells (per-cell grow factor via dynamic StyleX); the cells stack when the row is narrower than 26rem (.component + .types + .stylex + .test)
-│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab; fills the height and scrolls only as the root's lone node (.component + .types + .test)
+│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab, a `badge` after a label, the open tab its own or the node's `selectedTab`; fills the height and scrolls only as the root's lone node (.component + .types + .test)
 │   └── utils/
 │       ├── collectAccessors.util.ts     → Node → flattened leaf accessors (recursive, + .test)
 │       ├── findTabLabel.util.ts         → Accessor → label of the tab that holds it (+ .test)
@@ -218,6 +218,22 @@ that case, because it also drops the field's error. Nothing else that changes
 `fieldsStore` reports: the first snapshot, `serverErrors`, a submit's errors and
 the focus flag are not edits.
 
+## Tab State
+
+A `tab` node's open tab is `FormFieldTabs`' own state unless the node sets
+`selectedTab`; then the node's value wins and the own state only follows along.
+`onSelectedTabChange` reports in two places:
+
+- the `Tabs` select handler, for a pick, unless the picked tab is already open;
+- an effect keyed on the tab that holds the field to focus, for a failed submit.
+  There is no event handler at this level to report from. The effect reads the
+  latest callback through `useEffectEvent`, and compares against the tab shown
+  in the previous commit, kept in a ref an effect updates after each commit. A
+  submit whose field is already in the open tab therefore reports nothing.
+
+A tab's `badge` follows its label inside the tab button, after a space, so the
+button's accessible name is the label and the badge's text.
+
 ## Values From Outside
 
 A host puts values into a mounted form through `ref`, not through a prop
@@ -263,7 +279,7 @@ form submission) and therefore cannot be hoisted into a host's own footer slot.
 graph TD
   form["&lt;form&gt; — flex column, flex: 1 1 auto, minHeight: 0"]
   form --> fields["FormFields → FormFieldsList root stack<br/>styles.region (flex: 1 1 auto, minHeight: 0)<br/>+ styles.scroll (paddingBlockEnd) unless a lone tab child already scrolls"]
-  form --> footer["FormFooter → FormFooterActions<br/>flexShrink: 0, block padding + border-top"]
+  form --> footer["FormFooter → FormFooterActions<br/>sticky wrapper (insetBlockEnd: 0, flexShrink: 0)<br/>→ action row: block padding + border-top, no background"]
 ```
 
 The scroll boundary is the **fields region**, never the form itself, so the
@@ -271,8 +287,9 @@ action row stays pinned to the bottom edge no matter how tall the field tree
 gets. This only binds when a host constrains the form's height — `Modal`'s body
 is a flex column that hands its full height to a `flex: 1 1 auto` child (see
 `Modal/ARCHITECTURE.md`), which is what makes the pinning take effect there. On
-an unconstrained page the form hugs its content and nothing scrolls, so the same
-markup serves both.
+an unconstrained page the form hugs its content and the page's own scroll
+container scrolls it, and the footer sticks to that container's bottom edge
+instead (below), so the same markup serves both.
 
 There is **no wrapper element and no prop**: `FormFieldsList`'s existing root
 stack _is_ the scroll container, and it owns that style itself
@@ -330,6 +347,46 @@ Two more consequences worth knowing before changing it:
   `styles.scrollEnd` on each panel's fields inside `TabsContent`. A host that
   wants the footer flush against its own edge drops its block-end padding.
 
+- **The footer sticks to the nearest scroll container, and the fields are
+  clipped where it begins**, where the browser supports scroll-driven
+  animations and `scroll-state` queries
+  ([ADR-171](../../../../../docs/decisions/ADR-171-stick-a-form-s-footer-and-clip-the-fields-under-it.md)).
+  `FormFooterActions` wraps the action row in `styles.sticky`: a `position`
+  read from `formFooterVars.position` under
+  `@supports (animation-timeline: view()) and (container-type: scroll-state)`,
+  plus `insetBlockEnd: 0`. The form is its containing block, so the row stays
+  at the scroll container's bottom edge while the form's top is in view and
+  returns to its place after the last field at the end. In a capped host it
+  already sits at that edge, so sticking moves it nowhere. A browser outside
+  the condition keeps the row in the flow, as before. The row paints no
+  background, so the fields must not paint under it:
+  - both the position and the list's animation are variables that default to
+    `static` and `none`. `FormBody` sets them to `sticky` and the clip
+    keyframes (`styles.pinnedFooter`) only while a zero-height element after
+    the footer is hidden below the nearest scroll container's bottom edge,
+    less 64 pixels (`useIsFormEndBelowFold`, an `IntersectionObserver`). A
+    sticky or clipped element is a stacking context, and a form that does not
+    need to stick must composite with its host exactly as before;
+  - under the same condition, the root list's `region` style runs a
+    scroll-driven animation of its `clip-path` on a `view()` timeline whose
+    insets leave a zero-height range one pixel below the line where a stuck
+    footer begins. The clip's bottom edge follows that line, and once the
+    list ends above it the animation has no effect, so a capped host is never
+    clipped;
+  - the timeline needs the footer's block size. `FormBody` measures it with
+    `useFooterBlockSize` (a layout effect, then a `ResizeObserver`) and sets
+    `formFooterVars.blockSize` on the `<form>`, which the list reads;
+  - while the form is pinned, `FormBody`'s `onFocus` waits a frame, then
+    scrolls a control that precedes the footer to the middle of its scroll
+    container if the footer covers its visible bottom edge, which keyboard
+    focus otherwise leaves behind the row. The visible edge stops at any
+    clipping ancestor inside the form (`getVisibleBottom`), so in a capped
+    host, where the fields region scrolls and ends at the footer, nothing is
+    covered. A
+    target inside a `[popover]` or `dialog` within the form is skipped,
+    because that layer floats over the form and places itself. It reads the
+    footer through a ref that `FormFooter` passes to the sticky wrapper, the
+    same ref the size is measured from.
 - **The fields region reserves a gutter only once it has overflowed.** Until
   then it reserves none, so in a page, or in a host below its height cap, the
   fields end where the footer's rule and last button end. `useHasOverflowed`
@@ -406,7 +463,9 @@ so client errors answer at once and `serverErrors` answer when they arrive. Thre
 places react to that accessor:
 
 - `FormFieldGroup` and `FormFieldTabs` open during render when they hold it. Both
-  keep their own state, so the reader can close them again afterwards.
+  keep their own state, so the reader can close them again afterwards. A `tab`
+  node with `selectedTab` cannot open itself: `FormFieldTabs` asks the host
+  through `onSelectedTabChange`, and the field waits until the host opens it.
 - `useFormField` focuses its control in an effect. React runs no effects inside an
   inactive tab, so a field there waits until its tab is on screen.
 
