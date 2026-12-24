@@ -30,6 +30,8 @@ const {
   setAggregates,
   setColumnsState,
   setDrawersSyncNonce,
+  setHasDefaultSorting,
+  setIsMetaAbsent,
 } = vi.hoisted(() => {
   let columnsState: Record<string, unknown> = {
     columns: [{ key: 'status', label: 'Status' }],
@@ -44,11 +46,21 @@ const {
   };
 
   let drawersSyncNonce = 0;
+  let hasDefaultSorting = false;
+  let isMetaAbsent = false;
   let aggregates: readonly unknown[] = [];
   let groupingKeys: readonly string[] = [];
 
   const mockMetaStore = {
-    get: vi.fn(() => ({ drawersSyncNonce, persistenceKey: 'orders-table' })),
+    get: vi.fn(() =>
+      isMetaAbsent
+        ? undefined
+        : {
+            drawersSyncNonce,
+            hasDefaultSorting,
+            persistenceKey: 'orders-table',
+          },
+    ),
     set: vi.fn((value: { readonly drawersSyncNonce?: number }) => {
       drawersSyncNonce = value.drawersSyncNonce ?? drawersSyncNonce;
     }),
@@ -87,6 +99,12 @@ const {
     },
     setDrawersSyncNonce: (nextNonce: number) => {
       drawersSyncNonce = nextNonce;
+    },
+    setHasDefaultSorting: (hasDefault: boolean) => {
+      hasDefaultSorting = hasDefault;
+    },
+    setIsMetaAbsent: (isAbsent: boolean) => {
+      isMetaAbsent = isAbsent;
     },
   };
 });
@@ -133,6 +151,8 @@ describe('useSetColumnSorting', () => {
     });
     setAggregates({ keys: [], nextAggregates: [] });
     setDrawersSyncNonce(0);
+    setHasDefaultSorting(false);
+    setIsMetaAbsent(false);
     mockPersistTableState.mockReset();
     mockPersistTableState.mockReturnValue(true);
   });
@@ -223,5 +243,45 @@ describe('useSetColumnSorting', () => {
         (columnKey) => !Object.hasOwn(written.normalizedColumns, columnKey),
       ),
     ).toStrictEqual([]);
+  });
+
+  it('writes the empty envelope when it clears the sort of a route with a default', () => {
+    setColumnsState({
+      columnOrder: ['priority', 'status', 'total_amount'],
+      columnPinning: { left: [], right: [] },
+      columns: [{ key: 'status', label: 'Status' }],
+      sorting: [{ columnKey: 'status', direction: 'desc' }],
+    });
+    setHasDefaultSorting(true);
+    const result = renderSetColumnSorting();
+
+    act(() => {
+      result.current({ columnKey: 'status', direction: undefined });
+    });
+
+    expect(mockPersistTableState).toHaveBeenLastCalledWith({
+      searchParamKey: 'sorting',
+      searchParamValue: '{}',
+    });
+  });
+
+  it('drops the param for a cleared sort when the table has no meta state', () => {
+    setColumnsState({
+      columnOrder: ['priority', 'status', 'total_amount'],
+      columnPinning: { left: [], right: [] },
+      columns: [{ key: 'status', label: 'Status' }],
+      sorting: [{ columnKey: 'status', direction: 'desc' }],
+    });
+    setIsMetaAbsent(true);
+    const result = renderSetColumnSorting();
+
+    act(() => {
+      result.current({ columnKey: 'status', direction: undefined });
+    });
+
+    expect(mockPersistTableState).toHaveBeenLastCalledWith({
+      searchParamKey: 'sorting',
+      searchParamValue: undefined,
+    });
   });
 });

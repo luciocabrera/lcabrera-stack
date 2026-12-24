@@ -153,6 +153,7 @@ export type TableCapabilityState = {
     Record<string, TableColumnGroupingCapability>
   >;
   readonly hasDefaultGrouping?: boolean;
+  readonly hasDefaultSorting?: boolean;
   readonly isGroupingEnabled?: boolean;
   /** Locks keys, mode and per-key granularity — not aggregates. */
   readonly isGroupingLocked?: boolean;

@@ -78,4 +78,22 @@ describe('buildPersistencePayload', () => {
       valueSlice: hiddenColumns,
     });
   });
+
+  it('writes the empty sorting envelope on a route with a default sort', () => {
+    const result = buildPersistencePayload<Row>({
+      columnFilters: {} as ColumnFiltersState<Row>,
+      columnOrder: ['id', 'name', 'age'],
+      columnPinning: { left: [], right: [] },
+      columnSizing,
+      hasDefaultSorting: true,
+      persistenceKey: 'orders-table',
+      sorting: [],
+    });
+
+    expect(result[1]).toEqual({
+      searchParamKey: 'sorting',
+      searchParamValue: '{}',
+    });
+    expect(result[0]?.searchParamValue).toBeUndefined();
+  });
 });

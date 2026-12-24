@@ -25,6 +25,7 @@ export const useSetColumnSorting = <TData>() => {
       columnSizing,
       columnVisibility,
       drawersSyncNonce,
+      hasDefaultSorting,
       sorting: existingSorting,
     } = getPinningActionContext<TData>({ columnsStore, metaStore });
     const grouping = groupingStore.get();
@@ -38,6 +39,7 @@ export const useSetColumnSorting = <TData>() => {
       columnVisibility,
       existingSorting,
       groupingKeys: grouping.keys,
+      hasDefaultSorting,
       sort: { columnKey, direction },
       sortMode,
       ...toColumnAxisDerivationArgs({

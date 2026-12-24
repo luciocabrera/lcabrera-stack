@@ -3,6 +3,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import type { TableMetaState } from '#ui/components/Table/Table.types';
+
 import { getInitialGroupingState } from '#ui/components/Table/contexts/TableConfig/utils';
 
 import { useBatchSetColumnSettings } from './useBatchSetColumnSettings.hook';
@@ -52,7 +54,7 @@ const {
       set: vi.fn(),
     },
     mockMetaStore: {
-      get: vi.fn(() => ({
+      get: vi.fn<() => Partial<TableMetaState> | undefined>(() => ({
         isColumnSettingsPinned: false,
         isTableSettingsOpen: false,
         persistenceKey: 'orders-table',
@@ -141,6 +143,22 @@ vi.mock('./utils/buildPersistencePayload.util', () => ({
 vi.mock('./utils/resolveBatchColumnSettingsUpdate.util', () => ({
   resolveBatchColumnSettingsUpdate: mockResolveBatchColumnSettingsUpdate,
 }));
+
+const clearNameSortWith = (metaState: Partial<TableMetaState> | undefined) => {
+  mockMetaStore.get.mockReturnValueOnce(metaState);
+
+  const { result } = renderHook(() =>
+    useBatchSetColumnSettings<{
+      readonly age: number;
+      readonly id: string;
+      readonly name: string;
+    }>(),
+  );
+
+  act(() => {
+    result.current({ columnKey: 'name', sorting: undefined });
+  });
+};
 
 describe('useBatchSetColumnSettings', () => {
   beforeEach(() => {
@@ -434,5 +452,27 @@ describe('useBatchSetColumnSettings', () => {
     expect(mockDataStore.set).toHaveBeenCalledWith({
       isLoading: true,
     });
+  });
+
+  it('tells the payload a route has a default sort, so a clear records itself', () => {
+    clearNameSortWith({
+      hasDefaultSorting: true,
+      isColumnSettingsPinned: false,
+      isTableSettingsOpen: false,
+      persistenceKey: 'orders-table',
+      wasTableSettingsOpenBeforeColumnSettings: false,
+    });
+
+    expect(mockBuildPersistencePayload).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasDefaultSorting: true }),
+    );
+  });
+
+  it('leaves the default sort out when the table has no meta state', () => {
+    clearNameSortWith(undefined);
+
+    expect(mockBuildPersistencePayload).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ hasDefaultSorting: expect.anything() }),
+    );
   });
 });

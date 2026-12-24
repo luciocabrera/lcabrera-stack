@@ -101,4 +101,29 @@ describe('resolveBatchSettingsPlan', () => {
     expect(plan.hasLiveQueryChanged).toBe(true);
     expect(plan.committedGrouping).toMatchObject({ keys: ['name'] });
   });
+
+  it('records a sort cleared in the drawer on a route with a default sort', () => {
+    const sortingEntryOf = (plan: ReturnType<typeof planFor>) => {
+      const request = plan.persistRequest;
+      const entries = 'cookieEntries' in request ? request.entries : request;
+
+      return entries.find((entry) => entry.searchParamKey === 'sorting');
+    };
+    const sorted = {
+      ...columnsState,
+      sorting: [{ columnKey: 'name' as const, direction: 'desc' as const }],
+    };
+
+    expect(
+      sortingEntryOf(
+        planFor({
+          columnsState: sorted,
+          metaState: { ...metaState, hasDefaultSorting: true },
+        }),
+      )?.searchParamValue,
+    ).toBe('{}');
+    expect(
+      sortingEntryOf(planFor({ columnsState: sorted }))?.searchParamValue,
+    ).toBeUndefined();
+  });
 });

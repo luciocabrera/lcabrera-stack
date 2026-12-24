@@ -197,9 +197,9 @@ describe('createTableRouteLoader', () => {
   });
 
   it('appends the primary-key tiebreaker to the sort passed to fetchPage, but keeps columnsState.sorting user-only', async () => {
-    const sortingParam = serializeSortingToURL<Row>([
-      { columnKey: 'name', direction: 'desc' },
-    ]);
+    const sortingParam = serializeSortingToURL<Row>({
+      sorting: [{ columnKey: 'name', direction: 'desc' }],
+    });
     const { fetchPage, result } = await invoke({
       url: `http://localhost/rows?sorting=${encodeURIComponent(sortingParam ?? '')}`,
     });
@@ -225,9 +225,9 @@ describe('createTableRouteLoader', () => {
   });
 
   it('gives one loader a fresh dataPromise per navigation, which is what re-suspends', async () => {
-    const sortingParam = serializeSortingToURL<Row>([
-      { columnKey: 'name', direction: 'asc' },
-    ]);
+    const sortingParam = serializeSortingToURL<Row>({
+      sorting: [{ columnKey: 'name', direction: 'asc' }],
+    });
     const fetchPage = vi.fn(async () => response);
     const loader = createTableRouteLoader<Row, typeof response>({
       ...baseConfig,

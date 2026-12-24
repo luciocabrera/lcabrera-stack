@@ -13,6 +13,7 @@ type GetPinningActionContextArgs<TData> = {
       | undefined
       | {
           readonly drawersSyncNonce?: number;
+          readonly hasDefaultSorting?: boolean;
           readonly persistenceKey?: string;
         };
   };
@@ -34,6 +35,7 @@ export const getPinningActionContext = <TData>({
     columnSizing: columnsState?.columnSizing,
     columnVisibility: columnsState?.columnVisibility,
     drawersSyncNonce: metaState?.drawersSyncNonce ?? 0,
+    hasDefaultSorting: metaState?.hasDefaultSorting === true,
     persistenceKey: metaState?.persistenceKey ?? '',
     sorting: columnsState?.sorting,
     staticKeys: columnsState?.staticKeys,

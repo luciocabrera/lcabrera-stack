@@ -138,4 +138,35 @@ describe('resolveColumnSortingUpdate', () => {
       result.viewState.normalizedColumns['total_amount:avg']?.sortDirection,
     ).toBe('desc');
   });
+
+  it('records a cleared sort as the empty envelope on a route with a default sort', () => {
+    const result = resolveColumnSortingUpdate<Row>({
+      ...baseArgs(),
+      existingSorting: [{ columnKey: 'status', direction: 'desc' }],
+      hasDefaultSorting: true,
+      sort: { columnKey: 'status', direction: undefined },
+    });
+
+    expect(result).toMatchObject({
+      kind: 'updated',
+      persistenceEntry: { searchParamKey: 'sorting', searchParamValue: '{}' },
+      sorting: [],
+    });
+  });
+
+  it('drops the param for a cleared sort on a route without one', () => {
+    const result = resolveColumnSortingUpdate<Row>({
+      ...baseArgs(),
+      existingSorting: [{ columnKey: 'status', direction: 'desc' }],
+      sort: { columnKey: 'status', direction: undefined },
+    });
+
+    expect(result).toMatchObject({
+      kind: 'updated',
+      persistenceEntry: { searchParamKey: 'sorting' },
+    });
+    expect(
+      result.kind === 'updated' && result.persistenceEntry.searchParamValue,
+    ).toBeUndefined();
+  });
 });

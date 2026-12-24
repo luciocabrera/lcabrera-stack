@@ -89,7 +89,7 @@ const readTabOrder = ({ globalOrder, uiFlags = {} }: ReadTabOrderArgs) => {
 };
 
 const sortingFor = (columnKey: 'amount' | 'status') =>
-  serializeSortingToURL([{ columnKey, direction: 'asc' }]) ?? '';
+  serializeSortingToURL({ sorting: [{ columnKey, direction: 'asc' }] }) ?? '';
 
 const nestedRequest = () =>
   new Request(
@@ -109,9 +109,9 @@ describe('readTableLoaderStateFromRequest', () => {
       columnVisibility: new Set(['id']),
     });
 
-    const sorting = serializeSortingToURL([
-      { columnKey: 'status', direction: 'desc' },
-    ]);
+    const sorting = serializeSortingToURL({
+      sorting: [{ columnKey: 'status', direction: 'desc' }],
+    });
     const filters = serializeFiltersToURL({
       status: {
         operator: 'equals',
@@ -481,10 +481,12 @@ describe('readTableLoaderStateFromRequest', () => {
         columnVisibility: new Set(['gone', 'status']),
       });
 
-      const sorting = serializeSortingToURL<Record<string, unknown>>([
-        { columnKey: 'gone', direction: 'asc' },
-        { columnKey: 'amount', direction: 'desc' },
-      ]);
+      const sorting = serializeSortingToURL<Record<string, unknown>>({
+        sorting: [
+          { columnKey: 'gone', direction: 'asc' },
+          { columnKey: 'amount', direction: 'desc' },
+        ],
+      });
       const request = new Request(
         `https://example.com/orders?sorting=${encodeURIComponent(sorting ?? '')}`,
       );
