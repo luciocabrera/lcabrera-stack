@@ -65,6 +65,7 @@
     "./components/Heatmap": "./src/components/Heatmap/index.ts",
     "./components/HelpGuide": "./src/components/HelpGuide/index.ts",
     "./components/Icons": "./src/components/Icons/index.ts",
+    "./components/Icons/ArrowUpIcon": "./src/components/Icons/ArrowUpIcon/index.ts",
     "./components/Icons/CalendarIcon": "./src/components/Icons/CalendarIcon/index.ts",
     "./components/Icons/CameraIcon": "./src/components/Icons/CameraIcon/index.ts",
     "./components/Icons/ClockIcon": "./src/components/Icons/ClockIcon/index.ts",

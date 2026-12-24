@@ -73,6 +73,7 @@ export type {
 export { HelpLink } from './components/HelpGuide/HelpLink/HelpLink.component';
 export type { HelpLinkProps } from './components/HelpGuide/HelpLink/HelpLink.types';
 export { assertHelpTopicsExist } from './components/HelpGuide/utils/assertHelpTopicsExist.util';
+export { ArrowUpIcon } from './components/Icons/ArrowUpIcon/ArrowUpIcon.component';
 export { CalendarIcon } from './components/Icons/CalendarIcon/CalendarIcon.component';
 export { CameraIcon } from './components/Icons/CameraIcon/CameraIcon.component';
 export { ClockIcon } from './components/Icons/ClockIcon/ClockIcon.component';

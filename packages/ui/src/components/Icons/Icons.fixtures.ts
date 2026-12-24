@@ -4,6 +4,12 @@
  * sorted by name, so the comparison ignores the order they were written in.
  */
 export const capturedIconMarkup = {
+  ArrowUpIcon: {
+    default:
+      '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>',
+    overridden:
+      '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="32" xmlns="http://www.w3.org/2000/svg"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>',
+  },
   BarChartIcon: {
     default:
       '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><line x1="12" x2="12" y1="20" y2="10"></line><line x1="18" x2="18" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="16"></line></svg>',

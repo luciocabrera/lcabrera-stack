@@ -8,6 +8,7 @@ AppBackgroundProps [type] { readonly children?: ReactNode; /** As tall as the sc
 AppDocument [const] ({ children, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
 AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
+ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 assertHelpTopicsExist [const] <TId extends string>({ ids, topics, }: AssertHelpTopicsExistArgs<TId>) => void
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
@@ -285,6 +286,7 @@ HelpTopicLink [type] { readonly label: string; readonly to: string; }
 HelpTopicQuestion [type] { readonly answer: string; readonly question: string; }
 
 ## ./components/Icons
+ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 BarChartIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 CalendarIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 CameraIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -338,6 +340,9 @@ UngroupRowsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UserIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 WarningIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/ArrowUpIcon
+ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/Icons/CalendarIcon
 CalendarIcon [const] ({ size, ...props }: IconProps) => JSX.Element
