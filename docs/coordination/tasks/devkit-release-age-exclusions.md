@@ -2,7 +2,7 @@
 id: devkit-release-age-exclusions
 title: Ignore the release-day exclusions pnpm appends when checking a tree
 owner: agent:claude
-status: active
+status: review
 branch: fix/1889-devkit-release-age-exclusions
 area:
   - packages/devkit/**
@@ -11,7 +11,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#1930'
 issue: #1889
 ---
 
@@ -21,6 +21,6 @@ Ignore the release-day exclusions pnpm appends when checking a tree
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented, gate green, PR ready for review
 - Blockers: none
 - Next:

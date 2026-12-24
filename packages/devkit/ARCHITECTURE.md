@@ -46,11 +46,15 @@ different problems, and this merge is not a first step towards merging markdown.
 **A file may name a region its consumer owns, and the hash never covers it.** It
 is one top-level YAML key the shipped file does not carry — the default `catalog`
 in `pnpm-workspace.yaml`, where the package manager writes a dependency a
-consumer adds. `planSync` hashes the file without it and `applySync` appends it
-back under what it writes, so adding a dependency leaves the file `current` and a
-later kit revision still reaches it. It is a region rather than a merge: an edit
-to a kit-owned entry is still `modified`
-([ADR-126](../../docs/decisions/ADR-126-the-default-catalog-is-a-region-the-consumer-owns.md)).
+consumer adds — and the exact-version items of one list the shipped file fills
+with name patterns only, `minimumReleaseAgeExclude`, where it writes a version
+younger than its release age. `planSync` hashes the file without either, and
+`applySync` puts the items back after the list's last line and appends the key
+under what it writes, so neither write leaves the file `modified` and a later kit
+revision still reaches it. It is a region rather than a merge: an edit to a
+kit-owned entry is still `modified`
+([ADR-126](../../docs/decisions/ADR-126-the-default-catalog-is-a-region-the-consumer-owns.md),
+[ADR-168](../../docs/decisions/ADR-168-an-exact-version-release-age-exclusion-is-the-consumers.md)).
 
 **The tasks are planned in groups, and every group goes through the one plan.**
 A group carries whether this run may establish it — `init` wires the gate tasks,

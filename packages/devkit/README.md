@@ -292,7 +292,15 @@ every `@lcabrera/*` floor in the created tree is the version released with the
 kit that wrote it. Until that release is a day old, no version the floors admit
 is old enough, so pnpm installs those versions anyway and appends each to
 `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`. `create` commits that file
-with the lockfile, so the tree still starts clean. Do not lift the delay with
+with the lockfile, so the tree still starts clean. The record does not cover an
+exact-version entry in that list, `name@1.2.3` or the `name@1.2.3 || 1.2.4` form
+pnpm rewrites one to when a second version of the package arrives, so
+`devkit:check` passes on the day of a release and a later `sync` or
+`init --upgrade` writes the entries back under the kit's patterns. The rule
+holds for any package name, not only this kit's, because pnpm appends the same
+entry for every young version it installs, and the shipped list holds only name
+patterns. A name pattern you add or a shipped one you change or remove is still
+an edit to the kit's part of the file, and it is reported. Do not lift the delay with
 `pnpm_config_minimum_release_age=0` for that install: it also admits any young
 third-party version, the committed lockfile then pins it, and
 `vp install --frozen-lockfile` at the default age, which is what CI runs,
@@ -653,9 +661,11 @@ vp run devkit:check
 git add pnpm-workspace.yaml pnpm-lock.yaml .devkit-accepted.json
 ```
 
-Acknowledge after the install, not before it: an install can append entries to
-`minimumReleaseAgeExclude` in the same file, and the acknowledgement is keyed to
-the file's hash, so a later change reports the file as modified again. An
+Acknowledge after the install, not before it: the acknowledgement is keyed to
+the file's hash, and the package manager can write other keys in the same file,
+such as build approvals under `allowBuilds`, so a later change reports the file
+as modified again. The exact-version entries an install appends to
+`minimumReleaseAgeExclude` are left out of that hash, so they do not. An
 acknowledged file is not written by `sync`, so a release of this kit that
 changes `pnpm-workspace.yaml` is held back for that file;
 [Acknowledging a deliberate edit](#acknowledging-a-deliberate-edit) covers
