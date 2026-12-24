@@ -385,8 +385,13 @@ Two more consequences worth knowing before changing it:
     list ends above it the animation has no effect, so a capped host is never
     clipped;
   - the timeline needs the footer's block size. `FormBody` measures it with
-    `useFooterBlockSize` (a layout effect, then a `ResizeObserver`) and sets
-    `formFooterVars.blockSize` on the `<form>`, which the list reads;
+    `useFooterBlockSize`, a stable callback ref: each footer element it is
+    attached to is measured during the commit, so the first paint has the
+    size, and then followed by a `ResizeObserver` its cleanup disconnects,
+    returning the size to 0. A footer that mounts after the form, or comes
+    back after it was removed, is measured and observed the same way.
+    `FormBody` sets the size as `formFooterVars.blockSize` on the `<form>`,
+    which the list reads;
   - while the form is pinned, `FormBody`'s `onFocus` waits a frame, then
     scrolls a control that precedes the footer to the middle of its scroll
     container if the footer covers its visible bottom edge, which keyboard
@@ -396,8 +401,9 @@ Two more consequences worth knowing before changing it:
     covered. A
     target inside a `[popover]` or `dialog` within the form is skipped,
     because that layer floats over the form and places itself. It reads the
-    footer through a ref that `FormFooter` passes to the sticky wrapper, the
-    same ref the size is measured from.
+    footer element that `useFooterBlockSize`'s callback ref records, which
+    `FormFooter` passes to the sticky wrapper, so it is the element the size
+    is measured from, and it skips a footer no longer in the document.
 - **The fields region reserves a gutter only once it has overflowed.** Until
   then it reserves none, so in a page, or in a host below its height cap, the
   fields end where the footer's rule and last button end. `useHasOverflowed`
