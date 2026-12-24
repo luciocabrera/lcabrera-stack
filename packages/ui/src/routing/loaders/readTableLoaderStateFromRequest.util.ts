@@ -33,6 +33,7 @@ type ReadTableLoaderStateFromRequestArgs<
 > = {
   readonly appId?: string;
   readonly columns?: readonly TableColumn<TData>[];
+  readonly defaultColumnVisibility?: ColumnVisibilityState<TData>;
   readonly defaultGrouping?: TableGroupingState;
   readonly defaultSorting?: SortingState<TData>;
   readonly includeFilters?: boolean;
@@ -48,6 +49,7 @@ export const readTableLoaderStateFromRequest = <
 >({
   appId,
   columns,
+  defaultColumnVisibility,
   defaultGrouping,
   defaultSorting,
   includeFilters = false,
@@ -96,6 +98,7 @@ export const readTableLoaderStateFromRequest = <
       ({ left: [], right: [] } as ColumnPinningState<TData>),
     columnSizing: (cookieState.columnSizing ?? {}) as ColumnSizingState<TData>,
     columnVisibility: (cookieState.columnVisibility ??
+      defaultColumnVisibility ??
       new Set()) as ColumnVisibilityState<TData>,
     sorting: resolveLoaderSorting<TData>({
       defaultSorting,

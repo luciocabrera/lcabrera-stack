@@ -1,6 +1,10 @@
 import type { LoaderFunctionArgs } from 'react-router';
 
-import type { SortingState, TableColumn } from '#ui/components/Table';
+import type {
+  ColumnVisibilityState,
+  SortingState,
+  TableColumn,
+} from '#ui/components/Table';
 import type {
   FilterOptionsTransport,
   TableCellPalette,
@@ -45,6 +49,7 @@ type CreateTableRouteLoaderArgs<
   readonly appId: string;
   readonly cellPalette?: TableCellPalette;
   readonly columns: TableColumn<TData>[];
+  readonly defaultColumnVisibility?: ColumnVisibilityState<TData>;
   readonly defaultGrouping?: TableGroupingState;
   readonly defaultSorting?: SortingState<TData>;
   readonly filterOptions?: { readonly transport: FilterOptionsTransport };
@@ -70,6 +75,7 @@ export const createTableRouteLoader = <
     appId,
     cellPalette,
     columns,
+    defaultColumnVisibility,
     defaultGrouping,
     defaultSorting,
     filterOptions,
@@ -116,6 +122,7 @@ export const createTableRouteLoader = <
     } = readTableLoaderStateFromRequest<TData>({
       appId,
       columns,
+      defaultColumnVisibility,
       ...(defaultGrouping !== undefined && { defaultGrouping }),
       defaultSorting,
       includeFilters,
