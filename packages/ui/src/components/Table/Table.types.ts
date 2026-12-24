@@ -126,6 +126,8 @@ export type StandardSchemaV1Result<TOutput> =
 
 export type StaticFilterOptionsDescriptor = {
   readonly kind: 'static';
+  /** The text the filter shows for a value, keyed by that value. A value with no entry shows as itself. Each label must be unique. */
+  readonly labels?: Readonly<Record<string, string>>;
   readonly values: readonly string[];
 };
 

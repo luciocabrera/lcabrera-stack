@@ -125,6 +125,13 @@ into the `{ onLoadMore, dataSelector, dataTotalSelector }` contract at fetch
 time — static descriptors slice client-side, distinct descriptors page
 through the generic distinct endpoints.
 
+A static descriptor's `labels` (ADR-179) never reach the filters-data store,
+which holds values. `toStaticFilterOptionLabels` turns them into
+`VirtualSelect` `options`, and `SelectFilterInput` maps each loaded value to
+its label for the list. `VirtualSelect` maps the selected values to labels for
+its chips and each picked label back to its value, so the filter written to
+the store, the URL and the saved state holds the value.
+
 ## Consumers
 
 - `FiltersSectionBody` in `TableSettingsDrawer` (table-level filters)

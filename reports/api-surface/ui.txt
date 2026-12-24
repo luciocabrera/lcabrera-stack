@@ -557,7 +557,7 @@ SortingState [type] Sorting<TData>[]
 StandardSchemaV1 [type] { readonly '~standard': { readonly validate: ( value: unknown, ) => | Promise<StandardSchemaV1Result<TOutput>> | StandardSchemaV1Result<TOutput>; readonly vendor: string; readonly version: 1; }; }
 StandardSchemaV1Issue [type] { readonly message: string; }
 StandardSchemaV1Result [type] | { readonly issues: readonly StandardSchemaV1Issue[] } | { readonly issues?: undefined; readonly value: TOutput }
-StaticFilterOptionsDescriptor [type] { readonly kind: 'static'; readonly values: readonly string[]; }
+StaticFilterOptionsDescriptor [type] { readonly kind: 'static'; /** The text the filter shows for a value, keyed by that value. A value with no entry shows as itself. Each label must be unique. */ readonly labels?: Readonly<Record<string, string>>; readonly values: readonly string[]; }
 StorageType [type] 'cookie' | 'localStorage'
 TableAggregateFn [type] | 'avg' | 'boolAnd' | 'boolOr' | 'count' | 'countDistinct' | 'max' | 'min' | 'sum'
 TableCapabilityState [type] { readonly additionalMetadata?: Readonly< Record<string, null | TableMetadataValue | undefined> >; readonly crud?: TableCrudConfig; readonly deleteActionPath?: string; readonly enablePrefetch: boolean; readonly groupDetailsPath?: string; readonly groupingCapabilities?: Readonly< Record<string, TableColumnGroupingCapability> >; readonly hasDefaultGrouping?: boolean; readonly hasDefaultSorting?: boolean; readonly isGroupingEnabled?: boolean; /** Locks keys, mode and per-key granularity — not aggregates. */ readonly isGroupingLocked?: boolean; readonly isKeysetEnabled?: boolean; readonly isServerFilterEnabled?: boolean; readonly isUrlStateNested?: boolean; readonly locale?: string; readonly lockedFilters?: TableLockedFilters; /** Endpoint that answers a next-page query; used when the route view is given no `fetchPage`. */ readonly pagePath?: string; readonly schemaName?: string; readonly tableName?: string; readonly title?: TableTitle; }
@@ -832,7 +832,7 @@ TextFilter [type] { readonly operator: | 'contains' | 'endsWith' | 'equals' | 'n
 TextOperatorType [type] TextFilter['operator']
 
 ## ./utils/filters
-createStaticFilterOptions [const] <TData>(values: readonly string[]) => StaticFilterOptions<TData>
+createStaticFilterOptions [const] <TData>(options: readonly (StaticFilterOption | string)[]) => StaticFilterOptions<TData>
 
 ## ./utils/logger
 createLogger [const] ({ level, prefix }?: CreateLoggerArgs) => { debug: (...args: readonly unknown[]) => void; error: (...args: readonly unknown[]) => void; info: (...args: readonly unknown[]) => void; warn: (...args: readonly unknown[]) => void; }
