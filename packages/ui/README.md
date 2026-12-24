@@ -128,13 +128,13 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
+`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
 `Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
 `ReceiptIcon`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
-`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BreadcrumbHandle`,
+`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
@@ -1800,6 +1800,60 @@ description while it is hidden, because `aria-describedby` reads a hidden
 element it points at, so a screen reader still announces it on the collapsed
 group. A group without a description renders as it did before, with no role and
 no `aria-describedby`.
+
+### A back-to-top button
+
+`BackToTopButton` is a round button fixed to the bottom inline-end corner of
+the viewport, 20px from both edges or the safe-area inset where that is larger.
+It is for a page whose document scrolls: it reads `window` and
+`document.documentElement`. It does not follow `AppShell`, whose content
+scrolls inside `AppDotted`. Render it once, outside any box that scrolls:
+
+```tsx
+import { BackToTopButton } from '@lcabrera/ui';
+
+const Page = () => (
+  <>
+    <header>
+      <a href='/' id='site-title'>
+        Home
+      </a>
+    </header>
+    <main>…</main>
+    <BackToTopButton focusTargetId='site-title' label='Back to top' />
+  </>
+);
+```
+
+It shows once the page is scrolled more than one viewport down and its end is
+less than one viewport below the bottom of the viewport, and hides again above
+that point. It never shows within the page's first viewport, so a page up to two
+viewports long never shows it. The rule has no total-height threshold, so a
+document that changes height while the page scrolls, under a header that
+compacts for example, does not make it flicker.
+The server renders it hidden, and while it is hidden it cannot take focus. A
+focused button stays shown wherever the page is, so focus never drops to
+`<body>` because the button hid.
+
+A click scrolls the document to the top. The button passes the scroll
+behaviour itself: `smooth`, or `instant` when the reader asks for reduced
+motion. It does not need a `scroll-behavior` on the root, and the package's
+reset sets none. With `focusTargetId`, focus then moves to that element without
+a second scroll, so the next Tab starts at the top. Name an element that can
+take focus, such as the site's title link. Without `focusTargetId`, focus stays
+on the button, which stays shown at the top.
+
+`label` is the button's accessible name. The package ships no text for it, so
+pass it in the page's language.
+
+`customStylex` is applied last, after the shown and hidden states, so it can
+restyle the circle: its fill, border or size, for example. A value it sets for
+`opacity`, `translate` or `visibility` replaces the button's own, including the
+shown and hidden states.
+
+The button covers the page's bottom inline-end corner. Give the page's last
+content about 80px of bottom padding, so it is still clickable at the end of
+the page.
 
 ### A notice after a save
 
