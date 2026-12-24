@@ -7,17 +7,11 @@ import type { DesignSystemSize } from '#ui/types/design-system.types';
 
 import { Textarea } from '#ui/components/Textarea';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
-import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
-import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
+import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 
 type LinesArgs = {
   readonly count: number;
   readonly paddingBlock: string;
-};
-
-type ReadArgs = {
-  readonly element: HTMLElement;
-  readonly property: string;
 };
 
 const SOURCES = import.meta.glob<string>(
@@ -29,25 +23,7 @@ const SOURCES = import.meta.glob<string>(
   { eager: true, import: 'default', query: '?raw' },
 );
 
-const rules = await compileStylexRules(
-  Object.entries(SOURCES).map(([path, source]) => ({
-    path: path.replace(/^\/src\//u, ''),
-    source,
-  })),
-);
-
-const CUSTOM_PROPERTY = /^var\((--[\w-]+)\)$/u;
-
-const read = ({ element, property }: ReadArgs) => {
-  const declared = readStylexDeclaration({
-    className: element.getAttribute('class') ?? undefined,
-    property,
-    rules,
-  });
-  const name = CUSTOM_PROPERTY.exec(declared ?? '')?.[1] ?? '';
-
-  return element.style.getPropertyValue(name) || declared;
-};
+const read = await createStylexDeclarationReader(SOURCES);
 
 const readBlockSize = (element: HTMLElement) => ({
   max: read({ element, property: 'max-height' }),
