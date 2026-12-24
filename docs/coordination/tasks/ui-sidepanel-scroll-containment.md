@@ -2,7 +2,7 @@
 id: ui-sidepanel-scroll-containment
 title: Contain scrolling in a dialog SidePanel and fit the dynamic viewport
 owner: agent:claude
-status: active
+status: review
 branch: fix/1959-ui-sidepanel-scroll-containment
 area:
   - packages/ui/src/components/SidePanel/**
@@ -10,7 +10,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: #1969
 issue: #1959
 ---
 
@@ -20,6 +20,6 @@ Contain scrolling in a dialog SidePanel and fit the dynamic viewport
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built; gate green, PR ready for review
 - Blockers: none
-- Next:
+- Next: review and merge

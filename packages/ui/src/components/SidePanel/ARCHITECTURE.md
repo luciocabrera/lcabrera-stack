@@ -222,8 +222,16 @@ graph LR
 **Key behaviors**:
 
 - **Glass surface** from the shared `surfaceStyles.glassPanel` recipe
-- **Fixed positioning** with `height: 100vh`, slides in/out via `translateX`
-  while the native dialog is `[open]` (see below)
+- **Fixed positioning** with `height: 100dvh`, slides in/out via `translateX`
+  while the native dialog is `[open]` (see below). `dvh` follows a mobile
+  browser's toolbar, so the panel's bottom is never under it
+- **Scroll containment**, the same as `Modal`: the dialog is
+  `overscroll-behavior: contain`, and its `::backdrop` is `overflow: hidden`
+  plus `overscroll-behavior: contain`, so a wheel over the backdrop or past the
+  end of `SidePanelBody` does not scroll the page. The backdrop needs the
+  `overflow` to be a scroll container at all; without it, `overscroll-behavior`
+  does nothing there. `pinned` resets the dialog's containment to `auto`, because
+  a pinned panel sits in the page and does not own its scroll
 - **Pinned mode** switches to `position: relative` with `flexShrink: 0`
 - **Native `::backdrop`** styled with overlay color or transparent
 - **Container query** enabled: `containerName: 'side-panel'`
