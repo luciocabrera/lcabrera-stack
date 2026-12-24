@@ -16,6 +16,7 @@ type Entry = {
 
 type MountArgs = {
   readonly endTop: number;
+  readonly host?: HTMLElement;
   readonly scrollerBottom?: number;
 };
 
@@ -65,7 +66,7 @@ const placeAt = ({ element, top }: PlaceAtArgs) => {
   );
 };
 
-const mount = ({ endTop, scrollerBottom }: MountArgs) => {
+const mount = ({ endTop, host = document.body, scrollerBottom }: MountArgs) => {
   const scroller = document.createElement('div');
   const form = document.createElement('form');
   const end = document.createElement('div');
@@ -79,7 +80,7 @@ const mount = ({ endTop, scrollerBottom }: MountArgs) => {
 
   form.append(end);
   scroller.append(form);
-  document.body.append(scroller);
+  host.append(scroller);
   placeAt({ element: end, top: endTop });
 
   const ref = { current: end } as RefObject<HTMLElement | null>;
@@ -99,6 +100,8 @@ const report = (entry: Entry) => {
 afterEach(() => {
   observers.length = 0;
   document.body.replaceChildren();
+  document.body.removeAttribute('style');
+  document.documentElement.removeAttribute('style');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -122,10 +125,13 @@ describe('useIsFormEndBelowFold', () => {
     );
 
     expect(
-      [VIEWPORT_HEIGHT - 64, VIEWPORT_HEIGHT - 63, VIEWPORT_HEIGHT + 400].map(
-        (endTop) => mount({ endTop }).result.current,
-      ),
-    ).toEqual([false, true, true]);
+      [
+        100,
+        VIEWPORT_HEIGHT - 64,
+        VIEWPORT_HEIGHT - 63,
+        VIEWPORT_HEIGHT + 400,
+      ].map((endTop) => mount({ endTop }).result.current),
+    ).toEqual([false, false, true, true]);
   });
 
   it('measures against the nearest scroll container and observes within it', () => {
@@ -147,6 +153,24 @@ describe('useIsFormEndBelowFold', () => {
     mount({ endTop: 100 });
 
     expect(observers[0]?.options?.root).toBeUndefined();
+  });
+
+  it('observes within the viewport when the document itself is the scroll container', () => {
+    stubObserver();
+    document.body.style.overflowY = 'auto';
+    document.documentElement.style.overflowY = 'scroll';
+
+    mount({ endTop: 100 });
+    const { scroller } = mount({
+      endTop: 100,
+      host: document.documentElement,
+    });
+    scroller.remove();
+
+    expect(observers.map(({ options }) => options?.root)).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
 
   it('is true only while the end is hidden below the fold', () => {
@@ -171,6 +195,11 @@ describe('useIsFormEndBelowFold', () => {
           rootBounds: { top: 0 },
         },
         {
+          boundingClientRect: { top: 0 },
+          isIntersecting: false,
+          rootBounds: { top: 0 },
+        },
+        {
           boundingClientRect: { top: 950 },
           isIntersecting: false,
           rootBounds: null,
@@ -182,7 +211,7 @@ describe('useIsFormEndBelowFold', () => {
       return result.current;
     });
 
-    expect(states).toEqual([true, false, false, true]);
+    expect(states).toEqual([true, false, false, false, true]);
   });
 
   it('stops observing when it unmounts', () => {
