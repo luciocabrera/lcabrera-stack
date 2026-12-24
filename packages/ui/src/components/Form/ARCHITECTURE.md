@@ -336,7 +336,15 @@ Two more consequences worth knowing before changing it:
     (`FormFooterActions`, `styles.tabbed`, selected through
     `hasScrollOwningChild.util`) takes the same `spacing.sm`. `TabsContent`
     reserves its gutter on the inline end edge only, so the fields start on
-    the footer's first button there too.
+    the footer's first button there too;
+  - a tab node beside other root nodes brings the same strip, but the footer
+    cannot follow its inset, since the other nodes start on the host's edge.
+    `FormFieldTabs` passes `hasPadding: false` for a tab that is one of several
+    root nodes, matched by identity against the root fields, so its panels
+    drop the `spacing.sm` inset and the fields start on the tab list and the
+    first button. The root list's `styles.scroll` is the container that clips
+    there, so its `spacing.xxs` inline padding is the focus ring's room. A tab
+    nested in a group, a row or another tab keeps the inset.
 
   The form therefore sets **no `gap`** — the rule belongs directly under the
   content it cuts off, not floating in dead space above it. The space between
