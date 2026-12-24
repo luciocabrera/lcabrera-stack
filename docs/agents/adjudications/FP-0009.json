@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "eslint",
+    "base_sha": "b6f77d6a20b8798c7f0d25a7f6d40363ba9f2226",
+    "case_id": "FP-0009",
+    "content_hash": "7b7a6aeb5c35d9c0121beb85235a66868aea9522d62b2b0deb5de473c2b4e3b5",
+    "created_at": "2026-12-24T17:55:21.112Z",
+    "file": "packages/ui/src/design-system/tokens/stickyHeader.stylex.ts",
+    "finding_id": "packages/ui/src/design-system/tokens/stickyHeader.stylex.ts:65:@stylexjs/valid-styles",
+    "head_sha": "da184ac7a5fbf56bd13cd602608b7d0ff05fd7d8",
+    "pr": 1988,
+    "rule": "@stylexjs/valid-styles"
+  },
+  "outcome": "fixed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.065614,
+      "duration_ms": 16058,
+      "evidence": "Evidence:\n- **The finding.** `@stylexjs/valid-styles` flags `animationRange` at line 65 of `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts` (\"not a key that is allowed by stylex\"). It doesn't flag `animationTimeline` on line 68. So StyleX's allowlist is missing `animationRange` specifically, and the report is accurate about what the rule checks.\n- **The rule is on.** `packages/vite-configs/src/eslint.custom-rules.shared.config.mjs:262` sets it to `'error'`.\n- **No suppression here.** The flagged line has no disable comment. The rest of the repo handles the same situation with an inline disable and a reason:\n  - `TooltipContent.stylex.ts` and `TooltipTrigger.stylex.ts` use `// eslint-disable-next-line @stylexjs/valid-styles -- CSS anchor positioning; StyleX's allowlist predates the spec (ADR-002)`.\n  - `docs/agents/public-package-suppressions.json` tracks these suppressions.\n- **No exemption in the docs.** ADR-173 does not mention an exemption for `animationRange`.\n- **What I couldn't check.** There is no `node_modules` in the export, so I couldn't read the plugin's allowlist directly. The inference comes from which key the analyzer flagged.\n- **Why I kept it.** `animation-range` is valid CSS, and the test at `stickyHeader.test.ts:147` reads it back, so the code probably works. But the lint error is real under the repo's own policy, and it needs a documented suppression like the Tooltip files have. The evidence is balanced at best, so I rule REAL.\n\nFix: In `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts`, add this comment on the line directly above line 65 (`animationRange: ...`):\n`// eslint-disable-next-line @stylexjs/valid-styles -- CSS scroll-driven animation (animation-range); StyleX's allowlist predates the spec (ADR-173)`\nThen add a matching entry for this file to `docs/agents/public-package-suppressions.json`, following the format of the Tooltip entries around line 244.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 2182,
+      "verdict": "REAL"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.6850936,
+      "duration_ms": 46879,
+      "evidence": "Evidence: The rule's report is accurate on its own terms, and I could not show it is wrong, so the tie goes to REAL.\n- `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts:65` writes `animationRange: \\`0px ${COMPACTION_DISTANCE}\\`` inside `stylex.create`. `@stylexjs/valid-styles` exists to reject keys outside StyleX's known property set, and `animationRange` is a shorthand for `animation-range-start` and `animation-range-end`.\n- The neighbouring `animationTimeline` on line 68 (same block, same spec) was not flagged. So the allowlist already covers scroll-driven animation and omits this shorthand specifically, which is consistent with StyleX's preference for longhands.\n- The repository's precedent for dismissing this rule does not transfer. `docs/agents/public-package-suppressions.json:244-255` covers `anchorName`, `positionAnchor` and `positionArea` in the Tooltip files, which have no alternative spelling. This key does: the two longhands.\n- The shorthand is not load-bearing. ADR-173 (`docs/decisions/ADR-173-a-sticky-header-for-a-document-scrolled-page-is-a-style-recipe.md:50-54`) requires only that the range run from 0 to 120px on each animated element. Only `packages/ui/src/design-system/tokens/stickyHeader.test.ts:147` pins the shorthand, and that is an assertion on compiled output.\n- Not verified: the tree has no `node_modules` (a glob for `**/node_modules/@stylexjs/eslint-plugin/package.json` returned nothing), so I could not read the plugin's allowlist. That `animationRangeStart` and `animationRangeEnd` are in it is my recollection of StyleX's property types, not something I confirmed here.\n\nFix: In `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts`, replace line 65 with two longhand declarations in `compaction.timeline`: `animationRangeEnd: COMPACTION_DISTANCE,` and `animationRangeStart: '0px',`. Leave the `SCROLL_DRIVEN` `@supports` string unchanged. In `packages/ui/src/design-system/tokens/stickyHeader.test.ts`, replace the line 147 assertion with `expect(read({ property: 'animation-range-start', style })).toBe('0');` and `expect(read({ property: 'animation-range-end', style })).toBe('120px');`. Regenerate `reports/api-surface/ui.txt` (line 754 records the old shorthand). Then re-run eslint on the file: if the rule also flags the two longhands, the allowlist has no spelling for this feature and the case should be reopened as an allowlist gap like the Tooltip ones.",
+      "model": "claude-fable-5-2",
+      "role": "judge",
+      "tokens_in": 1254,
+      "tokens_out": 4919,
+      "verdict": "REAL"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.2739836,
+      "duration_ms": 49101,
+      "evidence": "Evidence: The flagged line is `animationRange: \\`0px ${COMPACTION_DISTANCE}\\`` at line 65 of `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts`, inside `compaction.timeline`. The only report is \"This is not a key that is allowed by stylex\"; there is no explanation or trace. The rule is meant to catch style keys StyleX cannot compile or that are not valid CSS, and `animationRange` is neither:\n- **It is valid CSS.** `animation-range` is the shorthand for `animation-range-start` and `animation-range-end` in the scroll-driven animations spec. The file itself gates every animation on `@supports (... (animation-range: 0% 100%))`, and ADR-173 records the choice (option 4).\n- **StyleX compiles it.** `stickyHeader.test.ts` builds the real module through `compileStylexCode`, which runs the real `@stylexjs/unplugin` transform. At line 147 the test expects `animation-range: 0 120px` on all five timed hooks (band, control, foldOnCompact, row, title). A key the compiler refused could not produce that output.\n- **The lint allowlist is just behind the spec.** The neighbouring `animationTimeline` key on line 68 is not flagged. The repository already treats this kind of gap as a known lint limitation: `TooltipContent.stylex.ts` and `TooltipTrigger.stylex.ts` carry `eslint-disable-next-line @stylexjs/valid-styles` comments for CSS anchor positioning. Those are recorded as permanent suppressions in `docs/agents/public-package-suppressions.json` with the reason \"StyleX's property allowlist predates\" the spec (ADR-002).\n\nOne practical point: the rule is set to `'error'` in `packages/vite-configs/src/eslint.custom-rules.shared.config.mjs`, so lint will still fail on this line. That needs an inline disable with a reason, plus a matching entry in the suppressions file, as was done for the Tooltip files. It does not change the code.\n\nCheck: I tried six attacks and each failed.\n- **Invalid property.** It failed: `animation-range` is a standard property, and the `@supports` query in the same file tests for it.\n- **Compiler rejects or drops the key.** It failed: `compileStylexCode.util.ts` uses the real unplugin, and `stickyHeader.test.ts:147` expects the compiled `animation-range` declaration on all five timed hooks.\n- **Normalized value `0 120px` is invalid.** It failed: a zero `<length-percentage>` may be written without a unit, and there is no `<number>` ambiguity in this grammar.\n- **A later `animation` shorthand resets the range.** It failed: searching `stickyHeader.stylex.ts` found no `animation` shorthand. The hooks set only `animationName`, and none of them repeats a property from `compaction.timeline` in the composed arrays.\n- **Another caller or input reaches this key with a different value.** It failed: searching the repo for `animationRange|animation-range` finds the key only at this line. The value is the constant `COMPACTION_DISTANCE`, and it reaches callers only through the exported `stickyHeaderStyles` arrays.\n- **The repo treats this rule as a real violation.** It failed: the existing `@stylexjs/valid-styles` suppressions in `TooltipContent.stylex.ts` and `TooltipTrigger.stylex.ts`, and their entries in `docs/agents/public-package-suppressions.json`, record this rule's errors as allowlist gaps. I could not inspect the eslint plugin's own allowlist, because there is no `node_modules` in the export.",
+      "model": "claude-opus-5-5",
+      "role": "adversary",
+      "tokens_in": 1262,
+      "tokens_out": 4150,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "case": {
+    "analyzer": "eslint",
+    "base_sha": "b6f77d6a20b8798c7f0d25a7f6d40363ba9f2226",
+    "case_id": "FP-0009",
+    "content_hash": "7b7a6aeb5c35d9c0121beb85235a66868aea9522d62b2b0deb5de473c2b4e3b5",
+    "created_at": "2026-12-24T17:55:21.112Z",
+    "file": "packages/ui/src/design-system/tokens/stickyHeader.stylex.ts",
+    "finding_id": "packages/ui/src/design-system/tokens/stickyHeader.stylex.ts:65:@stylexjs/valid-styles",
+    "head_sha": "da184ac7a5fbf56bd13cd602608b7d0ff05fd7d8",
+    "pr": 1988,
+    "rule": "@stylexjs/valid-styles"
+  },
+  "code": {
+    "content_hash": "7b7a6aeb5c35d9c0121beb85235a66868aea9522d62b2b0deb5de473c2b4e3b5",
+    "context": "   55      paddingBlock: 0,\n   56      opacity: 0,\n   57      visibility: 'hidden',\n   58      height: 0,\n   59      minHeight: 0,\n   60    },\n   61  });\n   62  \n   63  const compaction = stylex.create({\n   64    timeline: {\n   65      animationRange: `0px ${COMPACTION_DISTANCE}`,\n   66      animationDuration: 'auto',\n   67      animationFillMode: 'both',\n   68      animationTimeline: 'scroll(root)',\n   69      animationTimingFunction: 'linear',\n   70    },\n   71  });\n   72  \n   73  const hooks = stylex.create({\n   74    band: {\n   75      animationName: {",
+    "context_end": 75,
+    "context_start": 55,
+    "end": 65,
+    "start": 65
+  },
+  "completion": null,
+  "explain": null,
+  "finding": [
+    {
+      "ruleId": "@stylexjs/valid-styles",
+      "severity": 2,
+      "message": "This is not a key that is allowed by stylex",
+      "line": 65,
+      "column": 5,
+      "endLine": 65,
+      "endColumn": 19
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}
