@@ -685,6 +685,22 @@ inactive tab that holds the field opens first.
 - A `custom` field takes part when it puts `fieldId` on an element that can take
   the focus. Without one, the form scrolls to the error and the focus stays put.
 
+**A text field in another language** takes `lang`, a BCP 47 tag such as `'es'`.
+It goes on the input or textarea, so the browser spell-checks and hyphenates in
+that language and a screen reader reads it with the right voice, and in `view`
+mode on the shown value. `clientValidation.maxLength` is also the control's
+native `maxLength`, so typing stops at the limit:
+
+```tsx
+{
+  accessor: 'titleEs',
+  clientValidation: { maxLength: 80 },
+  label: 'Título',
+  lang: 'es',
+  type: 'text',
+}
+```
+
 **A `number` or `currency` field** reads what is typed in the locale in use
 ([below](#dates-numbers-and-sorting-in-your-language)): in Spanish 45,5 is 45.5.
 A point is read as the decimal mark too, unless the locale groups thousands with
