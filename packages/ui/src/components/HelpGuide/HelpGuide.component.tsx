@@ -9,6 +9,7 @@ import type { HelpGuideProps } from './HelpGuide.types';
 import { DEFAULT_HELP_INDEX_ID, NO_RENDERERS } from './HelpGuide.constants';
 import { styles } from './HelpGuide.stylex';
 import { HelpTopicSection } from './HelpTopicSection/HelpTopicSection.component';
+import { renderIndexItem as renderDefaultIndexItem } from './utils/renderIndexItem.util';
 
 export const HelpGuide = <TId extends string>({
   customStylex,
@@ -19,8 +20,12 @@ export const HelpGuide = <TId extends string>({
   indexStylex,
   labels,
   notesHeading = 'always',
+  notesStylex,
+  noteStylex,
   renderers = NO_RENDERERS,
   sectionStylex,
+  stepsStylex,
+  stepStylex,
   titleHeadingStylex,
   titleStylex,
   topics,
@@ -28,6 +33,7 @@ export const HelpGuide = <TId extends string>({
 }: HelpGuideProps<TId>) => {
   const { help } = useTranslations();
   const { backToIndex, index, notes } = { ...help, ...labels };
+  const { indexItem: renderIndexItem = renderDefaultIndexItem } = renderers;
 
   return (
     <div {...rest} {...stylex.props(styles.guide, customStylex)}>
@@ -38,11 +44,9 @@ export const HelpGuide = <TId extends string>({
               {index}
             </Title>
             <ul {...stylex.props(styles.indexTopics, indexListStylex)}>
-              {topics.map(({ id, title }) => (
-                <li key={id}>
-                  <a href={`#${id}`} {...stylex.props(styles.anchor)}>
-                    {title}
-                  </a>
+              {topics.map((topic) => (
+                <li key={topic.id}>
+                  {renderIndexItem({ href: `#${topic.id}`, topic })}
                 </li>
               ))}
             </ul>
@@ -56,8 +60,12 @@ export const HelpGuide = <TId extends string>({
           key={topic.id}
           labels={{ backToIndex, notes }}
           notesHeading={notesHeading}
+          notesStylex={notesStylex}
+          noteStylex={noteStylex}
           renderers={renderers}
           sectionStylex={sectionStylex}
+          stepsStylex={stepsStylex}
+          stepStylex={stepStylex}
           titleHeadingStylex={titleHeadingStylex}
           titleStylex={titleStylex}
           topic={topic}

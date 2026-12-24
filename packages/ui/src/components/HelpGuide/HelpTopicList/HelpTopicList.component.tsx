@@ -10,6 +10,8 @@ export const HelpTopicList = ({
   heading,
   isOrdered,
   items,
+  itemStylex,
+  listStylex,
   renderItem,
 }: HelpTopicListProps) => {
   if (items.length === 0) return;
@@ -19,9 +21,11 @@ export const HelpTopicList = ({
   return (
     <>
       {heading}
-      <List {...stylex.props(styles.list)}>
+      <List {...stylex.props(styles.list, listStylex)}>
         {keyItems({ items, toText: String }).map(({ index, item, key }) => (
-          <li key={key}>{renderItem({ index, item })}</li>
+          <li key={key} {...stylex.props(itemStylex)}>
+            {renderItem({ index, item })}
+          </li>
         ))}
       </List>
     </>
