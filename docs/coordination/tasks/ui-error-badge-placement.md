@@ -2,7 +2,7 @@
 id: ui-error-badge-placement
 title: Place the error illustration's warning badge and let it bounce in place
 owner: agent:claude
-status: active
+status: review
 branch: fix/1942-ui-error-badge-placement
 area:
   - packages/ui/src/components/Icons/ErrorDescriptive/**
@@ -10,7 +10,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: #1944
 issue: #1942
 ---
 
