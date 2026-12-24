@@ -1844,6 +1844,59 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
 
+### A side panel that closes on a click outside it
+
+A dialog `SidePanel` closes on Escape and on its close button. Set
+`isLightDismiss` and it also closes on a press outside it, on the backdrop or,
+without an overlay, on the page beside it. It closes through `onClose`, the same
+callback Escape calls:
+
+```tsx
+import { useState } from 'react';
+import {
+  SidePanel,
+  SidePanelBody,
+  SidePanelHeader,
+  SidePanelTitle,
+} from '@lcabrera/ui/components/SidePanel';
+
+const Details = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setIsOpen(true);
+        }}
+        type='button'
+      >
+        Details
+      </button>
+      <SidePanel
+        aria-labelledby='details-title'
+        isLightDismiss
+        isOpen={isOpen}
+        onClose={() => {
+          setIsOpen(false);
+        }}
+      >
+        <SidePanelHeader>
+          <SidePanelTitle id='details-title'>Details</SidePanelTitle>
+        </SidePanelHeader>
+        <SidePanelBody>…</SidePanelBody>
+      </SidePanel>
+    </>
+  );
+};
+```
+
+The panel renders `closedby="any"`, and in a browser without `closedby`, such
+as Safari, it listens for the press itself. Both the press and the release have
+to land outside the panel, so selecting text inside it and letting go over the
+backdrop leaves it open. The option is off by default, and a pinned panel
+ignores it.
+
 ### A preview of an unsaved form
 
 `FormPreview` shows the real page with the form's unsaved values, before anything
