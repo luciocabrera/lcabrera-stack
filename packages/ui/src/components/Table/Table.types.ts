@@ -199,12 +199,19 @@ export type TableCellRenderer<TParams = unknown> = {
   readonly kind: string;
   readonly params: StandardSchemaV1<TParams>;
   readonly render: TableCellRenderFunction<TParams>;
+  /** The text `render` shows for a value, used where only a string fits: a group key's tooltip and screen-reader copy. Unset or blank falls back to the text inside `render`'s output. */
+  readonly toText?: TableCellToTextFunction<TParams>;
 };
 
 export type TableCellToneColors = {
   readonly background: string;
   readonly text: string;
 };
+
+export type TableCellToTextArgs<TParams> = Omit<
+  TableCellRenderArgs<TParams>,
+  'tone'
+>;
 
 export type TableChromeState = {
   /** Namespaces persisted keys so apps sharing a `persistenceKey` do not clash. */
@@ -661,6 +668,10 @@ type BaseProps = ComponentPropsWithRef<'table'> & {
 
 type TableCellRenderFunction<TParams> = {
   bivarianceHack(args: TableCellRenderArgs<TParams>): ReactNode;
+}['bivarianceHack'];
+
+type TableCellToTextFunction<TParams> = {
+  bivarianceHack(args: TableCellToTextArgs<TParams>): string | undefined;
 }['bivarianceHack'];
 
 type TableColumnCapabilityShared = {

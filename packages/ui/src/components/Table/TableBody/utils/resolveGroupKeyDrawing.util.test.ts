@@ -9,7 +9,14 @@ import type {
 
 import { TABLE_CELL_NEUTRAL_TONE } from '#ui/components/Table/cellRenderers/cellRenderers.constants';
 
-import { resolveGroupKeyCallContent } from './resolveGroupKeyCallContent.util';
+import { resolveGroupKeyDrawing } from './resolveGroupKeyDrawing.util';
+
+type ResolveArgs = {
+  readonly col?: TableColumn<Row>;
+  readonly columnKey?: string;
+  readonly outcome?: TableCellCallOutcome;
+  readonly summary?: TableGroupRowSummary;
+};
 
 type Row = Record<string, unknown>;
 
@@ -25,21 +32,28 @@ const render = vi.fn<TableCellRenderer['render']>(({ value }) =>
   value === 'no_show' ? 'No show' : undefined,
 );
 
+const toText = vi.fn<NonNullable<TableCellRenderer['toText']>>(
+  ({ value }) => `text of ${String(value)}`,
+);
+
+const ANY_PARAMS: TableCellRenderer['params'] = {
+  '~standard': {
+    validate: (value) => ({ value }),
+    vendor: 'test',
+    version: 1,
+  },
+};
+
 const RESOLVED: TableCellCallOutcome = {
   kind: 'status',
   params: { size: 'sm' },
-  renderer: {
-    kind: 'status',
-    params: {
-      '~standard': {
-        validate: (value) => ({ value }),
-        vendor: 'test',
-        version: 1,
-      },
-    },
-    render,
-  },
+  renderer: { kind: 'status', params: ANY_PARAMS, render },
   status: 'resolved',
+};
+
+const WITH_TEXT: TableCellCallOutcome = {
+  ...RESOLVED,
+  renderer: { kind: 'status', params: ANY_PARAMS, render, toText },
 };
 
 const SUMMARY: TableGroupRowSummary = {
@@ -55,30 +69,31 @@ const SUMMARY: TableGroupRowSummary = {
 const ROW: Row = { tableGroup: SUMMARY };
 
 const resolve = ({
+  col = COLUMN,
   columnKey = 'status',
   outcome = RESOLVED,
   summary = SUMMARY,
-}: {
-  readonly columnKey?: string;
-  readonly outcome?: TableCellCallOutcome;
-  readonly summary?: TableGroupRowSummary;
-}) =>
-  resolveGroupKeyCallContent({
+}: ResolveArgs) =>
+  resolveGroupKeyDrawing({
     cellCall: { outcome, tone },
-    col: COLUMN,
+    col,
     columnKey,
     locale: 'en-US',
     row: ROW,
     summary,
   });
 
-describe('resolveGroupKeyCallContent', () => {
+describe('resolveGroupKeyDrawing', () => {
   it('draws the key of this column through the call', () => {
-    expect(resolve({})).toBe('No show');
+    expect(resolve({})).toStrictEqual({
+      content: 'No show',
+      optionLabel: undefined,
+      text: undefined,
+    });
   });
 
   it('hands the renderer the key value, the group row and the call arguments', () => {
-    expect(resolve({})).toBe('No show');
+    expect(resolve({})?.content).toBe('No show');
     expect(render).toHaveBeenLastCalledWith({
       formatted: 'no_show',
       locale: 'en-US',
@@ -87,6 +102,32 @@ describe('resolveGroupKeyCallContent', () => {
       tone,
       value: 'no_show',
     });
+  });
+
+  it('reads the renderer’s own text for the key', () => {
+    expect(resolve({ outcome: WITH_TEXT })?.text).toBe('text of no_show');
+    expect(toText).toHaveBeenLastCalledWith({
+      formatted: 'no_show',
+      locale: 'en-US',
+      params: { size: 'sm' },
+      row: ROW,
+      value: 'no_show',
+    });
+  });
+
+  it('reads the static option label the column declares for the key', () => {
+    expect(
+      resolve({
+        col: {
+          ...COLUMN,
+          filterOptionsDescriptor: {
+            kind: 'static',
+            labels: { no_show: 'No show' },
+            values: ['no_show'],
+          },
+        },
+      })?.optionLabel,
+    ).toBe('No show');
   });
 
   it('answers nothing for a column the row does not group by', () => {
@@ -102,6 +143,7 @@ describe('resolveGroupKeyCallContent', () => {
   it('answers nothing when the renderer hands the value back', () => {
     expect(
       resolve({
+        outcome: WITH_TEXT,
         summary: {
           ...SUMMARY,
           path: [

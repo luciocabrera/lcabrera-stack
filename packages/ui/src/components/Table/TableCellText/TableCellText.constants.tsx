@@ -1,6 +1,7 @@
 import type { TableCellRenderer } from '#ui/components/Table/Table.types';
 
 import { createTableCellParamsSchema } from '#ui/components/Table/cellRenderers/createTableCellParamsSchema.util';
+import { readNodeText } from '#ui/components/Table/cellRenderers/readNodeText.util';
 
 import type { TableCellTextParams } from './TableCellText.types';
 
@@ -16,4 +17,5 @@ export const TABLE_CELL_TEXT_RENDERER: TableCellRenderer<TableCellTextParams> =
         {formatted}
       </TableCellText>
     ),
+    toText: ({ formatted }) => readNodeText(formatted),
   };

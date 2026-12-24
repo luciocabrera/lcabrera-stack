@@ -8,16 +8,16 @@ import { TableGroupKeyDrawnContent } from '../TableGroupKeyDrawnContent/TableGro
 import { resolveGroupKeyCellContent } from '../utils/resolveGroupKeyCellContent.util';
 
 export const TableGroupKeyDrawnCell = ({
-  renderedKey,
+  drawing,
   text,
   ...cell
 }: TableGroupKeyDrawnCellProps) => {
   const periods = useGetTableGroupingPeriods();
   const translations = useTranslations();
   const { text: readable, wording } = resolveGroupKeyCellContent({
+    drawing,
     isBucketed: Object.hasOwn(periods, cell.columnKey),
     isSubtotalLevel: cell.isInnermost && cell.summary.isSubtotal,
-    renderedKey,
     subtotal: translations.grouping.subtotal,
     text,
   });
@@ -29,7 +29,10 @@ export const TableGroupKeyDrawnCell = ({
         wording === undefined ? (
           readable
         ) : (
-          <TableGroupKeyDrawnContent {...wording} renderedKey={renderedKey} />
+          <TableGroupKeyDrawnContent
+            {...wording}
+            renderedKey={drawing.content}
+          />
         )
       }
       text={readable}

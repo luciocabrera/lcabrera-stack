@@ -6,10 +6,15 @@ import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupD
 export type TableGroupKeyCellProps = {
   readonly columnKey: string;
   readonly disclosure: TableGroupDisclosureState | undefined;
+  readonly drawing?: TableGroupKeyDrawing;
   readonly groupingKeys: readonly string[];
   /** Never true for the row's own innermost level. */
   readonly isCarried: boolean;
-  /** What the column's cell renderer drew for this row's key; unset draws the key's label. */
-  readonly renderedKey?: ReactNode;
   readonly summary: TableGroupRowSummary;
+};
+
+export type TableGroupKeyDrawing = {
+  readonly content: ReactNode;
+  readonly optionLabel: string | undefined;
+  readonly text: string | undefined;
 };

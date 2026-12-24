@@ -7,6 +7,11 @@ branch: feat/2013-ui-group-key-cell-renderer
 area:
   - packages/ui/src/components/Table/TableGroupKeyCell/**
   - packages/ui/src/components/Table/TableBody/**
+  - packages/ui/src/components/Table/cellRenderers/**
+  - packages/ui/src/components/Table/TableCellBadge/TableCellBadge.constants.tsx
+  - packages/ui/src/components/Table/TableCellDelta/**
+  - packages/ui/src/components/Table/TableCellText/TableCellText.constants.tsx
+  - packages/ui/src/components/Table/Table.types.ts
   - packages/ui/src/components/Table/ARCHITECTURE.md
   - packages/ui/src/components/Table/Table.groupKeyCellRenderers.test.tsx
   - packages/ui/src/stylex-module-paths.test.json

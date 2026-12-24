@@ -73,6 +73,16 @@ const STATUS_RENDERER: TableCellRenderer = {
     ) : undefined,
 };
 
+const StatusCell = ({ status }: { readonly status: string }) => (
+  <span data-testid='status-cell'>{STATUS_LABELS[status] ?? status}</span>
+);
+
+const STATUS_CELL_RENDERER: TableCellRenderer = {
+  kind: 'statusCell',
+  params: ANY_PARAMS,
+  render: ({ value }) => <StatusCell status={String(value)} />,
+};
+
 const COLUMNS: TableColumn<Row>[] = [
   { dataType: 'number', isPrimaryKey: true, key: 'id', label: 'ID' },
   {
@@ -399,5 +409,81 @@ describe('a group row draws its key through the column cell renderer', () => {
     expect(titleOf(keyCellOf({ columnKey: 'region', rowIndex: 1 }))).toBe(
       'North',
     );
+  });
+});
+
+type ComponentGridArgs = {
+  readonly labels?: Readonly<Record<string, string>>;
+  readonly renderer: TableCellRenderer;
+};
+
+const renderComponentGrid = ({ labels, renderer }: ComponentGridArgs) =>
+  renderGrid({
+    cellRenderers: [renderer],
+    columns: COLUMNS.map((column) =>
+      column.key === 'status'
+        ? {
+            ...column,
+            cell: { kind: 'statusCell' },
+            ...(labels !== undefined && {
+              filterOptionsDescriptor: {
+                kind: 'static',
+                labels,
+                values: Object.keys(labels),
+              },
+            }),
+          }
+        : column,
+    ),
+  });
+
+const readableTextOf = () => ({
+  carried: within(keyCellOf({ columnKey: 'status', rowIndex: 2 })).getByTestId(
+    'table-group-key-carried',
+  ).textContent,
+  drawn: within(keyCellOf({ columnKey: 'status', rowIndex: 0 })).getByTestId(
+    'status-cell',
+  ).textContent,
+  title: titleOf(keyCellOf({ columnKey: 'status', rowIndex: 0 })),
+});
+
+describe('the readable text of a key a component draws', () => {
+  it('is the renderer’s own text first', async () => {
+    await renderComponentGrid({
+      labels: { confirmed: 'Confirmed (option)' },
+      renderer: {
+        ...STATUS_CELL_RENDERER,
+        toText: ({ value }) => `${STATUS_LABELS[String(value)] ?? ''}`,
+      },
+    });
+
+    expect(readableTextOf()).toStrictEqual({
+      carried: 'Confirmed',
+      drawn: 'Confirmed',
+      title: 'Confirmed total',
+    });
+  });
+
+  it('is the column’s static option label when the renderer has no text', async () => {
+    await renderComponentGrid({
+      labels: { confirmed: 'Booked' },
+      renderer: STATUS_CELL_RENDERER,
+    });
+
+    expect(readableTextOf()).toStrictEqual({
+      carried: 'Booked',
+      drawn: 'Confirmed',
+      title: 'Booked total',
+    });
+  });
+
+  it('is the stored value when nothing names it', async () => {
+    await renderComponentGrid({ renderer: STATUS_CELL_RENDERER });
+
+    expect(readableTextOf()).toStrictEqual({
+      carried: 'confirmed',
+      drawn: 'Confirmed',
+      title: 'confirmed total',
+    });
   });
 });

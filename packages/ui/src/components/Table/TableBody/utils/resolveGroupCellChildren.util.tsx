@@ -8,7 +8,7 @@ import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupD
 import { TableGroupAggregate } from '#ui/components/Table/TableGroupAggregate';
 import { TableGroupKeyCell } from '#ui/components/Table/TableGroupKeyCell';
 
-import { resolveGroupKeyCallContent } from './resolveGroupKeyCallContent.util';
+import { resolveGroupKeyDrawing } from './resolveGroupKeyDrawing.util';
 
 type ResolveGroupCellChildrenArgs<TData> = {
   readonly carriedGroupKeys: ReadonlySet<string>;
@@ -39,9 +39,7 @@ export const resolveGroupCellChildren = <TData,>({
       <TableGroupKeyCell
         columnKey={columnKey}
         disclosure={disclosure}
-        groupingKeys={groupingKeys}
-        isCarried={carriedGroupKeys.has(columnKey)}
-        renderedKey={resolveGroupKeyCallContent({
+        drawing={resolveGroupKeyDrawing({
           cellCall,
           col,
           columnKey,
@@ -49,6 +47,8 @@ export const resolveGroupCellChildren = <TData,>({
           row,
           summary,
         })}
+        groupingKeys={groupingKeys}
+        isCarried={carriedGroupKeys.has(columnKey)}
         summary={summary}
       />
     );

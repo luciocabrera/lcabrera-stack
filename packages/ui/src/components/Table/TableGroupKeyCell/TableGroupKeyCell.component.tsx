@@ -7,7 +7,7 @@ import { TableGroupKeyDrawnCell } from './TableGroupKeyDrawnCell/TableGroupKeyDr
 import { resolveGroupKeyCellText } from './utils/resolveGroupKeyCellText.util';
 
 export const TableGroupKeyCell = ({
-  renderedKey,
+  drawing,
   ...cell
 }: TableGroupKeyCellProps) => {
   const translations = useTranslations();
@@ -20,14 +20,8 @@ export const TableGroupKeyCell = ({
 
   if (resolved === undefined) return;
 
-  if (renderedKey !== undefined)
-    return (
-      <TableGroupKeyDrawnCell
-        {...cell}
-        {...resolved}
-        renderedKey={renderedKey}
-      />
-    );
+  if (drawing !== undefined)
+    return <TableGroupKeyDrawnCell {...cell} {...resolved} drawing={drawing} />;
 
   return (
     <TableGroupKeyCellView {...cell} {...resolved} content={resolved.text} />

@@ -1,11 +1,9 @@
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
-import { detectDataType } from '#ui/components/Table/TableBodyCell/utils/detectDataType.util';
-import { renderCellContent } from '#ui/components/Table/TableBodyCell/utils/renderCellContent.util';
-
 import type { TableCellCallBinding } from './cellRenderers.types';
 
 import { isEmptyCellValue } from './isEmptyCellValue.util';
+import { toTableCellCallArgs } from './toTableCellCallArgs.util';
 
 type RenderTableCellCallArgs<TData> = {
   readonly cellCall: TableCellCallBinding | undefined;
@@ -29,21 +27,15 @@ export const renderTableCellCall = <TData>({
 
   const { outcome, tone } = cellCall;
 
-  const formatted = renderCellContent({
-    dataType: col.dataType ?? detectDataType(value),
-    format: col.format,
-    label: col.label,
-    locale,
-    value,
-  });
-
   const content = outcome.renderer.render({
-    formatted,
-    locale,
-    params: outcome.params,
-    row,
+    ...toTableCellCallArgs({
+      col,
+      locale,
+      params: outcome.params,
+      row,
+      value,
+    }),
     tone,
-    value,
   });
 
   return content === undefined ? undefined : { content };

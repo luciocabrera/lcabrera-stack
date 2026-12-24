@@ -4,9 +4,12 @@ import type {
   TableGroupRowSummary,
 } from '#ui/components/Table/Table.types';
 
+import { readTableCellCallText } from '#ui/components/Table/cellRenderers/readTableCellCallText.util';
 import { renderTableCellCall } from '#ui/components/Table/cellRenderers/renderTableCellCall.util';
 
-type ResolveGroupKeyCallContentArgs<TData> = {
+import { readStaticOptionLabel } from './readStaticOptionLabel.util';
+
+type ResolveGroupKeyDrawingArgs<TData> = {
   readonly cellCall: TableCellCallBinding | undefined;
   readonly col: TableColumn<TData>;
   readonly columnKey: string;
@@ -15,24 +18,41 @@ type ResolveGroupKeyCallContentArgs<TData> = {
   readonly summary: TableGroupRowSummary;
 };
 
-export const resolveGroupKeyCallContent = <TData>({
+export const resolveGroupKeyDrawing = <TData>({
   cellCall,
   col,
   columnKey,
   locale,
   row,
   summary,
-}: ResolveGroupKeyCallContentArgs<TData>) => {
+}: ResolveGroupKeyDrawingArgs<TData>) => {
   const entry = summary.path.find((level) => level.columnKey === columnKey);
 
   if (entry === undefined) return;
 
-  return renderTableCellCall({
+  const drawn = renderTableCellCall({
     cellCall,
     col,
     isLoadingState: false,
     locale,
     row,
     value: entry.value,
-  })?.content;
+  });
+
+  if (drawn === undefined) return;
+
+  return {
+    content: drawn.content,
+    optionLabel: readStaticOptionLabel({
+      descriptor: col.filterOptionsDescriptor,
+      value: entry.value,
+    }),
+    text: readTableCellCallText({
+      col,
+      locale,
+      outcome: cellCall?.outcome,
+      row,
+      value: entry.value,
+    }),
+  };
 };

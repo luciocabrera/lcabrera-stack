@@ -7,47 +7,63 @@ import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 import { resolveGroupKeyCellContent } from './resolveGroupKeyCellContent.util';
 
 type ResolveArgs = {
+  readonly content?: ReactNode;
   readonly isBucketed?: boolean;
   readonly isSubtotalLevel?: boolean;
-  readonly renderedKey?: ReactNode;
+  readonly optionLabel?: string;
   readonly subtotal?: (group: string) => string;
   readonly text?: string;
+  readonly toText?: string;
 };
 
+const UNWORDED = { after: '', before: '' };
+
 const resolve = ({
+  content = <span>No show</span>,
   isBucketed = false,
   isSubtotalLevel = false,
-  renderedKey = <span>No show</span>,
+  optionLabel,
   subtotal = DEFAULT_TRANSLATIONS.grouping.subtotal,
   text = 'no_show',
+  toText,
 }: ResolveArgs) =>
   resolveGroupKeyCellContent({
+    drawing: { content, optionLabel, text: toText },
     isBucketed,
     isSubtotalLevel,
-    renderedKey,
     subtotal,
     text,
   });
 
 describe('resolveGroupKeyCellContent', () => {
-  it('draws the rendered key unworded and reads its text', () => {
-    expect(resolve({})).toStrictEqual({
-      text: 'No show',
-      wording: { after: '', before: '' },
-    });
+  it('draws the key unworded and reads the text in the drawing', () => {
+    expect(resolve({})).toStrictEqual({ text: 'No show', wording: UNWORDED });
   });
 
-  it('trims the text read from the rendered key', () => {
-    expect(resolve({ renderedKey: '  No show ' }).text).toBe('No show');
+  it('prefers the renderer’s own text to the text in the drawing', () => {
+    expect(resolve({ optionLabel: 'Label', toText: 'Absent' }).text).toBe(
+      'Absent',
+    );
   });
 
-  it('keeps the label as text when the rendered key holds none', () => {
+  it('reads the drawing when the renderer’s own text is blank', () => {
+    expect(resolve({ toText: '  ' }).text).toBe('No show');
+  });
+
+  it('trims the text read from the drawing', () => {
+    expect(resolve({ content: '  No show ' }).text).toBe('No show');
+  });
+
+  it('reads the static option label when the drawing holds no text', () => {
+    expect(resolve({ content: <i />, optionLabel: ' No show ' })).toStrictEqual(
+      { text: 'No show', wording: UNWORDED },
+    );
+  });
+
+  it('keeps the group label when nothing else holds text', () => {
     expect(
-      resolve({ renderedKey: <svg aria-label='No show' role='img' /> }),
-    ).toStrictEqual({
-      text: 'no_show',
-      wording: { after: '', before: '' },
-    });
+      resolve({ content: <svg aria-label='No show' role='img' /> }),
+    ).toStrictEqual({ text: 'no_show', wording: UNWORDED });
   });
 
   it('draws nothing for a key bucketed by a period', () => {
@@ -56,11 +72,12 @@ describe('resolveGroupKeyCellContent', () => {
         isBucketed: true,
         isSubtotalLevel: true,
         text: '2026-03 total',
+        toText: 'March',
       }),
     ).toStrictEqual({ text: '2026-03 total', wording: undefined });
   });
 
-  it('words the subtotal around the rendered key', () => {
+  it('words the subtotal around the drawn key', () => {
     expect(
       resolve({ isSubtotalLevel: true, text: 'no_show total' }),
     ).toStrictEqual({
@@ -69,13 +86,9 @@ describe('resolveGroupKeyCellContent', () => {
     });
   });
 
-  it('keeps the subtotal label when the rendered key holds no text', () => {
+  it('keeps the subtotal label when nothing holds text', () => {
     expect(
-      resolve({
-        isSubtotalLevel: true,
-        renderedKey: <i />,
-        text: 'no_show total',
-      }),
+      resolve({ content: <i />, isSubtotalLevel: true, text: 'no_show total' }),
     ).toStrictEqual({
       text: 'no_show total',
       wording: { after: ' total', before: '' },

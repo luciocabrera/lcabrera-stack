@@ -2,6 +2,7 @@ import type { TableCellRenderer } from '#ui/components/Table/Table.types';
 
 import { createTableCellParamsSchema } from '#ui/components/Table/cellRenderers/createTableCellParamsSchema.util';
 import { isEmptyCellValue } from '#ui/components/Table/cellRenderers/isEmptyCellValue.util';
+import { readNodeText } from '#ui/components/Table/cellRenderers/readNodeText.util';
 
 import type { TableCellBadgeParams } from './TableCellBadge.types';
 
@@ -21,4 +22,6 @@ export const TABLE_CELL_BADGE_RENDERER: TableCellRenderer<TableCellBadgeParams> 
           {formatted}
         </TableCellBadge>
       ),
+    toText: ({ formatted, value }) =>
+      isEmptyCellValue(value) ? undefined : readNodeText(formatted),
   };
