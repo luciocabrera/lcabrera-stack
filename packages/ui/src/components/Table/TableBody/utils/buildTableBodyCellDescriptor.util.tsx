@@ -106,11 +106,15 @@ export const buildTableBodyCellDescriptor = <
 
   const structuralChildren = resolveStructuralCellChildren({
     carriedGroupKeys,
+    cellCall,
+    col,
     columnKey,
     disclosure,
     groupingKeys,
     groupSummary,
     hasStructuralMarker,
+    locale,
+    row,
   });
 
   if (structuralChildren !== undefined) {

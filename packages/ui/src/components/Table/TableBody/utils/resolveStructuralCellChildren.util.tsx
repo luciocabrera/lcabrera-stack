@@ -1,4 +1,8 @@
-import type { TableGroupRowSummary } from '#ui/components/Table/Table.types';
+import type { TableCellCallBinding } from '#ui/components/Table/cellRenderers/cellRenderers.types';
+import type {
+  TableColumn,
+  TableGroupRowSummary,
+} from '#ui/components/Table/Table.types';
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
 
 import {
@@ -6,29 +10,41 @@ import {
   resolveGroupCellChildren,
 } from './resolveGroupCellChildren.util';
 
-type ResolveStructuralCellChildrenArgs = {
+type ResolveStructuralCellChildrenArgs<TData> = {
   readonly carriedGroupKeys: ReadonlySet<string>;
+  readonly cellCall: TableCellCallBinding | undefined;
+  readonly col: TableColumn<TData>;
   readonly columnKey: string;
   readonly disclosure: TableGroupDisclosureState | undefined;
   readonly groupingKeys: readonly string[];
   readonly groupSummary: TableGroupRowSummary | undefined;
   readonly hasStructuralMarker: boolean;
+  readonly locale: string;
+  readonly row: TData;
 };
 
-export const resolveStructuralCellChildren = ({
+export const resolveStructuralCellChildren = <TData,>({
   carriedGroupKeys,
+  cellCall,
+  col,
   columnKey,
   disclosure,
   groupingKeys,
   groupSummary,
   hasStructuralMarker,
-}: ResolveStructuralCellChildrenArgs) => {
+  locale,
+  row,
+}: ResolveStructuralCellChildrenArgs<TData>) => {
   if (groupSummary !== undefined)
     return resolveGroupCellChildren({
       carriedGroupKeys,
+      cellCall,
+      col,
       columnKey,
       disclosure,
       groupingKeys,
+      locale,
+      row,
       summary: groupSummary,
     });
 

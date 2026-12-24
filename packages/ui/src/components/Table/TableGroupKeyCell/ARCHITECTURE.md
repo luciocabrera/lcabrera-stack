@@ -15,7 +15,11 @@ TableGroupKeyCell/
 ├── TableGroupKeyCell.component.tsx        → The cell: drawn value, carried value, or nothing
 ├── TableGroupKeyCell.types.ts
 ├── TableGroupKeyCell.stylex.ts
+├── TableGroupKeyCellView/                 → The markup both paths share
+├── TableGroupKeyDrawnCell/                → A key the column's cell renderer drew (ADR-179)
+├── TableGroupKeyDrawnContent/             → That drawing and the subtotal wording, on one line
 ├── utils/resolveGroupKeyCellText.util.ts  → Pure: what this column holds for this row, if anything
+├── utils/resolveGroupKeyCellContent.util.ts → Pure: readable text and subtotal wording for a drawn key
 ├── utils/resolveGroupKeyCellDisclosure.util.ts → Pure: which control this cell draws — the fold for the level it holds, or the row's own drill (ADR-080 amendment)
 └── index.ts
 ```

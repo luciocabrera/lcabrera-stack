@@ -1,0 +1,403 @@
+// @vitest-environment jsdom
+
+import type { ReactNode } from 'react';
+
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
+
+import type {
+  StandardSchemaV1,
+  TableCellRenderer,
+  TableColumn,
+  TableGroupingState,
+  TableGroupKeyValue,
+  TableGroupRowSummary,
+} from '#ui/components/Table/Table.types';
+
+import { AppProviders } from '#ui/components/AppProviders';
+import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
+import { createEmptyColumnsState } from '#ui/components/Table/utils/createEmptyColumnsState.util';
+import { renderGroupedTableRoute } from '#ui/utils/tests/renderGroupedTableRoute.util';
+
+import { TableLayout } from './TableLayout';
+
+type CellAt = { readonly columnKey: string; readonly rowIndex: number };
+
+type GroupRowArgs = {
+  readonly isSubtotal?: boolean;
+  readonly levels: readonly (readonly [string, unknown])[];
+};
+
+type RenderGridArgs = {
+  readonly cellRenderers?: readonly TableCellRenderer[];
+  readonly columns?: TableColumn<Row>[];
+  readonly groupDetailsPath?: string;
+  readonly groupingState?: Partial<TableGroupingState>;
+  readonly rows?: readonly Row[];
+};
+
+type Row = Record<string, unknown>;
+
+const GROUP_DETAILS_PATH = '/bookings/group';
+
+const STATUS_LABELS: Readonly<Record<string, string>> = {
+  cancelled: 'Cancelled',
+  confirmed: 'Confirmed',
+  no_show: 'No show',
+};
+
+const ANY_PARAMS: StandardSchemaV1 = {
+  '~standard': {
+    validate: (value) => ({ value }),
+    vendor: 'test',
+    version: 1,
+  },
+};
+
+const StatusPill = ({ children }: { readonly children: ReactNode }) => (
+  <span data-testid='status-pill'>{children}</span>
+);
+
+const STATUS_RENDERER: TableCellRenderer = {
+  kind: 'status',
+  params: ANY_PARAMS,
+  render: ({ value }) =>
+    typeof value === 'string' ? (
+      <StatusPill>{STATUS_LABELS[value] ?? value}</StatusPill>
+    ) : undefined,
+};
+
+const COLUMNS: TableColumn<Row>[] = [
+  { dataType: 'number', isPrimaryKey: true, key: 'id', label: 'ID' },
+  {
+    cell: { kind: 'status' },
+    dataType: 'string',
+    key: 'status',
+    label: 'Status',
+  },
+  { dataType: 'string', key: 'region', label: 'Region' },
+  { dataType: 'string', key: 'channel', label: 'Channel' },
+];
+
+const pathOf = (levels: GroupRowArgs['levels']) =>
+  levels.map(([columnKey, value]): TableGroupKeyValue => ({
+    columnKey,
+    label: typeof value === 'string' ? value : '(empty)',
+    value,
+  }));
+
+const summaryRowOf = (summary: TableGroupRowSummary): Row => ({
+  [TABLE_GROUP_ROW_FIELD]: summary,
+});
+
+const groupRowOf = ({ isSubtotal = false, levels }: GroupRowArgs) =>
+  summaryRowOf({ aggregates: [], count: 3, isSubtotal, path: pathOf(levels) });
+
+const ROLLUP_ROWS: readonly Row[] = [
+  groupRowOf({ isSubtotal: true, levels: [['status', 'confirmed']] }),
+  groupRowOf({
+    levels: [
+      ['status', 'confirmed'],
+      ['region', 'North'],
+    ],
+  }),
+  groupRowOf({
+    levels: [
+      ['status', 'confirmed'],
+      ['region', 'South'],
+    ],
+  }),
+  groupRowOf({ isSubtotal: true, levels: [['status', 'no_show']] }),
+  groupRowOf({
+    levels: [
+      ['status', 'no_show'],
+      ['region', 'North'],
+    ],
+  }),
+  groupRowOf({ isSubtotal: true, levels: [] }),
+];
+
+const NESTED_ROWS: readonly Row[] = [
+  groupRowOf({
+    levels: [
+      ['status', 'confirmed'],
+      ['region', 'North'],
+    ],
+  }),
+  groupRowOf({
+    levels: [
+      ['status', 'confirmed'],
+      ['region', 'South'],
+    ],
+  }),
+  groupRowOf({
+    levels: [
+      ['status', 'no_show'],
+      ['region', 'North'],
+    ],
+  }),
+];
+
+const DETAILED_ROWS: readonly Row[] = [
+  groupRowOf({ levels: [['status', 'confirmed']] }),
+  { id: 1, region: 'North', status: 'confirmed' },
+  { id: 2, region: 'South', status: 'confirmed' },
+  groupRowOf({ levels: [['status', 'no_show']] }),
+  { id: 3, region: 'North', status: 'no_show' },
+];
+
+const FLAT_ROWS: readonly Row[] = [
+  groupRowOf({ levels: [['status', 'confirmed']] }),
+  groupRowOf({ levels: [['status', 'no_show']] }),
+  groupRowOf({ levels: [['status', 'cancelled']] }),
+  groupRowOf({ levels: [['status', null]] }),
+];
+
+const bodyRows = () =>
+  screen.getAllByRole('row').filter((row) => row.closest('tbody') !== null);
+
+const renderGrid = async ({
+  cellRenderers = [STATUS_RENDERER],
+  columns = COLUMNS,
+  groupDetailsPath,
+  groupingState = { keys: ['status', 'region'], mode: 'rollup' },
+  rows = ROLLUP_ROWS,
+}: RenderGridArgs = {}) => {
+  const dataPromise = Promise.resolve(rows);
+  const element: ReactNode = (
+    <AppProviders>
+      <TableLayout<Row, readonly Row[]>
+        cellRenderers={cellRenderers}
+        columnsState={createEmptyColumnsState({ columns })}
+        dataPromise={dataPromise}
+        groupingState={groupingState}
+        metaState={{
+          persistenceKey: 'group-key-renderers',
+          title: { plural: 'Bookings', singular: 'Booking' },
+          ...(groupDetailsPath !== undefined && { groupDetailsPath }),
+        }}
+      />
+    </AppProviders>
+  );
+  await act(async () => {
+    renderGroupedTableRoute(element);
+    await dataPromise;
+  });
+};
+
+const groupRows = () => screen.getAllByTestId('table-group-header-row');
+
+const keyCellOf = ({ columnKey, rowIndex }: CellAt) => {
+  const row = groupRows()[rowIndex];
+
+  if (row === undefined) throw new Error(`no group row ${rowIndex}`);
+
+  const cell = within(row)
+    .getAllByRole('gridcell')
+    .find((node) => node.dataset.columnKey === columnKey);
+
+  if (cell === undefined) throw new Error(`no ${columnKey} cell`);
+
+  return cell;
+};
+
+const titleOf = (cell: HTMLElement) =>
+  cell.querySelector('[title]')?.getAttribute('title');
+
+afterEach(cleanup);
+
+describe('a group row draws its key through the column cell renderer', () => {
+  it('shows the label the renderer draws for each stored value', async () => {
+    await renderGrid({ groupingState: { keys: ['status'] }, rows: FLAT_ROWS });
+
+    expect(
+      [0, 1, 2].map(
+        (index) =>
+          keyCellOf({ columnKey: 'status', rowIndex: index }).textContent,
+      ),
+    ).toStrictEqual(['Confirmed', 'No show', 'Cancelled']);
+    expect(
+      within(keyCellOf({ columnKey: 'status', rowIndex: 1 })).getByTestId(
+        'status-pill',
+      ).textContent,
+    ).toBe('No show');
+  });
+
+  it('keeps the label of a key the renderer hands back', async () => {
+    await renderGrid({ groupingState: { keys: ['status'] }, rows: FLAT_ROWS });
+
+    const cell = keyCellOf({ columnKey: 'status', rowIndex: 3 });
+
+    expect(cell.textContent).toBe('(empty)');
+    expect(within(cell).queryByTestId('status-pill')).toBeNull();
+  });
+
+  it('draws the renderer on a subtotal row and keeps its total wording', async () => {
+    await renderGrid();
+
+    const cell = keyCellOf({ columnKey: 'status', rowIndex: 0 });
+
+    expect(within(cell).getByTestId('status-pill').textContent).toBe(
+      'Confirmed',
+    );
+    expect(cell.textContent).toBe('Confirmed total');
+    expect(titleOf(cell)).toBe('Confirmed total');
+  });
+
+  it('states only the level a subtotal totals as a total', async () => {
+    await renderGrid({
+      groupingState: { keys: ['status', 'region', 'channel'], mode: 'rollup' },
+      rows: [
+        groupRowOf({
+          isSubtotal: true,
+          levels: [
+            ['status', 'confirmed'],
+            ['region', 'North'],
+          ],
+        }),
+      ],
+    });
+
+    const cell = keyCellOf({ columnKey: 'status', rowIndex: 0 });
+
+    expect(cell.textContent).toBe('Confirmed');
+    expect(titleOf(cell)).toBe('Confirmed');
+    expect(keyCellOf({ columnKey: 'region', rowIndex: 0 }).textContent).toBe(
+      'North total',
+    );
+  });
+
+  it('draws the renderer at an outer level of a leaf row', async () => {
+    await renderGrid({
+      groupingState: { keys: ['status', 'region'] },
+      rows: NESTED_ROWS,
+    });
+
+    const cell = keyCellOf({ columnKey: 'status', rowIndex: 2 });
+
+    expect(within(cell).getByTestId('status-pill').textContent).toBe('No show');
+    expect(titleOf(cell)).toBe('No show');
+    expect(keyCellOf({ columnKey: 'region', rowIndex: 2 }).textContent).toBe(
+      'North',
+    );
+  });
+
+  it('carries a repeated level as readable text, not markup', async () => {
+    await renderGrid();
+
+    const carried = within(
+      keyCellOf({ columnKey: 'status', rowIndex: 2 }),
+    ).getByTestId('table-group-key-carried');
+
+    expect(carried.textContent).toBe('Confirmed');
+    expect(carried.children).toHaveLength(0);
+  });
+
+  it('titles a drawn key with its readable text', async () => {
+    await renderGrid({ groupingState: { keys: ['status'] }, rows: FLAT_ROWS });
+
+    expect(titleOf(keyCellOf({ columnKey: 'status', rowIndex: 1 }))).toBe(
+      'No show',
+    );
+  });
+
+  it('links the innermost drawn key to its group rows', async () => {
+    await renderGrid({
+      groupDetailsPath: GROUP_DETAILS_PATH,
+      groupingState: { keys: ['status'] },
+      rows: FLAT_ROWS,
+    });
+
+    const link = within(
+      keyCellOf({ columnKey: 'status', rowIndex: 0 }),
+    ).getByTestId('table-group-details-link');
+
+    expect(within(link).getByTestId('status-pill').textContent).toBe(
+      'Confirmed',
+    );
+    expect(
+      new URL(link.getAttribute('href') ?? '', 'http://table.test').pathname,
+    ).toBe(GROUP_DETAILS_PATH);
+  });
+
+  it('folds the group from the disclosure beside a drawn key', async () => {
+    await renderGrid({
+      groupingState: { keys: ['status'] },
+      rows: DETAILED_ROWS,
+    });
+
+    expect(bodyRows()).toHaveLength(5);
+
+    await act(async () => {
+      fireEvent.click(
+        within(keyCellOf({ columnKey: 'status', rowIndex: 0 })).getByTestId(
+          'table-group-disclosure',
+        ),
+      );
+    });
+
+    expect(bodyRows()).toHaveLength(3);
+    expect(keyCellOf({ columnKey: 'status', rowIndex: 0 }).textContent).toBe(
+      'Confirmed',
+    );
+  });
+
+  it('keeps the period label of a key bucketed by a period', async () => {
+    await renderGrid({
+      columns: [
+        ...COLUMNS,
+        {
+          cell: { kind: 'text', params: { weight: 'bold' } },
+          dataType: 'date',
+          key: 'booked_on',
+          label: 'Booked on',
+        },
+      ],
+      groupingState: { keys: ['booked_on'], periods: { booked_on: 'month' } },
+      rows: [
+        summaryRowOf({
+          aggregates: [],
+          count: 3,
+          isSubtotal: false,
+          path: [
+            {
+              columnKey: 'booked_on',
+              label: '2026-03',
+              value: '2026-03-01T00:00:00.000Z',
+            },
+          ],
+        }),
+      ],
+    });
+
+    expect(keyCellOf({ columnKey: 'booked_on', rowIndex: 0 }).textContent).toBe(
+      '2026-03',
+    );
+  });
+
+  it('prints the stored value on a column with no renderer', async () => {
+    await renderGrid({
+      columns: COLUMNS.map((column) =>
+        column.key === 'status'
+          ? { dataType: 'string', key: 'status', label: 'Status' }
+          : column,
+      ),
+    });
+
+    expect(keyCellOf({ columnKey: 'status', rowIndex: 0 }).textContent).toBe(
+      'confirmed total',
+    );
+    expect(keyCellOf({ columnKey: 'region', rowIndex: 1 }).textContent).toBe(
+      'North',
+    );
+    expect(titleOf(keyCellOf({ columnKey: 'region', rowIndex: 1 }))).toBe(
+      'North',
+    );
+  });
+});
