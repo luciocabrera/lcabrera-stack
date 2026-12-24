@@ -20,14 +20,12 @@ import {
 } from '#ui/components/Table/utils';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
-import {
-  deserializeFiltersFromURL,
-  deserializeSortingFromURL,
-} from '#ui/utils/urlState';
+import { deserializeFiltersFromURL } from '#ui/utils/urlState';
 
 import { sanitizeFiltersByColumns } from '../shared/sanitizeFiltersByColumns.util';
 import { sanitizeLayoutByColumns } from '../shared/sanitizeLayoutByColumns.util';
 import { resolveLoaderGrouping } from './resolveLoaderGrouping.util';
+import { resolveLoaderSorting } from './resolveLoaderSorting.util';
 import { resolveLoaderTotalsPlacement } from './resolveLoaderTotalsPlacement.util';
 
 type ReadTableLoaderStateFromRequestArgs<
@@ -36,6 +34,7 @@ type ReadTableLoaderStateFromRequestArgs<
   readonly appId?: string;
   readonly columns?: readonly TableColumn<TData>[];
   readonly defaultGrouping?: TableGroupingState;
+  readonly defaultSorting?: SortingState<TData>;
   readonly includeFilters?: boolean;
   readonly includeGrouping?: boolean;
   readonly isColumnLayoutTransient?: boolean;
@@ -50,6 +49,7 @@ export const readTableLoaderStateFromRequest = <
   appId,
   columns,
   defaultGrouping,
+  defaultSorting,
   includeFilters = false,
   includeGrouping = false,
   isColumnLayoutTransient = false,
@@ -97,9 +97,10 @@ export const readTableLoaderStateFromRequest = <
     columnSizing: (cookieState.columnSizing ?? {}) as ColumnSizingState<TData>,
     columnVisibility: (cookieState.columnVisibility ??
       new Set()) as ColumnVisibilityState<TData>,
-    sorting: standaloneSortParam
-      ? deserializeSortingFromURL<TData>(standaloneSortParam)
-      : ([] as SortingState<TData>),
+    sorting: resolveLoaderSorting<TData>({
+      ...(defaultSorting !== undefined && { defaultSorting }),
+      param: standaloneSortParam,
+    }),
   };
 
   const {

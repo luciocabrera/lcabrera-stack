@@ -44,7 +44,10 @@ export const useSetTableGrouping = () => {
             result.persistenceEntry,
             {
               searchParamKey: 'sorting',
-              searchParamValue: serializeSortingToURL(columnsPatch.sorting),
+              searchParamValue: serializeSortingToURL({
+                keepWhenEmpty: metaState?.hasDefaultSorting === true,
+                sorting: columnsPatch.sorting,
+              }),
             },
           ];
 

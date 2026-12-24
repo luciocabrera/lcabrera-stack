@@ -30,6 +30,7 @@ const {
   setAggregates,
   setColumnsState,
   setDrawersSyncNonce,
+  setHasDefaultSorting,
 } = vi.hoisted(() => {
   let columnsState: Record<string, unknown> = {
     columns: [{ key: 'status', label: 'Status' }],
@@ -44,11 +45,16 @@ const {
   };
 
   let drawersSyncNonce = 0;
+  let hasDefaultSorting = false;
   let aggregates: readonly unknown[] = [];
   let groupingKeys: readonly string[] = [];
 
   const mockMetaStore = {
-    get: vi.fn(() => ({ drawersSyncNonce, persistenceKey: 'orders-table' })),
+    get: vi.fn(() => ({
+      drawersSyncNonce,
+      hasDefaultSorting,
+      persistenceKey: 'orders-table',
+    })),
     set: vi.fn((value: { readonly drawersSyncNonce?: number }) => {
       drawersSyncNonce = value.drawersSyncNonce ?? drawersSyncNonce;
     }),
@@ -87,6 +93,9 @@ const {
     },
     setDrawersSyncNonce: (nextNonce: number) => {
       drawersSyncNonce = nextNonce;
+    },
+    setHasDefaultSorting: (hasDefault: boolean) => {
+      hasDefaultSorting = hasDefault;
     },
   };
 });
@@ -133,6 +142,7 @@ describe('useSetColumnSorting', () => {
     });
     setAggregates({ keys: [], nextAggregates: [] });
     setDrawersSyncNonce(0);
+    setHasDefaultSorting(false);
     mockPersistTableState.mockReset();
     mockPersistTableState.mockReturnValue(true);
   });
@@ -223,5 +233,25 @@ describe('useSetColumnSorting', () => {
         (columnKey) => !Object.hasOwn(written.normalizedColumns, columnKey),
       ),
     ).toStrictEqual([]);
+  });
+
+  it('writes the empty envelope when it clears the sort of a route with a default', () => {
+    setColumnsState({
+      columnOrder: ['priority', 'status', 'total_amount'],
+      columnPinning: { left: [], right: [] },
+      columns: [{ key: 'status', label: 'Status' }],
+      sorting: [{ columnKey: 'status', direction: 'desc' }],
+    });
+    setHasDefaultSorting(true);
+    const result = renderSetColumnSorting();
+
+    act(() => {
+      result.current({ columnKey: 'status', direction: undefined });
+    });
+
+    expect(mockPersistTableState).toHaveBeenLastCalledWith({
+      searchParamKey: 'sorting',
+      searchParamValue: '{}',
+    });
   });
 });

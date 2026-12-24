@@ -3,6 +3,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import type { TableMetaState } from '#ui/components/Table/Table.types';
+
 import { getInitialGroupingState } from '#ui/components/Table/contexts/TableConfig/utils';
 
 import { useBatchSetColumnSettings } from './useBatchSetColumnSettings.hook';
@@ -52,7 +54,7 @@ const {
       set: vi.fn(),
     },
     mockMetaStore: {
-      get: vi.fn(() => ({
+      get: vi.fn<() => Partial<TableMetaState>>(() => ({
         isColumnSettingsPinned: false,
         isTableSettingsOpen: false,
         persistenceKey: 'orders-table',
@@ -434,5 +436,31 @@ describe('useBatchSetColumnSettings', () => {
     expect(mockDataStore.set).toHaveBeenCalledWith({
       isLoading: true,
     });
+  });
+
+  it('tells the payload the route has a default sort, so a clear records itself', () => {
+    mockMetaStore.get.mockReturnValueOnce({
+      hasDefaultSorting: true,
+      isColumnSettingsPinned: false,
+      isTableSettingsOpen: false,
+      persistenceKey: 'orders-table',
+      wasTableSettingsOpenBeforeColumnSettings: false,
+    });
+
+    const { result } = renderHook(() =>
+      useBatchSetColumnSettings<{
+        readonly age: number;
+        readonly id: string;
+        readonly name: string;
+      }>(),
+    );
+
+    act(() => {
+      result.current({ columnKey: 'name', sorting: undefined });
+    });
+
+    expect(mockBuildPersistencePayload).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasDefaultSorting: true }),
+    );
   });
 });

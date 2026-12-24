@@ -38,6 +38,7 @@ export const useSetColumnSorting = <TData>() => {
       columnVisibility,
       existingSorting,
       groupingKeys: grouping.keys,
+      hasDefaultSorting: metaStore.get()?.hasDefaultSorting === true,
       sort: { columnKey, direction },
       sortMode,
       ...toColumnAxisDerivationArgs({

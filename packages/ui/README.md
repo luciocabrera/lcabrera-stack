@@ -499,6 +499,16 @@ setting — page sizes, the fallback order, the grouped-row ceiling — has a
 default, and passing `fetchPage` and `tableName` instead of `source` still
 works for a page that does not come from one table.
 
+The loader always sends the reader a sort, at least the primary key, so the
+reader's fallback order never applies on this path. To open the grid in another
+order, pass `defaultSorting`, for example
+`defaultSorting: [{ columnKey: 'placed_on', direction: 'desc' }]`. It is used
+when the URL has no `sorting` param, the primary key is still appended as the
+tiebreak, and an entry naming a column that is not in `columns` is dropped, as
+it would be from the URL. A sort in the URL overrides it. Clearing the sort in
+the grid writes `sorting={}` to the URL, so the rows go back to primary-key
+order and stay there until the `sorting` param is removed.
+
 ### A form that posts to its route
 
 `Form` renders a list of fields and posts them to the route's `action`. Leave out

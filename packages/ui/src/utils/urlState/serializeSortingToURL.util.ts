@@ -2,7 +2,15 @@ import type { SortingState } from '#ui/components/Table';
 
 import { sortingCodec } from './sortingCodec.util';
 
-export const serializeSortingToURL = <TData>(sorting: SortingState<TData>) => {
+type SerializeSortingToURLArgs<TData> = {
+  readonly keepWhenEmpty?: boolean;
+  readonly sorting: SortingState<TData>;
+};
+
+export const serializeSortingToURL = <TData>({
+  keepWhenEmpty = false,
+  sorting,
+}: SerializeSortingToURLArgs<TData>) => {
   const entries = sorting
     .filter(
       (
@@ -13,7 +21,9 @@ export const serializeSortingToURL = <TData>(sorting: SortingState<TData>) => {
     )
     .map(({ columnKey, direction }) => [columnKey, direction] as const);
 
-  if (entries.length === 0) return;
+  if (entries.length > 0) {
+    return sortingCodec.serialize(Object.fromEntries(entries));
+  }
 
-  return sortingCodec.serialize(Object.fromEntries(entries));
+  return keepWhenEmpty ? sortingCodec.serialize({}) : undefined;
 };

@@ -71,6 +71,7 @@ export const resolveBatchSettingsPlan = <TData>({
       columnPinning: settings.columnPinning,
       columnSizing: settings.columnSizing,
       columnVisibility: settings.columnVisibility,
+      ...(metaState?.hasDefaultSorting === true && { hasDefaultSorting: true }),
       persistenceKey: metaState?.persistenceKey ?? '',
       sorting: resolvedUpdate.sorting,
     }),

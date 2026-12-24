@@ -26,6 +26,7 @@ type ResolveColumnSortingUpdateArgs<TData> = {
   readonly columnVisibility?: ColumnVisibilityState<TData>;
   readonly existingSorting?: SortingState<TData>;
   readonly groupingKeys: readonly string[];
+  readonly hasDefaultSorting?: boolean;
   readonly sort: Sorting<TData>;
   readonly sortMode?: TableSortMode;
 };
@@ -58,6 +59,7 @@ export const resolveColumnSortingUpdate = <TData>({
   columnVisibility,
   existingSorting = [],
   groupingKeys,
+  hasDefaultSorting = false,
   sort,
   sortMode,
 }: ResolveColumnSortingUpdateArgs<TData>): ResolveColumnSortingUpdateResult<TData> => {
@@ -86,7 +88,10 @@ export const resolveColumnSortingUpdate = <TData>({
     kind: 'updated',
     persistenceEntry: {
       searchParamKey: 'sorting',
-      searchParamValue: serializeSortingToURL(sorting),
+      searchParamValue: serializeSortingToURL({
+        keepWhenEmpty: hasDefaultSorting,
+        sorting,
+      }),
     },
     sorting,
     viewState: deriveColumnViewState<TData>({

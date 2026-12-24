@@ -213,9 +213,14 @@ Compacts sorting array into object map for shorter query payload.
 flowchart TD
   A[Serialize sorting to URL] --> B[Reduce to key direction record, skipping undefined]
   B --> C{Record empty}
-  C -- yes --> D[undefined, param left off the URL]
+  C -- yes --> K{keepWhenEmpty}
+  K -- no --> D[undefined, param left off the URL]
+  K -- yes --> F[the empty envelope, an explicit no sort]
   C -- no --> E[sortingCodec.serialize]
 ```
+
+`keepWhenEmpty` is set on a route that declares a default sort, so a cleared
+sort stays distinguishable from a URL that never named one (ADR-177).
 
 Example transform:
 
