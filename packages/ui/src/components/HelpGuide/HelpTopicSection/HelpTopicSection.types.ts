@@ -13,8 +13,12 @@ export type HelpTopicSectionProps<TId extends string> = {
   readonly indexId?: string;
   readonly labels: Pick<HelpGuideLabels, 'backToIndex' | 'notes'>;
   readonly notesHeading: HelpGuideNotesHeading;
+  readonly notesStylex?: StyleXStyles;
+  readonly noteStylex?: StyleXStyles;
   readonly renderers: HelpGuideRenderers<TId>;
   readonly sectionStylex?: StyleXStyles;
+  readonly stepsStylex?: StyleXStyles;
+  readonly stepStylex?: StyleXStyles;
   readonly titleHeadingStylex?: StyleXStyles;
   readonly titleStylex?: StyleXStyles;
   readonly topic: HelpTopic<TId>;

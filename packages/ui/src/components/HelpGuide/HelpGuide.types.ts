@@ -30,9 +30,17 @@ export type HelpGuideProps<TId extends string = string> = Omit<
   readonly labels?: Partial<HelpGuideLabels>;
   /** When a topic's notes get their heading. Defaults to `always`. */
   readonly notesHeading?: HelpGuideNotesHeading;
+  /** Reaches each topic's list of notes, after its default styles. */
+  readonly notesStylex?: StyleXStyles;
+  /** Reaches each note's list item, which has no default styles. */
+  readonly noteStylex?: StyleXStyles;
   readonly renderers?: HelpGuideRenderers<TId>;
   /** Reaches each topic's section, after its default styles. */
   readonly sectionStylex?: StyleXStyles;
+  /** Reaches each topic's list of steps, after its default styles, so `listStyle: 'none'` there removes the default numbers. */
+  readonly stepsStylex?: StyleXStyles;
+  /** Reaches each step's list item, which has no default styles. */
+  readonly stepStylex?: StyleXStyles;
   /** Reaches each topic title's heading element, after its default styles, so a font size set here sizes the title. */
   readonly titleHeadingStylex?: StyleXStyles;
   /** Reaches each topic title's container, after its default styles; of what it sets, only inherited properties such as the font family reach the heading. */
@@ -41,16 +49,26 @@ export type HelpGuideProps<TId extends string = string> = Omit<
 };
 
 export type HelpGuideRenderers<TId extends string = string> = {
+  /** Fills an index entry's list item in place of the link to the topic, so it must hold its own link to `href`. */
+  readonly indexItem?: (args: HelpGuideRenderIndexItemArgs<TId>) => ReactNode;
   /** Replaces the paragraph that holds the intro. */
   readonly intro?: (args: HelpGuideRenderIntroArgs<TId>) => ReactNode;
   /** Replaces the link to where the task is done. */
   readonly link?: (args: HelpGuideRenderLinkArgs<TId>) => ReactNode;
+  /** Rendered between a topic's title and its intro, with no wrapper; nothing is drawn there by default. */
+  readonly media?: (args: HelpGuideRenderMediaArgs<TId>) => ReactNode;
   /** Fills a note's list item. */
   readonly note?: (args: HelpGuideRenderNoteArgs<TId>) => ReactNode;
   /** Replaces a question's heading and answer. */
   readonly question?: (args: HelpGuideRenderQuestionArgs<TId>) => ReactNode;
   /** Fills a step's list item. */
   readonly step?: (args: HelpGuideRenderStepArgs<TId>) => ReactNode;
+};
+
+export type HelpGuideRenderIndexItemArgs<TId extends string = string> = {
+  /** The topic's in-page anchor, `#` followed by its id. */
+  readonly href: `#${TId}`;
+  readonly topic: HelpTopic<TId>;
 };
 
 export type HelpGuideRenderIntroArgs<TId extends string = string> = {
@@ -60,6 +78,10 @@ export type HelpGuideRenderIntroArgs<TId extends string = string> = {
 
 export type HelpGuideRenderLinkArgs<TId extends string = string> = {
   readonly link: HelpTopicLink;
+  readonly topic: HelpTopic<TId>;
+};
+
+export type HelpGuideRenderMediaArgs<TId extends string = string> = {
   readonly topic: HelpTopic<TId>;
 };
 
