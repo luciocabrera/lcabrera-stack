@@ -273,6 +273,12 @@ describe('FormFieldGroup', () => {
 
     expect(body?.hidden).toBe(true);
     expect(body?.contains(description)).toBe(true);
+    expect(
+      screen.getByRole('group', {
+        description: 'Every photo shows in the gallery.',
+        name: 'Photos',
+      }),
+    ).toBeDefined();
 
     fireEvent.click(toggle);
 
