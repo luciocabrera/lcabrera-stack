@@ -21,9 +21,9 @@ export const serializeSortingToURL = <TData>({
     )
     .map(({ columnKey, direction }) => [columnKey, direction] as const);
 
-  if (entries.length > 0) {
-    return sortingCodec.serialize(Object.fromEntries(entries));
+  if (entries.length === 0) {
+    return keepWhenEmpty ? sortingCodec.serialize({}) : undefined;
   }
 
-  return keepWhenEmpty ? sortingCodec.serialize({}) : undefined;
+  return sortingCodec.serialize(Object.fromEntries(entries));
 };

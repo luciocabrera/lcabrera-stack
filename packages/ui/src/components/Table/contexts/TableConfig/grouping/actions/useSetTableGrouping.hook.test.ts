@@ -106,4 +106,13 @@ describe('useSetTableGrouping', () => {
 
     expect(sortingEntryOf(groupByStatus())).toBeUndefined();
   });
+
+  it('drops the sorting param when the table has no meta state', () => {
+    mockMetaStore.get.mockReturnValue(undefined);
+
+    const entry = sortingEntryOf(groupByStatus());
+
+    expect(entry).toBeDefined();
+    expect(entry?.searchParamValue).toBeUndefined();
+  });
 });

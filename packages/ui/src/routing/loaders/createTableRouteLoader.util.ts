@@ -117,7 +117,7 @@ export const createTableRouteLoader = <
       appId,
       columns,
       ...(defaultGrouping !== undefined && { defaultGrouping }),
-      ...(defaultSorting !== undefined && { defaultSorting }),
+      defaultSorting,
       includeFilters,
       includeGrouping: capabilityMeta.isGroupingEnabled,
       isColumnLayoutTransient,

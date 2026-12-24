@@ -112,18 +112,18 @@ describe('createTableRouteLoader defaultSorting', () => {
   });
 
   it('drops a default entry naming a column absent from the route columns', async () => {
-    const { effectiveSorting, result } = await load({
+    const declared = await load({ defaultSorting: DEFAULT_SORTING });
+    const withStale = await load({
       defaultSorting: [
         { columnKey: 'archivedAt', direction: 'asc' },
-        { columnKey: 'createdAt', direction: 'desc' },
+        ...DEFAULT_SORTING,
       ],
     });
 
-    expect(effectiveSorting).toStrictEqual([
-      { columnKey: 'createdAt', direction: 'desc' },
-      { columnKey: 'id', direction: 'asc' },
-    ]);
-    expect(result.columnsState.sorting).toStrictEqual(DEFAULT_SORTING);
+    expect(withStale.effectiveSorting).toStrictEqual(declared.effectiveSorting);
+    expect(withStale.result.columnsState.sorting).toStrictEqual(
+      DEFAULT_SORTING,
+    );
   });
 
   it('drops a default entry the same way it drops the same entry from the URL', async () => {

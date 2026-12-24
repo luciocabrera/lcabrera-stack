@@ -98,7 +98,7 @@ export const readTableLoaderStateFromRequest = <
     columnVisibility: (cookieState.columnVisibility ??
       new Set()) as ColumnVisibilityState<TData>,
     sorting: resolveLoaderSorting<TData>({
-      ...(defaultSorting !== undefined && { defaultSorting }),
+      defaultSorting,
       param: standaloneSortParam,
     }),
   };

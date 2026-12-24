@@ -54,6 +54,8 @@ const DEFAULT_SORTING: SortingState<Row> = [
   { columnKey: 'createdAt', direction: 'desc' },
 ];
 
+const KEY_ORDER: SortingState<Row> = [{ columnKey: 'id', direction: 'asc' }];
+
 const sortRows = (sorting: SortingState<Row>) =>
   ROWS.toSorted((left, right) =>
     sorting.reduce((order, { columnKey, direction }) => {
@@ -212,6 +214,33 @@ beforeAll(() => {
   });
 });
 
+const expectReadInKeyOrder = async ({
+  fetchPage,
+  router,
+  sortingParam,
+}: Awaited<ReturnType<typeof renderRoute>> & {
+  readonly sortingParam: null | string;
+}) => {
+  await settle(router);
+
+  expect
+    .soft(new URLSearchParams(router.state.location.search).get('sorting'))
+    .toBe(sortingParam);
+  expect
+    .soft(fetchPage.mock.calls.at(-1)?.[0].effectiveSorting)
+    .toStrictEqual(KEY_ORDER);
+  expect
+    .soft(
+      screen
+        .getAllByRole('columnheader')
+        .map((header) => header.getAttribute('aria-sort')),
+    )
+    .toStrictEqual(['none', 'none', 'none']);
+  expect.soft(renderedNames()).toStrictEqual(['first', 'second', 'third']);
+  expect.soft(isTableLoading()).toBe(false);
+  expect.soft(await nextPageSorting()).toStrictEqual(KEY_ORDER);
+};
+
 afterEach(() => {
   cleanup();
   fetchNextPage.mockClear();
@@ -230,63 +259,30 @@ describe('clearing a sort on a route with a defaultSorting', () => {
   });
 
   it('records the cleared default in the URL and re-reads in key order', async () => {
-    const { fetchPage, router } = await renderRoute({
-      defaultSorting: DEFAULT_SORTING,
-    });
+    const route = await renderRoute({ defaultSorting: DEFAULT_SORTING });
 
     await clearSortOn('Created');
-    await settle(router);
-
-    expect
-      .soft(new URLSearchParams(router.state.location.search).get('sorting'))
-      .toBe('{}');
-    expect.soft(fetchPage).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        effectiveSorting: [{ columnKey: 'id', direction: 'asc' }],
-      }),
-    );
-    expect.soft(headerSort('Created')).toBe('none');
-    expect.soft(renderedNames()).toStrictEqual(['first', 'second', 'third']);
-    expect.soft(isTableLoading()).toBe(false);
-    expect
-      .soft(await nextPageSorting())
-      .toStrictEqual([{ columnKey: 'id', direction: 'asc' }]);
+    await expectReadInKeyOrder({ ...route, sortingParam: '{}' });
   });
 
   it('keeps a cleared user sort cleared rather than falling back to the default', async () => {
-    const { router } = await renderRoute({
+    const route = await renderRoute({
       defaultSorting: DEFAULT_SORTING,
       url: `/rows?sorting=${encodeURIComponent('{"name":"asc"}')}`,
     });
 
-    expect.soft(headerSort('Name')).toBe('ascending');
+    expect(headerSort('Name')).toBe('ascending');
 
     await clearSortOn('Name');
-    await settle(router);
-
-    expect
-      .soft(new URLSearchParams(router.state.location.search).get('sorting'))
-      .toBe('{}');
-    expect.soft(headerSort('Created')).toBe('none');
-    expect.soft(headerSort('Name')).toBe('none');
-    expect.soft(renderedNames()).toStrictEqual(['first', 'second', 'third']);
-    expect.soft(isTableLoading()).toBe(false);
-    expect
-      .soft(await nextPageSorting())
-      .toStrictEqual([{ columnKey: 'id', direction: 'asc' }]);
+    await expectReadInKeyOrder({ ...route, sortingParam: '{}' });
   });
 
   it('drops the param on a route with no default, as before', async () => {
-    const { router } = await renderRoute({
+    const route = await renderRoute({
       url: `/rows?sorting=${encodeURIComponent('{"name":"asc"}')}`,
     });
 
     await clearSortOn('Name');
-    await settle(router);
-
-    expect(router.state.location.search).toBe('');
-    expect(headerSort('Name')).toBe('none');
-    expect(renderedNames()).toStrictEqual(['first', 'second', 'third']);
-    expect(isTableLoading()).toBe(false);
+    await expectReadInKeyOrder({ ...route, sortingParam: null });
   });
 });
