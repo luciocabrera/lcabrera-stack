@@ -1,9 +1,13 @@
+import type { ComponentProps } from 'react';
+
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
+import type { StatusBadgeTone as SubpathStatusBadgeTone } from './components/StatusBadge';
 import type {
   ChartTone,
   HeatmapPattern,
   LineChartPointsMode,
+  StatusBadgeTone,
   TrendSparklineTone,
 } from './public-api';
 
@@ -36,5 +40,16 @@ describe('public API', () => {
   it('exports Heatmap as a component with its pattern type', () => {
     expect(publicApi.Heatmap).toBeTypeOf('function');
     expectTypeOf<HeatmapPattern>().toEqualTypeOf<'dots' | 'hatch'>();
+  });
+
+  it('exports StatusBadge as a component and its tone type, from the root and its subpath', () => {
+    expect(publicApi.StatusBadge).toBeTypeOf('function');
+    expectTypeOf<StatusBadgeTone>().toEqualTypeOf<
+      'error' | 'info' | 'neutral' | 'success' | 'warning'
+    >();
+    expectTypeOf<SubpathStatusBadgeTone>().toEqualTypeOf<StatusBadgeTone>();
+    expectTypeOf<
+      ComponentProps<typeof publicApi.StatusBadge>['tone']
+    >().toEqualTypeOf<StatusBadgeTone>();
   });
 });

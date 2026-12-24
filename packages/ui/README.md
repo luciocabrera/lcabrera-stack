@@ -146,7 +146,7 @@ section above.
 `HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
-`SavedNoticeProps`,
+`SavedNoticeProps`, `StatusBadgeTone`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
@@ -1708,6 +1708,55 @@ follow. While focus or the pointer is inside the notice, the timer stops, so
 nobody loses the link or an action they are reaching for. It counts the full
 duration again once they leave. Give it a new `key` for each save to start the
 timer again.
+
+### A confirm dialog that submits a form
+
+With `submit` set, the confirm button of `ConfirmDialog` is the form's submitter:
+it is `type="submit"` and carries the `form`, `name` and `value` you pass.
+`onConfirm` is the button's click handler, so it runs before the browser submits
+the form. A field of that form that `onConfirm` clears or changes is submitted
+with its new value. Leave the form's fields alone in `onConfirm`: read or change
+the value in the route's action, or set the field before the dialog opens:
+
+```tsx
+import { useState } from 'react';
+import { Form } from 'react-router';
+import { ConfirmDialog } from '@lcabrera/ui';
+
+type DeleteRowProps = { readonly id: string };
+
+const DeleteRow = ({ id }: DeleteRowProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Form method='post'>
+      <input name='id' type='hidden' value={id} />
+      <button
+        onClick={() => {
+          setIsOpen(true);
+        }}
+        type='button'
+      >
+        Delete
+      </button>
+      <ConfirmDialog
+        isOpen={isOpen}
+        onCancel={() => {
+          setIsOpen(false);
+        }}
+        onConfirm={() => {
+          setIsOpen(false);
+        }}
+        submit={{ name: 'intent', value: 'delete' }}
+        title='Delete this row?'
+      />
+    </Form>
+  );
+};
+```
+
+Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
+mounted until the submission has started.
 
 ### A preview of an unsaved form
 

@@ -207,6 +207,39 @@ describe('ConfirmDialog', () => {
     expect(document.querySelector('dialog')?.open).toBe(false);
   });
 
+  it('runs onConfirm before the form submits, so a field it changes is submitted changed', () => {
+    const order: string[] = [];
+    const submitted: Record<string, FormDataEntryValue>[] = [];
+    render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          order.push('submit');
+          submitted.push(Object.fromEntries(new FormData(event.currentTarget)));
+        }}
+      >
+        <input defaultValue='typed' name='note' />
+        <ConfirmDialog
+          {...defaultProps}
+          onConfirm={() => {
+            order.push('confirm');
+            fireEvent.change(screen.getByDisplayValue('typed'), {
+              target: { value: 'changed' },
+            });
+          }}
+          submit={{}}
+        />
+      </form>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { hidden: true, name: 'Confirm' }),
+    );
+
+    expect(order).toStrictEqual(['confirm', 'submit']);
+    expect(submitted).toStrictEqual([{ note: 'changed' }]);
+  });
+
   it('describes the dialog with a rich description in a block wrapper', () => {
     render(
       <ConfirmDialog
