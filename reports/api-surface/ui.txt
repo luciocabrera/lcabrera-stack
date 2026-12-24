@@ -10,6 +10,8 @@ AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, the
 AppShell [const] () => JSX.Element
 ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 assertHelpTopicsExist [const] <TId extends string>({ ids, topics, }: AssertHelpTopicsExistArgs<TId>) => void
+BackToTopButton [const] ({ focusTargetId, label, }: BackToTopButtonProps) => JSX.Element
+BackToTopButtonProps [type] { /** The id of a focusable element that takes focus after the click, without scrolling. */ readonly focusTargetId?: string; /** The button's accessible name. */ readonly label: string; }
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
 Breadcrumbs [const] ({ items, label }: BreadcrumbsProps) => JSX.Element | undefined
@@ -164,6 +166,10 @@ AppDocument [const] ({ children, rootData, lang, stylexCssHref, }: AppDocumentPr
 
 ## ./components/AppShell
 AppShell [const] () => JSX.Element
+
+## ./components/BackToTopButton
+BackToTopButton [const] ({ focusTargetId, label, }: BackToTopButtonProps) => JSX.Element
+BackToTopButtonProps [type] { /** The id of a focusable element that takes focus after the click, without scrolling. */ readonly focusTargetId?: string; /** The button's accessible name. */ readonly label: string; }
 
 ## ./components/Breadcrumbs
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }

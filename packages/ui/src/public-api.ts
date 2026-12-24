@@ -3,6 +3,8 @@ export type { AppBackgroundProps } from './components/AppBackground/AppBackgroun
 export { AppDocument } from './components/AppDocument/AppDocument.component';
 export { AppProviders } from './components/AppProviders/AppProviders.component';
 export { AppShell } from './components/AppShell/AppShell.component';
+export { BackToTopButton } from './components/BackToTopButton/BackToTopButton.component';
+export type { BackToTopButtonProps } from './components/BackToTopButton/BackToTopButton.types';
 export { Breadcrumbs } from './components/Breadcrumbs/Breadcrumbs.component';
 export type {
   BreadcrumbHandle,

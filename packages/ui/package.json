@@ -47,6 +47,7 @@
     ".": "./src/public-api.ts",
     "./components/AppDocument": "./src/components/AppDocument/index.ts",
     "./components/AppShell": "./src/components/AppShell/index.ts",
+    "./components/BackToTopButton": "./src/components/BackToTopButton/index.ts",
     "./components/Breadcrumbs": "./src/components/Breadcrumbs/index.ts",
     "./components/Button": "./src/components/Button/index.ts",
     "./components/Card": "./src/components/Card/index.ts",
