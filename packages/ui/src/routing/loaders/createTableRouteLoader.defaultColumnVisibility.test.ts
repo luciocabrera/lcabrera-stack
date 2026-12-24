@@ -1,15 +1,25 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test';
 
-import type { ColumnVisibilityState, TableColumn } from '#ui/components/Table';
-import type { TableMetaState } from '#ui/components/Table/Table.types';
+import type { TableColumn } from '#ui/components/Table';
+import type { DataKey, TableMetaState } from '#ui/components/Table/Table.types';
 
 import { serializeStateSlice } from '#ui/components/Table/utils';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 
 import { action } from '../actions/persist-cookie.action';
 import { createTableRouteLoader } from './createTableRouteLoader.util';
+
+type DefaultColumnVisibility = NonNullable<
+  Parameters<
+    typeof createTableRouteLoader<Row, Page>
+  >[0]['defaultColumnVisibility']
+>;
+
+type Page = {
+  readonly data: readonly Row[];
+};
 
 type Row = {
   readonly id: number;
@@ -23,7 +33,9 @@ const COLUMNS: TableColumn<Row>[] = [
   { dataType: 'string', key: 'search', label: 'Search' },
 ];
 
-const DEFAULT_HIDDEN: ColumnVisibilityState<Row> = new Set(['id', 'search']);
+const DEFAULT_HIDDEN: readonly DataKey<Row>[] = ['id', 'search'];
+
+const EMPTY_PAGE: Page = { data: [] };
 
 const savedVisibilityCookie = async (hidden: readonly string[]) => {
   const { key, value } = serializeStateSlice({
@@ -60,14 +72,11 @@ const load = async ({
   meta,
 }: {
   readonly cookie?: string;
-  readonly defaultColumnVisibility?: ColumnVisibilityState<Row>;
+  readonly defaultColumnVisibility?: readonly DataKey<Row>[];
   readonly meta?: Partial<TableMetaState>;
 } = {}) => {
   const fetchPage = vi.fn(async () => ({ data: [] }));
-  const result = await createTableRouteLoader<
-    Row,
-    { readonly data: readonly Row[] }
-  >({
+  const result = await createTableRouteLoader<Row, Page>({
     appId: 'test-app',
     columns: COLUMNS,
     ...(defaultColumnVisibility !== undefined && { defaultColumnVisibility }),
@@ -95,10 +104,10 @@ describe('createTableRouteLoader defaultColumnVisibility', () => {
   it('drops a default entry that names a column the route does not declare', async () => {
     expect(
       await load({
-        defaultColumnVisibility: new Set([
+        defaultColumnVisibility: [
           'archivedAt',
           'search',
-        ]) as unknown as ColumnVisibilityState<Row>,
+        ] as unknown as readonly DataKey<Row>[],
       }),
     ).toStrictEqual(new Set(['search']));
   });
@@ -145,5 +154,32 @@ describe('createTableRouteLoader defaultColumnVisibility', () => {
 
     expect(await load()).toStrictEqual(new Set());
     expect(await load({ cookie })).toStrictEqual(new Set(['name']));
+  });
+});
+
+describe('createTableRouteLoader defaultColumnVisibility types', () => {
+  it('takes a plain array literal of row keys, the row type inferred from the columns', () => {
+    const loader = createTableRouteLoader({
+      appId: 'test-app',
+      columns: COLUMNS,
+      defaultColumnVisibility: ['id', 'search'],
+      fetchPage: async () => EMPTY_PAGE,
+      persistenceKey: 'rows',
+      tableName: 'rows',
+      title: { plural: 'Rows', singular: 'Row' },
+    });
+
+    expectTypeOf(loader).toBeFunction();
+    expectTypeOf<['id', 'search']>().toExtend<DefaultColumnVisibility>();
+  });
+
+  it('refuses a key that names no field of the row', () => {
+    expectTypeOf<
+      ['id', 'archivedAt']
+    >().not.toExtend<DefaultColumnVisibility>();
+  });
+
+  it('refuses a Set, so the keys are never widened to string', () => {
+    expectTypeOf<Set<string>>().not.toExtend<DefaultColumnVisibility>();
   });
 });

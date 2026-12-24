@@ -17,8 +17,8 @@ A table route that `createTableRouteLoader` builds took its hidden columns from
 the `columnVisibility` cookie slice alone. With no cookie, every column was
 shown, so a route could not open with a column out of view.
 
-#2009 adds `defaultColumnVisibility`, a set of column keys hidden when nothing
-is saved. ADR-177 predicted the same collision it had with sorting: if "show
+#2009 adds `defaultColumnVisibility`, the column keys hidden when nothing is
+saved. ADR-177 predicted the same collision it had with sorting: if "show
 every column" were written as an absent value, a person who showed the last
 default-hidden column would find it hidden again on the next request. Its
 consequences section states that the cookie action expires an empty slice.
@@ -56,19 +56,26 @@ default-hidden column, and the empty set, are both choices. The default goes
 through `sanitizeLayoutByColumns` with the cookie's set, so a key that names a
 column the route does not declare is dropped the same way in both.
 
-**2. Clear in the Columns tab shows every column.** Once accepted, the empty set
+**2. The option is an array of keys, not a set.** It is typed
+`readonly DataKey<TData>[]`, like `defaultSorting`, and the loader builds the
+`ColumnVisibilityState` set from it. An array literal keeps its keys as literal
+types and checks them against the row type. A set literal such as
+`new Set(['id'])` widens to `Set<string>`, which a typed loader refuses, so a
+caller would have to name the key type on every set.
+
+**3. Clear in the Columns tab shows every column.** Once accepted, the empty set
 is saved and the default does not come back for that person. Reset is
 unchanged: it drops unaccepted edits and returns to what the table shows, which
 may be the default.
 
-**3. The client is not told that a default exists.** No write path depends on
+**4. The client is not told that a default exists.** No write path depends on
 it, unlike sorting, where `hasDefaultSorting` decides whether a clear writes
 `sorting={}`. The loader puts the resolved set in `columnsState.columnVisibility`.
 The server render and the hydrating client both seed the column store from
 that, so the first render hides the same columns on both sides and nothing is
 corrected after hydration.
 
-**4. A route whose column layout is not saved applies the default on every
+**5. A route whose column layout is not saved applies the default on every
 request.** `isColumnLayoutTransient` reads no cookie, so there is never a saved
 slice. A change made in the page survives a revalidation, because that mode
 keeps the store's layout over the loader's.
@@ -93,6 +100,10 @@ Writing visibility through a new envelope, the way ADR-177 writes `sorting={}`,
 was rejected as unnecessary: the slice is already an envelope, and a test
 saves an empty set through the real `persist-cookie` action and reads it back
 as a saved choice.
+
+Taking the column store's own `ColumnVisibilityState<TData>`, a set, was
+rejected on a consumer trial: `new Set(['id', 'search'])` failed the type check
+in a typed loader, and only `new Set<keyof Row>([...])` passed.
 
 ## References
 

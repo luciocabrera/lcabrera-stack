@@ -7,7 +7,10 @@ import type {
   SortingState,
   TableColumn,
 } from '#ui/components/Table';
-import type { TableGroupingState } from '#ui/components/Table/Table.types';
+import type {
+  DataKey,
+  TableGroupingState,
+} from '#ui/components/Table/Table.types';
 import type { PersistedState } from '#ui/components/Table/utils/persistence.types';
 
 import {
@@ -33,7 +36,7 @@ type ReadTableLoaderStateFromRequestArgs<
 > = {
   readonly appId?: string;
   readonly columns?: readonly TableColumn<TData>[];
-  readonly defaultColumnVisibility?: ColumnVisibilityState<TData>;
+  readonly defaultColumnVisibility?: readonly DataKey<TData>[];
   readonly defaultGrouping?: TableGroupingState;
   readonly defaultSorting?: SortingState<TData>;
   readonly includeFilters?: boolean;
@@ -98,8 +101,7 @@ export const readTableLoaderStateFromRequest = <
       ({ left: [], right: [] } as ColumnPinningState<TData>),
     columnSizing: (cookieState.columnSizing ?? {}) as ColumnSizingState<TData>,
     columnVisibility: (cookieState.columnVisibility ??
-      defaultColumnVisibility ??
-      new Set()) as ColumnVisibilityState<TData>,
+      new Set(defaultColumnVisibility)) as ColumnVisibilityState<TData>,
     sorting: resolveLoaderSorting<TData>({
       defaultSorting,
       param: standaloneSortParam,

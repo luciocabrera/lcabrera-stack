@@ -27,7 +27,8 @@ import {
   it,
 } from 'vite-plus/test';
 
-import type { ColumnVisibilityState, TableColumn } from '#ui/components/Table';
+import type { TableColumn } from '#ui/components/Table';
+import type { DataKey } from '#ui/components/Table/Table.types';
 
 import { TableLayout } from '#ui/components/Table/TableLayout';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
@@ -66,7 +67,7 @@ const COLUMNS: TableColumn<Row>[] = [
   { dataType: 'string', key: 'lookup', label: 'Lookup' },
 ];
 
-const DEFAULT_HIDDEN: ColumnVisibilityState<Row> = new Set(['id', 'lookup']);
+const DEFAULT_HIDDEN: readonly DataKey<Row>[] = ['id', 'lookup'];
 
 const ROUTE_URL = 'http://localhost/rows';
 
@@ -109,7 +110,7 @@ const cookieHeader = () =>
   [...savedCookies].map(([name, value]) => `${name}=${value}`).join('; ');
 
 const createRoutes = (
-  defaultColumnVisibility?: ColumnVisibilityState<Row>,
+  defaultColumnVisibility?: readonly DataKey<Row>[],
 ): RouteObject[] => [
   {
     element: <RouteView />,
@@ -136,7 +137,7 @@ const queryServer = async ({
   defaultColumnVisibility,
 }: {
   readonly cookie?: string;
-  readonly defaultColumnVisibility?: ColumnVisibilityState<Row>;
+  readonly defaultColumnVisibility?: readonly DataKey<Row>[];
 }) => {
   const routes = createRoutes(defaultColumnVisibility);
   const handler = createStaticHandler(routes);
