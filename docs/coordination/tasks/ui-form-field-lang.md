@@ -2,7 +2,7 @@
 id: ui-form-field-lang
 title: feat(ui): mark the language of a Form text field
 owner: agent:claude
-status: active
+status: review
 branch: feat/1999-ui-form-field-lang
 area:
   - packages/ui/src/components/Form/Form.types.ts
@@ -16,7 +16,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#2000'
 issue: #1999
 ---
 
@@ -26,6 +26,6 @@ feat(ui): mark the language of a Form text field
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #2000
 - Blockers: none
-- Next:
+- Next: merge, then item 6 of #1972 (errors from outside, invalid state outside Form)
