@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { describe, expect, it } from 'vite-plus/test';
 
+import { easing, transitions } from '#ui/design-system/tokens/base.stylex';
+
 import type { SidePanelPosition, SidePanelSize } from '../SidePanel.types';
 
 import {
@@ -11,7 +13,6 @@ import { sidePanelStyles } from '../SidePanel.stylex';
 import { resolveSidePanelSurfaceStyles } from './resolveSidePanelSurfaceStyles.util';
 
 type RunArgs = {
-  readonly isOpen?: boolean;
   readonly isPinned?: boolean;
   readonly position?: SidePanelPosition;
   readonly shouldShowOverlay?: boolean;
@@ -22,7 +23,6 @@ type RunArgs = {
 type Surface = { readonly className?: string };
 
 const run = ({
-  isOpen = true,
   isPinned = false,
   position = 'right',
   shouldShowOverlay = true,
@@ -30,7 +30,6 @@ const run = ({
   width,
 }: RunArgs = {}) =>
   resolveSidePanelSurfaceStyles({
-    isOpen,
     isPinned,
     position,
     shouldShowOverlay,
@@ -51,6 +50,47 @@ const declares = ({
 };
 
 const sizeReference = stylex.props(sidePanelStyles.size.md).className ?? '';
+
+const surfaceContract = stylex.create({
+  heldInPlace: {
+    transform: 'translateX(0)',
+  },
+  painted: {
+    display: 'flex',
+  },
+  paintedWhileOpen: {
+    display: {
+      '[open]': 'flex',
+      default: 'none',
+    },
+  },
+  slidesFromLeft: {
+    transform: {
+      '[open]': {
+        '@starting-style': 'translateX(-100%)',
+        default: 'translateX(0)',
+      },
+      default: 'translateX(-100%)',
+    },
+  },
+  slidesFromRight: {
+    transform: {
+      '[open]': {
+        '@starting-style': 'translateX(100%)',
+        default: 'translateX(0)',
+      },
+      default: 'translateX(100%)',
+    },
+  },
+  slidesWhileMotionIsAllowed: {
+    transition: {
+      '@media (prefers-reduced-motion: no-preference)': `transform ${transitions.normal} ${easing.easeInOut}, display ${transitions.normal} ${easing.easeInOut} allow-discrete, overlay ${transitions.normal} ${easing.easeInOut} allow-discrete`,
+    },
+  },
+  still: {
+    transition: 'none',
+  },
+});
 
 describe('resolveSidePanelSurfaceStyles', () => {
   it('paints the size variant while no reader has resized the panel', () => {
@@ -73,14 +113,80 @@ describe('resolveSidePanelSurfaceStyles', () => {
     }).toStrictEqual({ clamped: true, declaresSize: false });
   });
 
-  it('takes the closed transform while the panel is shut', () => {
-    const reference =
-      stylex.props(sidePanelStyles.position.rightClosed).className ?? '';
+  it('paints a dialog only while it is natively open, so a shut one takes no focus', () => {
+    const painted = stylex.props(surfaceContract.painted).className ?? '';
+    const paintedWhileOpen =
+      stylex.props(surfaceContract.paintedWhileOpen).className ?? '';
+    const pinned = run({ isPinned: true });
 
     expect({
-      open: declares({ reference, surface: run() }),
-      shut: declares({ reference, surface: run({ isOpen: false }) }),
-    }).toStrictEqual({ open: false, shut: true });
+      dialog: {
+        painted: declares({ reference: painted, surface: run() }),
+        paintedWhileOpen: declares({
+          reference: paintedWhileOpen,
+          surface: run(),
+        }),
+      },
+      pinned: {
+        painted: declares({ reference: painted, surface: pinned }),
+        paintedWhileOpen: declares({
+          reference: paintedWhileOpen,
+          surface: pinned,
+        }),
+      },
+    }).toStrictEqual({
+      dialog: { painted: false, paintedWhileOpen: true },
+      pinned: { painted: true, paintedWhileOpen: false },
+    });
+  });
+
+  it('slides a dialog in from its own edge as it opens, and holds a pinned panel still', () => {
+    const contracts = {
+      heldInPlace: stylex.props(surfaceContract.heldInPlace).className ?? '',
+      slidesFromLeft:
+        stylex.props(surfaceContract.slidesFromLeft).className ?? '',
+      slidesFromRight:
+        stylex.props(surfaceContract.slidesFromRight).className ?? '',
+    };
+    const surfaces = {
+      leftDialog: run({ position: 'left' }),
+      leftPinned: run({ isPinned: true, position: 'left' }),
+      rightDialog: run(),
+      rightPinned: run({ isPinned: true }),
+    };
+
+    expect(
+      Object.fromEntries(
+        Object.entries(surfaces).map(([name, surface]) => [
+          name,
+          Object.entries(contracts)
+            .filter(([, reference]) => declares({ reference, surface }))
+            .map(([contract]) => contract),
+        ]),
+      ),
+    ).toStrictEqual({
+      leftDialog: ['slidesFromLeft'],
+      leftPinned: ['heldInPlace'],
+      rightDialog: ['slidesFromRight'],
+      rightPinned: ['heldInPlace'],
+    });
+  });
+
+  it('slides only for a reader who has not asked for reduced motion', () => {
+    const surface = run();
+
+    expect({
+      slides: declares({
+        reference:
+          stylex.props(surfaceContract.slidesWhileMotionIsAllowed).className ??
+          '',
+        surface,
+      }),
+      still: declares({
+        reference: stylex.props(surfaceContract.still).className ?? '',
+        surface,
+      }),
+    }).toStrictEqual({ slides: true, still: true });
   });
 
   it('anchors the panel to the edge it opens from', () => {

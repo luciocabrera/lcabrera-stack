@@ -19,7 +19,6 @@ export const PinnedSidePanel = ({
 }: PinnedSidePanelProps) => {
   const translations = useTranslations();
   const panelStyles = resolveSidePanelSurfaceStyles({
-    isOpen: true,
     isPinned: true,
     position,
     shouldShowOverlay: false,
