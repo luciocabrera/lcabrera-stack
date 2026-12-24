@@ -45,6 +45,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
           customStylex={styles.textareaOverride}
           disabled={isDisabled}
           id={fieldId}
+          lang={field.lang}
           maxLength={field.clientValidation?.maxLength}
           minLength={field.clientValidation?.minLength}
           name={field.accessor}
@@ -60,6 +61,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
             {...ariaProps}
             disabled={isDisabled}
             id={fieldId}
+            lang={field.lang}
             maxLength={field.clientValidation?.maxLength}
             minLength={field.clientValidation?.minLength}
             name={field.accessor}
