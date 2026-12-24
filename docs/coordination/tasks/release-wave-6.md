@@ -2,7 +2,7 @@
 id: release-wave-6
 title: Version and publish the changesets queued since #1927
 owner: agent:claude
-status: active
+status: review
 branch: chore/1928-release-wave-6
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: #1929
 issue: #1928
 ---
 
