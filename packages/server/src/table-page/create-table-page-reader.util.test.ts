@@ -6,6 +6,7 @@ import { getRowsCount } from '../db/get-rows-count.util.ts';
 import { selectGroupedRows } from '../db/select-grouped-rows.util.ts';
 import { selectRows } from '../db/select-rows.util.ts';
 import { GroupingRefusedError } from '../errors/grouping-refused.error.ts';
+import { fakeTx } from '../testing/fakeTransaction.service.ts';
 import { createTablePageReader } from './create-table-page-reader.util.ts';
 
 vi.mock('../db/delete-rows.util.ts', () => ({
@@ -565,5 +566,136 @@ describe('a reader named by its target and primary key alone', () => {
       hasMore: true,
       total: 42,
     });
+  });
+});
+
+const deferredRows = () => {
+  const rows = Promise.withResolvers<readonly { readonly id: number }[]>();
+
+  vi.mocked(selectRows).mockImplementationOnce(async () => rows.promise);
+
+  return rows;
+};
+
+const capabilityClients = () =>
+  vi.mocked(getColumnGroupingCapabilities).mock.calls.map(([args]) => args.tx);
+
+describe('a reader bound to a caller’s transaction', () => {
+  const inTx = reader.inTransaction({ tx: fakeTx });
+  const PERIOD_TOKEN = JSON.stringify({
+    isSubtotal: false,
+    keys: ['created_on'],
+    path: [{ columnKey: 'created_on', value: '2026-01-01' }],
+    periods: { created_on: 'month' },
+  });
+
+  it('answers with the reader’s own functions, and no second binding', () => {
+    expect(new Set(Object.keys(inTx))).toStrictEqual(
+      new Set(Object.keys(reader).filter((key) => key !== 'inTransaction')),
+    );
+  });
+
+  it('runs the row read and the count on the caller’s client', async () => {
+    await inTx.selectPage(readArgs);
+
+    expect(firstSelect()?.tx).toBe(fakeTx);
+    expect(vi.mocked(getRowsCount).mock.calls[0]?.[0].tx).toBe(fakeTx);
+  });
+
+  it('keeps the clamps the reader was declared with', async () => {
+    await inTx.selectPage({ ...readArgs, limit: MAX_LIMIT + 1 });
+
+    expect(firstSelect()?.limit).toBe(MAX_LIMIT);
+    expect(firstSelect()?.fields).toStrictEqual(['id', 'name']);
+  });
+
+  it('counts only once the row read has settled, so one client never runs two queries at once', async () => {
+    const rows = deferredRows();
+    const page = inTx.selectPage(readArgs);
+
+    await vi.waitFor(() => {
+      expect(selectRows).toHaveBeenCalledOnce();
+    });
+    expect(getRowsCount).not.toHaveBeenCalled();
+
+    rows.resolve([{ id: 7 }]);
+
+    await expect(page).resolves.toStrictEqual({
+      data: [{ id: 7 }],
+      hasMore: true,
+      total: 42,
+    });
+    expect(getRowsCount).toHaveBeenCalledOnce();
+  });
+
+  it('starts the count alongside the row read on the pool', async () => {
+    const rows = deferredRows();
+    const page = reader.selectPage(readArgs);
+
+    await vi.waitFor(() => {
+      expect(getRowsCount).toHaveBeenCalledOnce();
+    });
+
+    rows.resolve([{ id: 7 }]);
+    await page;
+
+    expect(firstSelect()?.tx).toBeUndefined();
+  });
+
+  it('runs a grouped page on the caller’s client', async () => {
+    await inTx.selectPage({ ...readArgs, grouping: grouping(['status']) });
+
+    expect(firstGroupedSelect()?.tx).toBe(fakeTx);
+  });
+
+  it('reads the grouping capabilities and the truncations on the caller’s client', async () => {
+    await inTx.selectGroupingCapabilities();
+    await inTx.selectGroupKeyTruncations({ created_on: 'month' });
+
+    expect(capabilityClients()).toStrictEqual([fakeTx, fakeTx]);
+  });
+
+  it('resolves a group token’s truncations on the caller’s client', async () => {
+    await inTx.resolvePageRead(paramsFor({ group: PERIOD_TOKEN }));
+    await inTx.resolveGroupRestriction({
+      columns: [{ key: 'created_on', label: 'Created' }],
+      params: new URLSearchParams({ group: PERIOD_TOKEN }),
+    });
+
+    expect(capabilityClients()).toStrictEqual([fakeTx, fakeTx]);
+  });
+
+  it('deletes on the caller’s client', async () => {
+    await inTx.deleteRow(7);
+
+    expect(vi.mocked(deleteRows).mock.calls[0]?.[0].tx).toBe(fakeTx);
+  });
+
+  it('answers a page request with every read on the caller’s client', async () => {
+    await inTx.pageLoader({
+      request: new Request(
+        `http://localhost/items/page?limit=10&skip=0&group=${encodeURIComponent(PERIOD_TOKEN)}`,
+      ),
+    });
+
+    expect(capabilityClients()).toStrictEqual([fakeTx]);
+    expect(firstSelect()?.tx).toBe(fakeTx);
+    expect(vi.mocked(getRowsCount).mock.calls[0]?.[0].tx).toBe(fakeTx);
+  });
+
+  it('opens the table’s first page on the caller’s client through the source', async () => {
+    await inTx.source.fetchPage({ effectiveSorting: [], filters: {} });
+    await inTx.source.resolveGroupingCapabilities();
+
+    expect(firstSelect()?.tx).toBe(fakeTx);
+    expect(capabilityClients()).toStrictEqual([fakeTx]);
+  });
+
+  it('leaves the reader it was bound from on the pool', async () => {
+    await reader.deleteRow(7);
+    await reader.selectGroupingCapabilities();
+
+    expect(vi.mocked(deleteRows).mock.calls[0]?.[0].tx).toBeUndefined();
+    expect(capabilityClients()).toStrictEqual([undefined]);
   });
 });

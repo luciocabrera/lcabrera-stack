@@ -64,8 +64,9 @@ own. Nothing detects it — thread `tx` through every step that must be atomic.
 
 One client runs one query at a time. pg queues a query sent to a busy client and
 warns that its next major version refuses it, so reads that run side by side on
-the pool run one after another when they share a `tx`, such as the capabilities
-of a grouped read's joined sources.
+the pool run one after another when they share a `tx`: the capabilities of a
+grouped read's joined sources here, and the rows and count of a table-page
+reader bound with `inTransaction` ([ADR-175](../../../../docs/decisions/ADR-175-bind-the-table-page-reader-to-a-caller-s-transaction.md)).
 
 `selectGroupedRows` is where that trap costs the most, and where it is closed on
 purpose. It always runs in a transaction — not for atomicity, a read needs none,
