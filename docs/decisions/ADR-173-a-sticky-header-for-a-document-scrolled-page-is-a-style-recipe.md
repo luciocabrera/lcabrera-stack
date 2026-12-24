@@ -91,7 +91,8 @@ it and the finding would be hidden instead of ruled.
   `spacing.xl + spacing.xs`, 40px. That is the medium `Button` height and the
   tallest control the compact row holds inside its `spacing.xxs` padding.
   `foldOnCompact` takes a `spacing.xxl` secondary row to zero height, zero
-  padding, zero opacity and `visibility: hidden`.
+  padding and zero opacity over the range, and makes it `visibility: hidden`
+  from the halfway keyframe on.
 - `stickyHeaderVars` holds what an application moves to its own breakpoint.
   `foldOnCompact` runs `fold`, which is `foldAnimation` below 768px and `none`
   above. An application sets `fold` on the row under its own media query, and
@@ -138,6 +139,13 @@ modules, and a variable can hold a keyframes name.
   row and leaves `foldOnCompact` as it is. One that changes the row's height at
   some width restates `secondaryRowHeight` as the default, because its style
   replaces the whole `height`.
+- `visibility` does not interpolate: between a `visible` and a `hidden`
+  keyframe it stays `visible`. With `hidden` only at the end, the row was
+  clipped and faded to nothing while its links still took focus. So the fold
+  sets `hidden` at 50% as well. Until that point the row is at least half its
+  height and half opaque, and a link can still take focus there. That is the
+  cost of keeping the fold visible: a flip at the first percent would hide the
+  row as soon as the page moves, instead of folding it.
 - The scroll padding is sized for the full band, not the compact one. A target
   lands a little lower than it needs to once the band is compact, but never under
   it, whatever the band's state and whether Reduce Motion is on.

@@ -325,8 +325,16 @@ describe('stickyHeaderStyles', () => {
       spacing.xxl,
     );
     expect(readKeyframes(name)).toBe(
-      `@keyframes ${name}{to{padding-block:0;opacity:0;visibility:hidden;height:0;min-height:0;}}`,
+      `@keyframes ${name}{50%{visibility:hidden;}to{padding-block:0;opacity:0;visibility:hidden;height:0;min-height:0;}}`,
     );
+  });
+
+  it('hides the folding row from halfway, so its links stop taking focus while it is still half visible', () => {
+    const name = readRecipeVar({ token: stickyHeaderVars.foldAnimation });
+    const keyframes = readKeyframes(name) ?? '';
+
+    expect(keyframes).toContain('{50%{visibility:hidden;}');
+    expect(keyframes.indexOf('50%{')).toBeLessThan(keyframes.indexOf('to{'));
   });
 
   it('lets an application fold the secondary row under its own breakpoint', () => {

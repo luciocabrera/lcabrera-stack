@@ -1009,7 +1009,7 @@ Each hook goes on one element:
 | `row`                  | the band's main row         | `spacing.xxxl` tall, and `spacing.xxl` once compact                                                                      |
 | `title`                | the heading in that row     | `fontSize2xl` (`fontSizeXl` on a phone), and `fontSizeLg` once compact                                                   |
 | `control`              | each control in that row    | Goes from its own height to 40px, the medium `Button` height. It needs a set height, which every `Button` size has       |
-| `foldOnCompact`        | an optional secondary row   | `spacing.xxl` tall. Below 768px it folds away as the page scrolls, and its links can no longer take focus                |
+| `foldOnCompact`        | an optional secondary row   | `spacing.xxl` tall. Below 768px it folds away as the page scrolls. Its links stop taking focus halfway through, at 60px  |
 | `skipLink`             | a skip link before the band | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                        |
 | `timeline`             | any element of your own     | Runs that element's animation over the same first 120px of scroll, so it can compact along with the band                 |
 
@@ -1075,6 +1075,13 @@ export const PricingPage = () => (
 - `control` animates `height` and `min-height` only. A square icon button would
   keep its width and turn into a pill, so give it `aspectRatio: 1` and
   `width: 'auto'` as well.
+- The folding row turns `visibility: hidden` halfway through the fold, at 60px
+  of scroll, and stays hidden from there on. Before that point it is at least
+  half its height and half opaque, and its links still take focus. A link
+  focused there is drawn partly clipped and faded. Hiding it earlier would make
+  the row vanish as soon as the page moves instead of folding away. Under Reduce
+  Motion, and where scroll-driven animations are not supported, the row does not
+  fold, so it stays visible and its links always take focus.
 - `foldOnCompact` sets `height` to `stickyHeaderVars.secondaryRowHeight`
   (`spacing.xxl`). A style that changes the height at some width replaces the
   whole property, so write the default in it too:

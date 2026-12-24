@@ -1,7 +1,6 @@
 /**
  * The style recipe for a header band that stays at the top of a document-scrolled page
  * and compacts over the first stretch of the document's scroll, with no script.
- * Every animated hook composes `compaction.timeline`, scroll 0 to the compaction distance;
  * `stickyHeaderVars` lets an application move the fold and the root padding to its own breakpoint.
  */
 
@@ -51,6 +50,7 @@ const controlCompact = stylex.keyframes({
 });
 
 const secondaryRowFold = stylex.keyframes({
+  '50%': { visibility: 'hidden' },
   to: {
     paddingBlock: 0,
     opacity: 0,
