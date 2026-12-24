@@ -9,6 +9,7 @@ import { styles } from './BackToTopButton.stylex';
 import { useIsInLastViewport } from './useIsInLastViewport.hook';
 
 export const BackToTopButton = ({
+  customStylex,
   focusTargetId,
   label,
 }: BackToTopButtonProps) => {
@@ -33,7 +34,7 @@ export const BackToTopButton = ({
       aria-label={label}
       onClick={handleClick}
       type='button'
-      {...stylex.props(styles.button, isShown && styles.shown)}
+      {...stylex.props(styles.button, isShown && styles.shown, customStylex)}
     >
       <ArrowUpIcon size={20} />
     </button>

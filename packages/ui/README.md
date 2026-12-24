@@ -1805,6 +1805,11 @@ on the button, which stays shown at the top.
 `label` is the button's accessible name. The package ships no text for it, so
 pass it in the page's language.
 
+`customStylex` is applied last, after the shown and hidden states, so it can
+restyle the circle: its fill, border or size, for example. A value it sets for
+`opacity`, `translate` or `visibility` replaces the button's own, including the
+shown and hidden states.
+
 The button covers the page's bottom inline-end corner. Give the page's last
 content about 80px of bottom padding, so it is still clickable at the end of
 the page.

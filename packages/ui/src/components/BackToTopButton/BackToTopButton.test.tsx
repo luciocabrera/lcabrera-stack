@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import {
   act,
   cleanup,
@@ -37,6 +38,13 @@ type ScrollMetrics = {
 };
 
 const LABEL = 'Back to top';
+
+const overrides = stylex.create({
+  quiet: {
+    backgroundColor: 'rgb(1, 2, 3)',
+    opacity: 0.5,
+  },
+});
 
 const STYLEX_PATH = 'components/BackToTopButton/BackToTopButton.stylex.ts';
 
@@ -287,6 +295,30 @@ describe('BackToTopButton visibility', () => {
     expect(
       readState({ element: screen.getByRole('button', { name: LABEL }) }),
     ).toStrictEqual({ opacity: '1', translate: '0 0', visibility: 'visible' });
+  });
+});
+
+describe('BackToTopButton customStylex', () => {
+  it('applies customStylex last, over the fill and the shown state', () => {
+    render(<BackToTopButton customStylex={overrides.quiet} label={LABEL} />);
+
+    scrollTo({ documentHeight: 2800, scrollTop: 2000, viewportHeight: 800 });
+
+    const button = screen.getByRole('button', { name: LABEL });
+
+    expect([
+      hasStylexStyle({ element: button, style: overrides.quiet }),
+      readStylexDeclaration({
+        className: button.getAttribute('class') ?? undefined,
+        property: 'background-color',
+        rules,
+      }),
+      readState({ element: button }),
+    ]).toStrictEqual([
+      true,
+      undefined,
+      { opacity: undefined, translate: '0 0', visibility: 'visible' },
+    ]);
   });
 });
 

@@ -100,6 +100,9 @@ that element with `preventScroll: true`.
 - A mouse click focuses the button in browsers that focus buttons on click.
   Without `focusTargetId` the button then stays shown at the top of the page
   until focus moves on. Passing `focusTargetId` avoids that.
+- `customStylex` is applied after the shown and hidden states. A caller that
+  sets `opacity`, `translate` or `visibility` there replaces the states
+  themselves, which is the cost of letting it restyle the circle freely.
 - The position is read on scroll and resize only. A page that grows without
   either event updates the button on the next scroll.
 
