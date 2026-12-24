@@ -232,6 +232,11 @@ graph LR
   `overflow` to be a scroll container at all; without it, `overscroll-behavior`
   does nothing there. `pinned` resets the dialog's containment to `auto`, because
   a pinned panel sits in the page and does not own its scroll
+- **Viewport cap**: a dialog panel is `box-sizing: border-box` with
+  `max-width: 100%` of the viewport it is fixed to, so neither a `size` preset
+  nor a resized width — the `resized` clamp's 320px floor included — runs past
+  a screen narrower than it. Wider screens paint the preset unchanged. `pinned`
+  gets no cap, because the layout it sits in constrains it
 - **Pinned mode** switches to `position: relative` with `flexShrink: 0`
 - **Native `::backdrop`** styled with overlay color or transparent
 - **Container query** enabled: `containerName: 'side-panel'`
@@ -364,7 +369,9 @@ same `onWidthReset`, so neither can drift from the other.
 `SIDE_PANEL_MIN_WIDTH`–`SIDE_PANEL_MAX_WIDTH_RATIO × viewport`, and the style
 clamps again as `max(320px, min(<width>px, 90vw))` — because a width persisted on
 a wide display is handed back on a narrow one, where the gesture has not run and
-only the CSS stands between the panel and the far edge of the screen.
+only the CSS stands between the panel and the far edge of the screen. Below the
+floor the dialog's viewport cap wins over the clamp, so the panel fills the
+screen rather than overflowing it.
 
 **The splitter's accessible name is the consumer's to give.** It defaults to
 the `sidePanel.resize` label — "Resize panel", the package's own noun — and

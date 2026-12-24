@@ -220,4 +220,23 @@ describe('resolveSidePanelSurfaceStyles', () => {
       pinned: declares({ reference, surface: run({ isPinned: true }) }),
     }).toStrictEqual({ dialog: false, pinned: true });
   });
+
+  it('caps only a dialog panel at the viewport', () => {
+    const reference = stylex.props(sidePanelStyles.viewportCap).className ?? '';
+
+    expect({
+      dialog: declares({ reference, surface: run() }),
+      nonModal: declares({
+        reference,
+        surface: run({ shouldShowOverlay: false }),
+      }),
+      pinned: declares({ reference, surface: run({ isPinned: true }) }),
+      resized: declares({ reference, surface: run({ width: 500 }) }),
+    }).toStrictEqual({
+      dialog: true,
+      nonModal: true,
+      pinned: false,
+      resized: true,
+    });
+  });
 });
