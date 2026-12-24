@@ -12,6 +12,12 @@ import type { FieldErrors, FieldNode } from './Form.types';
 import { formInputStyles } from './fields/formInput.stylex';
 import { Form } from './Form.component';
 
+type OtherValues = {
+  readonly due: string;
+  readonly price: number;
+  readonly quantity: number;
+};
+
 type Values = { readonly notes: string; readonly title: string };
 
 const FIELDS: readonly FieldNode<Values>[] = [
@@ -50,7 +56,22 @@ const EditorPage = () => {
   );
 };
 
+const OtherFieldsPage = () => (
+  <Form<OtherValues>
+    fields={[
+      { accessor: 'quantity', label: 'Quantity', type: 'number' },
+      { accessor: 'price', label: 'Price', type: 'currency' },
+      { accessor: 'due', label: 'Due', type: 'date' },
+    ]}
+    mode='create'
+    serverErrors={{ due: 'Too late', price: 'Too low', quantity: 'Too many' }}
+  />
+);
+
 const Stub = createRoutesStub([{ Component: EditorPage, path: '/' }]);
+const OtherFieldsStub = createRoutesStub([
+  { Component: OtherFieldsPage, path: '/' },
+]);
 
 const getTitle = () => screen.getByRole('textbox', { name: /^Title/ });
 const getNotes = () => screen.getByRole('textbox', { name: /^Notes/ });
@@ -84,4 +105,20 @@ describe('Form serverErrors passed outside a submit', () => {
       hasStylexStyle({ element: getTitle(), style: formInputStyles.invalid }),
     ).toBe(false);
   });
+});
+
+describe('Form number, currency and date fields with an error', () => {
+  it.each(['Quantity', 'Price', 'Due'])(
+    'draw the invalid border on %s',
+    (label) => {
+      render(<OtherFieldsStub />);
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByLabelText(label),
+          style: formInputStyles.invalid,
+        }),
+      ).toBe(true);
+    },
+  );
 });

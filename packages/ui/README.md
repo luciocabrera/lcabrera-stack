@@ -811,9 +811,10 @@ A `Form` field of type `textarea` renders it:
 ```
 
 `TextInput`, `Textarea` and `Checkbox` draw their border in the error color when
-`aria-invalid` is set to anything but `false`, so a page that checks a value
-itself shows it the way `Form` does. Point `aria-describedby` at the message, and
-pass `customStylex` to draw it another way:
+`aria-invalid` is set to anything but `undefined`, `false` or `'false'`, so a
+page that checks a value itself shows it the way `Form` does. Point
+`aria-describedby` at the message, and pass `customStylex` to draw it another
+way:
 
 ```tsx
 <TextInput

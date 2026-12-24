@@ -9,6 +9,8 @@ area:
   - packages/ui/src/components/Textarea/**
   - packages/ui/src/components/Checkbox/**
   - packages/ui/src/components/Form/fields/formInput.stylex.ts
+  - packages/ui/src/components/Form/fields/DateField/DateField.component.tsx
+  - packages/ui/src/components/Form/fields/NumericFieldControl/NumericFieldControl.component.tsx
   - packages/ui/src/utils/isAriaInvalid*
   - packages/ui/src/components/Form/Form.serverErrors.test.tsx
   - packages/ui/README.md

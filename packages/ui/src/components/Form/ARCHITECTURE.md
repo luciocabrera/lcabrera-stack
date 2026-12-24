@@ -568,10 +568,11 @@ full tree.
 of the label, description and error from it. `FormFieldChrome` puts them on the
 elements; every leaf spreads `ariaProps` on its control, which carries
 `aria-invalid` and an `aria-describedby` that names the error, or the description
-while there is no error. `TextInput`, `Textarea` and `Checkbox` read that
-`aria-invalid` through `isAriaInvalid` and draw the error border, so the look
-follows the attribute inside `Form` and out of it. `fieldId` sits on the control itself: the input, the
-checkbox, the select's trigger. A radio field is the exception, because its
+while there is no error. `TextInput`, `Textarea`, `Checkbox` and the number,
+currency and date inputs read that `aria-invalid` through `isAriaInvalid` and
+draw the error border, so the look follows the attribute inside `Form` and,
+for the three controls, out of it. `fieldId` sits on the control itself: the
+input, the checkbox, the select's trigger. A radio field is the exception, because its
 control is a group: `RadioOptionGroup` is the `radiogroup`, named by the label's
 id. A custom field gets `fieldId`, `describedBy` and `error` as `renderField`
 arguments and puts them on its own control.
