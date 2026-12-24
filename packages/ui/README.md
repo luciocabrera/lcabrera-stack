@@ -509,6 +509,19 @@ it would be from the URL. A sort in the URL overrides it. Clearing the sort in
 the grid writes `sorting={}` to the URL, so the rows go back to primary-key
 order and stay there until the `sorting` param is removed.
 
+To open the grid with some columns out of view, pass `defaultColumnVisibility`,
+the keys of the columns to hide, for example `defaultColumnVisibility: ['id']`.
+Like `defaultSorting`, the keys are checked against the row type. It is used
+when the request carries no saved visibility, and a key naming a column that is
+not in `columns` is dropped. Any saved visibility overrides it, including a saved choice to show
+a default-hidden column, or to show every column. The loader returns the
+resolved set in `columnsState`, so the server render and the first client
+render hide the same columns. In the table settings drawer, **Clear Order,
+Visibility & Pinning** shows every column, and once accepted that is saved and
+the default does not come back. **Reset Order & Visibility** only drops edits
+that were not accepted. On a route whose column layout is not saved
+(`meta.isColumnLayoutTransient`), the default applies on every request.
+
 ### Your own cell renderers on a route table
 
 A column's `cell` is a `{ kind, params }` call, so it travels in the loader
