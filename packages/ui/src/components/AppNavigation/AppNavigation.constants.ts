@@ -6,7 +6,6 @@ import {
   ICON_SIZE_MD,
   ICON_SIZE_SM,
   ICON_SIZE_XS,
-  ICON_SIZE_XXS,
 } from '#ui/design-system/constants';
 
 type NavDensityConfig = {
@@ -24,7 +23,7 @@ export const NAV_DENSITY: Record<
   compact: {
     collapsedSize: 'xxs',
     controlButtonSize: 'mini',
-    controlIconSize: ICON_SIZE_XXS,
+    controlIconSize: ICON_SIZE_XS,
     expandedSize: 'xs',
     navIconSize: ICON_SIZE_SM,
   },
