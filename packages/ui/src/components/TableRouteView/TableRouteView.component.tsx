@@ -10,6 +10,8 @@ export const TableRouteView = <
   TResponse extends TablePageResponse<TData>,
 >({
   actions,
+  cellPalette,
+  cellRenderers,
   dataErrorSelector = (response) => response.error,
   dataSelector = (response) => response.data,
   dataTotalSelector = (response) => response.total,
@@ -22,6 +24,8 @@ export const TableRouteView = <
   return (
     <TableLayout<TData, TResponse>
       actions={actions}
+      cellPalette={cellPalette}
+      cellRenderers={cellRenderers}
       columnsState={columnsState}
       dataErrorSelector={dataErrorSelector}
       dataPromise={dataPromise}

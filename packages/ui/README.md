@@ -499,6 +499,48 @@ setting — page sizes, the fallback order, the grouped-row ceiling — has a
 default, and passing `fetchPage` and `tableName` instead of `source` still
 works for a page that does not come from one table.
 
+### Your own cell renderers on a route table
+
+A column's `cell` is a `{ kind, params }` call, so it travels in the loader
+data. The renderer that draws a kind is a function and cannot be serialized, so
+it is passed on the client. `TableRouteView` takes `cellRenderers` and
+`cellPalette` and hands both to `TableLayout` as they are:
+
+```tsx
+import type { TableCellRenderer } from '@lcabrera/ui/components/Table/Table.types';
+
+import { TableRouteView } from '@lcabrera/ui';
+
+const link: TableCellRenderer<{ readonly base: string }> = {
+  kind: 'link',
+  params: linkParamsSchema,
+  render: ({ params: { base }, value }) => (
+    <a href={`${base}/${String(value)}`}>{String(value)}</a>
+  ),
+};
+
+export const Orders = () => (
+  <TableRouteView<Order, OrdersPage>
+    cellPalette={{
+      held: {
+        dark: { background: '#5a3a00', text: '#fff4d6' },
+        light: { background: '#ffe9b3', text: '#3d2700' },
+      },
+    }}
+    cellRenderers={[link]}
+  />
+);
+```
+
+A renderer whose `kind` matches a built-in one (`badge`, `delta`, `text`)
+replaces it. `params` takes any Standard Schema, so a Zod schema works.
+
+`createTableRouteLoader` can also send a `cellPalette`, in `columnsState`. When
+both are given, the two are merged tone by tone, and the prop wins: a tone both
+palettes name takes the prop's colours, and a tone only the loader names keeps
+the loader's. A tone neither names falls back to the built-in tones, then to
+`neutral`.
+
 ### A form that posts to its route
 
 `Form` renders a list of fields and posts them to the route's `action`. Leave out
