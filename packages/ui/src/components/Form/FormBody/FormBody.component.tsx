@@ -11,6 +11,7 @@ import {
 } from '#ui/components/Form/contexts/FormContext/selectors';
 import { FormFields } from '#ui/components/Form/FormFields/FormFields.component';
 import { FormFooter } from '#ui/components/Form/FormFooter';
+import { getVisibleBottom } from '#ui/components/Form/utils/getVisibleBottom.util';
 
 import type { FormBodyProps } from './FormBody.types';
 
@@ -49,6 +50,8 @@ export const FormBody = ({
     currentTarget,
     target,
   }: FocusEvent<HTMLFormElement>) => {
+    if (!isEndBelowFold) return;
+
     const floatingLayer = target.closest(FLOATING_LAYER);
 
     if (floatingLayer && currentTarget.contains(floatingLayer)) return;
@@ -64,7 +67,7 @@ export const FormBody = ({
       }
 
       if (
-        target.getBoundingClientRect().bottom >
+        getVisibleBottom({ boundary: currentTarget, element: target }) >
         footer.getBoundingClientRect().top
       ) {
         target.scrollIntoView({ behavior: 'instant', block: 'center' });

@@ -360,9 +360,13 @@ Two more consequences worth knowing before changing it:
   - the timeline needs the footer's block size. `FormBody` measures it with
     `useFooterBlockSize` (a layout effect, then a `ResizeObserver`) and sets
     `formFooterVars.blockSize` on the `<form>`, which the list reads;
-  - `FormBody`'s `onFocus` waits a frame, then scrolls a control that precedes
-    the footer to the middle of its scroll container if the footer covers its
-    bottom edge, which keyboard focus otherwise leaves behind the row. A
+  - while the form is pinned, `FormBody`'s `onFocus` waits a frame, then
+    scrolls a control that precedes the footer to the middle of its scroll
+    container if the footer covers its visible bottom edge, which keyboard
+    focus otherwise leaves behind the row. The visible edge stops at any
+    clipping ancestor inside the form (`getVisibleBottom`), so in a capped
+    host, where the fields region scrolls and ends at the footer, nothing is
+    covered. A
     target inside a `[popover]` or `dialog` within the form is skipped,
     because that layer floats over the form and places itself. It reads the
     footer through a ref that `FormFooter` passes to the sticky wrapper, the

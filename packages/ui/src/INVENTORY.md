@@ -451,17 +451,18 @@ Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components
 
 ### `src/components/Form/utils/` _(private delegates)_
 
-| Function                  | Location                                                | Description                                                                                                                                        |
-| ------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `flattenFields`           | `components/Form/utils/flattenFields.util.ts`           | Recursive walker → `readonly LeafFieldDef[]` (render/validation source of truth)                                                                   |
-| `getInitialValues`        | `components/Form/utils/getInitialValues.util.ts`        | Merges `leafFields` defaults with `initialValues` → full `TValues`                                                                                 |
-| `validateFields`          | `components/Form/utils/validateFields.util.ts`          | Orchestrates client validation over leaf fields → `FieldErrors` (non-Zod, instant feedback)                                                        |
-| `validateField`           | `components/Form/utils/validateField.util.ts`           | Validates one leaf field's value; a `NaN` answers `form.notANumber` before any `clientValidation`, the rest delegates to the string/number helpers |
-| `validateStringValue`     | `components/Form/utils/validateStringValue.util.ts`     | `minLength`/`maxLength`/`pattern` check for string values                                                                                          |
-| `validateNumberValue`     | `components/Form/utils/validateNumberValue.util.ts`     | `min`/`max` check for number values                                                                                                                |
-| `findFieldControl`        | `components/Form/utils/findFieldControl.util.ts`        | Field id → the control to focus: the element with that id, or the chosen (else first) option of a radio field                                      |
-| `getFirstInvalidAccessor` | `components/Form/utils/getFirstInvalidAccessor.util.ts` | The first field with an error, in field order                                                                                                      |
-| `isFormDirty`             | `components/Form/utils/isFormDirty.util.ts`             | Array-aware subset compare of values vs the initial snapshot for edit-mode gating                                                                  |
+| Function                  | Location                                                | Description                                                                                                                                                            |
+| ------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flattenFields`           | `components/Form/utils/flattenFields.util.ts`           | Recursive walker → `readonly LeafFieldDef[]` (render/validation source of truth)                                                                                       |
+| `getInitialValues`        | `components/Form/utils/getInitialValues.util.ts`        | Merges `leafFields` defaults with `initialValues` → full `TValues`                                                                                                     |
+| `validateFields`          | `components/Form/utils/validateFields.util.ts`          | Orchestrates client validation over leaf fields → `FieldErrors` (non-Zod, instant feedback)                                                                            |
+| `validateField`           | `components/Form/utils/validateField.util.ts`           | Validates one leaf field's value; a `NaN` answers `form.notANumber` before any `clientValidation`, the rest delegates to the string/number helpers                     |
+| `validateStringValue`     | `components/Form/utils/validateStringValue.util.ts`     | `minLength`/`maxLength`/`pattern` check for string values                                                                                                              |
+| `validateNumberValue`     | `components/Form/utils/validateNumberValue.util.ts`     | `min`/`max` check for number values                                                                                                                                    |
+| `findFieldControl`        | `components/Form/utils/findFieldControl.util.ts`        | Field id → the control to focus: the element with that id, or the chosen (else first) option of a radio field                                                          |
+| `getFirstInvalidAccessor` | `components/Form/utils/getFirstInvalidAccessor.util.ts` | The first field with an error, in field order                                                                                                                          |
+| `getVisibleBottom`        | `components/Form/utils/getVisibleBottom.util.ts`        | An element's bottom edge, cut off at the bottom of every ancestor below a boundary whose overflow is not `visible`; `FormBody` compares it with the stuck footer's top |
+| `isFormDirty`             | `components/Form/utils/isFormDirty.util.ts`             | Array-aware subset compare of values vs the initial snapshot for edit-mode gating                                                                                      |
 
 ### `src/components/Form/fields/NumericFieldControl/utils/` _(private delegates)_
 

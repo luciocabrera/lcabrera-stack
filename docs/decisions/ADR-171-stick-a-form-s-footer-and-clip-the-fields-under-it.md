@@ -94,10 +94,12 @@ surface under the form shows through the row unchanged.
   `scroll-state` queries when this was decided. A browser outside the
   condition renders the form exactly as before this decision, with the row
   after the last field.
-- `FormBody` handles `focus` on the `<form>`. One frame after a control before
-  the footer receives focus, if the control's bottom edge is below the footer's
-  top edge, it scrolls the control to the middle of its scroll container. A
-  control inside a popover or a `dialog` within the form is not scrolled: such
+- `FormBody` handles `focus` on the `<form>`, only while the form is pinned.
+  One frame after a control before the footer receives focus, it takes the
+  control's bottom edge, cut off at the bottom of any ancestor inside the form
+  whose overflow is not `visible` (`getVisibleBottom`). If that edge is below
+  the footer's top edge, it scrolls the control to the middle of its scroll
+  container. A control inside a popover or a `dialog` within the form is not scrolled: such
   a layer floats over the form, out of its scroll flow, and places itself.
   `VirtualSelect`'s list is one, and its search box takes focus with
   `preventScroll` when the list opens.
@@ -133,10 +135,13 @@ surface under the form shows through the row unchanged.
   script, read once before the first paint and kept current by a
   `ResizeObserver` and an `IntersectionObserver`. The clip itself is CSS and
   moves with the scroll.
-- The reveal on focus is script. It runs only for a control the footer covers,
-  which can only happen while the footer is stuck, so a field in a capped host
-  or in a browser outside the condition is scrolled exactly as the browser
-  scrolls it.
+- The reveal on focus is script. It runs only while the form is pinned, and
+  only for a control whose visible part the footer covers. A capped host can
+  be pinned, by the 64 px margin, but its fields region scrolls and ends where
+  the footer begins, so nothing there is covered. In a browser outside the
+  condition the footer stays after the last field. A field in either is
+  scrolled exactly as the browser scrolls it, including a control taller than
+  the region, which the browser aligns by its top edge.
 
 ## Alternatives considered
 
