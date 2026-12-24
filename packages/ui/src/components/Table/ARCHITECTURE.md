@@ -436,7 +436,7 @@ plain default through `TableGroupAggregate`. A group key runs its column's call
 on the key's value, with the group row as `row`, and `TableGroupKeyCell` draws
 what comes back; its tooltip and carried copy take the text the drawing
 declares, and a key bucketed by a period keeps its label
-([ADR-179](../../../../../docs/decisions/ADR-179-a-group-key-draws-through-its-columns-cell-renderer.md)).
+([ADR-180](../../../../../docs/decisions/ADR-180-a-group-key-draws-through-its-columns-cell-renderer.md)).
 
 Renderers and palettes reach the body through `TableCellRenderingProvider`, a
 static context that `TableLayout` and `Table` each render and that appends its

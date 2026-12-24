@@ -16,7 +16,7 @@ TableGroupKeyCell/
 ├── TableGroupKeyCell.types.ts
 ├── TableGroupKeyCell.stylex.ts
 ├── TableGroupKeyCellView/                 → The markup both paths share
-├── TableGroupKeyDrawnCell/                → A key the column's cell renderer drew (ADR-179)
+├── TableGroupKeyDrawnCell/                → A key the column's cell renderer drew (ADR-180)
 ├── TableGroupKeyDrawnContent/             → That drawing and the subtotal wording, on one line
 ├── utils/resolveGroupKeyCellText.util.ts  → Pure: what this column holds for this row, if anything
 ├── utils/resolveGroupKeyCellContent.util.ts → Pure: readable text and subtotal wording for a drawn key

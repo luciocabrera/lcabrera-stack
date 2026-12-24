@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-179 — A group key draws through its column's cell renderer, and its readable text is the text the drawing declares
+# ADR-180 — A group key draws through its column's cell renderer, and its readable text is the text the drawing declares
 
 **Status:** Accepted
 

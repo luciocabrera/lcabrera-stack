@@ -10,7 +10,7 @@ area:
   - packages/ui/src/components/Table/ARCHITECTURE.md
   - packages/ui/src/components/Table/Table.groupKeyCellRenderers.test.tsx
   - packages/ui/src/stylex-module-paths.test.json
-  - docs/decisions/ADR-179-*.md
+  - docs/decisions/ADR-180-*.md
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - .changeset/ui-group-key-cell-renderer.md
