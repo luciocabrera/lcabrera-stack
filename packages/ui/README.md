@@ -879,7 +879,9 @@ renders in its place.
   outside `<main>`, so the skip link passes over `beforeContent` and lands on the
   page itself.
 - `navigationFooter` renders at the end of the navigation footer, after the theme
-  and session controls, in the sidebar and in the phone menu.
+  and session controls, in the sidebar and in the phone menu. At phone width the
+  hidden sidebar stays mounted, so while the menu is open your element is in the
+  page twice: give it no `id`, and keep any state it holds outside it.
 
 ### The cookie route
 
