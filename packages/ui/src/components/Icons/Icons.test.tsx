@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import * as iconBarrel from '#ui/components/Icons';
 import * as publicApi from '#ui/public-api';
 
+import { ArrowUpIcon } from './ArrowUpIcon';
 import { BarChartIcon } from './BarChartIcon';
 import { CalendarIcon } from './CalendarIcon';
 import { CameraIcon } from './CameraIcon';
@@ -65,6 +66,7 @@ import { UsersIcon } from './UsersIcon';
 import { WarningIcon } from './WarningIcon';
 
 const iconComponents = [
+  { Component: ArrowUpIcon, defaultSize: 24, name: 'ArrowUpIcon' },
   { Component: BarChartIcon, defaultSize: 24, name: 'BarChartIcon' },
   { Component: CheckIcon, defaultSize: 10, name: 'CheckIcon' },
   { Component: ColumnsOrderIcon, defaultSize: 16, name: 'ColumnsOrderIcon' },
@@ -125,6 +127,7 @@ const iconComponents = [
 ] as const;
 
 const iconsOnTheSetGrid = [
+  { Component: ArrowUpIcon, name: 'ArrowUpIcon' },
   { Component: CalendarIcon, name: 'CalendarIcon' },
   { Component: CameraIcon, name: 'CameraIcon' },
   { Component: ClockIcon, name: 'ClockIcon' },

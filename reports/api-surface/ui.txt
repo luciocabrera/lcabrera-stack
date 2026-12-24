@@ -8,7 +8,10 @@ AppBackgroundProps [type] { readonly children?: ReactNode; /** As tall as the sc
 AppDocument [const] ({ children, customStylex, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
 AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
+ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 assertHelpTopicsExist [const] <TId extends string>({ ids, topics, }: AssertHelpTopicsExistArgs<TId>) => void
+BackToTopButton [const] ({ customStylex, focusTargetId, label, }: BackToTopButtonProps) => JSX.Element
+BackToTopButtonProps [type] { /** Applied last, after the shown and hidden states. */ readonly customStylex?: StyleXStyles; /** The id of a focusable element that takes focus after the click, without scrolling. */ readonly focusTargetId?: string; /** The button's accessible name. */ readonly label: string; }
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
 Breadcrumbs [const] ({ items, label }: BreadcrumbsProps) => JSX.Element | undefined
@@ -164,6 +167,10 @@ AppDocument [const] ({ children, customStylex, rootData, lang, stylexCssHref, }:
 ## ./components/AppShell
 AppShell [const] () => JSX.Element
 
+## ./components/BackToTopButton
+BackToTopButton [const] ({ customStylex, focusTargetId, label, }: BackToTopButtonProps) => JSX.Element
+BackToTopButtonProps [type] { /** Applied last, after the shown and hidden states. */ readonly customStylex?: StyleXStyles; /** The id of a focusable element that takes focus after the click, without scrolling. */ readonly focusTargetId?: string; /** The button's accessible name. */ readonly label: string; }
+
 ## ./components/Breadcrumbs
 BreadcrumbHandle [type] { /** A list is the route's own steps in order, for a route that has no parent route to supply the earlier ones. */ readonly breadcrumb?: ( match: UIMatch<TLoaderData>, ) => BreadcrumbItem | readonly BreadcrumbItem[]; }
 BreadcrumbItem [type] { readonly label: string; /** Omitted for a step that has no page of its own; the last item never links. */ readonly to?: To; }
@@ -245,7 +252,7 @@ RenderFieldArgs [type] { /** The id of the error or the description shown under 
 RowFieldNode [type] { readonly fields: readonly FieldNode<TValues>[]; readonly spans?: readonly number[]; readonly type: 'row'; }
 SelectFieldDef [type] BaseFieldDef<TValues> & { readonly mode?: 'multi' | 'single'; readonly options: readonly FieldOption[]; readonly type: 'select'; }
 TabFieldNode [type] { readonly tabs: readonly { readonly fields: readonly FieldNode<TValues>[]; readonly label: string; }[]; readonly type: 'tab'; }
-TextFieldDef [type] BaseFieldDef<TValues> & { /** Left out, a single-line input asks browsers and password managers not to fill it. */ readonly autoComplete?: HTMLInputAutoCompleteAttribute; readonly type: 'email' | 'password' | 'text' | 'textarea'; }
+TextFieldDef [type] BaseFieldDef<TValues> & { /** Left out, a single-line input asks browsers and password managers not to fill it. */ readonly autoComplete?: HTMLInputAutoCompleteAttribute; /** The language of the text, as a BCP 47 tag; put on the control and, in `view` mode, on the shown value. */ readonly lang?: string; readonly type: 'email' | 'password' | 'text' | 'textarea'; }
 
 ## ./components/FormPreview
 FormPreview [const] <TPage extends string = string, TLanguage extends string = string>({ formData, ...props }: FormPreviewProps<TPage, TLanguage>) => JSX.Element | undefined
@@ -287,6 +294,7 @@ HelpTopicLink [type] { readonly label: string; readonly to: string; }
 HelpTopicQuestion [type] { readonly answer: string; readonly question: string; }
 
 ## ./components/Icons
+ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 BarChartIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 CalendarIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 CameraIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -340,6 +348,9 @@ UngroupRowsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UserIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 WarningIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/ArrowUpIcon
+ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/Icons/CalendarIcon
 CalendarIcon [const] ({ size, ...props }: IconProps) => JSX.Element

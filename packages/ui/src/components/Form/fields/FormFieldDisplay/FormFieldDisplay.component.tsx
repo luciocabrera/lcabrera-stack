@@ -21,11 +21,14 @@ export const FormFieldDisplay = <TValues extends Record<string, unknown>>({
     translations: translations.common,
     value,
   });
+  const lang = 'lang' in field ? field.lang : undefined;
 
   return (
     <div {...stylex.props(styles.container)}>
       <span {...stylex.props(styles.label)}>{field.label}</span>
-      <p {...stylex.props(styles.value)}>{displayValue || '—'}</p>
+      <p lang={lang} {...stylex.props(styles.value)}>
+        {displayValue || '—'}
+      </p>
       {Boolean(field.description) && (
         <p {...stylex.props(styles.description)}>{field.description}</p>
       )}

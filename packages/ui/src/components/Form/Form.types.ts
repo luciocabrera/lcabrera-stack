@@ -150,6 +150,8 @@ export type TextFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
     /** Left out, a single-line input asks browsers and password managers not to fill it. */
     readonly autoComplete?: HTMLInputAutoCompleteAttribute;
+    /** The language of the text, as a BCP 47 tag; put on the control and, in `view` mode, on the shown value. */
+    readonly lang?: string;
     readonly type: 'email' | 'password' | 'text' | 'textarea';
   };
 
