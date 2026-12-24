@@ -6,7 +6,7 @@ status: review
 branch: fix/1942-ui-error-badge-placement
 area:
   - packages/ui/src/components/Icons/ErrorDescriptive/**
-  - .changeset/**
+  - .changeset/ui-error-badge-placement.md
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
