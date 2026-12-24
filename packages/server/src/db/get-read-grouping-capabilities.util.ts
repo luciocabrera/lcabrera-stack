@@ -5,6 +5,7 @@ import type {
 } from './query-builder/query-builder.types.ts';
 
 import { getColumnGroupingCapabilities } from './get-column-grouping-capabilities.util.ts';
+import { readInOrder } from './read-in-order.util.ts';
 
 type GetReadGroupingCapabilitiesArgs = ExecutorOptions & {
   readonly references: readonly ColumnReference[];
@@ -12,14 +13,6 @@ type GetReadGroupingCapabilitiesArgs = ExecutorOptions & {
   readonly scope?: ReadScope;
   readonly table: string;
 };
-
-const readInOrder = async <TResult>(
-  reads: readonly (() => Promise<TResult>)[],
-) =>
-  reads.reduce<Promise<readonly TResult[]>>(
-    async (done, read) => [...(await done), await read()],
-    Promise.resolve([]),
-  );
 
 export const getReadGroupingCapabilities = async ({
   references,
