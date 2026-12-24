@@ -39,4 +39,24 @@ describe('buildCookieString', () => {
     const result = buildCookieString({ expiresAt, key: 'k', value: '' });
     expect(result).toContain('k=');
   });
+
+  it('ends with SameSite=Lax and no Secure when secure is left out', () => {
+    expect(buildCookieString({ expiresAt, key: 'k', value: 'v' })).toBe(
+      `k=v; expires=${expiresAt.toUTCString()}; path=/; SameSite=Lax`,
+    );
+  });
+
+  it('appends Secure when secure is true', () => {
+    expect(
+      buildCookieString({ expiresAt, key: 'k', secure: true, value: 'v' }),
+    ).toBe(
+      `k=v; expires=${expiresAt.toUTCString()}; path=/; SameSite=Lax; Secure`,
+    );
+  });
+
+  it('omits Secure when secure is false', () => {
+    expect(
+      buildCookieString({ expiresAt, key: 'k', secure: false, value: 'v' }),
+    ).not.toContain('Secure');
+  });
 });

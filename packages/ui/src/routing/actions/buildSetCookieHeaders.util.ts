@@ -3,6 +3,7 @@ import { buildCookieString } from '#ui/utils/storage/buildCookieString.util';
 type BuildSetCookieHeadersArgs = {
   readonly entries: readonly CookiePair[];
   readonly expiresAt: Date;
+  readonly secure?: boolean;
 };
 
 type CookiePair = {
@@ -13,6 +14,7 @@ type CookiePair = {
 export const buildSetCookieHeaders = ({
   entries,
   expiresAt,
+  secure = false,
 }: BuildSetCookieHeadersArgs) =>
   entries
     .filter(({ key }) => key !== '')
@@ -22,6 +24,7 @@ export const buildSetCookieHeaders = ({
         buildCookieString({
           expiresAt: value === '' ? new Date(0) : expiresAt,
           key,
+          secure,
           value,
         }),
       );

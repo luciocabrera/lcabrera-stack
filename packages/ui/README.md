@@ -899,6 +899,15 @@ A cookie of your own needs an action of your own.
   accepted: a browser posting from another site sends at least one of them, and
   a client that is not a browser can only set cookies in its own jar.
 
+Every cookie the action sets, a deletion included, carries `path=/` and
+`SameSite=Lax`, and adds `Secure` when the request came over HTTPS: its
+`request.url` is `https:`, or the first `X-Forwarded-Proto` is `https`, which is
+how a proxy that ends TLS says so. A plain-HTTP request with neither, such as
+development on `localhost`, gets no `Secure`, because a browser drops a `Secure`
+cookie set over plain HTTP on any other host. There is no option to force it
+either way. The cookies are not `HttpOnly`, because the package reads them in
+the browser.
+
 An `appId` and a table's `persistenceKey` end up in the cookie name, so keep
 them to letters, digits, `-` and `_`.
 

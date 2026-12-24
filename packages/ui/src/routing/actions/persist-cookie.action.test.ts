@@ -404,6 +404,67 @@ describe('persist-cookie.action', () => {
     });
   });
 
+  describe('the Secure attribute', () => {
+    const themeAndDeletion = [
+      cookieEntry({ key: 'my-app-language', value: 'nl' }),
+      cookieEntry({ key: 'my-app-theme', value: '' }),
+    ];
+
+    it.each<{
+      readonly headers: Readonly<Record<string, string>>;
+      readonly requestOrigin: string;
+      readonly suffix: string;
+    }>([
+      { headers: {}, requestOrigin: ORIGIN, suffix: '; SameSite=Lax; Secure' },
+      {
+        headers: { Origin: ORIGIN, 'X-Forwarded-Proto': 'https' },
+        requestOrigin: 'http://example.com',
+        suffix: '; SameSite=Lax; Secure',
+      },
+      {
+        headers: {},
+        requestOrigin: 'http://localhost:5173',
+        suffix: '; SameSite=Lax',
+      },
+      {
+        headers: { Origin: 'http://example.com', 'X-Forwarded-Proto': 'http' },
+        requestOrigin: 'http://example.com',
+        suffix: '; SameSite=Lax',
+      },
+    ])(
+      'ends every Set-Cookie with "$suffix" for $requestOrigin with $headers',
+      async ({ headers, requestOrigin, suffix }) => {
+        const response = await callAction({
+          entries: themeAndDeletion,
+          headers,
+          requestOrigin,
+        });
+        const cookies = response.headers.getSetCookie();
+
+        expect(response.status).toBe(204);
+        expect(cookies).toHaveLength(2);
+        expect(cookies.every((cookie) => cookie.endsWith(suffix))).toBe(true);
+      },
+    );
+
+    it('marks the cookies of a redirect Secure too', async () => {
+      const response = await callAction({
+        currentUrl: '/grid?page=1',
+        entries: [
+          {
+            key: 'my-app-theme',
+            searchParamKey: 'page',
+            searchParamValue: '2',
+            value: 'dark',
+          },
+        ],
+      });
+
+      expect(response.status).toBe(302);
+      expect(response.headers.get('set-cookie')).toMatch(/; Secure$/u);
+    });
+  });
+
   describe('malformed input', () => {
     it.each([
       { entriesRaw: '{', kind: 'not JSON' },

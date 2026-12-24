@@ -1,7 +1,9 @@
+import { readFirstHeaderValue } from './readFirstHeaderValue.util';
+
 const readServerHosts = ({ headers, url }: Request) => [
   new URL(url).host,
   headers.get('Host'),
-  headers.get('X-Forwarded-Host')?.split(',', 1)[0]?.trim(),
+  readFirstHeaderValue({ headers, name: 'X-Forwarded-Host' }),
 ];
 
 const isOriginOnServerHost = (request: Request) => {
