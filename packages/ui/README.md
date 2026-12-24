@@ -590,6 +590,33 @@ export const Contact = () => {
 **A hidden input** passed as `children` is inside the form, after the buttons, and
 is submitted with the fields.
 
+**Buttons of your own** go in `footerActions`, after Submit and Cancel. Each one
+is called with the values as they are at the click, edits not yet sent included,
+and sends nothing itself. It is drawn like Cancel unless you give it a
+`variant`. An editor that saves as the person types can drop Submit with
+`hasSubmit={false}`. The form is then never sent, not even by Enter in its only
+input:
+
+```tsx
+<Form<StoryValues>
+  fields={FIELDS}
+  footerActions={[
+    { label: 'Preview', onClick: ({ values }) => openPreview(values) },
+    {
+      label: 'Publish',
+      onClick: ({ values }) => publish(values),
+      variant: 'primary',
+    },
+  ]}
+  hasSubmit={false}
+  mode='edit'
+  onValuesChange={saveDraft}
+/>
+```
+
+A form with no Submit, no Cancel, no `footerActions` and no `children` draws no
+footer. In `view` mode there is no footer either, so the actions are not shown.
+
 **A message after sending** is yours to render, as above: show it in place of the
 form when the action's result says it was sent.
 

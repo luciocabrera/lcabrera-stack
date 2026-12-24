@@ -13,7 +13,9 @@ export const useSubmitForm = <TValues extends Record<string, unknown>>() => {
     if (!fieldsState || !metaState) return true;
 
     const { initialValues, values } = fieldsState;
-    const { leafFields, mode } = metaState;
+    const { hasSubmit, leafFields, mode } = metaState;
+
+    if (!hasSubmit) return false;
 
     if (mode === 'edit') {
       const accessors = leafFields.map((field) => field.accessor);

@@ -3,10 +3,13 @@ import * as stylex from '@stylexjs/stylex';
 import type { ActionButtonDescriptor } from '#ui/components/ActionButtons';
 
 import { ActionButtons } from '#ui/components/ActionButtons';
+import { useReadFormValues } from '#ui/components/Form/contexts/FormContext/actions';
 import {
   useGetFormCancelLabel,
   useGetFormCancelTo,
   useGetFormFields,
+  useGetFormFooterActions,
+  useGetFormHasSubmit,
   useGetFormLeafFields,
   useGetFormMode,
   useGetFormSubmitLabel,
@@ -32,6 +35,9 @@ export const FormFooterActions = ({
   const leafFields = useGetFormLeafFields();
   const isDirty = useGetIsFormDirty(leafFields.map((field) => field.accessor));
   const isSubmitting = useIsFormSubmitting();
+  const hasSubmit = useGetFormHasSubmit();
+  const footerActions = useGetFormFooterActions();
+  const readValues = useReadFormValues();
 
   const isSubmitDisabled = isSubmitting || (mode === 'edit' && !isDirty);
 
@@ -52,8 +58,28 @@ export const FormFooterActions = ({
     variant: 'outline',
   };
 
-  const actions =
-    cancelTo === undefined ? [submitAction] : [submitAction, cancelAction];
+  const appActions = footerActions.map(
+    ({ isDisabled, label, onClick, variant = 'outline' }) =>
+      ({
+        isDisabled,
+        label,
+        onClick: () => {
+          onClick({ values: readValues() });
+        },
+        type: 'button',
+        variant,
+      }) satisfies ActionButtonDescriptor,
+  );
+
+  const actions = [
+    ...(hasSubmit ? [submitAction] : []),
+    ...(cancelTo === undefined ? [] : [cancelAction]),
+    ...appActions,
+  ];
+
+  const hasChildren = Boolean(children) || children === 0;
+
+  if (!hasChildren && actions.length === 0) return;
 
   return (
     <div ref={ref} {...stylex.props(styles.sticky)}>

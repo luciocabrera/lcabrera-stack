@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type {
   FieldErrors,
   FieldNode,
+  FormFooterAction,
   FormMode,
   FormProps,
   FormSubmission,
@@ -32,7 +33,9 @@ export type FormMetaState<
   readonly cancelLabel: string;
   readonly cancelTo?: string;
   readonly fields: readonly FieldNode<TValues>[];
+  readonly footerActions: readonly FormFooterAction<TValues>[];
   readonly formId: string;
+  readonly hasSubmit: boolean;
   readonly isSubmitting: boolean;
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
@@ -46,6 +49,8 @@ export type FormProviderProps<TValues extends Record<string, unknown>> = Pick<
   | 'cancelLabel'
   | 'cancelTo'
   | 'fields'
+  | 'footerActions'
+  | 'hasSubmit'
   | 'initialValues'
   | 'mode'
   | 'onValuesChange'
