@@ -2,6 +2,7 @@ import type { Pool } from 'pg';
 
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import type { TransactionClient } from './db.types.ts';
 import type { ReadScope } from './query-builder/query-builder.types.ts';
 
 import { getPool } from './get-pool.util.ts';
@@ -52,6 +53,24 @@ const SCOPE: ReadScope = {
   ]),
 };
 
+const trackConcurrency = () => {
+  const tracked = { inFlight: 0, peak: 0 };
+  const respond = async (...call: readonly [string, readonly unknown[]]) => {
+    tracked.inFlight += 1;
+    tracked.peak = Math.max(tracked.peak, tracked.inFlight);
+    await Promise.resolve();
+    tracked.inFlight -= 1;
+
+    return {
+      rows: (call[1][2] as readonly string[]).map((column) =>
+        capabilityRow(column),
+      ),
+    };
+  };
+
+  return { respond, tracked };
+};
+
 beforeEach(() => {
   query.mockReset();
   query.mockImplementation(
@@ -93,5 +112,27 @@ describe('getReadGroupingCapabilities', () => {
     });
 
     expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks a caller’s client one source at a time, since one client cannot run two queries at once', async () => {
+    const { respond, tracked } = trackConcurrency();
+    const txQuery = vi.fn(respond);
+
+    const capabilities = await getReadGroupingCapabilities({
+      references: [
+        'status',
+        { column: 'name', source: 'country' },
+        { column: 'status', source: 'vendor' },
+      ],
+      schema: 'catalog',
+      scope: SCOPE,
+      table: 'items',
+      tx: { query: txQuery } as unknown as TransactionClient,
+    });
+
+    expect(Object.keys(capabilities)).toHaveLength(3);
+    expect(txQuery).toHaveBeenCalledTimes(3);
+    expect(tracked.peak).toBe(1);
+    expect(query).not.toHaveBeenCalled();
   });
 });

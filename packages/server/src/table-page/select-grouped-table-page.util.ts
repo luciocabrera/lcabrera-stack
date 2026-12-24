@@ -1,3 +1,4 @@
+import type { ExecutorOptions } from '../db/db.types.ts';
 import type {
   QueryFilter,
   QuerySort,
@@ -17,7 +18,7 @@ import {
 import { selectGroupedRows } from '../db/select-grouped-rows.util.ts';
 import { toSerializableDbError } from '../errors/to-serializable-db-error.util.ts';
 
-type SelectGroupedTablePageArgs = {
+type SelectGroupedTablePageArgs = ExecutorOptions & {
   readonly filters: readonly QueryFilter[];
   readonly grouping: TablePageGrouping;
   readonly maxRows: number;
@@ -33,6 +34,7 @@ export const selectGroupedTablePage = async ({
   sort,
   subtotalPlacement,
   target,
+  tx,
 }: SelectGroupedTablePageArgs): Promise<TablePage<never>> => {
   const { columnAxis, keys } = grouping;
   const requested = grouping.aggregates.map(({ columnKey, fn }) => ({
@@ -51,6 +53,7 @@ export const selectGroupedTablePage = async ({
       periods: grouping.periods,
       sort: toGroupSort({ groupKeys: keys, requested, sort }),
       subtotalPlacement,
+      tx,
       ...(columnAxis !== undefined && {
         columnAxis: {
           key: columnAxis,
