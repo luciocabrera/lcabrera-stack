@@ -13,7 +13,7 @@ const specific = stylex.create({
   themeBase: { display: 'contents' },
   backgroundOverlay: { opacity: colors.gradientOpacityPrimary },
   base: {
-    overflow: 'hidden',
+    overflow: 'clip',
     transition: 'background-color 0.3s ease, color 0.3s ease',
     backgroundColor: colors.backgroundPrimary,
     color: colors.textPrimary,
