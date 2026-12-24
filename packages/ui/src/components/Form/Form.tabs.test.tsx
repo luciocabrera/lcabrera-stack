@@ -3,7 +3,14 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { createRoutesStub } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import {
+  afterEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from 'vite-plus/test';
 
 import type { FieldNode } from './Form.types';
 
@@ -204,5 +211,21 @@ describe('a Form tab node with selectedTab', () => {
     expect(document.activeElement).toBe(
       screen.getByLabelText(/^Spanish title/),
     );
+  });
+});
+
+describe('a Form tab node type', () => {
+  it('asks for onSelectedTabChange along with selectedTab', () => {
+    expectTypeOf<{
+      readonly selectedTab: string;
+      readonly tabs: [];
+      readonly type: 'tab';
+    }>().not.toExtend<FieldNode<Values>>();
+    expectTypeOf<{
+      readonly onSelectedTabChange: (label: string) => void;
+      readonly selectedTab: string;
+      readonly tabs: [];
+      readonly type: 'tab';
+    }>().toExtend<FieldNode<Values>>();
   });
 });

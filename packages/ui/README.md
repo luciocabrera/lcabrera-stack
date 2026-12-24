@@ -584,26 +584,29 @@ often to save is yours to decide: the form calls it on every keystroke.
 tab is open:
 
 ```tsx
-const [language, setLanguage] = useState('English');
+const NoteForm = () => {
+  const [language, setLanguage] = useState('English');
+  const fields: readonly FieldNode<NoteValues>[] = [
+    {
+      onSelectedTabChange: setLanguage,
+      selectedTab: language,
+      tabs: [
+        {
+          badge: <StatusBadge label='ready' tone='success' />,
+          fields: [{ accessor: 'titleEn', label: 'Title', type: 'text' }],
+          label: 'English',
+        },
+        {
+          fields: [{ accessor: 'titleEs', label: 'Título', type: 'text' }],
+          label: 'Spanish',
+        },
+      ],
+      type: 'tab',
+    },
+  ];
 
-const FIELDS: readonly FieldNode<NoteValues>[] = [
-  {
-    onSelectedTabChange: setLanguage,
-    selectedTab: language,
-    tabs: [
-      {
-        badge: <StatusBadge label='ready' tone='success' />,
-        fields: [{ accessor: 'titleEn', label: 'Title', type: 'text' }],
-        label: 'English',
-      },
-      {
-        fields: [{ accessor: 'titleEs', label: 'Título', type: 'text' }],
-        label: 'Spanish',
-      },
-    ],
-    type: 'tab',
-  },
-];
+  return <Form<NoteValues> fields={fields} mode='edit' />;
+};
 ```
 
 - The badge is read with the label, so a screen reader hears "English ready".
@@ -611,8 +614,8 @@ const FIELDS: readonly FieldNode<NoteValues>[] = [
   failed submit opens the tab that holds the first invalid field.
 - With `selectedTab`, the open tab is yours: the form asks for the invalid
   field's tab through `onSelectedTabChange`, and the field takes the focus once
-  you open it, so pass both together. Leave `selectedTab` out and the form keeps
-  the open tab itself.
+  you open it, so the type asks for both together. Leave `selectedTab` out and
+  the form keeps the open tab itself.
 
 **A `ref` puts values in after mount**, for example a copy of unsaved work you
 kept, or the version a person chose after a save conflict:

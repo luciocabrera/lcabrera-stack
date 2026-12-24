@@ -72,9 +72,9 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
           tab.badge === undefined ? (
             tab.label
           ) : (
-            <span {...stylex.props(styles.header)}>
+            <>
               {tab.label} {tab.badge}
-            </span>
+            </>
           ),
         key: tab.label,
       }))}
