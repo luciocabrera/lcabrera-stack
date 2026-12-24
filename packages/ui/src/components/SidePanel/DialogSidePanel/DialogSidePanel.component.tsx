@@ -3,11 +3,13 @@ import { useEffect, useRef } from 'react';
 
 import type { DialogSidePanelProps } from './DialogSidePanel.types';
 
+import { useSidePanelLightDismiss } from '../hooks/useSidePanelLightDismiss.hook';
 import { sidePanelStyles } from '../SidePanel.stylex';
 import { resolveSidePanelSurfaceStyles } from '../utils';
 
 export const DialogSidePanel = ({
   children,
+  isLightDismiss,
   isOpen,
   onClose,
   position,
@@ -57,11 +59,14 @@ export const DialogSidePanel = ({
     };
   }, [onClose]);
 
+  useSidePanelLightDismiss({ dialogRef, isEnabled: isLightDismiss, isOpen });
+
   return (
     <dialog
       data-testid='side-panel'
       ref={dialogRef}
       {...props}
+      {...(isLightDismiss && { closedby: 'any' })}
       {...panelStyles}
     >
       <div {...stylex.props(sidePanelStyles.content)}>{children}</div>

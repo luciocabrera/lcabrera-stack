@@ -11,6 +11,7 @@ SidePanel/
 ├── SidePanel.constants.ts            → The resize band: min width, max viewport ratio, keyboard steps
 ├── hooks/useSidePanelResize.hook.ts  → Pointer + keyboard resize gesture, and the band it stays inside
 ├── hooks/useSidePanelHostWidth.hook.ts → The panel's painted width, for a panel with no width of its own
+├── hooks/useSidePanelLightDismiss.hook.ts → The outside-press fallback where the browser has no `closedby`
 ├── utils/                            → Bounds, the width a drag resolves to, the keyboard action, the surface styles, the drag session
 │
 ├── PinnedSidePanel/                  → Private delegate (no barrel): always-visible aside, optional portal, zero effects
@@ -19,7 +20,7 @@ SidePanel/
 │
 ├── DialogSidePanel/                  → Private delegate (no barrel): native dialog lifecycle + close-event forwarding
 │   ├── DialogSidePanel.component.tsx
-│   └── DialogSidePanel.types.ts      → children, isOpen, onClose?, position, resizeHandle?, shouldShowOverlay, size, width?
+│   └── DialogSidePanel.types.ts      → children, isLightDismiss, isOpen, onClose?, position, resizeHandle?, shouldShowOverlay, size, width?
 │
 ├── SidePanelHeader/                  → Top section with actions slot
 │   ├── index.ts
@@ -95,6 +96,7 @@ graph LR
   PinnedSidePanel --> SidePanel.stylex
   PinnedSidePanel --> ReactDOM["createPortal (react-dom)"]
   DialogSidePanel --> SidePanel.stylex
+  DialogSidePanel --> useSidePanelLightDismiss
 
   SidePanel.stylex --> base.stylex
   SidePanel.stylex --> colors.stylex
@@ -148,8 +150,11 @@ graph TD
   K -- No --> M["dialog.show()"]
   J -- No --> N["dialog.close()"]
 
-  I --> O["Listen for native close event (ESC key)"]
+  I --> O["Listen for native close event (ESC key, light dismiss)"]
   O --> P["Call onClose callback"]
+  I --> Q{isLightDismiss?}
+  Q -- Yes --> R["closedby='any'; without native closedby, useSidePanelLightDismiss calls dialog.close()"]
+  R --> O
 ```
 
 Switching to pinned mode unmounts `DialogSidePanel`; removing the `<dialog>`
@@ -162,6 +167,7 @@ from the document closes it natively, so no cross-mode guard effects exist.
 | Prop                | Type                     | Default   |
 | ------------------- | ------------------------ | --------- |
 | `children`          | `ReactNode`              | —         |
+| `isLightDismiss`    | `boolean`                | `false`   |
 | `isOpen`            | `boolean`                | —         |
 | `isPinned`          | `boolean`                | —         |
 | `onClose`           | `() => void`             | —         |
@@ -273,6 +279,25 @@ opens and closes at once.
 The pinned surface is an `<aside>` with no `open` attribute, so `pinned`
 declares `display: flex` and `transform: translateX(0)` itself and overrides
 both.
+
+## An outside press closes the panel only when it asks to
+
+`isLightDismiss` is off by default, so a panel that does not set it still closes
+only on Escape and its close button. Set, a dialog panel renders
+`closedby="any"` and the browser closes it on a press outside. A browser with no
+`closedby` gets `useSidePanelLightDismiss` instead: a capture-phase
+`pointerdown`/`pointerup` pair on the document that closes the dialog with
+`close()` when both land outside it. Both paths end in the native `close` event,
+so `onClose` runs exactly as it does for Escape.
+
+Outside means what the browser takes it to mean. A target that is not the dialog
+and not inside it is outside. The dialog itself is the target for its backdrop
+and for its own padding alike, so for that target the pointer position against
+the dialog's rectangle decides (`isPointOutsideRect`). A drag that starts inside
+and is released outside keeps the panel open, which is what Chromium's native
+path does too. A pinned panel takes no light dismiss. Why a boolean and not
+`closedby` itself is
+[ADR-170](../../../../../docs/decisions/ADR-170-a-dialog-side-panel-opts-into-light-dismiss-with-a-boolean.md).
 
 ## Sub-Components
 
