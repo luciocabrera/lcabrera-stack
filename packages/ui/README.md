@@ -1675,9 +1675,12 @@ description as flat text: a link or a button inside it is announced as its words
 without its role. It still works where it sits, but a reader who hears the
 description does not learn it is there.
 
-A collapsed group hides its description with its fields, and opening the group
-shows both again. A group without a description renders as it did before, with
-no role and no `aria-describedby`.
+A collapsed group hides its description from view with its fields, and opening
+the group shows both again. The description stays in the group's accessible
+description while it is hidden, because `aria-describedby` reads a hidden
+element it points at, so a screen reader still announces it on the collapsed
+group. A group without a description renders as it did before, with no role and
+no `aria-describedby`.
 
 ### A notice after a save
 
