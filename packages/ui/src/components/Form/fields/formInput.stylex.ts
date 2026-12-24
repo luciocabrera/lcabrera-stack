@@ -40,6 +40,9 @@ export const formInputStyles = stylex.create({
     height: '2.25rem',
     width: '100%',
   },
+  invalid: {
+    borderColor: colors.errorCardText,
+  },
   inputWrapper: {
     position: 'relative',
     height: '2.25rem',

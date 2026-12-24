@@ -645,6 +645,9 @@ inactive tab that holds the field opens first.
   changed a value in the meantime, the focus stays where they are typing.
 - A form that first renders with `serverErrors` shows them and does not move the
   focus.
+- `serverErrors` passed with no submit, such as an autosave the server refused,
+  show at their fields and leave the focus where it is. Pass `{}` to clear them:
+  going back to `undefined` keeps the errors shown.
 - A `custom` field takes part when it puts `fieldId` on an element that can take
   the focus. Without one, the form scrolls to the error and the focus stays put.
 
@@ -731,6 +734,20 @@ A `Form` field of type `textarea` renders it:
   maxRows={12}
   name='comment'
   rows={4}
+/>
+```
+
+`TextInput`, `Textarea` and `Checkbox` draw their border in the error color when
+`aria-invalid` is set to anything but `false`, so a page that checks a value
+itself shows it the way `Form` does. Point `aria-describedby` at the message, and
+pass `customStylex` to draw it another way:
+
+```tsx
+<TextInput
+  aria-describedby='slug-error'
+  aria-invalid={isTaken}
+  label='Slug'
+  name='slug'
 />
 ```
 

@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { CheckIcon } from '#ui/components/Icons';
 import { Text } from '#ui/components/Text';
 import { ICON_SIZE_XXS } from '#ui/design-system/constants';
+import { isAriaInvalid } from '#ui/utils/isAriaInvalid.util';
 
 import type { CheckboxProps } from './Checkbox.types';
 
@@ -37,6 +38,7 @@ export const Checkbox = ({
           styles.input,
           isChecked && styles.inputChecked,
           isDisabled && styles.inputDisabled,
+          isAriaInvalid(props['aria-invalid']) && styles.inputInvalid,
           customStylex,
         )}
       />

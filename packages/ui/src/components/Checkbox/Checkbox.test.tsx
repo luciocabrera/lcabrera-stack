@@ -152,3 +152,67 @@ describe('Checkbox', () => {
     expect(screen.getByLabelText('Reviewed').id).toBe(serverId);
   });
 });
+
+const invalidOverride = stylex.create({
+  border: { borderColor: 'rebeccapurple' },
+});
+
+describe('an invalid Checkbox', () => {
+  it.each([true, 'true'] as const)(
+    'draws the invalid border for aria-invalid=%s',
+    (invalid) => {
+      render(
+        <Checkbox
+          aria-invalid={invalid}
+          aria-label='Agree'
+          isChecked={false}
+        />,
+      );
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByRole('checkbox'),
+          style: styles.inputInvalid,
+        }),
+      ).toBe(true);
+    },
+  );
+
+  it.each([undefined, false, 'false'] as const)(
+    'keeps the plain border for aria-invalid=%s',
+    (invalid) => {
+      render(
+        <Checkbox
+          aria-invalid={invalid}
+          aria-label='Agree'
+          isChecked={false}
+        />,
+      );
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByRole('checkbox'),
+          style: styles.inputInvalid,
+        }),
+      ).toBe(false);
+    },
+  );
+
+  it('lets customStylex override the invalid border', () => {
+    render(
+      <Checkbox
+        aria-invalid
+        aria-label='Agree'
+        customStylex={invalidOverride.border}
+        isChecked={false}
+      />,
+    );
+
+    const element = screen.getByRole('checkbox');
+
+    expect(hasStylexStyle({ element, style: invalidOverride.border })).toBe(
+      true,
+    );
+    expect(hasStylexStyle({ element, style: styles.inputInvalid })).toBe(false);
+  });
+});

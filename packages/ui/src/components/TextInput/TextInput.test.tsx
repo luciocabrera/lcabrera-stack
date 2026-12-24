@@ -136,3 +136,56 @@ describe('TextInput', () => {
     );
   });
 });
+
+const invalidOverride = stylex.create({
+  border: { borderColor: 'rebeccapurple' },
+});
+
+describe('an invalid TextInput', () => {
+  it.each([true, 'true'] as const)(
+    'draws the invalid border for aria-invalid=%s',
+    (invalid) => {
+      render(<TextInput aria-invalid={invalid} aria-label='Title' />);
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByRole('textbox'),
+          style: formInputStyles.invalid,
+        }),
+      ).toBe(true);
+    },
+  );
+
+  it.each([undefined, false, 'false'] as const)(
+    'keeps the plain border for aria-invalid=%s',
+    (invalid) => {
+      render(<TextInput aria-invalid={invalid} aria-label='Title' />);
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByRole('textbox'),
+          style: formInputStyles.invalid,
+        }),
+      ).toBe(false);
+    },
+  );
+
+  it('lets customStylex override the invalid border', () => {
+    render(
+      <TextInput
+        aria-invalid
+        aria-label='Title'
+        customStylex={invalidOverride.border}
+      />,
+    );
+
+    const element = screen.getByRole('textbox');
+
+    expect(hasStylexStyle({ element, style: invalidOverride.border })).toBe(
+      true,
+    );
+    expect(hasStylexStyle({ element, style: formInputStyles.invalid })).toBe(
+      false,
+    );
+  });
+});
