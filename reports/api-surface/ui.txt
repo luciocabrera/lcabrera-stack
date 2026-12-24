@@ -112,6 +112,7 @@ Select [const] ({ customStylex, id, label, options, size, ...rest }: SelectProps
 SelectOption [type] { readonly label: string; readonly value: string; }
 SelectProps [type] Omit< ComponentPropsWithRef<'select'>, 'children' | 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly options: readonly SelectOption[]; readonly size?: DesignSystemSize; }
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
+StatusBadgeTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
 Table [const] <TData extends Record<string, unknown>, TResponse>(props: TableProps<TData, TResponse>) => JSX.Element
 TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ closePath, fallbackTitle, fetchPage, }: TableGroupDetailsViewProps<TData, TResponse>) => JSX.Element
 TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<string, unknown>>(props: TableLayoutProps<TData, TResponse>) => JSX.Element
@@ -452,6 +453,7 @@ SidePanelTitle [const] ({ children, icon, ...props }: SidePanelTitleProps) => JS
 
 ## ./components/StatusBadge
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
+StatusBadgeTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
 
 ## ./components/Table
 ColumnFiltersState [type] Record< DataKey<TData>, ColumnFilter >

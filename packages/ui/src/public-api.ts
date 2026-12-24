@@ -122,6 +122,7 @@ export type {
   SelectProps,
 } from './components/Select/Select.types';
 export { StatusBadge } from './components/StatusBadge/StatusBadge.component';
+export type { StatusBadgeTone } from './components/StatusBadge/StatusBadge.types';
 export { Table } from './components/Table/Table.component';
 export { TableLayout } from './components/Table/TableLayout/TableLayout.component';
 export { TableGroupDetailsView } from './components/TableGroupDetailsView/TableGroupDetailsView.component';
