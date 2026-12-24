@@ -1,5 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { colors } from '#ui/design-system/tokens/colors.stylex';
+
 const badgeBounce = stylex.keyframes({
   '0%': { transform: 'translateY(0)' },
   '50%': { transform: 'translateY(-6px)' },
@@ -8,9 +10,9 @@ const badgeBounce = stylex.keyframes({
 
 export const styles = stylex.create({
   badge: {
-    fill: 'currentColor',
+    fill: colors.warning,
   },
-  badgeGroup: {
+  bounce: {
     animationDuration: {
       default: '2s',
       '@media (prefers-reduced-motion: reduce)': '0.01ms',
@@ -21,6 +23,10 @@ export const styles = stylex.create({
     },
     animationName: badgeBounce,
     animationTimingFunction: 'ease-in-out',
-    transformOrigin: '240px 70px',
+    transformBox: 'fill-box',
+    transformOrigin: 'center',
+  },
+  mark: {
+    fill: colors.warningText,
   },
 });
