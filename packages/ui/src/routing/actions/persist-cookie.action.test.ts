@@ -413,56 +413,37 @@ describe('persist-cookie.action', () => {
     it.each<{
       readonly headers: Readonly<Record<string, string>>;
       readonly requestOrigin: string;
+      readonly suffix: string;
     }>([
-      { headers: {}, requestOrigin: ORIGIN },
+      { headers: {}, requestOrigin: ORIGIN, suffix: '; SameSite=Lax; Secure' },
       {
         headers: { Origin: ORIGIN, 'X-Forwarded-Proto': 'https' },
         requestOrigin: 'http://example.com',
+        suffix: '; SameSite=Lax; Secure',
       },
-    ])(
-      'marks every Set-Cookie Secure for $requestOrigin with $headers',
-      async ({ headers, requestOrigin }) => {
-        const response = await callAction({
-          entries: themeAndDeletion,
-          headers,
-          requestOrigin,
-        });
-
-        expect(response.status).toBe(204);
-        expect(response.headers.getSetCookie()).toHaveLength(2);
-        expect(
-          response.headers
-            .getSetCookie()
-            .every((cookie) => cookie.endsWith('; SameSite=Lax; Secure')),
-        ).toBe(true);
+      {
+        headers: {},
+        requestOrigin: 'http://localhost:5173',
+        suffix: '; SameSite=Lax',
       },
-    );
-
-    it.each<{
-      readonly headers: Readonly<Record<string, string>>;
-      readonly requestOrigin: string;
-    }>([
-      { headers: {}, requestOrigin: 'http://localhost:5173' },
       {
         headers: { Origin: 'http://example.com', 'X-Forwarded-Proto': 'http' },
         requestOrigin: 'http://example.com',
+        suffix: '; SameSite=Lax',
       },
     ])(
-      'marks no Set-Cookie Secure for $requestOrigin with $headers',
-      async ({ headers, requestOrigin }) => {
+      'ends every Set-Cookie with "$suffix" for $requestOrigin with $headers',
+      async ({ headers, requestOrigin, suffix }) => {
         const response = await callAction({
           entries: themeAndDeletion,
           headers,
           requestOrigin,
         });
+        const cookies = response.headers.getSetCookie();
 
         expect(response.status).toBe(204);
-        expect(response.headers.getSetCookie()).toHaveLength(2);
-        expect(
-          response.headers
-            .getSetCookie()
-            .every((cookie) => cookie.endsWith('; SameSite=Lax')),
-        ).toBe(true);
+        expect(cookies).toHaveLength(2);
+        expect(cookies.every((cookie) => cookie.endsWith(suffix))).toBe(true);
       },
     );
 
