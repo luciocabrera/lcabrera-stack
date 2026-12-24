@@ -22,6 +22,17 @@ describe('getNumberFormatter', () => {
     ]).toStrictEqual(['1.234,56', '1,234.56', '1.235']);
   });
 
+  it('keeps formatters that differ only in grouping apart', () => {
+    const grouped = getNumberFormatter({ locale: 'fr', options: {} });
+    const ungrouped = getNumberFormatter({
+      locale: 'fr',
+      options: { useGrouping: false },
+    });
+
+    expect(ungrouped).not.toBe(grouped);
+    expect(ungrouped.format(12_345)).toBe('12345');
+  });
+
   it('falls back to the default locale', () => {
     expect(getNumberFormatter({ locale: 'es_ES' })).toBe(
       getNumberFormatter({}),
