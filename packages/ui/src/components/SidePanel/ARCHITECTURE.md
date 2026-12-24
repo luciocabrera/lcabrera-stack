@@ -292,6 +292,14 @@ then calls `close()` unless that was prevented. So an `onCancel` that calls
 `preventDefault()` keeps the panel open on both paths. Both paths end in the
 native `close` event, so `onClose` runs exactly as it does for Escape.
 
+`closedby="any"` also makes Escape close a panel shown without an overlay. The
+fallback matches that with a capture-phase `keydown` listener, added only when
+the panel has no overlay, since the browser handles Escape on a modal dialog by
+itself. The listener waits a task before it decides, so a handler anywhere in
+the dispatch that prevents the key keeps the panel open, and one that only stops
+propagation does not, as on the native path. Without `isLightDismiss`, Escape
+does not close a panel without an overlay on either path.
+
 Outside means what the browser takes it to mean. A target that is not the dialog
 and not inside it is outside. The dialog itself is the target for its backdrop
 and for its own padding alike, so for that target the pointer position against

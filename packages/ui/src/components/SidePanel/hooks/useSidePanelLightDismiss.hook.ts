@@ -1,9 +1,10 @@
 /**
  * The light-dismiss fallback for a browser without `closedby`: a press and a
- * release that both land outside the open dialog fire a cancelable `cancel`
- * and then `close()` unless it was prevented, the order `closedby="any"`
- * follows. Where `closedby` exists the browser does this itself, so nothing is
- * attached (ADR-170).
+ * release that both land outside the open dialog, or an Escape nothing prevented
+ * on a dialog shown without a backdrop, fire a cancelable `cancel` and then
+ * `close()` unless it was prevented, the order `closedby="any"` follows. Where
+ * `closedby` exists the browser does this itself, so nothing is attached
+ * (ADR-170).
  */
 import type { RefObject } from 'react';
 
@@ -14,6 +15,7 @@ import { isPointOutsideRect } from '../utils/isPointOutsideRect.util';
 type UseSidePanelLightDismissArgs = {
   readonly dialogRef: RefObject<HTMLDialogElement | null>;
   readonly isEnabled: boolean;
+  readonly isModal: boolean;
   readonly isOpen: boolean;
 };
 
@@ -30,6 +32,7 @@ const requestDialogClose = (dialog: HTMLDialogElement) => {
 export const useSidePanelLightDismiss = ({
   dialogRef,
   isEnabled,
+  isModal,
   isOpen,
 }: UseSidePanelLightDismissArgs) => {
   useEffect(() => {
@@ -62,6 +65,17 @@ export const useSidePanelLightDismiss = ({
         requestDialogClose(dialog);
       }
     };
+    const pendingEscape: { timer?: ReturnType<typeof setTimeout> } = {};
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+
+      clearTimeout(pendingEscape.timer);
+      pendingEscape.timer = setTimeout(() => {
+        if (!event.defaultPrevented && dialog.open) {
+          requestDialogClose(dialog);
+        }
+      });
+    };
 
     const controller = new AbortController();
     const { ownerDocument } = dialog;
@@ -77,8 +91,13 @@ export const useSidePanelLightDismiss = ({
       captureOptions,
     );
 
+    if (!isModal) {
+      ownerDocument.addEventListener('keydown', handleKeyDown, captureOptions);
+    }
+
     return () => {
       controller.abort();
+      clearTimeout(pendingEscape.timer);
     };
-  }, [dialogRef, isEnabled, isOpen]);
+  }, [dialogRef, isEnabled, isModal, isOpen]);
 };

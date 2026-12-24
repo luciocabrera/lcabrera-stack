@@ -3,7 +3,7 @@ import type { ComponentPropsWithoutRef, ReactNode, RefObject } from 'react';
 export type SidePanelPosition = 'left' | 'right';
 export type SidePanelProps = ComponentPropsWithoutRef<'dialog'> & {
   readonly children: ReactNode;
-  /** Closes a dialog panel on a press and release outside it, through `cancel` then `onClose`, in a browser without `closedby` too; off by default and ignored while pinned. */
+  /** Closes a dialog panel on a press and release outside it, and on Escape without an overlay, through `cancel` then `onClose`, in a browser without `closedby` too; off by default and ignored while pinned. */
   readonly isLightDismiss?: boolean;
   readonly isOpen: boolean;
   readonly isPinned?: boolean;
