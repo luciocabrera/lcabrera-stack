@@ -8,7 +8,7 @@ import type { NavbarItemProps } from './NavbarItem.types';
 import { getCompactControlStyle } from '../utils/getCompactControlStyle.util';
 import { styles } from './NavbarItem.stylex';
 import { getCompactItemStyle } from './utils/getCompactItemStyle.util';
-import { toNavLinkProps } from './utils/toNavLinkProps.util';
+import { toControlProps } from './utils/toControlProps.util';
 
 export const NavbarItem = ({
   isCompact,
@@ -17,15 +17,22 @@ export const NavbarItem = ({
   size,
 }: NavbarItemProps) => {
   const resolvedSize = item.size ?? size;
+  const isIconOnly = item.isIconOnly ?? isCompact;
   const sharedControlProps = {
-    'aria-label': isCompact ? item.label : undefined,
-    customStylex: isCompact ? getCompactControlStyle(resolvedSize) : undefined,
+    'aria-label': item['aria-label'] ?? (isIconOnly ? item.label : undefined),
+    customStylex: [
+      isIconOnly
+        ? getCompactControlStyle(resolvedSize)
+        : styles.labelledControl,
+      item.customStylex,
+    ],
     icon: item.icon,
-    isIconOnly: isCompact,
-    orientation,
+    isIconOnly,
+    orientation: item.orientation ?? orientation,
     size: resolvedSize,
-    tooltipContent: isCompact ? item.label : undefined,
-    tooltipPlacement: 'right' as const,
+    tooltipContent:
+      item.tooltipContent ?? (isIconOnly ? item.label : undefined),
+    tooltipPlacement: item.tooltipPlacement ?? ('right' as const),
     variant: item.variant,
   };
 
@@ -34,25 +41,16 @@ export const NavbarItem = ({
       {...stylex.props(
         styles.navbarItem,
         orientation === 'horizontal' && styles.navbarItemResponsive,
-        isCompact && styles.navbarItemCompact,
-        isCompact && getCompactItemStyle(resolvedSize),
+        isIconOnly && styles.navbarItemCompact,
+        isIconOnly && getCompactItemStyle(resolvedSize),
       )}
     >
       {item.type === 'button' ? (
-        <Button
-          {...sharedControlProps}
-          isDisabled={item.isDisabled}
-          onClick={item.onClick}
-          type={item.type}
-        >
+        <Button {...toControlProps(item)} {...sharedControlProps} type='button'>
           {item.label}
         </Button>
       ) : (
-        <NavLink
-          {...toNavLinkProps(item)}
-          {...sharedControlProps}
-          aria-label={item['aria-label'] ?? sharedControlProps['aria-label']}
-        >
+        <NavLink {...toControlProps(item)} {...sharedControlProps}>
           {item.label}
         </NavLink>
       )}

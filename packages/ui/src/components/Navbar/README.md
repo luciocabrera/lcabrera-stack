@@ -67,7 +67,7 @@ const actions = [
     label: 'Export',
     icon: <Download size={20} />,
     onClick: handleExport,
-    color: 'primary',
+    variant: 'primary',
     'data-testid': 'action-export',
   },
 ];
@@ -93,7 +93,7 @@ const mixedItems = [
     type: 'button',
     label: 'Logout',
     onClick: handleLogout,
-    color: 'error',
+    variant: 'error',
   },
 ];
 
@@ -113,16 +113,29 @@ const mixedItems = [
 
 ### NavbarButtonItem
 
-| Prop          | Type                   | Required | Description                    |
-| ------------- | ---------------------- | -------- | ------------------------------ |
-| `type`        | `'button'`             | ✅       | Item type                      |
-| `label`       | `string`               | ✅       | Button text                    |
-| `icon`        | `ReactNode`            | -        | Optional icon                  |
-| `onClick`     | `() => void`           | -        | Click handler                  |
-| `color`       | `ButtonProps['color']` | -        | Button color variant           |
-| `size`        | `ButtonProps['size']`  | -        | Button size (defaults to 'md') |
-| `isDisabled`  | `boolean`              | -        | Disabled state                 |
-| `data-testid` | `string`               | -        | Test identifier                |
+| Prop         | Type                     | Required | Description                                        |
+| ------------ | ------------------------ | -------- | -------------------------------------------------- |
+| `type`       | `'button'`               | ✅       | Item type                                          |
+| `label`      | `string`                 | ✅       | Button text                                        |
+| `icon`       | `ReactNode`              | -        | Optional icon                                      |
+| `onClick`    | `() => void`             | -        | Click handler                                      |
+| `variant`    | `ButtonProps['variant']` | -        | Button color variant                               |
+| `size`       | `ButtonProps['size']`    | -        | Button size (defaults to the Navbar's `size`)      |
+| `isDisabled` | `boolean`                | -        | Disabled state                                     |
+| `isIconOnly` | `boolean`                | -        | Draw a square, icon-only button named by the label |
+
+Every other `ButtonProps` member the item sets, such as `aria-pressed`, `id` or
+`data-testid`, reaches the rendered `Button`. The item's `aria-label`,
+`customStylex`, `orientation`, `tooltipContent` and `tooltipPlacement` win over
+what the Navbar derives, and its `customStylex` applies after the Navbar's own
+style.
+
+A labelled item spans its row and aligns its label to the start at every size,
+button and link alike. A compact Navbar, or an item that sets `isIconOnly`,
+draws the item and its list item as a square sized to the Navbar's `size`, with
+the label as its accessible name and tooltip. An item's own `isIconOnly` wins
+over the Navbar's `isCompact`, so `isIconOnly: false` keeps a labelled item in a
+compact Navbar.
 
 ### NavbarLinkItem
 
@@ -174,8 +187,6 @@ const items = [
   { type: 'button', label: 'Action', 'data-testid': 'action-btn' },
 ];
 ```
-
-If not provided, items get auto-generated IDs: `Navbar-item-0`, `Navbar-item-1`, etc.
 
 ## Examples
 

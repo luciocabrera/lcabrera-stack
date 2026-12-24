@@ -71,6 +71,7 @@
   "src/components/MarkdownRenderer/MarkdownRenderer.stylex.ts",
   "src/components/Modal/Modal.stylex.ts",
   "src/components/NavLink/NavLink.stylex.ts",
+  "src/components/Navbar/Navbar.fixtures.stylex.ts",
   "src/components/Navbar/Navbar.stylex.ts",
   "src/components/Navbar/NavbarItem/NavbarItem.stylex.ts",
   "src/components/NotificationCenter/NotificationCenter.stylex.ts",
