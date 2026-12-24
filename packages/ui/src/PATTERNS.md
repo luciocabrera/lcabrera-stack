@@ -402,7 +402,8 @@ catch (error) { return { data: [], error: toSerializableDbError(error), hasMore:
 Column filter-option fetching is described by **data, never functions** (ADR-009): functions silently die at the React Router loader boundary, and future pgAdmin-style columns are built at runtime from the DB. A `TableColumn` carries an optional `filterOptionsDescriptor`:
 
 ```ts
-| { kind: 'static'; values: readonly string[] }                       // client-side slicing, no network
+| { kind: 'static'; values: readonly string[];                       // client-side slicing, no network
+    labels?: Readonly<Record<string, string>> }                     // display text per value (ADR-179)
 | { kind: 'distinct'; transport: 'bff' | 'loader';                    // generic distinct endpoints
     params: { schemaName?: string; tableName: string; columnName: string } }
 ```

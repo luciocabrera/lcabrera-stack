@@ -9,12 +9,14 @@ area:
   - packages/ui/src/utils/filters/**
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
+  - packages/ui/src/PATTERNS.md
+  - docs/decisions/ADR-179-a-static-filter-labels-its-options-with-a-map-keyed-by-value.md
   - .changeset/ui-static-filter-labels.md
   - reports/api-surface/ui.txt
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#2019'
 issue: #2008
 ---
 

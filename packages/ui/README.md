@@ -557,6 +557,43 @@ palettes name takes the prop's colours, and a tone only the loader names keeps
 the loader's. A tone neither names falls back to the built-in tones, then to
 `neutral`.
 
+### Labels for a filter's options
+
+A column whose stored values are codes can give its select filter the words a
+reader sees. Pass `createStaticFilterOptions` each option as a value with its
+label:
+
+```tsx
+import type { TableColumn } from '@lcabrera/ui/components/Table/Table.types';
+
+import { createStaticFilterOptions } from '@lcabrera/ui/utils/filters';
+
+const columns: readonly TableColumn<Ticket>[] = [
+  {
+    dataType: 'string',
+    key: 'state',
+    label: t.state,
+    ...createStaticFilterOptions([
+      { label: t.open, value: 'open' },
+      { label: t.onHold, value: 'on_hold' },
+      { label: t.closed, value: 'closed' },
+    ]),
+  },
+];
+```
+
+The select filter lists the labels, and its chips show the label of each chosen
+option, in the column settings and in the table settings filters alike. A search
+in the list matches the labels. The value is what the table filters on, and what
+the `filters` URL param and every saved entry hold, so changing the language
+leaves a shared link working.
+
+The package translates nothing: the labels are the application's text, in the
+reader's language. An option given as a plain string shows as itself, so labelled
+and plain options can be mixed. The descriptor carries the labels as `labels`, a
+plain object keyed by value, so a loader can send it. Each label must be unique,
+because the list identifies an option by its label.
+
 ### A form that posts to its route
 
 `Form` renders a list of fields and posts them to the route's `action`. Leave out

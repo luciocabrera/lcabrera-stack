@@ -1089,13 +1089,14 @@ inventory and is not backfilled here.
 
 ### `src/utils/filters/`
 
-| Function                         | Location                                               | Description                                                                                                     |
-| -------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `createStaticFilterOptions`      | `utils/filters/createStaticFilterOptions.util.ts`      | Emits a serializable `{ kind: 'static', values }` filter-options descriptor for build-time enum lists (ADR-009) |
-| `getFilterOptionsBaseUrl`        | `utils/filters/getFilterOptionsBaseUrl.util.ts`        | Resolves a descriptor transport (`bff`/`loader`) to its request base URL                                        |
-| `resolveDistinctFilterOptions`   | `utils/filters/resolveDistinctFilterOptions.util.ts`   | Executor for `kind: 'distinct'` descriptors — pages via `@lcabrera/api` `fetchDistinctValues`                   |
-| `resolveFilterOptionsDescriptor` | `utils/filters/resolveFilterOptionsDescriptor.util.ts` | The client tool: dispatches a descriptor to its executor, yielding the `useFetchFilterData` contract            |
-| `resolveStaticFilterOptions`     | `utils/filters/resolveStaticFilterOptions.util.ts`     | Executor for `kind: 'static'` descriptors — serves pages by slicing baked values client-side                    |
+| Function                         | Location                                               | Description                                                                                                                                                                                         |
+| -------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createStaticFilterOptions`      | `utils/filters/createStaticFilterOptions.util.ts`      | Emits a serializable `{ kind: 'static', values, labels? }` filter-options descriptor for build-time enum lists (ADR-009); an option given as `{ label, value }` adds its label to the map (ADR-179) |
+| `getFilterOptionsBaseUrl`        | `utils/filters/getFilterOptionsBaseUrl.util.ts`        | Resolves a descriptor transport (`bff`/`loader`) to its request base URL                                                                                                                            |
+| `resolveDistinctFilterOptions`   | `utils/filters/resolveDistinctFilterOptions.util.ts`   | Executor for `kind: 'distinct'` descriptors — pages via `@lcabrera/api` `fetchDistinctValues`                                                                                                       |
+| `resolveFilterOptionsDescriptor` | `utils/filters/resolveFilterOptionsDescriptor.util.ts` | The client tool: dispatches a descriptor to its executor, yielding the `useFetchFilterData` contract                                                                                                |
+| `resolveStaticFilterOptions`     | `utils/filters/resolveStaticFilterOptions.util.ts`     | Executor for `kind: 'static'` descriptors — serves pages by slicing baked values client-side                                                                                                        |
+| `toStaticFilterOptionLabels`     | `utils/filters/toStaticFilterOptionLabels.util.ts`     | A static descriptor's labels as select options plus a value-to-label lookup; `undefined` when it has none (ADR-179)                                                                                 |
 
 ### `src/utils/globalSettings/`
 
