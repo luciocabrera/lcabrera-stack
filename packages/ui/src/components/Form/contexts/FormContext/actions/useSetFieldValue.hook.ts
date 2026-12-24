@@ -23,6 +23,6 @@ export const useSetFieldValue = <TValues extends Record<string, unknown>>() => {
 
     if (Object.is(state.values[accessor], value)) return;
 
-    onValuesChange?.(values, accessor);
+    onValuesChange?.({ changedAccessor: accessor, values });
   };
 };

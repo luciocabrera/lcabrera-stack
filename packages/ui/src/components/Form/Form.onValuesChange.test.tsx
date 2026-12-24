@@ -96,10 +96,10 @@ describe('Form onValuesChange', () => {
     typeName('Grace');
 
     expect(first).toHaveBeenCalledOnce();
-    expect(first).toHaveBeenCalledWith(
-      { name: 'Grace', topic: 'maths' },
-      'name',
-    );
+    expect(first).toHaveBeenCalledWith({
+      changedAccessor: 'name',
+      values: { name: 'Grace', topic: 'maths' },
+    });
   });
 
   it('is not called for an edit that keeps the value', () => {

@@ -60,17 +60,19 @@ export type FormProps<TValues extends Record<string, unknown>> = {
   readonly initialValues?: Partial<TValues>;
   readonly method?: 'delete' | 'patch' | 'post' | 'put';
   readonly mode: FormMode;
-  /** Called after each edit that changes a value, with every value and the edited field's accessor. Not called on mount or for `serverErrors`. */
-  readonly onValuesChange?: (
-    values: TValues,
-    changedAccessor: keyof TValues & string,
-  ) => void;
+  /** Called after each edit that changes a value. Not called on mount or for `serverErrors`. */
+  readonly onValuesChange?: (args: FormValuesChangeArgs<TValues>) => void;
   readonly serverErrors?: FieldErrors<TValues>;
   readonly submission?: FormSubmission;
   readonly submitLabel?: string;
 };
 
 export type FormSubmission = 'fetcher' | 'navigation';
+
+export type FormValuesChangeArgs<TValues extends Record<string, unknown>> = {
+  readonly changedAccessor: keyof TValues & string;
+  readonly values: TValues;
+};
 
 export type GroupFieldNode<TValues extends Record<string, unknown>> = {
   readonly collapsible?: boolean;

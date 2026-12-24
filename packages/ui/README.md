@@ -563,13 +563,14 @@ action redirects or the page needs no answer. Otherwise keep the default,
 `'navigation'`.
 
 **`onValuesChange`** tells you about each edit as it happens. It is called after
-the edit, with every value and the accessor of the field that changed:
+the edit with one object: `values`, every value of the form, and
+`changedAccessor`, the accessor of the field that changed:
 
 ```tsx
 <Form<NoteValues>
   fields={FIELDS}
   mode='edit'
-  onValuesChange={(values, changedAccessor) => {
+  onValuesChange={({ changedAccessor, values }) => {
     saveDraft(values, changedAccessor);
   }}
 />

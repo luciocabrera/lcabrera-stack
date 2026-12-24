@@ -36,7 +36,7 @@ export type FormMetaState<
   readonly isSubmitting: boolean;
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
-  readonly onValuesChange?: FormProps<TValues>['onValuesChange'];
+  readonly onValuesChange?: NonNullable<FormProps<TValues>['onValuesChange']>;
   readonly submission: FormSubmission;
   readonly submitLabel: string;
 };
