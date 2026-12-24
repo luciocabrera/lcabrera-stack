@@ -21,6 +21,6 @@ Make a SidePanel's light-dismiss fallback match the native path
 
 ## Status / next
 
-- Current step: cancel and Escape parity built, gate green, PR ready for review
+- Current step: round 2, the fallback acts only for the topmost dialog
 - Blockers: none
 - Next: review and merge
