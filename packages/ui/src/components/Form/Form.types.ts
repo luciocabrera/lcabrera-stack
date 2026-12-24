@@ -139,7 +139,13 @@ export type SelectFieldDef<TValues extends Record<string, unknown>> =
   };
 
 export type TabFieldNode<TValues extends Record<string, unknown>> = {
+  /** Called with a tab's label when the person picks it, and when a failed submit opens it for its first invalid field. */
+  readonly onSelectedTabChange?: (label: string) => void;
+  /** Set, the tab with this label is open until you pass another; a failed submit asks for its tab through `onSelectedTabChange`. Left out, the form keeps the open tab. */
+  readonly selectedTab?: string;
   readonly tabs: readonly {
+    /** Shown after the label, and read with it as the tab's name. */
+    readonly badge?: ReactNode;
     readonly fields: readonly FieldNode<TValues>[];
     readonly label: string;
   }[];

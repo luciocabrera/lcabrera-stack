@@ -2,7 +2,7 @@
 id: ui-form-tab-state
 title: feat(ui): a badge beside a Form tab's label, and a selected tab set from outside
 owner: agent:claude
-status: active
+status: review
 branch: feat/1997-ui-form-tab-state
 area:
   - packages/ui/src/components/Form/Form.types.ts
@@ -16,7 +16,7 @@ area:
 started: 2026-12-24
 updated: 2026-12-24
 plan: (none)
-pr: (none)
+pr: '#1998'
 issue: #1997
 ---
 
@@ -26,6 +26,6 @@ feat(ui): a badge beside a Form tab's label, and a selected tab set from outside
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #1998
 - Blockers: none
-- Next:
+- Next: merge, then item 5 of #1972 (lang and maxLength on text fields)

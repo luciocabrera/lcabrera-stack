@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import type { FieldNode } from '#ui/components/Form/Form.types';
 
@@ -20,21 +20,43 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
   field,
 }: FormFieldTabsProps<TValues>) => {
   const renderFields = useFormFieldsRendererContext();
-  const [selectedTab, setSelectedTab] = useState(field.tabs[0]?.label);
+  const [ownTab, setOwnTab] = useState(field.tabs[0]?.label);
   const accessorToFocus = useGetAccessorToFocus();
   const tabToShow = findTabLabel({ accessor: accessorToFocus, field });
   const rootFields = useGetFormFields();
   const isScrollOwner =
     hasScrollOwningChild(rootFields) && rootFields[0] === field;
+  const isControlled = field.selectedTab !== undefined;
+  const shownTab = isControlled ? field.selectedTab : ownTab;
+  const committedTab = useRef(shownTab);
+  const reportTab = useEffectEvent((label: string) => {
+    field.onSelectedTabChange?.(label);
+  });
 
-  if (tabToShow !== undefined && tabToShow !== selectedTab) {
-    setSelectedTab(tabToShow);
+  if (tabToShow !== undefined && tabToShow !== ownTab) {
+    setOwnTab(tabToShow);
   }
+
+  useEffect(() => {
+    if (tabToShow === undefined || tabToShow === committedTab.current) return;
+
+    reportTab(tabToShow);
+  }, [tabToShow]);
+
+  useEffect(() => {
+    committedTab.current = shownTab;
+  });
+
+  const handleSelectTab = (label: string) => {
+    if (label === shownTab) return;
+    setOwnTab(label);
+    field.onSelectedTabChange?.(label);
+  };
 
   return (
     <Tabs
-      onSelectTab={setSelectedTab}
-      selectedTab={selectedTab}
+      onSelectTab={handleSelectTab}
+      selectedTab={shownTab}
       shouldFillHeight={isScrollOwner}
       tabs={field.tabs.map((tab) => ({
         children: (
@@ -46,7 +68,14 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
             )}
           </div>
         ),
-        header: tab.label,
+        header:
+          tab.badge === undefined ? (
+            tab.label
+          ) : (
+            <span {...stylex.props(styles.header)}>
+              {tab.label} {tab.badge}
+            </span>
+          ),
         key: tab.label,
       }))}
     />

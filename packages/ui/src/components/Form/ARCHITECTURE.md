@@ -86,7 +86,7 @@ Form/
 │   │       └── useFormFieldsRendererContext.hook.ts → use(context) with guard (infra only)
 │   ├── FormFieldGroup/           → `group` node: bordered card section with an optional header; `collapsible`/`defaultCollapsed` make the header a toggle button (collapsed body is display:none, not unmounted, so values still submit) (.component + .types + .stylex + .test)
 │   ├── FormFieldRow/             → `row` node: horizontal cells of nested fields; equal-width by default, optional positional `spans` widen individual cells (per-cell grow factor via dynamic StyleX); the cells stack when the row is narrower than 26rem (.component + .types + .stylex + .test)
-│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab; fills the height and scrolls only as the root's lone node (.component + .types + .test)
+│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab, a `badge` after a label, the open tab its own or the node's `selectedTab`; fills the height and scrolls only as the root's lone node (.component + .types + .test)
 │   └── utils/
 │       ├── collectAccessors.util.ts     → Node → flattened leaf accessors (recursive, + .test)
 │       ├── findTabLabel.util.ts         → Accessor → label of the tab that holds it (+ .test)
@@ -217,6 +217,22 @@ the stored value was already `Object.is` the new one. The write still happens in
 that case, because it also drops the field's error. Nothing else that changes
 `fieldsStore` reports: the first snapshot, `serverErrors`, a submit's errors and
 the focus flag are not edits.
+
+## Tab State
+
+A `tab` node's open tab is `FormFieldTabs`' own state unless the node sets
+`selectedTab`; then the node's value wins and the own state only follows along.
+`onSelectedTabChange` reports in two places:
+
+- the `Tabs` select handler, for a pick, unless the picked tab is already open;
+- an effect keyed on the tab that holds the field to focus, for a failed submit.
+  There is no event handler at this level to report from. The effect reads the
+  latest callback through `useEffectEvent`, and compares against the tab shown
+  in the previous commit, kept in a ref an effect updates after each commit. A
+  submit whose field is already in the open tab therefore reports nothing.
+
+A tab's `badge` follows its label inside the tab button, after a space, so the
+button's accessible name is the label and the badge's text.
 
 ## Values From Outside
 
@@ -403,7 +419,9 @@ so client errors answer at once and `serverErrors` answer when they arrive. Thre
 places react to that accessor:
 
 - `FormFieldGroup` and `FormFieldTabs` open during render when they hold it. Both
-  keep their own state, so the reader can close them again afterwards.
+  keep their own state, so the reader can close them again afterwards. A `tab`
+  node with `selectedTab` cannot open itself: `FormFieldTabs` asks the host
+  through `onSelectedTabChange`, and the field waits until the host opens it.
 - `useFormField` focuses its control in an effect. React runs no effects inside an
   inactive tab, so a field there waits until its tab is on screen.
 
