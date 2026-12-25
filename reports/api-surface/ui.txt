@@ -142,8 +142,8 @@ TitleLevel [type] 1 | 2 | 3 | 4 | 5 | 6
 TitleProps [type] Omit<ComponentProps<'div'>, 'className' | 'style'> & { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; /** Reaches the heading element, after its default styles, which set its font size, weight and color; `customStylex` reaches the container. */ readonly headingStylex?: StyleXStyles; readonly icon?: ReactNode; readonly level?: TitleLevel; /** The `toolbar` variant's density: a tighter block padding and a title size per step. Unset keeps the roomy toolbar with the `md` title size; `plain` ignores it. */ readonly size?: TitleSize; readonly variant?: TitleVariant; }
 TitleSize [type] 'lg' | 'md' | 'sm' | 'xl'
 TitleVariant [type] 'plain' | 'toolbar'
-ToggleSwitch [const] ({ customStylex, isBusy, isChecked, isDisabled, label, onChange, ...props }: ToggleSwitchProps) => JSX.Element
-ToggleSwitchProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'onChange' | 'style' | 'type' > & { /** Applied last to the track. */ readonly customStylex?: StyleXStyles; readonly isBusy?: boolean; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly label?: string; readonly onChange: (isChecked: boolean) => void; }
+ToggleSwitch [const] ({ customStylex, isBusy, isChecked, isDisabled, label, labelId, onChange, ...props }: ToggleSwitchProps) => JSX.Element
+ToggleSwitchProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'onChange' | 'style' | 'type' > & { /** Applied last to the track. */ readonly customStylex?: StyleXStyles; readonly isBusy?: boolean; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly label?: string; /** Set on the element rendering `label`, so an `aria-labelledby` can reference it. */ readonly labelId?: string; readonly onChange: (isChecked: boolean) => void; }
 Tooltip [const] ({ children, content, placement, }: TooltipProps) => JSX.Element
 TooltipPlacement [type] 'bottom' | 'left' | 'right' | 'top'
 TooltipProps [type] { readonly children: ReactNode; readonly content: ReactNode; readonly placement?: TooltipPlacement; }
@@ -682,8 +682,8 @@ TitleSize [type] 'lg' | 'md' | 'sm' | 'xl'
 TitleVariant [type] 'plain' | 'toolbar'
 
 ## ./components/ToggleSwitch
-ToggleSwitch [const] ({ customStylex, isBusy, isChecked, isDisabled, label, onChange, ...props }: ToggleSwitchProps) => JSX.Element
-ToggleSwitchProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'onChange' | 'style' | 'type' > & { /** Applied last to the track. */ readonly customStylex?: StyleXStyles; readonly isBusy?: boolean; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly label?: string; readonly onChange: (isChecked: boolean) => void; }
+ToggleSwitch [const] ({ customStylex, isBusy, isChecked, isDisabled, label, labelId, onChange, ...props }: ToggleSwitchProps) => JSX.Element
+ToggleSwitchProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'onChange' | 'style' | 'type' > & { /** Applied last to the track. */ readonly customStylex?: StyleXStyles; readonly isBusy?: boolean; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly label?: string; /** Set on the element rendering `label`, so an `aria-labelledby` can reference it. */ readonly labelId?: string; readonly onChange: (isChecked: boolean) => void; }
 
 ## ./components/Tooltip
 Tooltip [const] ({ children, content, placement, }: TooltipProps) => JSX.Element
