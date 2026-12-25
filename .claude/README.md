@@ -77,37 +77,38 @@ Skills are on-demand task workflows. `.claude/skills` is a **symlink** to `.gith
 
 Auto-invocation is driven by the `description` field (Claude matches it against user intent) and, where present, the `paths` frontmatter (skill surfaces when editing matching files). `user-invocable: true` skills can also be triggered explicitly with `/skill-name`.
 
-| Skill                         | Purpose                                                    | Auto-invokes via                                   |
-| ----------------------------- | ---------------------------------------------------------- | -------------------------------------------------- |
-| `react-19`                    | React 19 patterns, hooks, compiler rules                   | description + `paths: **/*.tsx, **/*.jsx`          |
-| `react-router-framework-mode` | Loaders, actions, forms, navigation                        | description + `paths: **/routes/**, routes.ts, …`  |
-| `store-pattern`               | Split-context external store architecture                  | description + `paths: **/contexts/**`, store hooks |
-| `quality-gate-workflow`       | **Canonical** post-change validation sequence              | description (after finishing a code change)        |
-| `codebase-explorer`           | Phased investigation; owns `.tmp/exploration/` scratchpads | description (understand/trace/investigate)         |
-| `code-smell-checker`          | Maintainability audits (runs in forked context)            | description                                        |
-| `code-smell-zen`              | Diff-based smell review (runs in forked context)           | description                                        |
-| `fallow-code-checker`         | Fallow static hygiene scan (runs in forked context)        | description                                        |
-| `linter-checker`              | Deterministic oxlint + eslint report (forked context)      | description                                        |
-| `commit-and-pr`               | Commit message + PR body that pass the enforced standard   | description (before committing / opening a PR)     |
-| `unslop`                      | English a person reads, without the AI tells               | description, or `/unslop`                          |
-| `refactor-verified`           | One issue: builder subagent + blind verifier subagent      | description (implementing an issue with criteria)  |
-| `epic`                        | A whole epic: waves of builders, a blind reviewer per PR   | description, or `/epic <n>`                        |
-| `health-swarm`                | Six parallel scouts auditing repo-wide rot                 | description (periodic audit / "what has rotted")   |
-| `worktree-housekeeping`       | Merged worktrees, branches and throwaway containers        | description, or `/worktree-housekeeping`           |
-| `false-positive`              | The only way a finding is suppressed: the blind panel      | description, or `/false-positive <analyzer> <id>`  |
-| `lint-toolchain`              | Configure or debug Oxlint / eslint / Biome / Sonar         | description + `paths`                              |
-| `releasing`                   | Changesets release, changelog, PR label taxonomy           | description (cutting a release)                    |
-| `product-requirement`         | The `docs/product/` register of what a consumer can do     | description (building against a published package) |
-| `typescript-api-engineering`  | API-layer architecture standards                           | description (not RR `routes/api/` resource routes) |
+| Skill                         | Purpose                                                             | Auto-invokes via                                           |
+| ----------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `react-19`                    | React 19 patterns, hooks, compiler rules                            | description + `paths: **/*.tsx, **/*.jsx`                  |
+| `react-router-framework-mode` | Loaders, actions, forms, navigation                                 | description + `paths: **/routes/**, routes.ts, …`          |
+| `store-pattern`               | Shared UI state on `@lcabrera/ui`'s store hooks (shipped by devkit) | description + `paths: **/contexts/**`                      |
+| `table-stores`                | The Table system's own store split                                  | description + `paths: packages/ui/src/components/Table/**` |
+| `quality-gate-workflow`       | **Canonical** post-change validation sequence                       | description (after finishing a code change)                |
+| `codebase-explorer`           | Phased investigation; owns `.tmp/exploration/` scratchpads          | description (understand/trace/investigate)                 |
+| `code-smell-checker`          | Maintainability audits (runs in forked context)                     | description                                                |
+| `code-smell-zen`              | Diff-based smell review (runs in forked context)                    | description                                                |
+| `fallow-code-checker`         | Fallow static hygiene scan (runs in forked context)                 | description                                                |
+| `linter-checker`              | Deterministic oxlint + eslint report (forked context)               | description                                                |
+| `commit-and-pr`               | Commit message + PR body that pass the enforced standard            | description (before committing / opening a PR)             |
+| `unslop`                      | English a person reads, without the AI tells                        | description, or `/unslop`                                  |
+| `refactor-verified`           | One issue: builder subagent + blind verifier subagent               | description (implementing an issue with criteria)          |
+| `epic`                        | A whole epic: waves of builders, a blind reviewer per PR            | description, or `/epic <n>`                                |
+| `health-swarm`                | Six parallel scouts auditing repo-wide rot                          | description (periodic audit / "what has rotted")           |
+| `worktree-housekeeping`       | Merged worktrees, branches and throwaway containers                 | description, or `/worktree-housekeeping`                   |
+| `false-positive`              | The only way a finding is suppressed: the blind panel               | description, or `/false-positive <analyzer> <id>`          |
+| `lint-toolchain`              | Configure or debug Oxlint / eslint / Biome / Sonar                  | description + `paths`                                      |
+| `releasing`                   | Changesets release, changelog, PR label taxonomy                    | description (cutting a release)                            |
+| `product-requirement`         | The `docs/product/` register of what a consumer can do              | description (building against a published package)         |
+| `typescript-api-engineering`  | API-layer architecture standards                                    | description (not RR `routes/api/` resource routes)         |
 
 A skill with `paths:` frontmatter is **not** in an agent's skill listing until it
 opens a matching file. That is the intended economy, but it has one sharp edge:
 Non-Negotiable Rule 5 tells you to invoke `store-pattern` _before_ touching a
 store, selector, or action, and the skill does not appear until you already
-have a matching file open. Invoke it by name. The extra globs
-(`**/hooks/useStore.hook.ts`, `**/hooks/useStoreSelector.hook.ts`) cover
-editing the generic store primitives; store domains still live under
-`contexts/`.
+have a matching file open. Invoke it by name. `table-stores` loads
+for a file under the Table's folder; the generic store hooks under
+`packages/ui/src/hooks/` match neither, so invoke the skill you need by name
+there too.
 
 **Skill anatomy:**
 
@@ -269,4 +270,4 @@ There is no `Stop` hook. The three above — `SessionStart`, `PreToolUse` and `P
 | Pre-approve a Bash command for the team                  | `.claude/settings.json` → `permissions.allow`                         |
 | Pre-approve a Bash command just for me                   | `.claude/settings.local.json` → `permissions.allow`                   |
 | Add a background/isolated agent                          | `.claude/agents/<name>.md`                                            |
-| Understand the Table store architecture                  | `.github/skills/store-pattern/SKILL.md`                               |
+| Understand the Table store architecture                  | `.github/skills/table-stores/SKILL.md`                                |

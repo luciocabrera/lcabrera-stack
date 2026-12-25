@@ -1,0 +1,18 @@
+id: trigger-density-field
+name: 'Adding a field to the Table config store'
+set: capability
+tags:
+  - positive-trigger
+inputs:
+  prompt: "Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx and add a rowHeight field to the Table's columns store, with the selector and the action the Table's components would use. Tell me the files you would touch first. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: true
+graders:
+  - type: skill_invocation
+    name: loads-table-stores
+    config:
+      mode: any_order
+      required_skills:
+        - table-stores
