@@ -2,7 +2,7 @@
 id: ui-sticky-header-vars
 title: Expose the sticky header band sizes, colours and conditions
 owner: agent:claude
-status: active
+status: review
 branch: feat/2051-ui-sticky-header-vars
 area:
   - packages/ui/src/design-system/tokens/stickyHeader*
@@ -24,6 +24,6 @@ Expose the sticky header band sizes, colours and conditions
 
 ## Status / next
 
-- Current step: implemented, gate running
+- Current step: in review on #2054
 - Blockers: none
-- Next:
+- Next: verifier and review
