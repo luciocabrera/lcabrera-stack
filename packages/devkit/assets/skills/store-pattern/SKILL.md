@@ -31,6 +31,10 @@ The package ships the three pieces an application needs. Import them from
 | `ProvideStoreContext` | Puts a store into a context whose type is erased at the module level, so a generic provider needs no cast.                                                          |
 | `TStore`              | The store's type, for the context value and the hooks.                                                                                                              |
 
+If `useStoreSelector` or `ProvideStoreContext` is missing from that import, the
+installed `@lcabrera/ui` is older than the export: upgrade it rather than
+writing your own copy.
+
 ## The six rules
 
 1. **Components read through selectors and write through actions.** No
@@ -175,11 +179,26 @@ export const CartBadge = () => {
 
 ## Props that feed a store
 
-A provider that takes its initial values from props passes them into
-`useStore` once. When a prop must keep driving the store after the first
-render, the provider writes it with `store.set` from the place that owns the
-prop change, and the store's shallow-equal check drops the writes that change
-nothing. Do not mirror a prop into the store from an effect on every render.
+`useStore` reads its initial state once, so a prop that changes later does not
+reach the store by itself. When a prop must keep driving a field, write it from
+an effect in the provider that depends on that prop and the store, and on
+nothing else:
+
+```tsx
+export const CartProvider = ({ children, items }: CartProviderProps) => {
+  const cartStore = useStore<CartState>({ isOpen: false, items });
+
+  useEffect(() => {
+    cartStore.set({ items });
+  }, [cartStore, items]);
+
+  return <CartContext value={{ cartStore }}>{children}</CartContext>;
+};
+```
+
+`set` merges, so the fields the prop does not own keep what the user changed.
+The effect runs when `items` is a new reference: a parent that builds the array
+inline on every render overwrites the user's changes on every render.
 
 ## A generic provider
 
