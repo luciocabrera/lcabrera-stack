@@ -409,14 +409,15 @@ size is clamped inside `selectPage`, which every entry point reaches.
 Attempt limits and the client address to key them by. The counts live in this
 process's memory unless the caller passes a store
 ([ADR-155](../../../docs/decisions/ADR-155-keep-rate-limit-counts-in-process-memory-behind-a-one-step-store.md)).
-`createRateLimiter`, `getClientAddress` and the types are exported; the rest is
-private to this folder.
+`createRateLimiter`, `combineRateLimits`, `getClientAddress` and the types are
+exported; the rest is private to this folder.
 
 | Artifact            | Location                                 | Description                                                                                                                     |
 | ------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `createRateLimiter` | `rate-limit/create-rate-limiter.util.ts` | Sliding-window limiter: counts an allowed attempt in one step and answers `{ isAllowed, retryAfterSeconds, giveBack }`          |
+| `combineRateLimits` | `rate-limit/combine-rate-limits.util.ts` | Asks limiters in order and stops at the first refusal, giving back what earlier ones counted; one `giveBack` for all            |
 | `getClientAddress`  | `rate-limit/get-client-address.util.ts`  | The visitor's address from `X-Forwarded-For`, counted from the right by `trustedProxies`; undefined when there is none to trust |
-| `rate-limit.types`  | `rate-limit/rate-limit.types.ts`         | `RateLimitStore`, the attempt it is asked about and the decision it answers with                                                |
+| `rate-limit.types`  | `rate-limit/rate-limit.types.ts`         | `RateLimitStore`, its attempt and its decision, beside `RateLimiter` and the `RateLimitCheck` pairing one with a key            |
 | `createMemoryStore` | `rate-limit/create-memory-store.util.ts` | The default `RateLimitStore`: decides without an `await`, keys held as digests                                                  |
 | `createRecencyMap`  | `rate-limit/create-recency-map.util.ts`  | A map with a maximum size that drops the key set longest ago, in constant time                                                  |
 | `LinkedList`        | `rate-limit/linked-list.util.ts`         | Values in the order they were added; add, read the oldest and remove any node in constant time                                  |
@@ -432,9 +433,12 @@ private to this folder.
 ## `src/sessions/`
 
 Login sessions in a table the app owns
-([ADR-157](../../../docs/decisions/ADR-157-keep-login-sessions-in-the-apps-table-and-let-the-database-clock-end-them.md)).
-The first five and `sessions.types` are exported per-file in the `exports` map;
-the rest is private to this folder. `sessions.integration.test.ts` runs them against a real Postgres.
+([ADR-157](../../../docs/decisions/ADR-157-keep-login-sessions-in-the-apps-table-and-let-the-database-clock-end-them.md)),
+and a whole login on top of them
+([ADR-190](../../../docs/decisions/ADR-190-a-login-in-one-call-stops-at-the-first-limit-that-refuses.md)).
+The rows down to `startLoginSession`, and `sessions.types`, are exported per-file in the
+`exports` map; the rest is private to this folder. `sessions.integration.test.ts` and
+`start-login-session.integration.test.ts` run them against a real Postgres.
 
 | Artifact                | Location                                   | Description                                                                                                                                                                                     |
 | ----------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -443,11 +447,13 @@ the rest is private to this folder. `sessions.integration.test.ts` runs them aga
 | `endSession`            | `sessions/end-session.util.ts`             | Deletes the session of one token, if there is one                                                                                                                                               |
 | `endUserSessions`       | `sessions/end-user-sessions.util.ts`       | Deletes every session of one user, or only those in one tenant                                                                                                                                  |
 | `deleteExpiredSessions` | `sessions/delete-expired-sessions.util.ts` | Deletes the rows the database clock says are over                                                                                                                                               |
+| `startLoginSession`     | `sessions/start-login-session.util.ts`     | Limits, looks up, checks, deletes expired rows, locks through `lockUser` and creates the session → `started`, `refused`, `busy` or `limited`                                                    |
+| `checkLoginSecret`      | `sessions/check-login-secret.util.ts`      | Private. `isLoginSecretValid` for a found or missing user → `valid`, `refused`, or `busy` for a full line of checks                                                                             |
 | `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                                                                              |
 | `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                                                                               |
 | `toOptionalColumns`     | `sessions/to-optional-columns.util.ts`     | Private. The `scope` and `tenant_id` columns `createSession` writes, only those given; a `RangeError` for an empty scope or a tenant id that is not a uuid, before any query                    |
 | `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/`, `audit/` and `permissions/` use it too                                                        |
-| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                                                                         |
+| `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types and the `LoginUser` a login finds                                                                       |
 
 ---
 

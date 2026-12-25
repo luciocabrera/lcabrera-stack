@@ -213,14 +213,16 @@ framework.
 
 | Import                     | What it does                                                                                 |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
+| `combine-rate-limits.util` | Asks several limiters in order as one, with one `giveBack` for all of them                   |
 | `create-rate-limiter.util` | Counts attempts per key in a sliding window and refuses the ones over the limit              |
 | `get-client-address.util`  | Reads the visitor's address from `X-Forwarded-For`, counting your own proxies from the right |
-| `rate-limit.types`         | `RateLimitStore` and the other shapes a store of your own needs                              |
+| `rate-limit.types`         | `RateLimitStore` and the other shapes a store of your own needs, and `RateLimiter`           |
 
 ### Sessions — `@lcabrera/server/sessions/*`
 
 Logins the server can end, in a table of your own. Each function takes `schema`,
-`table` and an optional `tx`.
+`table` and an optional `tx`, except `startLoginSession`, which opens its own
+transaction.
 
 | Import                         | What it does                                                                                                                       |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -229,7 +231,8 @@ Logins the server can end, in a table of your own. Each function takes `schema`,
 | `end-session.util`             | Ends the session of one `token`; ending it twice is fine                                                                           |
 | `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password, or only those in one `tenantId`                              |
 | `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                                                         |
-| `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                                                      |
+| `start-login-session.util`     | A whole login: the limits, the check, the lock and the session → `started`, `refused`, `busy` or `limited`                         |
+| `sessions.types`               | `LoginUser`, `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                                         |
 
 ### Tenant isolation — `@lcabrera/server/tenancy/*`
 
@@ -742,24 +745,32 @@ The limits come **before** the check. An attempt is counted at the moment it is
 allowed, so simultaneous requests cannot slip through together. A login that succeeds
 gives its attempt back, and so does one the server was too busy to check.
 
-This is a complete login for React Router: limit, check, create, and later find and
-end. In another framework only the answers and the cookie change. The session functions
+`startLoginSession` runs that whole login in one call. It asks each limit, looks the
+user up, checks the secret, deletes expired sessions, locks and re-checks the user, and
+creates the session, in that order. The cookie and the messages stay yours. It answers
+one of four results:
+
+| `status`  | When                                                                 | The attempt                 |
+| --------- | -------------------------------------------------------------------- | --------------------------- |
+| `started` | The secret is right; carries `token`, `expiresAt` and your `user`    | Given back to every limit   |
+| `refused` | No such user, a wrong secret, or a hash that changed before the lock | Counted against every limit |
+| `busy`    | The line of checks is full                                           | Given back to every limit   |
+| `limited` | A limit refused; carries `retryAfterSeconds`, the wait of that limit | Counted against none        |
+
+This is a complete login for React Router: log in, and later find and end the session.
+In another framework only the answers and the cookie change. The session functions
 and their table are explained in [the next section](#keep-a-login-in-your-own-table).
 This part is `login.server.ts`:
 
 ```ts
 import { createCookie, data, redirect } from 'react-router';
 
-import { isLoginSecretValid } from '@lcabrera/server/crypto/is-login-secret-valid.util';
 import { updateRows } from '@lcabrera/server/db/update-rows.util';
-import { withTransaction } from '@lcabrera/server/db/with-transaction.util';
-import { LoginQueueFullError } from '@lcabrera/server/errors/login-queue-full.error';
 import { createRateLimiter } from '@lcabrera/server/rate-limit/create-rate-limiter.util';
 import { getClientAddress } from '@lcabrera/server/rate-limit/get-client-address.util';
-import { createSession } from '@lcabrera/server/sessions/create-session.util';
-import { deleteExpiredSessions } from '@lcabrera/server/sessions/delete-expired-sessions.util';
 import { endSession } from '@lcabrera/server/sessions/end-session.util';
 import { findSession } from '@lcabrera/server/sessions/find-session.util';
+import { startLoginSession } from '@lcabrera/server/sessions/start-login-session.util';
 
 const MAX_PASSWORD_LENGTH = 200;
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
@@ -777,16 +788,8 @@ const sessionCookie = createCookie('example_admin_session', {
 const limitByAddress = createRateLimiter({ limit: 20, windowMs: 15 * 60_000 });
 const limitByEmail = createRateLimiter({ limit: 10, windowMs: 15 * 60_000 });
 
-const refuse = (retryAfterSeconds: number) =>
-  data(
-    {
-      message: `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
-    },
-    { headers: { 'Retry-After': String(retryAfterSeconds) }, status: 429 },
-  );
-
-const refuseLogin = () =>
-  data({ message: 'Wrong email or password.' }, { status: 401 });
+const refuseLogin = (status: number) =>
+  data({ message: 'Wrong email or password.' }, { status });
 
 export const handleLogin = async (request: Request) => {
   const form = await request.formData();
@@ -797,72 +800,67 @@ export const handleLogin = async (request: Request) => {
     typeof password !== 'string' ||
     password.length > MAX_PASSWORD_LENGTH
   ) {
-    return data({ message: 'Wrong email or password.' }, { status: 400 });
+    return refuseLogin(400);
   }
-
-  const address = getClientAddress({
-    forwardedFor: request.headers.get('x-forwarded-for'),
-    trustedProxies: 1,
-  });
-  const byAddress = await limitByAddress({ key: address });
-  if (!byAddress.isAllowed) return refuse(byAddress.retryAfterSeconds);
 
   const normalizedEmail = email.trim().toLowerCase();
-  const byEmail = await limitByEmail({ key: normalizedEmail });
-  if (!byEmail.isAllowed) return refuse(byEmail.retryAfterSeconds);
-
-  const user = await findUserByEmail(normalizedEmail);
-  try {
-    const isValid = await isLoginSecretValid({
-      secret: password,
-      secretHash: user?.passwordHash,
-    });
-    if (!user || !isValid) return refuseLogin();
-  } catch (error) {
-    if (error instanceof LoginQueueFullError) {
-      await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
-      return data(
-        { message: 'Busy. Try again shortly.' },
-        { headers: { 'Retry-After': '5' }, status: 503 },
-      );
-    }
-    throw error;
-  }
-
-  await deleteExpiredSessions(sessionTable);
-  const session = await withTransaction({
-    run: async (tx) => {
-      // Locks the user's row and finds it only if the password is still the one checked.
+  const login = await startLoginSession({
+    ...sessionTable,
+    // Yours: answers `{ id, secretHash }`, or `undefined` when no user has this email.
+    findUser: () => findUserByEmail(normalizedEmail),
+    lifetimeSeconds: SESSION_SECONDS,
+    limits: [
+      {
+        key: getClientAddress({
+          forwardedFor: request.headers.get('x-forwarded-for'),
+          trustedProxies: 1,
+        }),
+        limiter: limitByAddress,
+      },
+      { key: normalizedEmail, limiter: limitByEmail },
+    ],
+    // Locks the user's row and finds it only if the password is still the one checked.
+    lockUser: async ({ tx, user }) => {
       const [unchanged] = await updateRows({
         filters: [
           { column: 'id', operator: 'eq', value: user.id },
-          { column: 'password_hash', operator: 'eq', value: user.passwordHash },
+          { column: 'password_hash', operator: 'eq', value: user.secretHash },
         ],
         returning: ['id'],
         schema: 'public',
         table: 'admin_users',
         tx,
-        values: { password_hash: user.passwordHash },
+        values: { password_hash: user.secretHash },
       });
 
-      return (
-        unchanged &&
-        createSession({
-          ...sessionTable,
-          lifetimeSeconds: SESSION_SECONDS,
-          tx,
-          userId: user.id,
-        })
-      );
+      return unchanged !== undefined;
     },
+    secret: password,
   });
-  if (!session) return refuseLogin();
 
-  await Promise.all([byAddress.giveBack(), byEmail.giveBack()]);
-
-  return redirect('/admin', {
-    headers: { 'Set-Cookie': await sessionCookie.serialize(session.token) },
-  });
+  switch (login.status) {
+    case 'busy': {
+      return data(
+        { message: 'Busy. Try again shortly.' },
+        { headers: { 'Retry-After': '5' }, status: 503 },
+      );
+    }
+    case 'limited': {
+      const seconds = String(login.retryAfterSeconds);
+      return data(
+        { message: `Too many attempts. Try again in ${seconds} seconds.` },
+        { headers: { 'Retry-After': seconds }, status: 429 },
+      );
+    }
+    case 'refused': {
+      return refuseLogin(401);
+    }
+    case 'started': {
+      return redirect('/admin', {
+        headers: { 'Set-Cookie': await sessionCookie.serialize(login.token) },
+      });
+    }
+  }
 };
 
 export const getLoggedInUser = async (request: Request) => {
@@ -910,6 +908,30 @@ React Router keeps the status and the cookies of an action, but leaves its other
 out of the answer unless the route has that `headers` export. This holds for `data()`
 and for a returned `Response`, with and without JavaScript in the browser.
 
+**The login call**
+
+- **The limits are asked in the order you list them, and the first that refuses ends
+  the login.** The later ones are not asked, so a key that a refused visitor makes up
+  never reaches their store. `retryAfterSeconds` is the wait of the limit that refused.
+  An attempt an earlier limit counted is given back when a later one refuses, so a
+  refused attempt is counted against none, as with one limiter.
+- `findUser` runs only after every limit allows the attempt. An unknown user and a user
+  whose `secretHash` is `null` get the same scrypt work as a wrong secret, and the same
+  `refused`.
+- `lockUser` runs in the transaction that creates the session, with that transaction's
+  `tx`. Answer `true` only when the user's row still holds the `secretHash` that
+  `findUser` answered; `false` answers `refused`.
+- It throws a `RangeError` for a `lifetimeSeconds` that is not a whole number, an empty
+  `scope` or a `tenantId` that is not a uuid, and an `Error` for a `schema` or `table`
+  that is not a safe name, before any limit counts the attempt. `scope` and `tenantId`
+  then reach `createSession` as they are.
+- When a limit's store, `findUser`, `lockUser` or the database fails, it rejects with
+  that failure, and the attempts already counted stay counted. `LoginQueueFullError`
+  never reaches you: it is the `busy` answer.
+- The limit step alone is `combineRateLimits`, from `rate-limit/combine-rate-limits.util`,
+  for an action that is not a login: `{ checks }` in, one `RateLimitResult` out, whose
+  `giveBack` gives the attempt back to every limit.
+
 **The password check**
 
 - Limit the length of the submitted password first, as above. scrypt reads all of
@@ -942,8 +964,8 @@ and for a returned `Response`, with and without JavaScript in the browser.
   key whose attempts have all expired comes before any key with a newer attempt,
   so expired keys go first. Someone who can use that many different keys can
   therefore erase their own count.
-- **Limit by address before you limit by email**, so one visitor cannot fill the
-  store with invented email addresses.
+- **List the limit by address before the limit by email**, so one visitor cannot
+  fill the store with invented email addresses.
 - **A limit by email lets anyone lock that person out**, by failing on purpose with
   their address. Without it, someone with many addresses can try many passwords on
   one account. Choose knowingly; a higher limit per email makes a lockout harder to
@@ -1094,8 +1116,8 @@ and both when no session is ever limited to one purpose.
   it: an `integer` is a number, and a `bigint` or a `uuid` is a string.
 - The token is in no column. The table holds its SHA-256 hash, so someone who reads
   the table or a backup of it cannot log in with what they find.
-- Nothing deletes old rows by itself. **Call `deleteExpiredSessions` at each login**,
-  as in the example above. `findSession` never answers an expired session, whether
+- Nothing deletes old rows by itself. **`deleteExpiredSessions` runs at each login**:
+  `startLoginSession` calls it, and a login of your own has to call it too. `findSession` never answers an expired session, whether
   or not its row is still there.
 
 **The functions**
@@ -1144,8 +1166,8 @@ export const changePassword = async ({
 ```
 
 **A login that is being checked while the password changes** has no session to end yet.
-That is why `handleLogin` locks the user's row and compares the hash again in the
-transaction that creates the session. If the change comes first, the login is refused and
+That is why `startLoginSession` has `lockUser` lock the user's row and compare the hash
+again in the transaction that creates the session. If the change comes first, the login is refused and
 counts as a failed attempt. If the login comes first, the change waits for it and then
 ends its session.
 

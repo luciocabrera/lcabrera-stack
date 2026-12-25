@@ -15,6 +15,12 @@ export type RateLimitAttempt = {
   readonly windowMs: number;
 };
 
+export type RateLimitCheck = {
+  /** Text that names who is limited, passed to `limiter` as it is. */
+  readonly key: string | undefined;
+  readonly limiter: RateLimiter;
+};
+
 export type RateLimitDecision =
   | {
       /** Removes this attempt and no other. The limiter calls it at most once. */
@@ -25,6 +31,10 @@ export type RateLimitDecision =
       readonly isAllowed: false;
       readonly retryAfterMs: number;
     };
+
+export type RateLimiter = (args: {
+  readonly key: string | undefined;
+}) => Promise<RateLimitResult>;
 
 export type RateLimitResult = {
   /** Removes this attempt after a success. Does nothing the second time, or for a refused attempt. */
