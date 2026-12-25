@@ -32,6 +32,7 @@ export const stickyHeaderConditions = stylex.defineConsts({
 const COMPACTION_DISTANCE = '120px';
 
 export const stickyHeaderBandVars = stylex.defineVars({
+  background: 'initial',
   compactBackground: 'initial',
   compactRowHeight: 'initial',
   compactShadow: 'initial',
@@ -46,6 +47,7 @@ const SECONDARY_ROW = spacing.xxl;
 const COMPACT_CONTROL = `calc(${spacing.xl} + ${spacing.xs})`;
 const ANCHOR_GAP = spacing.md;
 
+const BACKGROUND = `${stickyHeaderBandVars.background.slice(0, -1)}, ${colors.backgroundPrimary})`;
 const COMPACT_BACKGROUND = `${stickyHeaderBandVars.compactBackground.slice(0, -1)}, color-mix(in srgb, ${colors.backgroundPrimary} 86%, transparent))`;
 const COMPACT_SHADOW = `${stickyHeaderBandVars.compactShadow.slice(0, -1)}, 0 1px 0 ${colors.borderSecondary}, 0 12px 24px -20px ${colors.overlay})`;
 
@@ -54,7 +56,7 @@ const PHONE_TITLE = `${stickyHeaderBandVars.titleFontSize.slice(0, -1)}, ${typog
 const COMPACT_TITLE = `${stickyHeaderBandVars.compactTitleFontSize.slice(0, -1)}, ${typography.fontSizeLg})`;
 
 const bandColours = stylex.keyframes({
-  from: { backgroundColor: colors.backgroundPrimary, boxShadow: 'none' },
+  from: { backgroundColor: BACKGROUND, boxShadow: 'none' },
   to: { backgroundColor: COMPACT_BACKGROUND, boxShadow: COMPACT_SHADOW },
 });
 

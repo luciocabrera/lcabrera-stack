@@ -33,6 +33,7 @@ const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary},0 12px 24px -20px ${co
 const NARROW = '@media (max-width: 600px)';
 
 const THEME = {
+  background: 'navy',
   compactBackground: 'rebeccapurple',
   compactRowHeight: '3rem',
   compactShadow: '0 2px 0 red',
@@ -316,7 +317,7 @@ const THEMED_KEYFRAMES = [
     condition: SCROLL_DRIVEN,
     hook: 'band',
     style: stickyHeaderStyles.band,
-    to: `{from{background-color:${colors.backgroundPrimary};box-shadow:none;}to{background-color:${THEME.compactBackground};box-shadow:${THEME.compactShadow};}}`,
+    to: `{from{background-color:${THEME.background};box-shadow:none;}to{background-color:${THEME.compactBackground};box-shadow:${THEME.compactShadow};}}`,
   },
   {
     condition: SIZE_CONDITION,

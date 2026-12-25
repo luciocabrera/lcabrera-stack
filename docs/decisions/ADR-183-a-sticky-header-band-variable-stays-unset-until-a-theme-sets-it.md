@@ -41,7 +41,7 @@ Three facts about StyleX narrowed the design:
 `stickyHeader.stylex.ts` exports two more groups.
 
 `stickyHeaderBandVars` holds `rowHeight`, `compactRowHeight`, `titleFontSize`,
-`compactTitleFontSize`, `compactBackground` and `compactShadow`. Every default
+`compactTitleFontSize`, `background`, `compactBackground` and `compactShadow`. Every default
 is `initial`, which leaves the variable unset. Each style and keyframe that reads
 one writes it as `var(--variable, <the recipe's own value>)`, so without a theme
 the fallback applies, and it is resolved where it is drawn. That is the value
@@ -82,8 +82,9 @@ constant stays in the compiled module and throws at runtime. Written inline in
   a nested key read from a `defineConsts` group in the same module and reports
   it as a key that is not a string. The test reads the module source and fails
   if a condition is written a second time.
-- The band's opening background, `backgroundPrimary` at the top of the page, is
-  not a variable.
+- `background` is read only by the opening frame of the band's animation, so it
+  shows at the top of the page where scroll-driven animation is supported.
+  Where it is not, the band has its compact colours throughout.
 
 ## Alternatives considered
 

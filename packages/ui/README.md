@@ -1459,6 +1459,7 @@ that names some of them leaves the rest as they are:
 | `compactRowHeight`     | The height of `row` once compact                                                       | `spacing.xxl`                                        |
 | `titleFontSize`        | The size of `title`, on a phone as well                                                | `fontSize2xl`, and `fontSizeXl` on a phone           |
 | `compactTitleFontSize` | The size of `title` once compact                                                       | `fontSizeLg`                                         |
+| `background`           | The background of `band` at the top of the page, before it compacts                    | `backgroundPrimary`                                  |
 | `compactBackground`    | The background of `band` once compact, and where nothing animates                      | `backgroundPrimary` at 86%                           |
 | `compactShadow`        | The shadow of `band` once compact, and where nothing animates                          | A `borderSecondary` line and a soft `overlay` shadow |
 
@@ -1493,8 +1494,6 @@ const bandTheme = stylex.createTheme(stickyHeaderBandVars, {
   itself in the value.
 - `control` still settles at 40px. A `compactRowHeight` lower than that plus the
   row's `spacing.xxs` padding top and bottom pushes the controls out of the row.
-- The band's background at the top of the page is `backgroundPrimary`, and no
-  variable changes it.
 - These variables are settings. Reading one in your own style gives nothing
   unless a theme sets it.
 
