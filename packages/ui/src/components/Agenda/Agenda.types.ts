@@ -24,8 +24,6 @@ export type AgendaCell = {
   readonly state: AgendaCellState;
 };
 
-export type AgendaCellState = 'busy' | 'closed' | 'free';
-
 export type AgendaColumn = {
   readonly date: string;
   readonly dayName: string;
@@ -156,3 +154,5 @@ export type AgendaTarget = {
 export type AgendaView = 'day' | 'week';
 
 export type AgendaWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+type AgendaCellState = 'busy' | 'closed' | 'free';
