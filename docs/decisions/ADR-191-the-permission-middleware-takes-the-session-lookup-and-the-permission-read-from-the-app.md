@@ -79,9 +79,15 @@ unset context, and answers 500. It never gets through.
 - `PermissionsSession` duplicates the one field it needs from the session type in
   `@lcabrera/server`. A rename of `scope` there is a type error in the app that
   passes one to the other, not in either package.
-- The middleware runs for every matched URL, so `findSession` runs on public
-  routes too. React Router runs no middleware for a URL that matches no route,
-  and the route's own `requirePermission` is the only check that refuses.
+- The middleware runs for every request the server answers for a matched URL:
+  each document request, and each `.data` request a navigation, a fetcher or a
+  form submission makes. `findSession` runs on public routes too, and for a
+  session whose `scope` is `null` so does `loadPermissions`, whether or not the
+  route calls `requirePermission`. Wired over `withTenant` as the README shows,
+  that is one transaction for the keys on every such request from a person with
+  a full session, including requests to pages that check no permission. React
+  Router runs no middleware for a URL that matches no route, and the route's own
+  `requirePermission` is the only check that refuses.
 
 ## Alternatives considered
 

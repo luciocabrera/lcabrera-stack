@@ -2017,6 +2017,15 @@ The middleware runs three steps in this order. The first two are yours, in
    tenant. A session with any other `scope`, `''` included, loads nothing, so
    its context never holds a permission set.
 
+**What it costs on a route that checks nothing.** The middleware runs for every
+request the server answers for a matched URL: a document request, and each
+`.data` request a navigation, a fetcher or a form submission makes. `findSession`
+runs on every one of them, public pages included, and for a session whose
+`scope` is `null` so does `loadPermissions`, whether or not the route calls
+`requirePermission`. Wired as above, each such request from a person with a full
+session reads the session and its membership, and opens one `withTenant`
+transaction for the keys.
+
 `findSession` gets `{ context, request }` and `loadPermissions` gets
 `{ context, session }`, so either one can read what an earlier middleware put on
 the context. The session needs a `scope` of `null` or a string. The rest of it
