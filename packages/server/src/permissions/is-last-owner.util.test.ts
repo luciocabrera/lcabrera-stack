@@ -29,13 +29,21 @@ beforeEach(() => {
 
 describe('isLastOwner', () => {
   it.each([
-    { expected: true, owners: [USER.toLowerCase()] },
-    { expected: false, owners: [] },
-    { expected: false, owners: [OTHER] },
-    { expected: false, owners: [USER.toLowerCase(), OTHER] },
-    { expected: false, owners: [OTHER, USER.toLowerCase()] },
+    { expected: true, owners: [USER.toLowerCase()], who: 'the person alone' },
+    { expected: false, owners: [], who: 'no one' },
+    { expected: false, owners: [OTHER], who: 'someone else' },
+    {
+      expected: false,
+      owners: [USER.toLowerCase(), OTHER],
+      who: 'the person, then someone else',
+    },
+    {
+      expected: false,
+      owners: [OTHER, USER.toLowerCase()],
+      who: 'someone else, then the person',
+    },
   ])(
-    'locks the active owners and answers $expected when they are $owners',
+    'locks the active owners and answers $expected when they are $who',
     async ({ expected, owners }) => {
       query.mockResolvedValue({
         rows: owners.map((owner) => ({ user_id: owner })),

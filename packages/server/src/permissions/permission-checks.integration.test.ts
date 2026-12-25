@@ -429,33 +429,38 @@ describe.runIf(DATABASE_URL)('the permission checks against Postgres', () => {
         held: ['read_notes', 'read_own_notes'],
         rule: byAssignee,
         userId: USER_2,
+        when: 'the wider key, so every row',
       },
       {
         expected: { count: 2, ids: [2, 3] },
         held: ['read_own_notes'],
         rule: byAssignee,
         userId: USER_2,
+        when: 'the own key, ruled by a column',
       },
       {
         expected: { count: 2, ids: [3, 4] },
         held: ['read_own_notes'],
         rule: { column: { column: 'lead_user_id', source: 'project' } },
         userId: USER_1,
+        when: 'the own key, ruled by a joined column',
       },
       {
         expected: { count: 2, ids: [1, 2] },
         held: ['read_own_notes'],
         rule: { column: 'project_id', values: [PROJECT_1] },
         userId: USER_1,
+        when: 'the own key, ruled by values',
       },
       {
         expected: { count: 0, ids: [] },
         held: ['read_own_notes'],
         rule: { column: 'assignee_id', values: [] },
         userId: USER_1,
+        when: 'the own key, ruled by no values',
       },
     ])(
-      'filters the list and its count alike for $held and the rule on $rule.column',
+      'filters the list and its count alike for $when',
       async ({ expected, held, rule, userId }) => {
         const own = toOwnFilters({
           action: 'read',
