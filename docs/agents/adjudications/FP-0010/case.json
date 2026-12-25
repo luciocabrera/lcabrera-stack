@@ -1,0 +1,37 @@
+{
+  "case": {
+    "analyzer": "eslint",
+    "base_sha": "9631bd95fb4464d2cbfe88b243fee990315cd944",
+    "case_id": "FP-0010",
+    "content_hash": "d06d9c87264ac5618ad2b8ef594c524704b29af477aa79152d5b92ba5b5216dc",
+    "created_at": "2026-12-25T13:27:38.008Z",
+    "file": "packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts",
+    "finding_id": "packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts:25:@stylexjs/valid-styles",
+    "head_sha": "9bf85534d016901439c18cd7ad58b63987afe879",
+    "pr": 2062,
+    "rule": "@stylexjs/valid-styles"
+  },
+  "code": {
+    "content_hash": "d06d9c87264ac5618ad2b8ef594c524704b29af477aa79152d5b92ba5b5216dc",
+    "context": "   15    to: { scale: '1 1' },\n   16  });\n   17  \n   18  const reveal = stylex.keyframes({\n   19    from: { visibility: 'visible' },\n   20    to: { visibility: 'visible' },\n   21  });\n   22  \n   23  export const styles = stylex.create({\n   24    element: {\n   25      animationRange: 'contain 0% entry-crossing 100%, normal',\n   26      animationName: `${fill}, ${reveal}`,\n   27      animationTimeline: `${TIMELINE}, scroll(root)`,\n   28      visibility: 'hidden',\n   29    },\n   30    line: {\n   31      insetInline: 0,\n   32      animationDuration: 'auto',\n   33      animationFillMode: 'both',\n   34      animationName: fill,\n   35      animationTimingFunction: 'linear',",
+    "context_end": 35,
+    "context_start": 15,
+    "end": 25,
+    "start": 25
+  },
+  "completion": null,
+  "explain": null,
+  "finding": [
+    {
+      "ruleId": "@stylexjs/valid-styles",
+      "severity": 2,
+      "message": "This is not a key that is allowed by stylex",
+      "line": 25,
+      "column": 5,
+      "endLine": 25,
+      "endColumn": 19
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

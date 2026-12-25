@@ -1,4 +1,7 @@
 {
+  "docs/agents/adjudications/FP-0010/adversary-claude-fable-5-2.verdict.md": {
+    "docs/decisions/ADR-173-…md": "A panel verdict is frozen model output and is never edited; the model shortened ADR-173's filename with an ellipsis"
+  },
   "docs/agents/planning/eval-history-plan.md": {
     "apps/showcase/src/routes/evals/": "Route folder the plan proposes; created by #1277, then pruned by --write",
     "packages/eval-history/model-prices.json": "File the plan proposes; created by #1268, then pruned by --write"

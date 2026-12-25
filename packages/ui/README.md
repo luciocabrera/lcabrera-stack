@@ -131,7 +131,7 @@ section above.
 `Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
 `Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
-`ReceiptIcon`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
+`ReceiptIcon`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventKind`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
@@ -148,7 +148,7 @@ section above.
 `HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
-`SavedNoticeProps`, `StatusBadgeTone`,
+`SavedNoticeProps`, `ScrollProgressFollows`, `ScrollProgressProps`, `StatusBadgeTone`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
@@ -2670,6 +2670,97 @@ shown and hidden states.
 The button covers the page's bottom inline-end corner. Give the page's last
 content about 80px of bottom padding, so it is still clickable at the end of
 the page.
+
+### A scroll progress line
+
+`ScrollProgress` is a thin line fixed to the top of the viewport that fills
+from the inline-start edge as the reader scrolls. It is decorative: the element
+is empty and `aria-hidden`, and it takes no pointer events. Render it once in
+the page shell, next to `BackToTopButton`:
+
+```tsx
+import { BackToTopButton, ScrollProgress } from '@lcabrera/ui';
+
+const Page = () => (
+  <>
+    <ScrollProgress />
+    <main>…</main>
+    <BackToTopButton label='Back to top' />
+  </>
+);
+```
+
+By default it follows the page: it is empty at the top of the document and
+full at its end. It reads the document's own scroll, so like `BackToTopButton`
+it does not follow `AppShell`, whose content scrolls inside `AppDotted`.
+
+With `follows='element'` it follows one element instead, such as an article
+with comments below it. The line is empty until the element's start reaches
+the top of the window, and full once the element's end reaches the bottom of
+the window. An element shorter than the window goes from empty to full at that
+same point. Mark the element with `scrollProgressStyles.followed`. The line
+and the element can sit in different components: put
+`scrollProgressStyles.scope` on an element that holds both, such as `<html>`
+through `AppDocument`'s `customStylex`. A line rendered inside the followed
+element needs no scope.
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { AppDocument } from '@lcabrera/ui';
+import {
+  ScrollProgress,
+  scrollProgressStyles,
+} from '@lcabrera/ui/components/ScrollProgress';
+
+<AppDocument customStylex={scrollProgressStyles.scope}>{children}</AppDocument>;
+
+<ScrollProgress follows='element' />;
+
+<article {...stylex.props(scrollProgressStyles.followed)}>…</article>;
+```
+
+Mark one element per scope. Two elements with the same timeline name under one
+scope leave the line with no timeline, and it stays empty. Leaving out
+`scrollProgressStyles.scope` fails the other way: a line outside the followed
+element then finds no timeline and shows full at every scroll position. A line
+inside the followed element needs no scope.
+
+The line is CSS only, with no script and no fallback:
+
+- It renders only under `prefers-reduced-motion: no-preference` and where
+  `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))`
+  holds. These are `stickyHeaderConditions`, so it shows and hides under the
+  same conditions as the sticky header's animations. Anywhere else it is
+  `display: none`.
+- A page that cannot scroll shows no line, in both modes.
+- It sits at `zIndex.sticky` plus one, above the band of the sticky header
+  recipe.
+- It fills from the left, and from the right under `:dir(rtl)`. A build whose
+  browser targets lack `:dir()` lowers that selector to a list of right-to-left
+  `lang` values, so set a right-to-left `lang` on the page as well as
+  `dir='rtl'`.
+
+`scrollProgressVars` sets its colour and thickness. Both are unset to begin
+with, and the line then falls back to `brandSecondary`, the fill
+`BackToTopButton` uses, and 3px. Set them with `stylex.createTheme`, on the
+line through `customStylex` or on any element above it:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { ScrollProgress } from '@lcabrera/ui';
+import { scrollProgressVars } from '@lcabrera/ui/design-system/tokens/scrollProgress.stylex';
+
+const lineTheme = stylex.createTheme(scrollProgressVars, {
+  color: '#c2410c',
+  thickness: '4px',
+});
+
+<ScrollProgress customStylex={lineTheme} />;
+```
+
+`customStylex` is applied last, so a style in it replaces the line's own value
+for the same property. A value it sets for `scale`, `visibility` or an
+`animation-*` property breaks the fill, so keep it to the line's look.
 
 ### A notice after a save
 
