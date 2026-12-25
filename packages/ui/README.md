@@ -522,6 +522,20 @@ the default does not come back. **Reset Order & Visibility** only drops edits
 that were not accepted. On a route whose column layout is not saved
 (`meta.isColumnLayoutTransient`), the default applies on every request.
 
+To open the grid with filters the reader can still remove, pass
+`defaultFilters`, an object keyed by the row's fields, for example
+`defaultFilters: { placed_on: { operator: 'after', type: 'date', value: today } }`.
+The keys are checked against the row type and each value is a `ColumnFilter`.
+It is used when the URL has no `filters` param, so it reaches `fetchPage` and
+shows in the column settings, their chips and the table settings filters like any
+other filter. An entry naming a column that is not in `columns`, or a filter the
+column cannot apply, is dropped, as it would be from the URL. Filters in the URL
+override it. Removing the last filter writes `filters={}` to the URL, so the
+default does not come back until the `filters` param is removed. The value is
+fixed when the loader is built, so a date relative to the request needs a
+loader built for that request. A route with `includeFilters: false` reads no
+filters from the request and ignores the default.
+
 ### Your own cell renderers on a route table
 
 A column's `cell` is a `{ kind, params }` call, so it travels in the loader

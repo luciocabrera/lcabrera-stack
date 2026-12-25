@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import type { PaginatedQuery } from '@lcabrera/api/http/http.types';
-import type { ActionFunctionArgs } from 'react-router';
 
 import {
   act,
@@ -21,8 +20,9 @@ import { TableLayout } from '#ui/components/Table/TableLayout';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { useTableRoutePage } from '#ui/hooks/useTableRoutePage.hook';
+import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
+import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 
-import { action } from '../actions/persist-cookie.action';
 import { shouldRevalidatePersistCookieAction } from '../actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from './createTableRouteLoader.util';
 
@@ -95,15 +95,6 @@ const RouteView = () => {
   );
 };
 
-const sameOriginAction = async ({ request }: ActionFunctionArgs) =>
-  action({
-    request: new Request(request.url, {
-      body: await request.formData(),
-      headers: { 'Sec-Fetch-Site': 'same-origin' },
-      method: 'POST',
-    }),
-  } as ActionFunctionArgs);
-
 const renderRoute = async ({
   defaultSorting,
   url = '/rows',
@@ -138,7 +129,7 @@ const renderRoute = async ({
         path: '/rows',
         shouldRevalidate: shouldRevalidatePersistCookieAction,
       },
-      { action: sameOriginAction, path: PERSIST_COOKIE_ACTION },
+      { action: persistCookieAsSameOrigin, path: PERSIST_COOKIE_ACTION },
     ],
     { initialEntries: [url] },
   );
@@ -180,22 +171,6 @@ const clearSortOn = async (label: string) => {
   );
 };
 
-const settle = async (router: ReturnType<typeof createMemoryRouter>) => {
-  await waitFor(() => {
-    expect(router.state.navigation.state).toBe('idle');
-    expect(
-      router.state.fetchers
-        .values()
-        .every((fetcher) => fetcher.state === 'idle'),
-    ).toBe(true);
-  });
-  await act(async () => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-  });
-};
-
 const nextPageSorting = async () => {
   fetchNextPage.mockClear();
   fireEvent.click(screen.getByRole('button', { name: 'Load next page' }));
@@ -221,7 +196,7 @@ const expectReadInKeyOrder = async ({
 }: Awaited<ReturnType<typeof renderRoute>> & {
   readonly sortingParam: null | string;
 }) => {
-  await settle(router);
+  await settleRouter(router);
 
   expect
     .soft(new URLSearchParams(router.state.location.search).get('sorting'))

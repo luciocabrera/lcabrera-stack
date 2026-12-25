@@ -126,4 +126,31 @@ describe('resolveBatchSettingsPlan', () => {
       sortingEntryOf(planFor({ columnsState: sorted }))?.searchParamValue,
     ).toBeUndefined();
   });
+
+  it('records filters cleared in the drawer on a route with default filters', () => {
+    const filtersEntryOf = (plan: ReturnType<typeof planFor>) => {
+      const request = plan.persistRequest;
+      const entries = 'cookieEntries' in request ? request.entries : request;
+
+      return entries.find((entry) => entry.searchParamKey === 'filters');
+    };
+    const filtered = {
+      ...columnsState,
+      columnFilters: {
+        name: { operator: 'contains', type: 'text', value: 'ann' },
+      } as ColumnFiltersState<Row>,
+    };
+
+    expect(
+      filtersEntryOf(
+        planFor({
+          columnsState: filtered,
+          metaState: { ...metaState, hasDefaultFilters: true },
+        }),
+      )?.searchParamValue,
+    ).toBe('{}');
+    expect(
+      filtersEntryOf(planFor({ columnsState: filtered }))?.searchParamValue,
+    ).toBeUndefined();
+  });
 });

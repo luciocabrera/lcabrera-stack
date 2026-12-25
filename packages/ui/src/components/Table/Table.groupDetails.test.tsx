@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type {
+  ColumnFiltersState,
   TableColumn,
   TableGroupRowSummary,
 } from '#ui/components/Table/Table.types';
@@ -38,14 +39,23 @@ const groupRowOf = (summary: Partial<TableGroupRowSummary>): TestRow => ({
 });
 
 type HarnessProps = {
+  readonly columnFilters?: ColumnFiltersState<TestRow>;
   readonly groupDetailsPath?: string;
   readonly groupingKeys: readonly string[];
+  readonly hasDefaultFilters?: boolean;
   readonly rows: readonly TestRow[];
 };
 
-const Harness = ({ groupDetailsPath, groupingKeys, rows }: HarnessProps) => (
+const Harness = ({
+  columnFilters,
+  groupDetailsPath,
+  groupingKeys,
+  hasDefaultFilters,
+  rows,
+}: HarnessProps) => (
   <NotificationProvider>
     <GroupedTableTestShell
+      {...(columnFilters !== undefined && { columnFilters })}
       columns={columns}
       data={rows}
       groupingState={{ keys: groupingKeys }}
@@ -53,6 +63,7 @@ const Harness = ({ groupDetailsPath, groupingKeys, rows }: HarnessProps) => (
       metaState={{
         title: { plural: 'Orders', singular: 'Order' },
         ...(groupDetailsPath !== undefined && { groupDetailsPath }),
+        ...(hasDefaultFilters !== undefined && { hasDefaultFilters }),
       }}
     />
   </NotificationProvider>
@@ -63,7 +74,8 @@ const renderGrid = ({
   groupingKeys = ['customer_type', 'status'],
   initialEntry = '/',
   rows,
-}: {
+  ...seed
+}: Pick<HarnessProps, 'columnFilters' | 'hasDefaultFilters'> & {
   readonly groupDetailsPath?: string;
   readonly groupingKeys?: readonly string[];
   readonly initialEntry?: string;
@@ -76,6 +88,7 @@ const renderGrid = ({
           {
             element: (
               <Harness
+                {...seed}
                 groupingKeys={groupingKeys}
                 rows={rows}
                 {...(groupDetailsPath !== '' && { groupDetailsPath })}
@@ -135,6 +148,34 @@ describe('opening a group from the grid', () => {
     expect(paramsOf(detailsLink()?.getAttribute('href')).get('filters')).toBe(
       '{"status":1}',
     );
+  });
+
+  it('carries the route’s default filters the group was counted under when the URL names none', () => {
+    renderGrid({
+      columnFilters: {
+        status: { operator: 'contains', type: 'text', value: 'Ship' },
+      },
+      hasDefaultFilters: true,
+      rows: [groupRowOf({})],
+    });
+
+    const params = paramsOf(detailsLink()?.getAttribute('href'));
+
+    expect(params.get('nested.filters')).toBe('{"status":["ct","Ship"]}');
+    expect(params.has('filters')).toBe(false);
+  });
+
+  it('seeds nothing from the grid’s filters on a route without default filters', () => {
+    renderGrid({
+      columnFilters: {
+        status: { operator: 'contains', type: 'text', value: 'Ship' },
+      },
+      rows: [groupRowOf({})],
+    });
+
+    expect(
+      paramsOf(detailsLink()?.getAttribute('href')).has('nested.filters'),
+    ).toBe(false);
   });
 
   it('adds no tab stop to the grid', () => {

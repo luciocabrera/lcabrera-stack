@@ -10,6 +10,7 @@ import type {
   TableLockedFilters,
   TableMetaState,
 } from '#ui/components/Table/Table.types';
+import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import { toChromeUiFlags } from '#ui/components/Table/utils/toChromeUiFlags.util';
 
@@ -47,6 +48,9 @@ type CreateTableRouteLoaderArgs<
   readonly cellPalette?: TableCellPalette;
   readonly columns: TableColumn<TData>[];
   readonly defaultColumnVisibility?: readonly DataKey<TData>[];
+  readonly defaultFilters?: Readonly<
+    Partial<Record<keyof TData & string, ColumnFilter>>
+  >;
   readonly defaultGrouping?: TableGroupingState;
   readonly defaultSorting?: SortingState<TData>;
   readonly filterOptions?: { readonly transport: FilterOptionsTransport };
@@ -73,6 +77,7 @@ export const createTableRouteLoader = <
     cellPalette,
     columns,
     defaultColumnVisibility,
+    defaultFilters,
     defaultGrouping,
     defaultSorting,
     filterOptions,
@@ -120,6 +125,7 @@ export const createTableRouteLoader = <
       appId,
       columns,
       defaultColumnVisibility,
+      defaultFilters,
       ...(defaultGrouping !== undefined && { defaultGrouping }),
       defaultSorting,
       includeFilters,
@@ -185,6 +191,7 @@ export const createTableRouteLoader = <
         defaultGroupFold: groupingPreferences.defaultFold,
         groupDetailsPath,
         groupingCapabilities,
+        hasDefaultFilters: defaultFilters !== undefined && includeFilters,
         hasDefaultGrouping:
           defaultGrouping !== undefined && capabilityMeta.isGroupingEnabled,
         hasDefaultSorting: defaultSorting !== undefined,

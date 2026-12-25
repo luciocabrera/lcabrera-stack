@@ -96,4 +96,22 @@ describe('buildPersistencePayload', () => {
     });
     expect(result[0]?.searchParamValue).toBeUndefined();
   });
+
+  it('writes the empty filters envelope on a route with default filters', () => {
+    const result = buildPersistencePayload<Row>({
+      columnFilters: {} as ColumnFiltersState<Row>,
+      columnOrder: ['id', 'name', 'age'],
+      columnPinning: { left: [], right: [] },
+      columnSizing,
+      hasDefaultFilters: true,
+      persistenceKey: 'orders-table',
+      sorting: [],
+    });
+
+    expect(result[0]).toStrictEqual({
+      searchParamKey: 'filters',
+      searchParamValue: '{}',
+    });
+    expect(result[1]?.searchParamValue).toBeUndefined();
+  });
 });

@@ -475,4 +475,26 @@ describe('useBatchSetColumnSettings', () => {
       expect.not.objectContaining({ hasDefaultSorting: expect.anything() }),
     );
   });
+
+  it('tells the payload a route has default filters, so removing them records itself', () => {
+    clearNameSortWith({
+      hasDefaultFilters: true,
+      isColumnSettingsPinned: false,
+      isTableSettingsOpen: false,
+      persistenceKey: 'orders-table',
+      wasTableSettingsOpenBeforeColumnSettings: false,
+    });
+
+    expect(mockBuildPersistencePayload).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hasDefaultFilters: true }),
+    );
+  });
+
+  it('leaves the default filters out when the table has no meta state', () => {
+    clearNameSortWith(undefined);
+
+    expect(mockBuildPersistencePayload).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ hasDefaultFilters: expect.anything() }),
+    );
+  });
 });
