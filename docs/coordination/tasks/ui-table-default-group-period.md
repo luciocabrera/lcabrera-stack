@@ -9,6 +9,10 @@ area:
   - packages/ui/src/components/Table/TableSettingsDrawer/TableDrawerContext/**
   - packages/ui/src/components/Table/contexts/TableConfig/grouping/**
   - packages/ui/src/components/Table/Table.types.ts
+  - packages/ui/src/components/Table/utils/resolveInitialGroupKeyPeriod.util*
+  - packages/ui/src/components/Table/TableHeaderCell/TableHeaderActionsMenu/GroupActions/**
+  - packages/ui/src/components/Table/TableSettingsDrawer/ColumnOrderSection/ColumnOrderSectionContext/actions/**
+  - reports/api-surface/ui.txt
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - .changeset/**
