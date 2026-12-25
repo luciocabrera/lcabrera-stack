@@ -1,21 +1,94 @@
 // @vitest-environment jsdom
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
+import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { TABS_FIXTURE as tabs } from '../Tabs.fixtures';
 import { TabsContent } from './TabsContent.component';
 
+type Heights = {
+  readonly clientHeight: number;
+  readonly scrollHeight: number;
+};
+
+type RenderScrollAreaArgs = {
+  readonly hasSharedEdges?: boolean;
+  readonly heights?: Heights;
+  readonly shouldFillHeight?: boolean;
+};
+
 const referenceStyles = stylex.create({
+  gutter: { scrollbarGutter: 'stable' },
   inset: { paddingInline: spacing.sm },
+  ringRoom: {
+    marginInline: `calc(-1 * ${spacing.xxs})`,
+    paddingInline: spacing.xxs,
+  },
 });
+
+const FITS: Heights = { clientHeight: 300, scrollHeight: 300 };
+
+const OVERFLOWS: Heights = { clientHeight: 300, scrollHeight: 600 };
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
+
+const renderScrollArea = ({
+  hasSharedEdges = false,
+  heights = FITS,
+  shouldFillHeight = true,
+}: RenderScrollAreaArgs = {}) => {
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(
+    heights.clientHeight,
+  );
+  vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(
+    heights.scrollHeight,
+  );
+  const observer = stubResizeObserver();
+  const { container } = render(
+    <TabsSharedEdgesContext value={hasSharedEdges}>
+      <TabsContent
+        activeTab='outer'
+        shouldFillHeight={shouldFillHeight}
+        tabs={[
+          {
+            children: (
+              <TabsContent
+                activeTab='inner'
+                shouldFillHeight
+                tabs={[{ children: 'Inner', header: 'Inner', key: 'inner' }]}
+              />
+            ),
+            header: 'Outer',
+            key: 'outer',
+          },
+        ]}
+      />
+    </TabsSharedEdgesContext>,
+  );
+  const areaOf = (id: string) => {
+    const area = container.querySelector(`#tabpanel-${id}`)?.parentElement;
+
+    if (!area) throw new Error(`The ${id} panel is not rendered.`);
+
+    return area;
+  };
+  const borrowsRingRoom = (id: string) =>
+    hasStylexStyle({ element: areaOf(id), style: referenceStyles.ringRoom });
+  const reservesGutter = (id: string) =>
+    hasStylexStyle({ element: areaOf(id), style: referenceStyles.gutter });
+
+  return { borrowsRingRoom, observer, reservesGutter };
+};
 
 const toClassNames = (element: Element | null) =>
   (element?.getAttribute('class') ?? '').split(' ').filter(Boolean);
@@ -106,4 +179,86 @@ describe('TabsContent horizontal inset', () => {
       '`hasPadding: false` left the inset declaration on the panel.',
     ).toBe(false);
   });
+});
+
+describe('TabsContent scroll bar gutter', () => {
+  it('reserves the gutter from its first layout, before anything is measured', () => {
+    const { reservesGutter } = renderScrollArea();
+
+    expect(reservesGutter('outer')).toBe(true);
+  });
+
+  it('reserves no gutter while the panels fit, where they share the edges of the strip', async () => {
+    const { observer, reservesGutter } = renderScrollArea({
+      hasSharedEdges: true,
+    });
+
+    await waitFor(() => expect(observer.callbacks).not.toHaveLength(0));
+    observer.resize();
+
+    expect(reservesGutter('outer')).toBe(false);
+  });
+
+  it('reserves the gutter once the panels have overflowed, where they share the edges of the strip', async () => {
+    const { reservesGutter } = renderScrollArea({
+      hasSharedEdges: true,
+      heights: OVERFLOWS,
+    });
+
+    await waitFor(() => expect(reservesGutter('outer')).toBe(true));
+  });
+
+  it('keeps the shared edges to its own scroll area, so tabs inside a panel reserve their gutter', () => {
+    const { reservesGutter } = renderScrollArea({ hasSharedEdges: true });
+
+    expect([reservesGutter('outer'), reservesGutter('inner')]).toEqual([
+      false,
+      true,
+    ]);
+  });
+});
+
+describe('TabsContent shared edges', () => {
+  it('borrows room for a focus ring past the strip edges, where the panels share them', () => {
+    const { borrowsRingRoom } = renderScrollArea({ hasSharedEdges: true });
+
+    expect([borrowsRingRoom('outer'), borrowsRingRoom('inner')]).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it('borrows no room on its own', () => {
+    expect(renderScrollArea().borrowsRingRoom('outer')).toBe(false);
+  });
+
+  it('borrows no room and reserves no gutter without a scroll area', () => {
+    const { borrowsRingRoom, reservesGutter } = renderScrollArea({
+      hasSharedEdges: true,
+      shouldFillHeight: false,
+    });
+
+    expect([borrowsRingRoom('outer'), reservesGutter('outer')]).toEqual([
+      false,
+      false,
+    ]);
+  });
+
+  it.each([
+    { expected: 0, hasSharedEdges: false, shouldFillHeight: true },
+    { expected: 0, hasSharedEdges: true, shouldFillHeight: false },
+    { expected: 1, hasSharedEdges: true, shouldFillHeight: true },
+  ])(
+    'observes $expected scroll area with hasSharedEdges $hasSharedEdges and shouldFillHeight $shouldFillHeight',
+    async ({ expected, hasSharedEdges, shouldFillHeight }) => {
+      const { observer } = renderScrollArea({
+        hasSharedEdges,
+        shouldFillHeight,
+      });
+
+      await Promise.resolve();
+
+      expect(observer.callbacks).toHaveLength(expected);
+    },
+  );
 });

@@ -24,7 +24,4 @@ export const styles = stylex.create({
         formFooterVars.position,
     },
   },
-  tabbed: {
-    paddingInline: spacing.sm,
-  },
 });

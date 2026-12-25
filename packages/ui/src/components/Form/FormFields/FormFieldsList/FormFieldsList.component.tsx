@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { use, useRef } from 'react';
 
 import { FormField } from '#ui/components/Form/FormField/FormField.component';
+import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
 
 import type { RenderFieldsFn } from '../contexts/FormFieldsRendererContext/FormFieldsRendererContext.types';
 import type { FormFieldsListProps } from './FormFieldsList.types';
@@ -13,7 +14,6 @@ import { FormFieldTabs } from '../FormFieldTabs/FormFieldTabs.component';
 import { getFieldKey } from '../utils/getFieldKey.util';
 import { hasScrollOwningChild } from '../utils/hasScrollOwningChild.util';
 import { styles } from './FormFieldsList.stylex';
-import { useHasOverflowed } from './useHasOverflowed.hook';
 
 const renderNestedFields: RenderFieldsFn = (nested) => (
   <FormFieldsList fields={nested} />

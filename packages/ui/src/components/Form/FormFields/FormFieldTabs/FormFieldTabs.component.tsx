@@ -11,6 +11,7 @@ import { useFormFieldsRendererContext } from '#ui/components/Form/FormFields/con
 import { findTabLabel } from '#ui/components/Form/FormFields/utils/findTabLabel.util';
 import { hasScrollOwningChild } from '#ui/components/Form/FormFields/utils/hasScrollOwningChild.util';
 import { Tabs } from '#ui/components/Tabs';
+import { TabsSharedEdgesContext } from '#ui/components/Tabs/contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 
 import type { FormFieldTabsProps } from './FormFieldTabs.types';
 
@@ -26,7 +27,7 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
   const rootFields = useGetFormFields();
   const isScrollOwner =
     hasScrollOwningChild(rootFields) && rootFields[0] === field;
-  const isRootSibling = !isScrollOwner && rootFields.includes(field);
+  const isRootNode = rootFields.includes(field);
   const isControlled = field.selectedTab !== undefined;
   const shownTab = isControlled ? field.selectedTab : ownTab;
   const committedTab = useRef(shownTab);
@@ -55,31 +56,33 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
   };
 
   return (
-    <Tabs
-      onSelectTab={handleSelectTab}
-      selectedTab={shownTab}
-      shouldFillHeight={isScrollOwner}
-      tabs={field.tabs.map((tab) => ({
-        children: (
-          <div
-            {...stylex.props(styles.panel, isScrollOwner && styles.scrollEnd)}
-          >
-            {renderFields(
-              tab.fields as readonly FieldNode<Record<string, unknown>>[],
-            )}
-          </div>
-        ),
-        hasPadding: !isRootSibling,
-        header:
-          tab.badge === undefined ? (
-            tab.label
-          ) : (
-            <>
-              {tab.label} {tab.badge}
-            </>
+    <TabsSharedEdgesContext value={isScrollOwner}>
+      <Tabs
+        onSelectTab={handleSelectTab}
+        selectedTab={shownTab}
+        shouldFillHeight={isScrollOwner}
+        tabs={field.tabs.map((tab) => ({
+          children: (
+            <div
+              {...stylex.props(styles.panel, isScrollOwner && styles.scrollEnd)}
+            >
+              {renderFields(
+                tab.fields as readonly FieldNode<Record<string, unknown>>[],
+              )}
+            </div>
           ),
-        key: tab.label,
-      }))}
-    />
+          hasPadding: !isRootNode,
+          header:
+            tab.badge === undefined ? (
+              tab.label
+            ) : (
+              <>
+                {tab.label} {tab.badge}
+              </>
+            ),
+          key: tab.label,
+        }))}
+      />
+    </TabsSharedEdgesContext>
   );
 };

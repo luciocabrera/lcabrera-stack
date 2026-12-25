@@ -7,7 +7,6 @@ import { useReadFormValues } from '#ui/components/Form/contexts/FormContext/acti
 import {
   useGetFormCancelLabel,
   useGetFormCancelTo,
-  useGetFormFields,
   useGetFormFooterActions,
   useGetFormHasSubmit,
   useGetFormLeafFields,
@@ -15,7 +14,6 @@ import {
   useGetFormSubmitLabel,
   useGetIsFormDirty,
 } from '#ui/components/Form/contexts/FormContext/selectors';
-import { hasScrollOwningChild } from '#ui/components/Form/FormFields/utils/hasScrollOwningChild.util';
 import { useIsFormSubmitting } from '#ui/components/Form/hooks/useIsFormSubmitting.hook';
 
 import type { FormFooterActionsProps } from './FormFooterActions.types';
@@ -31,7 +29,6 @@ export const FormFooterActions = ({
   const cancelLabel = useGetFormCancelLabel();
   const cancelTo = useGetFormCancelTo();
   const submitLabel = useGetFormSubmitLabel();
-  const isTabbed = hasScrollOwningChild(useGetFormFields());
   const leafFields = useGetFormLeafFields();
   const isDirty = useGetIsFormDirty(leafFields.map((field) => field.accessor));
   const isSubmitting = useIsFormSubmitting();
@@ -83,7 +80,7 @@ export const FormFooterActions = ({
 
   return (
     <div ref={ref} {...stylex.props(styles.sticky)}>
-      <div {...stylex.props(styles.footer, isTabbed && styles.tabbed)}>
+      <div {...stylex.props(styles.footer)}>
         <ActionButtons actions={actions} isBusy={isSubmitting} />
         {children}
       </div>

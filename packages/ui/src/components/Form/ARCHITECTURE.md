@@ -323,31 +323,35 @@ Two more consequences worth knowing before changing it:
   on the wrapper around its panels (`styles.tabContent`, applied because
   `FormFieldTabs` passes `shouldFillHeight` for that tab), and each panel sits
   flush inside that wrapper with no block padding. `FormFieldTabs` therefore wraps
-  each panel's fields in `spacing.xxs` of block padding; the panel's own
-  `spacing.sm` inline padding already clears the ring. `VirtualSelect`'s dropdown
+  each panel's fields in `spacing.xxs` of block padding. The panel has no
+  inline padding either (below), so under `TabsSharedEdgesContext` the wrapper
+  borrows the ring's inline room the way the root list does: `TabsContent`'s
+  `styles.sharedEdges` is `spacing.xxs` of inline padding cancelled by an equal
+  negative inline margin, and the host's inline padding has to hold it. `VirtualSelect`'s dropdown
   is absolutely positioned rather than portalled, so it is clipped by this
   region near the bottom of a tall form.
-- **The footer carries its own rule and takes the fields' inline inset**:
+- **The footer carries its own rule and starts on the fields' edge**:
   `spacing.sm` of block padding and a `borderPrimary` rule on top, which is
-  what separates a pinned action row from the content scrolling behind it. Its
-  inline padding is whatever the fields start on, so the first button lines up
-  with the first field. Who owns that inset depends on the root node:
-  - fields in the root list bring none, so the footer has none either, and
-    both start on the host's content edge;
-  - a lone tab node brings a `Tabs` strip, whose panel insets the fields by
-    `spacing.sm` (`TabsContent.stylex` → `tabPanel`), so the footer
-    (`FormFooterActions`, `styles.tabbed`, selected through
-    `hasScrollOwningChild.util`) takes the same `spacing.sm`. `TabsContent`
-    reserves its gutter on the inline end edge only, so the fields start on
-    the footer's first button there too;
-  - a tab node beside other root nodes brings the same strip, but the footer
-    cannot follow its inset, since the other nodes start on the host's edge.
-    `FormFieldTabs` passes `hasPadding: false` for a tab that is one of several
-    root nodes, matched by identity against the root fields, so its panels
-    drop the `spacing.sm` inset and the fields start on the tab list and the
-    first button. The root list's `styles.scroll` is the container that clips
-    there, so its `spacing.xxs` inline padding is the focus ring's room. A tab
-    nested in a group, a row or another tab keeps the inset.
+  what separates a pinned action row from the content scrolling behind it. It
+  has no inline padding, so the first button lines up with the first field,
+  which holds because no root node insets its fields:
+  - fields in the root list bring no inset, and start on the host's content
+    edge with the first button;
+  - a tab node in the root list, alone or beside other root nodes, brings a
+    `Tabs` strip that starts on the host's content edge, and a `Tabs` panel
+    would inset its fields by `spacing.sm` (`TabsContent.stylex` →
+    `tabPanel`). `FormFieldTabs` passes `hasPadding: false` for a tab that is
+    a root node, matched by identity against the root fields, so its panels
+    drop that inset. The strip, the fields and the footer's first button then
+    share the host's content edge, and the footer has no inline padding in
+    any form. The room for a focus ring comes from whichever container clips:
+    the root list's `styles.scroll` beside other nodes, and `TabsContent`'s
+    `styles.sharedEdges` for a lone tab node (above). On the end side, the
+    fields end with the strip and the last button until their container has
+    overflowed (below). A tab nested in a group, a row or another tab keeps
+    the inset: its fields start on the group's inset, so they cannot line up
+    with the footer either way
+    ([ADR-181](../../../../../docs/decisions/ADR-181-a-form-s-root-tab-panels-share-the-strip-s-edges-through-a-private-tabs-context.md)).
 
   The form therefore sets **no `gap`** — the rule belongs directly under the
   content it cuts off, not floating in dead space above it. The space between
@@ -417,11 +421,18 @@ Two more consequences worth knowing before changing it:
   then grows past the cap narrows by a bar's width once, when the bar first
   appears. CSS cannot tell a host that will scroll from one that will not, so
   no reservation can avoid both that resize and the gap in a page. The server
-  renders no gutter, which is the layout of a list that fits. A tabbed form's
-  `TabsContent` reserves the same inline end edge, but from its first layout
-  rather than once it overflows, so on a platform whose bars take space a tab
-  whose fields fit still ends a bar's width before the last button. `Modal`'s body keeps `stable both-edges`, which centres plain content, and a host drops it
-  under a Form (below), so no field sits behind a both-edges gutter.
+  renders no gutter, which is the layout of a list that fits. A form whose
+  only root node is a tab scrolls at `TabsContent`, and the same rule holds
+  there: `FormFieldTabs` wraps that tab's `Tabs` in `TabsSharedEdgesContext`,
+  so `TabsContent` adds its own `styles.gutter` from `useHasOverflowed` too,
+  and a tab whose fields fit ends where the strip and the last button end. The
+  context reaches that one scroll area and no further: `TabsContent` resets it
+  for the panels' children, so a `Tabs` rendered inside a field keeps the
+  gutter a standalone `Tabs` reserves from its first layout, which is what
+  keeps a fixed-height `Tabs` from shifting sideways when a panel starts to
+  overflow. `Modal`'s body keeps `stable both-edges`, which centres plain
+  content, and a host drops it under a Form (below), so no field sits behind a
+  both-edges gutter.
 - **Exactly one container in the chain should scroll**, because a reservation
   costs its inline space whether or not the bar ever appears — and they stack.
   A form whose only root node is a tab scrolls at `TabsContent`; every other
@@ -437,11 +448,10 @@ Two more consequences worth knowing before changing it:
   - `bodyStylex` on `Modal` — a host rendering a Form in a modal zeroes the
     body's gutter, since a Form takes the body's full height and can never
     scroll it (see `Modal/ARCHITECTURE.md` → Layout Sections, which states the
-    same contract). For a form whose fields are in the root list it keeps the
-    body's inline padding, which is the edge the fields and the footer start on
-    and the room the focus ring borrows. For a form whose only node is a tab
-    group it zeroes the inline padding too, because the `Tabs` strip and the
-    footer bring their own.
+    same contract). It keeps the body's inline padding for every form, a form
+    whose only node is a tab group included: that padding is the edge the tab
+    strip, the fields and the footer start on, and the room the focus ring
+    borrows.
 
 ## Submission Flow
 

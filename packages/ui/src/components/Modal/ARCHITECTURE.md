@@ -94,16 +94,16 @@ not the bar is showing _and_ stays centred — reserving one edge only trades a
 reflow for permanently off-centre content.
 
 `padding.lg` is tuned for plain content. A child that carries its own
-edge-to-edge chrome — a `Tabs` strip, which brings its own inline padding and
-gutter, or a `Form` whose only node is a tab group, whose footer then takes the
-tab panel's inset — should zero the inline half via `bodyStylex` rather than
+edge-to-edge chrome — a standalone `Tabs`, whose panels bring their own inline
+padding and gutter — should zero the inline half via `bodyStylex` rather than
 stack two insets. Keep the block padding, or the strip collides with the title
 rule and the footer sits on the bottom edge.
 
-A `Form` whose fields are not in a tab group brings **no** inline inset: its
-fields and footer start on the body's content edge, and its focus rings borrow
-`spacing.xxs` of the body's inline padding. Keep the inline padding for it
-(`Form/ARCHITECTURE.md` → Layout states the same contract from the form's side).
+A `Form` brings **no** inline inset, whether its root holds a tab group or
+not: its tab strip, fields and footer start on the body's content edge, and its
+focus rings borrow `spacing.xxs` of the body's inline padding. Keep the inline
+padding for it (`Form/ARCHITECTURE.md` → Layout states the same contract from
+the form's side).
 
 A child that takes the body's full height, which every `Form` does, should zero
 the **gutter** through the same prop (`scrollbarGutter: 'auto'`). A reservation
