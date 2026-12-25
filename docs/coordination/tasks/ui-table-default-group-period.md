@@ -2,7 +2,7 @@
 id: ui-table-default-group-period
 title: Let a column set its default grouping period and leave out raw
 owner: agent:claude
-status: active
+status: review
 branch: feat/2041-ui-table-default-group-period
 area:
   - packages/ui/src/components/Table/TableSettingsDrawer/GroupingSection/**
@@ -19,7 +19,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: #2043
 issue: #2041
 ---
 
@@ -29,6 +29,6 @@ Let a column set its default grouping period and leave out raw
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented, gate green, PR #2043 up for review
 - Blockers: none
-- Next:
+- Next: review and merge
