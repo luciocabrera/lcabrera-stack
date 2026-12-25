@@ -2,7 +2,7 @@
 id: release-wave-12
 title: Release wave 12: version the queued changesets
 owner: agent:claude
-status: active
+status: review
 branch: chore/2035-release-wave-12
 area:
   - .changeset/**
@@ -17,7 +17,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: "#2036"
 issue: #2035
 ---
 
