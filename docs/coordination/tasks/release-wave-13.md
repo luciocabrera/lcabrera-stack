@@ -2,7 +2,7 @@
 id: release-wave-13
 title: Release the queued changesets (wave 13)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2068-release-wave-13
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2069'
 issue: #2068
 ---
 
