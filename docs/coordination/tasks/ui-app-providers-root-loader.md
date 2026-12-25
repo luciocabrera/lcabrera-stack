@@ -24,6 +24,6 @@ AppProviders reads the root loader from a nested route
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented; gate green; awaiting verification
 - Blockers: none
-- Next:
+- Next: verifier on PR #2049

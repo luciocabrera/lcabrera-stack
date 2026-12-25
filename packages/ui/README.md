@@ -1194,6 +1194,13 @@ it('links only to topics that exist', () => {
 navigation items from your app. It reads the theme and the global settings from
 the root loader, so the server and the browser agree on the first paint.
 
+It reads them from the route whose id is `root`, which is the id framework mode
+gives `app/root.tsx` and the one id no other route may take. So `RootComponent`
+or `AppProviders` can sit in a nested layout, such as one under `/admin`, and the
+layout's loader need not return them again. When no route has the id `root`,
+as in a data router that names its routes itself, they are read from the loader
+of the route they are rendered in.
+
 ```ts
 // app/root.loader.ts
 import { getRootLoaderData } from '@lcabrera/ui/routing/shared/getRootLoaderData.util';

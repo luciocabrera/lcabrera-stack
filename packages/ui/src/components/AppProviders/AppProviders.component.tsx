@@ -1,4 +1,4 @@
-import { useLoaderData } from 'react-router';
+import { useLoaderData, useRouteLoaderData } from 'react-router';
 
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { LanguageContext } from '#ui/contexts/LanguageContext';
@@ -21,7 +21,9 @@ export const AppProviders = ({
   themeOverrides,
   translations,
 }: AppProvidersProps) => {
-  const rootData = useLoaderData<AppProvidersLoaderData | undefined>();
+  const rootRouteData = useRouteLoaderData<AppProvidersLoaderData>('root');
+  const routeData = useLoaderData<AppProvidersLoaderData | undefined>();
+  const rootData = rootRouteData ?? routeData;
 
   return (
     <ThemeProvider

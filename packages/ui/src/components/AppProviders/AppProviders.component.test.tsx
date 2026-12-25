@@ -1,23 +1,16 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from 'react';
+import type { RouteObject } from 'react-router';
 
 import { cleanup, render, screen } from '@testing-library/react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
 import type { ThemeMode } from '#ui/types/theme.types';
 
-const { useLoaderDataMock } = vi.hoisted(() => ({
-  useLoaderDataMock: vi.fn(),
-}));
+import type { AppProvidersLoaderData } from './AppProviders.types';
 
 type MockGlobalSettingsProviderProps = {
   readonly appId?: string;
@@ -36,16 +29,6 @@ type MockThemeProviderProps = {
   readonly initialTheme?: 'none' | ThemeMode;
   readonly isThemeFixed?: boolean;
 };
-
-vi.mock('react-router', async () => {
-  const actual =
-    await vi.importActual<typeof import('react-router')>('react-router');
-
-  return {
-    ...actual,
-    useLoaderData: useLoaderDataMock,
-  };
-});
 
 vi.mock('#ui/contexts/ThemeContext', () => ({
   ThemeProvider: ({
@@ -109,36 +92,73 @@ const globalSettings: GlobalSettingsState = {
   tablePanel: {},
 };
 
+type RenderInRouteArgs = {
+  readonly element: ReactNode;
+  readonly nested?: RouteArgs;
+  readonly root?: RouteArgs;
+};
+
+type RouteArgs = {
+  readonly data?: AppProvidersLoaderData;
+  readonly id: string;
+};
+
+const toRoute = ({ data, id }: RouteArgs) =>
+  data === undefined ? { id } : { id, loader: () => data };
+
+const renderInRoute = ({
+  element,
+  nested,
+  root = { data: { globalSettings, theme: 'dark' }, id: 'root' },
+}: RenderInRouteArgs) => {
+  const routes: RouteObject[] = [
+    {
+      ...toRoute(root),
+      path: '/',
+      ...(nested === undefined
+        ? { element }
+        : { children: [{ ...toRoute(nested), element, path: 'admin' }] }),
+    },
+  ];
+
+  render(
+    <RouterProvider
+      router={createMemoryRouter(routes, {
+        initialEntries: [nested === undefined ? '/' : '/admin'],
+      })}
+    />,
+  );
+};
+
 afterEach(() => {
   cleanup();
 });
 
-beforeEach(() => {
-  useLoaderDataMock.mockReset();
-  useLoaderDataMock.mockReturnValue({ globalSettings, theme: 'dark' });
-});
-
 describe('AppProviders', () => {
-  it('forwards a fixed theme to the ThemeProvider', () => {
-    render(
-      <AppProviders isThemeFixed>
-        <div>Child</div>
-      </AppProviders>,
-    );
+  it('forwards a fixed theme to the ThemeProvider', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders isThemeFixed>
+          <div>Child</div>
+        </AppProviders>
+      ),
+    });
 
-    expect(screen.getByTestId('theme-provider').dataset.themeFixed).toBe(
-      'true',
-    );
+    const themeProvider = await screen.findByTestId('theme-provider');
+
+    expect(themeProvider.dataset.themeFixed).toBe('true');
   });
 
-  it('nests ThemeProvider > GlobalSettingsProvider > NotificationProvider > children', () => {
-    render(
-      <AppProviders>
-        <div data-testid='child'>Child</div>
-      </AppProviders>,
-    );
+  it('nests ThemeProvider > GlobalSettingsProvider > NotificationProvider > children', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders>
+          <div data-testid='child'>Child</div>
+        </AppProviders>
+      ),
+    });
 
-    const themeProvider = screen.getByTestId('theme-provider');
+    const themeProvider = await screen.findByTestId('theme-provider');
     const globalSettingsProvider = screen.getByTestId(
       'global-settings-provider',
     );
@@ -149,29 +169,87 @@ describe('AppProviders', () => {
     expect(screen.getByTestId('child').textContent).toBe('Child');
   });
 
-  it('seeds the providers from the root loader rather than from props', () => {
-    render(
-      <AppProviders>
-        <div />
-      </AppProviders>,
-    );
+  it('seeds the providers from the loader of the root route it is rendered in', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders>
+          <div />
+        </AppProviders>
+      ),
+    });
 
-    expect(screen.getByTestId('theme-provider').dataset.initialTheme).toBe(
-      'dark',
-    );
+    const themeProvider = await screen.findByTestId('theme-provider');
+
+    expect(themeProvider.dataset.initialTheme).toBe('dark');
     expect(
       screen.getByTestId('global-settings-provider').dataset.initialSettings,
     ).toBe(JSON.stringify(globalSettings));
   });
 
-  it('forwards appId to both cookie-scoped providers and defaults the theme to light', () => {
-    render(
-      <AppProviders appId='showcase'>
-        <div />
-      </AppProviders>,
-    );
+  it('seeds the providers from the root loader when rendered in a nested route whose loader returns none of them', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders>
+          <LocaleName />
+        </AppProviders>
+      ),
+      nested: { data: {}, id: 'routes/admin' },
+      root: {
+        data: { globalSettings, language: 'nl', theme: 'dark' },
+        id: 'root',
+      },
+    });
 
-    const themeProvider = screen.getByTestId('theme-provider');
+    const themeProvider = await screen.findByTestId('theme-provider');
+
+    expect(themeProvider.dataset.initialTheme).toBe('dark');
+    expect(
+      screen.getByTestId('global-settings-provider').dataset.initialSettings,
+    ).toBe(JSON.stringify(globalSettings));
+    expect(screen.getByText('nl')).toBeDefined();
+  });
+
+  it('seeds the providers from the root loader when the nested route has no loader', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders>
+          <div />
+        </AppProviders>
+      ),
+      nested: { id: 'routes/admin' },
+    });
+
+    const themeProvider = await screen.findByTestId('theme-provider');
+
+    expect(themeProvider.dataset.initialTheme).toBe('dark');
+  });
+
+  it('reads the loader of the route it is rendered in when no route has the id root', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders>
+          <LocaleName />
+        </AppProviders>
+      ),
+      root: { data: { language: 'nl', theme: 'dark' }, id: 'app' },
+    });
+
+    const themeProvider = await screen.findByTestId('theme-provider');
+
+    expect(themeProvider.dataset.initialTheme).toBe('dark');
+    expect(screen.getByText('nl')).toBeDefined();
+  });
+
+  it('forwards appId to both cookie-scoped providers and defaults the theme to light', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders appId='showcase'>
+          <div />
+        </AppProviders>
+      ),
+    });
+
+    const themeProvider = await screen.findByTestId('theme-provider');
 
     expect(themeProvider.dataset.defaultTheme).toBe('light');
     expect(themeProvider.dataset.appId).toBe('showcase');
@@ -180,14 +258,16 @@ describe('AppProviders', () => {
     );
   });
 
-  it('hands its translations to the tree below', () => {
-    render(
-      <AppProviders translations={{ common: { accept: 'Aceptar' } }}>
-        <AcceptLabel />
-      </AppProviders>,
-    );
+  it('hands its translations to the tree below', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders translations={{ common: { accept: 'Aceptar' } }}>
+          <AcceptLabel />
+        </AppProviders>
+      ),
+    });
 
-    expect(screen.getByText('Aceptar')).toBeDefined();
+    expect(await screen.findByText('Aceptar')).toBeDefined();
   });
 
   it.each([
@@ -198,29 +278,31 @@ describe('AppProviders', () => {
     { expected: 'en-US', language: undefined, locale: undefined },
   ])(
     'writes in $expected for language $language and locale $locale',
-    ({ expected, language, locale }) => {
-      useLoaderDataMock.mockReturnValue({ language });
+    async ({ expected, language, locale }) => {
+      renderInRoute({
+        element: (
+          <AppProviders locale={locale}>
+            <LocaleName />
+          </AppProviders>
+        ),
+        root: { data: { language }, id: 'root' },
+      });
 
-      render(
-        <AppProviders locale={locale}>
-          <LocaleName />
-        </AppProviders>,
-      );
-
-      expect(screen.getByText(expected)).toBeDefined();
+      expect(await screen.findByText(expected)).toBeDefined();
     },
   );
 
-  it('falls back to defaultTheme on a root route with no loader data', () => {
-    useLoaderDataMock.mockReturnValue(undefined);
+  it('falls back to defaultTheme on a root route with no loader', async () => {
+    renderInRoute({
+      element: (
+        <AppProviders defaultTheme='dark'>
+          <div />
+        </AppProviders>
+      ),
+      root: { id: 'root' },
+    });
 
-    render(
-      <AppProviders defaultTheme='dark'>
-        <div />
-      </AppProviders>,
-    );
-
-    const themeProvider = screen.getByTestId('theme-provider');
+    const themeProvider = await screen.findByTestId('theme-provider');
 
     expect(themeProvider.dataset.defaultTheme).toBe('dark');
     expect(themeProvider.dataset.initialTheme).toBe('none');
