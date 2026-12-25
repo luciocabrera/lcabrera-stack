@@ -25,6 +25,6 @@ Ship test helpers for tenant isolation and refused admin routes
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #2090, with the helpers, their tests and the docs pushed
 - Blockers: none
-- Next:
+- Next: the blind verifier's verdict, then the merge

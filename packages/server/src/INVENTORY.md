@@ -665,6 +665,8 @@ Hashing a token's secret half is **not** here — it is
 These are fully generic — no product-specific value is baked in; the caller
 supplies any token `prefix` it wants (`acme_`), or none at all.
 
+---
+
 ## `src/test-helpers/`
 
 Checks an app's own tests call, published as a test-only entry. The two `assert…` helpers

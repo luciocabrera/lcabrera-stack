@@ -2259,6 +2259,12 @@ it('keeps tenants apart', async () => {
   temporary password still usable.
 - The second tenant's row gets only `id`, `key` and `name`, so every other column of
   `tenants` needs a default.
+- Both login functions exist in `schema`: `login_memberships` from
+  `toLoginMembershipsSql` and `login_temporary_passwords` from
+  `toLoginTemporaryPasswordsSql`. The helper calls both every time, so a migration
+  without one fails with `42883`, the code for a missing function, in a line such as
+  `"app".login_temporary_passwords: a call with the first tenant's person failed with 42883`.
+  That line means the function is missing, not that a tenant's rows leaked.
 
 **What it checks.** It runs two transactions on one connection and rolls both back, so
 the second tenant and the seed's rows are gone afterwards:
