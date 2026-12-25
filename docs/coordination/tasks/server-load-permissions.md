@@ -2,7 +2,7 @@
 id: server-load-permissions
 title: Load and check a person's permissions
 owner: agent:claude
-status: active
+status: review
 branch: feat/1828-server-load-permissions
 area:
   - packages/server/src/permissions/**
@@ -25,6 +25,6 @@ Load and check a person's permissions
 
 ## Status / next
 
-- Current step: implementing the checks, tests and docs
+- Current step: in review on #2064
 - Blockers: none
-- Next:
+- Next: merge, then delete this task file
