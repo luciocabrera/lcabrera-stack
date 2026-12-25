@@ -21,6 +21,8 @@ export type RootComponentProps = {
   readonly logoutRoute?: string;
   /** Rendered at the end of the navigation footer, after its theme and session controls. */
   readonly navigationFooter?: ReactNode;
+  /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */
+  readonly onThemeChange?: (preference: ThemePreference) => void;
   readonly themeOverrides?: ThemeOverrides;
   /** The texts for the reader's language. Anything left out stays in English. */
   readonly translations?: TranslationOverrides;

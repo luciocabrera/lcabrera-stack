@@ -2,11 +2,11 @@
 
 import type { ReactNode } from 'react';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { NavbarItemConfig } from '#ui/components/Navbar/Navbar.types';
-import type { ThemeMode } from '#ui/types/theme.types';
+import type { ThemeMode, ThemePreference } from '#ui/types/theme.types';
 
 type MockAppConfigProviderProps = {
   readonly afterContent?: ReactNode;
@@ -24,6 +24,7 @@ type MockAppProvidersProps = {
   readonly defaultTheme?: ThemeMode;
   readonly isThemeFixed?: boolean;
   readonly locale?: string;
+  readonly onThemeChange?: (preference: ThemePreference) => void;
 };
 
 vi.mock('#ui/contexts/AppConfigContext', () => ({
@@ -57,17 +58,25 @@ vi.mock('#ui/components/AppProviders', () => ({
     defaultTheme,
     isThemeFixed,
     locale,
-  }: MockAppProvidersProps) => (
-    <div
-      data-app-id={appId}
-      data-default-theme={defaultTheme}
-      data-locale={locale}
-      data-testid='app-providers'
-      data-theme-fixed={String(isThemeFixed)}
-    >
-      {children}
-    </div>
-  ),
+    onThemeChange,
+  }: MockAppProvidersProps) => {
+    const handleSaveDark = () => onThemeChange?.('dark');
+
+    return (
+      <div
+        data-app-id={appId}
+        data-default-theme={defaultTheme}
+        data-locale={locale}
+        data-testid='app-providers'
+        data-theme-fixed={String(isThemeFixed)}
+      >
+        <button onClick={handleSaveDark} type='button'>
+          save-dark
+        </button>
+        {children}
+      </div>
+    );
+  },
 }));
 
 vi.mock('#ui/components/AppShell', () => ({
@@ -109,6 +118,21 @@ describe('RootComponent', () => {
     );
 
     expect(screen.getByTestId('app-providers').dataset.themeFixed).toBe('true');
+  });
+
+  it('forwards onThemeChange to the app-wide providers', () => {
+    const onThemeChange = vi.fn<(preference: ThemePreference) => void>();
+
+    render(
+      <RootComponent
+        getNavigationItems={getFixtureNavigationItems}
+        onThemeChange={onThemeChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'save-dark' }));
+
+    expect(onThemeChange).toHaveBeenCalledExactlyOnceWith('dark');
   });
 
   it('forwards the locale to the app-wide providers', () => {
