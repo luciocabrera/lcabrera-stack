@@ -9,12 +9,13 @@ area:
   - packages/server/package.json
   - packages/server/README.md
   - packages/server/src/INVENTORY.md
-  - .changeset/**
+  - .changeset/server-permission-checks.md
   - reports/api-surface/server.txt
+  - docs/decisions/ADR-187-*.md
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2064'
 issue: #1828
 ---
 
@@ -24,6 +25,6 @@ Load and check a person's permissions
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implementing the checks, tests and docs
 - Blockers: none
 - Next:
