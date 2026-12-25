@@ -2,7 +2,7 @@
 id: ui-roles-screen
 title: Ship a roles screen that takes its data and labels as props
 owner: agent:claude
-status: active
+status: review
 branch: feat/1831-ui-roles-screen
 area:
   - packages/ui/src/components/RolesScreen/**
@@ -24,7 +24,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2065'
 issue: #1831
 ---
 
@@ -34,6 +34,6 @@ Ship a roles screen that takes its data and labels as props
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built and gated; in review
 - Blockers: none
 - Next:
