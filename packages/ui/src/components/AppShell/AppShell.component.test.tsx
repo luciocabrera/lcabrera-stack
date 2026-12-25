@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { AppContentSlots } from '#ui/contexts/AppConfigContext/AppConfigContext.types';
@@ -46,11 +47,13 @@ type RenderShellArgs = AppContentSlots & {
 
 const renderShell = ({ translations, ...slots }: RenderShellArgs = {}) =>
   render(
-    <AppConfigProvider getNavigationItems={() => []} {...slots}>
-      <TranslationsProvider translations={translations}>
-        <AppShell />
-      </TranslationsProvider>
-    </AppConfigProvider>,
+    <MemoryRouter>
+      <AppConfigProvider getNavigationItems={() => []} {...slots}>
+        <TranslationsProvider translations={translations}>
+          <AppShell />
+        </TranslationsProvider>
+      </AppConfigProvider>
+    </MemoryRouter>,
   );
 
 const getSkipLink = () =>
