@@ -439,7 +439,7 @@ SessionToken [type] null | string | undefined
 SessionUserId [type] number | string
 
 ## ./sessions/start-login-session.util
-startLoginSession [const] <TUser extends LoginUser>({ findUser, lifetimeSeconds, limits, lockUser, schema, scope, secret, table, tenantId }: StartLoginSessionArgs<TUser>) => Promise<{ readonly retryAfterSeconds: number; readonly status: "limited"; } | { readonly retryAfterSeconds?: undefined; readonly status: "busy"; } | { readonly retryAfterSeconds?: undefined; readonly status: "refused"; } | { readonly expiresAt: Date; readonly token: string; readonly retryAfterSeconds?: undefined; readonly status: "started"; readonly user: TUser; }>
+startLoginSession [const] <TUser extends LoginUser>({ findUser, lifetimeSeconds, limits, lockUser, schema, scope, secret, table, tenantId }: StartLoginSessionArgs<TUser>) => Promise<{ readonly retryAfterSeconds: number; readonly status: "limited"; readonly user?: undefined; } | { readonly retryAfterSeconds?: undefined; readonly status: "busy"; readonly user: TUser | undefined; } | { readonly retryAfterSeconds?: undefined; readonly status: "refused"; readonly user: TUser | undefined; } | { readonly expiresAt: Date; readonly token: string; readonly retryAfterSeconds?: undefined; readonly status: "started"; readonly user: TUser; }>
 
 ## ./sort/resolve-query-sort.util
 resolveQuerySort [const] ({ fallback, sorting }: ResolveQuerySortArgs) => readonly QuerySort[]

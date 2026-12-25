@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { RateLimitCheck } from '../rate-limit/rate-limit.types.ts';
+import type { LoginUser } from './sessions.types.ts';
 
 import { isLoginSecretValid } from '../crypto/is-login-secret-valid.util.ts';
 import { LoginQueueFullError } from '../errors/login-queue-full.error.ts';
@@ -27,7 +28,9 @@ vi.mock('./delete-expired-sessions.util.ts', () => ({
 
 const user = { id: 7, secretHash: 'stored' };
 const created = { expiresAt: new Date('2031-01-01T00:00:00Z'), token: 'tok' };
-const findUser = vi.fn(() => Promise.resolve(user));
+const findUser = vi.fn<() => Promise<LoginUser | undefined>>(() =>
+  Promise.resolve(user),
+);
 const lockUser = vi.fn(() => Promise.resolve(true));
 
 const toChecks = () => createOneAttemptLimits({ windowsMs: [60_000, 120_000] });
@@ -51,27 +54,54 @@ beforeEach(() => {
 
 describe('startLoginSession', () => {
   it.each([
-    { check: true, free: [true, true], isLocked: true, status: 'started' },
-    { check: true, free: [false, false], isLocked: false, status: 'refused' },
-    { check: false, free: [false, false], isLocked: true, status: 'refused' },
+    {
+      check: true,
+      found: user,
+      free: [true, true],
+      isLocked: true,
+      status: 'started',
+    },
+    {
+      check: true,
+      found: user,
+      free: [false, false],
+      isLocked: false,
+      status: 'refused',
+    },
+    {
+      check: false,
+      found: user,
+      free: [false, false],
+      isLocked: true,
+      status: 'refused',
+    },
+    {
+      check: true,
+      found: undefined,
+      free: [false, false],
+      isLocked: true,
+      status: 'refused',
+    },
     {
       check: new LoginQueueFullError(),
+      found: user,
       free: [true, true],
       isLocked: true,
       status: 'busy',
     },
   ])(
-    'answers $status for a check that answers $check and a lock that answers $isLocked',
-    async ({ check, free, isLocked, status }) => {
+    'answers $status with user $found.id for a check that answers $check and a lock that answers $isLocked',
+    async ({ check, found, free, isLocked, status }) => {
       vi.mocked(isLoginSecretValid).mockImplementation(() =>
         check instanceof Error ? Promise.reject(check) : Promise.resolve(check),
       );
+      findUser.mockResolvedValueOnce(found);
       lockUser.mockResolvedValue(isLocked);
       const limits = toChecks();
 
       const result = await logIn(limits);
 
-      expect(result.status).toBe(status);
+      expect(result).toEqual(expect.objectContaining({ status, user: found }));
       expect(await readFreeLimits(limits)).toEqual(free);
     },
   );
@@ -113,13 +143,29 @@ describe('startLoginSession', () => {
   });
 
   it.each([
-    { error: RangeError, options: { lifetimeSeconds: 0 } },
-    { error: RangeError, options: { scope: '' } },
-    { error: RangeError, options: { tenantId: 'not-a-uuid' } },
-    { error: Error, options: { table: 'Sessions' } },
+    {
+      error: RangeError,
+      message: `lifetimeSeconds must be a whole number from 1 to ${String(Number.MAX_SAFE_INTEGER)}.`,
+      options: { lifetimeSeconds: 0 },
+    },
+    {
+      error: RangeError,
+      message: 'scope must not be empty.',
+      options: { scope: '' },
+    },
+    {
+      error: RangeError,
+      message: 'tenantId must be a uuid.',
+      options: { tenantId: 'not-a-uuid' },
+    },
+    {
+      error: Error,
+      message: 'Unsafe identifier: "Sessions"',
+      options: { table: 'Sessions' },
+    },
   ])(
     'throws a $error.name for $options before any limit counts the attempt',
-    async ({ error, options }) => {
+    async ({ error, message, options }) => {
       const limits = toChecks();
 
       await expect(
@@ -134,7 +180,10 @@ describe('startLoginSession', () => {
           ...options,
         }),
       ).rejects.toSatisfy(
-        (thrown) => Object.getPrototypeOf(thrown) === error.prototype,
+        (thrown) =>
+          Object.getPrototypeOf(thrown) === error.prototype &&
+          thrown instanceof Error &&
+          thrown.message === message,
       );
       expect(await readFreeLimits(limits)).toEqual([true, true]);
     },

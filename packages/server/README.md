@@ -770,10 +770,13 @@ one of four results:
 
 | `status`  | When                                                                 | The attempt                 |
 | --------- | -------------------------------------------------------------------- | --------------------------- |
-| `started` | The secret is right; carries `token`, `expiresAt` and your `user`    | Given back to every limit   |
+| `started` | The secret is right; carries `token` and `expiresAt`                 | Given back to every limit   |
 | `refused` | No such user, a wrong secret, or a hash that changed before the lock | Counted against every limit |
 | `busy`    | The line of checks is full                                           | Given back to every limit   |
 | `limited` | A limit refused; carries `retryAfterSeconds`, the wait of that limit | Counted against none        |
+
+Every result but `limited` also carries `user`, the user `findUser` answered:
+`undefined` for no such user, and never `undefined` for `started`.
 
 This is a complete login for React Router: log in, and later find and end the session.
 In another framework only the answers and the cookie change. The session functions
@@ -822,19 +825,17 @@ export const handleLogin = async (request: Request) => {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+  const address = getClientAddress({
+    forwardedFor: request.headers.get('x-forwarded-for'),
+    trustedProxies: 1,
+  });
   const login = await startLoginSession({
     ...sessionTable,
     // Yours: answers `{ id, secretHash }`, or `undefined` when no user has this email.
     findUser: () => findUserByEmail(normalizedEmail),
     lifetimeSeconds: SESSION_SECONDS,
     limits: [
-      {
-        key: getClientAddress({
-          forwardedFor: request.headers.get('x-forwarded-for'),
-          trustedProxies: 1,
-        }),
-        limiter: limitByAddress,
-      },
+      { key: address, limiter: limitByAddress },
       { key: normalizedEmail, limiter: limitByEmail },
     ],
     // Locks the user's row and finds it only if the password is still the one checked.
@@ -1354,12 +1355,14 @@ const logLogin = ({
   });
 ```
 
-- Before each `refuse(…)`: `rate_limited`, with `address` and no `email`.
-- Before `refuseLogin()`: `unknown_email` when there is no `user`, with no `userId`, and
-  `wrong_password` with `userId: user.id` and the email otherwise.
-- In the `LoginQueueFullError` branch: `busy`, with `userId: user?.id`.
-- Before the redirect: `success`, with `userId: user.id`. Pass the `tx` of the
-  transaction that creates the session to store both or neither.
+- In the `limited` branch: `rate_limited`, with `address` and no `email`.
+- In the `refused` branch: `unknown_email` when `login.user` is `undefined`, with no
+  `userId`, and `wrong_password` with `userId: login.user.id` and the email otherwise.
+- In the `busy` branch: `busy`, with `userId: login.user?.id`.
+- In the `started` branch: `success`, with `userId: login.user.id`. To store the row
+  and the session both or neither, call `recordLoginEvent` in `lockUser` instead, with
+  its `tx`, once the row is found unchanged: that is the transaction that creates the
+  session.
 - In `handleLogout`: `logout`, with the `userId` of the session it ends.
 
 **Deleting old rows.** Nothing deletes them by itself. Call `deleteOldLoginEvents`

@@ -54,13 +54,14 @@ export const startLoginSession = async <TUser extends LoginUser>({
     } as const;
   }
 
-  const check = await checkLoginSecret({ secret, user: await findUser() });
+  const found = await findUser();
+  const check = await checkLoginSecret({ secret, user: found });
   if (check.status === 'busy') {
     await limit.giveBack();
-    return { status: 'busy' } as const;
+    return { status: 'busy', user: found } as const;
   }
   if (check.status === 'refused') {
-    return { status: 'refused' } as const;
+    return { status: 'refused', user: found } as const;
   }
 
   const { user } = check;
@@ -80,7 +81,7 @@ export const startLoginSession = async <TUser extends LoginUser>({
         : undefined,
   });
   if (session === undefined) {
-    return { status: 'refused' } as const;
+    return { status: 'refused', user } as const;
   }
 
   await limit.giveBack();

@@ -7,8 +7,9 @@ in one call: it asks each rate limit, looks the user up through a `findUser` you
 checks the secret with `isLoginSecretValid`, deletes expired sessions, locks and
 re-checks the user through a `lockUser` you pass, and creates the session. It answers
 `started` with the token, `refused`, `busy` when the line of checks is full, or
-`limited` with `retryAfterSeconds`, and gives the attempt back to every limit after
-`started` and `busy`. It throws a `RangeError` or an `Error` for a bad option before any
+`limited` with `retryAfterSeconds`. Every answer but `limited` carries the user
+`findUser` answered. It gives the attempt back to every limit after `started` and
+`busy`. It throws a `RangeError` or an `Error` for a bad option before any
 limit counts the attempt.
 
 Add `combineRateLimits` (`rate-limit/combine-rate-limits.util`), which asks several
