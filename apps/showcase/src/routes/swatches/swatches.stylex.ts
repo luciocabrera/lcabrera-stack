@@ -1,3 +1,4 @@
+import { spacing } from '@lcabrera/ui/design-system/tokens/base.stylex';
 import { pageTransitionStyles } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
 import * as stylex from '@stylexjs/stylex';
 
@@ -14,13 +15,13 @@ export const styles = stylex.create({
   link: { textDecoration: 'none', color: 'inherit', display: 'block' },
   list: {
     padding: 0,
-    gap: '1rem',
+    gap: spacing.md,
     display: 'grid',
     gridTemplateColumns: 'repeat(3, 10rem)',
     listStyleType: 'none',
   },
   listSwatch: { borderRadius: '1rem', height: '6rem', width: '10rem' },
-  page: { padding: '1.5rem' },
+  page: { padding: spacing.lg },
 });
 
 export const sharedSwatch = (id: Swatch['id']) =>

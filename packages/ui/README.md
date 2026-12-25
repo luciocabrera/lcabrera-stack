@@ -1672,6 +1672,8 @@ export const StoryPage = ({ story }: StoryPageProps) => (
   a name. A click that opens a new tab changes no page here and names nothing.
   If every item kept its name, each one would move on its own instead of fading
   with the page.
+- The detail page's element keeps its name, so leaving for a page without a
+  counterpart fades that element on its own, over the shared duration.
 - A name must be unique on the page. When two elements share one, the browser
   skips the transition and changes page at once.
 - A name is a CSS identifier: letters, digits, `-` and `_`, not starting with a
