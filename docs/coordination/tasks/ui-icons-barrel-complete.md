@@ -2,7 +2,7 @@
 id: ui-icons-barrel-complete
 title: Export every icon from the Icons barrel
 owner: agent:claude
-status: active
+status: review
 branch: feat/2032-ui-icons-barrel-complete
 area:
   - packages/ui/src/components/Icons/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2048'
 issue: #2032
 ---
 
