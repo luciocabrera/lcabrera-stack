@@ -313,7 +313,7 @@ describe('RolesScreen', () => {
   );
 
   it('leaves every key that is not retired open when no grantable keys are given', async () => {
-    renderScreen({ grantableKeys: ['create_invoices', 'read_invoices'] });
+    renderScreen();
     await screen.findByRole('table');
 
     expect(
@@ -321,7 +321,12 @@ describe('RolesScreen', () => {
         .getAllByRole<HTMLInputElement>('checkbox')
         .filter((box) => !box.disabled)
         .map((box) => box.getAttribute('aria-label')),
-    ).toStrictEqual(['create invoices', 'read invoices']);
+    ).toStrictEqual([
+      'create invoices',
+      'read invoices',
+      'void invoices',
+      'read reports',
+    ]);
   });
 
   it('shows the system role read-only, every box ticked and disabled, with no save', async () => {
