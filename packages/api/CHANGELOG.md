@@ -1,11 +1,5 @@
 # @lcabrera/api
 
-## 0.7.0
-
-### Minor Changes
-
-- cfb9dbc: `DateFilter` takes the operators `onOrAfter` and `onOrBefore`, and `parseColumnFilters` accepts a date filter that names either one instead of refusing it.
-
 ## 0.6.5
 
 ### Patch Changes
