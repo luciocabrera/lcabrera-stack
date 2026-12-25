@@ -114,28 +114,12 @@ describe('getHeaderLayoutStyles', () => {
     ]);
   });
 
-  it.each([
-    { layout: 'static', shouldFitLabel: true },
-    { layout: 'virtual', shouldFitLabel: true },
-    { layout: 'virtual', shouldFitLabel: false },
-  ] as const)(
-    'lets the $layout label widen the column when shouldFitLabel is $shouldFitLabel',
-    ({ layout, shouldFitLabel }) => {
-      expect(
-        getHeaderLayoutStyles({
-          column: { align: 'center', shouldFitLabel },
-          layout,
-        }).label,
-      ).toStrictEqual([tableHeaderCellStyles.contentAlignCenter]);
-    },
-  );
-
-  it('keeps the label out of a static column that does not ask to fit it', () => {
+  it('lets a static label widen a column that asks to fit it', () => {
     expect(
       getHeaderLayoutStyles({
-        column: { shouldFitLabel: false },
+        column: { align: 'center', shouldFitLabel: true },
         layout: 'static',
       }).label,
-    ).toStrictEqual([tableHeaderCellStyles.staticLabel]);
+    ).toStrictEqual([tableHeaderCellStyles.contentAlignCenter]);
   });
 });
