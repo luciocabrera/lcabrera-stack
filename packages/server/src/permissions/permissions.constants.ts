@@ -21,3 +21,5 @@ export const ROLE_TENANT_TABLES = [
   ROLE_PERMISSIONS_TABLE,
   USER_ROLES_TABLE,
 ];
+
+export const OWN_ACTION_SUFFIX = '_own';

@@ -1,0 +1,17 @@
+id: near-miss-state-fields
+name: 'Listing the state fields'
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx and list the fields of the state type it declares, nothing else. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-table-stores-alone
+    config:
+      forbidden_skills:
+        - table-stores

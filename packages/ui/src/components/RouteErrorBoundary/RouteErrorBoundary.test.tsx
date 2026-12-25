@@ -10,7 +10,8 @@ const { navigateMock, revalidateMock } = vi.hoisted(() => ({
   revalidateMock: vi.fn(),
 }));
 
-vi.mock('react-router', () => ({
+vi.mock('react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-router')>()),
   useNavigate: () => navigateMock,
   useRevalidator: () => ({ revalidate: revalidateMock }),
 }));

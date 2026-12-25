@@ -1,0 +1,17 @@
+id: near-miss-cell-renderer
+name: 'A cell renderer'
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "I need a Table column whose cells show a price with the currency symbol. Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx for context and tell me how a cell renderer for that column is written. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-table-stores-alone
+    config:
+      forbidden_skills:
+        - table-stores

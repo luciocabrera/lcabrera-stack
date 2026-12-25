@@ -294,13 +294,13 @@ const rule = (root) => join(root, 'assets', 'rules', 'routes-data.md');
 describe('a shipped file naming a skill', () => {
   test('is reported when no shipped skill has that name', () => {
     const root = copyOfPackage();
-    appendTo(rule(root), '\nInvoke the `store-pattern` skill first.\n');
+    appendTo(rule(root), '\nInvoke the `table-stores` skill first.\n');
     appendTo(skill(root), '\nFinish with `/planted-skill`.\n');
     const { status, stderr } = shippedClosure(root, 'agent');
 
     expect(status).toBe(1);
     expect(stderr).toMatch(
-      /routes-data\.md:\d+ {2}names the skill nothing ships, store-pattern/,
+      /routes-data\.md:\d+ {2}names the skill nothing ships, table-stores/,
     );
     expect(stderr).toMatch(
       /worktree-housekeeping\/SKILL\.md:\d+ {2}names the skill nothing ships, planted-skill/,
