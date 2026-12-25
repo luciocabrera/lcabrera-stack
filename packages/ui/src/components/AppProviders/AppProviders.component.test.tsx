@@ -169,60 +169,41 @@ describe('AppProviders', () => {
     expect(screen.getByTestId('child').textContent).toBe('Child');
   });
 
-  it('seeds the providers from the loader of the root route it is rendered in', async () => {
-    renderInRoute({
-      element: (
-        <AppProviders>
-          <div />
-        </AppProviders>
-      ),
-    });
-
-    const themeProvider = await screen.findByTestId('theme-provider');
-
-    expect(themeProvider.dataset.initialTheme).toBe('dark');
-    expect(
-      screen.getByTestId('global-settings-provider').dataset.initialSettings,
-    ).toBe(JSON.stringify(globalSettings));
-  });
-
-  it('seeds the providers from the root loader when rendered in a nested route whose loader returns none of them', async () => {
-    renderInRoute({
-      element: (
-        <AppProviders>
-          <LocaleName />
-        </AppProviders>
-      ),
-      nested: { data: {}, id: 'routes/admin' },
-      root: {
-        data: { globalSettings, language: 'nl', theme: 'dark' },
-        id: 'root',
-      },
-    });
-
-    const themeProvider = await screen.findByTestId('theme-provider');
-
-    expect(themeProvider.dataset.initialTheme).toBe('dark');
-    expect(
-      screen.getByTestId('global-settings-provider').dataset.initialSettings,
-    ).toBe(JSON.stringify(globalSettings));
-    expect(screen.getByText('nl')).toBeDefined();
-  });
-
-  it('seeds the providers from the root loader when the nested route has no loader', async () => {
-    renderInRoute({
-      element: (
-        <AppProviders>
-          <div />
-        </AppProviders>
-      ),
+  it.each([
+    { nested: undefined, where: 'the root route' },
+    {
       nested: { id: 'routes/admin' },
-    });
+      where: 'a nested route with no loader',
+    },
+    {
+      nested: { data: {}, id: 'routes/admin' },
+      where: 'a nested route whose loader returns none of them',
+    },
+  ])(
+    'seeds the providers from the root loader when rendered in $where',
+    async ({ nested }) => {
+      renderInRoute({
+        element: (
+          <AppProviders>
+            <LocaleName />
+          </AppProviders>
+        ),
+        nested,
+        root: {
+          data: { globalSettings, language: 'nl', theme: 'dark' },
+          id: 'root',
+        },
+      });
 
-    const themeProvider = await screen.findByTestId('theme-provider');
+      const themeProvider = await screen.findByTestId('theme-provider');
 
-    expect(themeProvider.dataset.initialTheme).toBe('dark');
-  });
+      expect(themeProvider.dataset.initialTheme).toBe('dark');
+      expect(
+        screen.getByTestId('global-settings-provider').dataset.initialSettings,
+      ).toBe(JSON.stringify(globalSettings));
+      expect(screen.getByText('nl')).toBeDefined();
+    },
+  );
 
   it('reads the loader of the route it is rendered in when no route has the id root', async () => {
     renderInRoute({
