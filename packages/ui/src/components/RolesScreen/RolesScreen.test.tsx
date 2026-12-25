@@ -12,6 +12,7 @@ import { createContext, use, useState } from 'react';
 import { createRoutesStub } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { RolesScreen } from '#ui/components/RolesScreen';
 import { tableHeaderCellStyles } from '#ui/components/Table/TableHeaderCell/TableHeaderCell.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
@@ -20,8 +21,6 @@ import type {
   RolesScreenPermission,
   RolesScreenProps,
 } from './RolesScreen.types';
-
-import { RolesScreen } from './RolesScreen.component';
 
 const PERMISSIONS: readonly RolesScreenPermission[] = [
   { action: 'create', key: 'create_invoices', resource: 'invoices' },
