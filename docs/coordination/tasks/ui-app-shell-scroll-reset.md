@@ -2,7 +2,7 @@
 id: ui-app-shell-scroll-reset
 title: Reset the AppShell scroll container on navigation
 owner: agent:claude
-status: active
+status: review
 branch: fix/2066-ui-app-shell-scroll-reset
 area:
   - packages/ui/src/components/AppShell/**
