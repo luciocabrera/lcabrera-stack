@@ -154,6 +154,7 @@ export type TableCapabilityState = {
   readonly groupingCapabilities?: Readonly<
     Record<string, TableColumnGroupingCapability>
   >;
+  readonly hasDefaultFilters?: boolean;
   readonly hasDefaultGrouping?: boolean;
   readonly hasDefaultSorting?: boolean;
   readonly isGroupingEnabled?: boolean;

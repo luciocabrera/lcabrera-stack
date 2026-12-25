@@ -9,6 +9,7 @@ import type {
 import { TABLE_NESTED_URL_STATE_PREFIX } from '#ui/components/Table/Table.constants';
 
 type ResolveGroupDetailsHrefArgs = {
+  readonly defaultFiltersParam?: string;
   readonly groupDetailsPath: string | undefined;
   readonly groupingKeys: readonly string[];
   readonly periods: Readonly<Record<string, TableGroupPeriod>>;
@@ -17,6 +18,7 @@ type ResolveGroupDetailsHrefArgs = {
 };
 
 export const resolveGroupDetailsHref = ({
+  defaultFiltersParam,
   groupDetailsPath,
   groupingKeys,
   periods,
@@ -38,10 +40,13 @@ export const resolveGroupDetailsHref = ({
     ),
   );
 
-  for (const key of ['filters', 'sorting']) {
-    const value = params.get(key);
+  const listState = {
+    filters: params.get('filters') ?? defaultFiltersParam,
+    sorting: params.get('sorting') ?? undefined,
+  };
 
-    if (value !== null) {
+  for (const [key, value] of Object.entries(listState)) {
+    if (value !== undefined) {
       params.set(`${TABLE_NESTED_URL_STATE_PREFIX}${key}`, value);
     }
   }

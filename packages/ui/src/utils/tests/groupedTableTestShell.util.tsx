@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { useRef } from 'react';
 
 import type {
+  ColumnFiltersState,
   TableColumn,
   TableGroupingState,
   TableMetaState,
@@ -27,6 +28,7 @@ import { attachScrollMetrics } from './attachScrollMetrics.util';
 
 type GroupedTableTestShellProps<TData extends Record<string, unknown>> = {
   readonly children?: ReactNode;
+  readonly columnFilters?: ColumnFiltersState<TData>;
   readonly columns: TableColumn<TData>[];
   readonly containerHeight?: number;
   readonly data: readonly TData[];
@@ -43,6 +45,7 @@ const SyncColumnAxisColumns = () => {
 
 export const GroupedTableTestShell = <TData extends Record<string, unknown>>({
   children,
+  columnFilters,
   columns,
   containerHeight = 400,
   data,
@@ -64,7 +67,7 @@ export const GroupedTableTestShell = <TData extends Record<string, unknown>>({
 
   return (
     <TableConfigProvider<TData>
-      columnsState={{ columns }}
+      columnsState={{ columns, ...(columnFilters && { columnFilters }) }}
       groupingState={groupingState}
       metaState={{
         overscan: 2,
