@@ -8,6 +8,6 @@
 
 `NavLink` takes `activeStylex`, applied after `customStylex` only while the link is active.
 
-The label now clips with `overflow: clip` a few pixels outside its text, so the last glyph of a label that fits is drawn whole; a long label still truncates with an ellipsis, and the label's size and position do not change.
+The label's clip edge now sits a few pixels outside its text, padding cancelled by an equal negative margin, so the last glyph of a label that fits is drawn whole; a long label still truncates with an ellipsis, and the label's size and position do not change.
 
 The README says to override padding with `paddingBlock` and `paddingInline`, since a `padding` shorthand loses to the sizes' longhands.

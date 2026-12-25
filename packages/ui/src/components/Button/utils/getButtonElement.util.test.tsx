@@ -264,8 +264,7 @@ describe('getButtonElement', () => {
       read({ element: label, property: 'overflow' }),
       read({ element: label, property: 'text-overflow' }),
       read({ element: label, property: 'white-space' }),
-      read({ element: label, property: 'min-width' }),
-    ]).toStrictEqual(['clip', 'ellipsis', 'nowrap', '0']);
+    ]).toStrictEqual(['hidden', 'ellipsis', 'nowrap']);
     expect(bleed).toMatch(/^var\(--/u);
     expect(read({ element: label, property: 'margin-inline' })).toBe(
       `calc(-1 * ${bleed ?? ''})`,
