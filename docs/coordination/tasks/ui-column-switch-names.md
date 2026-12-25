@@ -2,7 +2,7 @@
 id: ui-column-switch-names
 title: Name each column switch in the settings drawer by its column
 owner: agent:claude
-status: active
+status: review
 branch: fix/2045-ui-column-switch-names
 area:
   - packages/ui/src/components/Table/TableSettingsDrawer/ColumnOrderSection/ColumnOrderSectionBody/ColumnOrderItemContent/**
@@ -11,7 +11,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: #2047
 issue: #2045
 ---
 
@@ -21,6 +21,6 @@ Name each column switch in the settings drawer by its column
 
 ## Status / next
 
-- Current step: switches named through aria-labelledby; gate run
+- Current step: in review
 - Blockers: none
 - Next: verifier
