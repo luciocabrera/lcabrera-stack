@@ -2370,12 +2370,16 @@ const Page = () => (
 );
 ```
 
-It shows once the page is scrolled more than one viewport down and its end is
-less than one viewport below the bottom of the viewport, and hides again above
-that point. It never shows within the page's first viewport, so a page up to two
-viewports long never shows it. The rule has no total-height threshold, so a
-document that changes height while the page scrolls, under a header that
-compacts for example, does not make it flicker.
+It shows once the end of the page is less than one viewport below the bottom of
+the viewport and the page is scrolled further down than the smaller of one
+viewport and half the distance the page can scroll. It hides again above that
+point. On a page three or more viewports tall that is the whole of the last
+viewport. On a shorter page it is the lower half of the scroll, so a page one
+and a half viewports tall shows it at its end. A page that scrolls less than
+half a viewport never shows it. A document that changes height while the page
+scrolls, under a header that compacts for example, moves the point where it
+shows. Only a change that takes the page across the half-viewport minimum
+switches it off.
 The server renders it hidden, and while it is hidden it cannot take focus. A
 focused button stays shown wherever the page is, so focus never drops to
 `<body>` because the button hid.

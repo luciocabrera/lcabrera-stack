@@ -7,6 +7,8 @@ governs:
 
 **Status:** Accepted
 
+**Amended by:** [ADR-184](ADR-184-a-back-to-top-button-shows-from-halfway-down-a-page-shorter-than-three-viewports.md) — the show rule in the Decision below now scales its first condition to the distance a page can scroll. Everything else here stands, and the body below keeps its original reasoning.
+
 ## Context
 
 `BackToTopButton` scrolls a page to the top and shows only near the end of a

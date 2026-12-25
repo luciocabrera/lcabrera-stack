@@ -26,6 +26,13 @@ import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
 import { styles } from './BackToTopButton.stylex';
 
+type EndOfPageRow = readonly [
+  documentHeight: number,
+  viewportHeight: number,
+  scrollTop: number,
+  isShown: boolean,
+];
+
 type ReadStateArgs = {
   readonly element: HTMLElement;
   readonly pseudo?: string;
@@ -195,13 +202,21 @@ describe('BackToTopButton on the server', () => {
 });
 
 describe('BackToTopButton visibility', () => {
-  it('never shows on a page two viewports long, even at its end', () => {
-    render(<BackToTopButton label={LABEL} />);
+  it.for<EndOfPageRow>([
+    [1266, 700, 566, true],
+    [1200, 800, 400, true],
+    [1298, 900, 398, false],
+    [800, 800, 0, false],
+  ])(
+    'at the end of a %ipx document in a %ipx viewport, scrolled %ipx, is shown: %s',
+    ([documentHeight, viewportHeight, scrollTop, expected]) => {
+      render(<BackToTopButton label={LABEL} />);
 
-    scrollTo({ documentHeight: 1600, scrollTop: 800, viewportHeight: 800 });
+      scrollTo({ documentHeight, scrollTop, viewportHeight });
 
-    expect(isShown()).toBe(false);
-  });
+      expect(isShown()).toBe(expected);
+    },
+  );
 
   it('shows in the last viewport of a longer page and hides again above it', () => {
     render(<BackToTopButton label={LABEL} />);
@@ -215,10 +230,10 @@ describe('BackToTopButton visibility', () => {
     expect(states).toStrictEqual([false, true, true, false]);
   });
 
-  it('stays hidden within the first viewport of a page between two and three viewports long', () => {
+  it('shows from halfway down a page between two and three viewports long', () => {
     render(<BackToTopButton label={LABEL} />);
 
-    const states = [172, 900, 901, 1071].map((scrollTop) => {
+    const states = [172, 535, 536, 1071].map((scrollTop) => {
       scrollTo({ documentHeight: 1971, scrollTop, viewportHeight: 900 });
 
       return isShown();
@@ -227,7 +242,7 @@ describe('BackToTopButton visibility', () => {
     expect(states).toStrictEqual([false, false, true, true]);
   });
 
-  it('stays hidden while the document shrinks under a scroll near the top', () => {
+  it('stays hidden while the document shrinks under a scroll near the top, and shows at its end', () => {
     render(<BackToTopButton label={LABEL} />);
 
     const states = [
@@ -235,6 +250,7 @@ describe('BackToTopButton visibility', () => {
       { documentHeight: 1720, scrollTop: 40 },
       { documentHeight: 1700, scrollTop: 80 },
       { documentHeight: 1664, scrollTop: 120 },
+      { documentHeight: 1664, scrollTop: 410 },
       { documentHeight: 1664, scrollTop: 820 },
     ].map((metrics) => {
       scrollTo({ ...metrics, viewportHeight: 844 });
@@ -242,7 +258,7 @@ describe('BackToTopButton visibility', () => {
       return isShown();
     });
 
-    expect(states).toStrictEqual([false, false, false, false, false]);
+    expect(states).toStrictEqual([false, false, false, false, false, true]);
   });
 
   it('follows a resize that brings the end of the page into view', () => {
