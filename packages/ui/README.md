@@ -1322,6 +1322,23 @@ hidden until it has focus. Activating it moves focus to `<main>`, so a keyboard
 reader can pass over the navigation. Its text is `navigation.skipToContent` in
 `translations`.
 
+The routed content scrolls inside the shell, not in the window, so
+`ScrollRestoration` does not move it. The shell resets and restores that scroll
+position itself, keyed by each history entry:
+
+- A link or `navigate` to another pathname starts the page at the top, or at
+  the element its `#hash` names. That holds for a `replace` navigation too.
+- Back and forward return to the position that history entry had.
+- A navigation that changes only the search string of the current pathname,
+  such as a filter written to the URL, keeps the position.
+- A navigation with `preventScrollReset`, on a `<Link>`, a `<Form>` or
+  `navigate`, keeps the position. So does a `POST`, `PUT`, `PATCH` or `DELETE`
+  submission whose action does not redirect, the same rule `ScrollRestoration`
+  applies to the window. Both are read from a data router, so under a
+  declarative `<BrowserRouter>` only the other rules apply.
+
+The positions live in memory, so a full reload starts the content at the top.
+
 Three props place your own content in the shell. Leave one out and nothing
 renders in its place.
 

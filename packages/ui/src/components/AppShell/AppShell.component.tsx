@@ -16,6 +16,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import { AppBackground } from '../AppBackground';
 import { AppDotted } from '../AppDotted';
 import { styles } from './AppShell.stylex';
+import { useContainerScrollRestoration } from './useContainerScrollRestoration.hook';
 
 export const AppShell = () => {
   const { navigation } = useTranslations();
@@ -23,6 +24,7 @@ export const AppShell = () => {
   const beforeContent = useGetAppBeforeContent();
   const mainId = useId();
   const mainRef = useRef<HTMLElement>(null);
+  const { containerRef, handleScroll } = useContainerScrollRestoration();
 
   const handleSkipToContent = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -43,7 +45,7 @@ export const AppShell = () => {
       </a>
       <div {...stylex.props(styles.layout)}>
         <AppNavigation />
-        <AppDotted>
+        <AppDotted onScroll={handleScroll} ref={containerRef}>
           {beforeContent}
           <main
             id={mainId}

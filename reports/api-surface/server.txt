@@ -400,6 +400,9 @@ toOwnFilters [const] ({ action, permissions, resource, rule, userId }: ToOwnFilt
 ## ./permissions/to-roles-schema-sql.util
 toRolesSchemaSql [const] ({ appRole, membersTable, schema }: ToRolesSchemaSqlArgs) => string
 
+## ./rate-limit/combine-rate-limits.util
+combineRateLimits [const] ({ checks }: CombineRateLimitsArgs) => Promise<RateLimitResult>
+
 ## ./rate-limit/create-rate-limiter.util
 createRateLimiter [const] ({ limit, maxKeys, now, store, totalLimit, windowMs }: CreateRateLimiterArgs) => ({ key }: LimitAttemptArgs) => Promise<RateLimitResult>
 
@@ -408,7 +411,9 @@ getClientAddress [const] ({ forwardedFor, trustedProxies }: GetClientAddressArgs
 
 ## ./rate-limit/rate-limit.types
 RateLimitAttempt [type] { /** Any text a visitor can choose. `undefined` is a key of its own, equal to no text. */ readonly key: string | undefined; /** Counted attempts one key may have within the window. */ readonly limit: number; /** The limiter's clock in milliseconds; a store that several processes share uses its own. */ readonly now: number; /** Counted attempts all keys together may have within the window. */ readonly totalLimit: number | undefined; readonly windowMs: number; }
+RateLimitCheck [type] { /** Text that names who is limited, passed to `limiter` as it is. */ readonly key: string | undefined; readonly limiter: RateLimiter; }
 RateLimitDecision [type] { /** Removes this attempt and no other. The limiter calls it at most once. */ readonly giveBack: () => Promise<void>; readonly isAllowed: true; } | { readonly isAllowed: false; readonly retryAfterMs: number; }
+RateLimiter [type] (args: { readonly key: string | undefined; }) => Promise<RateLimitResult>
 RateLimitResult [type] { /** Removes this attempt after a success. Does nothing the second time, or for a refused attempt. */ readonly giveBack: () => Promise<void>; readonly isAllowed: boolean; /** Whole seconds, rounded up: at least 1 while refused, 0 when allowed. */ readonly retryAfterSeconds: number; }
 RateLimitStore [type] { /** Counts the attempt if both limits allow it, as one atomic step. A refused attempt is not counted. */ readonly countIfAllowed: (attempt: RateLimitAttempt) => Promise<RateLimitDecision>; }
 
@@ -428,9 +433,13 @@ endUserSessions [const] ({ tenantId, userId, ...target }: EndUserSessionsArgs) =
 findSession [const] ({ schema, table, token, tx }: FindSessionArgs) => Promise<{ expiresAt: Date; scope: string | null; tenantId: string | null; userId: SessionUserId; } | undefined>
 
 ## ./sessions/sessions.types
+LoginUser [type] { readonly id: SessionUserId; /** The hash `hashSecret` stored, or `null` when the account has none. */ readonly secretHash: null | string; }
 SessionTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
 SessionToken [type] null | string | undefined
 SessionUserId [type] number | string
+
+## ./sessions/start-login-session.util
+startLoginSession [const] <TUser extends LoginUser>({ findUser, lifetimeSeconds, limits, lockUser, schema, scope, secret, table, tenantId }: StartLoginSessionArgs<TUser>) => Promise<{ readonly retryAfterSeconds: number; readonly status: "limited"; readonly user?: undefined; } | { readonly retryAfterSeconds?: undefined; readonly status: "busy"; readonly user: TUser | undefined; } | { readonly retryAfterSeconds?: undefined; readonly status: "refused"; readonly user: TUser | undefined; } | { readonly expiresAt: Date; readonly token: string; readonly retryAfterSeconds?: undefined; readonly status: "started"; readonly user: TUser; }>
 
 ## ./sort/resolve-query-sort.util
 resolveQuerySort [const] ({ fallback, sorting }: ResolveQuerySortArgs) => readonly QuerySort[]
