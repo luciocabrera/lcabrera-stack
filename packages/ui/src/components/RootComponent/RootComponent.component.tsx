@@ -15,6 +15,7 @@ export const RootComponent = ({
   locale,
   logoutRoute,
   navigationFooter,
+  onThemeChange,
   themeOverrides,
   translations,
 }: RootComponentProps) => (
@@ -31,6 +32,7 @@ export const RootComponent = ({
       defaultTheme={defaultTheme}
       isThemeFixed={isThemeFixed}
       locale={locale}
+      onThemeChange={onThemeChange}
       themeOverrides={themeOverrides}
       translations={translations}
     >

@@ -6,7 +6,7 @@
 AppBackground [const] ({ children, shouldFillViewport, }: AppBackgroundProps) => JSX.Element
 AppBackgroundProps [type] { readonly children?: ReactNode; /** As tall as the screen by default, and it cuts off what does not fit. `false` takes the height of the parent. */ readonly shouldFillViewport?: boolean; }
 AppDocument [const] ({ children, customStylex, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
-AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
+AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, onThemeChange, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
 ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 assertHelpTopicsExist [const] <TId extends string>({ ids, topics, }: AssertHelpTopicsExistArgs<TId>) => void
@@ -105,8 +105,8 @@ Pagination [type] { /** The anchor a keyset data source resumes from. */ readonl
 PERSIST_COOKIE_ACTION [const] "/_action/persist-cookie"
 PriceTagIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
-RootComponent [const] ({ afterContent, appId, beforeContent, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, locale, logoutRoute, navigationFooter, themeOverrides, translations, }: RootComponentProps) => JSX.Element
-RootComponentProps [type] { /** Rendered after `<main>`, below the routed page. */ readonly afterContent?: ReactNode; readonly appId?: string; /** Rendered before `<main>`, above the routed page. */ readonly beforeContent?: ReactNode; /** The theme of a reader who has not picked one. `system` follows their device. */ readonly defaultTheme?: ThemePreference; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */ readonly locale?: string; readonly logoutRoute?: string; /** Rendered at the end of the navigation footer, after its theme and session controls. */ readonly navigationFooter?: ReactNode; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
+RootComponent [const] ({ afterContent, appId, beforeContent, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, locale, logoutRoute, navigationFooter, onThemeChange, themeOverrides, translations, }: RootComponentProps) => JSX.Element
+RootComponentProps [type] { /** Rendered after `<main>`, below the routed page. */ readonly afterContent?: ReactNode; readonly appId?: string; /** Rendered before `<main>`, above the routed page. */ readonly beforeContent?: ReactNode; /** The theme of a reader who has not picked one. `system` follows their device. */ readonly defaultTheme?: ThemePreference; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */ readonly locale?: string; readonly logoutRoute?: string; /** Rendered at the end of the navigation footer, after its theme and session controls. */ readonly navigationFooter?: ReactNode; /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */ readonly onThemeChange?: (preference: ThemePreference) => void; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
 RouteErrorBoundary [const] ({ defaultMessage, error, icon, title, }: RouteErrorBoundaryProps) => JSX.Element
 SavedNotice [const] ({ actions, customStylex, dismissAfterMs, href, linkLabel, message, onDismiss, shouldAutoDismiss, tone, }: SavedNoticeProps) => JSX.Element | undefined
@@ -742,7 +742,7 @@ useGetNotifications [const] () => readonly AppNotification[]
 
 ## ./contexts/ThemeContext
 ThemeContext [const] Context<ThemeContextValue | undefined>
-ThemeProvider [const] ({ appId, children, defaultTheme, initialTheme, isThemeFixed, themeOverrides, }: ThemeProviderProps) => JSX.Element
+ThemeProvider [const] ({ appId, children, defaultTheme, initialTheme, isThemeFixed, onThemeChange, themeOverrides, }: ThemeProviderProps) => JSX.Element
 
 ## ./design-system/constants
 ICON_SIZE_LG [const] 20
