@@ -5,6 +5,11 @@ import { serializeGroupingToURL } from '#ui/utils/urlState';
 
 import { areGroupKeysLegal } from '../../utils';
 
+type IsSamePeriodsArgs = {
+  readonly existingPeriods: TableGroupingState['periods'];
+  readonly nextPeriods: TableGroupingState['periods'];
+};
+
 type ResolveTableGroupingUpdateArgs = {
   readonly existingGrouping: TableGroupingState;
   readonly hasDefaultGrouping?: boolean;
@@ -22,6 +27,15 @@ type ResolveTableGroupingUpdateResult =
     }
   | { readonly kind: 'unchanged' };
 
+const isSamePeriods = ({ existingPeriods, nextPeriods }: IsSamePeriodsArgs) => {
+  const nextEntries = Object.entries(nextPeriods);
+
+  return (
+    nextEntries.length === Object.keys(existingPeriods).length &&
+    nextEntries.every(([column, period]) => existingPeriods[column] === period)
+  );
+};
+
 const isSameGrouping = ({
   existingGrouping,
   nextGrouping,
@@ -36,6 +50,11 @@ const isSameGrouping = ({
   return (
     nextGrouping.mode === existingGrouping.mode &&
     nextGrouping.columnAxis === existingGrouping.columnAxis &&
+    nextGrouping.totalsPlacement === existingGrouping.totalsPlacement &&
+    isSamePeriods({
+      existingPeriods: existingGrouping.periods,
+      nextPeriods: nextGrouping.periods,
+    }) &&
     nextGrouping.keys.length === existingGrouping.keys.length &&
     nextGrouping.keys.every(
       (key, index) => key === existingGrouping.keys[index],

@@ -102,6 +102,33 @@ describe('resolveBatchSettingsPlan', () => {
     expect(plan.committedGrouping).toMatchObject({ keys: ['name'] });
   });
 
+  it('leaves the totals position to its own write, whatever the staged grouping carries', () => {
+    const plan = planFor({
+      currentGrouping: { ...grouped, totalsPlacement: 'first' },
+      grouping: grouped,
+      metaState: { ...metaState, isTableSettingsPinned: true },
+      totalsPlacement: 'first',
+    });
+
+    expect(plan.hasLiveQueryChanged).toBe(false);
+    expect(plan.committedGrouping).toBeUndefined();
+    expect(plan.persistRequest).not.toContainEqual(
+      expect.objectContaining({ searchParamKey: 'grouping' }),
+    );
+  });
+
+  it('commits grouping when only a period changes', () => {
+    const plan = planFor({
+      currentGrouping: grouped,
+      grouping: { ...grouped, periods: { name: 'month' } },
+    });
+
+    expect(plan.hasLiveQueryChanged).toBe(true);
+    expect(plan.committedGrouping).toMatchObject({
+      periods: { name: 'month' },
+    });
+  });
+
   it('records a sort cleared in the drawer on a route with a default sort', () => {
     const sortingEntryOf = (plan: ReturnType<typeof planFor>) => {
       const request = plan.persistRequest;
