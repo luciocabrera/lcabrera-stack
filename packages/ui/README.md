@@ -2238,7 +2238,9 @@ With `hasLabelWrapper={false}` the children go straight into the element and
 each becomes one of its flex items. That leaves no box to truncate with an
 ellipsis or to collapse to the icon, so it suits content that keeps its size,
 such as an icon, a word and a count. An icon-only button or link keeps its
-label box, because that is the box it hides.
+label box, because that is the box it hides. An `inline` `NavLink` is not a
+flex container and has no `gap`, so there its children flow with the
+surrounding text instead.
 
 ```tsx
 <Button hasLabelWrapper={false} icon={<HeartIcon />}>

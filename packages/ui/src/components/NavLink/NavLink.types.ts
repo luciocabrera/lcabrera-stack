@@ -24,7 +24,7 @@ export type NavLinkProps = Omit<RouterNavLinkProps, 'children' | 'color'> &
     readonly activeStylex?: StyleXStyles;
     readonly children: ReactNode;
     readonly customStylex?: StyleXStyles;
-    /** Defaults to `true`. With `false`, the children are the link's own flex items, spaced by its `gap`, with no ellipsis and no collapse to the icon; an icon-only link keeps the label. */
+    /** Defaults to `true`. With `false`, the children render without the label, with no ellipsis and no collapse to the icon: in the boxed variants they are the link's own flex items, spaced by its `gap`, and in the `inline` variant, which has no `gap`, they flow with the surrounding text. An icon-only link keeps the label. */
     readonly hasLabelWrapper?: boolean;
     readonly icon?: ReactNode;
     /** Applied last to the box around `icon`. */
