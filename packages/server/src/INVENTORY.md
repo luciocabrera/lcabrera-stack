@@ -513,11 +513,13 @@ login through `login_temporary_passwords` from `tenancy/`. The functions and
 
 Permission keys declared in code and written to a `permissions` table the app owns
 ([ADR-166](../../../docs/decisions/ADR-166-support-users-tenants-a-change-log-and-permissions-without-owning-a-table.md)).
-`definePermissions`, `syncPermissions`, `toRolesSchemaSql`, `seedTenantRoles` and
+`definePermissions`, `syncPermissions`, `toRolesSchemaSql`, `seedTenantRoles`,
+`loadUserPermissions`, `hasPermission`, `canGrant`, `isLastOwner`, `toOwnFilters` and
 `permissions.types` are exported per-file in the `exports` map; the rest is private to this
-folder. `permissions.integration.test.ts` runs the sync and `roles.integration.test.ts` the
-roles schema and the seed against a real Postgres 18, both on the tables `toRolesSchemaSql`
-generates.
+folder.
+`permissions.integration.test.ts` runs the sync, `roles.integration.test.ts` the roles
+schema and the seed, and `permission-checks.integration.test.ts` the checks against a real
+Postgres 18, all on the tables `toRolesSchemaSql` generates.
 
 | Artifact                    | Location                                             | Description                                                                                                                                                                                                    |
 | --------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -531,10 +533,17 @@ generates.
 | `toRolesLogViewSql`         | `permissions/to-roles-log-view-sql.util.ts`          | Private. The `security_invoker` `roles_log` view over the change log of the three tenant tables, readable by the app role                                                                                      |
 | `seedTenantRoles`           | `permissions/seed-tenant-roles.util.ts`              | Writes a tenant's `owner` system role and starting roles on the caller's transaction or its own, after checking the tenant, the schema and the role keys                                                       |
 | `writeTenantRoles`          | `permissions/write-tenant-roles.util.ts`             | Private. One statement that inserts the roles a tenant lacks, then the keys of the starting roles it created, and returns their sorted keys                                                                    |
+| `loadUserPermissions`       | `permissions/load-user-permissions.util.ts`          | One statement that reads the keys a person's roles grant in the transaction's tenant, every live key for the owner, and the own key each wider key covers → a sorted set carrying `isOwner`                    |
+| `hasPermission`             | `permissions/has-permission.util.ts`                 | Whether a set holds a key, typed so that a key outside the set's union does not compile                                                                                                                        |
+| `canGrant`                  | `permissions/can-grant.util.ts`                      | Whether a granter may pass on a set of keys: an owner always, anyone else only for keys they hold and never the system role                                                                                    |
+| `isLastOwner`               | `permissions/is-last-owner.util.ts`                  | Locks the tenant's active owner rows `FOR UPDATE` in `user_id` order and answers whether the person is the only one                                                                                            |
+| `toOwnFilters`              | `permissions/to-own-filters.util.ts`                 | A person's set, an action, a resource and the resource's own rule → no filter for the wider key, the rule's filters for the own key, or `{ allowed: false }`                                                   |
+| `toRolesTargets`            | `permissions/to-roles-targets.util.ts`               | Private. The checked and quoted names of the four roles tables in a schema, for the SQL that reads or creates them                                                                                             |
+| `toUserId`                  | `permissions/to-user-id.util.ts`                     | Private. A `RangeError` unless a user id is a uuid, and the id in lower case                                                                                                                                   |
 | `assertStartingRoles`       | `permissions/assert-starting-roles.util.ts`          | Private. A `RangeError` for a role key that is not snake_case, is `owner`, or is listed twice                                                                                                                  |
 | `assertPermissionName`      | `permissions/assert-permission-name.util.ts`         | Private. A `RangeError` unless a resource, an action or a role key is snake_case                                                                                                                               |
-| `PERMISSIONS_TABLE`         | `permissions/permissions.constants.ts`               | Private. The fixed table and view names and the three tenant tables, beside the snake_case pattern, the actor the sync writes as and the `owner` role                                                          |
-| `PermissionOf`              | `permissions/permissions.types.ts`                   | The key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionKeyOf`, `StartingRole` and `RoleLabel`                                                                                |
+| `PERMISSIONS_TABLE`         | `permissions/permissions.constants.ts`               | Private. The fixed table and view names and the three tenant tables, beside the snake_case pattern, the actor the sync writes as, the `owner` role and the `_own` action suffix                                |
+| `PermissionOf`              | `permissions/permissions.types.ts`                   | The key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionKeyOf`, `PermissionSet`, `OwnRule`, `OwnFilters`, `StartingRole` and `RoleLabel`                                      |
 
 ---
 

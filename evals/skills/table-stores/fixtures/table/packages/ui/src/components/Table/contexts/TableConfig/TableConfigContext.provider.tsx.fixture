@@ -1,0 +1,10 @@
+import { useStore } from '#ui/hooks';
+import type { ReactNode } from 'react';
+import { TableConfigContext } from './TableConfigContext.context';
+
+type ColumnsState = { readonly pinned: readonly string[]; readonly density: 'compact' | 'comfortable' };
+
+export const TableConfigProvider = ({ children }: { readonly children: ReactNode }) => {
+  const columnsStore = useStore<ColumnsState>({ density: 'comfortable', pinned: [] });
+  return <TableConfigContext value={{ columnsStore }}>{children}</TableConfigContext>;
+};
