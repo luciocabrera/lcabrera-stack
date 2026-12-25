@@ -551,6 +551,12 @@ toLoginTemporaryPasswordsSql [const] ({ role, schema, table }: ToLoginTemporaryP
 ## ./tenancy/to-row-security-sql.util
 toRowSecuritySql [const] (tenantTable: TenantTable) => string
 
+## ./test-helpers/assert-routes-refused.util
+assertRoutesRefused [const] ({ handler, headers, open, paths }: AssertRoutesRefusedArgs) => Promise<void>
+
+## ./test-helpers/assert-tenant-isolation.util
+assertTenantIsolation [const] ({ appRole, schema, seed, tables, tenantId, tenants, userId }: AssertTenantIsolationArgs) => Promise<void>
+
 ## ./tickets/is-access-ticket-valid.util
 isAccessTicketValid [const] ({ now, secret, subject, ticket }: VerifyAccessTicketArgs) => boolean
 

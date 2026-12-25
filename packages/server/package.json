@@ -2,7 +2,7 @@
   "name": "@lcabrera/server",
   "version": "0.19.0",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, and the checks of what a person may do.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, the checks of what a person may do, and test helpers that check tenants stay apart and a person with no permission is refused.",
   "keywords": [
     "node",
     "postgres",
@@ -157,6 +157,8 @@
     "./tenancy/to-login-memberships-sql.util": "./src/tenancy/to-login-memberships-sql.util.ts",
     "./tenancy/to-login-temporary-passwords-sql.util": "./src/tenancy/to-login-temporary-passwords-sql.util.ts",
     "./tenancy/to-row-security-sql.util": "./src/tenancy/to-row-security-sql.util.ts",
+    "./test-helpers/assert-routes-refused.util": "./src/test-helpers/assert-routes-refused.util.ts",
+    "./test-helpers/assert-tenant-isolation.util": "./src/test-helpers/assert-tenant-isolation.util.ts",
     "./tickets/is-access-ticket-valid.util": "./src/tickets/is-access-ticket-valid.util.ts",
     "./tickets/sign-access-ticket.util": "./src/tickets/sign-access-ticket.util.ts",
     "./tokens/generate-api-token.util": "./src/tokens/generate-api-token.util.ts",
@@ -659,6 +661,14 @@
       "./tenancy/to-row-security-sql.util": {
         "types": "./dist/tenancy/to-row-security-sql.util.d.mts",
         "default": "./dist/tenancy/to-row-security-sql.util.mjs"
+      },
+      "./test-helpers/assert-routes-refused.util": {
+        "types": "./dist/test-helpers/assert-routes-refused.util.d.mts",
+        "default": "./dist/test-helpers/assert-routes-refused.util.mjs"
+      },
+      "./test-helpers/assert-tenant-isolation.util": {
+        "types": "./dist/test-helpers/assert-tenant-isolation.util.d.mts",
+        "default": "./dist/test-helpers/assert-tenant-isolation.util.mjs"
       },
       "./tickets/is-access-ticket-valid.util": {
         "types": "./dist/tickets/is-access-ticket-valid.util.d.mts",

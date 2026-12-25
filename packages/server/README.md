@@ -305,6 +305,17 @@ the checks a request makes against what a person holds.
 | `to-own-filters.util`        | `{ action, permissions, resource, rule, userId }` → the filters that keep a read to the person's own rows, or `{ allowed: false }`           |
 | `permissions.types`          | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionSet`, `OwnRule` and `StartingRole`  |
 
+### Test helpers — `@lcabrera/server/test-helpers/*`
+
+For your own tests, never for a request. Each helper checks everything it was asked to
+and then throws one `Error` that lists every failure, so it works under any test runner
+and imports none.
+
+| Import                         | What it does                                                                                                                                             |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assert-tenant-isolation.util` | Creates a second tenant and checks, as the app role, that the first tenant reads, changes and deletes none of its rows; rolls everything back afterwards |
+| `assert-routes-refused.util`   | Sends each path through a request handler as a person who holds no permission, and expects `403` from every path that is not named as open               |
+
 ### Backups — `@lcabrera/server/backup/*`
 
 Dated backups of a Postgres database and any folders beside it, and a restore
@@ -2197,6 +2208,131 @@ await withTenant({
 - It counts only the tenant in `app.tenant_id`, like `loadUserPermissions`.
 - Before any query, it throws a `RangeError` for a `userId` that is not a uuid, and
   an `Error` for a `schema` or `membersTable` that is not a safe identifier.
+
+### Test that one tenant never sees another's rows
+
+`assertTenantIsolation` takes the same names as the tenant SQL and runs against the
+database your tests migrate. It creates a second tenant, runs your `seed` in it, and then
+checks the second tenant's rows from the first:
+
+```ts
+import { assertTenantIsolation } from '@lcabrera/server/test-helpers/assert-tenant-isolation.util';
+import { createTemporaryPassword } from '@lcabrera/server/temporary-passwords/create-temporary-password.util';
+
+it('keeps tenants apart', async () => {
+  await assertTenantIsolation({
+    appRole: 'app_user',
+    schema: 'app',
+    seed: async ({ tx }) => {
+      await tx.query(
+        `INSERT INTO app.memberships (user_id, status) VALUES ($1, 'active')`,
+        [otherPersonId],
+      );
+      await createTemporaryPassword({
+        purpose: 'first',
+        schema: 'app',
+        table: 'temporary_passwords',
+        tx,
+        userId: otherPersonId,
+      });
+      await tx.query(`INSERT INTO app.projects (code) VALUES ('isolation')`);
+    },
+    tables: ['memberships', 'temporary_passwords', 'projects'],
+    tenantId: firstTenantId,
+    tenants: 'tenants',
+    userId: firstPersonId,
+  });
+});
+```
+
+**What it needs**
+
+- The package's pool, set up from the `DB_*` variables, connects as a role that may
+  insert into `tenants` and `SET ROLE` to `appRole`. The superuser that runs your
+  migrations in a test database can do both.
+- `tenantId` is a tenant your test already holds, and `userId` a person of that tenant
+  who is not in the seed.
+- `seed` runs as `appRole` in the second tenant. It writes at least one row into each
+  of `tables`, and it writes through `tx`: the helper holds one connection for the whole
+  check, so on a pool of one any other query waits until it times out. For the login
+  check to mean anything, the seed's membership must be `active` or `invited` and its
+  temporary password still usable.
+- The second tenant's row gets only `id`, `key` and `name`, so every other column of
+  `tenants` needs a default.
+- Both login functions exist in `schema`: `login_memberships` from
+  `toLoginMembershipsSql` and `login_temporary_passwords` from
+  `toLoginTemporaryPasswordsSql`. The helper calls both every time, so a migration
+  without one fails with `42883`, the code for a missing function, in a line such as
+  `"app".login_temporary_passwords: a call with the first tenant's person failed with 42883`.
+  That line means the function is missing, not that a tenant's rows leaked.
+
+**What it checks.** It runs two transactions on one connection and rolls both back, so
+the second tenant and the seed's rows are gone afterwards:
+
+1. Each table in `tables` has row-level security enabled and forced. `FORCE` only
+   changes what the table's owner sees, and the app role is not the owner, so this one
+   is read from the catalog. No query the app role runs could show it.
+2. The seed left a row of the second tenant in each table, read as the second tenant.
+   A table with no such row cannot show that the first tenant is kept from it.
+3. As `appRole` in the first tenant: a read of the second tenant's rows finds none, an
+   update or a delete of them changes none, and an insert naming the second tenant is
+   refused with `42501`. A refusal for lack of a grant counts as keeping them apart.
+4. Called as `appRole` with `userId` and no tenant, `login_memberships` and
+   `login_temporary_passwords` answer none of the second tenant's rows. A function that
+   ignores the id it is given answers the seed's rows, which belong to another person.
+5. In the second transaction, the connection had a tenant in the first one, so the
+   setting now reads as `''`. As `appRole` with no tenant set, a read of each table
+   finds no row and an insert of its defaults is refused with `42501`. A policy that
+   casts the setting without `NULLIF` fails here with `22P02`. On a fresh connection
+   the setting reads as `NULL`, and the same policy passes.
+
+A failure names the table and what happened:
+
+```text
+Tenant isolation does not hold:
+- "app"."projects": row-level security is not both enabled and forced, so the table's owner reads every tenant
+- "app"."projects": an insert with no tenant, on a connection that had one, failed with 22P02, not with the policy's 42501
+```
+
+Before it connects, it throws a `RangeError` for a `tenantId` that is not a uuid or for
+an empty `tables`. It writes `schema`, `tenants` and each of `tables` into the SQL, so
+it throws an `Error` for any of those that is not a safe identifier. `appRole` and
+`userId` are sent as bind parameters and are not checked as names.
+
+### Test that a person with no permission is refused
+
+`assertRoutesRefused` takes your server's request handler, so it needs no router. Sign
+the requests in as a person who holds no permission, list the paths, and name the ones
+that person may still open:
+
+```ts
+import { assertRoutesRefused } from '@lcabrera/server/test-helpers/assert-routes-refused.util';
+
+it('refuses a person who holds no permission', async () => {
+  await assertRoutesRefused({
+    handler: (request) => handleRequest(request),
+    headers: { cookie: `session=${noPermissionsSession}` },
+    open: ['/', '/account'],
+    paths: [
+      '/',
+      '/account',
+      '/admin/users',
+      '/admin/roles',
+      '/admin/roles/new',
+    ],
+  });
+});
+```
+
+- **Each path is sent in order**, as a `GET` to `http://localhost` with `headers`, and
+  the body of the answer is cancelled unread. `handler` may return the `Response` or a
+  promise of one.
+- **A path not in `open` must answer `403`.** A redirect to a login page, a `200` or a
+  `404` fails, because each of those means the request was not refused by a permission
+  check. An open path must answer anything but `403`.
+- **Only the paths you list are walked.** A route left out of `paths` is not checked.
+- Before any request, it throws a `RangeError` for an empty `paths`, or for an `open`
+  path that `paths` does not list.
 
 ### Authorize a connection with no database in the path
 
