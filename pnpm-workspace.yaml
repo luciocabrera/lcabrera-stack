@@ -189,12 +189,11 @@ overrides:
   # proven in this install. Drop once typed-rest-client repins.
   qs@6: ^6.17.2
   # GHSA-g3hv-75wg-m249 — denial of service through globparts amplification in
-  # minimatch, patched in 11.0.1 with no 10.x backport, and reached on a
-  # production path. Two parents stop short of the patched major:
-  # `@ts-morph/common` (`^10.0.1`) and `@stryker-mutator/core` (`~10.2.4`). So
-  # this crosses a major for each of them; the API-surface
-  # and mutation passes running on it are what prove it. Keyed `minimatch@10`, so
-  # a parent that accepts 11 on its own is left alone. Drop once both accept 11.
+  # minimatch, patched in 11.0.1 with no 10.x backport. One parent stops short of
+  # the patched major: `@stryker-mutator/core` (`~10.2.4`). So this crosses a
+  # major for it, and the mutation pass running on it is what proves it. Keyed
+  # `minimatch@10`, so a parent that accepts 11 on its own is left alone. Drop
+  # once Stryker accepts 11.
   minimatch@10: ^11.0.1
   vite@*: catalog:build
   vitest@*: catalog:test

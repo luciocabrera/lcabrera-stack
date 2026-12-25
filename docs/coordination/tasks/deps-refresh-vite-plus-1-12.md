@@ -13,6 +13,7 @@ area:
   - packages/devkit/assets/workspace/pnpm-workspace.yaml
   - packages/devkit/scripts/init.mjs
   - .changeset/*-1-12.md
+  - .changeset/eslint-plugin-typescript-eslint-utils-8-77.md
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
