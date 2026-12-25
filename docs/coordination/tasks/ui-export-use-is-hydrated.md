@@ -2,7 +2,7 @@
 id: ui-export-use-is-hydrated
 title: Export useIsHydrated
 owner: agent:claude
-status: active
+status: review
 branch: feat/2067-ui-export-use-is-hydrated
 area:
   - packages/ui/src/hooks/index.ts
