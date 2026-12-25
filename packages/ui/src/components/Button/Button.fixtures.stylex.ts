@@ -13,3 +13,13 @@ export const fillProbes = stylex.create({
     backgroundColor: 'transparent',
   },
 });
+
+export const partProbes = stylex.create({
+  icon22: {
+    height: 22,
+    width: 22,
+  },
+  wrappingLabel: {
+    whiteSpace: 'normal',
+  },
+});

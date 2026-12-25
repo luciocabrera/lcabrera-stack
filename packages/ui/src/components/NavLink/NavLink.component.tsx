@@ -16,15 +16,19 @@ import { NavLinkContent } from './NavLinkContent/NavLinkContent.component';
 import { getNavLinkClassName, resolveLinkMatch, toLinkProps } from './utils';
 
 export const NavLink = ({
+  activeStylex,
   'aria-label': ariaLabel,
   caseSensitive,
   children,
   customStylex,
   end,
+  hasLabelWrapper = true,
   icon,
+  iconStylex,
   isActive: requestedActive,
   isBusy = false,
   isIconOnly = false,
+  labelStylex,
   opensInNewTab = false,
   orientation = 'vertical',
   prefetch: requestedPrefetch = 'intent',
@@ -44,6 +48,7 @@ export const NavLink = ({
     to: props.to,
   });
   const hint = useNewTabHint();
+  const isLabelWrapped = hasLabelWrapper || isIconOnly;
   const anchorAttributes = {
     ...getNewTabAttributes({ opensInNewTab, rel, target }),
     'aria-label': withNewTabHint({
@@ -57,10 +62,11 @@ export const NavLink = ({
     isPending,
   }: Pick<NavLinkRenderProps, 'isActive' | 'isPending'>) =>
     getNavLinkClassName({
+      activeStylex,
       customStylex,
-      hasIcon: Boolean(icon),
       isActive,
       isBusy,
+      isCollapsible: Boolean(icon) && isLabelWrapped,
       isIconOnly,
       isPending,
       orientation,
@@ -70,9 +76,12 @@ export const NavLink = ({
   const content = (
     <NavLinkContent
       icon={icon}
+      iconStylex={iconStylex}
       isBusy={isBusy}
       isIconOnly={isIconOnly}
       isInline={variant === 'inline'}
+      isLabelWrapped={isLabelWrapped}
+      labelStylex={labelStylex}
       opensInNewTab={opensInNewTab}
     >
       {children}

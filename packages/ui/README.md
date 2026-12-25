@@ -1348,6 +1348,10 @@ Each hook goes on one element:
 | `skipLink`             | a skip link before the band          | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                                    |
 | `timeline`             | any element of your own              | Runs the animation you name in `animationName` over the same first 120px of scroll. Without support the element keeps its own styles |
 
+`band` and `row` cannot go on the same element. Each sets `animationName`, so
+the later one replaces the other's animation. Put `row` on an element inside
+the band, as in the example below.
+
 `AppDocument`'s `customStylex` styles its `<html>`, so that is where `root` goes.
 
 ```tsx
@@ -1492,6 +1496,90 @@ again.
 The `fold` style goes on the row itself, after `foldOnCompact`. With `default:
 'none'`, the row does not fold above 860px. To fold at every width, set the
 variable to `stickyHeaderVars.foldAnimation` with no condition.
+
+#### Your own sizes and colours
+
+`stickyHeaderBandVars` changes how the band looks. Every variable is unset to
+begin with, and a hook that reads one falls back to its own value, so a theme
+that names some of them leaves the rest as they are:
+
+| Variable               | Sets                                                                                   | Unset                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `rowHeight`            | The height of `row`, and the full band height `root` and `rootWithSecondaryRow` pad by | `spacing.xxxl`                                       |
+| `compactRowHeight`     | The height of `row` once compact                                                       | `spacing.xxl`                                        |
+| `titleFontSize`        | The size of `title`, on a phone as well                                                | `fontSize2xl`, and `fontSizeXl` on a phone           |
+| `compactTitleFontSize` | The size of `title` once compact                                                       | `fontSizeLg`                                         |
+| `background`           | The background of `band` at the top of the page, before it compacts                    | `backgroundPrimary`                                  |
+| `compactBackground`    | The background of `band` once compact, and where nothing animates                      | `backgroundPrimary` at 86%                           |
+| `compactShadow`        | The shadow of `band` once compact, and where nothing animates                          | A `borderSecondary` line and a soft `overlay` shadow |
+
+Set them with `stylex.createTheme` and put the theme on `<html>`, next to `root`.
+The root padding is worked out on `<html>`, so a theme on the band would change
+the band and leave the padding at the default row height. A value can change
+with the width, as any theme value can:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import {
+  stickyHeaderBandVars,
+  stickyHeaderStyles as header,
+} from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const PHONE = '@media (max-width: 767px)';
+
+const bandTheme = stylex.createTheme(stickyHeaderBandVars, {
+  compactBackground: 'color-mix(in srgb, #10243a 92%, transparent)',
+  rowHeight: { default: '5rem', [PHONE]: '4rem' },
+  titleFontSize: { default: '2.5rem', [PHONE]: '1.75rem' },
+});
+
+<AppDocument customStylex={[header.root, bandTheme]}>{children}</AppDocument>;
+```
+
+- `titleFontSize` replaces the phone size as well, so give it a phone value if
+  the title should still be smaller there.
+- A theme value is worked out where the theme is. A value that names a colour
+  token takes that token's value on `<html>`, not the value of a colour theme
+  applied further in, such as the one `AppBackground` applies. Write the colour
+  itself in the value.
+- `control` still settles at 40px. A `compactRowHeight` lower than that plus the
+  row's `spacing.xxs` padding top and bottom pushes the controls out of the row.
+- These variables are settings. Reading one in your own style gives nothing
+  unless a theme sets it.
+
+#### The conditions
+
+`stickyHeaderConditions` holds the two conditions the recipe's animations run
+under, as StyleX constants:
+
+| Constant        | Condition                                                                   | What runs under it                            |
+| --------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `scrollDriven`  | `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))` | Everything animated                           |
+| `motionAllowed` | `@media (prefers-reduced-motion: no-preference)`                            | The sizes and the fold, inside `scrollDriven` |
+
+Key your own styles on them, so an element of yours animates under the same
+conditions as the band's sizes:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import {
+  stickyHeaderConditions as when,
+  stickyHeaderStyles as header,
+} from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const shrink = stylex.keyframes({ to: { width: '2rem' } });
+
+const styles = stylex.create({
+  logo: {
+    animationName: {
+      default: 'none',
+      [when.scrollDriven]: { default: 'none', [when.motionAllowed]: shrink },
+    },
+  },
+});
+
+<img {...stylex.props(header.timeline, styles.logo)} alt='' src={logo} />;
+```
 
 ### The cookie route
 
@@ -2292,18 +2380,83 @@ import { NewTabLink } from '@lcabrera/ui/components/NewTabLink';
 ### A button as wide as its content
 
 A `Button` takes the full width of its parent. `customStylex` is applied after
-its own styles, so it can size the button to its content. Set both properties: a
-`Button` is a size container, and with `width` alone it collapses to its padding.
+its own styles, so it can size the button to its content. A `Button` with an
+`icon` is a size container, and with `width` alone it collapses to its padding,
+so set both properties:
 
 ```tsx
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@lcabrera/ui';
+import { PlusIcon } from '@lcabrera/ui/components/Icons';
 
 const styles = stylex.create({
   content: { containerType: 'normal', width: 'fit-content' },
 });
 
-<Button customStylex={styles.content}>Save</Button>;
+<Button customStylex={styles.content} icon={<PlusIcon />}>
+  Add
+</Button>;
+```
+
+A button without an `icon` is not a size container, so `width` alone sizes it.
+
+**Override padding with the longhands.** The sizes set `paddingBlock` and
+`paddingInline`, and StyleX gives a longhand priority over a shorthand whatever
+the order, so a `padding` in `customStylex` loses to them. Write
+`paddingBlock` and `paddingInline` instead. The same holds for `NavLink`.
+
+### A button's label and icon
+
+`Button` and `NavLink` draw two boxes inside the element. `labelStylex` is
+applied after the label's own styles and `iconStylex` after the icon box's, so
+either can replace what the package sets, such as the icon box's 20px:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { Button } from '@lcabrera/ui';
+
+import { HeartIcon } from './icons/HeartIcon';
+
+const styles = stylex.create({
+  icon: { height: 22, width: 22 },
+});
+
+<Button icon={<HeartIcon />} iconStylex={styles.icon}>
+  Like
+</Button>;
+```
+
+The label stays on one line and truncates with an ellipsis when it does not fit.
+Its clip edge sits a few pixels outside the text, so the last letter of a label
+that fits is drawn whole, even when the glyph reaches past its advance width.
+
+The label is one box, so its children cannot be spaced by the element's `gap`.
+With `hasLabelWrapper={false}` the children go straight into the element and
+each becomes one of its flex items. That leaves no box to truncate with an
+ellipsis or to collapse to the icon, so it suits content that keeps its size,
+such as an icon, a word and a count. An icon-only button or link keeps its
+label box, because that is the box it hides. An `inline` `NavLink` is not a
+flex container and has no `gap`, so there its children flow with the
+surrounding text instead.
+
+```tsx
+<Button hasLabelWrapper={false} icon={<HeartIcon />}>
+  Like
+  <span>{count}</span>
+</Button>
+```
+
+`NavLink` takes `activeStylex` too. It is applied after `customStylex`, and only
+while the link is active, whether the router matched it or `isActive` set it:
+
+```tsx
+const styles = stylex.create({
+  active: { textDecorationLine: 'underline' },
+});
+
+<NavLink activeStylex={styles.active} to='/reports'>
+  Reports
+</NavLink>;
 ```
 
 ### Tabs as tall as their content
@@ -2454,12 +2607,18 @@ const Page = () => (
 );
 ```
 
-It shows once the page is scrolled more than one viewport down and its end is
-less than one viewport below the bottom of the viewport, and hides again above
-that point. It never shows within the page's first viewport, so a page up to two
-viewports long never shows it. The rule has no total-height threshold, so a
-document that changes height while the page scrolls, under a header that
-compacts for example, does not make it flicker.
+It shows once the end of the page is less than one viewport below the bottom of
+the viewport and the page is scrolled past a threshold: half the distance the
+page can scroll, but no less than a quarter of a viewport and no more than one
+viewport. It hides again above that point. On a page three or more viewports
+tall the threshold is one viewport, so the button shows in the whole of the last
+viewport. On a page between one and a half and three viewports tall it shows in
+the lower half of the scroll, so a page one and a half viewports tall shows it at
+its end. A page that scrolls a quarter
+of a viewport or less never shows it. The threshold has no step in the page's
+total height: a document that changes height while the page scrolls, under a
+header that compacts for example, moves the threshold by at most half the change, and a
+change of a few pixels does not switch the button on or off.
 The server renders it hidden, and while it is hidden it cannot take focus. A
 focused button stays shown wherever the page is, so focus never drops to
 `<body>` because the button hid.
