@@ -79,11 +79,14 @@ export { ArrowUpIcon } from './components/Icons/ArrowUpIcon/ArrowUpIcon.componen
 export { CalendarIcon } from './components/Icons/CalendarIcon/CalendarIcon.component';
 export { CameraIcon } from './components/Icons/CameraIcon/CameraIcon.component';
 export { ClockIcon } from './components/Icons/ClockIcon/ClockIcon.component';
+export { FilterIcon } from './components/Icons/FilterIcon/FilterIcon.component';
 export { GlobeIcon } from './components/Icons/GlobeIcon/GlobeIcon.component';
 export { LifeBuoyIcon } from './components/Icons/LifeBuoyIcon/LifeBuoyIcon.component';
 export { LinkIcon } from './components/Icons/LinkIcon/LinkIcon.component';
+export { LogOutIcon } from './components/Icons/LogOutIcon/LogOutIcon.component';
 export { PriceTagIcon } from './components/Icons/PriceTagIcon/PriceTagIcon.component';
 export { ReceiptIcon } from './components/Icons/ReceiptIcon/ReceiptIcon.component';
+export { SortClearIcon } from './components/Icons/SortClearIcon/SortClearIcon.component';
 export { UsersIcon } from './components/Icons/UsersIcon/UsersIcon.component';
 export { InfoBox } from './components/InfoBox/InfoBox.component';
 export type {

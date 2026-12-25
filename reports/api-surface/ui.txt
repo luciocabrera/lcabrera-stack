@@ -45,6 +45,7 @@ DescriptionListProps [type] Omit< ComponentPropsWithoutRef<'dl'>, 'children' | '
 FieldNode [type] | GroupFieldNode<TValues> | LeafFieldDef<TValues> | RowFieldNode<TValues> | TabFieldNode<TValues>
 FileInput [const] ({ "aria-describedby": describedBy, buttonLabel, customStylex, disabled, emptyLabel, id, label, multiple, onBlur, onChange, onFocus, size, ...rest }: FileInputProps) => JSX.Element
 FileInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'defaultValue' | 'size' | 'style' | 'type' | 'value' > & { /** Defaults to the `fileInput.choose` translation, or `fileInput.chooseMultiple` with `multiple`. */ readonly buttonLabel?: string; /** Applied last to the button. */ readonly customStylex?: StyleXStyles; /** Shown until a file is chosen. Defaults to the `fileInput.empty` translation. */ readonly emptyLabel?: string; readonly label?: string; /** The button's size on the `Button` scale. Defaults to `sm`. */ readonly size?: DesignSystemSize; }
+FilterIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 Form [const] <TValues extends Record<string, unknown>>({ action, children, method, ref, ...providerProps }: FormProps<TValues>) => JSX.Element
 FormPreview [const] <TPage extends string = string, TLanguage extends string = string>({ formData, ...props }: FormPreviewProps<TPage, TLanguage>) => JSX.Element | undefined
 FormPreviewOption [type] { readonly label: string; readonly value: TValue; }
@@ -92,6 +93,7 @@ LineChartPointsMode [type] 'always' | 'auto' | 'never'
 LineChartProps [type] { /** The density the chart opens at; the reader can change it in the settings. */ readonly density?: ChartDensity; readonly description?: string; /** Each one unset is on. */ readonly features?: ChartFeatures; readonly hasDataTable?: boolean; /** Draws each marker's label in a list above the plot; `false` leaves the marker named only by its line's `<title>`. Defaults to `true`. */ readonly hasMarkerLabels?: boolean; /** The plot height at the `compact` density; the other levels scale it. */ readonly height?: number; readonly markers?: readonly ChartMarker[]; /** `auto` draws linked, toned and short-series points; a linked point is drawn in every mode, so its link stays reachable. */ readonly points?: LineChartPointsMode; readonly series: readonly LineSeries[]; readonly title: string; readonly xAxis?: ChartAxis<ChartX>; readonly yAxis?: ChartAxis<number>; }
 LineSeries [type] { readonly band?: readonly LineBandPoint[]; readonly id: string; readonly isDashed?: boolean; readonly label: string; readonly points: readonly ChartPoint[]; readonly tone?: ChartTone; }
 LinkIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+LogOutIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 NavLink [const] ({ "aria-label": ariaLabel, caseSensitive, children, customStylex, end, icon, isActive: requestedActive, isBusy, isIconOnly, opensInNewTab, orientation, prefetch: requestedPrefetch, rel, size, target, tooltipContent, tooltipPlacement, variant, ...props }: NavLinkProps) => JSX.Element
 NavLinkProps [type] Omit<RouterNavLinkProps, 'children' | 'color'> & ( | { /** An inline link's text is its accessible name, so it cannot be icon-only. */ readonly isIconOnly?: false; readonly variant: 'inline'; } | { readonly isIconOnly?: boolean; readonly variant?: DesignSystemColor; } ) & { readonly children: ReactNode; readonly customStylex?: StyleXStyles; readonly icon?: ReactNode; /** Replaces the router's pathname match for `aria-current` and the active style, and turns off the pending style; unset, the router decides. An absolute URL on another origin is never active and is never prefetched, whatever this or `prefetch` says. */ readonly isActive?: boolean; readonly isBusy?: boolean; /** Sets `target="_blank"` unless given and `rel="noopener noreferrer"` plus any `rel` given, and appends the `navigation.opensInNewTab` text after a space and in parentheses, visually hidden or after an `aria-label`. */ readonly opensInNewTab?: boolean; /** Ignored by the `inline` variant, which flows with the surrounding text. */ readonly orientation?: DesignSystemOrientation; /** Ignored by the `inline` variant, which takes the surrounding font size. */ readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; }
 NavLinkVariant [type] NonNullable<NavLinkProps['variant']>
@@ -114,6 +116,7 @@ SectionCard [const] ({ children, customStylex, description, title, }: SectionCar
 Select [const] ({ customStylex, id, label, options, size, ...rest }: SelectProps) => JSX.Element
 SelectOption [type] { readonly label: string; readonly value: string; }
 SelectProps [type] Omit< ComponentPropsWithRef<'select'>, 'children' | 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly options: readonly SelectOption[]; readonly size?: DesignSystemSize; }
+SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
 StatusBadgeTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
 Table [const] <TData extends Record<string, unknown>, TResponse>(props: TableProps<TData, TResponse>) => JSX.Element
@@ -313,6 +316,7 @@ ExpandAllIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 EyeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 EyeOffIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 FileTextIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+FilterIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 GlobeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 GroupRowsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 HomeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -325,6 +329,7 @@ ListCheckedIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ListOrderedIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ListUncheckedIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 LockIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+LogOutIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MaximizeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MenuCloseIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MenuIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -343,6 +348,7 @@ ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 RefreshIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SettingsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SortAscIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SortDescIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SortNeutralIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SuccessIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -363,6 +369,9 @@ CameraIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ## ./components/Icons/ClockIcon
 ClockIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
+## ./components/Icons/FilterIcon
+FilterIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
 ## ./components/Icons/GlobeIcon
 GlobeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
@@ -372,11 +381,17 @@ LifeBuoyIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ## ./components/Icons/LinkIcon
 LinkIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
+## ./components/Icons/LogOutIcon
+LogOutIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
 ## ./components/Icons/PriceTagIcon
 PriceTagIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/Icons/ReceiptIcon
 ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/SortClearIcon
+SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/Icons/UsersIcon
 UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
