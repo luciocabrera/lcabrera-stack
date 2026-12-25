@@ -48,7 +48,7 @@ jobs:
         # is also what puts the container on Node 26. Do NOT add a setup-node step
         # alongside it — a second node on PATH is how `engineStrict` starts
         # refusing installs.
-        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
         with:
           cache: false
           run-install: false
