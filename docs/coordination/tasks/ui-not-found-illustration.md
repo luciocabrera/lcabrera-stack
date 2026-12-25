@@ -2,7 +2,7 @@
 id: ui-not-found-illustration
 title: Choose or hide the error illustration for a not-found route
 owner: agent:claude
-status: active
+status: review
 branch: feat/1943-ui-not-found-illustration
 area:
   - packages/ui/src/components/RouteErrorBoundary/**
@@ -15,7 +15,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: #2080
 issue: #1943
 ---
 
