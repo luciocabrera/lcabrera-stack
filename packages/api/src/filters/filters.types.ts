@@ -33,7 +33,13 @@ export type ColumnFiltersRefusal =
   | { readonly kind: 'refused'; readonly reason: 'unreadable' };
 
 export type DateFilter = {
-  readonly operator: 'after' | 'before' | 'between' | 'equals';
+  readonly operator:
+    | 'after'
+    | 'before'
+    | 'between'
+    | 'equals'
+    | 'onOrAfter'
+    | 'onOrBefore';
   readonly type: 'date';
   /** ISO date string. */
   readonly value: string;

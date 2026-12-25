@@ -21,7 +21,13 @@ export type ColumnFilter =
   | TextFilter;
 
 export type DateFilter = {
-  readonly operator: 'after' | 'before' | 'between' | 'equals';
+  readonly operator:
+    | 'after'
+    | 'before'
+    | 'between'
+    | 'equals'
+    | 'onOrAfter'
+    | 'onOrBefore';
   readonly type: 'date';
   readonly value: string;
   readonly value2?: string;
