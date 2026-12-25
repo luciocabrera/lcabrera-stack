@@ -790,6 +790,16 @@ describe('the time zones a reader is created with', () => {
     );
   });
 
+  it('refuses a numeric offset at creation', () => {
+    expect(() =>
+      createTablePageReader<ZonedRow, 'id'>({
+        primaryKey: 'id',
+        target: TARGET,
+        timeZones: { created_on: '+01:00' },
+      }),
+    ).toThrow('timeZones gives the column "created_on" the offset "+01:00"');
+  });
+
   it('types the keys as the columns of the row', () => {
     expectTypeOf<
       Parameters<typeof createTablePageReader<ZonedRow, 'id'>>[0]['timeZones']

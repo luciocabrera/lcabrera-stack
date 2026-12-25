@@ -3,6 +3,25 @@ type AssertTimeZonesArgs = {
   readonly timeZones: Readonly<Partial<Record<string, string>>>;
 };
 
+type ResolveTimeZoneArgs = {
+  readonly column: string;
+  readonly timeZone: string | undefined;
+};
+
+const OFFSET_ZONE = /^[+-]/;
+
+const resolveTimeZone = ({ column, timeZone }: ResolveTimeZoneArgs) => {
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone }).resolvedOptions()
+      .timeZone;
+  } catch (error) {
+    throw new RangeError(
+      `timeZones gives the column "${column}" the time zone "${String(timeZone)}", which is not one the runtime knows.`,
+      { cause: error },
+    );
+  }
+};
+
 export const assertTimeZones = ({
   columns,
   timeZones,
@@ -14,12 +33,9 @@ export const assertTimeZones = ({
       );
     }
 
-    try {
-      new Date(0).toLocaleDateString('en', { timeZone });
-    } catch (error) {
+    if (OFFSET_ZONE.test(resolveTimeZone({ column, timeZone }))) {
       throw new RangeError(
-        `timeZones gives the column "${column}" the time zone "${String(timeZone)}", which is not one the runtime knows.`,
-        { cause: error },
+        `timeZones gives the column "${column}" the offset "${String(timeZone)}", which Postgres does not read with one sign everywhere. Use a zone name such as Etc/GMT-1 or Europe/Madrid.`,
       );
     }
   }

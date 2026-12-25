@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { assertTimeZones } from './assert-time-zones.util.ts';
 
 describe('assertTimeZones', () => {
-  it.each(['Europe/Madrid', 'UTC', 'asia/tokyo', '+01:00'])(
+  it.each(['Europe/Madrid', 'UTC', 'asia/tokyo', 'Etc/GMT-1', 'GMT'])(
     'accepts the time zone %s on an allowed column',
     (timeZone) => {
       expect(() =>
@@ -43,6 +43,22 @@ describe('assertTimeZones', () => {
       ).toThrow(
         new RangeError(
           `timeZones gives the column "starts_at" the time zone "${timeZone}", which is not one the runtime knows.`,
+        ),
+      );
+    },
+  );
+
+  it.each(['+01:00', '-05:00', '+0100', '+01'])(
+    'refuses the offset %s, naming the column and the offset',
+    (timeZone) => {
+      expect(() =>
+        assertTimeZones({
+          columns: ['starts_at'],
+          timeZones: { starts_at: timeZone },
+        }),
+      ).toThrow(
+        new RangeError(
+          `timeZones gives the column "starts_at" the offset "${timeZone}", which Postgres does not read with one sign everywhere. Use a zone name such as Etc/GMT-1 or Europe/Madrid.`,
         ),
       );
     },

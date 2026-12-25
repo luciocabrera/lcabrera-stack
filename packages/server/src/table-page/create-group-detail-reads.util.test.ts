@@ -119,6 +119,17 @@ describe('fetchPage', () => {
     );
   });
 
+  it('refuses a numeric offset at creation', () => {
+    expect(() =>
+      createGroupDetailReads({
+        columns: COLUMNS,
+        limit: 50,
+        reader: { resolveGroupRead, resolveGroupRestriction, selectPage },
+        timeZones: { starts_at: '-05:00' },
+      }),
+    ).toThrow('timeZones gives the column "starts_at" the offset "-05:00"');
+  });
+
   it('answers a refused group with an empty page carrying the refusal', async () => {
     resolveGroupRead.mockResolvedValueOnce({
       kind: 'refused',

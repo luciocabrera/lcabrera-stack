@@ -396,8 +396,11 @@ export const placements = createTablePageReader<Placement, 'id'>({
   does not know throws a `RangeError` naming the column and the zone, before any
   query runs. A column you filter on but leave out of the row type cannot take a
   zone, so add it to the row type.
-- **The zone also has to be one Postgres knows**, such as `UTC` or `Asia/Tokyo`.
-  It reaches Postgres inside the bound's parameter. A name the runtime accepts
+- **Only zone names are accepted**, such as `UTC`, `Asia/Tokyo` or `Etc/GMT-1`:
+  a numeric offset such as `+01:00` throws at creation, because Postgres reads
+  its sign as UTC+1 in a timestamp and as UTC−1 in `AT TIME ZONE`.
+- **The zone also has to be one Postgres knows.** It reaches Postgres inside
+  the bound's parameter. A name the runtime accepts
   and the server's time zone data lacks, such as a zone newer than that data,
   fails the read with Postgres's error.
 - **A `date` column keeps its rows**: every operator selects what it selected as a
@@ -406,7 +409,7 @@ export const placements = createTablePageReader<Placement, 'id'>({
   at midnight of the stored clock time.
 - **A page that opens one group's rows** builds its filters with
   `createGroupDetailReads`. Pass it the same `timeZones`, or its days start in the
-  session's zone. It throws for a zone the runtime does not know, but it is not
+  session's zone. It throws for an offset or a zone the runtime does not know, but it is not
   given the table's columns, so it cannot check the keys. Pass the reader's own
   map rather than a second copy.
 - **A value that does not begin with a real date**, such as `today`, is compared
