@@ -2521,6 +2521,33 @@ the dialog through `aria-labelledby`:
 
 `level` takes the same values as `Title`'s `level`.
 
+### A side panel title in your own heading type
+
+`SidePanelTitle` takes `customStylex`, applied after its own styles, so a font
+family, size or weight set there replaces the title's own on the heading
+itself, with no extra element inside it:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { SidePanelTitle } from '@lcabrera/ui/components/SidePanel';
+
+const styles = stylex.create({
+  heading: {
+    fontFamily: 'Georgia, serif',
+    fontSize: '1.75rem',
+    fontWeight: 400,
+  },
+});
+
+const DetailsTitle = () => (
+  <SidePanelTitle customStylex={styles.heading} id='details-title'>
+    Details
+  </SidePanelTitle>
+);
+```
+
+Without it, the title renders as before.
+
 ### A preview of an unsaved form
 
 `FormPreview` shows the real page with the form's unsaved values, before anything
