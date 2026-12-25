@@ -2,7 +2,7 @@
 id: server-group-period-zone
 title: Group a zoned timestamp column by period in its time zone
 owner: agent:claude
-status: active
+status: review
 branch: fix/2040-server-group-period-zone
 area:
   - packages/server/src/db/group-query-builder/**
@@ -13,11 +13,11 @@ area:
   - packages/server/README.md
   - packages/server/src/INVENTORY.md
   - reports/api-surface/server.txt
-  - .changeset/**
+  - .changeset/server-group-period-zone.md
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: https://github.com/luciocabrera/lcabrera-stack/pull/2055
 issue: #2040
 ---
 
