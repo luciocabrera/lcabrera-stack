@@ -2,7 +2,7 @@
 id: ui-reading-page
 title: A reading page recipe that puts the scroll parts together
 owner: agent:claude
-status: active
+status: review
 branch: docs/2091-ui-reading-page
 area:
   - packages/ui/README.md
@@ -11,10 +11,12 @@ area:
   - .github/skills/lcabrera-packages/**
   - docs/product/requirements/**
   - .changeset/ui-reading-page.md
+  - .changeset/devkit-reading-page-pointer.md
+  - .devkit-manifest.json
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: #2092
 issue: #2091
 ---
 
@@ -24,6 +26,6 @@ A reading page recipe that puts the scroll parts together
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:
