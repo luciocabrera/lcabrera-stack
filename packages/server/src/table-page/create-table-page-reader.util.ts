@@ -48,6 +48,8 @@ export type CreateTablePageReaderArgs<TKey extends string = string> = {
   /** Unique, non-null column that breaks sort ties and anchors keyset pages. */
   readonly primaryKey: TKey;
   readonly target: TablePageTarget;
+  /** The IANA zone a date filter on each column counts days in. A column left out uses the session's. */
+  readonly timeZones?: Readonly<Record<string, string>>;
 };
 
 export type TablePageGroupReadArgs = Omit<
@@ -74,6 +76,7 @@ const bindTablePageReads = <
   pagePath,
   primaryKey,
   target,
+  timeZones,
   tx,
 }: CreateTablePageReaderArgs<TKey> & ExecutorOptions) => {
   const sortRuleCeiling = maxSortRules ?? target.allowedColumns.length;
@@ -192,6 +195,7 @@ const bindTablePageReads = <
       ],
       ignoredSortColumns,
       params,
+      timeZones,
     });
 
     return parsed.kind === 'refused'
@@ -220,6 +224,7 @@ const bindTablePageReads = <
       ...createTableLoaderReads({
         limit: defaultLimit,
         reader: { selectGroupingCapabilities, selectPage },
+        timeZones,
       }),
       capabilities: TABLE_SOURCE_CAPABILITIES,
       ...(pagePath !== undefined && { pagePath }),

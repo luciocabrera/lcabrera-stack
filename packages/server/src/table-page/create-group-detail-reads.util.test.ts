@@ -73,6 +73,39 @@ describe('fetchPage', () => {
     expect(selectPage).toHaveBeenCalledWith(read);
   });
 
+  it('starts the days of a date filter in the time zone named for its column', async () => {
+    resolveGroupRead.mockResolvedValueOnce({
+      kind: 'refused',
+      message: 'A subtotal has no rows of its own.',
+      reason: 'subtotal',
+    });
+
+    await createGroupDetailReads({
+      columns: COLUMNS,
+      limit: 50,
+      reader: { resolveGroupRead, resolveGroupRestriction, selectPage },
+      timeZones: { starts_at: 'Asia/Tokyo' },
+    }).fetchPage({
+      effectiveSorting: [],
+      filters: {
+        starts_at: {
+          operator: 'onOrBefore',
+          type: 'date',
+          value: '2026-12-26',
+        },
+      },
+      request,
+    });
+
+    expect(resolveGroupRead.mock.calls[0]?.[0].filters).toStrictEqual([
+      {
+        column: 'starts_at',
+        operator: 'lt',
+        value: '2026-12-27 00:00:00 Asia/Tokyo',
+      },
+    ]);
+  });
+
   it('answers a refused group with an empty page carrying the refusal', async () => {
     resolveGroupRead.mockResolvedValueOnce({
       kind: 'refused',

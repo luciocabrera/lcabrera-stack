@@ -20,6 +20,8 @@ export type CreateGroupDetailReadsArgs<TPage> = {
   > & {
     readonly selectPage: (read: OlapGroupRead) => Promise<TPage>;
   };
+  /** The reader's `timeZones`, so a date filter here counts the same days. */
+  readonly timeZones?: Readonly<Record<string, string>>;
 };
 
 export type GroupDetailPageArgs = {
@@ -36,6 +38,7 @@ export const createGroupDetailReads = <TPage>({
   columns,
   limit,
   reader,
+  timeZones,
 }: CreateGroupDetailReadsArgs<TPage>) => ({
   fetchPage: async ({
     effectiveSorting,
@@ -43,7 +46,7 @@ export const createGroupDetailReads = <TPage>({
     request,
   }: GroupDetailPageArgs) => {
     const resolved = await reader.resolveGroupRead({
-      filters: toQueryFilters({ filters }),
+      filters: toQueryFilters({ filters, timeZones }),
       isGroupRequired: true,
       limit,
       params: new URL(request.url).searchParams,

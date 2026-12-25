@@ -19,6 +19,8 @@ export type CreateTableLoaderReadsArgs<
     readonly selectGroupingCapabilities: () => Promise<TableGroupingCapabilities>;
     readonly selectPage: (read: TableLoaderRead<TGrouping>) => Promise<TPage>;
   };
+  /** The IANA zone a date filter on each column counts days in. A column left out uses the session's. */
+  readonly timeZones?: Readonly<Record<string, string>>;
 };
 
 export type TableLoaderPageArgs<
@@ -43,6 +45,7 @@ export const createTableLoaderReads = <
 >({
   limit,
   reader,
+  timeZones,
 }: CreateTableLoaderReadsArgs<TPage, TGrouping>) => ({
   fetchPage: async ({
     effectiveSorting,
@@ -51,7 +54,7 @@ export const createTableLoaderReads = <
     totalsPlacement,
   }: TableLoaderPageArgs<TGrouping>) =>
     reader.selectPage({
-      filters: toQueryFilters({ filters }),
+      filters: toQueryFilters({ filters, timeZones }),
       ...(grouping !== undefined && { grouping }),
       includeTotal: true,
       limit,
