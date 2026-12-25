@@ -1210,8 +1210,17 @@ it('links only to topics that exist', () => {
 ### The app shell
 
 `RootComponent` renders the navigation and the routed outlet, and takes the
-navigation items from your app. It reads the theme and the global settings from
-the root loader, so the server and the browser agree on the first paint.
+navigation items from your app. It reads the theme, the global settings and the
+language from the root loader, so the server and the browser agree on the first paint.
+
+It reads them from the route whose id is `root`, which is the id framework mode
+gives `app/root.tsx` and the one id no other route may take. So `RootComponent`
+or `AppProviders` can sit in a nested layout, such as one under `/admin`, and the
+layout's loader need not return them again. Each value is read on its own: it
+comes from the `root` route when that route's loader returns it, and otherwise
+from the loader of the route they are rendered in. That is also where all three
+come from when no route has the id `root`, as in a data router that names its
+routes itself.
 
 ```ts
 // app/root.loader.ts
