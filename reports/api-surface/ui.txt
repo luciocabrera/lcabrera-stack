@@ -108,7 +108,7 @@ ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 RootComponent [const] ({ afterContent, appId, beforeContent, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, locale, logoutRoute, navigationFooter, onThemeChange, themeOverrides, translations, }: RootComponentProps) => JSX.Element
 RootComponentProps [type] { /** Rendered after `<main>`, below the routed page. */ readonly afterContent?: ReactNode; readonly appId?: string; /** Rendered before `<main>`, above the routed page. */ readonly beforeContent?: ReactNode; /** The theme of a reader who has not picked one. `system` follows their device. */ readonly defaultTheme?: ThemePreference; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */ readonly locale?: string; readonly logoutRoute?: string; /** Rendered at the end of the navigation footer, after its theme and session controls. */ readonly navigationFooter?: ReactNode; /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */ readonly onThemeChange?: (preference: ThemePreference) => void; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
-RouteErrorBoundary [const] ({ defaultMessage, error, icon, title, }: RouteErrorBoundaryProps) => JSX.Element
+RouteErrorBoundary [const] ({ defaultMessage, error, icon, notFoundIllustration, title, }: RouteErrorBoundaryProps) => JSX.Element
 SavedNotice [const] ({ actions, customStylex, dismissAfterMs, href, linkLabel, message, onDismiss, shouldAutoDismiss, tone, }: SavedNoticeProps) => JSX.Element | undefined
 SavedNoticeProps [type] { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; /** How long the notice stays when `shouldAutoDismiss` is on, in milliseconds, counted again in full each time focus or the pointer leaves it. Defaults to 5000. */ readonly dismissAfterMs?: number; /** Where the saved result can be seen; the link opens in a new tab, and without it there is no link. */ readonly href?: string; /** Defaults to the `savedNotice.link` translation. */ readonly linkLabel?: ReactNode; /** Defaults to the `savedNotice.message` translation. */ readonly message?: ReactNode; /** Called once when the notice dismisses itself. */ readonly onDismiss?: () => void; /** Off by default: the notice stays until its parent removes it. On, it never leaves while focus or the pointer is inside it. */ readonly shouldAutoDismiss?: boolean; readonly tone?: InfoBoxTone; }
 saveLanguagePreference [const] ({ appId, language, }: SaveLanguagePreferenceArgs) => Promise<Response>
@@ -446,7 +446,7 @@ PageHeaderProps [type] { readonly actions?: ReactNode; /** The accessible name o
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
 
 ## ./components/RouteErrorBoundary
-RouteErrorBoundary [const] ({ defaultMessage, error, icon, title, }: RouteErrorBoundaryProps) => JSX.Element
+RouteErrorBoundary [const] ({ defaultMessage, error, icon, notFoundIllustration, title, }: RouteErrorBoundaryProps) => JSX.Element
 
 ## ./components/SavedNotice
 SavedNotice [const] ({ actions, customStylex, dismissAfterMs, href, linkLabel, message, onDismiss, shouldAutoDismiss, tone, }: SavedNoticeProps) => JSX.Element | undefined
@@ -801,6 +801,7 @@ useBackNavigate [const] () => (fallbackTo: string) => void
 useClickOutside [const] ({ onClickOutside, ref, }: UseClickOutsideArgs) => void
 useElementSize [const] ({ ref }: UseElementSizeArgs) => ElementSize
 useInfiniteScrollObserver [const] ({ isEnabled, onReachEnd, rootRef, sentinelRef, shouldFetchToFill, threshold, }: UseInfiniteScrollObserverArgs) => void
+useIsHydrated [const] () => boolean
 useNotifyOnError [const] (error: unknown) => void
 usePersistCookieAction [const] ({ fetcherKey, shouldRevalidate, }: UsePersistCookieActionArgs) => (entries: readonly PersistCookieEntry[]) => void
 useResizeObserver [const] ({ getTarget, onMeasure, }: UseResizeObserverArgs) => void

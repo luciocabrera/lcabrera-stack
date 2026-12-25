@@ -171,10 +171,35 @@ Anything reachable from the root barrel needs no subpath at all.
 ### Hooks — `@lcabrera/ui/hooks`
 
 `useBackNavigate`, `useClickOutside`, `useElementSize`, `useInfiniteScrollObserver`,
-`useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`, `useStore`,
-`useStoreSelector`, `useVirtualization`, and `ProvideStoreContext` for a provider
-whose state type is a type parameter. The `store-pattern` skill that `@lcabrera/devkit`
-places says how an application builds a store on them.
+`useIsHydrated`, `useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`,
+`useStore`, `useStoreSelector`, `useTableRoutePage`, `useViewportWidth`,
+`useVirtualization`, and `ProvideStoreContext` for a provider whose state type is
+a type parameter. The `store-pattern` skill that `@lcabrera/devkit` places says
+how an application builds a store on them.
+
+`useIsHydrated` returns `false` on the server and during hydration, and `true`
+after hydration. In a tree rendered only in the browser, with no server markup, it
+returns `true` from the first render. The package's own fields and links use it.
+
+Use it when part of a page depends on something only the browser has: the
+reader's time zone, history or location state, `window`, storage. Render the
+server's markup while it returns `false` and the browser version once it returns
+`true`. The first client render then matches the server, hydration reports no
+mismatch, and the page switches on the next render.
+
+```tsx
+import { useIsHydrated } from '@lcabrera/ui/hooks';
+
+const LocalTime = ({ iso }: { readonly iso: string }) => {
+  const isHydrated = useIsHydrated();
+
+  return (
+    <time dateTime={iso}>
+      {isHydrated ? new Date(iso).toLocaleTimeString() : iso}
+    </time>
+  );
+};
+```
 
 ### Everything else
 
@@ -3060,6 +3085,34 @@ Two things are yours to add:
   `frame-src 'self'`, `form-action 'self'` and `X-Frame-Options: SAMEORIGIN`. If
   you replace `frame-ancestors`, keep `'self'` in it. If you set
   `X-Frame-Options: DENY`, the preview stays blank.
+
+### A picture of its own on a not-found page
+
+`RouteErrorBoundary` shows a broken data connection for every error. When the
+error is a 404 response, such as one a loader throws with
+`data(null, { status: 404 })`, `notFoundIllustration` takes the place of that
+picture, and `null` shows none. Every other error keeps the broken connection,
+including a thrown `Error` and a response with any other status. Without
+`notFoundIllustration`, a 404 shows the broken connection too.
+
+```tsx
+import { RouteErrorBoundary } from '@lcabrera/ui';
+
+import type { Route } from './+types/not-found';
+
+import { MissingPage } from './MissingPage';
+
+export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => (
+  <RouteErrorBoundary
+    defaultMessage='This page does not exist.'
+    error={error}
+    notFoundIllustration={<MissingPage />}
+  />
+);
+```
+
+Each route exports its own boundary. To show the same picture on every route,
+wrap `RouteErrorBoundary` in one component of your own and export that.
 
 ### Virtualization on its own
 
