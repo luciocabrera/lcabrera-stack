@@ -6,6 +6,7 @@ import { sidePanelTitleStyles } from './SidePanelTitle.stylex';
 
 export const SidePanelTitle = ({
   children,
+  customStylex,
   icon,
   level = 2,
   ...props
@@ -16,7 +17,7 @@ export const SidePanelTitle = ({
     <Heading
       data-testid='side-panel-title'
       {...props}
-      {...stylex.props(sidePanelTitleStyles.title)}
+      {...stylex.props(sidePanelTitleStyles.title, customStylex)}
     >
       {Boolean(icon) && (
         <span {...stylex.props(sidePanelTitleStyles.icon)}>{icon}</span>
