@@ -139,6 +139,15 @@ const iconsOnTheSetGrid = [
   { Component: UsersIcon, name: 'UsersIcon' },
 ] as const;
 
+const iconsWithASubpath = [
+  ...iconsOnTheSetGrid,
+  { Component: FilterIcon, name: 'FilterIcon' },
+  { Component: LogOutIcon, name: 'LogOutIcon' },
+  { Component: SortClearIcon, name: 'SortClearIcon' },
+] as const;
+
+const privateIconFolders: readonly string[] = ['IconBase'];
+
 const gridAttributes = [
   'fill',
   'stroke',
@@ -179,9 +188,13 @@ const toMarkup = (node: Node): string =>
     ? `<${node.localName}${serialiseAttributes(node)}>${Array.from(node.childNodes, toMarkup).join('')}</${node.localName}>`
     : (node.textContent ?? '');
 
-const iconDirectoryNames = readdirSync(iconDirectory, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && entry.name.endsWith('Icon'))
+const iconFolderNames = readdirSync(iconDirectory, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
+
+const iconDirectoryNames = iconFolderNames.filter((name) =>
+  name.endsWith('Icon'),
+);
 
 describe('Icons', () => {
   it('sweeps every *Icon component in this directory', () => {
@@ -191,6 +204,25 @@ describe('Icons', () => {
         .toSorted((a, b) => a.localeCompare(b)),
     ).toStrictEqual(iconDirectoryNames.toSorted((a, b) => a.localeCompare(b)));
   });
+
+  it('exports every icon folder from the Icons barrel except the private IconBase', () => {
+    expect(
+      Object.keys(iconBarrel).toSorted((a, b) => a.localeCompare(b)),
+    ).toStrictEqual(
+      iconFolderNames
+        .filter((name) => !privateIconFolders.includes(name))
+        .toSorted((a, b) => a.localeCompare(b)),
+    );
+  });
+
+  it.each(privateIconFolders)(
+    '%s is a folder kept out of the Icons barrel and the root',
+    (name) => {
+      expect(iconFolderNames).toContain(name);
+      expect(barrelExports.has(name)).toBe(false);
+      expect(rootExports.has(name)).toBe(false);
+    },
+  );
 
   it.each(iconComponents)('$name renders an svg element', ({ Component }) => {
     const { container } = render(<Component />);
@@ -290,7 +322,7 @@ describe('Icons', () => {
     },
   );
 
-  it.each(iconsOnTheSetGrid)(
+  it.each(iconsWithASubpath)(
     '$name is exported from the root, the Icons barrel and its own subpath',
     ({ Component, name }) => {
       expect(rootExports.get(name)).toBe(Component);
