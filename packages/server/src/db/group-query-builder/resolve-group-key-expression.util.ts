@@ -33,7 +33,9 @@ export const resolveGroupKeyExpression = ({
     );
   }
 
+  const timeZone = timeZoneParam ?? `'${GROUP_PERIOD_TIME_ZONE}'`;
+
   return typeName === 'timestamptz'
-    ? `date_trunc('${field}', ${quoted}, ${timeZoneParam ?? `'${GROUP_PERIOD_TIME_ZONE}'`})`
+    ? `date_trunc('${field}', ${quoted}, ${timeZone})`
     : `date_trunc('${field}', ${quoted}::timestamp)`;
 };
