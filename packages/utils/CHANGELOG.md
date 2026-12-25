@@ -1,5 +1,11 @@
 # @lcabrera/utils
 
+## 0.7.0
+
+### Minor Changes
+
+- e7800f8: `NumberFormatOptions` takes `useGrouping`, and `formatNumber` passes it on to `Intl.NumberFormat`: `useGrouping: false` writes `1179` where the locale would write `1,179`. A table `number` column forwards it from `format.number`, in its cells and in its group-row aggregates. Leaving it out writes what it always did.
+
 ## 0.6.0
 
 ### Minor Changes
