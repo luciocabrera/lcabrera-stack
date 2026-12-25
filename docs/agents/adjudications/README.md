@@ -16,6 +16,13 @@ explicit yes. On a split or `fixed` case, `vp run adjudicate:rule` adds the
 owner's ruling to the case file as `owner_ruling`. The policy is
 [ADR-147](../../decisions/ADR-147-suppress-a-finding-only-after-a-blind-panel-confirms-a-false-positive.md).
 
+The documented-path check, `vp run docs:verify`, skips this folder
+(`docsPaths.ignoredDocs` in `devkit.config.json`). The verdict files are frozen
+model output that is never edited, so a shortened citation in one must not
+block a push. An `upstream.md` draft here is therefore not path-checked either:
+whoever prepares one for the owner checks its paths by hand before asking to
+post it, and nothing is posted without the owner's explicit yes.
+
 Each file is an adjudication envelope:
 [`adjudication.schema.json`](../../../packages/eval-history/src/envelope/adjudication.schema.json)
 is its shape, and

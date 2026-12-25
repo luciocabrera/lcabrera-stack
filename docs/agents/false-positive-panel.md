@@ -194,7 +194,9 @@ ruling means fix the finding. The command never overwrites a ruling.
 A dismissal also writes `FP-nnnn/upstream.md`, a draft report for the
 analyzer's own issue tracker. It is never posted without the owner's explicit
 yes. Show the owner the text and the tracker's URL, and post only after they
-say yes to that text.
+say yes to that text. The documented-path check skips the folder the draft is
+in, so check its paths by hand first
+([`adjudications/README.md`](adjudications/README.md)).
 
 ## 9. In a pull request
 
