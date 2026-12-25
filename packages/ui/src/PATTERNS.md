@@ -152,7 +152,7 @@ export const componentStyles = {
 };
 ```
 
-Only an element with an icon is a size container and collapses its label to the icon at 60px wide or less: add `baseInteractiveStyles.collapsible` to the element and `labelCollapsible` to the label when the icon is present, and nothing when it is not. Hiding the label in a container whose width the label sets would hide it for good. The collapsed label is clipped, not `display: none`, so it stays the accessible name.
+Only an element with an icon and a wrapped label is a size container and collapses its label to the icon at 60px wide or less: add `baseInteractiveStyles.collapsible` to the element and `labelCollapsible` to the label when both are present, and nothing otherwise. A caller who renders the children without the label span (`hasLabelWrapper={false}`) leaves no label to collapse. Hiding the label in a container whose width the label sets would hide it for good. The collapsed label is clipped, not `display: none`, so it stays the accessible name.
 
 Then in the component, apply in order:
 

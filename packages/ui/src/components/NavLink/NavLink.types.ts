@@ -20,12 +20,20 @@ export type NavLinkProps = Omit<RouterNavLinkProps, 'children' | 'color'> &
         readonly variant?: DesignSystemColor;
       }
   ) & {
+    /** Applied after `customStylex` while the link is active. */
+    readonly activeStylex?: StyleXStyles;
     readonly children: ReactNode;
     readonly customStylex?: StyleXStyles;
+    /** Defaults to `true`. With `false`, the children render without the label, with no ellipsis and no collapse to the icon: in the boxed variants they are the link's own flex items, spaced by its `gap`, and in the `inline` variant, which has no `gap`, they flow with the surrounding text. An icon-only link keeps the label. */
+    readonly hasLabelWrapper?: boolean;
     readonly icon?: ReactNode;
+    /** Applied last to the box around `icon`. */
+    readonly iconStylex?: StyleXStyles;
     /** Replaces the router's pathname match for `aria-current` and the active style, and turns off the pending style; unset, the router decides. An absolute URL on another origin is never active and is never prefetched, whatever this or `prefetch` says. */
     readonly isActive?: boolean;
     readonly isBusy?: boolean;
+    /** Applied last to the label that wraps the children. */
+    readonly labelStylex?: StyleXStyles;
     /** Sets `target="_blank"` unless given and `rel="noopener noreferrer"` plus any `rel` given, and appends the `navigation.opensInNewTab` text after a space and in parentheses, visually hidden or after an `aria-label`. */
     readonly opensInNewTab?: boolean;
     /** Ignored by the `inline` variant, which flows with the surrounding text. */

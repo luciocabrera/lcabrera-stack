@@ -52,7 +52,9 @@ export const baseInteractiveStyles = stylex.create({
 
   label: {
     flex: '1 1 auto',
+    marginInline: `calc(-1 * ${spacing.xxs})`,
     overflow: 'hidden',
+    paddingInline: spacing.xxs,
     display: 'block',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
