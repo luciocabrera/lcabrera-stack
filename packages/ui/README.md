@@ -2044,10 +2044,10 @@ grouped table uses the same options.
 
 A table that filters in the browser compares the day the cell shows, so a filter on
 January 1 keeps every time of that day, and a range includes both of its days. A date
-filter offers six operators: `equals`, `after` (from the next day), `onOrAfter` (from
-that day), `before`, `onOrBefore` and `between`. Their labels are `dateOperators` in
-the translations, so the two inclusive ones are `On or after` and `On or before` until
-your app names them.
+filter offers these operators: `equals`, `after` (from the next day), `onOrAfter`
+(from that day), `before`, `onOrBefore` and `between`. Their labels are
+`dateOperators` in the translations, so `onOrAfter` and `onOrBefore` read `On or after`
+and `On or before` until your app names them.
 
 A reader from `@lcabrera/server` filters on the same calendar days, starting each day
 at midnight in the database session's zone. To start it where the cell's day starts,
