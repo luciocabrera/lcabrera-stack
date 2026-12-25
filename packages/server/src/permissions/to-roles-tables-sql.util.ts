@@ -1,12 +1,7 @@
 import { toSessionTarget } from '../sessions/to-session-target.util.ts';
 import { TENANT_ID_COLUMN_SQL } from '../tenancy/tenancy.constants.ts';
-import {
-  OWNER_ROLE,
-  PERMISSIONS_TABLE,
-  ROLE_PERMISSIONS_TABLE,
-  ROLES_TABLE,
-  USER_ROLES_TABLE,
-} from './permissions.constants.ts';
+import { OWNER_ROLE } from './permissions.constants.ts';
+import { toRolesTargets } from './to-roles-targets.util.ts';
 
 type ToRolesTablesSqlArgs = {
   readonly membersTable: string;
@@ -23,13 +18,8 @@ export const toRolesTablesSql = ({
   schema,
 }: ToRolesTablesSqlArgs) => {
   const members = toSessionTarget({ schema, table: membersTable });
-  const permissions = toSessionTarget({ schema, table: PERMISSIONS_TABLE });
-  const rolePermissions = toSessionTarget({
-    schema,
-    table: ROLE_PERMISSIONS_TABLE,
-  });
-  const roles = toSessionTarget({ schema, table: ROLES_TABLE });
-  const userRoles = toSessionTarget({ schema, table: USER_ROLES_TABLE });
+  const { permissions, rolePermissions, roles, userRoles } =
+    toRolesTargets(schema);
 
   return `CREATE TABLE ${permissions} (
   key text PRIMARY KEY,

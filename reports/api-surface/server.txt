@@ -362,14 +362,29 @@ LoginOutcome [type] (typeof LOGIN_OUTCOMES)[number]
 ## ./login-events/record-login-event.util
 recordLoginEvent [const] ({ address, email, outcome, schema, table, tenantId, tx, userAgent, userId }: RecordLoginEventArgs) => Promise<void>
 
+## ./permissions/can-grant.util
+canGrant [const] <TKey extends string>({ granter, isSystemRole, permissions }: CanGrantArgs<TKey>) => boolean
+
 ## ./permissions/define-permissions.util
 definePermissions [const] <const TDeclaration extends PermissionDeclaration>(declaration: TDeclaration) => readonly Permission<PermissionKeyOf<TDeclaration>>[]
 
+## ./permissions/has-permission.util
+hasPermission [const] <TKey extends string>({ key, permissions }: HasPermissionArgs<TKey>) => boolean
+
+## ./permissions/is-last-owner.util
+isLastOwner [const] ({ membersTable, schema, tx, userId }: IsLastOwnerArgs) => Promise<boolean>
+
+## ./permissions/load-user-permissions.util
+loadUserPermissions [const] <TKey extends string = string>({ schema, tx, userId }: LoadUserPermissionsArgs) => Promise<PermissionSet<TKey>>
+
 ## ./permissions/permissions.types
+OwnFilters [type] { readonly allowed: false; } | { readonly allowed: true; /** Empty when the wider key is held, so the read keeps every row. */ readonly filters: readonly QueryFilter<ColumnReference>[]; }
+OwnRule [type] { /** Holds the person's user id, or one of `values` when they are given. */ readonly column: ColumnReference; /** What marks a row as the person's, read for them beforehand; an empty list matches no row. */ readonly values?: readonly unknown[]; }
 Permission [type] { readonly action: string; /** `action_resource`; never split back, since either part may hold an underscore. */ readonly key: TKey; readonly resource: string; }
 PermissionDeclaration [type] Readonly<Record<string, readonly string[]>>
 PermissionKeyOf [type] { readonly [TResource in keyof TDeclaration & string]: `${TDeclaration[TResource][number]}_${TResource}`; }[keyof TDeclaration & string]
 PermissionOf [type] TPermissions[number]['key']
+PermissionSet [type] ReadonlySet<TKey> & { /** Whether the person holds the tenant's system role. */ readonly isOwner: boolean; }
 RoleLabel [type] { readonly description?: string; readonly name: string; }
 StartingRole [type] RoleLabel & { /** snake_case, listed once, and never `owner`, which every tenant gets as its system role. */ readonly key: string; readonly permissions: readonly TKey[]; }
 
@@ -378,6 +393,9 @@ seedTenantRoles [const] ({ owner, roles, schema, tenantId, tx }: SeedTenantRoles
 
 ## ./permissions/sync-permissions.util
 syncPermissions [const] ({ permissions, schema, tx }: SyncPermissionsArgs) => Promise<{ added: string[]; retired: string[]; updated: string[]; }>
+
+## ./permissions/to-own-filters.util
+toOwnFilters [const] ({ action, permissions, resource, rule, userId }: ToOwnFiltersArgs) => OwnFilters
 
 ## ./permissions/to-roles-schema-sql.util
 toRolesSchemaSql [const] ({ appRole, membersTable, schema }: ToRolesSchemaSqlArgs) => string

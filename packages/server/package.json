@@ -1,8 +1,8 @@
 {
   "name": "@lcabrera/server",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, and a per-tenant role seed.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, and the checks of what a person may do.",
   "keywords": [
     "node",
     "postgres",
@@ -112,10 +112,15 @@
     "./login-events/login-events.constants": "./src/login-events/login-events.constants.ts",
     "./login-events/login-events.types": "./src/login-events/login-events.types.ts",
     "./login-events/record-login-event.util": "./src/login-events/record-login-event.util.ts",
+    "./permissions/can-grant.util": "./src/permissions/can-grant.util.ts",
     "./permissions/define-permissions.util": "./src/permissions/define-permissions.util.ts",
+    "./permissions/has-permission.util": "./src/permissions/has-permission.util.ts",
+    "./permissions/is-last-owner.util": "./src/permissions/is-last-owner.util.ts",
+    "./permissions/load-user-permissions.util": "./src/permissions/load-user-permissions.util.ts",
     "./permissions/permissions.types": "./src/permissions/permissions.types.ts",
     "./permissions/seed-tenant-roles.util": "./src/permissions/seed-tenant-roles.util.ts",
     "./permissions/sync-permissions.util": "./src/permissions/sync-permissions.util.ts",
+    "./permissions/to-own-filters.util": "./src/permissions/to-own-filters.util.ts",
     "./permissions/to-roles-schema-sql.util": "./src/permissions/to-roles-schema-sql.util.ts",
     "./rate-limit/create-rate-limiter.util": "./src/rate-limit/create-rate-limiter.util.ts",
     "./rate-limit/get-client-address.util": "./src/rate-limit/get-client-address.util.ts",
@@ -473,9 +478,25 @@
         "types": "./dist/login-events/record-login-event.util.d.mts",
         "default": "./dist/login-events/record-login-event.util.mjs"
       },
+      "./permissions/can-grant.util": {
+        "types": "./dist/permissions/can-grant.util.d.mts",
+        "default": "./dist/permissions/can-grant.util.mjs"
+      },
       "./permissions/define-permissions.util": {
         "types": "./dist/permissions/define-permissions.util.d.mts",
         "default": "./dist/permissions/define-permissions.util.mjs"
+      },
+      "./permissions/has-permission.util": {
+        "types": "./dist/permissions/has-permission.util.d.mts",
+        "default": "./dist/permissions/has-permission.util.mjs"
+      },
+      "./permissions/is-last-owner.util": {
+        "types": "./dist/permissions/is-last-owner.util.d.mts",
+        "default": "./dist/permissions/is-last-owner.util.mjs"
+      },
+      "./permissions/load-user-permissions.util": {
+        "types": "./dist/permissions/load-user-permissions.util.d.mts",
+        "default": "./dist/permissions/load-user-permissions.util.mjs"
       },
       "./permissions/permissions.types": {
         "types": "./dist/permissions/permissions.types.d.mts",
@@ -488,6 +509,10 @@
       "./permissions/sync-permissions.util": {
         "types": "./dist/permissions/sync-permissions.util.d.mts",
         "default": "./dist/permissions/sync-permissions.util.mjs"
+      },
+      "./permissions/to-own-filters.util": {
+        "types": "./dist/permissions/to-own-filters.util.d.mts",
+        "default": "./dist/permissions/to-own-filters.util.mjs"
       },
       "./permissions/to-roles-schema-sql.util": {
         "types": "./dist/permissions/to-roles-schema-sql.util.d.mts",
