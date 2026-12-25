@@ -7,6 +7,8 @@ governs:
 
 **Status:** Accepted
 
+**Amended by:** [ADR-184](ADR-184-a-back-to-top-button-s-show-threshold-follows-the-page-s-scroll-distance.md) — the show rule in the Decision below now takes its threshold from the distance a page can scroll. Everything else here stands, and the body below keeps its original reasoning.
+
 ## Context
 
 `BackToTopButton` scrolls a page to the top and shows only near the end of a
