@@ -18,6 +18,7 @@ export const AppProviders = ({
   defaultTheme = 'light',
   isThemeFixed,
   locale,
+  onThemeChange,
   themeOverrides,
   translations,
 }: AppProvidersProps) => {
@@ -35,6 +36,7 @@ export const AppProviders = ({
       defaultTheme={defaultTheme}
       initialTheme={theme}
       isThemeFixed={isThemeFixed}
+      onThemeChange={onThemeChange}
       themeOverrides={themeOverrides}
     >
       <GlobalSettingsProvider appId={appId} initialSettings={globalSettings}>

@@ -15,6 +15,7 @@ export const ThemeProvider = ({
   defaultTheme = 'light',
   initialTheme = defaultTheme,
   isThemeFixed = false,
+  onThemeChange,
   themeOverrides,
 }: ThemeProviderProps) => {
   const [preferenceState, setPreferenceState] = useState<ThemePreference>(
@@ -26,11 +27,17 @@ export const ThemeProvider = ({
   const isDeviceDark = useIsDeviceDark({ isFollowingDevice });
   const isDarkMode = isFollowingDevice ? isDeviceDark : preference === 'dark';
 
+  const savePreference =
+    onThemeChange ??
+    ((newPreference: ThemePreference) => {
+      setThemeCookie({ appId, preference: newPreference });
+    });
+
   const setPreference = (newPreference: ThemePreference) => {
     if (isThemeFixed) return;
 
     setPreferenceState(newPreference);
-    setThemeCookie({ appId, preference: newPreference });
+    savePreference(newPreference);
   };
 
   const toggleTheme = () => {
