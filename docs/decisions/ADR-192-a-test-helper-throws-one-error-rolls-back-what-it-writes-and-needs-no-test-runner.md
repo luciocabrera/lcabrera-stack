@@ -17,7 +17,7 @@ governs:
 
 ADR-166 puts two test helpers in `@lcabrera/server`, published from a test-only entry:
 one checks that one tenant never sees another's rows, and one walks a list of paths
-through a request handler `(request) => Promise<Response>` as a person who holds no
+through a request handler `(request) => Response | Promise<Response>` as a person who holds no
 permission. It leaves three things open: how a helper reports a failure, what it may
 leave behind in the database it checks, and how it can see a policy without `FORCE`.
 
@@ -43,7 +43,8 @@ error.
 connection from the package's pool and runs two transactions on it, and both end in
 `ROLLBACK`. The first creates the second tenant, runs the caller's seed in it as the app
 role, and probes it. The second probes with no tenant set. Each probe runs inside a
-savepoint it rolls back to, so a refused statement does not end the transaction.
+savepoint it rolls back to and then releases, so a refused statement does not end the
+transaction and the probes of many tables do not stack up subtransactions.
 
 **`FORCE` is read from the catalog**: `relrowsecurity` and `relforcerowsecurity` in
 `pg_class`, for every table the caller names.

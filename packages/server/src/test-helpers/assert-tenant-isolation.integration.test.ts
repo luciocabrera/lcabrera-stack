@@ -16,8 +16,10 @@ import {
 } from 'vite-plus/test';
 
 import type { TransactionClient } from '../db/db.types.ts';
+import type { Probe } from './test-helpers.types.ts';
 
 import { getPool } from '../db/get-pool.util.ts';
+import { withTransaction } from '../db/with-transaction.util.ts';
 import { createTemporaryPassword } from '../temporary-passwords/create-temporary-password.util.ts';
 import {
   CURRENT_TENANT_SQL,
@@ -35,6 +37,7 @@ import {
   useScratchDatabase,
 } from '../testing/scratchDatabase.service.ts';
 import { assertTenantIsolation } from './assert-tenant-isolation.util.ts';
+import { probeStatement } from './probe-statement.util.ts';
 
 const SCRATCH = `server_test_helpers_1829_${SUFFIX}`;
 const OWNER = `helpers_owner_${SUFFIX}`;
@@ -326,5 +329,27 @@ describe.runIf(DATABASE_URL)('assertTenantIsolation in Postgres', () => {
       }),
     ).rejects.toThrow('seed exploded');
     await expect(readState()).resolves.toEqual(before);
+  });
+
+  it('releases the savepoint of each probe, so a run of probes leaves none behind', async () => {
+    const probe = {
+      action: `${SCHEMA}.notes: a read`,
+      expect: 'none',
+      failure: `${SCHEMA}.notes: a read found rows`,
+      role: APP,
+      tenantId: TENANT_A,
+      text: `SELECT 1 FROM ${SCHEMA}.notes`,
+      values: [],
+    } satisfies Probe;
+
+    await withTransaction({
+      run: async (tx) => {
+        await probeStatement({ probe, tx });
+        await probeStatement({ probe, tx });
+        await expect(
+          tx.query('RELEASE SAVEPOINT tenant_isolation_probe'),
+        ).rejects.toMatchObject({ code: '3B001' });
+      },
+    });
   });
 });

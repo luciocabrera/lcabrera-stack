@@ -2289,7 +2289,9 @@ Tenant isolation does not hold:
 ```
 
 Before it connects, it throws a `RangeError` for a `tenantId` that is not a uuid or for
-an empty `tables`, and an `Error` for a name that is not a safe identifier.
+an empty `tables`. It writes `schema`, `tenants` and each of `tables` into the SQL, so
+it throws an `Error` for any of those that is not a safe identifier. `appRole` and
+`userId` are sent as bind parameters and are not checked as names.
 
 ### Test that a person with no permission is refused
 
@@ -2317,7 +2319,8 @@ it('refuses a person who holds no permission', async () => {
 ```
 
 - **Each path is sent in order**, as a `GET` to `http://localhost` with `headers`, and
-  the body of the answer is cancelled unread.
+  the body of the answer is cancelled unread. `handler` may return the `Response` or a
+  promise of one.
 - **A path not in `open` must answer `403`.** A redirect to a login page, a `200` or a
   `404` fails, because each of those means the request was not refused by a permission
   check. An open path must answer anything but `403`.

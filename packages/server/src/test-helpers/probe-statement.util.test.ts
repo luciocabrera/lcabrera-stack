@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 describe('probeStatement', () => {
-  it('runs the statement as the role and tenant inside a savepoint it rolls back', async () => {
+  it('runs the statement as the role and tenant inside a savepoint it rolls back and releases', async () => {
     query.mockImplementation(async (text: string) => ({
       rowCount: text === probe.text ? 3 : 1,
       rows: [],
@@ -61,6 +61,7 @@ describe('probeStatement', () => {
       ["SELECT set_config('app.tenant_id', $1, true)", [TENANT]],
       [probe.text, [TENANT]],
       ['ROLLBACK TO SAVEPOINT tenant_isolation_probe', []],
+      ['RELEASE SAVEPOINT tenant_isolation_probe', []],
     ]);
   });
 
@@ -72,6 +73,7 @@ describe('probeStatement', () => {
       "SELECT set_config('role', $1, true)",
       probe.text,
       'ROLLBACK TO SAVEPOINT tenant_isolation_probe',
+      'RELEASE SAVEPOINT tenant_isolation_probe',
     ]);
   });
 
@@ -93,16 +95,16 @@ describe('probeStatement', () => {
     });
   });
 
-  it('answers the code of a statement the database refused, and still rolls back to the savepoint', async () => {
+  it('answers the code of a statement the database refused, and still rolls back to the savepoint and releases it', async () => {
     failOn({ failure: pgError('42501'), text: probe.text });
 
     await expect(probeStatement({ probe, tx })).resolves.toEqual({
       code: '42501',
       rowCount: 0,
     });
-    expect(query.mock.calls.at(-1)).toEqual([
-      'ROLLBACK TO SAVEPOINT tenant_isolation_probe',
-      [],
+    expect(query.mock.calls.slice(-2)).toEqual([
+      ['ROLLBACK TO SAVEPOINT tenant_isolation_probe', []],
+      ['RELEASE SAVEPOINT tenant_isolation_probe', []],
     ]);
   });
 
@@ -118,15 +120,16 @@ describe('probeStatement', () => {
     });
   });
 
-  it('rethrows an error that carries no database code, after the rollback', async () => {
+  it('rethrows an error that carries no database code, after the rollback and the release', async () => {
     failOn({ failure: new Error('connection terminated'), text: probe.text });
 
     await expect(probeStatement({ probe, tx })).rejects.toThrow(
       'The database rejected the operation.',
     );
-    expect(query.mock.calls.at(-1)?.[0]).toBe(
+    expect(query.mock.calls.slice(-2).map(([text]) => text)).toEqual([
       'ROLLBACK TO SAVEPOINT tenant_isolation_probe',
-    );
+      'RELEASE SAVEPOINT tenant_isolation_probe',
+    ]);
   });
 
   it('rethrows an error that is not the database refusing the statement', async () => {

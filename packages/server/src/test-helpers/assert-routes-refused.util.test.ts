@@ -29,6 +29,11 @@ const toApp =
     routes[new URL(request.url).pathname]?.() ??
     new Response(null, { status: 404 });
 
+const answerAccountOnly = (request: Request) =>
+  new URL(request.url).pathname === '/account'
+    ? new Response('account')
+    : new Response(null, { status: 403 });
+
 describe('assertRoutesRefused', () => {
   it('fails on an app with a route that skips its permission check, and passes once that route checks', async () => {
     const paths = ['/admin/users', '/admin/roles', '/account'];
@@ -59,6 +64,26 @@ describe('assertRoutesRefused', () => {
         paths,
       }),
     ).resolves.toBeUndefined();
+  });
+
+  it('takes a handler that answers without a promise, and still fails on a route it does not refuse', async () => {
+    const paths = ['/admin/users', '/account'];
+
+    await expect(
+      assertRoutesRefused({
+        handler: answerAccountOnly,
+        headers: HEADERS,
+        open: ['/account'],
+        paths,
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertRoutesRefused({
+        handler: answerAccountOnly,
+        headers: HEADERS,
+        paths,
+      }),
+    ).rejects.toThrow('/account answered 200, not 403');
   });
 
   it('passes when every path but the open ones answers 403', async () => {

@@ -5,7 +5,7 @@ import { assertRouteList } from './assert-route-list.util.ts';
 import { toRouteFailures } from './to-route-failures.util.ts';
 
 type AssertRoutesRefusedArgs = {
-  readonly handler: (request: Request) => Promise<Response>;
+  readonly handler: (request: Request) => Promise<Response> | Response;
   /** The headers that sign each request in as a person who holds no permission, such as a session cookie. */
   readonly headers: Readonly<Record<string, string>>;
   /** The paths such a person may still reach; each must also be in `paths`. */

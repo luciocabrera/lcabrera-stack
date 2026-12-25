@@ -49,5 +49,10 @@ export const probeStatement = async ({ probe, tx }: ProbeStatementArgs) => {
       tx,
       values: [],
     });
+    await runQuery({
+      text: 'RELEASE SAVEPOINT tenant_isolation_probe',
+      tx,
+      values: [],
+    });
   }
 };
