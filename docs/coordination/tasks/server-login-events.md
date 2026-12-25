@@ -9,7 +9,7 @@ area:
   - packages/server/package.json
   - packages/server/README.md
   - packages/server/src/INVENTORY.md
-  - .changeset/**
+  - .changeset/server-login-events.md
   - reports/api-surface/server.txt
 started: 2026-12-25
 updated: 2026-12-25
