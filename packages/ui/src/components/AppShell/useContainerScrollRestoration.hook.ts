@@ -26,7 +26,7 @@ export const useContainerScrollRestoration = () => {
 
     previousLocationRef.current = location;
 
-    if (!container || previous.key === location.key) return;
+    if (!container) return;
 
     const targetId = decodeHashTargetId(location.hash);
     const target =

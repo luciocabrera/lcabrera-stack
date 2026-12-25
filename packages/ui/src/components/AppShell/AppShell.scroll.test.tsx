@@ -8,6 +8,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import {
   createMemoryRouter,
   createPath,
@@ -88,8 +89,8 @@ const waitForPath = async (path: string) => {
   });
 };
 
-const mountShell = async () => {
-  const router = createMemoryRouter(
+const createShellRouter = () =>
+  createMemoryRouter(
     [
       {
         children: [
@@ -103,6 +104,9 @@ const mountShell = async () => {
     { initialEntries: ['/list'] },
   );
 
+const mountShell = async () => {
+  const router = createShellRouter();
+
   render(<RouterProvider router={router} />);
   await waitForPath('/list');
 
@@ -115,6 +119,29 @@ const getContainer = () => {
   if (!container) throw new Error('main has no scroll container');
 
   return container;
+};
+
+const hydrateShellScrolledTo = async (top: number) => {
+  const root = document.createElement('div');
+  const router = createShellRouter();
+  const onRecoverableError = vi.fn();
+
+  root.innerHTML = renderToString(
+    <RouterProvider router={createShellRouter()} />,
+  );
+  document.body.append(root);
+  getContainer().scrollTop = top;
+
+  render(<RouterProvider router={router} />, {
+    container: root,
+    hydrate: true,
+    onRecoverableError,
+  });
+  await waitForPath('/list');
+
+  expect(onRecoverableError).not.toHaveBeenCalled();
+
+  return router;
 };
 
 const scrollContainerTo = (top: number) => {
@@ -191,6 +218,17 @@ describe('AppShell scroll container', () => {
     await go({ delta: 1, router, to: '/detail' });
 
     expect(getContainer().scrollTop).toBe(120);
+  });
+
+  it('keeps an offset scrolled to before hydration, and restores it on back', async () => {
+    const router = await hydrateShellScrolledTo(250);
+
+    expect(getContainer().scrollTop).toBe(250);
+
+    await expectTopAfter({ link: 'Open detail', to: '/detail' });
+    await go({ delta: -1, router, to: '/list' });
+
+    expect(getContainer().scrollTop).toBe(250);
   });
 
   it('restores an entry whose offset no scroll recorded', async () => {

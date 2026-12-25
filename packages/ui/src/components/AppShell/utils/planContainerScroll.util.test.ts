@@ -5,8 +5,13 @@ import { planContainerScroll } from './planContainerScroll.util';
 
 type Args = Parameters<typeof planContainerScroll>[0];
 
-const DETAIL = { pathname: '/items/7', search: '' };
-const LIST = { pathname: '/items', search: '' };
+const DETAIL = { key: 'detail', pathname: '/items/7', search: '' };
+const FILTERED = {
+  key: 'filtered',
+  pathname: '/items',
+  search: '?status=open',
+};
+const LIST = { key: 'list', pathname: '/items', search: '' };
 
 const plan = (overrides: Partial<Args>) =>
   planContainerScroll({
@@ -30,7 +35,20 @@ describe('planContainerScroll', () => {
   );
 
   it('scrolls to the top on a link to the current location', () => {
-    expect(plan({ previous: DETAIL })).toEqual({ kind: 'top' });
+    expect(plan({ previous: { ...DETAIL, key: 'earlier' } })).toEqual({
+      kind: 'top',
+    });
+  });
+
+  it('keeps the offset of the entry already shown ahead of every other rule', () => {
+    expect(
+      plan({
+        hasHashTarget: true,
+        navigationType: NavigationType.Pop,
+        next: LIST,
+        savedOffset: 240,
+      }),
+    ).toEqual({ kind: 'keep' });
   });
 
   it('restores the saved offset on a POP', () => {
@@ -64,7 +82,7 @@ describe('planContainerScroll', () => {
       plan({
         hasHashTarget: true,
         isScrollResetPrevented: true,
-        next: { pathname: LIST.pathname, search: '?status=open' },
+        next: FILTERED,
       }),
     ).toEqual({ kind: 'hash' });
   });
@@ -76,14 +94,14 @@ describe('planContainerScroll', () => {
   it('keeps the offset when only the search changes on the same pathname', () => {
     expect(
       plan({
-        next: { pathname: LIST.pathname, search: '?status=open' },
+        next: FILTERED,
       }),
     ).toEqual({ kind: 'keep' });
   });
 
   it('scrolls to the top when the search changes along with the pathname', () => {
-    expect(
-      plan({ next: { pathname: DETAIL.pathname, search: '?tab=lines' } }),
-    ).toEqual({ kind: 'top' });
+    expect(plan({ next: { ...DETAIL, search: '?tab=lines' } })).toEqual({
+      kind: 'top',
+    });
   });
 });

@@ -6,8 +6,8 @@ type PlanContainerScrollArgs = {
   readonly hasHashTarget: boolean;
   readonly isScrollResetPrevented: boolean;
   readonly navigationType: NavigationType;
-  readonly next: Pick<Location, 'pathname' | 'search'>;
-  readonly previous: Pick<Location, 'pathname' | 'search'>;
+  readonly next: Pick<Location, 'key' | 'pathname' | 'search'>;
+  readonly previous: Pick<Location, 'key' | 'pathname' | 'search'>;
   readonly savedOffset: number | undefined;
 };
 
@@ -19,6 +19,8 @@ export const planContainerScroll = ({
   previous,
   savedOffset,
 }: PlanContainerScrollArgs) => {
+  if (next.key === previous.key) return { kind: 'keep' } as const;
+
   if (savedOffset !== undefined && navigationType === NavigationType.Pop) {
     return { kind: 'restore', top: savedOffset } as const;
   }

@@ -61,20 +61,23 @@ The router also sets it for a mutation submission (`POST`, `PUT`, `PATCH`,
 `useContainerScrollRestoration` in `components/AppShell/` returns a ref and a
 scroll handler that `AppShell` passes to `AppDotted`. The handler records the
 container's `scrollTop` under the current `location.key` in a `Map` held in a
-ref. A layout effect runs when the location changes. It decides with
-`planContainerScroll`, in this order:
+ref. A layout effect runs on the first render and whenever the location
+changes. It decides with `planContainerScroll`, in this order:
 
-1. On `POP`, an offset saved for the entry is restored.
-2. A `#hash` that names an element in the document scrolls that element into
+1. The entry already shown keeps its offset: the first render, and a re-run
+   whose location key has not changed.
+2. On `POP`, an offset saved for the entry is restored.
+3. A `#hash` that names an element in the document scrolls that element into
    view.
-3. `preventScrollReset` from `UNSAFE_DataRouterStateContext` keeps the offset.
-4. A change of the search string alone, on the same pathname, keeps the offset.
-5. Anything else sets `scrollTop` to 0.
+4. `preventScrollReset` from `UNSAFE_DataRouterStateContext` keeps the offset.
+5. A change of the search string alone, on the same pathname, keeps the offset.
+6. Anything else sets `scrollTop` to 0.
 
-After applying the plan it records the resulting offset under the new entry, so
-an entry the reader never scrolled still restores to where it was shown. The
-initial render changes nothing. The positions are not persisted, so a reload
-starts at the top.
+After applying the plan it records the resulting offset under the entry, so an
+entry the reader never scrolled still restores to where it was shown. On the
+first render that is the offset of the server-rendered page, which the reader
+may have scrolled before hydration attached the scroll handler. The positions
+are not persisted, so a reload starts at the top.
 
 ## Consequences
 
@@ -86,7 +89,7 @@ starts at the top.
   public replacement, option 2 is the fallback.
 - Under a declarative router (`<MemoryRouter>`, `<BrowserRouter>`) the context
   is `null`, so `preventScrollReset` and the submission rule do nothing there;
-  the other four rules still apply.
+  the other rules still apply.
 - The container now behaves differently from the window on a search-only
   navigation. In the shell the window does not scroll, so the two never
   disagree on screen.
