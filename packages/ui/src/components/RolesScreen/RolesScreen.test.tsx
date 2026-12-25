@@ -12,6 +12,7 @@ import { createContext, use, useState } from 'react';
 import { createRoutesStub } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { tableHeaderCellStyles } from '#ui/components/Table/TableHeaderCell/TableHeaderCell.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import type {
@@ -92,7 +93,11 @@ const describeCell = (cell: Element) => {
 
   if (box === null) return cell.textContent;
 
-  const state = [box.checked ? 'on' : 'off', box.disabled && 'disabled'];
+  const state = [
+    box.checked ? 'on' : 'off',
+    box.disabled && 'disabled',
+    box.hasAttribute('aria-describedby') && 'described',
+  ];
 
   return [box.getAttribute('aria-label'), ...state.filter(Boolean)].join(' ');
 };
@@ -128,8 +133,46 @@ describe('RolesScreen', () => {
         '',
         'void invoices off',
       ],
-      ['reports', '', 'read reports off', 'export reports on disabled', ''],
+      [
+        'reports',
+        '',
+        'read reports off',
+        'export reports on disabled described',
+        '',
+      ],
     ]);
+  });
+
+  it('keeps an action named like a column the table reserves a column of tick boxes', async () => {
+    renderScreen({
+      permissions: [
+        { action: 'actions', key: 'actions_reports', resource: 'reports' },
+      ],
+      roleKeys: [],
+    });
+
+    expect(await readGrid()).toStrictEqual([
+      ['Resource', 'actions'],
+      ['reports', 'actions reports off'],
+    ]);
+  });
+
+  it('shows every header label whole, with no sort to announce', async () => {
+    renderScreen();
+
+    const headers = within(await screen.findByRole('table')).getAllByRole(
+      'columnheader',
+    );
+
+    expect(
+      headers.flatMap((header) => [
+        header.hasAttribute('aria-sort'),
+        hasStylexStyle({
+          element: within(header).getByTestId('table-header-label'),
+          style: tableHeaderCellStyles.staticLabel,
+        }),
+      ]),
+    ).toStrictEqual(Array.from({ length: 10 }, () => false));
   });
 
   it.each([
@@ -252,7 +295,7 @@ describe('RolesScreen', () => {
       props: { grantableKeys: [], labels: { notGrantable: 'Not yours' } },
     },
   ])(
-    'disables $name, ticked as the role holds it, and says why',
+    'disables $name, ticked $expected.checked as the role holds it, and says $expected.description',
     async ({ expected, name, props }) => {
       renderScreen(props);
       await screen.findByRole('table');

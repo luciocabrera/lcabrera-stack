@@ -42,6 +42,7 @@ export type RolesScreenProps = {
 };
 
 export type RolesScreenRow = {
+  readonly label: string;
   readonly permissions: ReadonlyMap<string, RolesScreenPermission>;
   readonly [columnKey: string]: unknown;
   readonly resource: string;

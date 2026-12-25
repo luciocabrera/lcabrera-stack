@@ -1,11 +1,18 @@
 import type {
   RolesScreenPermission,
+  RolesScreenProps,
   RolesScreenRow,
 } from '../RolesScreen.types';
 
-export const toRolesScreenGrid = (
-  permissions: readonly RolesScreenPermission[],
-) => {
+type ToRolesScreenGridArgs = Pick<
+  RolesScreenProps,
+  'permissions' | 'resourceLabels'
+>;
+
+export const toRolesScreenGrid = ({
+  permissions,
+  resourceLabels = {},
+}: ToRolesScreenGridArgs) => {
   const actions = new Set<string>();
   const byResource = new Map<string, Map<string, RolesScreenPermission>>();
 
@@ -21,6 +28,7 @@ export const toRolesScreenGrid = (
   return {
     actions: [...actions],
     rows: [...byResource].map(([resource, cells]): RolesScreenRow => ({
+      label: resourceLabels[resource] ?? resource,
       permissions: cells,
       resource,
     })),

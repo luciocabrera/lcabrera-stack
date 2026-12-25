@@ -23,22 +23,18 @@ export const RolesScreenGrid = ({
   labels,
   permissionLabels = {},
   permissions,
-  resourceLabels = {},
+  resourceLabels,
 }: RolesScreenGridProps) => {
   const grantedKeys = readGrantedKeys(field.value);
   const granted = new Set(grantedKeys);
   const grantable = grantableKeys && new Set(grantableKeys);
-  const { actions, rows } = toRolesScreenGrid(permissions);
+  const { actions, rows } = toRolesScreenGrid({ permissions, resourceLabels });
   const toActionLabel = (action: string) => actionLabels[action] ?? action;
-  const toResourceLabel = (resource: string) =>
-    resourceLabels[resource] ?? resource;
 
   const resourceColumn: TableColumn<RolesScreenRow> = {
-    isPrimaryKey: true,
     isSortable: false,
-    key: 'resource',
+    key: 'label',
     label: labels.resource,
-    render: ({ resource }) => toResourceLabel(resource),
     shouldFitLabel: true,
   };
 
@@ -47,7 +43,7 @@ export const RolesScreenGrid = ({
     isSortable: false,
     key: ACTION_COLUMN_PREFIX + action,
     label: toActionLabel(action),
-    render: ({ permissions: cells, resource }) => {
+    render: ({ label, permissions: cells }) => {
       const permission = cells.get(action);
 
       return (
@@ -59,7 +55,7 @@ export const RolesScreenGrid = ({
               permissionLabels[permission.key] ??
               labels.permission({
                 action: toActionLabel(action),
-                resource: toResourceLabel(resource),
+                resource: label,
               })
             }
             lock={getPermissionLock({

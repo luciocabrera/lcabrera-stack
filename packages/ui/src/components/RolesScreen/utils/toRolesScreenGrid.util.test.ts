@@ -19,29 +19,44 @@ const READ_INVOICES = {
 };
 
 describe('toRolesScreenGrid', () => {
-  it('lists each resource and action once, in the order they first appear', () => {
-    const { actions, rows } = toRolesScreenGrid([
-      CREATE_INVOICES,
-      READ_REPORTS,
-      READ_INVOICES,
-    ]);
+  it('lists each resource and action once, in the order they first appear, labelled when a label is given', () => {
+    const { actions, rows } = toRolesScreenGrid({
+      permissions: [CREATE_INVOICES, READ_REPORTS, READ_INVOICES],
+      resourceLabels: { invoices: 'Invoices' },
+    });
 
     expect({
       actions,
-      rows: rows.map(({ permissions, resource }) => [
+      rows: rows.map(({ label, permissions, resource }) => [
         resource,
+        label,
         Object.fromEntries(permissions),
       ]),
     }).toStrictEqual({
       actions: ['create', 'read'],
       rows: [
-        ['invoices', { create: CREATE_INVOICES, read: READ_INVOICES }],
-        ['reports', { read: READ_REPORTS }],
+        [
+          'invoices',
+          'Invoices',
+          { create: CREATE_INVOICES, read: READ_INVOICES },
+        ],
+        ['reports', 'reports', { read: READ_REPORTS }],
       ],
     });
   });
 
+  it('labels each resource as it is spelled when no labels are given', () => {
+    expect(
+      toRolesScreenGrid({ permissions: [READ_REPORTS] }).rows.map(
+        ({ label }) => label,
+      ),
+    ).toStrictEqual(['reports']);
+  });
+
   it('draws nothing for no permissions', () => {
-    expect(toRolesScreenGrid([])).toStrictEqual({ actions: [], rows: [] });
+    expect(toRolesScreenGrid({ permissions: [] })).toStrictEqual({
+      actions: [],
+      rows: [],
+    });
   });
 });
