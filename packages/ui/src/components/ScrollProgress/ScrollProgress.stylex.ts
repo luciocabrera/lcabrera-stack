@@ -15,12 +15,6 @@ const fill = stylex.keyframes({
   to: { scale: '1 1' },
 });
 
-const fillThroughElement = stylex.keyframes({
-  'contain 0%': { scale: '0 1' },
-  'entry-crossing 100%': { scale: '1 1' },
-  to: { scale: '1 1' },
-});
-
 const reveal = stylex.keyframes({
   from: { visibility: 'visible' },
   to: { visibility: 'visible' },
@@ -28,7 +22,9 @@ const reveal = stylex.keyframes({
 
 export const styles = stylex.create({
   element: {
-    animationName: `${fillThroughElement}, ${reveal}`,
+    // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0010: animation-range is valid CSS that StyleX compiles; the plugin's allowlist lacks it
+    animationRange: 'contain 0% entry-crossing 100%, normal',
+    animationName: `${fill}, ${reveal}`,
     animationTimeline: `${TIMELINE}, scroll(root)`,
     visibility: 'hidden',
   },

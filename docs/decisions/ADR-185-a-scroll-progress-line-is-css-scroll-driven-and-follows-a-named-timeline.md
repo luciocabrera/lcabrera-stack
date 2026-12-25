@@ -42,10 +42,9 @@ These facts narrowed the design:
 - `contain 0%` of a view timeline is the moment the element's start reaches the
   top of the window, for an element taller than the window. `entry-crossing
   100%` is the moment its end reaches the bottom, for an element of any height.
-- `@stylexjs/valid-styles` reports `animationRange` as an unknown key. Case
-  FP-0010, opened on this line's `animationRange`, ended `fixed`, and the fix
-  it named was a suppression marker, which the panel contract does not allow
-  for that outcome.
+- `@stylexjs/valid-styles` reports `animationRange` as an unknown key, though
+  StyleX compiles it. The owner ruled that report a false positive for the
+  sticky header recipe (FP-0009) and for this line (FP-0010).
 
 ## Decision
 
@@ -60,12 +59,11 @@ a linear, `auto`-duration animation with `fill-mode: both`, and its own
 
 - `'page'` runs the fill on `scroll(root)`.
 - `'element'` runs it on the view timeline named `--lcabrera-ui-scroll-progress`.
-  Its keyframes put `scale: 0 1` at `contain 0%` and `scale: 1 1` at
-  `entry-crossing 100%` and at `to`, so the range lives in the keyframe
-  selectors and no `animation-range` is set. A second animation, `reveal`, runs
-  on `scroll(root)` and sets `visibility: visible` from start to end over a
-  `visibility: hidden` base. On a page that cannot scroll `reveal` has no
-  effect, and the line stays hidden.
+  Its range is `contain 0% entry-crossing 100%`. A second animation, `reveal`,
+  runs on `scroll(root)` over its whole range and sets `visibility: visible`
+  from start to end over a `visibility: hidden` base. On a page that cannot
+  scroll `reveal` has no effect, and the line stays hidden. The
+  `animationRange` key carries the FP-0010 marker.
 
 `scrollProgressStyles.followed` sets `view-timeline-name` to that name on the
 element the line follows, and `scrollProgressStyles.scope` sets
@@ -90,11 +88,6 @@ out for `stickyHeaderBandVars`. `customStylex` is applied last.
   lines at once cannot have them.
 - An element whose end is within the first window of a scrollable page puts the
   line at full from the start.
-- Named-range keyframe selectors belong to the same specification as
-  `animation-range`, but the `@supports` condition tests `animation-range`, not
-  the selectors. The behaviour was measured in Chromium only. A browser that
-  passes the condition and drops those two keyframes would keep `to` and fill
-  over the element's whole `cover` range instead.
 - `customStylex` can set `scale`, `visibility` or an `animation-*` property,
   and doing so breaks the fill. The README says to keep it to the line's look.
 - A theme on `scrollProgressVars` works on the line itself or on any ancestor,
@@ -102,9 +95,10 @@ out for `stickyHeaderBandVars`. `customStylex` is applied last.
 
 ## Alternatives considered
 
-- **`animation-range: contain 0% entry-crossing 100%`.** It states the same
-  range on the line. The lint rule reports the key, and FP-0010 did not dismiss
-  it, so the range moved into the keyframe selectors.
+- **The range in named-range keyframe selectors** (`contain 0%`,
+  `entry-crossing 100%`). It avoids the `animationRange` key, but the
+  `@supports` condition tests `animation-range`, not the selectors, so a browser
+  that passes it could still drop those keyframes.
 - **`animation-range: contain`.** For an element shorter than the window,
   `contain` ends when the element's start reaches the top. The line would be
   full later than the element's end reaching the bottom.

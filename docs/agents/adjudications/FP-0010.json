@@ -48,5 +48,11 @@
       "tokens_out": 6119,
       "verdict": "FALSE_POSITIVE"
     }
-  ]
+  ],
+  "owner_ruling": {
+    "at": "2026-12-25",
+    "by": "luciocabrera",
+    "reference": "https://github.com/luciocabrera/lcabrera-stack/pull/2062#issuecomment-8067990822",
+    "verdict": "FALSE_POSITIVE"
+  }
 }

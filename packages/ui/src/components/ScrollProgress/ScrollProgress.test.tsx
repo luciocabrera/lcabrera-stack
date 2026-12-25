@@ -108,8 +108,6 @@ const readLine = ({
 const varName = (token: string) => token.slice('var('.length, -1);
 
 const FILL = '{from{scale:0 1;}to{scale:1 1;}}';
-const FILL_THROUGH_ELEMENT =
-  '{contain 0%{scale:0 1;}entry-crossing 100%{scale:1 1;}to{scale:1 1;}}';
 const REVEAL = '{from{visibility:visible;}to{visibility:visible;}}';
 
 const FOLLOWS = [
@@ -117,6 +115,7 @@ const FOLLOWS = [
     follows: undefined,
     keyframes: [FILL],
     label: 'the page by default',
+    range: undefined,
     timeline: 'scroll(root)',
     visibility: undefined,
   },
@@ -124,13 +123,15 @@ const FOLLOWS = [
     follows: 'page',
     keyframes: [FILL],
     label: 'the page',
+    range: undefined,
     timeline: 'scroll(root)',
     visibility: undefined,
   },
   {
     follows: 'element',
-    keyframes: [FILL_THROUGH_ELEMENT, REVEAL],
+    keyframes: [FILL, REVEAL],
     label: 'the followed element',
+    range: 'contain 0% entry-crossing 100%,normal',
     timeline: `${TIMELINE},scroll(root)`,
     visibility: 'hidden',
   },
@@ -203,15 +204,16 @@ describe('ScrollProgress markup', () => {
 describe('ScrollProgress timeline', () => {
   it.each(FOLLOWS)(
     'fills along $label',
-    ({ follows, keyframes, timeline, visibility }) => {
+    ({ follows, keyframes, range, timeline, visibility }) => {
       const className = classOf(renderLine(follows));
       const names = read({ className, property: 'animation-name' })?.split(',');
 
       expect([
         read({ className, property: 'animation-timeline' }),
+        read({ className, property: 'animation-range' }),
         names?.map((name) => readKeyframes(name)),
         read({ className, property: 'visibility' }),
-      ]).toStrictEqual([timeline, keyframes, visibility]);
+      ]).toStrictEqual([timeline, range, keyframes, visibility]);
     },
   );
 
