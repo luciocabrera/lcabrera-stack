@@ -3,8 +3,8 @@
 **Node-only** server primitives: a generic, injection-safe SQL builder for
 reads and writes on Postgres, a column-filter contract that maps
 straight into it, and the credential primitives — secret hashing, API tokens,
-short-lived access tickets, a login check, login sessions and a rate limiter — that
-every service ends up rewriting.
+short-lived access tickets, a login check, login sessions, a login log and a rate
+limiter — that every service ends up rewriting.
 
 No DOM, no React, no HTTP framework. It assumes Postgres and Node and nothing
 else, and the TypeScript config enforces the boundary rather than trusting it: no
@@ -230,6 +230,18 @@ Logins the server can end, in a table of your own. Each function takes `schema`,
 | `end-user-sessions.util`       | Ends every session of one `userId`, such as after a changed password, or only those in one `tenantId`                              |
 | `delete-expired-sessions.util` | Removes the rows of sessions that have ended by themselves                                                                         |
 | `sessions.types`               | `SessionTable`, `SessionUserId` and `SessionToken`, for a wrapper of your own                                                      |
+
+### Login log — `@lcabrera/server/login-events/*`
+
+Who signed in, who failed and who logged out, in a table of your own. Each function
+takes `schema`, `table` and an optional `tx`.
+
+| Import                         | What it does                                                                                                         |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `record-login-event.util`      | `outcome`, and an optional `userId`, `email`, `address`, `userAgent` and `tenantId` → one row, timed by the database |
+| `delete-old-login-events.util` | Removes the rows older than `days`, 90 by default, by the database clock → how many it removed                       |
+| `login-events.constants`       | `LOGIN_OUTCOMES`, every outcome in the order of the table's `CHECK`, and `LOGIN_EVENT_RETENTION_DAYS`                |
+| `login-events.types`           | `LoginEventTable`, `LoginOutcome` and `LoginEventUserId`, for a wrapper of your own                                  |
 
 ### Tenant isolation — `@lcabrera/server/tenancy/*`
 
@@ -1205,6 +1217,147 @@ logged in:
 no read, but nothing can end it before it expires: not a logout, not a changed
 password, not an administrator. Use a session for a login. Use a ticket for something
 short, such as the connection in the next section.
+
+### Keep a log of logins
+
+`recordLoginEvent` writes one row for each login attempt and each logout, and
+`deleteOldLoginEvents` removes the rows older than the number of days you keep. The
+rows hold personal data, an address and a browser, so decide that number and delete on
+time. Copy this into a migration and change the schema, the table and the type of
+`user_id`:
+
+```sql
+CREATE TABLE app.login_events (
+  id uuid PRIMARY KEY DEFAULT uuidv7(),
+  at timestamptz NOT NULL,
+  outcome text NOT NULL CHECK (outcome IN ('success', 'wrong_password', 'unknown_email', 'disabled', 'rate_limited', 'busy', 'logout')),
+  user_id uuid,
+  email text,
+  address text,
+  user_agent text,
+  tenant_id uuid,
+  CHECK (outcome <> 'unknown_email' OR (user_id IS NULL AND email IS NULL))
+);
+CREATE INDEX ON app.login_events (at);
+CREATE INDEX ON app.login_events (user_id, at);
+```
+
+**The table**
+
+- **The column names are fixed**, and `at` has to be `timestamptz`. So is `tenant_id`
+  when the table has it, as a `uuid`. The type of `user_id` is yours. `id` is not
+  written by the functions, so any key works; `uuidv7()` needs Postgres 18 or later.
+- Leave out `tenant_id` when you keep no tenants. `recordLoginEvent` names the column
+  only when you pass `tenantId`.
+- Add a foreign key from `user_id` to your own people table, and from `tenant_id` to
+  your tenants, with `ON DELETE CASCADE`, so a person's rows go when the person does.
+- **The table stays out of row-level security**, like the session table. A login writes
+  its row before it knows the tenant, and an unknown email belongs to no tenant. Name
+  it in `toAppRoleSql`'s `tables` and leave it out of the tables you pass to
+  `toRowSecuritySql`. Read one tenant's rows by filtering on `tenant_id`.
+
+**The outcomes**
+
+| `outcome`        | When                                                         |
+| ---------------- | ------------------------------------------------------------ |
+| `success`        | The password was right and a session was created             |
+| `wrong_password` | The email matched a person and the password did not          |
+| `unknown_email`  | The email matched no one                                     |
+| `disabled`       | The password was right for a person who may no longer log in |
+| `rate_limited`   | A limiter refused the attempt                                |
+| `busy`           | `isLoginSecretValid` rejected with `LoginQueueFullError`     |
+| `logout`         | A person ended their own session                             |
+
+`LOGIN_OUTCOMES` lists them in this order, and `LoginOutcome` is their type.
+
+**What a row keeps**
+
+- **`at` is set by the database clock**, `statement_timestamp()`, never by the app
+  server's, so a delete and a row agree on what a day is.
+- `userId` is the person the email matched. Leave it out while no one is known, as for
+  `unknown_email`, or for an attempt a limiter refused before the lookup.
+- **No email is kept for `unknown_email`**, whatever you pass: people type their
+  password into the email field, and text that matched no one may be one. The second
+  `CHECK` holds the same rule in the table. For an outcome decided before the lookup,
+  such as `rate_limited`, the text is unchecked too, so pass `email` only once it
+  matched someone.
+- `address` is what `getClientAddress` answered, the value the limiter counted, so the
+  log and the limits name a visitor the same way. An IPv6 visitor is its /64 block.
+- `userAgent` takes `request.headers.get('user-agent')` as it is; `null` stores no
+  browser.
+
+**What it throws**
+
+- A `RangeError`, before any query, for an `outcome` that is not in `LOGIN_OUTCOMES`,
+  for a `userId` with `unknown_email`, and for a `tenantId` that is not a uuid.
+- An `Error`, before any query, for a schema or table name that is not lower-case
+  letters, digits and underscores.
+- A [`PersistenceError`](#the-error-contract) when the database refuses the row, such
+  as for a missing table or column, a `CHECK` or a foreign key; a foreign key refusal
+  is its subclass `ForeignKeyViolationError`.
+
+**Recording at a login.** Extending `handleLogin` from
+[the login section](#limit-attempts-and-check-a-login):
+
+```ts
+import type { LoginOutcome } from '@lcabrera/server/login-events/login-events.types';
+
+import { recordLoginEvent } from '@lcabrera/server/login-events/record-login-event.util';
+
+const loginEvents = { schema: 'app', table: 'login_events' };
+
+const logLogin = ({
+  address,
+  email,
+  outcome,
+  request,
+  userId,
+}: {
+  readonly address?: string;
+  readonly email?: string;
+  readonly outcome: LoginOutcome;
+  readonly request: Request;
+  readonly userId?: number;
+}) =>
+  recordLoginEvent({
+    ...loginEvents,
+    address,
+    email,
+    outcome,
+    userAgent: request.headers.get('user-agent'),
+    userId,
+  });
+```
+
+- Before each `refuse(…)`: `rate_limited`, with `address` and no `email`.
+- Before `refuseLogin()`: `unknown_email` when there is no `user`, with no `userId`, and
+  `wrong_password` with `userId: user.id` and the email otherwise.
+- In the `LoginQueueFullError` branch: `busy`, with `userId: user?.id`.
+- Before the redirect: `success`, with `userId: user.id`. Pass the `tx` of the
+  transaction that creates the session to store both or neither.
+- In `handleLogout`: `logout`, with the `userId` of the session it ends.
+
+**Deleting old rows.** Nothing deletes them by itself. Call `deleteOldLoginEvents`
+from a scheduled job, or at each login as `deleteExpiredSessions` is called:
+
+```ts
+import { deleteOldLoginEvents } from '@lcabrera/server/login-events/delete-old-login-events.util';
+
+const removed = await deleteOldLoginEvents({
+  days: 90,
+  schema: 'app',
+  table: 'login_events',
+});
+```
+
+- `days` is 90 unless you pass it (`LOGIN_EVENT_RETENTION_DAYS`). Each app sets its own
+  number; it is a whole number from 1, and anything else throws a `RangeError` before
+  any query.
+- It removes the rows whose `at` is more than `days` days before
+  `statement_timestamp()`, so app servers whose clocks differ remove the same rows. A
+  row exactly that old stays until the next call.
+- It answers how many rows it removed. The index on `at` keeps it from reading the
+  whole table.
 
 ### Keep tenants apart in one database
 

@@ -85,6 +85,7 @@
   "src/components/RolesScreen/RolesScreenCell/RolesScreenCell.stylex.ts",
   "src/components/RouteErrorBoundary/RouteErrorBoundary.stylex.ts",
   "src/components/SavedNotice/SavedNotice.stylex.ts",
+  "src/components/ScrollProgress/ScrollProgress.stylex.ts",
   "src/components/SectionCard/SectionCard.stylex.ts",
   "src/components/Settings/Settings.stylex.ts",
   "src/components/Settings/SettingsOptionGroup/SettingsOptionGroup.stylex.ts",
@@ -202,6 +203,7 @@
   "src/design-system/tokens/commons.stylex.ts",
   "src/design-system/tokens/drawerSection.stylex.ts",
   "src/design-system/tokens/filters.stylex.ts",
+  "src/design-system/tokens/scrollProgress.stylex.ts",
   "src/design-system/tokens/stickyHeader.stylex.ts",
   "src/design-system/tokens/surfaces.stylex.ts"
 ]
