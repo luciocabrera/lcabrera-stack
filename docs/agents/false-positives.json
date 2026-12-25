@@ -100,6 +100,16 @@
     "rule": "@stylexjs/valid-styles"
   },
   {
+    "analyzer": "eslint",
+    "case": "FP-0011",
+    "contentHash": "69509d2fed1b504c9889ca1fbcd27611e7274b9145978e2b5c32741878da003e",
+    "evidence": "docs/agents/adjudications/FP-0011.json",
+    "expires": "2027-06-25",
+    "file": "packages/ui/src/design-system/tokens/pageTransition.stylex.ts",
+    "lines": 1,
+    "rule": "@stylexjs/valid-styles"
+  },
+  {
     "analyzer": "fallow",
     "case": "FP-0012",
     "contentHash": "29d4249920565bd59aa1575eab714512bf1e028b4327290c754857689cfed4d3",

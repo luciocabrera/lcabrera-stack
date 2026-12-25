@@ -55,6 +55,13 @@ describe('routes', () => {
     expect(registeredPaths).toContain('evals/health');
   });
 
+  it('registers the list and the page its items grow into', () => {
+    expect(registeredPaths).toContain('swatches');
+    expect(answeringFile('/swatches/cobalt')).toBe(
+      'routes/swatches/swatch-detail/root.ts',
+    );
+  });
+
   it('serves a stored run as JSON beside the run page', () => {
     expect(answeringFile(`/evals/runs/${RUN_ID}.json`)).toBe(
       'routes/evals/run-json/root.ts',

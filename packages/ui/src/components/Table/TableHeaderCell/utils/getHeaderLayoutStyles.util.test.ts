@@ -113,4 +113,13 @@ describe('getHeaderLayoutStyles', () => {
       tableHeaderCellStyles.staticLabel,
     ]);
   });
+
+  it('lets a static label widen a column that asks to fit it', () => {
+    expect(
+      getHeaderLayoutStyles({
+        column: { align: 'center', shouldFitLabel: true },
+        layout: 'static',
+      }).label,
+    ).toStrictEqual([tableHeaderCellStyles.contentAlignCenter]);
+  });
 });

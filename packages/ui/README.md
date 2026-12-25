@@ -131,7 +131,7 @@ section above.
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
 `Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
-`ReceiptIcon`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
+`ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
@@ -147,6 +147,7 @@ section above.
 `HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
+`RolesScreenChange`, `RolesScreenPermission`, `RolesScreenProps`,
 `SavedNoticeProps`, `ScrollProgressFollows`, `ScrollProgressProps`, `StatusBadgeTone`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
@@ -298,6 +299,11 @@ in pixels, or `'fill'` for the width the other columns leave. `title` names the
 table and shows in its title bar when the toolbar is on, and `footer` renders as
 one `<tfoot>` row across every column, in either layout. A static row is at least the density's row height and grows to fit
 its content.
+
+A static header label does not widen its column, so a label longer than the
+column's cells is cut with an ellipsis. Set `shouldFitLabel` on a column whose
+cells are narrower than its label, such as a column of tick boxes, and the
+column is at least as wide as the label.
 
 ### A static table in a box of fixed height
 
@@ -1625,6 +1631,105 @@ const styles = stylex.create({
 <img {...stylex.props(header.timeline, styles.logo)} alt='' src={logo} />;
 ```
 
+### A list item that grows into the page it opens
+
+`pageTransitionStyles` turns a page change into a short cross-fade in which one
+element, such as a photo, grows from its place on the list into its place on the
+detail page. It styles the browser's own view transition, so there is no CSS
+file to add and no script beyond the router's `viewTransition` prop.
+
+| Hook           | Element                                                             | What it does                                                                               |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `root`         | `<html>`                                                            | Cross-fades the two pages, and stops the browser's own cross-fade under Reduce Motion      |
+| `shared(name)` | the element on the list that opens, and its counterpart on the page | Moves and resizes the first into the second. The picture is cropped to fit, not stretched  |
+| `still(name)`  | a header both pages have                                            | Shows the new page's header at once instead of fading it. Both pages give it the same name |
+
+`AppDocument`'s `customStylex` styles its `<html>`, so that is where `root`
+goes. It is needed even if you use nothing else here: without it the browser
+cross-fades for its own default time, under Reduce Motion as well.
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { AppDocument } from '@lcabrera/ui';
+import { pageTransitionStyles as transition } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+import { Link, useViewTransitionState } from 'react-router';
+
+export const Layout = ({ children }: LayoutProps) => (
+  <AppDocument customStylex={transition.root}>{children}</AppDocument>
+);
+
+export const StoryCard = ({ story }: StoryCardProps) => {
+  const to = `/stories/${story.id}`;
+  const isChangingPage = useViewTransitionState(to);
+
+  return (
+    <Link to={to} viewTransition>
+      <img
+        alt=''
+        src={story.photo}
+        {...stylex.props(
+          isChangingPage && transition.shared(`story-${story.id}`),
+        )}
+      />
+      {story.title}
+    </Link>
+  );
+};
+
+export const StoryPage = ({ story }: StoryPageProps) => (
+  <article>
+    <img
+      alt=''
+      src={story.photo}
+      {...stylex.props(transition.shared(`story-${story.id}`))}
+    />
+    <Link to='/stories' viewTransition>
+      All stories
+    </Link>
+  </article>
+);
+```
+
+- React Router's `useViewTransitionState(to)` is true while the page changes to
+  or from `to`, so only the item being opened, or the one being returned to, has
+  a name. A click that opens a new tab changes no page here and names nothing.
+  If every item kept its name, each one would move on its own instead of fading
+  with the page.
+- The detail page's element keeps its name, so leaving for a page without a
+  counterpart fades that element on its own, over the shared duration.
+- A name must be unique on the page. When two elements share one, the browser
+  skips the transition and changes page at once.
+- A name is a CSS identifier: letters, digits, `-` and `_`, not starting with a
+  digit. Put a word before an id, as `story-` does above.
+- The transition runs for a link that takes `viewTransition`, and for the Back
+  and Forward buttons between two pages such a link has joined. The `NavLink` of
+  this package passes the prop on.
+- Under Reduce Motion every duration is zero, so the new page shows at once. A
+  browser without view transitions also changes page at once.
+
+`pageTransitionVars` holds the durations and the easing. Override them with a
+theme on `<html>`, because the browser draws the transition there and no other
+element's variables reach it:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { AppDocument } from '@lcabrera/ui';
+import {
+  pageTransitionStyles as transition,
+  pageTransitionVars,
+} from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+
+const slower = stylex.createTheme(pageTransitionVars, {
+  pageDuration: '400ms',
+  sharedDuration: '700ms',
+});
+
+<AppDocument customStylex={[transition.root, slower]}>{children}</AppDocument>;
+```
+
+A duration set this way is still zero under Reduce Motion, because the recipe
+multiplies it by `motion`. Leave `motion` alone.
+
 ### The cookie route
 
 The theme, the language, the global settings and every table's saved state
@@ -2924,6 +3029,105 @@ const lineTheme = stylex.createTheme(scrollProgressVars, {
 for the same property. A value it sets for `scale`, `visibility` or an
 `animation-*` property breaks the fill, so keep it to the line's look.
 
+### A reading page: header, progress line and back-to-top button
+
+A long page, such as an article, can use the sticky header, the progress line
+and the back-to-top button together, on a page whose document scrolls. Each has
+its own section in this README; this is one page with all of them.
+
+Three of the recipes have a style for `<html>`. Pass them to `AppDocument` in
+one array. They set different properties, so none replaces another, and you
+leave out the ones you do not use:
+
+```tsx
+import { AppDocument } from '@lcabrera/ui';
+import { scrollProgressStyles } from '@lcabrera/ui/components/ScrollProgress';
+import { pageTransitionStyles as transition } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+import { stickyHeaderStyles as header } from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+export const Layout = ({ children }: LayoutProps) => (
+  <AppDocument
+    customStylex={[header.root, scrollProgressStyles.scope, transition.root]}
+  >
+    {children}
+  </AppDocument>
+);
+```
+
+The page itself:
+
+```tsx
+import { BackToTopButton, ScrollProgress } from '@lcabrera/ui';
+import { scrollProgressStyles } from '@lcabrera/ui/components/ScrollProgress';
+import { spacing } from '@lcabrera/ui/design-system/tokens/base.stylex';
+import { accessibility } from '@lcabrera/ui/design-system/tokens/commons.stylex';
+import { pageTransitionStyles as transition } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+import { stickyHeaderStyles as header } from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+import * as stylex from '@stylexjs/stylex';
+import { Link } from 'react-router';
+
+const styles = stylex.create({
+  main: {
+    marginInline: 'auto',
+    paddingBlockEnd: `calc(${spacing.xxxl} + ${spacing.md})`,
+    maxWidth: '40rem',
+  },
+});
+
+export const StoryPage = ({ story }: StoryPageProps) => (
+  <div {...stylex.props(header.container)}>
+    <a
+      href='#content'
+      {...stylex.props(
+        accessibility.visuallyHiddenUntilFocused,
+        header.skipLink,
+      )}
+    >
+      Skip to content
+    </a>
+    <ScrollProgress follows='element' />
+    <header {...stylex.props(header.band, transition.still('site-header'))}>
+      <div {...stylex.props(header.row)}>
+        <p {...stylex.props(header.title)}>
+          <Link
+            id='site-title'
+            to='/stories'
+            viewTransition
+            {...stylex.props(header.bandFocusable)}
+          >
+            Stories
+          </Link>
+        </p>
+      </div>
+    </header>
+    <main id='content' {...stylex.props(styles.main)}>
+      <article {...stylex.props(scrollProgressStyles.followed)}>
+        <h1>{story.title}</h1>
+        {story.body}
+      </article>
+      <section>{/* comments, related stories */}</section>
+    </main>
+    <BackToTopButton focusTargetId='site-title' label='Back to top' />
+  </div>
+);
+```
+
+- The line follows the article, so it is full when the article ends, with the
+  comments still to come. For a page that is all article, write
+  `<ScrollProgress />` and leave out both `scrollProgressStyles`.
+- `header.root` pads the document's scroll, and the line counts from inside that
+  padding. It starts to fill once the article's start is that far from the top
+  of the window, just under the header, not at the top itself.
+- `BackToTopButton` moves focus to the site's link in the header, which has
+  `bandFocusable`, so focusing it does not scroll the page.
+- The bottom padding on `<main>` is 80px, which keeps the last content clear of
+  the button.
+- `still` keeps the header from fading when a link with `viewTransition` changes
+  the page. Give the header on every such page the same name.
+- Under Reduce Motion the header keeps its full height and the line does not
+  show. The button still works, and returns to the top at once.
+- None of this follows `AppShell`, whose content scrolls inside the shell.
+
 ### A notice after a save
 
 `SavedNotice` is a `role="status"` region, so a screen reader announces it
@@ -3002,6 +3206,80 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
+
+### A roles screen
+
+`RolesScreen` edits the permission keys of one role: a row per resource, a
+column per action and a tick box for each key in `permissions`. It is a `Form`
+around a static `Table`, so it needs the router a `Form` needs. It saves
+nothing itself: `onSave` gets the keys ticked (`addedKeys`), the keys cleared
+(`removedKeys`) and every key the role holds after the edit (`grantedKeys`),
+and your route action writes them:
+
+```tsx
+import { useFetcher } from 'react-router';
+import { RolesScreen } from '@lcabrera/ui/components/RolesScreen';
+import type { RolesScreenPermission } from '@lcabrera/ui/components/RolesScreen';
+
+type RoleEditorProps = {
+  readonly grantableKeys: readonly string[];
+  readonly isSystemRole: boolean;
+  readonly permissions: readonly RolesScreenPermission[];
+  readonly roleKeys: readonly string[];
+};
+
+const RoleEditor = ({
+  grantableKeys,
+  isSystemRole,
+  permissions,
+  roleKeys,
+}: RoleEditorProps) => {
+  const fetcher = useFetcher();
+
+  return (
+    <RolesScreen
+      actionLabels={{ create: 'Create', read: 'Read', void: 'Void' }}
+      grantableKeys={grantableKeys}
+      isSystemRole={isSystemRole}
+      onSave={({ addedKeys, removedKeys }) => {
+        fetcher.submit(
+          { addedKeys: [...addedKeys], removedKeys: [...removedKeys] },
+          { encType: 'application/json', method: 'post' },
+        );
+      }}
+      permissions={permissions}
+      resourceLabels={{ invoices: 'Invoices' }}
+      roleKeys={roleKeys}
+    />
+  );
+};
+```
+
+- **Labels.** `resourceLabels` and `actionLabels` label the rows and the
+  columns, by name; a name left out is shown as it is spelled. A tick box is
+  named from its column and row labels by the `rolesScreen.permission`
+  translation ("Read Invoices"), and `permissionLabels` gives a key a name of its
+  own. Pass them from your translations, so a second language changes no
+  permission. The other texts are the `rolesScreen` translations, and `labels`
+  replaces any of them for one screen.
+- **Keys that cannot change.** A permission marked `isRetired` is ticked as the
+  role holds it, disabled, and stays in `grantedKeys`. With `grantableKeys`, a
+  key outside it is disabled too. Each shows its reason under the box, read as
+  the box's description. Disabling a key here does not stop a request that
+  grants it: your action still has to refuse it.
+- **A missing action.** A resource with no key for an action leaves that cell
+  empty, with no tick box, so a screen reader reads it as an empty cell of its
+  row.
+- **The system role.** `isSystemRole` ticks and disables every box, shows the
+  `systemRole` note under the grid and has no Save.
+- **Save.** It stays disabled until the ticks differ from `roleKeys`. The ticks
+  start from `roleKeys` when the screen mounts, so give it a `key` per role.
+  After a save, the `roleKeys` your loader returns disables it again.
+- **Keyboard.** Tab moves through the enabled boxes row by row, and Space ticks
+  the focused one.
+
+Every action column fits its label. `customStylex` is applied last to the
+`<table>`.
 
 ### A side panel that closes on a click outside it
 

@@ -287,6 +287,8 @@ export type TableColumn<TData> = {
   readonly measure?: TableColumnMeasure;
   readonly minWidth?: number;
   readonly render?: (row: TData) => ReactNode;
+  /** Static layout only: the column is at least as wide as its label, which is otherwise cut to the width its cells give. */
+  readonly shouldFitLabel?: boolean;
   /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */
   readonly width?: 'fill' | number;
 };
