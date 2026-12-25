@@ -1,8 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test';
 
-import { stickyHeaderStyles } from '#ui/design-system/tokens/stickyHeader.stylex';
+import { stickyHeaderStyles as header } from '#ui/design-system/tokens/stickyHeader.stylex';
+
+import { bandTheme } from './AppDocument.fixtures.stylex';
 
 vi.mock('#ui/components/DevStyleXInject', () => ({
   DevStyleXInject: ({ cssHref }: { readonly cssHref?: string }) => (
@@ -31,6 +33,8 @@ vi.mock('react-router', async () => {
     ),
   };
 });
+
+import type { AppDocumentProps } from './AppDocument.types';
 
 import { AppDocument } from './AppDocument.component';
 
@@ -89,14 +93,37 @@ describe('AppDocument', () => {
 
   it('styles the html element with customStylex', () => {
     const html = renderToStaticMarkup(
-      <AppDocument customStylex={stickyHeaderStyles.root} lang='en'>
+      <AppDocument customStylex={header.root} lang='en'>
         <div />
       </AppDocument>,
     );
 
     expect(html).toContain(
-      `<html lang="en" class="${stylex.props(stickyHeaderStyles.root).className ?? ''}">`,
+      `<html lang="en" class="${stylex.props(header.root).className ?? ''}">`,
     );
+  });
+
+  it('styles the html element with a theme next to a style in customStylex', () => {
+    const children = <div />;
+    const html = renderToStaticMarkup(
+      <AppDocument customStylex={[header.root, bandTheme]}>
+        {children}
+      </AppDocument>,
+    );
+
+    expect(html).toContain(
+      `<html lang="en" class="${stylex.props(header.root, bandTheme).className ?? ''}">`,
+    );
+    expect(stylex.props(bandTheme).className).toBeTruthy();
+  });
+
+  it('types customStylex to take a theme among the styles, and nothing that is not StyleX', () => {
+    expectTypeOf([header.root, bandTheme]).toExtend<
+      AppDocumentProps['customStylex']
+    >();
+    expectTypeOf<readonly ['p-4']>().not.toExtend<
+      AppDocumentProps['customStylex']
+    >();
   });
 
   it('passes stylexCssHref through to DevStyleXInject', () => {

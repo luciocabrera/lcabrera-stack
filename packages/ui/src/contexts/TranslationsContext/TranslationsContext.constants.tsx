@@ -293,6 +293,13 @@ export const DEFAULT_TRANSLATIONS = {
     noAggregate: 'No aggregate',
     notInGrouping: (column: string) => `${column} is not in this grouping`,
     period: (column: string) => `${column} grouping granularity`,
+    periodQuarter: ({
+      quarter,
+      year,
+    }: {
+      readonly quarter: string;
+      readonly year: string;
+    }) => `Q${quarter} ${year}`,
     periodRaw: 'Raw',
     remove: (aggregate: string) => `Remove ${aggregate}`,
     removeKey: (column: string) => `Remove ${column} group key`,

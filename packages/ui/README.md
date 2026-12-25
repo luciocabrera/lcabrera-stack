@@ -584,7 +584,8 @@ too, at every level and on subtotal rows, where the subtotal wording sits beside
 what the renderer drew. There `value` is the group's key and `row` is the group
 row, not a data row. A renderer that returns `undefined` leaves the group's own
 label, and so does a key grouped by a period such as a month, which is not one
-stored value.
+stored value and is shown as described in
+[The label of a period group](#the-label-of-a-period-group).
 
 The cell's tooltip, and the copy a screen reader hears for a level repeated from
 the row above, need the key as a string. They take the first that is not blank:
@@ -1209,8 +1210,17 @@ it('links only to topics that exist', () => {
 ### The app shell
 
 `RootComponent` renders the navigation and the routed outlet, and takes the
-navigation items from your app. It reads the theme and the global settings from
-the root loader, so the server and the browser agree on the first paint.
+navigation items from your app. It reads the theme, the global settings and the
+language from the root loader, so the server and the browser agree on the first paint.
+
+It reads them from the route whose id is `root`, which is the id framework mode
+gives `app/root.tsx` and the one id no other route may take. So `RootComponent`
+or `AppProviders` can sit in a nested layout, such as one under `/admin`, and the
+layout's loader need not return them again. Each value is read on its own: it
+comes from the `root` route when that route's loader returns it, and otherwise
+from the loader of the route they are rendered in. That is also where all three
+come from when no route has the id `root`, as in a data router that names its
+routes itself.
 
 ```ts
 // app/root.loader.ts
@@ -1301,6 +1311,10 @@ Each hook goes on one element:
 | `bandFocusable`        | any other link or button in the band | Stops focus on it from scrolling the page back, which the root padding would otherwise do. Carries nothing else                      |
 | `skipLink`             | a skip link before the band          | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                                    |
 | `timeline`             | any element of your own              | Runs the animation you name in `animationName` over the same first 120px of scroll. Without support the element keeps its own styles |
+
+`band` and `row` cannot go on the same element. Each sets `animationName`, so
+the later one replaces the other's animation. Put `row` on an element inside
+the band, as in the example below.
 
 `AppDocument`'s `customStylex` styles its `<html>`, so that is where `root` goes.
 
@@ -1446,6 +1460,90 @@ again.
 The `fold` style goes on the row itself, after `foldOnCompact`. With `default:
 'none'`, the row does not fold above 860px. To fold at every width, set the
 variable to `stickyHeaderVars.foldAnimation` with no condition.
+
+#### Your own sizes and colours
+
+`stickyHeaderBandVars` changes how the band looks. Every variable is unset to
+begin with, and a hook that reads one falls back to its own value, so a theme
+that names some of them leaves the rest as they are:
+
+| Variable               | Sets                                                                                   | Unset                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `rowHeight`            | The height of `row`, and the full band height `root` and `rootWithSecondaryRow` pad by | `spacing.xxxl`                                       |
+| `compactRowHeight`     | The height of `row` once compact                                                       | `spacing.xxl`                                        |
+| `titleFontSize`        | The size of `title`, on a phone as well                                                | `fontSize2xl`, and `fontSizeXl` on a phone           |
+| `compactTitleFontSize` | The size of `title` once compact                                                       | `fontSizeLg`                                         |
+| `background`           | The background of `band` at the top of the page, before it compacts                    | `backgroundPrimary`                                  |
+| `compactBackground`    | The background of `band` once compact, and where nothing animates                      | `backgroundPrimary` at 86%                           |
+| `compactShadow`        | The shadow of `band` once compact, and where nothing animates                          | A `borderSecondary` line and a soft `overlay` shadow |
+
+Set them with `stylex.createTheme` and put the theme on `<html>`, next to `root`.
+The root padding is worked out on `<html>`, so a theme on the band would change
+the band and leave the padding at the default row height. A value can change
+with the width, as any theme value can:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import {
+  stickyHeaderBandVars,
+  stickyHeaderStyles as header,
+} from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const PHONE = '@media (max-width: 767px)';
+
+const bandTheme = stylex.createTheme(stickyHeaderBandVars, {
+  compactBackground: 'color-mix(in srgb, #10243a 92%, transparent)',
+  rowHeight: { default: '5rem', [PHONE]: '4rem' },
+  titleFontSize: { default: '2.5rem', [PHONE]: '1.75rem' },
+});
+
+<AppDocument customStylex={[header.root, bandTheme]}>{children}</AppDocument>;
+```
+
+- `titleFontSize` replaces the phone size as well, so give it a phone value if
+  the title should still be smaller there.
+- A theme value is worked out where the theme is. A value that names a colour
+  token takes that token's value on `<html>`, not the value of a colour theme
+  applied further in, such as the one `AppBackground` applies. Write the colour
+  itself in the value.
+- `control` still settles at 40px. A `compactRowHeight` lower than that plus the
+  row's `spacing.xxs` padding top and bottom pushes the controls out of the row.
+- These variables are settings. Reading one in your own style gives nothing
+  unless a theme sets it.
+
+#### The conditions
+
+`stickyHeaderConditions` holds the two conditions the recipe's animations run
+under, as StyleX constants:
+
+| Constant        | Condition                                                                   | What runs under it                            |
+| --------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `scrollDriven`  | `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))` | Everything animated                           |
+| `motionAllowed` | `@media (prefers-reduced-motion: no-preference)`                            | The sizes and the fold, inside `scrollDriven` |
+
+Key your own styles on them, so an element of yours animates under the same
+conditions as the band's sizes:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import {
+  stickyHeaderConditions as when,
+  stickyHeaderStyles as header,
+} from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const shrink = stylex.keyframes({ to: { width: '2rem' } });
+
+const styles = stylex.create({
+  logo: {
+    animationName: {
+      default: 'none',
+      [when.scrollDriven]: { default: 'none', [when.motionAllowed]: shrink },
+    },
+  },
+});
+
+<img {...stylex.props(header.timeline, styles.logo)} alt='' src={logo} />;
+```
 
 ### The cookie route
 
@@ -2143,6 +2241,44 @@ A key that is already raw keeps Raw in its select until another period is chosen
 That happens when the URL names the key with no period, since the URL is read as
 it is. The options are plain data, so a column declared in a loader keeps them on
 its way to the browser.
+
+### The label of a period group
+
+A group key grouped by a period shows its period in the table's locale, not the
+key the server sends:
+
+| Period  | Key          | Label in `en-GB`           | Label in `es-ES`                   |
+| ------- | ------------ | -------------------------- | ---------------------------------- |
+| day     | `2026-12-25` | `Friday, 25 December 2026` | `viernes, 25 de diciembre de 2026` |
+| month   | `2026-12`    | `December 2026`            | `diciembre de 2026`                |
+| quarter | `2026-Q4`    | `Q4 2026`                  | `Q4 2026`                          |
+| year    | `2026`       | `2026`                     | `2026`                             |
+
+The key names a calendar day, month, quarter or year, not an instant, so the
+label shows that same period whatever time zone the browser or the server runs
+in. A subtotal row adds its total wording around the label. Drilling into the
+group, the URL and the sort order still use the key as the server sent it.
+
+The column's `format.date` adjusts the label:
+
+| Option   | Sets                                      | Unset means        |
+| -------- | ----------------------------------------- | ------------------ |
+| `locale` | the locale of the label                   | the table's locale |
+| `preset` | the style of a day, as for the date cells | `full`             |
+
+Month and weekday names come from `Intl`. A quarter has no `Intl` form, so its
+wording is the `grouping.periodQuarter` translation, which receives the quarter
+and the year already written in the locale's digits:
+
+```ts
+const translationsEs: TranslationOverrides = {
+  grouping: {
+    periodQuarter: ({ quarter, year }) => `${quarter}.º trimestre de ${year}`,
+  },
+};
+```
+
+A key that does not have its period's form, such as `(empty)`, is shown as it is.
 
 ### The digits of a number column
 

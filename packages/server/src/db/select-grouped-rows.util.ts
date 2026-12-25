@@ -135,6 +135,7 @@ export const selectGroupedRows = async <TRow extends QueryResultRow>({
       truncations: toGroupKeyTruncations({
         capabilities,
         periods: grouped.periods,
+        timeZones: grouped.timeZones,
       }),
       ...(built.guardRails.warning !== undefined && {
         warning: built.guardRails.warning,

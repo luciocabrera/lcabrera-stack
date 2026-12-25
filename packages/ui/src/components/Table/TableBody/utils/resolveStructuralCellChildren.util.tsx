@@ -1,6 +1,7 @@
 import type { TableCellCallBinding } from '#ui/components/Table/cellRenderers/cellRenderers.types';
 import type {
   TableColumn,
+  TableGroupPeriod,
   TableGroupRowSummary,
 } from '#ui/components/Table/Table.types';
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
@@ -20,6 +21,7 @@ type ResolveStructuralCellChildrenArgs<TData> = {
   readonly groupSummary: TableGroupRowSummary | undefined;
   readonly hasStructuralMarker: boolean;
   readonly locale: string;
+  readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly row: TData;
 };
 
@@ -33,6 +35,7 @@ export const resolveStructuralCellChildren = <TData,>({
   groupSummary,
   hasStructuralMarker,
   locale,
+  periods,
   row,
 }: ResolveStructuralCellChildrenArgs<TData>) => {
   if (groupSummary !== undefined)
@@ -44,6 +47,7 @@ export const resolveStructuralCellChildren = <TData,>({
       disclosure,
       groupingKeys,
       locale,
+      periods,
       row,
       summary: groupSummary,
     });

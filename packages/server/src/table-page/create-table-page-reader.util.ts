@@ -52,7 +52,7 @@ export type CreateTablePageReaderArgs<
   /** Unique, non-null column that breaks sort ties and anchors keyset pages. */
   readonly primaryKey: TKey;
   readonly target: TablePageTarget;
-  /** The IANA zone a date filter on each column counts days in. A column left out uses the session's. Every key must be in `target.allowedColumns`. */
+  /** The IANA zone a date filter on each column counts days in, and a period group on a `timestamptz` column truncates in. A column left out uses the session's for a filter and UTC for a group. Every key must be in `target.allowedColumns`. */
   readonly timeZones?: Readonly<Partial<Record<TColumn, string>>>;
 };
 
@@ -109,6 +109,7 @@ const bindTablePageReads = <
         tx,
       }),
       periods,
+      timeZones,
     });
   };
 
@@ -132,6 +133,7 @@ const bindTablePageReads = <
         sort: boundedSort,
         subtotalPlacement: totalsPlacement,
         target,
+        timeZones,
         tx,
       });
     }

@@ -123,4 +123,22 @@ describe('resolveGroupKeyCellText', () => {
       text: 'Marais',
     });
   });
+
+  it.each([
+    { expected: 'Friday, 25 December 2026', isSubtotal: false },
+    { expected: 'Friday, 25 December 2026 total', isSubtotal: true },
+  ])(
+    'shows a key bucketed by a period in the locale, subtotal $isSubtotal',
+    ({ expected, isSubtotal }) => {
+      expect(
+        resolveGroupKeyCellText({
+          columnKey: 'day',
+          groupingKeys: ['day'],
+          period: { format: undefined, locale: 'en-GB', period: 'day' },
+          summary: summaryOf({ isSubtotal, path: [['day', '2026-12-25']] }),
+          translations: DEFAULT_TRANSLATIONS.grouping,
+        }),
+      ).toStrictEqual({ isInnermost: true, text: expected });
+    },
+  );
 });

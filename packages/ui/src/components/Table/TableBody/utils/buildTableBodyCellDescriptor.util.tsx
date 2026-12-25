@@ -4,6 +4,7 @@ import type {
   DataKey,
   PinnedColumnInfo,
   TableColumn,
+  TableGroupPeriod,
   TableGroupRowSummary,
   TableLayoutMode,
 } from '#ui/components/Table/Table.types';
@@ -35,6 +36,7 @@ type BuildTableBodyCellDescriptorArgs<TData extends Record<string, unknown>> = {
   readonly isLoadingState: boolean;
   readonly layout?: TableLayoutMode;
   readonly locale: string;
+  readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
   readonly row: TData;
   readonly rowIndex: number;
@@ -88,6 +90,7 @@ export const buildTableBodyCellDescriptor = <
   isLoadingState,
   layout,
   locale,
+  periods,
   pinnedOffsets,
   row,
   rowIndex,
@@ -114,6 +117,7 @@ export const buildTableBodyCellDescriptor = <
     groupSummary,
     hasStructuralMarker,
     locale,
+    periods,
     row,
   });
 

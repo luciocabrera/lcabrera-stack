@@ -758,6 +758,52 @@ describe('a reader with a time zone for a date column', () => {
       dayBounds,
     );
   });
+
+  const dayGroup = {
+    ...grouping(['created_on']),
+    periods: { created_on: 'day' },
+  } as const;
+
+  it('truncates a period group in that zone', async () => {
+    await zoned.selectPage({ ...readArgs, grouping: dayGroup });
+
+    expect(
+      vi.mocked(selectGroupedRows).mock.lastCall?.[0].timeZones,
+    ).toStrictEqual({ created_on: 'Europe/Madrid' });
+  });
+
+  it('opens a period group on the rows up to the next midnight in that zone', async () => {
+    vi.mocked(getColumnGroupingCapabilities).mockResolvedValueOnce({
+      created_on: {
+        aggregates: ['count'],
+        canGroup: true,
+        column: 'created_on',
+        periods: ['day'],
+        role: 'dimension',
+        typeName: 'timestamptz',
+      },
+    });
+
+    const resolved = await zoned.resolvePageRead(
+      paramsFor({
+        group: JSON.stringify({
+          isSubtotal: false,
+          keys: ['created_on'],
+          path: [{ columnKey: 'created_on', value: '2026-12-25T23:00:00Z' }],
+          periods: dayGroup.periods,
+        }),
+      }),
+    );
+
+    expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual([
+      {
+        column: 'created_on',
+        operator: 'gte',
+        value: new Date('2026-12-25T23:00:00Z'),
+      },
+      dayBounds[1],
+    ]);
+  });
 });
 
 describe('the time zones a reader is created with', () => {

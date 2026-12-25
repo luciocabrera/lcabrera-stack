@@ -1,4 +1,4 @@
-import { useLoaderData } from 'react-router';
+import { useLoaderData, useRouteLoaderData } from 'react-router';
 
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { LanguageContext } from '#ui/contexts/LanguageContext';
@@ -21,23 +21,24 @@ export const AppProviders = ({
   themeOverrides,
   translations,
 }: AppProvidersProps) => {
-  const rootData = useLoaderData<AppProvidersLoaderData | undefined>();
+  const rootRouteData = useRouteLoaderData<AppProvidersLoaderData>('root');
+  const routeData = useLoaderData<AppProvidersLoaderData | undefined>();
+  const globalSettings =
+    rootRouteData?.globalSettings ?? routeData?.globalSettings;
+  const language =
+    rootRouteData?.language ?? routeData?.language ?? DEFAULT_LANGUAGE;
+  const theme = rootRouteData?.theme ?? routeData?.theme;
 
   return (
     <ThemeProvider
       appId={appId}
       defaultTheme={defaultTheme}
-      initialTheme={rootData?.theme}
+      initialTheme={theme}
       isThemeFixed={isThemeFixed}
       themeOverrides={themeOverrides}
     >
-      <GlobalSettingsProvider
-        appId={appId}
-        initialSettings={rootData?.globalSettings}
-      >
-        <LanguageContext
-          value={{ appId, language: rootData?.language ?? DEFAULT_LANGUAGE }}
-        >
+      <GlobalSettingsProvider appId={appId} initialSettings={globalSettings}>
+        <LanguageContext value={{ appId, language }}>
           <TranslationsProvider locale={locale} translations={translations}>
             <NotificationProvider>{children}</NotificationProvider>
           </TranslationsProvider>

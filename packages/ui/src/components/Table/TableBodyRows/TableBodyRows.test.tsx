@@ -147,6 +147,7 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
 
 vi.mock('#ui/components/Table/contexts/TableConfig/grouping/selectors', () => ({
   useGetTableGroupingKeys: useGetTableGroupingKeysMock,
+  useGetTableGroupingPeriods: () => ({}),
 }));
 
 vi.mock('../contexts/TableData/data/selectors', () => ({

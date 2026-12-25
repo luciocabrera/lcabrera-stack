@@ -3,6 +3,7 @@
   "src/components/AppBackground/AppBackground.fixtures.stylex.ts",
   "src/components/AppBackground/AppBackground.stylex.ts",
   "src/components/AppBackground/AppBackground.variables.fixtures.stylex.ts",
+  "src/components/AppDocument/AppDocument.fixtures.stylex.ts",
   "src/components/AppDotted/AppDotted.stylex.ts",
   "src/components/AppNavigation/AppNavigation.stylex.ts",
   "src/components/AppNavigation/NavigationHeaderActions/NavigationHeaderActions.stylex.ts",

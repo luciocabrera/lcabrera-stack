@@ -189,6 +189,22 @@ describe('resolveGroupRestriction', () => {
     expect(restriction?.entries[0]?.value).toBe('2021-06');
   });
 
+  it('reads a zoned key in the zone it was truncated in', async () => {
+    const restriction = await resolveGroupRestriction({
+      columns: COLUMNS,
+      params: truncatedParams('2026-11-30T23:00:00.000Z'),
+      selectTruncations: async () => ({
+        order_date: {
+          isZoned: true,
+          period: 'month' as const,
+          timeZone: 'Europe/Madrid',
+        },
+      }),
+    });
+
+    expect(restriction?.entries[0]?.value).toBe('2026-12');
+  });
+
   it('formats each granularity the way the group row does', async () => {
     expect(await valueFor('year')).toBe('2021');
     expect(await valueFor('quarter')).toBe('2021-Q2');

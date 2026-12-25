@@ -9,7 +9,14 @@ import {
   screen,
   within,
 } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
 
 import type {
   StandardSchemaV1,
@@ -39,6 +46,7 @@ type RenderGridArgs = {
   readonly columns?: TableColumn<Row>[];
   readonly groupDetailsPath?: string;
   readonly groupingState?: Partial<TableGroupingState>;
+  readonly locale?: string;
   readonly rows?: readonly Row[];
 };
 
@@ -177,6 +185,7 @@ const renderGrid = async ({
   columns = COLUMNS,
   groupDetailsPath,
   groupingState = { keys: ['status', 'region'], mode: 'rollup' },
+  locale,
   rows = ROLLUP_ROWS,
 }: RenderGridArgs = {}) => {
   const dataPromise = Promise.resolve(rows);
@@ -191,6 +200,7 @@ const renderGrid = async ({
           persistenceKey: 'group-key-renderers',
           title: { plural: 'Bookings', singular: 'Booking' },
           ...(groupDetailsPath !== undefined && { groupDetailsPath }),
+          ...(locale !== undefined && { locale }),
         }}
       />
     </AppProviders>
@@ -387,7 +397,7 @@ describe('a group row draws its key through the column cell renderer', () => {
     });
 
     expect(keyCellOf({ columnKey: 'booked_on', rowIndex: 0 }).textContent).toBe(
-      '2026-03',
+      'March 2026',
     );
   });
 
@@ -484,6 +494,115 @@ describe('the readable text of a key a component draws', () => {
       carried: 'confirmed',
       drawn: 'Confirmed',
       title: 'confirmed total',
+    });
+  });
+});
+
+const DAY_ROWS: readonly Row[] = [
+  ['2026-12-24', 'confirmed'],
+  ['2026-12-25', 'no_show'],
+].map(([day = '', status = '']) =>
+  summaryRowOf({
+    aggregates: [],
+    count: 1,
+    isSubtotal: false,
+    path: [
+      { columnKey: 'booked_on', label: day, value: `${day}T00:00:00.000Z` },
+      { columnKey: 'status', label: status, value: status },
+    ],
+  }),
+);
+
+const renderDayGrid = (
+  args: Pick<RenderGridArgs, 'groupDetailsPath' | 'locale'>,
+) =>
+  renderGrid({
+    ...args,
+    columns: [
+      ...COLUMNS,
+      { dataType: 'date', key: 'booked_on', label: 'Booked on' },
+    ],
+    groupingState: {
+      keys: ['booked_on', 'status'],
+      periods: { booked_on: 'day' },
+    },
+    rows: DAY_ROWS,
+  });
+
+const columnTextOf = (columnKey: string) =>
+  [0, 1].map((rowIndex) => keyCellOf({ columnKey, rowIndex }).textContent);
+
+describe('a group key bucketed by a period', () => {
+  beforeEach(() => {
+    vi.stubEnv('TZ', 'America/Los_Angeles');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    {
+      days: ['Thursday, 24 December 2026', 'Friday, 25 December 2026'],
+      locale: 'en-GB',
+    },
+    {
+      days: [
+        'jueves, 24 de diciembre de 2026',
+        'viernes, 25 de diciembre de 2026',
+      ],
+      locale: 'es-ES',
+    },
+  ])(
+    'shows each day in $locale on the day of its key, in key order',
+    async ({ days, locale }) => {
+      await renderDayGrid({ locale });
+
+      expect(new Date('2026-12-25T00:00:00.000Z').getDate()).toBe(24);
+      expect(columnTextOf('booked_on')).toStrictEqual(days);
+      expect(columnTextOf('status')).toStrictEqual(['Confirmed', 'No show']);
+    },
+  );
+
+  it('leaves a key with no period as it is, even when it reads as one', async () => {
+    await renderGrid({
+      columns: [
+        ...COLUMNS,
+        { dataType: 'string', key: 'constructor', label: 'Maker' },
+      ],
+      groupingState: { keys: ['constructor'] },
+      locale: 'en-GB',
+      rows: [groupRowOf({ levels: [['constructor', '2026-12']] })],
+    });
+
+    expect(
+      keyCellOf({ columnKey: 'constructor', rowIndex: 0 }).textContent,
+    ).toBe('2026-12');
+  });
+
+  it('drills into the group by its unchanged key and period', async () => {
+    await renderDayGrid({
+      groupDetailsPath: GROUP_DETAILS_PATH,
+      locale: 'en-GB',
+    });
+
+    const href = within(keyCellOf({ columnKey: 'status', rowIndex: 1 }))
+      .getByTestId('table-group-details-link')
+      .getAttribute('href');
+
+    expect(
+      JSON.parse(
+        new URL(href ?? '', 'http://table.test').searchParams.get('group') ??
+          '{}',
+      ),
+    ).toStrictEqual({
+      isSubtotal: false,
+      keys: ['booked_on', 'status'],
+      path: [
+        { columnKey: 'booked_on', value: '2026-12-25T00:00:00.000Z' },
+        { columnKey: 'status', value: 'no_show' },
+      ],
+      periods: { booked_on: 'day' },
     });
   });
 });

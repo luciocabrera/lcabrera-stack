@@ -66,6 +66,35 @@ describe('toGroupPeriodLabel', () => {
     ).toBe('2021-01');
   });
 
+  it.each(
+    (
+      [
+        ['day', '2026-12-25T23:00:00Z', 'Europe/Madrid', '2026-12-26'],
+        ['day', '2026-03-28T23:00:00Z', 'Europe/Madrid', '2026-03-29'],
+        ['month', '2026-11-30T23:00:00Z', 'Europe/Madrid', '2026-12'],
+        ['quarter', '2025-12-31T10:00:00Z', 'Pacific/Kiritimati', '2026-Q1'],
+        ['year', '2025-12-31T10:00:00Z', 'Pacific/Kiritimati', '2026'],
+      ] as const
+    ).map(([period, value, timeZone, label]) => ({
+      label,
+      period,
+      timeZone,
+      value,
+    })),
+  )(
+    'reads a $period that started at $value in $timeZone, where it was truncated, as $label',
+    ({ label, period, timeZone, value }) => {
+      expect(
+        toGroupPeriodLabel({
+          isZoned: true,
+          period,
+          timeZone,
+          value: new Date(value),
+        }),
+      ).toBe(label);
+    },
+  );
+
   it('pads a year below four digits rather than shortening the heading', () => {
     const ancient = new Date(Date.UTC(2000, 2, 1));
 

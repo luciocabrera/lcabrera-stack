@@ -8,12 +8,14 @@ import { resolveGroupKeyCellText } from './utils/resolveGroupKeyCellText.util';
 
 export const TableGroupKeyCell = ({
   drawing,
+  period,
   ...cell
 }: TableGroupKeyCellProps) => {
   const translations = useTranslations();
   const resolved = resolveGroupKeyCellText({
     columnKey: cell.columnKey,
     groupingKeys: cell.groupingKeys,
+    period,
     summary: cell.summary,
     translations: translations.grouping,
   });
