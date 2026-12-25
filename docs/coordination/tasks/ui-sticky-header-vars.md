@@ -6,6 +6,8 @@ status: review
 branch: feat/2051-ui-sticky-header-vars
 area:
   - packages/ui/src/design-system/tokens/stickyHeader*
+  - packages/ui/src/components/AppDocument/**
+  - packages/ui/src/stylex-module-paths.test.json
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - reports/api-surface/ui.txt
