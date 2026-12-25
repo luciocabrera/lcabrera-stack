@@ -280,6 +280,21 @@ describe('Agenda', () => {
       expect(placements[2]).toContain('--x-inlineSize: calc(100% / 1)');
     });
 
+    it('draws a colour marker beside a resource that has one, hidden from assistive technology', () => {
+      const { container } = renderAgenda();
+      const markers = [...(getGrid(container).tHead?.rows[1]?.cells ?? [])].map(
+        (cell) => cell.querySelector('span'),
+      );
+
+      expect(markers.map((marker) => marker !== null)).toEqual([
+        false,
+        true,
+        false,
+      ]);
+      expect(markers[1]?.getAttribute('aria-hidden')).toBe('true');
+      expect(markers[1]?.getAttribute('style')).toContain('tomato');
+    });
+
     it('derives the hours from the open and booked minutes when none are given', () => {
       const { container } = renderAgenda({
         endHour: undefined,
@@ -324,6 +339,11 @@ describe('Agenda', () => {
         expect(getResourceHeaders(container)).toEqual(
           Array.from({ length: 7 }, () => ['Ana', 'Ben', 'Cleo']).flat(),
         );
+        expect(
+          [...(getGrid(container).tBodies[0]?.rows ?? [])].map(
+            (row) => row.cells.length,
+          ),
+        ).toEqual(Array.from({ length: 8 }, () => 1 + 7 * RESOURCES.length));
       },
     );
 
@@ -425,6 +445,28 @@ describe('Agenda', () => {
 
       renderAgenda({ events: [event], onSelectEvent });
       fireEvent.click(screen.getByRole('button', { name: /^Booking a,/u }));
+
+      expect(onSelectEvent).toHaveBeenCalledExactlyOnceWith(event);
+    });
+
+    it('leaves Enter on a focused block to its native button, which reports the event', () => {
+      const onSelectEvent = vi.fn();
+      const event = booking({
+        end: '10:00',
+        id: 'a',
+        resourceId: 'ana',
+        start: '09:30',
+      });
+
+      renderAgenda({ events: [event], onSelectEvent });
+
+      const block = focusTarget('Booking a, Ana, 09:30–10:00');
+
+      expect(fireEvent.keyDown(block, { key: 'Enter' })).toBe(true);
+      expect(block.tagName).toBe('BUTTON');
+      expect(block.getAttribute('type')).toBe('button');
+
+      fireEvent.click(block);
 
       expect(onSelectEvent).toHaveBeenCalledExactlyOnceWith(event);
     });
@@ -746,6 +788,16 @@ describe('Agenda', () => {
       renderShortBlock();
 
       focusTarget(`${LABEL}, Ana, 09:00–09:20`);
+
+      expect(showPopover).toHaveBeenCalledOnce();
+    });
+
+    it('opens its tooltip when the pointer rests on it', () => {
+      renderShortBlock();
+
+      fireEvent.mouseEnter(
+        screen.getByRole('button', { name: `${LABEL}, Ana, 09:00–09:20` }),
+      );
 
       expect(showPopover).toHaveBeenCalledOnce();
     });

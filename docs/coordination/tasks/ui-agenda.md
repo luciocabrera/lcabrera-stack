@@ -19,7 +19,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: https://github.com/luciocabrera/lcabrera-stack/pull/2063
 issue: #1906
 ---
 
@@ -29,6 +29,6 @@ Ship an agenda that draws a day or week of time slots per resource
 
 ## Status / next
 
-- Current step: built; gate and PR next
+- Current step: built and gated; draft PR #2063 waits for review
 - Blockers: none
 - Next:
