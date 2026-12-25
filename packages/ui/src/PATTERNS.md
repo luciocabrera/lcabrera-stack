@@ -676,6 +676,11 @@ scroll area is a Tab stop, which a table without the option does not have
 table that should show the lines between its rows only. Do not reach for a colour
 token to do it: the lines between rows and between columns share one.
 
+A static header label does not widen its column. When a column's cells are
+narrower than its label, as in a column of tick boxes, set `shouldFitLabel` on it
+rather than a pixel `minWidth` guessed from the label's length, which breaks in
+the next language.
+
 Columns sent from a loader cannot carry a `render` function, so a column whose
 cells hold links is built in the component that renders the table. Set `align`
 on it: a `render` cell gets no alignment from its `dataType`. It does get tabular

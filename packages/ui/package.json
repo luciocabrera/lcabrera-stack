@@ -88,6 +88,7 @@
     "./components/NewTabLink": "./src/components/NewTabLink/index.ts",
     "./components/Navbar/Navbar.types": "./src/components/Navbar/Navbar.types.ts",
     "./components/PageHeader": "./src/components/PageHeader/index.ts",
+    "./components/RolesScreen": "./src/components/RolesScreen/index.ts",
     "./components/RootErrorBoundary": "./src/components/RootErrorBoundary/index.ts",
     "./components/RouteErrorBoundary": "./src/components/RouteErrorBoundary/index.ts",
     "./components/SavedNotice": "./src/components/SavedNotice/index.ts",

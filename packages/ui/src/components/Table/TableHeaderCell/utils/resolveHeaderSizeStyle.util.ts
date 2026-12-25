@@ -11,7 +11,7 @@ import { tableHeaderCellStyles } from '../TableHeaderCell.stylex';
 export type ResolveHeaderSizeStyleArgs<TData> = {
   readonly column: Pick<
     TableColumn<TData>,
-    'align' | 'maxWidth' | 'minWidth' | 'width'
+    'align' | 'maxWidth' | 'minWidth' | 'shouldFitLabel' | 'width'
   >;
   readonly layout: TableLayoutMode;
   readonly pinInfo?: PinnedColumnInfo;

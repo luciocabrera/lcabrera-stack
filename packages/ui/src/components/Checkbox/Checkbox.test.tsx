@@ -6,8 +6,11 @@ import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { Checkbox } from '#ui/components/Checkbox';
+import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
+import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
 import { styles } from './Checkbox.stylex';
@@ -15,6 +18,31 @@ import { styles } from './Checkbox.stylex';
 const overrideStyles = stylex.create({
   large: { height: 24, width: 24 },
 });
+
+const STYLEX_PATH = 'components/Checkbox/Checkbox.stylex.ts';
+
+const SOURCES = import.meta.glob<string>(
+  '/src/components/Checkbox/Checkbox.stylex.ts',
+  { eager: true, import: 'default', query: '?raw' },
+);
+
+const rules = await compileStylexRules([
+  { path: STYLEX_PATH, source: SOURCES[`/src/${STYLEX_PATH}`] ?? '' },
+]);
+
+const readBox = (isDisabled: boolean) => {
+  const { unmount } = render(
+    <Checkbox aria-label='Reviewed' isChecked isDisabled={isDisabled} />,
+  );
+  const className =
+    screen.getByRole('checkbox').getAttribute('class') ?? undefined;
+
+  unmount();
+
+  return ['background-color', 'border-color'].map((property) =>
+    readStylexDeclaration({ className, property, rules }),
+  );
+};
 
 const unmounts: (() => void)[] = [];
 
@@ -52,6 +80,13 @@ describe('Checkbox', () => {
 
     const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
     expect(checkbox.disabled).toBe(true);
+  });
+
+  it('fills and greys a disabled box, so it does not look like one that can be ticked', () => {
+    expect([readBox(false), readBox(true)]).toStrictEqual([
+      ['transparent', String(colors.borderPrimary)],
+      [String(colors.disabled), String(colors.disabledText)],
+    ]);
   });
 
   it('renders without crashing when isReadOnly', () => {
