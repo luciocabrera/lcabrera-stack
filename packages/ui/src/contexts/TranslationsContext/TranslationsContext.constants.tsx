@@ -172,6 +172,8 @@ export const DEFAULT_TRANSLATIONS = {
     before: 'Before',
     between: 'Between',
     equals: 'Equals',
+    onOrAfter: 'On or after',
+    onOrBefore: 'On or before',
   },
   densities: {
     comfortable: 'Comfortable',

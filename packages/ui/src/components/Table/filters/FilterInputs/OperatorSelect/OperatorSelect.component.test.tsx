@@ -155,6 +155,8 @@ describe('OperatorSelect', () => {
         'Before',
         'Between',
         'Equals',
+        'On or after',
+        'On or before',
         'Is empty',
         'Is not empty',
       ]);

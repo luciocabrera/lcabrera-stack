@@ -39,6 +39,12 @@ describe('matchesDateFilter', () => {
     { date: '2024-01-02', isExpected: false, operator: 'before' },
     { date: '2024-01-02', isExpected: true, operator: 'equals' },
     { date: '2024-01-01', isExpected: false, operator: 'equals' },
+    { date: '2024-01-02', isExpected: true, operator: 'onOrAfter' },
+    { date: '2024-01-01', isExpected: true, operator: 'onOrAfter' },
+    { date: '2024-01-03', isExpected: false, operator: 'onOrAfter' },
+    { date: '2024-01-02', isExpected: true, operator: 'onOrBefore' },
+    { date: '2024-01-03', isExpected: true, operator: 'onOrBefore' },
+    { date: '2024-01-01', isExpected: false, operator: 'onOrBefore' },
   ] as const)(
     'applies $operator $date to 2024-01-02',
     ({ date, isExpected, operator }) => {
@@ -172,6 +178,27 @@ describe('matchesDateFilter', () => {
         value2: '2026-01-01',
       },
       name: 'between',
+    },
+    {
+      expected: [
+        '2026-01-01 00:00',
+        '2026-01-01 12:00',
+        '2026-01-01 23:59',
+        '2026-01-02 00:00',
+      ],
+      filter: { operator: 'onOrAfter', type: 'date', value: '2026-01-01' },
+      name: 'onOrAfter',
+    },
+    {
+      expected: [
+        '2025-12-30 23:59',
+        '2025-12-31 23:59',
+        '2026-01-01 00:00',
+        '2026-01-01 12:00',
+        '2026-01-01 23:59',
+      ],
+      filter: { operator: 'onOrBefore', type: 'date', value: '2026-01-01' },
+      name: 'onOrBefore',
     },
   ] as const;
 

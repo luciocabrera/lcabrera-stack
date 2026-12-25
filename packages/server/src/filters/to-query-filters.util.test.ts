@@ -1,5 +1,7 @@
 import { expect, it } from 'vite-plus/test';
 
+import type { DateFilter } from './filters.types.ts';
+
 import { buildWhereClause } from '../db/query-builder/build-where-clause.util.ts';
 import { toQueryFilters } from './to-query-filters.util.ts';
 
@@ -56,4 +58,40 @@ it('reaches SQL as IS NULL, binding no parameter and shifting no index', () => {
 
   expect(text).toBe('WHERE "a_country" IS NULL AND "z_quantity" > $1');
   expect(values).toStrictEqual([2]);
+});
+
+it('starts the days of a date filter in the time zone named for its column', () => {
+  expect(
+    toQueryFilters({
+      filters: {
+        ends_at: { operator: 'onOrAfter', type: 'date', value: '2026-12-26' },
+        starts_at: { operator: 'before', type: 'date', value: '2026-12-26' },
+      },
+      timeZones: { starts_at: 'Europe/Madrid' },
+    }),
+  ).toStrictEqual([
+    { column: 'ends_at', operator: 'gte', value: '2026-12-26' },
+    {
+      column: 'starts_at',
+      operator: 'lt',
+      value: '2026-12-26 00:00:00 Europe/Madrid',
+    },
+  ]);
+});
+
+it('reads only the time zones named on the map itself', () => {
+  const after: DateFilter = {
+    operator: 'after',
+    type: 'date',
+    value: '2026-12-26',
+  };
+
+  expect(
+    toQueryFilters({
+      filters: Object.fromEntries([['constructor', after]]),
+      timeZones: {},
+    }),
+  ).toStrictEqual([
+    { column: 'constructor', operator: 'gte', value: '2026-12-27' },
+  ]);
 });

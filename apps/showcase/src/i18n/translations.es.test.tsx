@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
 
+import type { DateOperatorType } from '@lcabrera/ui/types/filterOperators.types';
 import type { ReactNode } from 'react';
 
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { translationsEs } from './translations.es';
+
+const DATE_OPERATORS = {
+  after: true,
+  before: true,
+  between: true,
+  equals: true,
+  onOrAfter: true,
+  onOrBefore: true,
+} satisfies Record<DateOperatorType, true>;
 
 const {
   charts,
@@ -30,6 +40,12 @@ const readText = (node: ReactNode) => {
 afterEach(cleanup);
 
 describe('translationsEs', () => {
+  it('names every date operator in Spanish', () => {
+    expect(Object.keys(translationsEs.dateOperators ?? {})).toStrictEqual(
+      Object.keys(DATE_OPERATORS),
+    );
+  });
+
   it('leaves no text blank', () => {
     expect(JSON.stringify(translationsEs)).not.toContain('""');
   });

@@ -143,3 +143,34 @@ it('parses a keyset cursor tuple, and ignores one that is not an array', () => {
   ).toBeUndefined();
   expect(parse(new URLSearchParams()).cursor).toBeUndefined();
 });
+
+it('starts the days of a date filter in the time zone named for its column', () => {
+  const resolved = parseTablePageParams({
+    defaultLimit: 50,
+    fallbackSort: FALLBACK_SORT,
+    params: new URLSearchParams({
+      filter: JSON.stringify({
+        starts_at: { operator: 'equals', type: 'date', value: '2026-12-26' },
+      }),
+    }),
+    timeZones: { starts_at: 'Asia/Tokyo' },
+  });
+
+  expect(resolved).toMatchObject({
+    kind: 'parsed',
+    params: {
+      filters: [
+        {
+          column: 'starts_at',
+          operator: 'gte',
+          value: '2026-12-26 00:00:00 Asia/Tokyo',
+        },
+        {
+          column: 'starts_at',
+          operator: 'lt',
+          value: '2026-12-27 00:00:00 Asia/Tokyo',
+        },
+      ],
+    },
+  });
+});
