@@ -15,6 +15,8 @@ area:
   - packages/ui/src/design-system/tokens/scrollProgress.stylex.ts
   - docs/agents/adjudications/FP-0010/**
   - docs/agents/adjudications/FP-0010.json
+  - docs/agents/false-positives.json
+  - devkit.config.json
   - .changeset/**
   - reports/api-surface/ui.txt
   - docs/decisions/**
