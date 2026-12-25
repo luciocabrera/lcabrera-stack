@@ -41,7 +41,10 @@ export const resolveBatchSettingsPlan = <TData>({
   const groupingUpdate = resolveTableGroupingUpdate({
     existingGrouping: currentGrouping,
     hasDefaultGrouping: metaState?.hasDefaultGrouping === true,
-    nextGrouping: grouping,
+    nextGrouping: {
+      ...grouping,
+      totalsPlacement: currentGrouping.totalsPlacement,
+    },
   });
   const nextGrouping =
     groupingUpdate.kind === 'updated' ? groupingUpdate.grouping : grouping;

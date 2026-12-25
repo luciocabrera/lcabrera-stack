@@ -15,6 +15,89 @@ const NO_GROUPING: TableGroupingState = {
   totalsPlacement: 'last',
 };
 
+type GroupingChangeCase = {
+  readonly change: string;
+  readonly patch: Partial<TableGroupingState>;
+};
+
+const BY_DATE_AND_REGION: TableGroupingState = {
+  ...NO_GROUPING,
+  keys: ['order_date', 'region'],
+  periods: { order_date: 'day', region: 'month' },
+};
+
+const REVERSED_PERIODS = Object.fromEntries(
+  Object.entries(BY_DATE_AND_REGION.periods).toReversed(),
+);
+
+describe('resolveTableGroupingUpdate periods and totals', () => {
+  it('applies a period change alone and persists the new period', () => {
+    const nextGrouping: TableGroupingState = {
+      ...BY_DATE_AND_REGION,
+      periods: { order_date: 'month', region: 'month' },
+    };
+
+    expect(
+      resolveTableGroupingUpdate({
+        existingGrouping: BY_DATE_AND_REGION,
+        nextGrouping,
+      }),
+    ).toStrictEqual({
+      grouping: nextGrouping,
+      kind: 'updated',
+      persistenceEntry: {
+        searchParamKey: 'grouping',
+        searchParamValue:
+          '{"gran":{"order_date":"month","region":"month"},"keys":["order_date","region"]}',
+      },
+    });
+  });
+
+  it.each<GroupingChangeCase>([
+    {
+      change: 'moves the second key alone',
+      patch: { periods: { order_date: 'day', region: 'year' } },
+    },
+    {
+      change: 'returns one key to raw',
+      patch: { periods: { order_date: 'day' } },
+    },
+    {
+      change: 'gives a period to a raw key',
+      patch: {
+        keys: ['order_date', 'region', 'status'],
+        periods: { order_date: 'day', region: 'month', status: 'year' },
+      },
+    },
+    { change: 'moves the totals alone', patch: { totalsPlacement: 'first' } },
+  ])(
+    'treats an update that $change as a change',
+    ({ patch }: GroupingChangeCase) => {
+      expect(
+        resolveTableGroupingUpdate({
+          existingGrouping: {
+            ...BY_DATE_AND_REGION,
+            keys: patch.keys ?? BY_DATE_AND_REGION.keys,
+          },
+          nextGrouping: { ...BY_DATE_AND_REGION, ...patch },
+        }).kind,
+      ).toBe('updated');
+    },
+  );
+
+  it('answers unchanged for the same periods recorded in another order', () => {
+    expect(
+      resolveTableGroupingUpdate({
+        existingGrouping: BY_DATE_AND_REGION,
+        nextGrouping: {
+          ...BY_DATE_AND_REGION,
+          periods: REVERSED_PERIODS,
+        },
+      }),
+    ).toStrictEqual({ kind: 'unchanged' });
+  });
+});
+
 describe('resolveTableGroupingUpdate', () => {
   it('applies a first group key and writes the compact param', () => {
     const result = resolveTableGroupingUpdate({

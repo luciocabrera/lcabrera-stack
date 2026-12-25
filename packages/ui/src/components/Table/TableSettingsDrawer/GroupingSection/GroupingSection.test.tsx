@@ -16,6 +16,7 @@ import {
 import type {
   TableColumn,
   TableGroupingState,
+  TableGroupPeriod,
   TablePersistenceEntry,
 } from '#ui/components/Table/Table.types';
 
@@ -29,6 +30,12 @@ type MockDraggableListProps = {
     readonly id: string;
   }[];
   readonly onOrderChange?: (items: readonly { readonly id: string }[]) => void;
+};
+
+type PeriodMoveCase = {
+  readonly from: string;
+  readonly period: TableGroupPeriod;
+  readonly periods: TableGroupingState['periods'];
 };
 
 type Row = Record<string, unknown>;
@@ -264,6 +271,45 @@ describe('GroupingSection staging', () => {
       totalsPlacement: 'last',
     });
   });
+
+  it.each<PeriodMoveCase>([
+    { from: 'a day key', period: 'month', periods: { order_date: 'day' } },
+    { from: 'a raw key', period: 'day', periods: {} },
+  ])(
+    'regroups by the new period after moving $from to $period and accepting',
+    ({ period, periods }: PeriodMoveCase) => {
+      stores.groupingStore.reset({
+        ...NO_GROUPING,
+        keys: ['order_date'],
+        periods,
+      });
+      stores.metaStore.set({
+        groupingCapabilities: {
+          ...CAPABILITIES,
+          order_date: {
+            aggregates: [],
+            canGroup: true,
+            periods: ['day', 'month'],
+          },
+        },
+      });
+
+      renderDrawer();
+      fireEvent.change(
+        screen.getByLabelText('order_date grouping granularity'),
+        { target: { value: period } },
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+
+      expect(persistTableState).toHaveBeenCalledTimes(1);
+      expect(getCommittedGroupingParam()).toBe(
+        `{"gran":{"order_date":"${period}"},"keys":["order_date"]}`,
+      );
+      expect(stores.groupingStore.get().periods).toStrictEqual({
+        order_date: period,
+      });
+    },
+  );
 
   it('stages TWO aggregates on one column and commits both', () => {
     renderDrawer();

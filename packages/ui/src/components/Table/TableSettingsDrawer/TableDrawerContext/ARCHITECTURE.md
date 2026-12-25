@@ -9,6 +9,10 @@ search param ([ADR-061](../../../../../../../docs/decisions/ADR-061-grouping-con
 and `totalsPlacementStore` to the `totals` search param **and** the cookie —
 it has to reach the emitted `ORDER BY` and outlive the session, and no single
 channel does both ([ADR-085](../../../../../../../docs/decisions/ADR-085-a-preset-makes-ungrouped-a-real-state.md)).
+Accept therefore reads the position from `totalsPlacementStore` alone and compares
+the grouping draft with the applied grouping as if its `totalsPlacement` were the
+applied one: the draft keeps the position it seeded, which a pinned drawer still
+holds after an earlier Accept moved the totals.
 `densityStore` holds the table's own `density` and `headerDensity`, either of
 which may be unset, and commits to the meta state and the UI-flags cookie only
 the levels that differ from the table's own (`toTableDensityPatch`). A level
