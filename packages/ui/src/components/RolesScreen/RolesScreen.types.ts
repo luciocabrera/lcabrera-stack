@@ -29,7 +29,7 @@ export type RolesScreenProps = {
   /** Every tick box is ticked and disabled, and there is no save. */
   readonly isSystemRole?: boolean;
   /** Each one replaces the `rolesScreen` translation of the same key. */
-  readonly labels?: Partial<RolesScreenLabels>;
+  readonly labels?: Partial<Translations['rolesScreen']>;
   readonly onSave: (change: RolesScreenChange) => void;
   /** A tick box's name, by key; a key left out is named by the `rolesScreen.permission` translation. */
   readonly permissionLabels?: Readonly<Record<string, string>>;
