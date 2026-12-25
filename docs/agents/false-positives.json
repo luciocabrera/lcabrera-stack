@@ -88,5 +88,15 @@
     "file": "packages/ui/src/design-system/tokens/stickyHeader.stylex.ts",
     "lines": 1,
     "rule": "@stylexjs/valid-styles"
+  },
+  {
+    "analyzer": "eslint",
+    "case": "FP-0010",
+    "contentHash": "d06d9c87264ac5618ad2b8ef594c524704b29af477aa79152d5b92ba5b5216dc",
+    "evidence": "docs/agents/adjudications/FP-0010.json",
+    "expires": "2027-06-25",
+    "file": "packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts",
+    "lines": 1,
+    "rule": "@stylexjs/valid-styles"
   }
 ]
