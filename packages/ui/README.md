@@ -272,6 +272,11 @@ table and shows in its title bar when the toolbar is on, and `footer` renders as
 one `<tfoot>` row across every column, in either layout. A static row is at least the density's row height and grows to fit
 its content.
 
+A static header label does not widen its column, so a label longer than the
+column's cells is cut with an ellipsis. Set `shouldFitLabel` on a column whose
+cells are narrower than its label, such as a column of tick boxes, and the
+column is at least as wide as the label.
+
 ### A static table in a box of fixed height
 
 Set `shouldFillHeight` and a static table takes the height of its parent. The

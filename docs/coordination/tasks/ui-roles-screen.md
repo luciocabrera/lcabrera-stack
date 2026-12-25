@@ -13,6 +13,11 @@ area:
   - packages/ui/src/contexts/TranslationsContext/**
   - packages/ui/src/public-api.ts
   - packages/ui/src/public-api.test.ts
+  - packages/ui/src/stylex-module-paths.test.json
+  - packages/ui/src/components/Checkbox/**
+  - packages/ui/src/components/Table/Table.types.ts
+  - packages/ui/src/components/Table/ARCHITECTURE.md
+  - packages/ui/src/components/Table/TableHeaderCell/utils/**
   - .changeset/**
   - reports/api-surface/ui.txt
 started: 2026-12-25
