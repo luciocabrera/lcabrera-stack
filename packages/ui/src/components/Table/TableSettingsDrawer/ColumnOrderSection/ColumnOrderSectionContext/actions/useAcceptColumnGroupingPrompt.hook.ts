@@ -8,7 +8,7 @@ import {
   useToggleGroupKey,
 } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/actions';
 import { useTableDrawerContextValue } from '#ui/components/Table/TableSettingsDrawer/TableDrawerContext/useTableDrawerContextValue.hook';
-import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
+import { resolveInitialGroupKeyPeriod } from '#ui/components/Table/utils/resolveInitialGroupKeyPeriod.util';
 
 import { useColumnOrderSectionContextValue } from '../useColumnOrderSectionContextValue.hook';
 import { useCancelColumnGroupingPrompt } from './useCancelColumnGroupingPrompt.hook';
@@ -47,12 +47,12 @@ export const useAcceptColumnGroupingPrompt = () => {
 
     toggleGroupKey({
       columnKey,
-      period: resolveGroupKeyAvailability({
+      period: resolveInitialGroupKeyPeriod({
         capability: capabilities[columnKey],
         column: columns.find(
           (candidate) => String(candidate.key) === columnKey,
         ),
-      }).requiredPeriod,
+      }),
     });
   };
 };

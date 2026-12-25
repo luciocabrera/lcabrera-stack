@@ -10,7 +10,7 @@ import {
   useGetTableIsGroupingLocked,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
-import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
+import { resolveInitialGroupKeyPeriod } from '#ui/components/Table/utils/resolveInitialGroupKeyPeriod.util';
 import { VirtualSelect } from '#ui/components/VirtualSelect';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -55,12 +55,12 @@ export const AddGroupKeySection = ({
 
     toggleGroupKey({
       columnKey: selectedColumn,
-      period: resolveGroupKeyAvailability({
+      period: resolveInitialGroupKeyPeriod({
         capability: capabilities[selectedColumn],
         column: columns.find(
           (candidate) => String(candidate.key) === selectedColumn,
         ),
-      }).requiredPeriod,
+      }),
     });
     setSelectedColumn('');
   };
