@@ -918,6 +918,35 @@ describe('Agenda', () => {
       );
     });
 
+    it('never mark a date link as the current page, even the one at the current address', () => {
+      render(
+        <MemoryRouter initialEntries={['/agenda/2026-12-07']}>
+          <Agenda
+            date='2026-12-07'
+            getDateHref={(date) => `/agenda/${date}`}
+            label='Bookings'
+            resources={RESOURCES}
+            timeZone={ZONE}
+            today='2026-12-07'
+            view='day'
+          />
+        </MemoryRouter>,
+      );
+
+      const links = screen.getAllByRole('link');
+
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([
+        '/agenda/2026-12-06',
+        '/agenda/2026-12-07',
+        '/agenda/2026-12-08',
+      ]);
+      expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    });
+
     it('are left out when the app moves the dates itself', () => {
       const { container } = renderAgenda();
 

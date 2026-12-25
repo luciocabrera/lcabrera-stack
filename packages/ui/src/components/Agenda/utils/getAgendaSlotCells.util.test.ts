@@ -87,6 +87,18 @@ describe('getAgendaSlotCells', () => {
     },
     {
       blocks: [],
+      case: 'a range that ends inside a slot',
+      expected: ['free', 'closed', 'closed', 'closed'],
+      openRanges: [
+        {
+          end: '2026-03-29T01:30:00Z',
+          resourceId: 'ana',
+          start: '2026-03-29T00:00:00Z',
+        },
+      ],
+    },
+    {
+      blocks: [],
       case: 'a range longer than one slot',
       expected: ['closed', 'closed', 'free', 'free'],
       openRanges: [

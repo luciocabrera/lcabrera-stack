@@ -22,21 +22,7 @@ export const AgendaToolbar = ({
   view,
 }: AgendaToolbarProps) => {
   const step = AGENDA_VIEW_DAYS[view];
-  const controls = [
-    {
-      date: addPlainDays({ date, days: -step }),
-      label: texts.previous[view],
-      name: 'previous',
-    },
-    ...(today === undefined
-      ? []
-      : [{ date: today, label: texts.today, name: 'today' }]),
-    {
-      date: addPlainDays({ date, days: step }),
-      label: texts.next[view],
-      name: 'next',
-    },
-  ];
+  const navigation = { getDateHref, onNavigate };
 
   return (
     <div {...stylex.props(agendaStyles.toolbar)}>
@@ -49,15 +35,23 @@ export const AgendaToolbar = ({
           start: days.at(0)?.date ?? date,
         })}
       </p>
-      {controls.map((control) => (
+      <AgendaToolbarControl
+        date={addPlainDays({ date, days: -step })}
+        label={texts.previous[view]}
+        {...navigation}
+      />
+      {today !== undefined && (
         <AgendaToolbarControl
-          date={control.date}
-          getDateHref={getDateHref}
-          key={control.name}
-          label={control.label}
-          onNavigate={onNavigate}
+          date={today}
+          label={texts.today}
+          {...navigation}
         />
-      ))}
+      )}
+      <AgendaToolbarControl
+        date={addPlainDays({ date, days: step })}
+        label={texts.next[view]}
+        {...navigation}
+      />
     </div>
   );
 };
