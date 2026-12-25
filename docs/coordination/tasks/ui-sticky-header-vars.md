@@ -10,10 +10,11 @@ area:
   - packages/ui/src/INVENTORY.md
   - reports/api-surface/ui.txt
   - .changeset/**
+  - docs/decisions/ADR-183-*
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: #2054
 issue: #2051
 ---
 
@@ -23,6 +24,6 @@ Expose the sticky header band sizes, colours and conditions
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented, gate running
 - Blockers: none
 - Next:
