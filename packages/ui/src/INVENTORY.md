@@ -263,6 +263,13 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 | `getVerticalVirtualizationWindow` | `hooks/utils/getVerticalVirtualizationWindow.util.ts` | Computes fixed-row virtualization window geometry shared by vertical hooks                              |
 | `setupObservedContainer`          | `hooks/utils/setupObservedContainer.util.ts`          | Attaches a ResizeObserver + scroll listener to a container element; preserves scroll position on resize |
 
+### `src/components/AppShell/utils/` _(private delegates)_
+
+| Function              | Location                                                | Description                                                                                                                                                                                                                                               |
+| --------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `decodeHashTargetId`  | `components/AppShell/utils/decodeHashTargetId.util.ts`  | The element id a location hash names, percent-decoded; `undefined` for an empty hash or one that does not decode                                                                                                                                          |
+| `planContainerScroll` | `components/AppShell/utils/planContainerScroll.util.ts` | What a navigation does to the shell's scroll container, in order: restore the offset saved for the entry on `POP`, scroll to the hash target, keep the offset under `preventScrollReset` or a search-only change on the same pathname, else go to the top |
+
 ### `src/components/BackToTopButton/utils/` _(private delegates)_
 
 | Function           | Location                                                    | Description                                                                                                                                                                                                                                                     |
