@@ -2,7 +2,7 @@
 id: ui-tab-panel-edges
 title: Line up a tab panel's edges with the strip and the Form footer
 owner: agent:claude
-status: active
+status: review
 branch: fix/2020-ui-tab-panel-edges
 area:
   - packages/ui/src/components/Tabs/**
@@ -30,6 +30,6 @@ Line up a tab panel's edges with the strip and the Form footer
 
 ## Status / next
 
-- Current step: implementing #2020 and #2023 in one PR
+- Current step: in review, #2020 and #2023 in one PR
 - Blockers: none
-- Next:
+- Next: merge, then delete this file
