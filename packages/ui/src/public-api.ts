@@ -1,3 +1,15 @@
+export { Agenda } from './components/Agenda/Agenda.component';
+export type {
+  AgendaEvent,
+  AgendaEventKind,
+  AgendaInstant,
+  AgendaOpenRange,
+  AgendaProps,
+  AgendaResource,
+  AgendaSlot,
+  AgendaView,
+  AgendaWeekday,
+} from './components/Agenda/Agenda.types';
 export { AppBackground } from './components/AppBackground/AppBackground.component';
 export type { AppBackgroundProps } from './components/AppBackground/AppBackground.types';
 export { AppDocument } from './components/AppDocument/AppDocument.component';

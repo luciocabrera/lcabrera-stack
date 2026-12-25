@@ -128,13 +128,14 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
+`Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
 `Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
-`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
+`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventKind`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
+`AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
@@ -3529,6 +3530,133 @@ Two things are yours to add:
   `frame-src 'self'`, `form-action 'self'` and `X-Frame-Options: SAMEORIGIN`. If
   you replace `frame-ancestors`, keep `'self'` in it. If you set
   `X-Frame-Options: DENY`, the preview stays blank.
+
+### A day or a week of time slots
+
+`Agenda` draws a grid of time slots with one column per resource. `view='day'`
+shows `date`; `view='week'` shows the seven days of the week `date` falls in,
+starting on `weekStartsOn` (Monday unless you set it). In a week, each day's
+resources sit side by side under that day's header.
+
+```tsx
+import { Agenda } from '@lcabrera/ui/components/Agenda';
+
+<Agenda
+  date='2026-12-07'
+  events={[
+    {
+      end: '2026-12-07T10:30:00+01:00',
+      id: 'b1',
+      kind: 'booking',
+      label: 'Cut and colour',
+      resourceId: 'ana',
+      start: '2026-12-07T09:00:00+01:00',
+      tone: 'success',
+    },
+    {
+      end: '2026-12-07T14:00:00+01:00',
+      id: 'off1',
+      kind: 'timeOff',
+      label: 'Lunch',
+      resourceId: 'ben',
+      start: '2026-12-07T13:00:00+01:00',
+    },
+  ]}
+  getDateHref={(date) => `/agenda/${date}`}
+  getSlotHref={({ date, resource, time }) =>
+    `/book?date=${date}&time=${time}&resource=${resource.id}`
+  }
+  label='Bookings'
+  onSelectEvent={(event) => openBooking(event.id)}
+  openRanges={[
+    {
+      end: '2026-12-07T18:00:00+01:00',
+      resourceId: 'ana',
+      start: '2026-12-07T09:00:00+01:00',
+    },
+  ]}
+  resources={[
+    { color: '#2f855a', id: 'ana', label: 'Ana' },
+    { id: 'ben', label: 'Ben' },
+  ]}
+  timeZone='Europe/Amsterdam'
+  today='2026-12-07'
+  view='day'
+/>;
+```
+
+- **Time zone.** Every day and time is drawn in `timeZone`, an IANA name, and
+  `date` and `today` are `YYYY-MM-DD` dates in it. An event's `start` and `end`
+  are instants: a `Date`, or an ISO 8601 string with an offset. Rows are wall
+  clock rows, so an event at 10:00 sits in the 10:00 row on the day the clocks
+  change as well. On that day, a slot in the hour the clocks skip is closed, and
+  a slot in the hour they repeat is its first occurrence: its `start` is the
+  first time the clocks show it, and its `end` is `slotMinutes` later. A slot
+  the clocks change in the middle of is closed as well.
+- **Hours.** `startHour` and `endHour` fix the hours the grid covers. Left
+  unset, the grid starts at the hour of the earliest open or booked minute and
+  ends at the hour after the latest one, and falls back to 8 and 18 when there
+  is neither. `slotMinutes` divides an hour and defaults to 15.
+- **Free, busy and closed.** A slot is free when it is open and no event of its
+  resource is drawn in its row or overlaps the time from its `start` to its
+  `end`. With no `openRanges`, every slot is open; with them, only the slots
+  whose `start` to `end` lies inside one of a resource's ranges are, and the
+  rest are drawn closed and cannot be selected.
+- **Selecting.** A free slot is a link when `getSlotHref` is given, which works
+  before the JavaScript loads, and otherwise a button that calls `onSelectSlot`
+  with the resource, the `YYYY-MM-DD` date, the `HH:mm` time and the start and
+  end. Every event is a button that calls `onSelectEvent`. With neither, the
+  grid is a plain table with no tab stop.
+- **Keyboard.** The grid has one tab stop, on the free slots and the events.
+  Up and Down move to the previous or next one in the column, Left and Right to
+  the one nearest the same time in the nearest column that has one, Home and
+  End to the first and last column, Ctrl+Home and Ctrl+End to the first and
+  last in the grid, and Page Up and Page Down several at a time. A key that has
+  nowhere to go is left to the browser, so the page still scrolls.
+- **Short events.** A block keeps its label on one line and cuts it with an
+  ellipsis when it is too narrow. The full label, the resource and the times
+  are its accessible name, and a tooltip shows the label and the times on hover
+  and on focus.
+- **The date controls.** `getDateHref` draws previous, next and today links
+  above the grid, and `onNavigate` makes them buttons that call it with the
+  date to show; give either. The today control appears only when `today` is
+  given. The title between them is announced when it changes.
+- **Text.** The day and time formats come from `useLocale`, and every other
+  word from the `agenda` section of the translations, so a translation that
+  sets that section changes the closed, time off, control and name texts.
+
+#### Your own sizes and colours
+
+`agendaVars` sizes and colours the grid. Every variable is unset to begin with,
+and the agenda draws its own value for any a theme leaves out:
+
+| Variable            | Sets                                       | Unset                              |
+| ------------------- | ------------------------------------------ | ---------------------------------- |
+| `slotHeight`        | The height of one slot row                 | `spacing.lg`                       |
+| `timeColumnWidth`   | The width of the time column               | `4.5rem`                           |
+| `columnMinWidth`    | The narrowest a resource column gets       | `7rem`                             |
+| `eventRadius`       | The corner radius of an event              | `borderRadius.sm`                  |
+| `lineColor`         | The line between slots                     | `borderSecondary` at 50%           |
+| `hourLineColor`     | The line at the start of each hour and day | `borderSecondary`                  |
+| `headerBackground`  | The background of the headers              | `backgroundSecondary`              |
+| `openBackground`    | The background of an open slot             | `backgroundPrimary`                |
+| `closedBackground`  | The background of a closed slot            | `backgroundTertiary`, with a hatch |
+| `todayBackground`   | The background of today's slots            | `brandPrimaryBackground` at 40%    |
+| `timeOffBackground` | The background of a time off block         | `backgroundSecondary`              |
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { agendaVars } from '@lcabrera/ui/components/Agenda/Agenda.vars.stylex';
+
+const agendaTheme = stylex.createTheme(agendaVars, {
+  columnMinWidth: '9rem',
+  slotHeight: '2rem',
+});
+
+<Agenda customStylex={agendaTheme} {...props} />;
+```
+
+`customStylex` is merged last, after the agenda's own styles.
 
 ### A picture of its own on a not-found page
 
