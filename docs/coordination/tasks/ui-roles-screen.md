@@ -11,6 +11,8 @@ area:
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - packages/ui/src/contexts/TranslationsContext/**
+  - packages/ui/src/public-api.ts
+  - packages/ui/src/public-api.test.ts
   - .changeset/**
   - reports/api-surface/ui.txt
 started: 2026-12-25
