@@ -2043,8 +2043,17 @@ With the value `2026-01-01T00:30:00Z` that cell reads `Jan 1, 2026, 12:30 AM` in
 grouped table uses the same options.
 
 A table that filters in the browser compares the day the cell shows, so a filter on
-January 1 keeps every time of that day, and a range includes both of its days. Filters
-that run on your server follow your query instead.
+January 1 keeps every time of that day, and a range includes both of its days. A date
+filter offers six operators: `equals`, `after` (from the next day), `onOrAfter` (from
+that day), `before`, `onOrBefore` and `between`. Their labels are `dateOperators` in
+the translations, so the two inclusive ones are `On or after` and `On or before` until
+your app names them.
+
+A reader from `@lcabrera/server` filters on the same calendar days, starting each day
+at midnight in the database session's zone. To start it where the cell's day starts,
+give the reader the column's zone too, as `timeZones: { orderedAt: 'UTC' }` beside the
+`timeZone: 'UTC'` of `format.date`. Filters that run on a server of your own follow
+your query instead.
 
 Two kinds of value need care:
 

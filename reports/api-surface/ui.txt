@@ -820,7 +820,7 @@ formPreviewMiddleware [const] MiddlewareFunction<Response>
 ## ./types/filterOperators.types
 BooleanFilter [type] { readonly type: 'boolean'; readonly value: boolean; }
 ColumnFilter [type] | BooleanFilter | DateFilter | EmptyFilter | NumberFilter | SelectFilter | TextFilter
-DateFilter [type] { readonly operator: 'after' | 'before' | 'between' | 'equals'; readonly type: 'date'; readonly value: string; readonly value2?: string; }
+DateFilter [type] { readonly operator: | 'after' | 'before' | 'between' | 'equals' | 'onOrAfter' | 'onOrBefore'; readonly type: 'date'; readonly value: string; readonly value2?: string; }
 DateOperatorType [type] DateFilter['operator']
 EmptyFilter [type] { readonly operator: 'isEmpty' | 'isNotEmpty'; readonly type: 'empty'; }
 EmptyOperatorType [type] EmptyFilter['operator']

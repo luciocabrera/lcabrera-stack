@@ -23,6 +23,8 @@ export const matchesDateFilter = ({
   if (day === undefined || start === undefined) return false;
   if (operator === 'after') return day > start;
   if (operator === 'before') return day < start;
+  if (operator === 'onOrAfter') return day >= start;
+  if (operator === 'onOrBefore') return day <= start;
   if (operator !== 'between' || to === undefined || to === '') {
     return day === start;
   }

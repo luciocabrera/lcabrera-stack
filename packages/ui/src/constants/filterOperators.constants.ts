@@ -21,6 +21,8 @@ export const OPERATOR_TO_SHORT: Record<string, string> = {
   lessThanOrEqual: 'lte',
   notContains: 'nct',
   notEquals: 'neq',
+  onOrAfter: 'oa',
+  onOrBefore: 'ob',
   startsWith: 'sw',
 };
 
@@ -39,11 +41,20 @@ export const SHORT_TO_OPERATOR = new Map([
   ['nct', 'notContains'],
   ['neq', 'notEquals'],
   ['nie', 'isNotEmpty'],
+  ['oa', 'onOrAfter'],
+  ['ob', 'onOrBefore'],
   ['sw', 'startsWith'],
 ]);
 
 export const KNOWN_OPERATOR_SHORT_CODES = new Set(SHORT_TO_OPERATOR.keys());
-export const DATE_OPERATOR_SHORT_CODES = new Set(['af', 'bf', 'bw', 'eq']);
+export const DATE_OPERATOR_SHORT_CODES = new Set([
+  'af',
+  'bf',
+  'bw',
+  'eq',
+  'oa',
+  'ob',
+]);
 export const NUMBER_OPERATOR_SHORT_CODES = new Set([
   'bw',
   'eq',
@@ -67,6 +78,8 @@ export const DATE_OPERATORS: OperatorOption<DateOperatorType>[] = [
   { label: 'Before', value: 'before' },
   { label: 'Between', value: 'between' },
   { label: 'Equals', value: 'equals' },
+  { label: 'On or after', value: 'onOrAfter' },
+  { label: 'On or before', value: 'onOrBefore' },
 ];
 
 export const NUMBER_OPERATORS: OperatorOption<NumberOperatorType>[] = [
