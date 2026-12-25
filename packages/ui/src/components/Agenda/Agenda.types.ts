@@ -1,0 +1,158 @@
+import type { StyleXStyles } from '@stylexjs/stylex';
+import type { To } from 'react-router';
+
+import type { StatusBadgeTone } from '#ui/components/StatusBadge/StatusBadge.types';
+
+export type AgendaBlock = AgendaInterval & {
+  readonly event: AgendaEvent;
+  readonly key: string;
+  readonly lane: number;
+  readonly lanes: number;
+  readonly name: string;
+  readonly offset: number;
+  readonly row: number;
+  readonly span: number;
+  readonly times: string;
+};
+
+export type AgendaCell = {
+  readonly blocks: readonly AgendaBlock[];
+  readonly column: AgendaColumn;
+  readonly key: string;
+  readonly slot: AgendaSlotCell | undefined;
+  readonly start: number;
+  readonly state: AgendaCellState;
+};
+
+export type AgendaCellState = 'busy' | 'closed' | 'free';
+
+export type AgendaColumn = {
+  readonly date: string;
+  readonly dayName: string;
+  readonly isDayStart: boolean;
+  readonly isToday: boolean;
+  readonly key: string;
+  readonly resource: AgendaResource;
+};
+
+export type AgendaDay = {
+  readonly date: string;
+  readonly isToday: boolean;
+  readonly label: string;
+  readonly name: string;
+};
+
+export type AgendaEvent = {
+  /** An ISO 8601 string with an offset, or a `Date`; the event ends before it. */
+  readonly end: AgendaInstant;
+  readonly id: string;
+  /** `timeOff` draws the block muted; its label is the reason. */
+  readonly kind: AgendaEventKind;
+  readonly label: string;
+  readonly resourceId: string;
+  /** An ISO 8601 string with an offset, or a `Date`. */
+  readonly start: AgendaInstant;
+  /** Ignored by a `timeOff` block. */
+  readonly tone?: StatusBadgeTone;
+};
+
+export type AgendaEventKind = 'booking' | 'timeOff';
+
+export type AgendaInstant = Date | string;
+
+export type AgendaInterval = {
+  readonly end: number;
+  readonly start: number;
+};
+
+export type AgendaLayout = {
+  readonly columns: readonly AgendaColumn[];
+  readonly days: readonly AgendaDay[];
+  readonly rows: readonly AgendaRow[];
+  readonly targets: readonly AgendaTarget[];
+};
+
+export type AgendaOpenRange = {
+  readonly end: AgendaInstant;
+  readonly resourceId: string;
+  readonly start: AgendaInstant;
+};
+
+export type AgendaProps = {
+  readonly customStylex?: StyleXStyles;
+  /** The day shown, or any day of the week shown, as `YYYY-MM-DD` in `timeZone`. */
+  readonly date: string;
+  /** The hour the grid ends at, up to 24. Unset, the hour after the latest open or booked minute, or 18. */
+  readonly endHour?: number;
+  readonly events?: readonly AgendaEvent[];
+  /** Turns the previous, next and today controls into links. */
+  readonly getDateHref?: (date: string) => To;
+  /** Turns each free slot into a link that works without JavaScript. */
+  readonly getSlotHref?: (slot: AgendaSlot) => To;
+  /** The accessible name of the grid. */
+  readonly label: string;
+  /** Called with the `YYYY-MM-DD` date a previous, next or today control moves to. */
+  readonly onNavigate?: (date: string) => void;
+  readonly onSelectEvent?: (event: AgendaEvent) => void;
+  readonly onSelectSlot?: (slot: AgendaSlot) => void;
+  /** When given, only the slots inside a resource's ranges can be selected, and the rest are drawn closed. */
+  readonly openRanges?: readonly AgendaOpenRange[];
+  readonly resources: readonly AgendaResource[];
+  /** Minutes, dividing an hour. Defaults to 15. */
+  readonly slotMinutes?: number;
+  /** The hour the grid starts at. Unset, the hour of the earliest open or booked minute, or 8. */
+  readonly startHour?: number;
+  /** An IANA time zone the grid draws its days and times in. */
+  readonly timeZone: string;
+  /** `YYYY-MM-DD` in `timeZone`. */
+  readonly today?: string;
+  readonly view: AgendaView;
+  /** 0 is Sunday. Defaults to 1, Monday. */
+  readonly weekStartsOn?: AgendaWeekday;
+};
+
+export type AgendaResource = {
+  /** A CSS colour for a marker beside the label. */
+  readonly color?: string;
+  readonly id: string;
+  readonly label: string;
+};
+
+export type AgendaRow = {
+  readonly cells: readonly AgendaCell[];
+  readonly isHour: boolean;
+  readonly key: string;
+  readonly label: string;
+};
+
+export type AgendaSelection = Pick<
+  AgendaProps,
+  'getSlotHref' | 'onSelectEvent' | 'onSelectSlot'
+>;
+
+export type AgendaSlot = {
+  /** `YYYY-MM-DD` in the agenda's time zone. */
+  readonly date: string;
+  readonly end: Date;
+  readonly resource: AgendaResource;
+  readonly start: Date;
+  /** `HH:mm` on a 24-hour clock in the agenda's time zone. */
+  readonly time: string;
+};
+
+export type AgendaSlotCell = {
+  readonly name: string;
+  readonly slot: AgendaSlot;
+};
+
+export type AgendaTarget = {
+  readonly columnIndex: number;
+  readonly end: number;
+  readonly key: string;
+  readonly order: number;
+  readonly start: number;
+};
+
+export type AgendaView = 'day' | 'week';
+
+export type AgendaWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;

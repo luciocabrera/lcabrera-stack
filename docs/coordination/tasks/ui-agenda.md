@@ -7,6 +7,7 @@ branch: feat/1906-ui-agenda
 area:
   - packages/ui/src/components/Agenda/**
   - packages/ui/package.json
+  - packages/ui/src/public-api.ts
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - packages/ui/src/PATTERNS.md
@@ -28,6 +29,6 @@ Ship an agenda that draws a day or week of time slots per resource
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built; gate and PR next
 - Blockers: none
 - Next:
