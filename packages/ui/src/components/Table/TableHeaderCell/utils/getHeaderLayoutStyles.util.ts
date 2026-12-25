@@ -18,7 +18,7 @@ const LABEL_ALIGN_STYLES = {
 export const getHeaderLayoutStyles = <TData>(
   args: ResolveHeaderSizeStyleArgs<TData>,
 ) => {
-  const { align } = args.column;
+  const { align, shouldFitLabel = false } = args.column;
 
   return {
     cell: [
@@ -27,7 +27,9 @@ export const getHeaderLayoutStyles = <TData>(
     ],
     label: [
       ...(align === undefined ? [] : [LABEL_ALIGN_STYLES[align]]),
-      ...(args.layout === 'static' ? [tableHeaderCellStyles.staticLabel] : []),
+      ...(!shouldFitLabel && args.layout === 'static'
+        ? [tableHeaderCellStyles.staticLabel]
+        : []),
     ],
   };
 };

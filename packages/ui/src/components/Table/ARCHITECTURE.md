@@ -93,7 +93,8 @@ it there, so neither prop is drilled and neither is written to a store.
   with an ellipsis, then its controls. A static `<th>` stays a table cell, so
   the row is an inner flex box, and the static label is kept out of the
   column's width: its cells size the column, down to the virtual layout's
-  minimum width.
+  minimum width. A column that sets `shouldFitLabel` leaves its label in, so
+  the column is at least as wide as the label.
 - The lines a row draws sit on its cells in the static layout: a border on an
   element with `display: table-row` is not painted while the table keeps
   `border-collapse: separate`, which sticky cells need. `TableRow` sets

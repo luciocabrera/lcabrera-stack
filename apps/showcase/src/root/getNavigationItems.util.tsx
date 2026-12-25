@@ -60,6 +60,12 @@ export const getNavigationItems = ({
     : []),
   {
     icon: <FileTextIcon size={iconSize} />,
+    label: 'Swatches',
+    to: '/swatches',
+    type: 'link',
+  },
+  {
+    icon: <FileTextIcon size={iconSize} />,
     label: 'Enterprise Orders',
     to: '/enterprise-orders',
     type: 'link',

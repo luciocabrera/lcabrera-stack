@@ -127,6 +127,12 @@ export { NewTabLink } from './components/NewTabLink/NewTabLink.component';
 export type { NewTabLinkProps } from './components/NewTabLink/NewTabLink.types';
 export { PageHeader } from './components/PageHeader/PageHeader.component';
 export type { PageHeaderProps } from './components/PageHeader/PageHeader.types';
+export { RolesScreen } from './components/RolesScreen/RolesScreen.component';
+export type {
+  RolesScreenChange,
+  RolesScreenPermission,
+  RolesScreenProps,
+} from './components/RolesScreen/RolesScreen.types';
 export { RootComponent } from './components/RootComponent/RootComponent.component';
 export type { RootComponentProps } from './components/RootComponent/RootComponent.types';
 export { RootErrorBoundary } from './components/RootErrorBoundary/RootErrorBoundary.component';
