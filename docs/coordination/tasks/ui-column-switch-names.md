@@ -5,11 +5,9 @@ owner: agent:claude
 status: active
 branch: fix/2045-ui-column-switch-names
 area:
-  - packages/ui/src/components/Table/TableSettingsDrawer/ColumnOrderSection/**
-  - packages/ui/src/contexts/TranslationsContext/**
-  - packages/ui/README.md
-  - packages/ui/src/INVENTORY.md
-  - .changeset/**
+  - packages/ui/src/components/Table/TableSettingsDrawer/ColumnOrderSection/ColumnOrderSectionBody/ColumnOrderItemContent/**
+  - packages/ui/src/routing/loaders/createTableRouteLoader.defaultColumnVisibilityRender.test.tsx
+  - .changeset/ui-column-switch-names.md
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
@@ -23,6 +21,6 @@ Name each column switch in the settings drawer by its column
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: switches named through aria-labelledby; gate run
 - Blockers: none
-- Next:
+- Next: verifier

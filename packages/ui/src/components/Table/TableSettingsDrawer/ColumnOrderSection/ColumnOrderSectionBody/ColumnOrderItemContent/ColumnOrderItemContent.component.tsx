@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { useId } from 'react';
 
 import { LockIcon } from '#ui/components/Icons';
 import { ToggleSwitch } from '#ui/components/ToggleSwitch';
@@ -24,6 +25,9 @@ export const ColumnOrderItemContent = ({
   const translations = useTranslations();
   const toggleColumnPin = useToggleColumnPin();
   const toggleColumnVisibility = useToggleColumnVisibility();
+  const labelId = useId();
+  const pinSwitchId = useId();
+  const showSwitchId = useId();
 
   const handlePinChange = (isChecked: boolean) => {
     toggleColumnPin({ columnKey, isPinning: isChecked });
@@ -38,10 +42,12 @@ export const ColumnOrderItemContent = ({
   return (
     <div {...stylex.props(styles.columnItem)}>
       {Boolean(isLocked) && <LockIcon size={14} />}
-      <span {...stylex.props(styles.columnLabel)} title={label}>
+      <span {...stylex.props(styles.columnLabel)} id={labelId} title={label}>
         {label}
       </span>
       <ToggleSwitch
+        aria-labelledby={`${pinSwitchId} ${labelId}`}
+        id={pinSwitchId}
         isBusy={isBusy}
         isChecked={isPinned}
         isDisabled={isLocked}
@@ -49,6 +55,8 @@ export const ColumnOrderItemContent = ({
         onChange={handlePinChange}
       />
       <ToggleSwitch
+        aria-labelledby={`${showSwitchId} ${labelId}`}
+        id={showSwitchId}
         isBusy={isBusy}
         isChecked={isVisible}
         isDisabled={isLocked}
