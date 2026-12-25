@@ -126,6 +126,16 @@ padding: spacing.md;
 padding: '16px';
 ```
 
+**A theme variable group stays unset.** When an application should be able to
+restyle a component through `stylex.createTheme`, give it a `defineVars` group
+in `design-system/tokens/` whose every default is `initial`, and read each
+variable as `var(--variable, <the component's own value>)`. The fallback is then
+resolved where the property is drawn, so a colour token in it follows a colour
+theme applied below `:root`. Build the fallback as a template literal around the
+variable's name, `${vars.color.slice(0, -1)}, ${colors.brandSecondary})`.
+`stickyHeaderBandVars` and `scrollProgressVars` are the two groups
+([ADR-183](../../../docs/decisions/ADR-183-a-sticky-header-band-variable-stays-unset-until-a-theme-sets-it.md)).
+
 ---
 
 ## Interactive Component Pattern (Button / NavLink)
