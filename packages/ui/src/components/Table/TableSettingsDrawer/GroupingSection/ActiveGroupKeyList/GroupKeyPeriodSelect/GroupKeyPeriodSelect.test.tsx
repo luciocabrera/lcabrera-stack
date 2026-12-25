@@ -5,11 +5,18 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { TableColumnGroupingCapability } from '#ui/components/Table/Table.types';
 
-const { capabilityRef, mockSetGroupKeyPeriod, periodsRef } = vi.hoisted(() => ({
-  capabilityRef: { current: undefined as unknown },
-  mockSetGroupKeyPeriod: vi.fn(),
-  periodsRef: { current: {} as Record<string, string> },
-}));
+const { capabilityRef, columnsRef, mockSetGroupKeyPeriod, periodsRef } =
+  vi.hoisted(() => ({
+    capabilityRef: { current: undefined as unknown },
+    columnsRef: { current: [] as readonly Record<string, unknown>[] },
+    mockSetGroupKeyPeriod: vi.fn(),
+    periodsRef: { current: {} as Record<string, string> },
+  }));
+
+vi.mock(
+  '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook',
+  () => ({ useGetColumns: () => columnsRef.current }),
+);
 
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
   useGetTableColumnGroupingCapability: () => capabilityRef.current,
@@ -51,8 +58,12 @@ const getSelect = () =>
 afterEach(() => {
   cleanup();
   capabilityRef.current = undefined;
+  columnsRef.current = [];
   periodsRef.current = {};
 });
+
+const getOptionLabels = () =>
+  [...screen.getAllByRole('option')].map((option) => option.textContent);
 
 describe('GroupKeyPeriodSelect', () => {
   it('offers exactly the granularities the route reports, plus the raw column', () => {
@@ -120,5 +131,65 @@ describe('GroupKeyPeriodSelect', () => {
     renderSelect();
 
     expect((getSelect() as HTMLSelectElement).value).toBe('');
+  });
+});
+
+type RenderStagedArgs = {
+  readonly isRawPeriodHidden?: boolean;
+  readonly staged: Record<string, string>;
+};
+
+const renderStaged = ({
+  isRawPeriodHidden = true,
+  staged,
+}: RenderStagedArgs) => {
+  capabilityRef.current = dateCapability;
+  columnsRef.current = [
+    { key: 'ship_date', label: 'Ship Date' },
+    {
+      grouping: { isRawPeriodHidden },
+      key: 'order_date',
+      label: 'Order Date',
+    },
+  ];
+  periodsRef.current = staged;
+
+  renderSelect();
+
+  return getSelect() as HTMLSelectElement;
+};
+
+describe('a column that leaves Raw out of its periods', () => {
+  it('lists only the periods the capability offers', () => {
+    const select = renderStaged({ staged: { order_date: 'quarter' } });
+
+    expect(getOptionLabels()).toStrictEqual(['Month', 'Quarter', 'Year']);
+    expect(select.value).toBe('quarter');
+  });
+
+  it('still lists Raw while the key is raw, so the select shows what the table groups by', () => {
+    const select = renderStaged({ staged: {} });
+
+    expect(getOptionLabels()).toStrictEqual([
+      'Raw',
+      'Month',
+      'Quarter',
+      'Year',
+    ]);
+    expect(select.value).toBe('');
+  });
+
+  it('keeps Raw for a column that sets the flag off', () => {
+    renderStaged({
+      isRawPeriodHidden: false,
+      staged: { order_date: 'month' },
+    });
+
+    expect(getOptionLabels()).toStrictEqual([
+      'Raw',
+      'Month',
+      'Quarter',
+      'Year',
+    ]);
   });
 });

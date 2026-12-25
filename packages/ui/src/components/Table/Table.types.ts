@@ -268,6 +268,7 @@ export type TableColumn<TData> = {
   /** Never a function: columns must cross the loader serialization boundary. */
   readonly filterOptionsDescriptor?: FilterOptionsDescriptor;
   readonly format?: TableColumnFormat;
+  readonly grouping?: TableColumnGrouping;
   /** Band label; set only by `withAggregateColumns` on a derived measure. */
   readonly headerGroupLabel?: string;
   readonly isFilterable?: boolean;
@@ -310,6 +311,13 @@ export type TableColumnFormat = {
   readonly currency?: CurrencyFormatOptions;
   readonly date?: DateFormatOptions;
   readonly number?: NumberFormatOptions;
+};
+
+export type TableColumnGrouping = {
+  /** The period a new group key on the column starts at; ignored unless the column's capability offers it. */
+  readonly defaultPeriod?: TableGroupPeriod;
+  /** Leaves Raw out of the key's period select, so a new key starts at `defaultPeriod` or else the first period offered. */
+  readonly isRawPeriodHidden?: boolean;
 };
 
 export type TableColumnGroupingCapability =

@@ -2081,6 +2081,42 @@ Two kinds of value need care:
 
 A `timeZone` the runtime does not know gives the date as an ISO string.
 
+### The period a group key starts at
+
+On a grouped table, a date column can be grouped by its raw value or by a period
+its capability offers: day, month, quarter or year. A new group key starts at the
+raw value. Set `grouping` on the column to change that:
+
+| Option              | Sets                                               | Unset means         |
+| ------------------- | -------------------------------------------------- | ------------------- |
+| `defaultPeriod`     | the period a new group key on the column starts at | the raw value       |
+| `isRawPeriodHidden` | `true` leaves Raw out of the key's period select   | Raw is listed first |
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  {
+    dataType: 'date',
+    grouping: { defaultPeriod: 'day', isRawPeriodHidden: true },
+    key: 'placedAt',
+    label: 'Placed at',
+  },
+];
+```
+
+Grouping by that column from the header menu or the settings drawer then starts
+the key at Day, and its select lists Day, Month and the other
+periods the capability offers, with no Raw. The user can still change the period.
+
+A `defaultPeriod` the capability does not offer is ignored. The key starts at the
+raw value, or with `isRawPeriodHidden` at the first period offered, which is the
+finest. A column refused raw by the capability already starts at its finest
+period, and `defaultPeriod` picks another offered one there too.
+
+A key that is already raw keeps Raw in its select until another period is chosen.
+That happens when the URL names the key with no period, since the URL is read as
+it is. The options are plain data, so a column declared in a loader keeps them on
+its way to the browser.
+
 ### The digits of a number column
 
 A `number` column takes these options in `format.number`, beside `locale`:

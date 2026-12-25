@@ -198,6 +198,23 @@ describe('GroupActions', () => {
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
 
+  it('starts the key at the default period the column names', () => {
+    capabilityRef.current = { ...textCapability, periods: ['day', 'month'] };
+    normalizedColumnRef.current = {
+      grouping: { defaultPeriod: 'month' },
+      key: 'order_status',
+      label: 'Status',
+    };
+    render(<GroupActions columnKey='order_status' onClose={mockOnClose} />);
+
+    fireEvent.click(getButton('Group by This'));
+
+    expect(mockToggleGroupKey).toHaveBeenCalledWith({
+      columnKey: 'order_status',
+      period: 'month',
+    });
+  });
+
   it('marks itself active and goes inert once it is an applied key', () => {
     groupingKeysRef.current = ['order_status'];
 

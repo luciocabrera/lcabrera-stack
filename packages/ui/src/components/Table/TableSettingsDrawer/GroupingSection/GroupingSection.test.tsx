@@ -832,3 +832,85 @@ describe('GroupingSection sub-tabs', () => {
     ).toStrictEqual(['Group Keys', 'Aggregates']);
   });
 });
+
+type StagePlacedAtArgs = {
+  readonly grouping?: TableColumn<Row>['grouping'];
+  readonly periods?: readonly string[];
+};
+
+const stagePlacedAt = ({
+  grouping,
+  periods = ['day', 'month', 'year'],
+}: StagePlacedAtArgs) => {
+  stores.columnsStore.set({
+    columns: [...COLUMNS, { grouping, key: 'placed_at', label: 'Placed At' }],
+  });
+  stores.metaStore.set({
+    groupingCapabilities: {
+      ...CAPABILITIES,
+      placed_at: { aggregates: ['count'], canGroup: true, periods },
+    },
+  });
+
+  renderDrawer();
+  stageGroupKey('Placed At');
+
+  const select = screen.getByLabelText(
+    'Placed At grouping granularity',
+  ) as HTMLSelectElement;
+
+  return {
+    optionLabels: [...select.options].map((option) => option.textContent),
+    value: select.value,
+  };
+};
+
+describe('a column that names how its group key starts', () => {
+  it('starts the key at its default period, shows it, and commits it', () => {
+    expect(stagePlacedAt({ grouping: { defaultPeriod: 'day' } }).value).toBe(
+      'day',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+
+    expect(
+      deserializeGroupingFromURL(getCommittedGroupingParam() as string).periods,
+    ).toStrictEqual({ placed_at: 'day' });
+    expect(stores.groupingStore.get().periods).toStrictEqual({
+      placed_at: 'day',
+    });
+  });
+
+  it('starts the key raw when the capability does not offer the default', () => {
+    expect(
+      stagePlacedAt({
+        grouping: { defaultPeriod: 'day' },
+        periods: ['month', 'year'],
+      }),
+    ).toStrictEqual({ optionLabels: ['Raw', 'Month', 'Year'], value: '' });
+  });
+
+  it('leaves Raw out and starts at the first offered period when no default is set', () => {
+    expect(
+      stagePlacedAt({ grouping: { isRawPeriodHidden: true } }),
+    ).toStrictEqual({
+      optionLabels: ['Day', 'Month', 'Year'],
+      value: 'day',
+    });
+  });
+
+  it('leaves Raw out and starts at the default period when one is set', () => {
+    expect(
+      stagePlacedAt({
+        grouping: { defaultPeriod: 'month', isRawPeriodHidden: true },
+      }),
+    ).toStrictEqual({ optionLabels: ['Day', 'Month', 'Year'], value: 'month' });
+  });
+
+  it('starts a key on a column without either option raw, with Raw listed first', () => {
+    expect(stagePlacedAt({})).toStrictEqual({
+      optionLabels: ['Raw', 'Day', 'Month', 'Year'],
+      value: '',
+    });
+  });
+});
