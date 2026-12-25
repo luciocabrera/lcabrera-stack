@@ -4,8 +4,11 @@ import type { RateLimitCheck } from '../rate-limit/rate-limit.types.ts';
 
 import { isLoginSecretValid } from '../crypto/is-login-secret-valid.util.ts';
 import { LoginQueueFullError } from '../errors/login-queue-full.error.ts';
-import { createRateLimiter } from '../rate-limit/create-rate-limiter.util.ts';
 import { fakeTx } from '../testing/fakeTransaction.service.ts';
+import {
+  createOneAttemptLimits,
+  readFreeLimits,
+} from '../testing/oneAttemptLimits.service.ts';
 import { createSession } from './create-session.util.ts';
 import { deleteExpiredSessions } from './delete-expired-sessions.util.ts';
 import { startLoginSession } from './start-login-session.util.ts';
@@ -27,21 +30,7 @@ const created = { expiresAt: new Date('2031-01-01T00:00:00Z'), token: 'tok' };
 const findUser = vi.fn(() => Promise.resolve(user));
 const lockUser = vi.fn(() => Promise.resolve(true));
 
-const toChecks = () =>
-  ['by-address', 'by-email'].map((key) => ({
-    key,
-    limiter: createRateLimiter({ limit: 1, now: () => 0, windowMs: 60_000 }),
-  }));
-
-const readFree = (checks: readonly RateLimitCheck[]) =>
-  Promise.all(
-    checks.map(async ({ key, limiter }) => {
-      const result = await limiter({ key });
-      await result.giveBack();
-
-      return result.isAllowed;
-    }),
-  );
+const toChecks = () => createOneAttemptLimits({ windowsMs: [60_000, 120_000] });
 
 const logIn = (limits: readonly RateLimitCheck[]) =>
   startLoginSession({
@@ -83,7 +72,7 @@ describe('startLoginSession', () => {
       const result = await logIn(limits);
 
       expect(result.status).toBe(status);
-      expect(await readFree(limits)).toEqual(free);
+      expect(await readFreeLimits(limits)).toEqual(free);
     },
   );
 
@@ -116,7 +105,7 @@ describe('startLoginSession', () => {
     await limits[1]?.limiter({ key: limits[1].key });
 
     await expect(logIn(limits)).resolves.toEqual({
-      retryAfterSeconds: 60,
+      retryAfterSeconds: 120,
       status: 'limited',
     });
     expect(findUser).not.toHaveBeenCalled();
@@ -147,7 +136,7 @@ describe('startLoginSession', () => {
       ).rejects.toSatisfy(
         (thrown) => Object.getPrototypeOf(thrown) === error.prototype,
       );
-      expect(await readFree(limits)).toEqual([true, true]);
+      expect(await readFreeLimits(limits)).toEqual([true, true]);
     },
   );
 });

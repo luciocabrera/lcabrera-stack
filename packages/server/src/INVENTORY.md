@@ -660,6 +660,7 @@ Test support shared by this package's own suites. Left out of the tarball by
 | `useScratchDatabase`           | `testing/scratchDatabase.service.ts`        | A database and roles of a suite's own on the server `SERVER_TEST_DATABASE_URL` names, migrated before and dropped after; beside `runAsRole` and `toDatabaseGate`, which skips locally and fails under CI without a database |
 | `toRolesMigrationSql`          | `testing/rolesMigration.service.ts`         | The migration the permission and role suites share: tenants, members under the tenant policy, the app role, the change log and the generated roles schema                                                                   |
 | `createFakeBackupDependencies` | `testing/fakeBackupDependencies.service.ts` | Backup dependencies in memory: a file system that records each change, a runner that records each call and answers through `onRun`, and a fixed clock                                                                       |
+| `createOneAttemptLimits`       | `testing/oneAttemptLimits.service.ts`       | Limits that allow one attempt per window on a still clock, beside `readFreeLimits`, which reads whether each is free and gives the probe back                                                                               |
 
 ---
 

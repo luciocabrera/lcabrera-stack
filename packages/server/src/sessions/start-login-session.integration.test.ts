@@ -7,13 +7,15 @@
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import type { TransactionClient } from '../db/db.types.ts';
-import type { RateLimitCheck } from '../rate-limit/rate-limit.types.ts';
 import type { LoginUser } from './sessions.types.ts';
 
 import { hashSecret } from '../crypto/hash-secret.util.ts';
 import { isLoginSecretValid } from '../crypto/is-login-secret-valid.util.ts';
 import { getPool } from '../db/get-pool.util.ts';
-import { createRateLimiter } from '../rate-limit/create-rate-limiter.util.ts';
+import {
+  createOneAttemptLimits,
+  readFreeLimits,
+} from '../testing/oneAttemptLimits.service.ts';
 import {
   DATABASE_URL,
   requireDatabaseUnderCi,
@@ -87,21 +89,7 @@ const readHashes = async () => {
   return rows.map((row) => row.token_hash);
 };
 
-const toChecks = () =>
-  WINDOWS_MS.map((windowMs, index) => ({
-    key: `limited-${String(index)}`,
-    limiter: createRateLimiter({ limit: 1, now: () => 0, windowMs }),
-  }));
-
-const readFree = (checks: readonly RateLimitCheck[]) =>
-  Promise.all(
-    checks.map(async ({ key, limiter }) => {
-      const result = await limiter({ key });
-      await result.giveBack();
-
-      return result.isAllowed;
-    }),
-  );
+const toChecks = () => createOneAttemptLimits({ windowsMs: WINDOWS_MS });
 
 type LoginCase = {
   readonly email: string;
@@ -217,7 +205,7 @@ describe.runIf(DATABASE_URL)('startLoginSession in Postgres', () => {
       await Promise.all(queued);
 
       expect(result).toMatchObject(outcome);
-      expect(await readFree(limits)).toEqual(free);
+      expect(await readFreeLimits(limits)).toEqual(free);
       const hashes = {
         expired: [toTokenHash(EXPIRED_TOKEN)],
         none: [],
