@@ -8,8 +8,6 @@ import {
   render,
   screen,
 } from '@testing-library/react';
-import { hydrateRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
 import { createRoutesStub, MemoryRouter } from 'react-router';
 import {
   afterEach,
@@ -27,6 +25,8 @@ import {
   TranslationsProvider,
 } from '#ui/contexts/TranslationsContext';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
+import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
 import type { AgendaEvent, AgendaProps, AgendaResource } from './Agenda.types';
 
@@ -1090,10 +1090,8 @@ describe('Agenda', () => {
     );
   });
 
-  it('hydrates the server markup with no recoverable error', () => {
-    const onRecoverableError = vi.fn();
+  it('hydrates the server markup with no recoverable error', async () => {
     const consoleError = vi.spyOn(console, 'error');
-    const host = document.createElement('div');
     const tree = agendaTree({
       events: [
         booking({ end: '10:00', id: 'a', resourceId: 'ana', start: '09:30' }),
@@ -1103,21 +1101,18 @@ describe('Agenda', () => {
       today: '2026-12-07',
       view: 'week',
     });
-
-    host.innerHTML = renderToString(tree);
-    document.body.append(host);
-
-    const root = hydrateRoot(host, tree, { onRecoverableError });
-
-    act(() => {});
+    const container = renderServerMarkup(tree);
+    const serverGrid = container.querySelector('[role="grid"]');
+    const { onRecoverableError, unmount } = await hydrateServerMarkup({
+      container,
+      tree,
+    });
 
     expect(onRecoverableError).not.toHaveBeenCalled();
     expect(consoleError).not.toHaveBeenCalled();
-    expect(host.querySelector('[role="grid"]')).not.toBeNull();
+    expect(serverGrid).not.toBeNull();
+    expect(container.querySelector('[role="grid"]')).toBe(serverGrid);
 
-    act(() => {
-      root.unmount();
-    });
-    host.remove();
+    unmount();
   });
 });
