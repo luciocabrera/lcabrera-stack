@@ -985,6 +985,24 @@ a loading shimmer while a change is saved:
 />
 ```
 
+`labelId` sets the id of the element that renders `label`, so the switch's
+`aria-labelledby` can name that label followed by other text. Switches that
+repeat one label on every row can each name their row, here as "Published
+Release notes":
+
+```tsx
+<>
+  <span id='title-1'>Release notes</span>
+  <ToggleSwitch
+    aria-labelledby='published-1 title-1'
+    isChecked={isPublished}
+    label='Published'
+    labelId='published-1'
+    onChange={setIsPublished}
+  />
+</>
+```
+
 `Textarea` is a native `<textarea>` with the label, `size` and `customStylex`
 of `TextInput`, drawn with the same field styles. It starts `rows` lines tall
 (two when `rows` is unset) and grows with its text up to `maxRows` lines, 20 by
@@ -2538,6 +2556,33 @@ the dialog through `aria-labelledby`:
 ```
 
 `level` takes the same values as `Title`'s `level`.
+
+### A side panel title in your own heading type
+
+`SidePanelTitle` takes `customStylex`, applied after its own styles, so a font
+family, size or weight set there replaces the title's own on the heading
+itself, with no extra element inside it:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { SidePanelTitle } from '@lcabrera/ui/components/SidePanel';
+
+const styles = stylex.create({
+  heading: {
+    fontFamily: 'Georgia, serif',
+    fontSize: '1.75rem',
+    fontWeight: 400,
+  },
+});
+
+const DetailsTitle = () => (
+  <SidePanelTitle customStylex={styles.heading} id='details-title'>
+    Details
+  </SidePanelTitle>
+);
+```
+
+Without it, the title renders as before.
 
 ### A preview of an unsaved form
 
