@@ -17,11 +17,8 @@ export const useAgendaRovingFocus = ({ targets }: UseAgendaRovingFocusArgs) => {
   const tabStop =
     targets.find(({ key }) => key === focusedKey) ?? targets.at(0);
 
-  const handleFocus = (event: FocusEvent<HTMLTableElement>) => {
-    const key = readAgendaTargetKey(event.target);
-
-    if (key !== undefined) setFocusedKey(key);
-  };
+  const handleFocus = (event: FocusEvent<HTMLTableElement>) =>
+    setFocusedKey(readAgendaTargetKey(event.target));
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
     const current = targets.find(

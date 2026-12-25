@@ -26,11 +26,12 @@ import {
   DEFAULT_TRANSLATIONS,
   TranslationsProvider,
 } from '#ui/contexts/TranslationsContext';
+import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 
 import type { AgendaEvent, AgendaProps, AgendaResource } from './Agenda.types';
 
 import { Agenda } from './Agenda.component';
-import { agendaStyles } from './Agenda.stylex';
+import { agendaStyles, agendaToneStyles } from './Agenda.stylex';
 
 const RESOURCES: readonly AgendaResource[] = [
   { id: 'ana', label: 'Ana' },
@@ -68,6 +69,11 @@ const booking = ({
   resourceId,
   start: `${date}T${start}:00${offset}`,
 });
+
+type CellPosition = {
+  readonly column: number;
+  readonly row: number;
+};
 
 type RenderArgs = Partial<AgendaProps> & {
   readonly locale?: string;
@@ -164,6 +170,25 @@ const slot = ({ resource, times }: SlotNameArgs) =>
   `${resource}, Monday 7 December, ${times}`;
 
 const THIN_SPACE = '\u{2009}';
+
+const renderStyledWeek = () =>
+  renderAgenda({
+    endHour: 10,
+    openRanges: [
+      {
+        end: '2026-12-08T10:00:00+01:00',
+        resourceId: 'ana',
+        start: '2026-12-08T09:30:00+01:00',
+      },
+    ],
+    slotMinutes: 30,
+    startHour: 9,
+    today: '2026-12-08',
+    view: 'week',
+  });
+
+const getBodyCell = ({ column, row }: CellPosition) =>
+  getGrid(document.body).tBodies[0]?.rows[row]?.cells[column + 1];
 
 const focusTarget = (name: string) => {
   const target = screen.getByRole('button', { name });
@@ -539,6 +564,13 @@ describe('Agenda', () => {
       expect(getTabStops(container)).toEqual([
         slot({ resource: 'Ana', times: '09:00–09:15' }),
       ]);
+      expect(
+        new Set(
+          [...container.querySelectorAll('[data-agenda-target]')].map(
+            (element) => element.getAttribute('tabindex'),
+          ),
+        ),
+      ).toEqual(new Set(['-1', '0']));
     });
 
     it.each([
@@ -838,6 +870,133 @@ describe('Agenda', () => {
       const { container } = renderAgenda();
 
       expect(container.querySelector('p')).toBeNull();
+    });
+  });
+
+  describe('the styles of the grid', () => {
+    it.each([
+      {
+        case: 'a closed slot on the hour, first of its day',
+        column: 0,
+        expected: [
+          agendaStyles.cellHour,
+          agendaStyles.cellDayStart,
+          agendaStyles.cellClosed,
+        ],
+        row: 0,
+      },
+      {
+        case: 'a closed slot past the hour inside a day',
+        column: 1,
+        expected: [agendaStyles.cellClosed],
+        row: 1,
+      },
+      {
+        case: 'a closed slot today on the hour, first of its day',
+        column: 3,
+        expected: [
+          agendaStyles.cellHour,
+          agendaStyles.cellDayStart,
+          agendaStyles.cellToday,
+          agendaStyles.cellClosed,
+        ],
+        row: 0,
+      },
+      {
+        case: 'an open slot today past the hour',
+        column: 3,
+        expected: [agendaStyles.cellDayStart, agendaStyles.cellToday],
+        row: 1,
+      },
+    ])('styles $case', ({ column, expected, row }) => {
+      renderStyledWeek();
+
+      expect(getBodyCell({ column, row })?.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.cell, ...expected).className,
+      );
+    });
+
+    it('marks today and the first column of each day in the head', () => {
+      const { container } = renderStyledWeek();
+      const [dayRow, resourceRow] = getGrid(container).tHead?.rows ?? [];
+      const dayHeaders = [...(dayRow?.cells ?? [])].slice(1);
+      const resourceHeaders = [...(resourceRow?.cells ?? [])];
+      const day = stylex.props(
+        agendaStyles.columnHeader,
+        agendaStyles.columnHeaderDayStart,
+      ).className;
+
+      expect(
+        dayHeaders.slice(0, 2).map((cell) => cell.getAttribute('class')),
+      ).toEqual([
+        day,
+        stylex.props(
+          agendaStyles.columnHeader,
+          agendaStyles.columnHeaderDayStart,
+          agendaStyles.columnHeaderToday,
+        ).className,
+      ]);
+      expect(
+        resourceHeaders.slice(0, 2).map((cell) => cell.getAttribute('class')),
+      ).toEqual([day, stylex.props(agendaStyles.columnHeader).className]);
+      expect(
+        dayHeaders.map((cell) => cell.getAttribute('aria-current')),
+      ).toEqual([null, 'date', null, null, null, null, null]);
+    });
+
+    it.each([
+      {
+        expected: [agendaStyles.timeOff],
+        kind: 'timeOff' as const,
+        tone: 'success' as const,
+      },
+      {
+        expected: [agendaToneStyles.success],
+        kind: 'booking' as const,
+        tone: 'success' as const,
+      },
+      {
+        expected: [agendaToneStyles.info],
+        kind: 'booking' as const,
+        tone: undefined,
+      },
+    ])(
+      'styles a $kind block with the tone $tone',
+      ({ expected, kind, tone }) => {
+        renderAgenda({
+          events: [
+            {
+              ...booking({
+                end: '10:00',
+                id: 'styled',
+                kind,
+                label: 'Styled',
+                resourceId: 'ana',
+                start: '09:00',
+              }),
+              tone,
+            },
+          ],
+        });
+
+        expect(
+          screen
+            .getByRole('button', { name: /^(Time off: )?Styled, Ana/ })
+            .getAttribute('class'),
+        ).toBe(stylex.props(agendaStyles.event, ...expected).className);
+      },
+    );
+
+    it('hides the time of a row past the hour from sight only', () => {
+      const { container } = renderStyledWeek();
+      const labels = [...(getGrid(container).tBodies[0]?.rows ?? [])].map(
+        (row) => row.cells[0]?.firstElementChild?.getAttribute('class'),
+      );
+
+      expect(labels).toEqual([
+        stylex.props().className ?? null,
+        stylex.props(accessibility.visuallyHidden).className,
+      ]);
     });
   });
 

@@ -39,19 +39,19 @@ export const getAgendaWindow = ({
       )
       .filter((placement) => placement !== undefined),
   );
-  const hasPlaced = placed.length > 0;
-  const firstHour = hasPlaced
-    ? Math.floor(
+  const isEmpty = placed.length === 0;
+  const firstHour = isEmpty
+    ? AGENDA.defaultStartHour
+    : Math.floor(
         Math.min(...placed.map((interval) => interval.start)) /
           AGENDA.minutesPerHour,
-      )
-    : AGENDA.defaultStartHour;
-  const lastHour = hasPlaced
-    ? Math.ceil(
+      );
+  const lastHour = isEmpty
+    ? AGENDA.defaultEndHour
+    : Math.ceil(
         Math.max(...placed.map((interval) => interval.end)) /
           AGENDA.minutesPerHour,
-      )
-    : AGENDA.defaultEndHour;
+      );
   const start = (startHour ?? firstHour) * AGENDA.minutesPerHour;
   const end = Math.min(
     (endHour ?? lastHour) * AGENDA.minutesPerHour,

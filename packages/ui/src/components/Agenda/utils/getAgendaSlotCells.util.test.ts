@@ -78,6 +78,43 @@ describe('getAgendaSlotCells', () => {
     expect(cells.map(({ blocks }) => blocks.length)).toEqual([0, 0, 1, 0]);
   });
 
+  it.each([
+    {
+      blocks: [{ end: 270, row: 3, start: 240 } as AgendaBlock],
+      case: 'a block that starts where a slot ends',
+      expected: ['free', 'closed', 'free', 'busy'],
+      openRanges: undefined,
+    },
+    {
+      blocks: [],
+      case: 'a range longer than one slot',
+      expected: ['closed', 'closed', 'free', 'free'],
+      openRanges: [
+        {
+          end: '2026-03-29T03:00:00Z',
+          resourceId: 'ana',
+          start: '2026-03-29T01:00:00Z',
+        },
+      ],
+    },
+  ])(
+    'keeps the slot states exact at the edges of $case',
+    ({ blocks, expected, openRanges }) => {
+      expect(
+        getCells({ blocks, openRanges }).map(({ state }) => state),
+      ).toEqual(expected);
+    },
+  );
+
+  it('keys each cell by its column and its minute', () => {
+    expect(getCells().map(({ key }) => key)).toEqual([
+      '2026-03-29/ana/60',
+      '2026-03-29/ana/120',
+      '2026-03-29/ana/180',
+      '2026-03-29/ana/240',
+    ]);
+  });
+
   it('closes the slots outside the resource ranges and offers no slot when nothing selects one', () => {
     const open = getCells({
       openRanges: [

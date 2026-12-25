@@ -62,7 +62,10 @@ describe('placeAgendaInterval', () => {
     { end: '2026-12-07T20:00:00+01:00', start: '2026-12-07T18:00:00+01:00' },
     { end: '2026-12-06T12:00:00+01:00', start: '2026-12-06T10:00:00+01:00' },
     { end: '2026-12-07T09:00:00+01:00', start: '2026-12-07T09:00:00+01:00' },
+    { end: '2026-12-07T09:00:00+01:00', start: '2026-12-07T09:30:00+01:00' },
     { end: 'later', start: 'soon' },
+    { end: 'later', start: '2026-12-07T09:00:00+01:00' },
+    { end: '2026-12-07T09:00:00+01:00', start: 'soon' },
   ])('places nothing from $start to $end', ({ end, start }) => {
     expect(
       placeAgendaInterval({
@@ -90,5 +93,12 @@ describe('placeAgendaInterval', () => {
         start: '2026-10-25T00:45:00Z',
       }),
     ).toEqual({ end: 195, start: 165 });
+    expect(
+      placeAllDay({
+        date: '2026-10-25',
+        end: '2026-10-25T01:30:00Z',
+        start: '2026-10-25T00:30:00Z',
+      }),
+    ).toEqual({ end: 210, start: 150 });
   });
 });

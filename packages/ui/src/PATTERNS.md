@@ -907,8 +907,8 @@ of that shape ([ADR-186](../../../docs/decisions/ADR-186-an-agenda-groups-a-week
   in the locale in use. Every word comes from the component's section of the
   translations or from a prop.
 - **The role follows what can be selected.** A `<table>` takes `role="grid"`
-  and the key handlers only when it holds a focus target, and stays a plain
-  table otherwise. Targets rove like `Heatmap`'s cells: one tab stop held by
+  only when it holds a focus target, and stays a plain table otherwise.
+  Targets rove like `Heatmap`'s cells: one tab stop held by
   the target's key, the Table's key map for the move, and no
   `preventDefault` when the move goes nowhere.
 - **Render every row on the server.** A free slot that is a link must exist

@@ -63,6 +63,11 @@ describe('getAgendaWindow', () => {
       overrides: { endHour: 9, startHour: 10 },
     },
     {
+      case: 'an end hour equal to the start hour',
+      expected: { end: 660, start: 600 },
+      overrides: { endHour: 10, startHour: 10 },
+    },
+    {
       case: 'an end hour past midnight',
       expected: { end: 1440, start: 1320 },
       overrides: { endHour: 26, startHour: 22 },

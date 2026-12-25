@@ -27,9 +27,9 @@ export const placeAgendaInterval = ({
   const startInstant = new Date(start).getTime();
   const endInstant = new Date(end).getTime();
 
-  const isOrdered = endInstant > startInstant;
+  const isValid = Number.isFinite(startInstant) && Number.isFinite(endInstant);
 
-  if (!isOrdered) return undefined;
+  if (!isValid) return undefined;
 
   const toMinutes = (instant: number) =>
     (getZonedWallTime({ instant, timeZone }) - dayStart) / MS_PER_MINUTE;

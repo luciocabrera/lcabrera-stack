@@ -17,14 +17,13 @@ export const AgendaGrid = ({
   const { gridProps, tabStopKey } = useAgendaRovingFocus({
     targets: layout.targets,
   });
-  const isGrid = layout.targets.length > 0;
 
   return (
     <div {...stylex.props(agendaStyles.scroller)}>
       <table
         aria-label={label}
-        {...(isGrid ? gridProps : undefined)}
-        role={isGrid ? 'grid' : undefined}
+        {...gridProps}
+        role={tabStopKey === undefined ? undefined : 'grid'}
         {...stylex.props(agendaStyles.table(layout.columns.length))}
       >
         <colgroup>

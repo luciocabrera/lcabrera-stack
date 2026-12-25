@@ -6,11 +6,13 @@ type GetZonedWallTimeArgs = {
 };
 
 const PART_OPTIONS = {
+  calendar: 'gregory',
   day: 'numeric',
   hour: 'numeric',
   hourCycle: 'h23',
   minute: 'numeric',
   month: 'numeric',
+  numberingSystem: 'latn',
   second: 'numeric',
   year: 'numeric',
 } as const satisfies Intl.DateTimeFormatOptions;
@@ -20,7 +22,6 @@ export const getZonedWallTime = ({
   timeZone,
 }: GetZonedWallTimeArgs) => {
   const parts = getDateTimeFormatter({
-    locale: 'en-US',
     options: { ...PART_OPTIONS, timeZone },
   }).formatToParts(instant);
   const read = (type: Intl.DateTimeFormatPartTypes) =>

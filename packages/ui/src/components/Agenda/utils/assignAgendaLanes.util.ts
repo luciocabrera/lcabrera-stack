@@ -1,6 +1,8 @@
 import type { AgendaInterval } from '#ui/components/Agenda/Agenda.types';
 
-export const assignAgendaLanes = (intervals: readonly AgendaInterval[]) => {
+export const assignAgendaLanes = <Interval extends AgendaInterval>(
+  intervals: readonly Interval[],
+) => {
   const ordered = intervals
     .map((interval, index) => ({ ...interval, index }))
     .toSorted((a, b) => a.start - b.start || b.end - a.end);
@@ -25,12 +27,13 @@ export const assignAgendaLanes = (intervals: readonly AgendaInterval[]) => {
     laneEnds[lane] = end;
     laneOf.set(index, lane);
     cluster.push(index);
-    clusterEnd = cluster.length === 1 ? end : Math.max(clusterEnd, end);
+    clusterEnd = Math.max(clusterEnd, end);
   }
 
   closeCluster();
 
-  return intervals.map((_, index) => ({
+  return intervals.map((interval, index) => ({
+    ...interval,
     lane: laneOf.get(index) ?? 0,
     lanes: lanesOf.get(index) ?? 1,
   }));

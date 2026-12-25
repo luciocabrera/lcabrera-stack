@@ -3002,10 +3002,10 @@ import { Agenda } from '@lcabrera/ui/components/Agenda';
   grid is a plain table with no tab stop.
 - **Keyboard.** The grid has one tab stop, on the free slots and the events.
   Up and Down move to the previous or next one in the column, Left and Right to
-  the one at the same time in the nearest column that has one, Home and End to
-  the first and last column, Ctrl+Home and Ctrl+End to the first and last in
-  the grid, and Page Up and Page Down several at a time. A key that has nowhere
-  to go is left to the browser, so the page still scrolls.
+  the one nearest the same time in the nearest column that has one, Home and
+  End to the first and last column, Ctrl+Home and Ctrl+End to the first and
+  last in the grid, and Page Up and Page Down several at a time. A key that has
+  nowhere to go is left to the browser, so the page still scrolls.
 - **Short events.** A block keeps its label on one line and cuts it with an
   ellipsis when it is too narrow. The full label, the resource and the times
   are its accessible name, and a tooltip shows the label and the times on hover

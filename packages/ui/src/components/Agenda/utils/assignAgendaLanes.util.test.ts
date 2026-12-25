@@ -48,6 +48,43 @@ describe('assignAgendaLanes', () => {
       ],
     },
     {
+      case: 'a cluster after a gap',
+      expected: [
+        { lane: 0, lanes: 2 },
+        { lane: 1, lanes: 2 },
+        { lane: 0, lanes: 1 },
+      ],
+      intervals: [
+        { end: 60, start: 0 },
+        { end: 90, start: 30 },
+        { end: 150, start: 120 },
+      ],
+    },
+    {
+      case: 'a lane freed before the next start, inside a longer one',
+      expected: [
+        { lane: 0, lanes: 2 },
+        { lane: 1, lanes: 2 },
+        { lane: 1, lanes: 2 },
+      ],
+      intervals: [
+        { end: 100, start: 0 },
+        { end: 30, start: 10 },
+        { end: 70, start: 50 },
+      ],
+    },
+    {
+      case: 'two from the same start, the shorter given first',
+      expected: [
+        { lane: 1, lanes: 2 },
+        { lane: 0, lanes: 2 },
+      ],
+      intervals: [
+        { end: 30, start: 0 },
+        { end: 60, start: 0 },
+      ],
+    },
+    {
       case: 'three at once, given out of order',
       expected: [
         { lane: 2, lanes: 3 },
@@ -61,6 +98,8 @@ describe('assignAgendaLanes', () => {
       ],
     },
   ])('lays out $case', ({ expected, intervals }) => {
-    expect(assignAgendaLanes(intervals)).toEqual(expected);
+    expect(assignAgendaLanes(intervals)).toEqual(
+      intervals.map((interval, index) => ({ ...interval, ...expected[index] })),
+    );
   });
 });

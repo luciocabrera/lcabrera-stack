@@ -18,26 +18,20 @@ export const resolveAgendaFocusMove = ({
   key,
   targets,
 }: ResolveAgendaFocusMoveArgs) => {
+  const corner = isRangeModifier ? AGENDA_CORNERS.get(key) : undefined;
   const move = resolveGridFocusKey({
     columnIndex: current.columnIndex,
-    isRangeModifier,
+    isRangeModifier: false,
     key,
     lastColumnIndex: Math.max(...targets.map(({ columnIndex }) => columnIndex)),
-    lastRowIndex:
-      targets.filter(({ columnIndex }) => columnIndex === current.columnIndex)
-        .length - 1,
+    lastRowIndex: current.order,
     pageRows: AGENDA.pageTargets,
     rowIndex: current.order,
   });
-
-  if (move === undefined) return;
-
-  const next = pickAgendaTarget({
-    corner: isRangeModifier ? AGENDA_CORNERS.get(key) : undefined,
-    current,
-    move,
-    targets,
-  });
+  const next =
+    corner === undefined
+      ? move && pickAgendaTarget({ current, move, targets })
+      : targets.at(corner);
 
   return next === undefined || next.key === current.key ? undefined : next;
 };

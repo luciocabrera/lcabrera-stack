@@ -39,13 +39,13 @@ export const getAgendaBlocks = ({
         window,
       });
 
-      return interval === undefined ? undefined : { event, interval };
+      return interval === undefined ? undefined : { ...interval, event };
     })
     .filter((entry) => entry !== undefined);
-  const lanes = assignAgendaLanes(placed.map(({ interval }) => interval));
 
-  return placed.map(({ event, interval }, index) => {
-    const fromTop = (interval.start - window.start) / slotMinutes;
+  return assignAgendaLanes(placed).map((placement) => {
+    const { end, event, start } = placement;
+    const fromTop = (start - window.start) / slotMinutes;
     const row = Math.floor(fromTop);
     const times = formatAgendaTimes({
       end: new Date(event.end).getTime(),
@@ -56,14 +56,12 @@ export const getAgendaBlocks = ({
     const text = { label: event.label, resource: column.resource.label, times };
 
     return {
-      ...interval,
-      ...(lanes[index] ?? { lane: 0, lanes: 1 }),
-      event,
+      ...placement,
       key: `${column.key}/event/${encodeURIComponent(event.id)}`,
       name: event.kind === 'timeOff' ? texts.timeOff(text) : texts.event(text),
       offset: fromTop - row,
       row,
-      span: (interval.end - interval.start) / slotMinutes,
+      span: (end - start) / slotMinutes,
       times,
     };
   });
