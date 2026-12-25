@@ -49,6 +49,19 @@ describe('ToggleSwitch', () => {
     );
   });
 
+  it('sets labelId on the element that renders the label', () => {
+    render(
+      <ToggleSwitch
+        isChecked={false}
+        label='Toggle'
+        labelId='toggle-label'
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Toggle').id).toBe('toggle-label');
+  });
+
   it('calls onChange with true when unchecked switch is clicked', () => {
     const handleChange = vi.fn();
 

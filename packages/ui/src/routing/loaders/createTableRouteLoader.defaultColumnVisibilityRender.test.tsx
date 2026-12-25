@@ -2,13 +2,7 @@
 
 import type { ActionFunctionArgs, RouteObject } from 'react-router';
 
-import {
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import {
   afterAll,
@@ -315,11 +309,7 @@ describe('a route-loaded table with defaultColumnVisibility', () => {
     await hydrate(rendered);
     await openColumnSettings();
 
-    const keyItem = screen.getByTitle('Key').parentElement;
-
-    if (keyItem === null) throw new Error('no Key item in the drawer');
-
-    fireEvent.click(within(keyItem).getByRole('switch', { name: 'Show' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Show Key' }));
 
     expect(await acceptAndRequestAgain(rendered.container)).toStrictEqual({
       afterAccept: ['Key', 'Name'],

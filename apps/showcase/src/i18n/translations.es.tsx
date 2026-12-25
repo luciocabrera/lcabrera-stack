@@ -178,6 +178,8 @@ export const translationsEs: TranslationOverrides = {
     before: 'Antes de',
     between: 'Entre',
     equals: 'Igual a',
+    onOrAfter: 'Desde el',
+    onOrBefore: 'Hasta el',
   },
   densities: {
     comfortable: 'Cómoda',

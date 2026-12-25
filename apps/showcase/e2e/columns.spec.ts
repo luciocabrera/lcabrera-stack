@@ -53,8 +53,12 @@ it('the actions column cannot be dragged, pinned, or hidden from the list', asyn
   await selectTab(page, 'Columns');
   const actions = columnRow(page, 'Actions');
   await expect(actions.getByTestId('drag-handle')).toHaveCount(0);
-  await expect(actions.getByRole('switch', { name: 'Pin' })).toBeDisabled();
-  await expect(actions.getByRole('switch', { name: 'Show' })).toBeDisabled();
+  await expect(
+    actions.getByRole('switch', { exact: true, name: 'Pin Actions' }),
+  ).toBeDisabled();
+  await expect(
+    actions.getByRole('switch', { exact: true, name: 'Show Actions' }),
+  ).toBeDisabled();
 });
 
 it('hiding a column from the header and showing it from the drawer', async ({
@@ -67,7 +71,13 @@ it('hiding a column from the header and showing it from the drawer', async ({
 
   await openSettings(page);
   await selectTab(page, 'Columns');
+  await expect(
+    page.getByRole('switch', { exact: true, name: 'Pin Customer' }),
+  ).not.toBeChecked();
+  const show = page.getByRole('switch', { exact: true, name: 'Show Customer' });
+  await expect(show).not.toBeChecked();
   await columnRow(page, 'Customer').getByText('Show', { exact: true }).click();
+  await expect(show).toBeChecked();
   await acceptSettings(page);
   await expect(columnHeader(page, 'Customer')).toBeVisible();
 });

@@ -19,6 +19,8 @@ export type ParseTablePageParamsArgs = {
   /** Columns a client may send a sort for that are not data columns. */
   readonly ignoredSortColumns?: readonly string[];
   readonly params: URLSearchParams;
+  /** The IANA zone a date filter on each column counts days in. A column left out uses the session's. */
+  readonly timeZones?: Readonly<Partial<Record<string, string>>>;
 };
 
 const FILTER_REFUSAL_MESSAGE: Readonly<
@@ -35,6 +37,7 @@ export const parseTablePageParams = ({
   fallbackSort,
   ignoredSortColumns,
   params,
+  timeZones,
 }: ParseTablePageParamsArgs): TablePageParamsResolution => {
   const filter = parseColumnFilters(params);
 
@@ -53,7 +56,7 @@ export const parseTablePageParams = ({
     kind: 'parsed',
     params: {
       ...(Array.isArray(rawCursor) && { cursor: rawCursor }),
-      filters: toQueryFilters({ filters: filter.filters }),
+      filters: toQueryFilters({ filters: filter.filters, timeZones }),
       limit: parsePositiveInteger({
         fallback: defaultLimit,
         value: params.get('limit') ?? undefined,

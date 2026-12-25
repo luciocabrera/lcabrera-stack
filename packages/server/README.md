@@ -163,7 +163,7 @@ The contract a table filter UI speaks, and the mappers that translate it into
 | ------------------------------ | ------------------------------------------------------------------- |
 | `filters.types`                | `ColumnFilter` and its members, re-exported from `@lcabrera/api`    |
 | `to-query-filters.util`        | Dispatches a `Record<column, ColumnFilter>` to the per-type mappers |
-| `to-date-query-filters.util`   | Date filter → `gt`/`lt`/`eq`, or `gte`+`lte` for `between`          |
+| `to-date-query-filters.util`   | Date filter → `gte`/`lt` bounds on the starts of calendar days      |
 | `to-number-query-filters.util` | Number/currency filter → comparison operators                       |
 | `to-text-query-filters.util`   | Text filter → `ilike`/`notIlike` patterns and `eq`/`neq`            |
 | `to-select-query-filters.util` | Select/multi-select → `in`/`eq`/`neq`                               |
@@ -352,6 +352,68 @@ export const orders = createTablePageReader<Order, 'id'>({
 that package's README shows the route and the view. `allowedColumns` is the
 whole surface a request can reach — the query builder rejects a filter, sort or
 cursor naming any other column before a statement is built.
+
+### Filter a date column by calendar day
+
+A date filter selects whole days, on the page, the count and the grouped read
+alike. Its value is a day, `YYYY-MM-DD`, and each operator becomes bounds on the
+start of a day:
+
+| Operator     | Rows                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| `equals`     | from the start of the day, up to the start of the next               |
+| `after`      | from the start of the next day                                       |
+| `onOrAfter`  | from the start of the day                                            |
+| `before`     | before the start of the day                                          |
+| `onOrBefore` | before the start of the next day                                     |
+| `between`    | from the start of `value`, up to the start of the day after `value2` |
+
+On a `timestamptz` column a day starts at midnight in the session's time zone.
+Name a zone per column in `timeZones` to start it at midnight there, whatever the
+session's:
+
+```ts
+type Placement = {
+  readonly id: number;
+  readonly placed_at: string;
+  readonly placed_on: string;
+};
+
+export const placements = createTablePageReader<Placement, 'id'>({
+  primaryKey: 'id',
+  target: {
+    allowedColumns: ['id', 'placed_at', 'placed_on'],
+    schema: 'sales',
+    table: 'orders',
+  },
+  timeZones: { placed_at: 'Europe/Madrid' },
+});
+```
+
+- **A wrong key or zone throws when the reader is created.** The keys are typed
+  as the columns of the row type, so a misspelled one fails to compile. At run
+  time, a key outside `target.allowedColumns` or a zone the JavaScript runtime
+  does not know throws a `RangeError` naming the column and the zone, before any
+  query runs. A column you filter on but leave out of the row type cannot take a
+  zone, so add it to the row type.
+- **Only zone names are accepted**, such as `UTC`, `Asia/Tokyo` or `Etc/GMT-1`:
+  a numeric offset such as `+01:00` throws at creation, because Postgres reads
+  its sign as UTC+1 in a timestamp and as UTC−1 in `AT TIME ZONE`.
+- **The zone also has to be one Postgres knows.** It reaches Postgres inside
+  the bound's parameter. A name the runtime accepts
+  and the server's time zone data lacks, such as a zone newer than that data,
+  fails the read with Postgres's error.
+- **A `date` column keeps its rows**: every operator selects what it selected as a
+  plain comparison, with or without a zone.
+- **A `timestamp` column without a time zone ignores the zone**: its days start
+  at midnight of the stored clock time.
+- **A page that opens one group's rows** builds its filters with
+  `createGroupDetailReads`. Pass it the same `timeZones`, or its days start in the
+  session's zone. It throws for an offset or a zone the runtime does not know, but it is not
+  given the table's columns, so it cannot check the keys. Pass the reader's own
+  map rather than a second copy.
+- **A value that does not begin with a real date**, such as `today`, is compared
+  as it is: `after` becomes `>`, `onOrBefore` `<=`, `equals` both `>=` and `<=`.
 
 ### Serve a tenant's rows from a table under row-level security
 
@@ -610,7 +672,9 @@ const filters = toQueryFilters({
 ```
 
 The result drops straight into any descriptor's `filters`, so the filter UI and
-the query layer share one vocabulary. Note the filter shapes are written for a
+the query layer share one vocabulary. Pass `timeZones` to start the days of a
+date filter in a column's zone, as
+[the reader does](#filter-a-date-column-by-calendar-day). Note the filter shapes are written for a
 control the user is still editing — `between` carries `value`/`value2`, and a
 number filter's `value` may be `undefined` mid-typing — so they are laxer than a
 query contract would choose on its own.

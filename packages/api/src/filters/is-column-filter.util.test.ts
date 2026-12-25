@@ -12,6 +12,8 @@ describe('isColumnFilter', () => {
       value2: '2026-02-01',
     },
     { operator: 'after', type: 'date', value: '2026-01-01' },
+    { operator: 'onOrAfter', type: 'date', value: '2026-01-01' },
+    { operator: 'onOrBefore', type: 'date', value: '2026-01-01' },
     { operator: 'isNotEmpty', type: 'empty' },
     { operator: 'between', type: 'number', value: 1, value2: 9 },
     { operator: 'equals', type: 'number' },
