@@ -10,9 +10,12 @@ import { linkItemStyles } from '../NavLink.stylex';
 export const NavLinkContent = ({
   children,
   icon,
+  iconStylex,
   isBusy,
   isIconOnly,
   isInline,
+  isLabelWrapped,
+  labelStylex,
   opensInNewTab,
 }: NavLinkContentProps) => {
   const hint = useNewTabHint();
@@ -29,20 +32,26 @@ export const NavLinkContent = ({
         <span
           {...stylex.props(
             isInline ? linkItemStyles.inline.icon : linkItemStyles.icon,
+            iconStylex,
           )}
         >
           {icon}
         </span>
       )}
-      <span
-        {...stylex.props(
-          !isInline && linkItemStyles.label,
-          !isInline && hasIcon && linkItemStyles.labelCollapsible,
-          isIconOnly && linkItemStyles.labelHidden,
-        )}
-      >
-        {children}
-      </span>
+      {isLabelWrapped ? (
+        <span
+          {...stylex.props(
+            !isInline && linkItemStyles.label,
+            !isInline && hasIcon && linkItemStyles.labelCollapsible,
+            isIconOnly && linkItemStyles.labelHidden,
+            labelStylex,
+          )}
+        >
+          {children}
+        </span>
+      ) : (
+        children
+      )}
       {Boolean(opensInNewTab) && <NewTabHint hint={hint} />}
     </>
   );

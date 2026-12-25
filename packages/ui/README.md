@@ -2344,18 +2344,83 @@ import { NewTabLink } from '@lcabrera/ui/components/NewTabLink';
 ### A button as wide as its content
 
 A `Button` takes the full width of its parent. `customStylex` is applied after
-its own styles, so it can size the button to its content. Set both properties: a
-`Button` is a size container, and with `width` alone it collapses to its padding.
+its own styles, so it can size the button to its content. A `Button` with an
+`icon` is a size container, and with `width` alone it collapses to its padding,
+so set both properties:
 
 ```tsx
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@lcabrera/ui';
+import { PlusIcon } from '@lcabrera/ui/components/Icons';
 
 const styles = stylex.create({
   content: { containerType: 'normal', width: 'fit-content' },
 });
 
-<Button customStylex={styles.content}>Save</Button>;
+<Button customStylex={styles.content} icon={<PlusIcon />}>
+  Add
+</Button>;
+```
+
+A button without an `icon` is not a size container, so `width` alone sizes it.
+
+**Override padding with the longhands.** The sizes set `paddingBlock` and
+`paddingInline`, and StyleX gives a longhand priority over a shorthand whatever
+the order, so a `padding` in `customStylex` loses to them. Write
+`paddingBlock` and `paddingInline` instead. The same holds for `NavLink`.
+
+### A button's label and icon
+
+`Button` and `NavLink` draw two boxes inside the element. `labelStylex` is
+applied after the label's own styles and `iconStylex` after the icon box's, so
+either can replace what the package sets, such as the icon box's 20px:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { Button } from '@lcabrera/ui';
+
+import { HeartIcon } from './icons/HeartIcon';
+
+const styles = stylex.create({
+  icon: { height: 22, width: 22 },
+});
+
+<Button icon={<HeartIcon />} iconStylex={styles.icon}>
+  Like
+</Button>;
+```
+
+The label stays on one line and truncates with an ellipsis when it does not fit.
+Its clip edge sits a few pixels outside the text, so the last letter of a label
+that fits is drawn whole, even when the glyph reaches past its advance width.
+
+The label is one box, so its children cannot be spaced by the element's `gap`.
+With `hasLabelWrapper={false}` the children go straight into the element and
+each becomes one of its flex items. That leaves no box to truncate with an
+ellipsis or to collapse to the icon, so it suits content that keeps its size,
+such as an icon, a word and a count. An icon-only button or link keeps its
+label box, because that is the box it hides. An `inline` `NavLink` is not a
+flex container and has no `gap`, so there its children flow with the
+surrounding text instead.
+
+```tsx
+<Button hasLabelWrapper={false} icon={<HeartIcon />}>
+  Like
+  <span>{count}</span>
+</Button>
+```
+
+`NavLink` takes `activeStylex` too. It is applied after `customStylex`, and only
+while the link is active, whether the router matched it or `isActive` set it:
+
+```tsx
+const styles = stylex.create({
+  active: { textDecorationLine: 'underline' },
+});
+
+<NavLink activeStylex={styles.active} to='/reports'>
+  Reports
+</NavLink>;
 ```
 
 ### Tabs as tall as their content
