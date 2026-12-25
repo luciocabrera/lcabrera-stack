@@ -2,7 +2,7 @@
 id: ui-theme-control-save
 title: Let an app save the theme NavigationThemeControl picks
 owner: agent:claude
-status: active
+status: review
 branch: feat/1921-ui-theme-control-save
 area:
   - packages/ui/src/components/AppNavigation/NavigationFooter/**
@@ -18,7 +18,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2060'
 issue: #1921
 ---
 
@@ -28,6 +28,6 @@ Let an app save the theme NavigationThemeControl picks
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built; `onThemeChange` on RootComponent, AppProviders and ThemeProvider
 - Blockers: none
-- Next:
+- Next: verifier
