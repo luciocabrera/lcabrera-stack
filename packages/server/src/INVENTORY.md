@@ -665,6 +665,34 @@ Hashing a token's secret half is **not** here — it is
 These are fully generic — no product-specific value is baked in; the caller
 supplies any token `prefix` it wants (`acme_`), or none at all.
 
+## `src/test-helpers/`
+
+Checks an app's own tests call, published as a test-only entry. The two `assert…` helpers
+are exported per-file in the `exports` map; the rest is private to this folder.
+`assert-tenant-isolation.integration.test.ts` points the isolation helper at a real
+Postgres 18, both as migrated and broken one way at a time.
+
+| Artifact                | Location                                       | Description                                                                                                                                                                          |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `assertTenantIsolation` | `test-helpers/assert-tenant-isolation.util.ts` | Creates and seeds a second tenant, then probes it from the first and with no tenant on the same connection, in two rolled-back transactions → one `Error` listing every failure      |
+| `assertRoutesRefused`   | `test-helpers/assert-routes-refused.util.ts`   | Sends each path as a `GET` through a request handler with the given headers and expects `403` from every path not named open, and anything else from an open one                     |
+| `toSecondTenantProbes`  | `test-helpers/to-second-tenant-probes.util.ts` | Private. Per table: the `FORCE` catalog check, the seed check, and a read, update, delete and insert from the first tenant; then both login functions with the first tenant's person |
+| `toNoTenantProbes`      | `test-helpers/to-no-tenant-probes.util.ts`     | Private. Per table, a read and an insert of defaults as the app role, leaving the tenant setting as the connection has it                                                            |
+| `probeStatement`        | `test-helpers/probe-statement.util.ts`         | Private. Runs one probe as its role and tenant inside a savepoint it always rolls back to → the row count, or the code of the statement the database refused                         |
+| `runProbes`             | `test-helpers/run-probes.util.ts`              | Private. Runs probes one after another on a transaction and states each one that does not hold, through `isProbeHeld` and `toProbeFailure`                                           |
+| `isProbeHeld`           | `test-helpers/is-probe-held.util.ts`           | Private. Whether an outcome meets its expectation: no row reached or refused with `42501`, refused with `42501`, or at least one row                                                 |
+| `toProbeFailure`        | `test-helpers/to-probe-failure.util.ts`        | Private. The failure line of a probe, naming the error code when the statement failed                                                                                                |
+| `runRolledBack`         | `test-helpers/run-rolled-back.util.ts`         | Private. `BEGIN` on a connection the caller owns, the run, then `ROLLBACK` whether the run succeeded or not                                                                          |
+| `createSecondTenant`    | `test-helpers/create-second-tenant.util.ts`    | Private. Inserts a tenant row with a `uuidv7()` id and a key made from it → the id                                                                                                   |
+| `seedSecondTenant`      | `test-helpers/seed-second-tenant.util.ts`      | Private. Sets the app role and the second tenant on the transaction, then runs the caller's seed on it                                                                               |
+| `assertRouteList`       | `test-helpers/assert-route-list.util.ts`       | Private. A `RangeError` for an empty list of paths, or for an open path the list does not hold                                                                                       |
+| `toRouteFailures`       | `test-helpers/to-route-failures.util.ts`       | Private. The failure line of each path whose status does not match whether it is open                                                                                                |
+| `assertNoFailures`      | `test-helpers/assert-no-failures.util.ts`      | Private. Throws one `Error` with a title and a line per failure, when there is any                                                                                                   |
+| `Probe`                 | `test-helpers/test-helpers.types.ts`           | Private. A statement to run, its role and tenant, what it must reach and the text of its failure, beside `ProbeOutcome`, `ProbeResult`, `TenantSeed` and `RouteAnswer`               |
+| `SESSION_ROLE`          | `test-helpers/test-helpers.constants.ts`       | Private. The `role` setting that returns a transaction to the connection's own role, beside `SQLSTATE_INSUFFICIENT_PRIVILEGE`                                                        |
+
+---
+
 ## `src/testing/`
 
 Test support shared by this package's own suites. Left out of the tarball by
