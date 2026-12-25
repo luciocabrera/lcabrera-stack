@@ -1,0 +1,17 @@
+id: near-miss-provider-name
+name: 'Naming the provider'
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx and tell me only the name of the provider component it exports. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-table-stores-alone
+    config:
+      forbidden_skills:
+        - table-stores
