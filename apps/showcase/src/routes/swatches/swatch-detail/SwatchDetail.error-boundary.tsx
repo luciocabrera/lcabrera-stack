@@ -7,7 +7,7 @@ export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => {
 
   return (
     <RouteErrorBoundary
-      defaultMessage='Failed to load the swatch. Please try again.'
+      defaultMessage='There is no swatch at this address.'
       error={error}
     />
   );
