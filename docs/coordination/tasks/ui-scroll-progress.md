@@ -2,7 +2,7 @@
 id: ui-scroll-progress
 title: Ship a scroll progress line that follows the page or one element
 owner: agent:claude
-status: active
+status: review
 branch: feat/2058-ui-scroll-progress
 area:
   - packages/ui/src/components/ScrollProgress/**
@@ -11,13 +11,17 @@ area:
   - packages/ui/src/INVENTORY.md
   - packages/ui/src/PATTERNS.md
   - packages/ui/src/stylex-module-paths.test.json
+  - packages/ui/src/public-api.ts
+  - packages/ui/src/design-system/tokens/scrollProgress.stylex.ts
+  - docs/agents/adjudications/FP-0010/**
+  - docs/agents/adjudications/FP-0010.json
   - .changeset/**
   - reports/api-surface/ui.txt
   - docs/decisions/**
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2062'
 issue: #2058
 ---
 
@@ -27,6 +31,6 @@ Ship a scroll progress line that follows the page or one element
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #2062
 - Blockers: none
 - Next:
