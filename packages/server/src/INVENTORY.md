@@ -424,7 +424,7 @@ private to this folder.
 | `toIpv6Groups`      | `rate-limit/to-ipv6-groups.util.ts`      | The groups written in an IPv6 address as numbers, with an IPv4 ending as two groups                                             |
 | `toHexGroups`       | `rate-limit/to-hex-groups.util.ts`       | Numbers → IPv6 groups in hexadecimal, joined by colons                                                                          |
 | `toKeyDigest`       | `rate-limit/to-key-digest.util.ts`       | SHA-256 of a key, so every key costs the same memory                                                                            |
-| `assertWholeNumber` | `rate-limit/assert-whole-number.util.ts` | Throws a `RangeError` naming the option that is not a whole number in range; `sessions/` uses it too                            |
+| `assertWholeNumber` | `rate-limit/assert-whole-number.util.ts` | Throws a `RangeError` naming the option that is not a whole number in range; `sessions/` and `login-events/` use it too         |
 | `*_MAX_KEYS*`       | `rate-limit/rate-limit.constants.ts`     | The store's default maximum and the highest one accepted                                                                        |
 
 ---
@@ -446,7 +446,7 @@ the rest is private to this folder. `sessions.integration.test.ts` runs them aga
 | `isSessionToken`        | `sessions/is-session-token.util.ts`        | Whether a value has the shape of a token `createSession` gives out                                                                                                                              |
 | `toTokenHash`           | `sessions/to-token-hash.util.ts`           | SHA-256 of a token in lowercase hex, the primary key of the table                                                                                                                               |
 | `toOptionalColumns`     | `sessions/to-optional-columns.util.ts`     | Private. The `scope` and `tenant_id` columns `createSession` writes, only those given; a `RangeError` for an empty scope or a tenant id that is not a uuid, before any query                    |
-| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/`, `audit/` and `permissions/` use it too                                                        |
+| `toSessionTarget`       | `sessions/to-session-target.util.ts`       | Checked and quoted `"schema"."table"` for the statements the builders cannot express; `tenancy/`, `audit/`, `permissions/` and `login-events/` use it too                                       |
 | `SessionTable`          | `sessions/sessions.types.ts`               | The `schema`, `table` and `tx` every function takes, beside the token and user id types                                                                                                         |
 
 ---
@@ -506,6 +506,22 @@ login through `login_temporary_passwords` from `tenancy/`. The functions and
 | `consumeTemporaryPassword`      | `temporary-passwords/consume-temporary-password.util.ts`       | Sets `used_at` in a single `UPDATE` that needs the row unused, unexpired and under the try cap → whether this call used it up                                               |
 | `TEMPORARY_PASSWORD_WORDS`      | `temporary-passwords/temporary-passwords.constants.ts`         | The default words, with no `i`, `l` or `o`, beside the default digit count and lifetime, `TEMPORARY_PASSWORD_LOOKUP_LIMIT` and the live-row condition both updates share    |
 | `TemporaryPasswordTable`        | `temporary-passwords/temporary-passwords.types.ts`             | The `schema`, `table` and `tx` the writes take, beside the purpose, id, user id and password-shape types                                                                    |
+
+---
+
+## `src/login-events/`
+
+A login log in a table the app owns, outside row-level security, with the time of each
+row and the age of a delete set by the database clock. Every file but the tests is
+exported per-file in the `exports` map. `login-events.integration.test.ts` runs them
+against a real Postgres 18.
+
+| Artifact               | Location                                       | Description                                                                                                                                                                                                                                     |
+| ---------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recordLoginEvent`     | `login-events/record-login-event.util.ts`      | Inserts one outcome with `statement_timestamp()`, the `tenant_id` only when given, and no email for `unknown_email`; a `RangeError` for an unknown outcome, a `userId` with `unknown_email` or a tenant id that is not a uuid, before any query |
+| `deleteOldLoginEvents` | `login-events/delete-old-login-events.util.ts` | Deletes the rows older than a whole number of days, 90 by default, by the database clock → how many it deleted                                                                                                                                  |
+| `LOGIN_OUTCOMES`       | `login-events/login-events.constants.ts`       | Every outcome a row may hold, in the order of the documented `CHECK`, beside `LOGIN_EVENT_RETENTION_DAYS`                                                                                                                                       |
+| `LoginEventTable`      | `login-events/login-events.types.ts`           | The `schema`, `table` and `tx` both functions take, beside `LoginOutcome` and `LoginEventUserId`                                                                                                                                                |
 
 ---
 

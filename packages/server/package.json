@@ -2,7 +2,7 @@
   "name": "@lcabrera/server",
   "version": "0.18.1",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, and a per-tenant role seed.",
+  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, and a per-tenant role seed.",
   "keywords": [
     "node",
     "postgres",
@@ -108,6 +108,10 @@
     "./filters/to-query-filters.util": "./src/filters/to-query-filters.util.ts",
     "./filters/to-select-query-filters.util": "./src/filters/to-select-query-filters.util.ts",
     "./filters/to-text-query-filters.util": "./src/filters/to-text-query-filters.util.ts",
+    "./login-events/delete-old-login-events.util": "./src/login-events/delete-old-login-events.util.ts",
+    "./login-events/login-events.constants": "./src/login-events/login-events.constants.ts",
+    "./login-events/login-events.types": "./src/login-events/login-events.types.ts",
+    "./login-events/record-login-event.util": "./src/login-events/record-login-event.util.ts",
     "./permissions/define-permissions.util": "./src/permissions/define-permissions.util.ts",
     "./permissions/permissions.types": "./src/permissions/permissions.types.ts",
     "./permissions/seed-tenant-roles.util": "./src/permissions/seed-tenant-roles.util.ts",
@@ -452,6 +456,22 @@
       "./filters/to-text-query-filters.util": {
         "types": "./dist/filters/to-text-query-filters.util.d.mts",
         "default": "./dist/filters/to-text-query-filters.util.mjs"
+      },
+      "./login-events/delete-old-login-events.util": {
+        "types": "./dist/login-events/delete-old-login-events.util.d.mts",
+        "default": "./dist/login-events/delete-old-login-events.util.mjs"
+      },
+      "./login-events/login-events.constants": {
+        "types": "./dist/login-events/login-events.constants.d.mts",
+        "default": "./dist/login-events/login-events.constants.mjs"
+      },
+      "./login-events/login-events.types": {
+        "types": "./dist/login-events/login-events.types.d.mts",
+        "default": "./dist/login-events/login-events.types.mjs"
+      },
+      "./login-events/record-login-event.util": {
+        "types": "./dist/login-events/record-login-event.util.d.mts",
+        "default": "./dist/login-events/record-login-event.util.mjs"
       },
       "./permissions/define-permissions.util": {
         "types": "./dist/permissions/define-permissions.util.d.mts",
