@@ -98,5 +98,15 @@
     "file": "packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts",
     "lines": 1,
     "rule": "@stylexjs/valid-styles"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0012",
+    "contentHash": "29d4249920565bd59aa1575eab714512bf1e028b4327290c754857689cfed4d3",
+    "evidence": "docs/agents/adjudications/FP-0012.json",
+    "expires": "2027-06-25",
+    "file": "packages/ui/src/utils/permissions/requirePermission.util.ts",
+    "lines": 1,
+    "rule": "security-sink"
   }
 ]
