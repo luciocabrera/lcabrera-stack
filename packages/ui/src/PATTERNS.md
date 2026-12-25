@@ -133,7 +133,7 @@ variable as `var(--variable, <the component's own value>)`. The fallback is then
 resolved where the property is drawn, so a colour token in it follows a colour
 theme applied below `:root`. Build the fallback as a template literal around the
 variable's name, `${vars.color.slice(0, -1)}, ${colors.brandSecondary})`.
-`stickyHeaderBandVars` and `scrollProgressVars` are the two groups
+`stickyHeaderBandVars` and `scrollProgressVars` follow this
 ([ADR-183](../../../docs/decisions/ADR-183-a-sticky-header-band-variable-stays-unset-until-a-theme-sets-it.md)).
 
 ---

@@ -2694,7 +2694,10 @@ import {
 ```
 
 Mark one element per scope. Two elements with the same timeline name under one
-scope leave the line with no timeline, and it stays empty.
+scope leave the line with no timeline, and it stays empty. Leaving out
+`scrollProgressStyles.scope` fails the other way: a line outside the followed
+element then finds no timeline and shows full at every scroll position. A line
+inside the followed element needs no scope.
 
 The line is CSS only, with no script and no fallback:
 

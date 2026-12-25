@@ -86,6 +86,8 @@ out for `stickyHeaderBandVars`. `customStylex` is applied last.
 - One name serves every line on a page. Two marked elements under one scope
   leave the line with no timeline, so it stays empty. A page that needs two
   lines at once cannot have them.
+- Without `scope`, a line outside the followed element finds no timeline, and
+  it shows full rather than empty. The README says so next to the scope step.
 - An element whose end is within the first window of a scrollable page puts the
   line at full from the start.
 - `customStylex` can set `scale`, `visibility` or an `animation-*` property,
