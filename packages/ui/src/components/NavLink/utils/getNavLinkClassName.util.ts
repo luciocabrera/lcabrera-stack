@@ -12,10 +12,11 @@ import { getClassName } from './getClassName.util';
 import { getInlineClassName } from './getInlineClassName.util';
 
 type GetNavLinkClassNameArgs = {
+  readonly activeStylex?: StyleXStyles;
   readonly customStylex?: StyleXStyles;
-  readonly hasIcon: boolean;
   readonly isActive: boolean;
   readonly isBusy: boolean;
+  readonly isCollapsible: boolean;
   readonly isIconOnly: boolean;
   readonly isPending: boolean;
   readonly orientation: DesignSystemOrientation;
@@ -24,32 +25,36 @@ type GetNavLinkClassNameArgs = {
 };
 
 export const getNavLinkClassName = ({
+  activeStylex,
   customStylex,
-  hasIcon,
   isActive,
   isBusy,
+  isCollapsible,
   isIconOnly,
   isPending,
   orientation,
   size,
   variant,
-}: GetNavLinkClassNameArgs) =>
-  variant === 'inline'
+}: GetNavLinkClassNameArgs) => {
+  const overrides = [customStylex, isActive && activeStylex];
+
+  return variant === 'inline'
     ? getInlineClassName({
-        customStylex,
+        customStylex: overrides,
         isActive,
         isBusy,
         isPending,
         styles: linkItemStyles,
       })
     : getClassName({
-        customStylex,
-        hasIcon,
+        customStylex: overrides,
         isActive,
         isBusy,
+        isCollapsible,
         isIconOnly,
         orientation,
         size,
         styles: linkItemStyles,
         variant,
       });
+};

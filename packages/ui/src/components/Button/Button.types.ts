@@ -16,10 +16,16 @@ export type ButtonProps = Omit<
   'color' | 'onClick'
 > & {
   readonly customStylex?: StyleXStyles;
+  /** Defaults to `true`. With `false`, the children are the button's own flex items, spaced by its `gap`, with no ellipsis and no collapse to the icon; an icon-only button keeps the label. */
+  readonly hasLabelWrapper?: boolean;
   readonly icon?: ReactNode;
+  /** Applied last to the box around `icon`. */
+  readonly iconStylex?: StyleXStyles;
   readonly isBusy?: boolean;
   readonly isDisabled?: boolean;
   readonly isIconOnly?: boolean;
+  /** Applied last to the label that wraps the children. */
+  readonly labelStylex?: StyleXStyles;
   readonly onClick?: (() => void) | MouseEventHandler<HTMLButtonElement>;
   readonly orientation?: DesignSystemOrientation;
   readonly size?: DesignSystemSize;
