@@ -725,7 +725,7 @@ keep the body's padding and turn off only its scrollbar gutter through
 inset its fields either: its strip, its fields and the first button start on
 the same edge, so keep the body's padding for it too. When the tab group is the
 only node, its panels scroll below the strip in a host with a fixed height, and they keep a scroll bar's width free
-at their end edge once they have scrolled, as the list does.
+at their end edge once their content overflows, as the list does.
 
 **The buttons stay in view.** In Chromium-based browsers the footer sticks to
 the bottom edge of the nearest element that scrolls: the page, the `AppShell`
