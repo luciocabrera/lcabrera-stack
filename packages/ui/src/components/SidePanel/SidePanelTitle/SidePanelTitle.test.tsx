@@ -2,15 +2,52 @@
 
 import type { ReactElement } from 'react';
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { SidePanel } from '#ui/components/SidePanel/SidePanel.component';
+import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
 
 import { SidePanelTitle } from './SidePanelTitle.component';
+import { sidePanelTitleStyles } from './SidePanelTitle.stylex';
 
 afterEach(cleanup);
+
+const overrides = stylex.create({
+  heading: {
+    fontFamily: 'Georgia, serif',
+    fontSize: '2.5rem',
+    fontWeight: 300,
+  },
+});
+
+const SOURCES = import.meta.glob<string>(
+  '/src/components/SidePanel/SidePanelTitle/SidePanelTitle.stylex.ts',
+  { eager: true, import: 'default', query: '?raw' },
+);
+
+const read = await createStylexDeclarationReader(SOURCES);
+
+const readHeading = () => {
+  const heading = screen.getByRole('heading', { name: 'Panel Title' });
+
+  return {
+    attributes: heading
+      .getAttributeNames()
+      .toSorted((left, right) => left.localeCompare(right)),
+    className: heading.className,
+    declared: Object.fromEntries(
+      ['display', 'font-size', 'font-weight'].map((property) => [
+        property,
+        read({ element: heading, property }),
+      ]),
+    ),
+    hasOverride: hasStylexStyle({ element: heading, style: overrides.heading }),
+  };
+};
 
 const renderTitle = (title: ReactElement) => {
   const { unmount } = render(title);
@@ -51,6 +88,40 @@ describe('SidePanelTitle', () => {
       first: { className: fallback.className, level: 'H1' },
       sixth: { className: fallback.className, level: 'H6' },
     });
+  });
+
+  it('applies customStylex last, over its own font size and weight', () => {
+    render(
+      <SidePanelTitle customStylex={overrides.heading}>
+        Panel Title
+      </SidePanelTitle>,
+    );
+
+    expect(readHeading()).toStrictEqual({
+      attributes: ['class', 'data-testid'],
+      className: stylex.props(sidePanelTitleStyles.title, overrides.heading)
+        .className,
+      declared: {
+        display: 'flex',
+        'font-size': undefined,
+        'font-weight': undefined,
+      },
+      hasOverride: true,
+    });
+  });
+
+  it('renders only its own title styles without customStylex', () => {
+    render(<SidePanelTitle>Panel Title</SidePanelTitle>);
+
+    const { declared, ...heading } = readHeading();
+
+    expect(heading).toStrictEqual({
+      attributes: ['class', 'data-testid'],
+      className: stylex.props(sidePanelTitleStyles.title).className,
+      hasOverride: false,
+    });
+    expect(declared['font-size']).toMatch(/^var\(/);
+    expect(declared['font-weight']).toMatch(/^var\(/);
   });
 
   describe('inside a dialog', () => {

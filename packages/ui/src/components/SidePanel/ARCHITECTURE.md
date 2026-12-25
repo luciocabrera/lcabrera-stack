@@ -42,7 +42,7 @@ SidePanel/
 ├── SidePanelTitle/                   → h1–h6 heading (h2 by default) with optional icon
 │   ├── index.ts
 │   ├── SidePanelTitle.component.tsx
-│   ├── SidePanelTitle.types.ts      → extends h2 + icon?: ReactNode, level?: TitleLevel
+│   ├── SidePanelTitle.types.ts      → extends h2 + icon?: ReactNode, level?: TitleLevel, customStylex?: StyleXStyles
 │   └── SidePanelTitle.stylex.ts
 │
 ├── SidePanelBody/                    → Scrollable main content area
@@ -325,7 +325,7 @@ path does too. A pinned panel takes no light dismiss. Why a boolean and not
 | ------------------------- | ------------ | -------------------------------------- | --------------------------------------------------------------- |
 | `SidePanelHeader`         | `div`        | `actions?: ReactNode`                  | `padding: lg`, bottom border, flex row with actions             |
 | `SidePanelHeaderToolbar`  | fragment     | `isPinned`, `onClose`, `onTogglePin`   | No styles — composes Button + Icons                             |
-| `SidePanelTitle`          | `h1`–`h6`    | `icon?: ReactNode`, `level?: 1–6`      | `fontSize: xl`, `fontWeight: semibold`, flex with icon          |
+| `SidePanelTitle`          | `h1`–`h6`    | `icon?`, `level?`, `customStylex?`     | `fontSize: xl`, `fontWeight: semibold`, flex with icon          |
 | `SidePanelBody`           | `div`        | —                                      | `flex: 1`, `overflowY: auto`, thin scrollbar                    |
 | `SidePanelFooter`         | `div`        | —                                      | `padding: sm`, top border, flex row                             |
 | `SidePanelSection`        | `div`        | —                                      | Uses shared `drawerSectionStyles.container`                     |
