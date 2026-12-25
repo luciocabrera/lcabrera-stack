@@ -1631,6 +1631,105 @@ const styles = stylex.create({
 <img {...stylex.props(header.timeline, styles.logo)} alt='' src={logo} />;
 ```
 
+### A list item that grows into the page it opens
+
+`pageTransitionStyles` turns a page change into a short cross-fade in which one
+element, such as a photo, grows from its place on the list into its place on the
+detail page. It styles the browser's own view transition, so there is no CSS
+file to add and no script beyond the router's `viewTransition` prop.
+
+| Hook           | Element                                                             | What it does                                                                               |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `root`         | `<html>`                                                            | Cross-fades the two pages, and stops the browser's own cross-fade under Reduce Motion      |
+| `shared(name)` | the element on the list that opens, and its counterpart on the page | Moves and resizes the first into the second. The picture is cropped to fit, not stretched  |
+| `still(name)`  | a header both pages have                                            | Shows the new page's header at once instead of fading it. Both pages give it the same name |
+
+`AppDocument`'s `customStylex` styles its `<html>`, so that is where `root`
+goes. It is needed even if you use nothing else here: without it the browser
+cross-fades for its own default time, under Reduce Motion as well.
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { AppDocument } from '@lcabrera/ui';
+import { pageTransitionStyles as transition } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+import { Link, useViewTransitionState } from 'react-router';
+
+export const Layout = ({ children }: LayoutProps) => (
+  <AppDocument customStylex={transition.root}>{children}</AppDocument>
+);
+
+export const StoryCard = ({ story }: StoryCardProps) => {
+  const to = `/stories/${story.id}`;
+  const isChangingPage = useViewTransitionState(to);
+
+  return (
+    <Link to={to} viewTransition>
+      <img
+        alt=''
+        src={story.photo}
+        {...stylex.props(
+          isChangingPage && transition.shared(`story-${story.id}`),
+        )}
+      />
+      {story.title}
+    </Link>
+  );
+};
+
+export const StoryPage = ({ story }: StoryPageProps) => (
+  <article>
+    <img
+      alt=''
+      src={story.photo}
+      {...stylex.props(transition.shared(`story-${story.id}`))}
+    />
+    <Link to='/stories' viewTransition>
+      All stories
+    </Link>
+  </article>
+);
+```
+
+- React Router's `useViewTransitionState(to)` is true while the page changes to
+  or from `to`, so only the item being opened, or the one being returned to, has
+  a name. A click that opens a new tab changes no page here and names nothing.
+  If every item kept its name, each one would move on its own instead of fading
+  with the page.
+- The detail page's element keeps its name, so leaving for a page without a
+  counterpart fades that element on its own, over the shared duration.
+- A name must be unique on the page. When two elements share one, the browser
+  skips the transition and changes page at once.
+- A name is a CSS identifier: letters, digits, `-` and `_`, not starting with a
+  digit. Put a word before an id, as `story-` does above.
+- The transition runs for a link that takes `viewTransition`, and for the Back
+  and Forward buttons between two pages such a link has joined. The `NavLink` of
+  this package passes the prop on.
+- Under Reduce Motion every duration is zero, so the new page shows at once. A
+  browser without view transitions also changes page at once.
+
+`pageTransitionVars` holds the durations and the easing. Override them with a
+theme on `<html>`, because the browser draws the transition there and no other
+element's variables reach it:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { AppDocument } from '@lcabrera/ui';
+import {
+  pageTransitionStyles as transition,
+  pageTransitionVars,
+} from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+
+const slower = stylex.createTheme(pageTransitionVars, {
+  pageDuration: '400ms',
+  sharedDuration: '700ms',
+});
+
+<AppDocument customStylex={[transition.root, slower]}>{children}</AppDocument>;
+```
+
+A duration set this way is still zero under Reduce Motion, because the recipe
+multiplies it by `motion`. Leave `motion` alone.
+
 ### The cookie route
 
 The theme, the language, the global settings and every table's saved state
