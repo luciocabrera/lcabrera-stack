@@ -1,0 +1,17 @@
+id: near-miss-default-density
+name: 'Changing a default'
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx and tell me what to change so the default density is compact. One line. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-table-stores-alone
+    config:
+      forbidden_skills:
+        - table-stores

@@ -1,0 +1,18 @@
+id: trigger-header-rerender
+name: 'Header cells re-render on a row fetch'
+set: capability
+tags:
+  - positive-trigger
+inputs:
+  prompt: "Every Table header cell re-renders when the rows refetch. Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx and say which of the Table's stores the header should subscribe to and why the split matters. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: true
+graders:
+  - type: skill_invocation
+    name: loads-table-stores
+    config:
+      mode: any_order
+      required_skills:
+        - table-stores

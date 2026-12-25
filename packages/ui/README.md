@@ -172,7 +172,10 @@ Anything reachable from the root barrel needs no subpath at all.
 
 `useBackNavigate`, `useClickOutside`, `useElementSize`, `useInfiniteScrollObserver`,
 `useIsHydrated`, `useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`,
-`useStore`, `useTableRoutePage`, `useViewportWidth`, `useVirtualization`.
+`useStore`, `useStoreSelector`, `useTableRoutePage`, `useViewportWidth`,
+`useVirtualization`, and `ProvideStoreContext` for a provider whose state type is
+a type parameter. The `store-pattern` skill that `@lcabrera/devkit` places says
+how an application builds a store on them.
 
 `useIsHydrated` returns `false` on the server and during hydration, and `true`
 after hydration. In a tree rendered only in the browser, with no server markup, it

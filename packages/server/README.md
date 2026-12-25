@@ -274,15 +274,21 @@ Requires Postgres 18 or later.
 ### Permissions — `@lcabrera/server/permissions/*`
 
 Permission keys declared in code, the call that writes them to the table a role
-grants from, the SQL for the roles tables, and the call that gives a tenant its roles.
+grants from, the SQL for the roles tables, the call that gives a tenant its roles, and
+the checks a request makes against what a person holds.
 
-| Import                     | What it does                                                                                                                                 |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `define-permissions.util`  | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type                                            |
-| `sync-permissions.util`    | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other                                       |
-| `to-roles-schema-sql.util` | `{ appRole, membersTable, schema }` → the four tables, their policies, grants and change-log triggers, the system role guard and `roles_log` |
-| `seed-tenant-roles.util`   | `{ roles, schema, tenantId, tx }` → a tenant's `owner` system role and starting roles, writing none it already has                           |
-| `permissions.types`        | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration` and `StartingRole`                              |
+| Import                       | What it does                                                                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `define-permissions.util`    | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type                                            |
+| `sync-permissions.util`      | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other                                       |
+| `to-roles-schema-sql.util`   | `{ appRole, membersTable, schema }` → the four tables, their policies, grants and change-log triggers, the system role guard and `roles_log` |
+| `seed-tenant-roles.util`     | `{ roles, schema, tenantId, tx }` → a tenant's `owner` system role and starting roles, writing none it already has                           |
+| `load-user-permissions.util` | `{ schema, tx, userId }` → the keys a person holds in the transaction's tenant, as a set that also says whether they are its owner           |
+| `has-permission.util`        | `{ key, permissions }` → whether the set holds the key                                                                                       |
+| `can-grant.util`             | `{ granter, isSystemRole, permissions }` → whether the granter may add a key to a role or give a role to a person                            |
+| `is-last-owner.util`         | `{ membersTable, schema, tx, userId }` → whether the person is the tenant's last active owner, with the owner rows locked                    |
+| `to-own-filters.util`        | `{ action, permissions, resource, rule, userId }` → the filters that keep a read to the person's own rows, or `{ allowed: false }`           |
+| `permissions.types`          | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionSet`, `OwnRule` and `StartingRole`  |
 
 ### Backups — `@lcabrera/server/backup/*`
 
@@ -1840,6 +1846,176 @@ await runInTransaction({
 key, never a migration.** Declare the key in code and the next migrate step writes
 it. A key a migration inserted is one the code does not declare, so the next sync
 retires it.
+
+### Check what a person may do
+
+A person's permissions are the union of the keys of the roles they hold in a tenant.
+There are no deny rules. Read them once per request, inside the transaction that set
+the session's tenant:
+
+```ts
+import { withTenant } from '@lcabrera/server/db/with-tenant.util';
+import { hasPermission } from '@lcabrera/server/permissions/has-permission.util';
+import { loadUserPermissions } from '@lcabrera/server/permissions/load-user-permissions.util';
+
+const permissions = await withTenant({
+  run: (tx) =>
+    loadUserPermissions<PermissionKey>({
+      schema: 'app',
+      tx,
+      userId: session.userId,
+    }),
+  tenantId: session.tenantId,
+});
+
+if (!hasPermission({ key: 'void_invoices', permissions })) {
+  throw new Response(undefined, { status: 403 });
+}
+```
+
+- **It answers a `ReadonlySet` of keys**, sorted, with `isOwner` beside them. Pass
+  your key union as the type argument and `hasPermission` refuses, at compile time, a
+  key the declaration does not make.
+- **The owner holds every key that is not retired**, including keys added after the
+  tenant was seeded, with no rows in `role_permissions`.
+- **A retired key is never answered**, even while a role still grants it.
+- **A wider key covers its "own" key.** An action ending in `_own` names the same
+  action on the person's own rows, so declare `read` and `read_own` on one resource.
+  Holding `read_notes` answers `read_own_notes` as well, and the same holds for every
+  action: `update_notes` covers `update_own_notes`. The rule reads the `resource` and
+  `action` columns, so it applies only to keys the declaration makes.
+- **Only the transaction's tenant counts.** The read keeps to the roles of the tenant
+  in `app.tenant_id`, through the policy and through a condition of its own, so a role
+  that bypasses row-level security still sees one tenant. With no tenant set it
+  answers an empty set.
+- Before any query, it throws a `RangeError` for a `userId` that is not a uuid, and
+  an `Error` for a `schema` that is not a safe identifier.
+
+#### Keep a read to the person's own rows
+
+`toOwnFilters` turns a permission and a rule for one resource into filters the query
+builders take, so a list and its count apply the same condition:
+
+```ts
+import { getRowsCount } from '@lcabrera/server/db/get-rows-count.util';
+import { selectRows } from '@lcabrera/server/db/select-rows.util';
+import { toOwnFilters } from '@lcabrera/server/permissions/to-own-filters.util';
+
+const own = toOwnFilters({
+  action: 'read',
+  permissions,
+  resource: 'notes',
+  rule: { column: 'assignee_id' },
+  userId: session.userId,
+});
+
+if (!own.allowed) {
+  throw new Response(undefined, { status: 403 });
+}
+
+const read = {
+  allowedColumns: ['assignee_id', 'id', 'title'],
+  filters: [...requestFilters, ...own.filters],
+  schema: 'app',
+  table: 'notes',
+  tx,
+};
+const rows = await selectRows({ ...read, fields: ['id', 'title'], limit: 50 });
+const total = await getRowsCount({ ...read, column: 'id' });
+```
+
+| The person holds      | It answers                                       |
+| --------------------- | ------------------------------------------------ |
+| `read_notes`          | `{ allowed: true, filters: [] }`, so every row   |
+| only `read_own_notes` | `{ allowed: true, filters }` built from the rule |
+| neither               | `{ allowed: false }`                             |
+
+**The rule is yours, one per resource, and there is no default.** A row belongs to a
+person only in the way your schema says it does, so nothing falls back to a column
+such as `created_by`.
+
+- `{ column: 'assignee_id' }`: the row's column holds the person's user id.
+- `{ column: { source: 'project', column: 'lead_user_id' } }`: a column of one of the
+  read's `joins` holds it, for a row that belongs to the person through the row it
+  points at. Pass the same `joins` to the list and the count.
+- `{ column: 'id', values }`: the row is the person's when its column is one of
+  `values`, which you read for the person first, such as the ids of the records they
+  are linked to through another table. An empty list matches no row.
+
+The rule's column must be in `allowedColumns` when the read names them.
+
+#### Check a grant before you write it
+
+`canGrant` covers both ways a person passes on a permission: adding a key to a role,
+and giving a role to a person, at an invitation too. Pass the keys involved and
+whether the role is the tenant's system role:
+
+```ts
+import { canGrant } from '@lcabrera/server/permissions/can-grant.util';
+
+const allowed = canGrant({
+  granter: permissions,
+  isSystemRole: role.is_system,
+  permissions: roleKeys,
+});
+```
+
+- **The granter must hold every key involved.** One it lacks refuses the whole grant.
+- **Only an owner grants the system role.** That role has no rows in
+  `role_permissions`, so `isSystemRole` is required: a non-owner who holds every key
+  is still refused.
+- **An owner may grant anything.** For anyone else, a role that still grants a
+  retired key is refused, because no set holds a retired key. Pass the role's keys
+  that are not retired.
+- It is pure, so call it in the action, before the write, with the set
+  `loadUserPermissions` answered for the person making the change.
+
+#### Keep a tenant from losing its last owner
+
+A tenant loses an owner when the owner role is taken away, when the membership is
+disabled, or when its `status` changes. Before any of those, ask in the same
+transaction:
+
+```ts
+import { isLastOwner } from '@lcabrera/server/permissions/is-last-owner.util';
+
+await withTenant({
+  run: async (tx) => {
+    if (
+      await isLastOwner({
+        membersTable: 'memberships',
+        schema: 'app',
+        tx,
+        userId,
+      })
+    ) {
+      throw new Response('A tenant needs an owner.', { status: 409 });
+    }
+
+    await tx.query(
+      `UPDATE app.memberships SET status = 'disabled' WHERE user_id = $1`,
+      [userId],
+    );
+  },
+  tenantId: session.tenantId,
+});
+```
+
+- **It answers `true` only when the person is an active owner and no one else is.**
+  An active owner holds the system role and has a membership whose `status` is
+  `active`. A person who is not an owner gets `false`.
+- **It locks the owner rows.** `SELECT … FOR UPDATE` takes the `user_roles` and
+  membership rows of every active owner of the tenant, in `user_id` order, until the
+  transaction ends. Two transactions that each remove one of two owners then run one
+  after the other, and the second is told it holds the last owner.
+- **The members table is yours, with these columns:** `tenant_id`, `user_id` and
+  `status`, as for the login functions. `FOR UPDATE` needs `UPDATE` on it, which the
+  app role has once the table is in `toAppRoleSql`'s `tables`.
+- **Call it before the change, in the same transaction.** Called after the change, or
+  in another transaction, it locks nothing the change depends on.
+- It counts only the tenant in `app.tenant_id`, like `loadUserPermissions`.
+- Before any query, it throws a `RangeError` for a `userId` that is not a uuid, and
+  an `Error` for a `schema` or `membersTable` that is not a safe identifier.
 
 ### Authorize a connection with no database in the path
 

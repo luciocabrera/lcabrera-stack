@@ -42,7 +42,7 @@ Following `TableConfigProvider`'s `columnsState`/`metaState` shape, `VirtualList
 
 ## Contract: Component vs Infrastructure
 
-Same as the Table (see `.github/skills/store-pattern`):
+Same as the Table (see `.github/skills/table-stores`):
 
 - View components use only `useGet*` selectors and action hooks — never `useVirtualListContextValue`, never `store.get()`/`store.set()`.
 - Selectors read through `useListStore` / `useListDataStore` only; no selector calls another selector or a context-value hook.
