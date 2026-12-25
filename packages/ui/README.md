@@ -2196,14 +2196,18 @@ so set both properties:
 
 ```tsx
 import * as stylex from '@stylexjs/stylex';
-import { Button } from '@lcabrera/ui';
+import { Button, PlusIcon } from '@lcabrera/ui';
 
 const styles = stylex.create({
   content: { containerType: 'normal', width: 'fit-content' },
 });
 
-<Button customStylex={styles.content}>Save</Button>;
+<Button customStylex={styles.content} icon={<PlusIcon />}>
+  Add
+</Button>;
 ```
+
+A button without an `icon` is not a size container, so `width` alone sizes it.
 
 **Override padding with the longhands.** The sizes set `paddingBlock` and
 `paddingInline`, and StyleX gives a longhand priority over a shorthand whatever
