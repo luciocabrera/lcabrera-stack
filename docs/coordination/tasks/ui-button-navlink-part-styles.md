@@ -2,7 +2,7 @@
 id: ui-button-navlink-part-styles
 title: Let Button and NavLink take label, icon and active styles
 owner: agent:claude
-status: active
+status: review
 branch: feat/1897-ui-button-navlink-part-styles
 area:
   - packages/ui/src/components/Button/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: #2052
+pr: '#2052'
 issue: #1897
 ---
 
