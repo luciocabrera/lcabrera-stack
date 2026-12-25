@@ -16,6 +16,7 @@ export const ToggleSwitch = ({
   isChecked,
   isDisabled,
   label,
+  labelId,
   onChange,
   ...props
 }: ToggleSwitchProps) => {
@@ -75,6 +76,7 @@ export const ToggleSwitch = ({
         <label
           {...stylex.props(styles.label, isDisabled && styles.labelDisabled)}
           htmlFor={id}
+          id={labelId}
         >
           {label}
         </label>
