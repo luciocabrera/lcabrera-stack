@@ -918,9 +918,11 @@ and for a returned `Response`, with and without JavaScript in the browser.
 
 - **The limits are asked in the order you list them, and the first that refuses ends
   the login.** The later ones are not asked, so a key that a refused visitor makes up
-  never reaches their store. `retryAfterSeconds` is the wait of the limit that refused.
-  An attempt an earlier limit counted is given back when a later one refuses, so a
-  refused attempt is counted against none, as with one limiter.
+  never reaches a later limit's store. `retryAfterSeconds` is the wait of the limit
+  that refused, which is the larger wait whenever an earlier limit allowed the attempt.
+  When the first limit refuses, the later ones were not asked and their waits are
+  unknown. An attempt an earlier limit counted is given back when a later one refuses,
+  so a refused attempt is counted against none, as with one limiter.
 - `findUser` runs only after every limit allows the attempt. An unknown user and a user
   whose `secretHash` is `null` get the same scrypt work as a wrong secret, and the same
   `refused`.
@@ -1123,8 +1125,9 @@ and both when no session is ever limited to one purpose.
 - The token is in no column. The table holds its SHA-256 hash, so someone who reads
   the table or a backup of it cannot log in with what they find.
 - Nothing deletes old rows by itself. **`deleteExpiredSessions` runs at each login**:
-  `startLoginSession` calls it, and a login of your own has to call it too. `findSession` never answers an expired session, whether
-  or not its row is still there.
+  `startLoginSession` calls it, and a login of your own has to call it too.
+  `findSession` never answers an expired session, whether or not its row is still
+  there.
 
 **The functions**
 
@@ -1173,9 +1176,9 @@ export const changePassword = async ({
 
 **A login that is being checked while the password changes** has no session to end yet.
 That is why `startLoginSession` has `lockUser` lock the user's row and compare the hash
-again in the transaction that creates the session. If the change comes first, the login is refused and
-counts as a failed attempt. If the login comes first, the change waits for it and then
-ends its session.
+again in the transaction that creates the session. If the change comes first, the login
+is refused and counts as a failed attempt. If the login comes first, the change waits
+for it and then ends its session.
 
 **A scope and a tenant**
 
