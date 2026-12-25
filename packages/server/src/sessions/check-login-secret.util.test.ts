@@ -41,7 +41,7 @@ describe('checkLoginSecret', () => {
       user: undefined,
     },
   ])(
-    'answers $answer.status for a check that answers $isValid',
+    'answers $answer.status for a check that answers $isValid on hash $secretHash',
     async ({ answer, isValid, secretHash, user: found }) => {
       vi.mocked(isLoginSecretValid).mockResolvedValue(isValid);
 

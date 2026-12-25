@@ -8,6 +8,7 @@ area:
   - packages/server/src/sessions/**
   - packages/server/src/rate-limit/**
   - packages/server/src/testing/oneAttemptLimits.service.ts
+  - packages/server/src/testing/oneAttemptLimits.service.test.ts
   - packages/server/package.json
   - packages/server/README.md
   - packages/server/src/INVENTORY.md
