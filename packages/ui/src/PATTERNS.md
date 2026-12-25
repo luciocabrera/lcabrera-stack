@@ -908,6 +908,35 @@ size of its SVG. These rules apply to any chart of that shape:
   any tone. A legend swatch reuses the same definitions. A missing position has a
   dashed outline and no fill, so it never reads as the low end of a scale.
 
+## A Time Grid Draws Wall-Clock Rows
+
+`Agenda` is the package's grid of time slots, and these rules apply to any grid
+of that shape ([ADR-189](../../../docs/decisions/ADR-189-an-agenda-groups-a-week-by-day-and-draws-wall-clock-rows-in-one-time-zone.md)):
+
+- **One time zone, named by the caller.** The grid takes an IANA `timeZone`
+  and dates as `YYYY-MM-DD` in it. Instants become wall times through `Intl`
+  (`getZonedWallTime`) and back through `toZonedInstant`, never through the
+  host's zone, so the server and the browser draw the same rows.
+- **Text formats come from `useLocale`.** Day and time formats are option
+  objects in the component's constants, formatted with `getDateTimeFormatter`
+  in the locale in use. Every word comes from the component's section of the
+  translations or from a prop.
+- **The role follows what can be selected.** A `<table>` takes `role="grid"`
+  only when it holds a focus target, and stays a plain table otherwise.
+  Targets rove like `Heatmap`'s cells: one tab stop held by
+  the target's key, the Table's key map for the move, and no
+  `preventDefault` when the move goes nowhere.
+- **Render every row on the server.** A free slot that is a link must exist
+  before hydration, so a time grid does not virtualize; its row count is
+  bounded by the slot length.
+- **A short block is never cut with no way to read it.** The label stays on
+  one line with an ellipsis, the full text is the accessible name, and a
+  `Tooltip` shows it on hover and on focus.
+- **Theming is a var group.** A `*.vars.stylex.ts` file holds `defineVars`
+  with every value `initial`, and the component's `*.stylex.ts` reads each one
+  with its own fallback, as `stickyHeaderBandVars` does. `customStylex` is
+  merged last.
+
 ## Naming Conventions
 
 | Thing                  | Convention                                     | Example                      |

@@ -1,5 +1,17 @@
 import type { ReactNode } from 'react';
 
+type AgendaEventText = {
+  readonly label: string;
+  readonly resource: string;
+  readonly times: string;
+};
+
+type AgendaSlotText = {
+  readonly day: string;
+  readonly resource: string;
+  readonly times: string;
+};
+
 type LimitLabel = (limit: number) => string;
 
 type PermissionLabel = (args: PermissionLabelArgs) => string;
@@ -20,6 +32,19 @@ const toCount = ({ count, limit }: ToCountArgs) =>
   limit === undefined ? `(${count})` : `(${count}/${limit})`;
 
 export const DEFAULT_TRANSLATIONS = {
+  agenda: {
+    closed: 'Closed',
+    event: ({ label, resource, times }: AgendaEventText) =>
+      `${label}, ${resource}, ${times}`,
+    next: { day: 'Next day', week: 'Next week' },
+    previous: { day: 'Previous day', week: 'Previous week' },
+    slot: ({ day, resource, times }: AgendaSlotText) =>
+      `${resource}, ${day}, ${times}`,
+    time: 'Time',
+    timeOff: ({ label, resource, times }: AgendaEventText) =>
+      `Time off: ${label}, ${resource}, ${times}`,
+    today: 'Today',
+  },
   aggregates: {
     avg: 'Average',
     boolAnd: 'All True',
