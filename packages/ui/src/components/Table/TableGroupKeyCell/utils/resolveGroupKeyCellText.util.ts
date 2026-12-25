@@ -1,9 +1,13 @@
 import type { TableGroupRowSummary } from '#ui/components/Table/Table.types';
+import type { TableGroupKeyPeriod } from '#ui/components/Table/TableGroupKeyCell/TableGroupKeyCell.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
+
+import { formatGroupKeyPeriodLabel } from './formatGroupKeyPeriodLabel.util';
 
 type ResolveGroupKeyCellTextArgs = {
   readonly columnKey: string;
   readonly groupingKeys: readonly string[];
+  readonly period?: TableGroupKeyPeriod;
   readonly summary: TableGroupRowSummary;
   readonly translations: Translations['grouping'];
 };
@@ -11,6 +15,7 @@ type ResolveGroupKeyCellTextArgs = {
 export const resolveGroupKeyCellText = ({
   columnKey,
   groupingKeys,
+  period,
   summary,
   translations,
 }: ResolveGroupKeyCellTextArgs) => {
@@ -23,12 +28,18 @@ export const resolveGroupKeyCellText = ({
   }
 
   const isInnermost = summary.path.at(-1)?.columnKey === columnKey;
+  const label =
+    period === undefined
+      ? entry.label
+      : formatGroupKeyPeriodLabel({
+          ...period,
+          key: entry.label,
+          quarter: translations.periodQuarter,
+        });
 
   return {
     isInnermost,
     text:
-      isInnermost && summary.isSubtotal
-        ? translations.subtotal(entry.label)
-        : entry.label,
+      isInnermost && summary.isSubtotal ? translations.subtotal(label) : label,
   };
 };

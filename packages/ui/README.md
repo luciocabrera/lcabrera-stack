@@ -584,7 +584,8 @@ too, at every level and on subtotal rows, where the subtotal wording sits beside
 what the renderer drew. There `value` is the group's key and `row` is the group
 row, not a data row. A renderer that returns `undefined` leaves the group's own
 label, and so does a key grouped by a period such as a month, which is not one
-stored value.
+stored value and is shown as described in
+[The label of a period group](#the-label-of-a-period-group).
 
 The cell's tooltip, and the copy a screen reader hears for a level repeated from
 the row above, need the key as a string. They take the first that is not blank:
@@ -2143,6 +2144,44 @@ A key that is already raw keeps Raw in its select until another period is chosen
 That happens when the URL names the key with no period, since the URL is read as
 it is. The options are plain data, so a column declared in a loader keeps them on
 its way to the browser.
+
+### The label of a period group
+
+A group key grouped by a period shows its period in the table's locale, not the
+key the server sends:
+
+| Period  | Key          | Label in `en-GB`           | Label in `es-ES`                   |
+| ------- | ------------ | -------------------------- | ---------------------------------- |
+| day     | `2026-12-25` | `Friday, 25 December 2026` | `viernes, 25 de diciembre de 2026` |
+| month   | `2026-12`    | `December 2026`            | `diciembre de 2026`                |
+| quarter | `2026-Q4`    | `Q4 2026`                  | `Q4 2026`                          |
+| year    | `2026`       | `2026`                     | `2026`                             |
+
+The key names a calendar day, month, quarter or year, not an instant, so the
+label shows that same period whatever time zone the browser or the server runs
+in. A subtotal row adds its total wording around the label. Drilling into the
+group, the URL and the sort order still use the key as the server sent it.
+
+The column's `format.date` adjusts the label:
+
+| Option   | Sets                                      | Unset means        |
+| -------- | ----------------------------------------- | ------------------ |
+| `locale` | the locale of the label                   | the table's locale |
+| `preset` | the style of a day, as for the date cells | `full`             |
+
+Month and weekday names come from `Intl`. A quarter has no `Intl` form, so its
+wording is the `grouping.periodQuarter` translation, which receives the quarter
+and the year already written in the locale's digits:
+
+```ts
+const translationsEs: TranslationOverrides = {
+  grouping: {
+    periodQuarter: ({ quarter, year }) => `${quarter}.º trimestre de ${year}`,
+  },
+};
+```
+
+A key that does not have its period's form, such as `(empty)`, is shown as it is.
 
 ### The digits of a number column
 

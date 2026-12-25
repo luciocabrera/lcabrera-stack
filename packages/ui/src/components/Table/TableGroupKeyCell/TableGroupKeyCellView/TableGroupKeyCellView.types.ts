@@ -4,7 +4,7 @@ import type { TableGroupKeyCellProps } from '../TableGroupKeyCell.types';
 
 export type TableGroupKeyCellViewProps = Omit<
   TableGroupKeyCellProps,
-  'drawing'
+  'drawing' | 'period'
 > & {
   readonly content: ReactNode;
   readonly isInnermost: boolean;
