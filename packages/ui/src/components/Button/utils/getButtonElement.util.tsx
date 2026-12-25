@@ -11,10 +11,13 @@ type ButtonElementArgs = Omit<
 export const getButtonElement = ({
   children,
   customStylex,
+  hasLabelWrapper = true,
   icon,
+  iconStylex,
   isBusy = false,
   isDisabled = false,
   isIconOnly = false,
+  labelStylex,
   orientation = 'vertical',
   size = 'sm',
   type = 'button',
@@ -23,6 +26,8 @@ export const getButtonElement = ({
 }: ButtonElementArgs) => {
   const isPrimary = variant === 'primary';
   const hasIcon = Boolean(icon);
+  const isLabelWrapped = hasLabelWrapper || isIconOnly;
+  const isCollapsible = hasIcon && isLabelWrapped;
 
   return (
     <button
@@ -35,7 +40,7 @@ export const getButtonElement = ({
         buttonStyles.orientation[orientation],
         buttonStyles.size[size],
         buttonStyles.variant[variant],
-        hasIcon && buttonStyles.collapsible,
+        isCollapsible && buttonStyles.collapsible,
         isPrimary && buttonStyles.overlayHost,
         isIconOnly && buttonStyles.iconOnly,
         isBusy && buttonStyles.busyState,
@@ -47,16 +52,23 @@ export const getButtonElement = ({
           <span {...stylex.props(buttonStyles.busyWave)} />
         </span>
       )}
-      {hasIcon && <span {...stylex.props(buttonStyles.icon)}>{icon}</span>}
-      <span
-        {...stylex.props(
-          buttonStyles.label,
-          hasIcon && buttonStyles.labelCollapsible,
-          isIconOnly && buttonStyles.labelHidden,
-        )}
-      >
-        {children}
-      </span>
+      {hasIcon && (
+        <span {...stylex.props(buttonStyles.icon, iconStylex)}>{icon}</span>
+      )}
+      {isLabelWrapped ? (
+        <span
+          {...stylex.props(
+            buttonStyles.label,
+            isCollapsible && buttonStyles.labelCollapsible,
+            isIconOnly && buttonStyles.labelHidden,
+            labelStylex,
+          )}
+        >
+          {children}
+        </span>
+      ) : (
+        children
+      )}
       {isPrimary && (
         <div
           {...stylex.props(

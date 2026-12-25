@@ -52,10 +52,13 @@ export const baseInteractiveStyles = stylex.create({
 
   label: {
     flex: '1 1 auto',
-    overflow: 'hidden',
+    marginInline: `calc(-1 * ${spacing.xxs})`,
+    overflow: 'clip',
+    paddingInline: spacing.xxs,
     display: 'block',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+    minWidth: 0,
   },
 
   labelCollapsible: {

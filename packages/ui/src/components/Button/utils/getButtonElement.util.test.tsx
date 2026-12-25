@@ -5,9 +5,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
-import { fillProbes } from '../Button.fixtures.stylex';
+import { fillProbes, partProbes } from '../Button.fixtures.stylex';
+import { buttonStyles } from '../Button.stylex';
 import { getButtonElement } from './getButtonElement.util';
 
 type ReadArgs = {
@@ -18,16 +20,24 @@ type ReadArgs = {
 
 const COMMONS_PATH = 'design-system/tokens/commons.stylex.ts';
 
+const FIXTURES_PATH = 'components/Button/Button.fixtures.stylex.ts';
+
 const NARROW = '@container (max-width: 60px)';
 
 const SOURCES = import.meta.glob<string>(
-  '/src/design-system/tokens/commons.stylex.ts',
+  [
+    '/src/design-system/tokens/commons.stylex.ts',
+    '/src/components/Button/Button.fixtures.stylex.ts',
+  ],
   { eager: true, import: 'default', query: '?raw' },
 );
 
-const rules = await compileStylexRules([
-  { path: COMMONS_PATH, source: SOURCES[`/src/${COMMONS_PATH}`] ?? '' },
-]);
+const rules = await compileStylexRules(
+  [COMMONS_PATH, FIXTURES_PATH].map((path) => ({
+    path,
+    source: SOURCES[`/src/${path}`] ?? '',
+  })),
+);
 
 const read = ({ condition, element, property }: ReadArgs) =>
   readStylexDeclaration({
@@ -212,5 +222,124 @@ describe('getButtonElement', () => {
       narrow('height'),
       narrow('width'),
     ]).toStrictEqual(['inset(50%)', 'absolute', '1px', '1px']);
+  });
+
+  it('applies labelStylex to the label after its own styles', () => {
+    render(
+      getButtonElement({
+        children: 'Withdraw',
+        labelStylex: partProbes.wrappingLabel,
+      }),
+    );
+
+    expect(
+      read({ element: screen.getByText('Withdraw'), property: 'white-space' }),
+    ).toBe('normal');
+  });
+
+  it('applies iconStylex to the icon box after its own size', () => {
+    render(
+      getButtonElement({
+        children: 'Favourite',
+        icon: <span data-testid='icon'>★</span>,
+        iconStylex: partProbes.icon22,
+      }),
+    );
+
+    const box = screen.getByTestId('icon').parentElement as Element;
+
+    expect([
+      read({ element: box, property: 'height' }),
+      read({ element: box, property: 'width' }),
+    ]).toStrictEqual(['22px', '22px']);
+  });
+
+  it('truncates a long label with an ellipsis and clips it a bleed outside the text, so a short one keeps its overhang', () => {
+    render(getButtonElement({ children: 'Withdraw' }));
+
+    const label = screen.getByText('Withdraw');
+    const bleed = read({ element: label, property: 'padding-inline' });
+
+    expect([
+      read({ element: label, property: 'overflow' }),
+      read({ element: label, property: 'text-overflow' }),
+      read({ element: label, property: 'white-space' }),
+      read({ element: label, property: 'min-width' }),
+    ]).toStrictEqual(['clip', 'ellipsis', 'nowrap', '0']);
+    expect(bleed).toMatch(/^var\(--/u);
+    expect(read({ element: label, property: 'margin-inline' })).toBe(
+      `calc(-1 * ${bleed ?? ''})`,
+    );
+  });
+
+  it('renders children without the label wrapper, as flex items spaced by the button gap', () => {
+    render(
+      getButtonElement({
+        children: [
+          'Likes',
+          <span data-testid='count' key='count'>
+            12
+          </span>,
+        ],
+        hasLabelWrapper: false,
+        icon: <span data-testid='icon'>♥</span>,
+      }),
+    );
+
+    const button = screen.getByRole('button', { name: '♥Likes12' });
+
+    expect(
+      [...button.childNodes].map((node) =>
+        node instanceof Element ? node.textContent : `text:${node.textContent}`,
+      ),
+    ).toStrictEqual(['♥', 'text:Likes', '12']);
+    expect(screen.getByTestId('count').parentElement).toBe(button);
+    expect(read({ element: button, property: 'display' })).toBe('inline-flex');
+    expect(read({ element: button, property: 'gap' })).toMatch(/^var\(--/u);
+    expect(read({ element: button, property: 'container-type' })).toBe(
+      undefined,
+    );
+  });
+
+  it('keeps the label of an icon-only button hidden without the wrapper prop', () => {
+    render(
+      getButtonElement({
+        children: 'Favourite',
+        hasLabelWrapper: false,
+        icon: <span aria-hidden='true'>★</span>,
+        isIconOnly: true,
+      }),
+    );
+
+    expect(
+      hasStylexStyle({
+        element: screen.getByText('Favourite'),
+        style: buttonStyles.labelHidden,
+      }),
+    ).toBe(true);
+  });
+
+  it('keeps the default label and icon box when no part style is given', () => {
+    render(
+      getButtonElement({
+        children: 'Favourite',
+        icon: <span data-testid='icon'>★</span>,
+      }),
+    );
+
+    const label = screen.getByText('Favourite');
+    const box = screen.getByTestId('icon').parentElement as Element;
+
+    expect(
+      ['display', 'flex', 'white-space', 'text-overflow'].map((property) =>
+        read({ element: label, property }),
+      ),
+    ).toStrictEqual(['block', '1 1 auto', 'nowrap', 'ellipsis']);
+    expect(
+      ['display', 'height', 'width', 'flex-shrink'].map((property) =>
+        read({ element: box, property }),
+      ),
+    ).toStrictEqual(['flex', '20px', '20px', '0']);
+    expect(label.parentElement).toBe(screen.getByRole('button'));
   });
 });
