@@ -172,7 +172,9 @@ Anything reachable from the root barrel needs no subpath at all.
 
 `useBackNavigate`, `useClickOutside`, `useElementSize`, `useInfiniteScrollObserver`,
 `useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`, `useStore`,
-`useVirtualization`.
+`useStoreSelector`, `useVirtualization`, and `ProvideStoreContext` for a provider
+whose state type is a type parameter. The `store-pattern` skill that `@lcabrera/devkit`
+places says how an application builds a store on them.
 
 ### Everything else
 

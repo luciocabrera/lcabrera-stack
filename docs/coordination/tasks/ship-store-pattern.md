@@ -2,7 +2,7 @@
 id: ship-store-pattern
 title: Ship the store pattern: ui store hooks and a consumer skill
 owner: agent:claude
-status: active
+status: review
 branch: feat/2073-ship-store-pattern
 area:
   - packages/ui/src/hooks/**
@@ -25,7 +25,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2078'
 issue: #2073
 ---
 
