@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
+import * as hooksBarrel from './';
 import { useIsHydrated } from './useIsHydrated.hook';
 
 const Probe = () => <output>{String(useIsHydrated())}</output>;
@@ -17,6 +18,10 @@ afterEach(() => {
 });
 
 describe('useIsHydrated', () => {
+  it('is exported from the hooks barrel', () => {
+    expect(hooksBarrel.useIsHydrated).toBe(useIsHydrated);
+  });
+
   it('answers false on the server', () => {
     expect(renderToString(<Probe />)).toBe('<output>false</output>');
   });

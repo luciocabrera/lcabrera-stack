@@ -32,7 +32,7 @@
       "ignoredDocs": [
         "reports/",
         ".github/skills/react-router-framework-mode/",
-        ".github/skills/store-pattern/references/architecture-templates/"
+        ".github/skills/table-stores/references/architecture-templates/"
       ],
       "onDemandReportDirs": [
         "reports/biome",

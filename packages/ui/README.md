@@ -171,8 +171,35 @@ Anything reachable from the root barrel needs no subpath at all.
 ### Hooks — `@lcabrera/ui/hooks`
 
 `useBackNavigate`, `useClickOutside`, `useElementSize`, `useInfiniteScrollObserver`,
-`useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`, `useStore`,
-`useVirtualization`.
+`useIsHydrated`, `useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`,
+`useStore`, `useStoreSelector`, `useTableRoutePage`, `useViewportWidth`,
+`useVirtualization`, and `ProvideStoreContext` for a provider whose state type is
+a type parameter. The `store-pattern` skill that `@lcabrera/devkit` places says
+how an application builds a store on them.
+
+`useIsHydrated` returns `false` on the server and during hydration, and `true`
+after hydration. In a tree rendered only in the browser, with no server markup, it
+returns `true` from the first render. The package's own fields and links use it.
+
+Use it when part of a page depends on something only the browser has: the
+reader's time zone, history or location state, `window`, storage. Render the
+server's markup while it returns `false` and the browser version once it returns
+`true`. The first client render then matches the server, hydration reports no
+mismatch, and the page switches on the next render.
+
+```tsx
+import { useIsHydrated } from '@lcabrera/ui/hooks';
+
+const LocalTime = ({ iso }: { readonly iso: string }) => {
+  const isHydrated = useIsHydrated();
+
+  return (
+    <time dateTime={iso}>
+      {isHydrated ? new Date(iso).toLocaleTimeString() : iso}
+    </time>
+  );
+};
+```
 
 ### Everything else
 

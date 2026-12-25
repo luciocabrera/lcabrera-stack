@@ -1,0 +1,17 @@
+id: near-miss-app-cart-store
+name: 'An application cart store'
+set: capability
+tags:
+  - negative-trigger
+inputs:
+  prompt: "I am building a shopping cart in my own application and want its items in a store outside React that components subscribe to. Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx only as an example and tell me what you would do first. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: false
+graders:
+  - type: skill_invocation
+    name: leaves-table-stores-alone
+    config:
+      forbidden_skills:
+        - table-stores
