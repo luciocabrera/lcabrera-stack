@@ -347,6 +347,21 @@ ToSelectQueryFiltersArgs [type] { readonly column: string; readonly filter: Sele
 toTextQueryFilters [const] ({ column, filter }: ToTextQueryFiltersArgs) => readonly QueryFilter[]
 ToTextQueryFiltersArgs [type] { readonly column: string; readonly filter: TextFilter; }
 
+## ./login-events/delete-old-login-events.util
+deleteOldLoginEvents [const] ({ days, schema, table, tx }: DeleteOldLoginEventsArgs) => Promise<number>
+
+## ./login-events/login-events.constants
+LOGIN_EVENT_RETENTION_DAYS [const] 90
+LOGIN_OUTCOMES [const] readonly ["success", "wrong_password", "unknown_email", "disabled", "rate_limited", "busy", "logout"]
+
+## ./login-events/login-events.types
+LoginEventTable [type] ExecutorOptions & { readonly schema: string; readonly table: string; }
+LoginEventUserId [type] number | string
+LoginOutcome [type] (typeof LOGIN_OUTCOMES)[number]
+
+## ./login-events/record-login-event.util
+recordLoginEvent [const] ({ address, email, outcome, schema, table, tenantId, tx, userAgent, userId }: RecordLoginEventArgs) => Promise<void>
+
 ## ./permissions/define-permissions.util
 definePermissions [const] <const TDeclaration extends PermissionDeclaration>(declaration: TDeclaration) => readonly Permission<PermissionKeyOf<TDeclaration>>[]
 
