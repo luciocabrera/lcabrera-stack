@@ -2,7 +2,7 @@
 id: server-login-events
 title: Record login events and delete old ones
 owner: agent:claude
-status: active
+status: review
 branch: feat/1825-server-login-events
 area:
   - packages/server/src/login-events/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: #2076
 issue: #1825
 ---
 
@@ -24,6 +24,6 @@ Record login events and delete old ones
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, gate run, pushed to the draft PR
 - Blockers: none
-- Next:
+- Next: verifier and review
