@@ -170,18 +170,45 @@ describe('AppProviders', () => {
   });
 
   it.each([
-    { nested: undefined, where: 'the root route' },
+    {
+      nested: undefined,
+      root: { globalSettings, language: 'nl', theme: 'dark' },
+      where: 'in the root route',
+    },
     {
       nested: { id: 'routes/admin' },
-      where: 'a nested route with no loader',
+      root: { globalSettings, language: 'nl', theme: 'dark' },
+      where: 'in a nested route with no loader',
     },
     {
       nested: { data: {}, id: 'routes/admin' },
-      where: 'a nested route whose loader returns none of them',
+      root: { globalSettings, language: 'nl', theme: 'dark' },
+      where: 'in a nested route whose loader returns none of them',
     },
-  ])(
-    'seeds the providers from the root loader when rendered in $where',
-    async ({ nested }) => {
+    {
+      nested: {
+        data: { globalSettings, language: 'nl', theme: 'dark' },
+        id: 'routes/admin',
+      },
+      root: {},
+      where: 'in a nested route, under a root loader that returns none of them',
+    },
+    {
+      nested: {
+        data: { globalSettings, language: 'nl', theme: 'light' },
+        id: 'routes/admin',
+      },
+      root: { theme: 'dark' },
+      where:
+        'in a nested route, under a root loader that returns only the theme',
+    },
+  ] satisfies readonly {
+    readonly nested: RouteArgs | undefined;
+    readonly root: AppProvidersLoaderData;
+    readonly where: string;
+  }[])(
+    'takes each value from the root loader first, and from its own route otherwise, when rendered $where',
+    async ({ nested, root }) => {
       renderInRoute({
         element: (
           <AppProviders>
@@ -189,10 +216,7 @@ describe('AppProviders', () => {
           </AppProviders>
         ),
         nested,
-        root: {
-          data: { globalSettings, language: 'nl', theme: 'dark' },
-          id: 'root',
-        },
+        root: { data: root, id: 'root' },
       });
 
       const themeProvider = await screen.findByTestId('theme-provider');
