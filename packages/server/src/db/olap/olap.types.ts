@@ -10,6 +10,8 @@ import type {
 export type GroupKeyTruncation = {
   readonly isZoned: boolean;
   readonly period: GroupKeyPeriod;
+  /** The IANA zone a zoned key was truncated in. Absent, it was truncated in UTC. */
+  readonly timeZone?: string;
 };
 
 export type GroupRestriction = {

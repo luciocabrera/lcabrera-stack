@@ -1,9 +1,15 @@
 import type { GroupKeyPeriod } from '../group-query-builder/group-query-builder.types.ts';
 import type { GroupKeyTruncation } from './olap.types.ts';
 
+import { toZonedCalendarDay } from './to-zoned-calendar-day.util.ts';
+
 type PadArgs = {
   readonly length: number;
   readonly value: number;
+};
+
+type ReadPeriodFieldsArgs = Omit<GroupKeyTruncation, 'period'> & {
+  readonly value: Date;
 };
 
 type ToGroupPeriodLabelArgs = GroupKeyTruncation & {
@@ -30,14 +36,14 @@ const FORMAT_BY_PERIOD: Readonly<
   year: ({ year }) => pad({ length: 4, value: year }),
 };
 
-export const toGroupPeriodLabel = ({
+const readPeriodFields = ({
   isZoned,
-  period,
+  timeZone,
   value,
-}: ToGroupPeriodLabelArgs): string | undefined => {
-  if (!(value instanceof Date) || Number.isNaN(value.getTime())) return;
+}: ReadPeriodFieldsArgs): PeriodFieldsArgs => {
+  if (timeZone !== undefined) return toZonedCalendarDay({ timeZone, value });
 
-  const fields = isZoned
+  return isZoned
     ? {
         day: value.getUTCDate(),
         month: value.getUTCMonth() + 1,
@@ -48,6 +54,17 @@ export const toGroupPeriodLabel = ({
         month: value.getMonth() + 1,
         year: value.getFullYear(),
       };
+};
 
-  return FORMAT_BY_PERIOD[period](fields);
+export const toGroupPeriodLabel = ({
+  isZoned,
+  period,
+  timeZone,
+  value,
+}: ToGroupPeriodLabelArgs): string | undefined => {
+  if (!(value instanceof Date) || Number.isNaN(value.getTime())) return;
+
+  return FORMAT_BY_PERIOD[period](
+    readPeriodFields({ isZoned, timeZone, value }),
+  );
 };

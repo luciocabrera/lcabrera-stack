@@ -49,6 +49,7 @@ export const buildGroupedRead = ({
   sort,
   subtotalPlacement,
   table,
+  timeZones,
 }: GroupQueryDescriptor): BuiltGroupQuery => {
   assertSafeIdentifier(schema);
   assertSafeIdentifier(table);
@@ -128,8 +129,12 @@ export const buildGroupedRead = ({
     keys: keyReferences,
     periods,
     scope,
+    timeZones,
   });
   const keys = keyColumns.map(({ name }) => name);
+  const keyValues = keyColumns
+    .map(({ timeZone }) => timeZone)
+    .filter((timeZone) => timeZone !== undefined);
   const guardRails = resolveGroupGuardRails({
     capabilities,
     grouping,
@@ -158,7 +163,7 @@ export const buildGroupedRead = ({
     aliased,
     allowedColumns,
     scope,
-    startParamIndex: 1,
+    startParamIndex: 1 + keyValues.length,
   });
   const whereClause = buildWhereClause({
     allowedColumns,
@@ -224,6 +229,7 @@ export const buildGroupedRead = ({
     }),
     text,
     values: [
+      ...keyValues,
       ...projection.values,
       ...whereClause.values,
       ...havingClause.values,

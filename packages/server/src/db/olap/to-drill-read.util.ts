@@ -8,6 +8,7 @@ import type { GroupKeyTruncation, OlapDrillTranslation } from './olap.types';
 
 import { AGGREGATE_SQL } from '../group-query-builder/group-query-builder.constants.ts';
 import { advanceGroupPeriod } from './advance-group-period.util.ts';
+import { advanceZonedGroupPeriod } from './advance-zoned-group-period.util.ts';
 import { resolveDrillRefusal } from './resolve-drill-refusal.util.ts';
 
 type ToDrillReadArgs = {
@@ -60,12 +61,17 @@ const toPeriodFilters = ({
     return [toKeyFilter(entry)];
   }
 
+  const { timeZone } = truncation;
+
   return [
     { column: columnKey, operator: 'gte', value: start },
     {
       column: columnKey,
       operator: 'lt',
-      value: advanceGroupPeriod({ ...truncation, start }),
+      value:
+        timeZone === undefined
+          ? advanceGroupPeriod({ ...truncation, start })
+          : advanceZonedGroupPeriod({ ...truncation, start, timeZone }),
     },
   ];
 };

@@ -59,4 +59,32 @@ describe('toGroupKeyTruncations', () => {
       }),
     ).toStrictEqual({ order_date: { isZoned: false, period: 'month' } });
   });
+
+  it('carries the zone named for a timestamptz key, and no other', () => {
+    expect(
+      toGroupKeyTruncations({
+        capabilities: {
+          ...CAPABILITIES,
+          valueOf: capability({ column: 'valueOf', typeName: 'timestamptz' }),
+        },
+        periods: {
+          order_date: 'month',
+          order_timestamp: 'year',
+          valueOf: 'year',
+        } as const,
+        timeZones: {
+          order_date: 'Asia/Tokyo',
+          order_timestamp: 'Europe/Madrid',
+        },
+      }),
+    ).toStrictEqual({
+      order_date: { isZoned: false, period: 'month' },
+      order_timestamp: {
+        isZoned: true,
+        period: 'year',
+        timeZone: 'Europe/Madrid',
+      },
+      valueOf: { isZoned: true, period: 'year' },
+    });
+  });
 });

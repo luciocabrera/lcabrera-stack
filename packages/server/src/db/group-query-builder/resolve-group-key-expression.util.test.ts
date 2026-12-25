@@ -21,6 +21,26 @@ describe('resolveGroupKeyExpression', () => {
     ).toBe(`date_trunc('month', "order_timestamp", 'UTC')`);
   });
 
+  it.each([
+    { expected: `date_trunc('day', "starts_at", $3)`, typeName: 'timestamptz' },
+    {
+      expected: `date_trunc('day', "starts_at"::timestamp)`,
+      typeName: 'timestamp',
+    },
+  ])(
+    'truncates a $typeName in the zone a bound parameter names, if it has one',
+    ({ expected, typeName }) => {
+      expect(
+        resolveGroupKeyExpression({
+          key: 'starts_at',
+          period: 'day',
+          timeZoneParam: '$3',
+          typeName,
+        }),
+      ).toBe(expected);
+    },
+  );
+
   it('casts a zone-free column rather than letting it be promoted', () => {
     for (const typeName of ['date', 'timestamp']) {
       expect(
