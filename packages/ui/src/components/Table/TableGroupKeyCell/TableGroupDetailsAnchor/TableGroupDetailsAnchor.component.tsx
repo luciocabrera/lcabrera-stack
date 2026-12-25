@@ -1,7 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 import { Link, useLocation } from 'react-router';
 
+import { useGetColumnFilters } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumnFilters.hook';
 import { useGetTableGroupingPeriods } from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
+import { useGetTableHasDefaultFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { serializeExplicitFiltersToURL } from '#ui/utils/urlState';
 
 import type { TableGroupDetailsAnchorProps } from './TableGroupDetailsAnchor.types';
 
@@ -15,9 +18,14 @@ export const TableGroupDetailsAnchor = ({
   text,
 }: TableGroupDetailsAnchorProps) => {
   const periods = useGetTableGroupingPeriods();
+  const columnFilters = useGetColumnFilters();
+  const hasDefaultFilters = useGetTableHasDefaultFilters();
   const { search } = useLocation();
 
   const href = resolveGroupDetailsHref({
+    ...(hasDefaultFilters && {
+      defaultFiltersParam: serializeExplicitFiltersToURL(columnFilters),
+    }),
     groupDetailsPath,
     groupingKeys,
     periods,

@@ -522,6 +522,20 @@ the default does not come back. **Reset Order & Visibility** only drops edits
 that were not accepted. On a route whose column layout is not saved
 (`meta.isColumnLayoutTransient`), the default applies on every request.
 
+To open the grid with filters the reader can still remove, pass
+`defaultFilters`, an object keyed by the row's fields, for example
+`defaultFilters: { placed_on: { operator: 'after', type: 'date', value: today } }`.
+The keys are checked against the row type and each value is a `ColumnFilter`.
+It is used when the URL has no `filters` param, so it reaches `fetchPage` and
+shows in the column settings, their chips and the table settings filters like any
+other filter. An entry naming a column that is not in `columns`, or a filter the
+column cannot apply, is dropped, as it would be from the URL. Filters in the URL
+override it. Removing the last filter writes `filters={}` to the URL, so the
+default does not come back until the `filters` param is removed. The value is
+fixed when the loader is built, so a date relative to the request needs a
+loader built for that request. A route with `includeFilters: false` reads no
+filters from the request and ignores the default.
+
 ### Your own cell renderers on a route table
 
 A column's `cell` is a `{ kind, params }` call, so it travels in the loader
@@ -892,6 +906,17 @@ native `maxLength`, so typing stops at the limit:
   lang: 'es',
   type: 'text',
 }
+```
+
+**A `textarea` field** takes `rows`, the lines it starts at, and `maxRows`, the
+lines it grows to before it scrolls. Both reach the `Textarea`
+([below](#controls-outside-a-form)) unchanged. Without `rows` the field starts at
+the form's own height, taller than the `Textarea`'s two lines, and
+without `maxRows` it grows to the `Textarea`'s 20. The single-line types do not
+accept either:
+
+```tsx
+{ accessor: 'body', label: 'Body', maxRows: 30, rows: 12, type: 'textarea' }
 ```
 
 **A `number` or `currency` field** reads what is typed in the locale in use
@@ -2064,6 +2089,42 @@ Two kinds of value need care:
   filter still uses the day in the value.
 
 A `timeZone` the runtime does not know gives the date as an ISO string.
+
+### The period a group key starts at
+
+On a grouped table, a date column can be grouped by its raw value or by a period
+its capability offers: day, month, quarter or year. A new group key starts at the
+raw value. Set `grouping` on the column to change that:
+
+| Option              | Sets                                               | Unset means         |
+| ------------------- | -------------------------------------------------- | ------------------- |
+| `defaultPeriod`     | the period a new group key on the column starts at | the raw value       |
+| `isRawPeriodHidden` | `true` leaves Raw out of the key's period select   | Raw is listed first |
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  {
+    dataType: 'date',
+    grouping: { defaultPeriod: 'day', isRawPeriodHidden: true },
+    key: 'placedAt',
+    label: 'Placed at',
+  },
+];
+```
+
+Grouping by that column from the header menu or the settings drawer then starts
+the key at Day, and its select lists Day, Month and the other
+periods the capability offers, with no Raw. The user can still change the period.
+
+A `defaultPeriod` the capability does not offer is ignored. The key starts at the
+raw value, or with `isRawPeriodHidden` at the first period offered, which is the
+finest. A column refused raw by the capability already starts at its finest
+period, and `defaultPeriod` picks another offered one there too.
+
+A key that is already raw keeps Raw in its select until another period is chosen.
+That happens when the URL names the key with no period, since the URL is read as
+it is. The options are plain data, so a column declared in a loader keeps them on
+its way to the browser.
 
 ### The digits of a number column
 

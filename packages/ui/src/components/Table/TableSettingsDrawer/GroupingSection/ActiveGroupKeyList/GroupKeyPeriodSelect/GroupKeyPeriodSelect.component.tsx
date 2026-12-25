@@ -1,4 +1,5 @@
 import { Select } from '#ui/components/Select';
+import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumns.hook';
 import { useGetTableColumnGroupingCapability } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { isTableGroupPeriod } from '#ui/components/Table/utils/isTableGroupPeriod.util';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
@@ -18,12 +19,19 @@ export const GroupKeyPeriodSelect = ({
 }: GroupKeyPeriodSelectProps) => {
   const translations = useTranslations();
   const capability = useGetTableColumnGroupingCapability(columnKey);
+  const columns = useGetColumns();
   const periods = useGetGroupingPeriods();
   const setGroupKeyPeriod = useSetGroupKeyPeriod();
 
   const available = capability?.periods ?? [];
 
   if (available.length === 0) return;
+
+  const stagedPeriod = periods[columnKey];
+  const isRawHidden =
+    columns.find((column) => String(column.key) === columnKey)?.grouping
+      ?.isRawPeriodHidden === true;
+  const isRawListed = stagedPeriod === undefined || !isRawHidden;
 
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const { value } = event.target;
@@ -41,13 +49,15 @@ export const GroupKeyPeriodSelect = ({
       disabled={isBusy}
       onChange={handleChange}
       options={[
-        { label: translations.grouping.periodRaw, value: RAW_VALUE },
+        ...(isRawListed
+          ? [{ label: translations.grouping.periodRaw, value: RAW_VALUE }]
+          : []),
         ...available.map((period) => ({
           label: translations.groupPeriods[period],
           value: period,
         })),
       ]}
-      value={periods[columnKey] ?? RAW_VALUE}
+      value={stagedPeriod ?? RAW_VALUE}
     />
   );
 };

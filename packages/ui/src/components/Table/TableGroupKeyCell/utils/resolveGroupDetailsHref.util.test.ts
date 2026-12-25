@@ -140,4 +140,24 @@ describe('resolveGroupDetailsHref', () => {
     expect(params.has('nested.filters')).toBe(false);
     expect(params.has('nested.sorting')).toBe(false);
   });
+
+  it('seeds the nested filters from the applied default when the list URL names none', () => {
+    const href = resolve({
+      defaultFiltersParam: '{"status":"open"}',
+      search: '?page=2',
+    });
+    const params = paramsOf(href);
+
+    expect(params.get('nested.filters')).toBe('{"status":"open"}');
+    expect(params.has('filters')).toBe(false);
+  });
+
+  it('prefers the list URL’s filters over the applied default', () => {
+    const href = resolve({
+      defaultFiltersParam: '{"status":"open"}',
+      search: '?filters=%7B%7D',
+    });
+
+    expect(paramsOf(href).get('nested.filters')).toBe('{}');
+  });
 });

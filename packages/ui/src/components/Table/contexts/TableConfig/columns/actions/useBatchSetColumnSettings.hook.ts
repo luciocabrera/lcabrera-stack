@@ -54,6 +54,9 @@ export const useBatchSetColumnSettings = <TData>() => {
         columnOrder: resolvedUpdate.columnOrder,
         columnPinning: resolvedUpdate.columnPinning,
         columnSizing: resolvedUpdate.columnSizing,
+        ...(metaState?.hasDefaultFilters === true && {
+          hasDefaultFilters: true,
+        }),
         ...(metaState?.hasDefaultSorting === true && {
           hasDefaultSorting: true,
         }),

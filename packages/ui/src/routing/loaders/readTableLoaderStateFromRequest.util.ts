@@ -1,5 +1,4 @@
 import type {
-  ColumnFiltersState,
   ColumnOrderState,
   ColumnPinningState,
   ColumnSizingState,
@@ -12,6 +11,7 @@ import type {
   TableGroupingState,
 } from '#ui/components/Table/Table.types';
 import type { PersistedState } from '#ui/components/Table/utils/persistence.types';
+import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import {
   TABLE_NESTED_URL_STATE_PREFIX,
@@ -23,10 +23,10 @@ import {
 } from '#ui/components/Table/utils';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
-import { deserializeFiltersFromURL } from '#ui/utils/urlState';
 
 import { sanitizeFiltersByColumns } from '../shared/sanitizeFiltersByColumns.util';
 import { sanitizeLayoutByColumns } from '../shared/sanitizeLayoutByColumns.util';
+import { resolveLoaderFilters } from './resolveLoaderFilters.util';
 import { resolveLoaderGrouping } from './resolveLoaderGrouping.util';
 import { resolveLoaderSorting } from './resolveLoaderSorting.util';
 import { resolveLoaderTotalsPlacement } from './resolveLoaderTotalsPlacement.util';
@@ -37,6 +37,9 @@ type ReadTableLoaderStateFromRequestArgs<
   readonly appId?: string;
   readonly columns?: readonly TableColumn<TData>[];
   readonly defaultColumnVisibility?: readonly DataKey<TData>[];
+  readonly defaultFilters?: Readonly<
+    Partial<Record<keyof TData & string, ColumnFilter>>
+  >;
   readonly defaultGrouping?: TableGroupingState;
   readonly defaultSorting?: SortingState<TData>;
   readonly includeFilters?: boolean;
@@ -53,6 +56,7 @@ export const readTableLoaderStateFromRequest = <
   appId,
   columns,
   defaultColumnVisibility,
+  defaultFilters,
   defaultGrouping,
   defaultSorting,
   includeFilters = false,
@@ -120,9 +124,10 @@ export const readTableLoaderStateFromRequest = <
 
   const standaloneFiltersParam = includeFilters ? param('filters') : undefined;
 
-  const parsedFilters = standaloneFiltersParam
-    ? deserializeFiltersFromURL<TData>(standaloneFiltersParam)
-    : ({} as ColumnFiltersState<TData>);
+  const parsedFilters = resolveLoaderFilters<TData>({
+    defaultFilters,
+    param: standaloneFiltersParam,
+  });
 
   const filters = columns
     ? sanitizeFiltersByColumns({

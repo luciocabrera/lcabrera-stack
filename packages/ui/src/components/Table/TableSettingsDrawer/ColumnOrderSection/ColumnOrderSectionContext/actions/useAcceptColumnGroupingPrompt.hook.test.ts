@@ -125,6 +125,26 @@ describe('useAcceptColumnGroupingPrompt', () => {
     });
   });
 
+  it('starts the key at the default period the column names', () => {
+    setCapabilities({
+      ordered_at: { canGroup: true, periods: ['day', 'month'] },
+    });
+    setColumns([
+      {
+        grouping: { defaultPeriod: 'day' },
+        key: 'ordered_at',
+        label: 'Ordered At',
+      },
+    ]);
+
+    accept('group-key');
+
+    expect(toggleGroupKey).toHaveBeenCalledWith({
+      columnKey: 'ordered_at',
+      period: 'day',
+    });
+  });
+
   it('adds the column to the grouping as a measure', () => {
     accept('sum');
 

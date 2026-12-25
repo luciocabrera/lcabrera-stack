@@ -15,6 +15,7 @@ import {
 import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { tableActionsPopoverStyles } from '#ui/components/Table/TableActionsPopover';
 import { resolveGroupKeyAvailability } from '#ui/components/Table/utils/resolveGroupKeyAvailability.util';
+import { resolveInitialGroupKeyPeriod } from '#ui/components/Table/utils/resolveInitialGroupKeyPeriod.util';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { GroupByColumnButtonProps } from './GroupByColumnButton.types';
@@ -29,8 +30,10 @@ export const GroupByColumnButton = <TData,>({
   const column = useGetNormalizedColumn<TData>(columnKey);
   const capability = useGetTableColumnGroupingCapability(String(columnKey));
   const isGroupingLocked = useGetTableIsGroupingLocked();
-  const { isGroupable, refusal, requiredPeriod } =
-    resolveGroupKeyAvailability<TData>({ capability, column });
+  const { isGroupable, refusal } = resolveGroupKeyAvailability<TData>({
+    capability,
+    column,
+  });
   const { icon: GroupByColumnCommandIcon } = GROUP_BY_COLUMN_COMMAND;
 
   if (isGroupingLocked) return;
@@ -55,7 +58,10 @@ export const GroupByColumnButton = <TData,>({
   const title = resolveTitle();
 
   const handleGroupByColumn = () => {
-    toggleGroupKey({ columnKey: String(columnKey), period: requiredPeriod });
+    toggleGroupKey({
+      columnKey: String(columnKey),
+      period: resolveInitialGroupKeyPeriod<TData>({ capability, column }),
+    });
     onClose();
   };
 

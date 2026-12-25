@@ -92,6 +92,7 @@ urlState/
 ├── serializeGroupingToURL.util.ts
 ├── deserializeGroupingFromURL.util.ts
 ├── serializeFiltersToURL.util.ts
+├── serializeExplicitFiltersToURL.util.ts
 ├── serializeFilter.util.ts
 ├── serializeBooleanFilter.util.ts
 ├── serializeDateFilter.util.ts
@@ -258,6 +259,11 @@ flowchart TD
   E --> F[JSON.stringify]
 ```
 
+`serializeExplicitFiltersToURL` goes straight to `filtersCodec.serialize`, so no
+filters is the empty envelope `{}`. A route that declares default filters writes
+through it, so removing the last filter stays distinguishable from a URL that
+never named any (ADR-182).
+
 `serializeFilter` behavior by filter type:
 
 - `boolean` -> bare boolean
@@ -343,6 +349,7 @@ flowchart TD
 - `deserializeFiltersFromURL`
 - `deserializeGroupingFromURL`
 - `deserializeSortingFromURL`
+- `serializeExplicitFiltersToURL`
 - `serializeFiltersToURL`
 - `serializeGroupingToURL`
 - `serializeSortingToURL`

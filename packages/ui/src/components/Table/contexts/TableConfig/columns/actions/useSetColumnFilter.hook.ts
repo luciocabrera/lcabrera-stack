@@ -13,7 +13,7 @@ type SetColumnFilterArgs<TData> = {
 };
 
 export const useSetColumnFilter = <TData>() => {
-  const { columnsStore } = useTableConfigContextValue<TData>();
+  const { columnsStore, metaStore } = useTableConfigContextValue<TData>();
   const { dataStore } = useTableDataContextValue();
   const persistTableState = usePersistTableStateAction();
 
@@ -25,6 +25,7 @@ export const useSetColumnFilter = <TData>() => {
         columnFiltersState: columnsState?.columnFilters,
         columnKey,
         filter,
+        hasDefaultFilters: metaStore.get()?.hasDefaultFilters === true,
       });
 
     if (!persistTableState(persistenceEntry)) return;

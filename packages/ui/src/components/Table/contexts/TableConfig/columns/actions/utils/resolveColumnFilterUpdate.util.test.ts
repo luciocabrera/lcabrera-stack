@@ -71,4 +71,36 @@ describe('resolveColumnFilterUpdate', () => {
       },
     });
   });
+
+  it('records removing the last filter as the empty envelope on a route with default filters', () => {
+    const result = resolveColumnFilterUpdate<Row>({
+      columnFiltersState: {
+        status: { operator: 'equals', type: 'text', value: 'active' },
+      } as ColumnFiltersState<Row>,
+      columnKey: 'status',
+      filter: null,
+      hasDefaultFilters: true,
+    });
+
+    expect(result.columnFilters).toStrictEqual({});
+    expect(result.persistenceEntry).toStrictEqual({
+      searchParamKey: 'filters',
+      searchParamValue: '{}',
+    });
+  });
+
+  it('drops the param for the last filter removed on a route without default filters', () => {
+    const result = resolveColumnFilterUpdate<Row>({
+      columnFiltersState: {
+        status: { operator: 'equals', type: 'text', value: 'active' },
+      } as ColumnFiltersState<Row>,
+      columnKey: 'status',
+      filter: null,
+    });
+
+    expect(result.persistenceEntry).toStrictEqual({
+      searchParamKey: 'filters',
+      searchParamValue: undefined,
+    });
+  });
 });
