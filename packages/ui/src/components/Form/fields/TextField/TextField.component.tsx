@@ -42,16 +42,21 @@ export const TextField = <TValues extends Record<string, unknown>>({
         <Textarea
           {...ariaProps}
           autoComplete={field.autoComplete}
-          customStylex={styles.textareaOverride}
+          customStylex={[
+            styles.textareaOverride,
+            field.rows === undefined && styles.textareaDefaultHeight,
+          ]}
           disabled={isDisabled}
           id={fieldId}
           lang={field.lang}
           maxLength={field.clientValidation?.maxLength}
+          maxRows={field.maxRows}
           minLength={field.clientValidation?.minLength}
           name={field.accessor}
           onChange={handleChange}
           placeholder={field.placeholder}
           required={field.clientValidation?.required}
+          rows={field.rows}
           value={stringValue}
         />
       ) : (

@@ -186,8 +186,20 @@ export type TextFieldDef<TValues extends Record<string, unknown>> =
     readonly autoComplete?: HTMLInputAutoCompleteAttribute;
     /** The language of the text, as a BCP 47 tag; put on the control and, in `view` mode, on the shown value. */
     readonly lang?: string;
-    readonly type: 'email' | 'password' | 'text' | 'textarea';
-  };
+  } & (
+      | {
+          /** Lines the textarea grows to before it scrolls; left out, `Textarea`'s default applies. */
+          readonly maxRows?: number;
+          /** Lines the textarea starts at; left out, the form's default height applies. */
+          readonly rows?: number;
+          readonly type: 'textarea';
+        }
+      | {
+          readonly maxRows?: never;
+          readonly rows?: never;
+          readonly type: 'email' | 'password' | 'text';
+        }
+    );
 
 type BaseFieldDef<TValues extends Record<string, unknown>> = {
   readonly accessor: keyof TValues & string;
