@@ -1,5 +1,11 @@
 # @lcabrera/api
 
+## 0.7.0
+
+### Minor Changes
+
+- d3a3501: `DateFilter` takes the operators `onOrAfter` and `onOrBefore`, and `parseColumnFilters` accepts a date filter that names either one instead of refusing it.
+
 ## 0.6.5
 
 ### Patch Changes
