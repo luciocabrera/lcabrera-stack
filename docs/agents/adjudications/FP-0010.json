@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "eslint",
+    "base_sha": "9631bd95fb4464d2cbfe88b243fee990315cd944",
+    "case_id": "FP-0010",
+    "content_hash": "d06d9c87264ac5618ad2b8ef594c524704b29af477aa79152d5b92ba5b5216dc",
+    "created_at": "2026-12-25T13:27:38.008Z",
+    "file": "packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts",
+    "finding_id": "packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts:25:@stylexjs/valid-styles",
+    "head_sha": "9bf85534d016901439c18cd7ad58b63987afe879",
+    "pr": 2062,
+    "rule": "@stylexjs/valid-styles"
+  },
+  "outcome": "fixed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.2770174,
+      "duration_ms": 44210,
+      "evidence": "Evidence:\n- **The finding.** `packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts:25` sets `animationRange: 'contain 0% entry-crossing 100%, normal'` in `styles.element`. The report is \"This is not a key that is allowed by stylex\", columns 5–19. That span covers only the key. The rule objects to the property name, not to the value.\n- **The same key was already ruled on.** `docs/agents/adjudications/FP-0009` ruled on exactly this key in `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts`. ADR-173 (lines 58–67, 175–177) records why: the plugin's allowlist is missing `animationRange`, but `animation-range` is valid CSS and the StyleX compiler emits it. The repo owner ruled that finding a false positive, and `docs/agents/false-positives.json` holds the FP-0009 entry. That line carries a marker naming the case.\n- **The compiler handles the key.** `packages/ui/src/design-system/tokens/stickyHeader.test.ts:403` reads `animation-range` back from the real compiled StyleX output. A key the compiler refused or dropped could not appear there.\n- **The rule has no local setting that changes this.** `packages/vite-configs/src/eslint.custom-rules.shared.config.mjs:262` turns it on as plain `'error'`, with no options. So it judges this key here exactly as it did in `stickyHeader.stylex.ts`.\n- **The code itself uses valid CSS.** `animation-range` is the standard shorthand, and the comma list matches the two names in `animationName` (`fill, reveal`) and the two timelines in `animationTimeline`. The component reaches `styles.element` through `styles[follows]` when `follows` is `'element'` (`ScrollProgress.component.tsx`, `ScrollProgress.types.ts`).\n- **Not verified.** ScrollProgress has no test of its compiled output, and the export has no `node_modules`. So I could not confirm that this particular comma-separated value compiles. That does not touch the finding, which is about the key alone.\n\nCheck: The finding would be real if StyleX refused or dropped `animationRange`, or if the repo set the rule up to forbid it. I looked for that in `packages/vite-configs/src/eslint.custom-rules.shared.config.mjs`, `packages/ui/src/design-system/tokens/stickyHeader.test.ts`, `docs/decisions/ADR-173-a-sticky-header-for-a-document-scrolled-page-is-a-style-recipe.md`, `docs/agents/false-positives.json` and `packages/ui/src/components/ScrollProgress/*`. It is not there: the rule has no options, and the test shows the compiler emits `animation-range`. The repo's own record (FP-0009, ADR-173) calls this an allowlist gap. The line still needs a suppression marker naming FP-0010, as `stickyHeader.stylex.ts:85` has for FP-0009.",
+      "model": "claude-opus-5-5",
+      "role": "judge",
+      "tokens_in": 1260,
+      "tokens_out": 4122,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.0720862,
+      "duration_ms": 16428,
+      "evidence": "Evidence:\n- **The finding:** `@stylexjs/valid-styles` flags `animationRange` at line 25 of `packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts`. The report is accurate about what the rule checks. The same file uses `animationTimeline`, `animationName` and `viewTimelineName`, and none of them is flagged. So only `animationRange` is missing from the plugin's allowlist.\n- **No suppression on the flagged line:** The line has no disable comment, so the rule's error fires as configured. It is the same situation as FP-0009 at `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts:85-86`. That file now suppresses `animationRange` with an inline disable comment. The Tooltip files (`TooltipContent.stylex.ts`, `TooltipTrigger.stylex.ts`) handle the same allowlist gap the same way.\n- **The property is valid CSS and works:** `stickyHeader.test.ts:403` reads `animation-range` back from the compiled output. The code works, but the repo's policy is a documented inline suppression, which this line lacks.\n- **Limits of the check:** The export has no `node_modules`, so I couldn't read the plugin's allowlist directly. I inferred the gap from which key was flagged. The search of `docs/agents/public-package-suppressions.json` for `stickyHeader` found nothing, so I didn't verify its entry format.\n\nFix: In `packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts`, add this comment on the line directly above line 25 (`animationRange: ...`):\n`// eslint-disable-next-line @stylexjs/valid-styles -- animation-range is valid CSS that StyleX compiles; the plugin's allowlist lacks it (see FP-0009, FP-0010)`\nIf `docs/agents/public-package-suppressions.json` tracks inline suppressions, add a matching entry for this file, following the format of the existing Tooltip entries.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1258,
+      "tokens_out": 2314,
+      "verdict": "REAL"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.6814218000000001,
+      "duration_ms": 64617,
+      "evidence": "Evidence: The rule's only claim is that `animationRange` \"is not a key that is allowed by stylex\", and that claim is false for this key; the rule's allowlist simply lacks it.\n- **The flagged line.** `packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts:25` sets `animationRange: 'contain 0% entry-crossing 100%, normal'` in `styles.element`. The case file has no explanation and no trace.\n- **It is valid CSS.** `animation-range` is the scroll-driven-animations shorthand. The gate this file imports (`stickyHeaderConditions.scrollDriven`, `stickyHeader.stylex.ts:23-27`) is `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))`.\n- **StyleX compiles the key.** `packages/ui/src/design-system/tokens/stickyHeader.test.ts:403` expects `animation-range` to read back as `0 120px` from the same key at `stickyHeader.stylex.ts:86`.\n- **The repository has already ruled on this key.** `docs/decisions/ADR-173-…md:58-67` records that the rule reports `animationRange` though StyleX emits it, and that the owner ruled it a false positive (FP-0009, listed in `docs/agents/false-positives.json`).\n- **The value is coherent.** It has two comma-separated entries, matching the two entries in `animationName` (line 26) and `animationTimeline` (line 27). The first runs `fill` from the followed element's top reaching the viewport top to its bottom reaching the viewport bottom; `normal` leaves `reveal` on the full root scroll.\n- **One caller.** `ScrollProgress.component.tsx:13` applies `styles.line`, then `styles[follows]`, then `customStylex`; `follows` is typed `'element' | 'page'`.\n- **Not verified.** The export has no `node_modules`, so I could not read the plugin's allowlist. No test compiles `ScrollProgress.stylex.ts`, so the emitted output for this particular value is inferred from the stickyHeader test, not observed.\n\nCheck: (1) Invalid CSS property — failed: it is a standard property, and the `@supports` gate in `packages/ui/src/design-system/tokens/stickyHeader.stylex.ts:26` tests for it. (2) Compiler rejects or drops the key — failed: `packages/ui/src/design-system/tokens/stickyHeader.test.ts:403` reads the compiled declaration back; no ScrollProgress test exists (searched `packages/ui/src/components/ScrollProgress/**` and the repo for `ScrollProgress|scrollProgress`), so this is not shown for this exact value. (3) Malformed value or list-length mismatch — failed: lines 25-27 of `ScrollProgress.stylex.ts` each have two entries and both range entries are valid syntax. (4) Shorthand or merge conflict — failed: a repo-wide search for `animationRange|animation-range` finds no range longhand and no `animation` shorthand in this file, and `styles.element` overrides `styles.line`'s `animationName` by key in `ScrollProgress.component.tsx:13`. (5) Ungated use breaks browsers without support — failed: `styles.line` sets `display: none` outside `scrollDriven` and `motionAllowed` (`ScrollProgress.stylex.ts:37-43`), so the unknown declaration and `visibility: hidden` on `element` have no effect there. (6) Another caller or dynamic input reaches the key — failed: the search for `ScrollProgress|scrollProgress` finds only the component, its types, index and `packages/ui/src/design-system/tokens/scrollProgress.stylex.ts`; the value is a string literal. (7) Repository policy treats this rule's reports as real violations — failed: `ADR-173` and `docs/agents/false-positives.json` (FP-0009) rule this exact key and rule a false positive, and the Tooltip suppressions in `TooltipContent.stylex.ts` and `TooltipTrigger.stylex.ts` record the same rule's allowlist gaps; `packages/vite-configs/src/eslint.custom-rules.shared.config.mjs:262` only enables the rule with no options that could extend the allowlist.",
+      "model": "claude-fable-5-2",
+      "role": "adversary",
+      "tokens_in": 1256,
+      "tokens_out": 6119,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}
