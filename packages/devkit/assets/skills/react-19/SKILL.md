@@ -110,7 +110,7 @@ const handleAddToCart = useCallback((id) => addToCart(id), []);
 - **DO NOT** create promises inside a component's render and pass them to `use()` → Always pass promises from outside or parent.
 - **DO NOT** use `forwardRef` → In React 19, `ref` is a regular prop.
 - **DO NOT** use `useContext()` → Always use `use()` instead; it supports conditional calls.
-- **DO NOT** use plain `createContext` for shared or complex UI state → Keep it in an external store read through `useSyncExternalStore`. Plain context is only for low-volatility globals (theme, locale).
+- **DO NOT** use plain `createContext` for shared or complex UI state → Keep it in an external store read through `useSyncExternalStore`. The `store-pattern` skill says how. Plain context is only for low-volatility globals (theme, locale).
 - **DO NOT** use `className`, `style={{}}`, CSS Modules, or Tailwind → StyleX only (`@stylexjs/stylex`).
 
 ---
