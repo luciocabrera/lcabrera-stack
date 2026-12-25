@@ -98,5 +98,15 @@
     "file": "packages/ui/src/components/ScrollProgress/ScrollProgress.stylex.ts",
     "lines": 1,
     "rule": "@stylexjs/valid-styles"
+  },
+  {
+    "analyzer": "eslint",
+    "case": "FP-0011",
+    "contentHash": "69509d2fed1b504c9889ca1fbcd27611e7274b9145978e2b5c32741878da003e",
+    "evidence": "docs/agents/adjudications/FP-0011.json",
+    "expires": "2027-06-25",
+    "file": "packages/ui/src/design-system/tokens/pageTransition.stylex.ts",
+    "lines": 1,
+    "rule": "@stylexjs/valid-styles"
   }
 ]

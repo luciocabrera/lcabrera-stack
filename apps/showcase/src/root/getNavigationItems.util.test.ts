@@ -24,4 +24,16 @@ describe('getNavigationItems', () => {
   it('leaves Evals out when the dashboard flag is off', () => {
     expect(labels(false)).not.toContain('Evals');
   });
+
+  it('links to the swatches', () => {
+    expect(
+      getNavigationItems({ iconSize: 24, isEvalsDashboardEnabled: false }),
+    ).toContainEqual(
+      expect.objectContaining({
+        label: 'Swatches',
+        to: '/swatches',
+        type: 'link',
+      }),
+    );
+  });
 });

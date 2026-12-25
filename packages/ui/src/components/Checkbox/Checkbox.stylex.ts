@@ -38,6 +38,8 @@ export const styles = stylex.create({
     color: colors.brandPrimaryText,
   },
   inputDisabled: {
+    borderColor: colors.disabledText,
+    backgroundColor: colors.disabled,
     cursor: 'not-allowed',
   },
   inputInvalid: {

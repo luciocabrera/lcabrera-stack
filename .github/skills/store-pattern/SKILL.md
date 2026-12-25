@@ -27,7 +27,7 @@ The package ships two hooks, a provider wrapper and the store's type. Import the
 | Export                | What it is                                                                                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `useStore`            | Creates the store once for a provider's lifetime: `get`, `set`, `reset`, `subscribe`, `getServerSnapshot`. `set` merges a partial and skips a shallow-equal result. |
-| `useStoreSelector`    | Reads one slice of a store through `useSyncExternalStore`, with the server snapshot for the first render.                                                           |
+| `useStoreSelector`    | Reads one slice of a store through `useSyncExternalStore`, with the server snapshot while rendering on the server and hydrating.                                    |
 | `ProvideStoreContext` | Puts a store into a context whose type is erased at the module level, so a generic provider needs no cast.                                                          |
 | `TStore`              | The store's type, for the context value and the hooks.                                                                                                              |
 
@@ -41,7 +41,9 @@ writing your own copy.
    `store.get()`, `store.set()` or context read in a `*.component.tsx` file.
 2. **The context carries the store.** Its value is the store and whatever
    refs the actions need, never the state. The state changes; the context
-   value does not.
+   value does not. The examples write it as `value={{ cartStore }}`, which
+   React Compiler keeps as one object between renders. Without the compiler,
+   wrap it in `useMemo`, or every consumer re-renders with the provider.
 3. **A selector is a pure read with a stable result.** It takes the state and
    returns the same reference every time until the slice changes. Select a field
    or compute a primitive. A selector that builds an object or an array on each

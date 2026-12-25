@@ -31,20 +31,20 @@ Framework mode is React Router's full-stack development experience with file-bas
 
 Load the relevant reference for detailed guidance on the specific API/concept:
 
-| Reference                            | Use When                                              |
-| ------------------------------------ | ----------------------------------------------------- |
-| `references/routing.md`              | Configuring routes, nested routes, dynamic segments   |
-| `references/route-modules.md`        | Understanding all route module exports                |
-| `references/special-files.md`        | Customizing root.tsx, adding global nav/footer, fonts |
-| `references/data-loading.md`         | Loading data with loaders, streaming, caching         |
-| `references/actions.md`              | Handling forms, mutations, validation                 |
-| `references/navigation.md`           | Links, programmatic navigation, redirects             |
-| `references/pending-ui.md`           | Loading states, optimistic UI                         |
-| `references/error-handling.md`       | Error boundaries, error reporting                     |
-| `references/rendering-strategies.md` | SSR vs SPA vs pre-rendering configuration             |
-| `references/middleware.md`           | Adding middleware (requires v7.9.0+)                  |
-| `references/sessions.md`             | Cookie sessions, authentication, protected routes     |
-| `references/type-safety.md`          | Auto-generated route types, type imports, type safety |
+| Reference                            | Use When                                                    |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `references/routing.md`              | Configuring routes, nested routes, dynamic segments         |
+| `references/route-modules.md`        | Understanding all route module exports                      |
+| `references/special-files.md`        | Customizing root.tsx, adding global nav/footer, fonts       |
+| `references/data-loading.md`         | Loading data with loaders, streaming, caching               |
+| `references/actions.md`              | Handling forms, mutations, validation                       |
+| `references/navigation.md`           | Links, view transitions, programmatic navigation, redirects |
+| `references/pending-ui.md`           | Loading states, optimistic UI                               |
+| `references/error-handling.md`       | Error boundaries, error reporting                           |
+| `references/rendering-strategies.md` | SSR vs SPA vs pre-rendering configuration                   |
+| `references/middleware.md`           | Adding middleware (requires v7.9.0+)                        |
+| `references/sessions.md`             | Cookie sessions, authentication, protected routes           |
+| `references/type-safety.md`          | Auto-generated route types, type imports, type safety       |
 
 ## Version Compatibility
 
