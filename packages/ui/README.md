@@ -908,6 +908,17 @@ native `maxLength`, so typing stops at the limit:
 }
 ```
 
+**A `textarea` field** takes `rows`, the lines it starts at, and `maxRows`, the
+lines it grows to before it scrolls. Both reach the `Textarea`
+([below](#controls-outside-a-form)) unchanged. Without `rows` the field starts at
+the form's own height, taller than the `Textarea`'s two lines, and
+without `maxRows` it grows to the `Textarea`'s 20. The single-line types do not
+accept either:
+
+```tsx
+{ accessor: 'body', label: 'Body', maxRows: 30, rows: 12, type: 'textarea' }
+```
+
 **A `number` or `currency` field** reads what is typed in the locale in use
 ([below](#dates-numbers-and-sorting-in-your-language)): in Spanish 45,5 is 45.5.
 A point is read as the decimal mark too, unless the locale groups thousands with
