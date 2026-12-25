@@ -121,6 +121,11 @@ export { RootErrorBoundary } from './components/RootErrorBoundary/RootErrorBound
 export { RouteErrorBoundary } from './components/RouteErrorBoundary/RouteErrorBoundary.component';
 export { SavedNotice } from './components/SavedNotice/SavedNotice.component';
 export type { SavedNoticeProps } from './components/SavedNotice/SavedNotice.types';
+export { ScrollProgress } from './components/ScrollProgress/ScrollProgress.component';
+export type {
+  ScrollProgressFollows,
+  ScrollProgressProps,
+} from './components/ScrollProgress/ScrollProgress.types';
 export { SectionCard } from './components/SectionCard/SectionCard.component';
 export { Select } from './components/Select/Select.component';
 export type {
