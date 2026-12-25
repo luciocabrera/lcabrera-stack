@@ -2196,7 +2196,8 @@ so set both properties:
 
 ```tsx
 import * as stylex from '@stylexjs/stylex';
-import { Button, PlusIcon } from '@lcabrera/ui';
+import { Button } from '@lcabrera/ui';
+import { PlusIcon } from '@lcabrera/ui/components/Icons';
 
 const styles = stylex.create({
   content: { containerType: 'normal', width: 'fit-content' },
@@ -2223,6 +2224,8 @@ either can replace what the package sets, such as the icon box's 20px:
 ```tsx
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@lcabrera/ui';
+
+import { HeartIcon } from './icons/HeartIcon';
 
 const styles = stylex.create({
   icon: { height: 22, width: 22 },
