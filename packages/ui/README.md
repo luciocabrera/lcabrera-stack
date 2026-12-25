@@ -1302,6 +1302,10 @@ Each hook goes on one element:
 | `skipLink`             | a skip link before the band          | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                                    |
 | `timeline`             | any element of your own              | Runs the animation you name in `animationName` over the same first 120px of scroll. Without support the element keeps its own styles |
 
+`band` and `row` cannot go on the same element. Each sets `animationName`, so
+the later one replaces the other's animation. Put `row` on an element inside
+the band, as in the example below.
+
 `AppDocument`'s `customStylex` styles its `<html>`, so that is where `root` goes.
 
 ```tsx
