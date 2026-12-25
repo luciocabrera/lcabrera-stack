@@ -46,26 +46,26 @@ catalogs:
     # Keep this on the core version the pinned `vite-plus` depends on:
     # `npm view vite-plus@<version> dependencies.vite`.
     # See node_modules/vite-plus/docs/guide/migrate-rules.md "Vite and Overrides".
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
     vite-plugin-babel: ^1.7.3
-    vite-plus: 1.11.1
+    vite-plus: 1.12.0
   lint:
-    '@biomejs/biome': ^2.6.11
+    '@biomejs/biome': ^2.6.12
     '@eslint/js': ^10.0.1
-    '@typescript-eslint/rule-tester': ^8.76.0
-    '@typescript-eslint/utils': ^8.76.0
+    '@typescript-eslint/rule-tester': ^8.77.0
+    '@typescript-eslint/utils': ^8.77.0
     eslint: ^10.17.0
     eslint-config-prettier: ^10.2.0
     eslint-plugin-perfectionist: ^5.14.0
-    eslint-plugin-react-dom: ^5.30.9
+    eslint-plugin-react-dom: ^5.30.10
     eslint-plugin-react-hooks: ^7.1.1
     eslint-plugin-react-refresh: ^0.5.8
-    eslint-plugin-react-x: ^5.30.9
+    eslint-plugin-react-x: ^5.30.10
     eslint-plugin-security: ^4.2.1
     eslint-plugin-unicorn: ^81.0.2
-    globals: ^17.15.0
+    globals: ^17.15.1
     react-doctor: ^0.9.23
-    typescript-eslint: ^8.76.0
+    typescript-eslint: ^8.77.0
 
   react:
     '@react-router/dev': ^8.5.5
@@ -85,7 +85,7 @@ catalogs:
     zod: ^4.6.7
 
   test:
-    '@anthropic-ai/claude-agent-sdk': ^0.3.353
+    '@anthropic-ai/claude-agent-sdk': ^0.3.358
     '@stryker-mutator/core': ^10.2.0
     '@testing-library/react': ^16.3.3
     jsdom: ^31.3.0
@@ -121,7 +121,7 @@ catalogs:
     '@changesets/get-release-plan': ^5.0.3
     fallow: ^3.59.1
     fallow-type-aware: ^3.59.1
-    knip: ^6.57.0
+    knip: ^6.58.0
     lighthouse: ^13.9.1
     publint: ^0.3.25
     semver: ^7.8.6
@@ -180,30 +180,20 @@ minimumReleaseAgeExclude:
 # keys are `vite@*` and `vitest@*`: a bare key also matches a `catalog:`
 # reference, and `vp up` then rewrites that reference to a concrete version.
 overrides:
-  # GHSA-2v37-7h3g-55p8 — nanoid's custom generators loop forever at size zero,
-  # fixed in 3.3.17. Reached only through `postcss`, which asks for `^3.3.16` —
-  # so the patch is already inside the range it accepts and this only lifts the
-  # floor. Keyed `nanoid@3` rather than bare `nanoid`: the advisory is scoped to
-  # the 3.x line, and an unscoped override would force a future 5.x consumer back
-  # onto the 3.x line. Drop once postcss's own floor is >= 3.3.17.
-  nanoid@3: ^3.3.20
   # GHSA-q8mj-m7cp-5q26, GHSA-4mjr-xmp4-gh2g, GHSA-x5fp-wj9c-mxmx — DoS and an
   # array-limit bypass in qs, all patched in 6.16.0. It reaches the tree through
   # `@stryker-mutator/core` -> `typed-rest-client`, which pins qs EXACTLY at
-  # 6.15.1, so unlike the entries above this does not merely lift a floor inside
-  # a range the parent accepts — it moves the parent off its pin. Same major, and
+  # 6.15.1, so this does not merely lift a floor inside a range the parent
+  # accepts — it moves the parent off its pin. Same major, and
   # express and body-parser resolve the same qs this override names, so it is
   # proven in this install. Drop once typed-rest-client repins.
   qs@6: ^6.17.2
   # GHSA-g3hv-75wg-m249 — denial of service through globparts amplification in
-  # minimatch, patched in 11.0.1 with no 10.x backport, and reached on a
-  # production path. Every parent stops short of the patched major: `eslint`
-  # (`^10.2.6`), `@eslint/config-array` (`^10.2.4`),
-  # `@typescript-eslint/typescript-estree` (`^10.2.2`), `@ts-morph/common`
-  # (`^10.0.1`) and `@stryker-mutator/core` (`~10.2.4`). So unlike
-  # the entries above this crosses a major for each of them; the lint,
-  # API-surface and mutation passes running on it are what prove it. Keyed
-  # `minimatch@10`, the only line in the tree. Drop once those parents accept 11.
+  # minimatch, patched in 11.0.1 with no 10.x backport. One parent stops short of
+  # the patched major: `@stryker-mutator/core` (`~10.2.4`). So this crosses a
+  # major for it, and the mutation pass running on it is what proves it. Keyed
+  # `minimatch@10`, so a parent that accepts 11 on its own is left alone. Drop
+  # once Stryker accepts 11.
   minimatch@10: ^11.0.1
   vite@*: catalog:build
   vitest@*: catalog:test

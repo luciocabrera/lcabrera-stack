@@ -884,10 +884,15 @@ toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuer
 ## ./server
 createHandleRequest [const] ({ stylexCssHref, }?: CreateHandleRequestArgs) => { handleRequest: HandleRequest; streamTimeout: number; }
 createLanguageRedirectLoader [const] <TLanguage extends string, TPageId extends string>({ appId, paths, }: CreateLanguageRedirectLoaderArgs<TLanguage, TPageId>) => ({ request }: LanguageRedirectLoaderArgs) => Response
+createPermissionsMiddleware [const] <TSession extends PermissionsSession>({ findSession, loadPermissions, loginPath, }: CreatePermissionsMiddlewareArgs<TSession>) => MiddlewareFunction<Response>
 createSecurityHeadersMiddleware [const] ({ directives, extendDirectives, headers, isDevelopment, }?: CreateSecurityHeadersMiddlewareArgs) => MiddlewareFunction<Response>
 cspNonceContext [const] RouterContext<string>
 formPreviewContext [const] RouterContext<FormData | undefined>
 formPreviewMiddleware [const] MiddlewareFunction<Response>
+permissionsContext [const] RouterContext<RouteAccess>
+PermissionsSession [type] { /** `null` for a full session; any other value limits it to one purpose and grants no permission. */ readonly scope: null | string; }
+requirePermission [const] ({ context, key }: RequirePermissionArgs) => ReadonlySet<string>
+RouteAccess [type] | { readonly loginPath: string; readonly permissions: ReadonlySet<string>; readonly session: 'full'; } | { readonly loginPath: string; readonly scope: string; readonly session: 'scoped'; } | { readonly loginPath: string; readonly session: 'none'; }
 
 ## ./types/filterOperators.types
 BooleanFilter [type] { readonly type: 'boolean'; readonly value: boolean; }

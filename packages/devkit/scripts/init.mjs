@@ -57,7 +57,7 @@ const RUNNERS = [
     // because the install step below is the one that runs.
     ciSetup: [
       '- name: Set up Vite+',
-      '  uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28',
+      '  uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3',
       '  with:',
       '    run-install: false',
     ],
