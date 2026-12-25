@@ -1,5 +1,28 @@
 # @lcabrera/ui
 
+## 0.33.0
+
+### Minor Changes
+
+- e7800f8: `NumberFormatOptions` takes `useGrouping`, and `formatNumber` passes it on to `Intl.NumberFormat`: `useGrouping: false` writes `1179` where the locale would write `1,179`. A table `number` column forwards it from `format.number`, in its cells and in its group-row aggregates. Leaving it out writes what it always did.
+- 18c07ff: A grouped table draws a group key through its column's `cell` renderer, so a group row shows a key the way that column's cells show it, at every grouping level, on subtotal rows and inside the link to a group's rows. The renderer gets the key as `value` and the group row as `row`. A renderer that returns `undefined`, a key grouped by a period, and a column with no `cell` renderer keep the label as before.
+
+  `TableCellRenderer` takes an optional `toText`, called with the arguments `render` gets except `tone`, returning the string `render` shows. A group key cell's tooltip and the visually hidden copy of a level repeated from the row above take the first non-blank of: `toText`, the text inside what `render` returned (read through each element's `children`), the column's static filter option label, and the group's label. The built-in `badge`, `delta` and `text` renderers give a `toText`. The new `TableCellToTextArgs` type names its argument.
+
+- cda2435: A static filter's options can have display labels. `createStaticFilterOptions` takes each option as a plain value or as `{ label, value }`, and `StaticFilterOptionsDescriptor` gains the optional `labels` member, a plain object keyed by value. The select filter lists the labels, and its chips show the label of each chosen option in the column settings and in the table settings filters. A search in the list matches the labels. Filtering, the `filters` URL param and every saved entry still hold the value. A value with no label shows as itself, and a descriptor without `labels` renders as before. Each label must be unique, because the list identifies an option by its label.
+- 2a5d52d: `createTableRouteLoader` takes `defaultColumnVisibility`, an array of the column keys hidden when the request carries no saved visibility, for example `['id']`. The keys are checked against the row type, as `defaultSorting`'s are. A key naming a column that is not in `columns` is dropped. Any saved visibility overrides the default, including a saved choice to show a default-hidden column or to show every column. The loader returns the resolved set in `columnsState.columnVisibility`, so the server render and the first client render hide the same columns. Clear in the table settings drawer shows every column, and once accepted the default does not come back. Routes without the option behave as before.
+
+### Patch Changes
+
+- d0916f3: A `Form` whose footer mounts after the form, for example one with `hasSubmit={false}`, no `cancelTo` and no `footerActions` that gains a footer action later, now reserves the footer's height, so the sticky footer no longer covers the last field. A footer that is removed returns the reserved space to 0, and one that comes back is measured and followed again. A form that mounts with its footer behaves as before.
+- 2191d10: A `Form` whose only node is a tab group now starts its tab panels' content and its footer's first button on the tab strip's edge, which is the form's own start edge. Before, both sat `spacing.sm` further in than the strip. This is the edge a tab group beside other root nodes already used, so the two layouts now line up the same way. A host that dropped its inline padding for such a form, for example through a `Modal`'s `bodyStylex`, should keep at least `spacing.xxs` of it now: the content sits on the host's edge, and a focused field's ring takes that much room past it. A tab group inside a `group`, a `row` or another tab keeps its inset.
+
+  The same form no longer reserves a scroll bar's width at the end of its tab panels while their fields fit. The panel content now ends where the tab strip and the footer end. The space is reserved once the panels have overflowed, as it is for a form's field list. A standalone `Tabs` keeps its gutter from the first layout, so a fixed-height `Tabs` still scrolls and its content does not shift sideways when a panel starts to overflow.
+
+- Updated dependencies [e7800f8]
+  - @lcabrera/utils@0.7.0
+  - @lcabrera/api@0.6.5
+
 ## 0.32.0
 
 ### Minor Changes
