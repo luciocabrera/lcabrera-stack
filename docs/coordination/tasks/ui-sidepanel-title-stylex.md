@@ -2,7 +2,7 @@
 id: ui-sidepanel-title-stylex
 title: Let SidePanelTitle take customStylex
 owner: agent:claude
-status: active
+status: review
 branch: feat/2050-ui-sidepanel-title-stylex
 area:
   - packages/ui/src/components/SidePanel/**
@@ -13,7 +13,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: https://github.com/luciocabrera/lcabrera-stack/pull/2053
 issue: #2050
 ---
 
@@ -23,6 +23,6 @@ Let SidePanelTitle take customStylex
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented, gate green, PR ready for review
 - Blockers: none
 - Next:
