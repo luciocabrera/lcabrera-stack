@@ -5,7 +5,7 @@ export type ToDateQueryFiltersArgs = {
   readonly column: string;
   readonly filter: DateFilter;
   /** The IANA zone whose midnight starts a day. Defaults to the database session's. */
-  readonly timeZone?: string | undefined;
+  readonly timeZone?: string;
 };
 
 type DayBoundArgs = {

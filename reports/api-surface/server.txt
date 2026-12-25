@@ -329,7 +329,7 @@ ResolveFilterOptionsSourceArgs [type] { readonly column: string; readonly schema
 
 ## ./filters/to-date-query-filters.util
 toDateQueryFilters [const] ({ column, filter, timeZone }: ToDateQueryFiltersArgs) => readonly QueryFilter[]
-ToDateQueryFiltersArgs [type] { readonly column: string; readonly filter: DateFilter; /** The IANA zone whose midnight starts a day. Defaults to the database session's. */ readonly timeZone?: string | undefined; }
+ToDateQueryFiltersArgs [type] { readonly column: string; readonly filter: DateFilter; /** The IANA zone whose midnight starts a day. Defaults to the database session's. */ readonly timeZone?: string; }
 
 ## ./filters/to-number-query-filters.util
 toNumberQueryFilters [const] ({ column, filter }: ToNumberQueryFiltersArgs) => readonly QueryFilter[]
