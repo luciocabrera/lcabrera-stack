@@ -464,7 +464,7 @@ SidePanelSectionHeader [const] ({ title, toolbar, ...props }: SidePanelSectionHe
 SidePanelSectionMain [const] ({ children, ...props }: SidePanelSectionMainProps) => JSX.Element
 SidePanelSectionOverlay [const] ({ children, isOpen, }: SidePanelSectionOverlayProps) => JSX.Element
 SidePanelSize [type] 'lg' | 'md' | 'rail' | 'sm' | 'xs' | 'xxs'
-SidePanelTitle [const] ({ children, icon, level, ...props }: SidePanelTitleProps) => JSX.Element
+SidePanelTitle [const] ({ children, customStylex, icon, level, ...props }: SidePanelTitleProps) => JSX.Element
 
 ## ./components/StatusBadge
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
