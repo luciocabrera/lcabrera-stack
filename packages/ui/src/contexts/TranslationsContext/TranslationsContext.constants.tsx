@@ -2,6 +2,13 @@ import type { ReactNode } from 'react';
 
 type LimitLabel = (limit: number) => string;
 
+type PermissionLabel = (args: PermissionLabelArgs) => string;
+
+type PermissionLabelArgs = {
+  readonly action: string;
+  readonly resource: string;
+};
+
 type PinnedSide = 'left' | 'right';
 
 type ToCountArgs = {
@@ -472,6 +479,16 @@ export const DEFAULT_TRANSLATIONS = {
       description: 'Pin this column to the right side of the table',
       label: 'Pin to the right',
     },
+  },
+  rolesScreen: {
+    notGrantable: 'You cannot change this',
+    permission: (({ action, resource }) =>
+      `${action} ${resource}`) satisfies PermissionLabel,
+    resource: 'Resource',
+    retired: 'Retired',
+    save: 'Save',
+    systemRole: 'This role holds every permission and cannot be changed.',
+    title: 'Permissions',
   },
   savedNotice: {
     link: 'See the result',

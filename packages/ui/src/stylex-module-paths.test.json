@@ -81,6 +81,7 @@
   "src/components/NotificationCenter/NotificationItem/NotificationItem.stylex.ts",
   "src/components/PageHeader/PageHeader.stylex.ts",
   "src/components/RadioOptionGroup/RadioOptionGroup.stylex.ts",
+  "src/components/RolesScreen/RolesScreenCell/RolesScreenCell.stylex.ts",
   "src/components/RouteErrorBoundary/RouteErrorBoundary.stylex.ts",
   "src/components/SavedNotice/SavedNotice.stylex.ts",
   "src/components/SectionCard/SectionCard.stylex.ts",

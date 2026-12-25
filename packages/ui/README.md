@@ -131,7 +131,7 @@ section above.
 `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
 `Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
-`ReceiptIcon`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
+`ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
@@ -147,6 +147,7 @@ section above.
 `HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
+`RolesScreenChange`, `RolesScreenPermission`, `RolesScreenProps`,
 `SavedNoticeProps`, `StatusBadgeTone`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
@@ -2619,6 +2620,80 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
+
+### A roles screen
+
+`RolesScreen` edits the permission keys of one role: a row per resource, a
+column per action and a tick box for each key in `permissions`. It is a `Form`
+around a static `Table`, so it needs the router a `Form` needs. It saves
+nothing itself: `onSave` gets the keys ticked (`addedKeys`), the keys cleared
+(`removedKeys`) and every key the role holds after the edit (`grantedKeys`),
+and your route action writes them:
+
+```tsx
+import { useFetcher } from 'react-router';
+import { RolesScreen } from '@lcabrera/ui/components/RolesScreen';
+import type { RolesScreenPermission } from '@lcabrera/ui/components/RolesScreen';
+
+type RoleEditorProps = {
+  readonly grantableKeys: readonly string[];
+  readonly isSystemRole: boolean;
+  readonly permissions: readonly RolesScreenPermission[];
+  readonly roleKeys: readonly string[];
+};
+
+const RoleEditor = ({
+  grantableKeys,
+  isSystemRole,
+  permissions,
+  roleKeys,
+}: RoleEditorProps) => {
+  const fetcher = useFetcher();
+
+  return (
+    <RolesScreen
+      actionLabels={{ create: 'Create', read: 'Read', void: 'Void' }}
+      grantableKeys={grantableKeys}
+      isSystemRole={isSystemRole}
+      onSave={({ addedKeys, removedKeys }) => {
+        fetcher.submit(
+          { addedKeys: [...addedKeys], removedKeys: [...removedKeys] },
+          { encType: 'application/json', method: 'post' },
+        );
+      }}
+      permissions={permissions}
+      resourceLabels={{ invoices: 'Invoices' }}
+      roleKeys={roleKeys}
+    />
+  );
+};
+```
+
+- **Labels.** `resourceLabels` and `actionLabels` label the rows and the
+  columns, by name; a name left out is shown as it is spelled. A tick box is
+  named from its column and row labels by the `rolesScreen.permission`
+  translation ("Read Invoices"), and `permissionLabels` gives a key a name of its
+  own. Pass them from your translations, so a second language changes no
+  permission. The other texts are the `rolesScreen` translations, and `labels`
+  replaces any of them for one screen.
+- **Keys that cannot change.** A permission marked `isRetired` is ticked as the
+  role holds it, disabled, and stays in `grantedKeys`. With `grantableKeys`, a
+  key outside it is disabled too. Each shows its reason under the box, read as
+  the box's description. Disabling a key here does not stop a request that
+  grants it: your action still has to refuse it.
+- **A missing action.** A resource with no key for an action leaves that cell
+  empty, with no tick box, so a screen reader reads it as an empty cell of its
+  row.
+- **The system role.** `isSystemRole` ticks and disables every box, shows the
+  `systemRole` note under the grid and has no Save.
+- **Save.** It stays disabled until the ticks differ from `roleKeys`. The ticks
+  start from `roleKeys` when the screen mounts, so give it a `key` per role.
+  After a save, the `roleKeys` your loader returns disables it again.
+- **Keyboard.** Tab moves through the enabled boxes row by row, and Space ticks
+  the focused one.
+
+Every action column fits its label. `customStylex` is applied last to the
+`<table>`.
 
 ### A side panel that closes on a click outside it
 

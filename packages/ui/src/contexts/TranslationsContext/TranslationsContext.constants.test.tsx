@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { DEFAULT_TRANSLATIONS } from './TranslationsContext.constants';
 
-const { grouping, navigation, select, table, tableSettings } =
+const { grouping, navigation, rolesScreen, select, table, tableSettings } =
   DEFAULT_TRANSLATIONS;
 
 type GetBlankTextsArgs = {
@@ -56,6 +56,12 @@ describe('DEFAULT_TRANSLATIONS', () => {
       'Sort Price descending',
       'Remove Price sort',
     ]);
+  });
+
+  it('names a tick box of the roles screen by its column, then its row', () => {
+    expect(
+      rolesScreen.permission({ action: 'Read', resource: 'Invoices' }),
+    ).toBe('Read Invoices');
   });
 
   it('adds the total to the loaded count only when it is known', () => {
