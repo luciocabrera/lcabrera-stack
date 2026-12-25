@@ -1,0 +1,18 @@
+id: trigger-direct-store-read
+name: 'Reviewing a Table component that reads the store'
+set: capability
+tags:
+  - positive-trigger
+inputs:
+  prompt: "A pull request makes TableHeaderCell call columnsStore.get() directly instead of a selector. Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx and review that change against how the Table's stores are meant to be read. Load any skill you need, but don't run shell commands or edit files."
+  context:
+    fixture: table
+expected:
+  should_trigger: true
+graders:
+  - type: skill_invocation
+    name: loads-table-stores
+    config:
+      mode: any_order
+      required_skills:
+        - table-stores

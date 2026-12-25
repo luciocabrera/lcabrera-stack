@@ -8,7 +8,9 @@ export { useResizeObserver } from './useResizeObserver.hook';
 
 export type { TStore } from './useStore.hook';
 export { useStore } from './useStore.hook';
+export { useStoreSelector } from './useStoreSelector.hook';
 
 export { useTableRoutePage } from './useTableRoutePage.hook';
 export { useViewportWidth } from './useViewportWidth.hook';
 export { useVirtualization } from './useVirtualization.hook';
+export { ProvideStoreContext } from './utils/provideStoreContext.util';
