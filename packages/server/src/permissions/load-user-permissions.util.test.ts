@@ -78,12 +78,23 @@ describe('loadUserPermissions', () => {
   );
 
   it.each([
-    { error: 'Unsafe identifier: "app; --"', schema: 'app; --', userId: USER },
-    { error: 'userId must be a uuid.', schema: 'app', userId: 'user-1' },
-  ])('throws "$error" before any query', async ({ error, schema, userId }) => {
-    await expect(loadUserPermissions({ schema, tx, userId })).rejects.toThrow(
-      error,
-    );
-    expect(query).not.toHaveBeenCalled();
-  });
+    {
+      error: new Error('Unsafe identifier: "app; --"'),
+      schema: 'app; --',
+      userId: USER,
+    },
+    {
+      error: new RangeError('userId must be a uuid.'),
+      schema: 'app',
+      userId: 'user-1',
+    },
+  ])(
+    'throws $error.name "$error.message" before any query',
+    async ({ error, schema, userId }) => {
+      await expect(loadUserPermissions({ schema, tx, userId })).rejects.toThrow(
+        error,
+      );
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
 });

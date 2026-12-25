@@ -56,17 +56,17 @@ describe('isLastOwner', () => {
 
   it.each([
     {
-      error: 'Unsafe identifier: "members x"',
+      error: new Error('Unsafe identifier: "members x"'),
       membersTable: 'members x',
       userId: USER,
     },
     {
-      error: 'userId must be a uuid.',
+      error: new RangeError('userId must be a uuid.'),
       membersTable: 'members',
       userId: 'user-1',
     },
   ])(
-    'throws "$error" before any query',
+    'throws $error.name "$error.message" before any query',
     async ({ error, membersTable, userId }) => {
       await expect(
         isLastOwner({ ...args, membersTable, userId }),

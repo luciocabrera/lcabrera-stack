@@ -1888,8 +1888,8 @@ if (!hasPermission({ key: 'void_invoices', permissions })) {
   in `app.tenant_id`, through the policy and through a condition of its own, so a role
   that bypasses row-level security still sees one tenant. With no tenant set it
   answers an empty set.
-- It throws a `RangeError` for a `userId` that is not a uuid, and for an unsafe
-  `schema`, before any query.
+- Before any query, it throws a `RangeError` for a `userId` that is not a uuid, and
+  an `Error` for a `schema` that is not a safe identifier.
 
 #### Keep a read to the person's own rows
 
@@ -2013,8 +2013,9 @@ await withTenant({
   app role has once the table is in `toAppRoleSql`'s `tables`.
 - **Call it before the change, in the same transaction.** Called after the change, or
   in another transaction, it locks nothing the change depends on.
-- It counts only the tenant in `app.tenant_id`, like `loadUserPermissions`, and
-  throws a `RangeError` for a `userId` that is not a uuid.
+- It counts only the tenant in `app.tenant_id`, like `loadUserPermissions`.
+- Before any query, it throws a `RangeError` for a `userId` that is not a uuid, and
+  an `Error` for a `schema` or `membersTable` that is not a safe identifier.
 
 ### Authorize a connection with no database in the path
 

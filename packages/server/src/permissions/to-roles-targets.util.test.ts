@@ -14,7 +14,7 @@ describe('toRolesTargets', () => {
 
   it('throws for an unsafe schema', () => {
     expect(() => toRolesTargets('app; --')).toThrow(
-      'Unsafe identifier: "app; --"',
+      new Error('Unsafe identifier: "app; --"'),
     );
   });
 });
