@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "7941ab2f7ef13030d89d2f0f2a478d35d7fb163c",
+    "case_id": "FP-0012",
+    "content_hash": "29d4249920565bd59aa1575eab714512bf1e028b4327290c754857689cfed4d3",
+    "created_at": "2026-12-25T20:46:17.649Z",
+    "file": "packages/ui/src/utils/permissions/requirePermission.util.ts",
+    "finding_id": "packages/ui/src/utils/permissions/requirePermission.util.ts:16:tainted-sink",
+    "head_sha": "b466505b704900869946e49ba4903d0f0334915e",
+    "pr": 2089,
+    "rule": "security-sink"
+  },
+  "outcome": "dismissed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.0400918,
+      "duration_ms": 9596,
+      "evidence": "Evidence:\n- The flagged line is `throw redirect(access.loginPath)` at `requirePermission.util.ts:16`. The analyzer calls it a non-literal redirect target. Its own `reachability` block says `reachable_from_untrusted_source: false`.\n- `loginPath` is not request-derived. In `packages/ui/src/entry/createPermissionsMiddleware.util.ts`, it is a factory option fixed at app startup. The same value is copied into `permissionsContext` on every branch (lines 51, 54 and 60).\n- The factory calls `parseCurrentPath(loginPath)` at lines 38–42. It throws at creation if the value is not a path on this site, so an absolute or off-site URL cannot be configured. `createPermissionsMiddleware.util.test.ts:89-98` tests that throw, and line 103 covers a path with a query.\n- The docs match the code. ADR-191, `packages/ui/README.md` (around line 1924) and `INVENTORY.md` all say `loginPath` must be a path on this site.\n- Within `packages/ui`, `permissionsContext` is set only by that middleware (the Grep for it found no other `context.set`). The other `set` calls are in tests.\n\nCheck: The rule would be real if `access.loginPath` could be attacker-controlled. That needs a caller that sets `permissionsContext` with a value taken from the request, or a middleware path that skips the `parseCurrentPath` validation. I searched `permissionsContext` and `loginPath` across the repo's `*.ts` and `*.tsx` files. That covered `packages/ui/src/entry/createPermissionsMiddleware.util.ts`, `packages/ui/src/utils/permissions/*` and `packages/ui/src/server.ts`. Neither exists in this tree. `server.ts` does export `permissionsContext`, so an app could set it directly. That would be the app's own code, not this package.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1254,
+      "tokens_out": 1154,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.4176018,
+      "duration_ms": 30205,
+      "evidence": "Evidence: The flagged line is `throw redirect(access.loginPath)` in `packages/ui/src/utils/permissions/requirePermission.util.ts:16`, where `access` comes from `context.get(permissionsContext)`. The rule (CWE-601, open redirect) protects against a redirect target an attacker can steer to another origin. This code cannot do that, for three reasons:\n- **One production writer.** The only non-test code that sets `permissionsContext` is `packages/ui/src/entry/createPermissionsMiddleware.util.ts` (lines 51, 53, 59). All three branches write the same `loginPath`, a factory argument captured in a closure when the middleware is created. The request, session, `findSession` and `loadPermissions` results never touch it.\n- **Validated before any request.** Line 38 of that file throws at creation unless `parseCurrentPath(loginPath)` accepts the value. `packages/ui/src/routing/actions/parseCurrentPath.util.ts` requires a leading single `/`, no `\\`, printable ASCII only (so no space, tab or newline), and a normalised pathname that does not start with `//`. That leaves only same-origin paths.\n- **Tests pin the rejection.** `packages/ui/src/entry/createPermissionsMiddleware.util.test.ts:81-101` asserts a throw for `sign-in`, `https://example.test/sign-in`, `//example.test/sign-in`, `/\\example.test/sign-in`, `/.//example.test/sign-in` and `/sign in`. Line 136 asserts the resulting `Location` is the configured `/sign-in`.\n\nThe analyzer's own report agrees: `reachable_from_untrusted_source: false`, a sink-only trace, and a `dynamic-origin` shape flag that fires on any non-literal argument. `packages/ui/README.md:1924-1929` and ADR-191 document the same contract.\n\nCheck: The finding would be real if some caller wrote a `RouteAccess` to `permissionsContext` with a `loginPath` taken from the request (query, header, cookie, session row) or one that skipped `parseCurrentPath`; `permissionsContext` is exported from `packages/ui/src/server.ts:7`, so such a writer is possible in principle. I searched every `*.ts`/`*.tsx` file in the tree for `context.set(`, `permissionsContext`, `createPermissionsMiddleware` and `requirePermission`, covering `packages/ui/src/**` and `apps/**` (including `apps/showcase/src/auth/authMiddleware.ts`, which sets only `authContext`), plus all references outside `packages/ui`. The only writers are `createPermissionsMiddleware.util.ts` (validated, creation-time constant) and the unit test `packages/ui/src/utils/permissions/requirePermission.util.test.ts:11` (literal `/sign-in`). No request-derived or unvalidated writer is there.",
+      "model": "claude-fable-5-2",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 2836,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.00506544,
+      "duration_ms": 16373,
+      "evidence": "Evidence:\n- The flagged line is `throw redirect(access.loginPath);` in `packages/ui/src/utils/permissions/requirePermission.util.ts:16`. The target is `access.loginPath`, which is not request-derived.\n- `loginPath` is written in one place only: `packages/ui/src/entry/createPermissionsMiddleware.util.ts`. It is a closed-over constant from the factory's arguments (lines 36, 51, 54, 60). The only `context.set(permissionsContext, …)` calls in the tree are in that file. Nothing reads `loginPath` from the request, the URL or the session.\n- `createPermissionsMiddleware` checks the value at creation (lines 38–42) with `parseCurrentPath`, and throws if it is not a path on this site.\n- `parseCurrentPath` (`packages/ui/src/routing/actions/parseCurrentPath.util.ts`) rejects every form that would leave the site. It requires a leading `/` that is not `//`, no backslash, and printable ASCII only, so tabs and newlines are refused. It also rejects any parsed pathname that starts with `//`, which catches `/.//host` and `/a/..//host`.\n- The test `createPermissionsMiddleware.util.test.ts:81–101` covers the bypass forms: `//example.test`, `/\\example.test`, `/.//example.test`, `https://…`, `sign-in` and `/sign in`. Each one throws at creation.\n- The ADR (`ADR-191`, lines 37–40 and 55–57) states the same contract: `loginPath` is an app-set path on this site, and a scoped or missing session goes to it.\n- Every `createPermissionsMiddleware(` and `requirePermission(` call in the non-doc tree is either a test or the README example, and the README's `loginPath` is the literal `'/login'`.\n\nCheck: I searched these files by path. `requirePermission.util.ts` and its test, `createPermissionsMiddleware.util.ts` and its test, and `parseCurrentPath.util.ts`, to check the source and the bypass cases. I grepped the whole tree for `loginPath`, `permissionsContext`, `createPermissionsMiddleware(` and `requirePermission(` to find other setters and callers. Attacks tried: (1) request-controlled `loginPath` via a caller, which no caller does; (2) protocol-relative or backslash bypass of the validator, which the parser and tests refuse; (3) another writer of `permissionsContext` that could inject a value, of which there is none. Each failed. The finding is an unverified candidate that the code's own validation already handles, and the analyzer's trace shows only the sink with no source.",
+      "model": "claude-haiku-5-5",
+      "role": "adversary",
+      "tokens_in": 1258,
+      "tokens_out": 3424,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}
