@@ -13,16 +13,17 @@ export const TabsContent = ({
   shouldFillHeight,
   tabs,
 }: TabsContentProps) => {
-  const hasSharedEdges = use(TabsSharedEdgesContext);
+  const hasSharedEdges = use(TabsSharedEdgesContext) && shouldFillHeight;
   const ref = useRef<HTMLDivElement>(null);
   const hasOverflowed = useHasOverflowed({ ref });
   const hasGutter = shouldFillHeight && (!hasSharedEdges || hasOverflowed);
 
   return (
     <div
-      ref={ref}
+      ref={hasSharedEdges ? ref : undefined}
       {...stylex.props(
         shouldFillHeight && styles.tabContent,
+        hasSharedEdges && styles.sharedEdges,
         hasGutter && styles.gutter,
       )}
     >

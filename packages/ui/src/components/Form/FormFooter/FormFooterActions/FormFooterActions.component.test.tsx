@@ -70,10 +70,9 @@ const rules = await compileStylexRules(
   MODULES.map((path) => ({ path, source: readSource(path) })),
 );
 
-const FOOTER_VARIANTS = [
-  stylex.props(styles.footer),
-  stylex.props(styles.footer, styles.tabbed),
-].map(({ className = '' }) => className.split(' ').filter(Boolean));
+const FOOTER_CLASS_NAMES = (stylex.props(styles.footer).className ?? '')
+  .split(' ')
+  .filter(Boolean);
 
 const PlainForm = () => (
   <Form<Values> cancelTo='/' fields={FIELDS} mode='create' />
@@ -87,8 +86,8 @@ const renderFooter = (Component: ComponentType) => {
   const Stub = createRoutesStub([{ Component, path: '/' }]);
   const { container } = render(<Stub />);
   const footer = [...container.querySelectorAll('div')].find((element) =>
-    FOOTER_VARIANTS.some((classNames) =>
-      classNames.every((className) => element.classList.contains(className)),
+    FOOTER_CLASS_NAMES.every((className) =>
+      element.classList.contains(className),
     ),
   );
 
@@ -151,21 +150,14 @@ describe('FormFooterActions', () => {
     ).toBe(spacing.sm);
   });
 
-  it('takes the tab panel inset when the tabs own the fields edge', () => {
+  it('starts its first button on the tab strip edge, with the tab panel, when a tab group is the only node', () => {
     const footer = renderFooter(TabbedForm);
-    const inset = readDeclaration({
-      element: footer,
-      property: 'padding-inline',
-    });
-
-    expect(inset).toBe(spacing.sm);
 
     expect(
-      readDeclaration({
-        element: screen.getByRole('tabpanel'),
-        property: 'padding-inline',
-      }),
-    ).toBe(inset);
+      [footer, screen.getByRole('tabpanel')].map((element) =>
+        readDeclaration({ element, property: 'padding-inline' }),
+      ),
+    ).toEqual(['0', '0']);
   });
 
   it('sticks to the block-end edge of the nearest scroll container while the form pins it, where the fields can be clipped above it', () => {

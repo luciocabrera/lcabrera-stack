@@ -24,6 +24,10 @@ const tabsLayout = stylex.create({
   fill: { height: '100%' },
   gutter: { scrollbarGutter: 'stable' },
   inset: { paddingInline: spacing.sm },
+  ringRoom: {
+    marginInline: `calc(-1 * ${spacing.xxs})`,
+    paddingInline: spacing.xxs,
+  },
   scroll: { overflow: 'auto' },
 });
 
@@ -89,6 +93,7 @@ const renderRoot = (fields: readonly FieldNode<Values>[]) => {
   };
 
   return {
+    container,
     isRootListScrolling:
       scrollers.length === 1 && scrollers[0] === container.firstElementChild,
     layoutOf,
@@ -130,12 +135,12 @@ describe('FormFieldTabs scroll ownership', () => {
     });
   });
 
-  it('fills the height and scrolls inside when the tab is the only root node', () => {
+  it('fills the height and scrolls inside, with the fields on the strip edge, when the tab is the only root node', () => {
     const { isRootListScrolling, layoutOf } = renderRoot([DETAILS]);
 
     expect({ isRootListScrolling, tab: layoutOf('Details') }).toStrictEqual({
       isRootListScrolling: false,
-      tab: { fills: true, insets: true, scrolls: true, spacesEnd: true },
+      tab: { fills: true, insets: false, scrolls: true, spacesEnd: true },
     });
   });
 
@@ -151,7 +156,7 @@ describe('FormFieldTabs scroll ownership', () => {
     }).toStrictEqual({
       inner: { fills: false, insets: true, scrolls: false, spacesEnd: false },
       isRootListScrolling: false,
-      outer: { fills: true, insets: true, scrolls: true, spacesEnd: true },
+      outer: { fills: true, insets: false, scrolls: true, spacesEnd: true },
     });
   });
 
@@ -194,6 +199,10 @@ const renderLoneTab = (scrollHeight: number) => {
   if (!area) throw new Error('The Details tab is not rendered.');
 
   return {
+    borrowsRingRoom: hasStylexStyle({
+      element: area,
+      style: tabsLayout.ringRoom,
+    }),
     observer,
     reservesGutter: () =>
       hasStylexStyle({ element: area, style: tabsLayout.gutter }),
@@ -214,5 +223,18 @@ describe('FormFieldTabs scroll bar gutter', () => {
     const { reservesGutter } = renderLoneTab(600);
 
     await waitFor(() => expect(reservesGutter()).toBe(true));
+  });
+
+  it('borrows the root list ring room for the fields of a lone root tab, which sit on the strip edge', () => {
+    expect(renderLoneTab(300).borrowsRingRoom).toBe(true);
+  });
+
+  it('borrows no ring room for a tab beside other root nodes, where the root list clips', () => {
+    const { container } = renderRoot([ACTIVE, DETAILS]);
+    const area = container.querySelector('#tabpanel-Details')?.parentElement;
+
+    expect(
+      area && hasStylexStyle({ element: area, style: tabsLayout.ringRoom }),
+    ).toBe(false);
   });
 });

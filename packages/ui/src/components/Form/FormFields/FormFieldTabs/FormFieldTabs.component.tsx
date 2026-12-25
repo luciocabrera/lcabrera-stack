@@ -27,7 +27,7 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
   const rootFields = useGetFormFields();
   const isScrollOwner =
     hasScrollOwningChild(rootFields) && rootFields[0] === field;
-  const isRootSibling = !isScrollOwner && rootFields.includes(field);
+  const isRootNode = rootFields.includes(field);
   const isControlled = field.selectedTab !== undefined;
   const shownTab = isControlled ? field.selectedTab : ownTab;
   const committedTab = useRef(shownTab);
@@ -71,7 +71,7 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
               )}
             </div>
           ),
-          hasPadding: !isRootSibling,
+          hasPadding: !isRootNode,
           header:
             tab.badge === undefined ? (
               tab.label

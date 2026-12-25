@@ -7,6 +7,10 @@ export const styles = stylex.create({
   gutter: {
     scrollbarGutter: 'stable',
   },
+  sharedEdges: {
+    marginInline: `calc(-1 * ${spacing.xxs})`,
+    paddingInline: spacing.xxs,
+  },
   tabContent: {
     flex: '1',
     overflow: 'auto',
