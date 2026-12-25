@@ -17,8 +17,7 @@ area:
   - docs/agents/adjudications/FP-0010.json
   - docs/agents/false-positives.json
   - devkit.config.json
-  - docs/agents/adjudications/README.md
-  - docs/agents/false-positive-panel.md
+  - scripts/docs-paths-baseline.json
   - .changeset/**
   - reports/api-surface/ui.txt
   - docs/decisions/**

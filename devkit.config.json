@@ -31,7 +31,6 @@
       ],
       "ignoredDocs": [
         "reports/",
-        "docs/agents/adjudications/",
         ".github/skills/react-router-framework-mode/",
         ".github/skills/store-pattern/references/architecture-templates/"
       ],
