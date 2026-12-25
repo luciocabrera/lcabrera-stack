@@ -2,7 +2,7 @@
 id: ui-period-group-label-locale
 title: Show a period group label in the table locale
 owner: agent:claude
-status: active
+status: review
 branch: feat/2042-ui-period-group-label-locale
 area:
   - packages/ui/src/components/Table/TableGroupKeyCell/**
@@ -19,7 +19,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2056'
 issue: #2042
 ---
 
@@ -29,6 +29,6 @@ Show a period group label in the table locale
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented, gate green, PR ready for review
 - Blockers: none
-- Next:
+- Next: review
