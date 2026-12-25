@@ -126,6 +126,7 @@
   "src/components/Table/TableGroupDisclosure/TableGroupDisclosure.stylex.ts",
   "src/components/Table/TableGroupKeyCell/TableGroupDetailsAnchor/TableGroupDetailsAnchor.stylex.ts",
   "src/components/Table/TableGroupKeyCell/TableGroupKeyCell.stylex.ts",
+  "src/components/Table/TableGroupKeyCell/TableGroupKeyDrawnContent/TableGroupKeyDrawnContent.stylex.ts",
   "src/components/Table/TableHeader/TableHeader.stylex.ts",
   "src/components/Table/TableHeaderBand/TableHeaderBand.stylex.ts",
   "src/components/Table/TableHeaderCell/ResizeHandle/ResizeHandle.stylex.ts",

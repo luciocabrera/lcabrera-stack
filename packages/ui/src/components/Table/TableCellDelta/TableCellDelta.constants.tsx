@@ -1,24 +1,15 @@
 import type { TableCellRenderer } from '#ui/components/Table/Table.types';
 
 import { createTableCellParamsSchema } from '#ui/components/Table/cellRenderers/createTableCellParamsSchema.util';
+import { readNodeText } from '#ui/components/Table/cellRenderers/readNodeText.util';
 import { TableCellBadge } from '#ui/components/Table/TableCellBadge/TableCellBadge.component';
 import { TableCellText } from '#ui/components/Table/TableCellText/TableCellText.component';
 
-import type {
-  TableCellDeltaDirection,
-  TableCellDeltaParams,
-} from './TableCellDelta.types';
+import type { TableCellDeltaParams } from './TableCellDelta.types';
 
 import { parseTableCellDeltaParams } from './utils/parseTableCellDeltaParams.util';
 import { resolveTableCellDelta } from './utils/resolveTableCellDelta.util';
-
-const TABLE_CELL_DELTA_GLYPHS: Readonly<
-  Record<TableCellDeltaDirection, string>
-> = {
-  decrease: '▼ ',
-  increase: '▲ ',
-  unchanged: '±',
-};
+import { toTableCellDeltaText } from './utils/toTableCellDeltaText.util';
 
 export const TABLE_CELL_DELTA_RENDERER: TableCellRenderer<TableCellDeltaParams> =
   {
@@ -37,8 +28,19 @@ export const TABLE_CELL_DELTA_RENDERER: TableCellRenderer<TableCellDeltaParams> 
 
       return (
         <TableCellBadge tone={tone(params[delta.direction])}>
-          {`${TABLE_CELL_DELTA_GLYPHS[delta.direction]}${delta.magnitude}`}
+          {toTableCellDeltaText(delta)}
         </TableCellBadge>
       );
+    },
+    toText: ({ formatted, locale, params, value }) => {
+      const delta = resolveTableCellDelta({
+        locale,
+        precision: params.precision,
+        value,
+      });
+
+      return delta === undefined
+        ? readNodeText(formatted)
+        : toTableCellDeltaText(delta);
     },
   };

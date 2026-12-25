@@ -564,6 +564,40 @@ returns side by side becomes its own flex item, and the space between two of
 them is dropped, so `<a>…</a> <small>…</small>` draws the two with no gap.
 Return one `<span>` around the parts and the space stays.
 
+A grouped table draws a group key through the same renderer, so a column whose
+renderer turns a stored code into a label shows the label on its group rows
+too, at every level and on subtotal rows, where the subtotal wording sits beside
+what the renderer drew. There `value` is the group's key and `row` is the group
+row, not a data row. A renderer that returns `undefined` leaves the group's own
+label, and so does a key grouped by a period such as a month, which is not one
+stored value.
+
+The cell's tooltip, and the copy a screen reader hears for a level repeated from
+the row above, need the key as a string. They take the first that is not blank:
+
+1. the renderer's `toText`, called with the same arguments as `render` except
+   `tone`;
+2. the text inside what `render` returned, read through each element's
+   `children`;
+3. the column's option label, when its filter options are static and carry
+   `labels` (see below);
+4. the group's own label.
+
+Give `toText` when `render` draws a component that takes its text through a
+prop, or an icon with only an `aria-label`: the reading in step 2 finds no text
+there, and without a static option label the tooltip shows the stored value.
+
+```tsx
+const status: TableCellRenderer<Record<string, never>> = {
+  kind: 'status',
+  params: emptyParamsSchema,
+  render: ({ value }) => <StatusPill status={String(value)} />,
+  toText: ({ value }) => statusLabel(String(value)),
+};
+```
+
+The built-in `badge`, `delta` and `text` renderers give one.
+
 `createTableRouteLoader` can also send a `cellPalette`, in `columnsState`. When
 both are given, the two are merged tone by tone, and the prop wins: a tone both
 palettes name takes the prop's colours, and a tone only the loader names keeps
