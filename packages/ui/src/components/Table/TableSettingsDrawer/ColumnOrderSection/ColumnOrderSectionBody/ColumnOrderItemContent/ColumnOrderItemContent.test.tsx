@@ -26,9 +26,15 @@ const renderItem = (label: string) => (
   />
 );
 
+const labelledByText = (element: HTMLElement) =>
+  (element.getAttribute('aria-labelledby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent)
+    .join(' ');
+
 const expectSwitches = (names: readonly string[]) => {
   for (const name of names) {
-    expect(screen.getByRole('switch', { name })).toBeDefined();
+    expect(labelledByText(screen.getByRole('switch', { name }))).toBe(name);
   }
 };
 

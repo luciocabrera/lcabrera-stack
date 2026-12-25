@@ -137,8 +137,12 @@ it('a reload keeps the group and a grouped column cannot be pinned or hidden', a
   await openSettings(page);
   await selectTab(page, 'Columns');
   const status = columnRow(page, 'Status');
-  await expect(status.getByRole('switch', { name: 'Pin' })).toBeDisabled();
-  await expect(status.getByRole('switch', { name: 'Show' })).toBeDisabled();
+  await expect(
+    status.getByRole('switch', { exact: true, name: 'Pin Status' }),
+  ).toBeDisabled();
+  await expect(
+    status.getByRole('switch', { exact: true, name: 'Show Status' }),
+  ).toBeDisabled();
 
   const context = await browser.newContext();
   const fresh = await context.newPage();

@@ -985,6 +985,24 @@ a loading shimmer while a change is saved:
 />
 ```
 
+`labelId` sets the id of the element that renders `label`, so the switch's
+`aria-labelledby` can name that label followed by other text. Switches that
+repeat one label on every row can each name their row, here as "Published
+Release notes":
+
+```tsx
+<>
+  <span id='title-1'>Release notes</span>
+  <ToggleSwitch
+    aria-labelledby='published-1 title-1'
+    isChecked={isPublished}
+    label='Published'
+    labelId='published-1'
+    onChange={setIsPublished}
+  />
+</>
+```
+
 `Textarea` is a native `<textarea>` with the label, `size` and `customStylex`
 of `TextInput`, drawn with the same field styles. It starts `rows` lines tall
 (two when `rows` is unset) and grows with its text up to `maxRows` lines, 20 by

@@ -26,8 +26,8 @@ export const ColumnOrderItemContent = ({
   const toggleColumnPin = useToggleColumnPin();
   const toggleColumnVisibility = useToggleColumnVisibility();
   const labelId = useId();
-  const pinSwitchId = useId();
-  const showSwitchId = useId();
+  const pinLabelId = useId();
+  const showLabelId = useId();
 
   const handlePinChange = (isChecked: boolean) => {
     toggleColumnPin({ columnKey, isPinning: isChecked });
@@ -46,21 +46,21 @@ export const ColumnOrderItemContent = ({
         {label}
       </span>
       <ToggleSwitch
-        aria-labelledby={`${pinSwitchId} ${labelId}`}
-        id={pinSwitchId}
+        aria-labelledby={`${pinLabelId} ${labelId}`}
         isBusy={isBusy}
         isChecked={isPinned}
         isDisabled={isLocked}
         label={translations.tableSettings.pinColumn}
+        labelId={pinLabelId}
         onChange={handlePinChange}
       />
       <ToggleSwitch
-        aria-labelledby={`${showSwitchId} ${labelId}`}
-        id={showSwitchId}
+        aria-labelledby={`${showLabelId} ${labelId}`}
         isBusy={isBusy}
         isChecked={isVisible}
         isDisabled={isLocked}
         label={translations.tableSettings.showColumn}
+        labelId={showLabelId}
         onChange={handleVisibilityChange}
       />
     </div>
