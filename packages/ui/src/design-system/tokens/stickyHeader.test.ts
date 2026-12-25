@@ -9,7 +9,12 @@ import { readStylexRules } from '#ui/utils/tests/readStylexRules.util';
 
 import { spacing, typography, zIndex } from './base.stylex';
 import { colors } from './colors.stylex';
-import { stickyHeaderStyles, stickyHeaderVars } from './stickyHeader.stylex';
+import {
+  stickyHeaderBandVars,
+  stickyHeaderConditions,
+  stickyHeaderStyles,
+  stickyHeaderVars,
+} from './stickyHeader.stylex';
 
 const SOURCES = import.meta.glob<string>(
   ['./base.stylex.ts', './colors.stylex.ts', './stickyHeader.stylex.ts'],
@@ -25,6 +30,17 @@ const SIZE_CONDITION = `${SCROLL_DRIVEN} ${MOTION_ALLOWED}`;
 const COMPACT_BACKGROUND = `color-mix(in srgb,${colors.backgroundPrimary} 86%,transparent)`;
 const COMPACT_CONTROL = `calc(${spacing.xl} + ${spacing.xs})`;
 const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary},0 12px 24px -20px ${colors.overlay}`;
+const NARROW = '@media (max-width: 600px)';
+
+const THEME = {
+  background: 'navy',
+  compactBackground: 'rebeccapurple',
+  compactRowHeight: '3rem',
+  compactShadow: '0 2px 0 red',
+  compactTitleFontSize: '1rem',
+  rowHeight: { default: '5rem', [NARROW]: '4rem' },
+  titleFontSize: { default: '2.5rem', [NARROW]: '1.75rem' },
+} as const;
 
 const recipeCode = await compileStylexCode({
   path: 'design-system/tokens/stickyHeader.stylex.ts',
@@ -53,31 +69,121 @@ const appCode = await compileStylexCode({
     '});',
   ].join('\n'),
 });
+const themeCode = await compileStylexCode({
+  path: 'design-system/tokens/stickyHeader.theme.stylex.ts',
+  source: [
+    "import * as stylex from '@stylexjs/stylex';",
+    "import { stickyHeaderBandVars, stickyHeaderConditions } from '#ui/design-system/tokens/stickyHeader.stylex';",
+    `export const theme = stylex.createTheme(stickyHeaderBandVars, ${JSON.stringify(THEME)});`,
+    'export const own = stylex.create({',
+    '  fade: {',
+    '    opacity: {',
+    '      default: 1,',
+    '      [stickyHeaderConditions.scrollDriven]: {',
+    '        default: 1,',
+    '        [stickyHeaderConditions.motionAllowed]: 0.5,',
+    '      },',
+    '    },',
+    '  },',
+    '});',
+  ].join('\n'),
+});
 const rules = readStylexRules(recipeCode);
+
+type Theme = Readonly<Record<string, string>>;
+
+const BAND_VAR_NAMES = Object.values(stickyHeaderBandVars)
+  .filter((token) => token.startsWith('var('))
+  .map((token) => token.slice('var('.length, -1));
+
+const PAREN_DEPTH: Readonly<Record<string, number>> = { '(': 1, ')': -1 };
+
+const findClosingParen = (text: string) => {
+  let depth = 0;
+
+  for (const { 0: paren, index } of text.matchAll(/[()]/gu)) {
+    if (paren === ')' && depth === 0) return index;
+    depth += PAREN_DEPTH[paren] ?? 0;
+  }
+
+  return text.length;
+};
+
+type ResolveBandVarsArgs = {
+  readonly theme?: Theme;
+  readonly value: string | undefined;
+};
+
+const resolveBandVars = ({
+  theme = {},
+  value,
+}: ResolveBandVarsArgs): string | undefined => {
+  const name = BAND_VAR_NAMES.find((entry) => value?.includes(`var(${entry},`));
+
+  if (value === undefined || name === undefined) return value;
+
+  const start = value.indexOf(`var(${name},`);
+  const rest = value.slice(start + `var(${name},`.length);
+  const end = findClosingParen(rest);
+
+  return resolveBandVars({
+    theme,
+    value: `${value.slice(0, start)}${theme[name] ?? rest.slice(0, end).trim()}${rest.slice(end + 1)}`,
+  });
+};
+
+const THEME_RULES = themeCode
+  .split('"')
+  .filter((text) => text.includes(':root{'))
+  .map((text) => ({
+    condition: text.startsWith('@') ? text.slice(0, text.indexOf('{')) : '',
+    declarations: text
+      .slice(text.indexOf(':root{') + ':root{'.length, text.indexOf('}'))
+      .split(';')
+      .filter(Boolean)
+      .map((entry) => entry.split(':', 2)),
+  }));
+
+const readTheme = (condition = ''): Theme =>
+  Object.fromEntries(
+    THEME_RULES.filter(
+      (rule) => rule.condition === '' || rule.condition === condition,
+    ).flatMap((rule) => rule.declarations),
+  );
+
+const WIDE_THEME = readTheme();
+const NARROW_THEME = readTheme(NARROW);
 
 type ReadArgs = {
   readonly condition?: string;
   readonly property: string;
   readonly pseudo?: string;
   readonly style: StyleXArray<CompiledStyles>;
+  readonly theme?: Theme;
 };
 
-const read = ({ condition, property, pseudo, style }: ReadArgs) =>
-  readStylexDeclaration({
-    className: stylex.props(style).className,
-    condition,
-    property,
-    pseudo,
-    rules,
+const read = ({ condition, property, pseudo, style, theme }: ReadArgs) =>
+  resolveBandVars({
+    theme,
+    value: readStylexDeclaration({
+      className: stylex.props(style).className,
+      condition,
+      property,
+      pseudo,
+      rules,
+    }),
   });
 
-const readKeyframes = (name = '') => {
+const readCompiledKeyframes = (name = '') => {
   const start = recipeCode.indexOf(`@keyframes ${name}{`);
 
   return start === -1
     ? undefined
     : recipeCode.slice(start, recipeCode.indexOf('"', start));
 };
+
+const readKeyframes = (name = '') =>
+  resolveBandVars({ value: readCompiledKeyframes(name) });
 
 const readTokenNumber = (token: string) => {
   const name = token.slice('var('.length, -1);
@@ -97,6 +203,7 @@ const readTokenValues = (token: string) => {
 
 type ReadRecipeVarArgs = {
   readonly condition?: string;
+  readonly theme?: Theme;
   readonly token: string;
 };
 
@@ -112,13 +219,13 @@ const VAR_RULES = recipeCode
     };
   });
 
-const readRecipeVar = ({ condition = '', token }: ReadRecipeVarArgs) => {
+const readRecipeVar = ({ condition = '', theme, token }: ReadRecipeVarArgs) => {
   const name = token.slice('var('.length, -1);
   const declaration = VAR_RULES.filter((rule) => rule.condition === condition)
     .flatMap((rule) => rule.body.split(';'))
     .find((entry) => entry.startsWith(`${name}:`));
 
-  return declaration?.slice(name.length + 1);
+  return resolveBandVars({ theme, value: declaration?.slice(name.length + 1) });
 };
 
 const TIMED_HOOKS = [
@@ -155,6 +262,75 @@ const FOCUSABLE_HOOKS = [
   { hook: 'bandFocusable', style: stickyHeaderStyles.bandFocusable },
   { hook: 'control', style: stickyHeaderStyles.control },
   { hook: 'title', style: stickyHeaderStyles.title },
+] as const;
+
+const THEMED_DECLARATIONS = [
+  {
+    expected: THEME.compactBackground,
+    hook: 'band',
+    property: 'background-color',
+    style: stickyHeaderStyles.band,
+  },
+  {
+    expected: THEME.compactShadow,
+    hook: 'band',
+    property: 'box-shadow',
+    style: stickyHeaderStyles.band,
+  },
+  {
+    expected: THEME.rowHeight.default,
+    hook: 'row',
+    property: 'min-height',
+    style: stickyHeaderStyles.row,
+  },
+  {
+    expected: THEME.titleFontSize.default,
+    hook: 'title',
+    property: 'font-size',
+    style: stickyHeaderStyles.title,
+  },
+  {
+    condition: PHONE,
+    expected: THEME.titleFontSize.default,
+    hook: 'title on a phone',
+    property: 'font-size',
+    style: stickyHeaderStyles.title,
+  },
+  {
+    expected: THEME.rowHeight[NARROW],
+    hook: 'row under the theme breakpoint',
+    property: 'min-height',
+    style: stickyHeaderStyles.row,
+    theme: NARROW_THEME,
+  },
+  {
+    expected: THEME.titleFontSize[NARROW],
+    hook: 'title under the theme breakpoint',
+    property: 'font-size',
+    style: stickyHeaderStyles.title,
+    theme: NARROW_THEME,
+  },
+] as const;
+
+const THEMED_KEYFRAMES = [
+  {
+    condition: SCROLL_DRIVEN,
+    hook: 'band',
+    style: stickyHeaderStyles.band,
+    to: `{from{background-color:${THEME.background};box-shadow:none;}to{background-color:${THEME.compactBackground};box-shadow:${THEME.compactShadow};}}`,
+  },
+  {
+    condition: SIZE_CONDITION,
+    hook: 'row',
+    style: stickyHeaderStyles.row,
+    to: `{to{min-height:${THEME.compactRowHeight};}}`,
+  },
+  {
+    condition: SIZE_CONDITION,
+    hook: 'title',
+    style: stickyHeaderStyles.title,
+    to: `{to{font-size:${THEME.compactTitleFontSize};}}`,
+  },
 ] as const;
 
 const BAND_SCROLL_MARGIN = `calc(-1 * max(${stickyHeaderVars.rootPadding},${stickyHeaderVars.rootPaddingWithSecondaryRow}))`;
@@ -413,6 +589,92 @@ describe('stickyHeaderStyles', () => {
       );
     },
   );
+
+  it('leaves every stickyHeaderBandVars entry unset, so each property falls back to its own value where it is drawn', () => {
+    expect(BAND_VAR_NAMES).toHaveLength(Object.keys(THEME).length);
+    expect(
+      BAND_VAR_NAMES.map((name) => readRecipeVar({ token: `var(${name})` })),
+    ).toStrictEqual(BAND_VAR_NAMES.map(() => 'initial'));
+  });
+
+  it.each(THEMED_DECLARATIONS)(
+    'gives $hook the $property a stickyHeaderBandVars theme sets',
+    ({ expected, property, style, ...args }) => {
+      const condition = 'condition' in args ? args.condition : undefined;
+      const theme = 'theme' in args ? args.theme : WIDE_THEME;
+
+      expect(read({ condition, property, style, theme })).toBe(expected);
+    },
+  );
+
+  it.each(THEMED_KEYFRAMES)(
+    'compacts $hook to the values a stickyHeaderBandVars theme sets',
+    ({ condition, style, to }) => {
+      const name = read({ condition, property: 'animation-name', style });
+
+      expect(
+        resolveBandVars({
+          theme: WIDE_THEME,
+          value: readCompiledKeyframes(name),
+        }),
+      ).toBe(`@keyframes ${name}${to}`);
+    },
+  );
+
+  it.each(ROOT_HOOKS)(
+    'pads $hook past a full row height a stickyHeaderBandVars theme sets, at each width it sets one for',
+    ({ padding, token }) => {
+      expect(readRecipeVar({ theme: WIDE_THEME, token })).toBe(
+        padding.replace(spacing.xxxl, () => THEME.rowHeight.default),
+      );
+      expect(readRecipeVar({ theme: NARROW_THEME, token })).toBe(
+        padding.replace(spacing.xxxl, () => THEME.rowHeight[NARROW]),
+      );
+    },
+  );
+
+  it('exports the two conditions its animations run under as StyleX constants an application keys its own styles on', () => {
+    const constants = Object.fromEntries(
+      recipeCode
+        .matchAll(/constKey: "([\w-]+)",\s+constVal: "([^"]+)"/gu)
+        .map(([, key = '', value = '']) => [key, value]),
+    );
+    const keyed = themeCode
+      .matchAll(/var\(--([\w-]+)\)\{/gu)
+      .map(([, key = '']) => constants[key] ?? '')
+      .toArray();
+
+    expect(stickyHeaderConditions).toStrictEqual({
+      motionAllowed: MOTION_ALLOWED,
+      scrollDriven: SCROLL_DRIVEN,
+    });
+    expect(
+      [SCROLL_DRIVEN, MOTION_ALLOWED].map(
+        (condition) =>
+          SOURCES['./stickyHeader.stylex.ts']?.split(condition).length,
+      ),
+    ).toStrictEqual([2, 2]);
+    expect(new Set(Object.values(constants))).toStrictEqual(
+      new Set([MOTION_ALLOWED, SCROLL_DRIVEN]),
+    );
+    expect(new Set(keyed)).toStrictEqual(
+      new Set([MOTION_ALLOWED, SCROLL_DRIVEN]),
+    );
+  });
+
+  it('keys every rule it gates on a condition on the stickyHeaderConditions exports', () => {
+    const keys = (SOURCES['./stickyHeader.stylex.ts'] ?? '')
+      .matchAll(/\[([\w.]+)\]:/gu)
+      .map(([, key = '']) => key);
+
+    expect(new Set(keys)).toStrictEqual(
+      new Set([
+        'PHONE',
+        'stickyHeaderConditions.motionAllowed',
+        'stickyHeaderConditions.scrollDriven',
+      ]),
+    );
+  });
 
   it('carries nothing on bandFocusable but the scroll margin', () => {
     const classNames =

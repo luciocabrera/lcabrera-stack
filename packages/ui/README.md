@@ -1312,6 +1312,10 @@ Each hook goes on one element:
 | `skipLink`             | a skip link before the band          | Fixed above the band. Compose it after `accessibility.visuallyHiddenUntilFocused`                                                    |
 | `timeline`             | any element of your own              | Runs the animation you name in `animationName` over the same first 120px of scroll. Without support the element keeps its own styles |
 
+`band` and `row` cannot go on the same element. Each sets `animationName`, so
+the later one replaces the other's animation. Put `row` on an element inside
+the band, as in the example below.
+
 `AppDocument`'s `customStylex` styles its `<html>`, so that is where `root` goes.
 
 ```tsx
@@ -1456,6 +1460,90 @@ again.
 The `fold` style goes on the row itself, after `foldOnCompact`. With `default:
 'none'`, the row does not fold above 860px. To fold at every width, set the
 variable to `stickyHeaderVars.foldAnimation` with no condition.
+
+#### Your own sizes and colours
+
+`stickyHeaderBandVars` changes how the band looks. Every variable is unset to
+begin with, and a hook that reads one falls back to its own value, so a theme
+that names some of them leaves the rest as they are:
+
+| Variable               | Sets                                                                                   | Unset                                                |
+| ---------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `rowHeight`            | The height of `row`, and the full band height `root` and `rootWithSecondaryRow` pad by | `spacing.xxxl`                                       |
+| `compactRowHeight`     | The height of `row` once compact                                                       | `spacing.xxl`                                        |
+| `titleFontSize`        | The size of `title`, on a phone as well                                                | `fontSize2xl`, and `fontSizeXl` on a phone           |
+| `compactTitleFontSize` | The size of `title` once compact                                                       | `fontSizeLg`                                         |
+| `background`           | The background of `band` at the top of the page, before it compacts                    | `backgroundPrimary`                                  |
+| `compactBackground`    | The background of `band` once compact, and where nothing animates                      | `backgroundPrimary` at 86%                           |
+| `compactShadow`        | The shadow of `band` once compact, and where nothing animates                          | A `borderSecondary` line and a soft `overlay` shadow |
+
+Set them with `stylex.createTheme` and put the theme on `<html>`, next to `root`.
+The root padding is worked out on `<html>`, so a theme on the band would change
+the band and leave the padding at the default row height. A value can change
+with the width, as any theme value can:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import {
+  stickyHeaderBandVars,
+  stickyHeaderStyles as header,
+} from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const PHONE = '@media (max-width: 767px)';
+
+const bandTheme = stylex.createTheme(stickyHeaderBandVars, {
+  compactBackground: 'color-mix(in srgb, #10243a 92%, transparent)',
+  rowHeight: { default: '5rem', [PHONE]: '4rem' },
+  titleFontSize: { default: '2.5rem', [PHONE]: '1.75rem' },
+});
+
+<AppDocument customStylex={[header.root, bandTheme]}>{children}</AppDocument>;
+```
+
+- `titleFontSize` replaces the phone size as well, so give it a phone value if
+  the title should still be smaller there.
+- A theme value is worked out where the theme is. A value that names a colour
+  token takes that token's value on `<html>`, not the value of a colour theme
+  applied further in, such as the one `AppBackground` applies. Write the colour
+  itself in the value.
+- `control` still settles at 40px. A `compactRowHeight` lower than that plus the
+  row's `spacing.xxs` padding top and bottom pushes the controls out of the row.
+- These variables are settings. Reading one in your own style gives nothing
+  unless a theme sets it.
+
+#### The conditions
+
+`stickyHeaderConditions` holds the two conditions the recipe's animations run
+under, as StyleX constants:
+
+| Constant        | Condition                                                                   | What runs under it                            |
+| --------------- | --------------------------------------------------------------------------- | --------------------------------------------- |
+| `scrollDriven`  | `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))` | Everything animated                           |
+| `motionAllowed` | `@media (prefers-reduced-motion: no-preference)`                            | The sizes and the fold, inside `scrollDriven` |
+
+Key your own styles on them, so an element of yours animates under the same
+conditions as the band's sizes:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import {
+  stickyHeaderConditions as when,
+  stickyHeaderStyles as header,
+} from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+const shrink = stylex.keyframes({ to: { width: '2rem' } });
+
+const styles = stylex.create({
+  logo: {
+    animationName: {
+      default: 'none',
+      [when.scrollDriven]: { default: 'none', [when.motionAllowed]: shrink },
+    },
+  },
+});
+
+<img {...stylex.props(header.timeline, styles.logo)} alt='' src={logo} />;
+```
 
 ### The cookie route
 

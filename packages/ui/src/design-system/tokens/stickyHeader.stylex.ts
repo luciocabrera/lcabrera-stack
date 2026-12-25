@@ -1,7 +1,9 @@
 /**
  * The style recipe for a header band that stays at the top of a document-scrolled page
  * and compacts over the first stretch of the document's scroll, with no script.
- * `stickyHeaderVars` lets an application move the fold and the root padding to its own breakpoint.
+ * `stickyHeaderVars` lets an application move the fold and the root padding to its own breakpoint,
+ * `stickyHeaderBandVars` lets it resize and recolour the band, and `stickyHeaderConditions`
+ * names the two conditions the recipe's animations run under.
  */
 
 import * as stylex from '@stylexjs/stylex';
@@ -16,24 +18,42 @@ import {
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
-const SCROLL_DRIVEN =
-  '@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))';
-const MOTION_ALLOWED = '@media (prefers-reduced-motion: no-preference)';
 const PHONE = '@media (max-width: 767px)';
+
+export const stickyHeaderConditions = stylex.defineConsts({
+  motionAllowed: '@media (prefers-reduced-motion: no-preference)',
+  scrollDriven:
+    '@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))',
+});
 
 const COMPACTION_DISTANCE = '120px';
 
-const FULL_ROW = spacing.xxxl;
-const COMPACT_ROW = spacing.xxl;
+export const stickyHeaderBandVars = stylex.defineVars({
+  background: 'initial',
+  compactBackground: 'initial',
+  compactRowHeight: 'initial',
+  compactShadow: 'initial',
+  compactTitleFontSize: 'initial',
+  rowHeight: 'initial',
+  titleFontSize: 'initial',
+});
+
+const FULL_ROW = `${stickyHeaderBandVars.rowHeight.slice(0, -1)}, ${spacing.xxxl})`;
+const COMPACT_ROW = `${stickyHeaderBandVars.compactRowHeight.slice(0, -1)}, ${spacing.xxl})`;
 const SECONDARY_ROW = spacing.xxl;
 const COMPACT_CONTROL = `calc(${spacing.xl} + ${spacing.xs})`;
 const ANCHOR_GAP = spacing.md;
 
-const COMPACT_BACKGROUND = `color-mix(in srgb, ${colors.backgroundPrimary} 86%, transparent)`;
-const COMPACT_SHADOW = `0 1px 0 ${colors.borderSecondary}, 0 12px 24px -20px ${colors.overlay}`;
+const BACKGROUND = `${stickyHeaderBandVars.background.slice(0, -1)}, ${colors.backgroundPrimary})`;
+const COMPACT_BACKGROUND = `${stickyHeaderBandVars.compactBackground.slice(0, -1)}, color-mix(in srgb, ${colors.backgroundPrimary} 86%, transparent))`;
+const COMPACT_SHADOW = `${stickyHeaderBandVars.compactShadow.slice(0, -1)}, 0 1px 0 ${colors.borderSecondary}, 0 12px 24px -20px ${colors.overlay})`;
+
+const TITLE = `${stickyHeaderBandVars.titleFontSize.slice(0, -1)}, ${typography.fontSize2xl})`;
+const PHONE_TITLE = `${stickyHeaderBandVars.titleFontSize.slice(0, -1)}, ${typography.fontSizeXl})`;
+const COMPACT_TITLE = `${stickyHeaderBandVars.compactTitleFontSize.slice(0, -1)}, ${typography.fontSizeLg})`;
 
 const bandColours = stylex.keyframes({
-  from: { backgroundColor: colors.backgroundPrimary, boxShadow: 'none' },
+  from: { backgroundColor: BACKGROUND, boxShadow: 'none' },
   to: { backgroundColor: COMPACT_BACKGROUND, boxShadow: COMPACT_SHADOW },
 });
 
@@ -42,7 +62,7 @@ const rowCompact = stylex.keyframes({
 });
 
 const titleCompact = stylex.keyframes({
-  to: { fontSize: typography.fontSizeLg },
+  to: { fontSize: COMPACT_TITLE },
 });
 
 const controlCompact = stylex.keyframes({
@@ -65,11 +85,11 @@ const compaction = stylex.create({
     // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0009: animation-range is valid CSS that StyleX compiles; the plugin's allowlist lacks it
     animationRange: `0px ${COMPACTION_DISTANCE}`,
     animationDuration: {
-      [SCROLL_DRIVEN]: 'auto',
+      [stickyHeaderConditions.scrollDriven]: 'auto',
       default: null,
     },
     animationFillMode: {
-      [SCROLL_DRIVEN]: 'both',
+      [stickyHeaderConditions.scrollDriven]: 'both',
       default: null,
     },
     animationTimeline: 'scroll(root)',
@@ -90,7 +110,7 @@ const BAND_SCROLL_MARGIN = `calc(-1 * max(${stickyHeaderVars.rootPadding}, ${sti
 const hooks = stylex.create({
   band: {
     animationName: {
-      [SCROLL_DRIVEN]: bandColours,
+      [stickyHeaderConditions.scrollDriven]: bandColours,
       default: 'none',
     },
     backdropFilter: `saturate(1.4) ${backdropBlur.floating}`,
@@ -108,8 +128,8 @@ const hooks = stylex.create({
   },
   control: {
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: controlCompact,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: controlCompact,
         default: 'none',
       },
       default: 'none',
@@ -119,8 +139,8 @@ const hooks = stylex.create({
   foldOnCompact: {
     overflow: 'clip',
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: stickyHeaderVars.fold,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: stickyHeaderVars.fold,
         default: 'none',
       },
       default: 'none',
@@ -143,8 +163,8 @@ const hooks = stylex.create({
     },
     alignItems: 'center',
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: rowCompact,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: rowCompact,
         default: 'none',
       },
       default: 'none',
@@ -176,15 +196,15 @@ const hooks = stylex.create({
     margin: 0,
     overflow: 'hidden',
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: titleCompact,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: titleCompact,
         default: 'none',
       },
       default: 'none',
     },
     fontSize: {
-      [PHONE]: typography.fontSizeXl,
-      default: typography.fontSize2xl,
+      [PHONE]: PHONE_TITLE,
+      default: TITLE,
     },
     lineHeight: typography.lineHeightTight,
     scrollMarginBlockStart: BAND_SCROLL_MARGIN,
