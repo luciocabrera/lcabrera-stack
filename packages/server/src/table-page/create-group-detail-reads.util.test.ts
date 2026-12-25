@@ -106,6 +106,19 @@ describe('fetchPage', () => {
     ]);
   });
 
+  it('refuses a time zone the runtime does not know at creation', () => {
+    expect(() =>
+      createGroupDetailReads({
+        columns: COLUMNS,
+        limit: 50,
+        reader: { resolveGroupRead, resolveGroupRestriction, selectPage },
+        timeZones: { starts_at: 'Nope/Zone' },
+      }),
+    ).toThrow(
+      'timeZones gives the column "starts_at" the time zone "Nope/Zone", which is not one the runtime knows.',
+    );
+  });
+
   it('answers a refused group with an empty page carrying the refusal', async () => {
     resolveGroupRead.mockResolvedValueOnce({
       kind: 'refused',

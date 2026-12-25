@@ -19,6 +19,8 @@ area:
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - .changeset/**
+  - apps/showcase/src/i18n/translations.es.tsx
+  - apps/showcase/src/i18n/translations.es.test.tsx
   - reports/api-surface/**
 started: 2026-12-25
 updated: 2026-12-25

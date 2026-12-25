@@ -9,7 +9,7 @@ import { toTextQueryFilters } from './to-text-query-filters.util.ts';
 export type ToQueryFiltersArgs = {
   readonly filters: Readonly<Record<string, ColumnFilter>>;
   /** The IANA zone a date filter on each column counts days in. A column left out uses the session's. */
-  readonly timeZones?: Readonly<Record<string, string>>;
+  readonly timeZones?: Readonly<Partial<Record<string, string>>>;
 };
 
 export const toQueryFilters = ({
@@ -25,9 +25,9 @@ export const toQueryFilters = ({
         return toDateQueryFilters({
           column,
           filter,
-          ...(Object.hasOwn(timeZones, column) && {
-            timeZone: timeZones[column],
-          }),
+          timeZone: Object.hasOwn(timeZones, column)
+            ? timeZones[column]
+            : undefined,
         });
       }
       if (filter.type === 'empty') {

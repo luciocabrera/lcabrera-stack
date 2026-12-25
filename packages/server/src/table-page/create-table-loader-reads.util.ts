@@ -20,7 +20,7 @@ export type CreateTableLoaderReadsArgs<
     readonly selectPage: (read: TableLoaderRead<TGrouping>) => Promise<TPage>;
   };
   /** The IANA zone a date filter on each column counts days in. A column left out uses the session's. */
-  readonly timeZones?: Readonly<Record<string, string>>;
+  readonly timeZones?: Readonly<Partial<Record<string, string>>>;
 };
 
 export type TableLoaderPageArgs<

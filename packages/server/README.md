@@ -373,7 +373,13 @@ Name a zone per column in `timeZones` to start it at midnight there, whatever th
 session's:
 
 ```ts
-export const orders = createTablePageReader<Order, 'id'>({
+type Placement = {
+  readonly id: number;
+  readonly placed_at: string;
+  readonly placed_on: string;
+};
+
+export const placements = createTablePageReader<Placement, 'id'>({
   primaryKey: 'id',
   target: {
     allowedColumns: ['id', 'placed_at', 'placed_on'],
@@ -384,16 +390,25 @@ export const orders = createTablePageReader<Order, 'id'>({
 });
 ```
 
-- **The zone is any name Postgres knows**, such as `UTC` or `Asia/Tokyo`. It
-  reaches Postgres inside the bound's parameter, so a name it does not know fails
-  the read with Postgres's error.
+- **A wrong key or zone throws when the reader is created.** The keys are typed
+  as the columns of the row type, so a misspelled one fails to compile. At run
+  time, a key outside `target.allowedColumns` or a zone the JavaScript runtime
+  does not know throws a `RangeError` naming the column and the zone, before any
+  query runs. A column you filter on but leave out of the row type cannot take a
+  zone, so add it to the row type.
+- **The zone also has to be one Postgres knows**, such as `UTC` or `Asia/Tokyo`.
+  It reaches Postgres inside the bound's parameter. A name the runtime accepts
+  and the server's time zone data lacks, such as a zone newer than that data,
+  fails the read with Postgres's error.
 - **A `date` column keeps its rows**: every operator selects what it selected as a
   plain comparison, with or without a zone.
 - **A `timestamp` column without a time zone ignores the zone**: its days start
   at midnight of the stored clock time.
 - **A page that opens one group's rows** builds its filters with
   `createGroupDetailReads`. Pass it the same `timeZones`, or its days start in the
-  session's zone.
+  session's zone. It throws for a zone the runtime does not know, but it is not
+  given the table's columns, so it cannot check the keys. Pass the reader's own
+  map rather than a second copy.
 - **A value that does not begin with a real date**, such as `today`, is compared
   as it is: `after` becomes `>`, `onOrBefore` `<=`, `equals` both `>=` and `<=`.
 

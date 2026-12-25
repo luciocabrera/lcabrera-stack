@@ -704,7 +704,10 @@ describe('a reader bound to a caller’s transaction', () => {
 });
 
 describe('a reader with a time zone for a date column', () => {
-  const zoned = createTablePageReader<{ readonly id: number }, 'id'>({
+  const zoned = createTablePageReader<
+    { readonly created_on: string; readonly id: number },
+    'id'
+  >({
     primaryKey: 'id',
     target: TARGET,
     timeZones: { created_on: 'Europe/Madrid' },
@@ -754,5 +757,44 @@ describe('a reader with a time zone for a date column', () => {
     expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual(
       dayBounds,
     );
+  });
+});
+
+describe('the time zones a reader is created with', () => {
+  type ZonedRow = { readonly created_on: string; readonly id: number };
+
+  it('refuses a column outside the target’s allowed columns at creation', () => {
+    expect(() =>
+      createTablePageReader<
+        { readonly created_at: string; readonly id: number },
+        'id'
+      >({
+        primaryKey: 'id',
+        target: TARGET,
+        timeZones: { created_at: 'UTC' },
+      }),
+    ).toThrow(
+      'timeZones names the column "created_at", which is not one of the allowed columns.',
+    );
+  });
+
+  it('refuses a time zone the runtime does not know at creation', () => {
+    expect(() =>
+      createTablePageReader<ZonedRow, 'id'>({
+        primaryKey: 'id',
+        target: TARGET,
+        timeZones: { created_on: 'Europe/Madird' },
+      }),
+    ).toThrow(
+      'timeZones gives the column "created_on" the time zone "Europe/Madird", which is not one the runtime knows.',
+    );
+  });
+
+  it('types the keys as the columns of the row', () => {
+    expectTypeOf<
+      Parameters<typeof createTablePageReader<ZonedRow, 'id'>>[0]['timeZones']
+    >().toEqualTypeOf<
+      Readonly<Partial<Record<'created_on' | 'id', string>>> | undefined
+    >();
   });
 });

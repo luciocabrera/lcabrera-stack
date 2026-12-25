@@ -7,3 +7,5 @@ A date filter now selects whole calendar days. `toDateQueryFilters`, and with it
 `onOrAfter` and `onOrBefore` are new: from the start of the day, and up to the end of the day.
 
 A day starts at midnight in the database session's time zone. The new `timeZones` option of `createTablePageReader`, `createGroupDetailReads`, `createTableLoaderReads`, `parseTablePageParams` and `toQueryFilters` names an IANA zone per column, and that column's days then start at midnight there, whatever the session's zone. `toDateQueryFilters` takes the same as `timeZone`.
+
+`createTablePageReader` checks `timeZones` when it is created. Its keys are typed as the columns of the row type, and a key outside `target.allowedColumns`, or a zone the runtime does not know, throws a `RangeError` that names the column and the zone. `createGroupDetailReads` throws the same way for an unknown zone. It is not given the table's columns, so it does not check the keys.

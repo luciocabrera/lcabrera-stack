@@ -4,6 +4,7 @@ import type { TablePageReader } from './create-table-page-reader.util.ts';
 import type { TablePageSortRule } from './table-page.types.ts';
 
 import { toQueryFilters } from '../filters/to-query-filters.util.ts';
+import { assertTimeZones } from './assert-time-zones.util.ts';
 import { toQuerySortRules } from './to-query-sort-rules.util.ts';
 import { toRefusedTablePage } from './to-refused-table-page.util.ts';
 
@@ -20,8 +21,8 @@ export type CreateGroupDetailReadsArgs<TPage> = {
   > & {
     readonly selectPage: (read: OlapGroupRead) => Promise<TPage>;
   };
-  /** The reader's `timeZones`, so a date filter here counts the same days. */
-  readonly timeZones?: Readonly<Record<string, string>>;
+  /** The reader's `timeZones`, so a date filter here counts the same days. Each zone is checked here; the columns are not. */
+  readonly timeZones?: Readonly<Partial<Record<string, string>>>;
 };
 
 export type GroupDetailPageArgs = {
@@ -39,31 +40,35 @@ export const createGroupDetailReads = <TPage>({
   limit,
   reader,
   timeZones,
-}: CreateGroupDetailReadsArgs<TPage>) => ({
-  fetchPage: async ({
-    effectiveSorting,
-    filters,
-    request,
-  }: GroupDetailPageArgs) => {
-    const resolved = await reader.resolveGroupRead({
-      filters: toQueryFilters({ filters, timeZones }),
-      isGroupRequired: true,
-      limit,
-      params: new URL(request.url).searchParams,
-      skip: 0,
-      sort: toQuerySortRules({ sorting: effectiveSorting }).map(
-        ({ columnKey, direction }) => ({ column: columnKey, direction }),
-      ),
-    });
+}: CreateGroupDetailReadsArgs<TPage>) => {
+  assertTimeZones({ timeZones: timeZones ?? {} });
 
-    return resolved.kind === 'refused'
-      ? toRefusedTablePage(resolved.message)
-      : reader.selectPage(resolved.read);
-  },
-  resolveLockedFilters: async ({ request }: GroupDetailRequestArgs) =>
-    reader.resolveGroupRestriction({
-      columns,
-      isGroupRequired: true,
-      params: new URL(request.url).searchParams,
-    }),
-});
+  return {
+    fetchPage: async ({
+      effectiveSorting,
+      filters,
+      request,
+    }: GroupDetailPageArgs) => {
+      const resolved = await reader.resolveGroupRead({
+        filters: toQueryFilters({ filters, timeZones }),
+        isGroupRequired: true,
+        limit,
+        params: new URL(request.url).searchParams,
+        skip: 0,
+        sort: toQuerySortRules({ sorting: effectiveSorting }).map(
+          ({ columnKey, direction }) => ({ column: columnKey, direction }),
+        ),
+      });
+
+      return resolved.kind === 'refused'
+        ? toRefusedTablePage(resolved.message)
+        : reader.selectPage(resolved.read);
+    },
+    resolveLockedFilters: async ({ request }: GroupDetailRequestArgs) =>
+      reader.resolveGroupRestriction({
+        columns,
+        isGroupRequired: true,
+        params: new URL(request.url).searchParams,
+      }),
+  };
+};
