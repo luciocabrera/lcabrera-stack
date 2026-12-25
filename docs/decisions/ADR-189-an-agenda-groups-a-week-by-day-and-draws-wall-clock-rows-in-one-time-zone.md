@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-186 — An agenda groups a week by day and draws wall-clock rows in one time zone
+# ADR-189 — An agenda groups a week by day and draws wall-clock rows in one time zone
 
 **Status:** Accepted
 

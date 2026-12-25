@@ -906,7 +906,7 @@ size of its SVG. These rules apply to any chart of that shape:
 ## A Time Grid Draws Wall-Clock Rows
 
 `Agenda` is the package's grid of time slots, and these rules apply to any grid
-of that shape ([ADR-186](../../../docs/decisions/ADR-186-an-agenda-groups-a-week-by-day-and-draws-wall-clock-rows-in-one-time-zone.md)):
+of that shape ([ADR-189](../../../docs/decisions/ADR-189-an-agenda-groups-a-week-by-day-and-draws-wall-clock-rows-in-one-time-zone.md)):
 
 - **One time zone, named by the caller.** The grid takes an IANA `timeZone`
   and dates as `YYYY-MM-DD` in it. Instants become wall times through `Intl`
