@@ -3,7 +3,6 @@
 import type { ActionFunctionArgs, RouteObject } from 'react-router';
 
 import {
-  act,
   cleanup,
   fireEvent,
   screen,
@@ -11,13 +10,6 @@ import {
   within,
 } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import {
-  createMemoryRouter,
-  createStaticHandler,
-  createStaticRouter,
-  RouterProvider,
-  StaticRouterProvider,
-} from 'react-router';
 import {
   afterAll,
   afterEach,
@@ -30,18 +22,15 @@ import {
 import type { TableColumn } from '#ui/components/Table';
 import type { DataKey } from '#ui/components/Table/Table.types';
 
-import { TableLayout } from '#ui/components/Table/TableLayout';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
-import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
-import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
-import { NotificationProvider } from '#ui/contexts/NotificationContext';
-import { useTableRoutePage } from '#ui/hooks/useTableRoutePage.hook';
-import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
+import { hydrateRouteMarkup } from '#ui/utils/tests/hydrateRouteMarkup.util';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
+import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
+import { queryStaticRoute } from '#ui/utils/tests/queryStaticRoute.util';
+import { TableRouteTestView } from '#ui/utils/tests/tableRouteTestView.util';
 
 import type { TableRouteLoaderData } from './createTableRouteLoader.util';
 
-import { action } from '../actions/persist-cookie.action';
 import { shouldRevalidatePersistCookieAction } from '../actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from './createTableRouteLoader.util';
 
@@ -71,28 +60,10 @@ const DEFAULT_HIDDEN: readonly DataKey<Row>[] = ['id', 'lookup'];
 
 const ROUTE_URL = 'http://localhost/rows';
 
-const RouteView = () => (
-  <GlobalSettingsProvider initialSettings={INITIAL_GLOBAL_SETTINGS}>
-    <NotificationProvider>
-      <TableLayout<Row, Page>
-        {...useTableRoutePage<Row, Page>()}
-        dataSelector={(response) => response.data}
-        dataTotalSelector={(response) => response.total}
-      />
-    </NotificationProvider>
-  </GlobalSettingsProvider>
-);
-
 const savedCookies = new Map<string, string>();
 
 const sameOriginAction = async ({ request }: ActionFunctionArgs) => {
-  const response = await action({
-    request: new Request(request.url, {
-      body: await request.formData(),
-      headers: { 'Sec-Fetch-Site': 'same-origin' },
-      method: 'POST',
-    }),
-  } as ActionFunctionArgs);
+  const response = await persistCookieAsSameOrigin({ request });
 
   for (const header of response.headers.getSetCookie()) {
     const [name = '', value = ''] = (header.split(';', 1)[0] ?? '').split(
@@ -113,7 +84,7 @@ const createRoutes = (
   defaultColumnVisibility?: readonly DataKey<Row>[],
 ): RouteObject[] => [
   {
-    element: <RouteView />,
+    element: <TableRouteTestView<Row> />,
     id: 'rows',
     loader: createTableRouteLoader<Row, Page>({
       appId: 'test-app',
@@ -140,27 +111,18 @@ const queryServer = async ({
   readonly defaultColumnVisibility?: readonly DataKey<Row>[];
 }) => {
   const routes = createRoutes(defaultColumnVisibility);
-  const handler = createStaticHandler(routes);
-  const context = await handler.query(
-    new Request(ROUTE_URL, {
-      headers: cookie === undefined ? undefined : { cookie },
-    }),
-  );
+  const { loaderData, tree } = await queryStaticRoute({
+    ...(cookie !== undefined && { cookie }),
+    routeId: 'rows',
+    routes,
+    url: ROUTE_URL,
+  });
 
-  if (context instanceof Response) {
-    throw new TypeError('the route answered with a Response, not route data');
-  }
-
-  const tree = (
-    <StaticRouterProvider
-      context={context}
-      hydrate={false}
-      router={createStaticRouter(handler.dataRoutes, context)}
-    />
-  );
-  const loaderData = context.loaderData.rows as TableRouteLoaderData<Row, Page>;
-
-  return { loaderData, routes, tree };
+  return {
+    loaderData: loaderData as TableRouteLoaderData<Row, Page>,
+    routes,
+    tree,
+  };
 };
 
 const mountMarkup = (markup: string) => {
@@ -200,17 +162,6 @@ const bodyColumnKeys = (root: ParentNode) => [
   ),
 ];
 
-const toClientLoaderData = async (
-  loaderData: TableRouteLoaderData<Row, Page>,
-) => {
-  const { dataPromise, ...serializable } = loaderData;
-
-  return {
-    ...structuredClone(serializable),
-    dataPromise: Promise.resolve(await dataPromise),
-  };
-};
-
 const hydrate = async ({
   container,
   loaderData,
@@ -227,22 +178,14 @@ const hydrate = async ({
     subtree: true,
   });
 
-  const router = createMemoryRouter(routes, {
-    hydrationData: {
-      loaderData: { rows: await toClientLoaderData(loaderData) },
-    },
-    initialEntries: ['/rows'],
-  });
-  const hydrated = await hydrateServerMarkup({
+  const hydrated = await hydrateRouteMarkup({
     container,
-    tree: <RouterProvider router={router} />,
+    initialEntry: '/rows',
+    loaderData,
+    routeId: 'rows',
+    routes,
   });
 
-  await act(async () => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-  });
   observer.disconnect();
   unmounts.push(hydrated.unmount);
 

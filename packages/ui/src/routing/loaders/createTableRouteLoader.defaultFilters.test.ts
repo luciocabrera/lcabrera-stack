@@ -1,12 +1,13 @@
-import type { LoaderFunctionArgs } from 'react-router';
-
 import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test';
 
 import type { ColumnFiltersState, TableColumn } from '#ui/components/Table';
 import type { TableMetaState } from '#ui/components/Table/Table.types';
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
+import { queryStaticRoute } from '#ui/utils/tests/queryStaticRoute.util';
 import { serializeExplicitFiltersToURL } from '#ui/utils/urlState';
+
+import type { TableRouteLoaderData } from './createTableRouteLoader.util';
 
 import { createTableRouteLoader } from './createTableRouteLoader.util';
 
@@ -64,7 +65,7 @@ const load = async ({
   const fetchPage = vi.fn<(args: FetchPageArgs) => Promise<Page>>(
     async () => EMPTY_PAGE,
   );
-  const result = await createTableRouteLoader<Row, Page>({
+  const loader = createTableRouteLoader<Row, Page>({
     appId: 'test-app',
     columns: COLUMNS,
     ...(defaultFilters !== undefined && { defaultFilters }),
@@ -74,13 +75,18 @@ const load = async ({
     persistenceKey: 'rows',
     tableName: 'rows',
     title: { plural: 'Rows', singular: 'Row' },
-  })({
-    request: new Request(url, {
-      headers: cookie === undefined ? undefined : { cookie },
-    }),
-  } as LoaderFunctionArgs);
+  });
+  const { loaderData } = await queryStaticRoute({
+    ...(cookie !== undefined && { cookie }),
+    routeId: 'rows',
+    routes: [{ id: 'rows', loader, path: '/rows' }],
+    url,
+  });
 
-  return { filters: fetchPage.mock.calls[0]?.[0].filters, result };
+  return {
+    filters: fetchPage.mock.calls[0]?.[0].filters,
+    result: loaderData as TableRouteLoaderData<Row, Page>,
+  };
 };
 
 describe('createTableRouteLoader defaultFilters', () => {

@@ -1,23 +1,8 @@
 // @vitest-environment jsdom
 
-import type { ActionFunctionArgs, RouteObject } from 'react-router';
+import type { createMemoryRouter, RouteObject } from 'react-router';
 
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
-import {
-  createMemoryRouter,
-  createStaticHandler,
-  createStaticRouter,
-  RouterProvider,
-  StaticRouterProvider,
-} from 'react-router';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import {
   afterAll,
   afterEach,
@@ -31,20 +16,19 @@ import {
 import type { ColumnFiltersState, TableColumn } from '#ui/components/Table';
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
-import { TableLayout } from '#ui/components/Table/TableLayout';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
-import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
-import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
-import { NotificationProvider } from '#ui/contexts/NotificationContext';
-import { useTableRoutePage } from '#ui/hooks/useTableRoutePage.hook';
 import { createStaticFilterOptions } from '#ui/utils/filters';
-import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
-import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
+import { hydrateRouteMarkup } from '#ui/utils/tests/hydrateRouteMarkup.util';
+import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
+import { queryStaticRoute } from '#ui/utils/tests/queryStaticRoute.util';
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
+import { settleRouter } from '#ui/utils/tests/settleRouter.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
+import { TableRouteTestView } from '#ui/utils/tests/tableRouteTestView.util';
 
 import type { TableRouteLoaderData } from './createTableRouteLoader.util';
 
-import { action } from '../actions/persist-cookie.action';
 import { shouldRevalidatePersistCookieAction } from '../actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from './createTableRouteLoader.util';
 
@@ -56,6 +40,8 @@ type Page = {
   readonly data: readonly Row[];
   readonly total: number;
 };
+
+type Router = ReturnType<typeof createMemoryRouter>;
 
 type Row = {
   readonly id: number;
@@ -87,7 +73,9 @@ const DEFAULT_FILTERS: DefaultFilters = {
   status: { operator: 'equals', type: 'select', values: ['confirmed'] },
 };
 
-const ROUTE_URL = 'http://localhost/rows';
+const EVERY_NAME = ['first', 'second', 'third'];
+
+const ROUTE_ID = 'rows';
 
 const matches = ({
   filter,
@@ -113,31 +101,10 @@ const fetchPage = vi.fn(
   },
 );
 
-const RouteView = () => (
-  <GlobalSettingsProvider initialSettings={INITIAL_GLOBAL_SETTINGS}>
-    <NotificationProvider>
-      <TableLayout<Row, Page>
-        {...useTableRoutePage<Row, Page>()}
-        dataSelector={(response) => response.data}
-        dataTotalSelector={(response) => response.total}
-      />
-    </NotificationProvider>
-  </GlobalSettingsProvider>
-);
-
-const sameOriginAction = async ({ request }: ActionFunctionArgs) =>
-  action({
-    request: new Request(request.url, {
-      body: await request.formData(),
-      headers: { 'Sec-Fetch-Site': 'same-origin' },
-      method: 'POST',
-    }),
-  } as ActionFunctionArgs);
-
 const createRoutes = (defaultFilters?: DefaultFilters): RouteObject[] => [
   {
-    element: <RouteView />,
-    id: 'rows',
+    element: <TableRouteTestView<Row> />,
+    id: ROUTE_ID,
     loader: createTableRouteLoader<Row, Page>({
       appId: 'test-app',
       columns: COLUMNS,
@@ -150,7 +117,7 @@ const createRoutes = (defaultFilters?: DefaultFilters): RouteObject[] => [
     path: '/rows',
     shouldRevalidate: shouldRevalidatePersistCookieAction,
   },
-  { action: sameOriginAction, path: PERSIST_COOKIE_ACTION },
+  { action: persistCookieAsSameOrigin, path: PERSIST_COOKIE_ACTION },
 ];
 
 const FILTERS_DRAWER_COOKIE = `table-state-test-app-rows-uiFlags=${encodeURIComponent(
@@ -164,6 +131,8 @@ const FILTERS_DRAWER_COOKIE = `table-state-test-app-rows-uiFlags=${encodeURIComp
   }),
 )}`;
 
+const releases: (() => void)[] = [];
+
 const renderOnServer = async ({
   cookie,
   defaultFilters,
@@ -174,38 +143,25 @@ const renderOnServer = async ({
   readonly search?: string;
 }) => {
   const routes = createRoutes(defaultFilters);
-  const handler = createStaticHandler(routes);
-  const context = await handler.query(
-    new Request(`${ROUTE_URL}${search}`, {
-      headers: cookie === undefined ? undefined : { cookie },
-    }),
-  );
+  const served = await queryStaticRoute({
+    ...(cookie !== undefined && { cookie }),
+    routeId: ROUTE_ID,
+    routes,
+    url: `http://localhost/rows${search}`,
+  });
+  const loaderData = served.loaderData as TableRouteLoaderData<Row, Page>;
 
-  if (context instanceof Response) {
-    throw new TypeError('the route answered with a Response, not route data');
-  }
-
-  const tree = (
-    <StaticRouterProvider
-      context={context}
-      hydrate={false}
-      router={createStaticRouter(handler.dataRoutes, context)}
-    />
-  );
-  const loaderData = context.loaderData.rows as TableRouteLoaderData<Row, Page>;
-
-  renderToString(tree);
+  renderServerMarkup(served.tree).remove();
   await loaderData.dataPromise;
 
-  const container = document.createElement('div');
+  const container = renderServerMarkup(served.tree);
 
-  container.innerHTML = renderToString(tree);
-  document.body.append(container);
+  releases.push(() => {
+    container.remove();
+  });
 
   return { container, loaderData, routes, search };
 };
-
-const unmounts: (() => void)[] = [];
 
 const hydrate = async ({
   container,
@@ -213,31 +169,17 @@ const hydrate = async ({
   routes,
   search,
 }: Awaited<ReturnType<typeof renderOnServer>>) => {
-  const { dataPromise, ...serializable } = loaderData;
-  const router = createMemoryRouter(routes, {
-    hydrationData: {
-      loaderData: {
-        rows: {
-          ...structuredClone(serializable),
-          dataPromise: Promise.resolve(await dataPromise),
-        },
-      },
-    },
-    initialEntries: [`/rows${search}`],
-  });
-  const hydrated = await hydrateServerMarkup({
+  const hydrated = await hydrateRouteMarkup({
     container,
-    tree: <RouterProvider router={router} />,
+    initialEntry: `/rows${search}`,
+    loaderData,
+    routeId: ROUTE_ID,
+    routes,
   });
 
-  await act(async () => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-  });
-  unmounts.push(hydrated.unmount);
+  releases.push(hydrated.unmount);
 
-  return { ...hydrated, router };
+  return hydrated;
 };
 
 const renderedNames = (root: ParentNode) =>
@@ -251,23 +193,7 @@ const statusFilterItem = (root: ParentNode) =>
 const activeFiltersHeading = (root: HTMLElement) =>
   /Active Filters \(\d+\)/u.exec(root.textContent)?.[0];
 
-const settle = async (router: ReturnType<typeof createMemoryRouter>) => {
-  await waitFor(() => {
-    expect(router.state.navigation.state).toBe('idle');
-    expect(
-      router.state.fetchers
-        .values()
-        .every((fetcher) => fetcher.state === 'idle'),
-    ).toBe(true);
-  });
-  await act(async () => {
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-  });
-};
-
-const filtersParamOf = (router: ReturnType<typeof createMemoryRouter>) =>
+const filtersParamOf = (router: Router) =>
   new URLSearchParams(router.state.location.search).get('filters');
 
 const openStatusColumnFilter = async () => {
@@ -283,15 +209,13 @@ const openTableFilters = async () => {
   fireEvent.click(await screen.findByRole('tab', { name: 'Filters' }));
 };
 
-const accept = async (router: ReturnType<typeof createMemoryRouter>) => {
-  await settle(router);
+const accept = async (router: Router) => {
+  await settleRouter(router);
   fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
 };
 
-const readRemovalAcrossReload = async (
-  router: ReturnType<typeof createMemoryRouter>,
-) => {
-  await settle(router);
+const readRemovalAcrossReload = async (router: Router) => {
+  await settleRouter(router);
 
   const afterRemove = {
     filtersParam: filtersParamOf(router),
@@ -321,32 +245,22 @@ const REMOVED = {
     activeFilters: 'Active Filters (0)',
     filterItem: null,
     lastRead: {},
-    names: ['first', 'second', 'third'],
+    names: EVERY_NAME,
   },
 };
 
-const dialogs = mockDialogElement();
-
-afterAll(() => {
-  dialogs.restore();
-  vi.unstubAllGlobals();
-});
-
 beforeAll(() => {
   stubResizeObserver();
-  Object.assign(HTMLElement.prototype, {
-    hidePopover: () => {},
-    scrollTo: () => {},
-    showPopover: () => {},
-  });
+  stubPopoverAndDialog();
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
 });
 
 afterEach(() => {
   fetchPage.mockClear();
-  for (const unmount of unmounts.splice(0)) unmount();
-  for (const container of document.body.querySelectorAll('div')) {
-    container.remove();
-  }
+  for (const release of releases.splice(0)) release();
   cleanup();
 });
 
@@ -398,6 +312,7 @@ describe('a route-loaded table with defaultFilters', () => {
     );
 
     await openStatusColumnFilter();
+
     const [clear] = await screen.findAllByRole('button', {
       name: 'Clear Filter',
     });
@@ -429,10 +344,7 @@ describe('a route-loaded table with defaultFilters', () => {
 
     expect(await readRemovalAcrossReload(router)).toStrictEqual({
       ...REMOVED,
-      afterRemove: {
-        ...REMOVED.afterRemove,
-        names: ['first', 'second', 'third'],
-      },
+      afterRemove: { ...REMOVED.afterRemove, names: EVERY_NAME },
     });
   });
 
@@ -450,14 +362,10 @@ describe('a route-loaded table with defaultFilters', () => {
       await screen.findByRole('button', { name: 'Remove Status filter' }),
     );
     await accept(router);
-    await settle(router);
+    await settleRouter(router);
 
     expect(filtersParamOf(router)).toBeNull();
     expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({});
-    expect(renderedNames(document.body)).toStrictEqual([
-      'first',
-      'second',
-      'third',
-    ]);
+    expect(renderedNames(document.body)).toStrictEqual(EVERY_NAME);
   });
 });

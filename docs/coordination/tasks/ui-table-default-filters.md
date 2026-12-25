@@ -8,7 +8,7 @@ area:
   - packages/ui/src/routing/loaders/**
   - packages/ui/src/components/Table/**
   - packages/ui/src/utils/urlState/**
-  - packages/ui/src/utils/tests/groupedTableTestShell.util.tsx
+  - packages/ui/src/utils/tests/**
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - .changeset/ui-table-default-filters.md
