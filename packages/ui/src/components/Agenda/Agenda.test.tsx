@@ -744,6 +744,39 @@ describe('Agenda', () => {
         time: '02:00',
       });
     });
+
+    it('ends a slot in the hour the clocks repeat with its first occurrence, beside a booking in the second', () => {
+      const onSelectSlot = vi.fn();
+
+      renderAgenda({
+        date: '2026-10-25',
+        endHour: 4,
+        events: [
+          {
+            end: '2026-10-25T01:30:00Z',
+            id: 'second',
+            kind: 'booking',
+            label: 'Second occurrence',
+            resourceId: 'ana',
+            start: '2026-10-25T01:15:00Z',
+          },
+        ],
+        onSelectSlot,
+        resources: [RESOURCES[0] ?? { id: 'ana', label: 'Ana' }],
+        startHour: 1,
+      });
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Ana, Sunday 25 October, 02:45–03:00',
+        }),
+      );
+
+      expect(onSelectSlot.mock.calls[0]?.[0]).toMatchObject({
+        end: new Date('2026-10-25T01:00:00Z'),
+        start: new Date('2026-10-25T00:45:00Z'),
+        time: '02:45',
+      });
+    });
   });
 
   describe('a block too short for its text', () => {

@@ -49,10 +49,16 @@ reasonable the other way round:
   10:00 event in the 10:00 row on every day, including one with a
   daylight-saving change. A wall time is turned into an instant the way
   Temporal's `compatible` disambiguation does: a time the clocks skip moves
-  forward, and a time they repeat takes its first occurrence. A slot in the
-  skipped hour is closed. An event starts in the row of its wall-clock start,
-  and one whose wall-clock end falls before its start, because the clocks went
-  back during it, is drawn for the time that actually passed.
+  forward, and a time they repeat takes its first occurrence. A slot ends
+  `slotMinutes` after its start, as Temporal's `add` of minutes does, so a
+  slot in the repeated hour ends with its first occurrence. A slot is closed
+  when the clocks do not show its start, as in the skipped hour, or when they
+  change during it. A slot is busy when an event is drawn in its row or
+  overlaps the time from its start to its end, and open when that time lies
+  inside one of its resource's open ranges. An event starts in the row of its
+  wall-clock start, and one whose wall-clock end falls before its start,
+  because the clocks went back during it, is drawn for the time that actually
+  passed.
 - **The time zone maths uses `Intl`.** The wall time of an instant comes from
   `Intl.DateTimeFormat#formatToParts`, and an instant from a wall time is
   found by trying the offsets a day either side. Temporal is not yet Baseline,
@@ -85,7 +91,11 @@ reasonable the other way round:
 - On a day the clocks go back, the rows of the repeated hour stand for both
   occurrences of it. An event in the second occurrence sits in the same rows
   as one in the first, so two such events of one resource are drawn side by
-  side as an overlap, and a free slot there selects the first occurrence.
+  side as an overlap, and a free slot there selects the first occurrence. An
+  event in the second occurrence makes its rows busy, so the free time of the
+  second occurrence cannot be selected. An event drawn from a wall-clock start
+  before the change can cover the first occurrence of a later row it is not
+  drawn in, and that row is busy with no block in it.
 - An installer that wants another time zone per resource has to draw a grid
   per zone; the grid has one.
 

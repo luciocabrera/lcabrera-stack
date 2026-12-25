@@ -3336,15 +3336,18 @@ import { Agenda } from '@lcabrera/ui/components/Agenda';
   are instants: a `Date`, or an ISO 8601 string with an offset. Rows are wall
   clock rows, so an event at 10:00 sits in the 10:00 row on the day the clocks
   change as well. On that day, a slot in the hour the clocks skip is closed, and
-  a slot in the hour they repeat starts at its first occurrence.
+  a slot in the hour they repeat is its first occurrence: its `start` is the
+  first time the clocks show it, and its `end` is `slotMinutes` later. A slot
+  the clocks change in the middle of is closed as well.
 - **Hours.** `startHour` and `endHour` fix the hours the grid covers. Left
   unset, the grid starts at the hour of the earliest open or booked minute and
   ends at the hour after the latest one, and falls back to 8 and 18 when there
   is neither. `slotMinutes` divides an hour and defaults to 15.
 - **Free, busy and closed.** A slot is free when it is open and no event of its
-  resource covers it. With no `openRanges`, every slot is open; with them, only
-  the slots inside a resource's ranges are, and the rest are drawn closed and
-  cannot be selected.
+  resource is drawn in its row or overlaps the time from its `start` to its
+  `end`. With no `openRanges`, every slot is open; with them, only the slots
+  whose `start` to `end` lies inside one of a resource's ranges are, and the
+  rest are drawn closed and cannot be selected.
 - **Selecting.** A free slot is a link when `getSlotHref` is given, which works
   before the JavaScript loads, and otherwise a button that calls `onSelectSlot`
   with the resource, the `YYYY-MM-DD` date, the `HH:mm` time and the start and

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import type {
   AgendaBlock,
   AgendaColumn,
+  AgendaEvent,
   AgendaOpenRange,
 } from '#ui/components/Agenda/Agenda.types';
 
@@ -19,28 +20,63 @@ const COLUMN: AgendaColumn = {
   resource: { id: 'ana', label: 'Ana' },
 };
 
+const FALL_BACK: AgendaColumn = {
+  ...COLUMN,
+  date: '2026-10-25',
+  dayName: 'Sunday 25 October',
+  key: '2026-10-25/ana',
+};
+
+const QUARTERS_FROM_ONE = Array.from(
+  { length: 12 },
+  (_, index) => 60 + index * 15,
+);
+
+type BookingArgs = {
+  readonly end: string;
+  readonly start: string;
+};
+
+const booking = ({ end, start }: BookingArgs) =>
+  ({
+    end,
+    id: start,
+    kind: 'booking',
+    label: 'Booking',
+    resourceId: 'ana',
+    start,
+  }) satisfies AgendaEvent;
+
 type GetCellsArgs = {
   readonly blocks?: readonly AgendaBlock[];
+  readonly column?: AgendaColumn;
+  readonly events?: readonly AgendaEvent[];
   readonly isSelectable?: boolean;
   readonly openRanges?: readonly AgendaOpenRange[];
+  readonly rowStarts?: readonly number[];
+  readonly slotMinutes?: number;
 };
 
 const getCells = ({
   blocks = [],
+  column = COLUMN,
+  events = [],
   isSelectable = true,
   openRanges,
+  rowStarts = [60, 120, 180, 240],
+  slotMinutes = 60,
 }: GetCellsArgs = {}) =>
   getAgendaSlotCells({
     blocks,
-    column: COLUMN,
+    column,
+    events,
     isSelectable,
     locale: 'en-GB',
     openRanges,
-    rowStarts: [60, 120, 180, 240],
-    slotMinutes: 60,
+    rowStarts,
+    slotMinutes,
     texts: DEFAULT_TRANSLATIONS.agenda,
     timeZone: 'Europe/Amsterdam',
-    window: { end: 300, start: 60 },
   });
 
 describe('getAgendaSlotCells', () => {
@@ -114,6 +150,88 @@ describe('getAgendaSlotCells', () => {
     ({ blocks, expected, openRanges }) => {
       expect(
         getCells({ blocks, openRanges }).map(({ state }) => state),
+      ).toEqual(expected);
+    },
+  );
+
+  it('ends a slot in the hour the clocks repeat with its first occurrence', () => {
+    const cells = getCells({
+      blocks: [{ end: 150, row: 5, start: 135 } as AgendaBlock],
+      column: FALL_BACK,
+      events: [
+        booking({ end: '2026-10-25T01:30:00Z', start: '2026-10-25T01:15:00Z' }),
+      ],
+      rowStarts: QUARTERS_FROM_ONE,
+      slotMinutes: 15,
+    });
+
+    expect(
+      cells
+        .map(({ slot }) => slot?.slot)
+        .filter((slot) => slot !== undefined)
+        .map(({ end, start }) => (end.getTime() - start.getTime()) / 60_000),
+    ).toEqual(Array.from({ length: 11 }, () => 15));
+    expect(cells[7]?.slot).toEqual({
+      name: 'Ana, Sunday 25 October, 02:45–03:00',
+      slot: {
+        date: '2026-10-25',
+        end: new Date('2026-10-25T01:00:00Z'),
+        resource: COLUMN.resource,
+        start: new Date('2026-10-25T00:45:00Z'),
+        time: '02:45',
+      },
+    });
+  });
+
+  it('marks a slot busy when an event covers its first occurrence but not its row', () => {
+    const cells = getCells({
+      blocks: [
+        { end: 140, row: 0, start: 60 } as AgendaBlock,
+        { end: 180, row: 7, start: 165 } as AgendaBlock,
+      ],
+      column: FALL_BACK,
+      events: [
+        booking({ end: '2026-10-25T01:20:00Z', start: '2026-10-24T23:00:00Z' }),
+        booking({ end: '2026-10-25T02:00:00Z', start: '2026-10-25T01:45:00Z' }),
+      ],
+      rowStarts: QUARTERS_FROM_ONE,
+      slotMinutes: 15,
+    });
+
+    expect(cells.map(({ state }) => state)).toEqual([
+      'busy',
+      'busy',
+      'busy',
+      'busy',
+      'busy',
+      'busy',
+      'busy',
+      'busy',
+      'free',
+      'free',
+      'free',
+      'free',
+    ]);
+  });
+
+  it.each([
+    {
+      case: 'they skip',
+      column: COLUMN,
+      expected: ['closed', 'closed', 'free'],
+    },
+    {
+      case: 'they repeat',
+      column: FALL_BACK,
+      expected: ['free', 'closed', 'free'],
+    },
+  ])(
+    'closes a slot the clocks change in the middle of when $case an hour',
+    ({ column, expected }) => {
+      expect(
+        getCells({ column, rowStarts: [90, 150, 210] }).map(
+          ({ state }) => state,
+        ),
       ).toEqual(expected);
     },
   );

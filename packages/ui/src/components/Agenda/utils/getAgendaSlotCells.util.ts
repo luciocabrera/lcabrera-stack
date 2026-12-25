@@ -1,7 +1,7 @@
 import type {
   AgendaBlock,
   AgendaColumn,
-  AgendaInterval,
+  AgendaEvent,
   AgendaOpenRange,
 } from '#ui/components/Agenda/Agenda.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
@@ -12,13 +12,13 @@ import { formatAgendaTimes } from './formatAgendaTimes.util';
 import { getAgendaCellState } from './getAgendaCellState.util';
 import { getZonedWallTime } from './getZonedWallTime.util';
 import { parsePlainDate } from './parsePlainDate.util';
-import { placeAgendaInterval } from './placeAgendaInterval.util';
 import { toAgendaClock } from './toAgendaClock.util';
 import { toZonedInstant } from './toZonedInstant.util';
 
 type GetAgendaSlotCellsArgs = {
   readonly blocks: readonly AgendaBlock[];
   readonly column: AgendaColumn;
+  readonly events: readonly AgendaEvent[];
   readonly isSelectable: boolean;
   readonly locale: string;
   readonly openRanges: readonly AgendaOpenRange[] | undefined;
@@ -26,12 +26,12 @@ type GetAgendaSlotCellsArgs = {
   readonly slotMinutes: number;
   readonly texts: Translations['agenda'];
   readonly timeZone: string;
-  readonly window: AgendaInterval;
 };
 
 export const getAgendaSlotCells = ({
   blocks,
   column,
+  events,
   isSelectable,
   locale,
   openRanges,
@@ -39,32 +39,39 @@ export const getAgendaSlotCells = ({
   slotMinutes,
   texts,
   timeZone,
-  window,
 }: GetAgendaSlotCellsArgs) => {
   const dayStart = parsePlainDate(column.date);
-  const open = openRanges
-    ?.filter(({ resourceId }) => resourceId === column.resource.id)
-    .map(({ end, start }) =>
-      placeAgendaInterval({ date: column.date, end, start, timeZone, window }),
-    )
-    .filter((interval) => interval !== undefined);
+  const toOwnInstants = (intervals: readonly AgendaOpenRange[]) =>
+    intervals
+      .filter(({ resourceId }) => resourceId === column.resource.id)
+      .map(({ end, start }) => ({
+        end: new Date(end).getTime(),
+        start: new Date(start).getTime(),
+      }));
+  const booked = toOwnInstants(events);
+  const open = openRanges === undefined ? undefined : toOwnInstants(openRanges);
 
   return rowStarts.map((start, row) => {
     const end = start + slotMinutes;
     const wallTime = dayStart + start * MS_PER_MINUTE;
     const startInstant = toZonedInstant({ timeZone, wallTime });
-    const endInstant = toZonedInstant({
-      timeZone,
-      wallTime: wallTime + slotMinutes * MS_PER_MINUTE,
-    });
-    const hasWallTime =
-      getZonedWallTime({ instant: startInstant, timeZone }) === wallTime;
+    const endInstant = startInstant + slotMinutes * MS_PER_MINUTE;
+    const hasWallTime = [startInstant, endInstant - MS_PER_MINUTE].every(
+      (instant) =>
+        getZonedWallTime({ instant, timeZone }) - instant ===
+        wallTime - startInstant,
+    );
     const isOpen =
       open === undefined ||
-      open.some((range) => range.start <= start && range.end >= end);
-    const isBusy = blocks.some(
-      (block) => block.start < end && block.end > start,
-    );
+      open.some(
+        (range) => range.start <= startInstant && range.end >= endInstant,
+      );
+    const isBusy =
+      blocks.some((block) => block.start < end && block.end > start) ||
+      booked.some(
+        (event) =>
+          Math.max(event.start, startInstant) < Math.min(event.end, endInstant),
+      );
     const state = getAgendaCellState({ hasWallTime, isBusy, isOpen });
 
     return {
@@ -78,10 +85,10 @@ export const getAgendaSlotCells = ({
                 day: column.dayName,
                 resource: column.resource.label,
                 times: formatAgendaTimes({
-                  end: endInstant,
+                  end: dayStart + end * MS_PER_MINUTE,
                   locale,
-                  start: startInstant,
-                  timeZone,
+                  start: wallTime,
+                  timeZone: 'UTC',
                 }),
               }),
               slot: {

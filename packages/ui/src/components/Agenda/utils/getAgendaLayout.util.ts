@@ -101,6 +101,7 @@ export const getAgendaLayout = ({
     const cells = getAgendaSlotCells({
       blocks,
       column,
+      events,
       isSelectable,
       locale,
       openRanges,
@@ -108,7 +109,6 @@ export const getAgendaLayout = ({
       slotMinutes,
       texts,
       timeZone,
-      window,
     });
 
     return {
