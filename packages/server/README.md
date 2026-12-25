@@ -415,6 +415,30 @@ export const placements = createTablePageReader<Placement, 'id'>({
 - **A value that does not begin with a real date**, such as `today`, is compared
   as it is: `after` becomes `>`, `onOrBefore` `<=`, `equals` both `>=` and `<=`.
 
+### Group a date column by period in its zone
+
+A grouped read that gives a key a period, such as `periods: { placed_at: 'day' }`,
+groups by the start of that period. On a `timestamptz` column a period starts at
+midnight in UTC. Name the column in the reader's `timeZones`, as above, and it
+starts at midnight in that zone, so each group holds the rows a date filter on
+the same day selects:
+
+- **The truncation runs in the zone.** The zone reaches Postgres as a bound
+  parameter of `date_trunc`, never as SQL text.
+- **The label is the period in the zone.** Under `Europe/Madrid`, the day group
+  that starts at `2026-12-25T23:00:00Z` is headed `2026-12-26`.
+- **Opening a group reads its period in the zone**, from its start up to the
+  next period's midnight there. A day an hour short or long across a
+  daylight-saving change keeps all of its rows and none of the next day's.
+  Those bounds come from the reader; pass `createGroupDetailReads` the same map
+  so its date filters count the same days.
+- **A `date` or `timestamp` column ignores the zone**, and a column left out of
+  `timeZones` groups in UTC, as it did before.
+- **A grouped descriptor takes the map too**, as `timeZones` keyed like
+  `periods`, for `buildReadQuery` and `selectGroupedRows`. Neither checks it, so
+  pass zone names the reader has accepted: an offset such as `+01:00` reads with
+  the opposite sign in `date_trunc`.
+
 ### Serve a tenant's rows from a table under row-level security
 
 `reader.inTransaction({ tx })` returns the reader's functions bound to `tx`, and

@@ -672,7 +672,10 @@ describe('a truncated group key in the SQL', () => {
     grouping = 'flat',
     keys,
     periods,
-  }: {
+    ...rest
+  }: Partial<
+    Pick<GroupQueryDescriptor, 'aggregates' | 'filters' | 'timeZones'>
+  > & {
     readonly grouping?: 'cube' | 'flat' | 'rollup';
     readonly keys: readonly string[];
     readonly periods: Record<string, 'day' | 'month' | 'quarter' | 'year'>;
@@ -691,6 +694,7 @@ describe('a truncated group key in the SQL', () => {
       periods,
       schema: 'public',
       table: 'orders',
+      ...rest,
     });
 
   it('spells the truncation identically in the projection, GROUPING and the sets', () => {
@@ -725,6 +729,52 @@ describe('a truncated group key in the SQL', () => {
     expect(text).toContain(`date_trunc('month', "order_date"::timestamp)`);
     expect(text).toContain(`date_trunc('month', "order_timestamp", 'UTC')`);
   });
+
+  it('truncates a zoned key in the zone it binds ahead of every other parameter', () => {
+    const { text, values } = built({
+      aggregates: [
+        { fn: 'count' },
+        {
+          alias: 'count_rows_open',
+          filters: [{ column: 'status', operator: 'eq', value: 'open' }],
+          fn: 'count',
+        },
+      ],
+      filters: [{ column: 'status', operator: 'neq', value: 'void' }],
+      grouping: 'rollup',
+      keys: ['order_timestamp', 'status'],
+      periods: { order_timestamp: 'month' },
+      timeZones: { order_timestamp: 'Europe/Madrid' },
+    });
+    const expression = `date_trunc('month', "order_timestamp", $1)`;
+
+    expect(text).toContain(`${expression} AS "order_timestamp"`);
+    expect(text).toContain(`GROUPING(${expression}, "status")`);
+    expect(text).toContain(
+      `GROUP BY GROUPING SETS ((${expression}, "status"), (${expression}), ())`,
+    );
+    expect(text).toContain('FILTER (WHERE "status" = $2)');
+    expect(text).toContain('WHERE "status" <> $3');
+    expect(text).toContain('LIMIT $4');
+    expect(values.slice(0, 3)).toStrictEqual(['Europe/Madrid', 'open', 'void']);
+  });
+
+  it.each([
+    { label: 'no zones', timeZones: {} },
+    { label: 'a zone on a date key', timeZones: { order_date: 'Asia/Tokyo' } },
+    { label: 'a zone on a key with no period', timeZones: { status: 'UTC' } },
+  ])(
+    'builds the read it builds without zones, given $label',
+    ({ timeZones }) => {
+      const read = {
+        filters: [{ column: 'status', operator: 'neq', value: 'void' }],
+        keys: ['order_date', 'order_timestamp', 'status'],
+        periods: { order_date: 'month', order_timestamp: 'month' },
+      } as const;
+
+      expect(built({ ...read, timeZones })).toStrictEqual(built(read));
+    },
+  );
 
   it('leaves an untruncated key exactly as it was', () => {
     expect(built({ keys: ['status'], periods: {} }).text).toStrictEqual(
