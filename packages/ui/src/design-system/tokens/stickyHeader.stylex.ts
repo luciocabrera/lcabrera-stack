@@ -18,15 +18,12 @@ import {
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
-const SCROLL_DRIVEN =
-  '@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))';
-const MOTION_ALLOWED = '@media (prefers-reduced-motion: no-preference)';
-
 const PHONE = '@media (max-width: 767px)';
 
 export const stickyHeaderConditions = stylex.defineConsts({
-  motionAllowed: MOTION_ALLOWED,
-  scrollDriven: SCROLL_DRIVEN,
+  motionAllowed: '@media (prefers-reduced-motion: no-preference)',
+  scrollDriven:
+    '@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))',
 });
 
 const COMPACTION_DISTANCE = '120px';
@@ -88,11 +85,11 @@ const compaction = stylex.create({
     // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0009: animation-range is valid CSS that StyleX compiles; the plugin's allowlist lacks it
     animationRange: `0px ${COMPACTION_DISTANCE}`,
     animationDuration: {
-      [SCROLL_DRIVEN]: 'auto',
+      [stickyHeaderConditions.scrollDriven]: 'auto',
       default: null,
     },
     animationFillMode: {
-      [SCROLL_DRIVEN]: 'both',
+      [stickyHeaderConditions.scrollDriven]: 'both',
       default: null,
     },
     animationTimeline: 'scroll(root)',
@@ -113,7 +110,7 @@ const BAND_SCROLL_MARGIN = `calc(-1 * max(${stickyHeaderVars.rootPadding}, ${sti
 const hooks = stylex.create({
   band: {
     animationName: {
-      [SCROLL_DRIVEN]: bandColours,
+      [stickyHeaderConditions.scrollDriven]: bandColours,
       default: 'none',
     },
     backdropFilter: `saturate(1.4) ${backdropBlur.floating}`,
@@ -131,8 +128,8 @@ const hooks = stylex.create({
   },
   control: {
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: controlCompact,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: controlCompact,
         default: 'none',
       },
       default: 'none',
@@ -142,8 +139,8 @@ const hooks = stylex.create({
   foldOnCompact: {
     overflow: 'clip',
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: stickyHeaderVars.fold,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: stickyHeaderVars.fold,
         default: 'none',
       },
       default: 'none',
@@ -166,8 +163,8 @@ const hooks = stylex.create({
     },
     alignItems: 'center',
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: rowCompact,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: rowCompact,
         default: 'none',
       },
       default: 'none',
@@ -199,8 +196,8 @@ const hooks = stylex.create({
     margin: 0,
     overflow: 'hidden',
     animationName: {
-      [SCROLL_DRIVEN]: {
-        [MOTION_ALLOWED]: titleCompact,
+      [stickyHeaderConditions.scrollDriven]: {
+        [stickyHeaderConditions.motionAllowed]: titleCompact,
         default: 'none',
       },
       default: 'none',

@@ -662,6 +662,20 @@ describe('stickyHeaderStyles', () => {
     );
   });
 
+  it('keys every rule it gates on a condition on the stickyHeaderConditions exports', () => {
+    const keys = (SOURCES['./stickyHeader.stylex.ts'] ?? '')
+      .matchAll(/\[([\w.]+)\]:/gu)
+      .map(([, key = '']) => key);
+
+    expect(new Set(keys)).toStrictEqual(
+      new Set([
+        'PHONE',
+        'stickyHeaderConditions.motionAllowed',
+        'stickyHeaderConditions.scrollDriven',
+      ]),
+    );
+  });
+
   it('carries nothing on bandFocusable but the scroll margin', () => {
     const classNames =
       stylex.props(stickyHeaderStyles.bandFocusable).className?.split(' ') ??

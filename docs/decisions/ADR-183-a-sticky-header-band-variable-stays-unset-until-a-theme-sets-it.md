@@ -54,8 +54,9 @@ padding and the band's scroll margin with it.
 because the root padding in `stickyHeaderVars` has to name `rowHeight`.
 
 `stickyHeaderConditions` is a `defineConsts` group with `scrollDriven` and
-`motionAllowed`. Each condition is written once in the module, and the recipe's
-keys and the exported constants are the same declaration.
+`motionAllowed`. Each condition is written once, as the value in that group,
+and every rule of the recipe that runs under one is keyed on the exported
+constant, nested keys included.
 
 The fallback is built as a template literal around the variable's name. The two
 StyleX-native forms both fail here. `stylex.firstThatWorks` held in a module
@@ -77,11 +78,11 @@ constant stays in the compiled module and throws at runtime. Written inline in
   the recipe's sizes.
 - `titleFontSize` replaces the phone size too. A theme that wants a smaller
   title on a phone states it at that width.
-- The recipe's keys read the module's own literal constants rather than
-  `stickyHeaderConditions.scrollDriven`. `@stylexjs/valid-styles` cannot resolve
-  a nested key read from a `defineConsts` group in the same module and reports
-  it as a key that is not a string. The test reads the module source and fails
-  if a condition is written a second time.
+- The recipe and an application key on the same constants, so a change to a
+  condition reaches both. Inside the module StyleX writes the condition's text
+  into the compiled rule, so the recipe's CSS is the same as with a literal key.
+  The test reads the module source and fails if a condition is written a second
+  time, or if a rule is keyed on anything but `PHONE` and the two constants.
 - `background` is read only by the opening frame of the band's animation, so it
   shows at the top of the page where scroll-driven animation is supported.
   Where it is not, the band has its compact colours throughout.
