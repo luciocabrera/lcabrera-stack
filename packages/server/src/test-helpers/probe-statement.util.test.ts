@@ -24,6 +24,21 @@ const probe = { ...withoutTenant, tenantId: TENANT } satisfies Probe;
 
 const pgError = (code: string) => Object.assign(new Error('refused'), { code });
 
+type FailOnArgs = {
+  readonly failure: Error;
+  readonly text: string;
+};
+
+const failOn = ({ failure, text }: FailOnArgs) => {
+  query.mockImplementation(async (statement: string) => {
+    if (statement === text) {
+      throw failure;
+    }
+
+    return { rowCount: 1, rows: [] };
+  });
+};
+
 beforeEach(() => {
   query.mockReset();
   query.mockResolvedValue({ rowCount: 1, rows: [] });
@@ -79,13 +94,7 @@ describe('probeStatement', () => {
   });
 
   it('answers the code of a statement the database refused, and still rolls back to the savepoint', async () => {
-    query.mockImplementation(async (text: string) => {
-      if (text === probe.text) {
-        throw pgError('42501');
-      }
-
-      return { rowCount: 1, rows: [] };
-    });
+    failOn({ failure: pgError('42501'), text: probe.text });
 
     await expect(probeStatement({ probe, tx })).resolves.toEqual({
       code: '42501',
@@ -98,12 +107,9 @@ describe('probeStatement', () => {
   });
 
   it('answers the code when the role itself cannot be set', async () => {
-    query.mockImplementation(async (text: string) => {
-      if (text === "SELECT set_config('role', $1, true)") {
-        throw pgError('22023');
-      }
-
-      return { rowCount: 1, rows: [] };
+    failOn({
+      failure: pgError('22023'),
+      text: "SELECT set_config('role', $1, true)",
     });
 
     await expect(probeStatement({ probe, tx })).resolves.toEqual({
@@ -113,14 +119,7 @@ describe('probeStatement', () => {
   });
 
   it('rethrows an error that carries no database code, after the rollback', async () => {
-    const failure = new Error('connection terminated');
-    query.mockImplementation(async (text: string) => {
-      if (text === probe.text) {
-        throw failure;
-      }
-
-      return { rowCount: 1, rows: [] };
-    });
+    failOn({ failure: new Error('connection terminated'), text: probe.text });
 
     await expect(probeStatement({ probe, tx })).rejects.toThrow(
       'The database rejected the operation.',
@@ -135,13 +134,7 @@ describe('probeStatement', () => {
       message: 'refused before the database',
       reason: 'column-not-allowed',
     });
-    query.mockImplementation(async (text: string) => {
-      if (text === probe.text) {
-        throw failure;
-      }
-
-      return { rowCount: 1, rows: [] };
-    });
+    failOn({ failure, text: probe.text });
 
     await expect(probeStatement({ probe, tx })).rejects.toBe(failure);
   });
