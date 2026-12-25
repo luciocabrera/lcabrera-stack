@@ -30,6 +30,41 @@ describe('getOperatorOptions', () => {
     ).toStrictEqual([...DATE_OPERATORS, ...EMPTY_OPERATORS]);
   });
 
+  it('offers the inclusive date operators with their English labels', () => {
+    expect(
+      getOperatorOptions({
+        dataType: 'date',
+        translations: DEFAULT_TRANSLATIONS,
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        { label: 'On or after', value: 'onOrAfter' },
+        { label: 'On or before', value: 'onOrBefore' },
+      ]),
+    );
+  });
+
+  it('labels the inclusive date operators with the texts it is given', () => {
+    const options = getOperatorOptions({
+      dataType: 'date',
+      translations: {
+        ...DEFAULT_TRANSLATIONS,
+        dateOperators: {
+          ...DEFAULT_TRANSLATIONS.dateOperators,
+          onOrAfter: 'Desde',
+          onOrBefore: 'Hasta',
+        },
+      },
+    });
+
+    expect(
+      options.filter(({ value }) => value.startsWith('onOr')),
+    ).toStrictEqual([
+      { label: 'Desde', value: 'onOrAfter' },
+      { label: 'Hasta', value: 'onOrBefore' },
+    ]);
+  });
+
   it('falls back to the text operators for everything else', () => {
     const fallbackTypes: readonly (TableColumnDataType | undefined)[] = [
       'boolean',

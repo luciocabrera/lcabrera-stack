@@ -15,6 +15,8 @@ export const DATE_FILTER_OPERATORS: FilterOperatorSet<DateFilter['operator']> =
     before: true,
     between: true,
     equals: true,
+    onOrAfter: true,
+    onOrBefore: true,
   };
 
 export const EMPTY_FILTER_OPERATORS: FilterOperatorSet<

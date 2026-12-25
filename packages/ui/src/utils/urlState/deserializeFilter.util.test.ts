@@ -58,6 +58,22 @@ describe('deserializeFilter', () => {
     });
   });
 
+  it.each([
+    { code: 'bf', operator: 'before' },
+    { code: 'eq', operator: 'equals' },
+    { code: 'oa', operator: 'onOrAfter' },
+    { code: 'ob', operator: 'onOrBefore' },
+  ])(
+    'reads $code with a date as a date filter on $operator',
+    ({ code, operator }) => {
+      expect(deserializeFilter([code, '2024-01-15'])).toStrictEqual({
+        operator,
+        type: 'date',
+        value: '2024-01-15',
+      });
+    },
+  );
+
   it('returns date between filter', () => {
     expect(deserializeFilter(['bw', '2024-01-01', '2024-12-31'])).toEqual({
       operator: 'between',
