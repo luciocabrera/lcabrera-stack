@@ -2,7 +2,7 @@
 id: ui-page-transition
 title: A page transition recipe for a list that opens into a detail page
 owner: agent:claude
-status: active
+status: review
 branch: feat/2077-ui-page-transition
 area:
   - packages/ui/src/design-system/**
@@ -40,6 +40,6 @@ A page transition recipe for a list that opens into a detail page
 
 ## Status / next
 
-- Current step: recipe and browser test written; gates and docs next
+- Current step: in review on #2086
 - Blockers: none
 - Next:

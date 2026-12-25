@@ -32,6 +32,19 @@ const nameOf = (testId: string) =>
 afterEach(cleanup);
 
 describe('the swatches routes', () => {
+  it('links every swatch to its page', async () => {
+    renderAt('/swatches');
+
+    const links = await screen.findAllByRole('link');
+    expect(
+      links.map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Amber', '/swatches/amber'],
+      ['Cobalt', '/swatches/cobalt'],
+      ['Moss', '/swatches/moss'],
+    ]);
+  });
+
   it('names no swatch while the page is not changing', async () => {
     renderAt('/swatches');
 
@@ -56,8 +69,14 @@ describe('the swatches routes', () => {
     ).toBeDefined();
   });
 
-  it('titles both pages', () => {
-    expect(list.meta()).toContainEqual({ title: 'Swatches - Data Dashboard' });
-    expect(detail.meta()).toContainEqual({ title: 'Swatch - Data Dashboard' });
+  it('titles and describes the list, and titles a swatch', () => {
+    expect(list.meta()).toEqual([
+      { title: 'Swatches - Data Dashboard' },
+      {
+        content: 'A list whose items grow into the page they open',
+        name: 'description',
+      },
+    ]);
+    expect(detail.meta()).toEqual([{ title: 'Swatch - Data Dashboard' }]);
   });
 });
