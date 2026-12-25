@@ -2,6 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test';
 
+import { scrollProgressStyles } from '#ui/components/ScrollProgress';
+import { pageTransitionStyles } from '#ui/design-system/tokens/pageTransition.stylex';
 import { stickyHeaderStyles as header } from '#ui/design-system/tokens/stickyHeader.stylex';
 
 import { bandTheme } from './AppDocument.fixtures.stylex';
@@ -115,6 +117,29 @@ describe('AppDocument', () => {
       `<html lang="en" class="${stylex.props(header.root, bandTheme).className ?? ''}">`,
     );
     expect(stylex.props(bandTheme).className).toBeTruthy();
+  });
+
+  it('keeps every style of the recipes a reading page puts on the html element', () => {
+    const recipes = [
+      header.root,
+      scrollProgressStyles.scope,
+      pageTransitionStyles.root,
+    ] as const;
+    const composed = stylex.props(recipes).className?.split(' ');
+    const html = renderToStaticMarkup(
+      <AppDocument customStylex={recipes} lang='en'>
+        <div />
+      </AppDocument>,
+    );
+
+    expect(composed).toEqual(
+      expect.arrayContaining(
+        recipes.flatMap(
+          (recipe) => stylex.props(recipe).className?.split(' ') ?? [],
+        ),
+      ),
+    );
+    expect(html).toContain(`class="${composed?.join(' ') ?? ''}"`);
   });
 
   it('types customStylex to take a theme among the styles, and nothing that is not StyleX', () => {

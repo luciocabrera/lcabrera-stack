@@ -70,6 +70,11 @@ packages move weekly.
 
 1. Read the installed README's inventory section ("What's in it" in the ui
    README, "Exports" in the others) and the usage section nearest your need.
+   A page is often covered whole, not only its parts. For a page whose document
+   scrolls, the ui README has "A reading page: header, progress line and
+   back-to-top button", and for a list that opens into a detail page, "A list
+   item that grows into the page it opens". Shared interface state has its own
+   skill, `store-pattern`.
 2. List the public entry points. Everything importable is named in the
    package's `exports`, with no wildcard, so a path that is not listed does not
    resolve:

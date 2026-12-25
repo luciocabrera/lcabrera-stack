@@ -2883,6 +2883,105 @@ const lineTheme = stylex.createTheme(scrollProgressVars, {
 for the same property. A value it sets for `scale`, `visibility` or an
 `animation-*` property breaks the fill, so keep it to the line's look.
 
+### A reading page: header, progress line and back-to-top button
+
+A long page, such as an article, can use the sticky header, the progress line
+and the back-to-top button together, on a page whose document scrolls. Each has
+its own section in this README; this is one page with all of them.
+
+Three of the recipes have a style for `<html>`. Pass them to `AppDocument` in
+one array. They set different properties, so none replaces another, and you
+leave out the ones you do not use:
+
+```tsx
+import { AppDocument } from '@lcabrera/ui';
+import { scrollProgressStyles } from '@lcabrera/ui/components/ScrollProgress';
+import { pageTransitionStyles as transition } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+import { stickyHeaderStyles as header } from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+
+export const Layout = ({ children }: LayoutProps) => (
+  <AppDocument
+    customStylex={[header.root, scrollProgressStyles.scope, transition.root]}
+  >
+    {children}
+  </AppDocument>
+);
+```
+
+The page itself:
+
+```tsx
+import { BackToTopButton, ScrollProgress } from '@lcabrera/ui';
+import { scrollProgressStyles } from '@lcabrera/ui/components/ScrollProgress';
+import { spacing } from '@lcabrera/ui/design-system/tokens/base.stylex';
+import { accessibility } from '@lcabrera/ui/design-system/tokens/commons.stylex';
+import { pageTransitionStyles as transition } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
+import { stickyHeaderStyles as header } from '@lcabrera/ui/design-system/tokens/stickyHeader.stylex';
+import * as stylex from '@stylexjs/stylex';
+import { Link } from 'react-router';
+
+const styles = stylex.create({
+  main: {
+    marginInline: 'auto',
+    paddingBlockEnd: `calc(${spacing.xxxl} + ${spacing.md})`,
+    maxWidth: '40rem',
+  },
+});
+
+export const StoryPage = ({ story }: StoryPageProps) => (
+  <div {...stylex.props(header.container)}>
+    <a
+      href='#content'
+      {...stylex.props(
+        accessibility.visuallyHiddenUntilFocused,
+        header.skipLink,
+      )}
+    >
+      Skip to content
+    </a>
+    <ScrollProgress follows='element' />
+    <header {...stylex.props(header.band, transition.still('site-header'))}>
+      <div {...stylex.props(header.row)}>
+        <p {...stylex.props(header.title)}>
+          <Link
+            id='site-title'
+            to='/stories'
+            viewTransition
+            {...stylex.props(header.bandFocusable)}
+          >
+            Stories
+          </Link>
+        </p>
+      </div>
+    </header>
+    <main id='content' {...stylex.props(styles.main)}>
+      <article {...stylex.props(scrollProgressStyles.followed)}>
+        <h1>{story.title}</h1>
+        {story.body}
+      </article>
+      <section>{/* comments, related stories */}</section>
+    </main>
+    <BackToTopButton focusTargetId='site-title' label='Back to top' />
+  </div>
+);
+```
+
+- The line follows the article, so it is full when the article ends, with the
+  comments still to come. For a page that is all article, write
+  `<ScrollProgress />` and leave out both `scrollProgressStyles`.
+- `header.root` pads the document's scroll, and the line counts from inside that
+  padding. It starts to fill once the article's start is that far from the top
+  of the window, just under the header, not at the top itself.
+- `BackToTopButton` moves focus to the site's link in the header, which has
+  `bandFocusable`, so focusing it does not scroll the page.
+- The bottom padding on `<main>` is 80px, which keeps the last content clear of
+  the button.
+- `still` keeps the header from fading when a link with `viewTransition` changes
+  the page. Give the header on every such page the same name.
+- Under Reduce Motion the header keeps its full height and the line does not
+  show. The button still works, and returns to the top at once.
+- None of this follows `AppShell`, whose content scrolls inside the shell.
+
 ### A notice after a save
 
 `SavedNotice` is a `role="status"` region, so a screen reader announces it
