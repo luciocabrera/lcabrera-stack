@@ -66,44 +66,23 @@ describe('toGroupPeriodLabel', () => {
     ).toBe('2021-01');
   });
 
-  it.each<{
-    readonly label: string;
-    readonly period: 'day' | 'month' | 'quarter' | 'year';
-    readonly timeZone: string;
-    readonly value: string;
-  }>([
-    {
-      label: '2026-12-26',
-      period: 'day',
-      timeZone: 'Europe/Madrid',
-      value: '2026-12-25T23:00:00Z',
-    },
-    {
-      label: '2026-03-29',
-      period: 'day',
-      timeZone: 'Europe/Madrid',
-      value: '2026-03-28T23:00:00Z',
-    },
-    {
-      label: '2026-12',
-      period: 'month',
-      timeZone: 'Europe/Madrid',
-      value: '2026-11-30T23:00:00Z',
-    },
-    {
-      label: '2026-Q1',
-      period: 'quarter',
-      timeZone: 'Pacific/Kiritimati',
-      value: '2025-12-31T10:00:00Z',
-    },
-    {
-      label: '2026',
-      period: 'year',
-      timeZone: 'Pacific/Kiritimati',
-      value: '2025-12-31T10:00:00Z',
-    },
-  ])(
-    'reads a $period that started at $value in $timeZone, where it was truncated',
+  it.each(
+    (
+      [
+        ['day', '2026-12-25T23:00:00Z', 'Europe/Madrid', '2026-12-26'],
+        ['day', '2026-03-28T23:00:00Z', 'Europe/Madrid', '2026-03-29'],
+        ['month', '2026-11-30T23:00:00Z', 'Europe/Madrid', '2026-12'],
+        ['quarter', '2025-12-31T10:00:00Z', 'Pacific/Kiritimati', '2026-Q1'],
+        ['year', '2025-12-31T10:00:00Z', 'Pacific/Kiritimati', '2026'],
+      ] as const
+    ).map(([period, value, timeZone, label]) => ({
+      label,
+      period,
+      timeZone,
+      value,
+    })),
+  )(
+    'reads a $period that started at $value in $timeZone, where it was truncated, as $label',
     ({ label, period, timeZone, value }) => {
       expect(
         toGroupPeriodLabel({

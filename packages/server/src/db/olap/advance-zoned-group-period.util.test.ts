@@ -4,63 +4,32 @@ import type { GroupKeyPeriod } from '../group-query-builder/group-query-builder.
 
 import { advanceZonedGroupPeriod } from './advance-zoned-group-period.util.ts';
 
-describe('advanceZonedGroupPeriod', () => {
-  it.each<{
-    readonly end: string;
-    readonly label: string;
-    readonly period: GroupKeyPeriod;
-    readonly start: string;
-  }>([
-    {
-      end: '2026-12-27 00:00:00 Europe/Madrid',
-      label: 'a day that starts the evening before in UTC',
-      period: 'day',
-      start: '2026-12-25T23:00:00Z',
-    },
-    {
-      end: '2026-03-30 00:00:00 Europe/Madrid',
-      label: 'a day that is an hour short',
-      period: 'day',
-      start: '2026-03-28T23:00:00Z',
-    },
-    {
-      end: '2026-10-26 00:00:00 Europe/Madrid',
-      label: 'a day that is an hour long',
-      period: 'day',
-      start: '2026-10-24T22:00:00Z',
-    },
-    {
-      end: '2027-01-01 00:00:00 Europe/Madrid',
-      label: 'a month that ends a year',
-      period: 'month',
-      start: '2026-11-30T23:00:00Z',
-    },
-    {
-      end: '2026-04-01 00:00:00 Europe/Madrid',
-      label: 'a quarter',
-      period: 'quarter',
-      start: '2025-12-31T23:00:00Z',
-    },
-    {
-      end: '2027-01-01 00:00:00 Pacific/Kiritimati',
-      label: 'a year that starts the day before in UTC',
-      period: 'year',
-      start: '2025-12-31T10:00:00Z',
-    },
-    {
-      end: '2024-03-01 00:00:00 America/New_York',
-      label: 'a leap day',
-      period: 'day',
-      start: '2024-02-29T05:00:00Z',
-    },
-  ])(
-    'ends $label at the next midnight in the zone',
-    ({ end, period, start }) => {
-      const timeZone = end.split(' ').at(-1) ?? '';
+const MADRID = 'Europe/Madrid';
 
+const CASES = (
+  [
+    ['day', '2026-12-25T23:00:00Z', MADRID, '2026-12-27'],
+    ['day', '2026-03-28T23:00:00Z', MADRID, '2026-03-30'],
+    ['day', '2026-10-24T22:00:00Z', MADRID, '2026-10-26'],
+    ['month', '2026-11-30T23:00:00Z', MADRID, '2027-01-01'],
+    ['quarter', '2025-12-31T23:00:00Z', MADRID, '2026-04-01'],
+    ['year', '2025-12-31T10:00:00Z', 'Pacific/Kiritimati', '2027-01-01'],
+    ['day', '2024-02-29T05:00:00Z', 'America/New_York', '2024-03-01'],
+  ] as const satisfies readonly (readonly [
+    GroupKeyPeriod,
+    string,
+    string,
+    string,
+  ])[]
+).map(([period, start, timeZone, next]) => ({ next, period, start, timeZone }));
+
+describe('advanceZonedGroupPeriod', () => {
+  it.each(CASES)(
+    'ends the $period that starts at $start in $timeZone at midnight there on $next',
+    ({ next, period, start, timeZone }) => {
       expect(
         advanceZonedGroupPeriod({ period, start: new Date(start), timeZone }),
-      ).toBe(end);
+      ).toBe(`${next} 00:00:00 ${timeZone}`);
     },
   );
 });
