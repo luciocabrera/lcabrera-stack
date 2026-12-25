@@ -11,6 +11,12 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import type { ThemePreference } from '#ui/types/theme.types';
+
+import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
+
+import type { ThemeProviderProps } from './ThemeContext.types';
+
 import { ThemeContext } from './ThemeContext.context';
 import { ThemeProvider } from './ThemeContext.provider';
 
@@ -37,6 +43,20 @@ const ThemeProbe = () => {
       </button>
     </div>
   );
+};
+
+const pickDarkTheme = ({
+  onThemeChange,
+}: Pick<ThemeProviderProps, 'onThemeChange'>) => {
+  render(
+    <ThemeProvider onThemeChange={onThemeChange}>
+      <ThemeProbe />
+    </ThemeProvider>,
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'set-dark' }));
+
+  return screen.getByTestId('theme').textContent;
 };
 
 beforeEach(() => {
@@ -86,16 +106,34 @@ describe('ThemeProvider', () => {
   });
 
   it('setTheme updates the theme and persists it through a fetch', () => {
+    expect(pickDarkTheme({})).toBe('dark');
+    expect(globalThis.fetch).toHaveBeenCalledExactlyOnceWith(
+      PERSIST_COOKIE_ACTION,
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('hands a chosen theme to onThemeChange in place of the fetch', () => {
+    const onThemeChange = vi.fn<(preference: ThemePreference) => void>();
+
+    expect(pickDarkTheme({ onThemeChange })).toBe('dark');
+    expect(onThemeChange).toHaveBeenCalledExactlyOnceWith('dark');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it('does not hand a fixed theme to onThemeChange', () => {
+    const onThemeChange = vi.fn<(preference: ThemePreference) => void>();
+
     render(
-      <ThemeProvider>
+      <ThemeProvider isThemeFixed onThemeChange={onThemeChange}>
         <ThemeProbe />
       </ThemeProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'set-dark' }));
+    fireEvent.click(screen.getByRole('button', { name: 'toggle' }));
 
-    expect(screen.getByTestId('theme').textContent).toBe('dark');
-    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(onThemeChange).not.toHaveBeenCalled();
+    expect(screen.getByTestId('theme').textContent).toBe('light');
   });
 
   it('toggleTheme flips light to dark and back', () => {

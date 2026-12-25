@@ -1244,13 +1244,49 @@ export const Root = () => (
 ```
 
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
-when you leave it out. The theme a reader picks is saved in a cookie and wins.
+when you leave it out. The theme a reader picks is saved in a cookie, or handed to
+`onThemeChange` (below), and wins.
 
 `defaultTheme='system'` follows the reader's device; see
 [Following the device](#following-the-device).
 
 An app with one theme passes `isThemeFixed`. The app stays on `defaultTheme`, the
 navigation has no theme button, and a theme saved earlier is ignored.
+
+An app that saves the theme itself passes `onThemeChange` to `RootComponent` or
+`AppProviders`. When a reader picks a theme, with the navigation's theme button or
+with `setPreference` from `useTheme`, the page changes at once and
+`onThemeChange` receives the preference: `light`, `dark`, or `system` when the
+reader goes back to following the device. Nothing is posted to
+[the cookie route](#the-cookie-route), so an app that saves the theme this way
+need not register it for the theme. Without `onThemeChange`, the choice goes to
+the theme cookie through that route.
+
+The saved theme reaches the first paint as `theme` in the root loader's data.
+Return `light` or `dark` there, or leave it out when the reader chose `system` or
+nothing:
+
+```ts
+// app/root.loader.ts
+export const loader = async ({ request }: LoaderFunctionArgs) => ({
+  ...getRootLoaderData({ appId: 'my-app', request }),
+  theme: await readSavedTheme(request),
+});
+```
+
+```tsx
+const saveTheme = (preference: ThemePreference) => {
+  void fetch('/account/theme', { body: preference, method: 'PUT' });
+};
+
+export const Root = () => (
+  <RootComponent
+    appId='my-app'
+    getNavigationItems={getNavigationItems}
+    onThemeChange={saveTheme}
+  />
+);
+```
 
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
@@ -1906,12 +1942,12 @@ they differ when a reader picks a theme:
 
 `useTheme` gives your own components the theme and changes it:
 
-| Field                     | What it is                                       |
-| ------------------------- | ------------------------------------------------ |
-| `preference`              | `'light'`, `'dark'` or `'system'`                |
-| `setPreference`           | Saves a choice. `'system'` removes the saved one |
-| `theme`, `isDarkMode`     | The mode on screen                               |
-| `setTheme`, `toggleTheme` | Pick light or dark                               |
+| Field                     | What it is                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| `preference`              | `'light'`, `'dark'` or `'system'`                                                |
+| `setPreference`           | Saves a choice, or hands it to `onThemeChange`. `'system'` removes the saved one |
+| `theme`, `isDarkMode`     | The mode on screen                                                               |
+| `setTheme`, `toggleTheme` | Pick light or dark                                                               |
 
 The server does not know the device, so under `system` both `theme` and
 `isDarkMode` say light until the page has hydrated. A component that draws from

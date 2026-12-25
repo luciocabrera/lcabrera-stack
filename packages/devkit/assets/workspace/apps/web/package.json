@@ -9,8 +9,8 @@
     "typegen": "react-router typegen"
   },
   "dependencies": {
-    "@lcabrera/api": ">=0.6.5 <1.0.0",
-    "@lcabrera/ui": ">=0.33.0 <1.0.0",
+    "@lcabrera/api": ">=0.7.0 <1.0.0",
+    "@lcabrera/ui": ">=0.34.0 <1.0.0",
     "@lcabrera/utils": ">=0.7.0 <1.0.0",
     "@react-router/serve": "catalog:react",
     "@stylexjs/stylex": "catalog:react",
