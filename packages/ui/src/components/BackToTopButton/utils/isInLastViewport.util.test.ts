@@ -47,35 +47,42 @@ const everyPosition = ({ scrollable, viewportHeight }: EveryPositionArgs) =>
     viewportHeight,
   }));
 
-describe('isInLastViewport on a page that scrolls less than half a viewport', () => {
+describe('isInLastViewport on a page that scrolls a quarter viewport or less', () => {
   it.for<Row>([
     [600, 800, 0, false],
     [800, 800, 0, false],
     [801, 800, 1, false],
-    [1199, 800, 200, false],
-    [1199, 800, 399, false],
-    [1298, 900, 0, false],
-    [1298, 900, 398, false],
+    [1000, 800, 100, false],
+    [1000, 800, 200, false],
+    [1100, 900, 0, false],
+    [1100, 900, 200, false],
   ])(ROW_TITLE, expectRow);
 
-  it('is shown at the end of a page that scrolls exactly half a viewport, and never one pixel short of it', () => {
+  it('is shown at the end of a page that scrolls one pixel more than a quarter viewport, and never at exactly a quarter', () => {
     expect([
       isInLastViewport({
-        documentHeight: 1199,
-        scrollTop: 399,
+        documentHeight: 1000,
+        scrollTop: 200,
         viewportHeight: 800,
       }),
       isInLastViewport({
-        documentHeight: 1200,
-        scrollTop: 400,
+        documentHeight: 1001,
+        scrollTop: 201,
         viewportHeight: 800,
       }),
     ]).toStrictEqual([false, true]);
   });
 });
 
-describe('isInLastViewport on a page between one and a half and three viewports tall', () => {
+describe('isInLastViewport on a page between one and a quarter and three viewports tall', () => {
   it.for<Row>([
+    [1100, 800, 200, false],
+    [1100, 800, 201, true],
+    [1100, 800, 300, true],
+    [1298, 900, 0, false],
+    [1298, 900, 225, false],
+    [1298, 900, 226, true],
+    [1298, 900, 398, true],
     [1200, 800, 200, false],
     [1200, 800, 201, true],
     [1200, 800, 400, true],
@@ -107,7 +114,7 @@ describe('isInLastViewport on a page three or more viewports tall', () => {
     [4000, 800, 3200, true],
   ])(ROW_TITLE, expectRow);
 
-  it('agrees with the rule that needed a scroll past the first viewport at every position of a page that scrolls two viewports or more', () => {
+  it('agrees with the rule that needed a scroll past the first viewport at every position of a document three viewports or taller', () => {
     const positions = VIEWPORTS.flatMap((viewportHeight) =>
       [
         2 * viewportHeight,
@@ -129,6 +136,18 @@ describe('isInLastViewport on a page three or more viewports tall', () => {
 });
 
 describe('isInLastViewport while the document changes height', () => {
+  it('stays true at the end of a page about one and a half viewports tall while its height changes by a few pixels', () => {
+    expect(
+      [1206, 1203, 1200, 1198, 1196, 1194, 1199, 1204].map((documentHeight) =>
+        isInLastViewport({
+          documentHeight,
+          scrollTop: documentHeight - 800,
+          viewportHeight: 800,
+        }),
+      ),
+    ).toStrictEqual([true, true, true, true, true, true, true, true]);
+  });
+
   it('stays false while a document shrinks near the top as the user scrolls, and turns true once past halfway', () => {
     const viewportHeight = 844;
     const frames = [

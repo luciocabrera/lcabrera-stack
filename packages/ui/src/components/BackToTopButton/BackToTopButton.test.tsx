@@ -204,8 +204,9 @@ describe('BackToTopButton on the server', () => {
 describe('BackToTopButton visibility', () => {
   it.for<EndOfPageRow>([
     [1266, 700, 566, true],
+    [1298, 900, 398, true],
     [1200, 800, 400, true],
-    [1298, 900, 398, false],
+    [1100, 900, 200, false],
     [800, 800, 0, false],
   ])(
     'at the end of a %ipx document in a %ipx viewport, scrolled %ipx, is shown: %s',

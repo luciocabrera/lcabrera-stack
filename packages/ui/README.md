@@ -2371,15 +2371,17 @@ const Page = () => (
 ```
 
 It shows once the end of the page is less than one viewport below the bottom of
-the viewport and the page is scrolled further down than the smaller of one
-viewport and half the distance the page can scroll. It hides again above that
-point. On a page three or more viewports tall that is the whole of the last
-viewport. On a shorter page it is the lower half of the scroll, so a page one
-and a half viewports tall shows it at its end. A page that scrolls less than
-half a viewport never shows it. A document that changes height while the page
-scrolls, under a header that compacts for example, moves the point where it
-shows. Only a change that takes the page across the half-viewport minimum
-switches it off.
+the viewport and the page is scrolled past a threshold: half the distance the
+page can scroll, but no less than a quarter of a viewport and no more than one
+viewport. It hides again above that point. On a page three or more viewports
+tall the threshold is one viewport, so the button shows in the whole of the last
+viewport. On a page between one and a half and three viewports tall it shows in
+the lower half of the scroll, so a page one and a half viewports tall shows it at
+its end. A page that scrolls a quarter
+of a viewport or less never shows it. The threshold has no step in the page's
+total height: a document that changes height while the page scrolls, under a
+header that compacts for example, moves the threshold by at most half the change, and a
+change of a few pixels does not switch the button on or off.
 The server renders it hidden, and while it is hidden it cannot take focus. A
 focused button stays shown wherever the page is, so focus never drops to
 `<body>` because the button hid.

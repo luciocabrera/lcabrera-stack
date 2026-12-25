@@ -10,10 +10,10 @@ export const isInLastViewport = ({
   viewportHeight,
 }: IsInLastViewportArgs) => {
   const scrollable = documentHeight - viewportHeight;
-
-  return (
-    scrollable >= viewportHeight / 2 &&
-    scrollTop > Math.min(viewportHeight, scrollable / 2) &&
-    scrollable - scrollTop < viewportHeight
+  const threshold = Math.min(
+    viewportHeight,
+    Math.max(scrollable / 2, viewportHeight / 4),
   );
+
+  return scrollTop > threshold && scrollable - scrollTop < viewportHeight;
 };
