@@ -702,3 +702,109 @@ describe('a reader bound to a caller’s transaction', () => {
     expect(capabilityClients()).toStrictEqual([undefined]);
   });
 });
+
+describe('a reader with a time zone for a date column', () => {
+  const zoned = createTablePageReader<
+    { readonly created_on: string; readonly id: number },
+    'id'
+  >({
+    primaryKey: 'id',
+    target: TARGET,
+    timeZones: { created_on: 'Europe/Madrid' },
+  });
+  const onTheDay = {
+    created_on: { operator: 'equals', type: 'date', value: '2026-12-26' },
+  } as const;
+  const dayBounds = [
+    {
+      column: 'created_on',
+      operator: 'gte',
+      value: '2026-12-26 00:00:00 Europe/Madrid',
+    },
+    {
+      column: 'created_on',
+      operator: 'lt',
+      value: '2026-12-27 00:00:00 Europe/Madrid',
+    },
+  ];
+
+  it('starts the days of a requested filter at midnight in that zone', async () => {
+    const resolved = await zoned.resolvePageRead(
+      paramsFor({ filter: JSON.stringify(onTheDay) }),
+    );
+
+    expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual(
+      dayBounds,
+    );
+  });
+
+  it('counts and reads the first page of the source on the same days', async () => {
+    await zoned.source.fetchPage({ effectiveSorting: [], filters: onTheDay });
+
+    expect(vi.mocked(selectRows).mock.lastCall?.[0].filters).toStrictEqual(
+      dayBounds,
+    );
+    expect(vi.mocked(getRowsCount).mock.lastCall?.[0].filters).toStrictEqual(
+      dayBounds,
+    );
+  });
+
+  it('keeps the zone on the reads bound to a transaction', async () => {
+    const resolved = await zoned
+      .inTransaction({ tx: fakeTx })
+      .resolvePageRead(paramsFor({ filter: JSON.stringify(onTheDay) }));
+
+    expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual(
+      dayBounds,
+    );
+  });
+});
+
+describe('the time zones a reader is created with', () => {
+  type ZonedRow = { readonly created_on: string; readonly id: number };
+
+  it('refuses a column outside the target’s allowed columns at creation', () => {
+    expect(() =>
+      createTablePageReader<
+        { readonly created_at: string; readonly id: number },
+        'id'
+      >({
+        primaryKey: 'id',
+        target: TARGET,
+        timeZones: { created_at: 'UTC' },
+      }),
+    ).toThrow(
+      'timeZones names the column "created_at", which is not one of the allowed columns.',
+    );
+  });
+
+  it('refuses a time zone the runtime does not know at creation', () => {
+    expect(() =>
+      createTablePageReader<ZonedRow, 'id'>({
+        primaryKey: 'id',
+        target: TARGET,
+        timeZones: { created_on: 'Europe/Madird' },
+      }),
+    ).toThrow(
+      'timeZones gives the column "created_on" the time zone "Europe/Madird", which is not one the runtime knows.',
+    );
+  });
+
+  it('refuses a numeric offset at creation', () => {
+    expect(() =>
+      createTablePageReader<ZonedRow, 'id'>({
+        primaryKey: 'id',
+        target: TARGET,
+        timeZones: { created_on: '+01:00' },
+      }),
+    ).toThrow('timeZones gives the column "created_on" the offset "+01:00"');
+  });
+
+  it('types the keys as the columns of the row', () => {
+    expectTypeOf<
+      Parameters<typeof createTablePageReader<ZonedRow, 'id'>>[0]['timeZones']
+    >().toEqualTypeOf<
+      Readonly<Partial<Record<'created_on' | 'id', string>>> | undefined
+    >();
+  });
+});

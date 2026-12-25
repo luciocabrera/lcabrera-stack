@@ -29,6 +29,31 @@ const GROUPING = {
 } as const;
 
 describe('fetchPage', () => {
+  it('starts the days of a date filter in the time zone named for its column', async () => {
+    await createTableLoaderReads({
+      limit: 50,
+      reader: { selectGroupingCapabilities, selectPage },
+      timeZones: { starts_at: 'Asia/Tokyo' },
+    }).fetchPage({
+      effectiveSorting: [],
+      filters: {
+        starts_at: { operator: 'onOrAfter', type: 'date', value: '2026-12-26' },
+      },
+    });
+
+    expect(selectPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        filters: [
+          {
+            column: 'starts_at',
+            operator: 'gte',
+            value: '2026-12-26 00:00:00 Asia/Tokyo',
+          },
+        ],
+      }),
+    );
+  });
+
   it('reads the first page in the order and under the filters the view states', async () => {
     await reads.fetchPage({
       effectiveSorting: [

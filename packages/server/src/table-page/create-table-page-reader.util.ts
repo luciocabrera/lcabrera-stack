@@ -16,6 +16,7 @@ import { resolveGroupRead } from '../db/olap/resolve-group-read.util.ts';
 import { resolveGroupRestriction } from '../db/olap/resolve-group-restriction.util.ts';
 import { toGroupKeyTruncations } from '../db/olap/to-group-key-truncations.util.ts';
 import { selectRows } from '../db/select-rows.util.ts';
+import { assertTimeZones } from './assert-time-zones.util.ts';
 import { createTableLoaderReads } from './create-table-loader-reads.util.ts';
 import { createTablePageLoader } from './create-table-page-loader.util.ts';
 import { parseTablePageParams } from './parse-table-page-params.util.ts';
@@ -28,7 +29,10 @@ import {
 } from './table-page.constants.ts';
 import { toKeysetCursor } from './to-keyset-cursor.util.ts';
 
-export type CreateTablePageReaderArgs<TKey extends string = string> = {
+export type CreateTablePageReaderArgs<
+  TKey extends string = string,
+  TColumn extends string = string,
+> = {
   /** Page size of the first page and of a request that names no `limit`. Defaults to 50. */
   readonly defaultLimit?: number;
   /** Order a request that sends no usable sort gets. Defaults to `primaryKey` ascending. */
@@ -48,6 +52,8 @@ export type CreateTablePageReaderArgs<TKey extends string = string> = {
   /** Unique, non-null column that breaks sort ties and anchors keyset pages. */
   readonly primaryKey: TKey;
   readonly target: TablePageTarget;
+  /** The IANA zone a date filter on each column counts days in. A column left out uses the session's. Every key must be in `target.allowedColumns`. */
+  readonly timeZones?: Readonly<Partial<Record<TColumn, string>>>;
 };
 
 export type TablePageGroupReadArgs = Omit<
@@ -74,8 +80,9 @@ const bindTablePageReads = <
   pagePath,
   primaryKey,
   target,
+  timeZones,
   tx,
-}: CreateTablePageReaderArgs<TKey> & ExecutorOptions) => {
+}: CreateTablePageReaderArgs<TKey, keyof TRow & string> & ExecutorOptions) => {
   const sortRuleCeiling = maxSortRules ?? target.allowedColumns.length;
   const projection = fields ?? target.allowedColumns;
 
@@ -192,6 +199,7 @@ const bindTablePageReads = <
       ],
       ignoredSortColumns,
       params,
+      timeZones,
     });
 
     return parsed.kind === 'refused'
@@ -220,6 +228,7 @@ const bindTablePageReads = <
       ...createTableLoaderReads({
         limit: defaultLimit,
         reader: { selectGroupingCapabilities, selectPage },
+        timeZones,
       }),
       capabilities: TABLE_SOURCE_CAPABILITIES,
       ...(pagePath !== undefined && { pagePath }),
@@ -233,12 +242,19 @@ export const createTablePageReader = <
   TRow extends QueryResultRow,
   TKey extends keyof TRow & string,
 >(
-  args: CreateTablePageReaderArgs<TKey>,
-) => ({
-  ...bindTablePageReads<TRow, TKey>(args),
-  inTransaction: ({ tx }: Required<ExecutorOptions>) =>
-    bindTablePageReads<TRow, TKey>({ ...args, tx }),
-});
+  args: CreateTablePageReaderArgs<TKey, keyof TRow & string>,
+) => {
+  assertTimeZones({
+    columns: args.target.allowedColumns,
+    timeZones: args.timeZones ?? {},
+  });
+
+  return {
+    ...bindTablePageReads<TRow, TKey>(args),
+    inTransaction: ({ tx }: Required<ExecutorOptions>) =>
+      bindTablePageReads<TRow, TKey>({ ...args, tx }),
+  };
+};
 
 export type TablePageReader<
   TRow extends QueryResultRow = QueryResultRow,

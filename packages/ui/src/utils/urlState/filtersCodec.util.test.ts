@@ -17,6 +17,25 @@ describe('filtersCodec', () => {
     ).toStrictEqual(filters);
   });
 
+  it.each([
+    { code: 'oa', operator: 'onOrAfter' },
+    { code: 'ob', operator: 'onOrBefore' },
+  ] as const)(
+    'round-trips a date filter on $operator as $code',
+    ({ code, operator }) => {
+      const filters = {
+        startsAt: { operator, type: 'date', value: '2026-12-26' },
+      } as const;
+
+      expect(filtersCodec.serialize(filters)).toBe(
+        `{"startsAt":["${code}","2026-12-26"]}`,
+      );
+      expect(
+        filtersCodec.deserialize(filtersCodec.serialize(filters)),
+      ).toStrictEqual(filters);
+    },
+  );
+
   it('refuses a payload that is not a column-keyed object', () => {
     expect(filtersCodec.deserialize('[["ct","hello"]]')).toStrictEqual({});
     expect(filtersCodec.deserialize('"hello"')).toStrictEqual({});
