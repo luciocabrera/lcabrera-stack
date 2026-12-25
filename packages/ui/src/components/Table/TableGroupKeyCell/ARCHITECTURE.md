@@ -21,6 +21,8 @@ TableGroupKeyCell/
 ├── utils/resolveGroupKeyCellText.util.ts  → Pure: what this column holds for this row, if anything
 ├── utils/resolveGroupKeyCellContent.util.ts → Pure: readable text and subtotal wording for a drawn key
 ├── utils/resolveGroupKeyCellDisclosure.util.ts → Pure: which control this cell draws — the fold for the level it holds, or the row's own drill (ADR-080 amendment)
+├── utils/formatGroupKeyPeriodLabel.util.ts → Pure: a key bucketed by a period, in the table's locale
+├── utils/parseGroupKeyPeriod.util.ts   → Pure: the UTC start of the period a key names
 └── index.ts
 ```
 
@@ -72,6 +74,17 @@ it would read as several totals rather than one.
 it belongs to no column on its own — and leaving it unplaced would render a row
 of aggregates with nothing anywhere saying what they total. The outermost key is
 the column its total is across.
+
+## A period key is a calendar value
+
+A key bucketed by a period arrives as `YYYY-MM-DD`, `YYYY-MM`, `YYYY-Qn` or
+`YYYY`, already truncated by the server. `TableBodyRows` reads the
+grouping's periods and hands them down the body-cell builders, so this cell
+learns which of its keys are bucketed without reading a store itself. The label
+is built from the key's own parts and formatted in UTC, because reading the key
+as an instant in the runtime's zone shows the day before anywhere west of UTC. Only the
+text changes: `summary.path` keeps the key, so the drill link, the URL and the
+carried-level comparison see what the server sent.
 
 ## One line, always
 

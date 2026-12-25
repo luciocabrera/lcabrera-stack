@@ -9,7 +9,10 @@ import {
   useGetPinnedColumnOffsets,
   useGetPinnedColumnPartition,
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
-import { useGetTableGroupingKeys } from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
+import {
+  useGetTableGroupingKeys,
+  useGetTableGroupingPeriods,
+} from '#ui/components/Table/contexts/TableConfig/grouping/selectors';
 import {
   useGetTableIsStriped,
   useGetTableLocale,
@@ -43,6 +46,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const columnSizing = useGetColumnSizing<TData>();
   const pinnedOffsets = useGetPinnedColumnOffsets();
   const appliedGroupingKeys = useGetTableGroupingKeys();
+  const periods = useGetTableGroupingPeriods();
   const { renderers, tone } = useTableCellRendering();
   const isStriped = useGetTableIsStriped();
   const locale = useGetTableLocale();
@@ -68,6 +72,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
     isLoadingState,
     layout,
     locale,
+    periods,
     pinnedOffsets,
     tone,
   });

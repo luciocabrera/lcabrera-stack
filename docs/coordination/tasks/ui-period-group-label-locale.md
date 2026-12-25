@@ -7,6 +7,11 @@ branch: feat/2042-ui-period-group-label-locale
 area:
   - packages/ui/src/components/Table/TableGroupKeyCell/**
   - packages/ui/src/components/Table/utils/**
+  - packages/ui/src/components/Table/TableBody/utils/**
+  - packages/ui/src/components/Table/TableBodyRows/TableBodyRows.component.tsx
+  - packages/ui/src/components/Table/TableBodyRows/TableBodyRows.test.tsx
+  - packages/ui/src/components/Table/Table.groupKeyCellRenderers.test.tsx
+  - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - reports/api-surface/ui.txt

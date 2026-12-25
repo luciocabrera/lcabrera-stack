@@ -1,6 +1,7 @@
 import type { TableCellCallBinding } from '#ui/components/Table/cellRenderers/cellRenderers.types';
 import type {
   TableColumn,
+  TableGroupPeriod,
   TableGroupRowSummary,
 } from '#ui/components/Table/Table.types';
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
@@ -18,11 +19,14 @@ type ResolveGroupCellChildrenArgs<TData> = {
   readonly disclosure: TableGroupDisclosureState | undefined;
   readonly groupingKeys: readonly string[];
   readonly locale: string;
+  readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly row: TData;
   readonly summary: TableGroupRowSummary;
 };
 
 export const EMPTY_CELL = <></>;
+
+const NO_PERIODS: Readonly<Record<string, TableGroupPeriod>> = {};
 export const resolveGroupCellChildren = <TData,>({
   carriedGroupKeys,
   cellCall,
@@ -31,10 +35,15 @@ export const resolveGroupCellChildren = <TData,>({
   disclosure,
   groupingKeys,
   locale,
+  periods = NO_PERIODS,
   row,
   summary,
 }: ResolveGroupCellChildrenArgs<TData>) => {
   if (groupingKeys.includes(columnKey)) {
+    const period = Object.hasOwn(periods, columnKey)
+      ? periods[columnKey]
+      : undefined;
+
     return (
       <TableGroupKeyCell
         columnKey={columnKey}
@@ -49,6 +58,11 @@ export const resolveGroupCellChildren = <TData,>({
         })}
         groupingKeys={groupingKeys}
         isCarried={carriedGroupKeys.has(columnKey)}
+        period={
+          period === undefined
+            ? undefined
+            : { format: col.format?.date, locale, period }
+        }
         summary={summary}
       />
     );

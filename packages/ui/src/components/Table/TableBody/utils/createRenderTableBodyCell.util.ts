@@ -5,6 +5,7 @@ import type {
   PinnedColumnInfo,
   TableCellToneColors,
   TableColumn,
+  TableGroupPeriod,
   TableGroupRowSummary,
   TableLayoutMode,
 } from '#ui/components/Table/Table.types';
@@ -20,6 +21,7 @@ type CreateRenderTableBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly isLoadingState: boolean;
   readonly layout?: TableLayoutMode;
   readonly locale: string;
+  readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
   readonly tone: (name: string) => TableCellToneColors;
 };
@@ -43,6 +45,7 @@ export const createRenderTableBodyCell =
     isLoadingState,
     layout,
     locale,
+    periods,
     pinnedOffsets,
     tone,
   }: CreateRenderTableBodyCellArgs<TData>) =>
@@ -68,6 +71,7 @@ export const createRenderTableBodyCell =
       isLoadingState,
       layout,
       locale,
+      periods,
       pinnedOffsets,
       row,
       rowIndex,
