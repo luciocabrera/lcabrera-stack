@@ -42,7 +42,7 @@ const stillElement = stylex.viewTransitionClass({
 
 const hooks = stylex.create({
   element: (name: string, transitionClass: string) => ({
-    // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0010: view-transition-class is valid CSS that StyleX compiles; the plugin's allowlist lacks it
+    // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0011: view-transition-class is valid CSS that StyleX compiles; the plugin's allowlist lacks it
     viewTransitionClass: transitionClass,
     viewTransitionName: name,
   }),

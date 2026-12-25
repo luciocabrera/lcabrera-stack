@@ -112,6 +112,9 @@ RouteErrorBoundary [const] ({ defaultMessage, error, icon, notFoundIllustration,
 SavedNotice [const] ({ actions, customStylex, dismissAfterMs, href, linkLabel, message, onDismiss, shouldAutoDismiss, tone, }: SavedNoticeProps) => JSX.Element | undefined
 SavedNoticeProps [type] { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; /** How long the notice stays when `shouldAutoDismiss` is on, in milliseconds, counted again in full each time focus or the pointer leaves it. Defaults to 5000. */ readonly dismissAfterMs?: number; /** Where the saved result can be seen; the link opens in a new tab, and without it there is no link. */ readonly href?: string; /** Defaults to the `savedNotice.link` translation. */ readonly linkLabel?: ReactNode; /** Defaults to the `savedNotice.message` translation. */ readonly message?: ReactNode; /** Called once when the notice dismisses itself. */ readonly onDismiss?: () => void; /** Off by default: the notice stays until its parent removes it. On, it never leaves while focus or the pointer is inside it. */ readonly shouldAutoDismiss?: boolean; readonly tone?: InfoBoxTone; }
 saveLanguagePreference [const] ({ appId, language, }: SaveLanguagePreferenceArgs) => Promise<Response>
+ScrollProgress [const] ({ customStylex, follows, }: ScrollProgressProps) => JSX.Element
+ScrollProgressFollows [type] 'element' | 'page'
+ScrollProgressProps [type] { /** Applied last, after the line's own styles. */ readonly customStylex?: StyleXStyles; /** `'page'` by default. `'element'` follows the element carrying `scrollProgressStyles.followed`. */ readonly follows?: ScrollProgressFollows; }
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
 Select [const] ({ customStylex, id, label, options, size, ...rest }: SelectProps) => JSX.Element
 SelectOption [type] { readonly label: string; readonly value: string; }
@@ -452,6 +455,12 @@ RouteErrorBoundary [const] ({ defaultMessage, error, icon, notFoundIllustration,
 SavedNotice [const] ({ actions, customStylex, dismissAfterMs, href, linkLabel, message, onDismiss, shouldAutoDismiss, tone, }: SavedNoticeProps) => JSX.Element | undefined
 SavedNoticeProps [type] { readonly actions?: ReactNode; readonly customStylex?: StyleXStyles; /** How long the notice stays when `shouldAutoDismiss` is on, in milliseconds, counted again in full each time focus or the pointer leaves it. Defaults to 5000. */ readonly dismissAfterMs?: number; /** Where the saved result can be seen; the link opens in a new tab, and without it there is no link. */ readonly href?: string; /** Defaults to the `savedNotice.link` translation. */ readonly linkLabel?: ReactNode; /** Defaults to the `savedNotice.message` translation. */ readonly message?: ReactNode; /** Called once when the notice dismisses itself. */ readonly onDismiss?: () => void; /** Off by default: the notice stays until its parent removes it. On, it never leaves while focus or the pointer is inside it. */ readonly shouldAutoDismiss?: boolean; readonly tone?: InfoBoxTone; }
 
+## ./components/ScrollProgress
+ScrollProgress [const] ({ customStylex, follows, }: ScrollProgressProps) => JSX.Element
+ScrollProgressFollows [type] 'element' | 'page'
+ScrollProgressProps [type] { /** Applied last, after the line's own styles. */ readonly customStylex?: StyleXStyles; /** `'page'` by default. `'element'` follows the element carrying `scrollProgressStyles.followed`. */ readonly follows?: ScrollProgressFollows; }
+scrollProgressStyles [const] { readonly followed: Readonly<{ readonly viewTimelineName: stylex.StyleXClassNameFor<"viewTimelineName", "--lcabrera-ui-scroll-progress">; }>; readonly scope: Readonly<{ readonly timelineScope: stylex.StyleXClassNameFor<"timelineScope", "--lcabrera-ui-scroll-progress">; }>; }
+
 ## ./components/SectionCard
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
 
@@ -784,6 +793,9 @@ skeleton [const] Readonly<{ readonly loadingOverlay: Readonly<{ readonly borderR
 ## ./design-system/tokens/pageTransition.stylex
 pageTransitionStyles [const] { readonly root: readonly [Readonly<{ viewTransitionClass: stylex.StyleXClassNameFor<"viewTransitionClass", string>; viewTransitionName: stylex.StyleXClassNameFor<"viewTransitionName", string>; }>, stylex.InlineStyles]; readonly shared: (name: string) => readonly [Readonly<{ viewTransitionClass: stylex.StyleXClassNameFor<"viewTransitionClass", string>; viewTransitionName: stylex.StyleXClassNameFor<"viewTransitionName", string>; }>, stylex.InlineStyles]; readonly still: (name: string) => readonly [Readonly<{ viewTransitionClass: stylex.StyleXClassNameFor<"viewTransitionClass", string>; viewTransitionName: stylex.StyleXClassNameFor<"viewTransitionName", string>; }>, stylex.InlineStyles]; }
 pageTransitionVars [const] stylex.VarGroup<Readonly<{ motion: string; pageDuration: string; sharedDuration: string; sharedEasing: string; }>, symbol>
+
+## ./design-system/tokens/scrollProgress.stylex
+scrollProgressVars [const] stylex.VarGroup<Readonly<{ color: string; thickness: string; }>, symbol>
 
 ## ./design-system/tokens/stickyHeader.stylex
 stickyHeaderBandVars [const] stylex.VarGroup<Readonly<{ background: string; compactBackground: string; compactRowHeight: string; compactShadow: string; compactTitleFontSize: string; rowHeight: string; titleFontSize: string; }>, symbol>

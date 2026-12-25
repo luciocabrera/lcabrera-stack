@@ -1,0 +1,37 @@
+{
+  "case": {
+    "analyzer": "eslint",
+    "base_sha": "ca5fcb47645dcdb2fdf350bdac9266285fadad52",
+    "case_id": "FP-0011",
+    "content_hash": "69509d2fed1b504c9889ca1fbcd27611e7274b9145978e2b5c32741878da003e",
+    "created_at": "2026-12-25T19:09:12.869Z",
+    "file": "packages/ui/src/design-system/tokens/pageTransition.stylex.ts",
+    "finding_id": "packages/ui/src/design-system/tokens/pageTransition.stylex.ts:45:@stylexjs/valid-styles",
+    "head_sha": "1103680f585b7815664ff16c2af20aa31cc7c047",
+    "pr": 2086,
+    "rule": "@stylexjs/valid-styles"
+  },
+  "code": {
+    "content_hash": "69509d2fed1b504c9889ca1fbcd27611e7274b9145978e2b5c32741878da003e",
+    "context": "   35  });\n   36  \n   37  const stillElement = stylex.viewTransitionClass({\n   38    group: { animationName: 'none' },\n   39    new: { animationName: 'none' },\n   40    old: { display: 'none' },\n   41  });\n   42  \n   43  const hooks = stylex.create({\n   44    element: (name: string, transitionClass: string) => ({\n   45      viewTransitionClass: transitionClass,\n   46      viewTransitionName: name,\n   47    }),\n   48  });\n   49  \n   50  export const pageTransitionStyles = {\n   51    root: hooks.element('root', page),\n   52    shared: (name: string) => hooks.element(name, sharedElement),\n   53    still: (name: string) => hooks.element(name, stillElement),\n   54  } as const;\n   55  ",
+    "context_end": 55,
+    "context_start": 35,
+    "end": 45,
+    "start": 45
+  },
+  "completion": null,
+  "explain": null,
+  "finding": [
+    {
+      "ruleId": "@stylexjs/valid-styles",
+      "severity": 2,
+      "message": "This is not a key that is allowed by stylex",
+      "line": 45,
+      "column": 5,
+      "endLine": 45,
+      "endColumn": 24
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

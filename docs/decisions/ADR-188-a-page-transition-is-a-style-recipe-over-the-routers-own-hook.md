@@ -67,7 +67,7 @@ as well, so leaving a page unstyled does not leave it still.
 `@stylexjs/eslint-plugin`'s `valid-styles` rule reports `viewTransitionClass`,
 because its list of properties lacks it. The false-positive
 panel dismissed the finding as case
-[FP-0010](../agents/adjudications/FP-0010.json), and the line carries the marker.
+[FP-0011](../agents/adjudications/FP-0011.json), and the line carries the marker.
 The one shared style keeps that to a single line.
 
 ## Consequences
