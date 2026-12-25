@@ -1,5 +1,7 @@
 [
   "src/components/ActionButtons/ActionButtons.stylex.ts",
+  "src/components/Agenda/Agenda.stylex.ts",
+  "src/components/Agenda/Agenda.vars.stylex.ts",
   "src/components/AppBackground/AppBackground.fixtures.stylex.ts",
   "src/components/AppBackground/AppBackground.stylex.ts",
   "src/components/AppBackground/AppBackground.variables.fixtures.stylex.ts",
