@@ -136,29 +136,27 @@ const go = async ({ delta, router, to }: GoArgs) => {
   await waitForPath(to);
 };
 
+const expectTopAfter = async (args: FollowLinkArgs) => {
+  await followLink(args);
+
+  expect(getContainer().scrollTop).toBe(0);
+};
+
 describe('AppShell scroll container', () => {
   afterEach(() => {
     cleanup();
     Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
   });
 
-  it('starts a new pathname at the top after a link', async () => {
-    await mountShell();
-    scrollContainerTo(109);
+  it.each(['Open detail', 'Replace with detail'])(
+    'starts a new pathname at the top after the link %j',
+    async (link) => {
+      await mountShell();
+      scrollContainerTo(109);
 
-    await followLink({ link: 'Open detail', to: '/detail' });
-
-    expect(getContainer().scrollTop).toBe(0);
-  });
-
-  it('starts a new pathname at the top after a replacing link', async () => {
-    await mountShell();
-    scrollContainerTo(109);
-
-    await followLink({ link: 'Replace with detail', to: '/detail' });
-
-    expect(getContainer().scrollTop).toBe(0);
-  });
+      await expectTopAfter({ link, to: '/detail' });
+    },
+  );
 
   it('scrolls the hash target into view instead of resetting to the top', async () => {
     const scrollIntoView = vi.fn<(this: Element) => void>();
@@ -215,9 +213,7 @@ describe('AppShell scroll container', () => {
 
     expect(getContainer().scrollTop).toBe(200);
 
-    await followLink({ link: 'Open detail', to: '/detail' });
-
-    expect(getContainer().scrollTop).toBe(0);
+    await expectTopAfter({ link: 'Open detail', to: '/detail' });
   });
 
   it('keeps the offset across a link with preventScrollReset, and resets on one without it', async () => {
@@ -228,9 +224,7 @@ describe('AppShell scroll container', () => {
 
     expect(getContainer().scrollTop).toBe(200);
 
-    await followLink({ link: 'Back to list', to: '/list' });
-
-    expect(getContainer().scrollTop).toBe(0);
+    await expectTopAfter({ link: 'Back to list', to: '/list' });
   });
 
   it('keeps the offset across a form submission whose action does not redirect, and resets on a link after it', async () => {
@@ -245,8 +239,6 @@ describe('AppShell scroll container', () => {
 
     expect(getContainer().scrollTop).toBe(200);
 
-    await followLink({ link: 'Open detail', to: '/detail' });
-
-    expect(getContainer().scrollTop).toBe(0);
+    await expectTopAfter({ link: 'Open detail', to: '/detail' });
   });
 });
