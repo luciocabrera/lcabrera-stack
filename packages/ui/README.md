@@ -1249,13 +1249,49 @@ export const Root = () => (
 ```
 
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
-when you leave it out. The theme a reader picks is saved in a cookie and wins.
+when you leave it out. The theme a reader picks is saved in a cookie, or handed to
+`onThemeChange` (below), and wins.
 
 `defaultTheme='system'` follows the reader's device; see
 [Following the device](#following-the-device).
 
 An app with one theme passes `isThemeFixed`. The app stays on `defaultTheme`, the
 navigation has no theme button, and a theme saved earlier is ignored.
+
+An app that saves the theme itself passes `onThemeChange` to `RootComponent` or
+`AppProviders`. When a reader picks a theme, with the navigation's theme button or
+with `setPreference` from `useTheme`, the page changes at once and
+`onThemeChange` receives the preference: `light`, `dark`, or `system` when the
+reader goes back to following the device. Nothing is posted to
+[the cookie route](#the-cookie-route), so an app that saves the theme this way
+need not register it for the theme. Without `onThemeChange`, the choice goes to
+the theme cookie through that route.
+
+The saved theme reaches the first paint as `theme` in the root loader's data.
+Return `light` or `dark` there, or leave it out when the reader chose `system` or
+nothing:
+
+```ts
+// app/root.loader.ts
+export const loader = async ({ request }: LoaderFunctionArgs) => ({
+  ...getRootLoaderData({ appId: 'my-app', request }),
+  theme: await readSavedTheme(request),
+});
+```
+
+```tsx
+const saveTheme = (preference: ThemePreference) => {
+  void fetch('/account/theme', { body: preference, method: 'PUT' });
+};
+
+export const Root = () => (
+  <RootComponent
+    appId='my-app'
+    getNavigationItems={getNavigationItems}
+    onThemeChange={saveTheme}
+  />
+);
+```
 
 `appId` scopes the theme and settings cookies, so two apps on the same host do
 not overwrite each other's preferences.
@@ -1911,12 +1947,12 @@ they differ when a reader picks a theme:
 
 `useTheme` gives your own components the theme and changes it:
 
-| Field                     | What it is                                       |
-| ------------------------- | ------------------------------------------------ |
-| `preference`              | `'light'`, `'dark'` or `'system'`                |
-| `setPreference`           | Saves a choice. `'system'` removes the saved one |
-| `theme`, `isDarkMode`     | The mode on screen                               |
-| `setTheme`, `toggleTheme` | Pick light or dark                               |
+| Field                     | What it is                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| `preference`              | `'light'`, `'dark'` or `'system'`                                                |
+| `setPreference`           | Saves a choice, or hands it to `onThemeChange`. `'system'` removes the saved one |
+| `theme`, `isDarkMode`     | The mode on screen                                                               |
+| `setTheme`, `toggleTheme` | Pick light or dark                                                               |
 
 The server does not know the device, so under `system` both `theme` and
 `isDarkMode` say light until the page has hydrated. A component that draws from
@@ -2350,18 +2386,83 @@ import { NewTabLink } from '@lcabrera/ui/components/NewTabLink';
 ### A button as wide as its content
 
 A `Button` takes the full width of its parent. `customStylex` is applied after
-its own styles, so it can size the button to its content. Set both properties: a
-`Button` is a size container, and with `width` alone it collapses to its padding.
+its own styles, so it can size the button to its content. A `Button` with an
+`icon` is a size container, and with `width` alone it collapses to its padding,
+so set both properties:
 
 ```tsx
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@lcabrera/ui';
+import { PlusIcon } from '@lcabrera/ui/components/Icons';
 
 const styles = stylex.create({
   content: { containerType: 'normal', width: 'fit-content' },
 });
 
-<Button customStylex={styles.content}>Save</Button>;
+<Button customStylex={styles.content} icon={<PlusIcon />}>
+  Add
+</Button>;
+```
+
+A button without an `icon` is not a size container, so `width` alone sizes it.
+
+**Override padding with the longhands.** The sizes set `paddingBlock` and
+`paddingInline`, and StyleX gives a longhand priority over a shorthand whatever
+the order, so a `padding` in `customStylex` loses to them. Write
+`paddingBlock` and `paddingInline` instead. The same holds for `NavLink`.
+
+### A button's label and icon
+
+`Button` and `NavLink` draw two boxes inside the element. `labelStylex` is
+applied after the label's own styles and `iconStylex` after the icon box's, so
+either can replace what the package sets, such as the icon box's 20px:
+
+```tsx
+import * as stylex from '@stylexjs/stylex';
+import { Button } from '@lcabrera/ui';
+
+import { HeartIcon } from './icons/HeartIcon';
+
+const styles = stylex.create({
+  icon: { height: 22, width: 22 },
+});
+
+<Button icon={<HeartIcon />} iconStylex={styles.icon}>
+  Like
+</Button>;
+```
+
+The label stays on one line and truncates with an ellipsis when it does not fit.
+Its clip edge sits a few pixels outside the text, so the last letter of a label
+that fits is drawn whole, even when the glyph reaches past its advance width.
+
+The label is one box, so its children cannot be spaced by the element's `gap`.
+With `hasLabelWrapper={false}` the children go straight into the element and
+each becomes one of its flex items. That leaves no box to truncate with an
+ellipsis or to collapse to the icon, so it suits content that keeps its size,
+such as an icon, a word and a count. An icon-only button or link keeps its
+label box, because that is the box it hides. An `inline` `NavLink` is not a
+flex container and has no `gap`, so there its children flow with the
+surrounding text instead.
+
+```tsx
+<Button hasLabelWrapper={false} icon={<HeartIcon />}>
+  Like
+  <span>{count}</span>
+</Button>
+```
+
+`NavLink` takes `activeStylex` too. It is applied after `customStylex`, and only
+while the link is active, whether the router matched it or `isActive` set it:
+
+```tsx
+const styles = stylex.create({
+  active: { textDecorationLine: 'underline' },
+});
+
+<NavLink activeStylex={styles.active} to='/reports'>
+  Reports
+</NavLink>;
 ```
 
 ### Tabs as tall as their content
@@ -2512,12 +2613,18 @@ const Page = () => (
 );
 ```
 
-It shows once the page is scrolled more than one viewport down and its end is
-less than one viewport below the bottom of the viewport, and hides again above
-that point. It never shows within the page's first viewport, so a page up to two
-viewports long never shows it. The rule has no total-height threshold, so a
-document that changes height while the page scrolls, under a header that
-compacts for example, does not make it flicker.
+It shows once the end of the page is less than one viewport below the bottom of
+the viewport and the page is scrolled past a threshold: half the distance the
+page can scroll, but no less than a quarter of a viewport and no more than one
+viewport. It hides again above that point. On a page three or more viewports
+tall the threshold is one viewport, so the button shows in the whole of the last
+viewport. On a page between one and a half and three viewports tall it shows in
+the lower half of the scroll, so a page one and a half viewports tall shows it at
+its end. A page that scrolls a quarter
+of a viewport or less never shows it. The threshold has no step in the page's
+total height: a document that changes height while the page scrolls, under a
+header that compacts for example, moves the threshold by at most half the change, and a
+change of a few pixels does not switch the button on or off.
 The server renders it hidden, and while it is hidden it cannot take focus. A
 focused button stays shown wherever the page is, so focus never drops to
 `<body>` because the button hid.

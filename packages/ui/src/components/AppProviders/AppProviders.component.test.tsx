@@ -3,12 +3,12 @@
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
-import type { ThemeMode } from '#ui/types/theme.types';
+import type { ThemeMode, ThemePreference } from '#ui/types/theme.types';
 
 import type { AppProvidersLoaderData } from './AppProviders.types';
 
@@ -28,6 +28,7 @@ type MockThemeProviderProps = {
   readonly defaultTheme?: ThemeMode;
   readonly initialTheme?: 'none' | ThemeMode;
   readonly isThemeFixed?: boolean;
+  readonly onThemeChange?: (preference: ThemePreference) => void;
 };
 
 vi.mock('#ui/contexts/ThemeContext', () => ({
@@ -37,17 +38,25 @@ vi.mock('#ui/contexts/ThemeContext', () => ({
     defaultTheme,
     initialTheme = 'none',
     isThemeFixed,
-  }: MockThemeProviderProps) => (
-    <div
-      data-app-id={appId}
-      data-default-theme={defaultTheme}
-      data-initial-theme={initialTheme}
-      data-testid='theme-provider'
-      data-theme-fixed={String(isThemeFixed)}
-    >
-      {children}
-    </div>
-  ),
+    onThemeChange,
+  }: MockThemeProviderProps) => {
+    const handleSaveDark = () => onThemeChange?.('dark');
+
+    return (
+      <div
+        data-app-id={appId}
+        data-default-theme={defaultTheme}
+        data-initial-theme={initialTheme}
+        data-testid='theme-provider'
+        data-theme-fixed={String(isThemeFixed)}
+      >
+        <button onClick={handleSaveDark} type='button'>
+          save-dark
+        </button>
+        {children}
+      </div>
+    );
+  },
 }));
 
 vi.mock('#ui/contexts/GlobalSettingsContext', () => ({
@@ -147,6 +156,22 @@ describe('AppProviders', () => {
     const themeProvider = await screen.findByTestId('theme-provider');
 
     expect(themeProvider.dataset.themeFixed).toBe('true');
+  });
+
+  it('forwards onThemeChange to the ThemeProvider', async () => {
+    const onThemeChange = vi.fn<(preference: ThemePreference) => void>();
+
+    renderInRoute({
+      element: (
+        <AppProviders onThemeChange={onThemeChange}>
+          <div>Child</div>
+        </AppProviders>
+      ),
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'save-dark' }));
+
+    expect(onThemeChange).toHaveBeenCalledExactlyOnceWith('dark');
   });
 
   it('nests ThemeProvider > GlobalSettingsProvider > NotificationProvider > children', async () => {

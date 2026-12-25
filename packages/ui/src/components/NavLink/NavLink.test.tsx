@@ -57,6 +57,7 @@ import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import type { NavLinkProps, NavLinkVariant } from './NavLink.types';
 
 import { NavLink } from './NavLink.component';
+import { navLinkProbes } from './NavLink.fixtures.stylex';
 import { linkItemStyles } from './NavLink.stylex';
 
 afterEach(() => {
@@ -394,6 +395,128 @@ describe('NavLink variants', () => {
     );
 
     expect(getRouterProps().prefetch).toBe('render');
+  });
+});
+
+describe('NavLink part styles', () => {
+  it.each([{ variant: 'outline' as const }, { variant: 'inline' as const }])(
+    'applies labelStylex and iconStylex last to the label and the icon box: $variant',
+    ({ variant }) => {
+      render(
+        <NavLink
+          icon={<span>icon-element</span>}
+          iconStylex={navLinkProbes.icon22}
+          labelStylex={navLinkProbes.wrappingLabel}
+          to='/settings'
+          variant={variant}
+        >
+          Settings
+        </NavLink>,
+      );
+
+      const label = screen.getByText('Settings');
+      const box = screen.getByText('icon-element').parentElement as Element;
+
+      expect([
+        hasStylexStyle({ element: label, style: navLinkProbes.wrappingLabel }),
+        hasStylexStyle({ element: box, style: navLinkProbes.icon22 }),
+      ]).toStrictEqual([true, true]);
+    },
+  );
+
+  it('lets labelStylex and iconStylex replace what the label and icon box set', () => {
+    render(
+      <NavLink
+        icon={<span>icon-element</span>}
+        iconStylex={navLinkProbes.icon22}
+        labelStylex={navLinkProbes.wrappingLabel}
+        to='/settings'
+      >
+        Settings
+      </NavLink>,
+    );
+
+    expect([
+      hasStylexStyle({
+        element: screen.getByText('Settings'),
+        style: linkItemStyles.label,
+      }),
+      hasStylexStyle({
+        element: screen.getByText('icon-element').parentElement as Element,
+        style: linkItemStyles.icon,
+      }),
+    ]).toStrictEqual([false, false]);
+  });
+
+  it.each([{ variant: 'outline' as const }, { variant: 'inline' as const }])(
+    'applies activeStylex after customStylex only while the link is active: $variant',
+    ({ variant }) => {
+      render(
+        <NavLink
+          activeStylex={navLinkProbes.activeAccent}
+          customStylex={linkItemStyles.busyLink}
+          to='/docs'
+          variant={variant}
+        >
+          Docs
+        </NavLink>,
+      );
+
+      expect([
+        hasStyle({
+          classNames: getClassNameFor({ isActive: true }),
+          style: navLinkProbes.activeAccent,
+        }),
+        hasStyle({
+          classNames: getClassNameFor({}),
+          style: navLinkProbes.activeAccent,
+        }),
+        hasStyle({
+          classNames: getClassNameFor({ isActive: true }),
+          style: linkItemStyles.busyLink,
+        }),
+      ]).toStrictEqual([true, false, true]);
+    },
+  );
+
+  it('renders children without the label wrapper as the link flex items, with no collapse', () => {
+    render(
+      <NavLink hasLabelWrapper={false} icon={<span>◆</span>} to='/inbox'>
+        Inbox
+        <span>3</span>
+      </NavLink>,
+    );
+
+    const link = screen.getByRole('link', { name: '◆Inbox3' });
+
+    expect(
+      [...link.childNodes].map((node) =>
+        node instanceof Element ? node.textContent : `text:${node.textContent}`,
+      ),
+    ).toStrictEqual(['◆', 'text:Inbox', '3']);
+    expect(
+      hasStylexStyle({ element: link, style: linkItemStyles.collapsible }),
+    ).toBe(false);
+  });
+
+  it('keeps the label of an icon-only link hidden without the wrapper prop', () => {
+    render(
+      <NavLink
+        hasLabelWrapper={false}
+        icon={<span>◆</span>}
+        isIconOnly
+        to='/inbox'
+      >
+        Inbox
+      </NavLink>,
+    );
+
+    expect(
+      hasStylexStyle({
+        element: screen.getByText('Inbox'),
+        style: linkItemStyles.labelHidden,
+      }),
+    ).toBe(true);
   });
 });
 
