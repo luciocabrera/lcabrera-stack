@@ -2704,7 +2704,10 @@ The line is CSS only, with no script and no fallback:
 - A page that cannot scroll shows no line, in both modes.
 - It sits at `zIndex.sticky` plus one, above the band of the sticky header
   recipe.
-- It fills from the left, and from the right under `dir='rtl'`.
+- It fills from the left, and from the right under `:dir(rtl)`. A build whose
+  browser targets lack `:dir()` lowers that selector to a list of right-to-left
+  `lang` values, so set a right-to-left `lang` on the page as well as
+  `dir='rtl'`.
 
 `scrollProgressVars` sets its colour and thickness. Both are unset to begin
 with, and the line then falls back to `brandSecondary`, the fill
