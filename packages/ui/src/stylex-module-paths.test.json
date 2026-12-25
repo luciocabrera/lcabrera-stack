@@ -201,6 +201,7 @@
   "src/design-system/tokens/commons.stylex.ts",
   "src/design-system/tokens/drawerSection.stylex.ts",
   "src/design-system/tokens/filters.stylex.ts",
+  "src/design-system/tokens/pageTransition.stylex.ts",
   "src/design-system/tokens/stickyHeader.stylex.ts",
   "src/design-system/tokens/surfaces.stylex.ts"
 ]

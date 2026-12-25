@@ -87,6 +87,43 @@ const Nav = () => {
 </NavLink>
 ```
 
+## View Transitions
+
+Put `viewTransition` on a link when the change of page should read as motion: a
+list item that opens its detail page, and the link back. Leave it off links that
+change only a filter, a sort or a page number, where the reader is still on the
+same page.
+
+```tsx
+<Link to={`/stories/${story.id}`} viewTransition>
+  {story.title}
+</Link>
+```
+
+`useViewTransitionState(to)` is true while the page changes to or from `to`. Use
+it to name only the item being opened, and give the matching element on the
+detail page the same name:
+
+```tsx
+import { Link, useViewTransitionState } from 'react-router';
+```
+
+With `@lcabrera/ui` installed, do not write `::view-transition-*` rules or a CSS
+file. `pageTransitionStyles`, from
+`@lcabrera/ui/design-system/tokens/pageTransition.stylex`, has the hooks for
+`<html>`, for the shared element and for a header that must not fade, and it
+turns the animation off under `prefers-reduced-motion: reduce`. The recipe is in
+that package's README, under "A list item that grows into the page it opens".
+
+Without that package, set `animation-duration: 0s` on
+`::view-transition-group(*)` under `prefers-reduced-motion: reduce` yourself. The
+browser cross-fades there by default.
+
+- Two elements with one name on the same page make the browser skip the
+  transition.
+- A browser without view transitions changes page at once, so no fallback is
+  needed.
+
 ## useNavigate Hook
 
 Programmatic navigation:
