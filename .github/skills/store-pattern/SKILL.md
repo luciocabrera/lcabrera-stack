@@ -21,7 +21,7 @@ does the rest. The grid in `@lcabrera/ui` runs its filters, sorting, selection
 and virtualization this way, and it is the proof that the pattern holds at
 size.
 
-The package ships the three pieces an application needs. Import them from
+The package ships two hooks, a provider wrapper and the store's type. Import them from
 `@lcabrera/ui/hooks`:
 
 | Export                | What it is                                                                                                                                                          |
@@ -42,9 +42,12 @@ writing your own copy.
 2. **The context carries the store.** Its value is the store and whatever
    refs the actions need, never the state. The state changes; the context
    value does not.
-3. **A selector is a pure read.** It takes the state and returns a slice, and
-   it returns the same reference while the slice is unchanged, or the
-   component re-renders on every store change.
+3. **A selector is a pure read with a stable result.** It takes the state and
+   returns the same reference every time until the slice changes. Select a field
+   or compute a primitive. A selector that builds an object or an array on each
+   call never settles: React warns that "The result of getSnapshot should be
+   cached" and stops the render with "Maximum update depth exceeded". Select the
+   field and derive the new value in the component.
 4. **An action owns its writes and its side effects.** Timers, storage,
    fetches and cross-store writes happen in actions, not in components.
 5. **One snapshot per store per action run.** Call `store.get()` once at the

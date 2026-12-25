@@ -22,6 +22,10 @@ area:
   - AGENTS.md
   - .claude/README.md
   - .claude/rules/react-components.md
+  - packages/devkit/assets/skills/react-19/SKILL.md
+  - packages/devkit/scripts/closure-shipped-plant.test.mjs
+  - packages/ui/src/components/VirtualList/contexts/ARCHITECTURE.md
+  - docs/product/requirements/build-my-own-shared-state-on-the-package-store.md
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
@@ -35,6 +39,6 @@ Ship the store pattern: ui store hooks and a consumer skill
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review on #2078
 - Blockers: none
 - Next:
