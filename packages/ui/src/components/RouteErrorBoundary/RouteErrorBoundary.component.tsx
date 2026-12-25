@@ -1,5 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
-import { useNavigate, useRevalidator } from 'react-router';
+import {
+  isRouteErrorResponse,
+  useNavigate,
+  useRevalidator,
+} from 'react-router';
 
 import { Button } from '#ui/components/Button';
 import { ErrorDescriptive } from '#ui/components/Icons';
@@ -14,6 +18,7 @@ export const RouteErrorBoundary = ({
   defaultMessage,
   error,
   icon,
+  notFoundIllustration,
   title,
 }: RouteErrorBoundaryProps) => {
   const { errors } = useTranslations();
@@ -25,6 +30,14 @@ export const RouteErrorBoundary = ({
       ? error.message
       : defaultMessage;
 
+  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  const illustration =
+    isNotFound && notFoundIllustration !== undefined ? (
+      notFoundIllustration
+    ) : (
+      <ErrorDescriptive />
+    );
+
   const handleNavigateHome = async () => {
     await navigate('/');
   };
@@ -32,7 +45,7 @@ export const RouteErrorBoundary = ({
   return (
     <div {...stylex.props(styles.container)}>
       <Title icon={icon}>{title ?? errors.routeTitle}</Title>
-      <ErrorDescriptive />
+      {illustration}
       <p>{details}</p>
       <div {...stylex.props(styles.actions)}>
         <Button onClick={handleNavigateHome} variant='primary'>

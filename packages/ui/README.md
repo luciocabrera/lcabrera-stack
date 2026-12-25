@@ -2989,6 +2989,34 @@ Two things are yours to add:
   you replace `frame-ancestors`, keep `'self'` in it. If you set
   `X-Frame-Options: DENY`, the preview stays blank.
 
+### A picture of its own on a not-found page
+
+`RouteErrorBoundary` shows a broken data connection for every error. When the
+error is a 404 response, such as one a loader throws with
+`data(null, { status: 404 })`, `notFoundIllustration` takes the place of that
+picture, and `null` shows none. Every other error keeps the broken connection,
+including a thrown `Error` and a response with any other status. Without
+`notFoundIllustration`, a 404 shows the broken connection too.
+
+```tsx
+import { RouteErrorBoundary } from '@lcabrera/ui';
+
+import type { Route } from './+types/not-found';
+
+import { MissingPage } from './MissingPage';
+
+export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => (
+  <RouteErrorBoundary
+    defaultMessage='This page does not exist.'
+    error={error}
+    notFoundIllustration={<MissingPage />}
+  />
+);
+```
+
+Each route exports its own boundary. To show the same picture on every route,
+wrap `RouteErrorBoundary` in one component of your own and export that.
+
 ### Virtualization on its own
 
 The table's virtualization is available as a hook if that is the only part you
