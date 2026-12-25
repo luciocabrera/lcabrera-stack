@@ -11,5 +11,7 @@ export type ToggleSwitchProps = Omit<
   readonly isChecked: boolean;
   readonly isDisabled?: boolean;
   readonly label?: string;
+  /** Set on the element rendering `label`, so an `aria-labelledby` can reference it. */
+  readonly labelId?: string;
   readonly onChange: (isChecked: boolean) => void;
 };
