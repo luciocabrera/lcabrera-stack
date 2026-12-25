@@ -1,0 +1,29 @@
+---
+id: ui-period-group-label-locale
+title: Show a period group label in the table locale
+owner: agent:claude
+status: active
+branch: feat/2042-ui-period-group-label-locale
+area:
+  - packages/ui/src/components/Table/TableGroupKeyCell/**
+  - packages/ui/src/components/Table/utils/**
+  - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
+  - reports/api-surface/ui.txt
+  - .changeset/**
+started: 2026-12-25
+updated: 2026-12-25
+plan: (none)
+pr: (none)
+issue: #2042
+---
+
+## What
+
+Show a period group label in the table locale
+
+## Status / next
+
+- Current step: just claimed
+- Blockers: none
+- Next:
