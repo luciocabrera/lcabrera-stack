@@ -667,8 +667,9 @@ supplies any token `prefix` it wants (`acme_`), or none at all.
 
 ## `src/testing/`
 
-Test support shared by this package's own suites. Left out of the tarball by
-`files`, and never in `exports`.
+Test support shared by this package's own suites. Left out of the build by the
+`pack` entries in `vite.config.ts`, out of the tarball by `files`, and never in
+`exports`.
 
 | Artifact                       | Location                                    | Description                                                                                                                                                                                                                 |
 | ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
