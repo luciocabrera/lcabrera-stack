@@ -10,6 +10,7 @@ area:
   - packages/ui/package.json
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
+  - packages/ui/src/PATTERNS.md
   - packages/ui/src/contexts/TranslationsContext/**
   - packages/ui/src/public-api.ts
   - packages/ui/src/public-api.test.ts

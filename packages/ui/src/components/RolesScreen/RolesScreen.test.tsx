@@ -143,19 +143,20 @@ describe('RolesScreen', () => {
     ]);
   });
 
-  it('keeps an action named like a column the table reserves a column of tick boxes', async () => {
-    renderScreen({
-      permissions: [
-        { action: 'actions', key: 'actions_reports', resource: 'reports' },
-      ],
-      roleKeys: [],
-    });
+  it.each(['actions', 'label'])(
+    'keeps an action named %s, like a column key the grid or the table already holds, a column of tick boxes',
+    async (action) => {
+      renderScreen({
+        permissions: [{ action, key: 'grant_reports', resource: 'reports' }],
+        roleKeys: [],
+      });
 
-    expect(await readGrid()).toStrictEqual([
-      ['Resource', 'actions'],
-      ['reports', 'actions reports off'],
-    ]);
-  });
+      expect(await readGrid()).toStrictEqual([
+        ['Resource', action],
+        ['reports', `${action} reports off`],
+      ]);
+    },
+  );
 
   it('shows every header label whole, with no sort to announce', async () => {
     renderScreen();
