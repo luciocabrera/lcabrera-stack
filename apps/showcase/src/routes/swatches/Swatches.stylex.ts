@@ -2,7 +2,7 @@ import { spacing } from '@lcabrera/ui/design-system/tokens/base.stylex';
 import { pageTransitionStyles } from '@lcabrera/ui/design-system/tokens/pageTransition.stylex';
 import * as stylex from '@stylexjs/stylex';
 
-import type { Swatch } from './swatches.types';
+import type { Swatch } from './Swatches.types';
 
 export const swatchColours = stylex.create({
   amber: { backgroundImage: 'linear-gradient(135deg, #ffc857, #d1495b)' },

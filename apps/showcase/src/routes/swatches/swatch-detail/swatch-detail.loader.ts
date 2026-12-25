@@ -2,7 +2,7 @@ import type { LoaderFunctionArgs } from 'react-router';
 
 import { data } from 'react-router';
 
-import { SWATCHES } from '../swatches.constants';
+import { SWATCHES } from '../Swatches.constants';
 
 export const loader = ({ params }: LoaderFunctionArgs) => {
   const swatch = SWATCHES.find(({ id }) => id === params.swatchId);

@@ -89,7 +89,7 @@ const nameOf = (page: Page) =>
     .evaluate((swatch) => getComputedStyle(swatch).viewTransitionName);
 
 it.describe('with motion allowed', () => {
-  it.use({ contextOptions: { reducedMotion: 'no-preference' } });
+  it.use({ reducedMotion: 'no-preference' });
 
   it('grows the opened item into its page, and back', async ({ page }) => {
     const changes = await recordPageChanges(page);
@@ -144,7 +144,7 @@ it.describe('with motion allowed', () => {
 });
 
 it.describe('with reduced motion', () => {
-  it.use({ contextOptions: { reducedMotion: 'reduce' } });
+  it.use({ reducedMotion: 'reduce' });
 
   it('changes page with no running animation', async ({ page }) => {
     const changes = await recordPageChanges(page);

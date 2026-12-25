@@ -1,8 +1,8 @@
 import { Title } from '@lcabrera/ui/components/Title';
 import * as stylex from '@stylexjs/stylex';
 
-import { SWATCHES } from './swatches.constants';
-import { stillHeader, styles } from './swatches.stylex';
+import { SWATCHES } from './Swatches.constants';
+import { stillHeader, styles } from './Swatches.stylex';
 import { SwatchLink } from './SwatchLink.component';
 
 export const Swatches = () => (

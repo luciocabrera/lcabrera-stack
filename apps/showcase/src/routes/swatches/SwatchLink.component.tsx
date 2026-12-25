@@ -3,7 +3,7 @@ import { Link, useViewTransitionState } from 'react-router';
 
 import type { SwatchLinkProps } from './SwatchLink.types';
 
-import { sharedSwatch, styles, swatchColours } from './swatches.stylex';
+import { sharedSwatch, styles, swatchColours } from './Swatches.stylex';
 
 export const SwatchLink = ({ swatch }: SwatchLinkProps) => {
   const to = `/swatches/${swatch.id}`;

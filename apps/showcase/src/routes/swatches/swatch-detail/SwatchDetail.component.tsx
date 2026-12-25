@@ -9,7 +9,7 @@ import {
   stillHeader,
   styles,
   swatchColours,
-} from '../swatches.stylex';
+} from '../Swatches.stylex';
 
 export const SwatchDetail = () => {
   const { swatch } = useLoaderData<typeof loader>();
