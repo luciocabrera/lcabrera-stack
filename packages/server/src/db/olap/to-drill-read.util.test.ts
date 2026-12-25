@@ -2,6 +2,8 @@ import type { OlapDrillGroup } from '@lcabrera/api/olap/olap.types';
 
 import { describe, expect, it } from 'vite-plus/test';
 
+import type { GroupKeyTruncation } from './olap.types';
+
 import { toDrillRead } from './to-drill-read.util';
 
 const VIEW_FILTERS = [
@@ -172,10 +174,7 @@ describe('a truncated group key', () => {
     truncations,
     value = march,
   }: {
-    readonly truncations: Record<
-      string,
-      { isZoned: boolean; period: 'day' | 'month' | 'quarter' | 'year' }
-    >;
+    readonly truncations: Record<string, GroupKeyTruncation>;
     readonly value?: unknown;
   }) =>
     toDrillRead({
@@ -238,6 +237,26 @@ describe('a truncated group key', () => {
     expect(drill.kind === 'drillable' && drill.read.filters).toStrictEqual([
       { column: 'priority', operator: 'eq', value: 'High' },
       { column: 'order_date', operator: 'eq', value: 'not a date' },
+    ]);
+  });
+
+  it('ends a zoned range at the next midnight in its zone, which an hour-short day reaches early', () => {
+    const start = new Date('2026-03-28T23:00:00Z');
+    const drill = drillPeriod({
+      truncations: {
+        order_date: { isZoned: true, period: 'day', timeZone: 'Europe/Madrid' },
+      },
+      value: start.toISOString(),
+    });
+
+    expect(drill.kind === 'drillable' && drill.read.filters).toStrictEqual([
+      { column: 'priority', operator: 'eq', value: 'High' },
+      { column: 'order_date', operator: 'gte', value: start },
+      {
+        column: 'order_date',
+        operator: 'lt',
+        value: '2026-03-30 00:00:00 Europe/Madrid',
+      },
     ]);
   });
 

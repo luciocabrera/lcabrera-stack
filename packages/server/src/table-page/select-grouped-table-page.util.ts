@@ -25,6 +25,7 @@ type SelectGroupedTablePageArgs = ExecutorOptions & {
   readonly sort: readonly QuerySort[];
   readonly subtotalPlacement: 'first' | 'last';
   readonly target: TablePageTarget;
+  readonly timeZones?: Readonly<Partial<Record<string, string>>>;
 };
 
 export const selectGroupedTablePage = async ({
@@ -34,6 +35,7 @@ export const selectGroupedTablePage = async ({
   sort,
   subtotalPlacement,
   target,
+  timeZones,
   tx,
 }: SelectGroupedTablePageArgs): Promise<TablePage<never>> => {
   const { columnAxis, keys } = grouping;
@@ -53,6 +55,7 @@ export const selectGroupedTablePage = async ({
       periods: grouping.periods,
       sort: toGroupSort({ groupKeys: keys, requested, sort }),
       subtotalPlacement,
+      timeZones,
       tx,
       ...(columnAxis !== undefined && {
         columnAxis: {

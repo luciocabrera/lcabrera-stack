@@ -176,6 +176,8 @@ export type GroupQueryDescriptor = {
   readonly sort?: readonly GroupSort[];
   readonly subtotalPlacement?: 'first' | 'last';
   readonly table: string;
+  /** An IANA zone name per key, bound as a parameter, that a `timestamptz` key with a period truncates in; any other key ignores it, and one left out truncates in UTC. */
+  readonly timeZones?: Readonly<Partial<Record<string, string>>>;
 };
 
 export type GroupRowLimit = {

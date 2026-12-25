@@ -7,11 +7,13 @@ import type { GroupKeyTruncation } from './olap.types.ts';
 type ToGroupKeyTruncationsArgs = {
   readonly capabilities: Readonly<Record<string, ColumnGroupingCapability>>;
   readonly periods: Readonly<Record<string, GroupKeyPeriod>> | undefined;
+  readonly timeZones?: Readonly<Partial<Record<string, string>>>;
 };
 
 export const toGroupKeyTruncations = ({
   capabilities,
   periods = {},
+  timeZones = {},
 }: ToGroupKeyTruncationsArgs): Readonly<Record<string, GroupKeyTruncation>> => {
   const truncations: Record<string, GroupKeyTruncation> = {};
 
@@ -22,9 +24,16 @@ export const toGroupKeyTruncations = ({
 
     if (capability === undefined) continue;
 
+    const isZoned = capability.typeName === 'timestamptz';
+    const timeZone =
+      isZoned && Object.hasOwn(timeZones, column)
+        ? timeZones[column]
+        : undefined;
+
     truncations[column] = {
-      isZoned: capability.typeName === 'timestamptz',
+      isZoned,
       period,
+      ...(timeZone !== undefined && { timeZone }),
     };
   }
 

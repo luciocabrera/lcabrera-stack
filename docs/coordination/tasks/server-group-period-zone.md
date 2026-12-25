@@ -7,6 +7,8 @@ branch: fix/2040-server-group-period-zone
 area:
   - packages/server/src/db/group-query-builder/**
   - packages/server/src/db/olap/**
+  - packages/server/src/db/query-builder/query-builder.types.ts
+  - packages/server/src/db/select-grouped-rows.util.ts
   - packages/server/src/table-page/**
   - packages/server/README.md
   - packages/server/src/INVENTORY.md

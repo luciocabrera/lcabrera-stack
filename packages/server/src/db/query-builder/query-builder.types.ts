@@ -58,6 +58,7 @@ export type CountReadQueryDescriptor = CountQueryDescriptor & {
   readonly periods?: never;
   readonly sort?: never;
   readonly subtotalPlacement?: never;
+  readonly timeZones?: never;
 };
 
 export type DeleteQueryDescriptor = {
@@ -183,6 +184,7 @@ export type RowsReadQueryDescriptor = SelectQueryDescriptor & {
   readonly maxRows?: never;
   readonly periods?: never;
   readonly subtotalPlacement?: never;
+  readonly timeZones?: never;
 };
 
 export type SelectQueryDescriptor = {

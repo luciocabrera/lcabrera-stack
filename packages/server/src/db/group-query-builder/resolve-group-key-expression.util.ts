@@ -10,6 +10,7 @@ type ResolveGroupKeyExpressionArgs = {
   readonly columnSql?: string;
   readonly key: string;
   readonly period?: GroupKeyPeriod;
+  readonly timeZoneParam?: string;
   readonly typeName?: string;
 };
 
@@ -17,6 +18,7 @@ export const resolveGroupKeyExpression = ({
   columnSql,
   key,
   period,
+  timeZoneParam,
   typeName,
 }: ResolveGroupKeyExpressionArgs): string => {
   const quoted = columnSql ?? quoteIdentifier(key);
@@ -32,6 +34,6 @@ export const resolveGroupKeyExpression = ({
   }
 
   return typeName === 'timestamptz'
-    ? `date_trunc('${field}', ${quoted}, '${GROUP_PERIOD_TIME_ZONE}')`
+    ? `date_trunc('${field}', ${quoted}, ${timeZoneParam ?? `'${GROUP_PERIOD_TIME_ZONE}'`})`
     : `date_trunc('${field}', ${quoted}::timestamp)`;
 };
