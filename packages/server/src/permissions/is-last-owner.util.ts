@@ -3,7 +3,7 @@ import type { TransactionClient } from '../db/db.types.ts';
 import { runQuery } from '../db/run-query.util.ts';
 import { toSessionTarget } from '../sessions/to-session-target.util.ts';
 import { CURRENT_TENANT_SQL } from '../tenancy/tenancy.constants.ts';
-import { ROLES_TABLE, USER_ROLES_TABLE } from './permissions.constants.ts';
+import { toRolesTargets } from './to-roles-targets.util.ts';
 import { toUserId } from './to-user-id.util.ts';
 
 type IsLastOwnerArgs = {
@@ -20,8 +20,7 @@ type ToActiveOwnersSqlArgs = {
 
 const toActiveOwnersSql = ({ membersTable, schema }: ToActiveOwnersSqlArgs) => {
   const members = toSessionTarget({ schema, table: membersTable });
-  const roles = toSessionTarget({ schema, table: ROLES_TABLE });
-  const userRoles = toSessionTarget({ schema, table: USER_ROLES_TABLE });
+  const { roles, userRoles } = toRolesTargets(schema);
 
   return `SELECT holder.user_id
 FROM ${userRoles} AS holder

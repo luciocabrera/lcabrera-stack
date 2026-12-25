@@ -2,15 +2,9 @@ import type { TransactionClient } from '../db/db.types.ts';
 import type { PermissionSet } from './permissions.types.ts';
 
 import { runQuery } from '../db/run-query.util.ts';
-import { toSessionTarget } from '../sessions/to-session-target.util.ts';
 import { CURRENT_TENANT_SQL } from '../tenancy/tenancy.constants.ts';
-import {
-  OWN_ACTION_SUFFIX,
-  PERMISSIONS_TABLE,
-  ROLE_PERMISSIONS_TABLE,
-  ROLES_TABLE,
-  USER_ROLES_TABLE,
-} from './permissions.constants.ts';
+import { OWN_ACTION_SUFFIX } from './permissions.constants.ts';
+import { toRolesTargets } from './to-roles-targets.util.ts';
 import { toUserId } from './to-user-id.util.ts';
 
 type HeldPermissionsRow<TKey extends string> = {
@@ -25,13 +19,8 @@ type LoadUserPermissionsArgs = {
 };
 
 const toHeldPermissionsSql = (schema: string) => {
-  const permissions = toSessionTarget({ schema, table: PERMISSIONS_TABLE });
-  const rolePermissions = toSessionTarget({
-    schema,
-    table: ROLE_PERMISSIONS_TABLE,
-  });
-  const roles = toSessionTarget({ schema, table: ROLES_TABLE });
-  const userRoles = toSessionTarget({ schema, table: USER_ROLES_TABLE });
+  const { permissions, rolePermissions, roles, userRoles } =
+    toRolesTargets(schema);
 
   return `WITH held AS (
   SELECT held_role.tenant_id, held_role.id, held_role.is_system
