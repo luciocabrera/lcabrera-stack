@@ -1209,8 +1209,8 @@ it('links only to topics that exist', () => {
 ### The app shell
 
 `RootComponent` renders the navigation and the routed outlet, and takes the
-navigation items from your app. It reads the theme and the global settings from
-the root loader, so the server and the browser agree on the first paint.
+navigation items from your app. It reads the theme, the global settings and the
+language from the root loader, so the server and the browser agree on the first paint.
 
 It reads them from the route whose id is `root`, which is the id framework mode
 gives `app/root.tsx` and the one id no other route may take. So `RootComponent`

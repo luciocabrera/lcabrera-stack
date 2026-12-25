@@ -2,7 +2,7 @@
 id: ui-app-providers-root-loader
 title: AppProviders reads the root loader from a nested route
 owner: agent:claude
-status: active
+status: review
 branch: fix/1920-ui-app-providers-root-loader
 area:
   - packages/ui/src/components/AppProviders/**
@@ -14,7 +14,7 @@ area:
 started: 2026-12-25
 updated: 2026-12-25
 plan: (none)
-pr: (none)
+pr: '#2049'
 issue: #1920
 ---
 
