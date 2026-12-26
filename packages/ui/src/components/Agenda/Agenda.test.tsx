@@ -301,10 +301,10 @@ describe('Agenda', () => {
 
       expect(getResourceHeaders(container)).toEqual(['Ana', 'Ben', 'Cleo']);
       expect(getRowLabels(container)).toEqual([
-        '9:00',
-        '9:15',
-        '9:30',
-        '9:45',
+        '09:00',
+        '09:15',
+        '09:30',
+        '09:45',
         '10:00',
         '10:15',
         '10:30',
