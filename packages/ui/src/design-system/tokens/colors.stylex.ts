@@ -301,3 +301,22 @@ export const darkTheme = stylex.createTheme(
 );
 
 export const systemTheme = stylex.createTheme(colors, SYSTEM_VALUES);
+
+const TWO_VALUE_TOKENS = Object.entries(TOKENS).filter(
+  (token) => token[1].dark !== token[1].light,
+);
+
+export const documentColors = stylex.create({
+  dark: Object.fromEntries(
+    TWO_VALUE_TOKENS.map((token) => [
+      colors[token[0] as ColorToken],
+      token[1].dark,
+    ]),
+  ),
+  light: Object.fromEntries(
+    TWO_VALUE_TOKENS.map((token) => [
+      colors[token[0] as ColorToken],
+      token[1].light,
+    ]),
+  ),
+});

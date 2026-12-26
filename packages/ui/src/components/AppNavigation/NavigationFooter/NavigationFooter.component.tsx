@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { SidePanelFooter } from '#ui/components/SidePanel';
+import { ThemePicker } from '#ui/components/ThemePicker';
 import {
   useGetAppNavigationFooter,
   useGetIsAuthEnabled,
@@ -16,8 +17,8 @@ import { NavigationThemeControl } from './NavigationThemeControl/NavigationTheme
 export const NavigationFooter = () => {
   const isAuthEnabled = useGetIsAuthEnabled();
   const navigationFooter = useGetAppNavigationFooter();
-  const { isThemeFixed } = useTheme();
-  const { size } = useNavigationLayout();
+  const { isThemeFixed, namedThemes } = useTheme();
+  const { density, isExpanded, size } = useNavigationLayout();
   const hasAppContent = Boolean(navigationFooter);
   const hasControls = isAuthEnabled || !isThemeFixed;
 
@@ -25,7 +26,15 @@ export const NavigationFooter = () => {
     (hasControls || hasAppContent) && (
       <SidePanelFooter>
         <div {...stylex.props(styles.footer, getFooterDensityStyle(size))}>
-          {!isThemeFixed && <NavigationThemeControl />}
+          {namedThemes === undefined ? (
+            !isThemeFixed && <NavigationThemeControl />
+          ) : (
+            <ThemePicker
+              customStylex={isExpanded ? undefined : styles.footerThemeIcon}
+              isIconOnly={!isExpanded}
+              size={density.controlButtonSize}
+            />
+          )}
           {isAuthEnabled && <NavigationSessionActions />}
           {navigationFooter}
         </div>

@@ -25,21 +25,21 @@ hooks/
 
 ## Hook Summary
 
-| Hook                        | Category      | Returns                                | Key dependency                                                                                      |
-| --------------------------- | ------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `useClickOutside`           | DOM event     | `void`                                 | `document` mousedown                                                                                |
-| `useElementSize`            | Layout        | `{ height, width }`                    | `useResizeObserver` on the ref element                                                              |
-| `useResizeObserver`         | Layout        | `void`                                 | `ResizeObserver` on a lazily-resolved target                                                        |
-| `useInfiniteScrollObserver` | Layout/scroll | `void`                                 | `IntersectionObserver` on a sentinel element                                                        |
-| `useNotifyOnError`          | Notification  | `void`                                 | `useNotifyAction`, `useTranslations`                                                                |
-| `useStore`                  | State mgmt    | `TStore<TData>`                        | `useRef`, `isShallowEqual`                                                                          |
-| `useStoreSelector`          | State mgmt    | `TSelected`                            | `useSyncExternalStore`, `TStore`                                                                    |
-| `useTranslations`           | Context       | `Translations`                         | `TranslationsContext`, `use()`                                                                      |
-| `useLanguage`               | Context       | `{ language, setLanguage }`            | `LanguageContext`, `usePersistCookieAction`                                                         |
-| `useTheme`                  | Context       | `ThemeContextValue`                    | `ThemeContext`, `use()`                                                                             |
-| `useVirtualization`         | Layout/scroll | `{ startIndex, endIndex, offsetY, … }` | `ResizeObserver` + RAF-batched scroll events                                                        |
-| `useBackNavigate`           | Navigation    | `(fallbackTo: string) => void`         | `useNavigate`, `history.state.idx`                                                                  |
-| `usePersistCookieAction`    | Persistence   | `(entries) => void`                    | `useFetcher` → `/_action/persist-cookie`, one run of saves shared by all keys (`createCookieSaves`) |
+| Hook                        | Category      | Returns                                | Key dependency                                                |
+| --------------------------- | ------------- | -------------------------------------- | ------------------------------------------------------------- |
+| `useClickOutside`           | DOM event     | `void`                                 | `document` mousedown and pointerdown                          |
+| `useElementSize`            | Layout        | `{ height, width }`                    | `useResizeObserver` on the ref element                        |
+| `useResizeObserver`         | Layout        | `void`                                 | `ResizeObserver` on a lazily-resolved target                  |
+| `useInfiniteScrollObserver` | Layout/scroll | `void`                                 | `IntersectionObserver` on a sentinel element                  |
+| `useNotifyOnError`          | Notification  | `void`                                 | `useNotifyAction`, `useTranslations`                          |
+| `useStore`                  | State mgmt    | `TStore<TData>`                        | `useRef`, `isShallowEqual`                                    |
+| `useStoreSelector`          | State mgmt    | `TSelected`                            | `useSyncExternalStore`, `TStore`                              |
+| `useTranslations`           | Context       | `Translations`                         | `TranslationsContext`, `use()`                                |
+| `useLanguage`               | Context       | `{ language, setLanguage }`            | `LanguageContext`, `usePersistCookieAction`                   |
+| `useTheme`                  | Context       | `ThemeContextValue`                    | `ThemeContext`, `use()`                                       |
+| `useVirtualization`         | Layout/scroll | `{ startIndex, endIndex, offsetY, … }` | `ResizeObserver` + RAF-batched scroll events                  |
+| `useBackNavigate`           | Navigation    | `(fallbackTo: string) => void`         | `useNavigate`, `history.state.idx`                            |
+| `usePersistCookieAction`    | Persistence   | `(entries) => void`                    | `useFetcher` → `/_action/persist-cookie`, `createCookieSaves` |
 
 The table's persist actions do not call `usePersistCookieAction` themselves.
 `TableLayout` calls it once per fetcher key and provides the submitters as
@@ -50,7 +50,9 @@ The table's persist actions do not call `usePersistCookieAction` themselves.
 
 ## `useClickOutside`
 
-Fires `onClickOutside` whenever a `mousedown` event occurs outside `ref.current`.
+Fires `onClickOutside` whenever a `mousedown` event occurs outside `ref.current`,
+and on a `pointerdown` on a disabled form control outside it, for which the
+browser sends no `mousedown`.
 
 ### Signature
 

@@ -153,6 +153,7 @@ const asRole =
 const load = ({ as = { name: APP }, userId }: LoadArgs) =>
   asRole(as)(async (tx) => {
     const permissions = await loadUserPermissions({
+      membersTable: 'memberships',
       schema: SCHEMA,
       tx,
       userId,
@@ -300,6 +301,40 @@ describe.runIf(DATABASE_URL)('the permission checks against Postgres', () => {
       'answers the union of the tenant roles of a person holding $holds',
       async ({ expected, userId }) => {
         await expect(load({ userId })).resolves.toEqual(expected);
+      },
+    );
+
+    it.each(['invited', 'disabled'])(
+      'counts a person with the system role and the membership status %s as no owner, as isLastOwner does',
+      async (status) => {
+        await getPool().query(
+          `INSERT INTO ${SCHEMA}.user_roles (tenant_id, user_id, role_id) VALUES ($1, $2, $3)`,
+          [TENANT_A, USER_2, ROLE.A_OWNER],
+        );
+        await getPool().query(
+          `UPDATE ${SCHEMA}.memberships SET status = $1 WHERE tenant_id = $2 AND user_id = $3`,
+          [status, TENANT_A, USER_2],
+        );
+
+        await expect(load({ userId: USER_2 })).resolves.toEqual({
+          isOwner: false,
+          keys: [
+            'read_invoices',
+            'read_notes',
+            'read_own_notes',
+            'update_own_notes',
+          ],
+        });
+        await expect(
+          asRole({ name: APP })((tx) =>
+            isLastOwner({
+              membersTable: 'memberships',
+              schema: SCHEMA,
+              tx,
+              userId: USER_1,
+            }),
+          ),
+        ).resolves.toBe(true);
       },
     );
 

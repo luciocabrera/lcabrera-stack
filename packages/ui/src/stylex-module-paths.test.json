@@ -1,5 +1,6 @@
 [
   "src/components/ActionButtons/ActionButtons.stylex.ts",
+  "src/components/Agenda/Agenda.fixtures.stylex.ts",
   "src/components/Agenda/Agenda.stylex.ts",
   "src/components/Agenda/Agenda.vars.stylex.ts",
   "src/components/AppBackground/AppBackground.fixtures.stylex.ts",
@@ -90,6 +91,7 @@
   "src/components/ScrollProgress/ScrollProgress.fixtures.stylex.ts",
   "src/components/ScrollProgress/ScrollProgress.stylex.ts",
   "src/components/SectionCard/SectionCard.stylex.ts",
+  "src/components/Select/Select.stylex.ts",
   "src/components/Settings/Settings.stylex.ts",
   "src/components/Settings/SettingsOptionGroup/SettingsOptionGroup.stylex.ts",
   "src/components/SidePanel/SidePanel.stylex.ts",

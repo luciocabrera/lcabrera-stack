@@ -11,11 +11,13 @@ export const TooltipTrigger = ({
   anchorName,
   children,
   id,
+  isPassive = false,
   onHide,
   onShow,
   ref,
 }: TooltipTriggerProps) => {
-  const shouldUseInteractiveTrigger = !getIsNativeInteractiveElement(children);
+  const shouldUseInteractiveTrigger =
+    !isPassive && !getIsNativeInteractiveElement(children);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === 'Escape') {
@@ -33,7 +35,7 @@ export const TooltipTrigger = ({
 
   return (
     <span
-      aria-describedby={id}
+      aria-describedby={isPassive ? undefined : id}
       onBlur={onHide}
       onFocus={onShow}
       onKeyDown={shouldUseInteractiveTrigger ? handleKeyDown : undefined}

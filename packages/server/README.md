@@ -292,18 +292,18 @@ Permission keys declared in code, the call that writes them to the table a role
 grants from, the SQL for the roles tables, the call that gives a tenant its roles, and
 the checks a request makes against what a person holds.
 
-| Import                       | What it does                                                                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `define-permissions.util`    | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type                                            |
-| `sync-permissions.util`      | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other                                       |
-| `to-roles-schema-sql.util`   | `{ appRole, membersTable, schema }` → the four tables, their policies, grants and change-log triggers, the system role guard and `roles_log` |
-| `seed-tenant-roles.util`     | `{ roles, schema, tenantId, tx }` → a tenant's `owner` system role and starting roles, writing none it already has                           |
-| `load-user-permissions.util` | `{ schema, tx, userId }` → the keys a person holds in the transaction's tenant, as a set that also says whether they are its owner           |
-| `has-permission.util`        | `{ key, permissions }` → whether the set holds the key                                                                                       |
-| `can-grant.util`             | `{ granter, isSystemRole, permissions }` → whether the granter may add a key to a role or give a role to a person                            |
-| `is-last-owner.util`         | `{ membersTable, schema, tx, userId }` → whether the person is the tenant's last active owner, with the owner rows locked                    |
-| `to-own-filters.util`        | `{ action, permissions, resource, rule, userId }` → the filters that keep a read to the person's own rows, or `{ allowed: false }`           |
-| `permissions.types`          | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionSet`, `OwnRule` and `StartingRole`  |
+| Import                       | What it does                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `define-permissions.util`    | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type                                                |
+| `sync-permissions.util`      | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other                                           |
+| `to-roles-schema-sql.util`   | `{ appRole, membersTable, schema }` → the four tables, their policies, grants and change-log triggers, the system role guard and `roles_log`     |
+| `seed-tenant-roles.util`     | `{ roles, schema, tenantId, tx }` → a tenant's `owner` system role and starting roles, writing none it already has                               |
+| `load-user-permissions.util` | `{ membersTable, schema, tx, userId }` → the keys a person holds in the transaction's tenant, as a set that also says whether they are its owner |
+| `has-permission.util`        | `{ key, permissions }` → whether the set holds the key                                                                                           |
+| `can-grant.util`             | `{ granter, isSystemRole, permissions }` → whether the granter may add a key to a role or give a role to a person                                |
+| `is-last-owner.util`         | `{ membersTable, schema, tx, userId }` → whether the person is the tenant's last active owner, with the owner rows locked                        |
+| `to-own-filters.util`        | `{ action, permissions, resource, rule, userId }` → the filters that keep a read to the person's own rows, or `{ allowed: false }`               |
+| `permissions.types`          | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionSet`, `OwnRule` and `StartingRole`      |
 
 ### Test helpers — `@lcabrera/server/test-helpers/*`
 
@@ -2086,6 +2086,7 @@ import { loadUserPermissions } from '@lcabrera/server/permissions/load-user-perm
 const permissions = await withTenant({
   run: (tx) =>
     loadUserPermissions<PermissionKey>({
+      membersTable: 'memberships',
       schema: 'app',
       tx,
       userId: session.userId,
@@ -2103,6 +2104,13 @@ if (!hasPermission({ key: 'void_invoices', permissions })) {
   key the declaration does not make.
 - **The owner holds every key that is not retired**, including keys added after the
   tenant was seeded, with no rows in `role_permissions`.
+- **Only an active member is an owner.** The owner role counts while the person's
+  membership has the `status` `active`. While it is `invited` or `disabled`,
+  `isOwner` is `false` and the role gives no keys. `isLastOwner` follows the same
+  rule. Every other role gives its keys whatever the status is, so end a person's
+  sessions when you disable them.
+- **`membersTable` is yours, with these columns:** `tenant_id`, `user_id` and
+  `status`, as for the login functions.
 - **A retired key is never answered**, even while a role still grants it.
 - **A wider key covers its "own" key.** An action ending in `_own` names the same
   action on the person's own rows, so declare `read` and `read_own` on one resource.
@@ -2114,7 +2122,7 @@ if (!hasPermission({ key: 'void_invoices', permissions })) {
   that bypasses row-level security still sees one tenant. With no tenant set it
   answers an empty set.
 - Before any query, it throws a `RangeError` for a `userId` that is not a uuid, and
-  an `Error` for a `schema` that is not a safe identifier.
+  an `Error` for a `schema` or `membersTable` that is not a safe identifier.
 
 #### Keep a read to the person's own rows
 

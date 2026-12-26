@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Amended:** [ADR-196](ADR-196-named-themes-share-one-pick-and-put-the-built-in-values-under-it-on-html.md) lets an entry marked as a named theme hold any key.
+
 ## Context
 
 Persisted UI preferences (theme, global settings, and every table state slice
@@ -51,13 +53,17 @@ write.)
 - **Overlapping saves are sent once more** — superseding alone does not make the
   last write win. While the router is still discovering the persist route, on a
   page's first save, it cannot cancel an older submit, so every one is answered
-  and the last answer decides the cookie. Two keys can also write one cookie, and
-  a cancelled submit loses any cookie the newer one does not carry. So
+  and the last answer decides the cookie. Two keys can also write one cookie,
+  and a cancelled submit loses any cookie the newer one does not carry. So
   `usePersistCookieAction` sends each change at once and, when saves overlapped,
   sends the final entries again after all of them settle (`createCookieSaves`).
   An entry goes out whole, so a table's sorting and filters end up the same in
-  the URL and the cookie. Entries are matched on their cookie and search param together, so a later save of the cookie alone does not undo an earlier param. A search param is left out once the reader is on
-  another page, because the action's redirect would bring them back. The repeat reads the current page and query string from the address bar, so it assumes browser URLs, which the action already needs: its cookies are set by a server's response. All keys
+  the URL and the cookie. Entries are matched on their cookie and search param
+  together, so a later save of the cookie alone does not undo an earlier param.
+  A search param is left out once the reader is on another page, because the
+  action's redirect would bring them back. The repeat reads the current page and
+  query string from the address bar, so it assumes browser URLs, which the
+  action already needs: its cookies are set by a server's response. All keys
   share one run of saves, since two of them can write one cookie; if any save in
   the run asked for a revalidation, the repeat asks for it too. Holding a change
   back until the earlier one settled was the alternative: it would delay a
