@@ -17,6 +17,7 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import { AGENDA_PAGE_EVENTS } from './AgendaPage.constants';
 import * as agenda from './root';
 
 const Stub = createRoutesStub([{ Component: agenda.default, path: '/agenda' }]);
@@ -106,6 +107,17 @@ describe('the agenda route', () => {
 
     expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
     expect(document.activeElement).toBe(block);
+  });
+
+  it('keys each mark within its booking by what it stands for', () => {
+    expect(
+      AGENDA_PAGE_EVENTS.flatMap(({ label, marks = [] }) =>
+        marks.map(({ key }) => [label, key]),
+      ),
+    ).toEqual([
+      ['Beard trim', 'paid'],
+      ['Last cut', 'new'],
+    ]);
   });
 
   it('names the page', () => {
