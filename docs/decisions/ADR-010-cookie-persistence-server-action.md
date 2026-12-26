@@ -55,10 +55,15 @@ write.)
   and the last answer decides the cookie. Two keys can also write one cookie, and
   a cancelled submit loses any cookie the newer one does not carry. So
   `usePersistCookieAction` sends each change at once and, when saves overlapped,
-  sends the final value of each cookie again after all of them settle
-  (`createCookieSaves`). Holding a change back until the earlier one settled was
-  the alternative: it would delay a table's reload by the earlier save's loaders,
-  and lose the change if the page closed in between.
+  sends the final entries again after all of them settle (`createCookieSaves`).
+  An entry goes out whole, so a table's sorting and filters end up the same in
+  the URL and the cookie. Its search param is left out once the reader is on
+  another page, because the action's redirect would bring them back. All keys
+  share one run of saves, since two of them can write one cookie; if any save in
+  the run asked for a revalidation, the repeat asks for it too. Holding a change
+  back until the earlier one settled was the alternative: it would delay a
+  table's reload by the earlier save's loaders, and lose the change if the page
+  closed in between.
 - **Effect/purity split** — each concern is a thin action hook over a pure
   builder: `usePersistColumnSizingAction` + `buildColumnSizingCookieEntry`
   (replacing `persistColumnSizing`) and `usePersistTableUiFlagsAction` +

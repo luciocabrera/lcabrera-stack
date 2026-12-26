@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
+import { createBrowserRouter, redirect, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import type { PersistCookieEntry } from '#ui/routing/actions/routing.types';
 
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
+import { applySearchParamUpdates } from '#ui/routing/actions/applySearchParamUpdates.util';
 import { buildPersistCookieEntry } from '#ui/routing/actions/buildPersistCookieEntry.util';
 
 import { usePersistCookieAction } from './usePersistCookieAction.hook';
@@ -16,13 +23,19 @@ type Answer = {
   readonly send: () => void;
 };
 
-const Saver = ({ name, register }: SaverProps) => {
-  register({
-    name,
-    persist: usePersistCookieAction({ fetcherKey: `order-${name}` }),
-  });
+const Saver = ({ name, readEntries }: SaverProps) => {
+  const persist = usePersistCookieAction({ fetcherKey: `order-${name}` });
 
-  return null;
+  return (
+    <button
+      onClick={() => {
+        persist(readEntries());
+      }}
+      type='button'
+    >
+      {name}
+    </button>
+  );
 };
 
 const flush = () =>
@@ -32,41 +45,32 @@ const flush = () =>
     });
   });
 
-type Persist = (entries: readonly PersistCookieEntry[]) => void;
-
-type Registration = {
-  readonly name: string;
-  readonly persist: Persist;
-};
-
 type SaveArgs = {
   readonly from: 'a' | 'b';
   readonly key: string;
+  readonly searchParamKey?: string;
   readonly value: string;
 };
 
 type SaverProps = {
   readonly name: string;
-  readonly register: (registration: Registration) => void;
+  readonly readEntries: () => readonly PersistCookieEntry[];
 };
 
 const setup = async () => {
   const answers: Answer[] = [];
   const cookies = new Map<string, string>();
-  const persist: Record<string, Persist> = {};
+  const next: { entries: readonly PersistCookieEntry[] } = { entries: [] };
   const discovery = Promise.withResolvers<void>();
+  const readEntries = () => next.entries;
 
-  const register = ({ name, persist: persistFrom }: Registration) => {
-    persist[name] = persistFrom;
-  };
-
-  const router = createMemoryRouter(
+  const router = createBrowserRouter(
     [
       {
         element: (
           <>
-            <Saver name='a' register={register} />
-            <Saver name='b' register={register} />
+            <Saver name='a' readEntries={readEntries} />
+            <Saver name='b' readEntries={readEntries} />
           </>
         ),
         path: '/',
@@ -87,6 +91,17 @@ const setup = async () => {
               const entries = JSON.parse(
                 form.get('entries') as string,
               ) as readonly PersistCookieEntry[];
+              const url = new URL(
+                form.get('currentUrl') as string,
+                'http://localhost',
+              );
+              const { changed, searchParams } = applySearchParamUpdates({
+                searchParams: url.searchParams,
+                updates: entries.map((entry) => ({
+                  key: entry.searchParamKey,
+                  value: entry.searchParamValue,
+                })),
+              });
               const answer = Promise.withResolvers<Response>();
 
               answers.push({
@@ -96,7 +111,11 @@ const setup = async () => {
                     cookies.set(key, value);
                   }
 
-                  answer.resolve(new Response(undefined, { status: 204 }));
+                  answer.resolve(
+                    changed
+                      ? redirect(`${url.pathname}?${searchParams}`)
+                      : new Response(undefined, { status: 204 }),
+                  );
                 },
               });
 
@@ -125,18 +144,24 @@ const setup = async () => {
       await flush();
     },
     router,
-    save: ({ from, key, value }: SaveArgs) => {
-      act(() => {
-        persist[from]?.([buildPersistCookieEntry({ key, value })]);
-      });
+    save: ({ from, key, searchParamKey = '', value }: SaveArgs) => {
+      next.entries = [
+        {
+          ...buildPersistCookieEntry({ key, value }),
+          searchParamKey,
+          searchParamValue: searchParamKey && value,
+        },
+      ];
+      fireEvent.click(screen.getByRole('button', { name: from }));
     },
   };
 };
 
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
+beforeEach(() => {
+  globalThis.history.replaceState(null, '', '/');
 });
+
+afterEach(cleanup);
 
 describe('usePersistCookieAction with overlapping saves', () => {
   it('keeps the last change when the first answer arrives last', async () => {
@@ -218,5 +243,73 @@ describe('usePersistCookieAction with overlapping saves', () => {
     await answer(1);
 
     expect(answers).toHaveLength(2);
+  });
+
+  it.each([
+    { first: 0, second: 1 },
+    { first: 1, second: 0 },
+  ])(
+    'keeps the last sorting in the URL and the cookie when $first answers before $second',
+    async ({ first, second }) => {
+      const { answer, cookies, discover, save } = await setup();
+      const sorting = {
+        from: 'a',
+        key: 'table',
+        searchParamKey: 'sorting',
+      } as const;
+
+      save({ ...sorting, value: 'asc' });
+      save({ ...sorting, value: 'desc' });
+      await discover();
+      await answer(first);
+      await answer(second);
+      await answer(2);
+
+      expect(cookies.get('table')).toBe('desc');
+      expect(
+        new URLSearchParams(globalThis.location.search).get('sorting'),
+      ).toBe('desc');
+    },
+  );
+
+  it('keeps a search param that changed while the saves were in flight', async () => {
+    const { answer, discover, router, save } = await setup();
+    const sorting = {
+      from: 'a',
+      key: 'table',
+      searchParamKey: 'sorting',
+    } as const;
+
+    save({ ...sorting, value: 'asc' });
+    save({ ...sorting, value: 'desc' });
+    await discover();
+    await act(() => router.navigate('/?page=3'));
+    await answer(0);
+    await answer(1);
+    await answer(2);
+
+    expect(globalThis.location.search).toBe('?page=3&sorting=desc');
+  });
+
+  it('does not bring the reader back to a page they left', async () => {
+    const { answer, answers, cookies, discover, router, save } = await setup();
+    const sorting = {
+      from: 'a',
+      key: 'table',
+      searchParamKey: 'sorting',
+    } as const;
+
+    save({ ...sorting, value: 'asc' });
+    save({ ...sorting, value: 'desc' });
+    await discover();
+    await act(() => router.navigate('/next'));
+    await answer(1);
+    await answer(0);
+    await answer(2);
+
+    expect(answers).toHaveLength(3);
+    expect(cookies.get('table')).toBe('desc');
+    expect(globalThis.location.pathname).toBe('/next');
+    expect(globalThis.location.search).toBe('');
   });
 });

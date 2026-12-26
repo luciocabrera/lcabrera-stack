@@ -1280,9 +1280,11 @@ inventory and is not backfilled here.
 
 ### `src/utils/cookieSaves/`
 
-| Utility             | Path                                          | Description                                                                                                                                                            |
-| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createCookieSaves` | `utils/cookieSaves/createCookieSaves.util.ts` | _Internal_: tracks the saves `usePersistCookieAction` has in flight and, when some overlapped, sends the final value of each cookie once more after all of them settle |
+| Utility             | Path                                             | Description                                                                                                                                                 |
+| ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addCookieSave`     | `utils/cookieSaves/addCookieSave.util.ts`        | _Internal_: adds a save to the run of saves in flight, keeping the last entry written for each cookie and search param                                      |
+| `createCookieSaves` | `utils/cookieSaves/createCookieSaves.service.ts` | _Internal_: tracks the saves `usePersistCookieAction` has in flight and, when some overlapped, sends their final entries once more after all of them settle |
+| `dropSearchParams`  | `utils/cookieSaves/dropSearchParams.util.ts`     | _Internal_: reduces persist entries to their cookies                                                                                                        |
 
 ### `src/utils/urlState/`
 
