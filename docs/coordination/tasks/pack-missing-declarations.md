@@ -2,7 +2,7 @@
 id: pack-missing-declarations
 title: Fail a package check when a build leaves out a declaration
 owner: agent:claude
-status: active
+status: review
 branch: fix/2096-pack-missing-declarations
 area:
   - packages/repo-standards/scripts/publish-surface*
@@ -20,6 +20,6 @@ Fail a package check when a build leaves out a declaration
 
 ## Status / next
 
-- Current step: check written, gate running
+- Current step: in review
 - Blockers: none
 - Next:
