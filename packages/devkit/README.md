@@ -922,12 +922,22 @@ Claude Code reads that name. `sync` updates both, so write what is true of your
 project in `PROJECT.md`. The placed file sends every agent there and
 says it wins where the two disagree. The kit never writes it.
 
-A repository that already has an `AGENTS.md` or a `CLAUDE.md` keeps it. `sync`
-and `doctor` print it as `owned`, and `doctor --check` passes however often you
-edit it. Nothing then tells an agent without path rules that `.claude/rules/`
-exists, so add a line to your file that does, and remove whatever it says that
-a rule now says differently. To take the kit's file instead, move your text to
-`PROJECT.md`, delete yours and run `sync`.
+Each of the two files is decided on its own. One that was there before the kit
+stays as it is: `sync` and `doctor` print it as `owned`, and `doctor --check`
+passes however often you edit it. The other is still placed.
+
+- **You have a `CLAUDE.md` and no `AGENTS.md`.** The kit places `AGENTS.md`
+  beside it. Add the line `@AGENTS.md` to your file, or Claude Code never reads
+  the index.
+- **You have an `AGENTS.md`.** The kit places its index nowhere, so add a line
+  to your file that points at `.claude/rules/` and `.github/skills/`.
+
+In both cases remove whatever your file says that a rule now says differently.
+To take the kit's file instead, move your text to `PROJECT.md`, delete yours and
+run `sync`.
+
+`paths.instructions` moves both files. Claude Code looks for `CLAUDE.md` at the
+repository root, so move them only if something else loads them.
 
 ### Giving a workflow the toolchain it needs
 

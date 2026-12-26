@@ -60,6 +60,8 @@ is `modified`, as any other.
   kit. A preference in `PROJECT.md` is in the clone.
 - A consumer with their own `AGENTS.md` gets the rules and not the pointer to
   them. Only the README and the `owned` line say so.
+- The two files are decided separately. A consumer with their own `CLAUDE.md`
+  still gets the index, and Claude Code reads it only once their file imports it.
 - `owned` compares nothing, so a stale `AGENTS.md` that contradicts a shipped
   rule passes. This repository's own file is `owned`.
 - The text names `.claude/rules/` directly. A consumer who moved `paths.rules`
