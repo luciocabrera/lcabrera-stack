@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-5",
+  "case": {
+    "analyzer": "eslint",
+    "base_sha": "63796c838fa3173c52b770e6627b6a8f5bd4dc9b",
+    "case_id": "FP-0013",
+    "content_hash": "545d1af5d75b59fd2a1a692b23715761ebce5ea8376d34358a9ffc23b37b527b",
+    "created_at": "2026-12-26T15:48:11.625Z",
+    "file": "packages/ui/src/components/Agenda/Agenda.stylex.ts",
+    "finding_id": "packages/ui/src/components/Agenda/Agenda.stylex.ts:129:@stylexjs/valid-styles",
+    "head_sha": "433654594283286ed68b09c1c95be3eb20bb03a4",
+    "pr": 2098,
+    "rule": "@stylexjs/valid-styles"
+  },
+  "outcome": "fixed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.2750906,
+      "duration_ms": 27309,
+      "evidence": "Evidence:\n- **The flagged line.** `packages/ui/src/components/Agenda/Agenda.stylex.ts:129` sets `positionAnchor: 'auto'` in `agendaStyles.details`. The `@stylexjs/valid-styles` rule rejects it because `positionAnchor` is not on StyleX's allowlist. Line 130 (`positionTryFallbacks`) and the `anchor()` insets on lines 143–146 are not flagged, so `positionAnchor` is the only key the rule rejects in this style. The rule is plain `'error'` in `packages/vite-configs/src/eslint.custom-rules.shared.config.mjs:262`.\n- **The ADR excludes this property.** `docs/decisions/ADR-195-an-agenda-anchors-its-event-details-through-the-popovers-source.md` covers this exact style. It says this lint rule does not know `anchor-name` or `position-anchor`, and that \"the package takes none [suppression] it can avoid.\" It rejected Option 1 because the popover would need a `position-anchor` style, \"a property the next option does not need.\" The chosen design is `showPopover({ source })`. The ADR says the source becomes the popover's implicit anchor, so `anchor()` in the insets resolves \"with no anchor name.\" `Agenda.test.tsx` lines 1434 and 1477 confirm that `showPopover` is called with `{ source: block }`. So the flagged key is one the accepted design says it does not use.\n- **The repo's earlier dismissals do not apply.** The `valid-styles` false positives in `docs/agents/false-positives.json` (FP-0009, FP-0010, FP-0011) cover properties with no avoidable alternative. The Tooltip suppressions (ADR-002) are for an explicitly named anchor. Neither case applies here: per ADR-195, the property can be avoided. The rule is doing its job of keeping a property outside StyleX's allowlist out of a public package's styles when the design doesn't need it.\n\nFix: In `packages/ui/src/components/Agenda/Agenda.stylex.ts`, delete line 129 (`positionAnchor: 'auto',`) from `agendaStyles.details` and leave `positionTryFallbacks` and the `anchor()` insets as they are. This matches ADR-195: the popover is anchored implicitly through `showPopover({ source })`. The test that checks the class name (`Agenda.test.tsx:1431`) builds its expected value from `stylex.props(agendaStyles.details)`, so it still passes after the deletion. If browser testing shows the implicit anchor does not apply without the declaration, don't add a suppression with no explanation. Amend ADR-195 to say why `position-anchor: auto` is needed, then add `// eslint-disable-next-line @stylexjs/valid-styles -- CSS anchor positioning; StyleX's allowlist predates the spec (ADR-195)` above the line, with a matching entry in `docs/agents/public-package-suppressions.json`, as was done for the Tooltip files.",
+      "model": "claude-opus-5-5",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 3043,
+      "verdict": "REAL"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.06914870000000001,
+      "duration_ms": 12727,
+      "evidence": "Evidence:\n- The case file reports `@stylexjs/valid-styles` at `Agenda.stylex.ts:129:5` with the message \"not a key that is allowed by stylex\". The flagged key is `positionAnchor: 'auto'` in the `details` style.\n- The repo agrees that the rule rejects this property. `docs/agents/public-package-suppressions.json` (lines 244-248) says StyleX's allowlist predates `position-anchor`, and that deleting the directives in TooltipContent produced real eslint errors. `ADR-195` says the same. `TooltipContent.stylex.ts:17` carries an inline `eslint-disable` for it.\n- `Agenda.stylex.ts` has no suppression on line 129, so the error is real and would fail lint.\n- The property does nothing here. `ADR-195` says the details popover is anchored through `showPopover({ source })`, which gives it an implicit anchor, so no anchor name is needed. It also says the package avoids adding suppressions where it can. `position-anchor: auto` is the CSS initial value, and `auto` selects that implicit anchor. Removing the declaration doesn't change behavior.\n- `positionTryFallbacks` on line 130 is built from `stylex.positionTry`, which `ADR-195` says the rule accepts. Only line 129 is the problem.\n\nFix: In `packages/ui/src/components/Agenda/Agenda.stylex.ts`, delete line 129, `positionAnchor: 'auto',`, from the `details` style. Don't add an `eslint-disable`. The `positionTryFallbacks` line and the `anchor()` insets stay as they are. If a comment helps, note that the anchor comes from `showPopover({ source })` (ADR-195).",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 1681,
+      "verdict": "REAL"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.7425558,
+      "duration_ms": 44270,
+      "evidence": "Evidence:\n- `packages/ui/src/components/Agenda/Agenda.stylex.ts:129` declares `positionAnchor: 'auto'` in `agendaStyles.details` with no suppression directive, and `packages/vite-configs/src/eslint.custom-rules.shared.config.mjs:262` sets `@stylexjs/valid-styles` to `error` with no options. So the report is a live, unsuppressed lint error.\n- The rule does not accept this key in this repository: `packages/ui/src/components/Tooltip/TooltipContent/TooltipContent.stylex.ts:17-18` carries a suppression for the same `positionAnchor` key. `docs/agents/public-package-suppressions.json:244-249` records that deleting those directives produces real eslint errors.\n- The design record for this exact code says the property should not be there. `docs/decisions/ADR-195-an-agenda-anchors-its-event-details-through-the-popovers-source.md:31-43` rejects any `position-anchor` style on the popover because it would mean a new suppression in a public package. Lines 52-58 state the chosen design: `showPopover({ source })` makes the block the implicit anchor, so `anchor()` resolves \"with no anchor name\".\n- The component implements that design: `packages/ui/src/components/Agenda/AgendaEventDetails/AgendaEventDetails.component.tsx:45` calls `popover?.showPopover({ source: anchor })`, and `agendaStyles.details` is applied only there (line 60).\n- Nothing depends on the declaration: a repo-wide search for `positionAnchor|position-anchor` finds no test or other consumer of the Agenda line, and `Agenda.test.tsx` only stubs `showPopover`/`hidePopover`.\n- The precedent for dismissing this rule does not carry over. FP-0009, FP-0010 and FP-0011 covered keys with no rule-clean alternative (`animationRange`, `viewTransitionClass`). Here the alternative is to omit the key, which is what ADR-195 chose.\n- No suppression ledger entry exists for any Agenda file in `docs/agents/public-package-suppressions.json`.\n- One thing I could not check in a read-only tree: whether a target browser needs the explicit `auto` for `anchor()` to resolve against the popover's source. From memory of the CSS spec, `auto` is the initial value, which makes the line redundant, but I did not confirm this against a browser. If it turns out to be needed, the finding is still real: the line would then need a suppression, a ledger entry and an amendment to ADR-195, none of which exist.\n\nFix: Delete line 129 (`positionAnchor: 'auto',`) from the `details` style in `packages/ui/src/components/Agenda/Agenda.stylex.ts`, leaving `positionTryFallbacks` and the `anchor()` insets as they are. The popover is then anchored only through `showPopover({ source: anchor })`, as ADR-195 decides, with no suppression needed.",
+      "model": "claude-fable-5-2",
+      "role": "adversary",
+      "tokens_in": 1256,
+      "tokens_out": 4225,
+      "verdict": "REAL"
+    }
+  ]
+}
