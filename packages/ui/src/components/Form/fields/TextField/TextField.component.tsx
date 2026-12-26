@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
+import { useAdoptEarlyText } from '#ui/components/Form/fields/useAdoptEarlyText.hook';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
 import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
@@ -18,6 +19,8 @@ export const TextField = <TValues extends Record<string, unknown>>({
     useFormField<TValues>(field);
 
   const stringValue = (value as string | undefined) ?? '';
+
+  useAdoptEarlyText({ fieldId, onText: setValue, servedText: stringValue });
 
   const autofillProps =
     field.autoComplete === undefined

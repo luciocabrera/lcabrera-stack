@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
+import { useAdoptEarlyText } from '#ui/components/Form/fields/useAdoptEarlyText.hook';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
 import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
@@ -32,10 +33,15 @@ export const NumericFieldControl = <TValues extends Record<string, unknown>>({
       ? draft
       : toDecimalInputText({ locale, value });
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextText = event.target.value;
+  const changeText = (nextText: string) => {
     setDraft(nextText);
     setValue(parseDecimalInput({ locale, text: nextText }));
+  };
+
+  useAdoptEarlyText({ fieldId, onText: changeText, servedText: text });
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    changeText(event.target.value);
   };
 
   return (

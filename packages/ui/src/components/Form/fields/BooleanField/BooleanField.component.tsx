@@ -1,4 +1,5 @@
 import { Checkbox } from '#ui/components/Checkbox';
+import { useAdoptEarlyInput } from '#ui/components/Form/fields/useAdoptEarlyInput.hook';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
 import { ToggleSwitch } from '#ui/components/ToggleSwitch';
@@ -13,6 +14,18 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
 
   const isChecked = Boolean(value);
   const variant = field.variant ?? 'checkbox';
+
+  useAdoptEarlyInput({
+    adopt: (control) => {
+      if (
+        control instanceof HTMLInputElement &&
+        control.checked !== isChecked
+      ) {
+        setValue(control.checked);
+      }
+    },
+    fieldId,
+  });
 
   const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.checked);
