@@ -320,5 +320,6 @@ describe('Form whose fields mount again in the browser', () => {
       'Sold out.',
     ]);
     expect(textOf('Day').value).toBe('');
+    expect(textOf('Day').defaultValue).toBe('');
   });
 });
