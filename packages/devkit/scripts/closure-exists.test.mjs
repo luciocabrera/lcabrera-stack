@@ -94,12 +94,30 @@ describe('existsInRepository', () => {
     ).toEqual([true, false]);
   });
 
-  test('goes by the disk where git tracks nothing', () => {
-    const fresh = existsInRepository(repository({ untracked: ['a.md'] }));
-    const plain = scratch.make();
-    write({ path: 'a.md', root: plain });
-    expect([fresh('a.md'), fresh('b.md')]).toEqual([true, false]);
-    expect(existsInRepository(plain)('a.md')).toBe(true);
+  test('goes by the disk in a repository that tracks nothing yet', () => {
+    const exists = existsInRepository(repository({ untracked: ['a.md'] }));
+    expect([exists('a.md'), exists('b.md')]).toEqual([true, false]);
+  });
+
+  test('goes by the disk outside any repository', () => {
+    const root = scratch.make();
+    write({ path: 'a.md', root });
+    expect(existsInRepository(root)('a.md')).toBe(true);
+  });
+
+  test('reads the repository a nested root belongs to', () => {
+    const root = repository({
+      tracked: ['kit/a.md'],
+      untracked: ['kit/local.md'],
+    });
+    const exists = existsInRepository(join(root, 'kit'));
+    expect([exists('a.md'), exists('local.md')]).toEqual([true, false]);
+  });
+
+  test('throws when git cannot read the repository', () => {
+    const root = repository({ tracked: ['a.md'] });
+    write({ content: 'broken', path: '.git/index', root });
+    expect(() => existsInRepository(root)).toThrow(/index/u);
   });
 });
 
