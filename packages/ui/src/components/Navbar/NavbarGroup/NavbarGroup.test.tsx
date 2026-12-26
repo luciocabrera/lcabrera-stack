@@ -7,20 +7,24 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
-import type { NavbarItemConfig, NavbarProps } from '../Navbar.types';
+import type {
+  NavbarControlConfig,
+  NavbarGroupConfig,
+  NavbarProps,
+} from '../Navbar.types';
 
 import { Navbar } from '../Navbar.component';
 import { styles } from '../Navbar.stylex';
 import { groupStyles } from './NavbarGroup.stylex';
 
-const toGroup = (label: string): NavbarItemConfig => ({
+const toGroup = (label: string): NavbarGroupConfig => ({
   id: label,
   items: [{ label: `${label} link`, to: `/${label}`, type: 'link' }],
   label,
   type: 'group',
 });
 
-const HOME: NavbarItemConfig = { label: 'Home', to: '/', type: 'link' };
+const HOME: NavbarControlConfig = { label: 'Home', to: '/', type: 'link' };
 
 const renderNavbar = (props: NavbarProps) => {
   const element = (
@@ -74,13 +78,12 @@ describe('NavbarGroup', () => {
     const reportError = vi
       .spyOn(console, 'error')
       .mockImplementation(() => undefined);
-    const toLinks = (label: string) =>
-      ({
-        id: label,
-        items: [HOME, { ...HOME, label: 'Orders' }],
-        label,
-        type: 'group',
-      }) as NavbarItemConfig;
+    const toLinks = (label: string): NavbarGroupConfig => ({
+      id: label,
+      items: [HOME, { ...HOME, label: 'Orders' }],
+      label,
+      type: 'group',
+    });
 
     renderNavbar({
       items: [HOME, { ...HOME, label: 'Back' }, toLinks('a'), toLinks('b')],
@@ -121,7 +124,7 @@ describe('NavbarGroup', () => {
 
   it('shows the links in line, without a heading, in a horizontal Navbar', () => {
     renderNavbar({
-      items: [{ ...toGroup('a'), isInitiallyOpen: false } as NavbarItemConfig],
+      items: [{ ...toGroup('a'), isInitiallyOpen: false }],
       orientation: 'horizontal',
     });
 

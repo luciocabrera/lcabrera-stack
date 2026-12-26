@@ -1,5 +1,7 @@
 /**
  * Whether a link item is the current page, by the rules the router's `NavLink` applies.
+ * It differs for two forms of `to`: a leading `..` drops one path segment, not one route,
+ * and a search string with no path resolves to the route, not to the current page.
  * `matchPath` is not used because it reads a `:` or `*` in `to` as a pattern.
  */
 
@@ -13,6 +15,7 @@ type IsCurrentItemArgs = {
   readonly item: NavbarControlConfig;
   readonly origin: string | undefined;
   readonly pathname: string;
+  readonly routePathname: string;
 };
 
 const toEncodedPathname = (pathname: string) =>
@@ -22,6 +25,7 @@ export const isCurrentItem = ({
   item,
   origin,
   pathname,
+  routePathname,
 }: IsCurrentItemArgs) => {
   if (item.type === 'button') {
     return false;
@@ -43,7 +47,7 @@ export const isCurrentItem = ({
       ? toEncodedPathname(path)
       : toEncodedPathname(path).toLowerCase();
   const current = toComparable(pathname);
-  const target = toComparable(resolvePath(item.to).pathname);
+  const target = toComparable(resolvePath(item.to, routePathname).pathname);
   const boundary =
     target !== '/' && target.endsWith('/') ? target.length - 1 : target.length;
 

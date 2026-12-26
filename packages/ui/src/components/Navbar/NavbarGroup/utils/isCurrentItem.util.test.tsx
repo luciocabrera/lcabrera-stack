@@ -64,7 +64,12 @@ describe('isCurrentItem', () => {
       );
 
       expect(
-        isCurrentItem({ item, origin: globalThis.location.origin, pathname }),
+        isCurrentItem({
+          item,
+          origin: globalThis.location.origin,
+          pathname,
+          routePathname: '/',
+        }),
       ).toBe(isCurrent);
       expect(screen.getByRole('link').getAttribute('aria-current')).toBe(
         isCurrent ? 'page' : null,
@@ -78,6 +83,7 @@ describe('isCurrentItem', () => {
         item: { label: 'Menu', to: '/café', type: 'link' },
         origin: undefined,
         pathname: '/caf%C3%A9',
+        routePathname: '/',
       }),
     ).toBe(true);
   });
@@ -88,6 +94,7 @@ describe('isCurrentItem', () => {
         item: { label: 'Save', type: 'button' },
         origin: undefined,
         pathname: '/',
+        routePathname: '/',
       }),
     ).toBe(false);
   });
