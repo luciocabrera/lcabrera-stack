@@ -126,6 +126,8 @@ export const agendaStyles = stylex.create({
     zIndex: 2,
   },
   details: {
+    // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0013: position-anchor is valid CSS that StyleX compiles, and anchor() finds no anchor without it; the plugin's allowlist lacks it
+    positionAnchor: 'auto',
     positionTryFallbacks: `${DETAILS_BEFORE}, ${DETAILS_BELOW}, ${DETAILS_ABOVE}`,
     margin: spacing.xxs,
     borderColor: colors.borderPrimary,

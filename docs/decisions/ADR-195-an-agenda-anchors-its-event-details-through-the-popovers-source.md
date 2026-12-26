@@ -38,9 +38,9 @@ and the package takes none it can avoid. The same rule does accept
 ## Options considered
 
 1. **Name the anchor as `Tooltip` does.** Rejected: each block and the popover
-   would carry an `anchor-name` or `position-anchor` style, which is a new
-   suppression in a public package for a property the next option does not
-   need.
+   would carry an `anchor-name` or `position-anchor` style, two suppressions in
+   a public package and a unique name per opened block, where the source needs
+   one suppression and no name.
 2. **Measure the block and write fixed coordinates, as `TableActionsPopover`
    does.** Rejected: it repeats the observer and repositioning loop for every
    scroll and resize, where the browser already tracks an anchor through its
@@ -52,8 +52,12 @@ and the package takes none it can avoid. The same rule does accept
 - The details are a `<dialog popover="manual">`, rendered after the table and
   outside it, and shown with `showPopover({ source })`, the source being the
   block's button. The Popover API makes the source the popover's implicit
-  anchor, so `anchor()` in the popover's insets resolves against the block with
-  no anchor name. It places the popover's start edge at the block's end edge,
+  anchor, and `position-anchor: auto` on the popover selects it, so `anchor()`
+  in the popover's insets resolves against the block with no anchor name. The
+  declaration is required: the initial value, `normal`, uses the implicit anchor
+  only together with `position-area`, and without it every popover opens in the
+  top-left corner of the viewport. The lint rule rejects the property, and the
+  repository owner allowed that one line in case FP-0013. The insets place the popover's start edge at the block's end edge,
   top-aligned, and `position-try-fallbacks` lists three `stylex.positionTry`
   options for when that overflows: before the block, below it, above it.
 - Selecting another block moves the popover to it. A click there closes the
@@ -81,9 +85,12 @@ and the package takes none it can avoid. The same rule does accept
 
 - The popover is placed by a browser that supports CSS anchor positioning and
   the `source` option of `showPopover`, the same floor ADR-002 accepted for
-  `Tooltip`. Where `anchor()` is not supported, the insets are dropped and the
-  popover takes the Popover API's default place, centred in the viewport, so
-  the details still show but away from their block.
+  `Tooltip`. Where `anchor()` is not supported, the start insets are dropped and
+  the popover shows in the top-left corner of the viewport, away from its block
+  but still readable, focusable and closed by Escape.
+- jsdom has no layout, so no unit test can see where the popover opens. The
+  showcase's `agenda.spec.ts` measures it in a real browser, in the day and the
+  week view.
 - `manual` gives up the browser's light dismiss, so the agenda's own handlers
   are the only thing that closes it. A popover left open while focus has moved
   elsewhere stays open until a click outside it or Escape inside it.
@@ -109,4 +116,5 @@ and the package takes none it can avoid. The same rule does accept
 - [#2093](https://github.com/luciocabrera/lcabrera-stack/issues/2093)
 - [ADR-002](ADR-002-css-anchor-positioning-tooltip.md)
 - [`showPopover()` and its `source` option](https://developer.mozilla.org/docs/Web/API/HTMLElement/showPopover)
+- [`position-anchor`](https://developer.mozilla.org/docs/Web/CSS/position-anchor)
 - [`position-try-fallbacks`](https://developer.mozilla.org/docs/Web/CSS/position-try-fallbacks)
