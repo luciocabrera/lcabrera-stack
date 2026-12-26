@@ -19,11 +19,15 @@ env:
   # the group's PARENT commit — the base branch plus every entry ahead of this
   # one — so the diff is this pull request's own change against the tree it will
   # actually land on, not against the base it was opened from. Recomputing that
-  # is the whole point of the queue (#1034). On a push to `main` it resolves to
-  # `origin/`, which no step then uses: that lane runs the full suites.
+  # is the whole point of the queue (#1034). On a pull request the checkout is
+  # the merge ref, and `HEAD^1` is the base commit GitHub built it on. Naming
+  # `origin/<base>` instead reads the branch as it is when the job fetches, and a
+  # pull request that merged in between then looks reverted by this one (#2087).
+  # On a push to `main` it is `origin/`, which resolves to nothing and which no
+  # step uses: that lane runs the full suites.
   DIFF_BASE: ${{ github.event_name == 'merge_group' &&
-    github.event.merge_group.base_sha || format('origin/{0}', github.base_ref)
-    }}
+    github.event.merge_group.base_sha || github.event_name == 'pull_request' &&
+    'HEAD^1' || 'origin/' }}
 
 jobs:
   quality-gate:
@@ -705,7 +709,7 @@ jobs:
               echo "| Field | Value |"
               echo "|-------|-------|"
               echo "| Verdict | $BADGE $VERDICT |"
-              echo "| Base | \`$DIFF_BASE\` |"
+              echo "| Base | \`$(git rev-parse --short "$DIFF_BASE")\` |"
               echo "| Dead code introduced | $(jq -r '.attribution.dead_code_introduced // "n/a"' fallow-audit.json) |"
               echo "| Complexity introduced | $(jq -r '.attribution.complexity_introduced // "n/a"' fallow-audit.json) |"
               echo "| Complexity worsened | $(jq -r '.attribution.complexity_worsened // "n/a"' fallow-audit.json) |"

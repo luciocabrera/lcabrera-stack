@@ -1178,8 +1178,8 @@ Quality Gate job's step order, not across jobs.
 trigger never reports a required check inside a merge queue — the queue then waits
 forever with nothing saying why, so the trigger has to be on `main` before the
 `merge_queue` rule goes on the ruleset. `$DIFF_BASE` is the
-pull-request base on a pull request and the merge group's parent commit in the
-queue, so a diff-scoped gate compares against the tree the change will actually
+base commit the merge ref was built on for a pull request and the merge group's
+parent commit in the queue, so a diff-scoped gate compares against the tree the change will actually
 land on. [`docs/tooling/merge-queue.md`](docs/tooling/merge-queue.md) is the whole
 mechanism, [ADR-098](docs/decisions/ADR-098-recompute-the-merge-bar-in-a-queue-not-on-every-open-pull-request.md)
 is why.
