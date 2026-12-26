@@ -1980,7 +1980,12 @@ export const middleware = [
     loadPermissions: ({ session }) =>
       withTenant({
         run: (tx) =>
-          loadUserPermissions({ schema: 'app', tx, userId: session.userId }),
+          loadUserPermissions({
+            membersTable: 'memberships',
+            schema: 'app',
+            tx,
+            userId: session.userId,
+          }),
         tenantId: session.tenantId,
       }),
     loginPath: '/login',

@@ -1,5 +1,25 @@
 # @lcabrera/devkit
 
+## 0.17.0
+
+### Minor Changes
+
+- 1bb33ae: `devkit closure` counts a file as present only when git tracks it, so an ignored file on one machine no longer fails the check. A shipped file that named a local environment file failed wherever that file existed and passed in a clean checkout of the same commit. A script you have not yet added to git now reads as missing; `git add` is enough to fix that. Outside a repository, or in one that tracks nothing yet, the check still goes by the disk. If git cannot read the repository, the check fails and prints git's message.
+- d2d6056: `devkit sync` places an `AGENTS.md` at the repository root, at every profile, and a `CLAUDE.md` that imports it. It says which path rule covers which file and when to open which skill, so an agent that does not load `.claude/rules/` by itself is told to read them. Write your project's own instructions in `PROJECT.md`: the placed file sends every agent there, says it wins, and `sync` never writes it. A file of yours that is already at either path stays as it is, and the other one is still placed. `sync` and `doctor` print yours as `owned`, and `doctor --check` does not count it as drift. If you keep your own `CLAUDE.md`, add the line `@AGENTS.md` to it; if you keep your own `AGENTS.md`, add a line that points at `.claude/rules/`. `paths.instructions` moves both files.
+- d827479: `devkit sync` places three more path rules in `.claude/rules/`: `typescript.md`, `react-components.md` and `testing.md`, at every profile. Until now `routes-data.md` was the only one, so an agent in a consumer repository had no written TypeScript or component standard to follow. A repository that already has a file at one of those paths keeps it: `sync` reports it as a conflict and `devkit doctor --check` fails until you either delete your file and sync again, or keep it with `devkit doctor --accept <path> --reason "<why>"`.
+
+### Patch Changes
+
+- 15d9201: The orders route test placed at the `monorepo` and `full` profiles no longer fails on a busy machine. It gave the first render one second to finish, which a loaded runner can exceed. It now waits for the render itself, and only a render that hangs for 30 seconds times out. A new `monorepo` tree also passes its own `vp check` again: a test there declared a default its type rules out.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/server` `>=0.21.0 <1.0.0` (was `>=0.20.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.36.0 <1.0.0` (was `>=0.35.0 <1.0.0`) in the application manifest
+  - `@lcabrera/repo-standards` `>=0.14.0 <1.0.0` (was `>=0.13.3 <1.0.0`) in the toolchain ranges `devkit create` writes
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.16.0
 
 ### Minor Changes
