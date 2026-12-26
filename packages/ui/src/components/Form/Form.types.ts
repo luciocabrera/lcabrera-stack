@@ -1,4 +1,9 @@
-import type { HTMLInputAutoCompleteAttribute, ReactNode, Ref } from 'react';
+import type {
+  HTMLAttributes,
+  HTMLInputAutoCompleteAttribute,
+  ReactNode,
+  Ref,
+} from 'react';
 
 import type { ButtonProps } from '#ui/components/Button';
 
@@ -184,6 +189,8 @@ export type TextFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
     /** Left out, a single-line input asks browsers and password managers not to fill it. */
     readonly autoComplete?: HTMLInputAutoCompleteAttribute;
+    /** The keyboard a touch device shows, such as `numeric` for a code of digits; left out, `type` decides. */
+    readonly inputMode?: HTMLAttributes<HTMLElement>['inputMode'];
     /** The language of the text, as a BCP 47 tag; put on the control and, in `view` mode, on the shown value. */
     readonly lang?: string;
   } & (
@@ -197,7 +204,7 @@ export type TextFieldDef<TValues extends Record<string, unknown>> =
       | {
           readonly maxRows?: never;
           readonly rows?: never;
-          readonly type: 'email' | 'password' | 'text';
+          readonly type: 'email' | 'password' | 'tel' | 'text';
         }
     );
 

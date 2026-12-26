@@ -44,6 +44,9 @@ vi.mock('#ui/components/Button', () => ({
     <button
       aria-label={ariaLabel}
       data-fills-width={String(customStylex === styles.footerButtonExpanded)}
+      data-has-link-box={String(
+        customStylex === getCompactControlStyle('mini'),
+      )}
       data-icon-only={String(isIconOnly)}
       data-size={size}
       data-tooltip={tooltipContent}
@@ -79,6 +82,8 @@ vi.mock('react-router', () => ({
     </form>
   ),
 }));
+
+import { getCompactControlStyle } from '#ui/components/Navbar/utils/getCompactControlStyle.util';
 
 import { styles } from '../../AppNavigation.stylex';
 import { NavigationSessionActions } from './NavigationSessionActions.component';
@@ -150,14 +155,15 @@ describe('NavigationSessionActions', () => {
     ).toBe('true');
   });
 
-  it('keeps its own width in the collapsed sidebar', () => {
+  it('takes the box of a collapsed link in the collapsed sidebar', () => {
     collapsedPreferenceMock.mockReturnValue('collapsed');
+    sizePreferenceMock.mockReturnValue('compact');
 
     render(<NavigationSessionActions />);
 
     expect(
-      screen.getByRole('button', { name: 'Log out' }).dataset.fillsWidth,
-    ).toBe('false');
+      screen.getByRole('button', { name: 'Log out' }).dataset.hasLinkBox,
+    ).toBe('true');
   });
 
   it.each([

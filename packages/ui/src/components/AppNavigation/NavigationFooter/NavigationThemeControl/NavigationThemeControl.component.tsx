@@ -1,4 +1,7 @@
+import * as stylex from '@stylexjs/stylex';
+
 import { Button } from '#ui/components/Button';
+import { getCompactControlStyle } from '#ui/components/Navbar/utils/getCompactControlStyle.util';
 import { useTheme } from '#ui/hooks/useTheme.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import { THEME_ICONS } from '#ui/utils/theme/theme.constants';
@@ -25,18 +28,24 @@ export const NavigationThemeControl = () => {
   const handleClick = () => setPreference(nextPreference);
 
   return (
-    <Button
-      aria-label={themeLabel}
-      customStylex={isCollapsed ? undefined : styles.footerButtonExpanded}
-      icon={THEME_ICONS[nextPreference]}
-      isIconOnly={isCollapsed}
-      onClick={handleClick}
-      size={density.controlButtonSize}
-      tooltipContent={isCollapsed ? themeLabel : undefined}
-      tooltipPlacement='right'
-      variant='ghost'
-    >
-      {themeLabel}
-    </Button>
+    <div {...stylex.props(styles.footerControl)}>
+      <Button
+        aria-label={themeLabel}
+        customStylex={
+          isCollapsed
+            ? getCompactControlStyle(density.controlButtonSize)
+            : styles.footerButtonExpanded
+        }
+        icon={THEME_ICONS[nextPreference]}
+        isIconOnly={isCollapsed}
+        onClick={handleClick}
+        size={density.controlButtonSize}
+        tooltipContent={isCollapsed ? themeLabel : undefined}
+        tooltipPlacement='right'
+        variant='ghost'
+      >
+        {themeLabel}
+      </Button>
+    </div>
   );
 };

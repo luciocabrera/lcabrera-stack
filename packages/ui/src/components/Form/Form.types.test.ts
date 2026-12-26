@@ -12,7 +12,7 @@ type BodyField<TType extends string, TExtra> = TExtra & {
 
 type EachSingleLineField<TProp extends 'maxRows' | 'rows'> =
   TProp extends unknown
-    ? 'email' | 'password' | 'text' extends infer TType extends string
+    ? 'email' | 'password' | 'tel' | 'text' extends infer TType extends string
       ? TType extends unknown
         ? BodyField<TType, Readonly<Record<TProp, number>>>
         : never
@@ -36,6 +36,21 @@ describe('TextFieldDef', () => {
     >();
     expectTypeOf<
       BodyField<'textarea', { readonly maxRows: '30' }>
+    >().not.toExtend<TextFieldDef<Values>>();
+  });
+
+  it('takes a tel field', () => {
+    expectTypeOf<BodyField<'tel', { readonly autoComplete: 'tel' }>>().toExtend<
+      FieldNode<Values>
+    >();
+  });
+
+  it('takes inputMode only as a keyboard the platform names', () => {
+    expectTypeOf<
+      BodyField<'text', { readonly inputMode: 'numeric' }>
+    >().toExtend<TextFieldDef<Values>>();
+    expectTypeOf<
+      BodyField<'text', { readonly inputMode: 'digits' }>
     >().not.toExtend<TextFieldDef<Values>>();
   });
 

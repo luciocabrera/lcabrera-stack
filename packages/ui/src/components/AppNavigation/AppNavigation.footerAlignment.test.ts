@@ -91,9 +91,9 @@ describe('AppNavigation footer alignment', () => {
 
   it('centres a collapsed button in the rail even when it is wider than the rail', () => {
     expect([
-      read({ property: 'display', style: styles.footerForm }),
-      read({ property: 'grid-template-columns', style: styles.footerForm }),
-      read({ property: 'justify-items', style: styles.footerForm }),
+      read({ property: 'display', style: styles.footerControl }),
+      read({ property: 'grid-template-columns', style: styles.footerControl }),
+      read({ property: 'justify-items', style: styles.footerControl }),
     ]).toStrictEqual(['grid', 'minmax(0,1fr)', 'center']);
   });
 });

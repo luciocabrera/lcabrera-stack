@@ -3,6 +3,7 @@ import { Form } from 'react-router';
 
 import { Button } from '#ui/components/Button';
 import { LogOutIcon } from '#ui/components/Icons/LogOutIcon';
+import { getCompactControlStyle } from '#ui/components/Navbar/utils/getCompactControlStyle.util';
 import { useGetAppLogoutRoute } from '#ui/contexts/AppConfigContext/selectors';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -20,11 +21,15 @@ export const NavigationSessionActions = () => {
     <Form
       action={logoutRoute}
       method='post'
-      {...stylex.props(styles.footerForm)}
+      {...stylex.props(styles.footerControl)}
     >
       <Button
         aria-label={navigation.logOut}
-        customStylex={isCollapsed ? undefined : styles.footerButtonExpanded}
+        customStylex={
+          isCollapsed
+            ? getCompactControlStyle(density.controlButtonSize)
+            : styles.footerButtonExpanded
+        }
         icon={<LogOutIcon size={density.navIconSize} />}
         isIconOnly={isCollapsed}
         size={density.controlButtonSize}

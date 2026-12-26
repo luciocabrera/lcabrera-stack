@@ -1,16 +1,24 @@
-const MINUTES = { hour: 'numeric', minute: '2-digit' } as const;
-const SECONDS = { ...MINUTES, second: '2-digit' } as const;
+import { getHourWidth } from './getHourWidth.util';
 
-export const getUtcTimeOptions = (
-  value: Date,
-): Intl.DateTimeFormatOptions | undefined => {
+type GetUtcTimeOptionsArgs = {
+  readonly locale: string;
+  readonly value: Date;
+};
+
+export const getUtcTimeOptions = ({
+  locale,
+  value,
+}: GetUtcTimeOptionsArgs): Intl.DateTimeFormatOptions | undefined => {
+  const minutes = { hour: getHourWidth(locale), minute: '2-digit' } as const;
+  const seconds = { ...minutes, second: '2-digit' } as const;
+
   if (value.getUTCMilliseconds() !== 0) {
-    return { ...SECONDS, fractionalSecondDigits: 3 };
+    return { ...seconds, fractionalSecondDigits: 3 };
   }
 
-  if (value.getUTCSeconds() !== 0) return SECONDS;
+  if (value.getUTCSeconds() !== 0) return seconds;
 
   return value.getUTCHours() === 0 && value.getUTCMinutes() === 0
     ? undefined
-    : MINUTES;
+    : minutes;
 };

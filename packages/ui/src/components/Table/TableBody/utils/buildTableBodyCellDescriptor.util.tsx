@@ -15,6 +15,7 @@ import type {
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
 
 import { TableRowActionsMenu } from '#ui/components/Table/TableRowActionsMenu';
+import { isTablePlaceholderRow } from '#ui/components/Table/utils/isTablePlaceholderRow.util';
 
 import { resolveOwnCellChildren } from './resolveOwnCellChildren.util';
 import { resolveSharedCellFields } from './resolveSharedCellFields.util';
@@ -125,7 +126,9 @@ export const buildTableBodyCellDescriptor = <
     return { ...shared, children: structuralChildren, dataType: col.dataType };
   }
 
-  const customActions = col.render?.(row);
+  const customActions = isTablePlaceholderRow(row)
+    ? undefined
+    : col.render?.(row);
 
   if (col.key === 'actions') {
     return {

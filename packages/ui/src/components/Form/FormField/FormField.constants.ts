@@ -29,6 +29,7 @@ export const fieldRegistry: Record<
   password: TextField as AnyFieldComponent,
   radio: RadioField as AnyFieldComponent,
   select: SelectField as AnyFieldComponent,
+  tel: TextField as AnyFieldComponent,
   text: TextField as AnyFieldComponent,
   textarea: TextField as AnyFieldComponent,
 };
