@@ -148,8 +148,8 @@ compact Navbar.
 | `isCollapsible`   | `boolean`               | -        | Defaults to `true`; `false` draws a plain heading over items that always show |
 | `isInitiallyOpen` | `boolean`               | -        | Defaults to `true`; applies until the reader folds or unfolds the group       |
 
-A group needs `GlobalSettingsProvider` and a data router above it, because the
-fold lives in the global settings. A compact Navbar draws no heading: it shows
+A group that draws its heading needs `GlobalSettingsProvider` and a data router
+above it, because the fold lives in the global settings. A compact Navbar draws no heading: it shows
 every item and a line between a group and its neighbours. A horizontal Navbar
 shows a group's items in line.
 
