@@ -10,12 +10,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { RowValues } from './db.types.ts';
 
+import {
+  DATABASE_URL,
+  requireDatabaseUnderCi,
+} from '../testing/scratchDatabase.service.ts';
 import { closePool, getPool } from './get-pool.util.ts';
 import { insertRow } from './insert-row.util.ts';
 import { updateRows } from './update-rows.util.ts';
 
-const DATABASE_URL = process.env.SERVER_TEST_DATABASE_URL;
-const IS_CI = !['', '0', 'false'].includes(process.env.CI ?? '');
 const SCHEMA = `server_undefined_${String(process.pid)}_${String(Date.now())}`;
 const TARGET = { schema: SCHEMA, table: 'notes' };
 
@@ -25,18 +27,7 @@ type NoteRow = {
   readonly priority: null | string;
 };
 
-if (!DATABASE_URL && !IS_CI) {
-  process.stderr.write(
-    'Skipping the Postgres undefined value tests: SERVER_TEST_DATABASE_URL is unset.\n',
-  );
-}
-
-it.runIf(IS_CI)('has a database for the undefined value tests under CI', () => {
-  expect(
-    DATABASE_URL,
-    'SERVER_TEST_DATABASE_URL must be set under CI',
-  ).toBeTruthy();
-});
+requireDatabaseUnderCi('undefined value');
 
 describe.runIf(DATABASE_URL)('an undefined value in Postgres', () => {
   beforeAll(async () => {

@@ -604,7 +604,7 @@ type OrderRow = {
 };
 
 export const clearNote = async (id: number) => {
-  const values: Partial<RowValues<OrderRow>> = { note: undefined };
+  const values: RowValues<Pick<OrderRow, 'note'>> = { note: undefined };
 
   return updateRows<OrderRow>({
     filters: [{ column: 'id', operator: 'eq', value: id }],
@@ -614,6 +614,9 @@ export const clearNote = async (id: number) => {
   });
 };
 ```
+
+For an update, `Pick` the columns you write, as above. `Partial<RowValues<OrderRow>>`
+also accepts `{ status: undefined }`, which writes NULL to a column that refuses it.
 
 ### Handle a constraint violation without leaking your schema
 
