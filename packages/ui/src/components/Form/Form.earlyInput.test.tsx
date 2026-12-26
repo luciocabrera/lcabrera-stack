@@ -241,6 +241,21 @@ describe('Form filled in before it hydrates', () => {
     },
   );
 
+  it('leaves the cursor of a textarea where the reader is typing', async () => {
+    await serve({
+      initialValues: { notes: 'Call first' },
+      typeEarly: () => {
+        const notes = textOf('Notes');
+        notes.value = 'Call me first';
+        notes.setSelectionRange(7, 7);
+      },
+    });
+
+    expect(textOf('Notes').value).toBe('Call me first');
+    expect(textOf('Notes').selectionStart).toBe(7);
+    expect(textOf('Notes').selectionEnd).toBe(7);
+  });
+
   it('keeps what was typed later when the form is hidden and shown again', async () => {
     const container = renderServerMarkup(<HideableStub />);
     textOf('Notes').value = 'Early';

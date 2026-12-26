@@ -1,5 +1,5 @@
 /**
- * Reads the early text of a served textarea while its field first renders.
+ * Reads the early text and the cursor of a served textarea while its field first renders.
  * React writes the served text back into a textarea that was served with one as
  * soon as it hydrates it, so by the layout effect the reader's text is gone.
  */
@@ -19,7 +19,13 @@ export const readEarlyTextarea = ({
 
   const control = document.getElementById(fieldId);
 
-  return control instanceof HTMLTextAreaElement
-    ? getEarlyText({ control, servedText })
-    : undefined;
+  if (!(control instanceof HTMLTextAreaElement)) return;
+
+  const text = getEarlyText({ control, servedText });
+
+  if (text === undefined) return;
+
+  const { selectionEnd, selectionStart } = control;
+
+  return { selectionEnd, selectionStart, text };
 };

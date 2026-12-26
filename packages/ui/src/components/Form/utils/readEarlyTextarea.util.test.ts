@@ -8,6 +8,7 @@ const mountControl = (tag: 'input' | 'textarea') => {
   const control = document.createElement(tag);
   control.id = 'notes';
   control.value = 'typed';
+  control.setSelectionRange(1, 3);
   document.body.append(control);
 };
 
@@ -20,10 +21,17 @@ afterEach(() => {
 });
 
 describe('readEarlyTextarea', () => {
-  it('reads what a textarea holds in place of its served text', () => {
+  it('reads what a textarea holds in place of its served text, and its cursor', () => {
     mountControl('textarea');
 
-    expect(readNotes()).toBe('typed');
+    expect(readNotes()).toEqual({
+      selectionEnd: 3,
+      selectionStart: 1,
+      text: 'typed',
+    });
+    expect(
+      readEarlyTextarea({ fieldId: 'notes', servedText: 'typed' }),
+    ).toBeUndefined();
   });
 
   it('leaves an input to the layout effect', () => {

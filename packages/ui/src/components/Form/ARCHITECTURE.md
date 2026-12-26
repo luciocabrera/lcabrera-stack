@@ -652,8 +652,10 @@ stores nothing.
 A textarea served with text is the exception: React writes that text back into
 it as part of hydrating the element, ahead of any layout effect.
 `useAdoptEarlyText` therefore reads a textarea while the field first renders
-(`readEarlyTextarea`) and uses that reading once, so a form hidden and shown
-again does not get it back. If React has to start the hydration over after it
+(`readEarlyTextarea`), then puts the text back in the control together with its
+cursor (`restoreEarlyTextarea`), so that the next render writes nothing and the
+cursor stays. It uses that reading once, so a form hidden and shown again does not
+get it back. If React has to start the hydration over after it
 reached the textarea, the early text is lost.
 
 A select needs JavaScript to open, and a custom field owns its control, so

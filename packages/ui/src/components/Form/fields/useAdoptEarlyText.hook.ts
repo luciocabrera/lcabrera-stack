@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import { getEarlyText } from '#ui/components/Form/utils/getEarlyText.util';
 import { readEarlyTextarea } from '#ui/components/Form/utils/readEarlyTextarea.util';
+import { restoreEarlyTextarea } from '#ui/components/Form/utils/restoreEarlyTextarea.util';
 
 import { useAdoptEarlyInput } from './useAdoptEarlyInput.hook';
 
@@ -16,16 +17,19 @@ export const useAdoptEarlyText = ({
   onText,
   servedText,
 }: UseAdoptEarlyTextArgs) => {
-  const [textareaText] = useState(() =>
+  const [earlyTextarea] = useState(() =>
     readEarlyTextarea({ fieldId, servedText }),
   );
-  const unusedTextRef = useRef(textareaText);
+  const unusedTextareaRef = useRef(earlyTextarea);
 
   useAdoptEarlyInput({
     adopt: (control) => {
-      const text =
-        getEarlyText({ control, servedText }) ?? unusedTextRef.current;
-      unusedTextRef.current = undefined;
+      const early = unusedTextareaRef.current;
+      unusedTextareaRef.current = undefined;
+
+      if (early) restoreEarlyTextarea({ control, early });
+
+      const text = getEarlyText({ control, servedText });
 
       if (text !== undefined) onText(text);
     },
