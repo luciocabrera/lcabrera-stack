@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 
 import { getEarlyText } from '#ui/components/Form/utils/getEarlyText.util';
 import { readEarlyTextarea } from '#ui/components/Form/utils/readEarlyTextarea.util';
-import { restoreEarlyTextarea } from '#ui/components/Form/utils/restoreEarlyTextarea.util';
+import { restoreEarlyTextarea } from '#ui/components/Form/utils/restoreEarlyTextarea.service';
+import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 
 import { useAdoptEarlyInput } from './useAdoptEarlyInput.hook';
 
@@ -17,8 +18,9 @@ export const useAdoptEarlyText = ({
   onText,
   servedText,
 }: UseAdoptEarlyTextArgs) => {
+  const isHydrated = useIsHydrated();
   const [earlyTextarea] = useState(() =>
-    readEarlyTextarea({ fieldId, servedText }),
+    isHydrated ? undefined : readEarlyTextarea({ fieldId, servedText }),
   );
   const unusedTextareaRef = useRef(earlyTextarea);
 

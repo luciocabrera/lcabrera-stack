@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vite-plus/test';
 
-import { restoreEarlyTextarea } from './restoreEarlyTextarea.util';
+import { restoreEarlyTextarea } from './restoreEarlyTextarea.service';
 
 const EARLY = { selectionEnd: 3, selectionStart: 1, text: 'typed' };
 
