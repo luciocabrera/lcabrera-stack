@@ -7,11 +7,10 @@ branch: fix/2096-pack-missing-declarations
 area:
   - packages/repo-standards/scripts/publish-surface*
   - packages/repo-standards/scripts/verify-publish-surface.mjs
-  - packages/vite-configs/src/vite.pack.shared*
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: #2111
 issue: #2096
 ---
 
@@ -21,6 +20,6 @@ Fail a package check when a build leaves out a declaration
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: check written, gate running
 - Blockers: none
 - Next:
