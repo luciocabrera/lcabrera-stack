@@ -19,31 +19,21 @@ import { readWorkspaceGraph } from './affected-tests.mjs';
 import { REPO_ROOT } from './changed-runner.mjs';
 import { withoutSeparator } from './cli-input.mjs';
 import { errorMessage } from './error-message.mjs';
-import {
-  diffOfFiles,
-  gitDiffArgs,
-  introducedChanges,
-  joinDiffs,
-  parseDiff,
-  untrackedFileDiff,
-} from './fallow-gate-diff.mjs';
+import { introducedChanges } from './fallow-gate-diff.mjs';
+import { gateOnMutation } from './fallow-gate-mutation.mjs';
 import {
   formatFinding,
   incompleteReason,
-  parseReport,
   reportFindings,
 } from './fallow-gate-report.mjs';
+import { readDiff, readJson, runFallow } from './fallow-gate-run.mjs';
 import {
   ANALYSES,
   binOf,
   COULD_NOT_RUN,
   fallowArgs,
   gateExit,
-  isStyleModule,
-  mutationArgs,
-  mutationRoots,
   NEEDS_BASE,
-  REPOSITORY_ROOT,
   RUNS_ON_ANY_CHANGE,
   SETUP_TIMEOUT_VARIABLE,
   sourceFiles,
@@ -75,25 +65,6 @@ const requireBase = ({ analysis, base }) => {
   }
 };
 
-const runFallow = ({ args, effects, stdout = 'inherit' }) => {
-  const child = effects.spawn(args, stdout);
-  if (child.error !== undefined) {
-    throw new Error(`fallow could not start: ${errorMessage(child.error)}`);
-  }
-  return child;
-};
-
-const readJson = ({ args, effects }) => {
-  const child = runFallow({ args, effects, stdout: 'pipe' });
-  if (child.status !== 0) {
-    effects.write(child.stdout ?? '');
-    throw new Error(
-      `fallow ${args[0]} exited ${child.status ?? 'abnormally'}.`,
-    );
-  }
-  return parseReport(child.stdout);
-};
-
 const assertModelReady = (effects) => {
   const status = readJson({
     args: ['similar-code', 'status', '--format', 'json', '--quiet'],
@@ -104,33 +75,6 @@ const assertModelReady = (effects) => {
       'similar-code has no local model installed, so it compared nothing. Install it once with `fallow similar-code setup --local`.',
     );
   }
-};
-
-const readDiff = ({ base, effects }) => {
-  const child = effects.git(gitDiffArgs(base));
-  if (child.exceeded !== undefined) {
-    throw new Error(
-      `git diff against ${base} is larger than the ${child.exceeded} bytes this gate reads, so no change can be attributed.`,
-    );
-  }
-  if (child.error !== undefined || child.status !== 0) {
-    throw new Error(
-      `git diff against ${base} failed, so no change can be attributed.`,
-    );
-  }
-  return child.stdout;
-};
-
-const changesDiff = ({ diff, effects, files }) => {
-  const listed = parseDiff(diff);
-  return joinDiffs([
-    diffOfFiles({ diff, files }),
-    ...files
-      .filter((file) => !listed.has(file))
-      .map((path) =>
-        untrackedFileDiff({ content: effects.readFile(path), path }),
-      ),
-  ]);
 };
 
 const gateOnReport = ({ analysis, base, effects, files }) => {
@@ -170,77 +114,6 @@ const gateOnExitCode = ({ analysis, base, effects, files }) =>
     status: runFallow({ args: fallowArgs({ analysis, base, files }), effects })
       .status,
   });
-
-const mutateRoot = ({ base, diff, effects, files, root }) => {
-  effects.write(`\nfallow mutation: ${root}\n`);
-  const status = effects.withTempFile(
-    changesDiff({ diff, effects, files }),
-    (diffFile) =>
-      gateExit({
-        analysis: 'mutation',
-        status: runFallow({
-          args: mutationArgs({
-            base,
-            diffFile,
-            root,
-            setupTimeout: effects.mutationSetupTimeout,
-          }),
-          effects,
-        }).status,
-      }),
-  );
-  if (status === COULD_NOT_RUN) {
-    effects.writeError(
-      `repo-fallow-gate: fallow mutation could not run in ${root}.\n`,
-    );
-  }
-  return status;
-};
-
-const mutateOutside = ({ base, diff, effects, outside }) => {
-  effects.write(
-    `\nfallow mutation: ${outside.length} changed file(s) outside every workspace, from the repository root: ${outside.join(', ')}\n`,
-  );
-  return mutateRoot({
-    base,
-    diff,
-    effects,
-    files: outside,
-    root: REPOSITORY_ROOT,
-  });
-};
-
-const mutateFiles = ({ base, effects, files }) => {
-  const diff = readDiff({ base, effects });
-  const { outside, roots } = mutationRoots({
-    files,
-    workspaceDirs: effects.workspaceDirs(),
-  });
-  const statuses = [
-    ...roots.map(({ files: owned, root }) =>
-      mutateRoot({ base, diff, effects, files: owned, root }),
-    ),
-    ...(outside.length === 0
-      ? []
-      : [mutateOutside({ base, diff, effects, outside })]),
-  ];
-  return statuses.includes(1) ? 1 : Math.max(0, ...statuses);
-};
-
-const gateOnMutation = ({ base, effects, files }) => {
-  const styleModules = files.filter(isStyleModule);
-  const mutable = files.filter((file) => !isStyleModule(file));
-  for (const file of styleModules) {
-    effects.write(`fallow mutation: not mutated (style module): ${file}\n`);
-  }
-  if (mutable.length === 0) {
-    effects.write(
-      'fallow mutation: no changed source file besides style modules, so there is nothing to mutate.\n',
-    );
-    return 0;
-  }
-  return mutateFiles({ base, effects, files: mutable });
-};
 
 const GATES = {
   'exit-code': gateOnExitCode,
