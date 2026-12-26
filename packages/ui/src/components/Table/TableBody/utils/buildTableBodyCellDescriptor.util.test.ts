@@ -310,4 +310,14 @@ describe('buildTableBodyCellDescriptor', () => {
       ).toBe('custom');
     });
   });
+
+  it('keeps the render of a real row while the table is loading', () => {
+    expect(
+      buildTableBodyCellDescriptor({
+        ...baseArgs,
+        col: { ...MEASURE_COLUMN, render: ({ amount }) => `${amount} EUR` },
+        isLoadingState: true,
+      }),
+    ).toMatchObject({ children: '42 EUR', kind: 'custom' });
+  });
 });

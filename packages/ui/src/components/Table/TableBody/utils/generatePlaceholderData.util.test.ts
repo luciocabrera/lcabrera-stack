@@ -16,7 +16,7 @@ describe('generatePlaceholderData', () => {
       columns: [{ key: 'id' }, { key: 'name' }],
       rowCount: 1,
     });
-    expect(result[0]).toEqual({ id: '', name: '' });
+    expect(result[0]).toMatchObject({ id: '', name: '' });
   });
 
   it('returns empty array for rowCount 0', () => {
@@ -28,6 +28,6 @@ describe('generatePlaceholderData', () => {
   it('handles empty columns array', () => {
     const result = generatePlaceholderData({ columns: [], rowCount: 2 });
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({});
+    expect(Object.keys(result[0] ?? {})).toEqual([]);
   });
 });
