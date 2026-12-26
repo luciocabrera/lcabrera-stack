@@ -23,3 +23,5 @@ export const ROLE_TENANT_TABLES = [
 ];
 
 export const OWN_ACTION_SUFFIX = '_own';
+
+export const OWNER_MEMBER_STATUS = 'active';

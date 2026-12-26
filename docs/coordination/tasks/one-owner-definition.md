@@ -6,10 +6,11 @@ status: active
 branch: fix/2085-one-owner-definition
 area:
   - packages/server/src/permissions/**
+  - docs/decisions/ADR-187*
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: 2139
 issue: #2085
 ---
 
@@ -19,6 +20,6 @@ One definition of an owner across the permission reads
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built and tested, held as a draft until release 15 is out
 - Blockers: none
-- Next:
+- Next: rebase, mark ready, merge after release 15

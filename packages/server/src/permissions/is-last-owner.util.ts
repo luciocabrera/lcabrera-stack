@@ -3,6 +3,7 @@ import type { TransactionClient } from '../db/db.types.ts';
 import { runQuery } from '../db/run-query.util.ts';
 import { toSessionTarget } from '../sessions/to-session-target.util.ts';
 import { CURRENT_TENANT_SQL } from '../tenancy/tenancy.constants.ts';
+import { OWNER_MEMBER_STATUS } from './permissions.constants.ts';
 import { toRolesTargets } from './to-roles-targets.util.ts';
 import { toUserId } from './to-user-id.util.ts';
 
@@ -29,7 +30,7 @@ JOIN ${roles} AS owner_role
 JOIN ${members} AS membership
   ON (membership.tenant_id, membership.user_id) = (holder.tenant_id, holder.user_id)
 WHERE owner_role.is_system
-  AND membership.status = 'active'
+  AND membership.status = '${OWNER_MEMBER_STATUS}'
   AND holder.tenant_id = ${CURRENT_TENANT_SQL}
 ORDER BY holder.user_id
 FOR UPDATE OF holder, membership`;
