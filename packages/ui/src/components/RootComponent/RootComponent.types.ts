@@ -2,7 +2,11 @@ import type { ReactNode } from 'react';
 
 import type { GetNavigationItems } from '#ui/contexts/AppConfigContext/AppConfigContext.types';
 import type { TranslationOverrides } from '#ui/contexts/TranslationsContext';
-import type { ThemeOverrides, ThemePreference } from '#ui/types/theme.types';
+import type {
+  AppThemes,
+  ThemeOverrides,
+  ThemePreference,
+} from '#ui/types/theme.types';
 
 export type RootComponentProps = {
   /** Rendered after `<main>`, below the routed page. */
@@ -24,6 +28,8 @@ export type RootComponentProps = {
   /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */
   readonly onThemeChange?: (preference: ThemePreference) => void;
   readonly themeOverrides?: ThemeOverrides;
+  /** Named themes a reader picks from. Takes the place of `defaultTheme`, `isThemeFixed`, `onThemeChange` and `themeOverrides`. */
+  readonly themes?: AppThemes;
   /** The texts for the reader's language. Anything left out stays in English. */
   readonly translations?: TranslationOverrides;
 };

@@ -17,6 +17,7 @@ export const RootComponent = ({
   navigationFooter,
   onThemeChange,
   themeOverrides,
+  themes,
   translations,
 }: RootComponentProps) => (
   <AppConfigProvider
@@ -34,6 +35,7 @@ export const RootComponent = ({
       locale={locale}
       onThemeChange={onThemeChange}
       themeOverrides={themeOverrides}
+      themes={themes}
       translations={translations}
     >
       <AppShell />

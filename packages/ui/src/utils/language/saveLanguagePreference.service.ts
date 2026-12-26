@@ -1,5 +1,5 @@
-import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { buildPersistCookieEntry } from '#ui/routing/actions/buildPersistCookieEntry.util';
+import { postPersistCookieEntry } from '#ui/routing/actions/postPersistCookieEntry.service';
 import { getAppScopedCookieKey } from '#ui/utils/storage';
 
 import { LANGUAGE_COOKIE_NAME } from './language.constants';
@@ -12,21 +12,10 @@ type SaveLanguagePreferenceArgs = {
 export const saveLanguagePreference = ({
   appId,
   language,
-}: SaveLanguagePreferenceArgs) => {
-  const entry = buildPersistCookieEntry({
-    key: getAppScopedCookieKey({ appId, key: LANGUAGE_COOKIE_NAME }),
-    value: language,
-  });
-  const body = new FormData();
-  body.set(
-    'currentUrl',
-    `${globalThis.location.pathname}${globalThis.location.search}`,
+}: SaveLanguagePreferenceArgs) =>
+  postPersistCookieEntry(
+    buildPersistCookieEntry({
+      key: getAppScopedCookieKey({ appId, key: LANGUAGE_COOKIE_NAME }),
+      value: language,
+    }),
   );
-  body.set('entries', JSON.stringify([entry]));
-
-  return globalThis.fetch(PERSIST_COOKIE_ACTION, {
-    body,
-    keepalive: true,
-    method: 'POST',
-  });
-};
