@@ -1,6 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 const local = stylex.create({
@@ -13,7 +12,6 @@ const local = stylex.create({
     paddingInline: '4px',
     backgroundColor: colors.backgroundPrimary,
     color: colors.textPrimary,
-    fontSize: typography.fontSizeXs,
     height: 'auto',
     width: 'auto',
   },

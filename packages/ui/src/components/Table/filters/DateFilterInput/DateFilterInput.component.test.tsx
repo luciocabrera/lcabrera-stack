@@ -5,13 +5,37 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { DateFilter } from '#ui/types/filterOperators.types';
 
+import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
+import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
+
 import { DateFilterInput } from './DateFilterInput.component';
+
+const SOURCES = import.meta.glob<string>('./DateFilterInput.stylex.ts', {
+  eager: true,
+  import: 'default',
+  query: '?raw',
+});
+
+const rules = await compileStylexRules([
+  {
+    path: 'components/Table/filters/DateFilterInput/DateFilterInput.stylex.ts',
+    source: Object.values(SOURCES).join(''),
+  },
+]);
 
 afterEach(cleanup);
 
 const dateInputs = () => [
   ...document.querySelectorAll<HTMLInputElement>('input[type="date"]'),
 ];
+
+const readFlexWrap = (condition?: string) =>
+  readStylexDeclaration({
+    className: dateInputs()[0]?.parentElement?.className,
+    condition,
+    property: 'flex-wrap',
+    rules,
+  });
 
 describe('DateFilterInput', () => {
   it('renders a single date input for a non-between operator', () => {
@@ -50,6 +74,20 @@ describe('DateFilterInput', () => {
       type: 'date',
       value: '2024-06-01',
     });
+  });
+
+  it('keeps a range on one line, except on a touch screen too narrow for it', () => {
+    render(
+      <DateFilterInput
+        columnKey='createdAt'
+        filter={undefined}
+        onChange={vi.fn()}
+        operator='between'
+      />,
+    );
+
+    expect(readFlexWrap()).toBe('nowrap');
+    expect(readFlexWrap('@media (pointer: coarse)')).toBe('wrap');
   });
 
   it('renders two date inputs seeded from a between filter', () => {

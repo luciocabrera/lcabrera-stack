@@ -9,6 +9,8 @@ import {
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
+const TOUCH = '@media (pointer: coarse)';
+
 export const formInputStyles = stylex.create({
   input: {
     padding: `${spacing.xs} ${spacing.sm}`,
@@ -35,7 +37,10 @@ export const formInputStyles = stylex.create({
     boxSizing: 'border-box',
     color: colors.textPrimary,
     fontFamily: typography.fontFamily,
-    fontSize: typography.fontSizeSm,
+    fontSize: {
+      [TOUCH]: `max(16px, ${typography.fontSizeSm})`,
+      default: typography.fontSizeSm,
+    },
     outlineOffset: '-2px',
     height: '2.25rem',
     width: '100%',

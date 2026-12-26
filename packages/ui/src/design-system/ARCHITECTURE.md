@@ -252,13 +252,13 @@ Domain-scoped styles extracted from Table Settings Drawer sections to avoid repe
 
 Domain-scoped styles for filter input components in the Table. Provides consistent input heights, borders, and focus rings.
 
-| Export                          | Key rules                                       |
-| ------------------------------- | ----------------------------------------------- |
-| `filterBaseStyles.container`    | `flex-direction: column`, `gap: sm`             |
-| `filterBaseStyles.input`        | Full-width, `height: 2.25rem`, inset focus ring |
-| `filterBaseStyles.inputWrapper` | `position: relative`, clipped height            |
-| `filterBaseStyles.inputGroup`   | Horizontal input + addon row                    |
-| `filterBaseStyles.separator`    | Secondary text for "between" operators          |
+| Export                          | Key rules                                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `filterBaseStyles.container`    | `flex-direction: column`, `gap: sm`                                                       |
+| `filterBaseStyles.input`        | Full-width, `height: 2.25rem`, inset focus ring, at least 16px text with a coarse pointer |
+| `filterBaseStyles.inputWrapper` | `position: relative`, clipped height                                                      |
+| `filterBaseStyles.inputGroup`   | Horizontal input + addon row                                                              |
+| `filterBaseStyles.separator`    | Secondary text for "between" operators                                                    |
 
 ---
 

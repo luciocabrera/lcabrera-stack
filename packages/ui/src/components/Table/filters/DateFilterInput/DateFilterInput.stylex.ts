@@ -6,11 +6,17 @@ const localStyles = stylex.create({
   input: {
     flex: '1',
   },
+  inputGroup: {
+    flexWrap: {
+      default: 'nowrap',
+      '@media (pointer: coarse)': 'wrap',
+    },
+  },
 });
 
 export const styles = {
   container: filterBaseStyles.container,
   input: [filterBaseStyles.input, localStyles.input],
-  inputGroup: filterBaseStyles.inputGroup,
+  inputGroup: [filterBaseStyles.inputGroup, localStyles.inputGroup],
   separator: filterBaseStyles.separator,
 };

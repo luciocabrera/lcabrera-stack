@@ -293,31 +293,53 @@ export const sizeVariants = stylex.create({
   },
 });
 
+const TOUCH = '@media (pointer: coarse)';
+
 export const controlSizeVariants = stylex.create({
   embedded: {
     ...sizeDimensions.embedded,
     paddingBlock: 0,
     paddingInline: spacing.xxs,
+    fontSize: {
+      [TOUCH]: `max(16px, ${typography.fontSizeXs})`,
+      default: typography.fontSizeXs,
+    },
   },
   lg: {
     ...sizeDimensions.lg,
     paddingBlock: spacing.sm,
     paddingInline: spacing.md,
+    fontSize: {
+      [TOUCH]: `max(16px, ${typography.fontSizeLg})`,
+      default: typography.fontSizeLg,
+    },
   },
   md: {
     ...sizeDimensions.md,
     paddingBlock: spacing.xs,
     paddingInline: spacing.sm,
+    fontSize: {
+      [TOUCH]: `max(16px, ${typography.fontSizeMd})`,
+      default: typography.fontSizeMd,
+    },
   },
   mini: {
     ...sizeDimensions.mini,
     paddingBlock: 0,
     paddingInline: spacing.xs,
+    fontSize: {
+      [TOUCH]: `max(16px, ${typography.fontSizeSm})`,
+      default: typography.fontSizeSm,
+    },
   },
   sm: {
     ...sizeDimensions.sm,
     paddingBlock: spacing.xxs,
     paddingInline: spacing.xs,
+    fontSize: {
+      [TOUCH]: `max(16px, ${typography.fontSizeSm})`,
+      default: typography.fontSizeSm,
+    },
   },
 });
 

@@ -5,9 +5,15 @@ owner: agent:claude
 status: active
 branch: fix/2152-ui-field-text-16
 area:
-  - packages/ui/src/components/*Input*/**
-  - packages/ui/src/components/Textarea/**
-  - packages/ui/src/components/Select/**
+  - packages/ui/src/components/Form/fields/formInput.stylex.ts
+  - packages/ui/src/components/Table/filters/DateFilterInput/**
+  - packages/ui/src/components/Table/TableSettingsDrawer/GroupingSection/ActiveGroupKeyList/GroupKeyPeriodSelect/**
+  - packages/ui/src/design-system/tokens/commons.stylex.ts
+  - packages/ui/src/design-system/tokens/filters.stylex.ts
+  - packages/ui/src/design-system/tokens/touchText.test.ts
+  - packages/ui/src/design-system/ARCHITECTURE.md
+  - apps/showcase/e2e/touch-text.spec.ts
+  - reports/api-surface/ui.txt
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
@@ -21,6 +27,6 @@ keep an iPhone from zooming into a form
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, in review
 - Blockers: none
 - Next:
