@@ -637,6 +637,21 @@ automatically via `name`. Two components need explicit handling:
   (standard HTML behavior, not a bug here) — the consuming action's Zod
   schema must treat an absent boolean field as `false`.
 
+## Input Entered Before Hydration
+
+A reader can fill in a served form before its scripts load. React keeps what the
+native controls hold while it hydrates, but the store starts from
+`initialValues`, so the next render of the field would write the old value over
+it. `useAdoptEarlyInput` runs in the layout effect of the hydrating commit, ahead
+of any such render, and each native field stores what its control holds when that
+differs from what was served. It goes through the field's own `setValue`, so the
+form becomes dirty and `onValuesChange` is called as for any other change. A
+field that mounts later, in the browser, finds what React has just put there and
+stores nothing.
+
+A select needs JavaScript to open, and a custom field owns its control, so
+neither takes part.
+
 ## No filesystem-coupled field types
 
 A `path` field type once existed — server filesystem browsing via a
