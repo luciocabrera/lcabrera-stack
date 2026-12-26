@@ -9,6 +9,7 @@ import {
   screen,
   within,
 } from '@testing-library/react';
+import { Profiler } from 'react';
 import { createRoutesStub, MemoryRouter } from 'react-router';
 import {
   afterEach,
@@ -1511,6 +1512,24 @@ describe('Agenda', () => {
       );
 
       expect(queryDetails()).toBeNull();
+    });
+
+    it('commits nothing when a block is clicked and nothing renders its details', async () => {
+      const onSelectEvent = vi.fn();
+      const onRender = vi.fn();
+
+      render(
+        <Profiler id='agenda' onRender={onRender}>
+          {agendaTree({ events: [EVENT], onSelectEvent })}
+        </Profiler>,
+      );
+      await act(async () => {});
+      onRender.mockClear();
+
+      fireEvent.click(screen.getByRole('button', { name: NAME }));
+
+      expect(onSelectEvent).toHaveBeenCalledExactlyOnceWith(EVENT);
+      expect(onRender).not.toHaveBeenCalled();
     });
 
     describe('when the grid it was opened on changes', () => {

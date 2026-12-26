@@ -37,24 +37,26 @@ export const AgendaGrid = ({
   }
 
   const onMeasure = ({ isCut, key }: AgendaHeaderMeasure) => {
-    setCutKeys((keys) =>
-      keys.has(key) === isCut
-        ? keys
-        : new Set(
-            isCut ? [...keys, key] : [...keys].filter((cut) => cut !== key),
-          ),
-    );
+    setCutKeys((keys) => {
+      if (keys.has(key) === isCut) return keys;
+      if (isCut) return new Set([...keys, key]);
+
+      return new Set([...keys].filter((cut) => cut !== key));
+    });
   };
 
   const rowSelection = {
     ...selection,
-    details: {
-      anchorRef: (element: HTMLElement | null) => {
-        setAnchor(element ?? undefined);
-      },
-      key: openedKey,
-      onOpen: setOpenedKey,
-    },
+    details:
+      renderEventDetails === undefined
+        ? undefined
+        : {
+            anchorRef: (element: HTMLElement | null) => {
+              setAnchor(element ?? undefined);
+            },
+            key: openedKey,
+            onOpen: setOpenedKey,
+          },
   };
 
   return (

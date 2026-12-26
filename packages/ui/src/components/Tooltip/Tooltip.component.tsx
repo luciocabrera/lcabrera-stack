@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 
 import type { TooltipProps } from './Tooltip.types';
 
@@ -19,15 +19,36 @@ export const Tooltip = ({
   const hideTimeoutRef = useRef<
     ReturnType<typeof globalThis.setTimeout> | undefined
   >(undefined);
+  const isShownRef = useRef(false);
 
   const [isVisible, setIsVisible] = useState(false);
   const [arrowOffset, setArrowOffset] = useState<number | undefined>();
 
   const anchorName = `--tooltip-${id.replaceAll(':', '')}`;
 
-  const handleShow = () => {
+  const showTooltip = () => {
     clearTimeout(hideTimeoutRef.current);
+    if (isShownRef.current) return;
+
     tooltipRef.current?.showPopover();
+    isShownRef.current = true;
+  };
+
+  const scheduleHide = () => {
+    clearTimeout(hideTimeoutRef.current);
+    hideTimeoutRef.current = globalThis.setTimeout(() => {
+      if (!isShownRef.current) return;
+
+      tooltipRef.current?.hidePopover();
+      isShownRef.current = false;
+    }, TRANSITION_DURATION_MS);
+  };
+
+  const onOpen = useEffectEvent(showTooltip);
+  const onClose = useEffectEvent(scheduleHide);
+
+  const handleShow = () => {
+    showTooltip();
     requestAnimationFrame(() => {
       setIsVisible(true);
       if (!triggerRef.current || !tooltipRef.current) {
@@ -52,24 +73,16 @@ export const Tooltip = ({
     if (isOpen) return;
 
     setIsVisible(false);
-    const timeoutId = globalThis.setTimeout(() => {
-      tooltipRef.current?.hidePopover();
-    }, TRANSITION_DURATION_MS);
-    hideTimeoutRef.current = timeoutId;
+    scheduleHide();
   };
 
   useEffect(() => {
     if (!isOpen) return;
 
-    const tooltip = tooltipRef.current;
-
-    clearTimeout(hideTimeoutRef.current);
-    tooltip?.showPopover();
+    onOpen();
 
     return () => {
-      hideTimeoutRef.current = globalThis.setTimeout(() => {
-        if (tooltip?.isConnected) tooltip.hidePopover();
-      }, TRANSITION_DURATION_MS);
+      onClose();
     };
   }, [isOpen]);
 

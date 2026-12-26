@@ -220,3 +220,105 @@ describe('Tooltip opened by its container', () => {
     expect(tooltip.className).toBe(openClass);
   });
 });
+
+type PointerAfterClose = {
+  readonly events: readonly ('mouseEnter' | 'mouseLeave')[];
+  readonly hides: readonly string[];
+  readonly title: string;
+};
+
+const modelPopoverState = () => {
+  const shown = new WeakSet<Element>();
+
+  popoverMocksRef.current.showPopoverMock.mockImplementation(function show(
+    this: Element,
+  ) {
+    if (shown.has(this)) {
+      throw new DOMException('Already showing', 'InvalidStateError');
+    }
+
+    shown.add(this);
+  });
+  popoverMocksRef.current.hidePopoverMock.mockImplementation(function hide(
+    this: Element,
+  ) {
+    if (!shown.has(this)) {
+      throw new DOMException('Not showing', 'InvalidStateError');
+    }
+
+    shown.delete(this);
+  });
+};
+
+const readOutcomes = () =>
+  [
+    popoverMocksRef.current.showPopoverMock,
+    popoverMocksRef.current.hidePopoverMock,
+  ].map(({ mock }) => mock.results.map(({ type }) => type));
+
+describe('Tooltip on a browser that throws when a popover is shown or hidden twice', () => {
+  beforeEach(modelPopoverState);
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows once when it opens over a hide the pointer had started', () => {
+    const { rerender } = render(tree(false));
+    const { trigger } = getParts();
+
+    fireEvent.mouseEnter(trigger);
+    fireEvent.mouseLeave(trigger);
+    rerender(tree(true));
+    vi.advanceTimersByTime(TRANSITION_DURATION_MS);
+
+    expect(readOutcomes()).toEqual([['return'], []]);
+  });
+
+  it('shows once when the pointer arrives while it is open', () => {
+    render(tree(true));
+
+    fireEvent.mouseEnter(getParts().trigger);
+
+    expect(readOutcomes()).toEqual([['return'], []]);
+  });
+
+  it.each<PointerAfterClose>([
+    {
+      events: ['mouseLeave'],
+      hides: ['return'],
+      title:
+        'hides once when it closes and the pointer leaves before the transition has run',
+    },
+    {
+      events: ['mouseLeave', 'mouseEnter'],
+      hides: [],
+      title:
+        'stays shown when the pointer comes back before the hide its closing started has run',
+    },
+  ])('$title', ({ events, hides }) => {
+    const { rerender } = render(tree(true));
+    const { trigger } = getParts();
+
+    fireEvent.mouseEnter(trigger);
+    rerender(tree(false));
+    for (const event of events) fireEvent[event](trigger);
+    vi.advanceTimersByTime(TRANSITION_DURATION_MS);
+
+    expect(readOutcomes()).toEqual([['return'], hides]);
+  });
+
+  it('shows and hides once when focus and the pointer both reach and leave a tooltip its container does not open', () => {
+    render(tree());
+    const { trigger } = getParts();
+
+    fireEvent.focus(trigger);
+    fireEvent.mouseEnter(trigger);
+    fireEvent.blur(trigger);
+    vi.advanceTimersByTime(TRANSITION_DURATION_MS);
+    fireEvent.mouseLeave(trigger);
+    vi.advanceTimersByTime(TRANSITION_DURATION_MS);
+
+    expect(readOutcomes()).toEqual([['return'], ['return']]);
+  });
+});

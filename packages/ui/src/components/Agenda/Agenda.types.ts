@@ -177,11 +177,13 @@ export type AgendaRow = {
 };
 
 export type AgendaSelection = AgendaSelectionProps & {
-  readonly details: {
-    readonly anchorRef: (element: HTMLElement | null) => void;
-    readonly key: string | undefined;
-    readonly onOpen: (key: string) => void;
-  };
+  readonly details:
+    | undefined
+    | {
+        readonly anchorRef: (element: HTMLElement | null) => void;
+        readonly key: string | undefined;
+        readonly onOpen: (key: string) => void;
+      };
 };
 
 export type AgendaSelectionProps = Pick<

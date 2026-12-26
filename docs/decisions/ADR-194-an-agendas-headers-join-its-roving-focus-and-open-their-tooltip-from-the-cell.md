@@ -71,16 +71,29 @@ whenever it is shown.
   stop, no key handling and no `aria-describedby`, the tooltip content is
   `aria-hidden`, and the tooltip shows while `isOpen` is true or while it is
   hovered. An effect shows the popover when `isOpen` turns true and hides it
-  after the transition when it turns false, unless the tooltip has left the
-  document by then. A header passes `isOpen` while it has focus.
+  after the transition when it turns false, through the same show and hide
+  the pointer uses, and a tooltip that has left the document by then is left
+  alone. A header passes `isOpen` while it has focus.
+- Hover and `isOpen` reach one popover in either order, and the first browsers
+  to ship popovers throw `InvalidStateError` on `showPopover()` while it shows
+  and on `hidePopover()` while it does not. `Tooltip` therefore shows its
+  popover only when it last hid it, hides it only when it last showed it, and
+  clears a pending hide before it schedules another. It keeps that record
+  itself rather than reading `:popover-open`: the popover is `manual`, so
+  nothing but `Tooltip` shows or hides it while it is in the document.
 
 ## Consequences
 
 - `Tooltip` has a second mode, so its trigger and content each take one more
-  optional prop. A tooltip without `isOpen` renders and behaves as before.
+  optional prop. A tooltip without `isOpen` renders as before. The one change
+  it sees is that hover and focus together no longer show or hide its popover
+  twice, which the first browsers to ship popovers threw on.
 - `isOpen` assumes the container is already named by the tooltip's text, which
   is why the content is hidden from assistive technology. A container that
   needs the tooltip read as a description cannot use it.
+- A cut header is not known to be cut until its first measurement, which runs
+  after it first renders, so until then it shows no tooltip and, in a grid
+  where nothing can be selected, cannot be reached by keyboard.
 - Escape does not hide a header's tooltip, as it does not hide an event's; the
   tooltip goes away when the header loses focus.
 - A header that unmounts while it is cut, as when the date changes, leaves its

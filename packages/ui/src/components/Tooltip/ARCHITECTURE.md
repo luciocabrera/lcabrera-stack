@@ -105,7 +105,13 @@ The shell owns these refs and passes them to the delegates as `ref` props
 
 - `triggerRef`: DOM reference for anchor geometry (`getBoundingClientRect`), wired into `TooltipTrigger`.
 - `tooltipRef`: DOM reference for Popover API calls (`showPopover/hidePopover`), wired into `TooltipContent`.
-- `hideTimeoutRef`: timeout id used to defer hide until transition completes.
+- `hideTimeoutRef`: timeout id used to defer hide until transition completes; a
+  new hide clears the one pending.
+- `isShownRef`: whether the shell last showed or hid the popover. A show runs
+  only when it is false and a hide only when it is true, because hover, focus
+  and `isOpen` can reach the same popover in either order, and the first
+  browsers to ship popovers throw on a repeated `showPopover()` or
+  `hidePopover()`.
 
 ## Render Structure
 
@@ -161,7 +167,7 @@ sequenceDiagram
   U->>T: mouseenter/focus
   T->>C: handleShow()
   C->>C: clearTimeout(hideTimeoutRef)
-  C->>P: showPopover()
+  C->>P: showPopover() unless shown
   C->>C: requestAnimationFrame()
   C->>C: setIsVisible(true)
   C->>C: measure trigger + tooltip rects
@@ -170,8 +176,8 @@ sequenceDiagram
   U->>T: mouseleave/blur
   T->>C: handleHide()
   C->>C: setIsVisible(false)
-  C->>C: setTimeout(TRANSITION_DURATION_MS)
-  C->>P: hidePopover() after transition
+  C->>C: clearTimeout + setTimeout(TRANSITION_DURATION_MS)
+  C->>P: hidePopover() after transition, if shown
 ```
 
 ## Arrow Positioning Strategy

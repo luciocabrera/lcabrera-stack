@@ -51,9 +51,9 @@ export const AgendaEventBlock = ({
           {...{ [AGENDA.targetAttribute]: block.key }}
           onClick={() => {
             onSelectEvent?.(event);
-            details.onOpen(block.key);
+            details?.onOpen(block.key);
           }}
-          ref={details.key === block.key ? details.anchorRef : undefined}
+          ref={details?.key === block.key ? details.anchorRef : undefined}
           tabIndex={isTabStop ? 0 : -1}
           type='button'
           {...stylex.props(

@@ -3640,7 +3640,8 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   `onSelectEvent` is still called. The popover is a non-modal dialog named by
   the block. Focus moves into it when it opens, and Escape or a click outside
   closes it and gives focus back to the block; a click on another control keeps
-  the focus there. Selecting another block moves the popover to it. Without
+  the focus there. Selecting another block moves the popover to it. Clicking
+  the block whose popover is open closes it and opens it again. Without
   `renderEventDetails` there is no popover. The popover sits beside the block,
   or before, below or above it when there is no room, through CSS anchor
   positioning. It stays open while the grid draws a block for its event on the
