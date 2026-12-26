@@ -17,7 +17,8 @@ This document describes every layer of the AI config for this project — what e
 │   ├── testing.md           ← paths: **/*.test.ts, .tsx, .mjs, .cjs; **/*.spec.ts(x)
 │   ├── routes-data.md       ← paths: **/routes/**, **/services/**, **/*.api.ts, …
 │   ├── scripts.md           ← paths: **/*.mjs, **/*.cjs, **/scripts/**/*.js
-│   └── package-rationale.md ← paths: packages/**, .changeset/**, docs/decisions/**
+│   ├── package-rationale.md ← paths: packages/**, .changeset/**, docs/decisions/**
+│   └── repository-code.md   ← paths: the TypeScript, React and test globs together
 ├── skills → ../.github/skills   ← symlink (canonical source is .github/skills/)
 └── agents/
     ├── quality-gate.md
@@ -64,8 +65,11 @@ Each rule file has a `paths:` frontmatter with glob patterns. Claude Code loads 
 | `routes-data.md`       | routes, services, `.api.ts`, RR config, entries      | loader/action data flow, store-pattern rule, error handling, Zod              |
 | `scripts.md`           | any `.mjs` / `.cjs` / `scripts/**/*.js`              | JSDoc "why" header, small pure functions, `node:` builtins, 350-line ceiling  |
 | `package-rationale.md` | anything under `packages/`, a changeset, an ADR      | what a change to a published package may be argued from, in code and in prose |
+| `repository-code.md`   | any TypeScript, JSX or test file                     | what holds only in this repository, beside the shipped rules                  |
 
 **Non-Claude agents** (Copilot, Gemini) don't auto-load these — AGENTS.md §2 tells them to read the matching rule file before editing covered files.
+
+**Shipped rules:** `typescript.md`, `react-components.md`, `testing.md` and `routes-data.md` are placed by `devkit sync`. Edit them under `packages/devkit/assets/rules/` and run `vp run devkit:sync`.
 
 **Adding a rule:** create `.claude/rules/<topic>.md` with `paths: ['glob', …]` frontmatter, then add a row to the table in AGENTS.md §2 and here.
 

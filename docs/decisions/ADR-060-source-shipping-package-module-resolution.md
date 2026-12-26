@@ -126,7 +126,7 @@ import that a consumer could not resolve now fails in-repo too.
 
 **What this costs.** Every file in `packages/ui/src` uses a specifier shape
 that appears nowhere else in the repo, and `#` is unfamiliar. The rule in
-`.claude/rules/typescript.md` now differs per package — `@lcabrera/api`,
+`.claude/rules/typescript.md` (since #2106, `.claude/rules/repository-code.md`) now differs per package — `@lcabrera/api`,
 `server` and `utils` keep the package-name form, because they ship `dist` and
 tsdown resolves their internals at build time. That split has to be stated
 rather than inferred.
