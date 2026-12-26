@@ -232,7 +232,21 @@ const renderEventDetails = (event: AgendaEvent) => (
   </p>
 );
 
+const renderClosable: NonNullable<AgendaProps['renderEventDetails']> = (
+  event,
+  { close },
+) => (
+  <button onClick={close} type='button'>
+    Close {event.label}
+  </button>
+);
+
 const queryDetails = () => screen.queryByRole('dialog');
+
+type ClickLanding = {
+  readonly getTarget: () => HTMLElement;
+  readonly title: string;
+};
 
 type GridChange = {
   readonly change: string;
@@ -1408,6 +1422,14 @@ describe('Agenda', () => {
     const renderDetails = (props: Partial<AgendaProps> = {}) =>
       renderAgenda({ events: [EVENT, OTHER], renderEventDetails, ...props });
 
+    const renderBeside = (details: AgendaProps['renderEventDetails']) =>
+      render(
+        <>
+          <input aria-label='Elsewhere' />
+          {agendaTree({ events: [EVENT], renderEventDetails: details })}
+        </>,
+      );
+
     const openDetails = () => {
       const block = screen.getByRole('button', { name: NAME });
 
@@ -1459,6 +1481,26 @@ describe('Agenda', () => {
       expect(queryDetails()).toBe(details);
       expect(fireEvent.keyDown(details, { key: 'Escape' })).toBe(false);
       expect(queryDetails()).toBeNull();
+      expect(document.activeElement).toBe(block);
+    });
+
+    it('hands its content a close that shuts the popover and returns focus to the block', () => {
+      const renderWithClose = vi.fn(renderClosable);
+
+      renderDetails({ renderEventDetails: renderWithClose });
+
+      const { block, details } = openDetails();
+
+      expect(renderWithClose).toHaveBeenLastCalledWith(EVENT, {
+        close: expect.any(Function),
+      });
+
+      fireEvent.click(
+        within(details).getByRole('button', { name: 'Close Booking a' }),
+      );
+
+      expect(queryDetails()).toBeNull();
+      expect(hidePopover.mock.contexts).toEqual([details]);
       expect(document.activeElement).toBe(block);
     });
 
@@ -1624,7 +1666,7 @@ describe('Agenda', () => {
 
     describe('a click outside it', () => {
       beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        vi.useFakeTimers({ toFake: ['clearTimeout', 'setTimeout'] });
       });
 
       afterEach(() => {
@@ -1678,6 +1720,181 @@ describe('Agenda', () => {
         });
 
         expect(queryDetails()).toBeNull();
+        expect(document.activeElement).toBe(elsewhere);
+      });
+
+      it.each<ClickLanding>([
+        {
+          getTarget: () => screen.getByRole('main'),
+          title: 'a container focusable only by script',
+        },
+        {
+          getTarget: () => getHeader('Cleo'),
+          title: 'a header cell the grid keeps out of the tab order',
+        },
+      ])(
+        'returns focus to the block when the click lands on $title',
+        ({ getTarget }) => {
+          render(
+            <main tabIndex={-1}>
+              {agendaTree({ events: [EVENT, OTHER], renderEventDetails })}
+            </main>,
+          );
+
+          const { block } = openDetails();
+          const target = getTarget();
+
+          expect(target.getAttribute('tabindex')).toBe('-1');
+
+          fireEvent.mouseDown(target);
+          act(() => {
+            target.focus();
+          });
+          runTimers();
+
+          expect(document.activeElement).toBe(block);
+        },
+      );
+
+      it('leaves the focus on a free slot, a button the grid keeps out of the tab order', () => {
+        renderDetails({ onSelectSlot: vi.fn() });
+        openDetails();
+
+        const free = screen.getByRole('button', {
+          name: 'Ben, Monday 7 December, 09:15–09:30',
+        });
+
+        expect(free.getAttribute('tabindex')).toBe('-1');
+
+        fireEvent.mouseDown(free);
+        act(() => {
+          free.focus();
+        });
+        runTimers();
+
+        expect(document.activeElement).toBe(free);
+      });
+
+      it('judges only the focus the click itself moved', () => {
+        render(
+          <>
+            <input aria-label='Elsewhere' />
+            <main tabIndex={-1}>
+              {agendaTree({ events: [EVENT], renderEventDetails })}
+            </main>
+          </>,
+        );
+
+        const { block } = openDetails();
+
+        fireEvent.mouseDown(document.body);
+        act(() => {
+          screen.getByRole('main').focus();
+          screen.getByRole('textbox', { name: 'Elsewhere' }).focus();
+        });
+        runTimers();
+
+        expect(document.activeElement).toBe(block);
+      });
+    });
+
+    describe('Escape', () => {
+      it('closes it wherever focus is, and returns focus to the block', () => {
+        renderBeside(renderEventDetails);
+
+        const { block } = openDetails();
+        const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+
+        act(() => {
+          elsewhere.focus();
+        });
+
+        expect(queryDetails()).not.toBeNull();
+        expect(fireEvent.keyDown(elsewhere, { key: 'Escape' })).toBe(false);
+        expect(queryDetails()).toBeNull();
+        expect(document.activeElement).toBe(block);
+      });
+
+      it('closes it from the block that opened it', () => {
+        renderBeside(renderEventDetails);
+
+        const { block } = openDetails();
+
+        act(() => {
+          block.focus();
+        });
+        fireEvent.keyDown(block, { key: 'Escape' });
+
+        expect(queryDetails()).toBeNull();
+        expect(document.activeElement).toBe(block);
+      });
+
+      it('leaves a press something else already handled', () => {
+        renderBeside(() => (
+          <input
+            aria-label='Note'
+            onKeyDown={(event) => {
+              event.preventDefault();
+            }}
+          />
+        ));
+        openDetails();
+
+        const note = screen.getByRole('textbox', { name: 'Note' });
+
+        act(() => {
+          note.focus();
+        });
+        fireEvent.keyDown(note, { key: 'Escape' });
+
+        expect(queryDetails()?.contains(note)).toBe(true);
+      });
+
+      it('leaves a press inside a dialog opened from the card to that dialog', () => {
+        renderBeside(() => (
+          <dialog aria-label='Confirm' open>
+            <button type='button'>Inside</button>
+          </dialog>
+        ));
+        openDetails();
+
+        const inside = screen.getByRole('button', { name: 'Inside' });
+
+        act(() => {
+          inside.focus();
+        });
+
+        expect(fireEvent.keyDown(inside, { key: 'Escape' })).toBe(true);
+        expect(screen.getByRole('dialog', { name: NAME })).not.toBeNull();
+      });
+
+      it('still closes it when the agenda itself sits in an open dialog', () => {
+        render(
+          <dialog aria-label='Planner' open>
+            {agendaTree({ events: [EVENT], renderEventDetails })}
+          </dialog>,
+        );
+
+        const { block, details } = openDetails();
+
+        fireEvent.keyDown(details, { key: 'Escape' });
+
+        expect(screen.queryByRole('dialog', { name: NAME })).toBeNull();
+        expect(document.activeElement).toBe(block);
+      });
+
+      it('stops taking the key once the card has closed', () => {
+        renderBeside(renderEventDetails);
+
+        const { details } = openDetails();
+        const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+
+        fireEvent.keyDown(details, { key: 'Escape' });
+        act(() => {
+          elsewhere.focus();
+        });
+
+        expect(fireEvent.keyDown(elsewhere, { key: 'Escape' })).toBe(true);
         expect(document.activeElement).toBe(elsewhere);
       });
     });

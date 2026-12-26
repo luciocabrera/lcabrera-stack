@@ -16,11 +16,11 @@ governs:
 
 ## Context
 
-`Agenda` takes `renderEventDetails(event)`, and selecting a block opens what it
-returns in a popover the agenda owns, next to that block. The popover has to
-escape the grid's scroll container, follow the block when the grid scrolls,
-move to another block when one is selected, and hand focus back to the block
-when it closes.
+`Agenda` takes `renderEventDetails(event, { close })`, and selecting a block
+opens what it returns in a popover the agenda owns, next to that block. The
+popover has to escape the grid's scroll container, follow the block when the
+grid scrolls, stay inside the viewport whatever its size, move to another block
+when one is selected, and hand focus back to the block when it closes.
 
 The package already places overlays two ways. `Tooltip` uses the Popover API
 for the top layer and CSS anchor positioning for the geometry (ADR-002): its
@@ -57,9 +57,31 @@ and the package takes none it can avoid. The same rule does accept
   declaration is required: the initial value, `normal`, uses the implicit anchor
   only together with `position-area`, and without it every popover opens in the
   top-left corner of the viewport. The lint rule rejects the property, and the
-  repository owner allowed that one line in case FP-0013. The insets place the popover's start edge at the block's end edge,
-  top-aligned, and `position-try-fallbacks` lists three `stylex.positionTry`
-  options for when that overflows: before the block, below it, above it.
+  repository owner allowed that one line in case FP-0013.
+- The insets place the popover's start edge at the block's end edge,
+  top-aligned. `position-try-fallbacks` lists five `stylex.positionTry`
+  options for when that overflows, tried in order: after the block and
+  end-aligned with it, before it and top-aligned, before it and end-aligned,
+  below it and centred across the viewport, and centred in the viewport, over
+  the block. The last one always fits: its insets are all 0 and the popover's
+  maximum sizes are the viewport less `spacing.md`, which is more than its
+  `spacing.xxs` margin on both sides. The popover is `border-box`, so its
+  padding and border are inside those maximums on a page without a box-sizing
+  reset, and a popover taller than the viewport scrolls inside itself.
+- Chromium tries no more than the first five fallbacks. Measured in Chromium
+  161 with a popover that fits nowhere beside its block: the centred option
+  works as the fifth entry of a six-entry list and is never reached as the
+  sixth. So the list has five entries, the last of them the one that always
+  fits, and the option above the block gave up its place to it: a popover
+  that fits neither beside nor below its block opens centred over it.
+- Every inset that reads the block is `max(0px, anchor(…))`. Chromium judges an
+  option by whether the popover fits its inset-modified containing block, and an
+  `anchor()` inset is negative once the block is outside the viewport, which
+  stretches that containing block past the viewport. An option that puts the
+  popover off-screen next to its block then counts as fitting. The clamp keeps
+  every option's containing block inside the viewport, so the options are judged
+  against what can be seen. A block that is visible gives every inset a value of
+  0 or more already, and the clamp changes nothing there.
 - Selecting another block moves the popover to it. A click there closes the
   popover on its `mousedown` and opens it again on the click; a selection with
   no click outside, such as Enter on another block, hides the same dialog and
@@ -72,11 +94,22 @@ and the package takes none it can avoid. The same rule does accept
   the agenda through a ref, and the popover is shown again with that button as
   its source whenever the button is a new element, as it is when the event
   moves to another slot.
-- The popover is `manual`, and the agenda closes it on Escape and on a
-  `mousedown` outside it. On close it focuses the block again. After a click
-  outside, it checks once more on the next task: if the click left focus on
-  nothing, the block takes it back, and if the click focused another control,
-  the focus stays there.
+- The popover is `manual`, and the agenda closes it on Escape, on a `mousedown`
+  outside it, and when its content calls the `close` it is handed as the
+  second argument of `renderEventDetails`. A render function that takes only
+  the event still works. Every way of closing focuses the block again.
+- Escape closes the popover wherever focus is on the page, through a
+  `keydown` listener on the document. It leaves a key press another handler
+  has already called `preventDefault()` on, and one made inside an open
+  `<dialog>` that does not hold the agenda, such as a dialog opened from the
+  popover's content.
+- After a click outside, focus goes back to the block unless the click landed on
+  a control the user can operate: a link, a button, an input, a select, a
+  textarea, an editable element, or anything with a `tabIndex` of 0 or more.
+  The agenda judges the element the click focuses, in a capture-phase `focusin`
+  listener, before any handler of the page moves the focus on. A container or a
+  header cell that takes focus with a `tabIndex` of -1 is not such a control,
+  and a free slot is, because it is a button.
 - The positioning, the focus and the dismissal live in the private
   `AgendaEventDetails`. Nothing is promoted out of `Tooltip` or the Table, and
   no new public component is added.
@@ -89,11 +122,20 @@ and the package takes none it can avoid. The same rule does accept
   the popover shows in the top-left corner of the viewport, away from its block
   but still readable, focusable and closed by Escape.
 - jsdom has no layout, so no unit test can see where the popover opens. The
-  showcase's `agenda.spec.ts` measures it in a real browser, in the day and the
-  week view.
+  showcase's `agenda.spec.ts` measures it in a real browser: beside a block in
+  each corner of the day and the week view, written left to right and right to
+  left, in a viewport 360px wide, for a popover 320px wide and 610px tall, and
+  after a resize.
+- A popover whose block a resize or a scroll of the grid has taken out of view
+  stays inside the viewport, at the edge nearest its block, rather than beside a
+  block nobody can see.
+- The centred option has to stay the fifth fallback. A sixth would never be
+  tried, and when no option that is tried fits, the browser keeps the base
+  position beside the block, off-screen.
 - `manual` gives up the browser's light dismiss, so the agenda's own handlers
   are the only thing that closes it. A popover left open while focus has moved
-  elsewhere stays open until a click outside it or Escape inside it.
+  elsewhere, with Tab, stays open until a click outside it, Escape or its
+  content's `close`.
 - A click on the block that opened the popover counts as a click outside it:
   the `mousedown` closes it and the click opens it again.
 - The dialog is display-none in a test DOM with no Popover API until a stub of

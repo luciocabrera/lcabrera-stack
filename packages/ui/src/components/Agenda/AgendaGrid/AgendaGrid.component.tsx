@@ -103,9 +103,10 @@ export const AgendaGrid = ({
             anchor={anchor}
             label={openedBlock.name}
             onClose={() => setOpenedKey(undefined)}
-          >
-            {renderEventDetails(openedBlock.event)}
-          </AgendaEventDetails>
+            renderContent={(args) =>
+              renderEventDetails(openedBlock.event, args)
+            }
+          />
         )}
     </div>
   );

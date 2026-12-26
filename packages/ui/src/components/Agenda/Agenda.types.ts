@@ -62,6 +62,11 @@ export type AgendaEvent = {
   readonly tone?: StatusBadgeTone;
 };
 
+export type AgendaEventDetailsArgs = {
+  /** Closes the popover and gives focus back to the block that opened it. */
+  readonly close: () => void;
+};
+
 export type AgendaEventKind = 'booking' | 'timeOff';
 
 export type AgendaEventMark = {
@@ -145,7 +150,10 @@ export type AgendaProps = {
   /** When given, only the slots inside a resource's ranges can be selected, and the rest are drawn closed. */
   readonly openRanges?: readonly AgendaOpenRange[];
   /** Selecting a block opens a popover anchored to it, holding what this returns. */
-  readonly renderEventDetails?: (event: AgendaEvent) => ReactNode;
+  readonly renderEventDetails?: (
+    event: AgendaEvent,
+    args: AgendaEventDetailsArgs,
+  ) => ReactNode;
   readonly resources: readonly AgendaResource[];
   /** Minutes, dividing an hour. Defaults to 15. */
   readonly slotMinutes?: number;

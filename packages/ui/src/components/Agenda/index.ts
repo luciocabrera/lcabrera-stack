@@ -1,6 +1,7 @@
 export { Agenda } from './Agenda.component';
 export type {
   AgendaEvent,
+  AgendaEventDetailsArgs,
   AgendaEventKind,
   AgendaEventMark,
   AgendaInstant,

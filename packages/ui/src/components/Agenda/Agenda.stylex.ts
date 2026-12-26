@@ -24,26 +24,45 @@ const TIME_OFF = `${agendaVars.timeOffBackground.slice(0, -1)}, ${colors.backgro
 const TODAY = `${agendaVars.todayBackground.slice(0, -1)}, color-mix(in srgb, ${colors.brandPrimaryBackground} 40%, transparent))`;
 const HATCH = `repeating-linear-gradient(135deg, transparent 0 6px, ${colors.borderSecondary} 6px 7px)`;
 const FOCUS = `2px solid ${colors.borderFocus}`;
+const ANCHOR_START = 'max(0px, anchor(start))';
+const ANCHOR_END = 'max(0px, anchor(end))';
+
+const DETAILS_AFTER_END = stylex.positionTry({
+  insetBlockEnd: ANCHOR_END,
+  insetBlockStart: 'auto',
+  insetInlineEnd: 'auto',
+  insetInlineStart: ANCHOR_END,
+});
 
 const DETAILS_BEFORE = stylex.positionTry({
   insetBlockEnd: 'auto',
-  insetBlockStart: 'anchor(start)',
-  insetInlineEnd: 'anchor(start)',
+  insetBlockStart: ANCHOR_START,
+  insetInlineEnd: ANCHOR_START,
+  insetInlineStart: 'auto',
+});
+
+const DETAILS_BEFORE_END = stylex.positionTry({
+  insetBlockEnd: ANCHOR_END,
+  insetBlockStart: 'auto',
+  insetInlineEnd: ANCHOR_START,
   insetInlineStart: 'auto',
 });
 
 const DETAILS_BELOW = stylex.positionTry({
   insetBlockEnd: 'auto',
-  insetBlockStart: 'anchor(end)',
-  insetInlineEnd: 'auto',
-  insetInlineStart: 'anchor(start)',
+  insetBlockStart: ANCHOR_END,
+  insetInlineEnd: 0,
+  insetInlineStart: 0,
+  marginInline: 'auto',
 });
 
-const DETAILS_ABOVE = stylex.positionTry({
-  insetBlockEnd: 'anchor(start)',
-  insetBlockStart: 'auto',
-  insetInlineEnd: 'auto',
-  insetInlineStart: 'anchor(start)',
+const DETAILS_CENTRED = stylex.positionTry({
+  insetBlockEnd: 0,
+  insetBlockStart: 0,
+  insetInlineEnd: 0,
+  insetInlineStart: 0,
+  marginBlock: 'auto',
+  marginInline: 'auto',
 });
 
 export const agendaStyles = stylex.create({
@@ -128,7 +147,7 @@ export const agendaStyles = stylex.create({
   details: {
     // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0013: position-anchor is valid CSS that StyleX compiles, and anchor() finds no anchor without it; the plugin's allowlist lacks it
     positionAnchor: 'auto',
-    positionTryFallbacks: `${DETAILS_BEFORE}, ${DETAILS_BELOW}, ${DETAILS_ABOVE}`,
+    positionTryFallbacks: `${DETAILS_AFTER_END}, ${DETAILS_BEFORE}, ${DETAILS_BEFORE_END}, ${DETAILS_BELOW}, ${DETAILS_CENTRED}`,
     margin: spacing.xxs,
     borderColor: colors.borderPrimary,
     borderRadius: borderRadius.md,
@@ -139,14 +158,15 @@ export const agendaStyles = stylex.create({
     paddingInline: spacing.md,
     backgroundColor: colors.surfaceElevated,
     boxShadow: shadows.md,
+    boxSizing: 'border-box',
     color: colors.textPrimary,
     fontSize: typography.fontSizeSm,
     insetBlockEnd: 'auto',
-    insetBlockStart: 'anchor(start)',
+    insetBlockStart: ANCHOR_START,
     insetInlineEnd: 'auto',
-    insetInlineStart: 'anchor(end)',
-    maxBlockSize: `calc(100dvh - ${spacing.md})`,
-    maxInlineSize: `min(20rem, calc(100vw - ${spacing.md}))`,
+    insetInlineStart: ANCHOR_END,
+    maxBlockSize: `calc(100% - ${spacing.md})`,
+    maxInlineSize: `min(20rem, calc(100% - ${spacing.md}))`,
   },
   event: {
     borderRadius: EVENT_RADIUS,

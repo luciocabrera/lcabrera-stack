@@ -1,18 +1,17 @@
-import type { KeyboardEvent } from 'react';
-
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
+import { isOperableElement } from '#ui/components/Agenda/utils/isOperableElement.util';
 import { useClickOutside } from '#ui/hooks/useClickOutside.hook';
 
 import type { AgendaEventDetailsProps } from './AgendaEventDetails.types';
 
 export const AgendaEventDetails = ({
   anchor,
-  children,
   label,
   onClose,
+  renderContent,
 }: AgendaEventDetailsProps) => {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -23,19 +22,30 @@ export const AgendaEventDetails = ({
 
   const handleClickOutside = () => {
     close();
-    globalThis.setTimeout(() => {
-      if (globalThis.document.activeElement === globalThis.document.body) {
-        anchor.focus();
-      }
+
+    const refocus = globalThis.setTimeout(() => {
+      anchor.focus();
     }, 0);
+
+    globalThis.document.addEventListener(
+      'focusin',
+      (event) => {
+        if (isOperableElement(event.target)) globalThis.clearTimeout(refocus);
+      },
+      { capture: true, once: true },
+    );
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
-    if (event.key !== 'Escape') return;
+  const onEscape = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+
+    const owner = globalThis.document.activeElement?.closest('dialog[open]');
+
+    if (owner?.contains(anchor) === false) return;
 
     event.preventDefault();
     close();
-  };
+  });
 
   useClickOutside({ onClickOutside: handleClickOutside, ref });
 
@@ -50,16 +60,27 @@ export const AgendaEventDetails = ({
     };
   }, [anchor]);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      onEscape(event);
+    };
+
+    globalThis.document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      globalThis.document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   return (
     <dialog
       aria-label={label}
-      onKeyDown={handleKeyDown}
       popover='manual'
       ref={ref}
       tabIndex={-1}
       {...stylex.props(agendaStyles.details)}
     >
-      {children}
+      {renderContent({ close })}
     </dialog>
   );
 };

@@ -3540,6 +3540,7 @@ resources sit side by side under that day's header.
 
 ```tsx
 import { Agenda } from '@lcabrera/ui/components/Agenda';
+import { Button } from '@lcabrera/ui/components/Button';
 import { CheckIcon } from '@lcabrera/ui/components/Icons';
 
 <Agenda
@@ -3580,7 +3581,12 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
       start: '2026-12-07T09:00:00+01:00',
     },
   ]}
-  renderEventDetails={(event) => <p>{event.label}</p>}
+  renderEventDetails={(event, { close }) => (
+    <>
+      <p>{event.label}</p>
+      <Button onClick={close}>Close</Button>
+    </>
+  )}
   resources={[
     { color: '#2f855a', id: 'ana', label: 'Ana' },
     { id: 'ben', label: 'Ben' },
@@ -3637,14 +3643,22 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   still exposes them.
 - **Details.** `renderEventDetails` makes selecting a block, by a click or by
   Enter, open a popover anchored to that block holding what it returns, and
-  `onSelectEvent` is still called. The popover is a non-modal dialog named by
-  the block. Focus moves into it when it opens, and Escape or a click outside
-  closes it and gives focus back to the block; a click on another control keeps
-  the focus there. Selecting another block moves the popover to it. Clicking
-  the block whose popover is open closes it and opens it again. Without
-  `renderEventDetails` there is no popover. The popover sits beside the block,
-  or before, below or above it when there is no room, through CSS anchor
-  positioning. It stays open while the grid draws a block for its event on the
+  `onSelectEvent` is still called. Its second argument holds `close`, which
+  closes the popover and gives focus back to the block, so the content can hold
+  a close button; a function that takes only the event works too. The popover
+  is a non-modal dialog named by the block. Focus moves into it when it opens.
+  Escape, wherever focus is on the page, or a click outside closes it and gives
+  focus back to the block. A click on another control keeps the focus there: a
+  link, a button, a field, an editable element or anything in the tab order.
+  Escape pressed inside a dialog opened from the content, or already handled
+  with `preventDefault()`, is left alone. Selecting another block moves the
+  popover to it. Clicking the block whose popover is open closes it and opens
+  it again. Without `renderEventDetails` there is no popover. The popover sits
+  beside the block through CSS anchor positioning, before it or below it when
+  there is no room there, and in the middle of the viewport, over the block,
+  when there is none anywhere. It
+  stays inside the viewport, and a popover taller than the viewport scrolls
+  inside itself. It stays open while the grid draws a block for its event on the
   same day and resource. New `events` that keep the event's `id` there show the
   event as it is now, beside its block even when its times moved, and a `date`,
   `view` or `events` that no longer draw the block close it.
