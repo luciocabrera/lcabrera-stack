@@ -99,11 +99,38 @@ const bundledDependencyProblems = ({ files, label }) => {
       ];
 };
 
+const missingDeclarationProblems = ({ files, label, sourceFiles }) => {
+  const shipped = new Set(files);
+  const missing = sourceFiles
+    .map((path) => toBuiltPaths(`./src/${path}`))
+    .filter(
+      (built) =>
+        shipped.has(toTarballPath(built.default)) &&
+        !shipped.has(toTarballPath(built.types)),
+    )
+    .map((built) => toTarballPath(built.types));
+  return missing.length === 0
+    ? []
+    : [
+        `${label}: the packed tarball ships the JavaScript but not the declaration of ${String(missing.length)} module(s): ${missing.join(', ')}. The build can leave a declaration out and still exit 0 — build the package again, then rerun this check.`,
+      ];
+};
+
+/**
+ * @param {{
+ *   files: any,
+ *   label: any,
+ *   packedExports: any,
+ *   sourceExports: any,
+ *   sourceFiles?: readonly string[],
+ * }} options
+ */
 export const packedSurfaceProblems = ({
   files,
   label,
   packedExports,
   sourceExports,
+  sourceFiles = [],
 }) => {
   const { extra, missing } = diffSubpaths({
     published: Object.keys({ ...packedExports }),
@@ -122,5 +149,6 @@ export const packedSurfaceProblems = ({
       targetProblems({ files, label, subpath, target }),
     ),
     ...bundledDependencyProblems({ files, label }),
+    ...missingDeclarationProblems({ files, label, sourceFiles }),
   ];
 };
