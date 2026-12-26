@@ -248,11 +248,28 @@ const measureWidth = ({ element, measured }: MeasureWidthArgs) =>
   element.isConnected ? measured : 0;
 
 const showPopover = vi.fn();
+const hidePopover = vi.fn();
+
+const displayPopovers = () => {
+  hidePopover.mockImplementation(function hide(this: HTMLElement) {
+    this.style.removeProperty('display');
+  });
+  showPopover.mockImplementation(function show(this: HTMLElement) {
+    this.style.setProperty('display', 'block');
+  });
+};
+
+const runTimers = () => {
+  act(() => {
+    vi.runAllTimers();
+  });
+};
 
 beforeEach(() => {
+  hidePopover.mockReset();
   showPopover.mockReset();
   Object.defineProperties(HTMLElement.prototype, {
-    hidePopover: { configurable: true, value: vi.fn() },
+    hidePopover: { configurable: true, value: hidePopover },
     showPopover: { configurable: true, value: showPopover },
   });
 });
@@ -1386,7 +1403,6 @@ describe('Agenda', () => {
     });
     const NAME = 'Booking a, Ana, 09:30–10:00';
     const OTHER_NAME = 'Booking c, Cleo, 10:00–10:30';
-    const hidePopover = vi.fn();
 
     const renderDetails = (props: Partial<AgendaProps> = {}) =>
       renderAgenda({ events: [EVENT, OTHER], renderEventDetails, ...props });
@@ -1399,19 +1415,7 @@ describe('Agenda', () => {
       return { block, details: screen.getByRole('dialog', { name: NAME }) };
     };
 
-    beforeEach(() => {
-      hidePopover.mockReset();
-      hidePopover.mockImplementation(function hide(this: HTMLElement) {
-        this.style.removeProperty('display');
-      });
-      showPopover.mockImplementation(function show(this: HTMLElement) {
-        this.style.setProperty('display', 'block');
-      });
-      Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
-        configurable: true,
-        value: hidePopover,
-      });
-    });
+    beforeEach(displayPopovers);
 
     it('opens a popover anchored to a clicked block, holding what renderEventDetails returns, and still reports the event', () => {
       const onSelectEvent = vi.fn();
@@ -1664,7 +1668,6 @@ describe('Agenda', () => {
     const LONG = 'Bartholomew Featherstonehaugh';
     const observers = new Set<ResizeObserverCallback>();
     const width = { current: 100 };
-    const hidePopover = vi.fn();
     const headerText = stylex.props(agendaStyles.headerText).className;
 
     const renderHeaders = async (props: Partial<AgendaProps> = {}) => {
@@ -1692,26 +1695,10 @@ describe('Agenda', () => {
       });
     };
 
-    const runTimers = () => {
-      act(() => {
-        vi.runAllTimers();
-      });
-    };
-
     beforeEach(() => {
       width.current = 100;
       observers.clear();
-      hidePopover.mockReset();
-      hidePopover.mockImplementation(function hide(this: HTMLElement) {
-        this.style.removeProperty('display');
-      });
-      showPopover.mockImplementation(function show(this: HTMLElement) {
-        this.style.setProperty('display', 'block');
-      });
-      Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
-        configurable: true,
-        value: hidePopover,
-      });
+      displayPopovers();
       vi.useFakeTimers({ toFake: ['clearTimeout', 'setTimeout'] });
       vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(
         function clientWidth(this: Element) {

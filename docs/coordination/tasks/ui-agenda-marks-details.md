@@ -11,6 +11,7 @@ area:
   - docs/decisions/ADR-193-an-agenda-anchors-its-event-details-through-the-popovers-source.md
   - docs/decisions/ADR-194-an-agendas-headers-join-its-roving-focus-and-open-their-tooltip-from-the-cell.md
   - packages/ui/src/components/Tooltip/**
+  - packages/ui/src/stylex-module-paths.test.json
   - packages/ui/src/INVENTORY.md
   - packages/ui/src/PATTERNS.md
   - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
