@@ -12,7 +12,6 @@ export type ExecutorOptions = {
   readonly tx?: TransactionClient;
 };
 
-/** The values that write a row: each nullable column is optional and takes `undefined`, which writes NULL. */
 export type RowValues<TRow> = Flatten<
   {
     readonly [K in keyof TRow as null extends TRow[K] ? K : never]?:
