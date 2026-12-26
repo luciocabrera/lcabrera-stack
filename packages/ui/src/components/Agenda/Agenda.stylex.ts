@@ -161,6 +161,7 @@ export const agendaStyles = stylex.create({
     boxSizing: 'border-box',
     color: colors.textPrimary,
     fontSize: typography.fontSizeSm,
+    inlineSize: 'max-content',
     insetBlockEnd: 'auto',
     insetBlockStart: ANCHOR_START,
     insetInlineEnd: 'auto',

@@ -69,6 +69,12 @@ const TALL_CARD = {
   width: 320,
 };
 
+const WORDY_CARD = {
+  style:
+    'dialog[popover] > *::after { content: "Prefers a quiet chair, arrives ten minutes early and pays at the desk"; display: block }',
+  width: 320,
+};
+
 const FIRST = /^Haircut, Ana/u;
 
 const VIEWS = ['day', 'week'] as const;
@@ -191,6 +197,11 @@ const sizeOf = async (page: Page) => {
 
   return { height: Math.round(height), width: Math.round(width) };
 };
+
+const isOverflowingSideways = (page: Page) =>
+  detailsOf(page).evaluate(
+    (details) => details.scrollWidth > details.clientWidth,
+  );
 
 const expectTallCardInside = async ({
   names,
@@ -349,6 +360,33 @@ it.describe('in a viewport 360px wide', () => {
         await expect
           .poll(() => measure({ block, page }))
           .toMatchObject({ isInViewport: true });
+      }
+    });
+  }
+});
+
+it.describe('a card with more words than fit beside its block', () => {
+  it.use({ viewport: { height: 844, width: 390 } });
+
+  for (const view of VIEWS) {
+    it(`keeps its full width for a block in each corner of the ${view} view`, async ({
+      page,
+    }) => {
+      await openAgenda({ page, view });
+      await page.addStyleTag({ content: WORDY_CARD.style });
+
+      const corners = CORNERS[view];
+
+      for (const { name } of corners) {
+        const block = await openInCorner({ name, page });
+
+        await expect
+          .poll(() => sizeOf(page))
+          .toMatchObject({ width: WORDY_CARD.width });
+        await expect
+          .poll(() => measure({ block, page }))
+          .toMatchObject({ isInViewport: true });
+        expect(await isOverflowingSideways(page)).toBe(false);
       }
     });
   }

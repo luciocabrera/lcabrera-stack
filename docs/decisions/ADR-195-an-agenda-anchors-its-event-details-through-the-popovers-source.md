@@ -68,6 +68,11 @@ and the package takes none it can avoid. The same rule does accept
   `spacing.xxs` margin on both sides. The popover is `border-box`, so its
   padding and border are inside those maximums on a page without a box-sizing
   reset, and a popover taller than the viewport scrolls inside itself.
+- The popover is as wide as its content, up to 20rem or the viewport less
+  `spacing.md`, through `inline-size: max-content`. With an `auto` width it
+  shrinks into the space left beside its block instead of overflowing it, so
+  the browser never tries a fallback and the text is squeezed into a narrow
+  column.
 - Chromium tries no more than the first five fallbacks. Measured in Chromium
   161 with a popover that fits nowhere beside its block: the centred option
   works as the fifth entry of a six-entry list and is never reached as the
@@ -124,8 +129,8 @@ and the package takes none it can avoid. The same rule does accept
 - jsdom has no layout, so no unit test can see where the popover opens. The
   showcase's `agenda.spec.ts` measures it in a real browser: beside a block in
   each corner of the day and the week view, written left to right and right to
-  left, in a viewport 360px wide, for a popover 320px wide and 610px tall, and
-  after a resize.
+  left, in a viewport 360px wide, for a popover 320px wide and 610px tall, for
+  one whose text is wider than the space beside its block, and after a resize.
 - A popover whose block a resize or a scroll of the grid has taken out of view
   stays inside the viewport, at the edge nearest its block, rather than beside a
   block nobody can see.
