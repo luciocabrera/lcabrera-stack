@@ -21,7 +21,7 @@ export const localizeChartValue = ({ locale, value }: LocalizeChartValueArgs) =>
           month: 'short',
           timeZone: 'UTC',
           year: 'numeric',
-          ...getUtcTimeOptions(value),
+          ...getUtcTimeOptions({ locale, value }),
         },
       }).format(value)
     : getNumberFormatter({
