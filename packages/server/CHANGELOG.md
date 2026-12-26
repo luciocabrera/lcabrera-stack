@@ -1,5 +1,15 @@
 # @lcabrera/server
 
+## 0.21.0
+
+### Minor Changes
+
+- cdaf8d0: `RowValues<TRow>` in `db/db.types` turns the type of a row you read into the type of the values you write: a nullable column becomes optional and takes `undefined` in place of `null`. The README now also states what `insertRow` and `updateRows` already did with `undefined`: they write NULL, while a key you leave out is not written.
+
+### Patch Changes
+
+- 4d192e4: The tarball no longer carries `dist/testing/`, or the copy of vitest and the packages it pulls in under `dist/node_modules/` that came with it. No `exports` entry reached any of it. The package's own test support is now left out of the build, as it already was out of the shipped source.
+
 ## 0.20.0
 
 ### Minor Changes
