@@ -47,18 +47,21 @@ export const monorepoTreeFindings = async ({
   tree,
 }) => {
   const parent = dirname(tree);
-  const sibling = join(parent, TREE);
-  const created = createFindings({
-    args: ['create', TREE, '--profile', RUNG, '--no-install'],
-    bin: devkit,
-    parent,
-  });
-  if (created.length > 0) return created.map((finding) => inRung(finding));
-  pointAtRegistry(sibling);
   const found = await treeFindings({
     checks: MONOREPO_TASKS.map((args) => taskCheck(args)),
-    prerequisites: [(path) => installFindings(path, developerEnv())],
-    tree: sibling,
+    prerequisites: [
+      () =>
+        createFindings({
+          args: ['create', TREE, '--profile', RUNG, '--no-install'],
+          bin: devkit,
+          parent,
+        }),
+      (sibling) => {
+        pointAtRegistry(sibling);
+        return installFindings(sibling, developerEnv());
+      },
+    ],
+    tree: join(parent, TREE),
   });
   return found.map((finding) => inRung(finding));
 };
