@@ -110,4 +110,22 @@ describe('Select with an icon', () => {
     expect(frame?.classList.contains(centred)).toBe(true);
     expect(select.classList.contains(centred)).toBe(false);
   });
+
+  it.each([false, null, ''])(
+    'draws the plain select when icon is %j',
+    (icon) => {
+      render(
+        <Select aria-label='State' icon={icon} options={OPTIONS} size='mini' />,
+      );
+
+      const { className } = screen.getByRole('combobox', { name: 'State' });
+
+      cleanup();
+      render(<Select aria-label='State' options={OPTIONS} size='mini' />);
+
+      expect(screen.getByRole('combobox', { name: 'State' }).className).toBe(
+        className,
+      );
+    },
+  );
 });

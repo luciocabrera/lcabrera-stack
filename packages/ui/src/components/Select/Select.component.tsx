@@ -20,7 +20,7 @@ export const Select = ({
 }: SelectProps) => {
   const generatedId = useId();
   const selectId = id ?? generatedId;
-  const isIconOnly = icon !== undefined;
+  const isIconOnly = Boolean(icon);
 
   const select = (
     <select
