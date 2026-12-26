@@ -66,6 +66,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
     syncStoreFromProps({
       next: {
         cancelLabel: resolvedCancelLabel,
+        cancelTo,
         footerActions: footerActions ?? NO_FOOTER_ACTIONS,
         hasSubmit,
         mode,
@@ -75,6 +76,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
       store: metaStore,
     });
   }, [
+    cancelTo,
     footerActions,
     hasSubmit,
     metaStore,
