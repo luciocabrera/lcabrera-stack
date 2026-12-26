@@ -11,6 +11,7 @@ import type {
   GlobalNavigationSizePreference,
 } from '#ui/types/globalSettings.types';
 
+import { getCompactControlStyle } from '#ui/components/Navbar/utils/getCompactControlStyle.util';
 import { RootComponent } from '#ui/components/RootComponent/RootComponent.component';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
@@ -99,7 +100,14 @@ describe('NavigationFooter with named themes', () => {
 
     expect(screen.getByText('🌙').getAttribute('aria-hidden')).toBe('true');
     expect(
-      hasStylexStyle({ element: frame, style: styles.footerThemeIcon }),
+      hasStylexStyle({
+        element: frame,
+        style: [
+          controlSizeVariants.sm,
+          getCompactControlStyle('sm'),
+          styles.footerThemeIcon,
+        ],
+      }),
     ).toBe(true);
   });
 

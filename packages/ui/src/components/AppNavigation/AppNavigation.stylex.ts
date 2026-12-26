@@ -36,18 +36,19 @@ export const styles = stylex.create({
     textAlign: 'start',
     width: '100%',
   },
+  footerControl: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    justifyItems: 'center',
+  },
   footerDensityCompact: {
     marginInline: `calc(${spacing.xs} - ${spacing.sm})`,
   },
   footerDensityLarge: {
     marginInline: `calc(${spacing.md} - ${spacing.sm})`,
   },
-  footerForm: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr)',
-    justifyItems: 'center',
-  },
   footerThemeIcon: {
+    paddingBlock: 0,
     alignSelf: 'center',
     maxWidth: '100%',
   },
