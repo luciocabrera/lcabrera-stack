@@ -14,7 +14,7 @@ paths:
 
 - Tests sit beside the unit under test (`ComponentName.test.tsx`, `foo.util.test.ts`).
 - Use `@testing-library/react` for component tests.
-- **In a repository that runs on Vite+, import test utilities from `vite-plus/test`** (`import { expect, test, vi } from 'vite-plus/test'`), never from `vitest`. It re-exports the Vitest that Vite+ bundles, so the test runtime always matches the toolchain. A repository without Vite+ imports from its own runner.
+- **In a repository that runs on Vite+, import test utilities from `vite-plus/test`** (`import { expect, test, vi } from 'vite-plus/test'`), never from `vitest`. It re-exports the Vitest that Vite+ bundles, so the test runtime always matches the toolchain. A repository without Vite+ imports from its own runner. A spec a browser runner drives imports from that runner instead: a Playwright spec from `@playwright/test`.
 - Run the repository's own test task rather than the runner directly, so any arguments the task adds are applied.
 - 80% minimum unit test coverage target.
 - Every test asserts, directly or through a helper whose name starts with `expect`. No `expect` sits inside an `if`, a `catch` or a ternary, and none sits in a hook: a `beforeAll` precondition throws an `Error` instead.
