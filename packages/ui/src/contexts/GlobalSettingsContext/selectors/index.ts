@@ -1,5 +1,6 @@
 export { useGetGlobalGroupingPreferences } from './useGetGlobalGroupingPreferences.hook';
 export { useGetGlobalNavigationCollapsedPreference } from './useGetGlobalNavigationCollapsedPreference.hook';
+export { useGetGlobalNavigationGroupFold } from './useGetGlobalNavigationGroupFold.hook';
 export { useGetGlobalNavigationPreferences } from './useGetGlobalNavigationPreferences.hook';
 export { useGetGlobalNavigationSizePreference } from './useGetGlobalNavigationSizePreference.hook';
 export { useGetGlobalOrderConflictResolutionPreference } from './useGetGlobalOrderConflictResolutionPreference.hook';

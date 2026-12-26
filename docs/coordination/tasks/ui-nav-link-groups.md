@@ -13,10 +13,12 @@ area:
   - packages/ui/src/types/globalSettings.types.ts
   - apps/showcase/src/root/getNavigationItems*
   - .changeset/ui-nav-link-groups.md
+  - apps/showcase/src/root/Root.component.test.tsx
+  - docs/product/requirements/my-navigation-links-sit-in-groups-each-reader-folds.md
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: '#2142'
 issue: #2141
 ---
 
@@ -26,6 +28,6 @@ Group navigation links under headings that fold
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built and measured in a browser; merge waits for release 15 and #2117
 - Blockers: none
 - Next:

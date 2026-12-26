@@ -457,7 +457,9 @@ Modal [const] ({ "aria-describedby": ariaDescribedBy, "aria-label": ariaLabel, b
 
 ## ./components/Navbar/Navbar.types
 NavbarButtonConfig [type] Omit<ButtonProps, 'children' | 'width'> & { readonly icon?: ReactNode; readonly label: string; readonly type: 'button'; }
-NavbarItemConfig [type] NavbarButtonConfig | NavbarLinkConfig
+NavbarControlConfig [type] NavbarButtonConfig | NavbarLinkConfig
+NavbarGroupConfig [type] { /** Keys the remembered fold, so it must be unique in the list and must not change with the language. */ readonly id: string; /** Defaults to `true`. With `false`, the label is a plain heading and the items always show. */ readonly isCollapsible?: boolean; /** Defaults to `true`. Applies until the reader folds or unfolds the group. */ readonly isInitiallyOpen?: boolean; /** A group with no items renders nothing. */ readonly items: readonly NavbarControlConfig[]; readonly label: string; readonly type: 'group'; }
+NavbarItemConfig [type] NavbarControlConfig | NavbarGroupConfig
 NavbarLinkConfig [type] Omit<NavLinkProps, 'children' | 'className'> & { readonly icon?: ReactNode; readonly label: string; readonly type: 'link'; readonly variant?: NonNullable<ButtonProps['variant']>; }
 NavbarProps [type] ComponentPropsWithoutRef<'nav'> & { readonly isCompact?: boolean; readonly items: readonly NavbarItemConfig[]; readonly orientation?: DesignSystemOrientation; readonly size?: DesignSystemSize; }
 
