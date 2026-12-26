@@ -17,6 +17,12 @@ export const groupStyles = stylex.create({
   listFolded: {
     display: 'none',
   },
+  gapAfter: {
+    marginBlockEnd: spacing.sm,
+  },
+  gapBefore: {
+    marginBlockStart: spacing.sm,
+  },
   separatorAfter: {
     borderBlockEndColor: colors.borderPrimary,
     borderBlockEndStyle: 'solid',
