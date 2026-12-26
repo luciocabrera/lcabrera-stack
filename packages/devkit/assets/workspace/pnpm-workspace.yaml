@@ -54,9 +54,9 @@ catalogs:
     # instance; the `overrides` below redirect every `vite` edge here. Without
     # it the graph splits across separate Vite+, Vite and Vitest copies. Keep it
     # on the core version the pinned `vite-plus` depends on.
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
     vite-plugin-babel: ^1.7.3
-    vite-plus: 1.11.1
+    vite-plus: 1.12.0
 
   lint:
     '@biomejs/biome': ^2.5.11
@@ -96,12 +96,5 @@ catalogMode: prefer
 # `vitest@*`, because a bare key also matches a `catalog:` reference and an
 # upgrade rewrites that reference to a concrete version.
 overrides:
-  # GHSA-g3hv-75wg-m249: denial of service through globparts amplification in
-  # minimatch, patched in 11.0.1 with no 10.x backport. It reaches this tree
-  # through eslint, typescript-eslint and ts-morph, whose ranges all stop at
-  # 10.x, so this crosses a major for each of them. Keyed `minimatch@10` so a
-  # parent that moves to 11 on its own is left alone. Drop once those parents
-  # accept 11.
-  minimatch@10: ^11.0.1
   vite@*: catalog:build
   vitest@*: catalog:test

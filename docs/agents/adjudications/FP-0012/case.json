@@ -1,0 +1,77 @@
+{
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "7941ab2f7ef13030d89d2f0f2a478d35d7fb163c",
+    "case_id": "FP-0012",
+    "content_hash": "29d4249920565bd59aa1575eab714512bf1e028b4327290c754857689cfed4d3",
+    "created_at": "2026-12-25T20:46:17.649Z",
+    "file": "packages/ui/src/utils/permissions/requirePermission.util.ts",
+    "finding_id": "packages/ui/src/utils/permissions/requirePermission.util.ts:16:tainted-sink",
+    "head_sha": "b466505b704900869946e49ba4903d0f0334915e",
+    "pr": 2089,
+    "rule": "security-sink"
+  },
+  "code": {
+    "content_hash": "29d4249920565bd59aa1575eab714512bf1e028b4327290c754857689cfed4d3",
+    "context": "    6  \n    7  type RequirePermissionArgs = {\n    8    readonly context: Readonly<RouterContextProvider>;\n    9    readonly key: string;\n   10  };\n   11  \n   12  export const requirePermission = ({ context, key }: RequirePermissionArgs) => {\n   13    const access = context.get(permissionsContext);\n   14  \n   15    if (access.session === 'none') {\n   16      throw redirect(access.loginPath);\n   17    }\n   18  \n   19    if (access.session === 'scoped' || !access.permissions.has(key)) {\n   20      throw new Response(undefined, { status: 403 });\n   21    }\n   22  \n   23    return access.permissions;\n   24  };\n   25  ",
+    "context_end": 25,
+    "context_start": 6,
+    "end": 16,
+    "start": 16
+  },
+  "completion": null,
+  "explain": "Tainted Sink Candidates\nsecurity/tainted-sink\n\nSyntactic security sink candidates require verification\n\nWhy it matters\nCovers all `fallow security` tainted-sink categories. Findings are unverified candidates that link known input sources to matched sinks with CWE metadata; they do not prove attacker control, missing sanitization, or exploitability.\n\nExample\nA non-literal request field reaches a sink such as `security/sql-injection` or `security/dangerous-html`. The finding is an unverified candidate that needs trace review.\n\nHow to fix\nTrace the source, sink, sanitization, and runtime context. Fix confirmed vulnerabilities with parameterization, escaping, validation, or safer APIs, and suppress reviewed false positives with a reason.\n\nDocs: https://fallow.tools/docs/rules/tainted-sink/\n",
+  "finding": [
+    {
+      "finding_id": "0a3ffe1814d1bbd5",
+      "stable_finding_id": "sec1:f4f7cec81b1fcab0",
+      "kind": "tainted-sink",
+      "category": "react-router-open-redirect",
+      "cwe": 601,
+      "path": "packages/ui/src/utils/permissions/requirePermission.util.ts",
+      "line": 16,
+      "col": 10,
+      "evidence": "Non-literal target passed to React Router redirect(). Candidate for verification: confirm the redirect target is a relative path or allowlisted host, not attacker-controlled.",
+      "severity": "low",
+      "trace": [
+        {
+          "path": "packages/ui/src/utils/permissions/requirePermission.util.ts",
+          "line": 16,
+          "col": 10,
+          "role": "sink"
+        }
+      ],
+      "actions": [
+        {
+          "type": "suppress-file",
+          "auto_fixable": false,
+          "description": "Suppress with a file-level comment at the top of the file",
+          "comment": "// fallow-ignore-file security-sink"
+        }
+      ],
+      "reachability": {
+        "reachable_from_entry": true,
+        "reachable_from_untrusted_source": false,
+        "blast_radius": 8,
+        "crosses_boundary": false
+      },
+      "candidate": {
+        "sink": {
+          "path": "packages/ui/src/utils/permissions/requirePermission.util.ts",
+          "line": 16,
+          "col": 10,
+          "category": "react-router-open-redirect",
+          "cwe": 601,
+          "callee": "redirect",
+          "url_shape": "dynamic-origin"
+        },
+        "boundary": {
+          "client_server": false,
+          "cross_module": false
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

@@ -205,15 +205,15 @@ const LocalTime = ({ iso }: { readonly iso: string }) => {
 
 ### Everything else
 
-| Subpath                        | What it holds                                                                                                                                                                                                                                                                                      |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                                                                                                                                                                                      |
-| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                                                                                                                                                                              |
-| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                                                                                                                                                                          |
-| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                                                                                                                                                                             |
-| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                                                                                                                                                                            |
-| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                                                                                                                                                                                     |
-| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers), `cspNonceContext`, `formPreviewMiddleware` with `formPreviewContext` (a preview route's unsaved form), and `createLanguageRedirectLoader` (sends `/` to a reader's language) |
+| Subpath                        | What it holds                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@lcabrera/ui/design-system/*` | StyleX tokens, light/dark themes, a CSS reset                                                                                                                                                                                                                                                                                                                                                                    |
+| `@lcabrera/ui/contexts/*`      | Global settings, notifications, theme — each a store-pattern provider                                                                                                                                                                                                                                                                                                                                            |
+| `@lcabrera/ui/routing/*`       | Loader/action helpers: URL state, cookie persistence, filter sanitisation                                                                                                                                                                                                                                                                                                                                        |
+| `@lcabrera/ui/utils/*`         | Filters, prefetch, storage, theme, URL state, a logger                                                                                                                                                                                                                                                                                                                                                           |
+| `@lcabrera/ui/types/*`         | Shared type definitions                                                                                                                                                                                                                                                                                                                                                                                          |
+| `@lcabrera/ui/entry/*`         | SSR entry helpers (needs `@react-router/node`)                                                                                                                                                                                                                                                                                                                                                                   |
+| `@lcabrera/ui/server`          | `createHandleRequest` (the SSR request handler), `createSecurityHeadersMiddleware` (the root-route security headers), `cspNonceContext`, `formPreviewMiddleware` with `formPreviewContext` (a preview route's unsaved form), `createLanguageRedirectLoader` (sends `/` to a reader's language), and `createPermissionsMiddleware` with `permissionsContext` and `requirePermission` (a route's permission check) |
 
 ## Usage
 
@@ -1947,6 +1947,161 @@ components also write sizes and positions, such as the column widths of a table,
 into `style` attributes, and a nonce cannot allow an attribute. That is why the
 default policy has `style-src-attr 'unsafe-inline'`; keep it if you replace the
 style directives.
+
+### A permission check on each route
+
+Add `createPermissionsMiddleware` to the root route, and call
+`requirePermission` in every loader and action that reads or changes protected
+data. The middleware finds the request's session and reads its permissions once
+per request. `requirePermission` then refuses the request or lets it through:
+
+| The request has                   | `requirePermission`                        |
+| --------------------------------- | ------------------------------------------ |
+| no session                        | throws a redirect to `loginPath`           |
+| a session with a `scope`          | throws a `403` response, even for an owner |
+| a full session without the key    | throws a `403` response                    |
+| a full session that holds the key | returns the session's keys                 |
+
+```ts
+// app/root.middleware.ts
+import { withTenant } from '@lcabrera/server/db/with-tenant.util';
+import { loadUserPermissions } from '@lcabrera/server/permissions/load-user-permissions.util';
+import {
+  createPermissionsMiddleware,
+  createSecurityHeadersMiddleware,
+} from '@lcabrera/ui/server';
+
+import { findMemberSession } from '~/auth/sessions.server';
+
+export const middleware = [
+  createSecurityHeadersMiddleware({ isDevelopment: import.meta.env.DEV }),
+  createPermissionsMiddleware({
+    findSession: ({ request }) => findMemberSession(request),
+    loadPermissions: ({ session }) =>
+      withTenant({
+        run: (tx) =>
+          loadUserPermissions({ schema: 'app', tx, userId: session.userId }),
+        tenantId: session.tenantId,
+      }),
+    loginPath: '/login',
+  }),
+];
+```
+
+```ts
+// app/routes/notes.loader.ts
+import type { LoaderFunctionArgs } from 'react-router';
+
+import { requirePermission } from '@lcabrera/ui/server';
+
+import { listNotes } from '~/notes/notes.server';
+
+export const loader = async ({ context }: LoaderFunctionArgs) => {
+  requirePermission({ context, key: 'read_notes' });
+
+  return { notes: await listNotes() };
+};
+```
+
+The middleware runs three steps in this order. The first two are yours, in
+`findSession`:
+
+1. Find the session by its token. `findSession` from
+   `@lcabrera/server/sessions/find-session.util` reads it from your session
+   table, which sits outside row-level security.
+2. Answer `undefined` when the session's membership in its tenant is no longer
+   active, and the request is treated as having no session, whatever its
+   `scope`. Read a membership table under row-level security inside
+   `withTenant` for the session's tenant.
+3. For a session whose `scope` is `null`, the middleware calls
+   `loadPermissions`, which reads the keys inside `withTenant` for the session's
+   tenant. A session with any other `scope`, `''` included, loads nothing, so
+   its context never holds a permission set.
+
+**What it costs on a route that checks nothing.** The middleware runs for every
+request the server answers for a matched URL: a document request, and each
+`.data` request a navigation, a fetcher or a form submission makes. `findSession`
+runs on every one of them, public pages included, and for a session whose
+`scope` is `null` so does `loadPermissions`, whether or not the route calls
+`requirePermission`. Wired as above, each such request from a person with a full
+session reads the session and its membership, and opens one `withTenant`
+transaction for the keys.
+
+`findSession` gets `{ context, request }` and `loadPermissions` gets
+`{ context, session }`, so either one can read what an earlier middleware put on
+the context. The session needs a `scope` of `null` or a string. The rest of it
+is yours, and `loadPermissions` gets the session as `findSession` answered it.
+Above, `findMemberSession` answers its `tenantId` and `userId` as strings,
+because `withTenant` and `loadUserPermissions` take strings. `key` is any
+string; to have a mistyped key fail to compile, wrap the call in a function of
+your own that takes your key union.
+
+`loginPath` is a path on this site, by the rule the cookie route applies to
+`currentUrl`: it starts with one `/`, has no `\`, no space, control character
+or other character outside printable ASCII, and does not normalise to one
+starting with `//`. `createPermissionsMiddleware` throws an `Error` for any other
+value, such as `login`, `https://example.com/login` or `//example.com/login`,
+so a wrong one fails when the root route's module loads.
+
+**What the context holds.** `permissionsContext` holds a `RouteAccess`, which is
+one of three:
+
+- `{ loginPath, session: 'none' }`
+- `{ loginPath, scope, session: 'scoped' }`. The route that serves the scope,
+  such as setting a new password, reads `scope` from it and admits the request
+  itself.
+- `{ loginPath, permissions, session: 'full' }`
+
+**Send the keys to the browser** from the root loader, and nothing else of the
+person's roles:
+
+```ts
+// app/root.loader.ts
+import type { LoaderFunctionArgs } from 'react-router';
+
+import { getRootLoaderData } from '@lcabrera/ui/routing/shared/getRootLoaderData.util';
+import { permissionsContext } from '@lcabrera/ui/server';
+
+export const loader = ({ context, request }: LoaderFunctionArgs) => {
+  const access = context.get(permissionsContext);
+
+  return {
+    ...getRootLoaderData({ appId: 'my-app', context, request }),
+    permissions: access.session === 'full' ? [...access.permissions] : [],
+  };
+};
+```
+
+That copy only decides what the page shows, such as which links a navigation
+lists. The browser can change it, and no server check reads it.
+
+**Traps.**
+
+- **Each loader and action checks for itself.** Loaders run in parallel, so a
+  check in a parent route's loader does not hold back a child route's loader.
+  An action runs on a POST to its URL whether or not any loader would have
+  refused.
+- **No middleware runs for a URL that matches no route.** React Router renders
+  the root route's components for that 404 without running the root middleware
+  or the root loader. `permissionsContext` is never set there and the root data
+  holds no keys, so keep anything that needs a permission out of the root
+  `Layout` and `ErrorBoundary`. The middleware refuses nothing by itself:
+  the route's own `requirePermission` is the check. A catch-all route, as in the
+  nonce section above, makes every URL match, so the middleware runs for it
+  too.
+- **A resource route sends the refusal as its response.** A route without a
+  component has no error boundary to render, so the `403` goes out as an empty
+  response with that status, and the redirect as a `302` to `loginPath`. A
+  `fetch` follows the redirect and gets your login page with status `200`, so
+  check `response.redirected` where you call one.
+- **Without the middleware, `requirePermission` throws an `Error`**, and the
+  route answers `500`. It never lets the request through. Put the middleware on
+  the root route, or on a layout above every route that calls the check. A
+  `clientLoader` or `clientAction` does not see the server's context, so the
+  check belongs in the server `loader` and `action`.
+
+In a route with a component, the `403` reaches the nearest `ErrorBoundary`,
+where `isRouteErrorResponse(error)` is true and `error.status` is `403`.
 
 ### Your own language and theme
 

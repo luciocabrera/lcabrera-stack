@@ -1262,6 +1262,15 @@ inventory and is not backfilled here.
 | `withSecurityHeaders`             | `utils/security/withSecurityHeaders.util.ts`    | A copy of a response's headers with each security header it lacks, and `Cache-Control: no-store` when it is HTML                                                                                          |
 | `hasHtmlContentType`              | `utils/security/hasHtmlContentType.util.ts`     | Whether headers carry a `text/html` content type, ignoring case and parameters                                                                                                                            |
 
+### `src/utils/permissions/`
+
+| Function                      | Location                                      | Description                                                                                                                                                                                                                                                                  |
+| ----------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `permissionsContext`          | `utils/permissions/permissions.constants.ts`  | Router context holding a request's `RouteAccess`, with no default, so reading it where no middleware set it throws; exported from `./server`                                                                                                                                 |
+| `createPermissionsMiddleware` | `entry/createPermissionsMiddleware.util.ts`   | Root-route middleware factory, exported from `./server`: the app's `findSession` once per request, its `loadPermissions` only for a session whose `scope` is `null`, the result on `permissionsContext`; throws at creation on a `loginPath` that is not a path on this site |
+| `requirePermission`           | `utils/permissions/requirePermission.util.ts` | A loader's or action's check, exported from `./server`: throws a redirect to the login path with no session and a `403` response for a scoped session or a missing key, else returns the keys                                                                                |
+| `permissions.types`           | `utils/permissions/permissions.types.ts`      | `RouteAccess`, the `none`, `scoped` and `full` states on `permissionsContext`, and `PermissionsSession`, the `scope` a session must carry; exported from `./server`                                                                                                          |
+
 ### `src/utils/storage/`
 
 | Function                | Location                                      | Description                                                                                                                        |
