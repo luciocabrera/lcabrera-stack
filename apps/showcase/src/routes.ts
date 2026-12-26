@@ -25,6 +25,7 @@ export default [
   route('car-sales', 'routes/car-sales/root.ts'),
   route('car-sales-infinite', 'routes/car-sales-infinite/root.ts'),
   route('skill-scores', 'routes/skill-scores/root.ts'),
+  route('agenda', 'routes/agenda/root.ts'),
   route('swatches', 'routes/swatches/root.ts'),
   route('swatches/:swatchId', 'routes/swatches/swatch-detail/root.ts'),
   route('evals', 'routes/evals/overview/root.ts'),
