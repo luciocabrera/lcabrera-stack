@@ -19,7 +19,7 @@
 
 ### Patch Changes
 
-- 6395517: `Agenda` writes a slot's time in the short form of its locale: `09:00` in Dutch, German or French, and still `9:00` in Spanish and `9:00 AM` in American English. It wrote `9:00` in every 24-hour locale on the server while Firefox wrote `09:00`, so a server-rendered agenda did not match there.
+- 6395517: `Agenda` writes a slot's time in the short form of its locale: `09:00` in Dutch, German or French, and still `9:00` in Spanish and `9:00 AM` in American English. In the locales that pad the hour, Node wrote `9:00` and Firefox `09:00`, so a server-rendered agenda did not match in Firefox.
 - 6cc806f: **Breaking:** `loadUserPermissions` takes a required `membersTable`, and the owner role counts only while the person's membership is `active`. An invited or disabled person with that role now gets `isOwner: false` and none of the owner's keys, which is what `isLastOwner` already said of them. Other roles are read as before.
 
   What an app must change:
