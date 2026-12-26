@@ -1,5 +1,47 @@
 # @lcabrera/ui
 
+## 0.37.0
+
+### Minor Changes
+
+- f532e27: A `Table` number filter reads a decimal in the locale in use, so 45,5 in Spanish or Dutch filters by 45.5. Chrome used to drop the comma and the table filtered by 455. Text that is not a number no longer filters: the input is marked invalid and shows the new `filters.notANumber` translation. The inputs are text inputs now, so a test finds them by the `textbox` role and not by `spinbutton`.
+- 37132d0: An app can offer any number of named themes. `RootComponent`, `AppProviders`, `AppDocument` and `getRootLoaderData` take one `themes` object: `defaultKey`, `options` with a `key`, a `label`, a `colorScheme` and `styles`, and an optional `system` that follows the device. The reader's theme is in the server's HTML, on `<html>` and on the app surface, and a token a theme leaves out keeps the built-in value of its `colorScheme`.
+
+  The navigation footer shows a picker in place of the light and dark button. `ThemePicker` is exported for any other place, with an icon-only form, and `useTheme` returns `namedThemes` with the chosen key, the options and `chooseTheme`. A pick changes the page at once and does not run its loaders again.
+
+  `themes` replaces `defaultTheme`, `isThemeFixed`, `onThemeChange` and `themeOverrides`, which are ignored when it is set. An app that does not pass it behaves as before.
+
+  `Select` takes an optional `icon`, drawn in a 44px square in place of the chosen option. `Translations` has one new text, `navigation.theme`.
+
+- 1a50e09: `getNavigationItems` can return groups of links beside single links and buttons. A group is an item with `type: 'group'`, an `id`, a `label` and its `items`, and the expanded sidebar and the phone menu draw its label as a heading that folds and unfolds them. The reader's choice is saved per `id` in the global settings and is in the server's HTML. `isInitiallyOpen: false` starts a group folded, and `isCollapsible: false` makes the label a plain heading. The collapsed sidebar shows every link with a line between groups, and a group with no items renders nothing.
+
+  `NavbarItemConfig` now includes `NavbarGroupConfig`, so code that reads `to` or `onClick` from an item has to check `type` first. The new `NavbarControlConfig` is the union of a button and a link that `NavbarItemConfig` was before.
+
+### Patch Changes
+
+- 6395517: `Agenda` writes a slot's time in the short form of its locale: `09:00` in Dutch, German or French, and still `9:00` in Spanish and `9:00 AM` in American English. It wrote `9:00` in every 24-hour locale on the server while Firefox wrote `09:00`, so a server-rendered agenda did not match there.
+- 6cc806f: **Breaking:** `loadUserPermissions` takes a required `membersTable`, and the owner role counts only while the person's membership is `active`. An invited or disabled person with that role now gets `isOwner: false` and none of the owner's keys, which is what `isLastOwner` already said of them. Other roles are read as before.
+
+  What an app must change:
+
+  1. Add `membersTable` to every `loadUserPermissions` call, with the table you pass to `isLastOwner`:
+
+     ```ts
+     loadUserPermissions({
+       membersTable: 'memberships',
+       schema: 'app',
+       tx,
+       userId,
+     });
+     ```
+
+  2. Check that the app role may `SELECT` from that table. It may if the table is in the `tables` of `toAppRoleSql`.
+  3. Set the membership to `active` when a person accepts their invitation. Until then an invited owner has no owner rights.
+
+- 1979caf: `Agenda` prints the same date and time ranges on the server and in the browser. Node writes thin spaces around the dash of a range and Chromium writes plain ones, so a server-rendered week with `getDateHref`, or an agenda with events, failed to hydrate.
+- 6a2698b: `Form` follows `cancelTo` after it has mounted. Removing it takes the Cancel button away, adding it shows the button, and a new path is the one the button goes to. Before, the form kept the value it was first given.
+- 57ca891: Settings changed several times in quick succession keep the last change. On a page's first save, an older change could be the one left in the cookie, so a reload brought it back, and a table's URL could keep the older sorting or filters. When saves overlap, their final values are now sent once more after all of them finish.
+
 ## 0.36.0
 
 ### Minor Changes

@@ -2,7 +2,7 @@
 id: release-wave-16
 title: version the queued changesets (wave 16)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2162-release-wave-16
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: 2163
 issue: #2162
 ---
 
