@@ -1,21 +1,8 @@
 // @vitest-environment jsdom
 
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.unmock('#ui/hooks/useTheme.hook');
 
@@ -29,7 +16,7 @@ import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/Glob
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { NAMED_THEMES } from '#ui/utils/tests/namedThemesFixture.util';
-import { pickedThemeStore } from '#ui/utils/theme/pickedTheme.store';
+import { setUpThemePickTests } from '#ui/utils/tests/setUpThemePickTests.util';
 
 import { styles } from '../AppNavigation.stylex';
 
@@ -71,18 +58,7 @@ const renderApp = async ({ collapsed, isThemeFixed, size }: RenderArgs) => {
   return screen.findByRole<HTMLSelectElement>('combobox', { name: 'Tema' });
 };
 
-beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response()),
-  );
-});
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-  pickedThemeStore.set('');
-});
+setUpThemePickTests();
 
 describe('NavigationFooter with named themes', () => {
   it('shows the picker in place of the theme button, in the language of the reader', async () => {

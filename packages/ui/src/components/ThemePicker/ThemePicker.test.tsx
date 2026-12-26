@@ -1,15 +1,8 @@
 // @vitest-environment jsdom
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 vi.unmock('#ui/hooks/useTheme.hook');
 
@@ -20,7 +13,7 @@ import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { NAMED_THEMES } from '#ui/utils/tests/namedThemesFixture.util';
-import { pickedThemeStore } from '#ui/utils/theme/pickedTheme.store';
+import { setUpThemePickTests } from '#ui/utils/tests/setUpThemePickTests.util';
 
 import type { ThemePickerProps } from './ThemePicker.types';
 
@@ -47,18 +40,7 @@ const getPicker = (name: string) =>
 const readLabels = (picker: HTMLSelectElement) =>
   [...picker.options].map(({ text }) => text);
 
-beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response()),
-  );
-});
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-  pickedThemeStore.set('');
-});
+setUpThemePickTests();
 
 describe('ThemePicker', () => {
   it('lists every theme in English, with the chosen one selected, on its own', () => {
