@@ -88,6 +88,17 @@ const targetProblems = ({ files, label, subpath, target }) => {
   return [...problems, ...absent];
 };
 
+const isBundledDependency = (path) => path.split('/').includes('node_modules');
+
+const bundledDependencyProblems = ({ files, label }) => {
+  const bundled = files.filter((path) => isBundledDependency(path));
+  return bundled.length === 0
+    ? []
+    : [
+        `${label}: the packed tarball holds ${String(bundled.length)} file(s) under a node_modules directory, starting with ${bundled[0]}. That is a copy of a dependency, downloaded by every installer and reached by no \`exports\` entry: a build inlines an import that neither \`dependencies\` nor \`peerDependencies\` names. Declare the import, or keep the file that pulls it in out of the build's entries.`,
+      ];
+};
+
 export const packedSurfaceProblems = ({
   files,
   label,
@@ -110,5 +121,6 @@ export const packedSurfaceProblems = ({
     ...Object.entries({ ...packedExports }).flatMap(([subpath, target]) =>
       targetProblems({ files, label, subpath, target }),
     ),
+    ...bundledDependencyProblems({ files, label }),
   ];
 };
