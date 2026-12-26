@@ -428,6 +428,7 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 | `readAgendaTargetKey`    | `components/Agenda/utils/readAgendaTargetKey.util.ts`    | The target key an element carries                                                                                                                         |
 | `resolveAgendaFocusMove` | `components/Agenda/utils/resolveAgendaFocusMove.util.ts` | The target a key moves to: the first or last target on Ctrl+Home or Ctrl+End, else the Table's key map and then the pick, or nothing when it stays put    |
 | `toAgendaClock`          | `components/Agenda/utils/toAgendaClock.util.ts`          | Minutes past midnight as `HH:mm`                                                                                                                          |
+| `toPlainSpaces`          | `components/Agenda/utils/toPlainSpaces.util.ts`          | A formatted range with the thin spaces Node writes as the plain ones a browser writes                                                                     |
 | `toZonedInstant`         | `components/Agenda/utils/toZonedInstant.util.ts`         | The instant a wall-clock time names in a time zone, moving a skipped time forward and taking a repeated time's first occurrence                           |
 
 ### `src/components/Agenda/hooks/` _(private delegates)_
