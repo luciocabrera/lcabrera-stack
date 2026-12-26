@@ -4,12 +4,12 @@
  * another pull request merged, then the job fetched. A gate that reads a file at
  * the base must get the content the merge ref was built on, not the newer one.
  */
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
+import { runGitStatus } from '../../packages/repo-standards/scripts/git-exec.mjs';
 import { readRepoFile } from './workflow-inspect.mjs';
 
 const WORKFLOW = readRepoFile('.github/workflows/check-safe.yml');
@@ -24,12 +24,12 @@ const IDENTITY = ['-c', 'user.name=test', '-c', 'user.email=test@localhost'];
 const repository = mkdtempSync(join(tmpdir(), 'check-safe-diff-base-'));
 
 const git = (...args) => {
-  const { status, stderr, stdout } = spawnSync('git', [...IDENTITY, ...args], {
+  const { status, stderr, stdout } = runGitStatus({
+    args: [...IDENTITY, ...args],
     cwd: repository,
-    encoding: 'utf8',
   });
   if (status !== 0) throw new Error(`git ${args.join(' ')}: ${stderr}`);
-  return stdout.trim();
+  return stdout;
 };
 
 const commitFile = ({ content, name }) => {
@@ -58,6 +58,7 @@ afterAll(() => {
 
 describe('the base a pull request is diffed against', () => {
   it('reads a file as it was when the merge ref was built', () => {
+    expect(pullRequestBase).not.toBe('');
     expect(git('show', 'origin/main:surface.txt')).toBe('after');
     expect(git('show', `${pullRequestBase}:surface.txt`)).toBe('before');
   });

@@ -23,8 +23,8 @@ env:
   # the merge ref, and `HEAD^1` is the base commit GitHub built it on. Naming
   # `origin/<base>` instead reads the branch as it is when the job fetches, and a
   # pull request that merged in between then looks reverted by this one (#2087).
-  # On a push to `main` it is `origin/`, which resolves to nothing and which no
-  # step uses: that lane runs the full suites.
+  # On a push to `main` it is `origin/`, which resolves to nothing: that lane
+  # runs the full suites, and `api-surface:verify` has no base to compare with.
   DIFF_BASE: ${{ github.event_name == 'merge_group' &&
     github.event.merge_group.base_sha || github.event_name == 'pull_request' &&
     'HEAD^1' || 'origin/' }}
