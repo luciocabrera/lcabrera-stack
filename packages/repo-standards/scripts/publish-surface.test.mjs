@@ -213,6 +213,44 @@ describe('packedSurfaceProblems', () => {
     ).toContain('absent from the packed tarball');
   });
 
+  const builtExports = {
+    './x.util': {
+      default: './dist/x.util.mjs',
+      types: './dist/x.util.d.mts',
+    },
+  };
+
+  it('rejects a tarball carrying a dependency the build inlined', () => {
+    const inlined = [
+      'dist/node_modules/.pnpm/vitest@5.0.0/node_modules/vitest/dist/index.mjs',
+      'dist/node_modules/.pnpm/expect-type@1.0.0/node_modules/expect-type/dist/index.mjs',
+    ];
+
+    expect(
+      packedSurfaceProblems({
+        files: [...files, 'dist/node_modules-shim.mjs', ...inlined],
+        label,
+        packedExports: builtExports,
+        sourceExports,
+      }),
+    ).toEqual([
+      expect.stringContaining(
+        `${label}: the packed tarball holds 2 file(s) under a node_modules directory, starting with ${inlined[0]}.`,
+      ),
+    ]);
+  });
+
+  it('rejects a node_modules directory at the tarball root', () => {
+    expect(
+      packedSurfaceProblems({
+        files: [...files, 'node_modules/dep/index.mjs'],
+        label,
+        packedExports: builtExports,
+        sourceExports,
+      }).join('\n'),
+    ).toContain('starting with node_modules/dep/index.mjs.');
+  });
+
   it.each([null, undefined])(
     'reads %s packed exports as a tarball exporting nothing',
     (packedExports) => {
