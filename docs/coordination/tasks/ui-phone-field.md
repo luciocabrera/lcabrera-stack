@@ -6,19 +6,23 @@ status: active
 branch: feat/2153-ui-phone-field
 area:
   - packages/ui/src/components/Form/**
+  - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
+  - reports/api-surface/ui.txt
+  - .changeset/ui-form-tel-field.md
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: #2158
 issue: #2153
 ---
 
 ## What
 
-add a phone number field to Form
+A `Form` text field takes `type: 'tel'` and `inputMode`.
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, waiting for review
 - Blockers: none
-- Next:
+- Next: merge

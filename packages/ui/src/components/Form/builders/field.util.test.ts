@@ -41,6 +41,20 @@ describe('field', () => {
     });
   });
 
+  it('builds a tel field', () => {
+    expect(
+      field<TestValues, 'tel'>({
+        accessor: 'customerName',
+        label: 'Phone',
+        type: 'tel',
+      }),
+    ).toStrictEqual({
+      accessor: 'customerName',
+      label: 'Phone',
+      type: 'tel',
+    });
+  });
+
   it('carries the disabled flag', () => {
     expect(
       field<TestValues, 'text'>({

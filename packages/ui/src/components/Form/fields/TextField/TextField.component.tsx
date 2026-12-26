@@ -48,6 +48,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
           ]}
           disabled={isDisabled}
           id={fieldId}
+          inputMode={field.inputMode}
           lang={field.lang}
           maxLength={field.clientValidation?.maxLength}
           maxRows={field.maxRows}
@@ -66,6 +67,7 @@ export const TextField = <TValues extends Record<string, unknown>>({
             {...ariaProps}
             disabled={isDisabled}
             id={fieldId}
+            inputMode={field.inputMode}
             lang={field.lang}
             maxLength={field.clientValidation?.maxLength}
             minLength={field.clientValidation?.minLength}
