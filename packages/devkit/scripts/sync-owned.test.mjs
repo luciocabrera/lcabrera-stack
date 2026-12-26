@@ -40,6 +40,10 @@ describe('an instruction file at the repository root', () => {
     expect(entry).toMatchObject({ path: 'AGENTS.md', state: 'added' });
   });
 
+  test('goes where the other root files go unless the config says otherwise', () => {
+    expect(DEFAULT_CONFIG.paths.instructions).toBe(DEFAULT_CONFIG.paths.root);
+  });
+
   test('is the repository’s own where one was already there', () => {
     const [entry] = planFor({ onDisk: 'our text' });
 
@@ -65,7 +69,7 @@ describe('an instruction file at the repository root', () => {
 
   test('is named in the report, so the reader knows it was not placed', () => {
     expect(renderPlan(planFor({ onDisk: 'our text' }))).toMatch(
-      /owned\s+AGENTS\.md/,
+      /owned\s+AGENTS\.md {2}\(left alone — your own file, which this kit does not check\)/,
     );
   });
 
