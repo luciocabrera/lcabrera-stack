@@ -2,7 +2,7 @@ import type { VirtualListDataState } from '@lcabrera/ui/components/VirtualList';
 
 import { VirtualSelect } from '@lcabrera/ui/components/VirtualSelect';
 import * as stylex from '@stylexjs/stylex';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
   FETCH_DELAY_MS,
@@ -12,6 +12,8 @@ import {
 } from '../showcaseData.util';
 import { ShowcaseSection } from '../ShowcaseSection';
 import { ShowcaseSubsection } from '../ShowcaseSubsection';
+import { fetchedPageState } from './fetchedPageState.util';
+import { scheduleUntilAborted } from './scheduleUntilAborted.util';
 import { styles } from './VirtualSelectSection.stylex';
 
 export const VirtualSelectSection = () => {
@@ -28,8 +30,9 @@ export const VirtualSelectSection = () => {
   });
 
   const fetchedCountRef = useRef(0);
+  const fetchSignalRef = useRef<AbortSignal>(undefined);
 
-  const handleFetchInitial = () => {
+  const handleFetchInitial = useCallback((signal: AbortSignal) => {
     setFetchDataState({
       data: [],
       hasMore: true,
@@ -38,35 +41,37 @@ export const VirtualSelectSection = () => {
       totalCount: LARGE_DATASET.length,
     });
     fetchedCountRef.current = 0;
+    fetchSignalRef.current = signal;
 
-    setTimeout(() => {
-      const page = LARGE_DATASET.slice(0, FETCH_PAGE_SIZE);
-      fetchedCountRef.current = FETCH_PAGE_SIZE;
-      setFetchDataState({
-        data: page,
-        hasMore: FETCH_PAGE_SIZE < LARGE_DATASET.length,
-        isLoading: false,
-        isLoadingMore: false,
-        totalCount: LARGE_DATASET.length,
-      });
-    }, FETCH_DELAY_MS);
-  };
+    scheduleUntilAborted({
+      callback: () => {
+        fetchedCountRef.current = FETCH_PAGE_SIZE;
+        setFetchDataState(
+          fetchedPageState({
+            items: LARGE_DATASET,
+            loadedCount: FETCH_PAGE_SIZE,
+          }),
+        );
+      },
+      delayMs: FETCH_DELAY_MS,
+      signal,
+    });
+  }, []);
 
   const handleFetchMore = () => {
     setFetchDataState((prev) => ({ ...prev, isLoadingMore: true }));
 
-    setTimeout(() => {
-      const nextCount = fetchedCountRef.current + FETCH_PAGE_SIZE;
-      const nextPage = LARGE_DATASET.slice(0, nextCount);
-      fetchedCountRef.current = nextCount;
-      setFetchDataState({
-        data: nextPage,
-        hasMore: nextCount < LARGE_DATASET.length,
-        isLoading: false,
-        isLoadingMore: false,
-        totalCount: LARGE_DATASET.length,
-      });
-    }, FETCH_DELAY_MS);
+    scheduleUntilAborted({
+      callback: () => {
+        const nextCount = fetchedCountRef.current + FETCH_PAGE_SIZE;
+        fetchedCountRef.current = nextCount;
+        setFetchDataState(
+          fetchedPageState({ items: LARGE_DATASET, loadedCount: nextCount }),
+        );
+      },
+      delayMs: FETCH_DELAY_MS,
+      signal: fetchSignalRef.current,
+    });
   };
 
   return (

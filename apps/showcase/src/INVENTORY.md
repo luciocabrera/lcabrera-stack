@@ -53,6 +53,13 @@ route by default and the external API only under the `VITE_API_URL` override.
 | `isExternalApiEnabled`     | `services/isExternalApiEnabled.util.ts` | **Whether** the external path is taken — the app's only read of `VITE_API_URL`, treating an empty value as unset. **Where** it goes is `getApiBaseUrl` (#705) |
 | `fakeDelay`                | `services/fakeDelay.util.ts`            | Artificial `VITE_API_DELAY_MS` delay so the loading skeleton is visible against a local data source; no-ops when unset                                        |
 
+### Showcase page (`features/showcase/`)
+
+| Artifact               | Location                                                         | Description                                                                                             |
+| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `scheduleUntilAborted` | `ShowcasePage/VirtualSelectSection/scheduleUntilAborted.util.ts` | Runs a callback after a delay unless the `AbortSignal` it is given aborts first, which clears the timer |
+| `fetchedPageState`     | `ShowcasePage/VirtualSelectSection/fetchedPageState.util.ts`     | The list state of the VirtualSelect demo once its fake fetch has loaded a number of items               |
+
 ### Eval dashboard (`routes/evals/`)
 
 Every loader reads through `.server/evalsHistory.service.ts`, which runs
