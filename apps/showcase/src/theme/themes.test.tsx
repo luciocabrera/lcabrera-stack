@@ -45,7 +45,10 @@ describe('THEMES', () => {
     expect(value).toBe('light');
   });
 
-  it('follow the device with the built-in light and dark ones', () => {
-    expect(THEMES.system).toMatchObject({ dark: 'dark', light: 'light' });
+  it('start on the built-in light one, and follow the device with it and the dark one', () => {
+    expect(THEMES).toMatchObject({
+      defaultKey: 'light',
+      system: { dark: 'dark', light: 'light' },
+    });
   });
 });
