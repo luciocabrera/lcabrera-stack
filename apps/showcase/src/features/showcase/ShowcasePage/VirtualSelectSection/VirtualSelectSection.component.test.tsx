@@ -48,7 +48,8 @@ class ResizeObserverStub {
   unobserve = vi.fn();
 }
 
-const loadedData = () => selectProps.fetching?.dataState?.data;
+const dataState = () => selectProps.fetching?.dataState;
+const loadedData = () => dataState()?.data;
 
 const finishFetch = () => {
   act(() => {
@@ -71,7 +72,13 @@ afterEach(() => {
 describe('VirtualSelectSection', () => {
   it('loads the first page, then the next one on request', () => {
     render(<VirtualSelectSection />);
-    expect(loadedData()).toEqual([]);
+    expect(dataState()).toEqual({
+      data: [],
+      hasMore: true,
+      isLoading: true,
+      isLoadingMore: false,
+      totalCount: LARGE_DATASET.length,
+    });
 
     finishFetch();
     expect(loadedData()).toEqual(LARGE_DATASET.slice(0, FETCH_PAGE_SIZE));
@@ -79,6 +86,7 @@ describe('VirtualSelectSection', () => {
     act(() => {
       void selectProps.fetching?.onFetchMore?.();
     });
+    expect(dataState()?.isLoadingMore).toBe(true);
     finishFetch();
     expect(loadedData()).toEqual(LARGE_DATASET.slice(0, FETCH_PAGE_SIZE * 2));
   });

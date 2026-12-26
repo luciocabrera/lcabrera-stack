@@ -12,11 +12,7 @@ export const scheduleUntilAborted = ({
   if (signal?.aborted) return;
 
   const timer = setTimeout(callback, delayMs);
-  signal?.addEventListener(
-    'abort',
-    () => {
-      clearTimeout(timer);
-    },
-    { once: true },
-  );
+  signal?.addEventListener('abort', () => {
+    clearTimeout(timer);
+  });
 };

@@ -12,6 +12,7 @@ import {
 } from '../showcaseData.util';
 import { ShowcaseSection } from '../ShowcaseSection';
 import { ShowcaseSubsection } from '../ShowcaseSubsection';
+import { fetchedPageState } from './fetchedPageState.util';
 import { scheduleUntilAborted } from './scheduleUntilAborted.util';
 import { styles } from './VirtualSelectSection.stylex';
 
@@ -45,13 +46,12 @@ export const VirtualSelectSection = () => {
     scheduleUntilAborted({
       callback: () => {
         fetchedCountRef.current = FETCH_PAGE_SIZE;
-        setFetchDataState({
-          data: LARGE_DATASET.slice(0, FETCH_PAGE_SIZE),
-          hasMore: FETCH_PAGE_SIZE < LARGE_DATASET.length,
-          isLoading: false,
-          isLoadingMore: false,
-          totalCount: LARGE_DATASET.length,
-        });
+        setFetchDataState(
+          fetchedPageState({
+            items: LARGE_DATASET,
+            loadedCount: FETCH_PAGE_SIZE,
+          }),
+        );
       },
       delayMs: FETCH_DELAY_MS,
       signal,
@@ -65,13 +65,9 @@ export const VirtualSelectSection = () => {
       callback: () => {
         const nextCount = fetchedCountRef.current + FETCH_PAGE_SIZE;
         fetchedCountRef.current = nextCount;
-        setFetchDataState({
-          data: LARGE_DATASET.slice(0, nextCount),
-          hasMore: nextCount < LARGE_DATASET.length,
-          isLoading: false,
-          isLoadingMore: false,
-          totalCount: LARGE_DATASET.length,
-        });
+        setFetchDataState(
+          fetchedPageState({ items: LARGE_DATASET, loadedCount: nextCount }),
+        );
       },
       delayMs: FETCH_DELAY_MS,
       signal: fetchSignalRef.current,
