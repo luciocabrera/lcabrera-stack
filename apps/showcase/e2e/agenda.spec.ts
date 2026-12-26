@@ -15,7 +15,15 @@ type Box = Awaited<ReturnType<typeof boxOf>>;
 
 type Corner = {
   readonly name: RegExp;
-  readonly side: 'left' | 'right';
+  readonly side: Side;
+};
+
+type CornerSides = Readonly<Record<Side, Side>>;
+
+type CornerSidesArgs = {
+  readonly page: Page;
+  readonly sides: CornerSides;
+  readonly view: View;
 };
 
 type MeasureArgs = {
@@ -43,6 +51,8 @@ type PlacementArgs = {
   readonly details: Box;
 };
 
+type Side = 'left' | 'right';
+
 type View = (typeof VIEWS)[number];
 
 type ViewportArgs = {
@@ -63,7 +73,9 @@ const FIRST = /^Haircut, Ana/u;
 
 const VIEWS = ['day', 'week'] as const;
 
-const MIRRORED = { left: 'right', right: 'left' } as const;
+const AS_WRITTEN: CornerSides = { left: 'left', right: 'right' };
+
+const MIRRORED: CornerSides = { left: 'right', right: 'left' };
 
 const CORNERS: Readonly<Record<View, readonly Corner[]>> = {
   day: [
@@ -86,21 +98,34 @@ const isNear = (from: number, to: number) =>
 const isLevel = (first: number, second: number) =>
   Math.abs(first - second) <= GAP;
 
-const placementOf = ({ block, details }: PlacementArgs) => {
-  const blockRight = block.x + block.width;
-  const blockBottom = block.y + block.height;
-  const detailsRight = details.x + details.width;
-  const detailsBottom = details.y + details.height;
-  const isBesideRow =
-    isLevel(block.y, details.y) || isLevel(blockBottom, detailsBottom);
-  const isBesideColumn =
-    isLevel(block.x, details.x) || isLevel(blockRight, detailsRight);
+const bottomOf = (box: Box) => box.y + box.height;
 
-  if (isBesideRow && isNear(blockRight, details.x)) return 'right';
-  if (isBesideRow && isNear(detailsRight, block.x)) return 'left';
-  if (isBesideColumn && isNear(blockBottom, details.y)) return 'below';
+const rightOf = (box: Box) => box.x + box.width;
 
-  return isBesideColumn && isNear(detailsBottom, block.y) ? 'above' : 'apart';
+const isBesideRow = ({ block, details }: PlacementArgs) =>
+  isLevel(block.y, details.y) || isLevel(bottomOf(block), bottomOf(details));
+
+const isBesideColumn = ({ block, details }: PlacementArgs) =>
+  isLevel(block.x, details.x) || isLevel(rightOf(block), rightOf(details));
+
+const sideInRow = ({ block, details }: PlacementArgs) => {
+  if (isNear(rightOf(block), details.x)) return 'right';
+
+  return isNear(rightOf(details), block.x) ? 'left' : 'apart';
+};
+
+const sideInColumn = ({ block, details }: PlacementArgs) => {
+  if (isNear(bottomOf(block), details.y)) return 'below';
+
+  return isNear(bottomOf(details), block.y) ? 'above' : 'apart';
+};
+
+const placementOf = (boxes: PlacementArgs) => {
+  const inRow = isBesideRow(boxes) ? sideInRow(boxes) : 'apart';
+
+  if (inRow !== 'apart') return inRow;
+
+  return isBesideColumn(boxes) ? sideInColumn(boxes) : 'apart';
 };
 
 const isInViewport = ({ details, page }: ViewportArgs) => {
@@ -211,17 +236,35 @@ const dropBoxSizingReset = async (page: Page) => {
     .toBe('content-box');
 };
 
-const expectScrolledInside = async ({ block, page }: MeasureArgs) => {
-  await expect
-    .poll(() => measure({ block, page }))
-    .toMatchObject({ isInViewport: true });
-  await expect
-    .poll(() =>
-      detailsOf(page).evaluate(
-        (details) => details.scrollHeight > details.clientHeight,
-      ),
-    )
-    .toBe(true);
+const expectTallCardScrolledInside = async (page: Page) => {
+  await page.addStyleTag({ content: TALL_CARD.style });
+
+  for (const { name } of CORNERS.day) {
+    const block = await openInCorner({ name, page });
+
+    await expect
+      .poll(() => measure({ block, page }))
+      .toMatchObject({ isInViewport: true });
+    await expect
+      .poll(() =>
+        detailsOf(page).evaluate(
+          (details) => details.scrollHeight > details.clientHeight,
+        ),
+      )
+      .toBe(true);
+  }
+};
+
+const expectEachCornerOn = async ({ page, sides, view }: CornerSidesArgs) => {
+  const corners = CORNERS[view];
+
+  for (const { name, side } of corners) {
+    const block = await openInCorner({ name, page });
+
+    await expect
+      .poll(() => measure({ block, page }))
+      .toEqual({ isInViewport: true, placement: sides[side] });
+  }
 };
 
 const navigationLink = (page: Page) =>
@@ -261,16 +304,7 @@ for (const view of VIEWS) {
     page,
   }) => {
     await openAgenda({ page, view });
-
-    const corners = CORNERS[view];
-
-    for (const { name, side } of corners) {
-      const block = await openInCorner({ name, page });
-
-      await expect
-        .poll(() => measure({ block, page }))
-        .toEqual({ isInViewport: true, placement: side });
-    }
+    await expectEachCornerOn({ page, sides: AS_WRITTEN, view });
   });
 
   it(`opens the details on the mirrored side of a block in each corner of the ${view} view written right to left`, async ({
@@ -280,16 +314,7 @@ for (const view of VIEWS) {
     await page.evaluate(() => {
       globalThis.document.documentElement.dir = 'rtl';
     });
-
-    const corners = CORNERS[view];
-
-    for (const { name, side } of corners) {
-      const block = await openInCorner({ name, page });
-
-      await expect
-        .poll(() => measure({ block, page }))
-        .toEqual({ isInViewport: true, placement: MIRRORED[side] });
-    }
+    await expectEachCornerOn({ page, sides: MIRRORED, view });
   });
 }
 
@@ -373,14 +398,7 @@ it.describe('a card 320px wide and 610px tall', () => {
       page,
     }) => {
       await openAgenda({ page, view: 'day' });
-      await page.addStyleTag({ content: TALL_CARD.style });
-
-      for (const { name } of CORNERS.day) {
-        await expectScrolledInside({
-          block: await openInCorner({ name, page }),
-          page,
-        });
-      }
+      await expectTallCardScrolledInside(page);
     });
 
     it('stays inside the viewport on a page without a box-sizing reset', async ({
@@ -388,14 +406,7 @@ it.describe('a card 320px wide and 610px tall', () => {
     }) => {
       await openAgenda({ page, view: 'day' });
       await dropBoxSizingReset(page);
-      await page.addStyleTag({ content: TALL_CARD.style });
-
-      for (const { name } of CORNERS.day) {
-        await expectScrolledInside({
-          block: await openInCorner({ name, page }),
-          page,
-        });
-      }
+      await expectTallCardScrolledInside(page);
     });
   });
 });
