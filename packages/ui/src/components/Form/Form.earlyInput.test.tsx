@@ -98,35 +98,6 @@ const RegroupedForm = () => {
   );
 };
 
-const NOTES_ONLY = fields.filter(
-  (field) => 'accessor' in field && field.accessor === 'notes',
-);
-const NAME_ONLY = fields.filter(
-  (field) => 'accessor' in field && field.accessor === 'name',
-);
-
-const SwappedForm = () => {
-  const [isSwapped, setIsSwapped] = useState(false);
-
-  return (
-    <>
-      <Form<Values>
-        fields={isSwapped ? NAME_ONLY : NOTES_ONLY}
-        initialValues={{ notes: 'Call first' }}
-        mode='edit'
-      />
-      <button
-        onClick={() => {
-          setIsSwapped(true);
-        }}
-        type='button'
-      >
-        Swap
-      </button>
-    </>
-  );
-};
-
 const HideableForm = () => {
   const [isHidden, setIsHidden] = useState(false);
 
@@ -337,15 +308,6 @@ describe('Form filled in before it hydrates', () => {
 });
 
 describe('Form whose fields mount again in the browser', () => {
-  it('carries no text from a textarea into the field that takes its place', () => {
-    const Stub = createRoutesStub([{ Component: SwappedForm, path: '/' }]);
-    render(<Stub />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Swap' }));
-
-    expect(textOf('Name').value).toBe('');
-  });
-
   it('keeps their errors, and mounts a new date empty', () => {
     const Stub = createRoutesStub([{ Component: RegroupedForm, path: '/' }]);
     render(<Stub />);

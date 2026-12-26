@@ -658,9 +658,8 @@ cursor (`restoreEarlyTextarea`), so that the next render writes nothing and the
 cursor stays. It uses that reading once, so a form hidden and shown again does not
 get it back. If React has to start the hydration over after it
 reached the textarea, the early text is lost, and nothing older is put
-back in its place. A field that mounts later skips this reading
-(`useIsHydrated`), because the control it would find under its id can be that of
-the field it replaces.
+back in its place. A field that mounts
+later has a new id, so it finds no control to read.
 
 A select needs JavaScript to open, and a custom field owns its control, so
 neither takes part.
