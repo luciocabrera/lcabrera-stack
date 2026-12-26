@@ -257,6 +257,28 @@ describe('NumberFilterInput', () => {
     expect(useGetDeclaredColumnMock).toHaveBeenCalledWith('amount');
   });
 
+  it.each(['', 'not a locale'])(
+    'reads the table locale when the column declares %j, as its cells do',
+    (locale) => {
+      useGetTableLocaleMock.mockReturnValue('es-ES');
+      useGetDeclaredColumnMock.mockReturnValue({
+        dataType: 'number',
+        format: { number: { locale } },
+      });
+
+      render(
+        <NumberFilterInput<Row>
+          columnKey='amount'
+          filter={{ operator: 'equals', type: 'number', value: 1.5 }}
+          onChange={vi.fn()}
+          operator='equals'
+        />,
+      );
+
+      expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('1,5');
+    },
+  );
+
   it('shows the bounds of a saved filter with the decimal mark of the locale', () => {
     useGetTableLocaleMock.mockReturnValue('es-ES');
     render(

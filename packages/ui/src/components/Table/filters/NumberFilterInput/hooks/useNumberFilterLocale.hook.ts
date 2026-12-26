@@ -1,3 +1,5 @@
+import { resolveLocale } from '@lcabrera/utils/formatters/resolve-locale.util';
+
 import type { DataKey } from '#ui/components/Table/Table.types';
 
 import { useGetDeclaredColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetDeclaredColumn.hook';
@@ -11,5 +13,8 @@ export const useNumberFilterLocale = <TData>(columnKey: DataKey<TData>) => {
       ? column.format?.currency
       : column?.format?.number;
 
-  return columnFormat?.locale ?? tableLocale;
+  return resolveLocale({
+    fallback: tableLocale,
+    locale: columnFormat?.locale,
+  });
 };
