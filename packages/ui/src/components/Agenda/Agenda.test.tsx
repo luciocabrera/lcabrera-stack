@@ -1484,7 +1484,7 @@ describe('Agenda', () => {
       expect(document.activeElement).toBe(block);
     });
 
-    it('hands its content a close that shuts the popover and returns focus to the block', () => {
+    it('hands its content a close that removes the popover without hiding it first, and returns focus to the block', () => {
       const renderWithClose = vi.fn(renderClosable);
 
       renderDetails({ renderEventDetails: renderWithClose });
@@ -1500,7 +1500,7 @@ describe('Agenda', () => {
       );
 
       expect(queryDetails()).toBeNull();
-      expect(hidePopover.mock.contexts).toEqual([details]);
+      expect(hidePopover).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(block);
     });
 

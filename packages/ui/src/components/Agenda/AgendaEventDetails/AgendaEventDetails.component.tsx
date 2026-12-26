@@ -56,7 +56,7 @@ export const AgendaEventDetails = ({
     popover?.focus();
 
     return () => {
-      popover?.hidePopover();
+      if (popover?.isConnected) popover.hidePopover();
     };
   }, [anchor]);
 

@@ -15,11 +15,12 @@ export const AgendaHeaderText = ({
 }: AgendaHeaderTextProps) => {
   const fitRef = useRef<HTMLDivElement>(null);
   const cutRef = useRef<HTMLSpanElement>(null);
-  const isCut = focus.cutKeys.has(headerKey);
+  const { cutKeys, focusKey, onMeasure: reportMeasure } = focus;
+  const isCut = cutKeys.has(headerKey);
 
   const getTarget = () => (isCut ? cutRef : fitRef).current;
   const onMeasure = (element: HTMLElement) => {
-    focus.onMeasure({
+    reportMeasure({
       isCut: element.scrollWidth > element.clientWidth,
       key: headerKey,
     });
@@ -29,7 +30,7 @@ export const AgendaHeaderText = ({
 
   return isCut ? (
     <div {...stylex.props(agendaStyles.headerFrame)}>
-      <Tooltip content={text} isOpen={focus.focusKey === headerKey}>
+      <Tooltip content={text} isOpen={focusKey === headerKey}>
         <span ref={cutRef} {...stylex.props(agendaStyles.headerText)}>
           {children}
         </span>
