@@ -1,7 +1,8 @@
 /**
  * Where an agenda's event details land is decided by the browser's anchor
- * positioning, which no test DOM implements, so only a real browser can say
- * whether the card opened beside its block or somewhere else on the page.
+ * positioning, and where focus goes after a click by the browser's own focus
+ * rules; no test DOM implements either, so only a real browser can say whether
+ * the card opened beside its block, inside the viewport, and handed focus back.
  */
 
 import type { Locator, Page } from '@playwright/test';
@@ -12,6 +13,11 @@ import { boxOf } from './grid';
 
 type Box = Awaited<ReturnType<typeof boxOf>>;
 
+type Corner = {
+  readonly name: RegExp;
+  readonly side: 'left' | 'right';
+};
+
 type MeasureArgs = {
   readonly block: Locator;
   readonly page: Page;
@@ -19,7 +25,8 @@ type MeasureArgs = {
 
 type OpenAgendaArgs = {
   readonly page: Page;
-  readonly view: (typeof VIEWS)[number]['view'];
+  readonly resources?: readonly string[];
+  readonly view: View;
 };
 
 type OpenArgs = {
@@ -27,10 +34,16 @@ type OpenArgs = {
   readonly page: Page;
 };
 
+type OpenTallArgs = OpenAgendaArgs & {
+  readonly names: readonly RegExp[];
+};
+
 type PlacementArgs = {
   readonly block: Box;
   readonly details: Box;
 };
+
+type View = (typeof VIEWS)[number];
 
 type ViewportArgs = {
   readonly details: Box;
@@ -39,37 +52,55 @@ type ViewportArgs = {
 
 const GAP = 8;
 
+const TALL_CARD = {
+  height: 610,
+  style:
+    'dialog[popover] { inline-size: 320px } dialog[popover] > * { block-size: 584px }',
+  width: 320,
+};
+
 const FIRST = /^Haircut, Ana/u;
 
-const VIEWS = [
-  { edge: /^Beard trim, Bart/u, view: 'day' },
-  { edge: /^Sunday shave, Bart/u, view: 'week' },
-] as const;
+const VIEWS = ['day', 'week'] as const;
+
+const MIRRORED = { left: 'right', right: 'left' } as const;
+
+const CORNERS: Readonly<Record<View, readonly Corner[]>> = {
+  day: [
+    { name: FIRST, side: 'right' },
+    { name: /^Beard trim/u, side: 'left' },
+    { name: /^Last cut/u, side: 'right' },
+    { name: /^Late shave/u, side: 'left' },
+  ],
+  week: [
+    { name: FIRST, side: 'right' },
+    { name: /^Sunday trim/u, side: 'left' },
+    { name: /^Last cut/u, side: 'right' },
+    { name: /^Sunday shave/u, side: 'left' },
+  ],
+};
 
 const isNear = (from: number, to: number) =>
   to - from >= -1 && to - from <= GAP;
 
+const isLevel = (first: number, second: number) =>
+  Math.abs(first - second) <= GAP;
+
 const placementOf = ({ block, details }: PlacementArgs) => {
-  const blockEnd = block.x + block.width;
+  const blockRight = block.x + block.width;
   const blockBottom = block.y + block.height;
-  const detailsEnd = details.x + details.width;
+  const detailsRight = details.x + details.width;
   const detailsBottom = details.y + details.height;
-  const isLevel = isNear(block.y, details.y);
-  const isAligned = isNear(block.x, details.x);
+  const isBesideRow =
+    isLevel(block.y, details.y) || isLevel(blockBottom, detailsBottom);
+  const isBesideColumn =
+    isLevel(block.x, details.x) || isLevel(blockRight, detailsRight);
 
-  if (isLevel && isNear(blockEnd, details.x)) {
-    return 'after';
-  }
+  if (isBesideRow && isNear(blockRight, details.x)) return 'right';
+  if (isBesideRow && isNear(detailsRight, block.x)) return 'left';
+  if (isBesideColumn && isNear(blockBottom, details.y)) return 'below';
 
-  if (isLevel && isNear(detailsEnd, block.x)) {
-    return 'before';
-  }
-
-  if (isAligned && isNear(blockBottom, details.y)) {
-    return 'below';
-  }
-
-  return isAligned && isNear(detailsBottom, block.y) ? 'above' : 'apart';
+  return isBesideColumn && isNear(detailsBottom, block.y) ? 'above' : 'apart';
 };
 
 const isInViewport = ({ details, page }: ViewportArgs) => {
@@ -98,8 +129,13 @@ const measure = async ({ block, page }: MeasureArgs) => {
   };
 };
 
-const openAgenda = async ({ page, view }: OpenAgendaArgs) => {
-  await page.goto(`/agenda?view=${view}`);
+const openAgenda = async ({ page, resources = [], view }: OpenAgendaArgs) => {
+  const query = new URLSearchParams([
+    ['view', view],
+    ...resources.map((resource) => ['resource', resource]),
+  ]);
+
+  await page.goto(`/agenda?${query.toString()}`);
 
   const first = page.getByRole('button', { name: FIRST });
 
@@ -111,13 +147,13 @@ const openAgenda = async ({ page, view }: OpenAgendaArgs) => {
   return first;
 };
 
-const openAtEdge = async ({ name, page }: OpenArgs) => {
+const openInCorner = async ({ name, page }: OpenArgs) => {
   const block = page.getByRole('button', { name });
 
   await page.keyboard.press('Escape');
   await expect(detailsOf(page)).toBeHidden();
   await block.evaluate((element) => {
-    element.scrollIntoView({ block: 'end', inline: 'end' });
+    element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   await block.click();
   await expect(detailsOf(page)).toBeVisible();
@@ -125,7 +161,83 @@ const openAtEdge = async ({ name, page }: OpenArgs) => {
   return block;
 };
 
-for (const { edge, view } of VIEWS) {
+const sizeOf = async (page: Page) => {
+  const { height, width } = await boxOf(detailsOf(page), 'the event details');
+
+  return { height: Math.round(height), width: Math.round(width) };
+};
+
+const expectTallCardInside = async ({
+  names,
+  page,
+  resources,
+  view,
+}: OpenTallArgs) => {
+  await openAgenda({ page, resources, view });
+  await page.addStyleTag({ content: TALL_CARD.style });
+
+  for (const name of names) {
+    const block = await openInCorner({ name, page });
+
+    await expect
+      .poll(() => sizeOf(page))
+      .toEqual({ height: TALL_CARD.height, width: TALL_CARD.width });
+    await expect
+      .poll(() => measure({ block, page }))
+      .toMatchObject({ isInViewport: true });
+  }
+};
+
+const dropBoxSizingReset = async (page: Page) => {
+  await page.evaluate(() => {
+    for (const sheet of globalThis.document.styleSheets) {
+      const index = [...sheet.cssRules].findIndex(
+        (rule) =>
+          rule instanceof globalThis.CSSStyleRule &&
+          rule.selectorText === '*' &&
+          rule.style.boxSizing === 'border-box',
+      );
+
+      if (index !== -1) sheet.deleteRule(index);
+    }
+  });
+
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => globalThis.getComputedStyle(globalThis.document.body).boxSizing,
+      ),
+    )
+    .toBe('content-box');
+};
+
+const expectScrolledInside = async ({ block, page }: MeasureArgs) => {
+  await expect
+    .poll(() => measure({ block, page }))
+    .toMatchObject({ isInViewport: true });
+  await expect
+    .poll(() =>
+      detailsOf(page).evaluate(
+        (details) => details.scrollHeight > details.clientHeight,
+      ),
+    )
+    .toBe(true);
+};
+
+const navigationLink = (page: Page) =>
+  page
+    .getByRole('navigation', { name: 'Main navigation links' })
+    .getByRole('link', { name: 'Agenda' });
+
+const expectFocusOn = async (locator: Locator) => {
+  await expect
+    .poll(() =>
+      locator.evaluate((element) => element === document.activeElement),
+    )
+    .toBe(true);
+};
+
+for (const view of VIEWS) {
   it(`opens the details beside the selected block in the ${view} view and moves them to the next one`, async ({
     page,
   }) => {
@@ -133,39 +245,237 @@ for (const { edge, view } of VIEWS) {
 
     await expect
       .poll(() => measure({ block: first, page }))
-      .toEqual({ isInViewport: true, placement: 'after' });
+      .toEqual({ isInViewport: true, placement: 'right' });
 
     const next = page.getByRole('button', { name: /^Colour, Cleo/u });
 
     await next.click();
 
-    await expect(detailsOf(page)).toHaveText('Colour');
+    await expect(detailsOf(page).locator('p')).toHaveText('Colour');
     await expect
       .poll(() => measure({ block: next, page }))
-      .toEqual({ isInViewport: true, placement: 'after' });
+      .toEqual({ isInViewport: true, placement: 'right' });
   });
 
-  it(`keeps the details of a block at the right edge of the ${view} view inside the viewport`, async ({
+  it(`opens the details beside a short block in each corner of the ${view} view, inside the viewport`, async ({
     page,
   }) => {
     await openAgenda({ page, view });
 
-    const block = await openAtEdge({ name: edge, page });
+    const corners = CORNERS[view];
 
-    await expect
-      .poll(() => measure({ block, page }))
-      .toEqual({ isInViewport: true, placement: 'before' });
+    for (const { name, side } of corners) {
+      const block = await openInCorner({ name, page });
+
+      await expect
+        .poll(() => measure({ block, page }))
+        .toEqual({ isInViewport: true, placement: side });
+    }
   });
 
-  it(`keeps the details of a block at the bottom of the ${view} view inside the viewport`, async ({
+  it(`opens the details on the mirrored side of a block in each corner of the ${view} view written right to left`, async ({
     page,
   }) => {
     await openAgenda({ page, view });
+    await page.evaluate(() => {
+      globalThis.document.documentElement.dir = 'rtl';
+    });
 
-    const block = await openAtEdge({ name: /^Last cut, Ana/u, page });
+    const corners = CORNERS[view];
 
-    await expect
-      .poll(() => measure({ block, page }))
-      .toEqual({ isInViewport: true, placement: 'above' });
+    for (const { name, side } of corners) {
+      const block = await openInCorner({ name, page });
+
+      await expect
+        .poll(() => measure({ block, page }))
+        .toEqual({ isInViewport: true, placement: MIRRORED[side] });
+    }
   });
 }
+
+it('keeps the details inside the viewport when a resize leaves their block out of view', async ({
+  page,
+}) => {
+  await openAgenda({ page, view: 'week' });
+
+  const block = await openInCorner({ name: /^Sunday shave/u, page });
+
+  await page.setViewportSize({ height: 600, width: 800 });
+
+  await expect
+    .poll(() => measure({ block, page }))
+    .toMatchObject({ isInViewport: true });
+});
+
+it.describe('in a viewport 360px wide', () => {
+  it.use({ viewport: { height: 780, width: 360 } });
+
+  for (const view of VIEWS) {
+    it(`keeps the details inside the viewport for a block in each corner of the ${view} view`, async ({
+      page,
+    }) => {
+      await openAgenda({ page, view });
+
+      const corners = CORNERS[view];
+
+      for (const { name } of corners) {
+        const block = await openInCorner({ name, page });
+
+        await expect
+          .poll(() => measure({ block, page }))
+          .toMatchObject({ isInViewport: true });
+      }
+    });
+  }
+});
+
+it.describe('a card 320px wide and 610px tall', () => {
+  it.describe('in a viewport 390px wide', () => {
+    it.use({ viewport: { height: 844, width: 390 } });
+
+    it('stays inside the viewport beside a block in the middle of a day with two resources', async ({
+      page,
+    }) => {
+      await expectTallCardInside({
+        names: [/^Fringe/u],
+        page,
+        resources: ['ana', 'cleo'],
+        view: 'day',
+      });
+    });
+  });
+
+  it('stays inside the viewport beside a block that fills the width of a day with one resource', async ({
+    page,
+  }) => {
+    await expectTallCardInside({
+      names: [FIRST, /^Fringe/u, /^Last cut/u],
+      page,
+      resources: ['ana'],
+      view: 'day',
+    });
+  });
+
+  it('stays inside the viewport beside a block low in the last columns of the week', async ({
+    page,
+  }) => {
+    await expectTallCardInside({
+      names: [/^Sunday shave/u, /^Sunday trim/u],
+      page,
+      view: 'week',
+    });
+  });
+
+  it.describe('in a viewport shorter than the card', () => {
+    it.use({ viewport: { height: 480, width: 1440 } });
+
+    it('stays inside the viewport and scrolls inside itself', async ({
+      page,
+    }) => {
+      await openAgenda({ page, view: 'day' });
+      await page.addStyleTag({ content: TALL_CARD.style });
+
+      for (const { name } of CORNERS.day) {
+        await expectScrolledInside({
+          block: await openInCorner({ name, page }),
+          page,
+        });
+      }
+    });
+
+    it('stays inside the viewport on a page without a box-sizing reset', async ({
+      page,
+    }) => {
+      await openAgenda({ page, view: 'day' });
+      await dropBoxSizingReset(page);
+      await page.addStyleTag({ content: TALL_CARD.style });
+
+      for (const { name } of CORNERS.day) {
+        await expectScrolledInside({
+          block: await openInCorner({ name, page }),
+          page,
+        });
+      }
+    });
+  });
+});
+
+it.describe('closing the details', () => {
+  const blankAreas = [
+    {
+      area: 'the page title',
+      at: (page: Page) => page.getByRole('heading', { level: 1 }),
+    },
+    {
+      area: 'a time label',
+      at: (page: Page) => page.getByRole('rowheader').nth(6),
+    },
+    {
+      area: 'a column header',
+      at: (page: Page) => page.getByRole('columnheader', { name: 'Cleo' }),
+    },
+    {
+      area: 'an empty cell',
+      at: (page: Page) => page.locator('tbody td').nth(40),
+    },
+  ];
+
+  for (const { area, at } of blankAreas) {
+    it(`gives focus back to the block after a click on ${area}`, async ({
+      page,
+    }) => {
+      const first = await openAgenda({ page, view: 'day' });
+
+      await at(page).click();
+
+      await expect(detailsOf(page)).toBeHidden();
+      await expectFocusOn(first);
+    });
+  }
+
+  it('leaves focus on another control a click lands on', async ({ page }) => {
+    await openAgenda({ page, view: 'day' });
+
+    const control = navigationLink(page);
+
+    await control.click();
+
+    await expect(detailsOf(page)).toBeHidden();
+    await expectFocusOn(control);
+  });
+
+  it('closes on the close button its content holds, and gives focus back to the block', async ({
+    page,
+  }) => {
+    const first = await openAgenda({ page, view: 'day' });
+
+    await detailsOf(page).getByRole('button', { name: 'Close' }).click();
+
+    await expect(detailsOf(page)).toBeHidden();
+    await expectFocusOn(first);
+  });
+
+  it('closes on Escape pressed on the block, and keeps focus there', async ({
+    page,
+  }) => {
+    const first = await openAgenda({ page, view: 'day' });
+
+    await first.focus();
+    await page.keyboard.press('Escape');
+
+    await expect(detailsOf(page)).toBeHidden();
+    await expectFocusOn(first);
+  });
+
+  it('closes on Escape pressed on another control, and gives focus back to the block', async ({
+    page,
+  }) => {
+    const first = await openAgenda({ page, view: 'day' });
+
+    await navigationLink(page).focus();
+    await page.keyboard.press('Escape');
+
+    await expect(detailsOf(page)).toBeHidden();
+    await expectFocusOn(first);
+  });
+});

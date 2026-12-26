@@ -22,10 +22,12 @@ import * as agenda from './root';
 const Stub = createRoutesStub([{ Component: agenda.default, path: '/agenda' }]);
 
 const MONDAY = [
-  'Beard trim, Bartholomew Lindqvist, 9:00 – 10:00 AM',
+  'Beard trim, Paid, Bartholomew Lindqvist, 9:00 – 9:30 AM',
   'Colour, Cleo, 10:00 – 11:00 AM',
-  'Haircut, Ana, 9:30 – 10:00 AM',
-  'Last cut, Ana, 5:30 – 6:00 PM',
+  'Fringe, Ana, 1:00 – 1:30 PM',
+  'Haircut, Ana, 9:00 – 9:30 AM',
+  'Last cut, New client, Ana, 5:30 – 6:00 PM',
+  'Late shave, Bartholomew Lindqvist, 5:30 – 6:00 PM',
 ];
 
 const renderAt = async (path: string) => {
@@ -58,7 +60,8 @@ describe('the agenda route', () => {
     );
     expect(readBlocks(grid)).toEqual([
       ...MONDAY,
-      'Sunday shave, Bartholomew Lindqvist, 11:00 AM – 12:00 PM',
+      'Sunday shave, Bartholomew Lindqvist, 5:30 – 6:00 PM',
+      'Sunday trim, Bartholomew Lindqvist, 9:00 – 9:30 AM',
     ]);
   });
 
@@ -66,14 +69,43 @@ describe('the agenda route', () => {
     expect(readBlocks(await renderAt('/agenda?view=day'))).toEqual(MONDAY);
   });
 
-  it('opens the details of the block that was selected', async () => {
+  it('draws a mark with an icon as that icon, and one without as its label', async () => {
     const grid = await renderAt('/agenda?view=day');
+    const paid = within(grid).getByRole('button', { name: /^Beard trim/u });
+    const newClient = within(grid).getByRole('button', { name: /^Last cut/u });
 
-    fireEvent.click(within(grid).getByRole('button', { name: /^Last cut/u }));
-
-    expect(screen.getByRole('dialog', { hidden: true }).textContent).toBe(
-      'Last cut',
+    expect(within(paid).getByRole('img', { name: 'Paid' }).textContent).toBe(
+      '',
     );
+    expect(paid.textContent).not.toContain('Paid');
+    expect(within(newClient).queryByRole('img')).toBeNull();
+    expect(newClient.textContent).toContain('New client');
+  });
+
+  it('shows only the resources the query names', async () => {
+    const grid = await renderAt('/agenda?view=day&resource=ana&resource=cleo');
+
+    expect(readBlocks(grid)).toEqual(
+      MONDAY.filter((name) => !name.includes('Bartholomew')),
+    );
+  });
+
+  it('opens the details of the block that was selected, with a button that closes them', async () => {
+    const grid = await renderAt('/agenda?view=day');
+    const block = within(grid).getByRole('button', { name: /^Last cut/u });
+
+    fireEvent.click(block);
+
+    const details = screen.getByRole('dialog', { hidden: true });
+
+    expect(within(details).getByText('Last cut').tagName).toBe('P');
+
+    fireEvent.click(
+      within(details).getByRole('button', { hidden: true, name: 'Close' }),
+    );
+
+    expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
+    expect(document.activeElement).toBe(block);
   });
 
   it('names the page', () => {
