@@ -26,10 +26,8 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import {
-  monorepoTasksLabel,
-  monorepoTreeFindings,
-} from './devkit-tree-monorepo.mjs';
+import { monorepoTreeFindings } from './devkit-tree-monorepo.mjs';
+import { TREE_TASKS } from './devkit-workspace.mjs';
 
 const RUNG_TREE = 'made-monorepo';
 
@@ -74,13 +72,12 @@ afterEach(() => {
 });
 
 describe('monorepoTreeFindings', () => {
-  it('points the new tree at the registry, then installs, checks and tests it', async () => {
+  it('points the new tree at the registry, then installs it and runs every tree task', async () => {
     expect(await checked()).toEqual([]);
     expect(ran()).toEqual([
       `${RUNG_TREE} registry`,
       `${RUNG_TREE} install --no-frozen-lockfile`,
-      `${RUNG_TREE} check`,
-      `${RUNG_TREE} run test:all`,
+      ...TREE_TASKS.map((args) => `${RUNG_TREE} ${args.join(' ')}`),
     ]);
   });
 
@@ -94,11 +91,11 @@ describe('monorepoTreeFindings', () => {
   });
 
   it('names the rung and the task that failed, and still runs the rest', async () => {
-    const findings = await checked({ failing: 'check' });
+    const findings = await checked({ failing: 'run typecheck:all' });
 
     expect(findings).toHaveLength(1);
     expect(findings[0]).toContain(
-      'at the `monorepo` rung, `vp check` exited 1',
+      'at the `monorepo` rung, `vp run typecheck:all` exited 1',
     );
     expect(ran()).toContain(`${RUNG_TREE} run test:all`);
   });
@@ -107,7 +104,7 @@ describe('monorepoTreeFindings', () => {
     const findings = await checked({ failing: 'install --no-frozen-lockfile' });
 
     expect(findings).toHaveLength(1);
-    expect(ran()).not.toContain(`${RUNG_TREE} check`);
+    expect(ran()).toHaveLength(2);
   });
 
   it('stops at a create that fails, naming the rung', async () => {
@@ -117,11 +114,5 @@ describe('monorepoTreeFindings', () => {
       expect.stringContaining('at the `monorepo` rung, `devkit create'),
     ]);
     expect(existsSync(logPath())).toBe(false);
-  });
-});
-
-describe('monorepoTasksLabel', () => {
-  it('lists the tasks the gate reports', () => {
-    expect(monorepoTasksLabel()).toBe('vp check and vp run test:all');
   });
 });

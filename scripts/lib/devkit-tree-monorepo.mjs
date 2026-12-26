@@ -2,8 +2,8 @@
  * The created-workspace gate's second tree. The gate builds a `full` tree, and
  * that rung replaces part of the `monorepo` application with its own files, so
  * nothing run in it reads the copies a `monorepo` consumer gets. This creates
- * that rung beside it, installs it from the same scratch registry, and runs its
- * check and its tests. The build and the server stay with the `full` tree.
+ * that rung beside it, installs it from the same scratch registry, and runs
+ * the tasks the `full` tree runs. The server and the database stay with that one.
  */
 
 import { dirname, join } from 'node:path';
@@ -11,30 +11,16 @@ import { dirname, join } from 'node:path';
 import {
   createFindings,
   developerEnv,
-  execute,
   installFindings,
+  taskRunFindings,
   treeFindings,
 } from './devkit-tree-run.mjs';
-import { commandLabel, taskFindings } from './devkit-workspace.mjs';
 
 const RUNG = 'monorepo';
 
 const TREE = `made-${RUNG}`;
 
-/**
- * @type {ReadonlyArray<readonly string[]>}
- */
-const MONOREPO_TASKS = [['check'], ['run', 'test:all']];
-
 const inRung = (finding) => `at the \`${RUNG}\` rung, ${finding}`;
-
-const taskCheck =
-  (args) =>
-  ({ tree }) =>
-    taskFindings({
-      label: commandLabel(args),
-      ...execute({ args, command: 'vp', cwd: tree }),
-    });
 
 /**
  * @param {{ devkit: string, pointAtRegistry: (tree: string) => void,
@@ -48,7 +34,7 @@ export const monorepoTreeFindings = async ({
 }) => {
   const parent = dirname(tree);
   const found = await treeFindings({
-    checks: MONOREPO_TASKS.map((args) => taskCheck(args)),
+    checks: [taskRunFindings],
     prerequisites: [
       () =>
         createFindings({
@@ -65,9 +51,3 @@ export const monorepoTreeFindings = async ({
   });
   return found.map((finding) => inRung(finding));
 };
-
-/**
- * @returns {string}
- */
-export const monorepoTasksLabel = () =>
-  MONOREPO_TASKS.map((args) => commandLabel(args)).join(' and ');
