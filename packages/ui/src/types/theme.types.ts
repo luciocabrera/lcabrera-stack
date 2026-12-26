@@ -63,7 +63,7 @@ export type ThemeMode = 'dark' | 'light';
 
 export type ThemeOption = {
   readonly colorScheme: ThemeMode;
-  /** Saved in the theme cookie. `system` is taken. */
+  /** Saved in the theme cookie. An option with the key `system` is ignored: that key is the device's. */
   readonly key: string;
   readonly label: ThemeLabel;
   /** A `stylex.createTheme` result, or a list of them. A token left out keeps the built-in value of `colorScheme`. */

@@ -1,5 +1,6 @@
 import type { AppThemes, ThemePreference } from '#ui/types/theme.types';
 
+import { listThemeChoices } from './listThemeChoices.util';
 import { SYSTEM_THEME_KEY } from './theme.constants';
 
 type FindThemeKeyForPreferenceArgs = {
@@ -9,13 +10,16 @@ type FindThemeKeyForPreferenceArgs = {
 
 export const findThemeKeyForPreference = ({
   preference,
-  themes: { options, system },
+  themes,
 }: FindThemeKeyForPreferenceArgs) => {
+  const { system } = themes;
+
   if (preference === SYSTEM_THEME_KEY) return system && SYSTEM_THEME_KEY;
 
-  const option =
-    options.find(({ key }) => key === system?.[preference]) ??
-    options.find(({ colorScheme }) => colorScheme === preference);
+  const choices = listThemeChoices(themes);
+  const choice =
+    choices.find(({ key }) => key === system?.[preference]) ??
+    choices.find((candidate) => candidate.preference === preference);
 
-  return option?.key;
+  return choice?.key;
 };

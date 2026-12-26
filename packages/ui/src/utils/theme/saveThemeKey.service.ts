@@ -23,17 +23,19 @@ const saveWaitingPick = async (key: string) => {
   waitingPicks.delete(key);
   savingKeys.add(key);
 
-  await Promise.allSettled([
-    postPersistCookieEntry({
-      isNamedTheme: true,
-      key,
-      searchParamKey: '',
-      searchParamValue: '',
-      value,
-    }),
-  ]);
-
-  await saveWaitingPick(key);
+  try {
+    await Promise.allSettled([
+      postPersistCookieEntry({
+        isNamedTheme: true,
+        key,
+        searchParamKey: '',
+        searchParamValue: '',
+        value,
+      }),
+    ]);
+  } finally {
+    await saveWaitingPick(key);
+  }
 };
 
 const saveBeforeLeaving = () => {

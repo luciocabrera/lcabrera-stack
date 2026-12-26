@@ -50,6 +50,26 @@ describe('listThemeChoices', () => {
     ]);
   });
 
+  it.each([
+    { expected: ['ink', 'system'], system: NAMED_THEMES.system },
+    { expected: ['ink'], system: undefined },
+  ])(
+    'ignores an option with the key of the device choice, and lists $expected',
+    ({ expected, system }) => {
+      const choices = listThemeChoices({
+        defaultKey: 'ink',
+        options: [
+          { colorScheme: 'dark', key: 'system', label: 'Mine' },
+          { colorScheme: 'dark', key: 'ink', label: 'Ink' },
+        ],
+        system,
+      });
+
+      expect(choices.map(({ key }) => key)).toEqual(expected);
+      expect(choices.map(({ label }) => label)).not.toContain('Mine');
+    },
+  );
+
   it('leaves the device choice out when the app has none', () => {
     expect(listThemeChoices(WITHOUT_SYSTEM).map(({ key }) => key)).toEqual([
       'paper',
@@ -105,6 +125,17 @@ describe('findThemeKeyForPreference', () => {
       expected: undefined,
       preference: 'dark',
       themes: { defaultKey: 'paper', options: [] },
+    },
+    {
+      expected: 'ink',
+      preference: 'dark',
+      themes: {
+        defaultKey: 'ink',
+        options: [
+          { colorScheme: 'dark', key: 'system', label: 'Mine' },
+          { colorScheme: 'dark', key: 'ink', label: 'Ink' },
+        ],
+      },
     },
   ] as const)(
     'gives $expected for $preference',

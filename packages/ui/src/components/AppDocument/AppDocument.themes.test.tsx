@@ -302,4 +302,31 @@ describe('AppDocument with named themes', () => {
       Object.hasOwn(withoutThemes, 'appId'),
     ]).toEqual([true, false]);
   });
+
+  it('takes without themes any root data that agrees on the nonce and the language', () => {
+    type Props = ComponentProps<typeof AppDocument>;
+
+    type WithRootData<TRootData> = {
+      readonly children: string;
+      readonly rootData: TRootData;
+    };
+
+    expectTypeOf<
+      WithRootData<{ language: string; theme: null | string }>
+    >().toExtend<Props>();
+    expectTypeOf<
+      WithRootData<{ language: string; theme: { name: string } }>
+    >().toExtend<Props>();
+    expectTypeOf<
+      WithRootData<{ appId: number; language: string }>
+    >().toExtend<Props>();
+    expectTypeOf<WithRootData<{ language: number }>>().not.toExtend<Props>();
+
+    const ownData = { appId: 7, language: 'es', theme: { name: 'mine' } };
+
+    serve(<AppDocument rootData={ownData}>Page</AppDocument>);
+
+    expect(document.documentElement.lang).toBe('es');
+    expect(document.documentElement.className).toBe('');
+  });
 });

@@ -48,14 +48,22 @@ describe('documentColors', () => {
     expect(declared.filter((name = '') => !TOKEN_NAMES.has(name))).toEqual([]);
   });
 
-  it('is outranked by a theme on the same element, whose rule also matches :root', () => {
+  it('is outranked by a theme on the same element, whose rule names the same tokens and also matches :root', () => {
     const themes = THEME_RULES.slice(2).map((rule) =>
       rule.replace('@media (prefers-color-scheme: dark){', ''),
     );
+    const named = DOCUMENT_RULES.map((rule) =>
+      rule.slice(rule.indexOf('{') + 1, rule.indexOf(':') + 1),
+    );
 
+    expect(named.length).toBeGreaterThan(0);
     expect(themes.length).toBeGreaterThan(0);
     expect(
-      themes.filter((rule) => !/^(?<name>\.\w+), \k<name>:root\{/u.test(rule)),
+      themes.filter(
+        (rule) =>
+          !/^(?<name>\.\w+), \k<name>:root\{/u.test(rule) ||
+          named.some((declaration) => !rule.includes(declaration)),
+      ),
     ).toEqual([]);
   });
 });

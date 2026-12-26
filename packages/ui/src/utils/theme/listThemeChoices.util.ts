@@ -6,12 +6,14 @@ export const listThemeChoices = ({
   options,
   system,
 }: AppThemes): readonly ThemeChoice[] => [
-  ...options.map(({ colorScheme, key, label, styles }) => ({
-    key,
-    label,
-    preference: colorScheme,
-    styles,
-  })),
+  ...options
+    .filter(({ key }) => key !== SYSTEM_THEME_KEY)
+    .map(({ colorScheme, key, label, styles }) => ({
+      key,
+      label,
+      preference: colorScheme,
+      styles,
+    })),
   ...(system === undefined
     ? []
     : [

@@ -20,10 +20,8 @@ export type AppDocumentProps = DocumentProps &
   );
 
 type AppDocumentRootData = {
-  readonly appId?: string;
   readonly cspNonce?: string;
   readonly language?: string;
-  readonly theme?: string;
 };
 
 type DocumentProps = {
@@ -40,4 +38,5 @@ type DocumentProps = {
 
 type NamedThemesRootData = AppDocumentRootData & {
   readonly appId: string | undefined;
+  readonly theme?: string;
 };

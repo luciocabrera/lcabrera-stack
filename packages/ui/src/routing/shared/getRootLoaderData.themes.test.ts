@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
+import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
 import type { ThemeMode } from '#ui/types/theme.types';
 
 import { NAMED_THEMES } from '#ui/utils/tests/namedThemesFixture.util';
@@ -34,7 +35,12 @@ describe('getRootLoaderData with named themes', () => {
     };
     const rootData = getRootLoaderData({ appId: 'my-app', request });
 
-    expectTypeOf(rootData.theme).toEqualTypeOf<ThemeMode | undefined>();
+    expectTypeOf(rootData).toEqualTypeOf<{
+      cspNonce: string | undefined;
+      globalSettings: GlobalSettingsState;
+      language: string;
+      theme: ThemeMode | undefined;
+    }>();
     expectTypeOf(read('').theme).toEqualTypeOf<string | undefined>();
     expect(read('my-app-theme=ink').theme).toBe('ink');
     expect(rootData).not.toHaveProperty('appId');

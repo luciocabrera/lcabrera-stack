@@ -2303,7 +2303,8 @@ keeps the built-in light or dark value, by the theme's `colorScheme`. `label` is
 text, or one per language tag: a reader in `es-MX` gets `es`, and a language with no
 text gets `en`, or else the first one.
 
-`system` adds the choice that follows the device, under the key `system`. A media
+`system` adds the choice that follows the device, under the key `system`. An option of
+your own with that key is ignored. A media
 query cannot switch between two themes, so its `styles` hold both cases, as in
 [Following the device](#following-the-device). `light` and `dark` name the options
 that `theme` and `isDarkMode` follow once the page has hydrated.

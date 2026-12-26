@@ -135,6 +135,23 @@ describe('saveThemeKey', () => {
     expect(jar.get('my-app-theme')).toBe('paper');
   });
 
+  it('saves the next pick after one that could not be sent at all', async () => {
+    fetchMock.mockImplementationOnce(() => {
+      throw new TypeError('No fetch here');
+    });
+
+    await expect(pick('ink')).rejects.toThrow('No fetch here');
+
+    const next = pick('forest');
+
+    expect(listSent()).toEqual(['forest']);
+
+    sent[0]?.answer();
+    await next;
+
+    expect(jar.get('my-app-theme')).toBe('forest');
+  });
+
   it('sends the waiting pick when the reader leaves the page, once', async () => {
     const saved = pick('ink');
 

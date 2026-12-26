@@ -36,6 +36,6 @@ Named themes each reader picks
 
 ## Status / next
 
-- Current step: review fixes done: one colour table, saves in order, and the showcase uses named themes; waiting for review
+- Current step: verifier findings of round 2 fixed; waiting for review
 - Blockers: none
 - Next: blind verification of the pull request
