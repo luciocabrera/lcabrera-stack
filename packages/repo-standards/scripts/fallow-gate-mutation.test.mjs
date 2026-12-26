@@ -4,13 +4,24 @@ import { runGate } from './fallow-gate-command.mjs';
 import { gitDiffArgs } from './fallow-gate-diff.mjs';
 import { COULD_NOT_RUN } from './fallow-gate.mjs';
 
+const planOf = (files = []) =>
+  JSON.stringify({
+    mutants: [
+      { file: 'src/a.ts', test_reach: { reach: 'direct' } },
+      { file: 'src/framework.ts' },
+      ...files.map((file) => ({ file, test_reach: { reach: 'none-file' } })),
+    ],
+  });
+
 const mutationRun = ({
   diff = '',
   mutationSetupTimeout,
+  planStatus = 0,
   statuses = [],
   stdinFiles,
+  untested = {},
 }) => {
-  const log = { git: [], runs: [], temp: [], written: '' };
+  const log = { git: [], plans: [], runs: [], temp: [], written: '' };
   const pending = [...statuses];
   const effects = {
     exists: () => true,
@@ -22,7 +33,12 @@ const mutationRun = ({
     readFile: (path) => `export const fromFile = '${path}';\n`,
     readStdinFiles: () => stdinFiles,
     root: '/repo',
-    spawn: (args) => {
+    spawn: (args, stdout) => {
+      if (args.includes('--plan')) {
+        log.plans.push({ args, stdout });
+        log.temp.pop();
+        return { status: planStatus, stdout: planOf(untested[args[2]]) };
+      }
       log.runs.push(args);
       return { status: pending.length > 0 ? pending.shift() : 0 };
     },
@@ -50,6 +66,9 @@ const component =
   'diff --git a/packages/ui/src/a.ts b/packages/ui/src/a.ts\n--- a/packages/ui/src/a.ts\n+++ b/packages/ui/src/a.ts\n@@ -2 +2 @@';
 const styles =
   'diff --git a/packages/ui/src/a.stylex.ts b/packages/ui/src/a.stylex.ts\n--- a/packages/ui/src/a.stylex.ts\n+++ b/packages/ui/src/a.stylex.ts\n@@ -4 +4 @@';
+
+const untestedNote = (file) =>
+  `fallow mutation: no test imports ${file}. Uncovered lines there do not fail this gate; \`coverage-gaps\` judges a file without tests.\n`;
 
 describe('runGate — mutation', () => {
   it('runs each workspace root once and returns the worst status', () => {
@@ -106,6 +125,8 @@ describe('runGate — mutation', () => {
       'abc',
       '--diff-file',
       '/tmp/gate/changes.diff',
+      '--allow-dirty',
+      '--quiet',
       '--min-score',
       '100',
       '--min-coverage',
@@ -113,8 +134,6 @@ describe('runGate — mutation', () => {
       '--typecheck',
       '--setup-timeout',
       '30m',
-      '--allow-dirty',
-      '--quiet',
     ]);
     expect(log.written).toBe(
       '\nfallow mutation: packages/ui\n' +
@@ -211,5 +230,94 @@ describe('runGate — mutation next to a style module', () => {
       'fallow mutation: not mutated (style module): packages/ui/src/a.stylex.ts\n' +
         'fallow mutation: no changed source file besides style modules, so there is nothing to mutate.\n',
     );
+  });
+});
+
+describe('runGate — mutation of a file no test imports', () => {
+  it('asks fallow for the plan of each root before it runs anything', () => {
+    const { log } = mutationRun({ stdinFiles: ['packages/ui/src/a.ts'] });
+    expect(log.plans).toEqual([
+      {
+        args: [
+          'mutation',
+          '--root',
+          'packages/ui',
+          '--changed-since',
+          'abc',
+          '--diff-file',
+          '/tmp/gate/changes.diff',
+          '--allow-dirty',
+          '--quiet',
+          '--plan',
+          '--format',
+          'json',
+        ],
+        stdout: 'pipe',
+      },
+    ]);
+  });
+
+  it('demands coverage of the tested file only, each from its own diff', () => {
+    const { log, status } = mutationRun({
+      diff: `${component}\n`,
+      stdinFiles: ['packages/ui/src/a.ts', 'packages/ui/src/entry.ts'],
+      untested: { 'packages/ui': ['src/entry.ts'] },
+    });
+    expect(status).toBe(0);
+    expect(log.runs.map((args) => args.includes('--min-coverage'))).toEqual([
+      true,
+      false,
+    ]);
+    expect(log.runs[1]).toContain('--min-score');
+    expect(log.temp[0]).toBe(`${component}\n`);
+    expect(log.temp[1]).toContain('+++ b/packages/ui/src/entry.ts');
+    expect(log.temp[1]).not.toContain('src/a.ts');
+    expect(log.written).toBe(
+      `\nfallow mutation: packages/ui\n${untestedNote('packages/ui/src/entry.ts')}`,
+    );
+  });
+
+  it('names every such file in one line and gives them one run', () => {
+    const { log } = mutationRun({
+      stdinFiles: ['packages/ui/src/entry.ts', 'packages/ui/src/other.ts'],
+      untested: { 'packages/ui': ['src/entry.ts', 'src/other.ts'] },
+    });
+    expect(log.runs).toHaveLength(1);
+    expect(log.written).toContain(
+      untestedNote('packages/ui/src/entry.ts, packages/ui/src/other.ts'),
+    );
+  });
+
+  it('reads the paths of a repository-root plan as they are', () => {
+    const { log } = mutationRun({
+      diff: `${tracked}\n`,
+      stdinFiles: ['scripts/b.mjs'],
+      untested: { '.': ['scripts/b.mjs'] },
+    });
+    expect(log.runs).toHaveLength(1);
+    expect(log.runs[0]).not.toContain('--min-coverage');
+    expect(log.written).toContain(untestedNote('scripts/b.mjs'));
+  });
+
+  it.each([[[1, 0]], [[0, 1]]])(
+    'fails when either run fails (statuses %j)',
+    (statuses) => {
+      const { status } = mutationRun({
+        statuses,
+        stdinFiles: ['packages/ui/src/a.ts', 'packages/ui/src/entry.ts'],
+        untested: { 'packages/ui': ['src/entry.ts'] },
+      });
+      expect(status).toBe(1);
+    },
+  );
+
+  it('cannot run a root whose plan failed, and runs none of its mutants', () => {
+    const { log, status } = mutationRun({
+      planStatus: 2,
+      stdinFiles: ['packages/ui/src/a.ts'],
+    });
+    expect(status).toBe(COULD_NOT_RUN);
+    expect(log.runs).toEqual([]);
+    expect(log.written).toContain('could not run in packages/ui.\n');
   });
 });

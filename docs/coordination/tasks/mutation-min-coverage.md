@@ -7,6 +7,7 @@ branch: fix/2101-mutation-min-coverage
 area:
   - packages/repo-standards/scripts/**
   - COMMANDS.md
+  - docs/decisions/ADR-197-the-mutation-gate-demands-coverage-only-where-a-test-imports-the-file.md
   - packages/devkit/CLASSIFICATION.md
 started: 2026-12-26
 updated: 2026-12-26

@@ -171,44 +171,43 @@ describe('fallowArgs', () => {
 });
 
 describe('mutationArgs', () => {
-  it('mutates the lines of a diff file in one root and fails below a full score or full coverage', () => {
-    expect(
-      mutationArgs({
-        base: 'abc',
-        diffFile: '/tmp/x.diff',
-        root: 'packages/utils',
-      }),
-    ).toEqual([
-      'mutation',
-      '--root',
-      'packages/utils',
-      '--changed-since',
-      'abc',
-      '--diff-file',
-      '/tmp/x.diff',
-      '--min-score',
-      '100',
-      '--min-coverage',
-      '100',
-      '--typecheck',
-      '--setup-timeout',
-      '30m',
-      '--allow-dirty',
-      '--quiet',
-    ]);
-  });
+  const scope = {
+    base: 'abc',
+    diffFile: '/tmp/x.diff',
+    root: 'packages/utils',
+  };
+  const scopeArgs = [
+    'mutation',
+    '--root',
+    'packages/utils',
+    '--changed-since',
+    'abc',
+    '--diff-file',
+    '/tmp/x.diff',
+    '--allow-dirty',
+    '--quiet',
+  ];
+
+  it.each([
+    { coverage: ['--min-coverage', '100'], requiresCoverage: true },
+    { coverage: [], requiresCoverage: false },
+  ])(
+    'demands a full score, and full coverage when asked ($requiresCoverage)',
+    ({ coverage, requiresCoverage }) => {
+      expect(mutationArgs({ ...scope, requiresCoverage })).toEqual([
+        ...scopeArgs,
+        '--min-score',
+        '100',
+        ...coverage,
+        '--typecheck',
+        '--setup-timeout',
+        '30m',
+      ]);
+    },
+  );
 
   it('passes a setup timeout it is given in place of the default', () => {
-    const args = mutationArgs({
-      base: 'abc',
-      diffFile: '/tmp/x.diff',
-      root: '.',
-      setupTimeout: '45m',
-    });
-    expect(args.slice(args.indexOf('--setup-timeout'), -2)).toEqual([
-      '--setup-timeout',
-      '45m',
-    ]);
+    expect(mutationArgs({ ...scope, setupTimeout: '45m' }).at(-1)).toBe('45m');
   });
 });
 
