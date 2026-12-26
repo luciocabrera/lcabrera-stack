@@ -19,7 +19,7 @@ Use **React Compiler** (React 19) and write plain, correct code without manual m
 
 ## Consequences
 
-- **No `useCallback` or `useMemo` for performance** — only use them when the semantic identity of a value matters (e.g. `useCallback` for a stable `onFetchInitial` reference passed to `useEffect`).
+- **No `useCallback` or `useMemo` for performance** — only use them when the semantic identity of a value matters (e.g. `useCallback` for a function that is an effect's dependency).
 - **`React.memo` is unnecessary** for most components — the compiler handles it.
 - Developers must trust the compiler; profiling should precede any manual override.
 - The compiler must be enabled in `vite.config.ts` (`babel: { plugins: ['babel-plugin-react-compiler'] }`).

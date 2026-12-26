@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { renderHook, waitFor } from '@testing-library/react';
-import { act } from 'react';
+import { act, useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { VirtualListDataState } from '../VirtualList.types';
@@ -37,6 +37,34 @@ const DATA_STATE: VirtualListDataState = {
   isLoading: false,
   isLoadingMore: false,
   totalCount: 4,
+};
+
+const MAX_FETCHES = 5;
+
+type InlineFetchParentProps = WrapperProps & {
+  readonly onSignal: (signal: AbortSignal) => void;
+};
+
+const InlineFetchParent = ({ children, onSignal }: InlineFetchParentProps) => {
+  const [dataState, setDataState] = useState(DATA_STATE);
+  const fetchCountRef = useRef(0);
+
+  return (
+    <VirtualListProvider
+      dataState={dataState}
+      listState={{
+        onChange: vi.fn(),
+        onFetchInitial: (signal) => {
+          onSignal(signal);
+          fetchCountRef.current += 1;
+          if (fetchCountRef.current > MAX_FETCHES) return;
+          setDataState({ ...DATA_STATE, isLoading: true });
+        },
+      }}
+    >
+      {children}
+    </VirtualListProvider>
+  );
 };
 
 const createWrapper =
@@ -269,5 +297,47 @@ describe('VirtualListProvider', () => {
       expect(result.current.hasCheckboxes).toBe(false);
     });
     expect(result.current.searchTerm).toBe('ban');
+  });
+
+  it('fetches once for an inline onFetchInitial that sets state', () => {
+    const onSignal = vi.fn<(signal: AbortSignal) => void>();
+    const { unmount } = renderHook(() => useGetTotalItems(), {
+      wrapper: ({ children }: WrapperProps) => (
+        <InlineFetchParent onSignal={onSignal}>{children}</InlineFetchParent>
+      ),
+    });
+    const abortedStates = () =>
+      onSignal.mock.calls.map(([signal]) => signal.aborted);
+    expect(abortedStates()).toEqual([false]);
+
+    unmount();
+    expect(abortedStates()).toEqual([true]);
+  });
+
+  it('starts no request without an onFetchInitial', () => {
+    const controllers = vi.spyOn(globalThis, 'AbortController');
+
+    renderHook(() => useGetTotalItems(), {
+      wrapper: createWrapper({ listState: { onChange: vi.fn() } }),
+    });
+
+    expect(controllers).not.toHaveBeenCalled();
+    controllers.mockRestore();
+  });
+
+  it('fetches when an onFetchInitial arrives after the mount', () => {
+    const onFetchInitial = vi.fn();
+    let listState: VirtualListStateProps = { onChange: vi.fn() };
+    const wrapper = ({ children }: WrapperProps) => (
+      <VirtualListProvider dataState={DATA_STATE} listState={listState}>
+        {children}
+      </VirtualListProvider>
+    );
+
+    const { rerender } = renderHook(() => useGetTotalItems(), { wrapper });
+    listState = { ...listState, onFetchInitial };
+    rerender();
+
+    expect(onFetchInitial).toHaveBeenCalledTimes(1);
   });
 });
