@@ -139,23 +139,6 @@ describe('AppNavigation', () => {
     ).toBeNull();
   });
 
-  it('uses compact density from global settings preference', () => {
-    renderWithGlobalSettings({
-      initialSettings: {
-        grouping: {},
-        navigation: {
-          size: 'compact',
-        },
-        pinning: {},
-        tableDisplay: {},
-        tablePanel: {},
-      },
-    });
-
-    expect(screen.getByRole('button', { name: /Dark Mode/i })).toBeDefined();
-    expect(screen.getByRole('link', { name: /Home/i })).toBeDefined();
-  });
-
   it.each([
     { collapsed: 'expanded', iconWidth: '14', size: 'compact' },
     { collapsed: 'collapsed', iconWidth: '14', size: 'compact' },

@@ -13,9 +13,4 @@ export const headerActionsStyles = stylex.create({
     flexDirection: 'column',
     justifyContent: 'center',
   },
-  toggle: {
-    paddingInline: 0,
-    aspectRatio: '1',
-    width: 'auto',
-  },
 });
