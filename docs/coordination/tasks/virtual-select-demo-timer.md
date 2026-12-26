@@ -6,6 +6,7 @@ status: review
 branch: fix/1810-virtual-select-demo-timer
 area:
   - apps/showcase/src/features/showcase/ShowcasePage/**
+  - apps/showcase/src/INVENTORY.md
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)

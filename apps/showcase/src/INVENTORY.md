@@ -46,12 +46,13 @@ Every table route serves its own rows from Postgres — see
 The app-local browser fetch layer. Each fetcher targets this app's own resource
 route by default and the external API only under the `VITE_API_URL` override.
 
-| Artifact                   | Location                                | Description                                                                                                                                                   |
-| -------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fetchCarSalesPage`        | `services/carSales.api.ts`              | A page of `car_sales`, plus the `CarSale` / `CarSalesResponse` shapes; applies `fakeDelay` for the loading-skeleton demo                                      |
-| `fetchWideAlltypes150Page` | `services/wideAlltypes150.api.ts`       | A page of `wide_alltypes_150`, plus the `WideAlltypes150` / `WideAlltypes150Response` shapes                                                                  |
-| `isExternalApiEnabled`     | `services/isExternalApiEnabled.util.ts` | **Whether** the external path is taken — the app's only read of `VITE_API_URL`, treating an empty value as unset. **Where** it goes is `getApiBaseUrl` (#705) |
-| `fakeDelay`                | `services/fakeDelay.util.ts`            | Artificial `VITE_API_DELAY_MS` delay so the loading skeleton is visible against a local data source; no-ops when unset                                        |
+| Artifact                   | Location                                                                           | Description                                                                                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fetchCarSalesPage`        | `services/carSales.api.ts`                                                         | A page of `car_sales`, plus the `CarSale` / `CarSalesResponse` shapes; applies `fakeDelay` for the loading-skeleton demo                                      |
+| `fetchWideAlltypes150Page` | `services/wideAlltypes150.api.ts`                                                  | A page of `wide_alltypes_150`, plus the `WideAlltypes150` / `WideAlltypes150Response` shapes                                                                  |
+| `isExternalApiEnabled`     | `services/isExternalApiEnabled.util.ts`                                            | **Whether** the external path is taken — the app's only read of `VITE_API_URL`, treating an empty value as unset. **Where** it goes is `getApiBaseUrl` (#705) |
+| `fakeDelay`                | `services/fakeDelay.util.ts`                                                       | Artificial `VITE_API_DELAY_MS` delay so the loading skeleton is visible against a local data source; no-ops when unset                                        |
+| `scheduleUntilAborted`     | `features/showcase/ShowcasePage/VirtualSelectSection/scheduleUntilAborted.util.ts` | Runs a callback after a delay unless the `AbortSignal` it is given aborts first, which clears the timer; fakes the fetches in the VirtualSelect demo          |
 
 ### Eval dashboard (`routes/evals/`)
 
