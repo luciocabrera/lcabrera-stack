@@ -59,8 +59,8 @@ describe('getAgendaLayout', () => {
         states: cells.map(({ state }) => state),
       })),
     ).toEqual([
-      { isHour: true, label: '9:00', states: ['free', 'busy'] },
-      { isHour: false, label: '9:30', states: ['free', 'free'] },
+      { isHour: true, label: '09:00', states: ['free', 'busy'] },
+      { isHour: false, label: '09:30', states: ['free', 'free'] },
     ]);
     expect(
       layout.targets.map(({ columnIndex, order }) => [columnIndex, order]),

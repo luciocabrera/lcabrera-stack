@@ -25,7 +25,7 @@ export const AGENDA_FORMATS = {
   dayHeader: { day: 'numeric', month: 'short', weekday: 'short' },
   dayName: { day: 'numeric', month: 'long', weekday: 'long' },
   dayTitle: { day: 'numeric', month: 'long', weekday: 'long', year: 'numeric' },
-  time: { hour: 'numeric', minute: '2-digit' },
+  time: { timeStyle: 'short' },
   weekTitle: { day: 'numeric', month: 'long', year: 'numeric' },
 } as const satisfies Readonly<Record<string, Intl.DateTimeFormatOptions>>;
 
