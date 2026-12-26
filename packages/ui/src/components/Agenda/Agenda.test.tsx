@@ -1932,6 +1932,9 @@ describe('Agenda', () => {
     const observers = new Set<ResizeObserverCallback>();
     const width = { current: 100 };
     const headerText = stylex.props(agendaStyles.headerText).className;
+    const [ANA_SHORT, ANA_LONG] = ['Ana', LONG].map((label) => [
+      { id: 'ana', label },
+    ]);
 
     const renderHeaders = async (props: Partial<AgendaProps> = {}) => {
       const { container } = renderAgenda({
@@ -2074,6 +2077,31 @@ describe('Agenda', () => {
       expect(document.activeElement).toBe(bart);
       expect(showPopover.mock.contexts).toEqual([tooltip]);
       expect(hidePopover).not.toHaveBeenCalled();
+    });
+
+    it('measures a header again when its text changes under the same id, and keeps focus on it', async () => {
+      const shown = { onSelectSlot: vi.fn() };
+      const { container, rerender } = renderAgenda({
+        ...shown,
+        resources: ANA_SHORT,
+      });
+
+      await act(async () => {});
+
+      const [, [ana] = []] = getHeadRows(container);
+
+      focusHeader(ana);
+      rerender(agendaTree({ ...shown, resources: ANA_LONG }));
+      await act(async () => {});
+
+      expect(getTooltip(ana)?.textContent).toBe(LONG);
+      expect(document.activeElement).toBe(ana);
+
+      rerender(agendaTree({ ...shown, resources: ANA_SHORT }));
+      await act(async () => {});
+
+      expect(getTooltip(ana)).toBeUndefined();
+      expect(document.activeElement).toBe(ana);
     });
 
     it('cuts a day header the same way', async () => {

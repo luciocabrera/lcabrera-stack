@@ -482,6 +482,31 @@ it.describe('closing the details', () => {
     });
   }
 
+  it('gives focus back to the block after a click on a disabled button', async ({
+    page,
+  }) => {
+    const first = await openAgenda({ page, view: 'day' });
+
+    await page.evaluate(() => {
+      const button = globalThis.document.createElement('button');
+
+      button.disabled = true;
+      button.textContent = 'Unavailable';
+      button.style.cssText = 'position: fixed; inset: auto 0 0 auto';
+      globalThis.document.body.append(button);
+    });
+
+    const { height, width, x, y } = await boxOf(
+      page.getByRole('button', { name: 'Unavailable' }),
+      'the disabled button',
+    );
+
+    await page.mouse.click(x + width / 2, y + height / 2);
+
+    await expect(detailsOf(page)).toBeHidden();
+    await expectFocusOn(first);
+  });
+
   it('leaves focus on another control a click lands on', async ({ page }) => {
     await openAgenda({ page, view: 'day' });
 
@@ -527,4 +552,33 @@ it.describe('closing the details', () => {
     await expect(detailsOf(page)).toBeHidden();
     await expectFocusOn(first);
   });
+});
+
+it('shows the whole text of a header renamed in place to one too long for its column', async ({
+  page,
+}) => {
+  const label = `${'Bartholomew Featherstonehaugh '.repeat(12)}the Third`;
+
+  await openAgenda({ page, view: 'day' });
+
+  const header = page.getByRole('columnheader', { name: 'Cleo' });
+  const headerId = await header.getAttribute('data-agenda-target');
+  const renamed = page.locator(`th[data-agenda-target="${String(headerId)}"]`);
+
+  await header.evaluate((element) => {
+    element.dataset.kept = 'true';
+  });
+  await page.evaluate((name) => {
+    const url = new globalThis.URL(globalThis.location.href);
+
+    url.searchParams.set('label-cleo', name);
+    globalThis.history.pushState(globalThis.history.state, '', url);
+    globalThis.dispatchEvent(new globalThis.PopStateEvent('popstate'));
+  }, label);
+
+  await expect(renamed).toContainText('the Third');
+  await expect(renamed).toHaveAttribute('data-kept', 'true');
+  await renamed.hover();
+  await expect(renamed.locator('[popover]')).toBeVisible();
+  await expect(renamed.locator('[popover]')).toHaveText(label);
 });

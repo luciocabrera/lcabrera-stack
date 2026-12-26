@@ -103,6 +103,12 @@ and the package takes none it can avoid. The same rule does accept
   outside it, and when its content calls the `close` it is handed as the
   second argument of `renderEventDetails`. A render function that takes only
   the event still works. Every way of closing focuses the block again.
+- A click on a disabled form control outside the popover closes it too, and
+  focus goes back to the block, since that control cannot take it. The browser
+  sends no `mousedown` for such a click, so the shared `useClickOutside` also
+  listens for `pointerdown` and acts on it only when the target is a disabled
+  control. Acting on every `pointerdown` would close a popover as soon as a
+  touch starts to scroll the page.
 - Escape closes the popover wherever focus is on the page, through a
   `keydown` listener on the document. It leaves a key press another handler
   has already called `preventDefault()` on, and one made inside an open

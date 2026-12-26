@@ -1,10 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
-import { useRef } from 'react';
 
 import { AGENDA } from '#ui/components/Agenda/Agenda.constants';
-import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
-import { Tooltip } from '#ui/components/Tooltip';
-import { useResizeObserver } from '#ui/hooks/useResizeObserver.hook';
+import { AgendaHeaderText } from '#ui/components/Agenda/AgendaHeaderText/AgendaHeaderText.component';
 
 import type { AgendaHeaderCellProps } from './AgendaHeaderCell.types';
 
@@ -18,20 +15,7 @@ export const AgendaHeaderCell = ({
   scope,
   text,
 }: AgendaHeaderCellProps) => {
-  const fitRef = useRef<HTMLDivElement>(null);
-  const cutRef = useRef<HTMLSpanElement>(null);
-  const isCut = focus.cutKeys.has(headerKey);
   const tabIndex = headerKey === focus.tabStopKey ? 0 : -1;
-
-  const getTarget = () => (isCut ? cutRef : fitRef).current;
-  const onMeasure = (element: HTMLElement) => {
-    focus.onMeasure({
-      isCut: element.scrollWidth > element.clientWidth,
-      key: headerKey,
-    });
-  };
-
-  useResizeObserver({ getTarget, onMeasure });
 
   return (
     <th
@@ -43,19 +27,14 @@ export const AgendaHeaderCell = ({
         : {})}
       {...stylex.props(customStylex)}
     >
-      {isCut ? (
-        <div {...stylex.props(agendaStyles.headerFrame)}>
-          <Tooltip content={text} isOpen={focus.focusKey === headerKey}>
-            <span ref={cutRef} {...stylex.props(agendaStyles.headerText)}>
-              {children}
-            </span>
-          </Tooltip>
-        </div>
-      ) : (
-        <div ref={fitRef} {...stylex.props(agendaStyles.headerText)}>
-          {children}
-        </div>
-      )}
+      <AgendaHeaderText
+        focus={focus}
+        headerKey={headerKey}
+        key={text}
+        text={text}
+      >
+        {children}
+      </AgendaHeaderText>
     </th>
   );
 };

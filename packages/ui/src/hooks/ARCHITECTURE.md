@@ -27,7 +27,7 @@ hooks/
 
 | Hook                        | Category      | Returns                                | Key dependency                               |
 | --------------------------- | ------------- | -------------------------------------- | -------------------------------------------- |
-| `useClickOutside`           | DOM event     | `void`                                 | `document` mousedown                         |
+| `useClickOutside`           | DOM event     | `void`                                 | `document` mousedown and pointerdown         |
 | `useElementSize`            | Layout        | `{ height, width }`                    | `useResizeObserver` on the ref element       |
 | `useResizeObserver`         | Layout        | `void`                                 | `ResizeObserver` on a lazily-resolved target |
 | `useInfiniteScrollObserver` | Layout/scroll | `void`                                 | `IntersectionObserver` on a sentinel element |
@@ -50,7 +50,9 @@ The table's persist actions do not call `usePersistCookieAction` themselves.
 
 ## `useClickOutside`
 
-Fires `onClickOutside` whenever a `mousedown` event occurs outside `ref.current`.
+Fires `onClickOutside` whenever a `mousedown` event occurs outside `ref.current`,
+and on a `pointerdown` on a disabled form control outside it, for which the
+browser sends no `mousedown`.
 
 ### Signature
 

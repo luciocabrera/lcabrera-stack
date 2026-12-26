@@ -28,7 +28,11 @@ const renderDetails: NonNullable<AgendaProps['renderEventDetails']> = (
 
 export const AgendaPage = () => {
   const [searchParams] = useSearchParams();
-  const shown = searchParams.getAll('resource');
+  const shown = new Set(searchParams.getAll('resource'));
+  const resources = AGENDA_PAGE_RESOURCES.map((resource) => ({
+    ...resource,
+    label: searchParams.get(`label-${resource.id}`) ?? resource.label,
+  }));
 
   return (
     <div {...stylex.props(styles.page)}>
@@ -42,8 +46,8 @@ export const AgendaPage = () => {
         renderEventDetails={renderDetails}
         resources={
           searchParams.has('resource')
-            ? AGENDA_PAGE_RESOURCES.filter(({ id }) => shown.includes(id))
-            : AGENDA_PAGE_RESOURCES
+            ? resources.filter(({ id }) => shown.has(id))
+            : resources
         }
         timeZone={AGENDA_PAGE_TIME_ZONE}
         today={AGENDA_PAGE_DATE}

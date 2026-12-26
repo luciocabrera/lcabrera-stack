@@ -69,6 +69,10 @@ whenever it is shown.
 - The grid holds the set of cut header keys, which each header reports from its
   own measurement, because the stop of a grid where nothing can be selected
   depends on all of them.
+- The measurement runs when the header's text appears and when its box changes
+  size, and a new label in the same column changes neither. `AgendaHeaderText`
+  is therefore keyed by the text inside the `th`: a header renamed under the
+  same id is measured again, and the `th` stays, with the focus it may hold.
 - The `th` is the focused element. Enter and Space have no handler on it.
 - `Tooltip` takes `isOpen`. While it is set the trigger gets no role, no tab
   stop, no key handling and no `aria-describedby`, the tooltip content is
