@@ -41,6 +41,9 @@ vi.mock('#ui/components/Button', () => ({
   }: MockButtonProps) => (
     <button
       data-fills-width={String(customStylex === styles.footerButtonExpanded)}
+      data-has-link-box={String(
+        customStylex === getCompactControlStyle('mini'),
+      )}
       data-icon={icon}
       data-icon-only={String(isIconOnly)}
       data-size={size}
@@ -61,6 +64,8 @@ vi.mock('#ui/contexts/GlobalSettingsContext/selectors', () => ({
 vi.mock('#ui/hooks/useTheme.hook', () => ({
   useTheme: () => useThemeMock(),
 }));
+
+import { getCompactControlStyle } from '#ui/components/Navbar/utils/getCompactControlStyle.util';
 
 import { styles } from '../../AppNavigation.stylex';
 import { NavigationThemeControl } from './NavigationThemeControl.component';
@@ -170,13 +175,14 @@ describe('NavigationThemeControl', () => {
     ).toBe('true');
   });
 
-  it('keeps its own width in the collapsed sidebar', () => {
+  it('takes the box of a collapsed link in the collapsed sidebar', () => {
     collapsedPreferenceMock.mockReturnValue('collapsed');
+    sizePreferenceMock.mockReturnValue('compact');
 
     render(<NavigationThemeControl />);
 
     expect(
-      screen.getByRole('button', { name: /Dark Mode/ }).dataset.fillsWidth,
-    ).toBe('false');
+      screen.getByRole('button', { name: /Dark Mode/ }).dataset.hasLinkBox,
+    ).toBe('true');
   });
 });
