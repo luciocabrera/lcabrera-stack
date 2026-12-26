@@ -17,6 +17,13 @@ area:
   - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
   - reports/api-surface/ui.txt
   - .changeset/ui-agenda-marks-details.md
+  - apps/showcase/src/routes/agenda/**
+  - apps/showcase/src/routes.ts
+  - apps/showcase/src/routes.test.ts
+  - apps/showcase/src/INVENTORY.md
+  - apps/showcase/e2e/agenda.spec.ts
+  - docs/agents/adjudications/FP-0013/**
+  - docs/agents/adjudications/FP-0013.json
 started: 2026-12-25
 updated: 2026-12-26
 plan: (none)
