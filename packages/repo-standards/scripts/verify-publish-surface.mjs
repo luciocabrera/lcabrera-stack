@@ -14,7 +14,8 @@
  *
  * So the manifest states an intention and only the tarball states a fact. This
  * gate packs every in-scope package with pnpm and reads the result back: the
- * exports a consumer would get, the files that are really in it, and — for the
+ * exports a consumer would get, the files that are really in it, a declaration
+ * for every module it ships, and — for the
  * packages whose dependencies are packed alongside them — a real import from a
  * temporary directory outside this repo. It also asserts that the release path
  * is still the pnpm one the guarantee rests on. See ADR-073.
@@ -125,6 +126,11 @@ const unbuiltProblems = (packages) =>
         `${directory}: no dist/, so there is no publishable tarball to check — build the packages first.`,
     );
 
+const readSourceFiles = (directory) => {
+  const source = join(REPO_ROOT, directory, 'src');
+  return existsSync(source) ? readdirSync(source, { recursive: true }) : [];
+};
+
 const checkArtifacts = (packages, problems) => {
   const workDirectory = mkdtempSync(join(tmpdir(), 'publish-verify-'));
   try {
@@ -134,6 +140,7 @@ const checkArtifacts = (packages, problems) => {
         directory: join(REPO_ROOT, entry.directory),
       }),
       sourceExports: entry.manifest.exports ?? {},
+      sourceFiles: readSourceFiles(entry.directory),
       sourceLabel: entry.directory,
     }));
 
@@ -144,6 +151,7 @@ const checkArtifacts = (packages, problems) => {
           label: entry.sourceLabel,
           packedExports: entry.manifest.exports,
           sourceExports: entry.sourceExports,
+          sourceFiles: entry.sourceFiles,
         }),
       );
     }

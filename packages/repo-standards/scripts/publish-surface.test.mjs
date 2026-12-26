@@ -158,6 +158,7 @@ describe('packedSurfaceProblems', () => {
   const sourceExports = { './x.util': './src/x.util.ts' };
   const files = ['package.json', 'dist/x.util.mjs', 'dist/x.util.d.mts'];
   const label = 'packages/example';
+  const sourceFiles = ['x.util.ts'];
 
   it('accepts a tarball whose exports point at files it contains', () => {
     expect(
@@ -171,6 +172,7 @@ describe('packedSurfaceProblems', () => {
           },
         },
         sourceExports,
+        sourceFiles,
       }),
     ).toEqual([]);
   });
@@ -182,6 +184,7 @@ describe('packedSurfaceProblems', () => {
         label,
         packedExports: sourceExports,
         sourceExports,
+        sourceFiles,
       }).join('\n'),
     ).toContain('ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING');
   });
@@ -198,6 +201,7 @@ describe('packedSurfaceProblems', () => {
           },
         },
         sourceExports,
+        sourceFiles,
       }).join('\n'),
     ).toContain('not in the tarball');
   });
@@ -209,6 +213,7 @@ describe('packedSurfaceProblems', () => {
         label,
         packedExports: {},
         sourceExports,
+        sourceFiles,
       }).join('\n'),
     ).toContain('absent from the packed tarball');
   });
@@ -219,6 +224,41 @@ describe('packedSurfaceProblems', () => {
       types: './dist/x.util.d.mts',
     },
   };
+
+  const surfaceOf = (overrides) =>
+    packedSurfaceProblems({
+      files,
+      label,
+      packedExports: builtExports,
+      sourceExports,
+      sourceFiles,
+      ...overrides,
+    });
+
+  it('names every module that ships without its declaration, exported or not', () => {
+    expect(
+      surfaceOf({
+        files: [...files, 'dist/db/a.util.mjs', 'dist/view.mjs'],
+        sourceFiles: [...sourceFiles, 'db/a.util.ts', 'view.tsx'],
+      }),
+    ).toEqual([
+      expect.stringContaining(
+        '2 module(s): dist/db/a.util.d.mts, dist/view.d.mts.',
+      ),
+    ]);
+  });
+
+  it('accepts a shared chunk, which has no source file and no declaration', () => {
+    expect(surfaceOf({ files: [...files, 'dist/chunk-B1x2.mjs'] })).toEqual([]);
+  });
+
+  it('accepts a source file the build leaves out, such as a test', () => {
+    expect(
+      surfaceOf({
+        sourceFiles: [...sourceFiles, 'x.util.test.ts', 'env.d.ts', 'db'],
+      }),
+    ).toEqual([]);
+  });
 
   it('rejects a tarball carrying a dependency the build inlined', () => {
     const inlined = [
@@ -232,6 +272,7 @@ describe('packedSurfaceProblems', () => {
         label,
         packedExports: builtExports,
         sourceExports,
+        sourceFiles,
       }),
     ).toEqual([
       expect.stringContaining(
@@ -247,6 +288,7 @@ describe('packedSurfaceProblems', () => {
         label,
         packedExports: builtExports,
         sourceExports,
+        sourceFiles,
       }).join('\n'),
     ).toContain('starting with node_modules/dep/index.mjs.');
   });

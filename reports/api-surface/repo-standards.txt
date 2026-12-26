@@ -170,7 +170,7 @@ diffSubpaths [const] ({ published, source }: { published: any; source: any; }) =
 isBuiltPublicPackage [const] (manifest: any) => boolean
 isPublishedTargetCorrect [const] ({ published, sourceTarget }: { published: any; sourceTarget: any; }) => boolean
 isSourceTarget [const] (target: any) => any
-packedSurfaceProblems [const] ({ files, label, packedExports, sourceExports, }: { files: any; label: any; packedExports: any; sourceExports: any; }) => any[]
+packedSurfaceProblems [const] ({ files, label, packedExports, sourceExports, sourceFiles, }: { files: any; label: any; packedExports: any; sourceExports: any; sourceFiles?: readonly string[]; }) => any[]
 toBuiltPaths [const] (sourceTarget: string) => { types: string; default: string; }
 
 ## ./publishable-workspaces
