@@ -163,9 +163,9 @@ export const trackedChangeFindings = ({ tree }) =>
   });
 
 /**
- * @param {{ checks: ReadonlyArray<(context: Record<string, string>) =>
+ * @param {{ checks: ReadonlyArray<(context: Record<string, unknown>) =>
  *             string[] | Promise<string[]>>,
- *           context?: Record<string, string>,
+ *           context?: Record<string, unknown>,
  *           prerequisites: ReadonlyArray<(tree: string) => string[]>,
  *           tree: string }} args
  * @returns {Promise<string[]>}
