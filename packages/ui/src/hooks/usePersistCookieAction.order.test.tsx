@@ -157,6 +157,21 @@ const setup = async () => {
   };
 };
 
+const sortTwice = async () => {
+  const page = await setup();
+  const sorting = {
+    from: 'a',
+    key: 'table',
+    searchParamKey: 'sorting',
+  } as const;
+
+  page.save({ ...sorting, value: 'asc' });
+  page.save({ ...sorting, value: 'desc' });
+  await page.discover();
+
+  return page;
+};
+
 beforeEach(() => {
   globalThis.history.replaceState(null, '', '/');
 });
@@ -251,16 +266,7 @@ describe('usePersistCookieAction with overlapping saves', () => {
   ])(
     'keeps the last sorting in the URL and the cookie when $first answers before $second',
     async ({ first, second }) => {
-      const { answer, cookies, discover, save } = await setup();
-      const sorting = {
-        from: 'a',
-        key: 'table',
-        searchParamKey: 'sorting',
-      } as const;
-
-      save({ ...sorting, value: 'asc' });
-      save({ ...sorting, value: 'desc' });
-      await discover();
+      const { answer, cookies } = await sortTwice();
       await answer(first);
       await answer(second);
       await answer(2);
@@ -273,16 +279,7 @@ describe('usePersistCookieAction with overlapping saves', () => {
   );
 
   it('keeps a search param that changed while the saves were in flight', async () => {
-    const { answer, discover, router, save } = await setup();
-    const sorting = {
-      from: 'a',
-      key: 'table',
-      searchParamKey: 'sorting',
-    } as const;
-
-    save({ ...sorting, value: 'asc' });
-    save({ ...sorting, value: 'desc' });
-    await discover();
+    const { answer, router } = await sortTwice();
     await act(() => router.navigate('/?page=3'));
     await answer(0);
     await answer(1);
@@ -292,16 +289,7 @@ describe('usePersistCookieAction with overlapping saves', () => {
   });
 
   it('does not bring the reader back to a page they left', async () => {
-    const { answer, answers, cookies, discover, router, save } = await setup();
-    const sorting = {
-      from: 'a',
-      key: 'table',
-      searchParamKey: 'sorting',
-    } as const;
-
-    save({ ...sorting, value: 'asc' });
-    save({ ...sorting, value: 'desc' });
-    await discover();
+    const { answer, answers, cookies, router } = await sortTwice();
     await act(() => router.navigate('/next'));
     await answer(1);
     await answer(0);
