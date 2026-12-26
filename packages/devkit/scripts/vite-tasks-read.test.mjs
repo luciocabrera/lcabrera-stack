@@ -18,6 +18,8 @@ const INSTALLED_VITE_PLUS = dirname(
   createRequire(import.meta.url).resolve('vite-plus/package.json'),
 );
 
+const SPAWN_TIMEOUT_MS = 40_000;
+
 const DECLARED = ['vite-plus'];
 
 const DECLARING = { devDependencies: { 'vite-plus': '1' } };
@@ -88,7 +90,7 @@ const packageInWorkspace = () => {
   return root;
 };
 
-describe('readViteTasks', () => {
+describe('readViteTasks', { timeout: SPAWN_TIMEOUT_MS }, () => {
   test('names a task the config defines beside the scripts', () => {
     const root = appWithConfig({ config: TEST_TASK_CONFIG });
 

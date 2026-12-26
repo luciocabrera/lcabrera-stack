@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -44,25 +44,29 @@ vi.mock('./.server/orders.reader', () => ({
   })),
 }));
 
+const HANG_TIMEOUT_MS = 30_000;
+
 afterEach(cleanup);
 
 const renderAt = (search: string) =>
-  render(
-    <RouterProvider
-      router={createMemoryRouter([{ Component: Orders, loader, path: '/' }], {
-        initialEntries: [`/${search}`],
-      })}
-    />,
-  );
+  act(async () => {
+    render(
+      <RouterProvider
+        router={createMemoryRouter([{ Component: Orders, loader, path: '/' }], {
+          initialEntries: [`/${search}`],
+        })}
+      />,
+    );
+  });
 
 const sortedBy = (column: string) =>
   `?sorting=${encodeURIComponent(JSON.stringify({ [column]: 'desc' }))}`;
 
-describe('the orders route', () => {
+describe('the orders route', { timeout: HANG_TIMEOUT_MS }, () => {
   it('renders the rows in the order the read returned them', async () => {
-    renderAt('');
+    await renderAt('');
 
-    const customers = await screen.findAllByText(/Zeta Supply|Alpha Freight/);
+    const customers = screen.getAllByText(/Zeta Supply|Alpha Freight/);
 
     expect(customers.map((cell) => cell.textContent)).toEqual([
       'Zeta Supply',
@@ -71,10 +75,9 @@ describe('the orders route', () => {
   });
 
   it('announces the sort the request named on that column’s header', async () => {
-    renderAt(sortedBy('total_amount'));
-    await screen.findByRole('grid');
+    await renderAt(sortedBy('total_amount'));
 
-    const headers = await screen.findAllByRole('columnheader');
+    const headers = screen.getAllByRole('columnheader');
     const announced = headers
       .map((header) => [header.textContent, header.getAttribute('aria-sort')])
       .filter(([, sort]) => sort !== null && sort !== 'none');

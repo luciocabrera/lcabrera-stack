@@ -27,7 +27,8 @@ export const CONFIG_FILE_NAME = 'devkit.config.json';
  *   ci: Readonly<{ setup: readonly never[] }>,
  *   commands: Readonly<{}>,
  *   paths: Readonly<{ agents: string, coordination: string, decisions: string,
- *     docs: string, full: string, hooks: string, root: string, rules: string,
+ *     docs: string, full: string, hooks: string, instructions: string,
+ *     root: string, rules: string,
  *     skills: string, templates: string, workflows: string,
  *     workspace: string }>,
  *   profile: string }>}
@@ -42,6 +43,7 @@ export const DEFAULT_CONFIG = Object.freeze({
     docs: 'docs/agents',
     full: '.',
     hooks: '.githooks',
+    instructions: '.',
     root: '.',
     rules: '.claude/rules',
     skills: '.github/skills',
@@ -64,7 +66,18 @@ const frozenRungs = (entries) =>
   );
 
 const RUNG_GROUPS = frozenRungs([
-  ['agent', ['skills', 'rules', 'agents', 'docs', 'coordination', 'decisions']],
+  [
+    'agent',
+    [
+      'skills',
+      'rules',
+      'agents',
+      'docs',
+      'coordination',
+      'decisions',
+      'instructions',
+    ],
+  ],
   ['repo', ['templates', 'workflows', 'hooks', 'root']],
   ['monorepo', ['workspace']],
   ['full', ['full']],
@@ -266,6 +279,16 @@ export const groupsFor = (config) => PROFILES[config.profile] ?? [];
  * @returns {string}
  */
 export const assetGroup = (assetPath) => assetPath.split('/', 1)[0];
+
+const YIELDING_GROUPS = new Set(['instructions']);
+
+/**
+ * @param {string} assetPath
+ * @returns {boolean} whether a file already at the asset's path is the
+ * repository's own to write, and so no conflict
+ */
+export const isYieldingAsset = (assetPath) =>
+  YIELDING_GROUPS.has(assetGroup(assetPath));
 
 const EXECUTABLE_GROUPS = new Set(['hooks']);
 
