@@ -537,7 +537,7 @@ against a real Postgres 18.
 Permission keys declared in code and written to a `permissions` table the app owns
 ([ADR-166](../../../docs/decisions/ADR-166-support-users-tenants-a-change-log-and-permissions-without-owning-a-table.md)).
 `definePermissions`, `syncPermissions`, `toRolesSchemaSql`, `seedTenantRoles`,
-`loadUserPermissions`, `hasPermission`, `canGrant`, `isLastOwner`, `toOwnFilters` and
+`loadUserPermissions`, `hasPermission`, `canGrant`, `canActOn`, `isLastOwner`, `toOwnFilters` and
 `permissions.types` are exported per-file in the `exports` map; the rest is private to this
 folder.
 `permissions.integration.test.ts` runs the sync, `roles.integration.test.ts` the roles
@@ -559,6 +559,7 @@ Postgres 18, all on the tables `toRolesSchemaSql` generates.
 | `loadUserPermissions`       | `permissions/load-user-permissions.util.ts`          | One statement that reads the keys a person's roles grant in the transaction's tenant, every live key for an owner whose membership is active, and the own key each wider key covers → a sorted set carrying `isOwner` |
 | `hasPermission`             | `permissions/has-permission.util.ts`                 | Whether a set holds a key, typed so that a key outside the set's union does not compile                                                                                                                               |
 | `canGrant`                  | `permissions/can-grant.util.ts`                      | Whether a granter may pass on a set of keys: an owner always, anyone else only for keys they hold and never the system role                                                                                           |
+| `canActOn`                  | `permissions/can-act-on.util.ts`                     | One statement that reads the system role and the live keys a person's roles hold in the transaction's tenant, whatever their membership status, and answers whether a granter may act on them, by `canGrant`'s rule   |
 | `isLastOwner`               | `permissions/is-last-owner.util.ts`                  | Locks the tenant's active owner rows `FOR UPDATE` in `user_id` order and answers whether the person is the only one                                                                                                   |
 | `toOwnFilters`              | `permissions/to-own-filters.util.ts`                 | A person's set, an action, a resource and the resource's own rule → no filter for the wider key, the rule's filters for the own key, or `{ allowed: false }`                                                          |
 | `toRolesTargets`            | `permissions/to-roles-targets.util.ts`               | Private. The checked and quoted names of the four roles tables in a schema, for the SQL that reads or creates them                                                                                                    |

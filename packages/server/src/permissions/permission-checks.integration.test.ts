@@ -29,6 +29,7 @@ import {
   SUFFIX,
   useScratchDatabase,
 } from '../testing/scratchDatabase.service.ts';
+import { canActOn } from './can-act-on.util.ts';
 import { definePermissions } from './define-permissions.util.ts';
 import { isLastOwner } from './is-last-owner.util.ts';
 import { loadUserPermissions } from './load-user-permissions.util.ts';
@@ -256,6 +257,76 @@ describe.runIf(DATABASE_URL)('the permission checks against Postgres', () => {
     await sync(DECLARED);
     await getPool().query(GRANTS);
     await sync({ ...DECLARED, notes: DECLARED.notes.slice(1) });
+  });
+
+  describe('canActOn', () => {
+    const actOn = ({
+      granterId,
+      name = APP,
+      userId,
+    }: {
+      readonly granterId: string;
+      readonly name?: string;
+      readonly userId: string;
+    }) =>
+      asRole({ name })(async (tx) => {
+        const granter = await loadUserPermissions({
+          membersTable: 'memberships',
+          schema: SCHEMA,
+          tx,
+          userId: granterId,
+        });
+
+        return canActOn({ granter, schema: SCHEMA, tx, userId });
+      });
+
+    it.each(['active', 'invited', 'disabled'])(
+      'lets only an owner act on an owner whose membership is %s',
+      async (status) => {
+        await getPool().query(
+          `INSERT INTO ${SCHEMA}.user_roles (tenant_id, user_id, role_id) VALUES ($1, $2, $3)`,
+          [TENANT_A, USER_3, ROLE.A_OWNER],
+        );
+        await getPool().query(
+          `UPDATE ${SCHEMA}.memberships SET status = $1 WHERE tenant_id = $2 AND user_id = $3`,
+          [status, TENANT_A, USER_3],
+        );
+        await getPool().query(
+          `INSERT INTO ${SCHEMA}.user_roles (tenant_id, user_id, role_id) VALUES ($1, $2, $3)`,
+          [TENANT_A, USER_2, ROLE.A_WRITER],
+        );
+
+        await expect(
+          actOn({ granterId: USER_2, userId: USER_3 }),
+        ).resolves.toBe(false);
+        await expect(
+          actOn({ granterId: USER_1, userId: USER_3 }),
+        ).resolves.toBe(true);
+      },
+    );
+
+    it.each(['active', 'disabled'])(
+      'refuses a person whose role gives a key the granter lacks while the membership is %s',
+      async (status) => {
+        await getPool().query(
+          `UPDATE ${SCHEMA}.memberships SET status = $1 WHERE tenant_id = $2 AND user_id = $3`,
+          [status, TENANT_A, USER_3],
+        );
+
+        await expect(
+          actOn({ granterId: USER_2, userId: USER_3 }),
+        ).resolves.toBe(false);
+      },
+    );
+
+    it.each([APP, OWNER])(
+      'counts no retired key and no role of another tenant, as %s',
+      async (name) => {
+        await expect(
+          actOn({ granterId: USER_2, name, userId: USER_2 }),
+        ).resolves.toBe(true);
+      },
+    );
   });
 
   describe('loadUserPermissions', () => {

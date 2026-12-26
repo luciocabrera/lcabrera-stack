@@ -63,6 +63,14 @@ one who may never sign in. `loadUserPermissions` takes `membersTable` for this,
 as a required argument: if it were optional, leaving it out would silently
 bring back the rights of an inactive owner.
 
+**Acting on a person counts the roles they hold, not the rights they have**
+(added 2026-12-27, #2165). Since an inactive owner reads as no owner, a caller
+that passed another person's `loadUserPermissions` answer to `canGrant` stopped
+protecting that owner, and a new password for them would give every owner right.
+`canActOn` reads the person's roles whatever their membership status and applies
+`canGrant`'s rule. Two sets are needed because the questions differ: the
+granter's rights must be live, and the other person's roles need not be.
+
 **`isLastOwner` locks the owner rows.** It selects the `user_roles` and
 membership rows of every active owner of the tenant `FOR UPDATE`, in `user_id`
 order. Two transactions that each check before removing an owner then

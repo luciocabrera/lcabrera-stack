@@ -2,7 +2,7 @@
 id: can-act-on
 title: Decide who may act on a person by the roles they hold
 owner: agent:claude
-status: active
+status: review
 branch: chore/2165-can-act-on
 area:
   - packages/server/src/permissions/**
