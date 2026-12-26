@@ -2,7 +2,7 @@
 id: release-wave-14
 title: Release the queued changesets (wave 14)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2103-release-wave-14
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: https://github.com/luciocabrera/lcabrera-stack/pull/2104
 issue: #2103
 ---
 
