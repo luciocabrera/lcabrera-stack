@@ -171,6 +171,8 @@ export { Textarea } from './components/Textarea/Textarea.component';
 export type { TextareaProps } from './components/Textarea/Textarea.types';
 export { TextInput } from './components/TextInput/TextInput.component';
 export type { TextInputProps } from './components/TextInput/TextInput.types';
+export { ThemePicker } from './components/ThemePicker/ThemePicker.component';
+export type { ThemePickerProps } from './components/ThemePicker/ThemePicker.types';
 export { Title } from './components/Title/Title.component';
 export type {
   TitleLevel,
@@ -204,7 +206,13 @@ export { useNotifyOnError } from './hooks/useNotifyOnError.hook';
 export { useTableRoutePage } from './hooks/useTableRoutePage.hook';
 export { buildPersistCookieEntry } from './routing/actions/buildPersistCookieEntry.util';
 export type {
+  AppThemes,
+  NamedThemes,
+  SystemThemeOption,
+  ThemeChoice,
+  ThemeLabel,
   ThemeMode,
+  ThemeOption,
   ThemeOverrides,
   ThemePreference,
 } from './types/theme.types';

@@ -1,13 +1,25 @@
 import type { RouterContextProvider } from 'react-router';
 
+import type { AppThemes } from '#ui/types/theme.types';
+
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
 import { getLanguageFromCookie } from '#ui/utils/language/getLanguageFromCookie.util';
 import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
 import { getRequestCspNonce } from '#ui/utils/security';
 import { getThemeFromCookie } from '#ui/utils/theme';
+import { getThemeKeyFromCookie } from '#ui/utils/theme/getThemeKeyFromCookie.util';
 
-type GetRootLoaderDataArgs = {
+type ModeArgs = RootLoaderArgs & {
+  readonly themes?: undefined;
+};
+
+type NamedThemesArgs = RootLoaderArgs & {
+  /** The `themes` of `RootComponent`. `theme` is then the saved key, when it is one of them. */
+  readonly themes: AppThemes;
+};
+
+type RootLoaderArgs = {
   readonly appId?: string;
   /** The loader's `context`. Without it a nonce set on `cspNonceContext` is not read. */
   readonly context?: Readonly<RouterContextProvider>;
@@ -18,30 +30,57 @@ type GetRootLoaderDataArgs = {
   readonly request: Request;
 };
 
-export const getRootLoaderData = ({
+const readCookieHeader = (request: Request) =>
+  request.headers.get('Cookie') ?? undefined;
+
+const readSharedData = ({
   appId,
   context,
   defaultLanguage = DEFAULT_LANGUAGE,
   languages = [],
   request,
-}: GetRootLoaderDataArgs) => {
-  const cspNonce = getRequestCspNonce({ context, request });
-  const cookieHeader = request.headers.get('Cookie');
-  const globalSettings = getGlobalSettingsFromCookie({
-    appId,
-    cookieString: cookieHeader ?? undefined,
-    fallback: INITIAL_GLOBAL_SETTINGS,
-  });
-  const language =
-    getLanguageFromCookie({
-      appId,
-      cookieHeader: cookieHeader ?? undefined,
-      languages,
-    }) ?? defaultLanguage;
-  const theme = getThemeFromCookie({
-    appId,
-    cookieHeader: cookieHeader ?? undefined,
-  });
+}: RootLoaderArgs) => {
+  const cookieHeader = readCookieHeader(request);
 
-  return { cspNonce, globalSettings, language, theme };
+  return {
+    cspNonce: getRequestCspNonce({ context, request }),
+    globalSettings: getGlobalSettingsFromCookie({
+      appId,
+      cookieString: cookieHeader,
+      fallback: INITIAL_GLOBAL_SETTINGS,
+    }),
+    language:
+      getLanguageFromCookie({ appId, cookieHeader, languages }) ??
+      defaultLanguage,
+  };
 };
+
+const readModeData = (args: ModeArgs) => ({
+  ...readSharedData(args),
+  theme: getThemeFromCookie({
+    appId: args.appId,
+    cookieHeader: readCookieHeader(args.request),
+  }),
+});
+
+const readNamedThemeData = (args: NamedThemesArgs) => ({
+  ...readSharedData(args),
+  appId: args.appId,
+  theme: getThemeKeyFromCookie({
+    appId: args.appId,
+    cookieHeader: readCookieHeader(args.request),
+    themes: args.themes,
+  }),
+});
+
+export function getRootLoaderData(
+  args: NamedThemesArgs,
+): ReturnType<typeof readNamedThemeData>;
+export function getRootLoaderData(
+  args: ModeArgs,
+): ReturnType<typeof readModeData>;
+export function getRootLoaderData(args: ModeArgs | NamedThemesArgs) {
+  return args.themes === undefined
+    ? readModeData(args)
+    : readNamedThemeData(args);
+}

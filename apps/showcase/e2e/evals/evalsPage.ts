@@ -20,11 +20,6 @@ type ThemesArgs = {
 
 const THEME_COOKIE = 'react-router-theme';
 
-const THEMES = [
-  { control: 'Dark Mode', theme: 'light' },
-  { control: 'Light Mode', theme: 'dark' },
-] as const;
-
 export const mainOf = (page: Page) => page.getByRole('main');
 
 export const openEvals = async (page: Page, path: string) => {
@@ -230,12 +225,10 @@ export const expectRightAligned = async (cell: Locator) => {
 };
 
 type ThemeArgs = ThemesArgs & {
-  readonly control: string;
   readonly theme: string;
 };
 
 const captureTheme = async ({
-  control,
   name,
   open = openEvals,
   page,
@@ -252,8 +245,8 @@ const captureTheme = async ({
   ]);
   await open(page, path);
   await expect(
-    page.getByRole('button', { exact: true, name: control }),
-  ).toBeVisible();
+    page.getByRole('combobox', { exact: true, name: 'Theme' }),
+  ).toHaveValue(theme);
 
   const file = testInfo.outputPath(`${name}-${theme}.png`);
   const viewport = page.viewportSize();
@@ -298,9 +291,8 @@ const captureTheme = async ({
 };
 
 export const captureThemes = async (args: ThemesArgs) => {
-  const [lightTheme, darkTheme] = THEMES;
-  const light = await captureTheme({ ...args, ...lightTheme });
-  const dark = await captureTheme({ ...args, ...darkTheme });
+  const light = await captureTheme({ ...args, theme: 'light' });
+  const dark = await captureTheme({ ...args, theme: 'dark' });
 
   expect(dark).not.toBe(light);
 };

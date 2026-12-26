@@ -5,6 +5,7 @@ import { getRootLoaderData } from '@lcabrera/ui/routing/shared/getRootLoaderData
 import { APP_ID } from '@/constants/app.constants';
 import { DEFAULT_LANGUAGE, LANGUAGES } from '@/i18n/i18n.constants';
 import { isEvalsDashboardEnabled } from '@/routes/evals/.server/requireEvalsDashboard.service';
+import { THEMES } from '@/theme/themes';
 
 export const loader = ({ request }: LoaderFunctionArgs) => ({
   ...getRootLoaderData({
@@ -12,6 +13,7 @@ export const loader = ({ request }: LoaderFunctionArgs) => ({
     defaultLanguage: DEFAULT_LANGUAGE,
     languages: LANGUAGES,
     request,
+    themes: THEMES,
   }),
   isEvalsDashboardEnabled: isEvalsDashboardEnabled(),
 });

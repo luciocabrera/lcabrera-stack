@@ -132,7 +132,7 @@ section above.
 `Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
-`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
+`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `ThemePicker`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventKind`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
 `AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
@@ -150,7 +150,7 @@ section above.
 `LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
 `RolesScreenChange`, `RolesScreenPermission`, `RolesScreenProps`,
 `SavedNoticeProps`, `ScrollProgressFollows`, `ScrollProgressProps`, `StatusBadgeTone`,
-`TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `TitleLevel`,
+`TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `ThemePickerProps`, `TitleLevel`,
 `TitleProps`, `TitleVariant`, `ToggleSwitchProps`, `TrendPoint`, `TrendSparklineProps` and
 `TrendSparklineTone` types.
 
@@ -1281,7 +1281,8 @@ when you leave it out. The theme a reader picks is saved in a cookie, or handed 
 `onThemeChange` (below), and wins.
 
 `defaultTheme='system'` follows the reader's device; see
-[Following the device](#following-the-device).
+[Following the device](#following-the-device). An app with more than a light and a
+dark theme passes [`themes`](#named-themes) instead.
 
 An app with one theme passes `isThemeFixed`. The app stays on `defaultTheme`, the
 navigation has no theme button, and a theme saved earlier is ignored.
@@ -1757,8 +1758,9 @@ A cookie of your own needs an action of your own.
 
 - **`400`**: `entries` that is not a JSON list of entries; a cookie name the
   package does not build, or one with a space, a control character, `;`, `,`,
-  `=`, `"` or `\` in it; a theme other than `light`, `dark` or empty; a settings
-  or table value that is not the package's versioned payload; any value longer
+  `=`, `"` or `\` in it; a theme other than `light`, `dark` or empty, unless
+  the entry has `isNamedTheme: true`, as a pick among
+  [named themes](#named-themes) does; a settings or table value that is not the package's versioned payload; any value longer
   than `MAX_COOKIE_ENTRY_VALUE_LENGTH`; a `currentUrl` that is not a path. A
   path starts with one `/`, has no `\`, no space or control character and no
   scheme, and does not normalise to one starting with `//`. The redirect's
@@ -2260,6 +2262,125 @@ instead.
 
 `setPreference('system')` works in any app, but the saved choice is gone, so a
 reload shows `defaultTheme`.
+
+#### Named themes
+
+An app with several light or dark themes describes them in one `themes` object, and
+each reader picks one:
+
+```ts
+// app/theme/themes.ts
+import type { AppThemes } from '@lcabrera/ui';
+
+export const themes: AppThemes = {
+  defaultKey: 'system',
+  options: [
+    {
+      colorScheme: 'light',
+      key: 'paper',
+      label: { en: 'Paper', es: 'Papel' },
+      styles: paperColors,
+    },
+    {
+      colorScheme: 'dark',
+      key: 'forest',
+      label: { en: 'Forest', es: 'Bosque' },
+      styles: [forestColors, forestTypography],
+    },
+    { colorScheme: 'dark', key: 'ink', label: 'Ink' },
+  ],
+  system: {
+    dark: 'forest',
+    label: { en: 'Device', es: 'Dispositivo' },
+    light: 'paper',
+    styles: deviceColors,
+  },
+};
+```
+
+`styles` is a `stylex.createTheme` result or a list of them. A token it leaves out
+keeps the built-in light or dark value, by the theme's `colorScheme`. `label` is one
+text, or one per language tag: a reader in `es-MX` gets `es`, and a language with no
+text gets `en`, or else the first one.
+
+`system` adds the choice that follows the device, under the key `system`. An option of
+your own with that key is ignored. A media
+query cannot switch between two themes, so its `styles` hold both cases, as in
+[Following the device](#following-the-device). `light` and `dark` name the options
+that `theme` and `isDarkMode` follow once the page has hydrated.
+
+Pass the same object to the loader, the document and the app:
+
+```tsx
+// app/root.loader.ts
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  getRootLoaderData({ appId: 'my-app', request, themes });
+
+// app/root.tsx
+export const Layout = ({ children }: LayoutProps) => (
+  <AppDocument
+    rootData={useRouteLoaderData<typeof loader>('root')}
+    themes={themes}
+  >
+    {children}
+  </AppDocument>
+);
+
+export const Root = () => (
+  <RootComponent
+    appId='my-app'
+    getNavigationItems={getNavigationItems}
+    themes={themes}
+  />
+);
+```
+
+`AppProviders` takes it too. The server puts the reader's theme on `<html>` and on the
+app surface, each with its `color-scheme`, so the first paint is right without
+JavaScript. TypeScript rejects an `AppDocument` with `themes` whose `rootData` comes from
+a loader without them. Your own `defineVars` groups follow the theme on `<html>`, and so does a
+page outside the shell. `<html>` gets the tokens and no background of its own; paint
+one with `customStylex` and `colors.backgroundPrimary`.
+
+The navigation footer then has a picker with every theme in place of the light and
+dark button. `ThemePicker` is the same picker for any other place, such as a public
+header:
+
+```tsx
+import { ThemePicker } from '@lcabrera/ui';
+
+<ThemePicker isIconOnly label='Tema' language='es' />;
+```
+
+It is a native select, and works inside `AppProviders` or inside an `AppDocument`
+that has `themes`. `isIconOnly` draws an icon in a 44px square; a screen reader still
+gets the name. Inside `AppProviders` the name is `navigation.theme` in your
+`translations` and the labels are in the reader's language. Elsewhere pass `label` and
+`language`, or it says `Theme` and lists the labels in English. In an app without
+`themes` it renders nothing.
+
+A pick changes `<html>` and the app at once and does not run the page's loaders again.
+The key is saved through [the cookie route](#the-cookie-route), one save at a time so that
+the last pick is the one kept, under `theme`, or
+`<appId>-theme` when you pass an `appId`. The server sets that cookie for one year from
+the last pick. A key that `themes` no longer has is ignored, and the reader gets
+`defaultKey`.
+
+`themes` replaces `defaultTheme`, `isThemeFixed`, `onThemeChange` and
+`themeOverrides`. When an app passes both, those four are ignored.
+
+With `themes`, `useTheme` also returns `namedThemes`:
+
+| Field         | What it is                                                        |
+| ------------- | ----------------------------------------------------------------- |
+| `chosenKey`   | The key of the chosen theme, or `system`                          |
+| `options`     | Every theme a reader can pick, with `system` last                 |
+| `chooseTheme` | Applies and saves a theme by its key. An unknown key does nothing |
+
+The other fields follow the chosen theme: `theme` and `isDarkMode` give its
+`colorScheme`, and `preference` gives that or `system`. `setPreference`, `setTheme` and
+`toggleTheme` pick the option `system` names for that mode, or else the first option
+with that `colorScheme`. They do nothing when there is none.
 
 `RootComponent` and `AppProviders` take `translations`, the texts the components write
 themselves, from the table and the form to the Settings page, the navigation, the

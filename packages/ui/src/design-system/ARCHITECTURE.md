@@ -17,7 +17,7 @@ src/design-system/
 │   └── index.ts                 # Barrel for constants
 └── tokens/
     ├── base.stylex.ts           # Structural tokens: spacing, typography, radius, shadow, z-index, timing
-    ├── colors.stylex.ts         # Semantic color tokens, their built-in values and the light, dark and system themes
+    ├── colors.stylex.ts         # Semantic color tokens, their built-in values, the light, dark and system themes, and `documentColors` for a named theme on `<html>`
     ├── commons.stylex.ts        # Reusable style recipes: interactive elements, ripple, variants, skeleton
     ├── drawerSection.stylex.ts  # Shared layout styles for Table Settings Drawer sections
     ├── filters.stylex.ts        # Shared input styles for filter components
@@ -353,6 +353,8 @@ Named pixel values for icon sizes consumed wherever the `size` prop on Icon comp
 ## Theme Application Flow
 
 `ThemeProvider` holds the reader's preference: the saved choice, else `defaultTheme`. `AppBackground` applies the built-in theme and the `color-scheme` of that preference, and the app's `themeOverrides` entry inside them ([ADR-152](../../../../docs/decisions/ADR-152-app-themes-layer-inside-the-built-in-theme.md)). It renders from `preference` and never from `isDarkMode`, which is unknown on the server under `system`. Outside a `ThemeProvider` it applies no theme, so the tokens keep what an ancestor set.
+
+With `themes`, `NamedThemeProvider` takes the place of `ThemeProvider`: the pick, else the saved key, else `defaultKey`. It gives `AppBackground` the chosen option's `colorScheme` as `preference` and its `styles` as the override, so the surface is themed as above. `AppDocument` renders outside the providers and puts the same choice on `<html>`: `color-scheme`, `documentColors` for the tokens the theme leaves out, then the theme. Both read the pick from `pickedThemeStore` ([ADR-196](../../../../docs/decisions/ADR-196-named-themes-share-one-pick-and-put-the-built-in-values-under-it-on-html.md)).
 
 Components never reference a theme directly — they consume `colors.*` tokens, which resolve automatically via CSS custom properties.
 

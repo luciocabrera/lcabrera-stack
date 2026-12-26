@@ -47,6 +47,10 @@ export const styles = stylex.create({
     gridTemplateColumns: 'minmax(0, 1fr)',
     justifyItems: 'center',
   },
+  footerThemeIcon: {
+    alignSelf: 'center',
+    maxWidth: '100%',
+  },
   header: {
     padding: spacing.md,
     gap: spacing.md,

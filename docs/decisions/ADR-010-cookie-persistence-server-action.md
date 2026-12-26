@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Amended:** [ADR-196](ADR-196-named-themes-share-one-pick-and-put-the-built-in-values-under-it-on-html.md) lets an entry marked as a named theme hold any key.
+
 ## Context
 
 Persisted UI preferences (theme, global settings, and every table state slice

@@ -1,6 +1,7 @@
 import { Button } from '#ui/components/Button';
 import { useTheme } from '#ui/hooks/useTheme.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
+import { THEME_ICONS } from '#ui/utils/theme/theme.constants';
 
 import { styles } from '../../AppNavigation.stylex';
 import { useNavigationLayout } from '../../hooks/useNavigationLayout.hook';
@@ -19,7 +20,7 @@ export const NavigationThemeControl = () => {
     isSystemThemeOffered,
     preference,
   });
-  const { icon, labelKey } = THEME_OPTIONS[nextPreference];
+  const { labelKey } = THEME_OPTIONS[nextPreference];
   const themeLabel = navigation[labelKey];
   const handleClick = () => setPreference(nextPreference);
 
@@ -27,7 +28,7 @@ export const NavigationThemeControl = () => {
     <Button
       aria-label={themeLabel}
       customStylex={isCollapsed ? undefined : styles.footerButtonExpanded}
-      icon={icon}
+      icon={THEME_ICONS[nextPreference]}
       isIconOnly={isCollapsed}
       onClick={handleClick}
       size={density.controlButtonSize}

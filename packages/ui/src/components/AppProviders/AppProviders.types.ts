@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { TranslationOverrides } from '#ui/contexts/TranslationsContext';
 import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
 import type {
-  ThemeMode,
+  AppThemes,
   ThemeOverrides,
   ThemePreference,
 } from '#ui/types/theme.types';
@@ -11,7 +11,8 @@ import type {
 export type AppProvidersLoaderData = {
   readonly globalSettings?: GlobalSettingsState;
   readonly language?: string;
-  readonly theme?: ThemeMode;
+  /** The saved choice: `light` or `dark`, or a key of `themes`. */
+  readonly theme?: string;
 };
 
 export type AppProvidersProps = {
@@ -26,6 +27,8 @@ export type AppProvidersProps = {
   /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */
   readonly onThemeChange?: (preference: ThemePreference) => void;
   readonly themeOverrides?: ThemeOverrides;
+  /** Named themes a reader picks from. Takes the place of `defaultTheme`, `isThemeFixed`, `onThemeChange` and `themeOverrides`. */
+  readonly themes?: AppThemes;
   /** The texts for the reader's language. Anything left out stays in English. */
   readonly translations?: TranslationOverrides;
 };
