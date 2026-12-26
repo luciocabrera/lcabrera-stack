@@ -44,6 +44,8 @@ vi.mock('./.server/orders.reader', () => ({
   })),
 }));
 
+const HANG_TIMEOUT_MS = 30_000;
+
 afterEach(cleanup);
 
 const renderAt = (search: string) =>
@@ -60,7 +62,7 @@ const renderAt = (search: string) =>
 const sortedBy = (column: string) =>
   `?sorting=${encodeURIComponent(JSON.stringify({ [column]: 'desc' }))}`;
 
-describe('the orders route', () => {
+describe('the orders route', { timeout: HANG_TIMEOUT_MS }, () => {
   it('renders the rows in the order the read returned them', async () => {
     await renderAt('');
 

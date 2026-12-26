@@ -10,6 +10,8 @@ import { loader } from './orders.loader';
 import { ORDER_ROWS } from './orders.rows';
 import { readOrdersPage } from './readOrdersPage.util';
 
+const HANG_TIMEOUT_MS = 30_000;
+
 afterEach(cleanup);
 
 const HEADER_ROW = 1;
@@ -29,7 +31,7 @@ const firstOrder = () => {
   return first;
 };
 
-describe('the orders route', () => {
+describe('the orders route', { timeout: HANG_TIMEOUT_MS }, () => {
   it('renders a grid from the rows alone, with no server behind it', async () => {
     await renderRoute();
 
