@@ -7,14 +7,14 @@ import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldCh
 import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
 import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 import { useLocale } from '#ui/hooks/useLocale.hook';
+import { parseDecimalInput } from '#ui/utils/decimalInput/parseDecimalInput.util';
+import { toDecimalInputText } from '#ui/utils/decimalInput/toDecimalInputText.util';
+import { toValueText } from '#ui/utils/decimalInput/toValueText.util';
 import { isAriaInvalid } from '#ui/utils/isAriaInvalid.util';
 
 import type { NumericFieldControlProps } from './NumericFieldControl.types';
 
 import { styles } from './NumericFieldControl.stylex';
-import { parseDecimalInput } from './utils/parseDecimalInput.util';
-import { toDecimalInputText } from './utils/toDecimalInputText.util';
-import { toValueText } from './utils/toValueText.util';
 
 export const NumericFieldControl = <TValues extends Record<string, unknown>>({
   adornment,

@@ -44,13 +44,16 @@ filters/
 │   ├── TextFilterInput.stylex.ts
 │   └── index.ts
 │
-├── NumberFilterInput/                     → Number input with min/max (between mode)
+├── NumberFilterInput/                     → Decimal text input with min/max (between mode)
 │   ├── NumberFilterInput.component.tsx
 │   ├── NumberFilterInput.types.ts
 │   ├── NumberFilterInput.stylex.ts
+│   ├── hooks/
+│   │   └── useNumberFilterLocale.hook.ts
 │   ├── utils/
 │   │   ├── computeInitialValue.util.ts
 │   │   ├── computeInitialMaxValue.util.ts
+│   │   ├── toFilterBound.util.ts
 │   │   └── index.ts
 │   └── index.ts
 │

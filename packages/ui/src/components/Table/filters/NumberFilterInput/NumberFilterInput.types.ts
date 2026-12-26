@@ -9,6 +9,6 @@ export type NumberFilterInputProps<TData> = {
 };
 
 export type UpdateFilterArgs = {
-  readonly maxVal: '' | number;
-  readonly val: '' | number;
+  readonly nextMaxText: string;
+  readonly nextText: string;
 };

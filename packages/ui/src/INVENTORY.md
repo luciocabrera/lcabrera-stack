@@ -536,15 +536,6 @@ Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components
 | `getVisibleBottom`        | `components/Form/utils/getVisibleBottom.util.ts`        | An element's bottom edge, cut off at the bottom of every ancestor below a boundary whose overflow is not `visible`; `FormBody` compares it with the stuck footer's top |
 | `isFormDirty`             | `components/Form/utils/isFormDirty.util.ts`             | Array-aware subset compare of values vs the initial snapshot for edit-mode gating                                                                                      |
 
-### `src/components/Form/fields/NumericFieldControl/utils/` _(private delegates)_
-
-| Function             | Location                                                                      | Description                                                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `getDecimalMarks`    | `components/Form/fields/NumericFieldControl/utils/getDecimalMarks.util.ts`    | The marks a locale reads as a decimal point: its own first, and `.` too when the locale groups thousands with something else |
-| `parseDecimalInput`  | `components/Form/fields/NumericFieldControl/utils/parseDecimalInput.util.ts`  | Typed text → a number in a locale; `undefined` for blank text and `NaN` for anything that is not a plain decimal             |
-| `toDecimalInputText` | `components/Form/fields/NumericFieldControl/utils/toDecimalInputText.util.ts` | A stored value → the text the input shows, with the decimal mark of the locale and no grouping                               |
-| `toValueText`        | `components/Form/fields/NumericFieldControl/utils/toValueText.util.ts`        | A stored value → its text as it is, `''` for anything that is neither a number nor a string; what the hidden input posts     |
-
 ### `src/components/Form/FormFieldChrome/utils/` _(private delegates)_
 
 | Utility           | File                                                            | Description                                                                  |
@@ -1177,6 +1168,17 @@ inventory and is not backfilled here.
 | `toAggregateItems`            | `components/Table/TableSettingsDrawer/GroupingSection/utils/toAggregateItems.util.ts`            | The selected aggregates as labelled, draggable rows in staged order; drops an aggregate on a column the route does not declare (#832)                                                                                                                                                                                                               |
 | `toAggregatableColumnOptions` | `components/Table/TableSettingsDrawer/GroupingSection/utils/toAggregatableColumnOptions.util.ts` | The columns an aggregate may be applied to, as select options — display order and labels over `resolveOfferableAggregates`, never `TableColumn.dataType` (#550)                                                                                                                                                                                     |
 | `toGroupKeyColumnOptions`     | `components/Table/TableSettingsDrawer/GroupingSection/utils/toGroupKeyColumnOptions.util.ts`     | The columns that may still be a group key, as select options — `resolveGroupKeyAvailability` minus the keys already staged (ADR-068). `allowRequiredPeriod: false` drops a column that is only groupable when truncated                                                                                                                             |
+
+### `src/utils/decimalInput/`
+
+Shared by the `number` and `currency` fields of a `Form` and the `Table`'s number filter.
+
+| Function             | Location                                        | Description                                                                                                                  |
+| -------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `getDecimalMarks`    | `utils/decimalInput/getDecimalMarks.util.ts`    | The marks a locale reads as a decimal point: its own first, and `.` too when the locale groups thousands with something else |
+| `parseDecimalInput`  | `utils/decimalInput/parseDecimalInput.util.ts`  | Typed text → a number in a locale; `undefined` for blank text and `NaN` for anything that is not a plain decimal             |
+| `toDecimalInputText` | `utils/decimalInput/toDecimalInputText.util.ts` | A stored value → the text the input shows, with the decimal mark of the locale and no grouping                               |
+| `toValueText`        | `utils/decimalInput/toValueText.util.ts`        | A stored value → its text as it is, `''` for anything that is neither a number nor a string; what the hidden input posts     |
 
 ### `src/utils/filters/`
 

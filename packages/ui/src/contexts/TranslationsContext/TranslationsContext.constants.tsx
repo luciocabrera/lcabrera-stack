@@ -239,6 +239,7 @@ export const DEFAULT_TRANSLATIONS = {
     false: 'False',
     max: 'Max',
     min: 'Min',
+    notANumber: 'Not a number.',
     numberPlaceholder: 'Enter number...',
     operatorPlaceholder: 'Select operator...',
     rangeSeparator: 'to',

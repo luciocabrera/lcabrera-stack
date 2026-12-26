@@ -204,6 +204,7 @@ export const translationsEs: TranslationOverrides = {
     false: 'Falso',
     max: 'Máx.',
     min: 'Mín.',
+    notANumber: 'No es un número.',
     numberPlaceholder: 'Escriba un número...',
     operatorPlaceholder: 'Elija un operador...',
     rangeSeparator: 'a',

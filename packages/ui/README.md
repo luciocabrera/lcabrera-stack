@@ -2473,6 +2473,10 @@ A tag that is malformed, or that the runtime has no data for, is skipped. Langua
 numbers. With any other language, or with a `locale`, a chart writes both in that
 locale.
 
+A table's number filter reads what is typed in the locale its cells are written in,
+the way a `number` field of a `Form` does. Text that does not read as a number
+filters nothing, and the input shows `filters.notANumber`.
+
 `useLocale` gives the locale in use, for text you format yourself:
 
 ```tsx
@@ -2492,8 +2496,7 @@ Three things do not follow the locale:
 - The time zone. A date cell is written in the zone of the runtime, so a server and a
   browser in different zones can show different days. Name a `timeZone` on the column to
   [keep them on one day](#the-time-zone-and-time-of-a-date-column).
-- The browser's own date inputs, and the number inputs of a table filter, which
-  follow the browser.
+- The browser's own date inputs, which follow the browser.
 - Text your server already formatted.
 
 ### The time zone and time of a date column
