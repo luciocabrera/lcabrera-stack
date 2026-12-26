@@ -122,6 +122,8 @@ export const mutationArgs = ({
   diffFile,
   '--min-score',
   '100',
+  '--min-coverage',
+  '100',
   '--typecheck',
   '--setup-timeout',
   setupTimeout,

@@ -108,6 +108,8 @@ describe('runGate — mutation', () => {
       '/tmp/gate/changes.diff',
       '--min-score',
       '100',
+      '--min-coverage',
+      '100',
       '--typecheck',
       '--setup-timeout',
       '30m',

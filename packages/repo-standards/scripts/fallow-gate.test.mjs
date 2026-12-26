@@ -171,7 +171,7 @@ describe('fallowArgs', () => {
 });
 
 describe('mutationArgs', () => {
-  it('mutates the lines of a diff file in one root and fails below a full score', () => {
+  it('mutates the lines of a diff file in one root and fails below a full score or full coverage', () => {
     expect(
       mutationArgs({
         base: 'abc',
@@ -187,6 +187,8 @@ describe('mutationArgs', () => {
       '--diff-file',
       '/tmp/x.diff',
       '--min-score',
+      '100',
+      '--min-coverage',
       '100',
       '--typecheck',
       '--setup-timeout',
