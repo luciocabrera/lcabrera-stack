@@ -23,6 +23,7 @@ import {
   assetGroup,
   groupsFor,
   hasConfigKey,
+  isYieldingAsset,
   retiredAssetsFor,
   targetPathFor,
 } from './config.mjs';
@@ -41,6 +42,7 @@ import {
   isRemoval,
   isWritten,
   nextManifest,
+  yieldedState,
 } from './manifest.mjs';
 import { unmetPeers } from './peer.mjs';
 import { substituteCommands } from './placeholders.mjs';
@@ -125,6 +127,12 @@ const planEntryFor = ({
     };
   }
 
+  const state = classifyMaterialisation({
+    incomingHash,
+    onDiskHash: onDisk,
+    recordedHash: manifest.files[targetPath],
+  });
+
   return {
     content,
     incomingHash,
@@ -132,11 +140,7 @@ const planEntryFor = ({
     onDiskHash: onDisk,
     path: targetPath,
     ...(region !== undefined && { region }),
-    state: classifyMaterialisation({
-      incomingHash,
-      onDiskHash: onDisk,
-      recordedHash: manifest.files[targetPath],
-    }),
+    state: isYieldingAsset(asset.path) ? yieldedState(state) : state,
   };
 };
 
