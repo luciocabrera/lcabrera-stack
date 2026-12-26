@@ -9,6 +9,7 @@ export type BaseFieldType =
   | 'email'
   | 'number'
   | 'password'
+  | 'tel'
   | 'text'
   | 'textarea';
 

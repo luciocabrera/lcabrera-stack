@@ -927,6 +927,23 @@ inactive tab that holds the field opens first.
 - A `custom` field takes part when it puts `fieldId` on an element that can take
   the focus. Without one, the form scrolls to the error and the focus stays put.
 
+**A phone number** is a field of type `tel`, which gives a touch device its phone
+keyboard. `inputMode` picks the keyboard on any text field, whatever its type, so
+a code of digits gets the number keyboard and keeps its leading zeros. Neither
+checks nor formats what is typed. Without `autoComplete` a single-line field asks
+the browser not to fill it, so name the value it holds:
+
+```tsx
+{ accessor: 'phone', autoComplete: 'tel', label: 'Phone', type: 'tel' },
+{
+  accessor: 'code',
+  autoComplete: 'one-time-code',
+  inputMode: 'numeric',
+  label: 'Code',
+  type: 'text',
+}
+```
+
 **A text field in another language** takes `lang`, a BCP 47 tag such as `'es'`.
 It goes on the input or textarea, so the browser spell-checks and hyphenates in
 that language and a screen reader reads it with the right voice, and in `view`

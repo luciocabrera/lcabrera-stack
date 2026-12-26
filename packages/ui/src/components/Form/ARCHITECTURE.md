@@ -106,7 +106,7 @@ Form/
 ├── fields/
 │   ├── useFormField.hook.ts → Shared per-leaf-field wiring: useId + value/error/mode selectors + isDisabled + accessor-bound setValue (every leaf field consumes it)
 │   ├── formInput.stylex.ts → The Form's own leaf-input styles (tokenized radius + focus-accent ring), deliberately separate from the Table's filters.stylex; consumed by Text/Number/Date/CurrencyField
-│   ├── TextField/     → text | email | password | textarea (new bare input)
+│   ├── TextField/     → text | email | password | tel | textarea (new bare input)
 │   ├── NumericFieldControl/ → shared decimal control (FormFieldChrome + a text input with inputMode=decimal, read in the app locale, optional adornment, right-aligned value); NumberField & CurrencyField render it so the wiring is not duplicated
 │   ├── NumberField/   → number (renders NumericFieldControl)
 │   ├── CurrencyField/ → currency (NumericFieldControl + trailing currency-symbol adornment, which follows the right-aligned value; view/read formats as currency). utils/getCurrencySymbol.util
@@ -121,7 +121,7 @@ Form/
 │
 ├── builders/                   → Public field-tree DSL (exported from the barrel):
 │   ├── createFieldBuilders.util.ts → Binds TValues once → { field, choiceField, toggleField, fieldRow, fieldGroup } (a generic builder can't infer TValues from a string accessor)
-│   ├── field.util.ts               → Base leaf (text/email/number/currency/date/textarea) + flat clientValidation
+│   ├── field.util.ts               → Base leaf (text/email/tel/number/currency/date/textarea) + flat clientValidation
 │   ├── choiceField.util.ts         → Options leaf (select | radio)
 │   ├── toggleField.util.ts         → Boolean toggle leaf (variant: 'toggle')
 │   ├── fieldRow.util.ts / fieldGroup.util.ts → Row / card-group containers
