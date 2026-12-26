@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import {
   borderRadius,
+  shadows,
   spacing,
   typography,
 } from '#ui/design-system/tokens/base.stylex';
@@ -23,6 +24,46 @@ const TIME_OFF = `${agendaVars.timeOffBackground.slice(0, -1)}, ${colors.backgro
 const TODAY = `${agendaVars.todayBackground.slice(0, -1)}, color-mix(in srgb, ${colors.brandPrimaryBackground} 40%, transparent))`;
 const HATCH = `repeating-linear-gradient(135deg, transparent 0 6px, ${colors.borderSecondary} 6px 7px)`;
 const FOCUS = `2px solid ${colors.borderFocus}`;
+const ANCHOR_START = 'max(0px, anchor(start))';
+const ANCHOR_END = 'max(0px, anchor(end))';
+
+const DETAILS_AFTER_END = stylex.positionTry({
+  insetBlockEnd: ANCHOR_END,
+  insetBlockStart: 'auto',
+  insetInlineEnd: 'auto',
+  insetInlineStart: ANCHOR_END,
+});
+
+const DETAILS_BEFORE = stylex.positionTry({
+  insetBlockEnd: 'auto',
+  insetBlockStart: ANCHOR_START,
+  insetInlineEnd: ANCHOR_START,
+  insetInlineStart: 'auto',
+});
+
+const DETAILS_BEFORE_END = stylex.positionTry({
+  insetBlockEnd: ANCHOR_END,
+  insetBlockStart: 'auto',
+  insetInlineEnd: ANCHOR_START,
+  insetInlineStart: 'auto',
+});
+
+const DETAILS_BELOW = stylex.positionTry({
+  insetBlockEnd: 'auto',
+  insetBlockStart: ANCHOR_END,
+  insetInlineEnd: 0,
+  insetInlineStart: 0,
+  marginInline: 'auto',
+});
+
+const DETAILS_CENTRED = stylex.positionTry({
+  insetBlockEnd: 0,
+  insetBlockStart: 0,
+  insetInlineEnd: 0,
+  insetInlineStart: 0,
+  marginBlock: 'auto',
+  marginInline: 'auto',
+});
 
 export const agendaStyles = stylex.create({
   block: {
@@ -40,6 +81,13 @@ export const agendaStyles = stylex.create({
     insetBlockStart: `calc(${offset} * ${SLOT})`,
     insetInlineStart: `calc(${lane} * 100% / ${lanes})`,
   }),
+  blockLine: {
+    gap: spacing.xxs,
+    alignItems: 'center',
+    display: 'flex',
+    maxInlineSize: '100%',
+    minInlineSize: 0,
+  },
   blockText: {
     overflow: 'hidden',
     maxInlineSize: '100%',
@@ -96,6 +144,31 @@ export const agendaStyles = stylex.create({
     position: 'sticky',
     zIndex: 2,
   },
+  details: {
+    // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0013: position-anchor is valid CSS that StyleX compiles, and anchor() finds no anchor without it; the plugin's allowlist lacks it
+    positionAnchor: 'auto',
+    positionTryFallbacks: `${DETAILS_AFTER_END}, ${DETAILS_BEFORE}, ${DETAILS_BEFORE_END}, ${DETAILS_BELOW}, ${DETAILS_CENTRED}`,
+    margin: spacing.xxs,
+    borderColor: colors.borderPrimary,
+    borderRadius: borderRadius.md,
+    borderStyle: 'solid',
+    borderWidth: '1px',
+    overflow: 'auto',
+    paddingBlock: spacing.sm,
+    paddingInline: spacing.md,
+    backgroundColor: colors.surfaceElevated,
+    boxShadow: shadows.md,
+    boxSizing: 'border-box',
+    color: colors.textPrimary,
+    fontSize: typography.fontSizeSm,
+    inlineSize: 'max-content',
+    insetBlockEnd: 'auto',
+    insetBlockStart: ANCHOR_START,
+    insetInlineEnd: 'auto',
+    insetInlineStart: ANCHOR_END,
+    maxBlockSize: `calc(100% - ${spacing.md})`,
+    maxInlineSize: `min(20rem, calc(100% - ${spacing.md}))`,
+  },
   event: {
     borderRadius: EVENT_RADIUS,
     borderWidth: 0,
@@ -127,6 +200,27 @@ export const agendaStyles = stylex.create({
     insetBlockStart: 0,
     position: 'sticky',
     zIndex: 3,
+  },
+  headerFrame: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+  },
+  headerText: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  mark: {
+    borderRadius: borderRadius.sm,
+    paddingInline: spacing.xxs,
+    backgroundColor: 'color-mix(in srgb, currentColor 15%, transparent)',
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
+  },
+  markIcon: {
+    alignItems: 'center',
+    display: 'inline-flex',
+    flexShrink: 0,
   },
   marker: (color: string) => ({
     borderRadius: borderRadius.full,

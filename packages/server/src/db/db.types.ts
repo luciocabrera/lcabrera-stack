@@ -12,4 +12,16 @@ export type ExecutorOptions = {
   readonly tx?: TransactionClient;
 };
 
+export type RowValues<TRow> = Flatten<
+  {
+    readonly [K in keyof TRow as null extends TRow[K] ? K : never]?:
+      | Exclude<TRow[K], null>
+      | undefined;
+  } & {
+    readonly [K in keyof TRow as null extends TRow[K] ? never : K]: TRow[K];
+  }
+>;
+
 export type TransactionClient = ClientBase;
+
+type Flatten<T> = { readonly [K in keyof T]: T[K] };

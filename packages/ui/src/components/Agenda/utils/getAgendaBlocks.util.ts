@@ -53,7 +53,12 @@ export const getAgendaBlocks = ({
       start: new Date(event.start).getTime(),
       timeZone,
     });
-    const text = { label: event.label, resource: column.resource.label, times };
+    const text = {
+      label: event.label,
+      marks: (event.marks ?? []).map(({ label }) => label),
+      resource: column.resource.label,
+      times,
+    };
 
     return {
       ...placement,
