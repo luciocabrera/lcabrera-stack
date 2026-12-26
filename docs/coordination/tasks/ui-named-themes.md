@@ -2,7 +2,7 @@
 id: ui-named-themes
 title: Named themes each reader picks
 owner: agent:claude
-status: active
+status: review
 branch: feat/2114-ui-named-themes
 area:
   - packages/ui/src/contexts/ThemeContext/**
@@ -14,11 +14,14 @@ area:
   - packages/ui/src/components/AppDocument/**
   - packages/ui/src/components/AppNavigation/NavigationFooter/**
   - packages/ui/src/components/ThemePicker/**
-  - packages/ui/src/routing/shared/getRootLoaderData.util.ts
+  - packages/ui/src/components/Select/**
+  - packages/ui/src/design-system/tokens/documentColors.*
+  - packages/ui/src/routing/actions/**
+  - packages/ui/src/routing/shared/getRootLoaderData.*
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: #2117
 issue: #2114
 ---
 
@@ -28,6 +31,6 @@ Named themes each reader picks
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, with the picker, the document theme and ADR-195; waiting for review
 - Blockers: none
-- Next:
+- Next: blind verification of the pull request

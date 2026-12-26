@@ -1,0 +1,116 @@
+/**
+ * The built-in light and dark values as single declarations, for `<html>`.
+ * There they lose to any `createTheme` result and win over the token defaults, so an app theme on
+ * the same element keeps what it names. Only the tokens whose two values differ are listed, and
+ * `documentColors.test.ts` holds them equal to the table in `colors.stylex.ts`.
+ */
+
+import * as stylex from '@stylexjs/stylex';
+
+import { colors } from '#ui/design-system/tokens/colors.stylex';
+
+export const documentColors = stylex.create({
+  dark: {
+    [colors.brandPrimary]: 'lab(9.51012% -.812642 -2.82544)',
+    [colors.glassBackgroundColorPrimary]: '#1211119e',
+    [colors.glassBackgroundColorSecondary]: 'lab(10 -0.81 -2.83 / 0.51)',
+    [colors.glassBackgroundColorTertiary]: 'lab(0 0 0 / 0.08)',
+    [colors.glassBackdropFilterPrimary]:
+      'blur(42px) saturate(150%) brightness(.6)',
+    [colors.gradientRadialBackground]:
+      'radial-gradient(46% 52% at 18% 25%, rgba(90, 144, 255, 0.95), transparent 71%), radial-gradient(44% 44% at 82% 24%, rgba(40, 228, 194, 0.86), transparent 71%), radial-gradient(52% 56% at 84% 82%, rgba(196, 120, 255, 0.84), transparent 73%), radial-gradient(40% 40% at 53% 62%, rgba(126, 158, 255, 0.64), transparent 74%)',
+    [colors.gradientOpacitySecondary]: '0.5',
+    [colors.brandPrimaryHover]: 'oklch(27% 0.02 230)',
+    [colors.brandPrimaryActive]: 'oklch(17% 0.015 230)',
+    [colors.brandPrimaryText]: 'oklch(100% 0 0)',
+    [colors.brandPrimaryTextActive]: 'oklch(76.4% 0.185 122)',
+    [colors.brandSecondaryHover]: 'oklch(54% 0.06 266)',
+    [colors.brandSecondaryActive]: 'oklch(40% 0.06 266)',
+    [colors.brandPrimaryBackground]: 'oklch(28% 0.05 266)',
+    [colors.brandPrimaryCardText]: 'oklch(84.8% 0.074 264.7)',
+    [colors.errorCardText]: 'oklch(91% 0.04 25)',
+    [colors.errorHover]: 'oklch(54% 0.16 27.3)',
+    [colors.successCardText]: 'oklch(91% 0.06 160)',
+    [colors.successHover]: 'oklch(55% 0.08 160)',
+    [colors.warningCardText]: 'oklch(91% 0.075 80)',
+    [colors.warningHover]: 'oklch(50% 0.09 80)',
+    [colors.infoCardText]: 'oklch(91% 0.05 230)',
+    [colors.infoHover]: 'oklch(75% 0.13 231.5)',
+    [colors.backgroundPrimary]: 'lab(9.51012% -.812642 -2.82544)',
+    [colors.backgroundSecondary]: 'oklch(18% 0.005 250)',
+    [colors.backgroundTertiary]: 'oklch(22% 0.008 250)',
+    [colors.surfacePrimary]: 'lab(4 -0.35 -1.26 / 0.48)',
+    [colors.surfaceSecondary]: 'oklch(22% 0.008 250)',
+    [colors.surfaceElevated]: 'oklch(26% 0.008 250)',
+    [colors.surfaceStripe]: 'oklch(100% 0 0 / 0.02)',
+    [colors.borderPrimary]: 'lab(46 -1.24 -4.17 / 0.85)',
+    [colors.borderSecondary]: 'oklch(28% 0.005 250)',
+    [colors.borderFocus]: 'oklch(82% 0.085 266)',
+    [colors.textPrimary]: 'oklch(92% 0.01 250)',
+    [colors.textSecondary]: 'oklch(75% 0.01 250)',
+    [colors.textTertiary]: 'oklch(64% 0.01 250)',
+    [colors.textInverse]: 'oklch(12% 0.01 250)',
+    [colors.textGradient]:
+      'linear-gradient(to right, #88b2ff, #80fff5, #c095ff)',
+    [colors.disabled]: 'oklch(30% 0.01 250)',
+    [colors.disabledText]: 'oklch(54% 0.008 250)',
+    [colors.hover]: 'oklch(100% 0 0 / 0.09)',
+    [colors.active]: 'oklch(100% 0 0 / 0.10)',
+    [colors.overlay]: 'oklch(0% 0 0 / 0.7)',
+    [colors.notificationGradientBase]: '#000000ab',
+    [colors.patternDot]: '#333333',
+    [colors.shadowHover]:
+      '0 20px 25px -5px oklch(0% 0 0 / 0.45), 0 10px 10px -5px oklch(0% 0 0 / 0.28)',
+  },
+  light: {
+    [colors.brandPrimary]: '#ffffff00',
+    [colors.glassBackgroundColorPrimary]: '#ffffffc9',
+    [colors.glassBackgroundColorSecondary]: '#ffffff4d',
+    [colors.glassBackgroundColorTertiary]: '#ffffff85',
+    [colors.glassBackdropFilterPrimary]: 'blur(42px) brightness(.9)',
+    [colors.gradientRadialBackground]:
+      'radial-gradient(46% 52% at 18% 25%, #5a90fff2, transparent 71%), radial-gradient(44% 44% at 82% 24%, #96ffec9e, transparent 71%), radial-gradient(52% 56% at 84% 82%, #c478ff6e, transparent 73%), radial-gradient(40% 40% at 53% 62%, #7e9effa3, transparent 74%)',
+    [colors.gradientOpacitySecondary]: '0.9',
+    [colors.brandPrimaryHover]: 'oklch(48% 0.05 266 / 0.08)',
+    [colors.brandPrimaryActive]: 'oklch(48% 0.05 266 / 0.16)',
+    [colors.brandPrimaryText]: 'lab(12 34.23 -54.75 / 0.76)',
+    [colors.brandPrimaryTextActive]: 'oklch(46% 0.11 122)',
+    [colors.brandSecondaryHover]: 'oklch(43% 0.06 266)',
+    [colors.brandSecondaryActive]: 'oklch(38% 0.06 266)',
+    [colors.brandPrimaryBackground]: 'oklch(92% 0.02 266)',
+    [colors.brandPrimaryCardText]: 'oklch(35% 0.08 266)',
+    [colors.errorCardText]: 'oklch(45% 0.12 25)',
+    [colors.errorHover]: 'oklch(42% 0.14 27.3)',
+    [colors.successCardText]: 'oklch(38.1% 0.087 159.1)',
+    [colors.successHover]: 'oklch(46% 0.07 160)',
+    [colors.warningCardText]: 'oklch(32.3% 0.075 60.2)',
+    [colors.warningHover]: 'oklch(38% 0.07 80)',
+    [colors.infoCardText]: 'oklch(40% 0.07 230)',
+    [colors.infoHover]: 'oklch(63% 0.125 231.5)',
+    [colors.backgroundPrimary]: 'oklch(99% 0 0)',
+    [colors.backgroundSecondary]: 'oklch(97.5% 0.006 250)',
+    [colors.backgroundTertiary]: 'oklch(95% 0.005 250)',
+    [colors.surfacePrimary]: 'lab(100 0 0 / 0.66)',
+    [colors.surfaceSecondary]: 'oklch(97.5% 0.003 250)',
+    [colors.surfaceElevated]: '#efeded99',
+    [colors.surfaceStripe]: 'oklch(0% 0 0 / 0.02)',
+    [colors.borderPrimary]: 'lab(12 34.23 -54.75 / 0.76)',
+    [colors.borderSecondary]: 'oklch(92% 0.004 250)',
+    [colors.borderFocus]: 'oklch(50% 0.15 266)',
+    [colors.textPrimary]: 'lab(12 34.23 -54.75 / 0.76)',
+    [colors.textSecondary]: 'lab(44 20 -30)',
+    [colors.textTertiary]: 'oklch(53% 0.01 250)',
+    [colors.textInverse]: 'lab(100 0 0)',
+    [colors.textGradient]:
+      'linear-gradient(to right, #0955e2, #00b6a7, #400d8d)',
+    [colors.disabled]: 'oklch(92% 0.004 250)',
+    [colors.disabledText]: 'oklch(69% 0.01 250)',
+    [colors.hover]: 'oklch(0% 0 0 / 0.04)',
+    [colors.active]: 'oklch(0% 0 0 / 0.08)',
+    [colors.overlay]: 'oklch(0% 0 0 / 0.5)',
+    [colors.notificationGradientBase]: '#ffffffab',
+    [colors.patternDot]: 'oklch(90% 0.004 250)',
+    [colors.shadowHover]:
+      '0 20px 25px -5px oklch(0% 0 0 / 0.15), 0 10px 10px -5px oklch(0% 0 0 / 0.08)',
+  },
+});

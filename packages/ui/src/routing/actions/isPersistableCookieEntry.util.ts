@@ -18,6 +18,7 @@ import {
 import type { PersistCookieEntry } from './routing.types';
 
 type CookieWrite = {
+  readonly isNamedTheme: boolean;
   readonly key: string;
   readonly value: string;
 };
@@ -29,7 +30,7 @@ type IsVersionedPayloadArgs = {
 
 type PackageCookie = {
   readonly isName: (name: string) => boolean;
-  readonly isValue: (value: string) => boolean;
+  readonly isValue: (write: Omit<CookieWrite, 'key'>) => boolean;
 };
 
 const THEME_VALUES: ReadonlySet<string> = new Set(THEME_MODES);
@@ -53,7 +54,8 @@ const isVersionedPayload = ({ value, version }: IsVersionedPayloadArgs) => {
 const PACKAGE_COOKIES: readonly PackageCookie[] = [
   {
     isName: (name) => isAppScopedCookieKey({ key: THEME_COOKIE_NAME, name }),
-    isValue: (value) => THEME_VALUES.has(value),
+    isValue: ({ isNamedTheme, value }) =>
+      isNamedTheme || THEME_VALUES.has(value),
   },
   {
     isName: (name) => isAppScopedCookieKey({ key: LANGUAGE_COOKIE_NAME, name }),
@@ -62,23 +64,25 @@ const PACKAGE_COOKIES: readonly PackageCookie[] = [
   {
     isName: (name) =>
       isAppScopedCookieKey({ key: GLOBAL_SETTINGS_COOKIE_KEY, name }),
-    isValue: (value) =>
+    isValue: ({ value }) =>
       isVersionedPayload({ value, version: GLOBAL_SETTINGS_COOKIE_VERSION }),
   },
   {
     isName: isTableStateCookieKey,
-    isValue: (value) =>
+    isValue: ({ value }) =>
       isVersionedPayload({ value, version: PERSISTENCE_VERSION }),
   },
 ];
 
-const isPackageCookieWrite = ({ key, value }: CookieWrite) =>
+const isPackageCookieWrite = ({ isNamedTheme, key, value }: CookieWrite) =>
   isCookieName(key) &&
   PACKAGE_COOKIES.some(
-    ({ isName, isValue }) => isName(key) && (value === '' || isValue(value)),
+    ({ isName, isValue }) =>
+      isName(key) && (value === '' || isValue({ isNamedTheme, value })),
   );
 
 export const isPersistableCookieEntry = ({
+  isNamedTheme = false,
   key = '',
   searchParamKey,
   searchParamValue,
@@ -87,4 +91,4 @@ export const isPersistableCookieEntry = ({
   [key, value, searchParamKey, searchParamValue].every((field) =>
     isWithinLimit(field),
   ) &&
-  (key === '' || isPackageCookieWrite({ key, value }));
+  (key === '' || isPackageCookieWrite({ isNamedTheme, key, value }));

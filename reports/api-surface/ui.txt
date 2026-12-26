@@ -15,9 +15,10 @@ AgendaView [type] 'day' | 'week'
 AgendaWeekday [type] 0 | 1 | 2 | 3 | 4 | 5 | 6
 AppBackground [const] ({ children, shouldFillViewport, }: AppBackgroundProps) => JSX.Element
 AppBackgroundProps [type] { readonly children?: ReactNode; /** As tall as the screen by default, and it cuts off what does not fit. `false` takes the height of the parent. */ readonly shouldFillViewport?: boolean; }
-AppDocument [const] ({ children, customStylex, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
-AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, onThemeChange, themeOverrides, translations, }: AppProvidersProps) => JSX.Element
+AppDocument [const] ({ children, customStylex, rootData, lang, stylexCssHref, themes, }: AppDocumentProps) => JSX.Element
+AppProviders [const] ({ appId, children, defaultTheme, isThemeFixed, locale, onThemeChange, themeOverrides, themes, translations, }: AppProvidersProps) => JSX.Element
 AppShell [const] () => JSX.Element
+AppThemes [type] { /** The key of the theme of a reader who has not picked one: an option's `key`, or `system`. */ readonly defaultKey: string; readonly options: readonly ThemeOption[]; /** Adds the choice that follows the reader's device. Its key is `system`. */ readonly system?: SystemThemeOption; }
 ArrowUpIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 assertHelpTopicsExist [const] <TId extends string>({ ids, topics, }: AssertHelpTopicsExistArgs<TId>) => void
 BackToTopButton [const] ({ customStylex, focusTargetId, label, }: BackToTopButtonProps) => JSX.Element
@@ -104,6 +105,7 @@ LineChartProps [type] { /** The density the chart opens at; the reader can chang
 LineSeries [type] { readonly band?: readonly LineBandPoint[]; readonly id: string; readonly isDashed?: boolean; readonly label: string; readonly points: readonly ChartPoint[]; readonly tone?: ChartTone; }
 LinkIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 LogOutIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+NamedThemes [type] { /** Applies and saves a theme by its key. A key the app did not register changes nothing. */ readonly chooseTheme: (themeKey: string) => void; /** The key of the chosen theme: an option's, or `system`. */ readonly chosenKey: string; /** Every theme a reader can pick, with the `system` one last when the app has it. */ readonly options: readonly ThemeChoice[]; }
 NavLink [const] ({ activeStylex, "aria-label": ariaLabel, caseSensitive, children, customStylex, end, hasLabelWrapper, icon, iconStylex, isActive: requestedActive, isBusy, isIconOnly, labelStylex, opensInNewTab, orientation, prefetch: requestedPrefetch, rel, size, target, tooltipContent, tooltipPlacement, variant, ...props }: NavLinkProps) => JSX.Element
 NavLinkProps [type] Omit<RouterNavLinkProps, 'children' | 'color'> & ( | { /** An inline link's text is its accessible name, so it cannot be icon-only. */ readonly isIconOnly?: false; readonly variant: 'inline'; } | { readonly isIconOnly?: boolean; readonly variant?: DesignSystemColor; } ) & { /** Applied after `customStylex` while the link is active. */ readonly activeStylex?: StyleXStyles; readonly children: ReactNode; readonly customStylex?: StyleXStyles; /** Defaults to `true`. With `false`, the children render without the label, with no ellipsis and no collapse to the icon: in the boxed variants they are the link's own flex items, spaced by its `gap`, and in the `inline` variant, which has no `gap`, they flow with the surrounding text. An icon-only link keeps the label. */ readonly hasLabelWrapper?: boolean; readonly icon?: ReactNode; /** Applied last to the box around `icon`. */ readonly iconStylex?: StyleXStyles; /** Replaces the router's pathname match for `aria-current` and the active style, and turns off the pending style; unset, the router decides. An absolute URL on another origin is never active and is never prefetched, whatever this or `prefetch` says. */ readonly isActive?: boolean; readonly isBusy?: boolean; /** Applied last to the label that wraps the children. */ readonly labelStylex?: StyleXStyles; /** Sets `target="_blank"` unless given and `rel="noopener noreferrer"` plus any `rel` given, and appends the `navigation.opensInNewTab` text after a space and in parentheses, visually hidden or after an `aria-label`. */ readonly opensInNewTab?: boolean; /** Ignored by the `inline` variant, which flows with the surrounding text. */ readonly orientation?: DesignSystemOrientation; /** Ignored by the `inline` variant, which takes the surrounding font size. */ readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; }
 NavLinkVariant [type] NonNullable<NavLinkProps['variant']>
@@ -119,8 +121,8 @@ RolesScreen [const] ({ isSystemRole, labels, onSave, permissions, roleKeys, ...g
 RolesScreenChange [type] { readonly addedKeys: readonly string[]; /** Every key the role holds after the edit, retired keys and keys outside `permissions` included. */ readonly grantedKeys: readonly string[]; readonly removedKeys: readonly string[]; }
 RolesScreenPermission [type] { readonly action: string; /** Ticked as the role holds it, and disabled either way. */ readonly isRetired?: boolean; readonly key: string; readonly resource: string; }
 RolesScreenProps [type] { /** The column labels, by action; an action left out is shown as it is spelled. */ readonly actionLabels?: Readonly<Record<string, string>>; /** Applied last to the grid's `<table>`. */ readonly customStylex?: StyleXStyles; /** The keys the person editing may change; left out, every key that is not retired. */ readonly grantableKeys?: readonly string[]; /** Every tick box is ticked and disabled, and there is no save. */ readonly isSystemRole?: boolean; /** Each one replaces the `rolesScreen` translation of the same key. */ readonly labels?: Partial<Translations['rolesScreen']>; readonly onSave: (change: RolesScreenChange) => void; /** A tick box's name, by key; a key left out is named by the `rolesScreen.permission` translation. */ readonly permissionLabels?: Readonly<Record<string, string>>; /** One row per resource and one column per action, in the order they first appear. */ readonly permissions: readonly RolesScreenPermission[]; /** The row labels, by resource; a resource left out is shown as it is spelled. */ readonly resourceLabels?: Readonly<Record<string, string>>; /** The ticks start from it on mount; a save's change is measured against it as it is then. */ readonly roleKeys: readonly string[]; }
-RootComponent [const] ({ afterContent, appId, beforeContent, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, locale, logoutRoute, navigationFooter, onThemeChange, themeOverrides, translations, }: RootComponentProps) => JSX.Element
-RootComponentProps [type] { /** Rendered after `<main>`, below the routed page. */ readonly afterContent?: ReactNode; readonly appId?: string; /** Rendered before `<main>`, above the routed page. */ readonly beforeContent?: ReactNode; /** The theme of a reader who has not picked one. `system` follows their device. */ readonly defaultTheme?: ThemePreference; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */ readonly locale?: string; readonly logoutRoute?: string; /** Rendered at the end of the navigation footer, after its theme and session controls. */ readonly navigationFooter?: ReactNode; /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */ readonly onThemeChange?: (preference: ThemePreference) => void; readonly themeOverrides?: ThemeOverrides; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
+RootComponent [const] ({ afterContent, appId, beforeContent, defaultTheme, getNavigationItems, isAuthEnabled, isThemeFixed, locale, logoutRoute, navigationFooter, onThemeChange, themeOverrides, themes, translations, }: RootComponentProps) => JSX.Element
+RootComponentProps [type] { /** Rendered after `<main>`, below the routed page. */ readonly afterContent?: ReactNode; readonly appId?: string; /** Rendered before `<main>`, above the routed page. */ readonly beforeContent?: ReactNode; /** The theme of a reader who has not picked one. `system` follows their device. */ readonly defaultTheme?: ThemePreference; readonly getNavigationItems: GetNavigationItems; readonly isAuthEnabled?: boolean; /** Keeps the app on `defaultTheme`: no theme button, and a saved theme is ignored. */ readonly isThemeFixed?: boolean; /** BCP 47 tag for dates, numbers and text order. Defaults to the root loader's `language`. */ readonly locale?: string; readonly logoutRoute?: string; /** Rendered at the end of the navigation footer, after its theme and session controls. */ readonly navigationFooter?: ReactNode; /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */ readonly onThemeChange?: (preference: ThemePreference) => void; readonly themeOverrides?: ThemeOverrides; /** Named themes a reader picks from. Takes the place of `defaultTheme`, `isThemeFixed`, `onThemeChange` and `themeOverrides`. */ readonly themes?: AppThemes; /** The texts for the reader's language. Anything left out stays in English. */ readonly translations?: TranslationOverrides; }
 RootErrorBoundary [const] ({ error }: RootErrorBoundaryProps) => JSX.Element
 RouteErrorBoundary [const] ({ defaultMessage, error, icon, notFoundIllustration, title, }: RouteErrorBoundaryProps) => JSX.Element
 SavedNotice [const] ({ actions, customStylex, dismissAfterMs, href, linkLabel, message, onDismiss, shouldAutoDismiss, tone, }: SavedNoticeProps) => JSX.Element | undefined
@@ -130,12 +132,13 @@ ScrollProgress [const] ({ customStylex, follows, }: ScrollProgressProps) => JSX.
 ScrollProgressFollows [type] 'element' | 'page'
 ScrollProgressProps [type] { /** Applied last, after the line's own styles, and takes a `stylex.createTheme` result alone or next to the styles. */ readonly customStylex?: StyleXArray< StyleXStyles | Theme<VarGroup<Record<never, never>>> >; /** `'page'` by default. `'element'` follows the element carrying `scrollProgressStyles.followed`. */ readonly follows?: ScrollProgressFollows; }
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
-Select [const] ({ customStylex, id, label, options, size, ...rest }: SelectProps) => JSX.Element
+Select [const] ({ customStylex, icon, id, label, options, size, ...rest }: SelectProps) => JSX.Element
 SelectOption [type] { readonly label: string; readonly value: string; }
-SelectProps [type] Omit< ComponentPropsWithRef<'select'>, 'children' | 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly options: readonly SelectOption[]; readonly size?: DesignSystemSize; }
+SelectProps [type] Omit< ComponentPropsWithRef<'select'>, 'children' | 'className' | 'size' | 'style' > & { /** Styles the select, or the square around it when `icon` is set. */ readonly customStylex?: StyleXStyles; /** Draws this icon in a 44px square in place of the chosen option, and ignores `size`. Name the select with `aria-label`. */ readonly icon?: ReactNode; readonly label?: string; readonly options: readonly SelectOption[]; readonly size?: DesignSystemSize; }
 SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
 StatusBadgeTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
+SystemThemeOption [type] { /** The key of the option `theme` and `isDarkMode` follow on a dark device. */ readonly dark: string; readonly label: ThemeLabel; /** The key of the option `theme` and `isDarkMode` follow on a light device. */ readonly light: string; /** Holds both cases, with `prefers-color-scheme: dark` in its values. */ readonly styles?: ThemeStyles; }
 Table [const] <TData extends Record<string, unknown>, TResponse>(props: TableProps<TData, TResponse>) => JSX.Element
 TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ closePath, fallbackTitle, fetchPage, }: TableGroupDetailsViewProps<TData, TResponse>) => JSX.Element
 TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<string, unknown>>(props: TableLayoutProps<TData, TResponse>) => JSX.Element
@@ -154,8 +157,13 @@ TextProps [type] Omit< ComponentPropsWithoutRef<TElement>, 'children' | 'classNa
 TextSize [type] 'lg' | 'md' | 'sm' | 'xs'
 TextTone [type] | 'error' | 'info' | 'primary' | 'secondary' | 'success' | 'tertiary' | 'warning'
 TextWeight [type] 'bold' | 'medium' | 'normal' | 'semibold'
+ThemeChoice [type] { readonly key: string; readonly label: ThemeLabel; /** The option's `colorScheme`, or `system`. */ readonly preference: ThemePreference; readonly styles?: ThemeStyles; }
+ThemeLabel [type] Readonly<Record<string, string>> | string
 ThemeMode [type] 'dark' | 'light'
+ThemeOption [type] { readonly colorScheme: ThemeMode; /** Saved in the theme cookie. `system` is taken. */ readonly key: string; readonly label: ThemeLabel; /** A `stylex.createTheme` result, or a list of them. A token left out keeps the built-in value of `colorScheme`. */ readonly styles?: ThemeStyles; }
 ThemeOverrides [type] Readonly< Partial<Record<ThemePreference, ThemeStyles>> >
+ThemePicker [const] ({ customStylex, isIconOnly, label, language, size, }: ThemePickerProps) => JSX.Element | undefined
+ThemePickerProps [type] Pick<SelectProps, 'customStylex' | 'size'> & { /** Draws an icon in a 44px square. The name stays for assistive technology. */ readonly isIconOnly?: boolean; /** The picker's text name. Defaults to `navigation.theme` in the translations, `Theme` in English. */ readonly label?: string; /** BCP 47 tag the theme labels are read in. Defaults to the language of `AppProviders`. */ readonly language?: string; }
 ThemePreference [type] 'system' | ThemeMode
 Title [const] ({ actions, children, customStylex, headingStylex, icon, level, size, variant, ...props }: TitleProps) => JSX.Element | undefined
 TitleLevel [type] 1 | 2 | 3 | 4 | 5 | 6
@@ -197,7 +205,7 @@ AgendaWeekday [type] 0 | 1 | 2 | 3 | 4 | 5 | 6
 agendaVars [const] stylex.VarGroup<Readonly<{ closedBackground: string; columnMinWidth: string; eventRadius: string; headerBackground: string; hourLineColor: string; lineColor: string; openBackground: string; slotHeight: string; timeColumnWidth: string; timeOffBackground: string; todayBackground: string; }>, symbol>
 
 ## ./components/AppDocument
-AppDocument [const] ({ children, customStylex, rootData, lang, stylexCssHref, }: AppDocumentProps) => JSX.Element
+AppDocument [const] ({ children, customStylex, rootData, lang, stylexCssHref, themes, }: AppDocumentProps) => JSX.Element
 
 ## ./components/AppShell
 AppShell [const] () => JSX.Element
@@ -500,9 +508,9 @@ scrollProgressStyles [const] { readonly followed: Readonly<{ readonly viewTimeli
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
 
 ## ./components/Select
-Select [const] ({ customStylex, id, label, options, size, ...rest }: SelectProps) => JSX.Element
+Select [const] ({ customStylex, icon, id, label, options, size, ...rest }: SelectProps) => JSX.Element
 SelectOption [type] { readonly label: string; readonly value: string; }
-SelectProps [type] Omit< ComponentPropsWithRef<'select'>, 'children' | 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly options: readonly SelectOption[]; readonly size?: DesignSystemSize; }
+SelectProps [type] Omit< ComponentPropsWithRef<'select'>, 'children' | 'className' | 'size' | 'style' > & { /** Styles the select, or the square around it when `icon` is set. */ readonly customStylex?: StyleXStyles; /** Draws this icon in a 44px square in place of the chosen option, and ignores `size`. Name the select with `aria-label`. */ readonly icon?: ReactNode; readonly label?: string; readonly options: readonly SelectOption[]; readonly size?: DesignSystemSize; }
 
 ## ./components/Settings/Settings.component
 Settings [const] () => JSX.Element
@@ -733,6 +741,10 @@ TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'sty
 TextInput [const] ({ customStylex, id, label, size, ...rest }: TextInputProps) => JSX.Element
 TextInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'size' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; readonly size?: DesignSystemSize; }
 
+## ./components/ThemePicker
+ThemePicker [const] ({ customStylex, isIconOnly, label, language, size, }: ThemePickerProps) => JSX.Element | undefined
+ThemePickerProps [type] Pick<SelectProps, 'customStylex' | 'size'> & { /** Draws an icon in a 44px square. The name stays for assistive technology. */ readonly isIconOnly?: boolean; /** The picker's text name. Defaults to `navigation.theme` in the translations, `Theme` in English. */ readonly label?: string; /** BCP 47 tag the theme labels are read in. Defaults to the language of `AppProviders`. */ readonly language?: string; }
+
 ## ./components/Title
 Title [const] ({ actions, children, customStylex, headingStylex, icon, level, size, variant, ...props }: TitleProps) => JSX.Element | undefined
 TitleLevel [type] 1 | 2 | 3 | 4 | 5 | 6
@@ -873,7 +885,7 @@ TableRouteLoaderData [type] Awaited< ReturnType<ReturnType<typeof createTableRou
 TableRouteSource [type] { /** Request-shaping capabilities the source serves; the route's `meta` overrides each one. */ readonly capabilities?: Partial< Pick< TableMetaState, 'isGroupingEnabled' | 'isKeysetEnabled' | 'isServerFilterEnabled' > >; readonly fetchPage: ( args: TableRouteFetchPageArgs<TData>, ) => Promise<TResponse>; /** Endpoint the grid asks for every page after the first. */ readonly pagePath?: string; readonly resolveGroupingCapabilities?: () => Promise< Readonly<Record<string, TableColumnGroupingCapability>> >; readonly schemaName?: string; readonly tableName: string; }
 
 ## ./routing/shared/getRootLoaderData.util
-getRootLoaderData [const] ({ appId, context, defaultLanguage, languages, request, }: GetRootLoaderDataArgs) => { cspNonce: string | undefined; globalSettings: GlobalSettingsState; language: string; theme: ThemeMode | undefined; }
+getRootLoaderData [function] { (args: NamedThemesArgs): RootLoaderData<string>; (args: GetRootLoaderDataArgs): RootLoaderData<ThemeMode>; }
 
 ## ./routing/shared/sanitizeSorting.util
 sanitizeSorting [const] <TData extends Record<string, unknown>>(sorting: SortingState<TData>) => { columnKey: keyof TData & string; direction: "asc" | "desc"; }[]

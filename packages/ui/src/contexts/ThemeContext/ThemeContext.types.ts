@@ -1,6 +1,17 @@
 import type { ReactNode } from 'react';
 
-import type { ThemeOverrides, ThemePreference } from '#ui/types/theme.types';
+import type {
+  AppThemes,
+  ThemeOverrides,
+  ThemePreference,
+} from '#ui/types/theme.types';
+
+export type NamedThemeProviderProps = {
+  readonly appId?: string;
+  readonly children: ReactNode;
+  readonly savedKey?: string;
+  readonly themes: AppThemes;
+};
 
 export type ThemeProviderProps = {
   readonly appId?: string;

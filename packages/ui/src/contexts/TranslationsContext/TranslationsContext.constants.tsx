@@ -387,6 +387,7 @@ export const DEFAULT_TRANSLATIONS = {
     opensInNewTab: 'opens in a new tab',
     skipToContent: 'Skip to main content',
     systemMode: 'System Mode',
+    theme: 'Theme',
     title: 'Navigation',
   },
   navigationSizeOptions: {
