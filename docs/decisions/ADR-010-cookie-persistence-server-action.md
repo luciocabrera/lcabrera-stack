@@ -48,9 +48,17 @@ write.)
   `shouldRevalidatePersistCookieAction` skips the loader refetch).
 - **`fetcherKey` per concern** — the primitive takes a stable `useFetcher` key
   (`persist-table-state`, `persist-global-settings`, `persist-column-sizing`,
-  `persist-table-ui-flags`, `persist-theme`) so a newer submit supersedes an
-  in-flight one → last-write-wins, the ordering the old synchronous
-  `document.cookie` write had for free.
+  `persist-table-ui-flags`) so a newer submit supersedes an in-flight one.
+- **Overlapping saves are sent once more** — superseding alone does not make the
+  last write win. While the router is still discovering the persist route, on a
+  page's first save, it cannot cancel an older submit, so every one is answered
+  and the last answer decides the cookie. Two keys can also write one cookie, and
+  a cancelled submit loses any cookie the newer one does not carry. So
+  `usePersistCookieAction` sends each change at once and, when saves overlapped,
+  sends the final value of each cookie again after all of them settle
+  (`createCookieSaves`). Holding a change back until the earlier one settled was
+  the alternative: it would delay a table's reload by the earlier save's loaders,
+  and lose the change if the page closed in between.
 - **Effect/purity split** — each concern is a thin action hook over a pure
   builder: `usePersistColumnSizingAction` + `buildColumnSizingCookieEntry`
   (replacing `persistColumnSizing`) and `usePersistTableUiFlagsAction` +

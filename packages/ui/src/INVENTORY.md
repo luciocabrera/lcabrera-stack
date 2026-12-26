@@ -1278,6 +1278,12 @@ inventory and is not backfilled here.
 | `parseCookies`          | `utils/storage/parseCookies.util.ts`          | _Internal_: Used by `readFromCookie`                                                                                               |
 | `readFromCookie`        | `utils/storage/readFromCookie.util.ts`        | Reads a named cookie value from `document.cookie` or a provided string (SSR-safe)                                                  |
 
+### `src/utils/cookieSaves/`
+
+| Utility             | Path                                          | Description                                                                                                                                                            |
+| ------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createCookieSaves` | `utils/cookieSaves/createCookieSaves.util.ts` | _Internal_: tracks the saves `usePersistCookieAction` has in flight and, when some overlapped, sends the final value of each cookie once more after all of them settle |
+
 ### `src/utils/urlState/`
 
 | Function                        | Location                                               | Description                                                                                                                                                                                                               |

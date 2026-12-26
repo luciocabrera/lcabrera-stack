@@ -6,11 +6,14 @@ import {
   PERSIST_COOKIE_ACTION,
   PERSIST_COOKIE_REVALIDATE_FIELD,
 } from '#ui/constants/globalSettings.constants';
+import { createCookieSaves } from '#ui/utils/cookieSaves/createCookieSaves.util';
 
 type UsePersistCookieActionArgs = {
   readonly fetcherKey: string;
   readonly shouldRevalidate?: boolean;
 };
+
+const cookieSaves = createCookieSaves();
 
 export const usePersistCookieAction = ({
   fetcherKey,
@@ -22,13 +25,20 @@ export const usePersistCookieAction = ({
   return (entries: readonly PersistCookieEntry[]) => {
     const currentUrl = `${location.pathname}${location.search}`;
 
-    void fetcher.submit(
-      {
-        currentUrl,
-        entries: JSON.stringify(entries),
-        ...(shouldRevalidate && { [PERSIST_COOKIE_REVALIDATE_FIELD]: 'true' }),
+    cookieSaves.save({
+      entries,
+      send: async (sentEntries) => {
+        await fetcher.submit(
+          {
+            currentUrl,
+            entries: JSON.stringify(sentEntries),
+            ...(shouldRevalidate && {
+              [PERSIST_COOKIE_REVALIDATE_FIELD]: 'true',
+            }),
+          },
+          { action: PERSIST_COOKIE_ACTION, method: 'POST' },
+        );
       },
-      { action: PERSIST_COOKIE_ACTION, method: 'POST' },
-    );
+    });
   };
 };

@@ -22,6 +22,6 @@ Keep the last change when settings are saved in quick succession
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: fix and tests written; merge waits for release 15
 - Blockers: none
 - Next:
