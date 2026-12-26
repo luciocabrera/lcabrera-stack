@@ -506,6 +506,13 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 | `resolveOperatorJoin`   | `components/Table/filters/FilterInputs/utils/resolveOperatorJoin.util.ts`   | The operator select's attached edge and the row's gap-closing style: `bottom` and `containerJoined` over an option list, neither otherwise |
 | `toBooleanColumnFilter` | `components/Table/filters/FilterInputs/utils/toBooleanColumnFilter.util.ts` | A boolean column's filter: a `boolean` or `empty` filter passes through, anything else becomes none                                        |
 
+### `src/components/Table/filters/NumberFilterInput/` _(private delegates)_
+
+| Artifact                | Location                                                                         | Description                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `toFilterBound`         | `components/Table/filters/NumberFilterInput/utils/toFilterBound.util.ts`         | Typed text → the bound a number filter uses in a locale; `undefined` for blank text and for text that is not a number |
+| `useNumberFilterLocale` | `components/Table/filters/NumberFilterInput/hooks/useNumberFilterLocale.hook.ts` | The locale a number filter reads in: the column's own, else the table's                                               |
+
 ### `src/components/Form/builders/` _(public — field-tree DSL)_
 
 Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components/Form`. A generic builder cannot infer `TValues` from a string `accessor`, so `createFieldBuilders<TValues>()` binds the value shape once and returns the tree builders with `accessor` type-checked against the value keys; `buildFieldValidation`/`toFieldOptions` are value-shape-agnostic and exported standalone.
