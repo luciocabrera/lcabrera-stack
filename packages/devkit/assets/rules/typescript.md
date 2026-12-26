@@ -102,8 +102,8 @@ which one you are in before renaming anything:
   `types/theme.types.ts`, `constants/app.constants.ts`. `types/types.types.ts` is
   the reductio.
 
-The `domain-folder-filename` rule in `@lcabrera/eslint-plugin` checks this
-pairing from the path alone: a PascalCase folder is an artifact folder,
+Where the repository runs `@lcabrera/eslint-plugin`, its `domain-folder-filename`
+rule checks this pairing from the path alone: a PascalCase folder is an artifact folder,
 everything under a `routes/` tree is a route container, and the names in its
 `catchAllFolders` option are catch-alls. In a route folder, which that rule
 skips, name a shared module after a component, loader or action the folder
