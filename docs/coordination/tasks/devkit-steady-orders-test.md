@@ -2,7 +2,7 @@
 id: devkit-steady-orders-test
 title: Make the shipped orders route test pass on a loaded machine
 owner: agent:claude
-status: active
+status: review
 branch: fix/2081-devkit-steady-orders-test
 area:
   - packages/devkit/assets/*/apps/web/src/routes/orders/**
@@ -10,7 +10,7 @@ area:
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: 2120
 issue: #2081
 ---
 
@@ -20,6 +20,6 @@ Make the shipped orders route test pass on a loaded machine
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:
