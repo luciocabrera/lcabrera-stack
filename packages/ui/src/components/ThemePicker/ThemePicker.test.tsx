@@ -142,6 +142,6 @@ describe('ThemePicker', () => {
       </ThemeProvider>,
     );
 
-    expect(container.getHTML()).toBe('');
+    expect(container.childElementCount).toBe(0);
   });
 });
