@@ -94,6 +94,7 @@ const execute = ({ args, binary, cwd }) =>
     cwd,
     encoding: 'utf8',
     env: gitEnvironment({ binary, env: process.env }),
+    maxBuffer: 2 ** 29,
     stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
 
