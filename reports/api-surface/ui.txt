@@ -129,7 +129,7 @@ SavedNoticeProps [type] { readonly actions?: ReactNode; readonly customStylex?: 
 saveLanguagePreference [const] ({ appId, language, }: SaveLanguagePreferenceArgs) => Promise<Response>
 ScrollProgress [const] ({ customStylex, follows, }: ScrollProgressProps) => JSX.Element
 ScrollProgressFollows [type] 'element' | 'page'
-ScrollProgressProps [type] { /** Applied last, after the line's own styles. */ readonly customStylex?: StyleXStyles; /** `'page'` by default. `'element'` follows the element carrying `scrollProgressStyles.followed`. */ readonly follows?: ScrollProgressFollows; }
+ScrollProgressProps [type] { /** Applied last, after the line's own styles, and takes a `stylex.createTheme` result alone or next to the styles. */ readonly customStylex?: StyleXArray< StyleXStyles | Theme<VarGroup<Record<never, never>>> >; /** `'page'` by default. `'element'` follows the element carrying `scrollProgressStyles.followed`. */ readonly follows?: ScrollProgressFollows; }
 SectionCard [const] ({ children, customStylex, description, title, }: SectionCardProps) => JSX.Element
 Select [const] ({ customStylex, id, label, options, size, ...rest }: SelectProps) => JSX.Element
 SelectOption [type] { readonly label: string; readonly value: string; }
@@ -495,7 +495,7 @@ SavedNoticeProps [type] { readonly actions?: ReactNode; readonly customStylex?: 
 ## ./components/ScrollProgress
 ScrollProgress [const] ({ customStylex, follows, }: ScrollProgressProps) => JSX.Element
 ScrollProgressFollows [type] 'element' | 'page'
-ScrollProgressProps [type] { /** Applied last, after the line's own styles. */ readonly customStylex?: StyleXStyles; /** `'page'` by default. `'element'` follows the element carrying `scrollProgressStyles.followed`. */ readonly follows?: ScrollProgressFollows; }
+ScrollProgressProps [type] { /** Applied last, after the line's own styles, and takes a `stylex.createTheme` result alone or next to the styles. */ readonly customStylex?: StyleXArray< StyleXStyles | Theme<VarGroup<Record<never, never>>> >; /** `'page'` by default. `'element'` follows the element carrying `scrollProgressStyles.followed`. */ readonly follows?: ScrollProgressFollows; }
 scrollProgressStyles [const] { readonly followed: Readonly<{ readonly viewTimelineName: stylex.StyleXClassNameFor<"viewTimelineName", "--lcabrera-ui-scroll-progress">; }>; readonly scope: Readonly<{ readonly timelineScope: stylex.StyleXClassNameFor<"timelineScope", "--lcabrera-ui-scroll-progress">; }>; }
 
 ## ./components/SectionCard
