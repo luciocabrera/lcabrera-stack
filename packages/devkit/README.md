@@ -51,19 +51,20 @@ The record is what makes it distribution rather than copy-paste. Every
 materialised file is hashed into `.devkit-manifest.json`, and each subsequent
 run classifies it:
 
-| State                | What happens                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `added` / `restored` | written — the consumer does not have it                                              |
-| `updated`            | written — untouched locally, and the package has moved on                            |
-| `current`            | nothing written; adopted into the record                                             |
-| `modified`           | **left alone** — edited locally, and reported on every run                           |
-| `acknowledged`       | **left alone** — an edit you said you meant; reported only under `--verbose`         |
-| `conflict`           | **left alone** — an unmanaged file already occupies that path; acknowledgeable       |
-| `retired`            | deleted — recorded, unedited, and no rung of this version ships it any more          |
-| `kept`               | **left alone** — the same, but edited, unreadable or not a file; the line says which |
-| `outside`            | **left alone** — a recorded path that resolves outside the repository                |
-| `unresolved`         | **refused** — a `{{commands.*}}` placeholder has no answer                           |
-| `unmet`              | **refused** — a `requires:` key is unset, or a `peer:` range is unanswered           |
+| State                | What happens                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `added` / `restored` | written — the consumer does not have it                                                 |
+| `updated`            | written — untouched locally, and the package has moved on                               |
+| `current`            | nothing written; adopted into the record                                                |
+| `modified`           | **left alone** — edited locally, and reported on every run                              |
+| `acknowledged`       | **left alone** — an edit you said you meant; reported only under `--verbose`            |
+| `conflict`           | **left alone** — an unmanaged file already occupies that path; acknowledgeable          |
+| `owned`              | **left alone** — your own `AGENTS.md` or `CLAUDE.md`, there before this kit's; no drift |
+| `retired`            | deleted — recorded, unedited, and no rung of this version ships it any more             |
+| `kept`               | **left alone** — the same, but edited, unreadable or not a file; the line says which    |
+| `outside`            | **left alone** — a recorded path that resolves outside the repository                   |
+| `unresolved`         | **refused** — a `{{commands.*}}` placeholder has no answer                              |
+| `unmet`              | **refused** — a `requires:` key is unset, or a `peer:` range is unanswered              |
 
 A local edit is a supported state, not a defect. It survives every sync, which
 is what stops a consumer forking the kit to change one line.
@@ -445,7 +446,7 @@ without a gate of its own is a flag, not a rung.
 
 | Rung       | What it places                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agent`    | What an agent reads: skills, path rules, subagent definitions, the contracts and coordination register they bind to, and the decision home's template and README.                                                                                                                                                                                                                      |
+| `agent`    | What an agent reads: `AGENTS.md` and a `CLAUDE.md` that imports it, skills, path rules, subagent definitions, the contracts and coordination register they bind to, and the decision home's template and README.                                                                                                                                                                       |
 | `repo`     | All of that, plus what CI and git run: the workflows, the git hooks, the pull-request and issue templates, and `COMMANDS.md`.                                                                                                                                                                                                                                                          |
 | `monorepo` | All of that, plus the workspace itself: the pnpm workspace file and its catalog, an install hook giving the ESLint toolchain TypeScript 6, the Node pin and engine band, the root lint/format config, the Biome config, the dependency-advisory register, a tsconfig roster with the generator wired, and a React Router application rendering a table through the published packages. |
 | `full`     | All of that, plus a local database behind the application: a Postgres compose file and its environment template, the `enterprise_orders` DDL with a demo-sized seed, the seed runner, database tests gated on `SMOKE_DB`, four `db:*` root tasks, and a page that sorts, filters, groups, drills, pages and deletes in SQL.                                                            |
@@ -868,6 +869,7 @@ harm: the alternative is a check that prints your changed task and exits zero.
     "docs": "docs/agents",
     "full": ".",
     "hooks": ".githooks",
+    "instructions": ".",
     "root": ".",
     "rules": ".claude/rules",
     "skills": ".github/skills",
@@ -911,6 +913,31 @@ This is the consumer's data, deliberately kept out of the files being shipped �
 the same split the toolchain packages made. A shipped file may reference only
 something inside its own package, a bin from a declared peer, or a key from
 here. `devkit closure` is what checks that.
+
+### Your own agent instructions
+
+The kit places an `AGENTS.md` that says which rule covers which file and when to
+open which skill, and a `CLAUDE.md` holding one line that imports it, because
+Claude Code reads that name. `sync` updates both, so write what is true of your
+project in `PROJECT.md`. The placed file sends every agent there and
+says it wins where the two disagree. The kit never writes it.
+
+Each of the two files is decided on its own. One that was there before the kit
+stays as it is: `sync` and `doctor` print it as `owned`, and `doctor --check`
+passes however often you edit it. The other is still placed.
+
+- **You have a `CLAUDE.md` and no `AGENTS.md`.** The kit places `AGENTS.md`
+  beside it. Add the line `@AGENTS.md` to your file, or Claude Code never reads
+  the index.
+- **You have an `AGENTS.md`.** The kit places its index nowhere, so add a line
+  to your file that points at `.claude/rules/` and `.github/skills/`.
+
+In both cases remove whatever your file says that a rule now says differently.
+To take the kit's file instead, move your text to `PROJECT.md`, delete yours and
+run `sync`.
+
+`paths.instructions` moves both files. Claude Code looks for `CLAUDE.md` at the
+repository root, so move them only if something else loads them.
 
 ### Giving a workflow the toolchain it needs
 

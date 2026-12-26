@@ -83,6 +83,7 @@ describe('groupsFor', () => {
       'docs',
       'coordination',
       'decisions',
+      'instructions',
     ]);
   });
 });
