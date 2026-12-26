@@ -2,7 +2,7 @@
 id: devkit-ship-code-rules
 title: ship the TypeScript, React component and testing rules
 owner: agent:claude
-status: active
+status: review
 branch: chore/2106-devkit-ship-code-rules
 area:
   - packages/devkit/assets/rules/**

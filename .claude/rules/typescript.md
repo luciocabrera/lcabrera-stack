@@ -6,13 +6,13 @@ paths: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts']
 
 ## Strict Configuration
 
-The project enforces `strict: true` with additional flags: `noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`, `noUncheckedSideEffectImports`, `noUnusedLocals`, `noUnusedParameters`.
+Compile with `strict: true` and these additional flags: `noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`, `noUncheckedSideEffectImports`, `noUnusedLocals`, `noUnusedParameters`. The factories in `@lcabrera/tsconfig` emit all of them.
 
 ## Mandatory Rules
 
 - **Always use `type`, never `interface`** — prevents declaration merging, supports unions/intersections.
 - **All type properties must be `readonly`** — enforces immutability at the type level.
-- **Use `readonly T[]` for arrays in types** — prevents accidental mutation. Never use `ReadonlyArray<T>` (the `readonly T[]` shorthand is preferred throughout this codebase).
+- **Use `readonly T[]` for arrays in types** — prevents accidental mutation. Never use `ReadonlyArray<T>` (the `readonly T[]` shorthand is the one spelling).
 - **Never use `any`** — use `unknown` with type guards instead.
 - **Prefer `satisfies` over `as` for literal objects** — `as` widens and hides the very
   errors it looks like it is checking (a `port: 3000` asserted `as Record<string, string | number>`
@@ -20,7 +20,7 @@ The project enforces `strict: true` with additional flags: `noUncheckedIndexedAc
   the literal types.
 - **Never use `React.FC`** — use explicit arrow functions with typed props.
 - **Every function is pure by default — purity is not a `*.util.ts`-only rule.** Same input → same output, no side effects, no mutation of arguments or captured state. This applies to all functions in all files: module-level helpers, derivations inside hooks/components, class methods, and inline callbacks. Side effects are allowed only in the designated homes listed under [Functional Programming & Immutability](#functional-programming--immutability).
-- **Never write an explicit function/hook/component return type as a first approach — let TypeScript infer it.** Only add one when inference genuinely fails or produces the wrong type: recursive functions, complex conditional/mapped-type returns (a recursive `Curry`/`Pipe` helper is the usual case), overloaded signatures, or deliberately widening a literal/narrow inferred type. Do not add `: void`, `: string`, `: JSX.Element`, `: Promise<void>`, etc. out of habit — if you catch yourself typing a return annotation, delete it first and only restore it if `tsc`/inference actually needs it. (Type declarations and `declare` signatures are not affected, since those have no body to infer from.)
+- **Never write an explicit function/hook/component return type as a first approach — let TypeScript infer it.** Only add one when inference genuinely fails or produces the wrong type: recursive functions, complex conditional/mapped-type returns (a recursive `Curry`/`Pipe` helper is the usual case), overloaded signatures, or deliberately widening a literal/narrow inferred type. Do not add `: void`, `: string`, `: JSX.Element`, `: Promise<void>`, etc. out of habit — if you catch yourself typing a return annotation, delete it first and only restore it if the type checker actually needs it. (Type declarations and `declare` signatures are not affected, since those have no body to infer from.)
 - **For `unicorn(no-nested-ternary)` violations, rewrite logic using `if/else` or early returns** — do not "fix" by adding parentheses around nested ternaries, because formatter/lint cycles may remove them and re-trigger the error.
 
 ## Function Parameters
@@ -87,78 +87,48 @@ type UserId = string & { readonly __brand: 'UserId' };
 everything inside belongs to it, so the shared types and constants carry the
 domain's name rather than a description of their contents, and there is exactly
 one of each. A sub-domain gets its own folder and repeats the pattern
-(`db/query-builder/query-builder.types.ts`). `packages/server`, `packages/api` and
-`packages/utils` are built this way throughout, so a new file there follows it
-without exception.
+(`db/query-builder/query-builder.types.ts`).
 
 Two folder shapes are **not** domain folders and do not take the rule — check
 which one you are in before renaming anything:
 
 - **An artifact folder** — one holding a component, context or route module — names
   the file after the artifact, because the folder is a container for that one
-  thing: `TableConfig/TableConfigContext.types.ts` and
-  `enterprise-orders/EnterpriseOrders.constants.tsx` — a PascalCase artifact
-  folder and a kebab-case route one.
-  `packages/ui/src/PATTERNS.md` owns that spelling.
+  thing: `OrderList/OrderListContext.types.ts` and
+  `order-detail/OrderDetail.constants.tsx` — a PascalCase component folder and a
+  kebab-case route one.
 - **A catch-all folder** — `types/`, `constants/`, `utils/` — names the file after
   its subject, because the folder names a _kind_, not a domain, and holds many:
   `types/theme.types.ts`, `constants/app.constants.ts`. `types/types.types.ts` is
   the reductio.
 
-**The folder pairing is gate-enforced** by the
-`local-rules/domain-folder-filename` ESLint rule (part of the `lint:eslint`
-pass, live in every workspace). It tells the three shapes apart from the path
-alone — a PascalCase folder is an artifact folder, everything under a `routes/`
-tree is a route container, and the folder names in the rule's
-`catchAllFolders` option are catch-alls — so a misnamed file in a domain folder
-fails the build and "exactly one of each" follows from the naming, because two
-files in one folder cannot both be `<folder>.constants.ts`.
-
-**A route tree is exempt from that rule and covered by a second gate** — `vp run
-route-names:verify`, chained into `check:push` / `check:safe` and CI. The split
-is forced, not preferred: the rule cannot see that `routes/car-sales-infinite/`
-holds a `CarSales` component without reading the directory, its eslint pass is
-not type-aware, and a non-literal `fs` call is what
-`security/detect-non-literal-fs-filename` forbids in a package that publishes as
-`@lcabrera/eslint-plugin` and may not suppress a finding. A root script has
-neither constraint, so it applies the discriminator the rule cannot: **a route
-folder's shared module is named after an artifact that folder actually holds** —
-a component, layout, error boundary, context, loader, action, client action or
-meta module. `routes/car-sales-infinite/CarSales.types.ts` passes because the
-component sits beside it; `routes/car-sales/zzz-nope.constants.ts` fails.
-
-One convention with two homes, so keep them in step: the shared lists live in
-`packages/repo-standards/scripts/route-artifacts.mjs`, and its test asserts they still match the
-rule's own defaults — a change made to one and not the other fails the build
-rather than silently narrowing what is checked.
+The `domain-folder-filename` rule in `@lcabrera/eslint-plugin` checks this
+pairing from the path alone: a PascalCase folder is an artifact folder,
+everything under a `routes/` tree is a route container, and the names in its
+`catchAllFolders` option are catch-alls. In a route folder, which that rule
+skips, name a shared module after a component, loader or action the folder
+actually holds.
 
 **One error class per `*.error.ts` file**, same rule as `*.util.ts` — the class,
 its `Args` type, and a colocated `*.error.test.ts`.
 
-**The base-name CASE is gate-enforced** by the `local-rules/filename-convention`
-ESLint rule (part of the `lint:eslint` pass) — a wrong-cased file fails the
-build, so this is no longer prose-only. Enforced today:
+**The case of the base name follows the suffix.** The `filename-convention` rule in
+`@lcabrera/eslint-plugin` checks it where the repository runs that plugin; the
+convention holds either way:
 
 - **Route modules** (`*.loader.ts` / `*.action.ts` / `*.clientAction.ts` /
   `*.meta.ts`) → **kebab-case** (e.g. `order-detail.loader.ts`, never
   `orderDetail.loader.ts`).
 - **Components** — the view (`*.component.tsx`), its layout (`*.layout.tsx`),
   and its error boundary (`*.error-boundary.tsx`) → **PascalCase** base, named
-  after the component (`EnterpriseOrders.error-boundary.tsx`). The old camelCase
-  `*.errorBoundary.tsx` suffix is rejected in favour of the hyphenated
-  `*.error-boundary.tsx`.
+  after the component (`OrderDetail.error-boundary.tsx`), with the hyphenated
+  suffix and never `*.errorBoundary.tsx`.
 - **Hooks** (`*.hook.ts`) → **camelCase** with a `use` prefix.
-
-Deliberately not yet enforced (each needs a convention decision, not a guess):
-`*.service` / `*.api` / `*.schema` case. `*.util` **is** enforced — camelCase
-everywhere, except `@lcabrera/utils`, whose eslint config passes the
-`filename-convention` rule's `suffixCase: { util: 'kebab-case' }` option so its
-kebab-case `.util` files are asserted (a camelCase one there fails the gate),
-rather than turning the rule off.
+- **Utilities** (`*.util.ts`) → **camelCase**.
 
 ## One Util Per File
 
-- **Every utility function lives in its own `*.util.ts` file with a colocated `*.util.test.ts`** — never stack multiple module-level helper functions inside one util file, even "private" ones only used by the main export. Extract each helper to its own file with its own unit test (see `packages/ui/src/entry/`: `createHandleRequest.util.tsx` imports `toError.util.ts`, `buildShellStreamResponse.util.ts`, `addPreloadHeaders.util.ts`, each individually tested).
+- **Every utility function lives in its own `*.util.ts` file with a colocated `*.util.test.ts`** — never stack multiple module-level helper functions inside one util file, even "private" ones only used by the main export. Extract each helper to its own file with its own unit test.
 - Small closures that capture local state stay inline; anything expressible as a top-level function with explicit args gets its own file.
 
 ## Functional Programming & Immutability
@@ -185,8 +155,8 @@ option below is non-mutating from the caller's perspective.
 | ----------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | 1-to-1 transform                                            | `.map()`                                                     | Never `reduce` for this.                                                                                                |
 | Selection only                                              | `.filter()`                                                  |                                                                                                                         |
-| 1-to-many, or flattening a nested structure                 | `.flatMap()`                                                 | Its real purpose — see `flattenFields.util.ts`, `collectAccessors.util.ts`.                                             |
-| Select **and** transform                                    | `.filter().map()`                                            | The readable default. Two passes, two allocations, and that is fine at this repo's sizes.                               |
+| 1-to-many, or flattening a nested structure                 | `.flatMap()`                                                 | Its real purpose: a tree of fields into a list, an order into its lines.                                                |
+| Select **and** transform                                    | `.filter().map()`                                            | The readable default. Two passes, two allocations, and that is fine at the sizes an interface handles.                  |
 | Same, on a **measured** hot path                            | `.reduce()` into a local accumulator                         | `acc.push(x); return acc` — **not** `[...acc, x]`, which Biome's `noAccumulatingSpread` rejects and which is quadratic. |
 | Fold to a single scalar or object                           | `.reduce()`                                                  |                                                                                                                         |
 | Early exit / short-circuit                                  | `.find()`, `.some()`, `.every()`, or `for...of` with `break` | Do not scan a whole array to answer a yes/no question.                                                                  |
@@ -203,12 +173,12 @@ What stays banned is a manual index loop re-implementing a plain `.map()`/`.filt
 using any iteration construct to mutate data you do not own.
 
 **Do not rewrite `.filter().map()` as `flatMap(x => cond ? [y] : [])` for speed.** It
-reads as the single-pass optimization and is the opposite across the range this repo
-actually handles: it allocates a throwaway array **per element** where the chain allocates
+reads as the single-pass optimization and is the opposite across the range an
+interface handles: it allocates a throwaway array **per element** where the chain allocates
 two in total, and it measured roughly **two times slower** than the chain up to the
 hundred-thousand-element mark. It only pulls ahead at around a million elements with a
 high keep rate, where the chain's two large intermediates finally cost more than the
-per-element garbage — a size no UI path here reaches. Use `flatMap` when the mapping
+per-element garbage — a size no UI path should reach. Use `flatMap` when the mapping
 genuinely yields zero-or-many elements, not as a fused `filter`+`map`.
 
 **Prefer `.filter().map()` over `.map().filter()`** when both orders are correct — the
@@ -217,19 +187,17 @@ selective, which is the common case.
 
 **Reach for a single-pass shape on evidence, not instinct.** `.filter().map()` is the
 default; fusing it buys a constant factor that is dwarfed by an unnecessary render or a
-per-row recomputation. Every measured win in this codebase has come from deleting
-redundant work or hoisting an invariant derivation, never from fusing two passes.
-
-Run `node scripts/bench-array-operations.mjs` for the current numbers on your machine, and
-read [ADR-054](../../docs/decisions/ADR-054-array-operation-hierarchy.md) for what the
-ordering does and does not license. Do not quote a figure from either into new prose — the
-ordering is the durable part.
+per-row recomputation. Look first for redundant work to delete or an invariant
+derivation to hoist.
 
 ## Import Standards
 
-> **Tooling note:** Import order is enforced and auto-fixed by the **eslint** pass (`eslint-plugin-perfectionist`'s `sort-imports` / `sort-modules`), **not** by Oxlint. `vp lint . --fix` alone will not touch import order — Oxlint loads no `import/order` rule, and only pulls perfectionist into `*.stylex.ts` to switch two rules _off_. Run **`vp run lint`** in the workspace (it chains `vp lint . --fix` then `vp run lint:eslint`, which is `eslint --fix`), or `vp run lint:all` from the root. Do not reorder imports manually, and do not flag import ordering in review — the quality gate catches it before merge.
+Let the linter order imports where it has a rule for it, such as `sort-imports`
+from `eslint-plugin-perfectionist`. Do not reorder them by hand, and do not
+raise import order in a review.
 
-**In an app**, use `@/` as the root alias for `src/`. Relative imports only within the same directory.
+**In an application**, use `@/` as the alias for `src/`. Relative imports only
+within the same directory.
 
 ```typescript
 // ✅
@@ -240,34 +208,7 @@ import { styles } from './Card.stylex';
 import { Button } from '../../../../components/Button';
 ```
 
-**In a publishable package, never `@/`.** It resolves only through a tsconfig
-`paths` entry, so it cannot survive publication: a consumer compiling our source
-has no such alias and the import fails to resolve. None of them is generated with
-one — a Node-context package gets no `@/*` from `createNodeTsConfig` at all, and
-`packages/ui` passes `srcAlias: false` explicitly
-(`packages/ts-configs/tsconfig.entries.ts`) — so tsc rejects such an import
-outright. Do not add the alias back to make one compile — rewrite the import.
-
-What to use instead **depends on whether the package ships source**, and the two
-answers are not interchangeable:
-
-| Package                            | Self-import form                                        | Why                                                                                                       |
-| ---------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `@lcabrera/api`, `server`, `utils` | the package's own name — `@lcabrera/server/db/db.types` | They ship `dist`; tsdown resolves internals at build time, so the specifier never reaches a consumer      |
-| `@lcabrera/ui`                     | **`#ui/…`** — `#ui/components/Button`                   | It ships **source**, so a consumer compiles our files and every self-reference hits our own `exports` map |
-
-That second row is a correction, not a preference. `@lcabrera/ui` used the
-package-name form, and because a wildcard `exports` target is a directory or an
-extensionless path rather than a file, **none of those self-references resolved
-for a consumer** — the published package could not be imported at all. In-repo
-it looked fine only because a tsconfig alias short-circuited the map.
-[ADR-060](../../docs/decisions/ADR-060-source-shipping-package-module-resolution.md)
-has the probe and the fix; `#ui/*` is declared in `packages/ui`'s `imports`
-field and is package-internal by specification, so no consumer can reach it.
-
-Two rules follow from that, and both are easy to break by accident:
-
-- **Never add a wildcard to `packages/ui`'s `exports`.** Every entry names a
-  concrete file. A wildcard resolves in this repo and fails on npm.
-- **Never restore an `@lcabrera/ui/*` tsconfig alias.** Its absence is what makes
-  `vp run typecheck` check deep imports against the real export map.
+**In a package that is published, never `@/`.** It resolves only through a
+tsconfig `paths` entry, so an installer compiling that source has no such alias
+and the import fails. Import through the package's own name, or through a `#`
+entry in its `imports` field when the package ships source.

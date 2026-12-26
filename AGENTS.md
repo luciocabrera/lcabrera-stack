@@ -145,6 +145,8 @@ inventories first:
 
 Detailed conventions are split into rule files under `.claude/rules/`, each scoped by glob patterns in its `paths:` frontmatter. **Claude Code loads them automatically when editing matching files. Other agents (Copilot, Gemini, etc.): read the matching rule file below before editing files it covers — nothing there is optional.**
 
+`typescript.md`, `react-components.md`, `testing.md` and `routes-data.md` are placed by `devkit sync` from `packages/devkit/assets/rules/`: edit them there, then run `vp run devkit:sync`. `devkit:check` fails on a copy edited in place.
+
 | Rule file                            | Applies to                                                                  | Contents                                                                                                                                                                                   |
 | ------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `.claude/rules/typescript.md`        | `**/*.ts`, `**/*.tsx`, `**/*.mts`, `**/*.cts`                               | Strict TS rules, `type` not `interface`, readonly, Args/Props/Result naming, file-name suffixes, FP/immutability, import alias                                                             |
@@ -153,6 +155,7 @@ Detailed conventions are split into rule files under `.claude/rules/`, each scop
 | `.claude/rules/routes-data.md`       | `**/routes/**`, `**/services/**`, `**/*.api.ts`, config/entries             | Loader/action data flow, zero `useEffect` fetching, store-pattern rule, error boundaries, Zod validation                                                                                   |
 | `.claude/rules/scripts.md`           | `**/*.mjs`, `**/*.cjs`, and `.js`/`.ts`/`.mts`/`.cts` under `**/scripts/**` | Build/tooling script standards — JSDoc "why" header, small pure functions, effects at edges, `node:` builtins, 350-line size ceiling (`scripts:verify`)                                    |
 | `.claude/rules/package-rationale.md` | `packages/**`, `.changeset/**`, `docs/decisions/**`                         | A public package's rationale is written in the package's own vocabulary and never in a consumer's names — binding on prose, changesets, ADRs, PR bodies and commit messages, not only code |
+| `.claude/rules/repository-code.md`   | the `typescript.md`, `react-components.md` and `testing.md` files together  | What those three cannot say because every consumer of `@lcabrera/devkit` receives them: this repository's exemplars, gates, self-import forms and test helpers                             |
 
 ## 3. Quick Skill Index
 
