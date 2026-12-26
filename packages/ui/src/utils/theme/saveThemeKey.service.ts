@@ -1,3 +1,4 @@
+import { buildPersistCookieEntry } from '#ui/routing/actions/buildPersistCookieEntry.util';
 import { postPersistCookieEntry } from '#ui/routing/actions/postPersistCookieEntry.service';
 import { getAppScopedCookieKey } from '#ui/utils/storage';
 
@@ -27,10 +28,7 @@ const saveWaitingPick = async (key: string) => {
     await Promise.allSettled([
       postPersistCookieEntry({
         isNamedTheme: true,
-        key,
-        searchParamKey: '',
-        searchParamValue: '',
-        value,
+        ...buildPersistCookieEntry({ key, value }),
       }),
     ]);
   } finally {

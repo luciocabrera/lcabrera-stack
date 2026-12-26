@@ -7,10 +7,9 @@ import { LanguageContext } from '#ui/contexts/LanguageContext';
 import { useTheme } from '#ui/hooks/useTheme.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import { getThemeLabel } from '#ui/utils/theme/getThemeLabel.util';
+import { THEME_ICONS } from '#ui/utils/theme/theme.constants';
 
 import type { ThemePickerProps } from './ThemePicker.types';
-
-import { THEME_ICONS } from './ThemePicker.constants';
 
 export const ThemePicker = ({
   customStylex,
