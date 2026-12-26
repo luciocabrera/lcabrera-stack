@@ -64,8 +64,8 @@ and the package takes none it can avoid. The same rule does accept
   end-aligned with it, before it and top-aligned, before it and end-aligned,
   below it and centred across the viewport, and centred in the viewport, over
   the block. The last one always fits: its insets are all 0 and the popover's
-  maximum sizes are the viewport less `spacing.md`, which is more than its
-  `spacing.xxs` margin on both sides. The popover is `border-box`, so its
+  maximum sizes are the viewport less `spacing.md`, which its `auto` margins
+  share out on both sides. The popover is `border-box`, so its
   padding and border are inside those maximums on a page without a box-sizing
   reset, and a popover taller than the viewport scrolls inside itself.
 - The popover is as wide as its content, up to 20rem or the viewport less

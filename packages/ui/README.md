@@ -134,7 +134,7 @@ section above.
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
-`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
+`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
 `AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
