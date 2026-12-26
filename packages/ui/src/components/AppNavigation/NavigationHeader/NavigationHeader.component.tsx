@@ -36,10 +36,10 @@ export const NavigationHeader = () => {
   const headerActions = (
     <NavigationHeaderActions
       controlButtonSize={density.controlButtonSize}
-      controlIconSize={density.controlIconSize}
       controlTooltipPlacement={controlTooltipPlacement}
       isCollapsed={isCollapsed}
       isExpanded={isExpanded}
+      navIconSize={density.navIconSize}
       onToggleExpanded={handleToggleExpanded}
     />
   );

@@ -5,13 +5,11 @@ import {
   ICON_SIZE_LG,
   ICON_SIZE_MD,
   ICON_SIZE_SM,
-  ICON_SIZE_XS,
 } from '#ui/design-system/constants';
 
 type NavDensityConfig = {
   readonly collapsedSize: SidePanelSize;
   readonly controlButtonSize: 'md' | 'mini' | 'sm';
-  readonly controlIconSize: number;
   readonly expandedSize: SidePanelSize;
   readonly navIconSize: number;
 };
@@ -23,28 +21,24 @@ export const NAV_DENSITY: Record<
   compact: {
     collapsedSize: 'xxs',
     controlButtonSize: 'mini',
-    controlIconSize: ICON_SIZE_XS,
     expandedSize: 'xs',
     navIconSize: ICON_SIZE_SM,
   },
   large: {
     collapsedSize: 'rail',
     controlButtonSize: 'md',
-    controlIconSize: ICON_SIZE_LG,
     expandedSize: 'lg',
     navIconSize: ICON_SIZE_LG,
   },
   medium: {
     collapsedSize: 'rail',
     controlButtonSize: 'sm',
-    controlIconSize: ICON_SIZE_SM,
     expandedSize: 'md',
     navIconSize: ICON_SIZE_LG,
   },
   small: {
     collapsedSize: 'rail',
     controlButtonSize: 'mini',
-    controlIconSize: ICON_SIZE_XS,
     expandedSize: 'sm',
     navIconSize: ICON_SIZE_MD,
   },
