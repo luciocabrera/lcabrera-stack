@@ -1,17 +1,12 @@
 // @vitest-environment jsdom
 
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
-import { useState } from 'react';
-import { hydrateRoot } from 'react-dom/client';
-import { renderToString } from 'react-dom/server';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Activity, useState } from 'react';
 import { createRoutesStub } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
 import type { FieldNode, FormProps } from './Form.types';
 
@@ -103,15 +98,40 @@ const RegroupedForm = () => {
   );
 };
 
+const HideableForm = () => {
+  const [isHidden, setIsHidden] = useState(false);
+
+  return (
+    <>
+      <Activity mode={isHidden ? 'hidden' : 'visible'}>
+        <Form<Values>
+          fields={UNDATED_FIELDS}
+          initialValues={{ notes: 'Call first' }}
+          mode='edit'
+        />
+      </Activity>
+      <button
+        onClick={() => {
+          setIsHidden((wasHidden) => !wasHidden);
+        }}
+        type='button'
+      >
+        Hide
+      </button>
+    </>
+  );
+};
+
+const HideableStub = createRoutesStub([{ Component: HideableForm, path: '/' }]);
+
 const readAlerts = () =>
   screen.getAllByRole('alert').map(({ textContent }) => textContent);
 
-const roots: { readonly unmount: () => void }[] = [];
+const unmounts: (() => void)[] = [];
 
 const serve = async ({ initialValues, serverErrors, typeEarly }: ServeArgs) => {
   const onValuesChange =
     vi.fn<NonNullable<FormProps<Values>['onValuesChange']>>();
-  const onHydrationError = vi.fn();
   const form = (
     <Form<Values>
       fields={fields}
@@ -122,20 +142,16 @@ const serve = async ({ initialValues, serverErrors, typeEarly }: ServeArgs) => {
     />
   );
   const Stub = createRoutesStub([{ Component: () => form, path: '/' }]);
-  const container = document.createElement('div');
-  document.body.append(container);
-  container.innerHTML = renderToString(<Stub />);
+  const container = renderServerMarkup(<Stub />);
   typeEarly?.();
 
-  await act(async () => {
-    roots.push(
-      hydrateRoot(container, <Stub />, {
-        onRecoverableError: onHydrationError,
-      }),
-    );
+  const { onRecoverableError, unmount } = await hydrateServerMarkup({
+    container,
+    tree: <Stub />,
   });
+  unmounts.push(unmount);
 
-  return { onHydrationError, onValuesChange };
+  return { onRecoverableError, onValuesChange };
 };
 
 const lastValues = (
@@ -143,16 +159,13 @@ const lastValues = (
 ) => onValuesChange.mock.lastCall?.[0].values;
 
 afterEach(() => {
-  act(() => {
-    for (const root of roots.splice(0)) root.unmount();
-  });
+  for (const unmount of unmounts.splice(0)) unmount();
   cleanup();
-  document.body.replaceChildren();
 });
 
 describe('Form filled in before it hydrates', () => {
   it('keeps what every native field holds, in the page and in its values', async () => {
-    const { onHydrationError, onValuesChange } = await serve({
+    const { onRecoverableError, onValuesChange } = await serve({
       typeEarly: () => {
         textOf('Name').value = 'Ada';
         textOf('Notes').value = 'Call first';
@@ -180,7 +193,7 @@ describe('Form filled in before it hydrates', () => {
     expect(textOf('Member').checked).toBe(true);
     expect(textOf('Notified').checked).toBe(true);
     expect(textOf('Full').checked).toBe(true);
-    expect(onHydrationError).not.toHaveBeenCalled();
+    expect(onRecoverableError).not.toHaveBeenCalled();
   });
 
   it('keeps early text through the change of another field and passes required', async () => {
@@ -210,6 +223,40 @@ describe('Form filled in before it hydrates', () => {
       isMember: false,
       name: '',
     });
+  });
+
+  it.each(['Call last', ''])(
+    'keeps %j in place of the text a textarea was served with',
+    async (text) => {
+      const { onRecoverableError, onValuesChange } = await serve({
+        initialValues: { notes: 'Call first' },
+        typeEarly: () => {
+          textOf('Notes').value = text;
+        },
+      });
+
+      expect(textOf('Notes').value).toBe(text);
+      expect(lastValues(onValuesChange)).toMatchObject({ notes: text });
+      expect(onRecoverableError).not.toHaveBeenCalled();
+    },
+  );
+
+  it('keeps what was typed later when the form is hidden and shown again', async () => {
+    const container = renderServerMarkup(<HideableStub />);
+    textOf('Notes').value = 'Early';
+    const { unmount } = await hydrateServerMarkup({
+      container,
+      tree: <HideableStub />,
+    });
+    unmounts.push(unmount);
+
+    expect(textOf('Notes').value).toBe('Early');
+
+    fireEvent.change(textOf('Notes'), { target: { value: 'Later' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+
+    expect(textOf('Notes').value).toBe('Later');
   });
 
   it('changes nothing in a form nobody touched', async () => {

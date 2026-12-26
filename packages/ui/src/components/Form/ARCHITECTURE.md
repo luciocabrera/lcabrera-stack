@@ -639,7 +639,7 @@ automatically via `name`. Two components need explicit handling:
 
 ## Input Entered Before Hydration
 
-A reader can fill in a served form before its scripts load. React keeps what the
+A reader can fill in a served form before its scripts load. React keeps what most
 native controls hold while it hydrates, but the store starts from
 `initialValues`, so the next render of the field would write the old value over
 it. `useAdoptEarlyInput` runs in the layout effect of the hydrating commit, ahead
@@ -648,6 +648,13 @@ differs from what was served. It goes through the field's own `setValue`, so the
 form becomes dirty and `onValuesChange` is called as for any other change. A
 field that mounts later, in the browser, finds what React has just put there and
 stores nothing.
+
+A textarea served with text is the exception: React writes that text back into
+it as part of hydrating the element, ahead of any layout effect.
+`useAdoptEarlyText` therefore reads a textarea while the field first renders
+(`readEarlyTextarea`) and uses that reading once, so a form hidden and shown
+again does not get it back. If React has to start the hydration over after it
+reached the textarea, the early text is lost.
 
 A select needs JavaScript to open, and a custom field owns its control, so
 neither takes part.
