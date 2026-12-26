@@ -10,6 +10,8 @@ area:
   - .claude/rules/**
   - .claude/README.md
   - AGENTS.md
+  - .devkit-manifest.json
+  - .changeset/devkit-ship-code-rules.md
   - docs/decisions/ADR-060-source-shipping-package-module-resolution.md
 started: 2026-12-26
 updated: 2026-12-26

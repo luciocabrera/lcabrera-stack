@@ -270,8 +270,8 @@ the probe over them rather than trusting this paragraph's age.
 
 ## Path rules
 
-Every path rule is prose loaded by glob from `.claude/rules/`, so every row is
-`seed`. Nothing invokes a rule; where one names a command, that command is an
+Every path rule is prose loaded by glob from `.claude/rules/`, so every row
+that ships is `seed`. Nothing invokes a rule; where one names a command, that command is an
 escape the row accounts for.
 
 | Rule                                                | Profile    | Update | Verdict           | Dependency | Reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
