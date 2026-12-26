@@ -4,13 +4,11 @@ import { AGENDA_FORMATS } from '#ui/components/Agenda/Agenda.constants';
 
 import { formatAgendaRange } from './formatAgendaRange.util';
 
-const THIN_SPACE = '\u{2009}';
-
 describe('formatAgendaRange', () => {
   it.each([
     {
       end: '2026-12-13',
-      expected: `7${THIN_SPACE}–${THIN_SPACE}13 December 2026`,
+      expected: '7 – 13 December 2026',
       options: AGENDA_FORMATS.weekTitle,
     },
     {

@@ -2,6 +2,8 @@ import { getDateTimeFormatter } from '@lcabrera/utils/formatters/get-date-time-f
 
 import { AGENDA_FORMATS } from '#ui/components/Agenda/Agenda.constants';
 
+import { toPlainSpaces } from './toPlainSpaces.util';
+
 type FormatAgendaTimesArgs = {
   readonly end: number;
   readonly locale: string;
@@ -15,7 +17,9 @@ export const formatAgendaTimes = ({
   start,
   timeZone,
 }: FormatAgendaTimesArgs) =>
-  getDateTimeFormatter({
-    locale,
-    options: { ...AGENDA_FORMATS.time, timeZone },
-  }).formatRange(start, end);
+  toPlainSpaces(
+    getDateTimeFormatter({
+      locale,
+      options: { ...AGENDA_FORMATS.time, timeZone },
+    }).formatRange(start, end),
+  );

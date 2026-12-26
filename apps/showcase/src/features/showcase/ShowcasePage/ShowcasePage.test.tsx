@@ -3,9 +3,22 @@
 import { ThemeProvider } from '@lcabrera/ui/contexts/ThemeContext';
 import { cleanup, render, screen } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
 
 import { ShowcasePage } from './ShowcasePage.component';
+
+class ResizeObserverStub {
+  disconnect = vi.fn();
+  observe = vi.fn();
+  unobserve = vi.fn();
+}
 
 const renderPage = (initialTheme: 'dark' | 'light') => {
   const Stub = createRoutesStub([{ Component: ShowcasePage, path: '/' }]);
@@ -17,8 +30,13 @@ const renderPage = (initialTheme: 'dark' | 'light') => {
   );
 };
 
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe('ShowcasePage', () => {

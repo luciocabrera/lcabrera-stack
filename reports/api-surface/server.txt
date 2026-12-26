@@ -376,7 +376,7 @@ hasPermission [const] <TKey extends string>({ key, permissions }: HasPermissionA
 isLastOwner [const] ({ membersTable, schema, tx, userId }: IsLastOwnerArgs) => Promise<boolean>
 
 ## ./permissions/load-user-permissions.util
-loadUserPermissions [const] <TKey extends string = string>({ schema, tx, userId }: LoadUserPermissionsArgs) => Promise<PermissionSet<TKey>>
+loadUserPermissions [const] <TKey extends string = string>({ membersTable, schema, tx, userId }: LoadUserPermissionsArgs) => Promise<PermissionSet<TKey>>
 
 ## ./permissions/permissions.types
 OwnFilters [type] { readonly allowed: false; } | { readonly allowed: true; /** Empty when the wider key is held, so the read keeps every row. */ readonly filters: readonly QueryFilter<ColumnReference>[]; }

@@ -1,6 +1,6 @@
 {
   "name": "@lcabrera/ui",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "private": false,
   "description": "React 19 component library built around a virtualized, filterable data table. StyleX-styled, React Router framework mode.",
   "keywords": [
@@ -113,6 +113,7 @@
     "./components/Text": "./src/components/Text/index.ts",
     "./components/Textarea": "./src/components/Textarea/index.ts",
     "./components/TextInput": "./src/components/TextInput/index.ts",
+    "./components/ThemePicker": "./src/components/ThemePicker/index.ts",
     "./components/Title": "./src/components/Title/index.ts",
     "./components/ToggleSwitch": "./src/components/ToggleSwitch/index.ts",
     "./components/Tooltip": "./src/components/Tooltip/index.ts",

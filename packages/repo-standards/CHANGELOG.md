@@ -1,5 +1,13 @@
 # @lcabrera/repo-standards
 
+## 0.14.0
+
+### Minor Changes
+
+- 60331e6: `repo-verify-publish` fails a packed tarball that ships a module's JavaScript without its declaration, and names each missing `.d.mts` file. A build can leave a declaration out and still exit 0, and until now only one that an `exports` entry names was caught. A module counts when `dist` holds the built form of a file under `src`, so a shared chunk with no source file of its own is not reported.
+- db0ddcc: `repo-fallow-gate mutation` fails on a changed line that no test runs, in a file that tests import. It checked only that the tests caught every mutant they ran, so an untested branch passed with a 100% score. An upgrade can fail a pull request that passed before; the fix is a test for the line the report names. A file that no test imports is judged as before, and the gate names it: `repo-fallow-gate coverage-gaps` is the check for those.
+- 4d192e4: `repo-verify-publish` fails a packed tarball that holds a file under a `node_modules` directory, at the root or nested in `dist`, and names how many files and the first one. A build inlines an import that neither `dependencies` nor `peerDependencies` names, so that copy reaches every installer while no `exports` entry can import it. A file whose name only contains `node_modules` is not counted.
+
 ## 0.13.3
 
 ### Patch Changes

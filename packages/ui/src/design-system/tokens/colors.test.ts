@@ -26,6 +26,7 @@ const readDeclarations = (rule: string) => {
 const RULES = code
   .split('ltr: "')
   .slice(1)
+  .filter((rule) => rule.slice(0, rule.indexOf('"')).includes(':root'))
   .map((rule) => ({
     declarations: readDeclarations(rule),
     isDarkDevice: rule.startsWith('@media (prefers-color-scheme: dark){'),

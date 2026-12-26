@@ -8,7 +8,12 @@ const USER = '0198C0DE-0000-7000-8000-000000000001';
 const TENANT_SQL = "NULLIF(current_setting('app.tenant_id', true), '')::uuid";
 
 const HELD_SQL = `WITH held AS (
-  SELECT held_role.tenant_id, held_role.id, held_role.is_system
+  SELECT held_role.tenant_id, held_role.id,
+    held_role.is_system AND EXISTS (
+      SELECT FROM "app"."memberships" AS membership
+      WHERE (membership.tenant_id, membership.user_id) = (holder.tenant_id, holder.user_id)
+        AND membership.status = 'active'
+    ) AS is_owner
   FROM "app"."user_roles" AS holder
   JOIN "app"."roles" AS held_role
     ON (held_role.tenant_id, held_role.id) = (holder.tenant_id, holder.role_id)
@@ -19,7 +24,7 @@ const HELD_SQL = `WITH held AS (
   FROM "app"."permissions" AS permission
   WHERE permission.retired_at IS NULL
     AND (
-      EXISTS (SELECT FROM held WHERE held.is_system)
+      EXISTS (SELECT FROM held WHERE held.is_owner)
       OR EXISTS (
         SELECT FROM "app"."role_permissions" AS role_grant
         JOIN held ON (held.tenant_id, held.id) = (role_grant.tenant_id, role_grant.role_id)
@@ -28,7 +33,7 @@ const HELD_SQL = `WITH held AS (
     )
 )
 SELECT
-  EXISTS (SELECT FROM held WHERE held.is_system) AS is_owner,
+  EXISTS (SELECT FROM held WHERE held.is_owner) AS is_owner,
   ARRAY(
     SELECT granted.key FROM granted
     UNION
@@ -64,6 +69,7 @@ describe('loadUserPermissions', () => {
       query.mockResolvedValue({ rows });
 
       const permissions = await loadUserPermissions({
+        membersTable: 'memberships',
         schema: 'app',
         tx,
         userId: USER,
@@ -79,21 +85,29 @@ describe('loadUserPermissions', () => {
 
   it.each([
     {
+      error: new Error('Unsafe identifier: "memberships; --"'),
+      membersTable: 'memberships; --',
+      schema: 'app',
+      userId: USER,
+    },
+    {
       error: new Error('Unsafe identifier: "app; --"'),
+      membersTable: 'memberships',
       schema: 'app; --',
       userId: USER,
     },
     {
       error: new RangeError('userId must be a uuid.'),
+      membersTable: 'memberships',
       schema: 'app',
       userId: 'user-1',
     },
   ])(
     'throws $error.name "$error.message" before any query',
-    async ({ error, schema, userId }) => {
-      await expect(loadUserPermissions({ schema, tx, userId })).rejects.toThrow(
-        error,
-      );
+    async ({ error, membersTable, schema, userId }) => {
+      await expect(
+        loadUserPermissions({ membersTable, schema, tx, userId }),
+      ).rejects.toThrow(error);
       expect(query).not.toHaveBeenCalled();
     },
   );
