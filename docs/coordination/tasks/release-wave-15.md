@@ -2,7 +2,7 @@
 id: release-wave-15
 title: version the queued changesets (wave 15)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2146-release-wave-15
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: 2147
 issue: #2146
 ---
 

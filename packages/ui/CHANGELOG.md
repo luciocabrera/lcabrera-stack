@@ -1,5 +1,25 @@
 # @lcabrera/ui
 
+## 0.36.0
+
+### Minor Changes
+
+- ddc9406: `Agenda` gains event marks, event details, keyboard access to its headers and themes in `customStylex`, and `Tooltip` gains `isOpen`.
+
+  - **Marks.** An `Agenda` event can carry `marks`, drawn after its label. A mark with an `icon` is drawn as that icon, with its `label` as the icon's accessible name; one without an icon is drawn as its `label`. The mark labels follow the event's label in the block's accessible name and tooltip, and the `event` and `timeOff` texts of the `agenda` translations receive them as `marks`. The `AgendaEventMark` type is exported.
+  - **Event details.** `renderEventDetails` opens a popover anchored to the selected block, holding what it returns, and `onSelectEvent` is still called. Its second argument holds `close`, so the content can hold a button that closes the popover and gives focus back to the block; a function that takes only the event keeps working, and the `AgendaEventDetailsArgs` type is exported. The popover takes focus when it opens. Escape, wherever focus is, or a click outside closes it and gives focus back to the block, unless the click lands on another control, which keeps it. The popover sits beside the block, before it or below it, or in the middle of the viewport when there is no room, and always inside the viewport; one taller than the viewport scrolls inside itself. It shows its event as new `events` with the same `id` hold it, and closes once the grid no longer draws the event's block.
+  - **Headers.** The day and resource headers join the grid's roving focus: Up from a column's first slot or event reaches its resource header and then its day header, Down comes back, and Left and Right move along a header row. A header too long for its column shows its whole text in a tooltip on hover and while it has focus, and a grid where nothing can be selected takes one tab stop on its first cut header.
+  - **Themes.** `Agenda`'s `customStylex` takes a `stylex.createTheme` result, on its own or in a list with styles, so the theme example in the README typechecks.
+  - **Click outside.** `useClickOutside` also calls back for a press on a disabled button, input, select or textarea outside its element, for which browsers send no `mousedown`, so such a click closes the event details, `VirtualSelect` and the phone menu.
+  - **Tooltip.** `Tooltip` takes `isOpen`, for a trigger whose container takes focus for it and is named by the same text. It no longer shows or hides its popover twice when hover and focus both reach it, which the first browsers to ship popovers threw on.
+
+- 75f387f: `VirtualSelect` and `VirtualList` call `onFetchInitial` once per mount, also when the function is written inline. In an application without React Compiler, an inline `onFetchInitial` that set state was called on every render and the page never stopped rendering. With React Compiler, a function that changed because a value it reads changed used to fetch again. It no longer does: to reload the options for a new source, for example the cities of another country, change the component's `key`.
+
+### Patch Changes
+
+- 4cad78b: The sidebar's collapse and expand button is drawn at the size of the collapsed navigation links, at every navigation size. Its icon was smaller than theirs at `compact`, `small` and `medium`, and its box was narrower at `medium` and `large`.
+- dde331c: `ScrollProgress`'s `customStylex` takes a `stylex.createTheme` result, alone or in a list with styles, so a `scrollProgressVars` theme typechecks on the line itself. Only the type refused it before.
+
 ## 0.35.0
 
 ### Minor Changes
