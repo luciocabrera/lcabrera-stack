@@ -96,4 +96,31 @@ describe('getAgendaBlocks', () => {
       }),
     );
   });
+
+  it('hands the label of every mark to the text that names the block', () => {
+    const [block] = getAgendaBlocks({
+      column: COLUMN,
+      events: [
+        event({
+          from: '09:00',
+          id: 'marked',
+          marks: [
+            { key: 'paid', label: 'Paid' },
+            { icon: 'icon', key: 'note', label: 'Has a note' },
+          ],
+          to: '09:30',
+        }),
+      ],
+      locale: 'en-GB',
+      slotMinutes: 15,
+      texts: {
+        ...DEFAULT_TRANSLATIONS.agenda,
+        event: ({ label, marks }) => `${label} [${marks.join('|')}]`,
+      },
+      timeZone: 'Europe/Amsterdam',
+      window: { end: 660, start: 540 },
+    });
+
+    expect(block?.name).toBe('Event marked [Paid|Has a note]');
+  });
 });

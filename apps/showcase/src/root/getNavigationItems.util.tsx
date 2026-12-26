@@ -5,6 +5,7 @@ import type {
 
 import {
   BarChartIcon,
+  CalendarIcon,
   FileTextIcon,
   HomeIcon,
   SettingsIcon,
@@ -73,6 +74,12 @@ export const getNavigationItems = ({
   {
     id: 'reference',
     items: [
+      {
+        icon: <CalendarIcon size={iconSize} />,
+        label: 'Agenda',
+        to: '/agenda',
+        type: 'link',
+      },
       {
         icon: <FileTextIcon size={iconSize} />,
         label: 'Swatches',

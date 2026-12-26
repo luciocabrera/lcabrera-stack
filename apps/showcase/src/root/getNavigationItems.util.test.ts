@@ -39,7 +39,10 @@ describe('getNavigationItems', () => {
       {
         id: 'reference',
         label: 'Reference',
-        links: [['Swatches', '/swatches']],
+        links: [
+          ['Agenda', '/agenda'],
+          ['Swatches', '/swatches'],
+        ],
       },
     ]);
   });
@@ -51,6 +54,7 @@ describe('getNavigationItems', () => {
         id: 'reference',
         label: 'Reference',
         links: [
+          ['Agenda', '/agenda'],
           ['Swatches', '/swatches'],
           ['Evals', '/evals'],
         ],
