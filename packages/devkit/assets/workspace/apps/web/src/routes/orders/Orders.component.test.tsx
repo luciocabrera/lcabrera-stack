@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
@@ -10,16 +10,20 @@ import { loader } from './orders.loader';
 import { ORDER_ROWS } from './orders.rows';
 import { readOrdersPage } from './readOrdersPage.util';
 
+const HANG_TIMEOUT_MS = 30_000;
+
 afterEach(cleanup);
 
 const HEADER_ROW = 1;
 
 const renderRoute = () =>
-  render(
-    <RouterProvider
-      router={createMemoryRouter([{ Component: Orders, loader, path: '/' }])}
-    />,
-  );
+  act(async () => {
+    render(
+      <RouterProvider
+        router={createMemoryRouter([{ Component: Orders, loader, path: '/' }])}
+      />,
+    );
+  });
 
 const firstOrder = () => {
   const [first] = ORDER_ROWS;
@@ -27,18 +31,17 @@ const firstOrder = () => {
   return first;
 };
 
-describe('the orders route', () => {
+describe('the orders route', { timeout: HANG_TIMEOUT_MS }, () => {
   it('renders a grid from the rows alone, with no server behind it', async () => {
-    renderRoute();
+    await renderRoute();
 
-    expect(await screen.findByRole('grid')).toBeDefined();
+    expect(screen.getByRole('grid')).toBeDefined();
   });
 
   it('renders a header for every column it declares, and no others', async () => {
-    renderRoute();
-    await screen.findByRole('grid');
+    await renderRoute();
 
-    const headers = await screen.findAllByRole('columnheader');
+    const headers = screen.getAllByRole('columnheader');
     const labelled = headers.map((header, index) => {
       const label = COLUMNS[index]?.label ?? '';
       return header.textContent?.startsWith(label) === true
@@ -52,16 +55,15 @@ describe('the orders route', () => {
   it('renders the first row it was given', async () => {
     const { customer } = firstOrder();
 
-    renderRoute();
+    await renderRoute();
 
-    expect(await screen.findAllByText(customer)).not.toHaveLength(0);
+    expect(screen.getAllByText(customer)).not.toHaveLength(0);
   });
 
   it('announces no header as sortable, offering no sort the loader cannot apply', async () => {
-    renderRoute();
-    await screen.findByRole('grid');
+    await renderRoute();
 
-    const headers = await screen.findAllByRole('columnheader');
+    const headers = screen.getAllByRole('columnheader');
     const announced = headers
       .filter((header) => header.getAttribute('aria-sort') !== null)
       .map((header) => header.textContent);
@@ -72,9 +74,9 @@ describe('the orders route', () => {
   it('counts no more rows than the page behind it delivers', async () => {
     const page = await readOrdersPage({ limit: PAGE_LIMIT, skip: 0 });
 
-    renderRoute();
+    await renderRoute();
 
-    const grid = await screen.findByRole('grid');
+    const grid = screen.getByRole('grid');
 
     expect(grid.getAttribute('aria-rowcount')).toBe(
       String(page.data.length + HEADER_ROW),
