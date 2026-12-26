@@ -119,23 +119,23 @@ exports its builder and returns the same SQL as before. Move to `buildReadQuery`
 The one place the pure builders meet a connection. Every executor takes an
 optional `tx` and translates driver rejections (see the two sections below).
 
-| Import                           | What it does                                                                                                |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `get-pool.util`                  | `getPool` / `closePool` — a lazily-initialised `pg.Pool` singleton that survives an idle-connection failure |
-| `env.schema`                     | `readEnvConfig` — Zod-validated `DB_*` credentials plus optional pool tuning                                |
-| `db.types`                       | `ExecutorOptions` (the optional `tx`), `TransactionClient`, `Actor` and `ActorKind`                         |
-| `select-rows.util`               | Builds a select descriptor and runs it; reads the relation map first when it joins and carries none         |
-| `get-foreign-key-relations.util` | The foreign keys a read with `joins` may follow, in one catalogue round trip                                |
-| `insert-row.util`                | Builds an insert and runs it; defaults to `RETURNING *`                                                     |
-| `update-rows.util`               | Builds an update and runs it; defaults to `RETURNING *`                                                     |
-| `delete-rows.util`               | Builds a delete and runs it; defaults to `RETURNING *`                                                      |
-| `get-max-value.util`             | Returns the numeric `MAX(col)`, or 0 for an empty table                                                     |
-| `with-transaction.util`          | Runs a callback on one pooled connection in BEGIN/COMMIT/ROLLBACK, always releasing                         |
-| `run-in-transaction.util`        | The same, over a connection you opened yourself; opens and closes nothing                                   |
-| `with-tenant.util`               | `withTenant` — `withTransaction` with `app.tenant_id` set for that transaction only                         |
-| `with-actor.util`                | `withActor` — the same with `app.actor_id` and `app.actor_kind` set as well                                 |
-| `set-actor.util`                 | `setActor` — sets the tenant and the actor on a transaction you already hold                                |
-| `resolve-tenant.util`            | `resolveTenant` — the id of the one tenant `TENANT_KEY` names, for a process that serves a single tenant    |
+| Import                           | What it does                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `get-pool.util`                  | `getPool` / `closePool` — a lazily-initialised `pg.Pool` singleton that survives an idle-connection failure                    |
+| `env.schema`                     | `readEnvConfig` — Zod-validated `DB_*` credentials plus optional pool tuning                                                   |
+| `db.types`                       | `ExecutorOptions` (the optional `tx`), `TransactionClient`, `Actor`, `ActorKind` and `RowValues` (the values that write a row) |
+| `select-rows.util`               | Builds a select descriptor and runs it; reads the relation map first when it joins and carries none                            |
+| `get-foreign-key-relations.util` | The foreign keys a read with `joins` may follow, in one catalogue round trip                                                   |
+| `insert-row.util`                | Builds an insert and runs it; defaults to `RETURNING *`                                                                        |
+| `update-rows.util`               | Builds an update and runs it; defaults to `RETURNING *`                                                                        |
+| `delete-rows.util`               | Builds a delete and runs it; defaults to `RETURNING *`                                                                         |
+| `get-max-value.util`             | Returns the numeric `MAX(col)`, or 0 for an empty table                                                                        |
+| `with-transaction.util`          | Runs a callback on one pooled connection in BEGIN/COMMIT/ROLLBACK, always releasing                                            |
+| `run-in-transaction.util`        | The same, over a connection you opened yourself; opens and closes nothing                                                      |
+| `with-tenant.util`               | `withTenant` — `withTransaction` with `app.tenant_id` set for that transaction only                                            |
+| `with-actor.util`                | `withActor` — the same with `app.actor_id` and `app.actor_kind` set as well                                                    |
+| `set-actor.util`                 | `setActor` — sets the tenant and the actor on a transaction you already hold                                                   |
+| `resolve-tenant.util`            | `resolveTenant` — the id of the one tenant `TENANT_KEY` names, for a process that serves a single tenant                       |
 
 ### Typed errors — `@lcabrera/server/errors/*`
 
@@ -584,6 +584,36 @@ two-line rename. A paginated read with no ORDER BY leaves row order unspecified,
 so pages repeat and skip rows whenever the planner changes its mind between
 requests — a bug that reads as data corruption and only shows up under load. An
 empty `fallback` throws here instead of reaching the database.
+
+### Write or clear a nullable column
+
+`insertRow` and `updateRows` write a value of `undefined` as SQL `NULL`. A key you
+leave out is not written: an update keeps the column as it is, and an insert uses
+the column's default. `RowValues` turns the type of a row you read into the type of
+the values you write, with `undefined` in place of `null`:
+
+```ts
+import type { RowValues } from '@lcabrera/server/db/db.types';
+
+import { updateRows } from '@lcabrera/server/db/update-rows.util';
+
+type OrderRow = {
+  readonly id: number;
+  readonly note: null | string;
+  readonly status: string;
+};
+
+export const clearNote = async (id: number) => {
+  const values: Partial<RowValues<OrderRow>> = { note: undefined };
+
+  return updateRows<OrderRow>({
+    filters: [{ column: 'id', operator: 'eq', value: id }],
+    schema: 'sales',
+    table: 'orders',
+    values,
+  });
+};
+```
 
 ### Handle a constraint violation without leaking your schema
 
