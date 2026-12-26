@@ -1,4 +1,7 @@
-import type { NavbarItemConfig } from '@lcabrera/ui/components/Navbar/Navbar.types';
+import type {
+  NavbarControlConfig,
+  NavbarItemConfig,
+} from '@lcabrera/ui/components/Navbar/Navbar.types';
 
 import {
   BarChartIcon,
@@ -32,55 +35,69 @@ export const getNavigationItems = ({
     type: 'link',
   },
   {
-    icon: <BarChartIcon size={iconSize} />,
-    label: 'Car Sales',
-    to: '/car-sales',
-    type: 'link',
+    id: 'tables',
+    items: [
+      {
+        icon: <BarChartIcon size={iconSize} />,
+        label: 'Car Sales',
+        to: '/car-sales',
+        type: 'link',
+      },
+      {
+        icon: <BarChartIcon size={iconSize} />,
+        label: 'Car Sales Infinite',
+        to: '/car-sales-infinite',
+        type: 'link',
+      },
+      {
+        icon: <BarChartIcon size={iconSize} />,
+        label: 'Skill Scores',
+        to: '/skill-scores',
+        type: 'link',
+      },
+      {
+        icon: <FileTextIcon size={iconSize} />,
+        label: 'Enterprise Orders',
+        to: '/enterprise-orders',
+        type: 'link',
+      },
+      {
+        icon: <FileTextIcon size={iconSize} />,
+        label: 'Wide All-Types 150',
+        to: '/wide-alltypes-150',
+        type: 'link',
+      },
+    ],
+    label: 'Tables',
+    type: 'group',
   },
   {
-    icon: <BarChartIcon size={iconSize} />,
-    label: 'Car Sales Infinite',
-    to: '/car-sales-infinite',
-    type: 'link',
-  },
-  {
-    icon: <BarChartIcon size={iconSize} />,
-    label: 'Skill Scores',
-    to: '/skill-scores',
-    type: 'link',
-  },
-  ...(isEvalsDashboardEnabled
-    ? [
-        {
-          icon: <BarChartIcon size={iconSize} />,
-          label: 'Evals',
-          to: '/evals',
-          type: 'link',
-        } satisfies NavbarItemConfig,
-      ]
-    : []),
-  {
-    icon: <CalendarIcon size={iconSize} />,
-    label: 'Agenda',
-    to: '/agenda',
-    type: 'link',
-  },
-  {
-    icon: <FileTextIcon size={iconSize} />,
-    label: 'Swatches',
-    to: '/swatches',
-    type: 'link',
-  },
-  {
-    icon: <FileTextIcon size={iconSize} />,
-    label: 'Enterprise Orders',
-    to: '/enterprise-orders',
-    type: 'link',
-  },
-  {
-    icon: <FileTextIcon size={iconSize} />,
-    label: 'Wide All-Types 150',
-    to: '/wide-alltypes-150',
-    type: 'link',
+    id: 'reference',
+    items: [
+      {
+        icon: <CalendarIcon size={iconSize} />,
+        label: 'Agenda',
+        to: '/agenda',
+        type: 'link',
+      },
+      {
+        icon: <FileTextIcon size={iconSize} />,
+        label: 'Swatches',
+        to: '/swatches',
+        type: 'link',
+      },
+      ...(isEvalsDashboardEnabled
+        ? [
+            {
+              icon: <BarChartIcon size={iconSize} />,
+              label: 'Evals',
+              to: '/evals',
+              type: 'link',
+            } satisfies NavbarControlConfig,
+          ]
+        : []),
+    ],
+    label: 'Reference',
+    type: 'group',
   },
 ];

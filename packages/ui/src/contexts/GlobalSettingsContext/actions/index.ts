@@ -1,4 +1,5 @@
 export { useSetGlobalGroupingPreferences } from './useSetGlobalGroupingPreferences.hook';
+export { useSetGlobalNavigationGroupFold } from './useSetGlobalNavigationGroupFold.hook';
 export { useSetGlobalNavigationPreferences } from './useSetGlobalNavigationPreferences.hook';
 export { useSetGlobalPinningPreferences } from './useSetGlobalPinningPreferences.hook';
 export { useSetGlobalTableDisplayPreferences } from './useSetGlobalTableDisplayPreferences.hook';

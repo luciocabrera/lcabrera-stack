@@ -20,8 +20,14 @@ export type GlobalGroupingPreferences = {
 
 export type GlobalNavigationCollapsedPreference = 'collapsed' | 'expanded';
 
+export type GlobalNavigationGroupFolds = Readonly<
+  Record<string, GlobalNavigationCollapsedPreference>
+>;
+
 export type GlobalNavigationPreferences = {
   readonly collapsed?: GlobalNavigationCollapsedPreference;
+  /** Keyed by the group's `id`; a group the reader never folded or unfolded is absent. */
+  readonly groups?: GlobalNavigationGroupFolds;
   readonly size?: GlobalNavigationSizePreference;
 };
 
