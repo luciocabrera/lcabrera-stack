@@ -91,6 +91,18 @@ describe('the agenda route', () => {
     );
   });
 
+  it('names only the resource whose label the query gives', async () => {
+    const grid = await renderAt('/agenda?view=day&label-cleo=Clementine');
+    const names = within(grid)
+      .getAllByRole('columnheader')
+      .map(({ textContent }) => textContent);
+
+    expect(names).toEqual(
+      expect.arrayContaining(['Ana', 'Clementine', 'Bartholomew Lindqvist']),
+    );
+    expect(names).not.toContain('Cleo');
+  });
+
   it('opens the details of the block that was selected, with a button that closes them', async () => {
     const grid = await renderAt('/agenda?view=day');
     const block = within(grid).getByRole('button', { name: /^Last cut/u });
