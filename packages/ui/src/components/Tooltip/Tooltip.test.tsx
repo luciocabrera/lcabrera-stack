@@ -11,7 +11,7 @@ import {
 } from 'vite-plus/test';
 
 import { Tooltip } from './Tooltip.component';
-import { TRANSITION_DURATION_MS } from './Tooltip.constants';
+import { HALF_ARROW, TRANSITION_DURATION_MS } from './Tooltip.constants';
 
 // oxlint-disable-next-line typescript-eslint/unbound-method -- Saving prototype method for teardown restore; binding would create a new function and break restoration (Oxlint rule: ESLint has no `typescript-eslint/` prefix, so it read this as unused)
 const savedShowPopover = HTMLElement.prototype.showPopover;
@@ -320,5 +320,47 @@ describe('Tooltip on a browser that throws when a popover is shown or hidden twi
     vi.advanceTimersByTime(TRANSITION_DURATION_MS);
 
     expect(readOutcomes()).toEqual([['return'], ['return']]);
+  });
+});
+
+describe('Tooltip opened by its container after a hover', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('measures its arrow against the trigger when it opens, as a hover does', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      function rect(this: Element) {
+        const left = this.getAttribute('role') === 'tooltip' ? 50 : 100;
+
+        return DOMRect.fromRect({ height: 20, width: 100, x: left, y: 0 });
+      },
+    );
+
+    const { rerender } = render(tree(false));
+    const { tooltip } = getParts();
+
+    rerender(tree(true));
+
+    expect(tooltip.firstElementChild?.getAttribute('style')).toContain(
+      `${150 - 50 - HALF_ARROW}px`,
+    );
+  });
+
+  it('fades out when it closes after the pointer left while it was open', () => {
+    const { rerender } = render(tree(false));
+    const { tooltip, trigger } = getParts();
+    const closedClass = tooltip.className;
+
+    rerender(tree(true));
+    fireEvent.mouseEnter(trigger);
+    fireEvent.mouseLeave(trigger);
+
+    expect(tooltip.className).not.toBe(closedClass);
+
+    rerender(tree(false));
+
+    expect(tooltip.className).toBe(closedClass);
   });
 });

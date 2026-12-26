@@ -26,29 +26,12 @@ export const Tooltip = ({
 
   const anchorName = `--tooltip-${id.replaceAll(':', '')}`;
 
-  const showTooltip = () => {
-    clearTimeout(hideTimeoutRef.current);
-    if (isShownRef.current) return;
-
-    tooltipRef.current?.showPopover();
-    isShownRef.current = true;
-  };
-
-  const scheduleHide = () => {
-    clearTimeout(hideTimeoutRef.current);
-    hideTimeoutRef.current = globalThis.setTimeout(() => {
-      if (!isShownRef.current) return;
-
-      tooltipRef.current?.hidePopover();
-      isShownRef.current = false;
-    }, TRANSITION_DURATION_MS);
-  };
-
-  const onOpen = useEffectEvent(showTooltip);
-  const onClose = useEffectEvent(scheduleHide);
-
   const handleShow = () => {
-    showTooltip();
+    clearTimeout(hideTimeoutRef.current);
+    if (!isShownRef.current) {
+      tooltipRef.current?.showPopover();
+      isShownRef.current = true;
+    }
     requestAnimationFrame(() => {
       setIsVisible(true);
       if (!triggerRef.current || !tooltipRef.current) {
@@ -70,11 +53,20 @@ export const Tooltip = ({
   };
 
   const handleHide = () => {
+    setIsVisible(false);
     if (isOpen) return;
 
-    setIsVisible(false);
-    scheduleHide();
+    clearTimeout(hideTimeoutRef.current);
+    hideTimeoutRef.current = globalThis.setTimeout(() => {
+      if (!isShownRef.current) return;
+
+      tooltipRef.current?.hidePopover();
+      isShownRef.current = false;
+    }, TRANSITION_DURATION_MS);
   };
+
+  const onOpen = useEffectEvent(handleShow);
+  const onClose = useEffectEvent(handleHide);
 
   useEffect(() => {
     if (!isOpen) return;

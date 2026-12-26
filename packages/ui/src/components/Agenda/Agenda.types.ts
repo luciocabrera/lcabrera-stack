@@ -46,13 +46,6 @@ export type AgendaDay = {
   readonly name: string;
 };
 
-export type AgendaDayHeader = {
-  readonly columnIndex: number;
-  readonly day: AgendaDay;
-  readonly key: string;
-  readonly span: number;
-};
-
 export type AgendaEvent = {
   /** An ISO 8601 string with an offset, or a `Date`; the event ends before it. */
   readonly end: AgendaInstant;
@@ -81,6 +74,17 @@ export type AgendaEventMark = {
 export type AgendaHeaderMeasure = {
   readonly isCut: boolean;
   readonly key: string;
+};
+
+export type AgendaHeaderPositions = {
+  readonly days: readonly Pick<
+    AgendaDayHeader,
+    'columnIndex' | 'key' | 'span'
+  >[];
+  readonly resources: readonly Pick<
+    AgendaResourceHeader,
+    'columnIndex' | 'key'
+  >[];
 };
 
 export type AgendaHeaders = {
@@ -163,12 +167,6 @@ export type AgendaResource = {
   readonly label: string;
 };
 
-export type AgendaResourceHeader = {
-  readonly column: AgendaColumn;
-  readonly columnIndex: number;
-  readonly key: string;
-};
-
 export type AgendaRow = {
   readonly cells: readonly AgendaCell[];
   readonly isHour: boolean;
@@ -214,8 +212,26 @@ export type AgendaTarget = {
   readonly start: number;
 };
 
+export type AgendaTargetPosition = Pick<
+  AgendaTarget,
+  'columnIndex' | 'key' | 'order'
+>;
+
 export type AgendaView = 'day' | 'week';
 
 export type AgendaWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 type AgendaCellState = 'busy' | 'closed' | 'free';
+
+type AgendaDayHeader = {
+  readonly columnIndex: number;
+  readonly day: AgendaDay;
+  readonly key: string;
+  readonly span: number;
+};
+
+type AgendaResourceHeader = {
+  readonly column: AgendaColumn;
+  readonly columnIndex: number;
+  readonly key: string;
+};

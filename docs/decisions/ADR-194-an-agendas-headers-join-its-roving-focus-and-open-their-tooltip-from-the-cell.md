@@ -57,7 +57,10 @@ whenever it is shown.
   target. Down from a day header moves to the resource header of the column
   last focused, clamped to the columns that day covers, and to its first
   resource when nothing was focused before. Left and Right move along a header
-  row. `resolveAgendaHeaderMove` holds these moves; the moves between slots and
+  row. `resolveAgendaHeaderMove` picks the move by what has focus, and
+  `resolveAgendaHeaderMoveFromTarget`, `resolveAgendaHeaderMoveFromDay` and
+  `resolveAgendaHeaderMoveFromResource` each hold one, so the day-boundary
+  clamp and span scan are tested on their own. The moves between slots and
   events are unchanged and stay in `resolveAgendaFocusMove`.
 - In a grid where nothing can be selected, the headers are targets only while
   one of them is cut, and the stop is then on the first cut header, day
@@ -70,10 +73,11 @@ whenever it is shown.
 - `Tooltip` takes `isOpen`. While it is set the trigger gets no role, no tab
   stop, no key handling and no `aria-describedby`, the tooltip content is
   `aria-hidden`, and the tooltip shows while `isOpen` is true or while it is
-  hovered. An effect shows the popover when `isOpen` turns true and hides it
-  after the transition when it turns false, through the same show and hide
-  the pointer uses, and a tooltip that has left the document by then is left
-  alone. A header passes `isOpen` while it has focus.
+  hovered. An effect runs the show the pointer uses when `isOpen` turns true,
+  so the arrow is measured, and the hide the pointer uses when it turns false,
+  so the tooltip fades. A hover that ends while `isOpen` is true clears the
+  hover state and leaves the popover shown. A tooltip that has left the
+  document is left alone. A header passes `isOpen` while it has focus.
 - Hover and `isOpen` reach one popover in either order, and the first browsers
   to ship popovers throw `InvalidStateError` on `showPopover()` while it shows
   and on `hidePopover()` while it does not. `Tooltip` therefore shows its

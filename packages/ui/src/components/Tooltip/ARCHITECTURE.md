@@ -95,9 +95,10 @@ The component also exports `TooltipPlacement` for reuse by consumers.
 The `Tooltip` shell owns the following runtime state:
 
 - `isVisible`: controls fade/slide transition classes (passed to `TooltipContent`),
-  which `isOpen` also turns on; while `isOpen` is true, a hover that ends does
-  not hide it, and an effect shows the popover when it turns true and hides it
-  after the transition when it turns false.
+  which `isOpen` also turns on. An effect runs the trigger's own show when
+  `isOpen` turns true, measuring the arrow, and its own hide when it turns
+  false. A hover that ends while `isOpen` is true clears `isVisible` but leaves
+  the popover shown, so the later close still fades.
 - `arrowOffset`: optional computed pixel offset to align arrow to trigger center.
 
 The shell owns these refs and passes them to the delegates as `ref` props

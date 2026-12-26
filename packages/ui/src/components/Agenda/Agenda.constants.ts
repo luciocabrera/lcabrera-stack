@@ -29,6 +29,11 @@ export const AGENDA_FORMATS = {
   weekTitle: { day: 'numeric', month: 'long', year: 'numeric' },
 } as const satisfies Readonly<Record<string, Intl.DateTimeFormatOptions>>;
 
+export const AGENDA_ROW_STEPS: ReadonlyMap<string, number> = new Map([
+  ['ArrowLeft', -1],
+  ['ArrowRight', 1],
+]);
+
 export const AGENDA_VIEW_DAYS = {
   day: 1,
   week: 7,
