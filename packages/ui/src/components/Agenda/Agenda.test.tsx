@@ -15,6 +15,7 @@ import {
   beforeEach,
   describe,
   expect,
+  expectTypeOf,
   it,
   vi,
 } from 'vite-plus/test';
@@ -32,6 +33,7 @@ import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 import type { AgendaEvent, AgendaProps, AgendaResource } from './Agenda.types';
 
 import { Agenda } from './Agenda.component';
+import { agendaFixtureStyles, agendaTheme } from './Agenda.fixtures.stylex';
 import { agendaStyles, agendaToneStyles } from './Agenda.stylex';
 
 const RESOURCES: readonly AgendaResource[] = [
@@ -200,6 +202,28 @@ const focusTarget = (name: string) => {
 
   return target;
 };
+
+const getHeadRows = (container: HTMLElement) => {
+  const [dayRow, resourceRow] = getGrid(container).tHead?.rows ?? [];
+
+  return [[...(dayRow?.cells ?? [])].slice(1), [...(resourceRow?.cells ?? [])]];
+};
+
+const getHeader = (name: string) => screen.getByRole('columnheader', { name });
+
+const focusHeader = (header: HTMLElement | undefined) => {
+  act(() => {
+    header?.focus();
+  });
+};
+
+const getTooltip = (header: Element | undefined) =>
+  header?.querySelector('[role="tooltip"]') ?? undefined;
+
+const pressKey = (key: string) =>
+  fireEvent.keyDown(globalThis.document.activeElement ?? document.body, {
+    key,
+  });
 
 const renderEventDetails = (event: AgendaEvent) => (
   <p>
@@ -639,7 +663,6 @@ describe('Agenda', () => {
     });
 
     it.each([
-      { key: 'ArrowUp', modifier: {} },
       { key: 'ArrowLeft', modifier: {} },
       { key: 'ArrowDown', modifier: { altKey: true } },
       { key: 'Enter', modifier: {} },
@@ -664,6 +687,137 @@ describe('Agenda', () => {
       focusTarget(BLOCK);
 
       expect(getTabStops(container)).toEqual([BLOCK]);
+    });
+
+    describe('in the head', () => {
+      const MONDAY = 'Mon 7 Dec';
+
+      it('moves up from the first row to the resource header and the day header, and back down the same way', () => {
+        renderKeyboardAgenda();
+
+        const from = focusTarget(
+          slot({ resource: 'Ben', times: '09:00–09:15' }),
+        );
+
+        expect(fireEvent.keyDown(from, { key: 'ArrowUp' })).toBe(false);
+        expect(document.activeElement).toBe(getHeader('Ben'));
+        expect(pressKey('ArrowUp')).toBe(false);
+        expect(document.activeElement).toBe(getHeader(MONDAY));
+        expect(pressKey('ArrowUp')).toBe(true);
+        expect(document.activeElement).toBe(getHeader(MONDAY));
+
+        pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(getHeader('Ben'));
+
+        pressKey('ArrowDown');
+
+        expect(getFocusedName()).toBe(
+          slot({ resource: 'Ben', times: '09:00–09:15' }),
+        );
+      });
+
+      it('moves along the resource row, and down from the day to the resource header last focused', () => {
+        renderKeyboardAgenda();
+        focusHeader(getHeader('Ana'));
+
+        expect(pressKey('ArrowLeft')).toBe(true);
+        expect(pressKey('ArrowRight')).toBe(false);
+        expect(document.activeElement).toBe(getHeader('Ben'));
+
+        pressKey('ArrowRight');
+
+        expect(document.activeElement).toBe(getHeader('Cleo'));
+        expect(pressKey('ArrowRight')).toBe(true);
+
+        pressKey('ArrowUp');
+        pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(getHeader('Cleo'));
+
+        pressKey('ArrowLeft');
+
+        expect(document.activeElement).toBe(getHeader('Ben'));
+      });
+
+      it('moves down from a day header to its first resource, or to the column of the target last focused', () => {
+        renderKeyboardAgenda();
+        focusHeader(getHeader(MONDAY));
+        pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(getHeader('Ana'));
+
+        focusTarget(slot({ resource: 'Cleo', times: '09:30–09:45' }));
+        focusHeader(getHeader(MONDAY));
+        pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(getHeader('Cleo'));
+      });
+
+      it('moves along the day row of a week, and down to the resource nearest the column it came from', () => {
+        const { container } = renderAgenda({
+          onSelectSlot: vi.fn(),
+          view: 'week',
+        });
+        const [dayRow = [], resourceRow = []] = getHeadRows(container);
+
+        focusHeader(resourceRow[1]);
+        pressKey('ArrowUp');
+
+        expect(document.activeElement).toBe(dayRow[0]);
+        expect(pressKey('ArrowLeft')).toBe(true);
+
+        pressKey('ArrowRight');
+
+        expect(document.activeElement).toBe(dayRow[1]);
+
+        pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(resourceRow[3]);
+
+        focusHeader(resourceRow[7]);
+        pressKey('ArrowUp');
+        pressKey('ArrowLeft');
+        pressKey('ArrowDown');
+
+        expect(document.activeElement).toBe(resourceRow[5]);
+
+        focusHeader(resourceRow[3]);
+        pressKey('ArrowUp');
+
+        expect(document.activeElement).toBe(dayRow[1]);
+
+        focusHeader(dayRow[6]);
+
+        expect(pressKey('ArrowRight')).toBe(true);
+      });
+
+      it('reaches every header with one tab stop for the grid, and leaves Enter and Space on a header to the browser', () => {
+        const { container } = renderKeyboardAgenda();
+        const thead = getGrid(container).tHead ?? document.body;
+        const headers = getHeadRows(container).flat();
+
+        expect(
+          headers.map((cell) => [
+            cell.getAttribute('tabindex'),
+            cell.getAttribute('aria-current'),
+          ]),
+        ).toEqual(Array.from({ length: 4 }, () => ['-1', null]));
+        expect(getTabStops(container)).toEqual([
+          slot({ resource: 'Ana', times: '09:00–09:15' }),
+        ]);
+
+        const ben = getHeader('Ben');
+
+        focusHeader(ben);
+
+        expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+        expect(ben.getAttribute('tabindex')).toBe('0');
+        expect(within(thead).queryAllByRole('button')).toEqual([]);
+        expect(pressKey('Enter')).toBe(true);
+        expect(pressKey(' ')).toBe(true);
+        expect(document.activeElement).toBe(ben);
+      });
     });
   });
 
@@ -1510,22 +1664,24 @@ describe('Agenda', () => {
     const LONG = 'Bartholomew Featherstonehaugh';
     const observers = new Set<ResizeObserverCallback>();
     const width = { current: 100 };
+    const hidePopover = vi.fn();
+    const headerText = stylex.props(agendaStyles.headerText).className;
 
-    const renderHeaders = async (view: AgendaProps['view'] = 'day') => {
-      const view_ = renderAgenda({
+    const renderHeaders = async (props: Partial<AgendaProps> = {}) => {
+      const { container } = renderAgenda({
         resources: [
           { id: 'ana', label: 'Ana' },
           { id: 'cleo', label: 'Cleo Dupre' },
           { color: 'tomato', id: 'bart', label: LONG },
         ],
-        view,
+        ...props,
       });
 
       await act(async () => {});
 
-      return [...(getGrid(view_.container).tHead?.rows ?? [])].map((row) => [
-        ...row.cells,
-      ]);
+      const [dayRow = [], resourceRow = []] = getHeadRows(container);
+
+      return { container, dayRow, resourceRow };
     };
 
     const resize = async (next: number) => {
@@ -1536,9 +1692,27 @@ describe('Agenda', () => {
       });
     };
 
+    const runTimers = () => {
+      act(() => {
+        vi.runAllTimers();
+      });
+    };
+
     beforeEach(() => {
       width.current = 100;
       observers.clear();
+      hidePopover.mockReset();
+      hidePopover.mockImplementation(function hide(this: HTMLElement) {
+        this.style.removeProperty('display');
+      });
+      showPopover.mockImplementation(function show(this: HTMLElement) {
+        this.style.setProperty('display', 'block');
+      });
+      Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+        configurable: true,
+        value: hidePopover,
+      });
+      vi.useFakeTimers({ toFake: ['clearTimeout', 'setTimeout'] });
       vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(
         function clientWidth(this: Element) {
           return measureWidth({ element: this, measured: width.current });
@@ -1573,81 +1747,158 @@ describe('Agenda', () => {
     });
 
     afterEach(() => {
+      vi.useRealTimers();
       vi.unstubAllGlobals();
     });
 
-    it('shows the whole text of a cut header in a tooltip on hover and on focus, and none on a header that fits', async () => {
-      const [, resourceHeaders = []] = await renderHeaders();
-      const [ana, cleo, bart] = resourceHeaders;
-      const trigger = within(bart ?? document.body).getByRole('button', {
-        name: LONG,
-      });
-      const tooltip = document.getElementById(
-        trigger.getAttribute('aria-describedby') ?? '',
-      );
+    it('shows the whole text of a cut header in a tooltip on hover and while it is focused, and none on a header that fits', async () => {
+      const { resourceRow } = await renderHeaders({ onSelectSlot: vi.fn() });
+      const [ana, cleo, bart] = resourceRow;
+      const tooltip = getTooltip(bart);
+      const trigger = tooltip?.previousElementSibling ?? document.body;
+      const label = trigger.firstElementChild;
 
+      expect([ana, cleo].map((cell) => getTooltip(cell))).toEqual([
+        undefined,
+        undefined,
+      ]);
       expect(
-        [ana, cleo].map((cell) => cell?.querySelector('[role="tooltip"]')),
-      ).toEqual([null, null]);
-      expect(
-        [ana, cleo].map((cell) => cell?.firstElementChild?.tagName),
-      ).toEqual(['DIV', 'DIV']);
-      expect(ana?.firstElementChild?.getAttribute('class')).toBe(
-        stylex.props(agendaStyles.headerText).className,
-      );
+        [ana, cleo].map((cell) =>
+          cell?.firstElementChild?.getAttribute('class'),
+        ),
+      ).toEqual([headerText, headerText]);
       expect(trigger.parentElement?.getAttribute('class')).toBe(
         stylex.props(agendaStyles.headerFrame).className,
       );
-      expect(trigger.firstElementChild?.getAttribute('class')).toBe(
-        stylex.props(agendaStyles.headerText).className,
+      expect(label?.getAttribute('class')).toBe(headerText);
+      expect(label?.firstElementChild?.getAttribute('style')).toContain(
+        'tomato',
       );
-      expect(
-        trigger.firstElementChild?.firstElementChild?.getAttribute('style'),
-      ).toContain('tomato');
-      expect(tooltip?.getAttribute('role')).toBe('tooltip');
       expect(tooltip?.textContent).toBe(LONG);
+      expect(
+        ['role', 'tabindex', 'aria-describedby'].map((name) =>
+          trigger.getAttribute(name),
+        ),
+      ).toEqual([null, null, null]);
+      expect(tooltip?.getAttribute('aria-hidden')).toBe('true');
 
       fireEvent.mouseEnter(trigger);
 
-      expect(showPopover).toHaveBeenCalledOnce();
+      expect(showPopover.mock.contexts).toEqual([tooltip]);
+
+      fireEvent.mouseLeave(trigger);
+      runTimers();
+
+      expect(hidePopover.mock.contexts).toEqual([tooltip]);
+
+      focusHeader(bart);
+
+      expect(document.activeElement).toBe(bart);
+      expect(showPopover.mock.contexts).toEqual([tooltip, tooltip]);
+      expect(getHeader(LONG)).toBe(bart);
+
+      fireEvent.mouseLeave(trigger);
+      runTimers();
+
+      expect(hidePopover).toHaveBeenCalledOnce();
 
       act(() => {
-        trigger.focus();
+        bart?.blur();
       });
+      runTimers();
 
-      expect(showPopover).toHaveBeenCalledTimes(2);
+      expect(hidePopover.mock.contexts).toEqual([tooltip, tooltip]);
+    });
+
+    it('keeps a tooltip that focus opened over a hide the pointer had started', async () => {
+      const { resourceRow } = await renderHeaders({ onSelectSlot: vi.fn() });
+      const bart = resourceRow[2];
+      const trigger = getTooltip(bart)?.previousElementSibling ?? document.body;
+
+      fireEvent.mouseEnter(trigger);
+      fireEvent.mouseLeave(trigger);
+      focusHeader(bart);
+      runTimers();
+
+      expect(hidePopover).not.toHaveBeenCalled();
     });
 
     it('cuts a day header the same way', async () => {
       width.current = 50;
 
-      const [dayHeaders = []] = await renderHeaders('week');
-      const monday = dayHeaders[1];
+      const { dayRow } = await renderHeaders({ view: 'week' });
+      const tooltip = getTooltip(dayRow[0]);
 
       expect(
-        within(monday ?? document.body).getByRole('button', {
-          name: 'Mon 7 Dec',
-        }).firstElementChild?.firstElementChild?.tagName,
+        tooltip?.previousElementSibling?.firstElementChild?.firstElementChild
+          ?.tagName,
       ).toBe('TIME');
-      expect(monday?.querySelector('[role="tooltip"]')?.textContent).toBe(
-        'Mon 7 Dec',
-      );
+      expect(tooltip?.textContent).toBe('Mon 7 Dec');
     });
 
     it('drops the tooltip once the column is wide enough, and brings it back when it narrows', async () => {
-      const [, resourceHeaders = []] = await renderHeaders();
-      const bart = resourceHeaders[2];
+      const { resourceRow } = await renderHeaders();
+      const bart = resourceRow[2];
 
-      expect(bart?.querySelector('[role="tooltip"]')).not.toBeNull();
+      expect(getTooltip(bart)).toBeDefined();
 
       await resize(1000);
 
-      expect(bart?.querySelector('[role="tooltip"]')).toBeNull();
+      expect(getTooltip(bart)).toBeUndefined();
       expect(bart?.textContent).toBe(LONG);
 
       await resize(100);
 
-      expect(bart?.querySelector('[role="tooltip"]')?.textContent).toBe(LONG);
+      expect(getTooltip(bart)?.textContent).toBe(LONG);
+    });
+
+    it('gives a grid where nothing can be selected one tab stop, on its first cut header, and none once nothing is cut', async () => {
+      const { container, dayRow, resourceRow } = await renderHeaders();
+      const [monday] = dayRow;
+      const [ana, cleo, bart] = resourceRow;
+      const grid = getGrid(container);
+      const tabIndexes = () =>
+        [monday, ana, cleo, bart].map((cell) => cell?.getAttribute('tabindex'));
+
+      expect(grid.getAttribute('role')).toBe('grid');
+      expect(tabIndexes()).toEqual(['-1', '-1', '-1', '0']);
+
+      focusHeader(bart);
+      pressKey('ArrowUp');
+
+      expect(document.activeElement).toBe(monday);
+
+      pressKey('ArrowDown');
+
+      expect(document.activeElement).toBe(bart);
+      expect(pressKey('ArrowDown')).toBe(true);
+
+      await resize(1000);
+
+      expect(grid.getAttribute('role')).toBeNull();
+      expect(
+        container.querySelectorAll('[tabindex], [data-agenda-target]'),
+      ).toHaveLength(0);
+
+      await resize(100);
+
+      expect(grid.getAttribute('role')).toBe('grid');
+      expect(tabIndexes()).toEqual(['-1', '-1', '-1', '0']);
+    });
+
+    it('puts that tab stop on a cut day header first, and goes down from it to the first resource of the day', async () => {
+      width.current = 50;
+
+      const { dayRow, resourceRow } = await renderHeaders({ view: 'week' });
+      const [monday] = dayRow;
+      const [ana] = resourceRow;
+
+      expect(monday?.getAttribute('tabindex')).toBe('0');
+
+      focusHeader(monday);
+      pressKey('ArrowDown');
+
+      expect(document.activeElement).toBe(ana);
     });
   });
 
@@ -1658,6 +1909,29 @@ describe('Agenda', () => {
     expect(container.firstElementChild?.getAttribute('class')).toBe(
       stylex.props(agendaStyles.root, custom.root).className,
     );
+  });
+
+  it('takes a theme in customStylex, alone or in a list with styles, and puts it on the root', () => {
+    const { container, rerender } = renderAgenda({ customStylex: agendaTheme });
+    const readRoot = () => container.firstElementChild?.getAttribute('class');
+
+    expect(readRoot()).toBe(
+      stylex.props(agendaStyles.root, agendaTheme).className,
+    );
+
+    rerender(
+      agendaTree({ customStylex: [agendaFixtureStyles.root, agendaTheme] }),
+    );
+
+    expect(readRoot()).toBe(
+      stylex.props(agendaStyles.root, agendaFixtureStyles.root, agendaTheme)
+        .className,
+    );
+    expect(stylex.props(agendaTheme).className).toBeTruthy();
+    expectTypeOf(agendaTheme).toExtend<AgendaProps['customStylex']>();
+    expectTypeOf<readonly ['p-4']>().not.toExtend<
+      AgendaProps['customStylex']
+    >();
   });
 
   it('hydrates the server markup with no recoverable error', async () => {

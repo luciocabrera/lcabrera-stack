@@ -85,6 +85,7 @@ graph LR
 | ----------- | ----------- | -------- | ----------------------- | -------- | ------- | --------------------------- |
 | `children` | `ReactNode` | - | Trigger element content |
 | `content` | `ReactNode` | - | Tooltip body content |
+| `isOpen` | `boolean` | - | Set by a container that takes focus for the trigger and is named by the same text: shown while true or hovered; the trigger takes no role, tab stop or description, and the tooltip is hidden from assistive technology |
 | `placement` | `'top'      | 'bottom' | 'left'                  | 'right'` | `'top'` | Preferred tooltip placement |
 
 The component also exports `TooltipPlacement` for reuse by consumers.
@@ -93,7 +94,10 @@ The component also exports `TooltipPlacement` for reuse by consumers.
 
 The `Tooltip` shell owns the following runtime state:
 
-- `isVisible`: controls fade/slide transition classes (passed to `TooltipContent`).
+- `isVisible`: controls fade/slide transition classes (passed to `TooltipContent`),
+  which `isOpen` also turns on; while `isOpen` is true, a hover that ends does
+  not hide it, and an effect shows the popover when it turns true and hides it
+  after the transition when it turns false.
 - `arrowOffset`: optional computed pixel offset to align arrow to trigger center.
 
 The shell owns these refs and passes them to the delegates as `ref` props

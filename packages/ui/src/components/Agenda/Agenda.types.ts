@@ -1,4 +1,9 @@
-import type { StyleXStyles } from '@stylexjs/stylex';
+import type {
+  StyleXArray,
+  StyleXStyles,
+  Theme,
+  VarGroup,
+} from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import type { To } from 'react-router';
 
@@ -41,6 +46,13 @@ export type AgendaDay = {
   readonly name: string;
 };
 
+export type AgendaDayHeader = {
+  readonly columnIndex: number;
+  readonly day: AgendaDay;
+  readonly key: string;
+  readonly span: number;
+};
+
 export type AgendaEvent = {
   /** An ISO 8601 string with an offset, or a `Date`; the event ends before it. */
   readonly end: AgendaInstant;
@@ -66,6 +78,24 @@ export type AgendaEventMark = {
   readonly label: string;
 };
 
+export type AgendaHeaderMeasure = {
+  readonly isCut: boolean;
+  readonly key: string;
+};
+
+export type AgendaHeaders = {
+  readonly days: readonly AgendaDayHeader[];
+  readonly resources: readonly AgendaResourceHeader[];
+};
+
+export type AgendaHeadFocus = {
+  readonly cutKeys: ReadonlySet<string>;
+  readonly focusKey: string | undefined;
+  readonly isReachable: boolean;
+  readonly onMeasure: (measure: AgendaHeaderMeasure) => void;
+  readonly tabStopKey: string | undefined;
+};
+
 export type AgendaInstant = Date | string;
 
 export type AgendaInterval = {
@@ -77,6 +107,7 @@ export type AgendaLayout = {
   readonly blocks: readonly AgendaBlock[];
   readonly columns: readonly AgendaColumn[];
   readonly days: readonly AgendaDay[];
+  readonly headers: AgendaHeaders;
   readonly rows: readonly AgendaRow[];
   readonly targets: readonly AgendaTarget[];
 };
@@ -88,7 +119,10 @@ export type AgendaOpenRange = {
 };
 
 export type AgendaProps = {
-  readonly customStylex?: StyleXStyles;
+  /** Merged last on the root, and takes a `stylex.createTheme` result next to the styles. */
+  readonly customStylex?: StyleXArray<
+    StyleXStyles | Theme<VarGroup<Record<never, never>>>
+  >;
   /** The day shown, or any day of the week shown, as `YYYY-MM-DD` in `timeZone`. */
   readonly date: string;
   /** The hour the grid ends at, up to 24. Unset, the hour after the latest open or booked minute, or 18. */
@@ -127,6 +161,12 @@ export type AgendaResource = {
   readonly color?: string;
   readonly id: string;
   readonly label: string;
+};
+
+export type AgendaResourceHeader = {
+  readonly column: AgendaColumn;
+  readonly columnIndex: number;
+  readonly key: string;
 };
 
 export type AgendaRow = {

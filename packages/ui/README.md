@@ -3612,13 +3612,19 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   before the JavaScript loads, and otherwise a button that calls `onSelectSlot`
   with the resource, the `YYYY-MM-DD` date, the `HH:mm` time and the start and
   end. Every event is a button that calls `onSelectEvent`. With neither, the
-  grid is a plain table with no tab stop.
-- **Keyboard.** The grid has one tab stop, on the free slots and the events.
+  grid is a plain table with no tab stop, unless a header is cut.
+- **Keyboard.** The grid has one tab stop, on the free slots, the events and
+  the day and resource headers, and it starts on the first free slot or event.
   Up and Down move to the previous or next one in the column, Left and Right to
   the one nearest the same time in the nearest column that has one, Home and
   End to the first and last column, Ctrl+Home and Ctrl+End to the first and
-  last in the grid, and Page Up and Page Down several at a time. A key that has
-  nowhere to go is left to the browser, so the page still scrolls.
+  last in the grid, and Page Up and Page Down several at a time. Up from a
+  column's first slot or event moves to its resource header and then to its
+  day header. Down moves back: from a day header to the resource header of the
+  column last focused, or the nearest one under that day, and from a resource
+  header to its column's first slot or event. Left and Right move along a
+  header row. A header is not a button, so Enter and Space do nothing on it. A
+  key that has nowhere to go is left to the browser, so the page still scrolls.
 - **Short events.** A block keeps its label on one line and cuts it with an
   ellipsis when it is too narrow. The full label, the marks, the resource and
   the times are its accessible name, and a tooltip shows the label, the marks
@@ -3642,8 +3648,11 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   event as it is now, beside its block even when its times moved, and a `date`,
   `view` or `events` that no longer draw the block close it.
 - **Long headers.** A day or resource header too long for its column is cut
-  with an ellipsis, and then shows its whole text in a tooltip on hover and on
-  focus. A header that fits has no tooltip.
+  with an ellipsis, and then shows its whole text in a tooltip on hover and
+  while it has focus. The tooltip repeats the header's name, so it is hidden
+  from assistive technology. A header that fits has no tooltip. In a grid where
+  nothing can be selected, the headers can take focus only while one is cut,
+  and the grid then has one tab stop, on the first cut header.
 - **The date controls.** `getDateHref` draws previous, next and today links
   above the grid, and `onNavigate` makes them buttons that call it with the
   date to show; give either. The today control appears only when `today` is
@@ -3685,7 +3694,9 @@ const agendaTheme = stylex.createTheme(agendaVars, {
 <Agenda customStylex={agendaTheme} {...props} />;
 ```
 
-`customStylex` is merged last, after the agenda's own styles.
+`customStylex` is merged last, after the agenda's own styles. It takes the
+theme on its own, as above, or in a list with styles:
+`customStylex={[styles.agenda, agendaTheme]}`.
 
 ### A picture of its own on a not-found page
 

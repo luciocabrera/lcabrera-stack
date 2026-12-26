@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import type { TooltipProps } from './Tooltip.types';
 
@@ -10,6 +10,7 @@ import { getArrowOffset } from './utils';
 export const Tooltip = ({
   children,
   content,
+  isOpen,
   placement = 'top',
 }: TooltipProps) => {
   const id = useId();
@@ -48,6 +49,8 @@ export const Tooltip = ({
   };
 
   const handleHide = () => {
+    if (isOpen) return;
+
     setIsVisible(false);
     const timeoutId = globalThis.setTimeout(() => {
       tooltipRef.current?.hidePopover();
@@ -55,11 +58,27 @@ export const Tooltip = ({
     hideTimeoutRef.current = timeoutId;
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const tooltip = tooltipRef.current;
+
+    clearTimeout(hideTimeoutRef.current);
+    tooltip?.showPopover();
+
+    return () => {
+      hideTimeoutRef.current = globalThis.setTimeout(() => {
+        if (tooltip?.isConnected) tooltip.hidePopover();
+      }, TRANSITION_DURATION_MS);
+    };
+  }, [isOpen]);
+
   return (
     <>
       <TooltipTrigger
         anchorName={anchorName}
         id={id}
+        isPassive={isOpen !== undefined}
         onHide={handleHide}
         onShow={handleShow}
         ref={triggerRef}
@@ -70,7 +89,8 @@ export const Tooltip = ({
         anchorName={anchorName}
         arrowOffset={arrowOffset}
         id={id}
-        isVisible={isVisible}
+        isAriaHidden={isOpen !== undefined}
+        isVisible={isVisible || isOpen === true}
         placement={placement}
         ref={tooltipRef}
       >

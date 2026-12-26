@@ -127,6 +127,19 @@ export const getAgendaLayout = ({
     blocks: placed.flatMap(({ blocks }) => blocks),
     columns,
     days,
+    headers: {
+      days: days.map((day, index) => ({
+        columnIndex: index * resources.length,
+        day,
+        key: `head/${day.date}`,
+        span: resources.length,
+      })),
+      resources: columns.map((column, columnIndex) => ({
+        column,
+        columnIndex,
+        key: `head/${column.key}`,
+      })),
+    },
     rows: rowStarts.map((start, index) => ({
       cells: placed
         .map(({ cells }) => cells[index])

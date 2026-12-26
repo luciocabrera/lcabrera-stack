@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
+import type { AgendaHeaderMeasure } from '#ui/components/Agenda/Agenda.types';
+
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
 import { AgendaEventDetails } from '#ui/components/Agenda/AgendaEventDetails/AgendaEventDetails.component';
 import { AgendaGridHead } from '#ui/components/Agenda/AgendaGridHead/AgendaGridHead.component';
@@ -13,13 +15,16 @@ export const AgendaGrid = ({
   label,
   layout,
   renderEventDetails,
-  resourceCount,
   selection,
   texts,
 }: AgendaGridProps) => {
-  const { gridProps, tabStopKey } = useAgendaRovingFocus({
-    targets: layout.targets,
-  });
+  const [cutKeys, setCutKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const { focusKey, gridProps, isHeadReachable, tabStopKey } =
+    useAgendaRovingFocus({
+      cutKeys,
+      headers: layout.headers,
+      targets: layout.targets,
+    });
   const [openedKey, setOpenedKey] = useState<string>();
   const [anchor, setAnchor] = useState<HTMLElement>();
   const openedBlock =
@@ -30,6 +35,16 @@ export const AgendaGrid = ({
   if (openedKey !== undefined && openedBlock === undefined) {
     setOpenedKey(undefined);
   }
+
+  const onMeasure = ({ isCut, key }: AgendaHeaderMeasure) => {
+    setCutKeys((keys) =>
+      keys.has(key) === isCut
+        ? keys
+        : new Set(
+            isCut ? [...keys, key] : [...keys].filter((cut) => cut !== key),
+          ),
+    );
+  };
 
   const rowSelection = {
     ...selection,
@@ -57,9 +72,14 @@ export const AgendaGrid = ({
           ))}
         </colgroup>
         <AgendaGridHead
-          columns={layout.columns}
-          days={layout.days}
-          resourceCount={resourceCount}
+          focus={{
+            cutKeys,
+            focusKey,
+            isReachable: isHeadReachable,
+            onMeasure,
+            tabStopKey,
+          }}
+          headers={layout.headers}
           timeLabel={texts.time}
         />
         <tbody>

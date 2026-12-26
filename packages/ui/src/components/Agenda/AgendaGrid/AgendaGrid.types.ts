@@ -9,7 +9,6 @@ export type AgendaGridProps = {
   readonly label: string;
   readonly layout: AgendaLayout;
   readonly renderEventDetails: AgendaProps['renderEventDetails'];
-  readonly resourceCount: number;
   readonly selection: AgendaSelectionProps;
   readonly texts: Translations['agenda'];
 };

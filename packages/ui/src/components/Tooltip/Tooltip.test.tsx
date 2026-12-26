@@ -129,3 +129,94 @@ describe('Tooltip', () => {
     expect(triggerSpan?.getAttribute('tabindex')).toBeNull();
   });
 });
+
+const tree = (isOpen?: boolean) => (
+  <Tooltip content='Whole text' isOpen={isOpen}>
+    <span>Cut text</span>
+  </Tooltip>
+);
+
+const getParts = () => {
+  const tooltip = screen.getByRole('tooltip', { hidden: true });
+
+  return {
+    tooltip,
+    trigger: tooltip.previousElementSibling ?? document.body,
+  };
+};
+
+const readTrigger = (trigger: Element) =>
+  ['role', 'tabindex', 'aria-describedby'].map((name) =>
+    trigger.getAttribute(name),
+  );
+
+describe('Tooltip opened by its container', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('adds no role, tab stop, keyboard handling, description or accessible text of its own', () => {
+    const { rerender } = render(tree(false));
+    const { tooltip, trigger } = getParts();
+
+    expect(readTrigger(trigger)).toEqual([null, null, null]);
+    expect(tooltip.getAttribute('aria-hidden')).toBe('true');
+    expect(fireEvent.keyDown(trigger, { key: 'Enter' })).toBe(true);
+    expect(popoverMocksRef.current.showPopoverMock).not.toHaveBeenCalled();
+
+    rerender(tree());
+
+    expect(readTrigger(trigger)).toEqual(['button', '0', tooltip.id]);
+    expect(tooltip.getAttribute('aria-hidden')).toBeNull();
+  });
+
+  it('shows while it is open, and hides once it closes and the transition has run', () => {
+    const { rerender } = render(tree(false));
+    const { tooltip } = getParts();
+    const closedClass = tooltip.className;
+
+    rerender(tree(true));
+
+    expect(popoverMocksRef.current.showPopoverMock.mock.contexts).toEqual([
+      tooltip,
+    ]);
+    expect(tooltip.className).not.toBe(closedClass);
+
+    rerender(tree(false));
+
+    expect(tooltip.className).toBe(closedClass);
+
+    vi.advanceTimersByTime(TRANSITION_DURATION_MS - 1);
+
+    expect(popoverMocksRef.current.hidePopoverMock).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+
+    expect(popoverMocksRef.current.hidePopoverMock.mock.contexts).toEqual([
+      tooltip,
+    ]);
+  });
+
+  it('leaves a popover it was showing alone once it unmounts', () => {
+    const { unmount } = render(tree(true));
+
+    unmount();
+    vi.advanceTimersByTime(TRANSITION_DURATION_MS);
+
+    expect(popoverMocksRef.current.hidePopoverMock).not.toHaveBeenCalled();
+  });
+
+  it('stays shown when the pointer leaves while it is open', () => {
+    render(tree(true));
+
+    const { tooltip, trigger } = getParts();
+    const openClass = tooltip.className;
+
+    fireEvent.mouseEnter(trigger);
+    fireEvent.mouseLeave(trigger);
+    vi.advanceTimersByTime(TRANSITION_DURATION_MS);
+
+    expect(popoverMocksRef.current.hidePopoverMock).not.toHaveBeenCalled();
+    expect(tooltip.className).toBe(openClass);
+  });
+});

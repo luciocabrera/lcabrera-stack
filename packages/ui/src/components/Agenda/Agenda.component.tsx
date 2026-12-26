@@ -70,7 +70,6 @@ export const Agenda = ({
         label={label}
         layout={layout}
         renderEventDetails={renderEventDetails}
-        resourceCount={resources.length}
         selection={{ getSlotHref, onSelectEvent, onSelectSlot }}
         texts={texts}
       />
