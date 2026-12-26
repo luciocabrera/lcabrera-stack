@@ -44,14 +44,17 @@ the store, so a server never holds one reader's theme for the next.
 
 **The key is saved with a plain `keepalive` request**, as `saveLanguagePreference`
 does. The router does not see it, so no loader runs again, whatever `shouldRevalidate`
-a route has. A reload sends the new cookie.
+a route has. A reload sends the new cookie. One save is under way at a time. A theme
+picked meanwhile waits for the answer, only the newest one is kept, and a failed save
+lets it go next. When the reader leaves the page, the waiting one is sent at once.
 
 **On `<html>` the built-in values are single declarations, `documentColors`.** They
-come from `stylex.create`, so each is one class with the weight of one class. A theme
-from `stylex.createTheme` matches `.theme:root` as well, which outranks them, and the
-token defaults come before them in the sheet. The theme keeps the tokens it names, and
-the rest get the built-in value of its `colorScheme`. Only the tokens whose light and
-dark values differ are listed. `system` needs none of them, because the defaults
+are computed in `colors.stylex.ts` from the table that gives the token defaults and the
+built-in themes, so a value is still written once. They come from `stylex.create`, so
+each is one class with the weight of one class. A theme from `stylex.createTheme`
+matches `.theme:root` as well, which outranks them, and the token defaults come before
+them in the sheet. The theme keeps the tokens it names, and the rest get the built-in
+value of its `colorScheme`. Only the tokens whose light and dark values differ are listed. `system` needs none of them, because the defaults
 already follow the device.
 
 **A saved entry says when its value is the key of a named theme**, with
@@ -62,7 +65,9 @@ before.
 
 **`AppDocument` gives the page the theme context too.** `ThemePicker` and `useTheme`
 then work in a header that no `AppProviders` wraps. `getRootLoaderData` returns the
-`appId` with the theme, so that picker saves under the cookie the loader reads.
+`appId` with the theme, so that picker saves under the cookie the loader reads. With
+`themes`, `AppDocument` takes only root data that has an `appId` field, so passing it
+the data of a loader that was not given `themes` is a type error.
 
 **`themes` replaces `defaultTheme`, `isThemeFixed`, `onThemeChange` and
 `themeOverrides`**, and wins when an app passes both. `<html>` cannot see
@@ -70,20 +75,17 @@ then work in a header that no `AppProviders` wraps. `getRootLoaderData` returns 
 
 ## Consequences
 
-- `documentColors.stylex.ts` is a second copy of part of the colour table. StyleX
-  evaluates values within one file, and the table has to sit beside the token defaults
-  (ADR-165). `documentColors.test.ts` fails when the two copies differ, so a new colour
-  token with two values is written in both files.
 - `<html>` carries one class for each of those tokens when a light or dark theme is
   chosen. That is a few hundred bytes of markup on every page of an app with `themes`,
   and none in any other app. The declarations join the stylesheet of every app that
-  renders `AppDocument`.
+  uses the colour tokens, because StyleX writes a module's rules whether or not the app
+  uses them.
 - The rule depends on the selectors StyleX writes for `createTheme`.
   `documentColors.test.ts` fails if a theme rule stops matching `:root`.
 - A theme applied to a wrapper in the page resets the tokens it leaves out to the
   defaults, which follow the device and not the chosen theme.
-- Two picks in quick succession are two requests. If their answers arrive out of order,
-  the cookie holds the earlier pick. The light and dark button has the same limit.
+- A pick sent while the reader leaves the page can still lose to the save before it, if
+  that one is answered later.
 - The store lasts as long as the page, so a theme picked in another tab appears on the
   next reload.
 - The action cannot tell a bad key when it saves one. The loader ignores it.
@@ -94,6 +96,11 @@ then work in a header that no `AppProviders` wraps. `getRootLoaderData` returns 
   while it is being saved. Afterwards the fetcher is gone, and the theme would go back
   to the loader's old value unless the loaders ran again, which is what a theme change
   must not do.
+- **Abort the save under way when the reader picks again.** Chromium finishes a
+  `keepalive` request after an abort, so the earlier theme could still be saved last.
+  Without `keepalive`, a save can be lost when the reader leaves the page.
+- **A module of its own for `documentColors`.** StyleX evaluates values within one file,
+  so the module would hold a second copy of the values.
 - **Keep the pick in `AppDocument` and pass it down.** It is lost if the
   document remounts, and an app whose document takes no `themes` would have no pick at
   all.

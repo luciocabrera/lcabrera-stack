@@ -1237,7 +1237,7 @@ inventory and is not backfilled here.
 | `getThemeLabel`             | `utils/theme/getThemeLabel.util.ts`             | A theme's label in a language: the exact tag, its primary language, `en`, then the first text                                                                                                          |
 | `isThemePreference`         | `utils/theme/isThemePreference.util.ts`         | Whether a value is `light`, `dark` or `system`                                                                                                                                                         |
 | `pickedThemeStore`          | `utils/theme/pickedTheme.store.ts`              | The key picked since the page loaded, shared by `<html>` and the providers; the server never writes it                                                                                                 |
-| `saveThemeKey`              | `utils/theme/saveThemeKey.service.ts`           | Save the key of a named theme in the theme cookie, through `postPersistCookieEntry`                                                                                                                    |
+| `saveThemeKey`              | `utils/theme/saveThemeKey.service.ts`           | Save the key of a named theme in the theme cookie, through `postPersistCookieEntry`, one save at a time so the last pick is the one kept                                                               |
 
 ### `src/utils/logger/`
 

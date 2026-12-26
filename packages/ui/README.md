@@ -2336,7 +2336,8 @@ export const Root = () => (
 
 `AppProviders` takes it too. The server puts the reader's theme on `<html>` and on the
 app surface, each with its `color-scheme`, so the first paint is right without
-JavaScript. Your own `defineVars` groups follow the theme on `<html>`, and so does a
+JavaScript. TypeScript rejects an `AppDocument` with `themes` whose `rootData` comes from
+a loader without them. Your own `defineVars` groups follow the theme on `<html>`, and so does a
 page outside the shell. `<html>` gets the tokens and no background of its own; paint
 one with `customStylex` and `colors.backgroundPrimary`.
 
@@ -2358,7 +2359,8 @@ gets the name. Inside `AppProviders` the name is `navigation.theme` in your
 `themes` it renders nothing.
 
 A pick changes `<html>` and the app at once and does not run the page's loaders again.
-The key is saved through [the cookie route](#the-cookie-route), under `theme`, or
+The key is saved through [the cookie route](#the-cookie-route), one save at a time so that
+the last pick is the one kept, under `theme`, or
 `<appId>-theme` when you pass an `appId`. The server sets that cookie for one year from
 the last pick. A key that `themes` no longer has is ignored, and the reader gets
 `defaultKey`.

@@ -15,9 +15,14 @@ area:
   - packages/ui/src/components/AppNavigation/NavigationFooter/**
   - packages/ui/src/components/ThemePicker/**
   - packages/ui/src/components/Select/**
+  - packages/ui/src/design-system/tokens/colors.*
   - packages/ui/src/design-system/tokens/documentColors.*
   - packages/ui/src/routing/actions/**
   - packages/ui/src/routing/shared/getRootLoaderData.*
+  - apps/showcase/src/theme/**
+  - apps/showcase/src/root/**
+  - apps/showcase/e2e/themes.spec.ts
+  - apps/showcase/e2e/evals/evalsPage.ts
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
@@ -31,6 +36,6 @@ Named themes each reader picks
 
 ## Status / next
 
-- Current step: built, with the picker, the document theme and ADR-196; waiting for review
+- Current step: review fixes done: one colour table, saves in order, and the showcase uses named themes; waiting for review
 - Blockers: none
 - Next: blind verification of the pull request

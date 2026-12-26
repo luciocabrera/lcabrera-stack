@@ -13,6 +13,10 @@ const notify = () => {
 };
 
 export const pickedThemeStore = {
+  clear: () => {
+    picked.clear();
+    notify();
+  },
   get: () => picked.get('theme'),
   getServerSnapshot: (): string | undefined => undefined,
   set: (themeKey: string) => {

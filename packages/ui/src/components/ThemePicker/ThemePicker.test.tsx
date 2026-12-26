@@ -7,8 +7,7 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 vi.unmock('#ui/hooks/useTheme.hook');
 
 import { LanguageContext } from '#ui/contexts/LanguageContext';
-import { ThemeProvider } from '#ui/contexts/ThemeContext';
-import { NamedThemeProvider } from '#ui/contexts/ThemeContext/NamedThemeContext.provider';
+import { NamedThemeProvider, ThemeProvider } from '#ui/contexts/ThemeContext';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';

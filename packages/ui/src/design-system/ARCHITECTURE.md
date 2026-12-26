@@ -17,9 +17,8 @@ src/design-system/
 │   └── index.ts                 # Barrel for constants
 └── tokens/
     ├── base.stylex.ts           # Structural tokens: spacing, typography, radius, shadow, z-index, timing
-    ├── colors.stylex.ts         # Semantic color tokens, their built-in values and the light, dark and system themes
+    ├── colors.stylex.ts         # Semantic color tokens, their built-in values, the light, dark and system themes, and `documentColors` for a named theme on `<html>`
     ├── commons.stylex.ts        # Reusable style recipes: interactive elements, ripple, variants, skeleton
-    ├── documentColors.stylex.ts # The built-in light and dark values as single declarations, for a named theme on `<html>`
     ├── drawerSection.stylex.ts  # Shared layout styles for Table Settings Drawer sections
     ├── filters.stylex.ts        # Shared input styles for filter components
     ├── pageTransition.stylex.ts # A page cross-fade in which one shared element moves and resizes

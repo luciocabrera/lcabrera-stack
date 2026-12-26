@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type { AppThemes, ThemeLabel } from '#ui/types/theme.types';
 
@@ -11,7 +11,6 @@ import { getThemeLabel } from './getThemeLabel.util';
 import { isThemePreference } from './isThemePreference.util';
 import { listThemeChoices } from './listThemeChoices.util';
 import { pickedThemeStore } from './pickedTheme.store';
-import { saveThemeKey } from './saveThemeKey.service';
 
 const WITHOUT_SYSTEM: AppThemes = {
   defaultKey: 'ink',
@@ -23,10 +22,6 @@ const keyOf = (args: Parameters<typeof findThemeChoice>[0]) => {
 
   return key;
 };
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe('listThemeChoices', () => {
   it('lists every option in order, then the one that follows the device', () => {
@@ -215,45 +210,23 @@ describe('pickedThemeStore', () => {
     expect(listener).toHaveBeenCalledOnce();
   });
 
+  it('forgets the pick and says so when it is cleared', () => {
+    const listener = vi.fn();
+
+    pickedThemeStore.set('ink');
+
+    const unsubscribe = pickedThemeStore.subscribe(listener);
+
+    pickedThemeStore.clear();
+    unsubscribe();
+
+    expect(pickedThemeStore.get()).toBeUndefined();
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
   it('gives the server no pick', () => {
     pickedThemeStore.set('ink');
 
     expect(pickedThemeStore.getServerSnapshot()).toBeUndefined();
-  });
-});
-
-describe('saveThemeKey', () => {
-  it('posts the key as a named theme, with a request that outlives the page', async () => {
-    const fetchMock = vi.fn<
-      (
-        input: string,
-        init: { readonly body: FormData; readonly keepalive: boolean },
-      ) => Promise<Response>
-    >(async () => new Response(undefined, { status: 204 }));
-
-    vi.stubGlobal('fetch', fetchMock);
-    vi.stubGlobal('location', { pathname: '/orders', search: '?page=2' });
-
-    const { status } = await saveThemeKey({
-      appId: 'my-app',
-      themeKey: 'forest',
-    });
-    const [input, init] = fetchMock.mock.calls[0] ?? [];
-
-    expect(status).toBe(204);
-    expect(input).toBe('/_action/persist-cookie');
-    expect(init).toMatchObject({ keepalive: true, method: 'POST' });
-    expect(init?.body.get('currentUrl')).toBe('/orders?page=2');
-    expect(init?.body.get('entries')).toBe(
-      JSON.stringify([
-        {
-          isNamedTheme: true,
-          key: 'my-app-theme',
-          searchParamKey: '',
-          searchParamValue: '',
-          value: 'forest',
-        },
-      ]),
-    );
   });
 });

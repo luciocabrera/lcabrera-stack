@@ -12,13 +12,13 @@ export const setUpThemePickTests = () => {
   beforeEach(() => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response()),
+      vi.fn(() => Promise.resolve(new Response())),
     );
   });
 
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
-    pickedThemeStore.set('');
+    pickedThemeStore.clear();
   });
 };

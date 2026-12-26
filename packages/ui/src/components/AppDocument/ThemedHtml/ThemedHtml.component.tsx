@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { colorSchemes } from '#ui/components/AppBackground/AppBackground.stylex';
 import { useChosenTheme } from '#ui/contexts/ThemeContext/useChosenTheme.hook';
-import { documentColors } from '#ui/design-system/tokens/documentColors.stylex';
+import { documentColors } from '#ui/design-system/tokens/colors.stylex';
 
 import type { ThemedHtmlProps } from './ThemedHtml.types';
 

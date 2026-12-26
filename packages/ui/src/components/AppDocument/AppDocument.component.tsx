@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
 
 import { DevStyleXInject } from '#ui/components/DevStyleXInject';
-import { NamedThemeProvider } from '#ui/contexts/ThemeContext/NamedThemeContext.provider';
+import { NamedThemeProvider } from '#ui/contexts/ThemeContext';
 import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
 import { getDocumentCspNonce } from '#ui/utils/security';
 

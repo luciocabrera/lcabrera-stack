@@ -47,7 +47,7 @@ export type ThemeContextValue = {
   readonly namedThemes?: NamedThemes;
   /** What the reader chose, or `defaultTheme` when they chose nothing. For a named theme, its `colorScheme`. */
   readonly preference: ThemePreference;
-  /** `system` removes the saved choice, so a reload goes back to `defaultTheme`. */
+  /** `system` removes the saved choice, so a reload goes back to `defaultTheme`. With `themes` it saves the option for that preference, and does nothing when there is none. */
   readonly setPreference: (preference: ThemePreference) => void;
   readonly setTheme: (theme: ThemeMode) => void;
   /** The mode on screen. Under the `system` preference it follows the device after the first client render. */

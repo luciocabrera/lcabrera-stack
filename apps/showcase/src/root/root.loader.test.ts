@@ -33,4 +33,12 @@ describe('root loader', () => {
       invokeLoader(`${APP_ID}-language=fr`).language,
     ]).toEqual(['en', 'es', 'en']);
   });
+
+  it('gives the theme the reader saved while the app still has it', () => {
+    expect([
+      invokeLoader().theme,
+      invokeLoader(`${APP_ID}-theme=dusk`).theme,
+      invokeLoader(`${APP_ID}-theme=removed`).theme,
+    ]).toEqual([undefined, 'dusk', undefined]);
+  });
 });

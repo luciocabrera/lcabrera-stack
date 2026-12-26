@@ -32,7 +32,7 @@ vi.mock('#ui/utils/theme/saveThemeKey.service', () => ({
   saveThemeKey: saveThemeKeyMock,
 }));
 
-import { NamedThemeProvider } from './NamedThemeContext.provider';
+import { NamedThemeProvider } from './NamedTheme.provider';
 import { ThemeContext } from './ThemeContext.context';
 
 type RenderArgs = {
@@ -109,7 +109,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  pickedThemeStore.set('');
+  pickedThemeStore.clear();
 });
 
 describe('NamedThemeProvider', () => {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import type { ActionFunctionArgs } from 'react-router';
 
 import * as stylex from '@stylexjs/stylex';
@@ -14,6 +14,7 @@ import {
   beforeEach,
   describe,
   expect,
+  expectTypeOf,
   it,
   vi,
 } from 'vite-plus/test';
@@ -40,7 +41,7 @@ import { AppBackground } from '#ui/components/AppBackground';
 import { colorSchemes } from '#ui/components/AppBackground/AppBackground.stylex';
 import { AppProviders } from '#ui/components/AppProviders';
 import { ThemePicker } from '#ui/components/ThemePicker';
-import { documentColors } from '#ui/design-system/tokens/documentColors.stylex';
+import { documentColors } from '#ui/design-system/tokens/colors.stylex';
 import { stickyHeaderStyles } from '#ui/design-system/tokens/stickyHeader.stylex';
 import { action } from '#ui/routing/actions/persist-cookie.action';
 import { getRootLoaderData } from '#ui/routing/shared/getRootLoaderData.util';
@@ -155,7 +156,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  pickedThemeStore.set('');
+  pickedThemeStore.clear();
   vi.unstubAllGlobals();
 });
 
@@ -260,7 +261,7 @@ describe('AppDocument with named themes', () => {
     expect(pageLoader).not.toHaveBeenCalled();
 
     await act(async () => root.unmount());
-    pickedThemeStore.set('');
+    pickedThemeStore.clear();
     serve(renderApp(jar.cookie).tree);
 
     expect(readPage()).toEqual({ base, html, surface });
@@ -273,5 +274,32 @@ describe('AppDocument with named themes', () => {
       ...classesOf(colorSchemes.light),
       ...classesOf(documentColors.light),
     ]);
+  });
+
+  it('takes with themes only the root data of a loader that was given them too', () => {
+    type Props = ComponentProps<typeof AppDocument>;
+
+    const args = { appId: APP_ID, request: new Request(PAGE) };
+    const withThemes = getRootLoaderData({ ...args, themes: NAMED_THEMES });
+    const withoutThemes = getRootLoaderData(args);
+
+    expectTypeOf<{
+      children: string;
+      rootData: typeof withThemes;
+      themes: typeof NAMED_THEMES;
+    }>().toExtend<Props>();
+    expectTypeOf<{
+      children: string;
+      rootData: typeof withoutThemes;
+    }>().toExtend<Props>();
+    expectTypeOf<{
+      children: string;
+      rootData: typeof withoutThemes;
+      themes: typeof NAMED_THEMES;
+    }>().not.toExtend<Props>();
+    expect([
+      Object.hasOwn(withThemes, 'appId'),
+      Object.hasOwn(withoutThemes, 'appId'),
+    ]).toEqual([true, false]);
   });
 });

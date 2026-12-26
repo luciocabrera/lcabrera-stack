@@ -5,6 +5,7 @@ import { LOGOUT_ROUTE } from '@/auth/auth.constants';
 import { APP_ID } from '@/constants/app.constants';
 import { DEFAULT_LANGUAGE } from '@/i18n/i18n.constants';
 import { getTranslations } from '@/i18n/translations';
+import { THEMES } from '@/theme/themes';
 
 import type { loader } from './root.loader';
 
@@ -17,12 +18,12 @@ export const Root = () => {
   return (
     <RootComponent
       appId={APP_ID}
-      defaultTheme='light'
       getNavigationItems={(iconSize) =>
         getNavigationItems({ iconSize, isEvalsDashboardEnabled })
       }
       isAuthEnabled
       logoutRoute={LOGOUT_ROUTE}
+      themes={THEMES}
       translations={getTranslations(rootData?.language ?? DEFAULT_LANGUAGE)}
     />
   );

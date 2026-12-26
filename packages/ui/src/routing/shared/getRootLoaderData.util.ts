@@ -28,18 +28,19 @@ type NamedThemesArgs = GetRootLoaderDataArgs & {
   readonly themes: AppThemes;
 };
 
+type NamedThemesLoaderData = RootLoaderData<string> & {
+  /** The `appId` the cookies are read under. */
+  readonly appId: string | undefined;
+};
+
 type RootLoaderData<TTheme extends string> = {
-  /** The `appId` the cookies are read under. Returned with `themes` only. */
-  readonly appId?: string;
   readonly cspNonce: string | undefined;
   readonly globalSettings: GlobalSettingsState;
   readonly language: string;
   readonly theme: TTheme | undefined;
 };
 
-export function getRootLoaderData(
-  args: NamedThemesArgs,
-): RootLoaderData<string>;
+export function getRootLoaderData(args: NamedThemesArgs): NamedThemesLoaderData;
 export function getRootLoaderData(
   args: GetRootLoaderDataArgs,
 ): RootLoaderData<ThemeMode>;
