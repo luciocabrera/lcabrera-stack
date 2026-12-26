@@ -5,6 +5,11 @@ import { expect, test as it } from '@playwright/test';
 import { openGrid, openSettings, selectTab } from './grid';
 import { addColumn, addColumnIn, chooseOperator, filterItem } from './settings';
 
+type ExpectControlsArgs = {
+  readonly count?: number;
+  readonly fontSize: string;
+};
+
 const TEXT_CONTROLS =
   'input:not([type="hidden"], [type="radio"], [type="checkbox"], [type="file"]), textarea, select';
 
@@ -37,35 +42,46 @@ const FORM_TABS = [
   { labels: ['Order Notes', 'Internal Notes'], name: 'Notes & Audit' },
 ] as const;
 
-const fontSizeOf = (control: Locator) =>
-  control.evaluate((element) => getComputedStyle(element).fontSize);
+const readControls = (controls: Locator) =>
+  controls.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { font, fontSize, paddingBottom, paddingTop } =
+        getComputedStyle(element);
+      const context = document.createElement('canvas').getContext('2d');
 
-const readControls = (scope: Locator) =>
-  scope.locator(TEXT_CONTROLS).evaluateAll((elements) =>
-    elements
-      .filter((element) => element.checkVisibility())
-      .map((element) => ({
-        fontSize: getComputedStyle(element).fontSize,
-        isCut: element.scrollHeight > element.clientHeight,
-      })),
+      if (context === null) throw new Error('no canvas to measure text on');
+
+      context.font = font;
+      const { fontBoundingBoxAscent, fontBoundingBoxDescent } =
+        context.measureText('Åg');
+      const padding =
+        element.tagName === 'INPUT'
+          ? 0
+          : Number(paddingTop.replace('px', '')) +
+            Number(paddingBottom.replace('px', ''));
+
+      return {
+        fontSize,
+        isCut:
+          fontBoundingBoxAscent + fontBoundingBoxDescent >
+          element.clientHeight - padding,
+      };
+    }),
   );
 
 const expectControls = async (
-  scope: Locator,
-  args: {
-    readonly count: number;
-    readonly fontSize: string;
-  },
+  controls: Locator,
+  { count = 1, fontSize }: ExpectControlsArgs,
 ) => {
   await expect
-    .poll(() => readControls(scope))
+    .poll(() => readControls(controls))
     .toStrictEqual(
-      Array.from({ length: args.count }, () => ({
-        fontSize: args.fontSize,
-        isCut: false,
-      })),
+      Array.from({ length: count }, () => ({ fontSize, isCut: false })),
     );
 };
+
+const textControlsOf = (item: Locator) =>
+  item.locator(TEXT_CONTROLS).filter({ visible: true });
 
 const expectInside = async (item: Locator) => {
   expect(
@@ -83,7 +99,7 @@ for (const { isCoarse, name, sizes, use } of POINTERS) {
   it.describe(`the text of a control with ${name}`, () => {
     it.use(use);
 
-    it('has its size in every field of a form', async ({ page }) => {
+    it('has its size in every field of a form, and fits', async ({ page }) => {
       const dialog = await openForm(page);
 
       expect(
@@ -104,9 +120,9 @@ for (const { isCoarse, name, sizes, use } of POINTERS) {
 
         for (const label of labels) {
           await it.step(label, async () => {
-            expect(await fontSizeOf(dialog.getByLabel(label))).toBe(
-              sizes.field,
-            );
+            await expectControls(dialog.getByLabel(label), {
+              fontSize: sizes.field,
+            });
           });
         }
       }
@@ -121,48 +137,52 @@ for (const { isCoarse, name, sizes, use } of POINTERS) {
 
       const text = filterItem(page, 'order_number');
       await addColumn(page, 'Order #');
-      await expectControls(text, { count: 1, fontSize: sizes.field });
+      await expectControls(textControlsOf(text), { fontSize: sizes.field });
 
       const range = filterItem(page, 'quantity');
       await addColumn(page, 'Quantity');
       await chooseOperator(range, 'Between');
-      await expectControls(range, { count: 2, fontSize: sizes.field });
+      await expectControls(textControlsOf(range), {
+        count: 2,
+        fontSize: sizes.field,
+      });
       await expectInside(range);
 
       const dates = filterItem(page, 'order_date');
       await addColumn(page, 'Order Date');
       await chooseOperator(dates, 'Between');
-      await expectControls(dates, { count: 2, fontSize: sizes.field });
+      await expectControls(textControlsOf(dates), {
+        count: 2,
+        fontSize: sizes.field,
+      });
       await expectInside(dates);
 
       const search = filterItem(page, 'order_status');
       await addColumn(page, 'Status');
-      await expectControls(search, { count: 1, fontSize: sizes.field });
+      await expectControls(textControlsOf(search), { fontSize: sizes.field });
     });
 
-    it('has its size in the period select of a group key', async ({ page }) => {
+    it('has its size in the period select of a group key, and fits', async ({
+      page,
+    }) => {
       await openGrid(page);
       await openSettings(page);
       await selectTab(page, 'Grouping');
       await addColumnIn(page, 'Add Group Key', 'Order Date');
 
-      expect(
-        await fontSizeOf(page.getByLabel('Order Date grouping granularity')),
-      ).toBe(sizes.period);
+      await expectControls(page.getByLabel('Order Date grouping granularity'), {
+        fontSize: sizes.period,
+      });
     });
 
-    it('has its size in a sized native select', async ({ page }) => {
+    it('has its size in a sized native select, and fits', async ({ page }) => {
+      await page.setViewportSize({ height: 800, width: 1100 });
       await page.goto('/swatches');
 
-      expect(
-        await fontSizeOf(
-          page.getByRole('combobox', {
-            exact: true,
-            includeHidden: true,
-            name: 'Theme',
-          }),
-        ),
-      ).toBe(sizes.field);
+      await expectControls(
+        page.getByRole('combobox', { exact: true, name: 'Theme' }),
+        { fontSize: sizes.field },
+      );
     });
   });
 }

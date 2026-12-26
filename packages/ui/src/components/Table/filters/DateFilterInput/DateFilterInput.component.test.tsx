@@ -10,18 +10,20 @@ import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.uti
 
 import { DateFilterInput } from './DateFilterInput.component';
 
-const SOURCES = import.meta.glob<string>('./DateFilterInput.stylex.ts', {
-  eager: true,
-  import: 'default',
-  query: '?raw',
-});
+const SOURCES = import.meta.glob<string>(
+  [
+    '/src/components/Table/filters/DateFilterInput/DateFilterInput.stylex.ts',
+    '/src/design-system/tokens/touchText.stylex.ts',
+  ],
+  { eager: true, import: 'default', query: '?raw' },
+);
 
-const rules = await compileStylexRules([
-  {
-    path: 'components/Table/filters/DateFilterInput/DateFilterInput.stylex.ts',
-    source: Object.values(SOURCES).join(''),
-  },
-]);
+const rules = await compileStylexRules(
+  Object.entries(SOURCES).map(([path, source]) => ({
+    path: path.replace(/^\/src\//u, ''),
+    source,
+  })),
+);
 
 afterEach(cleanup);
 

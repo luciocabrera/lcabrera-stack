@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { filterBaseStyles } from '#ui/design-system/tokens/filters.stylex';
+import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
 const localStyles = stylex.create({
   input: {
@@ -9,7 +10,7 @@ const localStyles = stylex.create({
   inputGroup: {
     flexWrap: {
       default: 'nowrap',
-      '@media (pointer: coarse)': 'wrap',
+      [touchText.coarsePointer]: 'wrap',
     },
   },
 });

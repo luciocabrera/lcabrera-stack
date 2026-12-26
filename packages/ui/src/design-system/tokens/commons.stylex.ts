@@ -8,6 +8,7 @@ import {
   typography,
 } from './base.stylex';
 import { colors } from './colors.stylex';
+import { touchText } from './touchText.stylex';
 
 const shimmerAnimation = stylex.keyframes({
   '0%': { transform: 'translateX(-100%)' },
@@ -293,16 +294,14 @@ export const sizeVariants = stylex.create({
   },
 });
 
-const TOUCH = '@media (pointer: coarse)';
-
 export const controlSizeVariants = stylex.create({
   embedded: {
     ...sizeDimensions.embedded,
     paddingBlock: 0,
     paddingInline: spacing.xxs,
     fontSize: {
-      [TOUCH]: `max(16px, ${typography.fontSizeXs})`,
       default: typography.fontSizeXs,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeXs})`,
     },
   },
   lg: {
@@ -310,8 +309,8 @@ export const controlSizeVariants = stylex.create({
     paddingBlock: spacing.sm,
     paddingInline: spacing.md,
     fontSize: {
-      [TOUCH]: `max(16px, ${typography.fontSizeLg})`,
       default: typography.fontSizeLg,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeLg})`,
     },
   },
   md: {
@@ -319,8 +318,8 @@ export const controlSizeVariants = stylex.create({
     paddingBlock: spacing.xs,
     paddingInline: spacing.sm,
     fontSize: {
-      [TOUCH]: `max(16px, ${typography.fontSizeMd})`,
       default: typography.fontSizeMd,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeMd})`,
     },
   },
   mini: {
@@ -328,8 +327,8 @@ export const controlSizeVariants = stylex.create({
     paddingBlock: 0,
     paddingInline: spacing.xs,
     fontSize: {
-      [TOUCH]: `max(16px, ${typography.fontSizeSm})`,
       default: typography.fontSizeSm,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeSm})`,
     },
   },
   sm: {
@@ -337,8 +336,8 @@ export const controlSizeVariants = stylex.create({
     paddingBlock: spacing.xxs,
     paddingInline: spacing.xs,
     fontSize: {
-      [TOUCH]: `max(16px, ${typography.fontSizeSm})`,
       default: typography.fontSizeSm,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeSm})`,
     },
   },
 });

@@ -37,16 +37,16 @@ import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.uti
 import { GroupKeyPeriodSelect } from './GroupKeyPeriodSelect.component';
 
 const SOURCES = import.meta.glob<string>(
-  '/src/design-system/tokens/commons.stylex.ts',
+  '/src/design-system/tokens/{commons,touchText}.stylex.ts',
   { eager: true, import: 'default', query: '?raw' },
 );
 
-const rules = await compileStylexRules([
-  {
-    path: 'design-system/tokens/commons.stylex.ts',
-    source: Object.values(SOURCES).join(''),
-  },
-]);
+const rules = await compileStylexRules(
+  Object.entries(SOURCES).map(([path, source]) => ({
+    path: path.replace(/^\/src\//u, ''),
+    source,
+  })),
+);
 
 const dateCapability: TableColumnGroupingCapability = {
   aggregates: ['count', 'countDistinct', 'max', 'min'],

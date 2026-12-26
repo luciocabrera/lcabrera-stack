@@ -23,7 +23,8 @@ src/design-system/
     ├── filters.stylex.ts        # Shared input styles for filter components
     ├── pageTransition.stylex.ts # A page cross-fade in which one shared element moves and resizes
     ├── stickyHeader.stylex.ts   # Hooks for a header band that compacts as the document scrolls
-    └── surfaces.stylex.ts       # Shared surface recipes: `glass`, `glassPanel`, `interactiveCard`
+    ├── surfaces.stylex.ts       # Shared surface recipes: `glass`, `glassPanel`, `interactiveCard`
+    └── touchText.stylex.ts      # The touch-screen condition and the smallest text a control has under it
 ```
 
 ---

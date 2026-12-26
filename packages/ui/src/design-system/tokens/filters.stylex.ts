@@ -2,8 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
-
-const TOUCH = '@media (pointer: coarse)';
+import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
 export const filterBaseStyles = stylex.create({
   container: {
@@ -33,8 +32,8 @@ export const filterBaseStyles = stylex.create({
     color: colors.textPrimary,
     fontFamily: typography.fontFamily,
     fontSize: {
-      [TOUCH]: `max(16px, ${typography.fontSizeSm})`,
       default: typography.fontSizeSm,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeSm})`,
     },
     outlineOffset: '-2px',
     height: '2.25rem',
