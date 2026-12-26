@@ -65,6 +65,7 @@ isSecretHashValid [const] ({ secret, secretHash }: IsSecretHashValidArgs) => boo
 Actor [type] { /** Sent to Postgres as text; a `user` id must be a uuid. */ readonly id: string; readonly kind: ActorKind; }
 ActorKind [type] 'script' | 'system' | 'user' | 'visitor'
 ExecutorOptions [type] { readonly tx?: TransactionClient; }
+RowValues [type] Flatten<{ readonly [K in keyof TRow as null extends TRow[K] ? K : never]?: Exclude<TRow[K], null> | undefined; } & { readonly [K in keyof TRow as null extends TRow[K] ? never : K]: TRow[K]; }>
 TransactionClient [type] ClientBase
 
 ## ./db/delete-rows.util

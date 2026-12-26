@@ -91,4 +91,18 @@ describe('buildUpdateQuery', () => {
       }),
     ).toThrow('Column "forbidden" is not in the allowed list for this query.');
   });
+
+  it('keeps the column and the parameter of an undefined value', () => {
+    expect(
+      buildUpdateQuery({
+        filters: [{ column: 'widget_id', operator: 'eq', value: 1 }],
+        schema: 'inventory',
+        table: 'widgets',
+        values: { note: undefined, sku: 'W' },
+      }),
+    ).toEqual({
+      text: 'UPDATE "inventory"."widgets" SET "note" = $1, "sku" = $2 WHERE "widget_id" = $3',
+      values: [undefined, 'W', 1],
+    });
+  });
 });
