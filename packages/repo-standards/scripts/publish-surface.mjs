@@ -95,7 +95,7 @@ const bundledDependencyProblems = ({ files, label }) => {
   return bundled.length === 0
     ? []
     : [
-        `${label}: the packed tarball holds ${String(bundled.length)} file(s) under a node_modules directory, starting with ${bundled[0]}. That is a copy of a dependency, downloaded by every installer and reached by no \`exports\` entry: a build inlines an import that neither \`dependencies\` nor \`peerDependencies\` names. Declare the import, or keep the file that makes it out of the build's entries.`,
+        `${label}: the packed tarball holds ${String(bundled.length)} file(s) under a node_modules directory, starting with ${bundled[0]}. That is a copy of a dependency, downloaded by every installer and reached by no \`exports\` entry: a build inlines an import that neither \`dependencies\` nor \`peerDependencies\` names. Declare the import, or keep the file that pulls it in out of the build's entries.`,
       ];
 };
 
