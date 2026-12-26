@@ -1,5 +1,29 @@
 # @lcabrera/devkit
 
+## 0.16.0
+
+### Minor Changes
+
+- 9fb6a42: New `store-pattern` skill, placed with the other skills at every rung. It tells an agent working in an application how shared UI state is built on `@lcabrera/ui`: a store from `useStore` that lives outside React, owned by a provider whose context carries the store rather than the state; components that read one slice through a selector hook built on `useStoreSelector` and write through an action hook that takes one snapshot per run; one folder per domain with its types, constants, context, provider, selectors and actions; `ProvideStoreContext` for a provider whose state type is a type parameter; when to split a store by rate of change; a review checklist; and what the pattern is not for, such as one component's own state, a loader's data or a form's fields. It loads on its own for a file under a `contexts` folder.
+
+  The `react-19` skill's rule against a plain `createContext` for shared state now names the `store-pattern` skill as the place that says how.
+
+### Patch Changes
+
+- 2a1fd77: The `workspace` blueprint no longer writes the `minimatch@10` override. ESLint, typescript-eslint and ts-morph now ask for the patched major themselves, so a new repository gets it without the override.
+- ec4d83f: The `react-router-framework-mode` skill says when a link takes `viewTransition`, how `useViewTransitionState` names only the item being opened, and that an application on `@lcabrera/ui` uses `pageTransitionStyles` instead of its own CSS. The `store-pattern` skill now says that `useStoreSelector` uses the server snapshot on the server and while hydrating, and that the inline context value in its examples stays the same object because of React Compiler.
+- 1097444: The `lcabrera-packages` skill names the `@lcabrera/ui` README sections that cover a whole page, the reading page and the list item that grows into its page, and points at the `store-pattern` skill for shared interface state.
+- 8f3af37: The `workspace` blueprint pins Vite+ 1.12.0 with its `vite` alias on `@voidzero-dev/vite-plus-core@8.4.5000`, the core that Vite+ release depends on. `vitest` stays on 5.1.2, the Vitest it bundles. The CI workflow a created repository gets pins `voidzero-dev/setup-vp` to the v1.23.2 commit.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/vite-config` `>=0.22.0 <1.0.0` (was `>=0.21.0 <1.0.0`) in the workspace catalog
+  - `@lcabrera/server` `>=0.20.0 <1.0.0` (was `>=0.19.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.35.0 <1.0.0` (was `>=0.34.0 <1.0.0`) in the application manifest
+  - `@lcabrera/repo-standards` `>=0.13.3 <1.0.0` (was `>=0.13.2 <1.0.0`) in the toolchain ranges `devkit create` writes
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.15.9
 
 ### Patch Changes

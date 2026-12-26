@@ -1,5 +1,11 @@
 # @lcabrera/repo-standards
 
+## 0.13.3
+
+### Patch Changes
+
+- 2a1fd77: The `ts-morph` dependency moves to `^29.1.0`. The API surface gate that uses it reports the same surface as before.
+
 ## 0.13.2
 
 ### Patch Changes

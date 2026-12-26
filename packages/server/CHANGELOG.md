@@ -1,5 +1,46 @@
 # @lcabrera/server
 
+## 0.20.0
+
+### Minor Changes
+
+- 59cf866: A login log in a table of your own. `recordLoginEvent` stores one row per login attempt or logout: one of the outcomes `success`, `wrong_password`, `unknown_email`, `disabled`, `rate_limited`, `busy` and `logout`, with an optional person, email, address, browser and tenant, and the time set by the database clock. For `unknown_email` it keeps no email, since that text may be a password typed into the wrong field, and it refuses a `userId`. `deleteOldLoginEvents` removes the rows older than a number of days, 90 by default, by the database clock, and answers how many it removed. The README documents the table to create, and `LOGIN_OUTCOMES` and `LOGIN_EVENT_RETENTION_DAYS` come from `login-events/login-events.constants`.
+- a66dba3: Add `startLoginSession` (`sessions/start-login-session.util`), which runs a whole login
+  in one call: it asks each rate limit, looks the user up through a `findUser` you pass,
+  checks the secret with `isLoginSecretValid`, deletes expired sessions, locks and
+  re-checks the user through a `lockUser` you pass, and creates the session. It answers
+  `started` with the token, `refused`, `busy` when the line of checks is full, or
+  `limited` with `retryAfterSeconds`. Every answer but `limited` carries the user
+  `findUser` answered. It gives the attempt back to every limit after `started` and
+  `busy`. It throws a `RangeError` or an `Error` for a bad option before any
+  limit counts the attempt.
+
+  Add `combineRateLimits` (`rate-limit/combine-rate-limits.util`), which asks several
+  limiters in order as one: it stops at the first that refuses and gives back what the
+  earlier ones counted, or allows the attempt with one `giveBack` for all of them. The
+  types `RateLimiter`, `RateLimitCheck` and `LoginUser` are new. No existing function
+  changes.
+
+- 89ce14e: Adds the checks a request makes against what a person may do, under `@lcabrera/server/permissions/*`.
+
+  - `loadUserPermissions({ schema, tx, userId })` reads, in one statement, the keys a person's roles grant in the transaction's tenant and answers them as a sorted `ReadonlySet` that also carries `isOwner`. The owner holds every key that is not retired. A retired key is never answered. A wider key covers its own key for every action, so `update_notes` also answers `update_own_notes`. The read keeps to the tenant in `app.tenant_id` through a condition of its own as well as the policy, so a role that bypasses row-level security still sees one tenant, and with no tenant set it answers an empty set.
+  - `hasPermission({ key, permissions })` answers whether the set holds a key. A key outside the set's key union does not compile.
+  - `canGrant({ granter, isSystemRole, permissions })` answers whether the granter may add those keys to a role or give a role holding them. The granter must hold every key, and only an owner may grant the system role.
+  - `isLastOwner({ membersTable, schema, tx, userId })` locks the tenant's active owner rows with `SELECT … FOR UPDATE` and answers whether the person is the only active owner. Call it before taking away an owner role, disabling a membership or changing its status, in the same transaction, and two such changes that run at once leave one owner.
+  - `toOwnFilters({ action, permissions, resource, rule, userId })` answers no filter for the wider key, the filters of the resource's own rule for the own key, or `{ allowed: false }`. The filters go into a list and its count alike. A rule names the column that holds the person's user id, on the read's table or one of its joins, or a column and the values that mark a row as the person's. Nothing defaults to a column the caller did not name.
+
+  `permissions.types` adds `PermissionSet`, `OwnRule` and `OwnFilters`.
+
+- 8a24367: Adds two helpers for an app's own tests, under `@lcabrera/server/test-helpers/*`. Each one runs every check, then throws one `Error` that lists every failure, and neither imports a test runner.
+
+  - `assertTenantIsolation({ appRole, schema, seed, tables, tenantId, tenants, userId })` creates a second tenant, runs `seed` in it as the app role, and checks each of `tables` from the first tenant: row-level security is enabled and forced, a read of the second tenant's rows finds none, an update or a delete of them changes none, and an insert naming the second tenant is refused with `42501`. It calls `login_memberships` and `login_temporary_passwords` with `userId` and expects none of the second tenant's rows back. Then, on the same connection, which had a tenant in the transaction before, it reads and inserts with no tenant set, which a policy without `NULLIF` fails with `22P02`. Both transactions are rolled back, so the second tenant and the seed's rows are gone afterwards. It connects through the package's pool, as a role that may insert a tenant row and `SET ROLE` to `appRole`.
+  - `assertRoutesRefused({ handler, headers, open, paths })` sends each path as a `GET` through a request handler `(request) => Response | Promise<Response>` with `headers`, such as the session of a person who holds no permission, and expects `403` from every path not in `open` and anything else from an open one. It throws a `RangeError` before any request for an empty `paths`, or for an `open` path that `paths` does not list.
+
+### Patch Changes
+
+- @lcabrera/api@0.7.0
+  - @lcabrera/utils@0.7.0
+
 ## 0.19.0
 
 ### Minor Changes
