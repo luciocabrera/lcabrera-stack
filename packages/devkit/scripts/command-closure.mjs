@@ -10,6 +10,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { existsInRepository } from './closure-exists.mjs';
 import {
   analyseDirectory,
   BASELINE_COMMANDS,
@@ -185,7 +186,7 @@ const shippedEscapes = ({ profile, root }) => {
     allowedPackages,
     allowedSkills,
     allowedTasks,
-    exists: (path) => existsSync(resolve(root, path)),
+    exists: existsInRepository(root),
     files,
     hookDirectory,
     rootDirectory: '',

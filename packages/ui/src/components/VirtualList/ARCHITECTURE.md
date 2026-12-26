@@ -163,7 +163,7 @@ graph TD
   HasMore -->|no| Skip["(observer not attached)"]
 ```
 
-The initial fetch (`onFetchInitial`) fires once from a `VirtualListProvider` effect on mount — i.e. when the stores come alive. With a composing provider (`VirtualSelectProvider`) that is the composing component's mount, not the list's.
+The initial fetch (`onFetchInitial`) fires once from a `VirtualListProvider` effect on mount — i.e. when the stores come alive. With a composing provider (`VirtualSelectProvider`) that is the composing component's mount, not the list's. A handler with a new identity does not fetch again, so an inline one is safe without React Compiler; a list whose source changes takes a new `key`.
 
 ## Filter Modes
 
