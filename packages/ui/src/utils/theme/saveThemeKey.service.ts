@@ -20,13 +20,8 @@ const saveWaitingPick = async (key: string) => {
     return;
   }
 
-  const saveBeforeLeaving = () => {
-    void saveWaitingPick(key);
-  };
-
   waitingPicks.delete(key);
   savingKeys.add(key);
-  globalThis.addEventListener('pagehide', saveBeforeLeaving);
 
   await Promise.allSettled([
     postPersistCookieEntry({
@@ -38,14 +33,18 @@ const saveWaitingPick = async (key: string) => {
     }),
   ]);
 
-  globalThis.removeEventListener('pagehide', saveBeforeLeaving);
   await saveWaitingPick(key);
+};
+
+const saveBeforeLeaving = () => {
+  for (const key of waitingPicks.keys()) void saveWaitingPick(key);
 };
 
 export const saveThemeKey = async ({ appId, themeKey }: SaveThemeKeyArgs) => {
   const key = getAppScopedCookieKey({ appId, key: THEME_COOKIE_NAME });
 
   waitingPicks.set(key, themeKey);
+  globalThis.addEventListener('pagehide', saveBeforeLeaving);
 
   if (!savingKeys.has(key)) await saveWaitingPick(key);
 };
