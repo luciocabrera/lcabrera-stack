@@ -14,6 +14,7 @@ import {
 import type { NavbarItemConfig } from '#ui/components/Navbar/Navbar.types';
 import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
 
+import { HomeIcon } from '#ui/components/Icons';
 import { AppConfigProvider } from '#ui/contexts/AppConfigContext';
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 
@@ -28,10 +29,21 @@ vi.mock('#ui/hooks/useTheme.hook', () => ({
   useTheme: () => useThemeMock(),
 }));
 
-const getFixtureNavigationItems = (): readonly NavbarItemConfig[] => [
-  { end: true, label: 'Home', to: '/', type: 'link' },
+const getFixtureNavigationItems = (
+  iconSize: number,
+): readonly NavbarItemConfig[] => [
+  {
+    end: true,
+    icon: <HomeIcon size={iconSize} />,
+    label: 'Home',
+    to: '/',
+    type: 'link',
+  },
   { label: 'Enterprise Orders', to: '/enterprise-orders', type: 'link' },
 ];
+
+const getIconWidth = (control: HTMLElement) =>
+  control.querySelector('svg')?.getAttribute('width');
 
 type RenderWithGlobalSettingsArgs = {
   readonly initialSettings: GlobalSettingsState;
@@ -140,15 +152,42 @@ describe('AppNavigation', () => {
       },
     });
 
-    expect(
-      screen
-        .getByRole('button', { name: /Collapse navigation/i })
-        .querySelector('svg')
-        ?.getAttribute('width'),
-    ).toBe('12');
     expect(screen.getByRole('button', { name: /Dark Mode/i })).toBeDefined();
     expect(screen.getByRole('link', { name: /Home/i })).toBeDefined();
   });
+
+  it.each([
+    { collapsed: 'expanded', iconWidth: '14', size: 'compact' },
+    { collapsed: 'collapsed', iconWidth: '14', size: 'compact' },
+    { collapsed: 'expanded', iconWidth: '16', size: 'small' },
+    { collapsed: 'collapsed', iconWidth: '16', size: 'small' },
+    { collapsed: 'expanded', iconWidth: '20', size: 'medium' },
+    { collapsed: 'collapsed', iconWidth: '20', size: 'medium' },
+    { collapsed: 'expanded', iconWidth: '20', size: 'large' },
+    { collapsed: 'collapsed', iconWidth: '20', size: 'large' },
+  ] as const)(
+    'draws the $collapsed toggle icon at the link icon size when $size',
+    ({ collapsed, iconWidth, size }) => {
+      renderWithGlobalSettings({
+        initialSettings: {
+          grouping: {},
+          navigation: { collapsed, size },
+          pinning: {},
+          tableDisplay: {},
+          tablePanel: {},
+        },
+      });
+
+      const toggle = screen.getByRole('button', {
+        name: /(Collapse|Expand) navigation/i,
+      });
+
+      expect(getIconWidth(toggle)).toBe(iconWidth);
+      expect(getIconWidth(screen.getByRole('link', { name: /Home/i }))).toBe(
+        iconWidth,
+      );
+    },
+  );
 
   it('starts collapsed when global collapsed preference is selected', () => {
     renderWithGlobalSettings({

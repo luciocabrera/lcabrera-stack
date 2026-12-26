@@ -10,10 +10,10 @@ import { headerActionsStyles } from './NavigationHeaderActions.stylex';
 
 export const NavigationHeaderActions = ({
   controlButtonSize,
-  controlIconSize,
   controlTooltipPlacement,
   isCollapsed,
   isExpanded,
+  navIconSize,
   onToggleExpanded,
 }: NavigationHeaderActionsProps) => {
   const { navigation } = useTranslations();
@@ -30,11 +30,12 @@ export const NavigationHeaderActions = ({
     >
       <Button
         aria-label={expandButtonLabel}
+        customStylex={headerActionsStyles.toggle}
         icon={
           isExpanded ? (
-            <PanelLeftCloseIcon size={controlIconSize} />
+            <PanelLeftCloseIcon size={navIconSize} />
           ) : (
-            <PanelLeftOpenIcon size={controlIconSize} />
+            <PanelLeftOpenIcon size={navIconSize} />
           )
         }
         isIconOnly
