@@ -88,9 +88,6 @@ const targetProblems = ({ files, label, subpath, target }) => {
   return [...problems, ...absent];
 };
 
-const isBuiltSource = (path) =>
-  /\.(?:tsx?|mts|mjs|js)$/.test(path) && !/\.d\.m?ts$/.test(path);
-
 const isBundledDependency = (path) => path.split('/').includes('node_modules');
 
 const bundledDependencyProblems = ({ files, label }) => {
@@ -105,7 +102,6 @@ const bundledDependencyProblems = ({ files, label }) => {
 const missingDeclarationProblems = ({ files, label, sourceFiles }) => {
   const shipped = new Set(files);
   const missing = sourceFiles
-    .filter((path) => isBuiltSource(path))
     .map((path) => toBuiltPaths(`./src/${path}`))
     .filter(
       (built) =>
