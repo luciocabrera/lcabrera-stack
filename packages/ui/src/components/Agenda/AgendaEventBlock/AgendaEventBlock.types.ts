@@ -5,6 +5,7 @@ import type {
 
 export type AgendaEventBlockProps = {
   readonly block: AgendaBlock;
+  readonly details: AgendaSelection['details'];
   readonly isTabStop: boolean;
   readonly onSelectEvent: AgendaSelection['onSelectEvent'];
 };

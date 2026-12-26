@@ -91,4 +91,41 @@ describe('getAgendaLayout', () => {
     ]);
     expect(layout.rows[0]?.cells).toHaveLength(14);
   });
+
+  it('lists the day headers over the columns of their resources, and a resource header over each column', () => {
+    const { headers } = getLayout('week');
+
+    expect(
+      headers.days
+        .slice(0, 2)
+        .map(({ columnIndex, day, key, span }) => [
+          columnIndex,
+          day.date,
+          key,
+          span,
+        ]),
+    ).toEqual([
+      [0, '2026-12-07', 'head/2026-12-07', 2],
+      [2, '2026-12-08', 'head/2026-12-08', 2],
+    ]);
+    expect(
+      headers.resources
+        .slice(1, 3)
+        .map(({ column, columnIndex, key }) => [column.key, columnIndex, key]),
+    ).toEqual([
+      ['2026-12-07/ben', 1, 'head/2026-12-07/ben'],
+      ['2026-12-08/ana', 2, 'head/2026-12-08/ana'],
+    ]);
+  });
+
+  it('lists every block its cells draw, each under the key of its day, resource and event', () => {
+    const layout = getLayout('week');
+
+    expect(layout.blocks.map(({ key }) => key)).toEqual([
+      '2026-12-09/ben/event/a',
+    ]);
+    expect(layout.blocks).toEqual(
+      layout.rows.flatMap(({ cells }) => cells.flatMap(({ blocks }) => blocks)),
+    );
+  });
 });

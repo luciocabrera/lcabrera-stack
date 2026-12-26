@@ -118,5 +118,15 @@
     "file": "packages/ui/src/utils/permissions/requirePermission.util.ts",
     "lines": 1,
     "rule": "security-sink"
+  },
+  {
+    "analyzer": "eslint",
+    "case": "FP-0013",
+    "contentHash": "545d1af5d75b59fd2a1a692b23715761ebce5ea8376d34358a9ffc23b37b527b",
+    "evidence": "docs/agents/adjudications/FP-0013.json",
+    "expires": "2027-06-26",
+    "file": "packages/ui/src/components/Agenda/Agenda.stylex.ts",
+    "lines": 1,
+    "rule": "@stylexjs/valid-styles"
   }
 ]

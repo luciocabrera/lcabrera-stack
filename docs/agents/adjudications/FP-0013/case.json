@@ -1,0 +1,37 @@
+{
+  "case": {
+    "analyzer": "eslint",
+    "base_sha": "63796c838fa3173c52b770e6627b6a8f5bd4dc9b",
+    "case_id": "FP-0013",
+    "content_hash": "545d1af5d75b59fd2a1a692b23715761ebce5ea8376d34358a9ffc23b37b527b",
+    "created_at": "2026-12-26T15:48:11.625Z",
+    "file": "packages/ui/src/components/Agenda/Agenda.stylex.ts",
+    "finding_id": "packages/ui/src/components/Agenda/Agenda.stylex.ts:129:@stylexjs/valid-styles",
+    "head_sha": "433654594283286ed68b09c1c95be3eb20bb03a4",
+    "pr": 2098,
+    "rule": "@stylexjs/valid-styles"
+  },
+  "code": {
+    "content_hash": "545d1af5d75b59fd2a1a692b23715761ebce5ea8376d34358a9ffc23b37b527b",
+    "context": "  119    columnHeaderToday: {\n  120      color: colors.brandPrimaryCardText,\n  121    },\n  122    corner: {\n  123      backgroundColor: HEADER,\n  124      insetInlineStart: 0,\n  125      position: 'sticky',\n  126      zIndex: 2,\n  127    },\n  128    details: {\n  129      positionAnchor: 'auto',\n  130      positionTryFallbacks: `${DETAILS_BEFORE}, ${DETAILS_BELOW}, ${DETAILS_ABOVE}`,\n  131      margin: spacing.xxs,\n  132      borderColor: colors.borderPrimary,\n  133      borderRadius: borderRadius.md,\n  134      borderStyle: 'solid',\n  135      borderWidth: '1px',\n  136      overflow: 'auto',\n  137      paddingBlock: spacing.sm,\n  138      paddingInline: spacing.md,\n  139      backgroundColor: colors.surfaceElevated,",
+    "context_end": 139,
+    "context_start": 119,
+    "end": 129,
+    "start": 129
+  },
+  "completion": null,
+  "explain": null,
+  "finding": [
+    {
+      "ruleId": "@stylexjs/valid-styles",
+      "severity": 2,
+      "message": "This is not a key that is allowed by stylex",
+      "line": 129,
+      "column": 5,
+      "endLine": 129,
+      "endColumn": 19
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

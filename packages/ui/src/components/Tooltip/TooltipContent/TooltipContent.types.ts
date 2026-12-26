@@ -7,6 +7,7 @@ export type TooltipContentProps = {
   readonly arrowOffset?: number;
   readonly children: ReactNode;
   readonly id: string;
+  readonly isAriaHidden?: boolean;
   readonly isVisible: boolean;
   readonly placement: TooltipPlacement;
   readonly ref: Ref<HTMLDivElement>;

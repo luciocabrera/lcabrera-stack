@@ -1,14 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
+import { AgendaHeaderCell } from '#ui/components/Agenda/AgendaHeaderCell/AgendaHeaderCell.component';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 
 import type { AgendaGridHeadProps } from './AgendaGridHead.types';
 
 export const AgendaGridHead = ({
-  columns,
-  days,
-  resourceCount,
+  focus,
+  headers,
   timeLabel,
 }: AgendaGridHeadProps) => (
   <thead {...stylex.props(agendaStyles.head)}>
@@ -16,40 +16,46 @@ export const AgendaGridHead = ({
       <th rowSpan={2} scope='col' {...stylex.props(agendaStyles.corner)}>
         <span {...stylex.props(accessibility.visuallyHidden)}>{timeLabel}</span>
       </th>
-      {days.map((day) => (
-        <th
-          aria-current={day.isToday ? 'date' : undefined}
-          colSpan={resourceCount}
-          key={day.date}
-          scope='colgroup'
-          {...stylex.props(
+      {headers.days.map(({ day, key, span }) => (
+        <AgendaHeaderCell
+          colSpan={span}
+          customStylex={[
             agendaStyles.columnHeader,
             agendaStyles.columnHeaderDayStart,
             day.isToday && agendaStyles.columnHeaderToday,
-          )}
+          ]}
+          focus={focus}
+          headerKey={key}
+          isCurrent={day.isToday}
+          key={key}
+          scope='colgroup'
+          text={day.label}
         >
           <time dateTime={day.date}>{day.label}</time>
-        </th>
+        </AgendaHeaderCell>
       ))}
     </tr>
     <tr>
-      {columns.map(({ isDayStart, key, resource }) => (
-        <th
+      {headers.resources.map(({ column, key }) => (
+        <AgendaHeaderCell
+          customStylex={[
+            agendaStyles.columnHeader,
+            column.isDayStart && agendaStyles.columnHeaderDayStart,
+          ]}
+          focus={focus}
+          headerKey={key}
           key={key}
           scope='col'
-          {...stylex.props(
-            agendaStyles.columnHeader,
-            isDayStart && agendaStyles.columnHeaderDayStart,
-          )}
+          text={column.resource.label}
         >
-          {resource.color !== undefined && (
+          {column.resource.color !== undefined && (
             <span
               aria-hidden='true'
-              {...stylex.props(agendaStyles.marker(resource.color))}
+              {...stylex.props(agendaStyles.marker(column.resource.color))}
             />
           )}
-          {resource.label}
-        </th>
+          {column.resource.label}
+        </AgendaHeaderCell>
       ))}
     </tr>
   </thead>

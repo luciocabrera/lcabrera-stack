@@ -1,4 +1,10 @@
-import type { StyleXStyles } from '@stylexjs/stylex';
+import type {
+  StyleXArray,
+  StyleXStyles,
+  Theme,
+  VarGroup,
+} from '@stylexjs/stylex';
+import type { ReactNode } from 'react';
 import type { To } from 'react-router';
 
 import type { StatusBadgeTone } from '#ui/components/StatusBadge/StatusBadge.types';
@@ -47,6 +53,8 @@ export type AgendaEvent = {
   /** `timeOff` draws the block muted; its label is the reason. */
   readonly kind: AgendaEventKind;
   readonly label: string;
+  /** Drawn after the label, and named after it in the block's accessible name and tooltip. */
+  readonly marks?: readonly AgendaEventMark[];
   readonly resourceId: string;
   /** An ISO 8601 string with an offset, or a `Date`. */
   readonly start: AgendaInstant;
@@ -56,6 +64,42 @@ export type AgendaEvent = {
 
 export type AgendaEventKind = 'booking' | 'timeOff';
 
+export type AgendaEventMark = {
+  /** Drawn in place of the label, which becomes its accessible name. */
+  readonly icon?: ReactNode;
+  readonly key: string;
+  readonly label: string;
+};
+
+export type AgendaHeaderMeasure = {
+  readonly isCut: boolean;
+  readonly key: string;
+};
+
+export type AgendaHeaderPositions = {
+  readonly days: readonly Pick<
+    AgendaDayHeader,
+    'columnIndex' | 'key' | 'span'
+  >[];
+  readonly resources: readonly Pick<
+    AgendaResourceHeader,
+    'columnIndex' | 'key'
+  >[];
+};
+
+export type AgendaHeaders = {
+  readonly days: readonly AgendaDayHeader[];
+  readonly resources: readonly AgendaResourceHeader[];
+};
+
+export type AgendaHeadFocus = {
+  readonly cutKeys: ReadonlySet<string>;
+  readonly focusKey: string | undefined;
+  readonly isReachable: boolean;
+  readonly onMeasure: (measure: AgendaHeaderMeasure) => void;
+  readonly tabStopKey: string | undefined;
+};
+
 export type AgendaInstant = Date | string;
 
 export type AgendaInterval = {
@@ -64,8 +108,10 @@ export type AgendaInterval = {
 };
 
 export type AgendaLayout = {
+  readonly blocks: readonly AgendaBlock[];
   readonly columns: readonly AgendaColumn[];
   readonly days: readonly AgendaDay[];
+  readonly headers: AgendaHeaders;
   readonly rows: readonly AgendaRow[];
   readonly targets: readonly AgendaTarget[];
 };
@@ -77,7 +123,10 @@ export type AgendaOpenRange = {
 };
 
 export type AgendaProps = {
-  readonly customStylex?: StyleXStyles;
+  /** Merged last on the root, and takes a `stylex.createTheme` result next to the styles. */
+  readonly customStylex?: StyleXArray<
+    StyleXStyles | Theme<VarGroup<Record<never, never>>>
+  >;
   /** The day shown, or any day of the week shown, as `YYYY-MM-DD` in `timeZone`. */
   readonly date: string;
   /** The hour the grid ends at, up to 24. Unset, the hour after the latest open or booked minute, or 18. */
@@ -95,6 +144,8 @@ export type AgendaProps = {
   readonly onSelectSlot?: (slot: AgendaSlot) => void;
   /** When given, only the slots inside a resource's ranges can be selected, and the rest are drawn closed. */
   readonly openRanges?: readonly AgendaOpenRange[];
+  /** Selecting a block opens a popover anchored to it, holding what this returns. */
+  readonly renderEventDetails?: (event: AgendaEvent) => ReactNode;
   readonly resources: readonly AgendaResource[];
   /** Minutes, dividing an hour. Defaults to 15. */
   readonly slotMinutes?: number;
@@ -123,7 +174,17 @@ export type AgendaRow = {
   readonly label: string;
 };
 
-export type AgendaSelection = Pick<
+export type AgendaSelection = AgendaSelectionProps & {
+  readonly details:
+    | undefined
+    | {
+        readonly anchorRef: (element: HTMLElement | null) => void;
+        readonly key: string | undefined;
+        readonly onOpen: (key: string) => void;
+      };
+};
+
+export type AgendaSelectionProps = Pick<
   AgendaProps,
   'getSlotHref' | 'onSelectEvent' | 'onSelectSlot'
 >;
@@ -151,8 +212,26 @@ export type AgendaTarget = {
   readonly start: number;
 };
 
+export type AgendaTargetPosition = Pick<
+  AgendaTarget,
+  'columnIndex' | 'key' | 'order'
+>;
+
 export type AgendaView = 'day' | 'week';
 
 export type AgendaWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 type AgendaCellState = 'busy' | 'closed' | 'free';
+
+type AgendaDayHeader = {
+  readonly columnIndex: number;
+  readonly day: AgendaDay;
+  readonly key: string;
+  readonly span: number;
+};
+
+type AgendaResourceHeader = {
+  readonly column: AgendaColumn;
+  readonly columnIndex: number;
+  readonly key: string;
+};

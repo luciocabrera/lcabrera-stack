@@ -62,6 +62,10 @@ describe('routes', () => {
     );
   });
 
+  it('serves the agenda page the browser suite opens', () => {
+    expect(answeringFile('/agenda')).toBe('routes/agenda/root.ts');
+  });
+
   it('serves a stored run as JSON beside the run page', () => {
     expect(answeringFile(`/evals/runs/${RUN_ID}.json`)).toBe(
       'routes/evals/run-json/root.ts',

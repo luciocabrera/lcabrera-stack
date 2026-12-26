@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 
 import type { TooltipProps } from './Tooltip.types';
 
@@ -10,6 +10,7 @@ import { getArrowOffset } from './utils';
 export const Tooltip = ({
   children,
   content,
+  isOpen,
   placement = 'top',
 }: TooltipProps) => {
   const id = useId();
@@ -18,6 +19,7 @@ export const Tooltip = ({
   const hideTimeoutRef = useRef<
     ReturnType<typeof globalThis.setTimeout> | undefined
   >(undefined);
+  const isShownRef = useRef(false);
 
   const [isVisible, setIsVisible] = useState(false);
   const [arrowOffset, setArrowOffset] = useState<number | undefined>();
@@ -26,7 +28,10 @@ export const Tooltip = ({
 
   const handleShow = () => {
     clearTimeout(hideTimeoutRef.current);
-    tooltipRef.current?.showPopover();
+    if (!isShownRef.current) {
+      tooltipRef.current?.showPopover();
+      isShownRef.current = true;
+    }
     requestAnimationFrame(() => {
       setIsVisible(true);
       if (!triggerRef.current || !tooltipRef.current) {
@@ -49,17 +54,36 @@ export const Tooltip = ({
 
   const handleHide = () => {
     setIsVisible(false);
-    const timeoutId = globalThis.setTimeout(() => {
+    if (isOpen) return;
+
+    clearTimeout(hideTimeoutRef.current);
+    hideTimeoutRef.current = globalThis.setTimeout(() => {
+      if (!isShownRef.current) return;
+
       tooltipRef.current?.hidePopover();
+      isShownRef.current = false;
     }, TRANSITION_DURATION_MS);
-    hideTimeoutRef.current = timeoutId;
   };
+
+  const onOpen = useEffectEvent(handleShow);
+  const onClose = useEffectEvent(handleHide);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    onOpen();
+
+    return () => {
+      onClose();
+    };
+  }, [isOpen]);
 
   return (
     <>
       <TooltipTrigger
         anchorName={anchorName}
         id={id}
+        isPassive={isOpen !== undefined}
         onHide={handleHide}
         onShow={handleShow}
         ref={triggerRef}
@@ -70,7 +94,8 @@ export const Tooltip = ({
         anchorName={anchorName}
         arrowOffset={arrowOffset}
         id={id}
-        isVisible={isVisible}
+        isAriaHidden={isOpen !== undefined}
+        isVisible={isVisible || isOpen === true}
         placement={placement}
         ref={tooltipRef}
       >
