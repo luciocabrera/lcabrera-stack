@@ -25,6 +25,19 @@ describe('getNavigationItems', () => {
     expect(labels(false)).not.toContain('Evals');
   });
 
+  it('links to the agenda before the swatches', () => {
+    const items = getNavigationItems({
+      iconSize: 24,
+      isEvalsDashboardEnabled: false,
+    });
+    const names = items.map((item) => item.label);
+
+    expect(items).toContainEqual(
+      expect.objectContaining({ label: 'Agenda', to: '/agenda', type: 'link' }),
+    );
+    expect(names.indexOf('Agenda')).toBe(names.indexOf('Swatches') - 1);
+  });
+
   it('links to the swatches', () => {
     expect(
       getNavigationItems({ iconSize: 24, isEvalsDashboardEnabled: false }),

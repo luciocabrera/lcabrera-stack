@@ -2,6 +2,7 @@ import type { NavbarItemConfig } from '@lcabrera/ui/components/Navbar/Navbar.typ
 
 import {
   BarChartIcon,
+  CalendarIcon,
   FileTextIcon,
   HomeIcon,
   SettingsIcon,
@@ -58,6 +59,12 @@ export const getNavigationItems = ({
         } satisfies NavbarItemConfig,
       ]
     : []),
+  {
+    icon: <CalendarIcon size={iconSize} />,
+    label: 'Agenda',
+    to: '/agenda',
+    type: 'link',
+  },
   {
     icon: <FileTextIcon size={iconSize} />,
     label: 'Swatches',

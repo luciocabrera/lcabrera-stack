@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 type AgendaEventText = {
   readonly label: string;
+  readonly marks: readonly string[];
   readonly resource: string;
   readonly times: string;
 };
@@ -34,15 +35,15 @@ const toCount = ({ count, limit }: ToCountArgs) =>
 export const DEFAULT_TRANSLATIONS = {
   agenda: {
     closed: 'Closed',
-    event: ({ label, resource, times }: AgendaEventText) =>
-      `${label}, ${resource}, ${times}`,
+    event: ({ label, marks, resource, times }: AgendaEventText) =>
+      [label, ...marks, resource, times].join(', '),
     next: { day: 'Next day', week: 'Next week' },
     previous: { day: 'Previous day', week: 'Previous week' },
     slot: ({ day, resource, times }: AgendaSlotText) =>
       `${resource}, ${day}, ${times}`,
     time: 'Time',
-    timeOff: ({ label, resource, times }: AgendaEventText) =>
-      `Time off: ${label}, ${resource}, ${times}`,
+    timeOff: ({ label, marks, resource, times }: AgendaEventText) =>
+      `Time off: ${[label, ...marks, resource, times].join(', ')}`,
     today: 'Today',
   },
   aggregates: {

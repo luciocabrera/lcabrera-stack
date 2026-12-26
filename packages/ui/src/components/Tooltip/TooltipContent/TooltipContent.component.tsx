@@ -11,12 +11,14 @@ export const TooltipContent = ({
   arrowOffset,
   children,
   id,
+  isAriaHidden,
   isVisible,
   placement,
   ref,
 }: TooltipContentProps) => {
   return (
     <div
+      aria-hidden={isAriaHidden ? true : undefined}
       id={id}
       popover='manual'
       ref={ref}
