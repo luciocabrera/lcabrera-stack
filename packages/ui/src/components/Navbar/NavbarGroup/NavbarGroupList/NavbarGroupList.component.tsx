@@ -2,9 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { NavbarGroupListProps } from './NavbarGroupList.types';
 
-import { styles } from '../../Navbar.stylex';
 import { NavbarItem } from '../../NavbarItem';
-import { groupStyles } from '../NavbarGroup.stylex';
+import { getGroupListStyle } from '../utils/getGroupListStyle.util';
 
 export const NavbarGroupList = ({
   isCompact,
@@ -17,14 +16,7 @@ export const NavbarGroupList = ({
   <ul
     {...props}
     hidden={isFolded}
-    {...stylex.props(
-      styles.navbar,
-      orientation === 'horizontal'
-        ? styles.navbarHorizontal
-        : styles.navbarVertical,
-      isCompact && styles.navbarCompact,
-      isFolded && groupStyles.listFolded,
-    )}
+    {...stylex.props(getGroupListStyle({ isCompact, isFolded, orientation }))}
   >
     {items.map((item) => (
       <NavbarItem

@@ -1,4 +1,4 @@
 import type { NavbarItemConfig } from '../Navbar.types';
 
 export const isShownItem = (item: NavbarItemConfig) =>
-  item.type !== 'group' || item.items.length > 0;
+  item.type !== 'group' || item.items[0] !== undefined;

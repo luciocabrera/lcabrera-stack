@@ -14,7 +14,7 @@ export const getGroupStyle = ({
   orientation,
 }: GetGroupStyleArgs) => {
   if (orientation === 'horizontal') {
-    return [groupStyles.group, groupStyles.groupHorizontal];
+    return [groupStyles.inlineBox];
   }
 
   if (!isCompact) {

@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
@@ -10,6 +10,7 @@ import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import type { NavbarItemConfig, NavbarProps } from '../Navbar.types';
 
 import { Navbar } from '../Navbar.component';
+import { styles } from '../Navbar.stylex';
 import { groupStyles } from './NavbarGroup.stylex';
 
 const toGroup = (label: string): NavbarItemConfig => ({
@@ -67,6 +68,37 @@ describe('NavbarGroup', () => {
     expect([...list.children].map((item) => item.firstElementChild)).toEqual(
       screen.getAllByRole('link'),
     );
+  });
+
+  it('gives every link and group a key of its own', () => {
+    const reportError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    const toLinks = (label: string) =>
+      ({
+        id: label,
+        items: [HOME, { ...HOME, label: 'Orders' }],
+        label,
+        type: 'group',
+      }) as NavbarItemConfig;
+
+    renderNavbar({
+      items: [HOME, { ...HOME, label: 'Back' }, toLinks('a'), toLinks('b')],
+    });
+
+    expect(reportError).not.toHaveBeenCalled();
+    reportError.mockRestore();
+  });
+
+  it('shows whole links under a heading', () => {
+    renderNavbar({ items: [toGroup('a')] });
+
+    expect(
+      hasStylexStyle({
+        element: screen.getByRole('list', { name: 'a' }),
+        style: styles.navbarCompact,
+      }),
+    ).toBe(false);
   });
 
   it('draws no separator for an empty group', () => {

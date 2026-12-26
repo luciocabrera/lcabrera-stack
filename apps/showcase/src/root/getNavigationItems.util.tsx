@@ -1,4 +1,7 @@
-import type { NavbarItemConfig } from '@lcabrera/ui/components/Navbar/Navbar.types';
+import type {
+  NavbarControlConfig,
+  NavbarItemConfig,
+} from '@lcabrera/ui/components/Navbar/Navbar.types';
 
 import {
   BarChartIcon,
@@ -83,7 +86,7 @@ export const getNavigationItems = ({
               label: 'Evals',
               to: '/evals',
               type: 'link',
-            } satisfies NavbarItemConfig,
+            } satisfies NavbarControlConfig,
           ]
         : []),
     ],

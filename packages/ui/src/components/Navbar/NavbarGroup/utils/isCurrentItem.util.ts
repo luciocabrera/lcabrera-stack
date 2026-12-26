@@ -1,3 +1,8 @@
+/**
+ * Whether a link item is the current page, by the rules the router's `NavLink` applies.
+ * `matchPath` is not used because it reads a `:` or `*` in `to` as a pattern.
+ */
+
 import { resolvePath } from 'react-router';
 
 import { resolveLinkMatch } from '#ui/components/NavLink/utils';
@@ -38,7 +43,7 @@ export const isCurrentItem = ({
       ? toEncodedPathname(path)
       : toEncodedPathname(path).toLowerCase();
   const current = toComparable(pathname);
-  const target = toComparable(resolvePath(item.to, '/').pathname);
+  const target = toComparable(resolvePath(item.to).pathname);
   const boundary =
     target !== '/' && target.endsWith('/') ? target.length - 1 : target.length;
 

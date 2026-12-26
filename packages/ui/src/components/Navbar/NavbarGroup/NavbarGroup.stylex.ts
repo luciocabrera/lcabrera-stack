@@ -11,7 +11,7 @@ export const groupStyles = stylex.create({
     flexDirection: 'column',
     width: '100%',
   },
-  groupHorizontal: {
+  inlineBox: {
     display: 'contents',
   },
   listFolded: {

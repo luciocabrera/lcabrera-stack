@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vite-plus/test';
 import { toGlobalNavigationGroupFolds } from './toGlobalNavigationGroupFolds.util';
 
 describe('toGlobalNavigationGroupFolds', () => {
-  it.each([undefined, 'collapsed', 1, ['collapsed']])(
-    'returns undefined for %s',
+  it.each([[undefined], ['collapsed'], [1], [['collapsed']]])(
+    'returns undefined for %j',
     (value) => {
       expect(toGlobalNavigationGroupFolds(value)).toBeUndefined();
     },
