@@ -1819,13 +1819,16 @@ describe('Agenda', () => {
     it('keeps a tooltip that focus opened over a hide the pointer had started', async () => {
       const { resourceRow } = await renderHeaders({ onSelectSlot: vi.fn() });
       const bart = resourceRow[2];
-      const trigger = getTooltip(bart)?.previousElementSibling ?? document.body;
+      const tooltip = getTooltip(bart);
+      const trigger = tooltip?.previousElementSibling ?? document.body;
 
       fireEvent.mouseEnter(trigger);
       fireEvent.mouseLeave(trigger);
       focusHeader(bart);
       runTimers();
 
+      expect(document.activeElement).toBe(bart);
+      expect(showPopover.mock.contexts).toEqual([tooltip]);
       expect(hidePopover).not.toHaveBeenCalled();
     });
 

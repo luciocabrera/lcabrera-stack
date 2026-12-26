@@ -200,6 +200,10 @@ describe('Tooltip opened by its container', () => {
   it('leaves a popover it was showing alone once it unmounts', () => {
     const { unmount } = render(tree(true));
 
+    expect(popoverMocksRef.current.showPopoverMock.mock.contexts).toEqual([
+      getParts().tooltip,
+    ]);
+
     unmount();
     vi.advanceTimersByTime(TRANSITION_DURATION_MS);
 
@@ -278,6 +282,8 @@ describe('Tooltip on a browser that throws when a popover is shown or hidden twi
   it('shows once when the pointer arrives while it is open', () => {
     render(tree(true));
 
+    expect(readOutcomes()).toEqual([['return'], []]);
+
     fireEvent.mouseEnter(getParts().trigger);
 
     expect(readOutcomes()).toEqual([['return'], []]);
@@ -299,6 +305,8 @@ describe('Tooltip on a browser that throws when a popover is shown or hidden twi
   ])('$title', ({ events, hides }) => {
     const { rerender } = render(tree(true));
     const { trigger } = getParts();
+
+    expect(readOutcomes()).toEqual([['return'], []]);
 
     fireEvent.mouseEnter(trigger);
     rerender(tree(false));
