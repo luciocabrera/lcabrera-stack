@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
-import { createRoutesStub } from 'react-router';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
+
+import { renderRouteStub } from '#ui/utils/tests/renderRouteStub.util';
 
 import type { FieldNode } from './Form.types';
 
@@ -61,12 +62,6 @@ const EditInputModeForm = () => (
   />
 );
 
-const renderForm = (Component: () => React.ReactNode) => {
-  const Stub = createRoutesStub([{ Component, path: '/' }]);
-
-  render(<Stub />);
-};
-
 const getControl = (name: string) =>
   screen.getByRole<HTMLInputElement>('textbox', { name });
 
@@ -74,7 +69,7 @@ afterEach(cleanup);
 
 describe('a Form field of type tel', () => {
   it('renders a tel input that keeps its autoComplete and its value', () => {
-    renderForm(EditPhoneForm);
+    renderRouteStub(EditPhoneForm);
 
     const input = getControl('Phone');
 
@@ -86,7 +81,7 @@ describe('a Form field of type tel', () => {
   });
 
   it('shows the number as it was typed in view mode', () => {
-    renderForm(ViewPhoneForm);
+    renderRouteStub(ViewPhoneForm);
 
     expect(screen.getByText('+34 600 00 00 00')).toBeTruthy();
   });
@@ -94,14 +89,14 @@ describe('a Form field of type tel', () => {
 
 describe('a Form text field with inputMode', () => {
   it('puts inputMode on the input and the textarea', () => {
-    renderForm(EditInputModeForm);
+    renderRouteStub(EditInputModeForm);
 
     expect(getControl('Code').getAttribute('inputmode')).toBe('numeric');
     expect(getControl('Digits').getAttribute('inputmode')).toBe('numeric');
   });
 
   it('leaves inputMode off a field without it', () => {
-    renderForm(EditInputModeForm);
+    renderRouteStub(EditInputModeForm);
 
     expect(getControl('Name').hasAttribute('inputmode')).toBe(false);
   });
