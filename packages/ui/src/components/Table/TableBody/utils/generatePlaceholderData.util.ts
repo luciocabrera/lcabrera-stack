@@ -1,4 +1,4 @@
-import { TABLE_PLACEHOLDER_ROW } from '#ui/components/Table/Table.constants';
+import { TABLE_PLACEHOLDER_ROW } from '#ui/components/Table/utils/isTablePlaceholderRow.util';
 
 type GeneratePlaceholderDataParams = {
   readonly columns: readonly { readonly key: string }[];

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { TABLE_PLACEHOLDER_ROW } from '../Table.constants';
 import { generatePlaceholderData } from '../TableBody/utils';
-import { isTablePlaceholderRow } from './isTablePlaceholderRow.util';
+import {
+  isTablePlaceholderRow,
+  TABLE_PLACEHOLDER_ROW,
+} from './isTablePlaceholderRow.util';
 
 describe('isTablePlaceholderRow', () => {
   it('knows a generated row from a real row with the same empty fields', () => {

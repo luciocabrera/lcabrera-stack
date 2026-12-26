@@ -1,4 +1,4 @@
-import { TABLE_PLACEHOLDER_ROW } from '../Table.constants';
+export const TABLE_PLACEHOLDER_ROW = Symbol('tablePlaceholderRow');
 
 export const isTablePlaceholderRow = (row: object) =>
   Reflect.get(row, TABLE_PLACEHOLDER_ROW) === true;

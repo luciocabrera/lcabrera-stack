@@ -197,5 +197,3 @@ export const TABLE_SHAREABLE_AGGREGATE_FNS: readonly TableAggregateFn[] = [
 ];
 
 export const TABLE_SHARE_UNAVAILABLE_GLYPH = '—';
-
-export const TABLE_PLACEHOLDER_ROW = Symbol('tablePlaceholderRow');
