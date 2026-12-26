@@ -33,16 +33,13 @@ export const AgendaGrid = ({
 
   const rowSelection = {
     ...selection,
-    details:
-      renderEventDetails === undefined
-        ? undefined
-        : {
-            anchorRef: (element: HTMLElement | null) => {
-              setAnchor(element ?? undefined);
-            },
-            key: openedKey,
-            onOpen: setOpenedKey,
-          },
+    details: {
+      anchorRef: (element: HTMLElement | null) => {
+        setAnchor(element ?? undefined);
+      },
+      key: openedKey,
+      onOpen: setOpenedKey,
+    },
   };
 
   return (

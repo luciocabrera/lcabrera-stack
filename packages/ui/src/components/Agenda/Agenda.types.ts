@@ -143,7 +143,7 @@ export type AgendaRow = {
 };
 
 export type AgendaSelection = AgendaSelectionProps & {
-  readonly details?: AgendaDetailsOpening;
+  readonly details: AgendaDetailsOpening;
 };
 
 export type AgendaSelectionProps = Pick<
