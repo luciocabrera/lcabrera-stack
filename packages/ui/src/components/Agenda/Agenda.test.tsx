@@ -209,6 +209,12 @@ const renderEventDetails = (event: AgendaEvent) => (
 
 const queryDetails = () => screen.queryByRole('dialog');
 
+type GridChange = {
+  readonly change: string;
+  readonly from: Partial<AgendaProps>;
+  readonly to: Partial<AgendaProps>;
+};
+
 type MeasureWidthArgs = {
   readonly element: Element;
   readonly measured: number;
@@ -1352,58 +1358,39 @@ describe('Agenda', () => {
     describe('when the grid it was opened on changes', () => {
       const MOVED_NAME = 'Booking a, Ana, 10:15–10:45';
 
-      it('closes once a new date no longer draws the block, and stays closed when the date comes back', () => {
-        const { rerender } = renderDetails();
+      it.each<GridChange>([
+        { change: 'a new date', from: {}, to: { date: '2026-12-08' } },
+        {
+          change: 'a new view',
+          from: { date: '2026-12-08', view: 'week' },
+          to: { view: 'day' },
+        },
+        { change: 'new events', from: {}, to: { events: [OTHER] } },
+      ])(
+        'closes when the block leaves the grid with $change, and stays closed when it is drawn again',
+        ({ from, to }) => {
+          const { rerender } = renderDetails(from);
 
-        openDetails();
-        rerender(
-          agendaTree({
-            date: '2026-12-08',
-            events: [EVENT, OTHER],
-            renderEventDetails,
-          }),
-        );
+          openDetails();
+          rerender(
+            agendaTree({
+              events: [EVENT, OTHER],
+              renderEventDetails,
+              ...from,
+              ...to,
+            }),
+          );
 
-        expect(queryDetails()).toBeNull();
+          expect(queryDetails()).toBeNull();
 
-        rerender(agendaTree({ events: [EVENT, OTHER], renderEventDetails }));
+          rerender(
+            agendaTree({ events: [EVENT, OTHER], renderEventDetails, ...from }),
+          );
 
-        expect(screen.getByRole('button', { name: NAME })).toBeDefined();
-        expect(queryDetails()).toBeNull();
-      });
-
-      it('closes once a new view no longer draws the block', () => {
-        const { rerender } = renderDetails({
-          date: '2026-12-08',
-          view: 'week',
-        });
-
-        openDetails();
-        rerender(
-          agendaTree({
-            date: '2026-12-08',
-            events: [EVENT, OTHER],
-            renderEventDetails,
-            view: 'day',
-          }),
-        );
-
-        expect(queryDetails()).toBeNull();
-      });
-
-      it('closes once new events drop the event, and stays closed when it comes back', () => {
-        const { rerender } = renderDetails();
-
-        openDetails();
-        rerender(agendaTree({ events: [OTHER], renderEventDetails }));
-
-        expect(queryDetails()).toBeNull();
-
-        rerender(agendaTree({ events: [EVENT, OTHER], renderEventDetails }));
-
-        expect(screen.getByRole('button', { name: NAME })).toBeDefined();
-        expect(queryDetails()).toBeNull();
-      });
+          expect(screen.getByRole('button', { name: NAME })).toBeDefined();
+          expect(queryDetails()).toBeNull();
+        },
+      );
 
       it('shows the event as new events hold it under the same id, beside the same block', () => {
         const { rerender } = renderDetails();

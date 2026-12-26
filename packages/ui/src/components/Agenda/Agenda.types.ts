@@ -41,12 +41,6 @@ export type AgendaDay = {
   readonly name: string;
 };
 
-export type AgendaDetailsOpening = {
-  readonly anchorRef: (element: HTMLElement | null) => void;
-  readonly key: string | undefined;
-  readonly onOpen: (key: string) => void;
-};
-
 export type AgendaEvent = {
   /** An ISO 8601 string with an offset, or a `Date`; the event ends before it. */
   readonly end: AgendaInstant;
@@ -143,7 +137,11 @@ export type AgendaRow = {
 };
 
 export type AgendaSelection = AgendaSelectionProps & {
-  readonly details: AgendaDetailsOpening;
+  readonly details: {
+    readonly anchorRef: (element: HTMLElement | null) => void;
+    readonly key: string | undefined;
+    readonly onOpen: (key: string) => void;
+  };
 };
 
 export type AgendaSelectionProps = Pick<
