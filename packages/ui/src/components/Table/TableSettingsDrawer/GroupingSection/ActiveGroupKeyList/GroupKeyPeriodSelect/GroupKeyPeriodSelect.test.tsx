@@ -31,8 +31,7 @@ vi.mock('../../../TableDrawerContext/selectors', () => ({
 }));
 
 import { typography } from '#ui/design-system/tokens/base.stylex';
-import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
-import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
+import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 
 import { GroupKeyPeriodSelect } from './GroupKeyPeriodSelect.component';
 
@@ -41,12 +40,7 @@ const SOURCES = import.meta.glob<string>(
   { eager: true, import: 'default', query: '?raw' },
 );
 
-const rules = await compileStylexRules(
-  Object.entries(SOURCES).map(([path, source]) => ({
-    path: path.replace(/^\/src\//u, ''),
-    source,
-  })),
-);
+const read = await createStylexDeclarationReader(SOURCES);
 
 const dateCapability: TableColumnGroupingCapability = {
   aggregates: ['count', 'countDistinct', 'max', 'min'],
@@ -81,14 +75,6 @@ afterEach(() => {
 const getOptionLabels = () =>
   [...screen.getAllByRole('option')].map((option) => option.textContent);
 
-const readFontSize = (condition?: string) =>
-  readStylexDeclaration({
-    className: getSelect()?.className,
-    condition,
-    property: 'font-size',
-    rules,
-  });
-
 describe('GroupKeyPeriodSelect', () => {
   it('offers exactly the granularities the route reports, plus the raw column', () => {
     capabilityRef.current = dateCapability;
@@ -105,10 +91,18 @@ describe('GroupKeyPeriodSelect', () => {
 
     renderSelect();
 
-    expect(readFontSize()).toBe(typography.fontSizeXs);
-    expect(readFontSize('@media (pointer: coarse)')).toBe(
-      `max(16px,${typography.fontSizeXs})`,
+    const element = getSelect() as HTMLSelectElement;
+
+    expect(read({ element, property: 'font-size' })).toBe(
+      typography.fontSizeXs,
     );
+    expect(
+      read({
+        condition: '@media (pointer: coarse)',
+        element,
+        property: 'font-size',
+      }),
+    ).toBe(`max(16px,${typography.fontSizeXs})`);
   });
 
   it('renders nothing at all for a column with no granularities', () => {
