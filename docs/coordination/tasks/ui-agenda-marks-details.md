@@ -8,7 +8,7 @@ area:
   - packages/ui/src/components/Agenda/**
   - packages/ui/README.md
   - packages/ui/src/public-api.ts
-  - docs/decisions/ADR-193-an-agenda-anchors-its-event-details-through-the-popovers-source.md
+  - docs/decisions/ADR-195-an-agenda-anchors-its-event-details-through-the-popovers-source.md
   - docs/decisions/ADR-194-an-agendas-headers-join-its-roving-focus-and-open-their-tooltip-from-the-cell.md
   - packages/ui/src/components/Tooltip/**
   - packages/ui/src/stylex-module-paths.test.json

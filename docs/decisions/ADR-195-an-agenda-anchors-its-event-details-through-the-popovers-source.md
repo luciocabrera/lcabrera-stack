@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-193 — An agenda anchors its event details through the popover's source
+# ADR-195 — An agenda anchors its event details through the popover's source
 
 **Status:** Accepted
 

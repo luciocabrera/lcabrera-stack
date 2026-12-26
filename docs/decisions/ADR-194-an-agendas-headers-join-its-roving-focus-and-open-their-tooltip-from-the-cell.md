@@ -12,7 +12,7 @@ governs:
 **Issue:** [#2093](https://github.com/luciocabrera/lcabrera-stack/issues/2093)
 
 **Relates to:** [ADR-002](ADR-002-css-anchor-positioning-tooltip.md),
-[ADR-193](ADR-193-an-agenda-anchors-its-event-details-through-the-popovers-source.md)
+[ADR-195](ADR-195-an-agenda-anchors-its-event-details-through-the-popovers-source.md)
 
 ## Context
 
