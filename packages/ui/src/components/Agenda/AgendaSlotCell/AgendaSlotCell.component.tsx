@@ -37,6 +37,7 @@ export const AgendaSlotCell = ({
     {cell.blocks.map((block) => (
       <AgendaEventBlock
         block={block}
+        details={selection.details}
         isTabStop={block.key === tabStopKey}
         key={block.key}
         onSelectEvent={selection.onSelectEvent}

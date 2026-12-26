@@ -1,6 +1,10 @@
-import type { AgendaLayout } from '#ui/components/Agenda/Agenda.types';
+import type {
+  AgendaHeaders,
+  AgendaHeadFocus,
+} from '#ui/components/Agenda/Agenda.types';
 
-export type AgendaGridHeadProps = Pick<AgendaLayout, 'columns' | 'days'> & {
-  readonly resourceCount: number;
+export type AgendaGridHeadProps = {
+  readonly focus: AgendaHeadFocus;
+  readonly headers: AgendaHeaders;
   readonly timeLabel: string;
 };
