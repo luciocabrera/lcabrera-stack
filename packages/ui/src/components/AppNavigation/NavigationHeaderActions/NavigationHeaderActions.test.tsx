@@ -9,10 +9,10 @@ afterEach(cleanup);
 
 const baseProps = {
   controlButtonSize: 'sm' as const,
-  controlIconSize: 16,
   controlTooltipPlacement: undefined,
   isCollapsed: false,
   isExpanded: true,
+  navIconSize: 16,
   onToggleExpanded: vi.fn(),
 };
 
