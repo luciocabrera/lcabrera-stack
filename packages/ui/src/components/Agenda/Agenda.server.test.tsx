@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { Agenda } from '#ui/components/Agenda';
 
-const THIN_SPACE = '\u{2009}';
+const NARROW_SPACES = /[\u{2009}\u{202F}]/u;
 
 describe('Agenda on the server', () => {
   it('renders every free slot as a link where no window exists', () => {
@@ -63,6 +63,6 @@ describe('Agenda on the server', () => {
 
     expect(html).toContain('December 7 – 13, 2026');
     expect(html).toContain('9:00 – 10:00 AM');
-    expect(html).not.toContain(THIN_SPACE);
+    expect(html).not.toMatch(NARROW_SPACES);
   });
 });

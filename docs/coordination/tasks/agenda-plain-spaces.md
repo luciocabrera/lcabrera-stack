@@ -22,6 +22,6 @@ Print the same Agenda text on the server and in the browser
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review, held until #2098 merges
 - Blockers: none
-- Next:
+- Next: rebase on main, then merge
