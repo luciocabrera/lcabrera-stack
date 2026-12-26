@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-195 — Named themes share one pick, and put the built-in values under it on `<html>`
+# ADR-196 — Named themes share one pick, and put the built-in values under it on `<html>`
 
 **Status:** Accepted
 

@@ -36,6 +36,7 @@ describe('getRootLoaderData with named themes', () => {
 
     expectTypeOf(rootData.theme).toEqualTypeOf<ThemeMode | undefined>();
     expectTypeOf(read('').theme).toEqualTypeOf<string | undefined>();
+    expect(read('my-app-theme=ink').theme).toBe('ink');
     expect(rootData).not.toHaveProperty('appId');
     expect(rootData.theme).toBe('dark');
   });

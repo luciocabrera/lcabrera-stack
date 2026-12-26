@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**Amended:** [ADR-195](ADR-195-named-themes-share-one-pick-and-put-the-built-in-values-under-it-on-html.md) lets an entry marked as a named theme hold any key.
+**Amended:** [ADR-196](ADR-196-named-themes-share-one-pick-and-put-the-built-in-values-under-it-on-html.md) lets an entry marked as a named theme hold any key.
 
 ## Context
 

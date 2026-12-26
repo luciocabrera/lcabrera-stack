@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import {
   afterEach,
@@ -104,7 +110,9 @@ describe('NavigationFooter with named themes', () => {
 
     fireEvent.change(picker, { target: { value: 'ink' } });
 
-    expect(picker.value).toBe('ink');
+    await waitFor(() => {
+      expect(picker.value).toBe('ink');
+    });
   });
 
   it('folds to an icon with the menu, and keeps its name', async () => {

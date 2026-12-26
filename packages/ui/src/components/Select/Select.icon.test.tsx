@@ -4,7 +4,8 @@ import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
+import type { DesignSystemSize } from '#ui/types/design-system.types';
+
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
@@ -33,7 +34,7 @@ const OPTIONS = [
   { label: 'Closed', value: 'closed' },
 ] as const;
 
-const renderIconSelect = () => {
+const renderIconSelect = (size?: DesignSystemSize) => {
   const onChange = vi.fn();
 
   render(
@@ -43,7 +44,7 @@ const renderIconSelect = () => {
       icon='*'
       onChange={onChange}
       options={OPTIONS}
-      size='mini'
+      size={size}
     />,
   );
 
@@ -70,23 +71,26 @@ describe('Select with an icon', () => {
     expect(screen.getByText('*').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it.each(['height', 'width'])(
-    'is 44px in %s, whatever the size',
-    (property) => {
-      const { frame, select } = renderIconSelect();
+  it.each(['height', 'width'])('is 44px in %s', (property) => {
+    const { frame } = renderIconSelect('mini');
 
-      expect(
-        readStylexDeclaration({
-          className: frame?.getAttribute('class') ?? undefined,
-          property,
-          rules,
-        }),
-      ).toBe('44px');
-      expect(
-        hasStylexStyle({ element: select, style: controlSizeVariants.mini }),
-      ).toBe(false);
-    },
-  );
+    expect(
+      readStylexDeclaration({
+        className: frame?.getAttribute('class') ?? undefined,
+        property,
+        rules,
+      }),
+    ).toBe('44px');
+  });
+
+  it('draws the select the same whatever the size', () => {
+    const { select } = renderIconSelect();
+    const { className } = select;
+
+    cleanup();
+
+    expect(renderIconSelect('mini').select.className).toBe(className);
+  });
 
   it('hides the chosen text in the control and shows it in the list', () => {
     const { select } = renderIconSelect();

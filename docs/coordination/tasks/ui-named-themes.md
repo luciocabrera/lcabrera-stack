@@ -31,6 +31,6 @@ Named themes each reader picks
 
 ## Status / next
 
-- Current step: built, with the picker, the document theme and ADR-195; waiting for review
+- Current step: built, with the picker, the document theme and ADR-196; waiting for review
 - Blockers: none
 - Next: blind verification of the pull request

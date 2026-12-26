@@ -26,10 +26,9 @@ export const NavigationFooter = () => {
     (hasControls || hasAppContent) && (
       <SidePanelFooter>
         <div {...stylex.props(styles.footer, getFooterDensityStyle(size))}>
-          {!isThemeFixed && namedThemes === undefined && (
-            <NavigationThemeControl />
-          )}
-          {namedThemes !== undefined && (
+          {namedThemes === undefined ? (
+            !isThemeFixed && <NavigationThemeControl />
+          ) : (
             <ThemePicker
               customStylex={isExpanded ? undefined : styles.footerThemeIcon}
               isIconOnly={!isExpanded}
