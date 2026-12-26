@@ -1377,6 +1377,55 @@ Build each slot element once, at the top of a module, the way you build the
 translations. An element written inline in the root is a new one every time the
 root renders, and a new one renders the navigation again.
 
+#### Groups of navigation links
+
+`getNavigationItems` returns links and buttons, and can return groups of them
+too, in any order. In the expanded sidebar and in the phone menu a group shows its
+`label` as a heading that folds and unfolds its items.
+
+```tsx
+import type { NavbarItemConfig } from '@lcabrera/ui/components/Navbar/Navbar.types';
+
+export const getNavigationItems = (
+  iconSize: number,
+): readonly NavbarItemConfig[] => [
+  {
+    end: true,
+    icon: <HomeIcon size={iconSize} />,
+    label: 'Home',
+    to: '/',
+    type: 'link',
+  },
+  {
+    id: 'content',
+    items: [
+      {
+        icon: <FileTextIcon size={iconSize} />,
+        label: 'Pages',
+        to: '/pages',
+        type: 'link',
+      },
+    ],
+    label: 'Content',
+    type: 'group',
+  },
+];
+```
+
+- `id` keys what the reader folded, so give each group its own and keep it the
+  same in every language. The choice is saved in the global settings cookie, through
+  [the cookie route](#the-cookie-route), and is in the server's HTML when your root
+  loader uses `getRootLoaderData`.
+- `isInitiallyOpen: false` starts the group folded, until the reader opens it.
+- `isCollapsible: false` makes the label a plain heading over items that always
+  show.
+- A folded group that holds the current page has its heading marked, and stays
+  folded.
+- The collapsed sidebar shows only icons, so it draws a line between groups and
+  shows every link, whatever is folded.
+- A group with no items renders nothing, so you can filter links by permission
+  and leave the group in place.
+
 ### A sticky header on a page whose document scrolls
 
 `AppShell` keeps its navigation in view by itself. A page outside the shell,

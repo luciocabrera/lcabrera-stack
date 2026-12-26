@@ -104,12 +104,12 @@ const mixedItems = [
 
 ### NavbarProps
 
-| Prop          | Type                         | Required | Default      | Description                              |
-| ------------- | ---------------------------- | -------- | ------------ | ---------------------------------------- |
-| `items`       | `NavbarItem[]`               | ✅       | -            | Array of Navbar items (buttons or links) |
-| `orientation` | `'horizontal' \| 'vertical'` | -        | `'vertical'` | Layout direction                         |
-| `aria-label`  | `string`                     | ✅       | -            | Accessible label for the navigation      |
-| `data-testid` | `string`                     | -        | -            | Test identifier for the Navbar           |
+| Prop          | Type                         | Required | Default      | Description                         |
+| ------------- | ---------------------------- | -------- | ------------ | ----------------------------------- |
+| `items`       | `NavbarItem[]`               | ✅       | -            | Buttons, links and groups of them   |
+| `orientation` | `'horizontal' \| 'vertical'` | -        | `'vertical'` | Layout direction                    |
+| `aria-label`  | `string`                     | ✅       | -            | Accessible label for the navigation |
+| `data-testid` | `string`                     | -        | -            | Test identifier for the Navbar      |
 
 ### NavbarButtonItem
 
@@ -136,6 +136,22 @@ draws the item and its list item as a square sized to the Navbar's `size`, with
 the label as its accessible name and tooltip. An item's own `isIconOnly` wins
 over the Navbar's `isCompact`, so `isIconOnly: false` keeps a labelled item in a
 compact Navbar.
+
+### NavbarGroupConfig
+
+| Prop              | Type                    | Required | Description                                                                   |
+| ----------------- | ----------------------- | -------- | ----------------------------------------------------------------------------- |
+| `type`            | `'group'`               | ✅       | Item type                                                                     |
+| `id`              | `string`                | ✅       | Keys the remembered fold; unique in the list, the same in every language      |
+| `label`           | `string`                | ✅       | Heading text                                                                  |
+| `items`           | `NavbarControlConfig[]` | ✅       | Buttons and links; with none, the group renders nothing                       |
+| `isCollapsible`   | `boolean`               | -        | Defaults to `true`; `false` draws a plain heading over items that always show |
+| `isInitiallyOpen` | `boolean`               | -        | Defaults to `true`; applies until the reader folds or unfolds the group       |
+
+A group that draws its heading needs `GlobalSettingsProvider` and a data router
+above it, because the fold lives in the global settings. A compact Navbar draws no heading: it shows
+every item and a line between a group and its neighbours. A horizontal Navbar
+shows a group's items in line.
 
 ### NavbarLinkItem
 

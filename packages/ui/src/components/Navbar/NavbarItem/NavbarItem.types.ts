@@ -3,11 +3,11 @@ import type {
   DesignSystemSize,
 } from '#ui/types/design-system.types';
 
-import type { NavbarItemConfig } from '../Navbar.types';
+import type { NavbarControlConfig } from '../Navbar.types';
 
 export type NavbarItemProps = {
   readonly isCompact: boolean;
-  readonly item: NavbarItemConfig;
+  readonly item: NavbarControlConfig;
   readonly orientation: DesignSystemOrientation;
   readonly size: DesignSystemSize;
 };

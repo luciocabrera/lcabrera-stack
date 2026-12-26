@@ -13,9 +13,14 @@ describe('toGlobalNavigationPreferences', () => {
     expect(
       toGlobalNavigationPreferences({
         collapsed: 'collapsed',
+        groups: { admin: 'collapsed' },
         size: 'compact',
       }),
-    ).toEqual({ collapsed: 'collapsed', size: 'compact' });
+    ).toEqual({
+      collapsed: 'collapsed',
+      groups: { admin: 'collapsed' },
+      size: 'compact',
+    });
   });
 
   it('drops invalid fields independently', () => {

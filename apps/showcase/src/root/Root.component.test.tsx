@@ -21,7 +21,9 @@ vi.mock('react-router', async (importOriginal) => {
 
 type MockRootComponentProps = {
   readonly appId?: string;
-  readonly getNavigationItems: (iconSize: number) => readonly unknown[];
+  readonly getNavigationItems: (
+    iconSize: number,
+  ) => readonly { readonly items?: readonly unknown[] }[];
   readonly isAuthEnabled?: boolean;
   readonly logoutRoute?: string;
   readonly translations?: TranslationOverrides;
@@ -39,7 +41,9 @@ vi.mock('@lcabrera/ui', () => ({
       data-app-id={appId}
       data-auth={String(isAuthEnabled)}
       data-cancel={translations?.common?.cancel}
-      data-item-count={String(getNavigationItems(24).length)}
+      data-item-count={String(
+        getNavigationItems(24).flatMap((item) => item.items ?? [item]).length,
+      )}
       data-logout={logoutRoute}
       data-testid='root-component'
     />
