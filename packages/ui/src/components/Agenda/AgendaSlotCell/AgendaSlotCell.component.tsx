@@ -39,6 +39,7 @@ export const AgendaSlotCell = ({
         block={block}
         isTabStop={block.key === tabStopKey}
         key={block.key}
+        onOpenDetails={selection.onOpenDetails}
         onSelectEvent={selection.onSelectEvent}
       />
     ))}

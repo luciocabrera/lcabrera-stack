@@ -134,7 +134,7 @@ section above.
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
-`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventKind`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
+`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
 `AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
@@ -3385,6 +3385,7 @@ resources sit side by side under that day's header.
 
 ```tsx
 import { Agenda } from '@lcabrera/ui/components/Agenda';
+import { CheckIcon } from '@lcabrera/ui/components/Icons';
 
 <Agenda
   date='2026-12-07'
@@ -3394,6 +3395,10 @@ import { Agenda } from '@lcabrera/ui/components/Agenda';
       id: 'b1',
       kind: 'booking',
       label: 'Cut and colour',
+      marks: [
+        { icon: <CheckIcon />, key: 'confirmed', label: 'Confirmed' },
+        { key: 'first', label: 'First visit' },
+      ],
       resourceId: 'ana',
       start: '2026-12-07T09:00:00+01:00',
       tone: 'success',
@@ -3420,6 +3425,7 @@ import { Agenda } from '@lcabrera/ui/components/Agenda';
       start: '2026-12-07T09:00:00+01:00',
     },
   ]}
+  renderEventDetails={(event) => <BookingCard id={event.id} />}
   resources={[
     { color: '#2f855a', id: 'ana', label: 'Ana' },
     { id: 'ben', label: 'Ben' },
@@ -3459,16 +3465,36 @@ import { Agenda } from '@lcabrera/ui/components/Agenda';
   last in the grid, and Page Up and Page Down several at a time. A key that has
   nowhere to go is left to the browser, so the page still scrolls.
 - **Short events.** A block keeps its label on one line and cuts it with an
-  ellipsis when it is too narrow. The full label, the resource and the times
-  are its accessible name, and a tooltip shows the label and the times on hover
-  and on focus.
+  ellipsis when it is too narrow. The full label, the marks, the resource and
+  the times are its accessible name, and a tooltip shows the label, the marks
+  and the times on hover and on focus.
+- **Marks.** An event's `marks` are drawn after its label, on the same line. A
+  mark with an `icon` is drawn as that icon, with its `label` as the icon's
+  accessible name; a mark without one is drawn as its `label`. Each `key` is
+  unique within the event. The labels follow the event's label in the block's
+  accessible name and in its tooltip, so a block too short to draw its marks
+  still exposes them.
+- **Details.** `renderEventDetails` makes selecting a block, by a click or by
+  Enter, open a popover anchored to that block holding what it returns, and
+  `onSelectEvent` is still called. The popover is a non-modal dialog named by
+  the block. Focus moves into it when it opens, and Escape or a click outside
+  closes it and gives focus back to the block; a click on another control keeps
+  the focus there. Selecting another block moves the popover to it. Without
+  `renderEventDetails` there is no popover. The popover sits beside the block,
+  or before, below or above it when there is no room, through CSS anchor
+  positioning.
+- **Long headers.** A day or resource header too long for its column is cut
+  with an ellipsis, and then shows its whole text in a tooltip on hover and on
+  focus. A header that fits has no tooltip.
 - **The date controls.** `getDateHref` draws previous, next and today links
   above the grid, and `onNavigate` makes them buttons that call it with the
   date to show; give either. The today control appears only when `today` is
   given. The title between them is announced when it changes.
 - **Text.** The day and time formats come from `useLocale`, and every other
   word from the `agenda` section of the translations, so a translation that
-  sets that section changes the closed, time off, control and name texts.
+  sets that section changes the closed, time off, control and name texts. The
+  `event` and `timeOff` texts receive the mark labels as `marks`, and a
+  translation that leaves them out drops the marks from the block's name.
 
 #### Your own sizes and colours
 

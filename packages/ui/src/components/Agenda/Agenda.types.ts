@@ -1,4 +1,5 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
+import type { ReactNode } from 'react';
 import type { To } from 'react-router';
 
 import type { StatusBadgeTone } from '#ui/components/StatusBadge/StatusBadge.types';
@@ -47,6 +48,8 @@ export type AgendaEvent = {
   /** `timeOff` draws the block muted; its label is the reason. */
   readonly kind: AgendaEventKind;
   readonly label: string;
+  /** Drawn after the label, and named after it in the block's accessible name and tooltip. */
+  readonly marks?: readonly AgendaEventMark[];
   readonly resourceId: string;
   /** An ISO 8601 string with an offset, or a `Date`. */
   readonly start: AgendaInstant;
@@ -55,6 +58,13 @@ export type AgendaEvent = {
 };
 
 export type AgendaEventKind = 'booking' | 'timeOff';
+
+export type AgendaEventMark = {
+  /** Drawn in place of the label, which becomes its accessible name. */
+  readonly icon?: ReactNode;
+  readonly key: string;
+  readonly label: string;
+};
 
 export type AgendaInstant = Date | string;
 
@@ -68,6 +78,11 @@ export type AgendaLayout = {
   readonly days: readonly AgendaDay[];
   readonly rows: readonly AgendaRow[];
   readonly targets: readonly AgendaTarget[];
+};
+
+export type AgendaOpenedBlock = {
+  readonly block: AgendaBlock;
+  readonly element: HTMLElement;
 };
 
 export type AgendaOpenRange = {
@@ -95,6 +110,8 @@ export type AgendaProps = {
   readonly onSelectSlot?: (slot: AgendaSlot) => void;
   /** When given, only the slots inside a resource's ranges can be selected, and the rest are drawn closed. */
   readonly openRanges?: readonly AgendaOpenRange[];
+  /** Selecting a block opens a popover anchored to it, holding what this returns. */
+  readonly renderEventDetails?: (event: AgendaEvent) => ReactNode;
   readonly resources: readonly AgendaResource[];
   /** Minutes, dividing an hour. Defaults to 15. */
   readonly slotMinutes?: number;
@@ -123,7 +140,11 @@ export type AgendaRow = {
   readonly label: string;
 };
 
-export type AgendaSelection = Pick<
+export type AgendaSelection = AgendaSelectionProps & {
+  readonly onOpenDetails?: (opened: AgendaOpenedBlock) => void;
+};
+
+export type AgendaSelectionProps = Pick<
   AgendaProps,
   'getSlotHref' | 'onSelectEvent' | 'onSelectSlot'
 >;

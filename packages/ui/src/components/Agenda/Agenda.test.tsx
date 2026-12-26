@@ -7,6 +7,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from '@testing-library/react';
 import { createRoutesStub, MemoryRouter } from 'react-router';
 import {
@@ -199,6 +200,22 @@ const focusTarget = (name: string) => {
 
   return target;
 };
+
+const renderEventDetails = (event: AgendaEvent) => (
+  <p>
+    <a href={`#${event.id}`}>Details of {event.label}</a>
+  </p>
+);
+
+const queryDetails = () => screen.queryByRole('dialog');
+
+type MeasureWidthArgs = {
+  readonly element: Element;
+  readonly measured: number;
+};
+
+const measureWidth = ({ element, measured }: MeasureWidthArgs) =>
+  element.isConnected ? measured : 0;
 
 const showPopover = vi.fn();
 
@@ -1111,6 +1128,424 @@ describe('Agenda', () => {
         stylex.props().className ?? null,
         stylex.props(accessibility.visuallyHidden).className,
       ]);
+    });
+  });
+
+  describe('marks', () => {
+    const MARKS: AgendaEvent['marks'] = [
+      {
+        icon: <svg aria-hidden='true' data-mark-icon='' />,
+        key: 'paid',
+        label: 'Paid',
+      },
+      { key: 'note', label: 'Has a note' },
+    ];
+
+    const marked = (overrides: Partial<AgendaEvent> = {}): AgendaEvent => ({
+      ...booking({
+        end: '10:00',
+        id: 'm',
+        label: 'Trim',
+        resourceId: 'ana',
+        start: '09:00',
+      }),
+      marks: MARKS,
+      ...overrides,
+    });
+
+    it('draws each mark after the label: an icon named by its label, or its label as text', () => {
+      renderAgenda({ events: [marked()] });
+
+      const block = screen.getByRole('button', { name: /^Trim,/u });
+      const [line, times] = block.children;
+      const [label, icon, text] = line?.children ?? [];
+
+      expect(line?.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.blockLine).className,
+      );
+      expect(label?.textContent).toBe('Trim');
+      expect(screen.getByRole('img', { name: 'Paid' })).toBe(icon);
+      expect(icon?.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.markIcon).className,
+      );
+      expect(icon?.firstElementChild?.hasAttribute('data-mark-icon')).toBe(
+        true,
+      );
+      expect(icon?.textContent).toBe('');
+      expect(text?.textContent).toBe('Has a note');
+      expect(text?.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.mark).className,
+      );
+      expect(text?.hasAttribute('role')).toBe(false);
+      expect(times?.textContent).toBe('09:00–10:00');
+    });
+
+    it.each([
+      {
+        kind: 'booking' as const,
+        name: 'Trim, Paid, Has a note, Ana, 09:00–09:20',
+      },
+      {
+        kind: 'timeOff' as const,
+        name: 'Time off: Trim, Paid, Has a note, Ana, 09:00–09:20',
+      },
+    ])(
+      'names a $kind block too short to draw its marks, and its tooltip, with every mark after the label',
+      ({ kind, name }) => {
+        renderAgenda({
+          events: [marked({ end: '2026-12-07T09:20:00+01:00', kind })],
+        });
+
+        const block = screen.getByRole('button', { name });
+        const tooltip = document.getElementById(
+          block.parentElement?.getAttribute('aria-describedby') ?? '',
+        );
+
+        expect(getPlacement(block)).toContain(
+          '--x-blockSize: calc(1.3333333333333333 *',
+        );
+        expect(tooltip?.textContent).toBe(
+          'Trim\nPaid\nHas a note\n09:00–09:20',
+        );
+      },
+    );
+  });
+
+  describe('the details of an event', () => {
+    const EVENT = booking({
+      end: '10:00',
+      id: 'a',
+      resourceId: 'ana',
+      start: '09:30',
+    });
+    const OTHER = booking({
+      end: '10:30',
+      id: 'c',
+      resourceId: 'cleo',
+      start: '10:00',
+    });
+    const NAME = 'Booking a, Ana, 09:30–10:00';
+    const OTHER_NAME = 'Booking c, Cleo, 10:00–10:30';
+    const hidePopover = vi.fn();
+
+    const renderDetails = (props: Partial<AgendaProps> = {}) =>
+      renderAgenda({ events: [EVENT, OTHER], renderEventDetails, ...props });
+
+    const openDetails = () => {
+      const block = screen.getByRole('button', { name: NAME });
+
+      fireEvent.click(block);
+
+      return { block, details: screen.getByRole('dialog', { name: NAME }) };
+    };
+
+    beforeEach(() => {
+      hidePopover.mockReset();
+      hidePopover.mockImplementation(function hide(this: HTMLElement) {
+        this.style.removeProperty('display');
+      });
+      showPopover.mockImplementation(function show(this: HTMLElement) {
+        this.style.setProperty('display', 'block');
+      });
+      Object.defineProperty(HTMLElement.prototype, 'hidePopover', {
+        configurable: true,
+        value: hidePopover,
+      });
+    });
+
+    it('opens a popover anchored to a clicked block, holding what renderEventDetails returns, and still reports the event', () => {
+      const onSelectEvent = vi.fn();
+
+      renderDetails({ onSelectEvent });
+
+      const { block, details } = openDetails();
+
+      expect(details.getAttribute('aria-label')).toBe(NAME);
+      expect(details.textContent).toBe('Details of Booking a');
+      expect(details.getAttribute('popover')).toBe('manual');
+      expect(details.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.details).className,
+      );
+      expect(showPopover).toHaveBeenCalledExactlyOnceWith({ source: block });
+      expect(showPopover.mock.contexts).toEqual([details]);
+      expect(onSelectEvent).toHaveBeenCalledExactlyOnceWith(EVENT);
+    });
+
+    it('opens it from Enter on a focused block, which its native button turns into a click', () => {
+      renderDetails();
+
+      const block = focusTarget(NAME);
+
+      expect(fireEvent.keyDown(block, { key: 'Enter' })).toBe(true);
+
+      fireEvent.click(block);
+
+      expect(queryDetails()?.getAttribute('aria-label')).toBe(NAME);
+    });
+
+    it('moves focus into the popover, and Escape closes it and returns focus to the block', () => {
+      renderDetails();
+
+      const { block, details } = openDetails();
+
+      expect(document.activeElement).toBe(details);
+      expect(details.getAttribute('tabindex')).toBe('-1');
+      expect(fireEvent.keyDown(details, { key: 'Enter' })).toBe(true);
+      expect(queryDetails()).toBe(details);
+      expect(fireEvent.keyDown(details, { key: 'Escape' })).toBe(false);
+      expect(queryDetails()).toBeNull();
+      expect(document.activeElement).toBe(block);
+    });
+
+    it('moves the popover to another block that is selected', () => {
+      renderDetails();
+
+      const { details } = openDetails();
+      const other = screen.getByRole('button', { name: OTHER_NAME });
+
+      fireEvent.click(other);
+
+      expect(screen.getAllByRole('dialog')).toEqual([details]);
+      expect(details.getAttribute('aria-label')).toBe(OTHER_NAME);
+      expect(details.textContent).toBe('Details of Booking c');
+      expect(hidePopover.mock.contexts).toEqual([details]);
+      expect(showPopover).toHaveBeenLastCalledWith({ source: other });
+      expect(document.activeElement).toBe(details);
+
+      fireEvent.keyDown(details, { key: 'Escape' });
+
+      expect(document.activeElement).toBe(other);
+    });
+
+    it('renders a popover only while renderEventDetails is given', () => {
+      const onSelectEvent = vi.fn();
+      const { rerender } = renderAgenda({ events: [EVENT], onSelectEvent });
+      const block = screen.getByRole('button', { name: NAME });
+
+      fireEvent.click(block);
+
+      expect(onSelectEvent).toHaveBeenCalledExactlyOnceWith(EVENT);
+      expect(queryDetails()).toBeNull();
+
+      rerender(
+        agendaTree({ events: [EVENT], onSelectEvent, renderEventDetails }),
+      );
+
+      expect(queryDetails()).toBeNull();
+
+      fireEvent.click(block);
+
+      expect(queryDetails()?.textContent).toBe('Details of Booking a');
+
+      rerender(agendaTree({ events: [EVENT], onSelectEvent }));
+
+      expect(queryDetails()).toBeNull();
+      expect(showPopover).toHaveBeenCalledOnce();
+    });
+
+    describe('a click outside it', () => {
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it('closes it and returns focus to the block, also after the click has taken focus away', () => {
+        renderDetails();
+
+        const { block, details } = openDetails();
+
+        fireEvent.mouseDown(
+          screen.getByRole('link', { name: 'Details of Booking a' }),
+        );
+
+        expect(queryDetails()).toBe(details);
+
+        fireEvent.mouseDown(document.body);
+
+        expect(queryDetails()).toBeNull();
+        expect(document.activeElement).toBe(block);
+
+        act(() => {
+          block.blur();
+        });
+
+        expect(document.activeElement).toBe(document.body);
+
+        act(() => {
+          vi.runAllTimers();
+        });
+
+        expect(document.activeElement).toBe(block);
+      });
+
+      it('leaves the focus on the control the click moved it to', () => {
+        render(
+          <>
+            <input aria-label='Elsewhere' />
+            {agendaTree({ events: [EVENT], renderEventDetails })}
+          </>,
+        );
+        openDetails();
+
+        const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+
+        fireEvent.mouseDown(elsewhere);
+        act(() => {
+          elsewhere.focus();
+          vi.runAllTimers();
+        });
+
+        expect(queryDetails()).toBeNull();
+        expect(document.activeElement).toBe(elsewhere);
+      });
+    });
+  });
+
+  describe('a header too long for its column', () => {
+    const LONG = 'Bartholomew Featherstonehaugh';
+    const observers = new Set<ResizeObserverCallback>();
+    const width = { current: 100 };
+
+    const renderHeaders = async (view: AgendaProps['view'] = 'day') => {
+      const view_ = renderAgenda({
+        resources: [
+          { id: 'ana', label: 'Ana' },
+          { id: 'cleo', label: 'Cleo Dupre' },
+          { color: 'tomato', id: 'bart', label: LONG },
+        ],
+        view,
+      });
+
+      await act(async () => {});
+
+      return [...(getGrid(view_.container).tHead?.rows ?? [])].map((row) => [
+        ...row.cells,
+      ]);
+    };
+
+    const resize = async (next: number) => {
+      width.current = next;
+
+      await act(async () => {
+        for (const observer of observers) observer([], {} as ResizeObserver);
+      });
+    };
+
+    beforeEach(() => {
+      width.current = 100;
+      observers.clear();
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(
+        function clientWidth(this: Element) {
+          return measureWidth({ element: this, measured: width.current });
+        },
+      );
+      vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(
+        function scrollWidth(this: Element) {
+          return measureWidth({
+            element: this,
+            measured: (this.textContent?.length ?? 0) * 10,
+          });
+        },
+      );
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          readonly #callback: ResizeObserverCallback;
+
+          constructor(callback: ResizeObserverCallback) {
+            this.#callback = callback;
+          }
+
+          disconnect() {
+            observers.delete(this.#callback);
+          }
+
+          observe() {
+            observers.add(this.#callback);
+          }
+        },
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('shows the whole text of a cut header in a tooltip on hover and on focus, and none on a header that fits', async () => {
+      const [, resourceHeaders = []] = await renderHeaders();
+      const [ana, cleo, bart] = resourceHeaders;
+      const trigger = within(bart ?? document.body).getByRole('button', {
+        name: LONG,
+      });
+      const tooltip = document.getElementById(
+        trigger.getAttribute('aria-describedby') ?? '',
+      );
+
+      expect(
+        [ana, cleo].map((cell) => cell?.querySelector('[role="tooltip"]')),
+      ).toEqual([null, null]);
+      expect(
+        [ana, cleo].map((cell) => cell?.firstElementChild?.tagName),
+      ).toEqual(['DIV', 'DIV']);
+      expect(ana?.firstElementChild?.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.headerText).className,
+      );
+      expect(trigger.parentElement?.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.headerFrame).className,
+      );
+      expect(trigger.firstElementChild?.getAttribute('class')).toBe(
+        stylex.props(agendaStyles.headerText).className,
+      );
+      expect(
+        trigger.firstElementChild?.firstElementChild?.getAttribute('style'),
+      ).toContain('tomato');
+      expect(tooltip?.getAttribute('role')).toBe('tooltip');
+      expect(tooltip?.textContent).toBe(LONG);
+
+      fireEvent.mouseEnter(trigger);
+
+      expect(showPopover).toHaveBeenCalledOnce();
+
+      act(() => {
+        trigger.focus();
+      });
+
+      expect(showPopover).toHaveBeenCalledTimes(2);
+    });
+
+    it('cuts a day header the same way', async () => {
+      width.current = 50;
+
+      const [dayHeaders = []] = await renderHeaders('week');
+      const monday = dayHeaders[1];
+
+      expect(
+        within(monday ?? document.body).getByRole('button', {
+          name: 'Mon 7 Dec',
+        }).firstElementChild?.firstElementChild?.tagName,
+      ).toBe('TIME');
+      expect(monday?.querySelector('[role="tooltip"]')?.textContent).toBe(
+        'Mon 7 Dec',
+      );
+    });
+
+    it('drops the tooltip once the column is wide enough, and brings it back when it narrows', async () => {
+      const [, resourceHeaders = []] = await renderHeaders();
+      const bart = resourceHeaders[2];
+
+      expect(bart?.querySelector('[role="tooltip"]')).not.toBeNull();
+
+      await resize(1000);
+
+      expect(bart?.querySelector('[role="tooltip"]')).toBeNull();
+      expect(bart?.textContent).toBe(LONG);
+
+      await resize(100);
+
+      expect(bart?.querySelector('[role="tooltip"]')?.textContent).toBe(LONG);
     });
   });
 

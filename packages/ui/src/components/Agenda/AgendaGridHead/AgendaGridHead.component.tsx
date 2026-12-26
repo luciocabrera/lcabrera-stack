@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
+import { AgendaHeaderLabel } from '#ui/components/Agenda/AgendaHeaderLabel/AgendaHeaderLabel.component';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 
 import type { AgendaGridHeadProps } from './AgendaGridHead.types';
@@ -28,7 +29,9 @@ export const AgendaGridHead = ({
             day.isToday && agendaStyles.columnHeaderToday,
           )}
         >
-          <time dateTime={day.date}>{day.label}</time>
+          <AgendaHeaderLabel text={day.label}>
+            <time dateTime={day.date}>{day.label}</time>
+          </AgendaHeaderLabel>
         </th>
       ))}
     </tr>
@@ -42,13 +45,15 @@ export const AgendaGridHead = ({
             isDayStart && agendaStyles.columnHeaderDayStart,
           )}
         >
-          {resource.color !== undefined && (
-            <span
-              aria-hidden='true'
-              {...stylex.props(agendaStyles.marker(resource.color))}
-            />
-          )}
-          {resource.label}
+          <AgendaHeaderLabel text={resource.label}>
+            {resource.color !== undefined && (
+              <span
+                aria-hidden='true'
+                {...stylex.props(agendaStyles.marker(resource.color))}
+              />
+            )}
+            {resource.label}
+          </AgendaHeaderLabel>
         </th>
       ))}
     </tr>

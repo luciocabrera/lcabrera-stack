@@ -23,6 +23,7 @@ export const Agenda = ({
   onSelectEvent,
   onSelectSlot,
   openRanges,
+  renderEventDetails,
   resources,
   slotMinutes = AGENDA.defaultSlotMinutes,
   startHour,
@@ -68,6 +69,7 @@ export const Agenda = ({
       <AgendaGrid
         label={label}
         layout={layout}
+        renderEventDetails={renderEventDetails}
         resourceCount={resources.length}
         selection={{ getSlotHref, onSelectEvent, onSelectSlot }}
         texts={texts}
