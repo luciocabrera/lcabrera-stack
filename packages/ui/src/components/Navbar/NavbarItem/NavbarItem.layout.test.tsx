@@ -11,14 +11,14 @@ import type {
 
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 
-import type { NavbarItemConfig } from '../Navbar.types';
+import type { NavbarControlConfig } from '../Navbar.types';
 
 import { itemProbes } from '../Navbar.fixtures.stylex';
 import { NavbarItem } from './NavbarItem.component';
 
 type RenderArgs = {
   readonly isCompact?: boolean;
-  readonly item: NavbarItemConfig;
+  readonly item: NavbarControlConfig;
   readonly orientation?: DesignSystemOrientation;
   readonly size?: DesignSystemSize;
 };
@@ -38,14 +38,14 @@ const SOURCES = import.meta.glob<string>(
 
 const read = await createStylexDeclarationReader(SOURCES);
 
-const THEME_BUTTON: NavbarItemConfig = {
+const THEME_BUTTON: NavbarControlConfig = {
   'aria-pressed': true,
   label: 'Theme',
   onClick: () => void 0,
   type: 'button',
 };
 
-const HOME_LINK: NavbarItemConfig = {
+const HOME_LINK: NavbarControlConfig = {
   label: 'Home',
   to: '/home',
   type: 'link',

@@ -80,6 +80,8 @@
   "src/components/NavLink/NavLink.stylex.ts",
   "src/components/Navbar/Navbar.fixtures.stylex.ts",
   "src/components/Navbar/Navbar.stylex.ts",
+  "src/components/Navbar/NavbarGroup/NavbarGroup.stylex.ts",
+  "src/components/Navbar/NavbarGroup/NavbarGroupHeading/NavbarGroupHeading.stylex.ts",
   "src/components/Navbar/NavbarItem/NavbarItem.stylex.ts",
   "src/components/NotificationCenter/NotificationCenter.stylex.ts",
   "src/components/NotificationCenter/NotificationItem/NotificationItem.stylex.ts",
