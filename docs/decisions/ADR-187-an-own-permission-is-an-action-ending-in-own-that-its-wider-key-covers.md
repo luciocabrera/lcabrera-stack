@@ -54,6 +54,15 @@ anyone without it, and `isSystemRole` is a required argument. If it were
 optional, a caller who left it out would be checking the owner role's empty
 key list, and every granter holds all of an empty list.
 
+**Only an active member is an owner** (added 2026-12-26, #2085).
+`loadUserPermissions` first read the role alone, while `isLastOwner` also asked
+for an `active` membership, so an invited person was an owner in one read and
+not in the other. Both now ask for it. Counting an invited owner in
+`isLastOwner` instead would let a tenant drop its last active owner and keep
+one who may never sign in. `loadUserPermissions` takes `membersTable` for this,
+as a required argument: if it were optional, leaving it out would silently
+bring back the rights of an inactive owner.
+
 **`isLastOwner` locks the owner rows.** It selects the `user_roles` and
 membership rows of every active owner of the tenant `FOR UPDATE`, in `user_id`
 order. Two transactions that each check before removing an owner then
