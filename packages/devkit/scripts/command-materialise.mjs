@@ -37,6 +37,7 @@ import {
 } from './init.mjs';
 import {
   isAcknowledged,
+  isOwned,
   isRemoval,
   isReported,
   isWritten,
@@ -295,6 +296,7 @@ const STATE_LABELS = {
   kept: 'left alone — this version no longer ships it',
   modified: 'left alone — locally modified',
   outside: 'left alone — the recorded path resolves outside this repository',
+  owned: 'left alone — your own file, which this kit does not check',
   restored: 'restored',
   retired: 'removed — this version no longer ships it',
   unmet: UNMET_LABELS.config,
@@ -339,6 +341,7 @@ export const renderPlan = (entries, { verbose = false } = {}) => {
     (entry) =>
       isWritten(entry.state) ||
       isReported(entry.state) ||
+      isOwned(entry.state) ||
       (verbose && isAcknowledged(entry.state)),
   );
   if (notable.length === 0) return 'Everything is up to date.';

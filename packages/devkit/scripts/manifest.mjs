@@ -83,6 +83,13 @@ export const ACKNOWLEDGED_STATE = 'acknowledged';
 
 export const isAcknowledged = (state) => state === ACKNOWLEDGED_STATE;
 
+const OWNED_STATE = 'owned';
+
+export const isOwned = (state) => state === OWNED_STATE;
+
+export const yieldedState = (state) =>
+  state === 'conflict' ? OWNED_STATE : state;
+
 export const emptyManifest = (version) => ({
   files: {},
   packageVersion: version,
