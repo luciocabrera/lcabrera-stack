@@ -437,6 +437,7 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 | `resolveAgendaHeaderMoveFromResource` | `components/Agenda/utils/resolveAgendaHeaderMoveFromResource.util.ts` | From a resource header: up to the day whose span covers its column, down to its column's first target, or along the resource row                          |
 | `resolveAgendaHeaderMoveFromTarget`   | `components/Agenda/utils/resolveAgendaHeaderMoveFromTarget.util.ts`   | From a target: up to its column's resource header when it is the column's first target                                                                    |
 | `toAgendaClock`                       | `components/Agenda/utils/toAgendaClock.util.ts`                       | Minutes past midnight as `HH:mm`                                                                                                                          |
+| `toPlainSpaces`                       | `components/Agenda/utils/toPlainSpaces.util.ts`                       | A formatted range with the thin spaces Node writes as the plain ones a browser writes                                                                     |
 | `toZonedInstant`                      | `components/Agenda/utils/toZonedInstant.util.ts`                      | The instant a wall-clock time names in a time zone, moving a skipped time forward and taking a repeated time's first occurrence                           |
 
 ### `src/components/Agenda/hooks/` _(private delegates)_

@@ -1,6 +1,7 @@
 import { getDateTimeFormatter } from '@lcabrera/utils/formatters/get-date-time-formatter.util';
 
 import { parsePlainDate } from './parsePlainDate.util';
+import { toPlainSpaces } from './toPlainSpaces.util';
 
 type FormatAgendaRangeArgs = {
   readonly end: string;
@@ -15,7 +16,9 @@ export const formatAgendaRange = ({
   options,
   start,
 }: FormatAgendaRangeArgs) =>
-  getDateTimeFormatter({
-    locale,
-    options: { ...options, timeZone: 'UTC' },
-  }).formatRange(parsePlainDate(start), parsePlainDate(end));
+  toPlainSpaces(
+    getDateTimeFormatter({
+      locale,
+      options: { ...options, timeZone: 'UTC' },
+    }).formatRange(parsePlainDate(start), parsePlainDate(end)),
+  );
