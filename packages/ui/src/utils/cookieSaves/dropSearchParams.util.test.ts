@@ -5,7 +5,7 @@ import { buildPersistCookieEntry } from '#ui/routing/actions/buildPersistCookieE
 import { dropSearchParams } from './dropSearchParams.util';
 
 describe('dropSearchParams', () => {
-  it('keeps the cookie half of each entry and leaves out one without a cookie', () => {
+  it('keeps everything but the search param, and leaves out an entry without a cookie', () => {
     expect(
       dropSearchParams([
         {
@@ -15,11 +15,20 @@ describe('dropSearchParams', () => {
           value: 'sorted',
         },
         { searchParamKey: 'filters', searchParamValue: 'open' },
-        { key: 'cleared', searchParamKey: '', searchParamValue: '' },
+        {
+          isNamedTheme: true,
+          key: 'theme',
+          searchParamKey: '',
+          searchParamValue: '',
+          value: 'forest',
+        },
       ]),
     ).toEqual([
       buildPersistCookieEntry({ key: 'table', value: 'sorted' }),
-      buildPersistCookieEntry({ key: 'cleared', value: '' }),
+      {
+        ...buildPersistCookieEntry({ key: 'theme', value: 'forest' }),
+        isNamedTheme: true,
+      },
     ]);
   });
 });

@@ -61,8 +61,8 @@ write.)
   the URL and the cookie. Entries are matched on their cookie and search param
   together, so a later save of the cookie alone does not undo an earlier param.
   A search param is left out once the reader is on another page, because the
-  action's redirect would bring them back. The repeat reads the current page and
-  query string from the address bar, so it assumes browser URLs, which the
+  action's redirect would bring them back. The repeat reads the query
+  string from the address bar, and compares its path with the page of the save, so it assumes browser URLs, which the
   action already needs: its cookies are set by a server's response. All keys
   share one run of saves, since two of them can write one cookie; if any save in
   the run asked for a revalidation, the repeat asks for it too. Holding a change
