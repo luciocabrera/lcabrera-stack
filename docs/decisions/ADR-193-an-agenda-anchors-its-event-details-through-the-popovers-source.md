@@ -60,6 +60,14 @@ and the package takes none it can avoid. The same rule does accept
   popover on its `mousedown` and opens it again on the click; a selection with
   no click outside, such as Enter on another block, hides the same dialog and
   shows it again with that block as its source.
+- The agenda keeps the key of the opened block, not the block or its element.
+  Each layout looks the key up again, so new `events` that keep the event's
+  `id` on the same day and resource show the event as it is now, and a layout
+  without the key closes the popover and forgets it, so it does not open again
+  when the block comes back. The block whose key is open hands its button to
+  the agenda through a ref, and the popover is shown again with that button as
+  its source whenever the button is a new element, as it is when the event
+  moves to another slot.
 - The popover is `manual`, and the agenda closes it on Escape and on a
   `mousedown` outside it. On close it focuses the block again. After a click
   outside, it checks once more on the next task: if the click left focus on

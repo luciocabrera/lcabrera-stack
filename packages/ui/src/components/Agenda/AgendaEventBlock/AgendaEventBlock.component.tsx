@@ -15,8 +15,8 @@ import type { AgendaEventBlockProps } from './AgendaEventBlock.types';
 
 export const AgendaEventBlock = ({
   block,
+  details,
   isTabStop,
-  onOpenDetails,
   onSelectEvent,
 }: AgendaEventBlockProps) => {
   const { event } = block;
@@ -49,10 +49,11 @@ export const AgendaEventBlock = ({
         <button
           aria-label={block.name}
           {...{ [AGENDA.targetAttribute]: block.key }}
-          onClick={({ currentTarget }) => {
+          onClick={() => {
             onSelectEvent?.(event);
-            onOpenDetails?.({ block, element: currentTarget });
+            details?.onOpen(block.key);
           }}
+          ref={details?.key === block.key ? details.anchorRef : undefined}
           tabIndex={isTabStop ? 0 : -1}
           type='button'
           {...stylex.props(

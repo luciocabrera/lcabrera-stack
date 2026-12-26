@@ -91,4 +91,15 @@ describe('getAgendaLayout', () => {
     ]);
     expect(layout.rows[0]?.cells).toHaveLength(14);
   });
+
+  it('lists every block its cells draw, each under the key of its day, resource and event', () => {
+    const layout = getLayout('week');
+
+    expect(layout.blocks.map(({ key }) => key)).toEqual([
+      '2026-12-09/ben/event/a',
+    ]);
+    expect(layout.blocks).toEqual(
+      layout.rows.flatMap(({ cells }) => cells.flatMap(({ blocks }) => blocks)),
+    );
+  });
 });

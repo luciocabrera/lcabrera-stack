@@ -1,8 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
-import type { AgendaOpenedBlock } from '#ui/components/Agenda/Agenda.types';
-
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
 import { AgendaEventDetails } from '#ui/components/Agenda/AgendaEventDetails/AgendaEventDetails.component';
 import { AgendaGridHead } from '#ui/components/Agenda/AgendaGridHead/AgendaGridHead.component';
@@ -22,10 +20,29 @@ export const AgendaGrid = ({
   const { gridProps, tabStopKey } = useAgendaRovingFocus({
     targets: layout.targets,
   });
-  const [opened, setOpened] = useState<AgendaOpenedBlock>();
+  const [openedKey, setOpenedKey] = useState<string>();
+  const [anchor, setAnchor] = useState<HTMLElement>();
+  const openedBlock =
+    renderEventDetails === undefined
+      ? undefined
+      : layout.blocks.find(({ key }) => key === openedKey);
+
+  if (openedKey !== undefined && openedBlock === undefined) {
+    setOpenedKey(undefined);
+  }
+
   const rowSelection = {
     ...selection,
-    onOpenDetails: renderEventDetails === undefined ? undefined : setOpened,
+    details:
+      renderEventDetails === undefined
+        ? undefined
+        : {
+            anchorRef: (element: HTMLElement | null) => {
+              setAnchor(element ?? undefined);
+            },
+            key: openedKey,
+            onOpen: setOpenedKey,
+          },
   };
 
   return (
@@ -60,15 +77,17 @@ export const AgendaGrid = ({
           ))}
         </tbody>
       </table>
-      {renderEventDetails !== undefined && opened !== undefined && (
-        <AgendaEventDetails
-          anchor={opened.element}
-          label={opened.block.name}
-          onClose={() => setOpened(undefined)}
-        >
-          {renderEventDetails(opened.block.event)}
-        </AgendaEventDetails>
-      )}
+      {renderEventDetails !== undefined &&
+        openedBlock !== undefined &&
+        anchor !== undefined && (
+          <AgendaEventDetails
+            anchor={anchor}
+            label={openedBlock.name}
+            onClose={() => setOpenedKey(undefined)}
+          >
+            {renderEventDetails(openedBlock.event)}
+          </AgendaEventDetails>
+        )}
     </div>
   );
 };

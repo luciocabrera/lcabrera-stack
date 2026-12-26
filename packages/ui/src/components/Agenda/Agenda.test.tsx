@@ -1341,6 +1341,121 @@ describe('Agenda', () => {
 
       expect(queryDetails()).toBeNull();
       expect(showPopover).toHaveBeenCalledOnce();
+
+      rerender(
+        agendaTree({ events: [EVENT], onSelectEvent, renderEventDetails }),
+      );
+
+      expect(queryDetails()).toBeNull();
+    });
+
+    describe('when the grid it was opened on changes', () => {
+      const MOVED_NAME = 'Booking a, Ana, 10:15–10:45';
+
+      it('closes once a new date no longer draws the block, and stays closed when the date comes back', () => {
+        const { rerender } = renderDetails();
+
+        openDetails();
+        rerender(
+          agendaTree({
+            date: '2026-12-08',
+            events: [EVENT, OTHER],
+            renderEventDetails,
+          }),
+        );
+
+        expect(queryDetails()).toBeNull();
+
+        rerender(agendaTree({ events: [EVENT, OTHER], renderEventDetails }));
+
+        expect(screen.getByRole('button', { name: NAME })).toBeDefined();
+        expect(queryDetails()).toBeNull();
+      });
+
+      it('closes once a new view no longer draws the block', () => {
+        const { rerender } = renderDetails({
+          date: '2026-12-08',
+          view: 'week',
+        });
+
+        openDetails();
+        rerender(
+          agendaTree({
+            date: '2026-12-08',
+            events: [EVENT, OTHER],
+            renderEventDetails,
+            view: 'day',
+          }),
+        );
+
+        expect(queryDetails()).toBeNull();
+      });
+
+      it('closes once new events drop the event, and stays closed when it comes back', () => {
+        const { rerender } = renderDetails();
+
+        openDetails();
+        rerender(agendaTree({ events: [OTHER], renderEventDetails }));
+
+        expect(queryDetails()).toBeNull();
+
+        rerender(agendaTree({ events: [EVENT, OTHER], renderEventDetails }));
+
+        expect(screen.getByRole('button', { name: NAME })).toBeDefined();
+        expect(queryDetails()).toBeNull();
+      });
+
+      it('shows the event as new events hold it under the same id, beside the same block', () => {
+        const { rerender } = renderDetails();
+        const { block, details } = openDetails();
+
+        rerender(
+          agendaTree({
+            events: [{ ...EVENT, label: 'Renamed' }, OTHER],
+            renderEventDetails,
+          }),
+        );
+
+        expect(queryDetails()).toBe(details);
+        expect(details.getAttribute('aria-label')).toBe(
+          'Renamed, Ana, 09:30–10:00',
+        );
+        expect(details.textContent).toBe('Details of Renamed');
+        expect(block.isConnected).toBe(true);
+        expect(showPopover).toHaveBeenCalledExactlyOnceWith({ source: block });
+      });
+
+      it('moves to the block new events draw the event in, and gives focus back to that block', () => {
+        const { rerender } = renderDetails();
+        const { block, details } = openDetails();
+
+        rerender(
+          agendaTree({
+            events: [
+              booking({
+                end: '10:45',
+                id: 'a',
+                resourceId: 'ana',
+                start: '10:15',
+              }),
+              OTHER,
+            ],
+            renderEventDetails,
+          }),
+        );
+
+        const moved = screen.getByRole('button', { name: MOVED_NAME });
+
+        expect(block.isConnected).toBe(false);
+        expect(queryDetails()).toBe(details);
+        expect(details.getAttribute('aria-label')).toBe(MOVED_NAME);
+        expect(showPopover).toHaveBeenLastCalledWith({ source: moved });
+        expect(document.activeElement).toBe(details);
+
+        fireEvent.keyDown(details, { key: 'Escape' });
+
+        expect(document.activeElement).toBe(moved);
+      });
     });
 
     describe('a click outside it', () => {

@@ -112,6 +112,7 @@ export const getAgendaLayout = ({
     });
 
     return {
+      blocks,
       cells,
       targets: getAgendaColumnTargets({
         blocks,
@@ -123,6 +124,7 @@ export const getAgendaLayout = ({
   });
 
   return {
+    blocks: placed.flatMap(({ blocks }) => blocks),
     columns,
     days,
     rows: rowStarts.map((start, index) => ({

@@ -41,6 +41,12 @@ export type AgendaDay = {
   readonly name: string;
 };
 
+export type AgendaDetailsOpening = {
+  readonly anchorRef: (element: HTMLElement | null) => void;
+  readonly key: string | undefined;
+  readonly onOpen: (key: string) => void;
+};
+
 export type AgendaEvent = {
   /** An ISO 8601 string with an offset, or a `Date`; the event ends before it. */
   readonly end: AgendaInstant;
@@ -74,15 +80,11 @@ export type AgendaInterval = {
 };
 
 export type AgendaLayout = {
+  readonly blocks: readonly AgendaBlock[];
   readonly columns: readonly AgendaColumn[];
   readonly days: readonly AgendaDay[];
   readonly rows: readonly AgendaRow[];
   readonly targets: readonly AgendaTarget[];
-};
-
-export type AgendaOpenedBlock = {
-  readonly block: AgendaBlock;
-  readonly element: HTMLElement;
 };
 
 export type AgendaOpenRange = {
@@ -141,7 +143,7 @@ export type AgendaRow = {
 };
 
 export type AgendaSelection = AgendaSelectionProps & {
-  readonly onOpenDetails?: (opened: AgendaOpenedBlock) => void;
+  readonly details?: AgendaDetailsOpening;
 };
 
 export type AgendaSelectionProps = Pick<

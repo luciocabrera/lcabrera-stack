@@ -27,6 +27,6 @@ Let an agenda event carry marks and open a card next to its block
 
 ## Status / next
 
-- Current step: marks, the details popover and the header tooltips are built, documented in the README, INVENTORY and ADR-193, with a minor changeset; the gate is green on the pushed head
-- Blockers: none
-- Next: a verifier checks the head against #2093's acceptance criteria
+- Current step: the details popover now follows its block through a new date, view or events (review thread on AgendaGrid), and the README example is self-contained
+- Blockers: the review thread on AgendaHeaderLabel needs a header row in the grid's keyboard model to keep the focus tooltip without a button role or an extra tab stop; waiting on the coordinator's call
+- Next: settle the header thread, then a verifier checks the head against #2093's acceptance criteria

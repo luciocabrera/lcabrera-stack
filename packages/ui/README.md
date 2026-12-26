@@ -3580,7 +3580,7 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
       start: '2026-12-07T09:00:00+01:00',
     },
   ]}
-  renderEventDetails={(event) => <BookingCard id={event.id} />}
+  renderEventDetails={(event) => <p>{event.label}</p>}
   resources={[
     { color: '#2f855a', id: 'ana', label: 'Ana' },
     { id: 'ben', label: 'Ben' },
@@ -3637,7 +3637,10 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   the focus there. Selecting another block moves the popover to it. Without
   `renderEventDetails` there is no popover. The popover sits beside the block,
   or before, below or above it when there is no room, through CSS anchor
-  positioning.
+  positioning. It stays open while the grid draws a block for its event on the
+  same day and resource. New `events` that keep the event's `id` there show the
+  event as it is now, beside its block even when its times moved, and a `date`,
+  `view` or `events` that no longer draw the block close it.
 - **Long headers.** A day or resource header too long for its column is cut
   with an ellipsis, and then shows its whole text in a tooltip on hover and on
   focus. A header that fits has no tooltip.
