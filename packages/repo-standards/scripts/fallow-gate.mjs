@@ -107,12 +107,7 @@ const MUTATION_SETUP_TIMEOUT = '30m';
 
 export const SETUP_TIMEOUT_VARIABLE = 'REPO_FALLOW_GATE_MUTATION_SETUP_TIMEOUT';
 
-export const mutationArgs = ({
-  base,
-  diffFile,
-  root,
-  setupTimeout = MUTATION_SETUP_TIMEOUT,
-}) => [
+const mutationScope = ({ base, diffFile, root }) => [
   'mutation',
   '--root',
   root,
@@ -120,14 +115,47 @@ export const mutationArgs = ({
   base,
   '--diff-file',
   diffFile,
-  '--min-score',
-  '100',
-  '--typecheck',
-  '--setup-timeout',
-  setupTimeout,
   '--allow-dirty',
   '--quiet',
 ];
+
+export const mutationPlanArgs = (scope) => [
+  ...mutationScope(scope),
+  '--plan',
+  '--format',
+  'json',
+];
+
+export const mutationArgs = ({
+  base,
+  diffFile,
+  requiresCoverage,
+  root,
+  setupTimeout = MUTATION_SETUP_TIMEOUT,
+}) => [
+  ...mutationScope({ base, diffFile, root }),
+  '--min-score',
+  '100',
+  ...(requiresCoverage ? ['--min-coverage', '100'] : []),
+  '--typecheck',
+  '--setup-timeout',
+  setupTimeout,
+];
+
+export const splitByTests = ({ files, plan, root }) => {
+  const untested = new Set(
+    plan.mutants
+      .filter(({ test_reach: reach }) => reach?.reach === 'none-file')
+      .map(({ file }) => (root === REPOSITORY_ROOT ? file : `${root}/${file}`)),
+  );
+  return {
+    tested: files.filter((file) => !untested.has(file)),
+    untested: files.filter((file) => untested.has(file)),
+  };
+};
+
+export const worstStatus = (statuses) =>
+  statuses.includes(1) ? 1 : Math.max(0, ...statuses);
 
 export const isStyleModule = (file) => file.endsWith('.stylex.ts');
 

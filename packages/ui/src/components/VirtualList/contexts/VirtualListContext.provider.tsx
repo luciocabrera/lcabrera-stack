@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useEffectEvent, useId, useRef } from 'react';
 
 import { useStore } from '#ui/hooks';
 import { syncStoreFromProps } from '#ui/hooks/utils/syncStoreFromProps.util';
@@ -32,6 +32,8 @@ export const VirtualListProvider = ({
     onFetchMore,
   } = listState;
 
+  const hasFetchInitial = Boolean(onFetchInitial);
+
   const searchInputRef = useRef<HTMLInputElement>(null);
   const generatedListboxId = useId();
   const listboxId =
@@ -44,7 +46,7 @@ export const VirtualListProvider = ({
     getInitialListDataState({
       dataState,
       filter,
-      hasFetchInitial: Boolean(onFetchInitial),
+      hasFetchInitial,
       hasSelectAll,
       listFilterMode: INITIAL_LIST_STATE.listFilterMode,
       searchTerm: INITIAL_LIST_STATE.searchTerm,
@@ -73,7 +75,7 @@ export const VirtualListProvider = ({
     const nextDataState = getInitialListDataState({
       dataState,
       filter,
-      hasFetchInitial: Boolean(onFetchInitial),
+      hasFetchInitial,
       hasSelectAll,
       listFilterMode: uiState.listFilterMode,
       searchTerm: uiState.searchTerm,
@@ -84,17 +86,21 @@ export const VirtualListProvider = ({
     if (uiState.activeIndex >= nextDataState.totalItems) {
       listStore.set({ activeIndex: NO_ACTIVE_INDEX });
     }
-  }, [dataState, dataStore, filter, hasSelectAll, listStore, onFetchInitial]);
+  }, [dataState, dataStore, filter, hasFetchInitial, hasSelectAll, listStore]);
+
+  const fetchInitial = useEffectEvent((signal: AbortSignal) => {
+    void onFetchInitial?.(signal);
+  });
 
   useEffect(() => {
-    if (!onFetchInitial) return;
+    if (!hasFetchInitial) return;
 
     const controller = new AbortController();
-    void onFetchInitial(controller.signal);
+    fetchInitial(controller.signal);
     return () => {
       controller.abort();
     };
-  }, [onFetchInitial]);
+  }, [hasFetchInitial]);
 
   const value: VirtualListContextValue = {
     dataStore,

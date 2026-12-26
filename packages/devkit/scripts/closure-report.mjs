@@ -6,9 +6,9 @@
  * counts as one.
  */
 
-import { existsSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { relative } from 'node:path';
 
+import { existsInRepository } from './closure-exists.mjs';
 import { analyseClosure } from './closure.mjs';
 import { readFilesUnder } from './files.mjs';
 
@@ -45,7 +45,7 @@ export const analyseDirectory = ({
     allowedBins,
     allowedCommands,
     allowedConfigKeys,
-    exists: (path) => existsSync(resolve(root, path)),
+    exists: existsInRepository(root),
     files,
     hookDirectory,
     rootDirectory,

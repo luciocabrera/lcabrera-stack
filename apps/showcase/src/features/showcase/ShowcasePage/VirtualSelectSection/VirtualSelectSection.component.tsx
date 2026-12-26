@@ -2,7 +2,7 @@ import type { VirtualListDataState } from '@lcabrera/ui/components/VirtualList';
 
 import { VirtualSelect } from '@lcabrera/ui/components/VirtualSelect';
 import * as stylex from '@stylexjs/stylex';
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
   FETCH_DELAY_MS,
@@ -32,7 +32,7 @@ export const VirtualSelectSection = () => {
   const fetchedCountRef = useRef(0);
   const fetchSignalRef = useRef<AbortSignal>(undefined);
 
-  const handleFetchInitial = useCallback((signal: AbortSignal) => {
+  const handleFetchInitial = (signal: AbortSignal) => {
     setFetchDataState({
       data: [],
       hasMore: true,
@@ -56,7 +56,7 @@ export const VirtualSelectSection = () => {
       delayMs: FETCH_DELAY_MS,
       signal,
     });
-  }, []);
+  };
 
   const handleFetchMore = () => {
     setFetchDataState((prev) => ({ ...prev, isLoadingMore: true }));

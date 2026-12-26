@@ -91,4 +91,17 @@ describe('buildInsertQuery', () => {
       }),
     ).toThrow('Column "secret_col" is not in the allowed list for this query.');
   });
+
+  it('keeps the column and the parameter of an undefined value', () => {
+    expect(
+      buildInsertQuery({
+        schema: 'inventory',
+        table: 'widgets',
+        values: { note: undefined, sku: 'W' },
+      }),
+    ).toEqual({
+      text: 'INSERT INTO "inventory"."widgets" ("note", "sku") VALUES ($1, $2)',
+      values: [undefined, 'W'],
+    });
+  });
 });
