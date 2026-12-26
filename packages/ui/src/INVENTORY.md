@@ -1322,6 +1322,14 @@ Shared by the `number` and `currency` fields of a `Form` and the `Table`'s numbe
 | `parseCookies`          | `utils/storage/parseCookies.util.ts`          | _Internal_: Used by `readFromCookie`                                                                                               |
 | `readFromCookie`        | `utils/storage/readFromCookie.util.ts`        | Reads a named cookie value from `document.cookie` or a provided string (SSR-safe)                                                  |
 
+### `src/utils/cookieSaves/`
+
+| Utility             | Path                                             | Description                                                                                                                                                 |
+| ------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addCookieSave`     | `utils/cookieSaves/addCookieSave.util.ts`        | _Internal_: adds a save to the run of saves in flight, keeping the last entry written for each cookie and search param                                      |
+| `createCookieSaves` | `utils/cookieSaves/createCookieSaves.service.ts` | _Internal_: tracks the saves `usePersistCookieAction` has in flight and, when some overlapped, sends their final entries once more after all of them settle |
+| `dropSearchParams`  | `utils/cookieSaves/dropSearchParams.util.ts`     | _Internal_: reduces persist entries to their cookies                                                                                                        |
+
 ### `src/utils/urlState/`
 
 | Function                        | Location                                               | Description                                                                                                                                                                                                               |

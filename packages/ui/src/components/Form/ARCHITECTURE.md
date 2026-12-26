@@ -201,9 +201,10 @@ same as `Table`'s `useSetColumnFilter` reading both `TableConfig` and
 `FormProvider` is the only place that creates the stores and computes both
 initial snapshots (`useId` + `flattenFields` + the two `getInitial*State`
 utils, mirroring `ColumnDrawerContext`'s `getInitialColumnsState`); it also
-re-syncs `serverErrors`, `mode`, and `fields` (definitions rebuilt from
-fresh loader data) when those prop identities change. `Form.component.tsx`
-is a pure composition shell. Labels and `submission` are init-only config.
+re-syncs `serverErrors`, `mode`, `cancelTo`, the labels, and `fields`
+(definitions rebuilt from fresh loader data) when those props change.
+`Form.component.tsx` is a pure composition shell. `submission` is init-only
+config.
 
 ## Value Changes
 
