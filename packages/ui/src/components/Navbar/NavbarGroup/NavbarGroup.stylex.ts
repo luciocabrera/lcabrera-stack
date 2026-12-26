@@ -3,7 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
-export const styles = stylex.create({
+export const groupStyles = stylex.create({
   group: {
     flex: '0 0 auto',
     gap: spacing.xs,

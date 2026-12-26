@@ -10,7 +10,7 @@ import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import type { NavbarItemConfig, NavbarProps } from '../Navbar.types';
 
 import { Navbar } from '../Navbar.component';
-import { styles } from './NavbarGroup.stylex';
+import { groupStyles } from './NavbarGroup.stylex';
 
 const toGroup = (label: string): NavbarItemConfig => ({
   id: label,
@@ -38,8 +38,8 @@ const readSeparators = (label: string) => {
     .parentElement as HTMLElement;
 
   return {
-    after: hasStylexStyle({ element, style: styles.separatorAfter }),
-    before: hasStylexStyle({ element, style: styles.separatorBefore }),
+    after: hasStylexStyle({ element, style: groupStyles.separatorAfter }),
+    before: hasStylexStyle({ element, style: groupStyles.separatorBefore }),
   };
 };
 

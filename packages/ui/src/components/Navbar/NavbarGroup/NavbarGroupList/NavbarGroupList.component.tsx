@@ -2,9 +2,9 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { NavbarGroupListProps } from './NavbarGroupList.types';
 
-import { styles as navbarStyles } from '../../Navbar.stylex';
+import { styles } from '../../Navbar.stylex';
 import { NavbarItem } from '../../NavbarItem';
-import { styles } from '../NavbarGroup.stylex';
+import { groupStyles } from '../NavbarGroup.stylex';
 
 export const NavbarGroupList = ({
   isCompact,
@@ -18,12 +18,12 @@ export const NavbarGroupList = ({
     {...props}
     hidden={isFolded}
     {...stylex.props(
-      navbarStyles.navbar,
+      styles.navbar,
       orientation === 'horizontal'
-        ? navbarStyles.navbarHorizontal
-        : navbarStyles.navbarVertical,
-      isCompact && navbarStyles.navbarCompact,
-      isFolded && styles.listFolded,
+        ? styles.navbarHorizontal
+        : styles.navbarVertical,
+      isCompact && styles.navbarCompact,
+      isFolded && groupStyles.listFolded,
     )}
   >
     {items.map((item) => (

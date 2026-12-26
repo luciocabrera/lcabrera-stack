@@ -1,6 +1,6 @@
 import type { NavbarGroupProps } from '../NavbarGroup.types';
 
-import { styles } from '../NavbarGroup.stylex';
+import { groupStyles } from '../NavbarGroup.stylex';
 
 type GetGroupStyleArgs = Pick<
   NavbarGroupProps,
@@ -14,18 +14,18 @@ export const getGroupStyle = ({
   orientation,
 }: GetGroupStyleArgs) => {
   if (orientation === 'horizontal') {
-    return [styles.group, styles.groupHorizontal];
+    return [groupStyles.group, groupStyles.groupHorizontal];
   }
 
   if (!isCompact) {
-    return [styles.group];
+    return [groupStyles.group];
   }
 
   const isBeforeItem = followedBy === 'button' || followedBy === 'link';
 
   return [
-    styles.group,
-    !isFirst && styles.separatorBefore,
-    isBeforeItem && styles.separatorAfter,
+    groupStyles.group,
+    !isFirst && groupStyles.separatorBefore,
+    isBeforeItem && groupStyles.separatorAfter,
   ];
 };
