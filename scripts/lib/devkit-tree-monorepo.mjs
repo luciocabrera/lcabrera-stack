@@ -24,7 +24,7 @@ const TREE = `made-${RUNG}`;
 /**
  * @type {ReadonlyArray<readonly string[]>}
  */
-export const MONOREPO_TASKS = [['check'], ['run', 'test:all']];
+const MONOREPO_TASKS = [['check'], ['run', 'test:all']];
 
 const inRung = (finding) => `at the \`${RUNG}\` rung, ${finding}`;
 
