@@ -9,10 +9,12 @@ area:
   - packages/devkit/CLASSIFICATION.md
   - .claude/rules/**
   - .claude/README.md
+  - AGENTS.md
+  - docs/decisions/ADR-060-source-shipping-package-module-resolution.md
 started: 2026-12-26
 updated: 2026-12-26
 plan: (none)
-pr: (none)
+pr: #2107
 issue: #2106
 ---
 
@@ -22,6 +24,6 @@ ship the TypeScript, React component and testing rules
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:

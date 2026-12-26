@@ -13,7 +13,7 @@ paths:
 
 # Code standards that hold only in this repository
 
-`typescript.md`, `react-components.md` and `testing.md` are placed here by `devkit sync` from `packages/devkit/assets/rules/`, and every consumer receives the same files. Change a standard there, then run `vp run devkit:sync`. What names this repository's packages, commands or records goes in this file.
+`typescript.md`, `react-components.md`, `testing.md` and `routes-data.md` are placed here by `devkit sync` from `packages/devkit/assets/rules/`, and every consumer receives the same files. Change a standard there, then run `vp run devkit:sync`. What names this repository's packages, commands or records goes in this file.
 
 ## Before writing a component
 
@@ -25,6 +25,10 @@ Read `packages/ui/src/PATTERNS.md` and the nearest `INVENTORY.md` (`packages/ui/
 - `PropsWithChildren` is blocked by `no-restricted-imports`.
 - Do not add a rule against inline handlers in JSX: it asks for the hand-optimisation [ADR-004](../../docs/decisions/ADR-004-react-compiler.md) rejects (#993).
 - Persist a value to a cookie through `usePersistCookieAction`, which submits to `/_action/persist-cookie` ([ADR-010](../../docs/decisions/ADR-010-cookie-persistence-server-action.md)). It replaced three divergent implementations; do not add another.
+
+## Styling
+
+Inside `packages/ui`, import tokens as `#ui/design-system/tokens/…`. The StyleX example in `react-components.md` shows the consumer's spelling, `@lcabrera/ui/design-system/tokens/…`, which `apps/showcase` uses too.
 
 ## File names
 
