@@ -1756,6 +1756,33 @@ describe('Agenda', () => {
         },
       );
 
+      it('judges the element as the click focused it, before a handler of the page makes it a tab stop', () => {
+        render(
+          <main tabIndex={-1}>
+            {agendaTree({ events: [EVENT], renderEventDetails })}
+          </main>,
+        );
+
+        const { block } = openDetails();
+        const main = screen.getByRole('main');
+
+        fireEvent.mouseDown(main);
+        main.addEventListener(
+          'focusin',
+          () => {
+            main.tabIndex = 0;
+          },
+          { once: true },
+        );
+        act(() => {
+          main.focus();
+        });
+        runTimers();
+
+        expect(main.tabIndex).toBe(0);
+        expect(document.activeElement).toBe(block);
+      });
+
       it('leaves the focus on a free slot, a button the grid keeps out of the tab order', () => {
         renderDetails({ onSelectSlot: vi.fn() });
         openDetails();
