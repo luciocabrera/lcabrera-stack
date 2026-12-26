@@ -9,7 +9,8 @@
  * task serves along with a sorted and a filtered page held to SQL, runs every command its
  * `devkit.config.json` hands its workflows and hooks, then runs the upgrade
  * that should find nothing left to add, and its commit-msg hook, which create
- * and the install must have turned on without being asked. The database is the
+ * and the install must have turned on without being asked. It ends by running
+ * the same tasks in a `monorepo`-rung tree from the same registry. The database is the
  * one `DEVKIT_TREE_DB_HOST` names, else the tree's own `db:up` (Docker). So the gate tests what the next release ships, together;
  * `registry-tree:verify` is the check of what npm serves today. Every scratch
  * directory sits under the OS temp root so the tree inherits nothing from this
@@ -52,6 +53,7 @@ import {
   withRegistryFindings,
 } from './lib/devkit-registry-server.mjs';
 import { collectedTail, firstAnswer, stopGroup } from './lib/devkit-serve.mjs';
+import { monorepoTreeFindings } from './lib/devkit-tree-monorepo.mjs';
 import {
   databaseLane,
   freePort,
@@ -291,6 +293,7 @@ const treeChecks = (database) => [
   upgradeFindings,
   commitHookRunFindings,
   workspaceConfigFieldFindings,
+  monorepoTreeFindings,
 ];
 
 const checkedTree = async ({ devkit, staging, tree }) => {
@@ -307,11 +310,13 @@ const checkedTree = async ({ devkit, staging, tree }) => {
     packed,
     staging,
   });
+  const pointAtRegistry = (directory) =>
+    writeFileSync(join(directory, '.npmrc'), scopedRegistryConfig(url));
   try {
-    writeFileSync(join(tree, '.npmrc'), scopedRegistryConfig(url));
+    pointAtRegistry(tree);
     const found = await treeFindings({
       checks: treeChecks(database),
-      context: { devkit },
+      context: { devkit, pointAtRegistry },
       prerequisites: [
         runtimeFindings,
         developerInstallFindings,
@@ -353,7 +358,7 @@ const main = async () => {
               staging,
               tree: join(parent, TREE_NAME),
             }),
-      passed: `Created-workspace gate passed: \`devkit create --profile full\` from the packed tarball placed every blueprint file, \`core.hooksPath\` was \`${HOOKS_PATH}\` after create and again after an install that found it unset, the tree installed every \`@lcabrera/*\` package it resolves from a tarball packed from this checkout through a scratch registry with no unmet peer, with ${TOOLCHAIN_BINS.join(', ')} in its \`node_modules/.bin\` and every optional dependency its packages pin exactly covered by a \`minimumReleaseAgeExclude\` entry, ${tasksLabel()} and every command in its \`devkit.config.json\` all exited zero, the build wrote \`${BUILT_SERVER_ENTRY}\`, a class field with no initializer survived that build and a second one under the \`workspace\` blueprint's app config, the tree's seed and smoke tests passed against its database, \`${commandLabel(START_ARGS)}\` served \`/\` with HTTP 200 and a sorted and a filtered page whose rows match SQL, none of them changed a committed file, \`devkit init --upgrade\` added no task and changed no committed file, and the commit-msg hook took a Conventional Commit and refused a malformed one.`,
+      passed: `Created-workspace gate passed: \`devkit create --profile full\` from the packed tarball placed every blueprint file, \`core.hooksPath\` was \`${HOOKS_PATH}\` after create and again after an install that found it unset, the tree installed every \`@lcabrera/*\` package it resolves from a tarball packed from this checkout through a scratch registry with no unmet peer, with ${TOOLCHAIN_BINS.join(', ')} in its \`node_modules/.bin\` and every optional dependency its packages pin exactly covered by a \`minimumReleaseAgeExclude\` entry, ${tasksLabel()} and every command in its \`devkit.config.json\` all exited zero, the build wrote \`${BUILT_SERVER_ENTRY}\`, a class field with no initializer survived that build and a second one under the \`workspace\` blueprint's app config, the tree's seed and smoke tests passed against its database, \`${commandLabel(START_ARGS)}\` served \`/\` with HTTP 200 and a sorted and a filtered page whose rows match SQL, none of them changed a committed file, \`devkit init --upgrade\` added no task and changed no committed file, and the commit-msg hook took a Conventional Commit and refused a malformed one. A \`monorepo\` tree from the same tarballs passed the same tasks.`,
       title: 'Created-workspace gate',
     });
   } finally {
