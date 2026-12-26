@@ -34,6 +34,7 @@ export type VirtualListProps = {
   readonly listMaxHeight?: string;
   readonly name?: string;
   readonly onChange: (filter?: SelectFilter) => void;
+  /** Called once per mount; a new function does not fetch again, so change the `key` for that. */
   readonly onFetchInitial?: (signal: AbortSignal) => Promise<void> | void;
   readonly onFetchMore?: () => Promise<void> | void;
   readonly shouldFillHeight?: boolean;

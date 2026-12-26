@@ -53,6 +53,7 @@ export type VirtualSelectProps = {
   readonly mode: VirtualSelectMode;
   readonly name?: string;
   readonly onChange: (selected: string[]) => void;
+  /** Called once per mount; a new function does not fetch again, so change the `key` for that. */
   readonly onFetchInitial?: (signal: AbortSignal) => Promise<void> | void;
   readonly onFetchMore?: () => Promise<void> | void;
   readonly onOpenChange?: (isOpen: boolean) => void;
