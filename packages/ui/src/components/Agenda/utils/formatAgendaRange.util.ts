@@ -1,4 +1,5 @@
 import { getDateTimeFormatter } from '@lcabrera/utils/formatters/get-date-time-formatter.util';
+import { toSameDateText } from '@lcabrera/utils/formatters/to-same-date-text.util';
 
 import { parsePlainDate } from './parsePlainDate.util';
 import { toPlainSpaces } from './toPlainSpaces.util';
@@ -15,10 +16,15 @@ export const formatAgendaRange = ({
   locale,
   options,
   start,
-}: FormatAgendaRangeArgs) =>
-  toPlainSpaces(
-    getDateTimeFormatter({
-      locale,
-      options: { ...options, timeZone: 'UTC' },
-    }).formatRange(parsePlainDate(start), parsePlainDate(end)),
+}: FormatAgendaRangeArgs) => {
+  const formatter = getDateTimeFormatter({
+    locale,
+    options: { ...options, timeZone: 'UTC' },
+  });
+  const parts = formatter.formatRangeToParts(
+    parsePlainDate(start),
+    parsePlainDate(end),
   );
+
+  return toPlainSpaces(toSameDateText({ locale, parts }));
+};

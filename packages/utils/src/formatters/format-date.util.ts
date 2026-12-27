@@ -5,6 +5,7 @@ import { getDateTimeFormatOptions } from './get-date-time-format-options.util';
 import { getDateTimeFormatter } from './get-date-time-formatter.util';
 import { getDefaultLocale } from './get-default-locale.util';
 import { parseDate } from './parse-date.util';
+import { toSameDateText } from './to-same-date-text.util';
 
 type FormatDateArgs = DateFormatOptions & {
   readonly value: unknown;
@@ -26,10 +27,13 @@ export const formatDate = ({
   const preset = presetOption ?? DEFAULT_DATE_PRESET;
 
   try {
-    return getDateTimeFormatter({
+    return toSameDateText({
       locale,
-      options: { ...getDateTimeFormatOptions(preset), timeStyle, timeZone },
-    }).format(date);
+      parts: getDateTimeFormatter({
+        locale,
+        options: { ...getDateTimeFormatOptions(preset), timeStyle, timeZone },
+      }).formatToParts(date),
+    });
   } catch {
     return timeZone === undefined
       ? date.toLocaleDateString(getDefaultLocale())

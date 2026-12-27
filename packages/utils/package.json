@@ -57,6 +57,7 @@
     "./formatters/is-supported-locale.util": "./src/formatters/is-supported-locale.util.ts",
     "./formatters/parse-date.util": "./src/formatters/parse-date.util.ts",
     "./formatters/resolve-locale.util": "./src/formatters/resolve-locale.util.ts",
+    "./formatters/to-same-date-text.util": "./src/formatters/to-same-date-text.util.ts",
     "./forms/is-checkbox-checked.util": "./src/forms/is-checkbox-checked.util.ts",
     "./forms/read-form-string.util": "./src/forms/read-form-string.util.ts",
     "./guards/is-object.util": "./src/guards/is-object.util.ts",
@@ -189,6 +190,10 @@
       "./formatters/resolve-locale.util": {
         "types": "./dist/formatters/resolve-locale.util.d.mts",
         "default": "./dist/formatters/resolve-locale.util.mjs"
+      },
+      "./formatters/to-same-date-text.util": {
+        "types": "./dist/formatters/to-same-date-text.util.d.mts",
+        "default": "./dist/formatters/to-same-date-text.util.mjs"
       },
       "./forms/is-checkbox-checked.util": {
         "types": "./dist/forms/is-checkbox-checked.util.d.mts",

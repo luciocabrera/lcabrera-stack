@@ -43,6 +43,23 @@ describe('formatDate', () => {
     expect(full.length).toBeGreaterThan(short.length);
   });
 
+  it.each([
+    { expected: 'Monday 28 December 2026', locale: 'en-GB' },
+    { expected: 'Monday, December 28, 2026', locale: 'en-US' },
+  ])(
+    'writes a full date in $locale as every engine does',
+    ({ expected, locale }) => {
+      expect(
+        formatDate({
+          locale,
+          preset: 'full',
+          timeZone: 'UTC',
+          value: '2026-12-28T12:00:00Z',
+        }),
+      ).toBe(expected);
+    },
+  );
+
   it('formats with numeric timestamp', () => {
     const ts = new Date('2024-01-15').getTime();
     const result = formatDate({ value: ts });
