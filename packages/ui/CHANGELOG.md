@@ -1,5 +1,20 @@
 # @lcabrera/ui
 
+## 0.38.0
+
+### Minor Changes
+
+- 0ca2c0f: A `Form` field takes `type: 'tel'`, which renders `<input type="tel">` so a touch device shows its phone keyboard. Every text field (`text`, `email`, `password`, `tel` or `textarea`) takes `inputMode`, which goes on the control: `'numeric'` shows the number keyboard for a code of digits. `BaseFieldType` includes `'tel'`, so the `field` builder makes one too. Neither option checks or formats the value, and a field without them renders as before.
+
+### Patch Changes
+
+- 7d76c5f: `LineChart` writes the hour of a point's time as its locale does: `09:05` in Dutch, German or French, and still `9:05` in Spanish and `9:05 AM` in American English. In the locales that pad the hour, Node wrote `9:05` and Firefox `09:05`, so a server-rendered chart did not match in Firefox.
+- e63bb96: In a collapsed sidebar, the footer's log out button, theme button and theme picker have the same size as the navigation links, at every navigation size. Before, only the two smallest sizes matched, and the theme picker was 44px wide and high at all of them.
+- f258b71: `Form` keeps what a reader enters before the page's scripts load. Text, textarea, number, currency, date, checkbox, toggle and radio fields now take over what their control holds when the form hydrates. Before, the form did not know about it: a filled required field was reported as empty, and the text could disappear. `onValuesChange` is called for each field taken over.
+- a3ad342: The heading of a foldable navigation group now looks like a heading: smaller than the links, in the secondary text colour, with its chevron at the end of the row. A plain heading, with `isCollapsible: false`, gets the same smaller text. A group that shows a heading has more space above it, and below it when a link or button follows. The collapsed sidebar and horizontal navbars do not change.
+- 39bcc9a: `Table` no longer calls a column's `render` for its loading rows, whose fields are all empty text. A `render` that read another type, such as `row.tags.join(', ')`, threw while the data was pending, and a server-rendered page answered 500. Real rows keep their `render` during a reload.
+- 74fa55e: On a touch screen (`pointer: coarse`) the text of every form field, native select, table filter and list search is at least 16px, so Safari on an iPhone no longer zooms into the page when one gets the focus. This covers every `size` of `TextInput`, `Textarea` and `Select`, and the button of `FileInput`, which uses the same sizes. With a mouse nothing changes. The size still follows `fontSizeSm` when a typography theme sets it above 16px, and a `fontSize` in `customStylex` still wins, so a control that sets a smaller one there keeps it. A date range in a table filter takes two lines on a touch screen too narrow for one. A `Select` with no `size` has less block padding there, because a native select cuts its text at its padding.
+
 ## 0.37.0
 
 ### Minor Changes
