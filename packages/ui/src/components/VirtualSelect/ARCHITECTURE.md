@@ -154,8 +154,10 @@ inside the dropdown: focus goes there when the list opens and stays there, and
 is in the VirtualList architecture. The shell adds what depends on the trigger:
 
 - `useTriggerKeyDown`: ArrowDown and ArrowUp open the list, or enter it when it
-  is already open. Delete and Backspace clear a single value, which a click on
-  the chosen option also does. Enter on that option keeps the value and closes.
+  is already open. Delete and Backspace clear a single value. Choosing the
+  chosen option again, with a click, a tap or Enter, keeps the value and closes.
+  Without a keyboard, the way to clear a single value is an option whose value is
+  an empty string, so an optional list has to offer one.
 - `useEnterList`: on opening, the chosen option becomes active and the search box
   takes the focus. A list opened with a finger skips the focus, so the on-screen
   keyboard does not cover it. The focus needs the dropdown to be rendered, so an

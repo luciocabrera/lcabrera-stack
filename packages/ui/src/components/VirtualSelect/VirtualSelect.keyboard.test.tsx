@@ -194,13 +194,50 @@ describe('VirtualSelect from the keyboard', () => {
     expect(queryList()).toBeNull();
   });
 
-  it('clears a single value with Delete', () => {
+  it('keeps the value and closes when the chosen option is clicked', () => {
+    const { onChange } = renderSelect({ selected: ['bravo-id'] });
+    openWithArrow();
+
+    fireEvent.click(screen.getByRole('option', { name: 'Bravo' }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['bravo-id']);
+    expect(queryList()).toBeNull();
+    expect(getTrigger().textContent).toContain('Bravo');
+  });
+
+  it('empties a single value when an option with an empty value is clicked', () => {
+    const { onChange } = renderSelect({
+      options: [{ label: 'None', value: '' }, ...OPTIONS],
+      selected: ['bravo-id'],
+    });
+    openWithArrow();
+
+    fireEvent.click(screen.getByRole('option', { name: 'None' }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['']);
+    expect(queryList()).toBeNull();
+  });
+
+  it('takes a chosen option out when it is clicked in multi mode', () => {
+    const { onChange } = renderSelect({
+      mode: 'multi',
+      selected: ['alpha-id', 'bravo-id'],
+    });
+    openWithArrow();
+
+    fireEvent.click(screen.getByRole('option', { name: 'Bravo' }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['alpha-id']);
+    expect(queryList()).not.toBeNull();
+  });
+
+  it.each(['Delete', 'Backspace'])('clears a single value with %s', (key) => {
     const { onChange } = renderSelect({ selected: ['bravo-id'] });
     act(() => {
       getTrigger().focus();
     });
 
-    press('Delete');
+    press(key);
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith([]);
   });

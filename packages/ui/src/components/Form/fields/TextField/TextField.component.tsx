@@ -4,9 +4,9 @@ import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { useAdoptEarlyText } from '#ui/components/Form/fields/useAdoptEarlyText.hook';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
-import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
 import { Textarea } from '#ui/components/Textarea';
 import { TextInput } from '#ui/components/TextInput';
+import { PASSWORD_MANAGER_IGNORE_PROPS } from '#ui/constants/autofill.constants';
 
 import type { TextFieldProps } from './TextField.types';
 
@@ -24,7 +24,10 @@ export const TextField = <TValues extends Record<string, unknown>>({
 
   const autofillProps =
     field.autoComplete === undefined
-      ? NO_AUTOFILL_INPUT_PROPS
+      ? {
+          autoComplete: field.type === 'password' ? 'new-password' : 'off',
+          ...PASSWORD_MANAGER_IGNORE_PROPS,
+        }
       : { autoComplete: field.autoComplete };
 
   const handleChange = (

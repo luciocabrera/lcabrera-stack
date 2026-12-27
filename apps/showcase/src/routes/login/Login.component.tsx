@@ -12,6 +12,7 @@ import { EMAIL_PATTERN, PASSWORD_MIN_LENGTH } from './login.schema';
 const FIELDS: readonly FieldNode<LoginValues>[] = [
   {
     accessor: 'email',
+    autoComplete: 'username',
     clientValidation: { pattern: EMAIL_PATTERN, required: true },
     label: 'Email',
     placeholder: 'you@example.com',
@@ -19,6 +20,7 @@ const FIELDS: readonly FieldNode<LoginValues>[] = [
   },
   {
     accessor: 'password',
+    autoComplete: 'current-password',
     clientValidation: { minLength: PASSWORD_MIN_LENGTH, required: true },
     label: 'Password',
     type: 'password',

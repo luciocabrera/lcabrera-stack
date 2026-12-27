@@ -63,6 +63,14 @@ const EURO_FIELD: CurrencyFieldDef<Values> = {
 const getTotalInput = () => screen.getByLabelText<HTMLInputElement>(/Total/);
 
 describe('CurrencyField', () => {
+  it('renders autocomplete off', () => {
+    renderCurrencyField({ field: EURO_FIELD });
+
+    expect(screen.getByLabelText(/Total/).getAttribute('autocomplete')).toBe(
+      'off',
+    );
+  });
+
   it('renders a text input with a decimal keypad and a currency symbol', () => {
     renderCurrencyField({
       field: { accessor: 'total', label: 'Total', type: 'currency' },

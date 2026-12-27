@@ -35,7 +35,7 @@ const renderTextField = (
     </FormProvider>,
   );
 
-  return screen.getByRole('textbox');
+  return screen.getByLabelText('Email');
 };
 
 afterEach(() => {
@@ -44,13 +44,35 @@ afterEach(() => {
 });
 
 describe('TextField', () => {
-  it('asks password managers not to fill the input by default', () => {
-    const input = renderTextField({});
+  it.each([
+    { autoComplete: 'off', type: 'text' },
+    { autoComplete: 'off', type: 'email' },
+    { autoComplete: 'off', type: 'tel' },
+    { autoComplete: 'new-password', type: 'password' },
+  ] as const)(
+    '$type without its own autoComplete renders $autoComplete and asks password managers to skip it',
+    ({ autoComplete, type }) => {
+      const input = renderTextField({ type });
 
-    expect(input.getAttribute('autocomplete')).toBe('one-time-code');
-    expect(input.dataset.lpignore).toBe('true');
-    expect(input.dataset.bwignore).toBe('true');
-  });
+      expect(input.getAttribute('autocomplete')).toBe(autoComplete);
+      expect(Object.fromEntries(Object.entries(input.dataset))).toStrictEqual({
+        '1pIgnore': 'true',
+        bwignore: 'true',
+        formType: 'other',
+        lpignore: 'true',
+      });
+    },
+  );
+
+  it.each(['one-time-code', 'current-password'])(
+    'renders the %s a password field names, and nothing for password managers',
+    (autoComplete) => {
+      const input = renderTextField({ autoComplete, type: 'password' });
+
+      expect(input.getAttribute('autocomplete')).toBe(autoComplete);
+      expect(Object.keys(input.dataset)).toEqual([]);
+    },
+  );
 
   it('lets browsers and password managers fill a field that names its autoComplete', () => {
     const input = renderTextField({ autoComplete: 'username' });

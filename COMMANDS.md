@@ -1241,17 +1241,22 @@ every label. Nothing requires it
 ([evals/README.md](evals/README.md#the-pull-request-comment)).
 
 [`evals-scheduled.yml`](.github/workflows/evals-scheduled.yml) runs the model
-suites on `main` weekly: `evals:skills`, `evals:skills:quality` and
+suites on `main` once a month: `evals:skills`, `evals:skills:quality` and
 `evals:verifier`, one after another, each on `CLAUDE_CODE_OAUTH_TOKEN` and
 recorded with `trigger: ci-scheduled`. Each suite uploads and ingests its
-envelopes the way the model jobs above do. A final job runs `evals:retain`
-with the `EVALS_DATABASE_URL` secret, whatever the suites returned, and skips
-with a notice while the secret is unset. Nothing requires either job. Its
-`cron` line is the one place the day and hour are set, so a new cadence is a
-one-line change; `gh workflow disable evals-scheduled.yml` stops it with no
-commit, and `gh workflow enable` resumes it. `workflow_dispatch` runs it by
-hand, and on any ref but `main` every job is skipped. Every run calls a
-model, so it spends the subscription it is authenticated with.
+envelopes the way the model jobs above do. A final job runs `evals:retain` with
+the `EVALS_DATABASE_URL` secret, whatever the suites returned, and skips with a
+notice while the secret is unset. Nothing requires either job. The workflow
+starts every Sunday at the hour its `cron` line sets, an hour after the
+subscription's weekly allowance resets, and its `due` job lets the suites run
+only on the fourth Sunday of the month. On the other Sundays no model runs, a
+notice says so, and only `evals:retain` does its work. A `cron` line cannot say
+"the fourth Sunday" by itself: given a day of the month and a weekday, it runs
+when either matches. To change the cadence, edit the days in `due`; `gh workflow
+disable evals-scheduled.yml` stops it with no commit, and `gh workflow enable`
+resumes it. `workflow_dispatch` runs the suites by hand on any day, and on any
+ref but `main` every job is skipped. A run of the suites calls a model, so it
+spends the subscription it is authenticated with.
 
 Other workflows: `lighthouse.yml`, `validate-skills.yml`, and
 [`pr-standards.yml`](.github/workflows/pr-standards.yml) — on every pull request

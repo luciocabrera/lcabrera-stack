@@ -1,6 +1,6 @@
 ---
 name: code-smell-zen
-description: Scan git diff vs target branch for code smells (Clean Code + GoF + TypeScript/React catalog). Use when reviewing a PR, branch diff, or set of changed files for code quality and smell issues.
+description: Review the code that a branch, a pull request or an uncommitted change adds or modifies for code smells (Clean Code + GoF + TypeScript/React catalog), such as long functions, magic numbers and duplicated logic. Use when asked to smell-check a change or to judge its code quality before review or merge.
 argument-hint: '[target-branch] — omit to auto-detect base (origin/main); pass HEAD for uncommitted changes only'
 user-invocable: true
 context: fork

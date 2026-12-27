@@ -189,7 +189,7 @@ export type TabFieldNode<TValues extends Record<string, unknown>> = (
 
 export type TextFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
-    /** Left out, a single-line input asks browsers and password managers not to fill it. */
+    /** Left out, a single-line input renders `off`, or `new-password` when `type` is `password`, and asks password managers to skip it. */
     readonly autoComplete?: HTMLInputAutoCompleteAttribute;
     /** The keyboard a touch device shows, such as `numeric` for a code of digits; left out, `type` decides. */
     readonly inputMode?: HTMLAttributes<HTMLElement>['inputMode'];

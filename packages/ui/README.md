@@ -945,8 +945,16 @@ inactive tab that holds the field opens first.
 **A phone number** is a field of type `tel`, which gives a touch device its phone
 keyboard. `inputMode` picks the keyboard on any text field, whatever its type, so
 a code of digits gets the number keyboard and keeps its leading zeros. Neither
-checks nor formats what is typed. Without `autoComplete` a single-line field asks
-the browser not to fill it, so name the value it holds:
+checks nor formats what is typed.
+
+**Autofill** on a single-line, number or currency field is something the field
+asks for. Without `autoComplete` it renders `autocomplete="off"`, or
+`new-password` on a `password` field because browsers fill saved passwords in
+spite of `off`, and asks password managers to skip it. A `textarea` renders no
+hint. Browsers may still offer a saved address or contact on a field they
+recognize as one. To have a text field filled, name the value it holds, such as
+`current-password` for the password of a sign-in form or `one-time-code` for a
+code sent by message:
 
 ```tsx
 { accessor: 'phone', autoComplete: 'tel', label: 'Phone', type: 'tel' },
@@ -994,6 +1002,11 @@ action receives it written with a point, so `Number(formData.get('price'))` read
 it in any locale. Text that does not read as a number, such as `1.234,5` or `abc`,
 stops the submit: nothing is sent, and the field shows `form.notANumber` and keeps
 the text as it was typed. Thousands separators are not read. A phone shows its decimal keypad.
+
+**`required` on a `boolean` field** depends on its `variant`. A `checkbox`, which is
+the default, must be ticked: until then the form is not sent and the field shows its
+message, so it suits a consent. Its label carries the `*`. A `toggle` that is off is an
+answer, so `required` does nothing on it.
 
 **With JavaScript off** the browser posts the form itself, in both submission
 modes, and the page comes back with the action's result in `useActionData`:
