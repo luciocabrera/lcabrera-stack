@@ -1707,9 +1707,9 @@ row-level security. With no tenant set it answers none.
 
 **Paging.** Pass `nextCursor` as `before` to get the next page; it is `undefined` on the
 last one. A `before` that is not a cursor throws a `RangeError`. A page holds 50 entries
-unless you pass `limit`. The entries of one transaction are always next to each other, and
+unless you pass `limit`, a whole number from 1. The entries of one transaction are always next to each other, and
 may continue on the next page. With `filters.transactionId` and no `limit` you get the
-whole transaction.
+whole transaction, however large; pass a `limit` when the id comes from a URL.
 
 **Filters** combine with AND. An empty list matches nothing; leave the filter out to
 match everything.

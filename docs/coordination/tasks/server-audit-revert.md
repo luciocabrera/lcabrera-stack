@@ -2,14 +2,14 @@
 id: server-audit-revert
 title: feat(server): plan how to undo a change from the change log
 owner: agent:claude
-status: active
+status: review
 branch: feat/2199-server-audit-revert
 area:
-  - packages/server/src/audit/*revert*
+  - packages/server/src/audit/**
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: #2203
 issue: #2199
 ---
 
@@ -19,6 +19,6 @@ feat(server): plan how to undo a change from the change log
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:
