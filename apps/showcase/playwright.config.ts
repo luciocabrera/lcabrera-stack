@@ -14,6 +14,10 @@ const port = isCi ? 3000 : 4173;
 const emptyPort = isCi ? 3100 : 4174;
 const brokenPort = isCi ? 3200 : 4175;
 const reportRoot = '../../.tmp/playwright';
+const throwawayAuth = {
+  AUTH_DEMO_PASSWORD_HASH: `${randomBytes(16).toString('hex')}:${randomBytes(64).toString('hex')}`,
+  AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
+};
 const evalsServer = hasEvalsE2eServer() ? evalsE2eServer() : undefined;
 const EMPTY_EVALS_SPEC = /evals\/empty\.spec\.ts$/u;
 const BROKEN_EVALS_SPEC = /evals\/broken\.spec\.ts$/u;
@@ -26,6 +30,7 @@ const webServer = (args: {
     ? 'vp exec react-router-serve build/server/index.js'
     : `vp exec react-router dev --host 127.0.0.1 --port ${String(args.port)} --strictPort`,
   env: {
+    ...throwawayAuth,
     PORT: String(args.port),
     SHOWCASE_VITE_CACHE_DIR: `node_modules/.vite-e2e-${args.database}`,
     ...(evalsServer !== undefined && {

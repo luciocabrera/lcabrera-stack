@@ -7,7 +7,7 @@ export const clientAction = async ({
   request,
   serverAction,
 }: ClientActionFunctionArgs) => {
-  const formData = await request.formData();
+  const formData = await request.clone().formData();
   const parsed = loginSchema.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),

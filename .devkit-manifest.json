@@ -8,7 +8,7 @@
     ".github/skills/lcabrera-packages/SKILL.md": "3b55c8d0b20bb5d680bdd626b1855d55e5cb662138906da15b92727a556a4aa3",
     ".github/skills/react-19/references/advanced.md": "a94fa5087b961d3b22ef7129565f0cc375660f92b9c8f3c0d9f2a08b721e1136",
     ".github/skills/react-19/SKILL.md": "8e5e231e85841b0c244a1ed2962acc6c317b2ae011d101b9269726c6d84c0b7d",
-    ".github/skills/react-router-framework-mode/references/actions.md": "4033452028e3160eb7bdaf110d688ca2533470fd2084e7f3e4c05b246f72ffa4",
+    ".github/skills/react-router-framework-mode/references/actions.md": "d12cd9afd6f49e8d1041758cc8414b2c6a9353dfb2f99ca750b9d72b4263c245",
     ".github/skills/react-router-framework-mode/references/data-loading.md": "2a06d21d747452b09259fbc7b5cb475872e906816767ca97ca88e10754a35447",
     ".github/skills/react-router-framework-mode/references/error-handling.md": "ff051047c2f5a14093db1139b6e46ca347051556eb03ce5e859a92a637e110e1",
     ".github/skills/react-router-framework-mode/references/middleware.md": "b9e0ea4a921d79ae04aefa9c92628e4eaad5f62bea1a4ceea742d2b7b87fcb59",
@@ -24,7 +24,7 @@
     ".github/skills/store-pattern/SKILL.md": "4d617dbcd38ef2a71f92c3cf2ba3c6dc57439027972c0122e64efb97f3dbbded",
     ".github/skills/worktree-housekeeping/SKILL.md": "d0d5fae6ad98464ebfbed2d7ffe75975d478a30e9a08faeedb2edc8164af4c52"
   },
-  "packageVersion": "0.16.0",
+  "packageVersion": "0.17.3",
   "tasks": {
     "branch:verify": "repo-verify-branch",
     "commit:verify": "repo-verify-commit",
