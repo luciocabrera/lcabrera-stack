@@ -8,6 +8,7 @@ import { MenuCloseIcon } from '#ui/components/Icons';
 import { Title } from '#ui/components/Title';
 import { ICON_SIZE_MD } from '#ui/design-system/constants/iconSizes.constants';
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
+import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ModalProps } from './Modal.types';
@@ -28,8 +29,12 @@ export const Modal = ({
 }: ModalProps) => {
   const translations = useTranslations();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const hasOverflowed = useHasOverflowed({ ref: bodyRef });
   const titleId = useId();
   const hasTitle = Boolean(title);
+  const label = hasTitle ? undefined : ariaLabel;
+  const labelledBy = hasTitle ? titleId : undefined;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -62,8 +67,8 @@ export const Modal = ({
   return (
     <dialog
       aria-describedby={ariaDescribedBy}
-      aria-label={hasTitle ? undefined : ariaLabel}
-      aria-labelledby={hasTitle ? titleId : undefined}
+      aria-label={label}
+      aria-labelledby={labelledBy}
       ref={dialogRef}
       {...stylex.props(surfaceStyles.glass, modalStyles.dialog, customStylex)}
     >
@@ -84,7 +89,18 @@ export const Modal = ({
               <span id={titleId}>{title}</span>
             </Title>
           )}
-          <div {...stylex.props(modalStyles.body, bodyStylex)}>{children}</div>
+          <div
+            ref={bodyRef}
+            {...(hasOverflowed && {
+              'aria-label': label,
+              'aria-labelledby': labelledBy,
+              role: 'group',
+              tabIndex: 0,
+            })}
+            {...stylex.props(modalStyles.body, bodyStylex)}
+          >
+            {children}
+          </div>
           {Boolean(footer) && (
             <div {...stylex.props(modalStyles.footer)}>{footer}</div>
           )}

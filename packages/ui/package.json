@@ -123,6 +123,7 @@
     "./components/VirtualSelect": "./src/components/VirtualSelect/index.ts",
     "./components/VirtualSelect/VirtualSelectTrigger/hooks": "./src/components/VirtualSelect/VirtualSelectTrigger/hooks/index.ts",
     "./components/VirtualSelect/hooks": "./src/components/VirtualSelect/hooks/index.ts",
+    "./contexts/ConfirmationContext": "./src/contexts/ConfirmationContext/index.ts",
     "./contexts/NotificationContext": "./src/contexts/NotificationContext/index.ts",
     "./contexts/NotificationContext/actions": "./src/contexts/NotificationContext/actions/index.ts",
     "./contexts/NotificationContext/selectors": "./src/contexts/NotificationContext/selectors/index.ts",

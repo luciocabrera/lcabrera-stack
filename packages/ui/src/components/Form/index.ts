@@ -3,4 +3,4 @@
 // them onto the Form barrel only creates re-exports with no importer (ADR-007).
 export { createFieldBuilders, toFieldOptions } from './builders';
 export { Form } from './Form.component';
-export type { FieldErrors, FieldNode } from './Form.types';
+export type { FieldErrors, FieldNode, FormConfirmation } from './Form.types';

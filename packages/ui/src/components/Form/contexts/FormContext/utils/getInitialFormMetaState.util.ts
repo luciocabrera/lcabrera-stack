@@ -21,6 +21,7 @@ type GetInitialFormMetaStateArgs<TValues extends Record<string, unknown>> = {
   readonly onValuesChange?: NonNullable<FormProps<TValues>['onValuesChange']>;
   readonly submission?: FormSubmission;
   readonly submitLabel: string;
+  readonly toConfirmation?: NonNullable<FormProps<TValues>['toConfirmation']>;
 };
 
 export const getInitialFormMetaState = <
@@ -37,6 +38,7 @@ export const getInitialFormMetaState = <
   onValuesChange,
   submission = 'navigation',
   submitLabel,
+  toConfirmation,
 }: GetInitialFormMetaStateArgs<TValues>) => {
   return {
     cancelLabel,
@@ -51,5 +53,6 @@ export const getInitialFormMetaState = <
     onValuesChange,
     submission,
     submitLabel,
+    toConfirmation,
   };
 };

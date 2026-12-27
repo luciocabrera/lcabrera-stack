@@ -1,5 +1,6 @@
 export { useBackNavigate } from './useBackNavigate.hook';
 export { useClickOutside } from './useClickOutside.hook';
+export { useConfirmedAction } from './useConfirmedAction.hook';
 export { useElementSize } from './useElementSize.hook';
 export { useInfiniteScrollObserver } from './useInfiniteScrollObserver.hook';
 export { useIsHydrated } from './useIsHydrated.hook';
