@@ -12,7 +12,7 @@ area:
   - apps/showcase/src/features/showcase/ShowcasePage/ColorFieldSection/**
   - .changeset/ui-color-field.md
 started: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 plan: (none)
 pr: #2232
 issue: #2230
