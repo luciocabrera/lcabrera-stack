@@ -72,6 +72,11 @@ type RenderOrdersArgs = {
   readonly rows?: readonly Order[];
 };
 
+type RenderValueArgs = {
+  readonly isLoading?: boolean;
+  readonly value: unknown;
+};
+
 const read = await createStylexDeclarationReader(
   import.meta.glob<string>(
     [
@@ -502,6 +507,122 @@ describe('a value a card has nothing to show for', () => {
 
     expect(displayOf('amount')).toBe('flex');
     expect(screen.getByTestId('table-card-label').textContent).toBe('Amount');
+  });
+
+  describe.each([
+    { name: 'an undeclared', real: 'a' },
+    { dataType: 'boolean', name: 'a boolean', real: false },
+    { dataType: 'currency', name: 'a currency', real: 0 },
+    { dataType: 'date', name: 'a date', real: '2026-01-01' },
+    { dataType: 'number', name: 'a number', real: 0 },
+    { dataType: 'string', name: 'a string', real: 'a' },
+  ] as const)('in $name column', ({ dataType, real }) => {
+    describe.each([
+      { cell: undefined, drawing: 'default drawing' },
+      { cell: { kind: 'badge' }, drawing: 'badge' },
+      { cell: { kind: 'delta' }, drawing: 'delta' },
+      { cell: { kind: 'text' }, drawing: 'text' },
+    ])('with the $drawing', ({ cell }) => {
+      const renderValue = ({ isLoading, value }: RenderValueArgs) => {
+        const column = { cell, dataType, label: 'Value' };
+
+        render(
+          orders({
+            columns: [
+              { ...column, compact: 'title', key: 'name' },
+              { ...column, compact: 'title', key: 'state' },
+              { ...column, key: 'amount' },
+              { ...column, compact: 'full', key: 'id' },
+            ],
+            isLoading,
+            rows: [
+              { amount: value, id: value, name: value, state: value },
+            ] as unknown as readonly Order[],
+          }),
+        );
+
+        return ['name', 'state', 'amount', 'id'].map((key) => displayOf(key));
+      };
+
+      it.each([null, undefined, ''])(
+        'leaves out all but the title, for %j',
+        (value) => {
+          expect(renderValue({ value })).toStrictEqual([
+            'block',
+            'none',
+            'none',
+            'none',
+          ]);
+          expect(read({ element: cellOf('amount'), property: 'display' })).toBe(
+            'table-cell',
+          );
+        },
+      );
+
+      it('keeps a real value, and an empty one while it loads', () => {
+        expect(renderValue({ value: real })).toStrictEqual([
+          'block',
+          'block',
+          'flex',
+          'block',
+        ]);
+        cleanup();
+        expect(renderValue({ isLoading: true, value: null })).toStrictEqual([
+          'block',
+          'block',
+          'flex',
+          'block',
+        ]);
+      });
+    });
+  });
+
+  it('still draws an empty boolean as an unticked box in the wide table', () => {
+    render(
+      orders({
+        columns: [{ dataType: 'boolean', key: 'amount', label: 'Paid' }],
+        rows: [{ ...ROWS[0], amount: null } as unknown as Order],
+      }),
+    );
+
+    expect(
+      screen.getByRole<HTMLInputElement>('checkbox', { name: 'Paid: No' })
+        .checked,
+    ).toBe(false);
+  });
+
+  it('leaves the first line to the actions when the field that leads is empty', () => {
+    render(
+      orders({
+        columns: COLUMNS.map((column) => ({ ...column, compact: 'field' })),
+        rows: [{ ...ROWS[0], id: '' } as Order],
+      }),
+    );
+
+    expect(displayOf('id')).toBe('none');
+    expect(narrow({ element: cellOf('actions'), property: 'order' })).toBe('2');
+    expect(
+      ['amount', 'name', 'state'].map((key) =>
+        narrow({ element: cellOf(key), property: 'flex-basis' }),
+      ),
+    ).toStrictEqual(['100%', '100%', '100%']);
+  });
+
+  it('keeps a link its column renders for a row without a value', () => {
+    render(
+      orders({
+        columns: [
+          {
+            key: 'state',
+            label: 'State',
+            render: ({ id }) => <a href={`/orders/${id}`}>Open</a>,
+          },
+        ],
+        rows: [{ ...ROWS[0], state: '' } as Order],
+      }),
+    );
+
+    expect(displayOf('state')).toBe('flex');
   });
 
   it('leaves out a column whose own render returns nothing', () => {

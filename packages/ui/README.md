@@ -391,20 +391,25 @@ const columns: readonly TableColumn<Delivery>[] = [
 - `'hidden'` leaves it out of the card. It stays in the wide table.
 
 With no `'title'` column every value is a field, and the first one shares its
-line with the actions. The `actions` column shows no label. A value too wide for the space beside its
-label, such as a badge that does not wrap, goes under the label.
+line with the actions. In a row where that first value is empty, the actions
+have the line to themselves. The `actions` column shows no label. A value too
+wide for the space beside its label, such as a badge that does not wrap, goes
+under the label.
 
 - **Sorting.** A card layout has no header to sort from. With
   `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
   stand above the cards. The column menu is what lets a reader sort the wide
-  static table, and a card offers no more than the table does. The list has every sortable column, also one the card hides, and
-  picking from it replaces the sort. Without a column menu or a sortable column
-  there is no control. Its texts are `table.sortBy` and `table.sortDirection`.
+  static table, and a card offers no more than the table does. The list has every
+  sortable column, also one the card hides, and picking from it replaces the
+  sort. The direction button changes only the first key of a longer sort and
+  keeps the others. Without a column menu or a sortable column there is no
+  control. Its texts are `table.sortBy` and `table.sortDirection`.
 - **What a card leaves out.** Column widths, pinned columns, stripes and the
   lines between columns apply to the wide table only. Text wraps in a card.
 - **Empty values.** A field, a `'full'` value or a second title with nothing to
   show is left out of the card with its label: `null`, `undefined` and an empty
-  string. `0` and `false` stay. So is a column whose `render` returns nothing for
+  string. `0` and `false` stay. An empty value of a `boolean` column is left out
+  too, though the wide table draws it as an unticked box. So is a column whose `render` returns nothing for
   a row, unless the row has a value under the column's key, which the table then
   shows. An element that renders nothing cannot be told apart and keeps its line.
 - **Width.** The table takes the width of its parent. In a parent that sizes

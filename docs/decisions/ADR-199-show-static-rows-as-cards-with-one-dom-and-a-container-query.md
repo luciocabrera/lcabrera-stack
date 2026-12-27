@@ -61,7 +61,9 @@ the column already.
 
 **A field with nothing to show is left out of the card.** A wide table needs the empty
 cell to keep its columns, and a card does not. The package decides from the content it
-resolved, so it cannot see that an element of the app renders nothing.
+resolved, so it cannot see that an element of the app renders nothing. It does look inside
+its own text element and its own tick box: a tick box drawn for an empty value would read
+as "no", which the row does not say.
 
 **The first line is aligned from the top.** Each part of it is at least as tall as a small
 button and centres what it holds. Baseline alignment put a badge at the foot of a picture
