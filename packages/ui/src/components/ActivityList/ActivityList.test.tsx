@@ -17,8 +17,8 @@ import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import type { ActivityListChange, ActivityListEntry } from '.';
 
 import { ActivityList } from '.';
-import { styles as changeStyles } from './ActivityListChange/ActivityListChange.stylex';
-import { styles as valueStyles } from './ActivityListValue/ActivityListValue.stylex';
+import { activityListChangeStyles } from './ActivityListChange/ActivityListChange.stylex';
+import { activityListValueStyles } from './ActivityListValue/ActivityListValue.stylex';
 
 const overrideStyles = stylex.create({
   narrow: { maxWidth: '20rem' },
@@ -56,7 +56,7 @@ const getRow = (label: string) => screen.getByText(label).parentElement;
 const isRowHidden = (label: string) =>
   hasStylexStyle({
     element: getRow(label) as Element,
-    style: changeStyles.hidden,
+    style: activityListChangeStyles.hidden,
   });
 
 afterEach(cleanup);
@@ -86,6 +86,7 @@ describe('ActivityList', () => {
       '2027-01-02T10:00:00Z',
     );
     expect(items[0]?.querySelector('dl')).toBeNull();
+    expect(items[0]?.children).toHaveLength(2);
   });
 
   it('draws the badge and the action of an entry', () => {
@@ -114,13 +115,13 @@ describe('ActivityList', () => {
     expect(
       hasStylexStyle({
         element: screen.getByText('Rome'),
-        style: valueStyles.replaced,
+        style: activityListValueStyles.replaced,
       }),
     ).toBe(true);
     expect(
       hasStylexStyle({
         element: screen.getByText('Oslo'),
-        style: valueStyles.replaced,
+        style: activityListValueStyles.replaced,
       }),
     ).toBe(false);
   });
@@ -162,7 +163,7 @@ describe('ActivityList', () => {
     expect(
       hasStylexStyle({
         element: screen.getByText(/First line/),
-        style: valueStyles.value,
+        style: activityListValueStyles.value,
       }),
     ).toBe(true);
     expect(getRow('Key')?.querySelector('dd')?.textContent).toBe(

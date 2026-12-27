@@ -5,7 +5,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ActivityListValueProps } from './ActivityListValue.types';
 
-import { styles } from './ActivityListValue.stylex';
+import { activityListValueStyles } from './ActivityListValue.stylex';
 
 export const ActivityListValue = ({
   isReplaced = false,
@@ -16,7 +16,12 @@ export const ActivityListValue = ({
   const isEmpty = (value ?? '') === '';
 
   return (
-    <div {...stylex.props(styles.value, isReplaced && styles.replaced)}>
+    <div
+      {...stylex.props(
+        activityListValueStyles.value,
+        isReplaced && activityListValueStyles.replaced,
+      )}
+    >
       {label !== undefined && (
         <span {...stylex.props(accessibility.visuallyHidden)}>{label} </span>
       )}

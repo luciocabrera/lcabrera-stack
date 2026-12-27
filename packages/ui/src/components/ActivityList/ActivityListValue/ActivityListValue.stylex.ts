@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
-export const styles = stylex.create({
+export const activityListValueStyles = stylex.create({
   replaced: {
     color: colors.textSecondary,
   },

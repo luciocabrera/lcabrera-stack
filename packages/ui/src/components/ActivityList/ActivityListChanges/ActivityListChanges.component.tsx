@@ -32,20 +32,22 @@ export const ActivityListChanges = ({ changes }: ActivityListChangesProps) => {
         ))}
       </dl>
       {isFoldable && (
-        <Button
-          aria-controls={listId}
-          aria-expanded={isExpanded}
-          onClick={() => {
-            setIsExpanded(!isExpanded);
-          }}
-          size='sm'
-          type='button'
-          variant='ghost'
-        >
-          {isExpanded
-            ? activity.showFewer
-            : activity.showMore(changes.length - FOLDED_CHANGE_COUNT)}
-        </Button>
+        <div>
+          <Button
+            aria-controls={listId}
+            aria-expanded={isExpanded}
+            onClick={() => {
+              setIsExpanded(!isExpanded);
+            }}
+            size='sm'
+            type='button'
+            variant='ghost'
+          >
+            {isExpanded
+              ? activity.showFewer
+              : activity.showMore(changes.length - FOLDED_CHANGE_COUNT)}
+          </Button>
+        </div>
       )}
     </>
   );

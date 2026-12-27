@@ -4,18 +4,28 @@ import { Text } from '#ui/components/Text';
 
 import type { ActivityListChangeProps } from './ActivityListChange.types';
 
-import { styles } from './ActivityListChange.stylex';
+import { activityListChangeStyles } from './ActivityListChange.stylex';
 import { ActivityListChangeContent } from './ActivityListChangeContent.component';
 
 export const ActivityListChange = ({
   change,
   isHidden,
 }: ActivityListChangeProps) => (
-  <div {...stylex.props(styles.change, isHidden && styles.hidden)}>
-    <Text as='dt' customStylex={styles.label} size='sm' tone='secondary'>
+  <div
+    {...stylex.props(
+      activityListChangeStyles.change,
+      isHidden && activityListChangeStyles.hidden,
+    )}
+  >
+    <Text
+      as='dt'
+      customStylex={activityListChangeStyles.label}
+      size='sm'
+      tone='secondary'
+    >
       {change.label}
     </Text>
-    <Text as='dd' customStylex={styles.content} size='sm'>
+    <Text as='dd' customStylex={activityListChangeStyles.content} size='sm'>
       <ActivityListChangeContent change={change} />
     </Text>
   </div>

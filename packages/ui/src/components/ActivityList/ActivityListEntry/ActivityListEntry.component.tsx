@@ -22,6 +22,6 @@ export const ActivityListEntry = ({
       {actor} · <time dateTime={at}>{dateTimeText}</time>
     </Text>
     <ActivityListChanges changes={changes} />
-    {action}
+    {Boolean(action) && <div>{action}</div>}
   </li>
 );
