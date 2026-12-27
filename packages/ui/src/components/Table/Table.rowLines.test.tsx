@@ -393,6 +393,17 @@ describe('Table with renderLines as cards', () => {
     ).toStrictEqual(['0', '11', '12', '21', '22', '40']);
   });
 
+  it('wraps the cells of a row only in a card', () => {
+    const { unmount } = render(saves({ compactLayout: 'cards' }));
+
+    expect(narrow({ element: bodyAt(0), property: 'flex-wrap' })).toBe('wrap');
+    unmount();
+    render(saves());
+    expect(
+      narrow({ element: bodyAt(0), property: 'flex-wrap' }),
+    ).toBeUndefined();
+  });
+
   it('draws the rules only in a card, and none for a row without lines', () => {
     const { unmount } = render(saves({ compactLayout: 'cards' }));
 
