@@ -22,9 +22,7 @@ type IsLiteralAtArgs = Pick<ToSameDateTextArgs, 'parts'> & {
 };
 
 const isDayFirstRangeDash = ({ index, parts }: IsLiteralAtArgs) =>
-  parts[index - 1]?.type === 'day' &&
-  parts[index + 1]?.type === 'day' &&
-  parts[index + 3]?.type === 'month';
+  parts[index - 1]?.type === 'day' && parts[index + 3]?.type === 'month';
 
 const isWeekdaySeparator = ({ index, parts }: IsLiteralAtArgs) =>
   parts[index - 1]?.type === 'weekday' && parts[index + 1]?.type === 'day';

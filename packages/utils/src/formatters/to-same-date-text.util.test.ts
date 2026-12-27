@@ -61,6 +61,25 @@ describe('toSameDateText', () => {
     ).toBe('18 – 24 January 2027');
   });
 
+  it('leaves the dash between two days of different months', () => {
+    const space = { type: 'literal', value: ' ' } as const;
+
+    expect(
+      toSameDateText({
+        locale: 'en-GB',
+        parts: [
+          { type: 'day', value: '28' },
+          space,
+          { type: 'month', value: 'December' },
+          { type: 'literal', value: ' – ' },
+          { type: 'day', value: '3' },
+          space,
+          { type: 'month', value: 'January' },
+        ],
+      }),
+    ).toBe('28 December – 3 January');
+  });
+
   it('leaves the dash between two days that follow their month', () => {
     const [day, dash, lastDay, space, month] = toDayRangeParts(' – ');
 
