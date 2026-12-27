@@ -15,16 +15,28 @@ AuditRevertStep [type] (AuditRevertStepBase & { readonly action: 'delete'; /** T
 AuditRevertTable [type] { /** Columns left as they are. The four audit columns and generated columns always are. */ readonly ignore?: readonly string[]; /** The columns the table's trigger redacts. */ readonly redact?: readonly string[]; }
 AuditRowKey [type] Readonly<Record<string, AuditKeyValue>>
 AuditRowValues [type] Readonly<Record<string, unknown>>
+AuditSave [type] { /** Taken from the first entry, as `actorKind` is. */ readonly actorId: null | string; readonly actorKind: string; /** The start of the transaction. */ readonly at: Date; /** The place after this save, for `before`. */ readonly cursor: string; /** The entries that match the filters, in the order of `tableOrder`. */ readonly entries: readonly AuditEntry[]; /** More entries match than `maxEntries` let through. */ readonly isCut: boolean; /** Only with `withTotals`: the whole save, entries the filters left out included. */ readonly total: AuditSaveTotal | undefined; readonly transactionId: string; /** What the first entry did: the verb of a rule, or its action. */ readonly verb: AuditAction | TVerb; }
+AuditSaveFilters [type] AuditFilters & { /** Leaves out an update that touched none of its table's columns. A table not named is not filtered. */ readonly columns?: Readonly<Record<string, readonly string[]>>; /** What the save did, as its `verb` says. */ readonly verb?: AuditAction | TVerb; }
+AuditSavesPage [type] { /** `undefined` on the last page. */ readonly nextCursor: string | undefined; readonly saves: readonly AuditSave<TVerb>[]; }
+AuditSaveTotal [type] { readonly size: number; readonly tables: readonly string[]; }
 AuditTarget [type] { /** Rows of `table` whose logged `column` ever held `value`. Not together with `rowKey`. */ readonly parent?: { readonly column: string; readonly value: AuditKeyValue; }; /** Key columns the entry must match; some of a composite key is enough. */ readonly rowKey?: AuditRowKey; readonly table: string; }
+AuditVerbRule [type] ({ /** A column the entry touched. */ readonly column: string; /** Whether the column was given a value or emptied. Never true of a delete or a redacted column. */ readonly isSet?: boolean; /** The value the column was given. Never matches a delete or a redacted column. */ readonly value?: AuditKeyValue; } | { readonly column?: undefined; readonly isSet?: undefined; readonly value?: undefined; }) & { /** Any action without it. */ readonly action?: AuditAction; readonly table: string; readonly verb: TVerb; }
 PlanAuditRevertArgs [type] ({ readonly entryId: string; readonly transactionId?: undefined; } | { readonly entryId?: undefined; readonly transactionId: string; }) & { readonly schema: string; /** Tables to leave out of the plan. */ readonly skipTables?: readonly string[]; /** The tables that may go back. */ readonly tables: Readonly<Record<string, AuditRevertTable>>; /** The transaction that also writes the steps: the rows stay locked until it ends. */ readonly tx: TransactionClient; }
 ReadAuditLogArgs [type] ExecutorOptions & { /** The `nextCursor` of the page before this one. */ readonly before?: string; readonly filters?: AuditFilters; /** 50 by default; no limit by default when `filters` names a transaction. */ readonly limit?: number; /** The columns each table's trigger redacts. */ readonly redact?: RedactedColumns; readonly schema: string; }
+ReadAuditSavesArgs [type] ExecutorOptions & { /** The `nextCursor` of the page before this one, or the `cursor` of any save. */ readonly before?: string; readonly filters?: AuditSaveFilters<TVerb>; /** How many saves; 50 by default. */ readonly limit?: number; /** How many entries of one save; no limit by default. */ readonly maxEntries?: number; /** The columns each table's trigger redacts. */ readonly redact?: RedactedColumns; readonly schema: string; /** A save is named after the first of these it touched. Other tables come last. */ readonly tableOrder?: readonly string[]; /** The first rule that fits an entry names it. */ readonly verbs?: readonly AuditVerbRule<TVerb>[]; /** Answers `total`. It tells of entries the filters leave out, so do not show it. */ readonly withTotals?: boolean; }
 RedactedColumns [type] Readonly<Record<string, readonly string[]>>
+
+## ./audit/is-audit-saves-cursor.util
+isAuditSavesCursor [const] ({ text }: IsAuditSavesCursorArgs) => boolean
 
 ## ./audit/plan-audit-revert.util
 planAuditRevert [const] ({ entryId, schema, skipTables, tables, transactionId, tx }: PlanAuditRevertArgs) => Promise<AuditRevertPlan>
 
 ## ./audit/read-audit-log.util
 readAuditLog [const] ({ before, filters, limit, redact, schema, tx }: ReadAuditLogArgs) => Promise<AuditPage>
+
+## ./audit/read-audit-saves.util
+readAuditSaves [const] <const TVerb extends string = "insert" | "update" | "delete">({ before, filters, limit, maxEntries, redact, schema, tableOrder, tx, verbs, withTotals }: ReadAuditSavesArgs<TVerb>) => Promise<AuditSavesPage<TVerb>>
 
 ## ./audit/to-audit-function-sql.util
 toAuditFunctionSql [const] ({ schema }: ToAuditFunctionSqlArgs) => string
