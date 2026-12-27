@@ -8,7 +8,12 @@ describe('formatAgendaRange', () => {
   it.each([
     {
       end: '2026-12-13',
-      expected: '7 – 13 December 2026',
+      expected: '7–13 December 2026',
+      options: AGENDA_FORMATS.weekTitle,
+    },
+    {
+      end: '2027-01-03',
+      expected: '7 December 2026 – 3 January 2027',
       options: AGENDA_FORMATS.weekTitle,
     },
     {
