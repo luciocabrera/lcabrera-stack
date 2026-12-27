@@ -380,7 +380,8 @@ Two more consequences worth knowing before changing it:
     `static` and `none`. `FormBody` sets them to `sticky` and the clip
     keyframes (`styles.pinnedFooter`) only while a zero-height element after
     the footer is hidden below the nearest scroll container's bottom edge,
-    less 64 pixels (`useIsFormEndBelowFold`, an `IntersectionObserver`). A
+    less 64 pixels (`useIsFormEndBelowFold`, an `IntersectionObserver`), and never when
+    the form is given `isFooterPinned={false}`. A
     sticky or clipped element is a stacking context, and a form that does not
     need to stick must composite with its host exactly as before;
   - under the same condition, the root list's `region` style runs a
@@ -627,6 +628,9 @@ automatically via `name`. Two components need explicit handling:
 - **`VirtualSelect`** renders no native form control at all — `SelectField`
   mirrors the current selection into hidden `<input type="hidden">`
   elements so React Router's `Form`/`fetcher.Form` still submits real `FormData`.
+  An empty string is also what a single select holds before a choice, so
+  `SelectField` counts it as chosen only when `options` has an option with that
+  value. Clearing such a select chooses that option.
 - **`NumericFieldControl`** reads the typed text in the app locale and stores a
   number, so the text and the value differ (`45,5` and `45.5`). Once hydrated it
   takes `name` off the text input and posts the stored number through a hidden

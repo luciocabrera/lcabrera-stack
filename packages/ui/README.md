@@ -796,6 +796,21 @@ covers scrolls the field to the middle. A control inside a popover or a
 `dialog` that a field renders, such as `VirtualSelect`'s search box, is left
 where its own component put it.
 
+**A required field at the end** can go unseen under the pinned footer: the
+fields are cut off right above the buttons, so the form looks finished there.
+Pass `isFooterPinned={false}` to a form that ends with one, such as a consent
+checkbox on a public page. Its buttons then stay after the last field in every
+browser:
+
+```tsx
+<Form<BookingValues>
+  fields={FIELDS}
+  isFooterPinned={false}
+  mode='create'
+  submitLabel='Book'
+/>
+```
+
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the
 action redirects or the page needs no answer. Otherwise keep the default,
@@ -2910,6 +2925,16 @@ A button without an `icon` is not a size container, so `width` alone sizes it.
 `paddingInline`, and StyleX gives a longhand priority over a shorthand whatever
 the order, so a `padding` in `customStylex` loses to them. Write
 `paddingBlock` and `paddingInline` instead. The same holds for `NavLink`.
+
+`Select` also sets `paddingInlineEnd`, which keeps the chosen option clear of
+the arrow it draws, so `paddingInline` changes only its start. Write
+`paddingInlineEnd` to change the end; below 24px a long option can run under the
+arrow.
+
+Leave `paddingBlock` out of a `Select` with a fixed height, which every `size`
+has. The select sets it to 0, because browsers cut the text of a select at its
+padding, and a value in `customStylex` replaces that 0. If you need block
+padding, set `height: 'auto'` with it.
 
 ### A button's label and icon
 

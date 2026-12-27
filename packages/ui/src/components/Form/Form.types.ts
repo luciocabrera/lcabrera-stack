@@ -89,6 +89,8 @@ export type FormProps<TValues extends Record<string, unknown>> = {
   /** Set to false, the footer has no Submit button and the form is never sent, by Enter or otherwise. */
   readonly hasSubmit?: boolean;
   readonly initialValues?: Partial<TValues>;
+  /** Left out, the footer sticks to the bottom edge while the end of the form is below it, where the browser supports it. Set to false, it stays after the last field. */
+  readonly isFooterPinned?: boolean;
   readonly method?: 'delete' | 'patch' | 'post' | 'put';
   readonly mode: FormMode;
   /** Called after each edit that changes a value. Not called on mount or for `serverErrors`. */

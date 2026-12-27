@@ -40,7 +40,7 @@ describe('resolveVirtualSelectChange', () => {
     expect(result.shouldCloseDropdown).toBe(true);
   });
 
-  it('empties a single-mode selection when the empty value is picked', () => {
+  it('returns the empty value in single mode when it is picked', () => {
     const result = resolveVirtualSelectChange({
       filter: { type: 'select', values: ['a', ''] },
       getValueFromLabel: identity,
@@ -48,7 +48,7 @@ describe('resolveVirtualSelectChange', () => {
       selected: ['a'],
     });
 
-    expect(result.nextSelected).toEqual([]);
+    expect(result.nextSelected).toEqual(['']);
   });
 
   it('returns empty selection in single mode when the value is taken out', () => {

@@ -7,12 +7,19 @@ import type {
   SelectFieldProps,
 } from './SelectField.types';
 
-const resolveSelectedValues = ({ mode, value }: ResolveSelectedValuesArgs) => {
+const resolveSelectedValues = ({
+  mode,
+  options,
+  value,
+}: ResolveSelectedValuesArgs) => {
   if (mode === 'multi') {
     return (value as string[] | undefined) ?? [];
   }
 
-  return value ? [value as string] : [];
+  const isChosen =
+    Boolean(value) || options.some((option) => option.value === value);
+
+  return isChosen ? [value as string] : [];
 };
 
 export const SelectField = <TValues extends Record<string, unknown>>({
@@ -22,7 +29,11 @@ export const SelectField = <TValues extends Record<string, unknown>>({
     useFormField<TValues>(field);
 
   const selectMode = field.mode ?? 'single';
-  const selected = resolveSelectedValues({ mode: selectMode, value });
+  const selected = resolveSelectedValues({
+    mode: selectMode,
+    options: field.options,
+    value,
+  });
 
   const handleChange = (nextSelected: string[]) => {
     setValue(selectMode === 'multi' ? nextSelected : (nextSelected[0] ?? ''));

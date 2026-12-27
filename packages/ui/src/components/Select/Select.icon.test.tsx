@@ -83,6 +83,21 @@ describe('Select with an icon', () => {
     ).toBe('44px');
   });
 
+  it.each([
+    { property: 'background-image', value: 'none' },
+    { property: 'padding-inline-end', value: '0' },
+  ])('draws no arrow and keeps no room for it: $property', (args) => {
+    const { select } = renderIconSelect();
+
+    expect(
+      readStylexDeclaration({
+        className: select.className,
+        property: args.property,
+        rules,
+      }),
+    ).toBe(args.value);
+  });
+
   it('draws the select the same whatever the size', () => {
     const { select } = renderIconSelect();
     const { className } = select;

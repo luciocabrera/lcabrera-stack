@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import {
   afterEach,
@@ -37,18 +37,28 @@ afterEach(() => {
   cleanup();
 });
 
-const StateField = () => {
+type StateFieldProps = {
+  readonly onPick?: (selected: string[]) => void;
+};
+
+const StateField = ({ onPick }: StateFieldProps) => {
   const [selected, setSelected] = useState<readonly string[]>(['open']);
+
+  const handleChange = (nextSelected: string[]) => {
+    onPick?.(nextSelected);
+    setSelected(nextSelected);
+  };
 
   return (
     <VirtualSelect
       label='State'
       mode='single'
       name='a'
-      onChange={setSelected}
+      onChange={handleChange}
       options={[
         { label: 'Open', value: 'open' },
         { label: 'Closed', value: 'closed' },
+        { label: 'Any', value: '' },
       ]}
       selected={selected}
     />
@@ -83,5 +93,25 @@ describe('VirtualSelect in a router GET form', () => {
 
     expect(result.textContent).toBe('?a=closed');
     expect(resultsLoader).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports, shows and submits an option with an empty value', async () => {
+    const onPick = vi.fn();
+    const { tree } = createGetFormRoutesStub({
+      fields: <StateField onPick={onPick} />,
+    });
+    render(tree);
+
+    fireEvent.click(screen.getByRole('button', { name: 'State Open' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Any' }));
+
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(['']);
+    expect(screen.getByRole('button', { name: 'State Any' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+    const result = await screen.findByRole('status');
+
+    expect(result.textContent).toBe('?a=');
   });
 });
