@@ -96,6 +96,17 @@ describe('resolveColumnSortingUpdate', () => {
     });
   });
 
+  it('returns unchanged for the direction a column of a longer sort already has in multiple mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'status', direction: 'asc' },
+        sortMode: 'multiple',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
   it('keeps the other keys of a longer sort when one is cleared in single mode', () => {
     expect(
       resolveColumnSortingUpdate<Row>({

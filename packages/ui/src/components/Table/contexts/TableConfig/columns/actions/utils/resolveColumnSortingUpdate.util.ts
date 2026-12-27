@@ -76,7 +76,7 @@ export const resolveColumnSortingUpdate = <TData>({
   const hasKeysToDrop =
     direction !== undefined &&
     sortMode === 'single' &&
-    existingSorting.length > 1;
+    existingSorting.some((entry) => entry !== currentSort);
 
   if (!hasKeysToDrop && currentSort?.direction === direction) {
     return { kind: 'unchanged' };
