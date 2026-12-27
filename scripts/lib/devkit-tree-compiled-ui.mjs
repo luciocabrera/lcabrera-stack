@@ -22,9 +22,9 @@ import { parseSync } from 'vite-plus';
 import { execute, readIfPresent } from './devkit-tree-run.mjs';
 import { taskFindings } from './devkit-workspace.mjs';
 
-export const TABLE_MARKER = 'table-scroll-container';
+const TABLE_MARKER = 'table-scroll-container';
 
-export const COMPILED_MARKER = 'react.memo_cache_sentinel';
+const COMPILED_MARKER = 'react.memo_cache_sentinel';
 
 const APP = 'apps/web';
 
