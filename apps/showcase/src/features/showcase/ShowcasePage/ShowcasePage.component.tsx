@@ -29,11 +29,11 @@ export const ShowcasePage = () => {
           </Button>
         </header>
         <ButtonsSection />
+        <AvatarSection />
         <CardsSection />
+        <ColorFieldSection />
         <SidePanelSection />
         <ActivityListSection />
-        <AvatarSection />
-        <ColorFieldSection />
         <TableCardsSection />
       </div>
     </div>
