@@ -1,6 +1,6 @@
 {
   "name": "@lcabrera/server",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "private": false,
   "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, the checks of what a person may do, and test helpers that check tenants stay apart and a person with no permission is refused.",
   "keywords": [
@@ -112,6 +112,7 @@
     "./login-events/login-events.constants": "./src/login-events/login-events.constants.ts",
     "./login-events/login-events.types": "./src/login-events/login-events.types.ts",
     "./login-events/record-login-event.util": "./src/login-events/record-login-event.util.ts",
+    "./permissions/can-act-on.util": "./src/permissions/can-act-on.util.ts",
     "./permissions/can-grant.util": "./src/permissions/can-grant.util.ts",
     "./permissions/define-permissions.util": "./src/permissions/define-permissions.util.ts",
     "./permissions/has-permission.util": "./src/permissions/has-permission.util.ts",
@@ -481,6 +482,10 @@
       "./login-events/record-login-event.util": {
         "types": "./dist/login-events/record-login-event.util.d.mts",
         "default": "./dist/login-events/record-login-event.util.mjs"
+      },
+      "./permissions/can-act-on.util": {
+        "types": "./dist/permissions/can-act-on.util.d.mts",
+        "default": "./dist/permissions/can-act-on.util.mjs"
       },
       "./permissions/can-grant.util": {
         "types": "./dist/permissions/can-grant.util.d.mts",

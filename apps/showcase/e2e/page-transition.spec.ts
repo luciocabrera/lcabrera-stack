@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
+import { waitForHydration } from './hydration';
+
 type RunningAnimation = {
   readonly duration: number;
   readonly pseudoElement: string;
@@ -71,16 +73,9 @@ const durationsOf = async ({ changes, index }: DurationsOfArgs) => {
   );
 };
 
-const waitForHydration = (page: Page) =>
-  page.waitForFunction(() =>
-    Object.keys(document.querySelector('[data-testid]') ?? {}).some((key) =>
-      key.startsWith('__reactFiber'),
-    ),
-  );
-
 const openSwatches = async (page: Page) => {
   await page.goto('/swatches');
-  await waitForHydration(page);
+  await waitForHydration(page, '[data-testid]');
 };
 
 const nameOf = (page: Page) =>

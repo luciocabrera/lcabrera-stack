@@ -85,6 +85,7 @@ graph LR
 | ----------- | ----------- | -------- | ----------------------- | -------- | ------- | --------------------------- |
 | `children` | `ReactNode` | - | Trigger element content |
 | `content` | `ReactNode` | - | Tooltip body content |
+| `isChildInteractive` | `boolean` | `false` | Set when `children` is a component that renders a link, a button or a field, so that the trigger adds no tab stop or button role around it |
 | `isOpen` | `boolean` | - | Set by a container that takes focus for the trigger and is named by the same text: shown while true or hovered; the trigger takes no role, tab stop or description, and the tooltip is hidden from assistive technology |
 | `placement` | `'top'      | 'bottom' | 'left'                  | 'right'` | `'top'` | Preferred tooltip placement |
 
@@ -135,13 +136,13 @@ graph TD
 Renders a `span` with:
 
 - `aria-describedby={id}` for accessibility linkage.
-- Conditional interactive semantics (`role='button'`, `tabIndex={0}`) when the child is not already a native interactive element (derived internally via `getIsNativeInteractiveElement`).
+- Conditional interactive semantics (`role='button'`, `tabIndex={0}`) when the child is not interactive itself. A native element is recognized by its tag (`getIsNativeInteractiveElement`); for a component the tag is unknown, so the caller passes `isChildInteractive`, as `NavLink` does.
 - Mouse/focus handlers (`onMouseEnter`, `onMouseLeave`, `onFocus`, `onBlur`) delegating to the shell's `onShow`/`onHide` callbacks.
-- Keyboard handlers (`Enter`/`Space` show, `Escape` hides) when trigger semantics are applied.
+- Keyboard handlers: `Escape` hides, whatever has the focus. `Enter`/`Space` show, only when trigger semantics are applied and the span itself has the focus. A key pressed on a control inside the span is left to that control.
 - Touch handlers (`onTouchStart` show, `onTouchEnd` hide).
 - `popoverTarget={id}` and anchor style data for placement support.
 
-`TooltipTriggerProps`: `anchorName`, `children`, `id`, `onHide`, `onShow`, `ref`.
+`TooltipTriggerProps`: `anchorName`, `children`, `id`, `isChildInteractive`, `onHide`, `onShow`, `ref`.
 
 ### TooltipContent Delegate
 
@@ -267,7 +268,7 @@ Current accessibility support includes:
 - Hide uses timeout synchronization with transition duration, which requires
   keeping style transition timing and `TRANSITION_DURATION_MS` in sync.
 
-## Current Consumer
+## Current Consumers
 
-- Used by Button to render optional help text (`tooltipContent` +
+- Used by Button and NavLink to render optional help text (`tooltipContent` +
   `tooltipPlacement`).

@@ -10,6 +10,8 @@ import { TooltipTrigger } from './TooltipTrigger.component';
 
 afterEach(cleanup);
 
+const ComponentLink = () => <a href='/orders'>Orders</a>;
+
 const renderTrigger = (overrides?: Partial<TooltipTriggerProps>) => {
   const props = {
     anchorName: '--tooltip-test',
@@ -96,7 +98,7 @@ describe('TooltipTrigger', () => {
     expect(props.onHide).not.toHaveBeenCalled();
   });
 
-  it('does not add button semantics or keyboard handling for native interactive children', () => {
+  it('adds no button semantics and leaves Enter and Space to native interactive children', () => {
     const { props, trigger } = renderTrigger({
       children: <button type='button'>Native action</button>,
     });
@@ -105,6 +107,88 @@ describe('TooltipTrigger', () => {
     expect(trigger.getAttribute('tabindex')).toBeNull();
 
     fireEvent.keyDown(trigger, { key: 'Enter' });
+    fireEvent.keyDown(trigger, { key: ' ' });
     expect(props.onShow).not.toHaveBeenCalled();
+  });
+
+  it('hides with Escape from a native interactive child', () => {
+    const { props } = renderTrigger({
+      children: <button type='button'>Native action</button>,
+    });
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Native action' }), {
+      key: 'Escape',
+    });
+
+    expect(props.onHide).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves Enter and Space to a control inside a component child', () => {
+    const { props } = renderTrigger({
+      children: <ComponentLink />,
+      isChildInteractive: true,
+    });
+    const link = screen.getByRole('link', { name: 'Orders' });
+
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(link.parentElement?.getAttribute('tabindex')).toBeNull();
+    expect(fireEvent.keyDown(link, { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(link, { key: ' ' })).toBe(true);
+    expect(props.onShow).not.toHaveBeenCalled();
+  });
+
+  it('leaves Enter to a control inside a child it takes for plain content', () => {
+    const { props } = renderTrigger({ children: <ComponentLink /> });
+
+    expect(
+      fireEvent.keyDown(screen.getByRole('link', { name: 'Orders' }), {
+        key: 'Enter',
+      }),
+    ).toBe(true);
+    expect(props.onShow).not.toHaveBeenCalled();
+  });
+
+  it('does not take keys for itself when its child is interactive', () => {
+    const { props, trigger } = renderTrigger({
+      children: <ComponentLink />,
+      isChildInteractive: true,
+    });
+
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+
+    expect(props.onShow).not.toHaveBeenCalled();
+  });
+
+  it('hides with Escape from a control inside it', () => {
+    const { props } = renderTrigger({
+      children: <ComponentLink />,
+      isChildInteractive: true,
+    });
+
+    fireEvent.keyDown(screen.getByRole('link', { name: 'Orders' }), {
+      key: 'Escape',
+    });
+
+    expect(props.onHide).toHaveBeenCalledTimes(1);
+  });
+
+  it('handles no key while its container opens it', () => {
+    const onHide = vi.fn();
+    render(
+      <TooltipTrigger
+        anchorName='--tooltip-test'
+        id='tooltip-test'
+        isPassive
+        onHide={onHide}
+        onShow={vi.fn()}
+        ref={createRef<HTMLSpanElement>()}
+      >
+        Ada
+      </TooltipTrigger>,
+    );
+
+    fireEvent.keyDown(screen.getByText('Ada'), { key: 'Escape' });
+
+    expect(onHide).not.toHaveBeenCalled();
   });
 });

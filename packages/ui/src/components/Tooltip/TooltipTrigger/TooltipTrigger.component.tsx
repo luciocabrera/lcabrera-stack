@@ -11,13 +11,16 @@ export const TooltipTrigger = ({
   anchorName,
   children,
   id,
+  isChildInteractive = false,
   isPassive = false,
   onHide,
   onShow,
   ref,
 }: TooltipTriggerProps) => {
   const shouldUseInteractiveTrigger =
-    !isPassive && !getIsNativeInteractiveElement(children);
+    !isPassive &&
+    !isChildInteractive &&
+    !getIsNativeInteractiveElement(children);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === 'Escape') {
@@ -25,7 +28,10 @@ export const TooltipTrigger = ({
       return;
     }
 
-    if (!(event.key === 'Enter' || event.key === ' ')) {
+    const isOwnKey =
+      shouldUseInteractiveTrigger && event.target === event.currentTarget;
+
+    if (!isOwnKey || !(event.key === 'Enter' || event.key === ' ')) {
       return;
     }
 
@@ -38,7 +44,7 @@ export const TooltipTrigger = ({
       aria-describedby={isPassive ? undefined : id}
       onBlur={onHide}
       onFocus={onShow}
-      onKeyDown={shouldUseInteractiveTrigger ? handleKeyDown : undefined}
+      onKeyDown={isPassive ? undefined : handleKeyDown}
       onMouseEnter={onShow}
       onMouseLeave={onHide}
       onTouchEnd={onHide}
