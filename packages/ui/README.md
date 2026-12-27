@@ -3456,6 +3456,68 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
 
+### A history of changes
+
+`ActivityList` draws who changed what, when, and from which value to which. It
+takes the entries as a prop and draws them in the order given. It has no router,
+fetching or paging, so it fits in a tab and on a page of its own:
+
+```tsx
+import { ActivityList } from '@lcabrera/ui/components/ActivityList';
+import type { ActivityListEntry } from '@lcabrera/ui/components/ActivityList';
+import { StatusBadge } from '@lcabrera/ui/components/StatusBadge';
+import { formatDate } from '@lcabrera/utils/formatters/format-date.util';
+
+const entries: readonly ActivityListEntry[] = [
+  {
+    actor: 'Robin',
+    at: '2027-01-02T10:00:00Z',
+    badge: <StatusBadge label='Changed' tone='info' />,
+    changes: [
+      { id: 'city', label: 'City', newValue: 'Oslo', oldValue: 'Rome' },
+      {
+        id: 'apiKey',
+        label: 'API key',
+        note: 'Changed. The value is not shown.',
+      },
+    ],
+    id: '42',
+    summary: 'Edited the profile',
+  },
+];
+
+const History = () => (
+  <ActivityList
+    aria-label='History'
+    entries={entries}
+    formatDateTime={(at) =>
+      formatDate({
+        locale: 'en-GB',
+        preset: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Europe/Amsterdam',
+        value: at,
+      })
+    }
+  />
+);
+```
+
+- **Changes.** `oldValue` and `newValue` are drawn with an arrow between them. A
+  side left out, `null` or an empty string is a dash, read as "Empty". `value`
+  draws one value, for a record that was added or deleted. `note` is drawn in
+  place of values, for a change whose values the reader may not see. Values
+  arrive formatted, so turn a boolean into a text yourself.
+- **Long lists.** More than six changes fold after the fifth, behind a button
+  with the number of hidden ones. The hidden ones are in the HTML, so do not pass
+  a value the reader may not see.
+- **Dates.** `formatDateTime` must give the same text on the server and in the
+  browser, so name a time zone and a locale in it.
+- **Actions.** `action` takes a control of your own under the entry, such as a
+  button that restores a version.
+- **Texts.** They are the `activity` translations. `emptyText` replaces the text
+  of an empty list for one list.
+
 ### A roles screen
 
 `RolesScreen` edits the permission keys of one role: a row per resource, a

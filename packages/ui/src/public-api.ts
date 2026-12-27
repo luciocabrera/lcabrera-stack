@@ -1,3 +1,9 @@
+export { ActivityList } from './components/ActivityList/ActivityList.component';
+export type {
+  ActivityListChange,
+  ActivityListEntry,
+  ActivityListProps,
+} from './components/ActivityList/ActivityList.types';
 export { Agenda } from './components/Agenda/Agenda.component';
 export type {
   AgendaEvent,
