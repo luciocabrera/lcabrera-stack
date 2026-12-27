@@ -6,9 +6,11 @@ import * as stylex from '@stylexjs/stylex';
 import { ActivityListSection } from './ActivityListSection';
 import { ButtonsSection } from './ButtonsSection';
 import { CardsSection } from './CardsSection';
+import { EditableTableSection } from './EditableTableSection';
 import { LanguageSwitch } from './LanguageSwitch';
 import { styles } from './ShowcasePage.stylex';
 import { SidePanelSection } from './SidePanelSection';
+import { TableCardsSection } from './TableCardsSection';
 
 export const ShowcasePage = () => {
   const { isDarkMode, toggleTheme } = useTheme();
@@ -29,6 +31,8 @@ export const ShowcasePage = () => {
         <CardsSection />
         <SidePanelSection />
         <ActivityListSection />
+        <EditableTableSection />
+        <TableCardsSection />
       </div>
     </div>
   );

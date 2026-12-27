@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { Activity, use, useRef } from 'react';
+import { use, useRef } from 'react';
 
 import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
 
@@ -7,6 +7,7 @@ import type { TabsContentProps } from './TabsContent.types';
 
 import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { styles } from './TabsContent.stylex';
+import { TabsPanelActivity } from './TabsPanelActivity/TabsPanelActivity.component';
 
 export const TabsContent = ({
   activeTab,
@@ -29,23 +30,22 @@ export const TabsContent = ({
     >
       <TabsSharedEdgesContext value={false}>
         {tabs.map((tab) => (
-          <Activity
-            key={tab.key}
-            mode={activeTab === tab.key ? 'visible' : 'hidden'}
-          >
+          <TabsPanelActivity isActive={activeTab === tab.key} key={tab.key}>
             <div
               {...stylex.props(
                 styles.tabPanel,
                 tab.hasPadding === false && styles.tabPanelFlush,
+                activeTab !== tab.key && styles.tabPanelClosed,
               )}
               aria-labelledby={`tab-${tab.key}`}
+              hidden={activeTab !== tab.key}
               id={`tabpanel-${tab.key}`}
               role='tabpanel'
               tabIndex={0}
             >
               {tab.children}
             </div>
-          </Activity>
+          </TabsPanelActivity>
         ))}
       </TabsSharedEdgesContext>
     </div>

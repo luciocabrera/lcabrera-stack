@@ -10,11 +10,13 @@ import type {
   TableLayoutMode,
 } from '#ui/components/Table/Table.types';
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
+import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import { buildTableBodyCellDescriptor } from './buildTableBodyCellDescriptor.util';
 import { renderFromDescriptor } from './renderFromDescriptor.util';
 
 type CreateRenderTableBodyCellArgs<TData extends Record<string, unknown>> = {
+  readonly cards?: ReadonlyMap<string, TableCard>;
   readonly cellCalls: ReadonlyMap<string, TableCellCallOutcome>;
   readonly columnSizing: ColumnSizingState<TData>;
   readonly groupingKeys: readonly string[];
@@ -39,6 +41,7 @@ type RenderBodyCellArgs<TData extends Record<string, unknown>> = {
 
 export const createRenderTableBodyCell =
   <TData extends Record<string, unknown>>({
+    cards,
     cellCalls,
     columnSizing,
     groupingKeys,
@@ -60,6 +63,7 @@ export const createRenderTableBodyCell =
     rowKey,
   }: RenderBodyCellArgs<TData>) => {
     const descriptor = buildTableBodyCellDescriptor({
+      card: cards?.get(String(col.key)),
       carriedGroupKeys,
       cellCall: { outcome: cellCalls.get(String(col.key)), tone },
       col,

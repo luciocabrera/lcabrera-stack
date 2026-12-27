@@ -300,6 +300,9 @@ selectRows [const] <TRow extends QueryResultRow>({ tx, ...descriptor }: Executor
 ## ./db/set-actor.util
 setActor [const] ({ actor, tenantId, tx }: SetActorArgs) => Promise<void>
 
+## ./db/to-day-text.util
+toDayText [const] (date: Date | null) => string
+
 ## ./db/update-rows.util
 updateRows [const] <TRow extends QueryResultRow>({ tx, ...descriptor }: ExecutorOptions & UpdateQueryDescriptor) => Promise<readonly TRow[]>
 

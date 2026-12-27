@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vite-plus/test';
 import type {
   ColumnOrderState,
   ColumnPinningState,
+  SortingState,
   TableColumn,
   TableColumnAggregate,
 } from '#ui/components/Table/Table.types';
+
+import { serializeSortingToURL } from '#ui/utils/urlState';
 
 import { resolveColumnSortingUpdate } from './resolveColumnSortingUpdate.util';
 
@@ -20,6 +23,11 @@ const columns = [
   { key: 'status', label: 'Status' },
   { dataType: 'number', key: 'total_amount', label: 'Total Amount' },
 ] as TableColumn<Row>[];
+
+const LONGER_SORT: SortingState<Row> = [
+  { columnKey: 'status', direction: 'asc' },
+  { columnKey: 'priority', direction: 'desc' },
+];
 
 type BaseArgsOverrides = {
   readonly aggregates?: readonly TableColumnAggregate[];
@@ -74,6 +82,119 @@ describe('resolveColumnSortingUpdate', () => {
       },
       sorting: [{ columnKey: 'priority', direction: 'asc' }],
     });
+  });
+
+  it('drops the other keys of a longer sort when a direction is picked in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'status', direction: 'asc' },
+        sortMode: 'single',
+      }),
+    ).toMatchObject({
+      kind: 'updated',
+      sorting: [{ columnKey: 'status', direction: 'asc' }],
+    });
+  });
+
+  it('returns unchanged for the direction a column of a longer sort already has in multiple mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'status', direction: 'asc' },
+        sortMode: 'multiple',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
+  it('keeps the other keys of a longer sort when one is cleared in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'status', direction: undefined },
+        sortMode: 'single',
+      }),
+    ).toMatchObject({
+      kind: 'updated',
+      sorting: [{ columnKey: 'priority', direction: 'desc' }],
+    });
+  });
+
+  it('returns unchanged for a clear of a column a longer sort does not hold in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'total_amount', direction: undefined },
+        sortMode: 'single',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
+  it.each(['multiple', 'single'] as const)(
+    'clears the whole sort when no column is given in %s mode',
+    (sortMode) => {
+      const clear = (hasDefaultSorting: boolean) =>
+        resolveColumnSortingUpdate<Row>({
+          ...baseArgs(),
+          existingSorting: LONGER_SORT,
+          hasDefaultSorting,
+          sort: {},
+          sortMode,
+        });
+
+      expect(clear(false)).toMatchObject({
+        kind: 'updated',
+        persistenceEntry: {
+          searchParamKey: 'sorting',
+          searchParamValue: serializeSortingToURL({ sorting: [] }),
+        },
+        sorting: [],
+      });
+      expect(clear(true)).toMatchObject({
+        persistenceEntry: {
+          searchParamValue: serializeSortingToURL({
+            keepWhenEmpty: true,
+            sorting: [],
+          }),
+        },
+      });
+    },
+  );
+
+  it('returns unchanged when no column is given and nothing is sorted', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: [],
+        sort: {},
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
+  it('returns unchanged for a clear with nothing sorted in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: [],
+        sort: { columnKey: 'status', direction: undefined },
+        sortMode: 'single',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
+  it('returns unchanged for the only key of a sort in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: [{ columnKey: 'status', direction: 'asc' }],
+        sort: { columnKey: 'status', direction: 'asc' },
+        sortMode: 'single',
+      }),
+    ).toEqual({ kind: 'unchanged' });
   });
 
   it('returns updated sorting and a persistence entry when sorting changes', () => {

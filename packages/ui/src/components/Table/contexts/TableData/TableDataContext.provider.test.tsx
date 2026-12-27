@@ -158,4 +158,30 @@ describe('TableDataProvider', () => {
       expect(result.current.data).toEqual([{ id: 1 }, { id: 2 }, { id: 3 }]);
     });
   });
+
+  it('gives new rows to the first render that brings them', () => {
+    const renderedRows: (readonly TestRow[])[] = [];
+    const response = { isLoading: false, totalRows: 1 };
+    const firstRows = [{ id: 1 }];
+    const nextRows = [{ id: 2 }];
+    let dataState = { ...response, data: firstRows };
+
+    const dynamicWrapper = ({ children }: WrapperProps) => (
+      <TableDataProvider<TestRow> dataState={dataState}>
+        {children}
+      </TableDataProvider>
+    );
+
+    const { rerender } = renderHook(
+      () => {
+        renderedRows.push(useGetTableData<TestRow>());
+      },
+      { wrapper: dynamicWrapper },
+    );
+
+    dataState = { ...response, data: nextRows };
+    rerender();
+
+    expect(renderedRows).toStrictEqual([firstRows, nextRows]);
+  });
 });

@@ -11,15 +11,15 @@ export type EnterpriseOrder = {
   readonly billing_postal_code: string;
   readonly billing_state: string;
   readonly carrier: string;
-  readonly created_at: string;
+  readonly created_at: Date;
   readonly customer_email: string;
   readonly customer_id: number;
   readonly customer_name: string;
   readonly customer_phone: string;
   readonly customer_rating: null | number;
-  readonly customer_since: string;
+  readonly customer_since: Date;
   readonly customer_type: string;
-  readonly delivery_date: null | string;
+  readonly delivery_date: Date | null;
   readonly discount_amount: string;
   readonly discount_percentage: string;
   readonly estimated_delivery_days: number;
@@ -30,14 +30,14 @@ export type EnterpriseOrder = {
   readonly is_vip_customer: boolean;
   readonly last_modified_by: string;
   readonly loyalty_points: number;
-  readonly order_date: string;
+  readonly order_date: Date;
   readonly order_id: number;
   readonly order_notes: null | string;
   readonly order_number: string;
   readonly order_status: string;
-  readonly order_timestamp: string;
+  readonly order_timestamp: Date;
   readonly paid_amount: string;
-  readonly payment_date: null | string;
+  readonly payment_date: Date | null;
   readonly payment_method: string;
   readonly payment_reference: null | string;
   readonly payment_status: string;
@@ -46,7 +46,7 @@ export type EnterpriseOrder = {
   readonly product_subcategory: string;
   readonly quantity: number;
   readonly requires_signature: boolean;
-  readonly shipped_date: null | string;
+  readonly shipped_date: Date | null;
   readonly shipping_address_line1: string;
   readonly shipping_address_line2: null | string;
   readonly shipping_city: string;
@@ -59,7 +59,7 @@ export type EnterpriseOrder = {
   readonly total_amount: string;
   readonly tracking_number: null | string;
   readonly unit_price: string;
-  readonly updated_at: string;
+  readonly updated_at: Date;
   readonly volume_m3: string;
   readonly warehouse_location: string;
   readonly weight_kg: string;
@@ -77,7 +77,7 @@ export type EnterpriseOrdersResponse = Omit<
   readonly data: readonly EnterpriseOrderTableRow[];
 };
 
-export type EnterpriseOrderTableRow = TableGridRow<EnterpriseOrderListRow>;
+export type EnterpriseOrderTableRow = TableGridRow<SerializedOrderListRow>;
 
 export type EnterpriseOrderValues = {
   readonly balance_due: number;
@@ -139,4 +139,12 @@ export type EnterpriseOrderValues = {
   readonly volume_m3: number;
   readonly warehouse_location: string;
   readonly weight_kg: number;
+};
+
+type SerializedOrderListRow = {
+  readonly [
+    Column in keyof EnterpriseOrderListRow
+  ]: Date extends EnterpriseOrderListRow[Column]
+    ? EnterpriseOrderListRow[Column] | string
+    : EnterpriseOrderListRow[Column];
 };

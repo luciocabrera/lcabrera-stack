@@ -126,10 +126,6 @@ for (const viewport of VIEWPORTS) {
       const dialog = await openForm(page, '/enterprise-orders/edit/1');
       const quantity = dialog.getByLabel('Quantity *');
 
-      await dialog.getByRole('tab', { name: 'Order' }).click();
-      await dialog.getByLabel('Order Date *').fill('2026-01-15');
-      await dialog.getByRole('tab', { name: 'Customer' }).click();
-      await dialog.getByLabel('Customer Since *').fill('2020-01-15');
       await dialog.getByRole('tab', { name: 'Product' }).click();
       await quantity.fill('1.5');
       await dialog.getByRole('tab', { name: 'Notes & Audit' }).click();

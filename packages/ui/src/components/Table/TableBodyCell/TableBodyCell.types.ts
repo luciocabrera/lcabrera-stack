@@ -7,9 +7,11 @@ import type {
   TableColumnAlign,
 } from '#ui/components/Table/Table.types';
 import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
+import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 export type TableBodyCellLayout = {
   readonly align?: TableColumnAlign;
+  readonly card?: TableCard;
   readonly isFill?: boolean;
   readonly isNumeric?: boolean;
   readonly staticWidths?: TableStaticColumnWidths;

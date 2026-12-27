@@ -17,6 +17,7 @@ import type {
   TableConfigProviderProps,
 } from './TableConfigContext.types';
 
+import { DeclaredColumnsContext } from './DeclaredColumnsContext.context';
 import { TableConfigContext } from './TableConfigContext.context';
 import {
   getInitialColumnsState,
@@ -134,7 +135,12 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
 
   return (
     <ProvideStoreContext context={TableConfigContext} value={value}>
-      {children}
+      <ProvideStoreContext
+        context={DeclaredColumnsContext}
+        value={columnsState?.columns}
+      >
+        {children}
+      </ProvideStoreContext>
     </ProvideStoreContext>
   );
 };

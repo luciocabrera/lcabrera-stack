@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 import type { TableDataState } from '#ui/components/Table/Table.types';
 
@@ -7,10 +7,12 @@ import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 import { syncStoreFromProps } from '#ui/hooks/utils/syncStoreFromProps.util';
 
 import type {
+  SyncedRowsState,
   TableDataContextValue,
   TableDataProviderProps,
 } from './TableDataContext.types';
 
+import { IncomingRowsContext } from './IncomingRowsContext.context';
 import { TableDataContext } from './TableDataContext.context';
 import { getInitialDataState } from './utils';
 
@@ -21,8 +23,10 @@ export const TableDataProvider = <TData extends Record<string, unknown>>({
   const initialDataState = getInitialDataState<TData>(dataState ?? {});
   const dataStore = useStore<TableDataState<TData>>(initialDataState);
   const { data, error, isLoading, isLoadingMore, totalRows } = dataState ?? {};
+  const syncedRowsStore = useStore<SyncedRowsState>({ rows: data });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    syncedRowsStore.set({ rows: data });
     syncStoreFromProps({
       next: getInitialDataState<TData>({
         ...(data !== undefined && { data }),
@@ -33,13 +37,23 @@ export const TableDataProvider = <TData extends Record<string, unknown>>({
       }),
       store: dataStore,
     });
-  }, [data, dataStore, error, isLoading, isLoadingMore, totalRows]);
+  }, [
+    data,
+    dataStore,
+    error,
+    isLoading,
+    isLoadingMore,
+    syncedRowsStore,
+    totalRows,
+  ]);
 
   const value: TableDataContextValue<TData> = { dataStore };
 
   return (
     <ProvideStoreContext context={TableDataContext} value={value}>
-      {children}
+      <IncomingRowsContext value={{ rows: data, syncedRowsStore }}>
+        {children}
+      </IncomingRowsContext>
     </ProvideStoreContext>
   );
 };
