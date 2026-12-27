@@ -543,7 +543,7 @@ describe('a group key bucketed by a period', () => {
 
   it.each([
     {
-      days: ['Thursday, 24 December 2026', 'Friday, 25 December 2026'],
+      days: ['Thursday 24 December 2026', 'Friday 25 December 2026'],
       locale: 'en-GB',
     },
     {
