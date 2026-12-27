@@ -7,6 +7,13 @@ import {
   isReactCompilerSource,
 } from './vite.plugins.shared.config.ts';
 
+type BabelPlugin = {
+  readonly config: () => Promise<{
+    readonly optimizeDeps: Readonly<Record<string, unknown>>;
+  }>;
+  readonly transform: BabelTransform;
+};
+
 type BabelTransform = (
   code: string,
   id: string,
@@ -33,14 +40,14 @@ const PNPM_OTHER =
 
 const isBabelPlugin = (
   plugin: PluginOption,
-): plugin is PluginOption & { readonly transform: BabelTransform } =>
+): plugin is BabelPlugin & PluginOption =>
   typeof plugin === 'object' &&
   plugin !== null &&
   'name' in plugin &&
   plugin.name === 'babel-plugin' &&
   'transform' in plugin;
 
-const compiled = async ({ babelConfigOverrides, id }: CompiledArgs) => {
+const babelPlugin = (babelConfigOverrides?: Record<string, unknown>) => {
   const plugin = createReactRouterPluginsConfig({
     appRootUrl: import.meta.url,
     babelConfigOverrides: { presets: PRESETS, ...babelConfigOverrides },
@@ -49,7 +56,16 @@ const compiled = async ({ babelConfigOverrides, id }: CompiledArgs) => {
     withFixReactRouterAssetsPlugin: false,
     withReactRouterPlugin: false,
   }).find((candidate) => isBabelPlugin(candidate));
-  const result = await plugin?.transform(COMPONENT, id);
+
+  if (plugin === undefined) throw new Error('the factory set up no Babel');
+  return plugin;
+};
+
+const compiled = async ({ babelConfigOverrides, id }: CompiledArgs) => {
+  const result = await babelPlugin(babelConfigOverrides).transform(
+    COMPONENT,
+    id,
+  );
 
   if (result === undefined) {
     throw new Error(`the Babel plugin did not transform ${id}`);
@@ -137,6 +153,15 @@ describe('createReactRouterPluginsConfig', () => {
     },
   ])('compiles $name: $isCompiled', async ({ id, isCompiled }) => {
     expect(await compiled({ id })).toBe(isCompiled);
+  });
+
+  it('runs the same Babel pass on a dependency that is pre-bundled', async () => {
+    const { optimizeDeps } = await babelPlugin().config();
+
+    expect(optimizeDeps).toMatchObject({
+      rolldownOptions: { plugins: [{ name: 'rolldown-plugin-babel' }] },
+    });
+    expect(optimizeDeps).not.toHaveProperty('esbuildOptions');
   });
 
   it('uses a plugin list of the caller as it is', async () => {
