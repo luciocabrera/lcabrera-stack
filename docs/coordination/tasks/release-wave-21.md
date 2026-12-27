@@ -2,7 +2,7 @@
 id: release-wave-21
 title: Version the queued changesets (wave 21)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2218-release-wave-21
 area:
   - .changeset/**
@@ -17,7 +17,7 @@ area:
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: #2219
 issue: #2218
 ---
 
@@ -27,6 +27,6 @@ Version the queued changesets (wave 21)
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:

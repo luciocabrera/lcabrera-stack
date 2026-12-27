@@ -3113,8 +3113,11 @@ the pathname and changes that parameter alone. The hash does not count, because
 a loader never sees it. Otherwise it returns
 `defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
 combine it with a rule of your own, pass that rule's answer as
-`defaultShouldRevalidate`. A tab chosen while `revalidate()` is still loading
-cancels that load, and the skipped routes keep the data they had.
+`defaultShouldRevalidate`.
+
+A tab chosen while the page still reloads after a form submission, or after
+`revalidate()`, cancels that load, and the skipped routes keep the data they had.
+Leave the helper out of a route whose page has a form that saves.
 
 ### The name of a tab strip
 
