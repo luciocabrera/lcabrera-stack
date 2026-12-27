@@ -14,9 +14,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  due:
+    name: Decide whether the suites are due
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      due: ${{ steps.date.outputs.due }}
+    steps:
+      - name: Read the date
+        id: date
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          day="$(date -u +%-d)"
+          if [ "$EVENT" != schedule ] || { [ "$day" -ge 22 ] && [ "$day" -le 28 ]; }; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Evals not due::The suites run on the fourth Sunday of the month. No model suite ran today, so this run says nothing about them."
+          fi
+
   suite:
     name: ${{ matrix.suite }} on main (Claude)
-    if: github.ref == 'refs/heads/main'
+    needs: due
+    if: needs.due.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.timeout }}
     permissions:

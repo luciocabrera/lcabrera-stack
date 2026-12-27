@@ -5,7 +5,7 @@ subagents under `.claude/agents/` and the path rules under `.claude/rules/`.
 `vp run harness:verify` already checks each one's frontmatter and that every
 path it names resolves; nothing here repeats that. CI runs this directory in
 [`agent-evals.yml`](../.github/workflows/agent-evals.yml), the model suites
-weekly on `main` in
+once a month on `main` in
 [`evals-scheduled.yml`](../.github/workflows/evals-scheduled.yml), and the
 pull request report in [`eval-report.yml`](../.github/workflows/eval-report.yml). Locally, `check:push`
 and `check:safe` run the rules check, and `test:all` and `test:ci` run the
@@ -194,7 +194,8 @@ ran. With `EVALS_DATABASE_URL` set and the run complete, it reads main from the
 database, as `--compare main` does, and only once the database holds the
 pull request's run. Otherwise it reads the newest unexpired
 `eval-envelopes-skills` artifact from a run on main, which
-[`evals-scheduled.yml`](../.github/workflows/evals-scheduled.yml) uploads. When
+[`evals-scheduled.yml`](../.github/workflows/evals-scheduled.yml) uploads
+once a month, so main's side can be some weeks old. When
 main has no complete run, the comment gives the pull request's run alone, with
 its `Pass rate:` line. Either way a side below `minTrialsForRate` counted
 trials reads `insufficient data`. A run the session limit cut off is partial,
