@@ -48,7 +48,30 @@ describe('resolveTableCards', () => {
     ]);
   });
 
-  it('keeps the actions in their place whatever they declare, unless hidden', () => {
+  it('puts a full column under the fields, never at the head of the card', () => {
+    expect(
+      slotsOf([
+        { compact: 'full', key: 'id', label: 'Id' },
+        { key: 'name', label: 'Name' },
+        { compact: 'full', key: 'actions', label: 'Actions' },
+      ]),
+    ).toStrictEqual([
+      ['id', 'full', false],
+      ['name', 'field', true],
+      ['actions', 'full', false],
+    ]);
+    expect(
+      slotsOf([
+        { compact: 'full', key: 'id', label: 'Id' },
+        { compact: 'title', key: 'name', label: 'Name' },
+      ]),
+    ).toStrictEqual([
+      ['id', 'full', false],
+      ['name', 'title', true],
+    ]);
+  });
+
+  it('keeps the actions in their place whatever they declare, unless full or hidden', () => {
     expect(
       slotsOf([
         { compact: 'title', key: 'actions', label: 'Actions' },
@@ -61,6 +84,9 @@ describe('resolveTableCards', () => {
     expect(
       slotsOf([{ compact: 'hidden', key: 'actions', label: 'Actions' }]),
     ).toStrictEqual([['actions', 'hidden', false]]);
+    expect(
+      slotsOf([{ compact: 'full', key: 'actions', label: 'Actions' }]),
+    ).toStrictEqual([['actions', 'full', false]]);
   });
 
   it('carries the label', () => {

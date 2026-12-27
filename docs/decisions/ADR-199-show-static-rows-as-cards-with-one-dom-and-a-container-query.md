@@ -35,8 +35,16 @@ there is room for one.
 known height, which a card does not have.
 
 **The container is the table's own scroll box, and it has a name.** A named query cannot
-match another size container around the table or inside a cell. The breakpoint is fixed
-at 40rem and is not a prop: StyleX compiles the condition ahead of time.
+match another size container around the table or inside a cell. StyleX
+compiles the condition ahead of time, so the width is one of three, `compactBelow`, and
+not any length.
+
+**One condition serves the three widths.** It reads `width < 16em`, and an `em` in a
+container condition is the font size of the container. The scroll box takes a font size of
+a sixteenth of the chosen width, and the table and the sort control inside it go back to
+`1rem`. A container name per width would need each narrow declaration three times, in the
+source and in the CSS. The font sizes are whole pixels at the default root size, because
+a rounded one moves the switch by a pixel in Chromium.
 
 **A column says where it goes with `compact`, which is data.** A render function per card
 would be a second description of the row.
@@ -46,6 +54,18 @@ displayed, so assistive technology has no header to announce with a cell, and th
 has to be in the reading order. In the wide layout the label has `display: none`, so the
 header stays the only name. Generated content would put the same words in the reading
 order but could not be found on the page or translated by the browser.
+
+The label of a `'full'` value stays in the reading order and is hidden from sight only. The
+label of a tick box is hidden from assistive technology, because the box is named after
+the column already.
+
+**A field with nothing to show is left out of the card.** A wide table needs the empty
+cell to keep its columns, and a card does not. The package decides from the content it
+resolved, so it cannot see that an element of the app renders nothing.
+
+**The first line is aligned from the top.** Each part of it is at least as tall as a small
+button and centres what it holds. Baseline alignment put a badge at the foot of a picture
+beside the title, and centring the line put it halfway down a title of several lines.
 
 **The roles are written out.** A browser drops the implicit role of a table part whose
 `display` changes. The same roles are stated in both layouts, because markup cannot

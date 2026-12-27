@@ -41,6 +41,7 @@ const cardStyles = stylex.create({
   },
   table: {
     display: { default: 'table', [tableCards.narrow]: 'block' },
+    fontSize: '1rem',
   },
 });
 

@@ -3,6 +3,10 @@ import type { TableLayoutChoice } from '../Table.types';
 export const toTableLayoutChoice = (
   props: TableLayoutChoice,
 ): TableLayoutChoice =>
-  props.layout === 'static'
-    ? { compactLayout: props.compactLayout, layout: props.layout }
+  props.compactLayout === 'cards'
+    ? {
+        compactBelow: props.compactBelow,
+        compactLayout: props.compactLayout,
+        layout: props.layout,
+      }
     : { layout: props.layout };

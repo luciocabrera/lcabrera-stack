@@ -42,13 +42,14 @@ export const tableBodyCellCardStyles = stylex.create({
   field: {
     alignItems: { default: 'center', [tableCards.narrow]: 'baseline' },
     columnGap: { default: null, [tableCards.narrow]: spacing.xs },
-    display: { default: 'table-cell', [tableCards.narrow]: 'grid' },
+    display: { default: 'table-cell', [tableCards.narrow]: 'flex' },
     flexBasis: { default: null, [tableCards.narrow]: '100%' },
-    gridTemplateColumns: {
-      default: null,
-      [tableCards.narrow]: '7.5em minmax(0, 1fr)',
-    },
+    flexWrap: { default: null, [tableCards.narrow]: 'wrap' },
     order: { default: null, [tableCards.narrow]: 3 },
+  },
+  full: {
+    flexBasis: { default: null, [tableCards.narrow]: '100%' },
+    order: { default: null, [tableCards.narrow]: 4 },
   },
   hidden: {
     display: { default: 'table-cell', [tableCards.narrow]: 'none' },
@@ -57,6 +58,10 @@ export const tableBodyCellCardStyles = stylex.create({
     flexBasis: { default: null, [tableCards.narrow]: '6rem' },
     flexGrow: { default: null, [tableCards.narrow]: 1 },
     order: { default: null, [tableCards.narrow]: 0 },
+  },
+  line: {
+    alignContent: { default: null, [tableCards.narrow]: 'center' },
+    minHeight: { default: null, [tableCards.narrow]: '2rem' },
   },
   pinned: {
     backgroundColor: {
@@ -95,6 +100,5 @@ export const tableBodyCellCardStyles = stylex.create({
       default: typography.fontWeightNormal,
       [tableCards.narrow]: typography.fontWeightMedium,
     },
-    minHeight: { default: null, [tableCards.narrow]: '1.5em' },
   },
 });

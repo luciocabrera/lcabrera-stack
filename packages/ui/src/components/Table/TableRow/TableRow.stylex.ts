@@ -27,7 +27,7 @@ export const tableRowStyles = stylex.create({
       default: null,
       [tableCards.narrow]: tableDensityVars.bodyPaddingInline,
     },
-    alignItems: { default: null, [tableCards.narrow]: 'baseline' },
+    alignItems: { default: null, [tableCards.narrow]: 'flex-start' },
     columnGap: { default: null, [tableCards.narrow]: spacing.sm },
     display: { default: 'table-row', [tableCards.narrow]: 'flex' },
     flexWrap: { default: null, [tableCards.narrow]: 'wrap' },

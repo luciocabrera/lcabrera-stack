@@ -11,6 +11,7 @@ import {
   getCellStyleProps,
   renderDisplayedContent,
   resolveCellContent,
+  resolveContentCard,
 } from './utils';
 
 export const TableBodyCell = <TData extends Record<string, unknown>>({
@@ -40,7 +41,6 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
     rowKey,
   });
 
-  const card = cellLayout?.card;
   const content = resolveCellContent({
     children,
     dataType,
@@ -48,6 +48,11 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
     label,
     locale,
     value,
+  });
+  const card = resolveContentCard({
+    card: cellLayout?.card,
+    content,
+    isLoadingState,
   });
 
   return (
@@ -59,6 +64,7 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
       ref={cellRef}
       {...getCellStyleProps({
         ...cellLayout,
+        card,
         customStylex,
         dataType,
         isAlignedByDataType,
@@ -72,7 +78,10 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
           <div {...stylex.props(skeleton.shimmerWave)} />
         </div>
       )}
-      <TableBodyCardContent card={card}>
+      <TableBodyCardContent
+        card={card}
+        isLabelInContent={!hasCustomContent && dataType === 'boolean'}
+      >
         {renderDisplayedContent({
           content,
           dataType,

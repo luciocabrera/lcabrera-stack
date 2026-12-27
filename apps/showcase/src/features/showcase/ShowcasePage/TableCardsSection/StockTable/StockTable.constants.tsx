@@ -1,0 +1,115 @@
+import type { TableColumn } from '@lcabrera/ui/components/Table/Table.types';
+
+import { Button } from '@lcabrera/ui/components/Button';
+import { StatusBadge } from '@lcabrera/ui/components/StatusBadge';
+import * as stylex from '@stylexjs/stylex';
+
+import type { StockItem } from './StockTable.types';
+
+import { styles } from './StockTable.stylex';
+
+export const WIDTH_OPTIONS = ['40rem', '48rem', '64rem'] as const;
+
+export const STOCK: readonly StockItem[] = [
+  {
+    count: 0,
+    hasPicture: false,
+    id: 'S-1',
+    isFragile: false,
+    name: 'Lamp',
+    shelf: 'Waiting for a shelf',
+    status: 'Sold out',
+    supplier: undefined,
+  },
+  {
+    count: 12,
+    hasPicture: true,
+    id: 'S-2',
+    isFragile: true,
+    name: 'Vase',
+    shelf: 'A 12',
+    status: 'In stock',
+    supplier: 'North Glass',
+  },
+  {
+    count: 3,
+    hasPicture: false,
+    id: 'S-3',
+    isFragile: false,
+    name: 'Folding chair with a name that takes several lines of a card',
+    shelf: 'B 4',
+    status: 'In stock',
+    supplier: '',
+  },
+];
+
+export const STOCK_COLUMNS: readonly TableColumn<StockItem>[] = [
+  {
+    compact: 'title',
+    key: 'name',
+    label: 'Item',
+    render: ({ hasPicture, name }) => {
+      const picture = hasPicture ? (
+        <svg
+          aria-hidden='true'
+          height='40'
+          width='40'
+          {...stylex.props(styles.picture)}
+        >
+          <circle cx='20' cy='20' fill='currentColor' r='20' />
+        </svg>
+      ) : undefined;
+
+      return (
+        <span {...stylex.props(styles.item)}>
+          {picture}
+          <span>{name}</span>
+        </span>
+      );
+    },
+  },
+  {
+    compact: 'title',
+    key: 'status',
+    label: 'Status',
+    render: ({ status }) => <StatusBadge label={status} tone='info' />,
+  },
+  { key: 'supplier', label: 'Supplier' },
+  { dataType: 'number', key: 'count', label: 'Count' },
+  { dataType: 'boolean', key: 'isFragile', label: 'Fragile' },
+  {
+    key: 'shelf',
+    label: 'Shelf',
+    render: ({ shelf }) => <StatusBadge label={shelf} tone='info' />,
+  },
+  {
+    compact: 'full',
+    isSortable: false,
+    key: 'id',
+    label: 'Changes',
+    render: ({ name }) => (
+      <div {...stylex.props(styles.buttons)}>
+        {['Order', 'Move', 'Retire'].map((text) => (
+          <Button
+            aria-label={`${text} ${name}`}
+            key={text}
+            size='sm'
+            variant='outline'
+          >
+            {text}
+          </Button>
+        ))}
+      </div>
+    ),
+  },
+  {
+    key: 'actions',
+    label: 'Actions',
+    minWidth: 88,
+    render: ({ name }) => (
+      <Button aria-label={`Open ${name}`} size='sm' variant='outline'>
+        Open
+      </Button>
+    ),
+  },
+];

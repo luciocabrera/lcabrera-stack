@@ -8,7 +8,11 @@ const ROOMY = 'Deliveries';
 
 const NARROW = 'Deliveries in a narrow box';
 
+const STOCK = 'Stock';
+
 type OpenArgs = { readonly page: Page; readonly width?: number };
+
+type ResizeArgs = { readonly box: Locator; readonly width: number };
 
 const open = async ({ page, width = 1440 }: OpenArgs) => {
   await page.setViewportSize({ height: 900, width });
@@ -48,6 +52,20 @@ const readFocus = (page: Page) =>
     .evaluate(
       (element) => element.getAttribute('aria-label') ?? element.textContent,
     );
+
+const resize = ({ box, width }: ResizeArgs) =>
+  box.evaluate((element, target) => {
+    const frame = element.parentElement;
+
+    if (frame === null) throw new Error('The table has no frame.');
+
+    const border = frame.offsetWidth - element.clientWidth;
+
+    frame.style.boxSizing = 'border-box';
+    frame.style.width = `${target + border}px`;
+
+    return element.clientWidth;
+  }, width);
 
 const parcelsOf = (table: Locator) =>
   table
@@ -202,6 +220,143 @@ it('sorts from the keyboard, then moves through the cards from top to bottom', a
     'Parcel 104',
     'Open Parcel 104',
   ]);
+});
+
+for (const { below, width } of [
+  { below: '40rem', width: 640 },
+  { below: '48rem', width: 768 },
+  { below: '64rem', width: 1024 },
+]) {
+  it(`shows cards just under ${below} and a table from there on`, async ({
+    page,
+  }) => {
+    await open({ page });
+    await page.getByLabel('Cards below').selectOption(below);
+
+    const table = tableOf(page, STOCK);
+    const box = boxOf(table);
+    const headers = table.getByRole('columnheader');
+
+    expect(await resize({ box, width: width - 1 })).toBe(width - 1);
+    await expect(headers).toHaveCount(0);
+    await expect
+      .poll(() => readOverflow(box))
+      .toMatchObject({ escaping: 0, table: 0 });
+
+    expect(await resize({ box, width })).toBe(width);
+    await expect(headers).toHaveCount(8);
+  });
+}
+
+it('fits a badge that does not wrap in a padded box at 320px', async ({
+  page,
+}) => {
+  await open({ page, width: 320 });
+
+  const table = tableOf(page, STOCK);
+
+  expect(await readOverflow(boxOf(table))).toStrictEqual({
+    escaping: 0,
+    page: 0,
+    table: 0,
+  });
+});
+
+it('gives a full value the width of the card under the fields', async ({
+  page,
+}) => {
+  await open({ page, width: 390 });
+
+  const row = tableOf(page, STOCK).getByRole('row', { name: /Vase/u });
+  const cell = row.getByRole('cell', { name: /^Changes/u });
+  const parts = [
+    row,
+    cell,
+    row.getByRole('cell', { name: /^Shelf/u }),
+    cell.getByText('Changes'),
+  ];
+  const [card, full, last, label] = await Promise.all(
+    parts.map((part) => part.boundingBox()),
+  );
+
+  if (!card || !full || !last || !label)
+    throw new Error('A part of the card is not rendered.');
+
+  expect(full.x - card.x).toBeCloseTo(
+    card.x + card.width - full.x - full.width,
+    0,
+  );
+  expect(full.width).toBeGreaterThan(card.width - 32);
+  expect(full.y).toBeGreaterThanOrEqual(last.y + last.height);
+  expect(label.width).toBe(1);
+});
+
+it('leaves a line without a value out of the card and keeps its cell in the table', async ({
+  page,
+}) => {
+  await open({ page });
+
+  const table = tableOf(page, STOCK);
+  const box = boxOf(table);
+
+  await resize({ box, width: 400 });
+  await expect(table.getByRole('cell', { name: /^Supplier/u })).toHaveCount(1);
+  await expect(table.getByRole('cell', { name: 'Count 0' })).toBeVisible();
+  await expect(
+    table.getByRole('cell', { exact: true, name: 'Fragile: No' }),
+  ).toHaveCount(2);
+
+  await resize({ box, width: 900 });
+  await expect(table.locator('tbody').getByRole('cell')).toHaveCount(24);
+});
+
+it('lines a badge and an action up with a title of one line, with a picture and of several lines', async ({
+  page,
+}) => {
+  await open({ page });
+
+  const table = tableOf(page, STOCK);
+
+  await resize({ box: boxOf(table), width: 480 });
+
+  const rows = await table.locator('tbody > tr').evaluateAll((elements) =>
+    elements.map((row) => {
+      const middleOf = (rect: DOMRect | undefined) =>
+        rect === undefined ? Number.NaN : rect.top + rect.height / 2;
+      const [title, status] = row.children;
+      const text = document.createRange();
+      const [name] = title?.querySelectorAll(':scope span > span') ?? [];
+
+      if (name === undefined || status === undefined)
+        throw new Error('The card has no title or no badge.');
+
+      text.selectNodeContents(name);
+
+      return {
+        action: middleOf(
+          row
+            .querySelector(':scope button[aria-label^="Open"]')
+            ?.getBoundingClientRect(),
+        ),
+        badge: middleOf(
+          status.querySelector(':scope span')?.getBoundingClientRect(),
+        ),
+        lines: text.getClientRects().length,
+        title: middleOf(text.getClientRects()[0]),
+      };
+    }),
+  );
+
+  expect(rows.map(({ lines }) => lines > 1)).toStrictEqual([
+    false,
+    false,
+    true,
+  ]);
+
+  for (const { action, badge, title } of rows) {
+    expect(Math.abs(badge - title)).toBeLessThanOrEqual(6);
+    expect(Math.abs(action - badge)).toBeLessThanOrEqual(2);
+  }
 });
 
 for (const theme of ['light', 'dark']) {

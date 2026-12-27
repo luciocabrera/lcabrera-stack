@@ -23,6 +23,7 @@ export const styles = stylex.create({
     alignItems: 'flex-end',
     backgroundColor: colors.surfacePrimary,
     display: { default: 'none', [tableCards.narrow]: 'flex' },
+    fontSize: '1rem',
     borderBottomColor: colors.borderSecondary,
     borderBottomStyle: 'solid',
     borderBottomWidth: '1px',

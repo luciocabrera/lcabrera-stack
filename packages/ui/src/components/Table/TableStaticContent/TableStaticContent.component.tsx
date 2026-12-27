@@ -22,7 +22,10 @@ import { TableHeader } from '../TableHeader';
 import { TableStaticBody } from '../TableStaticBody/TableStaticBody.component';
 import { TableTitle } from '../TableTitle';
 import { getScrollRegionProps } from './getScrollRegionProps.util';
-import { tableStaticContentStyles as styles } from './TableStaticContent.stylex';
+import {
+  cardsBelow,
+  tableStaticContentStyles as styles,
+} from './TableStaticContent.stylex';
 
 export const TableStaticContent = <
   TData extends Record<string, unknown>,
@@ -35,7 +38,7 @@ export const TableStaticContent = <
   shouldFillHeight = false,
   tableProps,
 }: TableStaticContentProps<TData, TResponse>) => {
-  const { features } = use(TablePresentationContext);
+  const { compactBelow, features } = use(TablePresentationContext);
   const isRounded = useGetTableIsRounded();
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -76,7 +79,7 @@ export const TableStaticContent = <
             }))}
           {...stylex.props(
             styles.container,
-            hasCards && styles.cards,
+            hasCards && [styles.cards, cardsBelow[compactBelow]],
             shouldFillHeight && styles.containerFill(headerHeight),
           )}
         >

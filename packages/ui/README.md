@@ -353,6 +353,11 @@ table is narrower than 40rem. The width that counts is the table's own, so a
 table in a side column of a wide window shows cards too. A wider table looks as
 it does without the option.
 
+A table with many columns scrolls sideways well above 40rem. Set
+`compactBelow='48rem'` or `compactBelow='64rem'` beside `compactLayout='cards'`
+and it shows cards up to that width. Pick the first width at which all the
+columns fit.
+
 ```tsx
 const columns: readonly TableColumn<Delivery>[] = [
   { compact: 'hidden', isPrimaryKey: true, key: 'id', label: 'Id' },
@@ -378,10 +383,16 @@ const columns: readonly TableColumn<Delivery>[] = [
   starts the line and the others end it, before the row's actions.
 - `'field'`, the default, gives it a line of its own under the title, with the
   column's label beside it.
+- `'full'` gives it the whole width of the card, under the fields and without a
+  visible label. Use it for a column of your own buttons, or for anything else
+  that does not fit beside a label, such as a chart. A screen reader still gets
+  the label. It works on the `actions` column too, which otherwise ends the
+  first line.
 - `'hidden'` leaves it out of the card. It stays in the wide table.
 
 With no `'title'` column every value is a field, and the first one shares its
-line with the actions. The `actions` column shows no label.
+line with the actions. The `actions` column shows no label. A value too wide for the space beside its
+label, such as a badge that does not wrap, goes under the label.
 
 - **Sorting.** A card layout has no header to sort from. With
   `features={{ columnMenu: true }}`, which is also what lets a reader sort the
@@ -391,6 +402,11 @@ line with the actions. The `actions` column shows no label.
   there is no control. Its texts are `table.sortBy` and `table.sortDirection`.
 - **What a card leaves out.** Column widths, pinned columns, stripes and the
   lines between columns apply to the wide table only. Text wraps in a card.
+- **Empty values.** A field, a `'full'` value or a second title with nothing to
+  show is left out of the card with its label: `null`, `undefined` and an empty
+  string. `0` and `false` stay. So is a column whose `render` returns nothing for
+  a row, unless the row has a value under the column's key, which the table then
+  shows. An element that renders nothing cannot be told apart and keeps its line.
 - **Width.** The table takes the width of its parent. In a parent that sizes
   itself to its content, such as an inline block or a flex item that does not
   grow, give the parent a width.
@@ -398,8 +414,8 @@ line with the actions. The `actions` column shows no label.
   fixed width wider than a card.
 - **Focus.** The Tab key follows the order of `columns`. Put the `'title'`
   columns first when they hold links or controls.
-- **On a route.** `TableLayout` takes `compactLayout` with `layout='static'`, and
-  `features`. Its placeholder rows show as cards too.
+- **On a route.** `TableLayout` takes `compactLayout` and `compactBelow` with
+  `layout='static'`, and `features`. Its placeholder rows show as cards too.
 - The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
   without `layout='static'`.
 

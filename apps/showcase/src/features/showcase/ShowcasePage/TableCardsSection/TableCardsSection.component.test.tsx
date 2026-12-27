@@ -90,7 +90,7 @@ describe('TableCardsSection', () => {
           'Express: NoExpress',
           'RouteEast',
           'Total$ 230.25',
-          'Notes',
+          '',
           'Open',
         ],
       ]);

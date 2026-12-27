@@ -17,7 +17,9 @@ import {
 import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
+import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
 import { renderRouteStub } from '#ui/utils/tests/renderRouteStub.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
@@ -52,7 +54,7 @@ type RenderOrdersArgs = {
   readonly rows?: readonly Order[];
 };
 
-const NARROW = '@container table-cards (width < 40rem)';
+const NARROW = '@container table-cards (width < 16em)';
 
 const read = await createStylexDeclarationReader(
   import.meta.glob<string>(
@@ -133,6 +135,17 @@ const directionIcon = () =>
 
 const pick = (value: string) => {
   fireEvent.change(sortSelect(), { target: { value } });
+};
+
+const displayOf = (key: string) =>
+  narrow({ element: cellOf(key), property: 'display' });
+
+const renderFirst = (row: Partial<Record<keyof Order, unknown>>) => {
+  render(
+    orders({
+      rows: [{ ...ROWS[0], ...row } as Order],
+    }),
+  );
 };
 
 const renderInLayout = async (tree: ReactElement) => {
@@ -327,18 +340,239 @@ describe('a static table with cards', () => {
     unmount();
   });
 
-  it('is not offered to the virtual layout', () => {
+  it('is offered to the static layout only, and its width to cards only', () => {
     type Props = TableProps<Order, readonly Order[]>;
+    type Source = {
+      readonly columns: readonly TableColumn<Order>[];
+      readonly response: readonly Order[];
+    };
 
     expectTypeOf<
-      Extract<Props, { readonly layout: 'static' }>['compactLayout']
-    >().toEqualTypeOf<'cards' | 'none' | undefined>();
-    expectTypeOf<{
-      readonly columns: readonly TableColumn<Order>[];
-      readonly compactLayout: 'cards';
-      readonly layout: 'virtual';
-      readonly response: readonly Order[];
-    }>().not.toExtend<Props>();
+      Extract<Props, { readonly layout: 'static' }>['compactBelow']
+    >().toEqualTypeOf<'40rem' | '48rem' | '64rem' | undefined>();
+    expectTypeOf<
+      Source & { readonly compactLayout: 'cards'; readonly layout: 'static' }
+    >().toExtend<Props>();
+    expectTypeOf<
+      Source & { readonly compactLayout: 'cards'; readonly layout: 'virtual' }
+    >().not.toExtend<Props>();
+    expectTypeOf<
+      Source & { readonly compactBelow: '48rem'; readonly layout: 'static' }
+    >().not.toExtend<Props>();
+  });
+});
+
+describe('the width a table shows cards under', () => {
+  it.each([
+    { compactBelow: undefined, fontSize: '2.5rem' },
+    { compactBelow: '40rem', fontSize: '2.5rem' },
+    { compactBelow: '48rem', fontSize: '3rem' },
+    { compactBelow: '64rem', fontSize: '4rem' },
+  ] as const)(
+    'is sixteen times the font size of its container, for $compactBelow',
+    async ({ compactBelow, fontSize }) => {
+      await renderInLayout(
+        <TableLayout<Order, readonly Order[]>
+          columnsState={createEmptyColumnsState({ columns: [...COLUMNS] })}
+          compactBelow={compactBelow}
+          compactLayout='cards'
+          dataPromise={Promise.resolve(ROWS)}
+          features={{ columnMenu: true }}
+          layout='static'
+          metaState={{}}
+        />,
+      );
+
+      expect(
+        ['table-scroll-container', 'table', 'table-cards-sort'].map((id) =>
+          read({ element: screen.getByTestId(id), property: 'font-size' }),
+        ),
+      ).toStrictEqual([fontSize, '1rem', '1rem']);
+    },
+  );
+});
+
+describe('a value on the whole width of a card', () => {
+  it('comes after the fields, with a label only a screen reader gets', () => {
+    render(
+      orders({
+        columns: COLUMNS.map((column) =>
+          column.key === 'amount' || column.key === 'actions'
+            ? { ...column, compact: 'full' }
+            : column,
+        ),
+      }),
+    );
+
+    for (const key of ['amount', 'actions']) {
+      expect(narrow({ element: cellOf(key), property: 'order' })).toBe('4');
+      expect(narrow({ element: cellOf(key), property: 'flex-basis' })).toBe(
+        '100%',
+      );
+    }
+
+    const [label] = screen.getAllByText('Amount', {
+      selector: '[data-testid="table-card-label"]',
+    });
+
+    if (label === undefined) throw new Error('No label is rendered.');
+
+    expect(narrow({ element: label, property: 'display' })).toBe('block');
+    expect(
+      hasStylexStyle({ element: label, style: accessibility.visuallyHidden }),
+    ).toBe(true);
+  });
+});
+
+describe('a value a card has nothing to show for', () => {
+  it.each([null, undefined, ''])(
+    'is left out with its label, for %j',
+    (value) => {
+      renderFirst({ amount: value, state: value });
+
+      expect(displayOf('amount')).toBe('none');
+      expect(displayOf('state')).toBe('none');
+      expect(screen.queryByTestId('table-card-label')).toBeNull();
+      expect(read({ element: cellOf('amount'), property: 'display' })).toBe(
+        'table-cell',
+      );
+    },
+  );
+
+  it.each([0, false])('is not %j', (value) => {
+    renderFirst({ amount: value });
+
+    expect(displayOf('amount')).toBe('flex');
+    expect(screen.getByTestId('table-card-label').textContent).toBe('Amount');
+  });
+
+  it('leaves out a column whose own render returns nothing', () => {
+    render(
+      orders({
+        columns: [
+          ...COLUMNS,
+          {
+            compact: 'full',
+            key: 'note' as keyof Order,
+            label: 'Note',
+            render: () => null,
+          },
+        ],
+        rows: ROWS.slice(0, 1),
+      }),
+    );
+
+    expect(displayOf('note')).toBe('none');
+  });
+
+  it('keeps the title, which holds the first line open', () => {
+    render(
+      orders({
+        columns: COLUMNS.map((column) =>
+          column.key === 'name' ? { ...column, render: undefined } : column,
+        ),
+        rows: [{ amount: 1, id: 'a', name: '', state: 'Open' }],
+      }),
+    );
+
+    expect(displayOf('name')).toBe('block');
+  });
+
+  it('keeps the lines of rows that are still loading', () => {
+    render(
+      orders({
+        isLoading: true,
+        rows: [{ ...ROWS[0], amount: undefined } as unknown as Order],
+      }),
+    );
+
+    expect(displayOf('amount')).toBe('flex');
+  });
+});
+
+describe('the first line of a card', () => {
+  it('gives each part the same height to stand centred in, from the top', () => {
+    render(orders());
+
+    expect(
+      narrow({
+        element: only('tbody tr:first-child'),
+        property: 'align-items',
+      }),
+    ).toBe('flex-start');
+    expect(
+      ['name', 'state', 'actions', 'amount'].map((key) => [
+        narrow({ element: cellOf(key), property: 'min-height' }),
+        narrow({ element: cellOf(key), property: 'align-content' }),
+      ]),
+    ).toStrictEqual([
+      ['2rem', 'center'],
+      ['2rem', 'center'],
+      ['2rem', 'center'],
+      [undefined, undefined],
+    ]);
+  });
+
+  it('does so for the first field when no column is a title', () => {
+    render(
+      orders({
+        columns: [
+          { compact: 'full', key: 'id', label: 'Id' },
+          { key: 'amount', label: 'Amount' },
+        ],
+      }),
+    );
+
+    expect(narrow({ element: cellOf('amount'), property: 'min-height' })).toBe(
+      '2rem',
+    );
+    expect(
+      narrow({ element: cellOf('id'), property: 'min-height' }),
+    ).toBeUndefined();
+  });
+});
+
+describe('the label of a field in a card', () => {
+  it('shrinks with the card and lets a wide value go under it', () => {
+    render(orders());
+
+    const [label] = screen.getAllByTestId('table-card-label');
+
+    if (label === undefined) throw new Error('No label is rendered.');
+
+    expect(read({ element: label, property: 'width' })).toBe('min(7.5em,35%)');
+    expect(narrow({ element: cellOf('amount'), property: 'flex-wrap' })).toBe(
+      'wrap',
+    );
+  });
+
+  it('is silent when the value names itself, as a tick box does', () => {
+    render(
+      orders({
+        columns: [
+          { dataType: 'boolean', key: 'amount', label: 'Paid' },
+          { key: 'state', label: 'State' },
+          {
+            dataType: 'boolean',
+            key: 'name',
+            label: 'Own',
+            render: ({ name }) => name,
+          },
+        ],
+        rows: ROWS.slice(0, 1),
+      }),
+    );
+
+    expect(
+      screen
+        .getAllByTestId('table-card-label')
+        .map((label) => [label.textContent, label.getAttribute('aria-hidden')]),
+    ).toStrictEqual([
+      ['Paid', 'true'],
+      ['State', null],
+      ['Own', null],
+    ]);
+    expect(screen.getByRole('checkbox', { name: 'Paid: Yes' })).toBeTruthy();
   });
 });
 

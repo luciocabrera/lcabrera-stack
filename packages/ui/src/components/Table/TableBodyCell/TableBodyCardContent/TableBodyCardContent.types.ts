@@ -5,4 +5,5 @@ import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.uti
 export type TableBodyCardContentProps = {
   readonly card: TableCard | undefined;
   readonly children: ReactNode;
+  readonly isLabelInContent: boolean;
 };

@@ -20,6 +20,12 @@ const resolvePinResets = (pinInfo: PinnedColumnInfo | undefined) => [
   pinInfo?.isFirstPinnedRight && tableBodyCellCardStyles.pinnedShadowRight,
 ];
 
+const LINE_SLOTS: ReadonlySet<TableCard['slot']> = new Set([
+  'actions',
+  'aside',
+  'title',
+]);
+
 export const resolveCellCardStyles = ({
   card,
   pinInfo,
@@ -34,5 +40,6 @@ export const resolveCellCardStyles = ({
     card.slot === 'actions' &&
       tableBodyCellCardStyles.actionsWidth(staticWidths.minWidth),
     card.isLead && tableBodyCellCardStyles.lead,
+    (card.isLead || LINE_SLOTS.has(card.slot)) && tableBodyCellCardStyles.line,
   ];
 };
