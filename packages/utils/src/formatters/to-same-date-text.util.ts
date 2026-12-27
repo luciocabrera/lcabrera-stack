@@ -3,6 +3,7 @@
  * In day-first English they differ by the comma after a weekday, and hydration fails on it.
  */
 
+import { memoizeByKey } from './memoize-by-key.util';
 import { resolveLocale } from './resolve-locale.util';
 
 type ToSameDateTextArgs = {
@@ -10,9 +11,13 @@ type ToSameDateTextArgs = {
   readonly parts: readonly Pick<Intl.DateTimeFormatPart, 'type' | 'value'>[];
 };
 
+const readIsEnglish = memoizeByKey({
+  create: (locale: string) => new Intl.Locale(locale).language === 'en',
+  toKey: String,
+});
+
 export const toSameDateText = ({ locale, parts }: ToSameDateTextArgs) => {
-  const isEnglish =
-    new Intl.Locale(resolveLocale({ locale })).language === 'en';
+  const isEnglish = readIsEnglish(resolveLocale({ locale }));
 
   return parts
     .map(({ value }, index) => {

@@ -7,6 +7,7 @@ branch: fix/2212-ui-agenda-dates
 area:
   - packages/utils/src/formatters/**
   - packages/ui/src/components/Agenda/utils/**
+  - packages/ui/src/components/Table/TableGroupKeyCell/utils/**
   - .changeset/same-english-dates.md
 started: 2026-12-27
 updated: 2026-12-27

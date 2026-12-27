@@ -125,8 +125,8 @@ describe('resolveGroupKeyCellText', () => {
   });
 
   it.each([
-    { expected: 'Friday, 25 December 2026', isSubtotal: false },
-    { expected: 'Friday, 25 December 2026 total', isSubtotal: true },
+    { expected: 'Friday 25 December 2026', isSubtotal: false },
+    { expected: 'Friday 25 December 2026 total', isSubtotal: true },
   ])(
     'shows a key bucketed by a period in the locale, subtotal $isSubtotal',
     ({ expected, isSubtotal }) => {

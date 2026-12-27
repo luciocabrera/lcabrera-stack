@@ -72,7 +72,7 @@ its own gate, not a shared value.
 - `./formatters/get-number-formatter.util` — one reused `Intl.NumberFormat` per locale and options
 - `./formatters/is-supported-locale.util` — whether a tag is well formed and the runtime has data for it
 - `./formatters/resolve-locale.util` — a supported tag, else the fallback, else the default
-- `./formatters/to-same-date-text.util` — one spelling for an English date that engines punctuate differently
+- `./formatters/to-same-date-text.util` — one spelling for an English date that engines punctuate differently; pass the locale the formatter was built with
 - `./formatters/parse-date.util` — coerce a date-like input to a `Date`
 - `./forms/is-checkbox-checked.util` — strict `'on'` checkbox read from `FormData`
 - `./forms/read-form-string.util` — read a named `FormData` text value (or `''`)
