@@ -10,11 +10,13 @@ import { styles } from './StockTable.stylex';
 
 export const WIDTH_OPTIONS = ['40rem', '48rem', '64rem'] as const;
 
+const CHANGES = ['Order', 'Move', 'Retire'] as const;
+
 export const STOCK: readonly StockItem[] = [
   {
+    changes: CHANGES,
     count: 0,
     hasPicture: false,
-    id: 'S-1',
     isFragile: false,
     name: 'Lamp',
     shelf: 'Waiting for a shelf',
@@ -22,9 +24,9 @@ export const STOCK: readonly StockItem[] = [
     supplier: undefined,
   },
   {
+    changes: CHANGES,
     count: 12,
     hasPicture: true,
-    id: 'S-2',
     isFragile: true,
     name: 'Vase',
     shelf: 'A 12',
@@ -32,9 +34,9 @@ export const STOCK: readonly StockItem[] = [
     supplier: 'North Glass',
   },
   {
+    changes: CHANGES,
     count: 3,
     hasPicture: false,
-    id: 'S-3',
     isFragile: false,
     name: 'Folding chair with a name that takes several lines of a card',
     shelf: 'B 4',
@@ -84,12 +86,11 @@ export const STOCK_COLUMNS: readonly TableColumn<StockItem>[] = [
   },
   {
     compact: 'full',
-    isSortable: false,
-    key: 'id',
+    key: 'changes',
     label: 'Changes',
-    render: ({ name }) => (
+    render: ({ changes, name }) => (
       <div {...stylex.props(styles.buttons)}>
-        {['Order', 'Move', 'Retire'].map((text) => (
+        {changes.map((text) => (
           <Button
             aria-label={`${text} ${name}`}
             key={text}
