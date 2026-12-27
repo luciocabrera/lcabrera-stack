@@ -31,23 +31,36 @@ const STROKE = 'transparent 40%,currentcolor 40% 60%,transparent 60%';
 
 const ARROW = [
   {
+    name: 'image',
     property: 'background-image',
     pseudo: '',
     value: `linear-gradient(45deg,${STROKE}),linear-gradient(-45deg,${STROKE})`,
   },
   {
+    name: 'place',
     property: 'background-position',
     pseudo: '',
     value: `right calc(${spacing.sm} + 4px) center,right ${spacing.sm} center`,
   },
   {
+    name: 'place in right-to-left text',
     property: 'background-position',
     pseudo: ':dir(rtl)',
     value: `left ${spacing.sm} center,left calc(${spacing.sm} + 4px) center`,
   },
-  { property: 'background-repeat', pseudo: '', value: 'no-repeat' },
-  { property: 'background-size', pseudo: '', value: '5px 5px' },
-  { property: 'padding-inline-end', pseudo: '', value: spacing.lg },
+  {
+    name: 'repeat',
+    property: 'background-repeat',
+    pseudo: '',
+    value: 'no-repeat',
+  },
+  { name: 'size', property: 'background-size', pseudo: '', value: '5px 5px' },
+  {
+    name: 'room beside the text',
+    property: 'padding-inline-end',
+    pseudo: '',
+    value: spacing.lg,
+  },
 ] as const;
 
 const overrideStyles = stylex.create({
@@ -160,21 +173,18 @@ describe('Select', () => {
     );
   });
 
-  it.each(ARROW)(
-    'draws its arrow: $property$pseudo',
-    ({ property, pseudo, value }) => {
-      render(<Select aria-label='State' options={OPTIONS} size='sm' />);
+  it.each(ARROW)('draws its arrow: $name', ({ property, pseudo, value }) => {
+    render(<Select aria-label='State' options={OPTIONS} size='sm' />);
 
-      expect(
-        readStylexDeclaration({
-          className: screen.getByRole('combobox').className,
-          property,
-          pseudo,
-          rules,
-        }),
-      ).toBe(value);
-    },
-  );
+    expect(
+      readStylexDeclaration({
+        className: screen.getByRole('combobox').className,
+        property,
+        pseudo,
+        rules,
+      }),
+    ).toBe(value);
+  });
 
   it.each(
     Object.keys(controlSizeVariants) as (keyof typeof controlSizeVariants)[],
