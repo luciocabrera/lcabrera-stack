@@ -34,14 +34,37 @@ describe('applyDeclaredRenders', () => {
     ).toStrictEqual(toPartition({ ...stored, render: declared.render }));
   });
 
-  it('keeps the same column object when the render did not change', () => {
-    const { centerCols } = applyDeclaredRenders({
-      declaredColumns: [{ ...declared, render: stored.render }],
-      partition: toPartition(stored),
-    });
+  it('keeps the same partition when the render did not change', () => {
+    const partition = toPartition(stored);
 
-    expect(centerCols[0]).toBe(stored);
+    expect(
+      applyDeclaredRenders({
+        declaredColumns: [{ ...declared, render: stored.render }],
+        partition,
+      }),
+    ).toBe(partition);
   });
+
+  it.each(['centerCols', 'leftPinnedCols', 'rightPinnedCols'] as const)(
+    'replaces only %s when only its column got another render',
+    (changed) => {
+      const partition = { ...toPartition(plain), [changed]: [plain, stored] };
+      const next = applyDeclaredRenders({
+        declaredColumns: [declared],
+        partition,
+      });
+
+      expect(next).toStrictEqual({
+        ...partition,
+        [changed]: [plain, { ...stored, render: declared.render }],
+      });
+      expect(
+        (['centerCols', 'leftPinnedCols', 'rightPinnedCols'] as const).filter(
+          (group) => next[group] !== partition[group],
+        ),
+      ).toStrictEqual([changed]);
+    },
+  );
 
   it.each([
     { declaredColumns: undefined, name: 'nothing is declared' },

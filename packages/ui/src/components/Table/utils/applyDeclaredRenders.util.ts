@@ -28,15 +28,22 @@ export const applyDeclaredRenders = ({
       : { ...column, render };
   };
 
-  return {
-    centerCols: partition.centerCols.map((column) =>
-      withDeclaredRender(column),
-    ),
-    leftPinnedCols: partition.leftPinnedCols.map((column) =>
-      withDeclaredRender(column),
-    ),
-    rightPinnedCols: partition.rightPinnedCols.map((column) =>
-      withDeclaredRender(column),
-    ),
+  const withDeclaredRenders = (
+    columns: PinnedColumnPartitionState['centerCols'],
+  ) => {
+    const next = columns.map((column) => withDeclaredRender(column));
+
+    return next.every((column, index) => column === columns[index])
+      ? columns
+      : next;
   };
+  const centerCols = withDeclaredRenders(partition.centerCols);
+  const leftPinnedCols = withDeclaredRenders(partition.leftPinnedCols);
+  const rightPinnedCols = withDeclaredRenders(partition.rightPinnedCols);
+
+  return centerCols === partition.centerCols &&
+    leftPinnedCols === partition.leftPinnedCols &&
+    rightPinnedCols === partition.rightPinnedCols
+    ? partition
+    : { centerCols, leftPinnedCols, rightPinnedCols };
 };
