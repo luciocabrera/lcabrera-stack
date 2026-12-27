@@ -1,5 +1,21 @@
 # @lcabrera/ui
 
+## 0.41.0
+
+### Minor Changes
+
+- de18cba: `ActivityList` draws a history of changes from the entries you pass: who, when, what, an optional badge and action, and per change an old and a new value, one value, or a note when the values cannot be shown. A long list of changes folds behind a button. Import it from `@lcabrera/ui/components/ActivityList`. Its texts are the new `activity` translations, in English unless your application translates them.
+- f11c880: A `Form` with a required checkbox is no longer sent while the box is unticked. The field shows its message and takes the focus, and its label now carries the `*` of a required field. Before, `clientValidation.required` did nothing once the value was `false`, so a form that relied on that now stops: remove `required` from a checkbox that may stay unticked. A `boolean` field with `variant: 'toggle'` still passes when it is off.
+- 13fe123: A single `VirtualSelect`, and so a `select` field of a `Form`, keeps its value when the option already chosen is clicked or tapped again. The click no longer clears the field; the list closes, as it did with Enter. Delete and Backspace still clear a single value. If you have an optional list with no empty option, add one, such as `{ label: 'None', value: '' }`: without a keyboard there is no other way to clear it now. `mode='multi'` is unchanged. A `VirtualList` with `hasCheckboxes={false}` follows the same rule: clicking its selected option calls `onChange` with that value instead of an empty list.
+
+### Patch Changes
+
+- ba08e94: A `Form` field no longer tells the browser that it takes a one-time code. Without `autoComplete`, a `text`, `email`, `tel`, `number` or `currency` field now renders `autocomplete="off"`, and a `password` field renders `new-password`, because browsers fill saved passwords in spite of `off`. These fields still ask password managers to skip them, and a `textarea` still renders no hint. Browsers may offer a saved address or contact on a field they recognize as one, because some of them do so in spite of `off`.
+
+  To have another value, set `autoComplete` on a text field: `current-password` on the password of a sign-in form, where `new-password` can make the browser suggest a new one, or `one-time-code` on a field that does take a code. `number` and `currency` fields take no `autoComplete`.
+
+- c07acd1: The knob of a `ToggleSwitch`, and of a `boolean` field with `variant: 'toggle'`, can be seen in every theme, off and on. It was drawn in `surfacePrimary`, almost the colour of its track. When off, the knob is now `textSecondary`. When on, the track is now `brandSecondary` instead of `brandPrimary`, with the knob in `brandSecondaryText` and the check icon in `brandSecondary`. These are the fill and text colours of the primary button, a pair a theme already keeps readable, so the track of a switch that is on changes colour in the built-in themes too. `customStylex` still wins over the track; if you recolour the track with it, check that the new knob is still visible on it.
+
 ## 0.40.0
 
 ### Minor Changes

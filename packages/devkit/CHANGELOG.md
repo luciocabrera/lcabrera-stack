@@ -1,5 +1,18 @@
 # @lcabrera/devkit
 
+## 0.17.5
+
+### Patch Changes
+
+- ba05c87: The `worktree-housekeeping` skill no longer loads for a question about one git command, such as how to create a worktree or delete a remote branch. Its description now says what it is for, the bulk cleanup after finished agent runs, in fewer git terms. What the skill does is unchanged.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/server` `>=0.24.0 <1.0.0` (was `>=0.23.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.41.0 <1.0.0` (was `>=0.40.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.17.4
 
 ### Patch Changes
