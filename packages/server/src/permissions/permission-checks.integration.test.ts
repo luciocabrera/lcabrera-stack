@@ -277,7 +277,13 @@ describe.runIf(DATABASE_URL)('the permission checks against Postgres', () => {
           userId: granterId,
         });
 
-        return canActOn({ granter, schema: SCHEMA, tx, userId });
+        return canActOn({
+          granter,
+          membersTable: 'memberships',
+          schema: SCHEMA,
+          tx,
+          userId,
+        });
       });
 
     it.each(['active', 'invited', 'disabled'])(
@@ -319,14 +325,28 @@ describe.runIf(DATABASE_URL)('the permission checks against Postgres', () => {
       },
     );
 
-    it.each([APP, OWNER])(
-      'counts no retired key and no role of another tenant, as %s',
-      async (name) => {
+    it.each([
+      { as: 'the app role', name: APP },
+      { as: 'a role that bypasses the policy', name: OWNER },
+    ])(
+      'counts no retired key and no role of another tenant, as $as',
+      async ({ name }) => {
         await expect(
           actOn({ granterId: USER_2, name, userId: USER_2 }),
         ).resolves.toBe(true);
       },
     );
+
+    it('lets not even an owner act on someone who is a member of another tenant only', async () => {
+      await getPool().query(
+        `DELETE FROM ${SCHEMA}.memberships WHERE tenant_id = $1 AND user_id = $2`,
+        [TENANT_A, USER_2],
+      );
+
+      await expect(
+        actOn({ granterId: USER_1, name: OWNER, userId: USER_2 }),
+      ).resolves.toBe(false);
+    });
   });
 
   describe('loadUserPermissions', () => {

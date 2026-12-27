@@ -8,10 +8,13 @@ area:
   - packages/server/src/permissions/**
   - packages/server/README.md
   - docs/decisions/ADR-187-*
+  - packages/server/package.json
+  - packages/server/src/INVENTORY.md
+  - .changeset/server-can-act-on.md
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: 2166
 issue: #2165
 ---
 
@@ -21,6 +24,6 @@ Decide who may act on a person by the roles they hold
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review as #2166
 - Blockers: none
 - Next:

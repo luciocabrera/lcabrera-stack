@@ -292,19 +292,19 @@ Permission keys declared in code, the call that writes them to the table a role
 grants from, the SQL for the roles tables, the call that gives a tenant its roles, and
 the checks a request makes against what a person holds.
 
-| Import                       | What it does                                                                                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `define-permissions.util`    | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type                                                           |
-| `sync-permissions.util`      | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other                                                      |
-| `to-roles-schema-sql.util`   | `{ appRole, membersTable, schema }` → the four tables, their policies, grants and change-log triggers, the system role guard and `roles_log`                |
-| `seed-tenant-roles.util`     | `{ roles, schema, tenantId, tx }` → a tenant's `owner` system role and starting roles, writing none it already has                                          |
-| `load-user-permissions.util` | `{ membersTable, schema, tx, userId }` → the keys a person holds in the transaction's tenant, as a set that also says whether they are its owner            |
-| `has-permission.util`        | `{ key, permissions }` → whether the set holds the key                                                                                                      |
-| `can-grant.util`             | `{ granter, isSystemRole, permissions }` → whether the granter may add a key to a role or give a role to a person                                           |
-| `can-act-on.util`            | `{ granter, schema, tx, userId }` → whether the granter may act on that person: an owner always, anyone else only on someone who holds no more than they do |
-| `is-last-owner.util`         | `{ membersTable, schema, tx, userId }` → whether the person is the tenant's last active owner, with the owner rows locked                                   |
-| `to-own-filters.util`        | `{ action, permissions, resource, rule, userId }` → the filters that keep a read to the person's own rows, or `{ allowed: false }`                          |
-| `permissions.types`          | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionSet`, `OwnRule` and `StartingRole`                 |
+| Import                       | What it does                                                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `define-permissions.util`    | `{ resource: actions }` → one `{ key, resource, action }` per pair, with the keys as a union type                                                                         |
+| `sync-permissions.util`      | `{ permissions, schema, tx }` → inserts new keys, retires the ones no longer declared, writes no other                                                                    |
+| `to-roles-schema-sql.util`   | `{ appRole, membersTable, schema }` → the four tables, their policies, grants and change-log triggers, the system role guard and `roles_log`                              |
+| `seed-tenant-roles.util`     | `{ roles, schema, tenantId, tx }` → a tenant's `owner` system role and starting roles, writing none it already has                                                        |
+| `load-user-permissions.util` | `{ membersTable, schema, tx, userId }` → the keys a person holds in the transaction's tenant, as a set that also says whether they are its owner                          |
+| `has-permission.util`        | `{ key, permissions }` → whether the set holds the key                                                                                                                    |
+| `can-grant.util`             | `{ granter, isSystemRole, permissions }` → whether the granter may add a key to a role or give a role to a person                                                         |
+| `can-act-on.util`            | `{ granter, membersTable, schema, tx, userId }` → whether the granter may act on that member: an owner always, anyone else only on someone who holds no more than they do |
+| `is-last-owner.util`         | `{ membersTable, schema, tx, userId }` → whether the person is the tenant's last active owner, with the owner rows locked                                                 |
+| `to-own-filters.util`        | `{ action, permissions, resource, rule, userId }` → the filters that keep a read to the person's own rows, or `{ allowed: false }`                                        |
+| `permissions.types`          | `PermissionOf`, the key union of a declaration, beside `Permission`, `PermissionDeclaration`, `PermissionSet`, `OwnRule` and `StartingRole`                               |
 
 ### Test helpers — `@lcabrera/server/test-helpers/*`
 
@@ -2217,6 +2217,7 @@ import { canActOn } from '@lcabrera/server/permissions/can-act-on.util';
 
 const allowed = await canActOn({
   granter: permissions,
+  membersTable: 'memberships',
   schema: 'app',
   tx,
   userId,
@@ -2228,8 +2229,11 @@ const allowed = await canActOn({
   all of them. Only an owner acts on a person who holds the system role.
 - **`granter` is the set `loadUserPermissions` answered** for the person making the
   change, so an owner who is not active is not an owner there.
-- **A person with no role in the tenant answers `true`.** Check that they are a member
-  first, and refuse a person acting on themselves if your app needs that.
+- **Someone who is not a member of the tenant answers `false`,** to an owner too, so a
+  login shared with another tenant cannot be changed from this one. A member with no
+  role answers `true`.
+- **It does not stop a person acting on themselves.** Check that first if your app
+  needs it.
 - **It takes no lock.** Call it in the transaction that makes the change. If your app
   can give someone a role while it issues them a password, lock one row in both, such
   as the tenant's system role, before either reads anything.
@@ -2238,7 +2242,7 @@ const allowed = await canActOn({
   password, retire their temporary passwords and end their sessions.
 - It counts only the tenant in `app.tenant_id`, like `loadUserPermissions`.
 - Before any query, it throws a `RangeError` for a `userId` that is not a uuid, and
-  an `Error` for a `schema` that is not a safe identifier.
+  an `Error` for a `schema` or `membersTable` that is not a safe identifier.
 
 #### Keep a tenant from losing its last owner
 

@@ -70,6 +70,8 @@ protecting that owner, and a new password for them would give every owner right.
 `canActOn` reads the person's roles whatever their membership status and applies
 `canGrant`'s rule. Two sets are needed because the questions differ: the
 granter's rights must be live, and the other person's roles need not be.
+Someone with no membership in the tenant is refused to everyone, because an
+empty role list would otherwise let any granter act on them.
 
 **`isLastOwner` locks the owner rows.** It selects the `user_roles` and
 membership rows of every active owner of the tenant `FOR UPDATE`, in `user_id`

@@ -364,7 +364,7 @@ LoginOutcome [type] (typeof LOGIN_OUTCOMES)[number]
 recordLoginEvent [const] ({ address, email, outcome, schema, table, tenantId, tx, userAgent, userId }: RecordLoginEventArgs) => Promise<void>
 
 ## ./permissions/can-act-on.util
-canActOn [const] <TKey extends string>({ granter, schema, tx, userId }: CanActOnArgs<TKey>) => Promise<boolean>
+canActOn [const] <TKey extends string>({ granter, membersTable, schema, tx, userId }: CanActOnArgs<TKey>) => Promise<boolean>
 
 ## ./permissions/can-grant.util
 canGrant [const] <TKey extends string>({ granter, isSystemRole, permissions }: CanGrantArgs<TKey>) => boolean

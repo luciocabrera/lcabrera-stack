@@ -2,6 +2,7 @@ import type { TransactionClient } from '../db/db.types.ts';
 import type { PermissionSet } from './permissions.types.ts';
 
 import { runQuery } from '../db/run-query.util.ts';
+import { toSessionTarget } from '../sessions/to-session-target.util.ts';
 import { CURRENT_TENANT_SQL } from '../tenancy/tenancy.constants.ts';
 import { canGrant } from './can-grant.util.ts';
 import { toRolesTargets } from './to-roles-targets.util.ts';
@@ -9,6 +10,7 @@ import { toUserId } from './to-user-id.util.ts';
 
 type CanActOnArgs<TKey extends string> = {
   readonly granter: PermissionSet<TKey>;
+  readonly membersTable: string;
   readonly schema: string;
   readonly tx: TransactionClient;
   readonly userId: string;
@@ -16,10 +18,17 @@ type CanActOnArgs<TKey extends string> = {
 
 type HeldRolesRow<TKey extends string> = {
   readonly holds_system_role: boolean;
+  readonly is_member: boolean;
   readonly keys: readonly TKey[];
 };
 
-const toHeldRolesSql = (schema: string) => {
+type ToHeldRolesSqlArgs = {
+  readonly membersTable: string;
+  readonly schema: string;
+};
+
+const toHeldRolesSql = ({ membersTable, schema }: ToHeldRolesSqlArgs) => {
+  const members = toSessionTarget({ schema, table: membersTable });
   const { permissions, rolePermissions, roles, userRoles } =
     toRolesTargets(schema);
 
@@ -32,6 +41,11 @@ const toHeldRolesSql = (schema: string) => {
     AND holder.tenant_id = ${CURRENT_TENANT_SQL}
 )
 SELECT
+  EXISTS (
+    SELECT FROM ${members} AS membership
+    WHERE membership.user_id = $1::uuid
+      AND membership.tenant_id = ${CURRENT_TENANT_SQL}
+  ) AS is_member,
   EXISTS (SELECT FROM held WHERE held.is_system) AS holds_system_role,
   ARRAY(
     SELECT DISTINCT permission.key
@@ -45,18 +59,26 @@ SELECT
 
 export const canActOn = async <TKey extends string>({
   granter,
+  membersTable,
   schema,
   tx,
   userId,
 }: CanActOnArgs<TKey>) => {
-  const text = toHeldRolesSql(schema);
+  const text = toHeldRolesSql({ membersTable, schema });
   const { rows } = await runQuery<HeldRolesRow<TKey>>({
     text,
     tx,
     values: [toUserId(userId)],
   });
 
-  return rows.some(({ holds_system_role: isSystemRole, keys }) =>
-    canGrant({ granter, isSystemRole, permissions: keys }),
+  const [row] = rows;
+
+  return (
+    row?.is_member === true &&
+    canGrant({
+      granter,
+      isSystemRole: row.holds_system_role,
+      permissions: row.keys,
+    })
   );
 };

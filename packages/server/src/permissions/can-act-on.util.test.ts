@@ -16,6 +16,11 @@ const HELD_SQL = `WITH held AS (
     AND holder.tenant_id = ${TENANT_SQL}
 )
 SELECT
+  EXISTS (
+    SELECT FROM "app"."memberships" AS membership
+    WHERE membership.user_id = $1::uuid
+      AND membership.tenant_id = ${TENANT_SQL}
+  ) AS is_member,
   EXISTS (SELECT FROM held WHERE held.is_system) AS holds_system_role,
   ARRAY(
     SELECT DISTINCT permission.key
@@ -42,26 +47,40 @@ describe('canActOn', () => {
     {
       expected: true,
       granter: toGranter(['read_notes', 'void_invoices']),
-      row: { holds_system_role: false, keys: ['read_notes'] },
+      row: { holds_system_role: false, is_member: true, keys: ['read_notes'] },
       when: 'the granter holds every key the person holds',
     },
     {
       expected: false,
       granter: toGranter(['read_notes']),
-      row: { holds_system_role: false, keys: ['read_notes', 'void_invoices'] },
+      row: {
+        holds_system_role: false,
+        is_member: true,
+        keys: ['read_notes', 'void_invoices'],
+      },
       when: 'the person holds a key the granter lacks',
     },
     {
       expected: false,
       granter: toGranter(['read_notes']),
-      row: { holds_system_role: true, keys: [] },
+      row: { holds_system_role: true, is_member: true, keys: [] },
       when: 'the person holds the system role and the granter is no owner',
     },
     {
       expected: true,
       granter: OWNER,
-      row: { holds_system_role: true, keys: ['void_invoices'] },
+      row: {
+        holds_system_role: true,
+        is_member: true,
+        keys: ['void_invoices'],
+      },
       when: 'the granter is an owner',
+    },
+    {
+      expected: false,
+      granter: OWNER,
+      row: { holds_system_role: false, is_member: false, keys: [] },
+      when: 'the person is no member, even for an owner',
     },
   ])(
     'answers $expected in one statement when $when',
@@ -69,7 +88,13 @@ describe('canActOn', () => {
       query.mockResolvedValue({ rows: [row] });
 
       await expect(
-        canActOn({ granter, schema: 'app', tx, userId: USER }),
+        canActOn({
+          granter,
+          membersTable: 'memberships',
+          schema: 'app',
+          tx,
+          userId: USER,
+        }),
       ).resolves.toBe(expected);
       expect(query.mock.calls).toEqual([[HELD_SQL, [USER.toLowerCase()]]]);
     },
@@ -81,6 +106,7 @@ describe('canActOn', () => {
     await expect(
       canActOn({
         granter: OWNER,
+        membersTable: 'memberships',
         schema: 'app',
         tx,
         userId: USER,
@@ -90,20 +116,28 @@ describe('canActOn', () => {
 
   it.each([
     {
+      error: new Error('Unsafe identifier: "memberships; --"'),
+      membersTable: 'memberships; --',
+      schema: 'app',
+      userId: USER,
+    },
+    {
       error: new Error('Unsafe identifier: "app; --"'),
+      membersTable: 'memberships',
       schema: 'app; --',
       userId: USER,
     },
     {
       error: new RangeError('userId must be a uuid.'),
+      membersTable: 'memberships',
       schema: 'app',
       userId: 'user-1',
     },
   ])(
     'throws $error.name "$error.message" before any query',
-    async ({ error, schema, userId }) => {
+    async ({ error, membersTable, schema, userId }) => {
       await expect(
-        canActOn({ granter: toGranter([]), schema, tx, userId }),
+        canActOn({ granter: toGranter([]), membersTable, schema, tx, userId }),
       ).rejects.toThrow(error);
       expect(query).not.toHaveBeenCalled();
     },
