@@ -77,7 +77,7 @@ export type EnterpriseOrdersResponse = Omit<
   readonly data: readonly EnterpriseOrderTableRow[];
 };
 
-export type EnterpriseOrderTableRow = TableGridRow<DeliveredOrderRow>;
+export type EnterpriseOrderTableRow = TableGridRow<SerializedOrderListRow>;
 
 export type EnterpriseOrderValues = {
   readonly balance_due: number;
@@ -141,7 +141,7 @@ export type EnterpriseOrderValues = {
   readonly weight_kg: number;
 };
 
-type DeliveredOrderRow = {
+type SerializedOrderListRow = {
   readonly [
     Column in keyof EnterpriseOrderListRow
   ]: Date extends EnterpriseOrderListRow[Column]

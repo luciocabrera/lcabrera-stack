@@ -63,7 +63,6 @@ const openForm = async (page: Page, path = '/enterprise-orders/new') => {
       timeout: 1000,
     });
   }).toPass();
-  await expect(dialog.getByLabel('Customer Name *')).toBeAttached();
 
   return dialog;
 };

@@ -3,11 +3,10 @@ import { expect, test as it } from '@playwright/test';
 import { readDeliveredOrderId, readOrderDays } from './oracle';
 import { openOrderForm } from './order-form';
 
-const NOTE = 'Checked by the order dates test.';
-
 it('an order opens for editing with its stored dates, and saves without touching them', async ({
   page,
 }) => {
+  const note = `Checked by the order dates test at ${new Date().toISOString()}.`;
   const orderId = await readDeliveredOrderId();
   const stored = await readOrderDays(orderId);
   const form = await openOrderForm(
@@ -27,10 +26,10 @@ it('an order opens for editing with its stored dates, and saves without touching
   }
 
   await form.getByRole('tab', { name: 'Notes & Audit' }).click();
-  await form.getByLabel('Order Notes').fill(NOTE);
+  await form.getByLabel('Order Notes').fill(note);
   await form.locator('button[type="submit"]').click();
 
   await expect(page).toHaveURL(`/enterprise-orders/view/${String(orderId)}`);
-  await expect(page.getByText(NOTE)).toHaveCount(1);
+  await expect(page.getByText(note)).toHaveCount(1);
   expect(await readOrderDays(orderId)).toEqual(stored);
 });
