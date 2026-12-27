@@ -1,5 +1,6 @@
 import { Title } from '@lcabrera/ui/components/Title';
 import * as stylex from '@stylexjs/stylex';
+import { Link } from 'react-router';
 
 import { SWATCHES } from './Swatches.constants';
 import { stillHeader, styles } from './Swatches.stylex';
@@ -19,5 +20,6 @@ export const Swatches = () => (
         </li>
       ))}
     </ul>
+    <Link to='/swatches/suggest'>Suggest a swatch</Link>
   </div>
 );

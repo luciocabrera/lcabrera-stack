@@ -380,7 +380,8 @@ Two more consequences worth knowing before changing it:
     `static` and `none`. `FormBody` sets them to `sticky` and the clip
     keyframes (`styles.pinnedFooter`) only while a zero-height element after
     the footer is hidden below the nearest scroll container's bottom edge,
-    less 64 pixels (`useIsFormEndBelowFold`, an `IntersectionObserver`). A
+    less 64 pixels (`useIsFormEndBelowFold`, an `IntersectionObserver`), and never when
+    the form is given `isFooterPinned={false}`. A
     sticky or clipped element is a stacking context, and a form that does not
     need to stick must composite with its host exactly as before;
   - under the same condition, the root list's `region` style runs a

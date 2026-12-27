@@ -7,6 +7,7 @@ import { FormHandle } from './FormHandle/FormHandle.component';
 export const Form = <TValues extends Record<string, unknown>>({
   action,
   children,
+  isFooterPinned,
   method,
   ref,
   ...providerProps
@@ -14,7 +15,11 @@ export const Form = <TValues extends Record<string, unknown>>({
   return (
     <FormProvider {...providerProps}>
       <FormHandle<TValues> ref={ref}>
-        <FormBody action={action} method={method}>
+        <FormBody
+          action={action}
+          isFooterPinned={isFooterPinned}
+          method={method}
+        >
           {children}
         </FormBody>
       </FormHandle>

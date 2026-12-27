@@ -796,6 +796,21 @@ covers scrolls the field to the middle. A control inside a popover or a
 `dialog` that a field renders, such as `VirtualSelect`'s search box, is left
 where its own component put it.
 
+**A required field at the end** can go unseen under the pinned footer: the
+fields are cut off right above the buttons, so the form looks finished there.
+Pass `isFooterPinned={false}` to a form that ends with one, such as a consent
+checkbox on a public page. Its buttons then stay after the last field in every
+browser:
+
+```tsx
+<Form<BookingValues>
+  fields={FIELDS}
+  isFooterPinned={false}
+  mode='create'
+  submitLabel='Book'
+/>
+```
+
 **`submission='fetcher'`** posts without a navigation. `useActionData` then stays
 empty, so the page cannot show the returned errors or a message. Use it when the
 action redirects or the page needs no answer. Otherwise keep the default,
