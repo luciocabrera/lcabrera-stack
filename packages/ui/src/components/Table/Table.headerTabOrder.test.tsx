@@ -73,7 +73,7 @@ const isCell = (element: Element | null) =>
   element?.getAttribute('role') === 'gridcell';
 
 const isInHeader = (element: Element | null) =>
-  element?.closest('thead') !== null;
+  element !== null && element.closest('thead') !== null;
 
 afterEach(cleanup);
 

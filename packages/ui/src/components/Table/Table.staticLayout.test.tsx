@@ -379,16 +379,14 @@ describe('Table static layout keyboard order', () => {
   it('puts the grid body ahead of the link in the virtual layout', () => {
     render(<Table columns={LINKED_COLUMNS} response={FEW_ROWS} />);
 
-    const table = screen.getByTestId('table');
-    const tableStops = tabSequence(document.body);
-    const [bodyIndex, linkIndex] = [
-      screen.getByTestId('table-body'),
-      screen.getAllByRole('link')[0] as HTMLElement,
-    ].map((element) => tableStops.indexOf(element));
+    const body = screen.getByTestId('table-body');
+    const stops = tabSequence(document.body);
 
-    expect(tableStops).not.toContain(table);
-    expect(bodyIndex).toBeGreaterThan(-1);
-    expect(linkIndex).toBeGreaterThan(bodyIndex as number);
+    expect(stops).not.toContain(screen.getByTestId('table'));
+    expect(stops.filter((stop) => body.contains(stop))).toStrictEqual([
+      body,
+      ...screen.getAllByRole('link'),
+    ]);
   });
 });
 

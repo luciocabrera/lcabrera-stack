@@ -373,15 +373,16 @@ role — where the implicit one survives, none is added.
 | `TableBodyCell` `<td>`   | `role='gridcell'`, `tabIndex` 0 on exactly one cell                                                               |
 | `SpacerRow` `<tr>`       | `aria-hidden='true'`, and no role at all                                                                          |
 
-Exactly one element carries `tabIndex={0}` at any time — the focused cell while
+The grid's roving stop is on exactly one element at any time — the focused cell while
 the grid holds focus and that row is rendered, the `<tbody>` otherwise, and the
 `<table>` when there are no rows. The header's controls keep their own stops,
-before the body in both directions.
+ahead of the body in the page's tab order.
 Arrow, `Home`, `End`, `PageUp` and `PageDown` move it; the focus target is held
 in the store as a data-derived row key so it survives the row being unmounted by
 a scroll. The model is
 [contexts/TableFocus/ARCHITECTURE.md](contexts/TableFocus/ARCHITECTURE.md); the
-end-to-end behaviour is pinned by `Table.gridFocus.test.tsx`.
+end-to-end behaviour is pinned by `Table.gridFocus.test.tsx`, and the order between
+header and body by `Table.headerTabOrder.test.tsx`.
 
 Under grouping the grid upgrades to `role='treegrid'`, every row states its
 level, position and set size, `ArrowRight`/`ArrowLeft` expand and collapse a

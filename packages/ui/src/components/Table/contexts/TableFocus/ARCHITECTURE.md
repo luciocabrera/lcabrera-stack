@@ -87,7 +87,7 @@ answer changed and no others.
 
 | State                                      | `tabIndex={0}` on |
 | ------------------------------------------ | ----------------- |
-| No cell focused                            | the body          |
+| Rows present, no cell focused              | the body          |
 | A cell focused, its row rendered           | that cell         |
 | A cell focused, its row outside the window | the body          |
 | No rows at all                             | the container     |

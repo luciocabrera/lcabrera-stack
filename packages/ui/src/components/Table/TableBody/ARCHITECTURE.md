@@ -71,6 +71,11 @@ a worse account of the structure than either consistent choice, adopted for no
 reason but linter silence. The role stays `rowgroup`, and the linters are
 answered where linters are answered.
 
+The entry tab stop follows the same split. The populated body carries it whenever
+there are rows and no cell holds it, so Tab reaches the header's controls first;
+the empty body carries no `tabIndex`, and the `<table>` is the stop
+([contexts/TableFocus/ARCHITECTURE.md](../contexts/TableFocus/ARCHITECTURE.md)).
+
 ## Design Decision — Empty State
 
 When `totalLoadedRows === 0` **and** the table is not loading
