@@ -3117,7 +3117,9 @@ combine it with a rule of your own, pass that rule's answer as
 
 A tab chosen while the page still reloads after a form submission, or after
 `revalidate()`, cancels that load, and the skipped routes keep the data they had.
-Leave the helper out of a route whose page has a form that saves.
+On a page with a form that saves, leave the helper out of every matched route whose
+data the save changes, a parent or `root` included. Those routes then load on each tab
+change.
 
 ### The name of a tab strip
 
