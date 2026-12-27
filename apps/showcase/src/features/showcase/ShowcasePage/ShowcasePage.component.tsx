@@ -7,6 +7,7 @@ import { ActivityListSection } from './ActivityListSection';
 import { AvatarSection } from './AvatarSection';
 import { ButtonsSection } from './ButtonsSection';
 import { CardsSection } from './CardsSection';
+import { ColorFieldSection } from './ColorFieldSection';
 import { LanguageSwitch } from './LanguageSwitch';
 import { styles } from './ShowcasePage.stylex';
 import { SidePanelSection } from './SidePanelSection';
@@ -31,6 +32,7 @@ export const ShowcasePage = () => {
         <SidePanelSection />
         <ActivityListSection />
         <AvatarSection />
+        <ColorFieldSection />
       </div>
     </div>
   );

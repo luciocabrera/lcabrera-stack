@@ -14,6 +14,17 @@ export type BooleanFieldDef<TValues extends Record<string, unknown>> =
     readonly variant?: 'checkbox' | 'toggle';
   };
 
+export type ColorFieldDef<TValues extends Record<string, unknown>> =
+  BaseFieldDef<TValues> & {
+    /** Adds a control that opens the browser's own colour chooser. It works once the page has hydrated. */
+    readonly hasCustomColor?: boolean;
+    /** Each value as `#rrggbb`. A current value that is not among them stays, as one more choice. */
+    readonly options: readonly FieldOption[];
+    /** The text drawn on the chosen colour; left out, the colour's label. */
+    readonly previewText?: string;
+    readonly type: 'color';
+  };
+
 export type CurrencyFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
     readonly currency?: string;
@@ -52,6 +63,8 @@ export type FieldNode<TValues extends Record<string, unknown>> =
   | TabFieldNode<TValues>;
 
 export type FieldOption = {
+  /** Drawn under the label by a `radio` and a `color` field; a `select` leaves it out. */
+  readonly description?: string;
   readonly label: string;
   readonly value: string;
 };
@@ -132,6 +145,7 @@ export type GroupFieldNode<TValues extends Record<string, unknown>> = {
 
 export type LeafFieldDef<TValues extends Record<string, unknown>> =
   | BooleanFieldDef<TValues>
+  | ColorFieldDef<TValues>
   | CurrencyFieldDef<TValues>
   | CustomFieldDef<TValues>
   | DateFieldDef<TValues>

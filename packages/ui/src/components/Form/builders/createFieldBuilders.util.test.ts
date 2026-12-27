@@ -12,7 +12,7 @@ type TestValues = {
 };
 
 describe('createFieldBuilders', () => {
-  const { choiceField, field, fieldGroup, fieldRow, toggleField } =
+  const { choiceField, colorField, field, fieldGroup, fieldRow, toggleField } =
     createFieldBuilders<TestValues>();
 
   it('builds leaf nodes with the value type bound', () => {
@@ -42,6 +42,15 @@ describe('createFieldBuilders', () => {
       label: 'Kind',
       options: [{ label: 'A', value: 'A' }],
       type: 'select',
+    });
+
+    expect(
+      colorField({ accessor: 'kind', label: 'Kind', options: [] }),
+    ).toStrictEqual({
+      accessor: 'kind',
+      label: 'Kind',
+      options: [],
+      type: 'color',
     });
 
     expect(toggleField({ accessor: 'active', label: 'Active' })).toStrictEqual({
