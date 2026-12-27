@@ -10,6 +10,7 @@ area:
   - docs/decisions/ADR-187-*
   - packages/server/package.json
   - packages/server/src/INVENTORY.md
+  - reports/api-surface/server.txt
   - .changeset/server-can-act-on.md
 started: 2026-12-27
 updated: 2026-12-27

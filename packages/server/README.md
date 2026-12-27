@@ -2229,9 +2229,12 @@ const allowed = await canActOn({
   all of them. Only an owner acts on a person who holds the system role.
 - **`granter` is the set `loadUserPermissions` answered** for the person making the
   change, so an owner who is not active is not an owner there.
-- **Someone who is not a member of the tenant answers `false`,** to an owner too, so a
-  login shared with another tenant cannot be changed from this one. A member with no
-  role answers `true`.
+- **Someone who is not a member of the tenant answers `false`,** to an owner too. A
+  member with no role answers `true`.
+- **It cannot see the person's roles in another tenant.** Where tenants share logins,
+  someone who is a member here may be an owner elsewhere, and a new password given here
+  opens their account there too. Do not let one tenant reset a login that belongs to
+  several.
 - **It is the second check, not the first.** It never asks whether the granter may
   manage people, so check that permission with `hasPermission` before it.
 - **It does not stop a person acting on themselves.** Check that first if your app
