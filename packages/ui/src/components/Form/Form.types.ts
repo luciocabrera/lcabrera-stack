@@ -6,6 +6,7 @@ import type {
 } from 'react';
 
 import type { ButtonProps } from '#ui/components/Button';
+import type { ConfirmationKinds } from '#ui/contexts/ConfirmationContext';
 
 export type BooleanFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
@@ -55,6 +56,14 @@ export type FieldOption = {
   readonly value: string;
 };
 
+export type FormConfirmation = {
+  readonly cancelLabel?: string;
+  readonly confirmLabel?: string;
+  readonly description?: ReactNode;
+  readonly kind: ConfirmationKinds;
+  readonly title: string;
+};
+
 export type FormFooterAction<TValues extends Record<string, unknown>> = {
   readonly isDisabled?: boolean;
   readonly label: string;
@@ -100,6 +109,8 @@ export type FormProps<TValues extends Record<string, unknown>> = {
   readonly serverErrors?: FieldErrors<TValues>;
   readonly submission?: FormSubmission;
   readonly submitLabel?: string;
+  /** Called on a submit whose values pass validation. Return a question to ask before the form is sent, if the confirmation setting asks for its kind. */
+  readonly toConfirmation?: (values: TValues) => FormConfirmation | undefined;
 };
 
 export type FormSubmission = 'fetcher' | 'navigation';

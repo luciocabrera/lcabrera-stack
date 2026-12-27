@@ -31,6 +31,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   serverErrors,
   submission,
   submitLabel,
+  toConfirmation,
 }: FormProviderProps<TValues>) => {
   const translations = useTranslations();
   const resolvedCancelLabel = cancelLabel ?? translations.form.cancel;
@@ -54,6 +55,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
       onValuesChange,
       submission,
       submitLabel: resolvedSubmitLabel,
+      toConfirmation,
     }),
   );
 
@@ -72,6 +74,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
         mode,
         onValuesChange,
         submitLabel: resolvedSubmitLabel,
+        toConfirmation,
       },
       store: metaStore,
     });
@@ -84,6 +87,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
     onValuesChange,
     resolvedCancelLabel,
     resolvedSubmitLabel,
+    toConfirmation,
   ]);
 
   useEffect(() => {
