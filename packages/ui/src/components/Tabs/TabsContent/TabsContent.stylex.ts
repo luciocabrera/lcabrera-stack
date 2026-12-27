@@ -28,6 +28,9 @@ export const styles = stylex.create({
     height: '100%',
     width: '100%',
   },
+  tabPanelClosed: {
+    display: 'none',
+  },
   tabPanelFlush: {
     paddingInline: 0,
   },
