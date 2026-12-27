@@ -5,87 +5,31 @@
 
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import type { TransactionClient } from '../db/db.types.ts';
 import type { AuditFilters, ReadAuditLogArgs } from './audit.types.ts';
 
 import { getPool } from '../db/get-pool.util.ts';
-import { TENANT_ID_COLUMN_SQL } from '../tenancy/tenancy.constants.ts';
-import { toAppRoleSql } from '../tenancy/to-app-role-sql.util.ts';
-import { toRowSecuritySql } from '../tenancy/to-row-security-sql.util.ts';
+import { createAuditShop, SCHEMA } from '../testing/auditShop.service.ts';
 import {
   DATABASE_URL,
   requireDatabaseUnderCi,
-  runAsRole,
   SUFFIX,
   useScratchDatabase,
 } from '../testing/scratchDatabase.service.ts';
 import { readAuditLog } from './read-audit-log.util.ts';
-import { toAuditFunctionSql } from './to-audit-function-sql.util.ts';
-import { toAuditLogTableSql } from './to-audit-log-table-sql.util.ts';
-import { toAuditTriggerSql } from './to-audit-trigger-sql.util.ts';
 
-const OWNER = `reader_owner_${SUFFIX}`;
-const APP = `reader_app_${SUFFIX}`;
-const SCHEMA = 'shop';
-
-const TENANT = '0198c0de-0000-7000-8000-00000000000a';
 const OTHER_TENANT = '0198c0de-0000-7000-8000-00000000000b';
 const ADA = '0198c0de-0000-7000-8000-000000000001';
 const BOB = '0198c0de-0000-7000-8000-000000000002';
 const NO_ENTRY = '0198c0de-0000-7000-8000-0000000000ff';
 
-const migration = () => `CREATE SCHEMA ${SCHEMA} AUTHORIZATION ${OWNER};
-SET ROLE ${OWNER};
-CREATE TABLE ${SCHEMA}.orders (${TENANT_ID_COLUMN_SQL}, id integer PRIMARY KEY, note text, pin text);
-CREATE TABLE ${SCHEMA}.lines (${TENANT_ID_COLUMN_SQL}, id bigint PRIMARY KEY, order_id integer, amount numeric);
-${toRowSecuritySql({ schema: SCHEMA, table: 'orders' })}
-${toRowSecuritySql({ schema: SCHEMA, table: 'lines' })}
-RESET ROLE;
-${toAppRoleSql({ owner: OWNER, role: APP, schema: SCHEMA, tables: ['orders', 'lines'] })}
-SET ROLE ${OWNER};
-${toAuditLogTableSql({ role: APP, schema: SCHEMA })}
-${toAuditFunctionSql({ schema: SCHEMA })}
-${toAuditTriggerSql({ key: ['id'], redact: ['pin'], schema: SCHEMA, table: 'orders' })}
-${toAuditTriggerSql({ key: ['id'], schema: SCHEMA, table: 'lines' })}
-RESET ROLE;`;
+const { APP, inShop, migration, OWNER, write } = createAuditShop({
+  prefix: 'reader',
+});
 
-type InShopArgs<TResult> = {
-  readonly actor?: string;
+type ReadArgs = Omit<ReadAuditLogArgs, 'schema' | 'tx'> & {
   readonly role?: string;
-  readonly run: (tx: TransactionClient) => Promise<TResult>;
   readonly tenant?: string;
 };
-
-const inShop = <TResult>({
-  actor = '',
-  role = APP,
-  run,
-  tenant = TENANT,
-}: InShopArgs<TResult>) =>
-  runAsRole({
-    role,
-    run,
-    settings: {
-      'app.actor_id': actor,
-      'app.actor_kind': 'user',
-      'app.tenant_id': tenant,
-    },
-  });
-
-type WriteArgs = Omit<InShopArgs<unknown>, 'run'> & {
-  readonly statements: readonly string[];
-};
-
-const write = async ({ statements, ...scope }: WriteArgs) => {
-  await inShop({
-    ...scope,
-    run: (tx) =>
-      tx.query(`SET LOCAL search_path = ${SCHEMA}; ${statements.join('; ')}`),
-  });
-};
-
-type ReadArgs = Omit<InShopArgs<unknown>, 'run'> &
-  Omit<ReadAuditLogArgs, 'schema' | 'tx'>;
 
 const read = ({ role, tenant, ...args }: ReadArgs = {}) =>
   inShop({

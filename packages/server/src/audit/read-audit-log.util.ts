@@ -4,10 +4,13 @@ import type { AuditLogRow } from './to-audit-entry.util.ts';
 import { runQuery } from '../db/run-query.util.ts';
 import { assertWholeNumber } from '../rate-limit/assert-whole-number.util.ts';
 import { parseAuditCursor, toAuditCursor } from './audit-cursor.util.ts';
+import {
+  toAuditFilterValues,
+  toAuditTargetValues,
+} from './audit-query-parts.util.ts';
 import { AUDIT_PAGE_SIZE } from './audit.constants.ts';
 import { toAuditEntry } from './to-audit-entry.util.ts';
 import { toAuditLogQuery } from './to-audit-log-query.util.ts';
-import { toAuditTargetRows } from './to-audit-target-rows.util.ts';
 
 export const readAuditLog = async ({
   before,
@@ -25,29 +28,22 @@ export const readAuditLog = async ({
     });
   }
 
-  const { targets } = filters;
   const redactedByTable = new Map(Object.entries(redact));
   const cursor = before === undefined ? undefined : parseAuditCursor(before);
 
   const { rows } = await runQuery<AuditLogRow>({
-    text: toAuditLogQuery({ hasTargets: targets !== undefined, schema }),
+    text: toAuditLogQuery({
+      hasTargets: filters.targets !== undefined,
+      schema,
+    }),
     tx,
     values: [
-      filters.entryId,
-      filters.actorId,
-      filters.actorKinds,
-      filters.actions,
-      filters.from,
-      filters.to,
-      filters.transactionId,
-      filters.tables,
+      ...toAuditFilterValues(filters),
       cursor?.at,
       cursor?.transactionId,
       cursor?.id,
       limit === undefined ? undefined : limit + 1,
-      ...(targets === undefined
-        ? []
-        : [toAuditTargetRows(targets), targets.map(({ table }) => table)]),
+      ...toAuditTargetValues(filters),
     ],
   });
 
