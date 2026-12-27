@@ -39,9 +39,35 @@ describe('toAuditSavesQuery', () => {
         hasTotals,
       );
       expect(query.includes(', whole AS MATERIALIZED')).toBe(hasTotals);
-      expect(query).not.toContain('undefined');
+      expect(query).toMatch(
+        hasTotals
+          ? /LIMIT \$11::bigint\n\), whole AS/
+          : /LIMIT \$11::bigint\n\), seen AS/,
+      );
+      expect(query).toMatch(
+        hasTotals
+          ? /save\.verb, save\.total_size, save\.total_tables, \n {4}row_number/
+          : /save\.verb, \n {4}row_number/,
+      );
+      expect(query).toMatch(
+        hasTotals
+          ? /seen_size, entry\.total_size, entry\.total_tables\nFROM seen/
+          : /seen_size\nFROM seen/,
+      );
     },
   );
+
+  it('selects what an entry holds, and orders and names by the options', () => {
+    const query = toAuditSavesQuery({
+      hasTargets: false,
+      hasTotals: false,
+      schema: 'shop',
+    });
+
+    expect(query).toContain('entry.changes::text AS changes');
+    expect(query.split('array_position($12::text[]')).toHaveLength(4);
+    expect(query).toContain('), entry.action) AS verb) AS said');
+  });
 
   it('refuses an unsafe schema name', () => {
     expect(() =>

@@ -65,7 +65,7 @@ const toSave = <TVerb extends string>({
   entries: rows.map((row) =>
     toAuditEntry({ redacted: redactedByTable.get(row.table_name) ?? [], row }),
   ),
-  isCut: first.seen_size > rows.length,
+  isCut: first.seen_size !== rows.length,
   total:
     first.total_size === undefined || first.total_tables === undefined
       ? undefined

@@ -151,20 +151,21 @@ describe('readAuditSaves', () => {
         toRow({ id: 2, transactionId: '9' }),
         toRow({ id: 3, transactionId: '8' }),
         toRow({ id: 4, transactionId: '7' }),
+        toRow({ id: 5, transactionId: '6' }),
       ],
     });
 
     const { nextCursor, saves } = await readAuditSaves({
-      limit: 2,
+      limit: 3,
       redact: { orders: ['pin'] },
       schema: 'shop',
     });
 
     expect(
       saves.map(({ entries }) => entries.map(({ rowKey }) => rowKey.id)),
-    ).toEqual([[1, 2], [3]]);
-    expect(nextCursor).toBe(toAuditSaveCursor({ at: AT, transactionId: '8' }));
-    expect(saves[1]?.cursor).toBe(nextCursor);
+    ).toEqual([[1, 2], [3], [4]]);
+    expect(nextCursor).toBe(toAuditSaveCursor({ at: AT, transactionId: '7' }));
+    expect(saves[2]?.cursor).toBe(nextCursor);
     expect(saves[0]?.entries[0]?.changes[0]?.isRedacted).toBe(true);
   });
 

@@ -349,9 +349,12 @@ describe.runIf(DATABASE_URL)('readAuditSaves in Postgres', () => {
       expect(saves).toHaveLength(expected);
     });
 
-    it.each([APP, OWNER])(
-      'answers and counts only the tenant of the transaction, as %s',
-      async (role) => {
+    it.each([
+      { name: 'the app role', role: APP },
+      { name: 'a role that bypasses row-level security', role: OWNER },
+    ])(
+      'answers and counts only the tenant of the transaction to $name',
+      async ({ role }) => {
         await write({
           statements: ['INSERT INTO orders (id) VALUES (9)'],
           tenant: OTHER_TENANT,
