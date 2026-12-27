@@ -15,7 +15,7 @@ export const SuggestSwatch = () => {
       title='Suggest a swatch'
     >
       {actionData?.isSent ? (
-        <p role='status'>Thank you. The suggestion was sent.</p>
+        <output>Thank you. The suggestion was sent.</output>
       ) : (
         <Form<SuggestSwatchValues>
           cancelTo='/swatches'
