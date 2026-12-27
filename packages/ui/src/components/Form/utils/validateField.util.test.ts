@@ -6,7 +6,53 @@ import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { validateField } from './validateField.util';
 
-type Values = { readonly age: number; readonly name: string };
+type BooleanCase = {
+  readonly expected: string | undefined;
+  readonly name: string;
+  readonly value: boolean | undefined;
+  readonly variant: 'checkbox' | 'toggle' | undefined;
+};
+
+type Values = {
+  readonly age: number;
+  readonly agreed: boolean;
+  readonly name: string;
+};
+
+const REQUIRED_MESSAGE = 'Agreed is required.';
+
+const BOOLEAN_CASES: readonly BooleanCase[] = [
+  {
+    expected: REQUIRED_MESSAGE,
+    name: 'an unticked checkbox',
+    value: false,
+    variant: 'checkbox',
+  },
+  {
+    expected: REQUIRED_MESSAGE,
+    name: 'an unticked field with no variant',
+    value: false,
+    variant: undefined,
+  },
+  {
+    expected: undefined,
+    name: 'a ticked checkbox',
+    value: true,
+    variant: 'checkbox',
+  },
+  {
+    expected: undefined,
+    name: 'a toggle that is off',
+    value: false,
+    variant: 'toggle',
+  },
+  {
+    expected: REQUIRED_MESSAGE,
+    name: 'a toggle with no value',
+    value: undefined,
+    variant: 'toggle',
+  },
+];
 
 describe('validateField', () => {
   it('returns undefined when the field has no client validation', () => {
@@ -160,5 +206,43 @@ describe('validateField', () => {
         value: Number.NaN,
       }),
     ).toBe('No.');
+  });
+
+  it.each(BOOLEAN_CASES)(
+    'answers $expected for $name that is required',
+    ({ expected, value, variant }) => {
+      const field: LeafFieldDef<Values> = {
+        accessor: 'agreed',
+        clientValidation: { required: true },
+        label: 'Agreed',
+        type: 'boolean',
+        ...(variant !== undefined && { variant }),
+      };
+
+      expect(
+        validateField({
+          field,
+          translations: DEFAULT_TRANSLATIONS.form,
+          value,
+        }),
+      ).toBe(expected);
+    },
+  );
+
+  it('lets an unticked checkbox pass when it is not required', () => {
+    const field: LeafFieldDef<Values> = {
+      accessor: 'agreed',
+      clientValidation: { message: 'Tick the box.' },
+      label: 'Agreed',
+      type: 'boolean',
+    };
+
+    expect(
+      validateField({
+        field,
+        translations: DEFAULT_TRANSLATIONS.form,
+        value: false,
+      }),
+    ).toBeUndefined();
   });
 });

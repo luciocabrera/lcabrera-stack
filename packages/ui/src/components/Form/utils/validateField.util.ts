@@ -21,7 +21,10 @@ export const validateField = <TValues extends Record<string, unknown>>({
   if (!validation) return;
 
   const message = validation.message ?? translations.invalid(field.label);
+  const isUnticked =
+    value === false && field.type === 'boolean' && field.variant !== 'toggle';
   const isEmpty =
+    isUnticked ||
     value === undefined ||
     value === '' ||
     (Array.isArray(value) && value.length === 0);

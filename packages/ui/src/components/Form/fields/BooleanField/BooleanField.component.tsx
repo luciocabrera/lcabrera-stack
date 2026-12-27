@@ -37,6 +37,7 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
       error={error}
       fieldId={fieldId}
       hideLabel={variant === 'toggle'}
+      isRequired={field.clientValidation?.required}
       label={field.label}
     >
       {variant === 'toggle' ? (
@@ -57,6 +58,7 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
           isDisabled={isDisabled}
           name={field.accessor}
           onChange={handleCheckboxChange}
+          required={field.clientValidation?.required}
         />
       )}
     </FormFieldChrome>
