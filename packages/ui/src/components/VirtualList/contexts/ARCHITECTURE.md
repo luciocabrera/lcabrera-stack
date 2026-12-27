@@ -61,5 +61,5 @@ contexts/
 │                                    hasSelectAll, listFilterMode, listMaxHeight, searchInputName, searchTerm, activeIndex, labelId, listboxId,
 │                                    shouldFillHeight, shouldShowLoadedCount) + actions/ (setSearchTerm, clearSearch, setListFilterMode, setActiveIndex, activateSelectedOption, focusSearch)
 └── data/                          → useListDataStore + selectors/ (13 one-liners)
-                                     + actions/ (toggleOption, toggleSelectAll, pickActiveOption, fetchMore) + utils/
+                                     + actions/ (toggleOption, toggleSelectAll, pickOption, pickActiveOption, fetchMore) + utils/
 ```
