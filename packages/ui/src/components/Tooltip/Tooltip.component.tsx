@@ -10,6 +10,7 @@ import { getArrowOffset } from './utils';
 export const Tooltip = ({
   children,
   content,
+  isChildInteractive,
   isOpen,
   placement = 'top',
 }: TooltipProps) => {
@@ -83,6 +84,7 @@ export const Tooltip = ({
       <TooltipTrigger
         anchorName={anchorName}
         id={id}
+        isChildInteractive={isChildInteractive}
         isPassive={isOpen !== undefined}
         onHide={handleHide}
         onShow={handleShow}
