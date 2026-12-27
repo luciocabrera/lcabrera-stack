@@ -2916,6 +2916,11 @@ the arrow it draws, so `paddingInline` changes only its start. Write
 `paddingInlineEnd` to change the end; below 24px a long option can run under the
 arrow.
 
+Leave `paddingBlock` out of a `Select` with a fixed height, which every `size`
+has. The select sets it to 0, because browsers cut the text of a select at its
+padding, and a value in `customStylex` replaces that 0. If you need block
+padding, set `height: 'auto'` with it.
+
 ### A button's label and icon
 
 `Button` and `NavLink` draw two boxes inside the element. `labelStylex` is

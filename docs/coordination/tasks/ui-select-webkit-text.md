@@ -9,6 +9,7 @@ area:
   - packages/ui/src/components/Form/fields/formInput.stylex.ts
   - packages/ui/src/design-system/tokens/touchText.test.ts
   - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
   - packages/ui/src/components/Table/TableSettingsDrawer/GroupingSection/ActiveGroupKeyList/GroupKeyPeriodSelect/**
   - .changeset/ui-select-webkit-text.md
 started: 2026-12-27
