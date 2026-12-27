@@ -1,6 +1,6 @@
 import { getDateTimeFormatter } from '@lcabrera/utils/formatters/get-date-time-formatter.util';
 
-const readUtcDayOfMonth = (date: Date) => date.getUTCDate();
+import { readUtcDayOfMonth } from './readUtcDayOfMonth.util';
 
 export const createDayOfMonthReader = (timeZone?: string) => {
   if (timeZone === undefined) return (date: Date) => date.getDate();

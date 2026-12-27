@@ -5,8 +5,9 @@ owner: agent:claude
 status: review
 branch: fix/1764-utils-day-without-time
 area:
-  - packages/utils/src/**
+  - packages/utils/**
   - packages/ui/src/components/Table/**/*ay*
+  - packages/ui/src/components/Table/Table.timeZone.test.tsx
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
