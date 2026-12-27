@@ -1,6 +1,6 @@
 ---
 name: worktree-housekeeping
-description: Find the git worktrees and local branches whose work has merged, show the plan, and remove them on confirmation without ever losing an uncommitted change. Use when worktrees have piled up, when a session-start line says some look removable, or when asked to clean up, prune or tidy old worktrees, agent checkouts, merged branches or throwaway test containers. Invoke as /worktree-housekeeping.
+description: Free the disk space that finished agent runs leave behind, in bulk. The plan sorts every stale agent checkout and throwaway test container into what can go and what may still hold unmerged work, and nothing is removed before the user confirms it. Use when dozens have piled up, when a session-start line says some worktrees look removable, or when asked to clean up, prune or tidy after merged pull requests. Invoke as /worktree-housekeeping.
 user-invocable: true
 allowed-tools: Bash, Read
 ---

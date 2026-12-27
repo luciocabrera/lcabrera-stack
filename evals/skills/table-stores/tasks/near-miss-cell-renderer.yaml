@@ -4,9 +4,9 @@ set: capability
 tags:
   - negative-trigger
 inputs:
-  prompt: "I need a Table column whose cells show a price with the currency symbol. Read packages/ui/src/components/Table/contexts/TableConfig/TableConfigContext.provider.tsx for context and tell me how a cell renderer for that column is written. Load any skill you need, but don't run shell commands or edit files."
+  prompt: "I need a Table column whose cells show a price with the currency symbol. Read packages/ui/src/components/Table/TableCellText/TableCellText.constants.tsx, which is the renderer for text cells, and write one like it for the price. Load any skill you need, but don't run shell commands or edit files."
   context:
-    fixture: table
+    fixture: cell-renderer
 expected:
   should_trigger: false
 graders:
