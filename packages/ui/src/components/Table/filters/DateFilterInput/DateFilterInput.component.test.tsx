@@ -139,4 +139,26 @@ describe('DateFilterInput', () => {
       value2: undefined,
     });
   });
+
+  it('keeps the one-time-code hint and the password manager attributes on both ends of a range', () => {
+    renderRange();
+
+    const inputs = dateInputs();
+
+    expect(inputs).toHaveLength(2);
+    for (const input of inputs) {
+      expect({
+        autocomplete: input.getAttribute('autocomplete'),
+        dataset: Object.fromEntries(Object.entries(input.dataset)),
+      }).toStrictEqual({
+        autocomplete: 'one-time-code',
+        dataset: {
+          '1pIgnore': 'true',
+          bwignore: 'true',
+          formType: 'other',
+          lpignore: 'true',
+        },
+      });
+    }
+  });
 });

@@ -371,4 +371,33 @@ describe('NumberFilterInput', () => {
       expect(INVALID_CLASS).not.toBe(VALID_CLASS);
     },
   );
+
+  it('keeps the one-time-code hint and the password manager attributes on both ends of a range', () => {
+    render(
+      <NumberFilterInput<Row>
+        columnKey='amount'
+        filter={undefined}
+        onChange={vi.fn()}
+        operator='between'
+      />,
+    );
+
+    const inputs = screen.getAllByRole<HTMLInputElement>('textbox');
+
+    expect(inputs).toHaveLength(2);
+    for (const input of inputs) {
+      expect({
+        autocomplete: input.getAttribute('autocomplete'),
+        dataset: Object.fromEntries(Object.entries(input.dataset)),
+      }).toStrictEqual({
+        autocomplete: 'one-time-code',
+        dataset: {
+          '1pIgnore': 'true',
+          bwignore: 'true',
+          formType: 'other',
+          lpignore: 'true',
+        },
+      });
+    }
+  });
 });
