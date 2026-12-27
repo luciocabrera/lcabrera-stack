@@ -481,18 +481,25 @@ exported per-file in the `exports` map; the rest is private to this folder.
 
 ## `src/audit/`
 
-SQL text for a change log, which an app pastes into its own migrations; nothing here
-opens a connection. The three generators are exported per-file in the `exports` map;
-`audit.constants` and `toColumnList` are private to this folder. `audit.integration.test.ts` runs the output
-against a real Postgres 18.
+A change log: SQL text an app pastes into its own migrations, and `readAuditLog` to read
+the log back. The three generators, the reader and `audit.types` are exported per-file in
+the `exports` map; the rest is private to this folder. The `*.integration.test.ts` files
+run against a real Postgres 18.
 
-| Artifact             | Location                               | Description                                                                                                                                                                                         |
-| -------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toAuditLogTableSql` | `audit/to-audit-log-table-sql.util.ts` | The `audit_log` table under the tenant policy, with a nullable `tenant_id`; grants the app role `SELECT` only, so only the trigger appends to it                                                    |
-| `toAuditFunctionSql` | `audit/to-audit-function-sql.util.ts`  | `audit_row()`, the one `SECURITY DEFINER` trigger function: stamps `created_*`/`updated_*` before a write and appends the log row after it, reading the actor through the `NULLIF`-guarded settings |
-| `toAuditTriggerSql`  | `audit/to-audit-trigger-sql.util.ts`   | The two triggers for one table, passing its `key`, its ignored columns (always `updated_at` and `updated_by`) and its redacted columns                                                              |
-| `toColumnList`       | `audit/to-column-list.util.ts`         | Private. Checks each column name and writes the list as the text-array literal a trigger argument takes, such as `'{tenant_id,id}'`                                                                 |
-| `AUDIT_LOG_TABLE`    | `audit/audit.constants.ts`             | The log table and trigger function names, beside `ALWAYS_IGNORED_COLUMNS`                                                                                                                           |
+| Artifact                            | Location                               | Description                                                                                                                                                                                         |
+| ----------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toAuditLogTableSql`                | `audit/to-audit-log-table-sql.util.ts` | The `audit_log` table under the tenant policy, with a nullable `tenant_id`; grants the app role `SELECT` only, so only the trigger appends to it                                                    |
+| `toAuditFunctionSql`                | `audit/to-audit-function-sql.util.ts`  | `audit_row()`, the one `SECURITY DEFINER` trigger function: stamps `created_*`/`updated_*` before a write and appends the log row after it, reading the actor through the `NULLIF`-guarded settings |
+| `toAuditTriggerSql`                 | `audit/to-audit-trigger-sql.util.ts`   | The two triggers for one table, passing its `key`, its ignored columns (always `updated_at` and `updated_by`) and its redacted columns                                                              |
+| `toColumnList`                      | `audit/to-column-list.util.ts`         | Private. Checks each column name and writes the list as the text-array literal a trigger argument takes, such as `'{tenant_id,id}'`                                                                 |
+| `AUDIT_LOG_TABLE`                   | `audit/audit.constants.ts`             | The log table and trigger function names, beside `ALWAYS_IGNORED_COLUMNS`                                                                                                                           |
+| `readAuditLog`                      | `audit/read-audit-log.util.ts`         | One page of the log, newest first, inside the current tenant, with filters and a cursor; the entries of a transaction stay together                                                                 |
+| `AuditEntry`                        | `audit/audit.types.ts`                 | An entry as the reader answers it, beside its changes, the filters and the page                                                                                                                     |
+| `toAuditLogQuery`                   | `audit/to-audit-log-query.util.ts`     | Private. The statement the reader runs; with targets it picks the entries of the named tables first, so their index is used                                                                         |
+| `toAuditTargetRows`                 | `audit/to-audit-target-rows.util.ts`   | Private. The targets as the JSON rows that statement joins; refuses one with both a key and a parent                                                                                                |
+| `toAuditEntry`                      | `audit/to-audit-entry.util.ts`         | Private. A log row as an entry, with one shape for the changes of an insert, an update and a delete                                                                                                 |
+| `parseLoggedJson`                   | `audit/parse-logged-json.util.ts`      | Private. `JSON.parse` that answers a number with more digits than JavaScript keeps as text                                                                                                          |
+| `toAuditCursor`, `parseAuditCursor` | `audit/audit-cursor.util.ts`           | Private. The place after one entry as opaque text, to the microsecond, and back; a `RangeError` for anything else                                                                                   |
 
 ---
 
