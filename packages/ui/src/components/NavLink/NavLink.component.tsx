@@ -114,7 +114,11 @@ export const NavLink = ({
 
   if (tooltipContent) {
     return (
-      <Tooltip content={tooltipContent} placement={tooltipPlacement}>
+      <Tooltip
+        content={tooltipContent}
+        isChildInteractive
+        placement={tooltipPlacement}
+      >
         {link}
       </Tooltip>
     );

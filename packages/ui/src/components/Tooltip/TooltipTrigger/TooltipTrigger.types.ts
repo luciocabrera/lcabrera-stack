@@ -4,6 +4,7 @@ export type TooltipTriggerProps = {
   readonly anchorName: string;
   readonly children: ReactNode;
   readonly id: string;
+  readonly isChildInteractive?: boolean;
   readonly isPassive?: boolean;
   readonly onHide: () => void;
   readonly onShow: () => void;
