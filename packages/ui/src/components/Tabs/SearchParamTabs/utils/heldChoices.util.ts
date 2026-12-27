@@ -10,59 +10,55 @@ type ChoiceArgs = {
   readonly write: (updates: readonly SearchParamUpdate[]) => Promise<void>;
 };
 
-type HeldChoices = {
-  readonly updates: SearchParamUpdate[];
-  writing: Promise<void> | undefined;
-};
-
 type Hold = {
   readonly done: Promise<void>;
-  readonly held: HeldChoices;
+  readonly updates: readonly SearchParamUpdate[];
+  readonly writing?: Promise<void>;
 };
 
 const holds = new WeakMap<DataRouter, Hold>();
 
 export const writeChoice = ({ router, update, write }: ChoiceArgs) => {
-  const held = holds.get(router)?.held;
+  const hold = holds.get(router);
 
-  if (!held) {
+  if (!hold) {
     void write([update]);
 
     return;
   }
 
-  holds.delete(router);
-  held.writing = write([...held.updates, update]);
+  const writing = write([...hold.updates, update]);
+
+  holds.set(router, { ...hold, updates: [], writing });
 };
 
 export const holdChoice = ({ router, update, write }: ChoiceArgs) => {
   const hold = holds.get(router);
 
   if (hold) {
-    hold.held.updates.push(update);
+    holds.set(router, { ...hold, updates: [...hold.updates, update] });
 
     return hold.done;
   }
 
-  const held: HeldChoices = { updates: [update], writing: undefined };
-
   const writeWhenDone = async () => {
     const { isOnPageWithoutError } = await waitForSubmission(router);
+    const last = holds.get(router);
 
-    if (holds.get(router)?.held === held) {
-      holds.delete(router);
+    holds.delete(router);
 
-      if (isOnPageWithoutError) {
-        held.writing = write(held.updates);
-      }
+    if (!last) {
+      return;
     }
 
-    await held.writing;
+    await (isOnPageWithoutError && last.updates.length > 0
+      ? write(last.updates)
+      : last.writing);
   };
 
   const done = writeWhenDone();
 
-  holds.set(router, { done, held });
+  holds.set(router, { done, updates: [update] });
 
   return done;
 };

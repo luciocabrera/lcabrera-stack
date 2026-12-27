@@ -595,6 +595,30 @@ describe('Tabs with searchParam while an action runs', () => {
     },
   );
 
+  it('keeps showing a tab held for a second save after the first one was let go', async () => {
+    const { finishLoads, router } = renderPage({
+      hasHelper: false,
+      isActionSlow: true,
+    });
+
+    await press('Save');
+    await press('Tab B');
+    await finishLoads();
+    await press('Tab A');
+    await press('Save');
+    await press('Tab C');
+    await finishLoads();
+    await finishLoads();
+
+    expect(router.state.navigation.state).toBe('loading');
+    expect(shown().tab).toBe('Tab C');
+
+    await finishLoads();
+
+    expect(shown().tab).toBe('Tab C');
+    expect(router.state.location.search).toBe('?tab=c');
+  });
+
   it('never shows the old tab before the URL has the new one', async () => {
     const { finishLoads } = renderPage({ isActionSlow: true });
 
