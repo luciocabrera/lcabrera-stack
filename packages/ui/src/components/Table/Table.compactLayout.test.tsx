@@ -23,6 +23,7 @@ import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
 import { renderRouteStub } from '#ui/utils/tests/renderRouteStub.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
+import { tabSequence } from '#ui/utils/tests/tabSequence.util';
 
 import type {
   ColumnPinningState,
@@ -210,6 +211,17 @@ describe('a static table with cards', () => {
 
     expect(read({ element: label, property: 'display' })).toBe('none');
     expect(narrow({ element: label, property: 'display' })).toBe('block');
+  });
+
+  it('is no tab stop itself, nor are its cells: Tab goes from one control to the next', () => {
+    render(orders({ hasColumnMenu: false }));
+
+    expect(tabSequence(document.body)).toStrictEqual(
+      [...document.querySelectorAll('tbody tr')].flatMap((row) => [
+        ...row.querySelectorAll(':scope a, :scope button'),
+      ]),
+    );
+    expect(tabSequence(document.body)).toHaveLength(ROWS.length * 2);
   });
 
   it('leaves the content of the actions as the column renders it', () => {

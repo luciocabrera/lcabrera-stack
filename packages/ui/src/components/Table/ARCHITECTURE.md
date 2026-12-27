@@ -385,20 +385,23 @@ role — where the implicit one survives, none is added.
 
 | Element                  | Carries                                                                                                           |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `TableBase` `<table>`    | `role='grid'` / `'treegrid'`, `aria-rowcount`, the roving tab stop                                                |
+| `TableBase` `<table>`    | `role='grid'` / `'treegrid'`, `aria-rowcount`, the tab stop of an empty grid                                      |
 | `TableBody` `<tbody>`    | `role='rowgroup'` — on the populated branch only                                                                  |
 | `TableRow` `<tr>`        | `role='row'`, `aria-rowindex`, and under a tree `aria-level` / `aria-posinset` / `aria-setsize` / `aria-expanded` |
 | `TableHeaderCell` `<th>` | `role='columnheader'`, `scope='col'`, `aria-sort`                                                                 |
 | `TableBodyCell` `<td>`   | `role='gridcell'`, `tabIndex` 0 on exactly one cell                                                               |
 | `SpacerRow` `<tr>`       | `aria-hidden='true'`, and no role at all                                                                          |
 
-Exactly one element carries `tabIndex={0}` at any time — the focused cell while
-the grid holds focus and that row is rendered, the grid container otherwise.
+The grid's roving stop is on exactly one element at any time — the focused cell while
+the grid holds focus and that row is rendered, the first drawn cell otherwise, and the
+`<table>` when there are no rows. The header's controls keep their own stops,
+ahead of the rows in the page's tab order.
 Arrow, `Home`, `End`, `PageUp` and `PageDown` move it; the focus target is held
 in the store as a data-derived row key so it survives the row being unmounted by
 a scroll. The model is
 [contexts/TableFocus/ARCHITECTURE.md](contexts/TableFocus/ARCHITECTURE.md); the
-end-to-end behaviour is pinned by `Table.gridFocus.test.tsx`.
+end-to-end behaviour is pinned by `Table.gridFocus.test.tsx`, and the order between
+header and body by `Table.headerTabOrder.test.tsx`.
 
 Under grouping the grid upgrades to `role='treegrid'`, every row states its
 level, position and set size, `ArrowRight`/`ArrowLeft` expand and collapse a
