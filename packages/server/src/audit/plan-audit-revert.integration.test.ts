@@ -43,7 +43,7 @@ const ITEM = '0198c0de-0000-7000-8000-000000000011';
 
 const TABLES = ['items', 'prices', 'hours', 'secrets'];
 
-const migration = () => `CREATE SCHEMA ${SCHEMA} AUTHORIZATION ${OWNER};
+const TABLES_SQL = `CREATE SCHEMA ${SCHEMA} AUTHORIZATION ${OWNER};
 SET ROLE ${OWNER};
 CREATE TABLE ${SCHEMA}.items (
   ${TENANT_ID_COLUMN_SQL},
@@ -55,17 +55,26 @@ CREATE TABLE ${SCHEMA}.items (
 CREATE TABLE ${SCHEMA}.prices (${TENANT_ID_COLUMN_SQL}, id integer PRIMARY KEY, item_id uuid NOT NULL REFERENCES ${SCHEMA}.items (id), amount numeric);
 CREATE TABLE ${SCHEMA}.hours (${TENANT_ID_COLUMN_SQL}, weekday integer, opens time, closes time, PRIMARY KEY (tenant_id, weekday, opens));
 CREATE TABLE ${SCHEMA}.secrets (${TENANT_ID_COLUMN_SQL}, id integer PRIMARY KEY, label text, pin text);
-${TABLES.map((table) => toRowSecuritySql({ schema: SCHEMA, table })).join('\n')}
-RESET ROLE;
-${toAppRoleSql({ owner: OWNER, role: APP, schema: SCHEMA, tables: TABLES })}
-SET ROLE ${OWNER};
-${toAuditLogTableSql({ role: APP, schema: SCHEMA })}
-${toAuditFunctionSql({ schema: SCHEMA })}
-${toAuditTriggerSql({ key: ['id'], schema: SCHEMA, table: 'items' })}
-${toAuditTriggerSql({ key: ['id'], schema: SCHEMA, table: 'prices' })}
-${toAuditTriggerSql({ key: ['weekday', 'opens'], schema: SCHEMA, table: 'hours' })}
-${toAuditTriggerSql({ key: ['id'], redact: ['pin'], schema: SCHEMA, table: 'secrets' })}
 RESET ROLE;`;
+
+const migration = () =>
+  [
+    TABLES_SQL,
+    toAppRoleSql({ owner: OWNER, role: APP, schema: SCHEMA, tables: TABLES }),
+    `SET ROLE ${OWNER};`,
+    toAuditLogTableSql({ role: APP, schema: SCHEMA }),
+    toAuditFunctionSql({ schema: SCHEMA }),
+    ...TABLES.flatMap((table) => [
+      toRowSecuritySql({ schema: SCHEMA, table }),
+      toAuditTriggerSql({
+        key: table === 'hours' ? ['weekday', 'opens'] : ['id'],
+        redact: table === 'secrets' ? ['pin'] : [],
+        schema: SCHEMA,
+        table,
+      }),
+    ]),
+    'RESET ROLE;',
+  ].join('\n');
 
 type InClinicArgs<TResult> = {
   readonly run: (tx: TransactionClient) => Promise<TResult>;
