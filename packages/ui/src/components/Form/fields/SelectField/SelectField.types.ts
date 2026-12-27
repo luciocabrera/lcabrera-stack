@@ -1,7 +1,11 @@
-import type { SelectFieldDef } from '#ui/components/Form/Form.types';
+import type {
+  FieldOption,
+  SelectFieldDef,
+} from '#ui/components/Form/Form.types';
 
 export type ResolveSelectedValuesArgs = {
   readonly mode: 'multi' | 'single';
+  readonly options: readonly FieldOption[];
   readonly value: unknown;
 };
 

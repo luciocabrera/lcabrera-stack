@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { ColumnAxisSection } from './ColumnAxisSection.component';
@@ -48,6 +48,8 @@ vi.mock('../../utils', () => ({
 describe('ColumnAxisSection', () => {
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
+    setColumnAxisMock.mockClear();
     useGetGroupingColumnAxisMock.mockReturnValue(undefined);
     useGetGroupingKeysMock.mockReturnValue(['region']);
     useGetTableIsGroupingLockedMock.mockReturnValue(false);
@@ -57,6 +59,25 @@ describe('ColumnAxisSection', () => {
     render(<ColumnAxisSection />);
 
     expect(screen.getByText('Column axis')).not.toBeNull();
+  });
+
+  it('clears the axis when None is picked', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        public disconnect() {}
+
+        public observe() {}
+      },
+    );
+    useGetGroupingColumnAxisMock.mockReturnValue('order_status');
+
+    render(<ColumnAxisSection />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Status' }));
+    fireEvent.click(screen.getByRole('option', { name: 'None' }));
+
+    expect(setColumnAxisMock).toHaveBeenCalledExactlyOnceWith(undefined);
   });
 
   it('renders nothing under a locked preset', () => {

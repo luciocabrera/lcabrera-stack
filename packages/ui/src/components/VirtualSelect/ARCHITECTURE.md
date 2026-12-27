@@ -108,6 +108,9 @@ The provider lives for the **select's lifetime**, not per dropdown open:
 | `single` | Single text label    | `hasCheckboxes=false`, `hasSelectAll=false` | Pick newly added value, close dropdown |
 | `multi`  | Tag chips + overflow | `hasCheckboxes=true`, `hasSelectAll=true`   | Forward full values array, stay open   |
 
+In `single` mode `onChange` gets one value for a pick, `['']` for an option whose
+value is an empty string, and `[]` only when the selection is cleared.
+
 ## Dropdown Positioning
 
 Owned by `VirtualSelectDropdown`: `getDropdownStyle({ isAlwaysOpen, shouldFillHeight })` picks between floating (`dropdownFloatingPosition` — promoted to the top layer so no scrolling ancestor can clip it), inline (`dropdownStatic`), and fill-height (`dropdownStaticFill`) positioning. The shell supplies the anchor: its `containerRef` is passed to the provider as `anchorRef`, and the dropdown measures against it.
