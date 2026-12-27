@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRoutesStub } from 'react-router';
 import {
   afterEach,
   beforeEach,
@@ -10,9 +11,15 @@ import {
   vi,
 } from 'vite-plus/test';
 
-import type { FormMode, SelectFieldDef } from '#ui/components/Form/Form.types';
+import type {
+  FieldNode,
+  FormMode,
+  SelectFieldDef,
+} from '#ui/components/Form/Form.types';
 
 import { FormProvider, useGetFieldValue } from '#ui/components/Form/contexts';
+import { Form } from '#ui/components/Form/Form.component';
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
 import { SelectField } from './SelectField.component';
 
@@ -57,6 +64,31 @@ const renderSelectField = ({
     </FormProvider>,
   );
 
+type BookingValues = { readonly name: string; readonly person: string };
+
+const createBookingForm = (isRequired: boolean) => {
+  const fields: readonly FieldNode<BookingValues>[] = [
+    { accessor: 'name', label: 'Name', type: 'text' },
+    {
+      accessor: 'person',
+      clientValidation: { required: isRequired },
+      label: 'Person',
+      options: OPTIONS_WITH_EMPTY,
+      type: 'select',
+    },
+  ];
+  const form = <Form<BookingValues> fields={fields} mode='create' />;
+  const Stub = createRoutesStub([{ Component: () => form, path: '/' }]);
+
+  return <Stub />;
+};
+
+const readBooking = () => {
+  const data = new FormData(document.querySelector('form') as HTMLFormElement);
+
+  return { name: data.getAll('name'), person: data.getAll('person') };
+};
+
 const hiddenInputs = () => [
   ...document.querySelectorAll<HTMLInputElement>('input[type="hidden"]'),
 ];
@@ -77,6 +109,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   cleanup();
+  document.body.replaceChildren();
 });
 
 describe('SelectField', () => {
@@ -249,5 +282,43 @@ describe('SelectField', () => {
     });
 
     expect(screen.getByRole('button').hasAttribute('disabled')).toBe(true);
+  });
+});
+
+describe('SelectField with an empty value in a Form', () => {
+  it('posts the empty value once from the served form and after early input is taken over', () => {
+    const tree = createBookingForm(false);
+    const container = renderServerMarkup(tree);
+
+    expect(readBooking()).toStrictEqual({ name: [''], person: [''] });
+    expect(screen.getByText('Whoever is free')).toBeTruthy();
+
+    screen.getByLabelText<HTMLInputElement>('Name').value = 'Ada';
+
+    const onRecoverableError = vi.fn();
+    render(tree, { container, hydrate: true, onRecoverableError });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(readBooking()).toStrictEqual({ name: ['Ada'], person: [''] });
+
+    const trigger = screen.getByRole('button', { name: 'Person' });
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: 'Alpha' }));
+
+    expect(readBooking()).toStrictEqual({ name: ['Ada'], person: ['alpha'] });
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: 'Whoever is free' }));
+
+    expect(trigger.textContent).toBe('Whoever is free');
+    expect(readBooking()).toStrictEqual({ name: ['Ada'], person: [''] });
+  });
+
+  it('reports a required select with an empty value as empty', () => {
+    render(createBookingForm(true));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+
+    expect(screen.getByRole('alert').textContent).toBe('Person is required.');
   });
 });
