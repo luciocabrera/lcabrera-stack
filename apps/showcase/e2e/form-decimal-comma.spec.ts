@@ -2,28 +2,18 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
-const EDIT_PATH = '/enterprise-orders/edit/1';
+import { EDIT_ORDER_PATH, openOrderForm } from './order-form';
 
 const openSpanishForm = async (page: Page, baseURL: string | undefined) => {
   await page.context().addCookies([
     {
       name: 'react-router-language',
-      url: new URL(EDIT_PATH, baseURL).href,
+      url: new URL(EDIT_ORDER_PATH, baseURL).href,
       value: 'es',
     },
   ]);
-  await page.goto(EDIT_PATH);
-  const dialog = page.getByRole('dialog');
-  const product = dialog.getByRole('tab', { name: 'Product' });
 
-  await expect(async () => {
-    await product.click();
-    await expect(product).toHaveAttribute('aria-selected', 'true', {
-      timeout: 1000,
-    });
-  }).toPass();
-
-  return dialog;
+  return openOrderForm(page);
 };
 
 const fillDates = async (dialog: Locator) => {
@@ -49,7 +39,7 @@ it.describe('a currency field in Spanish', () => {
     page,
   }) => {
     await page.route(
-      (url) => url.pathname.startsWith(EDIT_PATH),
+      (url) => url.pathname.startsWith(EDIT_ORDER_PATH),
       (route) =>
         route.request().method() === 'POST' ? route.abort() : route.fallback(),
     );

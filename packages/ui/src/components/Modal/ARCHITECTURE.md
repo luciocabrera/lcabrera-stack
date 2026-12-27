@@ -23,6 +23,7 @@ graph LR
   Modal --> Button
   Modal --> MenuCloseIcon
   Modal --> ICON_SIZE_MD["ICON_SIZE_MD (constant)"]
+  Modal --> useHasOverflowed["useHasOverflowed (hook)"]
   Modal --> Modal_stylex["Modal.stylex (modalStyles)"]
   Modal --> surfaces["design-system/tokens/surfaces.stylex (surfaceStyles.glass)"]
   Modal_stylex --> base_tokens["design-system/tokens/base.stylex"]
@@ -120,7 +121,13 @@ one twice over.
 
 The dialog **hugs its content** vertically — `maxHeight` is a cap, not a fixed height. `AppBackground` inside the dialog must keep `shouldFillViewport={false}`: its default `100vh` height would make the children taller than the dialog and produce a phantom scrollbar.
 
+An open dialog is a **grid with one `minmax(0, 1fr)` row**. That row is what gives `AppBackground`'s `height: 100%` a definite height once the content is taller than the cap. A block dialog has no definite height there, so the wrappers grow with the content and the dialog itself scrolls, title included. The `display` applies only under `[open]`; without that condition a closed dialog would be drawn on the page.
+
 The interior is a flex column (via `AppDotted`): the body has `flex: 1 1 auto` + `minHeight: 0`, so it absorbs any spare height (pushing the footer to the bottom edge) and scrolls internally when content exceeds the cap, while the header and footer (`flexShrink: 0`) stay pinned. To get a constant-size modal instead of content-hugging, change the dialog's `maxHeight` to `height` — the body/footer distribution handles both cases.
+
+## Keyboard Access to a Tall Body
+
+With the focus in the footer, the arrow keys do not scroll the body. Once `useHasOverflowed` has seen the body overflow, it becomes a tab stop: `tabIndex={0}` and `role='group'`, named as the dialog is. A body that fits gets none of these, so a short dialog keeps its tab order.
 
 ## Usage Pattern
 
