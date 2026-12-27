@@ -47,6 +47,7 @@ export for each helper:
 | `formatters` | `getNumberFormatter`                                                                    | `@lcabrera/utils/formatters/get-number-formatter.util`         |
 | `formatters` | `getDateTimeFormatter`                                                                  | `@lcabrera/utils/formatters/get-date-time-formatter.util`      |
 | `formatters` | `getCollator`                                                                           | `@lcabrera/utils/formatters/get-collator.util`                 |
+| `formatters` | `isDayWithoutTime`                                                                      | `@lcabrera/utils/formatters/is-day-without-time.util`          |
 | `formatters` | `isSupportedLocale`                                                                     | `@lcabrera/utils/formatters/is-supported-locale.util`          |
 | `formatters` | `resolveLocale`                                                                         | `@lcabrera/utils/formatters/resolve-locale.util`               |
 | `formatters` | `DEFAULT_CURRENCY`, `DEFAULT_DATE_PRESET`, `DEFAULT_LOCALE`                             | `@lcabrera/utils/formatters/formatters.constants`              |

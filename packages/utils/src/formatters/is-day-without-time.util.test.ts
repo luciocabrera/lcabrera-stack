@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { isDayWithoutTime } from './isDayWithoutTime.util';
+import { isDayWithoutTime } from './is-day-without-time.util';
 
 describe('isDayWithoutTime', () => {
   it.each(['2026-01-01', '2026-01', '2026'])('accepts %s', (value) => {

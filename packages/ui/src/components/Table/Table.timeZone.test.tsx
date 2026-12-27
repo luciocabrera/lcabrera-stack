@@ -42,6 +42,35 @@ const toColumns = (
   },
 ];
 
+type RenderFilteredArgs = {
+  readonly columns: readonly TableColumn<Visit>[];
+  readonly response: readonly Visit[];
+};
+
+const renderFilteredOnNewYear = ({ columns, response }: RenderFilteredArgs) =>
+  render(
+    <TableConfigProvider<Visit>
+      columnsState={{
+        columnFilters: {
+          startedAt: {
+            operator: 'equals',
+            type: 'date',
+            value: '2026-01-01',
+          },
+        } as ColumnFiltersState<Visit>,
+        columns: [...columns],
+      }}
+    >
+      <TableFocusProvider>
+        <FiltersDataProvider<Visit> columns={[...columns]}>
+          <TableOwnStackContext value>
+            <Table columns={columns} response={response} />
+          </TableOwnStackContext>
+        </FiltersDataProvider>
+      </TableFocusProvider>
+    </TableConfigProvider>,
+  );
+
 const cellText = () => screen.getByTestId('table-body-cell').textContent;
 
 const getRuntimeZone = () =>
@@ -69,6 +98,29 @@ describe('Table date cells', () => {
       );
 
       expect(cellText()).toBe(expected);
+    },
+  );
+
+  it.each(
+    ['America/New_York', 'UTC', 'Asia/Tokyo'].flatMap((runtimeZone) => [
+      { date: undefined, runtimeZone },
+      { date: { timeZone: 'America/New_York' }, runtimeZone },
+      { date: { timeZone: 'Asia/Tokyo' }, runtimeZone },
+    ]),
+  )(
+    'shows and filters a day without a time as that day, with $date on the column and a runtime in $runtimeZone',
+    ({ date, runtimeZone }) => {
+      vi.stubEnv('TZ', runtimeZone);
+      renderFilteredOnNewYear({
+        columns: toColumns(date),
+        response: [
+          { startedAt: '2025-12-31' },
+          { startedAt: '2026-01-01' },
+          { startedAt: '2026-01-02' },
+        ],
+      });
+
+      expect(cellText()).toBe('Jan 1, 2026');
     },
   );
 
@@ -132,8 +184,8 @@ describe('Table date cells', () => {
 
   it.each([
     {
-      date: { preset: 'medium' },
-      expected: ['Jan 1, 2026'],
+      date: { preset: 'long' },
+      expected: ['January 1, 2026'],
       runtimeZone: 'America/New_York',
     },
     {
@@ -158,30 +210,10 @@ describe('Table date cells', () => {
     ({ date, expected, runtimeZone }) => {
       vi.stubEnv('TZ', runtimeZone);
 
-      const columns = toColumns(date);
-
-      render(
-        <TableConfigProvider<Visit>
-          columnsState={{
-            columnFilters: {
-              startedAt: {
-                operator: 'equals',
-                type: 'date',
-                value: '2026-01-01',
-              },
-            } as ColumnFiltersState<Visit>,
-            columns: [...columns],
-          }}
-        >
-          <TableFocusProvider>
-            <FiltersDataProvider<Visit> columns={[...columns]}>
-              <TableOwnStackContext value>
-                <Table columns={columns} response={AROUND_NEW_YEAR} />
-              </TableOwnStackContext>
-            </FiltersDataProvider>
-          </TableFocusProvider>
-        </TableConfigProvider>,
-      );
+      renderFilteredOnNewYear({
+        columns: toColumns(date),
+        response: AROUND_NEW_YEAR,
+      });
 
       expect(
         screen
