@@ -482,7 +482,7 @@ exported per-file in the `exports` map; the rest is private to this folder.
 ## `src/audit/`
 
 A change log: SQL text an app pastes into its own migrations, and `readAuditLog` to read
-the log back. The three generators, the reader and `audit.types` are exported per-file in
+the log back and `planAuditRevert` to undo a change. The three generators, those two and `audit.types` are exported per-file in
 the `exports` map; the rest is private to this folder. The `*.integration.test.ts` files
 run against a real Postgres 18.
 
@@ -500,6 +500,12 @@ run against a real Postgres 18.
 | `toAuditEntry`                      | `audit/to-audit-entry.util.ts`         | Private. A log row as an entry, with one shape for the changes of an insert, an update and a delete                                                                                                 |
 | `parseLoggedJson`                   | `audit/parse-logged-json.util.ts`      | Private. `JSON.parse` that answers a number with more digits than JavaScript keeps as text                                                                                                          |
 | `toAuditCursor`, `parseAuditCursor` | `audit/audit-cursor.util.ts`           | Private. The place after one entry as opaque text, to the microsecond, and back; a `RangeError` for anything else                                                                                   |
+| `planAuditRevert`                   | `audit/plan-audit-revert.util.ts`      | The steps that undo one entry or one transaction, or the reason it cannot be undone; locks the rows and writes nothing                                                                              |
+| `toRevertedRows`                    | `audit/to-reverted-rows.util.ts`       | Private. The entries folded into one item per row: its old values, and whether it existed before and after                                                                                          |
+| `toRevertStep`                      | `audit/to-revert-step.util.ts`         | Private. One such row and the row as it is now, as an update, delete or insert, or a refusal                                                                                                        |
+| `readCurrentRow`                    | `audit/read-current-row.util.ts`       | Private. A row by its logged key, locked until the transaction ends                                                                                                                                 |
+| `readTableColumns`                  | `audit/read-table-columns.util.ts`     | Private. The columns each table has now, and which of them are generated                                                                                                                            |
+| `readLaterEntries`                  | `audit/read-later-entries.util.ts`     | Private. What the log holds for each row after the entries being undone, by entry id                                                                                                                |
 
 ---
 
