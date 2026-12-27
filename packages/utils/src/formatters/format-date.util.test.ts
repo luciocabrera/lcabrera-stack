@@ -6,6 +6,7 @@ const ZONES = ['America/New_York', 'UTC', 'Asia/Tokyo'];
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 describe('formatDate', () => {
@@ -144,7 +145,6 @@ describe('formatDate', () => {
     expect(formatDate({ value: '2026-01-01' })).toBe(
       '2026-01-01T00:00:00.000Z',
     );
-    vi.restoreAllMocks();
   });
 
   it('falls back to the ISO instant when a requested zone is invalid', () => {
@@ -172,6 +172,5 @@ describe('formatDate', () => {
       formatDate({ timeStyle: 'none' as never, value: '2026-03-21T12:00:00Z' }),
     ).toBe('3/21/2026');
     expect(write).toHaveBeenCalledWith('en-US');
-    write.mockRestore();
   });
 });
