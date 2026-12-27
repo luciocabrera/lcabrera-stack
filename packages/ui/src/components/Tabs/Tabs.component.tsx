@@ -1,61 +1,11 @@
-import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
-
-import { useTranslations } from '#ui/hooks/useTranslations.hook';
-
 import type { TabsProps } from './Tabs.types';
 
-import { styles } from './Tabs.stylex';
-import { TabsContent } from './TabsContent/TabsContent.component';
-import { TabsHeader } from './TabsHeader/TabsHeader.component';
+import { SearchParamTabs } from './SearchParamTabs/SearchParamTabs.component';
+import { TabsBase } from './TabsBase/TabsBase.component';
 
-export const Tabs = ({
-  defaultSelectedTab,
-  isBusy = false,
-  label,
-  onSelectTab,
-  selectedTab,
-  shouldFillHeight = true,
-  tabs,
-  ...props
-}: TabsProps) => {
-  const translations = useTranslations();
-  const [uncontrolledActiveTab, setUncontrolledActiveTab] = useState(
-    defaultSelectedTab ?? tabs[0]?.key ?? '',
+export const Tabs = ({ searchParam, ...props }: TabsProps) =>
+  searchParam === undefined ? (
+    <TabsBase {...props} />
+  ) : (
+    <SearchParamTabs {...props} searchParam={searchParam} />
   );
-  const isControlled = selectedTab !== undefined;
-  const requestedActiveTab = isControlled ? selectedTab : uncontrolledActiveTab;
-  const hasRequestedTab = tabs.some((tab) => tab.key === requestedActiveTab);
-  const activeTab = hasRequestedTab ? requestedActiveTab : (tabs[0]?.key ?? '');
-
-  const handleSelectTab = (nextActiveTab: string) => {
-    if (isBusy) {
-      return;
-    }
-
-    if (!isControlled) {
-      setUncontrolledActiveTab(nextActiveTab);
-    }
-    onSelectTab?.(nextActiveTab);
-  };
-
-  return (
-    <div
-      {...stylex.props(styles.container, shouldFillHeight && styles.fillHeight)}
-      {...props}
-    >
-      <TabsHeader
-        activeTab={activeTab}
-        isBusy={isBusy}
-        label={label ?? translations.common.settingsTabs}
-        onSelectTab={handleSelectTab}
-        tabs={tabs}
-      />
-      <TabsContent
-        activeTab={activeTab}
-        shouldFillHeight={shouldFillHeight}
-        tabs={tabs}
-      />
-    </div>
-  );
-};
