@@ -13,9 +13,9 @@ import type { SearchParamTabsProps } from '../Tabs.types';
 
 import { TabsBase } from '../TabsBase/TabsBase.component';
 import { getChoiceBase } from './utils/getChoiceBase.util';
-import { holdChoice, writeChoice } from './utils/heldChoices.util';
+import { getHeldChoices } from './utils/getHeldChoices.service';
 import { isReloadPending } from './utils/isReloadPending.util';
-import { reloadOnceSettled } from './utils/reloadOnceSettled.util';
+import { reloadOnceSettled } from './utils/reloadOnceSettled.service';
 
 export const SearchParamTabs = ({
   defaultSelectedTab,
@@ -75,12 +75,12 @@ export const SearchParamTabs = ({
 
     if (router?.state.navigation.state === 'submitting') {
       setHeldKey(tabKey);
-      void holdChoice({ router, update, write: writeChoices }).finally(
-        releaseHeldKey,
-      );
+      void getHeldChoices(router)
+        .hold({ update, write: writeChoices })
+        .finally(releaseHeldKey);
     } else if (router) {
       setHeldKey((current) => (current === undefined ? undefined : tabKey));
-      writeChoice({ router, update, write: writeChoices });
+      getHeldChoices(router).write({ update, write: writeChoices });
     } else {
       void writeChoices([update]);
     }

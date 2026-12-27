@@ -1,27 +1,18 @@
-import type { DataRouter } from 'react-router';
+import type { DataRouter, Fetcher, Navigation } from 'react-router';
 
+import { hasReloadingFetcher } from './hasReloadingFetcher.util';
 import { isSubmission } from './isSubmission.util';
 
-type RouterState = Pick<
-  DataRouter['state'],
-  'fetchers' | 'navigation' | 'revalidation'
->;
-
-const hasReloadingFetcher = (fetchers: RouterState['fetchers']) => {
-  for (const { formMethod, state } of fetchers.values()) {
-    if (state === 'loading' && isSubmission(formMethod)) {
-      return true;
-    }
-  }
-
-  return false;
+type IsReloadPendingArgs = Pick<DataRouter['state'], 'revalidation'> & {
+  readonly fetchers: ReadonlyMap<string, Pick<Fetcher, 'formMethod' | 'state'>>;
+  readonly navigation: Pick<Navigation, 'formMethod'>;
 };
 
 export const isReloadPending = ({
   fetchers,
   navigation,
   revalidation,
-}: RouterState) =>
+}: IsReloadPendingArgs) =>
   revalidation === 'loading' ||
   isSubmission(navigation.formMethod) ||
   hasReloadingFetcher(fetchers);

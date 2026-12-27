@@ -1,9 +1,10 @@
 import type { DataRouter } from 'react-router';
 
+import { hasSubmissionLanded } from './hasSubmissionLanded.util';
 import { isSubmission } from './isSubmission.util';
 
 type SubmissionResult = {
-  readonly isOnPageWithoutError: boolean;
+  readonly hasLanded: boolean;
 };
 
 export const waitForSubmission = (
@@ -11,21 +12,23 @@ export const waitForSubmission = (
 ) =>
   new Promise<SubmissionResult>((resolve) => {
     const { pathname } = router.state.location;
-    let submission = router.state.navigation;
+    let submittedLocation = router.state.navigation.location;
 
     const unsubscribe = router.subscribe(({ errors, location, navigation }) => {
       if (isSubmission(navigation.formMethod)) {
-        submission = navigation;
+        submittedLocation = navigation.location;
 
         return;
       }
 
       unsubscribe();
       resolve({
-        isOnPageWithoutError:
-          errors === null &&
-          location === submission.location &&
-          location.pathname === pathname,
+        hasLanded: hasSubmissionLanded({
+          errors,
+          location,
+          pathname,
+          submittedLocation,
+        }),
       });
     });
   });

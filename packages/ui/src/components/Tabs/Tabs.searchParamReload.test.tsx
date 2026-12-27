@@ -46,6 +46,7 @@ type RenderArgs = {
   readonly isActionSlow?: boolean;
   readonly isParentSkipping?: boolean;
   readonly isSingleFetch?: boolean;
+  readonly redirectTo?: string;
 };
 
 const HELPER = {
@@ -117,6 +118,7 @@ const renderPage = ({
   isActionSlow = false,
   isParentSkipping = hasHelper,
   isSingleFetch = true,
+  redirectTo = '/other',
 }: RenderArgs = {}) => {
   const server = { value: 0 };
   const waiting = new Set<() => void>();
@@ -168,7 +170,7 @@ const renderPage = ({
             action: async () => {
               await save();
 
-              return redirect('/other');
+              return redirect(redirectTo);
             },
             path: '/redirect',
           },
@@ -435,6 +437,21 @@ describe('Tabs with searchParam while an action runs', () => {
     await act(() => router.navigate('/page?tab=c'));
 
     expect(shown().tab).toBe('Tab C');
+  });
+
+  it('keeps the tab when the action redirects to the same page', async () => {
+    const { finishLoads, router } = renderPage({
+      isActionSlow: true,
+      redirectTo: '/page?q=1',
+    });
+
+    await press('Save and go');
+    await press('Tab B');
+    await finishLoads();
+    await finishLoads();
+
+    expect(shown()).toStrictEqual({ page: '1', parent: '1', tab: 'Tab B' });
+    expect(router.state.location.search).toBe('?q=1&tab=b');
   });
 
   it('goes where the action redirects', async () => {
