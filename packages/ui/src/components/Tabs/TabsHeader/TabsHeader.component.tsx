@@ -35,10 +35,10 @@ export const TabsHeader = ({
   };
 
   useEffect(() => {
-    if (activeIndex === -1 || activeTab === undefined) return;
+    if (activeIndex === -1) return;
 
     scrollTabIntoView({
-      tab: tabRefs.current.get(activeTab),
+      tab: activeTab === undefined ? undefined : tabRefs.current.get(activeTab),
       viewport: viewportRef.current,
     });
   }, [activeIndex, activeTab, viewportRef]);
