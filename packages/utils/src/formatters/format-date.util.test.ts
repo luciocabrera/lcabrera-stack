@@ -1,6 +1,12 @@
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { formatDate } from './format-date.util';
+
+const ZONES = ['America/New_York', 'UTC', 'Asia/Tokyo'];
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe('formatDate', () => {
   it('formats a Date object', () => {
@@ -103,6 +109,42 @@ describe('formatDate', () => {
     expect(formatDate({ ...options, timeZone: 'Asia/Tokyo' })).toBe(
       'Jan 16, 2024, 8:30 AM',
     );
+  });
+
+  it.each(
+    ZONES.flatMap((runtimeZone) =>
+      [undefined, ...ZONES, 'Not/AZone'].map((timeZone) => ({
+        runtimeZone,
+        timeZone,
+      })),
+    ),
+  )(
+    'keeps a day without a time, in a runtime in $runtimeZone and the zone $timeZone',
+    ({ runtimeZone, timeZone }) => {
+      vi.stubEnv('TZ', runtimeZone);
+
+      expect(formatDate({ timeZone, value: '2026-01-01' })).toBe('Jan 1, 2026');
+    },
+  );
+
+  it('writes no time after a day without one', () => {
+    expect(formatDate({ timeStyle: 'short', value: '2026-01-01' })).toBe(
+      'Jan 1, 2026',
+    );
+  });
+
+  it('falls back to the ISO day, not a day of the runtime, when a day cannot be written', () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockImplementation(
+      () => {
+        throw new RangeError('refused');
+      },
+    );
+
+    expect(formatDate({ value: '2026-01-01' })).toBe(
+      '2026-01-01T00:00:00.000Z',
+    );
+    vi.restoreAllMocks();
   });
 
   it('falls back to the ISO instant when a requested zone is invalid', () => {

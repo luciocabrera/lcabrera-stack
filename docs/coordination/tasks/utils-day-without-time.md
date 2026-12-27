@@ -2,7 +2,7 @@
 id: utils-day-without-time
 title: Show a day without a time as that day in every zone
 owner: agent:claude
-status: active
+status: review
 branch: fix/1764-utils-day-without-time
 area:
   - packages/utils/src/**
@@ -10,7 +10,7 @@ area:
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: #2223
 issue: #1764
 ---
 
@@ -20,6 +20,6 @@ Show a day without a time as that day in every zone
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
-- Next:
+- Next: merge
