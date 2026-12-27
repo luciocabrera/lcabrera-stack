@@ -19,7 +19,10 @@ import {
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { TableGridEntryContext } from '#ui/components/Table/contexts/TableFocus/TableGridEntryContext.context';
-import { useTableGroupTree } from '#ui/components/Table/hooks';
+import {
+  useHasTableCards,
+  useTableGroupTree,
+} from '#ui/components/Table/hooks';
 import { createRenderTableBodyCell } from '#ui/components/Table/TableBody/utils/createRenderTableBodyCell.util';
 import { renderTableBodyPinnedGroup } from '#ui/components/Table/TableBody/utils/renderTableBodyPinnedGroup.util';
 import { TableRow } from '#ui/components/Table/TableRow';
@@ -28,6 +31,7 @@ import { hasTableStructuralMarker } from '#ui/components/Table/utils/hasTableStr
 import { resolveCarriedGroupKeys } from '#ui/components/Table/utils/resolveCarriedGroupKeys.util';
 import { resolveDeclaredGroupingKeys } from '#ui/components/Table/utils/resolveDeclaredGroupingKeys.util';
 import { resolveBodyAriaRowIndex } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
+import { resolveTableCards } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import type { TableBodyRowsProps } from './TableBodyRows.types';
 
@@ -52,8 +56,12 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const isStriped = useGetTableIsStriped();
   const locale = useGetTableLocale();
   const { layout } = use(TablePresentationContext);
+  const hasCards = useHasTableCards();
   const drawnColumns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
   const entryColumnKey = drawnColumns[0]?.key;
+  const cards = hasCards
+    ? resolveTableCards({ columns: drawnColumns })
+    : undefined;
   const cellCalls = resolveTableCellCalls({ columns: drawnColumns, renderers });
 
   useWarnUnresolvedTableCellCalls(cellCalls);
@@ -66,6 +74,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const visibleRows = rows.slice(startIndex, endIndex);
 
   const renderBodyCell = createRenderTableBodyCell({
+    cards,
     cellCalls,
     columnSizing,
     groupingKeys,

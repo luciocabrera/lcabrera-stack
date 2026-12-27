@@ -13,9 +13,12 @@ export const TableSuspenseBoundary = <
   actions,
   children,
   dataPromise,
+  ...presentation
 }: TableSuspenseBoundaryProps<TData, TResponse>) => {
   return (
-    <Suspense fallback={<TableSkeleton<TData> actions={actions} />}>
+    <Suspense
+      fallback={<TableSkeleton<TData> actions={actions} {...presentation} />}
+    >
       <TableDataResolver<TResponse> dataPromise={dataPromise}>
         {children}
       </TableDataResolver>

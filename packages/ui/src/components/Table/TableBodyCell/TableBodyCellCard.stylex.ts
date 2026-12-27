@@ -1,0 +1,104 @@
+import * as stylex from '@stylexjs/stylex';
+
+import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
+
+import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
+import { tableDensityVars } from '#ui/components/Table/TableBase/tableDensity.stylex';
+import {
+  spacing,
+  typography,
+  zIndex,
+} from '#ui/design-system/tokens/base.stylex';
+import { colors } from '#ui/design-system/tokens/colors.stylex';
+
+export const tableBodyCellCardStyles = stylex.create({
+  actions: {
+    marginInlineStart: { default: null, [tableCards.narrow]: 'auto' },
+    order: { default: null, [tableCards.narrow]: 2 },
+  },
+  actionsWidth: (minWidth: number) => ({
+    minWidth: {
+      default: minWidth,
+      [tableCards.narrow]: `min(${minWidth}px, 100%)`,
+    },
+  }),
+  aside: {
+    order: { default: null, [tableCards.narrow]: 1 },
+  },
+  cell: (widths: TableStaticColumnWidths) => ({
+    paddingInline: {
+      default: tableDensityVars.bodyPaddingInline,
+      [tableCards.narrow]: 0,
+    },
+    display: { default: 'table-cell', [tableCards.narrow]: 'block' },
+    overflowWrap: { default: null, [tableCards.narrow]: 'anywhere' },
+    maxWidth: {
+      default: widths.maxWidth ?? null,
+      [tableCards.narrow]: '100%',
+    },
+    minWidth: { default: widths.minWidth ?? null, [tableCards.narrow]: 0 },
+    width: { default: widths.width ?? null, [tableCards.narrow]: 'auto' },
+  }),
+  field: {
+    alignItems: { default: 'center', [tableCards.narrow]: 'baseline' },
+    columnGap: { default: null, [tableCards.narrow]: spacing.xs },
+    display: { default: 'table-cell', [tableCards.narrow]: 'flex' },
+    flexBasis: { default: null, [tableCards.narrow]: '100%' },
+    flexWrap: { default: null, [tableCards.narrow]: 'wrap' },
+    order: { default: null, [tableCards.narrow]: 3 },
+  },
+  full: {
+    flexBasis: { default: null, [tableCards.narrow]: '100%' },
+    order: { default: null, [tableCards.narrow]: 4 },
+  },
+  hidden: {
+    display: { default: 'table-cell', [tableCards.narrow]: 'none' },
+  },
+  lead: {
+    flexBasis: { default: null, [tableCards.narrow]: '6rem' },
+    flexGrow: { default: null, [tableCards.narrow]: 1 },
+    order: { default: null, [tableCards.narrow]: 0 },
+  },
+  line: {
+    alignContent: { default: null, [tableCards.narrow]: 'center' },
+    minHeight: { default: null, [tableCards.narrow]: '2rem' },
+  },
+  pinned: {
+    backgroundColor: {
+      default: colors.surfaceSecondary,
+      [tableCards.narrow]: 'transparent',
+    },
+    zIndex: {
+      default: `calc(${zIndex.sticky} - 1)`,
+      [tableCards.narrow]: 'auto',
+    },
+  },
+  pinnedLeft: (offset: number) => ({
+    left: { default: offset, [tableCards.narrow]: 'auto' },
+  }),
+  pinnedRight: (offset: number) => ({
+    right: { default: offset, [tableCards.narrow]: 'auto' },
+  }),
+  pinnedShadowLeft: {
+    boxShadow: {
+      default: '4px 0 8px -2px rgba(0, 0, 0, 0.08)',
+      [tableCards.narrow]: 'none',
+    },
+  },
+  pinnedShadowRight: {
+    boxShadow: {
+      default: '-4px 0 8px -2px rgba(0, 0, 0, 0.08)',
+      [tableCards.narrow]: 'none',
+    },
+  },
+  title: {
+    fontSize: {
+      default: tableDensityVars.bodyFontSize,
+      [tableCards.narrow]: typography.fontSizeMd,
+    },
+    fontWeight: {
+      default: typography.fontWeightNormal,
+      [tableCards.narrow]: typography.fontWeightMedium,
+    },
+  },
+});

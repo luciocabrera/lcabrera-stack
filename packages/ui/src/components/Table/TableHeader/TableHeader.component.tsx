@@ -5,6 +5,7 @@ import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
 } from '#ui/components/Table/contexts/TableData/data/selectors';
+import { useHasTableCards } from '#ui/components/Table/hooks';
 import { HEADER_ARIA_ROW_INDEX } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
 
 import type { TableHeaderProps } from './TableHeader.types';
@@ -24,6 +25,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
 }: TableHeaderProps<TData, TResponse>) => {
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
+  const hasCards = useHasTableCards();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isLoadingState = isLoading || isLoadingMore;
@@ -37,7 +39,11 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
     <thead
       data-testid='table-header'
       {...rest}
-      {...stylex.props(tableHeaderStyles.container, customStylex)}
+      {...stylex.props(
+        tableHeaderStyles.container,
+        hasCards && tableHeaderStyles.cards,
+        customStylex,
+      )}
     >
       {isShowsBands && (
         <TableRow aria-hidden='true' isHeader isStriped={false}>

@@ -37,7 +37,12 @@ export const EditableTableSection = () => {
 
   return (
     <ShowcaseSection title='Editable Table'>
-      <Table columns={columns} layout='static' response={lines} />
+      <Table
+        columns={columns}
+        compactLayout='cards'
+        layout='static'
+        response={lines}
+      />
     </ShowcaseSection>
   );
 };

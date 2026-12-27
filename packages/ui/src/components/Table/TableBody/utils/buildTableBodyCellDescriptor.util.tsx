@@ -13,6 +13,7 @@ import type {
   TableBodyCellProps,
 } from '#ui/components/Table/TableBodyCell/TableBodyCell.types';
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
+import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import { TableRowActionsMenu } from '#ui/components/Table/TableRowActionsMenu';
 import { isTablePlaceholderRow } from '#ui/components/Table/utils/isTablePlaceholderRow.util';
@@ -26,6 +27,7 @@ export type TableBodyCellDescriptor<TData extends Record<string, unknown>> =
   | (TableBodyCellDefaultFields<TData> & TableBodyCellDescriptorBase<TData>);
 
 type BuildTableBodyCellDescriptorArgs<TData extends Record<string, unknown>> = {
+  readonly card?: TableCard;
   readonly carriedGroupKeys: ReadonlySet<string>;
   readonly cellCall?: TableCellCallBinding;
   readonly col: TableColumn<TData>;
@@ -62,6 +64,7 @@ type TableBodyCellDefaultFields<TData extends Record<string, unknown>> = {
 
 type TableBodyCellDescriptorBase<TData extends Record<string, unknown>> = {
   readonly align?: NonNullable<TableBodyCellLayout['align']>;
+  readonly card?: NonNullable<TableBodyCellLayout['card']>;
   readonly columnKey: TableBodyCellProps<TData>['columnKey'];
   readonly isFill?: NonNullable<TableBodyCellLayout['isFill']>;
   readonly isLoadingState: NonNullable<
@@ -80,6 +83,7 @@ type TableBodyCellDescriptorBase<TData extends Record<string, unknown>> = {
 export const buildTableBodyCellDescriptor = <
   TData extends Record<string, unknown>,
 >({
+  card,
   carriedGroupKeys,
   cellCall,
   col,
@@ -98,6 +102,7 @@ export const buildTableBodyCellDescriptor = <
   rowKey,
 }: BuildTableBodyCellDescriptorArgs<TData>): TableBodyCellDescriptor<TData> => {
   const shared = resolveSharedCellFields({
+    card,
     col,
     columnSizing,
     isLoadingState,

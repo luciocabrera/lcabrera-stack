@@ -5,6 +5,8 @@ import { resolveTablePresentation } from './resolveTablePresentation.util';
 describe('resolveTablePresentation', () => {
   it('defaults to the virtual layout with every feature on', () => {
     expect(resolveTablePresentation({})).toStrictEqual({
+      compactBelow: '40rem',
+      compactLayout: 'none',
       features: {
         columnMenu: true,
         resize: true,
@@ -21,6 +23,8 @@ describe('resolveTablePresentation', () => {
 
   it('turns every feature off by default in the static layout', () => {
     expect(resolveTablePresentation({ layout: 'static' })).toStrictEqual({
+      compactBelow: '40rem',
+      compactLayout: 'none',
       features: {
         columnMenu: false,
         resize: false,
@@ -46,6 +50,21 @@ describe('resolveTablePresentation', () => {
       ).toMatchObject({ hasColumnLines: false, isStriped: true });
     },
   );
+
+  it('keeps the width the caller names', () => {
+    expect(resolveTablePresentation({ compactBelow: '64rem' })).toMatchObject({
+      compactBelow: '64rem',
+    });
+  });
+
+  it('keeps cards to the static layout', () => {
+    expect(
+      resolveTablePresentation({ compactLayout: 'cards', layout: 'static' }),
+    ).toMatchObject({ compactLayout: 'cards' });
+    expect(resolveTablePresentation({ compactLayout: 'cards' })).toMatchObject({
+      compactLayout: 'none',
+    });
+  });
 
   it('keeps the sort mode the caller names', () => {
     expect(resolveTablePresentation({ sortMode: 'single' })).toMatchObject({
