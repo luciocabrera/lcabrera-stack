@@ -83,6 +83,15 @@ const FLOATING_FIELDS: readonly FieldNode<Values>[] = [
   },
 ];
 
+const InFlowFooterPage = () => (
+  <Form<Values>
+    cancelTo='/'
+    fields={FIELDS}
+    isFooterPinned={false}
+    mode='create'
+  />
+);
+
 const FloatingFormPage = () => (
   <Form<Values> cancelTo='/' fields={FLOATING_FIELDS} mode='create' />
 );
@@ -326,6 +335,26 @@ describe('Form footer pinning', () => {
     expect(form?.lastElementChild?.tagName).toBe('DIV');
     expect(form?.lastElementChild?.childElementCount).toBe(0);
     expect(states).toEqual([true, false]);
+  });
+});
+
+describe('Form isFooterPinned={false}', () => {
+  it('leaves the footer after the last field while the end of the form is below the fold', () => {
+    const { container } = renderForm(InFlowFooterPage);
+    reportEnd(false);
+
+    expect(isPinned(container.querySelector('form'))).toBe(false);
+  });
+
+  it('leaves the scroll position to the browser when a field takes focus', () => {
+    renderForm(InFlowFooterPage);
+    reportEnd(false);
+    stubLayout({ fieldBottom: FOOTER_TOP + 20, footerTop: FOOTER_TOP });
+
+    focusField();
+    runFrames();
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });
 

@@ -27,6 +27,7 @@ export default [
   route('skill-scores', 'routes/skill-scores/root.ts'),
   route('agenda', 'routes/agenda/root.ts'),
   route('swatches', 'routes/swatches/root.ts'),
+  route('swatches/suggest', 'routes/swatches/suggest-swatch/root.ts'),
   route('swatches/:swatchId', 'routes/swatches/swatch-detail/root.ts'),
   route('evals', 'routes/evals/overview/root.ts'),
   route('evals/runs/:runId.json', 'routes/evals/run-json/root.ts'),

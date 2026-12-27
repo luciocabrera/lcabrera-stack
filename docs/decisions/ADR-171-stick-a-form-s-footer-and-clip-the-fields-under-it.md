@@ -104,6 +104,10 @@ surface under the form shows through the row unchanged.
   `VirtualSelect`'s list is one, and its search box takes focus with
   `preventScroll` when the list opens.
 
+- `isFooterPinned={false}` on `Form` leaves the footer in the flow: the pinned
+  styles are never set, and focus is left to the browser. The default stays
+  pinned.
+
 ## Consequences
 
 - A stuck footer looks like the surface under the form, glass or not, light or
@@ -143,7 +147,17 @@ surface under the form shows through the row unchanged.
   scrolled exactly as the browser scrolls it, including a control taller than
   the region, which the browser aligns by its top edge.
 
+- The clean edge above a pinned footer makes a form look finished there, so a
+  field just below it can go unseen. A form that ends with a required field,
+  such as a consent checkbox, turns the pinning off with `isFooterPinned`
+  (issue #2179).
+
 ## Alternatives considered
+
+- **Show a sign above the pinned footer while fields are hidden under it.**
+  Rejected for now: the footer paints no background, so a fade has no colour to
+  fade to, and an arrow is one more thing for every form to carry. The option
+  changes only the form that asks for it.
 
 - **Paint the row with the theme's primary background while it is stuck.**
   This was the first version, behind a `scroll-state(stuck: block-end)` query.
@@ -188,4 +202,5 @@ surface under the form shows through the row unchanged.
 ## References
 
 - Issue #1954
+- Issue #2179, the option to turn the pinning off
 - `packages/ui/src/components/Form/ARCHITECTURE.md` → Layout
