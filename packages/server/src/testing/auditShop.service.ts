@@ -15,7 +15,7 @@ import { runAsRole, SUFFIX } from './scratchDatabase.service.ts';
 
 export const SCHEMA = 'shop';
 
-export const TENANT = '0198c0de-0000-7000-8000-00000000000a';
+const TENANT = '0198c0de-0000-7000-8000-00000000000a';
 
 type CreateAuditShopArgs = {
   /** Starts the names of the roles, which every database of the server shares. */
