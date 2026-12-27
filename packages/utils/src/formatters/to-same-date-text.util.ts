@@ -17,26 +17,21 @@ const readIsEnglish = memoizeByKey({
   toKey: String,
 });
 
-type IsLiteralAtArgs = Pick<ToSameDateTextArgs, 'parts'> & {
-  readonly index: number;
-};
-
-const isDayFirstRangeDash = ({ index, parts }: IsLiteralAtArgs) =>
-  parts[index - 1]?.type === 'day' && parts[index + 3]?.type === 'month';
-
-const isWeekdaySeparator = ({ index, parts }: IsLiteralAtArgs) =>
-  parts[index - 1]?.type === 'weekday' && parts[index + 1]?.type === 'day';
-
 export const toSameDateText = ({ locale, parts }: ToSameDateTextArgs) => {
   const isEnglish = readIsEnglish(resolveLocale({ locale }));
 
   return parts
     .map(({ value }, index) => {
-      if (isEnglish && isWeekdaySeparator({ index, parts })) return ' ';
-      if (isEnglish && isDayFirstRangeDash({ index, parts }))
-        return value.trim();
+      if (!isEnglish || parts[index + 1]?.type !== 'day') return value;
 
-      return value;
+      const before = parts[index - 1]?.type;
+
+      if (before === 'weekday') return ' ';
+
+      const isDayFirstRangeDash =
+        before === 'day' && parts[index + 3]?.type === 'month';
+
+      return isDayFirstRangeDash ? value.trim() : value;
     })
     .join('');
 };

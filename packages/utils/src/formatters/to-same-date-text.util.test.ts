@@ -141,4 +141,42 @@ describe('toSameDateText', () => {
       expected,
     );
   });
+
+  it.each<{
+    readonly locale: string;
+    readonly options: Intl.DateTimeFormatOptions;
+  }>([
+    {
+      locale: 'en-US',
+      options: { day: 'numeric', month: 'long', year: 'numeric' },
+    },
+    {
+      locale: 'en-US',
+      options: { day: 'numeric', month: 'long', weekday: 'short' },
+    },
+    {
+      locale: 'en-US',
+      options: { day: 'numeric', month: 'numeric', year: 'numeric' },
+    },
+    {
+      locale: 'en-GB',
+      options: { day: 'numeric', month: 'long', year: 'numeric' },
+    },
+    {
+      locale: 'en-GB',
+      options: { day: 'numeric', month: 'numeric', year: 'numeric' },
+    },
+  ])(
+    'leaves a range across two months as it is in $locale with $options',
+    ({ locale, options }) => {
+      const parts = new Intl.DateTimeFormat(locale, {
+        ...options,
+        timeZone: 'UTC',
+      }).formatRangeToParts(DATE, new Date('2027-01-03T10:05:00Z'));
+
+      expect(toSameDateText({ locale, parts })).toBe(
+        parts.map(({ value }) => value).join(''),
+      );
+    },
+  );
 });
