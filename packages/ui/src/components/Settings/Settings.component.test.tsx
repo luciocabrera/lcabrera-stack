@@ -117,6 +117,15 @@ describe('Settings', () => {
     });
   });
 
+  it('names its tab strip as settings tabs', () => {
+    mockUnsetPinningPreferences();
+    render(<Settings />);
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Settings tabs',
+    );
+  });
+
   it('stages changes locally and persists only after clicking Accept', () => {
     mockUnsetPinningPreferences();
 

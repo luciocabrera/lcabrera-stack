@@ -41,7 +41,13 @@ const toTabs = (
 ];
 
 export const SettingsTabs = () => {
-  const { settingsPage } = useTranslations();
+  const { common, settingsPage } = useTranslations();
 
-  return <Tabs defaultSelectedTab='pinning' tabs={toTabs(settingsPage)} />;
+  return (
+    <Tabs
+      defaultSelectedTab='pinning'
+      label={common.settingsTabs}
+      tabs={toTabs(settingsPage)}
+    />
+  );
 };

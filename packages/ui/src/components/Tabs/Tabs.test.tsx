@@ -2,8 +2,9 @@
 
 import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
@@ -151,6 +152,72 @@ describe('Tabs', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
     expect(lastSelectedTab).toBe('b');
+  });
+});
+
+describe('Tabs that change after the first render', () => {
+  it('keeps no choice of its own while selectedTab is set', () => {
+    const { rerender } = render(<Tabs selectedTab='a' tabs={tabs} />);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
+    rerender(<Tabs tabs={tabs} />);
+
+    expect(focusedTab().textContent).toBe('Tab A');
+  });
+
+  it('keeps the first tab open when another is put before it', () => {
+    const { rerender } = render(<Tabs tabs={tabs} />);
+
+    rerender(
+      <Tabs
+        tabs={[{ children: 'Content Z', header: 'Tab Z', key: 'z' }, ...tabs]}
+      />,
+    );
+
+    expect(focusedTab().textContent).toBe('Tab A');
+  });
+
+  it('calls nothing and stays on its tab while busy', () => {
+    const onSelectTab = vi.fn();
+
+    render(<Tabs isBusy onSelectTab={onSelectTab} tabs={tabs} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
+    fireEvent.keyDown(focusedTab(), { key: 'ArrowRight' });
+
+    expect(onSelectTab).not.toHaveBeenCalled();
+    expect(focusedTab().textContent).toBe('Tab A');
+  });
+});
+
+describe('Tabs label', () => {
+  it('names an unlabelled strip as sections, not as settings', () => {
+    render(<Tabs tabs={tabs} />);
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Sections',
+    );
+  });
+
+  it('names the strip with the label it is given', () => {
+    render(<Tabs label='Client details' tabs={tabs} />);
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Client details',
+    );
+  });
+
+  it('names an unlabelled strip in the language of its provider', () => {
+    render(
+      <TranslationsProvider
+        translations={{ common: { sections: 'Secciones' } }}
+      >
+        <Tabs tabs={tabs} />
+      </TranslationsProvider>,
+    );
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Secciones',
+    );
   });
 });
 

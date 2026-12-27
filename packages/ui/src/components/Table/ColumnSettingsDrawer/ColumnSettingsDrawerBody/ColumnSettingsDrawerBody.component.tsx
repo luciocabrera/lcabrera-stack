@@ -87,6 +87,7 @@ export const ColumnSettingsDrawerBody = <
     <SidePanelBody>
       <Tabs
         isBusy={isBusy}
+        label={translations.common.settingsTabs}
         onSelectTab={setSelectedTab}
         selectedTab={selectedTab}
         tabs={tabs}
