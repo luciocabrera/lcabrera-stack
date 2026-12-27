@@ -3091,9 +3091,21 @@ the tab is open, so the page still ends with the new data, with or without
 `useRevalidator().state` is `'loading'` during that reload, and
 `useNavigation().state` is `'idle'`.
 
-A choice never cancels a form action that is still running. The tab opens at
-once, but the URL changes only when the action has answered. If the action
-redirects to another page, the reader goes there and the choice is dropped.
+A choice does not cancel the action of a navigation form, one sent with `Form` or
+`useSubmit`, while it still runs. The tab opens at once, and the URL gets it when
+the action and the reload after it are done. The choice is dropped when:
+
+- the action throws, so the error boundary shows;
+- the action redirects to another page, and the reader goes there;
+- a link, or Back, takes the reader somewhere else first, even on the same page.
+
+What such an action returns, a validation error for example, is not an error to
+the router. The choice is still written, and `useActionData` is then empty, as
+described below.
+
+The action of a `useFetcher` form is not a navigation, so a tab chosen while it
+runs goes to the URL at once. React Router then ignores a redirect that this
+action returns, and the reader stays on the page.
 
 A choice is a navigation. A `useBlocker` on the page is asked about it, and
 `useActionData` is empty afterwards, so keep an action's answer elsewhere if it

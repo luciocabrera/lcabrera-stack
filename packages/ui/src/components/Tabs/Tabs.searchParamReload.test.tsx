@@ -18,6 +18,8 @@ import {
   Form,
   Link,
   Outlet,
+  redirect,
+  RouterContextProvider,
   RouterProvider,
   useFetcher,
   useLoaderData,
@@ -30,8 +32,17 @@ import { shouldRevalidateTabChange } from '#ui/routing/shared/shouldRevalidateTa
 import { Tabs } from './Tabs.component';
 import { focusedTab, TABS_FIXTURE as tabs } from './Tabs.fixtures';
 
+type PageProps = {
+  readonly hasSideStrip: boolean;
+};
+
 type RenderArgs = {
+  readonly getContext?: () => Promise<RouterContextProvider>;
   readonly hasHelper?: boolean;
+  readonly hasLoaders?: boolean;
+  readonly hasSideStrip?: boolean;
+  readonly initialEntries?: readonly string[];
+  readonly isActionFailing?: boolean;
   readonly isActionSlow?: boolean;
   readonly isParentSkipping?: boolean;
   readonly isSingleFetch?: boolean;
@@ -51,13 +62,12 @@ const loadTogether: DataStrategyFunction = async ({ matches }) =>
     ),
   );
 
-const press = async (name: string) => {
-  await act(async () => {
-    fireEvent.click(screen.getByText(name));
-  });
-};
+const SIDE_TABS = [
+  { children: '', header: 'Side one', key: 'one' },
+  { children: '', header: 'Side two', key: 'two' },
+];
 
-const Page = () => {
+const Page = ({ hasSideStrip }: PageProps) => {
   const fetcher = useFetcher();
   const { revalidate } = useRevalidator();
 
@@ -65,6 +75,8 @@ const Page = () => {
     <>
       <p data-testid='page'>{useLoaderData<number>()}</p>
       <Tabs searchParam='tab' tabs={tabs} />
+      {hasSideStrip ? <Tabs searchParam='side' tabs={SIDE_TABS} /> : null}
+      <Link to='?tab=c'>Link to C</Link>
       <Link to='/other'>Other page</Link>
       <Form method='post'>
         <button type='submit'>Save</button>
@@ -89,8 +101,19 @@ const Parent = () => (
   </>
 );
 
+const press = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getByText(name));
+  });
+};
+
 const renderPage = ({
+  getContext,
   hasHelper = true,
+  hasLoaders = true,
+  hasSideStrip = false,
+  initialEntries = ['/page'],
+  isActionFailing = false,
   isActionSlow = false,
   isParentSkipping = hasHelper,
   isSingleFetch = true,
@@ -114,9 +137,13 @@ const renderPage = ({
       await load();
     }
 
+    if (isActionFailing) {
+      throw new Error('Not saved');
+    }
+
     server.value = 1;
 
-    return null;
+    return 'saved';
   };
   const router = createMemoryRouter(
     [
@@ -126,33 +153,36 @@ const renderPage = ({
           {
             ...(hasHelper && HELPER),
             action: save,
-            element: <Page />,
+            element: <Page hasSideStrip={hasSideStrip} />,
+            errorElement: 'Save failed',
             id: 'page',
-            loader: pageLoader,
+            ...(hasLoaders && { loader: pageLoader }),
             path: '/page',
           },
-          { element: 'Other', loader: load, path: '/other' },
+          {
+            element: 'Other',
+            ...(hasLoaders && { loader: load }),
+            path: '/other',
+          },
           {
             action: async () => {
               await save();
 
-              return new Response(null, {
-                headers: { Location: '/other' },
-                status: 302,
-              });
+              return redirect('/other');
             },
             path: '/redirect',
           },
         ],
         element: <Parent />,
         id: 'parent',
-        loader: parentLoader,
+        ...(hasLoaders && { loader: parentLoader }),
       },
     ],
     {
       ...(isSingleFetch && { dataStrategy: loadTogether }),
+      getContext,
       hydrationData: { loaderData: { page: 0, parent: 0 } },
-      initialEntries: ['/page'],
+      initialEntries: [...initialEntries],
     },
   );
   const revalidate = vi.spyOn(router, 'revalidate');
@@ -381,6 +411,20 @@ describe('Tabs with searchParam while an action runs', () => {
     },
   );
 
+  it('holds a tab again for the next action', async () => {
+    const { finishLoads, router } = renderPage({ isActionSlow: true });
+
+    for (const choice of ['Tab B', 'Tab C']) {
+      await press('Save');
+      await press(choice);
+      await finishLoads();
+      await finishLoads();
+    }
+
+    expect(shown().tab).toBe('Tab C');
+    expect(router.state.location.search).toBe('?tab=c');
+  });
+
   it('follows the URL again once the action is done', async () => {
     const { finishLoads, router } = renderPage({ isActionSlow: true });
 
@@ -403,5 +447,174 @@ describe('Tabs with searchParam while an action runs', () => {
 
     expect(createPath(router.state.location)).toBe('/other');
     expect(screen.queryByRole('tab')).toBeNull();
+  });
+
+  it.each(
+    [true, false].flatMap((hasLoaders) => [
+      { hasLoaders, isBack: false, name: 'a link' },
+      { hasLoaders, isBack: true, name: 'Back' },
+    ]),
+  )(
+    'gives way to $name on the same page, with loaders $hasLoaders',
+    async ({ hasLoaders, isBack }) => {
+      const { finishLoads, router } = renderPage({
+        hasLoaders,
+        initialEntries: ['/page?tab=c', '/page'],
+        isActionSlow: true,
+        isSingleFetch: false,
+      });
+
+      await press('Save');
+      await press('Tab B');
+      await (isBack
+        ? act(async () => {
+            void router.navigate(-1);
+          })
+        : press('Link to C'));
+      await finishLoads();
+      await finishLoads();
+
+      expect(router.state.location.search).toBe('?tab=c');
+      expect(focusedTab().textContent).toBe('Tab C');
+      expect(router.state.navigation.state).toBe('idle');
+    },
+  );
+
+  it('keeps the tab when a page without loaders saves', async () => {
+    const { finishLoads, router } = renderPage({
+      hasLoaders: false,
+      isActionSlow: true,
+      isSingleFetch: false,
+    });
+
+    await press('Save');
+    await press('Tab B');
+    await finishLoads();
+
+    expect(router.state.location.search).toBe('?tab=b');
+    expect(focusedTab().textContent).toBe('Tab B');
+  });
+
+  it.each(['Save', 'Refresh'])(
+    'keeps the tab when %s follows while the action runs',
+    async (next) => {
+      const { finishLoads, router } = renderPage({ isActionSlow: true });
+
+      await press('Save');
+      await press('Tab B');
+      await press(next);
+      await finishLoads();
+      await finishLoads();
+      await finishLoads();
+
+      expect(shown()).toStrictEqual({ page: '1', parent: '1', tab: 'Tab B' });
+      expect(router.state.location.search).toBe('?tab=b');
+    },
+  );
+
+  it.each([true, false])(
+    'shows the error of a failing action, with loaders %s',
+    async (hasLoaders) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const { finishLoads, router } = renderPage({
+        hasLoaders,
+        isActionFailing: true,
+        isActionSlow: true,
+      });
+
+      await press('Save');
+      await press('Tab B');
+      await finishLoads();
+      await finishLoads();
+
+      expect(screen.getByText('Save failed')).not.toBeNull();
+      expect(router.state.location.search).toBe('');
+    },
+  );
+
+  it.each([
+    { getContext: undefined, name: 'without a context' },
+    {
+      getContext: async () => new RouterContextProvider(),
+      name: 'with an async context',
+    },
+  ])('keeps a choice in each of two strips, $name', async ({ getContext }) => {
+    const { finishLoads, router } = renderPage({
+      getContext,
+      hasSideStrip: true,
+      isActionSlow: true,
+    });
+
+    await press('Save');
+    await press('Tab B');
+    await press('Side two');
+    await finishLoads();
+    await finishLoads();
+    await finishLoads();
+
+    expect(router.state.location.search).toBe('?tab=b&side=two');
+  });
+
+  it.each([
+    { choices: ['Tab A'], search: '', tab: 'Tab A' },
+    { choices: ['Tab C'], search: '?tab=c', tab: 'Tab C' },
+    { choices: ['Side two'], search: '?tab=b&side=two', tab: 'Tab B' },
+    {
+      choices: ['Tab C', 'Side two'],
+      search: '?tab=c&side=two',
+      tab: 'Tab C',
+    },
+  ])(
+    'adds $choices, made during the reload, to a held Tab B',
+    async ({ choices, search, tab }) => {
+      const { finishLoads, router } = renderPage({
+        hasSideStrip: true,
+        isActionSlow: true,
+      });
+
+      await press('Save');
+      await press('Tab B');
+      await finishLoads();
+
+      expect(router.state.navigation.state).toBe('loading');
+
+      for (const choice of choices) {
+        await press(choice);
+      }
+
+      const [openTab] = screen.getAllByRole('tab', { selected: true });
+
+      expect(openTab?.textContent).toBe(tab);
+
+      await finishLoads();
+      await finishLoads();
+
+      expect(router.state.location.search).toBe(search);
+      expect(screen.getByTestId('page').textContent).toBe('1');
+    },
+  );
+
+  it('never shows the old tab before the URL has the new one', async () => {
+    const { finishLoads } = renderPage({ isActionSlow: true });
+
+    await press('Save');
+    await press('Tab B');
+
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => {
+      seen.push(focusedTab().textContent);
+    });
+
+    observer.observe(document.body, {
+      attributeFilter: ['aria-selected'],
+      subtree: true,
+    });
+    await finishLoads();
+    await finishLoads();
+    observer.disconnect();
+
+    expect(shown().tab).toBe('Tab B');
+    expect(seen).toStrictEqual([]);
   });
 });

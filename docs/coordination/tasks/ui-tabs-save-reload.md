@@ -7,6 +7,7 @@ branch: fix/2217-ui-tabs-save-reload
 area:
   - packages/ui/src/components/Tabs/**
   - packages/ui/src/routing/shared/**
+  - packages/ui/src/routing/actions/applySearchParamUpdates.util.ts
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
   - .changeset/ui-tabs-save-reload.md

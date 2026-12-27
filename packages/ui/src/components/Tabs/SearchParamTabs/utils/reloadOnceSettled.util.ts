@@ -1,18 +1,25 @@
 import type { DataRouter } from 'react-router';
 
 import { isReloadPending } from './isReloadPending.util';
-import { waitForRouterState } from './waitForRouterState.util';
 
-export const reloadOnceSettled = async (
-  router: Pick<DataRouter, 'revalidate' | 'state' | 'subscribe'>,
-) => {
+type SettlingRouter = Pick<DataRouter, 'revalidate' | 'state' | 'subscribe'>;
+
+const waitUntilSettled = (router: SettlingRouter) =>
+  new Promise<void>((resolve) => {
+    const unsubscribe = router.subscribe((state) => {
+      if (state.navigation.state !== 'idle' || isReloadPending(state)) {
+        return;
+      }
+
+      unsubscribe();
+      resolve();
+    });
+  });
+
+export const reloadOnceSettled = async (router: SettlingRouter) => {
   const { pathname } = router.state.location;
 
-  await waitForRouterState({
-    isDone: (state) =>
-      state.navigation.state === 'idle' && !isReloadPending(state),
-    router,
-  });
+  await waitUntilSettled(router);
 
   if (
     router.state.location.pathname === pathname &&

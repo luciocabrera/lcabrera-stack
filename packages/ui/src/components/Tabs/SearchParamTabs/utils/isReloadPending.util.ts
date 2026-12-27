@@ -1,12 +1,11 @@
 import type { DataRouter } from 'react-router';
 
+import { isSubmission } from './isSubmission.util';
+
 type RouterState = Pick<
   DataRouter['state'],
   'fetchers' | 'navigation' | 'revalidation'
 >;
-
-const isSubmission = (formMethod: string | undefined) =>
-  formMethod !== undefined && formMethod !== 'GET';
 
 const hasReloadingFetcher = (fetchers: RouterState['fetchers']) => {
   for (const { formMethod, state } of fetchers.values()) {
