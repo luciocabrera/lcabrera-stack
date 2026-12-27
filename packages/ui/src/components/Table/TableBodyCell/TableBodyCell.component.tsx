@@ -4,12 +4,14 @@ import { skeleton } from '#ui/design-system/tokens/commons.stylex';
 
 import type { TableBodyCellProps } from './TableBodyCell.types';
 
+import { TableBodyCardContent } from './TableBodyCardContent/TableBodyCardContent.component';
 import { useTableBodyCellSemantics } from './useTableBodyCellSemantics.hook';
 import {
   detectDataType,
   getCellStyleProps,
   renderDisplayedContent,
   resolveCellContent,
+  resolveContentCard,
 } from './utils';
 
 export const TableBodyCell = <TData extends Record<string, unknown>>({
@@ -47,6 +49,11 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
     locale,
     value,
   });
+  const card = resolveContentCard({
+    card: cellLayout?.card,
+    content,
+    isLoadingState,
+  });
 
   return (
     <td
@@ -57,6 +64,7 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
       ref={cellRef}
       {...getCellStyleProps({
         ...cellLayout,
+        card,
         customStylex,
         dataType,
         isAlignedByDataType,
@@ -70,7 +78,17 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
           <div {...stylex.props(skeleton.shimmerWave)} />
         </div>
       )}
-      {renderDisplayedContent({ content, dataType, hasCustomContent })}
+      <TableBodyCardContent
+        card={card}
+        isLabelInContent={!hasCustomContent && dataType === 'boolean'}
+      >
+        {renderDisplayedContent({
+          content,
+          dataType,
+          hasCustomContent,
+          isInCard: card !== undefined,
+        })}
+      </TableBodyCardContent>
     </td>
   );
 };

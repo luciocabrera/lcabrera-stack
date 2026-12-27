@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
 import {
+  useHasTableCards,
   useSyncTableGroupExpansion,
   useTableGridFocus,
   useTableGroupTree,
@@ -36,6 +37,7 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
 }: TableBaseProps<TData, TResponse>) => {
   const body = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const header = TABLE_DENSITY_SCALE[useGetTableHeaderDensity()];
+  const hasCards = useHasTableCards();
   const hasColumnLines = useGetTableHasColumnLines();
   const isBordered = useGetTableIsBordered();
   const isStriped = useGetTableIsStriped();
@@ -71,6 +73,8 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
         tableStyles.base,
         tableStyles.density({ body, header }),
         hasColumnLines ? tableStyles.lines.shown : tableStyles.lines.hidden,
+        hasCards && tableStyles.cards.table,
+        hasCards && hasColumnLines && tableStyles.cards.lines,
         !isBordered && tableStyles.variants.borderless,
         customStylex,
       )}

@@ -1,7 +1,16 @@
+import type { DateFormatOptions } from '@lcabrera/utils/formatters/formatters.types';
+
 import { formatDate } from '@lcabrera/utils/formatters/format-date.util';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { toAxisHeaderLabel } from './toAxisHeaderLabel.util';
+
+const toLabel = (format: DateFormatOptions) =>
+  toAxisHeaderLabel({
+    format,
+    locale: 'es',
+    value: new Date('2026-01-01T00:30:00Z'),
+  });
 
 describe('toAxisHeaderLabel', () => {
   it('renders a string value as itself', () => {
@@ -34,5 +43,14 @@ describe('toAxisHeaderLabel', () => {
         value: new Date('2026-03-15T12:00:00'),
       }),
     ).toBe('15 mar 2026');
+  });
+
+  it('writes a Date as a cell of the axis column does', () => {
+    expect(
+      toLabel({ preset: 'long', timeStyle: 'short', timeZone: 'UTC' }),
+    ).toBe('1 de enero de 2026 a las 0:30');
+    expect(toLabel({ locale: 'en-US', timeZone: 'America/New_York' })).toBe(
+      'Dec 31, 2025',
+    );
   });
 });

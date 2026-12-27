@@ -197,6 +197,27 @@ describe('useSetColumnSorting', () => {
     });
   });
 
+  it('lets a caller replace the whole sort of a multiple-mode table', () => {
+    const result = renderSetColumnSorting();
+
+    act(() => {
+      result.current({ columnKey: 'status', direction: 'desc' });
+    });
+    act(() => {
+      result.current({
+        columnKey: 'priority',
+        direction: 'asc',
+        sortMode: 'single',
+      });
+    });
+
+    expect(mockColumnsStore.set).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sorting: [{ columnKey: 'priority', direction: 'asc' }],
+      }),
+    );
+  });
+
   it('clears the only sorted column in single mode', () => {
     const result = renderSetColumnSorting('single');
 

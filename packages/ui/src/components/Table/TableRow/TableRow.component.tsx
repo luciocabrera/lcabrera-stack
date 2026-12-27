@@ -6,6 +6,7 @@ import {
   useGetTableRowHeight,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { useHasTableCards } from '#ui/components/Table/hooks';
 
 import type { TableRowProps } from './TableRow.types';
 
@@ -21,6 +22,7 @@ export const TableRow = ({
   const bodyRowHeight = useGetTableRowHeight();
   const headerRowHeight = useGetTableHeaderRowHeight();
   const rowHeight = isHeader ? headerRowHeight : bodyRowHeight;
+  const hasCards = useHasTableCards() && !isHeader;
   const isStatic = use(TablePresentationContext).layout === 'static';
 
   return (
@@ -37,6 +39,8 @@ export const TableRow = ({
           (isHeader
             ? tableRowStyles.staticHeaderLines
             : tableRowStyles.staticBodyLines),
+        hasCards && tableRowStyles.cards(rowHeight),
+        hasCards && isStriped && tableRowStyles.cardsStriped,
         customStylex,
       )}
     >

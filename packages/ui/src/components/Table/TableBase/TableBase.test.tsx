@@ -59,6 +59,7 @@ vi.mock('../contexts/TableData/data/selectors', () => ({
 // a real provider stack and a real virtualization window. Stubbing it here keeps
 // this suite about the element TableBase renders.
 vi.mock('#ui/components/Table/hooks', () => ({
+  useHasTableCards: () => false,
   useSyncTableGroupExpansion: useSyncTableGroupExpansionMock,
   useTableGridFocus: useTableGridFocusMock,
   useTableGroupTree: useTableGroupTreeMock,

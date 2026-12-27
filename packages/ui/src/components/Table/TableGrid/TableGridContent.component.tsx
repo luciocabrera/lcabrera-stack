@@ -25,6 +25,8 @@ export const TableGridContent = <
     actions,
     cellPalette,
     cellRenderers,
+    compactBelow,
+    compactLayout,
     customStylex,
     dataSelector,
     dataTotalSelector,
@@ -44,6 +46,8 @@ export const TableGridContent = <
   } = own;
   const globalDensity = useGlobalTableDensityDefaults();
   const presentation = resolveTablePresentation({
+    compactBelow,
+    compactLayout,
     features,
     hasColumnLines,
     isStriped,

@@ -26,7 +26,7 @@ export const action = async ({ context, request }: ActionFunctionArgs) => {
   }
 
   try {
-    const actor = context.get(authContext)?.sub ?? SYSTEM_ACTOR;
+    const actor = context.get(authContext).sub ?? SYSTEM_ACTOR;
     const orderId = await getNextOrderId();
     const values = toOrderInsertValues({
       actor,

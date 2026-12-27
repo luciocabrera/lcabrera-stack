@@ -3,6 +3,7 @@ import type { LoaderFunctionArgs } from 'react-router';
 import { data } from 'react-router';
 
 import { selectOrderById } from '../.server/enterpriseOrders.service';
+import { toOrderFormValues } from '../.server/toOrderFormValues.util';
 import { parseOrderIdParam } from '../utils/parseOrderIdParam.util';
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
@@ -13,5 +14,5 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
     throw data('Order not found.', { status: 404 });
   }
 
-  return { order };
+  return { order: toOrderFormValues(order) };
 };

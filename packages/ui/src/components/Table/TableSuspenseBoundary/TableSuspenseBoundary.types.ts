@@ -1,9 +1,10 @@
-import type { TableProps } from '../Table.types';
+import type { TableLayoutChoice, TableProps } from '../Table.types';
 
 export type TableSuspenseBoundaryProps<
   TData extends Record<string, unknown>,
   TResponse = TData[],
-> = Pick<TableProps<TData, TResponse>, 'actions'> & {
-  readonly children: (response: TResponse) => React.ReactNode;
-  readonly dataPromise: Promise<TResponse>;
-};
+> = Pick<TableProps<TData, TResponse>, 'actions' | 'features'> &
+  TableLayoutChoice & {
+    readonly children: (response: TResponse) => React.ReactNode;
+    readonly dataPromise: Promise<TResponse>;
+  };

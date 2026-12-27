@@ -648,6 +648,8 @@ export const DEFAULT_TRANSLATIONS = {
     rowActions: 'Row actions',
     scrollArea: 'Table rows',
     settings: 'Table settings',
+    sortBy: 'Sort by',
+    sortDirection: (direction: string) => `Sort direction: ${direction}`,
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',
     stateTooLarge:
