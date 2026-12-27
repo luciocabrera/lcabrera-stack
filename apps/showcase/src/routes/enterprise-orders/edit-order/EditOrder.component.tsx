@@ -3,7 +3,6 @@ import { useActionData, useLoaderData } from 'react-router';
 import type { action } from './edit-order.action';
 import type { loader } from './edit-order.loader';
 
-import { toOrderFormValues } from '../config';
 import { OrderFormModal } from '../OrderFormModal';
 
 export const EditOrder = () => {
@@ -14,7 +13,7 @@ export const EditOrder = () => {
 
   return (
     <OrderFormModal
-      initialValues={toOrderFormValues(order)}
+      initialValues={order}
       mode='edit'
       serverErrors={serverErrors}
       submitLabel='Save Changes'

@@ -1,12 +1,16 @@
 import type { ActionFunctionArgs } from 'react-router';
 
+import { RouterContextProvider } from 'react-router';
 import { expect, it, vi } from 'vite-plus/test';
 
 import {
   getNextOrderId,
   insertOrder,
 } from '../.server/enterpriseOrders.service';
-import { buildValidOrderFormFields } from '../config/enterpriseOrders.fixtures';
+import {
+  buildSignedInContext,
+  buildValidOrderFormFields,
+} from '../config/enterpriseOrders.fixtures';
 import { action } from './new-order.action';
 
 vi.mock('../.server/enterpriseOrders.service', () => ({
@@ -20,16 +24,19 @@ const buildRequest = (fields: Record<string, string>) =>
     method: 'POST',
   });
 
-const authClaims = { exp: 0, iat: 0, jti: 't', sub: 'demo@example.com' };
+type RunArgs = {
+  readonly context?: RouterContextProvider;
+  readonly fields: Record<string, string>;
+};
 
-const run = (fields: Record<string, string>) =>
+const run = ({ context = buildSignedInContext(), fields }: RunArgs) =>
   action({
-    context: { get: () => authClaims },
+    context,
     request: buildRequest(fields),
   } as unknown as ActionFunctionArgs);
 
 it('assigns the id, derives totals and redirects to the new order view', async () => {
-  const result = await run(buildValidOrderFormFields());
+  const result = await run({ fields: buildValidOrderFormFields() });
 
   expect(result).toBeInstanceOf(Response);
   const response = result as Response;
@@ -44,10 +51,22 @@ it('assigns the id, derives totals and redirects to the new order view', async (
   expect(values?.last_modified_by).toBe('demo@example.com');
 });
 
+it('records the system as the author when nobody is signed in', async () => {
+  await run({
+    context: new RouterContextProvider(),
+    fields: buildValidOrderFormFields(),
+  });
+
+  const values = vi.mocked(insertOrder).mock.calls[0]?.[0].values;
+  expect(values?.last_modified_by).toBe('system');
+});
+
 it('returns field errors and does not persist for an invalid submission', async () => {
   const result = await run({
-    ...buildValidOrderFormFields(),
-    customer_email: 'nope',
+    fields: {
+      ...buildValidOrderFormFields(),
+      customer_email: 'nope',
+    },
   });
 
   expect(result).toStrictEqual({

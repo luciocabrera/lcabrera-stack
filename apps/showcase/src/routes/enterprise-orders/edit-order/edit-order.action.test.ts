@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs } from 'react-router';
 
+import { RouterContextProvider } from 'react-router';
 import { expect, it, vi } from 'vite-plus/test';
 
 import type { EnterpriseOrder } from '../config';
@@ -8,7 +9,10 @@ import {
   selectOrderById,
   updateOrder,
 } from '../.server/enterpriseOrders.service';
-import { buildValidOrderFormFields } from '../config/enterpriseOrders.fixtures';
+import {
+  buildSignedInContext,
+  buildValidOrderFormFields,
+} from '../config/enterpriseOrders.fixtures';
 import { action } from './edit-order.action';
 
 vi.mock('../.server/enterpriseOrders.service', () => ({
@@ -19,15 +23,14 @@ vi.mock('../.server/enterpriseOrders.service', () => ({
 const existing = { order_id: 7 } as EnterpriseOrder;
 
 type RunArgs = {
+  readonly context?: RouterContextProvider;
   readonly fields: Record<string, string>;
   readonly orderId: string;
 };
 
-const authClaims = { exp: 0, iat: 0, jti: 't', sub: 'demo@example.com' };
-
-const run = ({ fields, orderId }: RunArgs) =>
+const run = ({ context = buildSignedInContext(), fields, orderId }: RunArgs) =>
   action({
-    context: { get: () => authClaims },
+    context,
     params: { orderId },
     request: new Request(`http://localhost/enterprise-orders/edit/${orderId}`, {
       body: new URLSearchParams(fields),
@@ -51,6 +54,19 @@ it('recomputes totals, updates and redirects to the view', async () => {
   expect(values?.total_amount).toBe(199.4);
   expect(values?.last_modified_by).toBe('demo@example.com');
   expect(values).not.toHaveProperty('order_id');
+});
+
+it('records the system as the author when nobody is signed in', async () => {
+  vi.mocked(selectOrderById).mockResolvedValueOnce(existing);
+
+  await run({
+    context: new RouterContextProvider(),
+    fields: buildValidOrderFormFields(),
+    orderId: '7',
+  });
+
+  const values = vi.mocked(updateOrder).mock.calls[0]?.[0].values;
+  expect(values?.last_modified_by).toBe('system');
 });
 
 it('throws a 404 when the target order is gone', async () => {

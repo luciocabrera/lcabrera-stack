@@ -4,8 +4,8 @@ import { expect } from '@playwright/test';
 
 export const EDIT_ORDER_PATH = '/enterprise-orders/edit/1';
 
-export const openOrderForm = async (page: Page) => {
-  await page.goto(EDIT_ORDER_PATH);
+export const openOrderForm = async (page: Page, path = EDIT_ORDER_PATH) => {
+  await page.goto(path);
   const form = page.getByRole('dialog').first();
   const product = form.getByRole('tab', { name: 'Product' });
 
