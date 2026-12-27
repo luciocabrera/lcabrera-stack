@@ -7,6 +7,7 @@ type ToPartsArgs = {
   readonly options: Intl.DateTimeFormatOptions;
 };
 
+const THIN_SPACE = '\u{2009}';
 const DATE = new Date('2026-12-28T10:05:00Z');
 
 const toParts = ({ locale, options }: ToPartsArgs) =>
@@ -24,6 +25,17 @@ const toDayFirstParts = (separator: string) =>
     { type: 'month', value: 'Dec' },
   ] as const;
 
+const toDayRangeParts = (separator: string) =>
+  [
+    { type: 'day', value: '18' },
+    { type: 'literal', value: separator },
+    { type: 'day', value: '24' },
+    { type: 'literal', value: ' ' },
+    { type: 'month', value: 'January' },
+    { type: 'literal', value: ' ' },
+    { type: 'year', value: '2027' },
+  ] as const;
+
 describe('toSameDateText', () => {
   it.each([', ', ' '])(
     'gives one spelling when the engine separates the weekday with "%s"',
@@ -33,6 +45,32 @@ describe('toSameDateText', () => {
       ).toBe('Mon 28 Dec');
     },
   );
+
+  it.each([' – ', `${THIN_SPACE}–${THIN_SPACE}`, '–'])(
+    'gives one spelling when the engine writes "%s" between two days',
+    (separator) => {
+      expect(
+        toSameDateText({ locale: 'en-GB', parts: toDayRangeParts(separator) }),
+      ).toBe('18–24 January 2027');
+    },
+  );
+
+  it('leaves the dash between two days as it is in another language', () => {
+    expect(
+      toSameDateText({ locale: 'nl-NL', parts: toDayRangeParts(' – ') }),
+    ).toBe('18 – 24 January 2027');
+  });
+
+  it('leaves the dash between two days that follow their month', () => {
+    const [day, dash, lastDay, space, month] = toDayRangeParts(' – ');
+
+    expect(
+      toSameDateText({
+        locale: 'en-US',
+        parts: [month, space, day, dash, lastDay],
+      }),
+    ).toBe('January 18 – 24');
+  });
 
   it.each([undefined, 'not_a_locale'])(
     'uses the default locale for %s, as the formatter does',

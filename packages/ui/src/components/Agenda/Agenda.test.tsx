@@ -1159,7 +1159,7 @@ describe('Agenda', () => {
         screen.getAllByRole('link').map((link) => link.getAttribute('href')),
       ).toEqual(['/agenda/2026-12-02', '/agenda/2026-12-16']);
       expect(container.querySelector('p')?.textContent).toBe(
-        '7 – 13 December 2026',
+        '7–13 December 2026',
       );
     });
 

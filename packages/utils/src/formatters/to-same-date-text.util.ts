@@ -1,6 +1,7 @@
 /**
  * Engines ship different language data, so a server and a browser can write one date two ways.
- * In day-first English they differ by the comma after a weekday, and hydration fails on it.
+ * In day-first English they differ by the comma after a weekday and by the spaces around the
+ * dash between two days of one month, and hydration fails on either.
  */
 
 import { memoizeByKey } from './memoize-by-key.util';
@@ -16,16 +17,28 @@ const readIsEnglish = memoizeByKey({
   toKey: String,
 });
 
+type IsLiteralAtArgs = Pick<ToSameDateTextArgs, 'parts'> & {
+  readonly index: number;
+};
+
+const isDayFirstRangeDash = ({ index, parts }: IsLiteralAtArgs) =>
+  parts[index - 1]?.type === 'day' &&
+  parts[index + 1]?.type === 'day' &&
+  parts[index + 3]?.type === 'month';
+
+const isWeekdaySeparator = ({ index, parts }: IsLiteralAtArgs) =>
+  parts[index - 1]?.type === 'weekday' && parts[index + 1]?.type === 'day';
+
 export const toSameDateText = ({ locale, parts }: ToSameDateTextArgs) => {
   const isEnglish = readIsEnglish(resolveLocale({ locale }));
 
   return parts
     .map(({ value }, index) => {
-      const isBetweenWeekdayAndDay =
-        parts[index - 1]?.type === 'weekday' &&
-        parts[index + 1]?.type === 'day';
+      if (isEnglish && isWeekdaySeparator({ index, parts })) return ' ';
+      if (isEnglish && isDayFirstRangeDash({ index, parts }))
+        return value.trim();
 
-      return isEnglish && isBetweenWeekdayAndDay ? ' ' : value;
+      return value;
     })
     .join('');
 };
