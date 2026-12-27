@@ -1,6 +1,6 @@
 import type { VirtualizedOptionProps } from './VirtualizedOption.types';
 
-import { useToggleOption, useToggleSelectAll } from '../contexts/data/actions';
+import { usePickOption, useToggleSelectAll } from '../contexts/data/actions';
 import {
   useGetFilteredOptions,
   useGetHasMore,
@@ -32,7 +32,7 @@ export const VirtualizedOption = ({ index }: VirtualizedOptionProps) => {
   const shouldShowSelectAll = useGetShouldShowSelectAll();
   const totalItems = useGetTotalItems();
   const setActiveIndex = useSetActiveIndex();
-  const toggleOption = useToggleOption();
+  const pickOption = usePickOption();
   const toggleSelectAll = useToggleSelectAll();
 
   const rowProps = {
@@ -67,7 +67,7 @@ export const VirtualizedOption = ({ index }: VirtualizedOptionProps) => {
 
   const handleToggle = () => {
     setActiveIndex(index);
-    toggleOption(option);
+    pickOption(option);
   };
 
   return (

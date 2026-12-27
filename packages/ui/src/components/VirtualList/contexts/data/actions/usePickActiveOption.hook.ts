@@ -1,23 +1,16 @@
-import type { SelectFilter } from '#ui/types/filterOperators.types';
-
 import { useVirtualListContextValue } from '../../useVirtualListContextValue.hook';
-import { useToggleOption } from './useToggleOption.hook';
+import { usePickOption } from './usePickOption.hook';
 import { useToggleSelectAll } from './useToggleSelectAll.hook';
 
 export const usePickActiveOption = () => {
-  const { dataStore, listStore, onChange } = useVirtualListContextValue();
-  const toggleOption = useToggleOption();
+  const { dataStore, listStore } = useVirtualListContextValue();
+  const pickOption = usePickOption();
   const toggleSelectAll = useToggleSelectAll();
 
   return () => {
-    const { activeIndex, hasCheckboxes } = listStore.get();
-    const {
-      filteredOptions,
-      isLoading,
-      isLoadingMore,
-      selectedValues,
-      shouldShowSelectAll,
-    } = dataStore.get();
+    const { activeIndex } = listStore.get();
+    const { filteredOptions, isLoading, isLoadingMore, shouldShowSelectAll } =
+      dataStore.get();
 
     if (isLoading || isLoadingMore) return;
 
@@ -31,16 +24,6 @@ export const usePickActiveOption = () => {
 
     if (option === undefined) return;
 
-    if (!hasCheckboxes && selectedValues.includes(option)) {
-      const filter: SelectFilter = {
-        type: 'select',
-        values: [...selectedValues],
-      };
-
-      onChange(filter);
-      return;
-    }
-
-    toggleOption(option);
+    pickOption(option);
   };
 };

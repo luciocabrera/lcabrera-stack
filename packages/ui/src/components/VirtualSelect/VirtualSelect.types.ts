@@ -50,6 +50,7 @@ export type VirtualSelectProps = {
   readonly label?: string;
   readonly listboxId?: string;
   readonly listMaxHeight?: string;
+  /** `single` keeps its value when the chosen option is picked again; give an optional list an option with an empty value to clear it. */
   readonly mode: VirtualSelectMode;
   readonly name?: string;
   readonly onChange: (selected: string[]) => void;
