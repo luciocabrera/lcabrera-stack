@@ -33,15 +33,14 @@ export const example = stylex.create({ root: { ${declaration} } });`,
 });
 
 describe('a value built from a token', () => {
-  it('has no text directly after the token in any style', async () => {
-    const joined = await Promise.all(
-      MODULES.map((module) => findJoinedValues(module)),
-    );
-
+  it('is checked in every style module', () => {
     expect(MODULES.map(({ path }) => path)).toContain(
       'design-system/tokens/commons.stylex.ts',
     );
-    expect(joined.flat()).toEqual([]);
+  });
+
+  it.each(MODULES)('has no text directly after it in $path', async (module) => {
+    await expect(findJoinedValues(module)).resolves.toEqual([]);
   });
 
   it.each([
