@@ -1018,8 +1018,8 @@ modes, and the page comes back with the action's result in `useActionData`:
 - A `number` or `currency` field posts its text as it was typed, such as `45,5`.
 - A `clientAction` does not run either. If the action throws, the reader gets the
   `ErrorBoundary`.
-- A form in `edit` mode cannot be sent. Its submit button is disabled until a value
-  changes, and that needs JavaScript.
+- A form in `edit` mode is sent even when no value changed, because only JavaScript
+  can disable its submit button for that.
 
 ### Controls outside a `Form`
 
