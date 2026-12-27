@@ -55,7 +55,7 @@ export const sizeStyles = stylex.create({
   },
   sm: {
     blockSize: '1.5rem',
-    fontSize: '0.625rem',
+    fontSize: `calc(${typography.fontSizeXs} * 5 / 6)`,
     inlineSize: '1.5rem',
   },
   xl: {

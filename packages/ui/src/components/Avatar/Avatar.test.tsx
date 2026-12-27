@@ -81,7 +81,11 @@ describe('Avatar', () => {
   it('leaves the initials when the picture fails, and tries a new one', () => {
     const { container, rerender } = render(<Avatar {...PHOTO} />);
 
-    fireEvent.error(getPicture(container) ?? container);
+    const picture = container.querySelector('img');
+
+    if (!picture) throw new Error('The avatar drew no picture.');
+
+    fireEvent.error(picture);
 
     expect(getPicture(container)).toBeNull();
     expect(screen.getByRole('img').textContent).toBe('RV');
