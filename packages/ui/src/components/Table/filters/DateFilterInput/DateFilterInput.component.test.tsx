@@ -5,7 +5,41 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { DateFilter } from '#ui/types/filterOperators.types';
 
+import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
+
 import { DateFilterInput } from './DateFilterInput.component';
+
+const SOURCES = import.meta.glob<string>(
+  [
+    '/src/components/Table/filters/DateFilterInput/DateFilterInput.stylex.ts',
+    '/src/design-system/tokens/touchText.stylex.ts',
+  ],
+  { eager: true, import: 'default', query: '?raw' },
+);
+
+const read = await createStylexDeclarationReader(SOURCES);
+
+const RANGE: DateFilter = {
+  operator: 'between',
+  type: 'date',
+  value: '2024-01-01',
+  value2: '2024-12-31',
+};
+
+const renderRange = () => {
+  const onChange = vi.fn();
+
+  render(
+    <DateFilterInput
+      columnKey='createdAt'
+      filter={RANGE}
+      onChange={onChange}
+      operator='between'
+    />,
+  );
+
+  return onChange;
+};
 
 afterEach(cleanup);
 
@@ -52,22 +86,23 @@ describe('DateFilterInput', () => {
     });
   });
 
-  it('renders two date inputs seeded from a between filter', () => {
-    const filter: DateFilter = {
-      operator: 'between',
-      type: 'date',
-      value: '2024-01-01',
-      value2: '2024-12-31',
-    };
+  it('keeps a range on one line, except on a touch screen too narrow for it', () => {
+    renderRange();
 
-    render(
-      <DateFilterInput
-        columnKey='createdAt'
-        filter={filter}
-        onChange={vi.fn()}
-        operator='between'
-      />,
-    );
+    const element = dateInputs()[0]?.parentElement as HTMLElement;
+
+    expect(read({ element, property: 'flex-wrap' })).toBe('nowrap');
+    expect(
+      read({
+        condition: '@media (pointer: coarse)',
+        element,
+        property: 'flex-wrap',
+      }),
+    ).toBe('wrap');
+  });
+
+  it('renders two date inputs seeded from a between filter', () => {
+    renderRange();
 
     const [start, end] = dateInputs();
     expect(start?.value).toBe('2024-01-01');
@@ -76,22 +111,7 @@ describe('DateFilterInput', () => {
   });
 
   it('keeps the start date when only the end date changes in a between filter', () => {
-    const filter: DateFilter = {
-      operator: 'between',
-      type: 'date',
-      value: '2024-01-01',
-      value2: '2024-12-31',
-    };
-    const onChange = vi.fn();
-
-    render(
-      <DateFilterInput
-        columnKey='createdAt'
-        filter={filter}
-        onChange={onChange}
-        operator='between'
-      />,
-    );
+    const onChange = renderRange();
 
     fireEvent.change(dateInputs()[1] as HTMLInputElement, {
       target: { value: '2025-01-15' },
@@ -106,22 +126,7 @@ describe('DateFilterInput', () => {
   });
 
   it('emits an undefined upper bound when the end date is cleared', () => {
-    const filter: DateFilter = {
-      operator: 'between',
-      type: 'date',
-      value: '2024-01-01',
-      value2: '2024-12-31',
-    };
-    const onChange = vi.fn();
-
-    render(
-      <DateFilterInput
-        columnKey='createdAt'
-        filter={filter}
-        onChange={onChange}
-        operator='between'
-      />,
-    );
+    const onChange = renderRange();
 
     fireEvent.change(dateInputs()[1] as HTMLInputElement, {
       target: { value: '' },

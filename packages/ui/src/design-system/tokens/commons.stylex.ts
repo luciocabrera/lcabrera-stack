@@ -8,6 +8,7 @@ import {
   typography,
 } from './base.stylex';
 import { colors } from './colors.stylex';
+import { touchText } from './touchText.stylex';
 
 const shimmerAnimation = stylex.keyframes({
   '0%': { transform: 'translateX(-100%)' },
@@ -298,26 +299,46 @@ export const controlSizeVariants = stylex.create({
     ...sizeDimensions.embedded,
     paddingBlock: 0,
     paddingInline: spacing.xxs,
+    fontSize: {
+      default: typography.fontSizeXs,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeXs})`,
+    },
   },
   lg: {
     ...sizeDimensions.lg,
     paddingBlock: spacing.sm,
     paddingInline: spacing.md,
+    fontSize: {
+      default: typography.fontSizeLg,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeLg})`,
+    },
   },
   md: {
     ...sizeDimensions.md,
     paddingBlock: spacing.xs,
     paddingInline: spacing.sm,
+    fontSize: {
+      default: typography.fontSizeMd,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeMd})`,
+    },
   },
   mini: {
     ...sizeDimensions.mini,
     paddingBlock: 0,
     paddingInline: spacing.xs,
+    fontSize: {
+      default: typography.fontSizeSm,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeSm})`,
+    },
   },
   sm: {
     ...sizeDimensions.sm,
     paddingBlock: spacing.xxs,
     paddingInline: spacing.xs,
+    fontSize: {
+      default: typography.fontSizeSm,
+      [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeSm})`,
+    },
   },
 });
 

@@ -30,7 +30,17 @@ vi.mock('../../../TableDrawerContext/selectors', () => ({
   useGetGroupingPeriods: () => periodsRef.current,
 }));
 
+import { typography } from '#ui/design-system/tokens/base.stylex';
+import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
+
 import { GroupKeyPeriodSelect } from './GroupKeyPeriodSelect.component';
+
+const SOURCES = import.meta.glob<string>(
+  '/src/design-system/tokens/{commons,touchText}.stylex.ts',
+  { eager: true, import: 'default', query: '?raw' },
+);
+
+const read = await createStylexDeclarationReader(SOURCES);
 
 const dateCapability: TableColumnGroupingCapability = {
   aggregates: ['count', 'countDistinct', 'max', 'min'],
@@ -74,6 +84,25 @@ describe('GroupKeyPeriodSelect', () => {
     expect(
       [...screen.getAllByRole('option')].map((option) => option.textContent),
     ).toStrictEqual(['Raw', 'Month', 'Quarter', 'Year']);
+  });
+
+  it('has 12px text, and at least 16px on a touch screen', () => {
+    capabilityRef.current = dateCapability;
+
+    renderSelect();
+
+    const element = getSelect() as HTMLSelectElement;
+
+    expect(read({ element, property: 'font-size' })).toBe(
+      typography.fontSizeXs,
+    );
+    expect(
+      read({
+        condition: '@media (pointer: coarse)',
+        element,
+        property: 'font-size',
+      }),
+    ).toBe(`max(16px,${typography.fontSizeXs})`);
   });
 
   it('renders nothing at all for a column with no granularities', () => {
