@@ -2299,6 +2299,11 @@ buttons, inputs, selects, switches and navigation. Tabs, breadcrumbs, inline lin
 radio buttons and the rows of a draggable list draw theirs in `brandPrimaryCardText`.
 If you change a background, check that both still have a contrast of 3:1 against it.
 
+The knob of a `ToggleSwitch` is `textSecondary` on `surfaceSecondary` when off, and
+`brandSecondaryText` on `brandSecondary` when on, as on the primary button. Its icon has
+the colour of the track. If you change one colour of a pair, check that the pair still has
+a contrast of 3:1.
+
 #### Following the device
 
 With `defaultTheme='system'` a reader who has not picked a theme gets the light
