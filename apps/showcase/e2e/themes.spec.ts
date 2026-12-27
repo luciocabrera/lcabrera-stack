@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
+import { waitForHydration } from './hydration';
+
 const PAGE = '/swatches';
 
 const SAVE_REQUEST = '**/_action/persist-cookie';
@@ -62,13 +64,6 @@ const readCookie = async (page: Page) => {
 const pickerOf = (page: Page) =>
   page.getByRole('combobox', { exact: true, name: 'Theme' });
 
-const waitForHydration = (page: Page) =>
-  page.waitForFunction(() =>
-    Object.keys(document.querySelector('select') ?? {}).some((key) =>
-      key.startsWith('__reactProps'),
-    ),
-  );
-
 it.describe('the first paint, without JavaScript', () => {
   it.use({ javaScriptEnabled: false });
 
@@ -124,7 +119,7 @@ it('changes html and the app with one pick, loads nothing, and keeps it after a 
   page,
 }) => {
   await openWith({ page });
-  await waitForHydration(page);
+  await waitForHydration(page, 'select');
 
   const before = await readTheme(page);
   const requests: string[] = [];
@@ -173,7 +168,7 @@ it('saves the last of three quick picks, and skips the one between', async ({
   });
 
   await openWith({ page });
-  await waitForHydration(page);
+  await waitForHydration(page, 'select');
   await pickerOf(page).selectOption({ label: 'Dusk' });
   await pickerOf(page).selectOption({ label: 'Dark' });
   await pickerOf(page).selectOption({ label: 'Sand' });

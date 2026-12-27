@@ -98,7 +98,7 @@ describe('TooltipTrigger', () => {
     expect(props.onHide).not.toHaveBeenCalled();
   });
 
-  it('does not add button semantics or keyboard handling for native interactive children', () => {
+  it('adds no button semantics and leaves Enter and Space to native interactive children', () => {
     const { props, trigger } = renderTrigger({
       children: <button type='button'>Native action</button>,
     });
@@ -107,7 +107,20 @@ describe('TooltipTrigger', () => {
     expect(trigger.getAttribute('tabindex')).toBeNull();
 
     fireEvent.keyDown(trigger, { key: 'Enter' });
+    fireEvent.keyDown(trigger, { key: ' ' });
     expect(props.onShow).not.toHaveBeenCalled();
+  });
+
+  it('hides with Escape from a native interactive child', () => {
+    const { props } = renderTrigger({
+      children: <button type='button'>Native action</button>,
+    });
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Native action' }), {
+      key: 'Escape',
+    });
+
+    expect(props.onHide).toHaveBeenCalledTimes(1);
   });
 
   it('leaves Enter and Space to a control inside a component child', () => {

@@ -2,15 +2,13 @@ import type { Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
+import { waitForHydration } from './hydration';
+
 const NESTED_CONTROLS = 'nav [role="button"] :is(a, button)';
 
 const openCollapsed = async (page: Page) => {
   await page.goto('/swatches');
-  await page.waitForFunction(() =>
-    Object.keys(document.querySelector('nav a') ?? {}).some((key) =>
-      key.startsWith('__reactProps'),
-    ),
-  );
+  await waitForHydration(page, 'nav a');
   await page.getByRole('button', { name: 'Collapse navigation' }).click();
   await expect(
     page.getByRole('button', { name: 'Expand navigation' }),

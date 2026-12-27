@@ -8,6 +8,9 @@ area:
   - packages/ui/src/components/Tooltip/**
   - packages/ui/src/components/NavLink/NavLink.component.tsx
   - apps/showcase/e2e/navigation-keyboard.spec.ts
+  - apps/showcase/e2e/hydration.ts
+  - apps/showcase/e2e/themes.spec.ts
+  - apps/showcase/e2e/page-transition.spec.ts
   - .changeset/ui-tooltip-link-enter.md
 started: 2026-12-27
 updated: 2026-12-27
@@ -22,4 +25,4 @@ A tooltip leaves the keys of the link or button inside it alone and adds no tab 
 
 ## Status / next
 
-- Release 17 if it is reviewed in time, otherwise 18
+- Release 18
