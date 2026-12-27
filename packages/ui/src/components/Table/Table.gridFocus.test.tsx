@@ -1,21 +1,8 @@
 // @vitest-environment jsdom
 
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
@@ -27,6 +14,7 @@ import {
 import { TableWrapperContext } from '#ui/components/Table/contexts/TableWrapper/TableWrapperContext.context';
 import { TableBase } from '#ui/components/Table/TableBase';
 import { TableBody } from '#ui/components/Table/TableBody';
+import { setUpMicrotaskFrames } from '#ui/utils/tests/setUpMicrotaskFrames.util';
 
 type TestRow = Record<string, unknown>;
 
@@ -100,6 +88,8 @@ const Harness = () => {
 
 const getGrid = () => screen.getByRole('grid');
 
+const getEntryCell = () => screen.getAllByRole('gridcell')[0] as HTMLElement;
+
 const getScrollContainer = () => screen.getByTestId('scroll-container');
 
 const getTabStops = () => [...getGrid().querySelectorAll('[tabindex="0"]')];
@@ -149,26 +139,12 @@ const pressKey = async ({ isRangeModifier = false, key }: PressKeyArgs) => {
 };
 
 const enterGrid = async () => {
-  getGrid().focus();
+  getEntryCell().focus();
   await flushScroll();
 };
 
 describe('grid focus model', () => {
-  beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      queueMicrotask(() => {
-        callback(0);
-      });
-
-      return 1;
-    });
-    vi.stubGlobal('cancelAnimationFrame', () => {});
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
+  setUpMicrotaskFrames();
 
   it('declares grid, rowgroup, row and gridcell roles on the elements that carry them', () => {
     render(<Harness />);
@@ -250,7 +226,7 @@ describe('grid focus model', () => {
   it('keeps exactly one tab stop as focus enters, moves and leaves the window', async () => {
     render(<Harness />);
 
-    expect(getAllTabStops()).toEqual([getGrid()]);
+    expect(getAllTabStops()).toEqual([getEntryCell()]);
 
     await enterGrid();
     const entered = getAllTabStops();
@@ -261,7 +237,7 @@ describe('grid focus model', () => {
     expect(getAllTabStops().length).toBe(1);
 
     await scrollTo(ROW_HEIGHT * 150);
-    expect(getAllTabStops()).toEqual([getGrid()]);
+    expect(getAllTabStops()).toEqual([getEntryCell()]);
   });
 
   it('moves the tab stop with the arrow keys, without wrapping at an edge', async () => {

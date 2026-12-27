@@ -18,6 +18,7 @@ import {
   useGetTableLocale,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { TableGridEntryContext } from '#ui/components/Table/contexts/TableFocus/TableGridEntryContext.context';
 import { useTableGroupTree } from '#ui/components/Table/hooks';
 import { createRenderTableBodyCell } from '#ui/components/Table/TableBody/utils/createRenderTableBodyCell.util';
 import { renderTableBodyPinnedGroup } from '#ui/components/Table/TableBody/utils/renderTableBodyPinnedGroup.util';
@@ -51,10 +52,9 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const isStriped = useGetTableIsStriped();
   const locale = useGetTableLocale();
   const { layout } = use(TablePresentationContext);
-  const cellCalls = resolveTableCellCalls({
-    columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols],
-    renderers,
-  });
+  const drawnColumns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
+  const entryColumnKey = drawnColumns[0]?.key;
+  const cellCalls = resolveTableCellCalls({ columns: drawnColumns, renderers });
 
   useWarnUnresolvedTableCellCalls(cellCalls);
 
@@ -103,24 +103,28 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
         };
 
         return (
-          <TableRow
-            {...treeProps}
-            aria-rowindex={ariaRowIndex}
-            customStylex={resolveGroupRowStyle(groupSummary)}
-            data-testid={isGroupRow ? 'table-group-header-row' : undefined}
-            isStriped={isStriped}
+          <TableGridEntryContext
             key={rowKey}
+            value={index === 0 ? entryColumnKey : undefined}
           >
-            {renderTableBodyPinnedGroup({
-              ...cellArgs,
-              columns: leftPinnedCols,
-            })}
-            {renderTableBodyPinnedGroup({ ...cellArgs, columns: centerCols })}
-            {renderTableBodyPinnedGroup({
-              ...cellArgs,
-              columns: rightPinnedCols,
-            })}
-          </TableRow>
+            <TableRow
+              {...treeProps}
+              aria-rowindex={ariaRowIndex}
+              customStylex={resolveGroupRowStyle(groupSummary)}
+              data-testid={isGroupRow ? 'table-group-header-row' : undefined}
+              isStriped={isStriped}
+            >
+              {renderTableBodyPinnedGroup({
+                ...cellArgs,
+                columns: leftPinnedCols,
+              })}
+              {renderTableBodyPinnedGroup({ ...cellArgs, columns: centerCols })}
+              {renderTableBodyPinnedGroup({
+                ...cellArgs,
+                columns: rightPinnedCols,
+              })}
+            </TableRow>
+          </TableGridEntryContext>
         );
       })}
     </>

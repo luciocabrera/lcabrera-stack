@@ -1,14 +1,7 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type {
   TableColumn,
@@ -17,6 +10,7 @@ import type {
 
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { setUpMicrotaskFrames } from '#ui/utils/tests/setUpMicrotaskFrames.util';
 
 type TestRow = Record<string, unknown>;
 
@@ -89,21 +83,7 @@ const drawnLabels = () =>
   );
 
 describe('folding a group from the row that starts it', () => {
-  beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      queueMicrotask(() => {
-        callback(0);
-      });
-
-      return 1;
-    });
-    vi.stubGlobal('cancelAnimationFrame', () => {});
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
+  setUpMicrotaskFrames();
 
   it('offers an outer level’s control on the first row of its block', () => {
     render(<Harness />);

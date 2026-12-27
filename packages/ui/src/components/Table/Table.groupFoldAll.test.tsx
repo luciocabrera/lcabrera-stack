@@ -1,20 +1,7 @@
 // @vitest-environment jsdom
 
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type {
   TableColumn,
@@ -26,6 +13,7 @@ import { useFocusStore } from '#ui/components/Table/contexts/TableFocus/focus/us
 import { useTableGroupFoldAll } from '#ui/components/Table/hooks';
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { setUpMicrotaskFrames } from '#ui/utils/tests/setUpMicrotaskFrames.util';
 
 type TestRow = Record<string, unknown>;
 
@@ -172,21 +160,7 @@ const drawnLabels = () =>
   );
 
 describe('folding every group at once', () => {
-  beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      queueMicrotask(() => {
-        callback(0);
-      });
-
-      return 1;
-    });
-    vi.stubGlobal('cancelAnimationFrame', () => {});
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
+  setUpMicrotaskFrames();
 
   it('collapses to the outermost level, never to nothing', () => {
     render(<Harness />);
