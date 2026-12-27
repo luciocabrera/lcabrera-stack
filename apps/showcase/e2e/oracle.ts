@@ -137,6 +137,46 @@ const compileFilters = (filters: readonly OrderFilter[]) => {
   return { clauses, values };
 };
 
+type OrderDaysRow = {
+  readonly customerSince: string;
+  readonly deliveryDate: string;
+  readonly orderDate: string;
+  readonly paymentDate: string;
+  readonly shippedDate: string;
+};
+
+export const readOrderDays = (orderId: number) =>
+  withClient(async (client) => {
+    const result = await client.query<OrderDaysRow>(
+      `SELECT customer_since::text AS "customerSince",
+              COALESCE(delivery_date::text, '') AS "deliveryDate",
+              order_date::text AS "orderDate",
+              COALESCE(payment_date::text, '') AS "paymentDate",
+              COALESCE(shipped_date::text, '') AS "shippedDate"
+         FROM enterprise_orders WHERE order_id = $1`,
+      [orderId],
+    );
+    const row = result.rows[0];
+
+    if (row === undefined) throw new Error(`No order ${String(orderId)}`);
+
+    return row;
+  });
+
+export const readDeliveredOrderId = () =>
+  withClient(async (client) => {
+    const result = await client.query<{ readonly id: number }>(
+      `SELECT order_id AS id FROM enterprise_orders
+        WHERE num_nulls(delivery_date, payment_date, shipped_date) = 0
+        ORDER BY order_id LIMIT 1`,
+    );
+    const row = result.rows[0];
+
+    if (row === undefined) throw new Error('No order has all of its dates');
+
+    return row.id;
+  });
+
 export const readOrderSample = async ({
   filters = [],
   sort = 'orderIdAsc',

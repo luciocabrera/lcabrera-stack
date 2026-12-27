@@ -34,6 +34,19 @@ describe('EnterpriseOrderTableRow', () => {
     >().toEqualTypeOf<string>();
   });
 
+  it('takes a date as the first page has it and as text, the way a later page delivers it', () => {
+    type DataRow = Extract<
+      EnterpriseOrderTableRow,
+      { readonly order_id: number }
+    >;
+
+    expectTypeOf<DataRow['order_date']>().toEqualTypeOf<Date | string>();
+    expectTypeOf<DataRow['shipped_date']>().toEqualTypeOf<
+      Date | null | string
+    >();
+    expectTypeOf<DataRow['order_status']>().toEqualTypeOf<string>();
+  });
+
   it('admits a full list row as the data arm, with no group summary', () => {
     expectTypeOf<EnterpriseOrderListRow>().toExtend<EnterpriseOrderTableRow>();
   });

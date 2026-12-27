@@ -135,6 +135,7 @@ optional `tx` and translates driver rejections (see the two sections below).
 | `with-tenant.util`               | `withTenant` — `withTransaction` with `app.tenant_id` set for that transaction only                                            |
 | `with-actor.util`                | `withActor` — the same with `app.actor_id` and `app.actor_kind` set as well                                                    |
 | `set-actor.util`                 | `setActor` — sets the tenant and the actor on a transaction you already hold                                                   |
+| `to-day-text.util`               | `toDayText` — a `date` column as its day, `YYYY-MM-DD`, for a date input or a payload                                          |
 | `resolve-tenant.util`            | `resolveTenant` — the id of the one tenant `TENANT_KEY` names, for a process that serves a single tenant                       |
 
 ### Typed errors — `@lcabrera/server/errors/*`
@@ -390,6 +391,35 @@ export const orders = createTablePageReader<Order, 'id'>({
 that package's README shows the route and the view. `allowedColumns` is the
 whole surface a request can reach — the query builder rejects a filter, sort or
 cursor naming any other column before a statement is built.
+
+### Show a `date` column in a date input
+
+The driver reads a `date` column as a `Date` at midnight in the zone of the
+server process. A date input accepts only `YYYY-MM-DD`, so it stays empty when it
+gets that `Date`, and `toISOString()` gives the day before on a server ahead of
+UTC. Turn the column into its day on the server, before the row leaves it:
+
+```ts
+import { toDayText } from '@lcabrera/server/db/to-day-text.util';
+
+type StoredBooking = {
+  readonly cancelled_on: Date | null;
+  readonly id: number;
+  readonly starts_on: Date;
+};
+
+export const toBookingFormValues = (booking: StoredBooking) => ({
+  cancelled_on: toDayText(booking.cancelled_on),
+  id: booking.id,
+  starts_on: toDayText(booking.starts_on),
+});
+```
+
+An empty column becomes an empty text. Call it in the process that ran the
+query: a browser in another zone reads another day from the same `Date`. A
+`timestamptz` column is a moment, not a day, so `toISOString()` is right there. A
+`timestamp` column has no zone and is read in the server's zone too, so
+`toISOString()` shifts it as it does a day.
 
 ### Filter a date column by calendar day
 

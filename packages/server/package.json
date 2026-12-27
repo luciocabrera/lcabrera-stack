@@ -1,6 +1,6 @@
 {
   "name": "@lcabrera/server",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": false,
   "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, the checks of what a person may do, and test helpers that check tenants stay apart and a person with no permission is refused.",
   "keywords": [
@@ -91,6 +91,7 @@
     "./db/select-grouped-rows.util": "./src/db/select-grouped-rows.util.ts",
     "./db/select-rows.util": "./src/db/select-rows.util.ts",
     "./db/set-actor.util": "./src/db/set-actor.util.ts",
+    "./db/to-day-text.util": "./src/db/to-day-text.util.ts",
     "./db/update-rows.util": "./src/db/update-rows.util.ts",
     "./db/with-actor.util": "./src/db/with-actor.util.ts",
     "./db/with-tenant.util": "./src/db/with-tenant.util.ts",
@@ -403,6 +404,10 @@
       "./db/set-actor.util": {
         "types": "./dist/db/set-actor.util.d.mts",
         "default": "./dist/db/set-actor.util.mjs"
+      },
+      "./db/to-day-text.util": {
+        "types": "./dist/db/to-day-text.util.d.mts",
+        "default": "./dist/db/to-day-text.util.mjs"
       },
       "./db/update-rows.util": {
         "types": "./dist/db/update-rows.util.d.mts",
