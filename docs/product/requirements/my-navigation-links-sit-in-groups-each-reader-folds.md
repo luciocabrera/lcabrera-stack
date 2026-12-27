@@ -9,6 +9,7 @@ packages:
 requires: []
 issues:
   - 2141
+  - 2167
 evidence:
   - type: command
     ref: vp run test:ci
@@ -16,6 +17,10 @@ evidence:
     ref: packages/ui/src/components/AppNavigation/AppNavigation.groups.test.tsx
   - type: test
     ref: packages/ui/src/components/Navbar/NavbarGroup/NavbarGroup.test.tsx
+  - type: test
+    ref: packages/ui/src/components/Navbar/NavbarGroup/NavbarGroupHeading/NavbarGroupHeading.component.test.tsx
+  - type: test
+    ref: packages/ui/src/components/Navbar/NavbarGroup/utils/getGroupStyle.util.test.ts
   - type: doc
     ref: packages/ui/README.md
 ---
@@ -38,6 +43,11 @@ it loads.
   keyboard and from assistive technology. Decided by
   `AppNavigation.groups.test.tsx` → "folds and unfolds the list its heading
   controls".
+- A heading looks different from the links under it, and a group with a heading
+  has more space above it than its links have between them. Decided by
+  `NavbarGroupHeading.component.test.tsx` → "looks like a heading with
+  isCollapsible %s" and `getGroupStyle.util.test.ts` → "sets a group with a
+  heading apart by space instead of a separator".
 - What a reader folded is saved by the group's `id` and is in the server's HTML.
   Decided by `AppNavigation.groups.test.tsx` → "saves each fold by group id beside
   the other navigation choices" and "applies the saved folds in the server HTML".
