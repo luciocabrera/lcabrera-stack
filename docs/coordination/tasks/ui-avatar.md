@@ -2,16 +2,18 @@
 id: ui-avatar
 title: Draw a person as a picture or initials
 owner: agent:claude
-status: active
+status: review
 branch: chore/2229-ui-avatar
 area:
   - packages/ui/src/components/Avatar/**
   - packages/ui/src/components/Agenda/**
   - packages/ui/src/utils/contrast/**
+  - apps/showcase/src/features/showcase/ShowcasePage/AvatarSection/**
+  - .changeset/ui-avatar.md
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: #2231
 issue: #2229
 ---
 
@@ -21,6 +23,4 @@ Draw a person as a picture or initials
 
 ## Status / next
 
-- Current step: just claimed
-- Blockers: none
-- Next:
+- In review as #2231

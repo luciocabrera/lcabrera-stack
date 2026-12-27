@@ -22,9 +22,9 @@ const toBooking = ({ resourceId, start, ...booking }: AgendaPageBooking) =>
 export const AGENDA_PAGE_DATE = '2026-12-07';
 
 export const AGENDA_PAGE_RESOURCES: readonly AgendaResource[] = [
-  { id: 'ana', label: 'Ana' },
+  { avatar: {}, color: '#2f855a', id: 'ana', label: 'Ana' },
   { id: 'cleo', label: 'Cleo' },
-  { id: 'bart', label: 'Bartholomew Lindqvist' },
+  { avatar: {}, color: '#fffde7', id: 'bart', label: 'Bartholomew Lindqvist' },
 ];
 
 const TIME_OFF: AgendaEvent = {
