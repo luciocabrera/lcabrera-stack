@@ -317,7 +317,7 @@ it('lines a badge and an action up with a title of one line, with a picture and 
 
   const table = tableOf(page, STOCK);
 
-  await resize({ box: boxOf(table), width: 480 });
+  await resize({ box: boxOf(table), width: 360 });
 
   const rows = await table.locator('tbody > tr').evaluateAll((elements) =>
     elements.map((row) => {
@@ -332,6 +332,10 @@ it('lines a badge and an action up with a title of one line, with a picture and 
 
       text.selectNodeContents(name);
 
+      const [firstLine] = text.getClientRects();
+
+      if (firstLine === undefined) throw new Error('The title has no text.');
+
       return {
         action: middleOf(
           row
@@ -342,19 +346,20 @@ it('lines a badge and an action up with a title of one line, with a picture and 
           status.querySelector(':scope span')?.getBoundingClientRect(),
         ),
         lines: text.getClientRects().length,
-        title: middleOf(text.getClientRects()[0]),
+        titleBottom: firstLine.bottom,
+        titleTop: firstLine.top,
       };
     }),
   );
 
-  expect(rows.map(({ lines }) => lines > 1)).toStrictEqual([
-    false,
-    false,
-    true,
-  ]);
+  const [oneLine, withPicture, manyLines] = rows.map(({ lines }) => lines);
 
-  for (const { action, badge, title } of rows) {
-    expect(Math.abs(badge - title)).toBeLessThanOrEqual(6);
+  expect([oneLine, withPicture]).toStrictEqual([1, 1]);
+  expect(manyLines).toBeGreaterThan(2);
+
+  for (const { action, badge, titleBottom, titleTop } of rows) {
+    expect(badge).toBeGreaterThan(titleTop);
+    expect(badge).toBeLessThan(titleBottom);
     expect(Math.abs(action - badge)).toBeLessThanOrEqual(2);
   }
 });
