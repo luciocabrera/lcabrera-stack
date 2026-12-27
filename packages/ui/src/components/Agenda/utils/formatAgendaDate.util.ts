@@ -1,4 +1,5 @@
 import { getDateTimeFormatter } from '@lcabrera/utils/formatters/get-date-time-formatter.util';
+import { toSameDateText } from '@lcabrera/utils/formatters/to-same-date-text.util';
 
 import { parsePlainDate } from './parsePlainDate.util';
 
@@ -13,7 +14,10 @@ export const formatAgendaDate = ({
   locale,
   options,
 }: FormatAgendaDateArgs) =>
-  getDateTimeFormatter({
+  toSameDateText({
     locale,
-    options: { ...options, timeZone: 'UTC' },
-  }).format(parsePlainDate(date));
+    parts: getDateTimeFormatter({
+      locale,
+      options: { ...options, timeZone: 'UTC' },
+    }).formatToParts(parsePlainDate(date)),
+  });

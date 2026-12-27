@@ -2822,12 +2822,12 @@ its way to the browser.
 A group key grouped by a period shows its period in the table's locale, not the
 key the server sends:
 
-| Period  | Key          | Label in `en-GB`           | Label in `es-ES`                   |
-| ------- | ------------ | -------------------------- | ---------------------------------- |
-| day     | `2026-12-25` | `Friday, 25 December 2026` | `viernes, 25 de diciembre de 2026` |
-| month   | `2026-12`    | `December 2026`            | `diciembre de 2026`                |
-| quarter | `2026-Q4`    | `Q4 2026`                  | `Q4 2026`                          |
-| year    | `2026`       | `2026`                     | `2026`                             |
+| Period  | Key          | Label in `en-GB`          | Label in `es-ES`                   |
+| ------- | ------------ | ------------------------- | ---------------------------------- |
+| day     | `2026-12-25` | `Friday 25 December 2026` | `viernes, 25 de diciembre de 2026` |
+| month   | `2026-12`    | `December 2026`           | `diciembre de 2026`                |
+| quarter | `2026-Q4`    | `Q4 2026`                 | `Q4 2026`                          |
+| year    | `2026`       | `2026`                    | `2026`                             |
 
 The key names a calendar day, month, quarter or year, not an instant, so the
 label shows that same period whatever time zone the browser or the server runs
@@ -3113,8 +3113,13 @@ the pathname and changes that parameter alone. The hash does not count, because
 a loader never sees it. Otherwise it returns
 `defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
 combine it with a rule of your own, pass that rule's answer as
-`defaultShouldRevalidate`. A tab chosen while `revalidate()` is still loading
-cancels that load, and the skipped routes keep the data they had.
+`defaultShouldRevalidate`.
+
+A tab chosen while the page still reloads after a form submission, or after
+`revalidate()`, cancels that load, and the skipped routes keep the data they had.
+On a page with a form that saves, leave the helper out of every matched route whose
+data the save changes, a parent or `root` included. Those routes then load on each tab
+change.
 
 ### The name of a tab strip
 
