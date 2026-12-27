@@ -34,6 +34,13 @@ SELECT
 const query = vi.fn();
 const tx = { query } as unknown as TransactionClient;
 
+const args = {
+  membersTable: 'memberships',
+  schema: 'app',
+  tx,
+  userId: USER,
+};
+
 const toGranter = (keys: readonly string[]) =>
   Object.assign(new Set(keys), { isOwner: false });
 const OWNER = Object.assign(new Set<string>(), { isOwner: true });
@@ -90,10 +97,7 @@ describe('canActOn', () => {
       await expect(
         canActOn({
           granter,
-          membersTable: 'memberships',
-          schema: 'app',
-          tx,
-          userId: USER,
+          ...args,
         }),
       ).resolves.toBe(expected);
       expect(query.mock.calls).toEqual([[HELD_SQL, [USER.toLowerCase()]]]);
@@ -106,40 +110,22 @@ describe('canActOn', () => {
     await expect(
       canActOn({
         granter: OWNER,
-        membersTable: 'memberships',
-        schema: 'app',
-        tx,
-        userId: USER,
+        ...args,
       }),
     ).resolves.toBe(false);
   });
 
   it.each([
     {
-      error: new Error('Unsafe identifier: "memberships; --"'),
-      membersTable: 'memberships; --',
-      schema: 'app',
-      userId: USER,
+      message: 'Unsafe identifier: "members x"',
+      wrong: { membersTable: 'members x' },
     },
-    {
-      error: new Error('Unsafe identifier: "app; --"'),
-      membersTable: 'memberships',
-      schema: 'app; --',
-      userId: USER,
-    },
-    {
-      error: new RangeError('userId must be a uuid.'),
-      membersTable: 'memberships',
-      schema: 'app',
-      userId: 'user-1',
-    },
-  ])(
-    'throws $error.name "$error.message" before any query',
-    async ({ error, membersTable, schema, userId }) => {
-      await expect(
-        canActOn({ granter: toGranter([]), membersTable, schema, tx, userId }),
-      ).rejects.toThrow(error);
-      expect(query).not.toHaveBeenCalled();
-    },
-  );
+    { message: 'Unsafe identifier: "app x"', wrong: { schema: 'app x' } },
+    { message: 'userId must be a uuid.', wrong: { userId: 'user-1' } },
+  ])('refuses $wrong before any query', async ({ message, wrong }) => {
+    await expect(
+      canActOn({ ...args, granter: OWNER, ...wrong }),
+    ).rejects.toThrow(message);
+    expect(query).not.toHaveBeenCalled();
+  });
 });
