@@ -9,12 +9,19 @@ type ToPartsArgs = {
 
 const THIN_SPACE = '\u{2009}';
 const DATE = new Date('2026-12-28T10:05:00Z');
+const NEXT_MONTH_DATE = new Date('2027-01-03T10:05:00Z');
 
 const toParts = ({ locale, options }: ToPartsArgs) =>
   new Intl.DateTimeFormat(locale, {
     ...options,
     timeZone: 'UTC',
   }).formatToParts(DATE);
+
+const toRangeParts = ({ locale, options }: ToPartsArgs) =>
+  new Intl.DateTimeFormat(locale, {
+    ...options,
+    timeZone: 'UTC',
+  }).formatRangeToParts(DATE, NEXT_MONTH_DATE);
 
 const toDayFirstParts = (separator: string) =>
   [
@@ -142,10 +149,7 @@ describe('toSameDateText', () => {
     );
   });
 
-  it.each<{
-    readonly locale: string;
-    readonly options: Intl.DateTimeFormatOptions;
-  }>([
+  it.each<ToPartsArgs>([
     {
       locale: 'en-US',
       options: { day: 'numeric', month: 'long', year: 'numeric' },
@@ -169,10 +173,7 @@ describe('toSameDateText', () => {
   ])(
     'leaves a range across two months as it is in $locale with $options',
     ({ locale, options }) => {
-      const parts = new Intl.DateTimeFormat(locale, {
-        ...options,
-        timeZone: 'UTC',
-      }).formatRangeToParts(DATE, new Date('2027-01-03T10:05:00Z'));
+      const parts = toRangeParts({ locale, options });
 
       expect(toSameDateText({ locale, parts })).toBe(
         parts.map(({ value }) => value).join(''),
