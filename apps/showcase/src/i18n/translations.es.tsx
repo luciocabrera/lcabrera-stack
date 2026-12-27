@@ -157,6 +157,7 @@ export const translationsEs: TranslationOverrides = {
     pixels: (c) => `${c} píxeles`,
     remove: (x) => `Quitar ${x}`,
     resetAllSettings: 'Restablecer toda la configuración',
+    sections: 'Secciones',
     settingsTabs: 'Pestañas de configuración',
     yes: 'Sí',
   },

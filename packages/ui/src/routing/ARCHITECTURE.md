@@ -55,17 +55,19 @@ The action writes only the cookie names the package builds. `isPersistableCookie
 
 ## `shared/`
 
-| File                                   | Description                                                                                                     |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `sanitizeSorting.util.ts`              | Drops invalid/actions-column sort entries                                                                       |
-| `appendPrimaryKeySorting.util.ts`      | Appends the primary-key tiebreaker to a sort list for stable pagination (ADR-008)                               |
-| `toQuerySort.util.ts`                  | Renames a sanitized sorting to the `{ column, direction }` shape an endpoint's ORDER BY takes                   |
-| `toKeysetCursorValues.util.ts`         | Reads the sort-key tuple out of the last loaded row, in sorting order — the keyset cursor (ADR-052)             |
-| `buildTablePageQuery.util.ts`          | Turns the table's columns state into the next page's query — the client-side mirror of `createTableRouteLoader` |
-| `sanitizeFiltersByColumns.util.ts`     | Drops URL filters that don't match a known column                                                               |
-| `sanitizeLayoutByColumns.util.ts`      | Drops cookie and URL column keys that are not in the route's column set; a malformed slice becomes empty        |
-| `isFilterCompatibleWithColumn.util.ts` | Guard used when sanitizing URL filters against column definitions                                               |
-| `getRootLoaderData.util.ts`            | Typed access to the root route's loader data                                                                    |
+| File                                   | Description                                                                                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `sanitizeSorting.util.ts`              | Drops invalid/actions-column sort entries                                                                           |
+| `appendPrimaryKeySorting.util.ts`      | Appends the primary-key tiebreaker to a sort list for stable pagination (ADR-008)                                   |
+| `shouldRevalidateTabChange.util.ts`    | `shouldRevalidate` helper that skips a navigation changing only the search parameter a `Tabs` keeps its open tab in |
+| `splitUrl.util.ts`                     | Splits a URL, without its hash, into one search parameter and the rest                                              |
+| `toQuerySort.util.ts`                  | Renames a sanitized sorting to the `{ column, direction }` shape an endpoint's ORDER BY takes                       |
+| `toKeysetCursorValues.util.ts`         | Reads the sort-key tuple out of the last loaded row, in sorting order — the keyset cursor (ADR-052)                 |
+| `buildTablePageQuery.util.ts`          | Turns the table's columns state into the next page's query — the client-side mirror of `createTableRouteLoader`     |
+| `sanitizeFiltersByColumns.util.ts`     | Drops URL filters that don't match a known column                                                                   |
+| `sanitizeLayoutByColumns.util.ts`      | Drops cookie and URL column keys that are not in the route's column set; a malformed slice becomes empty            |
+| `isFilterCompatibleWithColumn.util.ts` | Guard used when sanitizing URL filters against column definitions                                                   |
+| `getRootLoaderData.util.ts`            | Typed access to the root route's loader data                                                                        |
 
 ## Serialization Contract (ADR-009)
 

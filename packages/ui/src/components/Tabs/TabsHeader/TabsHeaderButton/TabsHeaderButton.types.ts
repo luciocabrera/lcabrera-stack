@@ -8,7 +8,7 @@ export type SetTabRefArgs = {
 };
 
 export type TabsHeaderButtonProps = {
-  readonly activeTab: string;
+  readonly activeTab: string | undefined;
   readonly isBusy: boolean;
   readonly onKeyDown: KeyboardEventHandler<HTMLButtonElement>;
   readonly onSelectTab: (tabKey: string) => void;

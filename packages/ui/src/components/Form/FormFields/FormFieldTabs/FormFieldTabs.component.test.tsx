@@ -68,6 +68,14 @@ describe('FormFieldTabs', () => {
     expect(screen.getByRole('tab', { name: 'About' })).not.toBeNull();
   });
 
+  it('does not name the tabs of a form as settings tabs', () => {
+    renderTabs(buildField());
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Sections',
+    );
+  });
+
   it('renders each tab panel content', () => {
     renderTabs(buildField());
 

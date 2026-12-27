@@ -53,6 +53,7 @@ describe('JsonExplorer', () => {
       />,
     );
 
+    expect(screen.getByRole('tablist', { name: 'Sections' })).toBeDefined();
     expect(screen.getByRole('tab', { name: 'Findings' })).toBeDefined();
     expect(screen.getByRole('tab', { name: 'Metrics' })).toBeDefined();
     expect(screen.getByText('src/a.ts')).toBeDefined();

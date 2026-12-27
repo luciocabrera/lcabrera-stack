@@ -56,6 +56,7 @@ Form/
 │       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
 │       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)
+│       │   ├── useReadFormConfirmation.hook.ts → Calls `toConfirmation` with the values as they are now
 │       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (hasSubmit + mode + leafFields) + fieldsStore; refuses every submit when hasSubmit is false, else dirty-check + validateFields
 │       ├── selectors/
 │       │   ├── useGetAccessorToFocus.hook.ts → The first invalid field while a submit still owes it the focus
@@ -516,7 +517,10 @@ in view, and clears a bar the host sticks to an edge of the page.
   unless at least one field's value differs from the frozen `initialValues`
   baseline (`isFormDirty`, array-aware — a regenerated-but-unchanged array
   from `VirtualSelect` does not count as dirty). Avoids writing to the DB
-  when nothing actually changed.
+  when nothing actually changed. The server cannot tell what a reader changed,
+  so its markup leaves the button enabled and the check starts at hydration
+  (`useIsHydrated`): the browser can post the form before that, or without
+  JavaScript.
 - **`view`**: each leaf renders read-only as **label + formatted value text**
   (`FormFieldDisplay`), not a disabled input — currency, numbers and
   dates are written in the app's locale (`useLocale`), booleans as Yes/No, and
@@ -572,6 +576,19 @@ footer. With no button and no `children` the footer renders nothing.
 A form with no submit button is still sent by Enter when it has a single text
 input (implicit submission). So `useSubmitForm` refuses every submit while
 `hasSubmit` is false, and `FormBody` prevents the event.
+
+## Asking Before a Submit
+
+`toConfirmation` sits in `metaStore` and runs in `useConfirmSubmit`, which owns
+the form's submit handler. A submit goes through `useSubmitForm` first, so an
+invalid or unchanged form never asks. When the question's kind asks under the
+`ConfirmationContext` setting, the event is prevented and the form and its
+submitter are kept until the answer. Confirming calls
+`form.requestSubmit(submitter)`, which runs the same handler again with the
+question answered, so the request carries the pressed button's name and value.
+
+The dialog stays mounted once a question was asked. A native `dialog` returns the
+focus to the button only when it is closed, not when it is removed.
 
 ## Registry Dispatch, Not a Switch
 

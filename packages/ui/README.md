@@ -128,16 +128,16 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
-`Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
+`ActivityList`, `Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
+`Checkbox`, `ClockIcon`, `ConfirmationProvider`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `ThemePicker`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
-`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
+`saveLanguagePreference`, `shouldConfirm`, `useConfirmedAction`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `ActivityListChange`, `ActivityListEntry`, `ActivityListProps`, `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
 `AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
-`ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
+`ChartTone`, `ChartX`, `CheckboxProps`, `ConfirmationKind`, `ConfirmationKinds`, `ConfirmationProviderProps`, `ConfirmationSetting`, `FieldNode`, `FileInputProps`, `FormConfirmation`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideNotesHeading`, `HelpGuideProps`,
@@ -172,7 +172,7 @@ Anything reachable from the root barrel needs no subpath at all.
 
 ### Hooks — `@lcabrera/ui/hooks`
 
-`useBackNavigate`, `useClickOutside`, `useElementSize`, `useInfiniteScrollObserver`,
+`useBackNavigate`, `useClickOutside`, `useConfirmedAction`, `useElementSize`, `useInfiniteScrollObserver`,
 `useIsHydrated`, `useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`,
 `useStore`, `useStoreSelector`, `useTableRoutePage`, `useViewportWidth`,
 `useVirtualization`, and `ProvideStoreContext` for a provider whose state type is
@@ -1075,8 +1075,8 @@ modes, and the page comes back with the action's result in `useActionData`:
 - A `number` or `currency` field posts its text as it was typed, such as `45,5`.
 - A `clientAction` does not run either. If the action throws, the reader gets the
   `ErrorBoundary`.
-- A form in `edit` mode cannot be sent. Its submit button is disabled until a value
-  changes, and that needs JavaScript.
+- A form in `edit` mode is sent even when no value changed, because only JavaScript
+  can disable its submit button for that.
 
 ### Controls outside a `Form`
 
@@ -3106,6 +3106,79 @@ Nothing inside the tabs scrolls in this mode. Give a wide table its own scroll
 area, and give content that takes its height from its parent, such as a virtual
 table, a height of its own.
 
+### The open tab in the URL
+
+Give `Tabs` a `searchParam` and it keeps the open tab in that search parameter,
+so a reload or a shared link opens the same tab:
+
+```tsx
+import { Tabs } from '@lcabrera/ui';
+
+<Tabs
+  defaultSelectedTab='details'
+  label='Order sections'
+  searchParam='tab'
+  tabs={[
+    { children: <Details />, header: 'Details', key: 'details' },
+    { children: <History />, header: 'History', key: 'history' },
+  ]}
+/>;
+```
+
+Choosing History puts `?tab=history` in the URL. Choosing the default tab takes
+the parameter away again. The default is `defaultSelectedTab`, or the first tab
+without it, and it also opens when the parameter is missing or names no tab. The
+value is the tab's `key`, so a renamed key sends old links to the default.
+
+A choice replaces the history entry instead of adding one. It keeps the scroll
+position, `location.state` and every other parameter. It removes the hash,
+because React Router would scroll to the element the hash names. `onSelectTab` is
+still called. The URL decides which tab is open, so `searchParam` and
+`selectedTab` together are a type error.
+
+The last choice wins while loaders are running. A choice adds to a navigation
+that is still loading on the same page, so two strips keep both choices, and it
+cancels one that is loading another page, even when the tab chosen is the open
+one.
+
+A choice is a navigation. A `useBlocker` on the page is asked about it, and
+`useActionData` is empty afterwards, so keep an action's answer elsewhere if it
+has to stay on screen across tabs.
+
+`searchParam` needs React Router around the `Tabs`. Without it, `Tabs` uses no
+router and works outside one. Give two `Tabs` on one page a parameter each.
+
+React Router runs the loaders again when a search parameter changes, and the tab
+opens once they finish. Where no loader reads the parameter, skip them with
+`shouldRevalidateTabChange`:
+
+```tsx
+import type { ShouldRevalidateFunctionArgs } from 'react-router';
+
+import { shouldRevalidateTabChange } from '@lcabrera/ui/routing/shared/shouldRevalidateTabChange.util';
+
+export const shouldRevalidate = (args: ShouldRevalidateFunctionArgs) =>
+  shouldRevalidateTabChange({ ...args, searchParam: 'tab' });
+```
+
+React Router asks each matched route on its own, so export this from every
+matched route that has a loader: the page, its parent layouts and `root`. One
+that is left out still loads, and the tab waits for it.
+
+It returns `false` only for a navigation, not a form submission, that stays on
+the pathname and changes that parameter alone. The hash does not count, because
+a loader never sees it. Otherwise it returns
+`defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
+combine it with a rule of your own, pass that rule's answer as
+`defaultShouldRevalidate`. A tab chosen while `revalidate()` is still loading
+cancels that load, and the skipped routes keep the data they had.
+
+### The name of a tab strip
+
+`label` names the strip for a screen reader. Without it the name is "Sections",
+the `common.sections` translation. Pass a `label` that fits the page, and always
+when a page shows more than one strip.
+
 ### A control of your own in a form
 
 A `custom` field draws your control inside the form's label, description and
@@ -3517,6 +3590,82 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
+
+Enter in a text box or on a tick box presses the form's first submit button, open
+dialog or not. In a form with such a field, a `type="button"` trigger leaves the
+confirm button as the only one, so Enter submits without asking. Use
+`useConfirmedAction` there, described under "Actions that ask first".
+
+### Actions that ask first
+
+`ConfirmationProvider` takes one setting for the whole application, and every
+action below it follows that setting. An action has a kind: `everyday` for a
+routine change that is easy to put right, `message` for one that sends something
+to a person, or `always`. The setting switches the first two off. `always` cannot be switched off, and a kind the
+setting leaves out asks:
+
+```tsx
+import { ConfirmationProvider } from '@lcabrera/ui/contexts/ConfirmationContext';
+
+<ConfirmationProvider setting={{ everyday: false, message: true }}>
+  <Outlet />
+</ConfirmationProvider>;
+```
+
+Where the setting is stored is up to you, for example a root loader that reads
+it. The setting decides about the question only: the server still checks what a
+person may do.
+
+**A button.** `useConfirmedAction` gives the props of the button and of its
+`ConfirmDialog`. With `submit`, the button submits the form it is in, with the
+same name and value whether it asked or not. `onConfirm` runs in the click that
+goes ahead, in both cases. Enter in a field of the form asks too. Before the page
+hydrates, a button that would ask does nothing, since a real submit button would
+send the form unasked. A button whose kind is switched off submits from the first
+paint. This one goes inside a form:
+
+```tsx
+import { Button } from '@lcabrera/ui/components/Button';
+import { ConfirmDialog } from '@lcabrera/ui/components/ConfirmDialog';
+import { useConfirmedAction } from '@lcabrera/ui/hooks';
+
+const RemoveButton = () => {
+  const { buttonProps, dialogProps } = useConfirmedAction({
+    kind: ['everyday', 'message'],
+    submit: { name: 'intent', value: 'remove' },
+  });
+
+  return (
+    <>
+      <Button {...buttonProps}>Remove</Button>
+      <ConfirmDialog
+        {...dialogProps}
+        description='The members get a message.'
+        title='Remove this event?'
+      />
+    </>
+  );
+};
+```
+
+An action with several kinds asks one question when any of them asks. Keep the
+`ConfirmDialog` mounted, as here, so the focus goes back to the button when it
+closes.
+
+**A `Form`.** `toConfirmation` gets the values of a submit that passed
+validation. Return a question, or `undefined` to send the form at once:
+
+```tsx
+<Form<Values>
+  fields={fields}
+  mode='edit'
+  toConfirmation={({ isPublic }) =>
+    isPublic ? { kind: 'message', title: 'Publish this page?' } : undefined
+  }
+/>
+```
+
+`shouldConfirm({ kind, setting })` gives the same answer outside a component.
 
 ### A history of changes
 

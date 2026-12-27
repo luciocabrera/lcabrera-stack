@@ -55,6 +55,11 @@ ChartX [type] Date | number
 Checkbox [const] ({ customStylex, dataTestId, id, isChecked, isDisabled, isReadOnly, label, onChange, ...props }: CheckboxProps) => JSX.Element
 CheckboxProps [type] Omit< ComponentPropsWithRef<'input'>, | 'checked' | 'className' | 'disabled' | 'onChange' | 'readOnly' | 'style' | 'type' > & { /** Applied last to the box. */ readonly customStylex?: StyleXStyles; readonly dataTestId?: string; readonly isChecked: boolean; readonly isDisabled?: boolean; readonly isReadOnly?: boolean; /** Drawn beside the box and tied to it by `id`, or by a generated id when there is none. */ readonly label?: string; readonly onChange?: ChangeEventHandler<HTMLInputElement>; }
 ClockIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+ConfirmationKind [type] 'always' | 'everyday' | 'message'
+ConfirmationKinds [type] ConfirmationKind | readonly ConfirmationKind[]
+ConfirmationProvider [const] ({ children, setting, }: ConfirmationProviderProps) => JSX.Element
+ConfirmationProviderProps [type] { readonly children: ReactNode; readonly setting?: ConfirmationSetting; }
+ConfirmationSetting [type] { readonly [Kind in Exclude<ConfirmationKind, 'always'>]?: boolean; }
 DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionListProps) => JSX.Element
 DescriptionListItem [type] { readonly term: string; readonly value: ReactNode; }
 DescriptionListLayout [type] 'grid' | 'inline'
@@ -64,6 +69,7 @@ FileInput [const] ({ "aria-describedby": describedBy, buttonLabel, customStylex,
 FileInputProps [type] Omit< ComponentPropsWithRef<'input'>, 'className' | 'defaultValue' | 'size' | 'style' | 'type' | 'value' > & { /** Defaults to the `fileInput.choose` translation, or `fileInput.chooseMultiple` with `multiple`. */ readonly buttonLabel?: string; /** Applied last to the button. */ readonly customStylex?: StyleXStyles; /** Shown until a file is chosen. Defaults to the `fileInput.empty` translation. */ readonly emptyLabel?: string; readonly label?: string; /** The button's size on the `Button` scale. Defaults to `sm`. */ readonly size?: DesignSystemSize; }
 FilterIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 Form [const] <TValues extends Record<string, unknown>>({ action, children, isFooterPinned, method, ref, ...providerProps }: FormProps<TValues>) => JSX.Element
+FormConfirmation [type] { readonly cancelLabel?: string; readonly confirmLabel?: string; readonly description?: ReactNode; readonly kind: ConfirmationKinds; readonly title: string; }
 FormPreview [const] <TPage extends string = string, TLanguage extends string = string>({ formData, ...props }: FormPreviewProps<TPage, TLanguage>) => JSX.Element | undefined
 FormPreviewOption [type] { readonly label: string; readonly value: TValue; }
 FormPreviewPathArgs [type] { /** Unset when there are no `languages`. */ readonly language: TLanguage | undefined; readonly page: TPage; }
@@ -141,6 +147,7 @@ SectionCard [const] ({ children, customStylex, description, title, }: SectionCar
 Select [const] ({ customStylex, icon, id, label, options, size, ...rest }: SelectProps) => JSX.Element
 SelectOption [type] { readonly label: string; readonly value: string; }
 SelectProps [type] Omit< ComponentPropsWithRef<'select'>, 'children' | 'className' | 'size' | 'style' > & { /** Styles the select, or the square around it when `icon` is set. */ readonly customStylex?: StyleXStyles; /** Draws this icon in a 44px square in place of the chosen option, and ignores `size`. Name the select with `aria-label`. */ readonly icon?: ReactNode; readonly label?: string; readonly options: readonly SelectOption[]; readonly size?: DesignSystemSize; }
+shouldConfirm [const] ({ kind, setting }: ShouldConfirmArgs) => boolean
 SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
 StatusBadgeTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
@@ -150,7 +157,7 @@ TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse 
 TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<string, unknown>>(props: TableLayoutProps<TData, TResponse>) => JSX.Element
 TablePageResponse [type] { readonly data: readonly TData[]; /** A refusal arrives as a successful response carrying data, not a rejected promise. */ readonly error?: TableResponseError; readonly hasMore?: boolean; readonly total?: number; }
 TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ actions, cellPalette, cellRenderers, dataErrorSelector, dataSelector, dataTotalSelector, fetchPage, sortMode, }: TableRouteViewProps<TData, TResponse>) => JSX.Element
-Tabs [const] ({ defaultSelectedTab, isBusy, label, onSelectTab, selectedTab, shouldFillHeight, tabs, ...props }: TabsProps) => JSX.Element
+Tabs [const] ({ searchParam, ...props }: TabsProps) => JSX.Element
 Tag [const] ({ label, labelId, onRemove }: TagProps) => JSX.Element
 TagProps [type] { readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
@@ -188,6 +195,7 @@ TrendPoint [type] { readonly label?: string; readonly to?: To; readonly tone?: T
 TrendSparkline [const] ({ density, features, ...props }: TrendSparklineProps) => JSX.Element
 TrendSparklineProps [type] TrendSparklineChartProps & (TrendSparklinePointsProps | TrendSparklineValuesProps)
 TrendSparklineTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
+useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; }; }
 useLanguage [const] () => { language: string; setLanguage: (newLanguage: string) => void; }
 useLocale [const] () => string
 useNotifyOnError [const] (error: unknown) => void
@@ -285,6 +293,7 @@ createFieldBuilders [const] <TValues extends Record<string, unknown>>() => { cho
 FieldErrors [type] Partial< Record<keyof TValues & string, string> >
 FieldNode [type] | GroupFieldNode<TValues> | LeafFieldDef<TValues> | RowFieldNode<TValues> | TabFieldNode<TValues>
 Form [const] <TValues extends Record<string, unknown>>({ action, children, isFooterPinned, method, ref, ...providerProps }: FormProps<TValues>) => JSX.Element
+FormConfirmation [type] { readonly cancelLabel?: string; readonly confirmLabel?: string; readonly description?: ReactNode; readonly kind: ConfirmationKinds; readonly title: string; }
 toFieldOptions [const] (values: readonly string[]) => { label: string; value: string; }[]
 
 ## ./components/Form/Form.types
@@ -296,11 +305,12 @@ FieldClientValidation [type] { readonly max?: number; readonly maxLength?: numbe
 FieldErrors [type] Partial< Record<keyof TValues & string, string> >
 FieldNode [type] | GroupFieldNode<TValues> | LeafFieldDef<TValues> | RowFieldNode<TValues> | TabFieldNode<TValues>
 FieldOption [type] { readonly label: string; readonly value: string; }
+FormConfirmation [type] { readonly cancelLabel?: string; readonly confirmLabel?: string; readonly description?: ReactNode; readonly kind: ConfirmationKinds; readonly title: string; }
 FormFooterAction [type] { readonly isDisabled?: boolean; readonly label: string; /** Called with the values as they are at the click, edits not yet sent included. */ readonly onClick: (args: FormFooterActionArgs<TValues>) => void; /** Left out, the button is drawn as an outline button. */ readonly variant?: ButtonProps['variant']; }
 FormFooterActionArgs [type] { readonly values: TValues; }
 FormHandle [type] { /** Replaces the values and the dirty baseline, filling the fields left out as mount does; with no argument, goes back to the baseline. Drops every error. */ readonly reset: (values?: Partial<TValues>) => void; /** Replaces the given fields' values and drops their errors; the baseline stays, so the form is dirty where they differ from it. */ readonly setValues: (values: Partial<TValues>) => void; }
 FormMode [type] 'create' | 'edit' | 'view'
-FormProps [type] { readonly action?: string; readonly cancelLabel?: string; /** Left out, the form has no Cancel button and `cancelLabel` does nothing. */ readonly cancelTo?: string; readonly children?: ReactNode; readonly fields: readonly FieldNode<TValues>[]; /** Drawn in the footer after Submit and Cancel. */ readonly footerActions?: readonly FormFooterAction<TValues>[]; /** Set to false, the footer has no Submit button and the form is never sent, by Enter or otherwise. */ readonly hasSubmit?: boolean; readonly initialValues?: Partial<TValues>; /** Left out, the footer sticks to the bottom edge while the end of the form is below it, where the browser supports it. Set to false, it stays after the last field. */ readonly isFooterPinned?: boolean; readonly method?: 'delete' | 'patch' | 'post' | 'put'; readonly mode: FormMode; /** Called after each edit that changes a value. Not called on mount or for `serverErrors`. */ readonly onValuesChange?: (args: FormValuesChangeArgs<TValues>) => void; /** Neither method calls `onValuesChange`. */ readonly ref?: Ref<FormHandle<TValues>>; readonly serverErrors?: FieldErrors<TValues>; readonly submission?: FormSubmission; readonly submitLabel?: string; }
+FormProps [type] { readonly action?: string; readonly cancelLabel?: string; /** Left out, the form has no Cancel button and `cancelLabel` does nothing. */ readonly cancelTo?: string; readonly children?: ReactNode; readonly fields: readonly FieldNode<TValues>[]; /** Drawn in the footer after Submit and Cancel. */ readonly footerActions?: readonly FormFooterAction<TValues>[]; /** Set to false, the footer has no Submit button and the form is never sent, by Enter or otherwise. */ readonly hasSubmit?: boolean; readonly initialValues?: Partial<TValues>; /** Left out, the footer sticks to the bottom edge while the end of the form is below it, where the browser supports it. Set to false, it stays after the last field. */ readonly isFooterPinned?: boolean; readonly method?: 'delete' | 'patch' | 'post' | 'put'; readonly mode: FormMode; /** Called after each edit that changes a value. Not called on mount or for `serverErrors`. */ readonly onValuesChange?: (args: FormValuesChangeArgs<TValues>) => void; /** Neither method calls `onValuesChange`. */ readonly ref?: Ref<FormHandle<TValues>>; readonly serverErrors?: FieldErrors<TValues>; readonly submission?: FormSubmission; readonly submitLabel?: string; /** Called on a submit whose values pass validation. Return a question to ask before the form is sent, if the confirmation setting asks for its kind. */ readonly toConfirmation?: (values: TValues) => FormConfirmation | undefined; }
 FormSubmission [type] 'fetcher' | 'navigation'
 FormValuesChangeArgs [type] { readonly changedAccessor: keyof TValues & string; readonly values: TValues; }
 GroupFieldNode [type] { readonly collapsible?: boolean; readonly defaultCollapsed?: boolean; /** Shown under the heading, before the fields, and hidden with them while the group is collapsed. Assistive technology reads it as flat text. */ readonly description?: ReactNode; readonly fields: readonly FieldNode<TValues>[]; readonly label?: string; readonly type: 'group'; }
@@ -802,6 +812,14 @@ useVirtualSelectTagOverflow [const] ({ mode, selected, triggerRef, }: UseVirtual
 ## ./components/VirtualSelect/VirtualSelectTrigger/hooks
 useVirtualSelectTrigger [const] () => { chevron: JSX.Element | undefined; content: ReactNode; controlProps: { readonly 'aria-controls': string; readonly 'aria-disabled': boolean; readonly 'aria-expanded': boolean; readonly 'aria-haspopup': "listbox"; readonly onClick: ((event: MouseEvent<HTMLElement>) => void) | undefined; readonly onKeyDown: ((event: KeyboardEvent<HTMLElement>) => void) | undefined; readonly 'aria-describedby': string | undefined; readonly 'aria-invalid': true | undefined; readonly 'aria-labelledby': string | undefined; readonly id: string | undefined; }; isInert: boolean; isOpen: boolean; labelProps: { 'aria-describedby': string | undefined; 'aria-invalid': true | undefined; 'aria-labelledby': string | undefined; id: string | undefined; }; listboxId: string; mode: VirtualSelectMode; shouldUseDivTrigger: boolean; shouldUseTagButtons: boolean; toggleDropdown: (args?: ToggleDropdownArgs) => void; triggerRef: VirtualSelectTriggerRef; }
 
+## ./contexts/ConfirmationContext
+ConfirmationKind [type] 'always' | 'everyday' | 'message'
+ConfirmationKinds [type] ConfirmationKind | readonly ConfirmationKind[]
+ConfirmationProvider [const] ({ children, setting, }: ConfirmationProviderProps) => JSX.Element
+ConfirmationProviderProps [type] { readonly children: ReactNode; readonly setting?: ConfirmationSetting; }
+ConfirmationSetting [type] { readonly [Kind in Exclude<ConfirmationKind, 'always'>]?: boolean; }
+shouldConfirm [const] ({ kind, setting }: ShouldConfirmArgs) => boolean
+
 ## ./contexts/NotificationContext
 AppNotification [type] { readonly durationMs: number; readonly id: string; readonly message: string; readonly placement: NotificationPlacement; readonly title?: string; readonly variant: CardColor; }
 NotificationPlacement [type] | 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'
@@ -879,6 +897,7 @@ ProvideStoreContext [const] <TErased, TValue>({ children, context: StoreContext,
 TStore [type] { get: () => TData; getServerSnapshot: () => TData; reset: () => void; set: (value: Partial<TData>) => void; subscribe: (callback: () => void) => () => void; }
 useBackNavigate [const] () => (fallbackTo: string) => void
 useClickOutside [const] ({ onClickOutside, ref, }: UseClickOutsideArgs) => void
+useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; }; }
 useElementSize [const] ({ ref }: UseElementSizeArgs) => ElementSize
 useInfiniteScrollObserver [const] ({ isEnabled, onReachEnd, rootRef, sentinelRef, shouldFetchToFill, threshold, }: UseInfiniteScrollObserverArgs) => void
 useIsHydrated [const] () => boolean
@@ -910,6 +929,9 @@ getRootLoaderData [function] { (args: NamedThemesArgs): ReturnType<typeof readNa
 
 ## ./routing/shared/sanitizeSorting.util
 sanitizeSorting [const] <TData extends Record<string, unknown>>(sorting: SortingState<TData>) => { columnKey: keyof TData & string; direction: "asc" | "desc"; }[]
+
+## ./routing/shared/shouldRevalidateTabChange.util
+shouldRevalidateTabChange [const] ({ currentUrl, defaultShouldRevalidate, formMethod, nextUrl, searchParam, }: ShouldRevalidateTabChangeArgs) => boolean
 
 ## ./routing/shared/toQuerySort.util
 toQuerySort [const] <TData extends Record<string, unknown>>({ sorting, }: ToQuerySortArgs<TData>) => { column: keyof TData & string; direction: "desc" | "asc"; }[]

@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { createRef } from 'react';
 import {
   afterEach,
@@ -14,6 +20,7 @@ import {
 
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 import { Modal } from './Modal.component';
 
@@ -32,6 +39,8 @@ const dialogMocksRef: {
 };
 
 afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   dialogMocksRef.current.restoreMockDialog();
   cleanup();
 });
@@ -257,5 +266,46 @@ describe('Modal', () => {
     );
 
     expect(setup.showModalMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { expected: 'Delete photo', props: { title: 'Delete photo' } },
+    { expected: 'Preview', props: { 'aria-label': 'Preview' } },
+  ])(
+    'lets the keyboard reach a body that overflows, named $expected',
+    async ({ expected, props }) => {
+      stubResizeObserver();
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(100);
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400);
+
+      render(
+        <Modal {...props} isOpen onClose={() => void 0}>
+          long text
+        </Modal>,
+      );
+
+      const body = await screen.findByRole('group', {
+        hidden: true,
+        name: expected,
+      });
+
+      expect(body.textContent).toBe('long text');
+      expect(body.tabIndex).toBe(0);
+    },
+  );
+
+  it('adds no tab stop for a body that fits', async () => {
+    const observer = stubResizeObserver();
+
+    render(
+      <Modal isOpen onClose={() => void 0} title='Delete photo'>
+        short text
+      </Modal>,
+    );
+
+    await waitFor(() => expect(observer.callbacks).not.toHaveLength(0));
+
+    expect(screen.queryByRole('group', { hidden: true })).toBeNull();
+    expect(screen.getByText('short text').hasAttribute('tabindex')).toBe(false);
   });
 });

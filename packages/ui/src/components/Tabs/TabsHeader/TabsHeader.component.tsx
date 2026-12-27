@@ -38,7 +38,7 @@ export const TabsHeader = ({
     if (activeIndex === -1) return;
 
     scrollTabIntoView({
-      tab: tabRefs.current.get(activeTab),
+      tab: activeTab === undefined ? undefined : tabRefs.current.get(activeTab),
       viewport: viewportRef.current,
     });
   }, [activeIndex, activeTab, viewportRef]);

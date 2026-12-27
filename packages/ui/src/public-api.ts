@@ -55,7 +55,7 @@ export type {
 export { FileInput } from './components/FileInput/FileInput.component';
 export type { FileInputProps } from './components/FileInput/FileInput.types';
 export { Form } from './components/Form/Form.component';
-export type { FieldNode } from './components/Form/Form.types';
+export type { FieldNode, FormConfirmation } from './components/Form/Form.types';
 export { FormPreview } from './components/FormPreview/FormPreview.component';
 export type {
   FormPreviewOption,
@@ -202,12 +202,21 @@ export type {
   TrendSparklineTone,
 } from './components/TrendSparkline/TrendSparkline.types';
 export { PERSIST_COOKIE_ACTION } from './constants/globalSettings.constants';
+export { ConfirmationProvider } from './contexts/ConfirmationContext/ConfirmationContext.provider';
+export type {
+  ConfirmationKind,
+  ConfirmationKinds,
+  ConfirmationProviderProps,
+  ConfirmationSetting,
+} from './contexts/ConfirmationContext/ConfirmationContext.types';
+export { shouldConfirm } from './contexts/ConfirmationContext/utils/shouldConfirm.util';
 export { TranslationsProvider } from './contexts/TranslationsContext/TranslationsContext.provider';
 export type {
   TranslationOverrides,
   TranslationsProviderProps,
 } from './contexts/TranslationsContext/TranslationsContext.types';
 export { hydrateApp } from './entry/hydrateApp.util';
+export { useConfirmedAction } from './hooks/useConfirmedAction.hook';
 export { useLanguage } from './hooks/useLanguage.hook';
 export { useLocale } from './hooks/useLocale.hook';
 export { useNotifyOnError } from './hooks/useNotifyOnError.hook';

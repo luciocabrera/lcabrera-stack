@@ -15,6 +15,7 @@ export const activityListChangeStyles = stylex.create({
     flexBasis: '16rem',
     flexGrow: 1,
     flexWrap: 'wrap',
+    overflowWrap: 'anywhere',
     minWidth: 0,
   },
   hidden: {
