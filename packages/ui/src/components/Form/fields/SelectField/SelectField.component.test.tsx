@@ -23,6 +23,11 @@ const OPTIONS = [
   { label: 'Bravo', value: 'bravo' },
 ] as const;
 
+const OPTIONS_WITH_EMPTY = [
+  { label: 'Whoever is free', value: '' },
+  ...OPTIONS,
+] as const;
+
 const ValueProbe = ({ accessor }: { readonly accessor: keyof Values }) => {
   const value = useGetFieldValue<Values>(accessor);
 
@@ -139,6 +144,72 @@ describe('SelectField', () => {
 
     expect(screen.getByRole('status').textContent).toBe('"alpha"');
     expect(hiddenInputs().map((input) => input.value)).toEqual(['alpha']);
+  });
+
+  it.each([{ country: '' }, undefined])(
+    'shows and posts the option with an empty value for the initial values %j',
+    (initialValues) => {
+      renderSelectField({
+        field: {
+          accessor: 'country',
+          label: 'Country',
+          options: OPTIONS_WITH_EMPTY,
+          placeholder: 'Pick one',
+          type: 'select',
+        },
+        initialValues,
+      });
+
+      expect(screen.getByRole('button').textContent).toBe('Whoever is free');
+      expect(
+        hiddenInputs().map(({ name, value }) => [name, value]),
+      ).toStrictEqual([['country', '']]);
+    },
+  );
+
+  it.each([{ country: '' }, undefined])(
+    'shows the placeholder and posts nothing without such an option for the initial values %j',
+    (initialValues) => {
+      renderSelectField({
+        field: {
+          accessor: 'country',
+          label: 'Country',
+          options: OPTIONS,
+          placeholder: 'Pick one',
+          type: 'select',
+        },
+        initialValues,
+      });
+
+      expect(screen.getByRole('button').textContent).toBe('Pick one');
+      expect(hiddenInputs()).toHaveLength(0);
+    },
+  );
+
+  it('moves between the option with an empty value and another one', () => {
+    renderSelectField({
+      field: {
+        accessor: 'country',
+        label: 'Country',
+        options: OPTIONS_WITH_EMPTY,
+        type: 'select',
+      },
+      initialValues: { country: 'alpha' },
+    });
+    const trigger = screen.getByRole('button', { name: 'Country' });
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: 'Whoever is free' }));
+
+    expect(trigger.textContent).toBe('Whoever is free');
+    expect(screen.getByRole('status').textContent).toBe('""');
+    expect(hiddenInputs().map((input) => input.value)).toEqual(['']);
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: 'Bravo' }));
+
+    expect(trigger.textContent).toBe('Bravo');
+    expect(hiddenInputs().map((input) => input.value)).toEqual(['bravo']);
   });
 
   it('stores the full array of picks in multi mode', () => {

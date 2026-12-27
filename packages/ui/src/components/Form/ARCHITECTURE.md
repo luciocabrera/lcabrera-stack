@@ -627,6 +627,9 @@ automatically via `name`. Two components need explicit handling:
 - **`VirtualSelect`** renders no native form control at all — `SelectField`
   mirrors the current selection into hidden `<input type="hidden">`
   elements so React Router's `Form`/`fetcher.Form` still submits real `FormData`.
+  An empty string is also what a single select holds before a choice, so
+  `SelectField` counts it as chosen only when `options` has an option with that
+  value. Clearing such a select chooses that option.
 - **`NumericFieldControl`** reads the typed text in the app locale and stores a
   number, so the text and the value differ (`45,5` and `45.5`). Once hydrated it
   takes `name` off the text input and posts the stored number through a hidden
