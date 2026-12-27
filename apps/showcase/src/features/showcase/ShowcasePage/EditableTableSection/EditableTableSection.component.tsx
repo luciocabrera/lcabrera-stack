@@ -12,7 +12,7 @@ import { INITIAL_LINES } from './EditableTableSection.constants';
 export const EditableTableSection = () => {
   const [lines, setLines] = useState(INITIAL_LINES);
 
-  const changeDescription = (changed: EditableLine) => {
+  const handleDescriptionChange = (changed: EditableLine) => {
     setLines((current) =>
       current.map((line) => (line.id === changed.id ? changed : line)),
     );
@@ -27,7 +27,7 @@ export const EditableTableSection = () => {
         <TextInput
           aria-label={`Description of line ${id}`}
           onChange={(event) => {
-            changeDescription({ description: event.target.value, id });
+            handleDescriptionChange({ description: event.target.value, id });
           }}
           value={description}
         />
