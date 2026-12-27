@@ -1,5 +1,12 @@
 # @lcabrera/server
 
+## 0.24.0
+
+### Minor Changes
+
+- d1b722e: `readAuditLog` reads the change log a page at a time, inside the current tenant. Filter by table, row, parent row, person, kind of actor, action, dates or transaction. Every entry has its changes as `{ column, before, after, isRedacted }`, whichever action it was, and `nextCursor` reads on without skipping or repeating entries that share a time.
+- 8c0dff0: `planAuditRevert` works out how to undo a change from the change log. Give it one entry or one transaction and the tables that may go back, and it answers the updates, deletes and inserts that put the rows back, in order, or the reason it cannot be done. It locks the rows and writes nothing: your app checks the values and writes them, so the undo is logged and can be undone too.
+
 ## 0.23.0
 
 ### Minor Changes
