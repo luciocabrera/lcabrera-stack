@@ -19,7 +19,7 @@ export const EditableTableSection = () => {
   };
 
   const columns: readonly TableColumn<EditableLine>[] = [
-    { isPrimaryKey: true, key: 'id', label: 'Line' },
+    { key: 'id', label: 'Line' },
     {
       key: 'description',
       label: 'Description',
