@@ -3098,6 +3098,12 @@ the action and the reload after it are done. The choice is dropped when:
 - the action redirects to another page, and the reader goes there;
 - a link, or Back, takes the reader somewhere else first, even on the same page.
 
+There is one exception to the last case. On a page an earlier redirect led to,
+where no loader runs, a link with a copy of `location.state`, as in
+`state={{ ...location.state }}`, looks like a redirect of the action. The choice
+then wins over the tab in that link. Pass `location.state` itself instead.
+Framework mode does not have this case.
+
 What such an action returns, a validation error for example, is not an error to
 the router. The choice is still written, and `useActionData` is then empty, as
 described below.
@@ -3105,6 +3111,17 @@ described below.
 The action of a `useFetcher` form is not a navigation, so a tab chosen while it
 runs goes to the URL at once. React Router then ignores a redirect that this
 action returns, and the reader stays on the page.
+
+In these cases a save's reload is still lost:
+
+- A `Link` or Back that changes only the tab, during the save or its reload, is
+  not a choice in the strip. It cancels them, and with
+  `shouldRevalidateTabChange` the page keeps the old data.
+- The reader follows a link to another page during the reload, and chooses a tab
+  before that page has loaded. They stay, and with the helper the page keeps the
+  old data.
+- A tab chosen during the reload after an action that threw cancels that reload,
+  and the error boundary does not show.
 
 A choice is a navigation. A `useBlocker` on the page is asked about it, and
 `useActionData` is empty afterwards, so keep an action's answer elsewhere if it

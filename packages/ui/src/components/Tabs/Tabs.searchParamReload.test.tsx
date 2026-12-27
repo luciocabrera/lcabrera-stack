@@ -23,6 +23,7 @@ import {
   RouterProvider,
   useFetcher,
   useLoaderData,
+  useLocation,
   useRevalidator,
 } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -41,6 +42,7 @@ type RenderArgs = {
   readonly hasHelper?: boolean;
   readonly hasLoaders?: boolean;
   readonly hasSideStrip?: boolean;
+  readonly hasSkippedLoaders?: boolean;
   readonly initialEntries?: readonly string[];
   readonly isActionFailing?: boolean;
   readonly isActionSlow?: boolean;
@@ -53,6 +55,8 @@ const HELPER = {
   shouldRevalidate: (args: ShouldRevalidateFunctionArgs) =>
     shouldRevalidateTabChange({ ...args, searchParam: 'tab' }),
 };
+
+const SKIPPED = { shouldRevalidate: () => false };
 
 const loadTogether: DataStrategyFunction = async ({ matches }) =>
   Object.fromEntries(
@@ -78,6 +82,9 @@ const Page = ({ hasSideStrip }: PageProps) => {
       <Tabs searchParam='tab' tabs={tabs} />
       {hasSideStrip ? <Tabs searchParam='side' tabs={SIDE_TABS} /> : null}
       <Link to='?tab=c'>Link to C</Link>
+      <Link state={useLocation().state as unknown} to='?tab=c'>
+        Link with the state
+      </Link>
       <Link to='/other'>Other page</Link>
       <Form method='post'>
         <button type='submit'>Save</button>
@@ -113,6 +120,7 @@ const renderPage = ({
   hasHelper = true,
   hasLoaders = true,
   hasSideStrip = false,
+  hasSkippedLoaders = false,
   initialEntries = ['/page'],
   isActionFailing = false,
   isActionSlow = false,
@@ -151,9 +159,11 @@ const renderPage = ({
     [
       {
         ...(isParentSkipping && HELPER),
+        ...(hasSkippedLoaders && SKIPPED),
         children: [
           {
             ...(hasHelper && HELPER),
+            ...(hasSkippedLoaders && SKIPPED),
             action: save,
             element: <Page hasSideStrip={hasSideStrip} />,
             errorElement: 'Save failed',
@@ -453,6 +463,66 @@ describe('Tabs with searchParam while an action runs', () => {
     expect(shown()).toStrictEqual({ page: '1', parent: '1', tab: 'Tab B' });
     expect(router.state.location.search).toBe('?q=1&tab=b');
   });
+
+  it.each(
+    [
+      { hasLoaders: false, page: 'a page without loaders' },
+      { hasSkippedLoaders: true, page: 'a page that skips its loaders' },
+    ].flatMap((page) => [
+      { ...page, redirectTo: '/page', search: '?tab=b' },
+      { ...page, redirectTo: '/page?saved=1', search: '?saved=1&tab=b' },
+    ]),
+  )(
+    'keeps the tab when the action redirects to $redirectTo, $page',
+    async ({ hasLoaders, hasSkippedLoaders, redirectTo, search }) => {
+      const { finishLoads, router } = renderPage({
+        hasLoaders,
+        hasSkippedLoaders,
+        isActionSlow: true,
+        isSingleFetch: false,
+        redirectTo,
+      });
+
+      await press('Save and go');
+      await press('Tab B');
+      await finishLoads();
+
+      expect(router.state.location.search).toBe(search);
+      expect(focusedTab().textContent).toBe('Tab B');
+    },
+  );
+
+  it.each([
+    { isBack: true, name: 'Back' },
+    { isBack: false, name: 'a link that passes its state on' },
+  ])(
+    'gives way to $name where an earlier action redirected to the page',
+    async ({ isBack }) => {
+      const { finishLoads, router } = renderPage({
+        hasLoaders: false,
+        isActionSlow: true,
+        isSingleFetch: false,
+        redirectTo: '/page?tab=c',
+      });
+
+      await press('Save and go');
+      await finishLoads();
+      await act(() =>
+        isBack
+          ? router.navigate('/page')
+          : router.navigate('/page', { state: router.state.location.state }),
+      );
+      await press('Save');
+      await press('Tab B');
+      await (isBack
+        ? act(() => router.navigate(-1))
+        : press('Link with the state'));
+      await finishLoads();
+
+      expect(router.state.location.search).toBe('?tab=c');
+      expect(focusedTab().textContent).toBe('Tab C');
+    },
+  );
 
   it('goes where the action redirects', async () => {
     const { finishLoads, router } = renderPage({ isActionSlow: true });

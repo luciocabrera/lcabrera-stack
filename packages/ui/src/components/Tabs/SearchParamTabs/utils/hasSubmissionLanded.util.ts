@@ -1,22 +1,29 @@
 import type { DataRouter, Location } from 'react-router';
 
+import { isNewRedirect } from './isNewRedirect.util';
+
 type HasSubmissionLandedArgs = Pick<
   DataRouter['state'],
-  'errors' | 'location'
+  'errors' | 'historyAction' | 'location'
 > & {
-  readonly pathname: string;
+  readonly startLocation: Location;
   readonly submittedLocation: Location | undefined;
 };
 
 export const hasSubmissionLanded = ({
   errors,
+  historyAction,
   location,
-  pathname,
+  startLocation,
   submittedLocation,
 }: HasSubmissionLandedArgs) => {
-  const isLocationOfSubmission = location === submittedLocation;
+  const isLocationOfSubmission =
+    location === submittedLocation ||
+    isNewRedirect({ historyAction, location, startLocation });
 
   return (
-    errors === null && isLocationOfSubmission && location.pathname === pathname
+    errors === null &&
+    isLocationOfSubmission &&
+    location.pathname === startLocation.pathname
   );
 };

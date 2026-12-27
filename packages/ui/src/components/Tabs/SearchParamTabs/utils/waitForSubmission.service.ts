@@ -11,12 +11,12 @@ export const waitForSubmission = (
   router: Pick<DataRouter, 'state' | 'subscribe'>,
 ) =>
   new Promise<SubmissionResult>((resolve) => {
-    const { pathname } = router.state.location;
+    const { location: startLocation } = router.state;
     let submittedLocation = router.state.navigation.location;
 
-    const unsubscribe = router.subscribe(({ errors, location, navigation }) => {
-      if (isSubmission(navigation.formMethod)) {
-        submittedLocation = navigation.location;
+    const unsubscribe = router.subscribe((state) => {
+      if (isSubmission(state.navigation.formMethod)) {
+        submittedLocation = state.navigation.location;
 
         return;
       }
@@ -24,9 +24,10 @@ export const waitForSubmission = (
       unsubscribe();
       resolve({
         hasLanded: hasSubmissionLanded({
-          errors,
-          location,
-          pathname,
+          errors: state.errors,
+          historyAction: state.historyAction,
+          location: state.location,
+          startLocation,
           submittedLocation,
         }),
       });
