@@ -4,83 +4,57 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { shouldRevalidateTabChange } from './shouldRevalidateTabChange.util';
 
-type DecideArgs = Partial<
-  Omit<ShouldRevalidateFunctionArgs, 'currentUrl' | 'nextUrl'>
-> & {
+type DecideArgs = Partial<Pick<ShouldRevalidateFunctionArgs, 'formMethod'>> & {
   readonly from: string;
   readonly to: string;
 };
 
+const PAGE = 'https://example.com/page';
+
 const decide = ({ from, to, ...args }: DecideArgs) =>
-  shouldRevalidateTabChange({
-    currentParams: {},
-    currentUrl: new URL(from, 'https://example.com'),
-    defaultShouldRevalidate: true,
-    nextParams: {},
-    nextUrl: new URL(to, 'https://example.com'),
-    searchParam: 'tab',
-    ...args,
-  });
+  [true, false].map((defaultShouldRevalidate) =>
+    shouldRevalidateTabChange({
+      currentParams: {},
+      currentUrl: new URL(from, PAGE),
+      defaultShouldRevalidate,
+      nextParams: {},
+      nextUrl: new URL(to, PAGE),
+      searchParam: 'tab',
+      ...args,
+    }),
+  );
+
+const SKIPS = [false, false];
+const DEFERS = [true, false];
+
+const CASES = (
+  [
+    ['skips adding the parameter', '', '?tab=b', SKIPS],
+    ['skips removing it', '?tab=b', '', SKIPS],
+    ['skips changing it', '?tab=b', '?tab=c', SKIPS],
+    ['skips one value in place of two', '?tab=b&tab=c', '?tab=bc', SKIPS],
+    ['skips beside others and a hash', '?q=1&tab=b#n', '?q=1&tab=c#n', SKIPS],
+    ['skips a respelled parameter', '?q=a%20b', '?q=a+b&tab=c', SKIPS],
+    ['defers for the same URL', '?tab=b', '?tab=b', DEFERS],
+    ['defers for the same URL without it', '', '', DEFERS],
+    ['defers for another pathname', '?tab=b', '/other?tab=c', DEFERS],
+    ['defers for another parameter too', '?q=1&tab=b', '?q=2&tab=c', DEFERS],
+    ['defers for only another one', '?q=1&tab=b', '?q=2&tab=b', DEFERS],
+    ['defers for the hash too', '?tab=b#one', '?tab=c#two', DEFERS],
+  ] as const
+).map(([name, from, to, expected]) => ({ expected, from, name, to }));
 
 describe('shouldRevalidateTabChange', () => {
-  it.each([
-    { from: '/page', name: 'adds the parameter', to: '/page?tab=b' },
-    { from: '/page?tab=b', name: 'removes it', to: '/page' },
-    { from: '/page?tab=b', name: 'changes it', to: '/page?tab=c' },
-    {
-      from: '/page?tab=b&tab=c',
-      name: 'puts one value where there were two',
-      to: '/page?tab=bc',
-    },
-    {
-      from: '/page?q=1&tab=b#notes',
-      name: 'keeps the other parameters and the hash',
-      to: '/page?q=1&tab=c#notes',
-    },
-    {
-      from: '/page?q=a%20b',
-      name: 'spells another parameter differently',
-      to: '/page?q=a+b&tab=c',
-    },
-  ])('skips a navigation that $name', ({ from, to }) => {
-    expect(decide({ from, to })).toBe(false);
-  });
-
-  it.each([
-    { from: '/page?tab=b', name: 'the same URL', to: '/page?tab=b' },
-    { from: '/page', name: 'the same URL without it', to: '/page' },
-    { from: '/page?tab=b', name: 'another pathname', to: '/other?tab=c' },
-    {
-      from: '/page?q=1&tab=b',
-      name: 'another parameter as well',
-      to: '/page?q=2&tab=c',
-    },
-    {
-      from: '/page?q=1&tab=b',
-      name: 'another parameter alone',
-      to: '/page?q=2&tab=b',
-    },
-    {
-      from: '/page?tab=b#one',
-      name: 'the hash as well',
-      to: '/page?tab=c#two',
-    },
-  ])('defers for $name', ({ from, to }) => {
-    expect([
-      decide({ defaultShouldRevalidate: true, from, to }),
-      decide({ defaultShouldRevalidate: false, from, to }),
-    ]).toStrictEqual([true, false]);
+  it.each(CASES)('$name', ({ expected, from, to }) => {
+    expect(decide({ from, to })).toStrictEqual(expected);
   });
 
   it.each(['GET', 'POST'] as const)(
     'defers for a %s form submission',
     (formMethod) => {
-      const args = { formMethod, from: '/page', to: '/page?tab=b' };
-
-      expect([
-        decide({ ...args, defaultShouldRevalidate: true }),
-        decide({ ...args, defaultShouldRevalidate: false }),
-      ]).toStrictEqual([true, false]);
+      expect(decide({ formMethod, from: '', to: '?tab=b' })).toStrictEqual(
+        DEFERS,
+      );
     },
   );
 });
