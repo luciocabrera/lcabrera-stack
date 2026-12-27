@@ -1,4 +1,10 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { DataRouter } from 'react-router';
+
+export type HoldTabArgs = {
+  readonly dataRouter: DataRouter;
+  readonly tabKey: string;
+};
 
 export type SearchParamTabsProps = TabsSharedProps & {
   readonly searchParam: string;

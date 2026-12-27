@@ -7,11 +7,13 @@ branch: fix/2217-ui-tabs-save-reload
 area:
   - packages/ui/src/components/Tabs/**
   - packages/ui/src/routing/shared/**
+  - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
   - .changeset/ui-tabs-save-reload.md
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: #2221
 issue: #2217
 ---
 
@@ -21,6 +23,6 @@ Keep a save's reload when a tab is chosen during it
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: implemented, waiting for review
 - Blockers: none
-- Next:
+- Next: review and merge

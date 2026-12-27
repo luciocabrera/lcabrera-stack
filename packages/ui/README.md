@@ -3084,6 +3084,17 @@ that is still loading on the same page, so two strips keep both choices, and it
 cancels one that is loading another page, even when the tab chosen is the open
 one.
 
+A tab chosen while the page reloads after a form submission, or after
+`revalidate()`, takes the place of that load. `Tabs` starts the reload again once
+the tab is open, so the page still ends with the new data, with or without
+`shouldRevalidateTabChange` below. The page shows the old data until then.
+`useRevalidator().state` is `'loading'` during that reload, and
+`useNavigation().state` is `'idle'`.
+
+A choice never cancels a form action that is still running. The tab opens at
+once, but the URL changes only when the action has answered. If the action
+redirects to another page, the reader goes there and the choice is dropped.
+
 A choice is a navigation. A `useBlocker` on the page is asked about it, and
 `useActionData` is empty afterwards, so keep an action's answer elsewhere if it
 has to stay on screen across tabs.
@@ -3114,12 +3125,6 @@ a loader never sees it. Otherwise it returns
 `defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
 combine it with a rule of your own, pass that rule's answer as
 `defaultShouldRevalidate`.
-
-A tab chosen while the page still reloads after a form submission, or after
-`revalidate()`, cancels that load, and the skipped routes keep the data they had.
-On a page with a form that saves, leave the helper out of every matched route whose
-data the save changes, a parent or `root` included. Those routes then load on each tab
-change.
 
 ### The name of a tab strip
 
