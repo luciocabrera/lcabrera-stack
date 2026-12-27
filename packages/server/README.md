@@ -2232,6 +2232,8 @@ const allowed = await canActOn({
 - **Someone who is not a member of the tenant answers `false`,** to an owner too, so a
   login shared with another tenant cannot be changed from this one. A member with no
   role answers `true`.
+- **It is the second check, not the first.** It never asks whether the granter may
+  manage people, so check that permission with `hasPermission` before it.
 - **It does not stop a person acting on themselves.** Check that first if your app
   needs it.
 - **It takes no lock.** Call it in the transaction that makes the change. If your app

@@ -84,6 +84,12 @@ describe('canActOn', () => {
       when: 'the granter is an owner',
     },
     {
+      expected: true,
+      granter: toGranter([]),
+      row: { holds_system_role: false, is_member: true, keys: [] },
+      when: 'the person is a member with no role',
+    },
+    {
       expected: false,
       granter: OWNER,
       row: { holds_system_role: false, is_member: false, keys: [] },
