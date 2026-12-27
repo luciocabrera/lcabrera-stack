@@ -22,9 +22,9 @@
     ".github/skills/react-router-framework-mode/references/type-safety.md": "e35c6e6fe656670b26811a60d06290e152b8360dfb7bb86c7f9c0b29084e4f62",
     ".github/skills/react-router-framework-mode/SKILL.md": "a2aec7d41bd1fade978188d2f3c3426abc3f9006d7672fd3440a4cac36972966",
     ".github/skills/store-pattern/SKILL.md": "4d617dbcd38ef2a71f92c3cf2ba3c6dc57439027972c0122e64efb97f3dbbded",
-    ".github/skills/worktree-housekeeping/SKILL.md": "d0d5fae6ad98464ebfbed2d7ffe75975d478a30e9a08faeedb2edc8164af4c52"
+    ".github/skills/worktree-housekeeping/SKILL.md": "ba158be9c2b544224300d24763a3212b3aea7c9eded960cb5df10e45499947aa"
   },
-  "packageVersion": "0.17.3",
+  "packageVersion": "0.17.4",
   "tasks": {
     "branch:verify": "repo-verify-branch",
     "commit:verify": "repo-verify-commit",
