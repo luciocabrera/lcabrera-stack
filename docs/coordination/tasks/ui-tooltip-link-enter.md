@@ -2,7 +2,7 @@
 id: ui-tooltip-link-enter
 title: Open a collapsed navigation link with Enter
 owner: agent:claude
-status: active
+status: review
 branch: fix/2170-ui-tooltip-link-enter
 area:
   - packages/ui/src/components/Tooltip/**
@@ -12,7 +12,7 @@ area:
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: '#2172'
 issue: #2170
 ---
 
