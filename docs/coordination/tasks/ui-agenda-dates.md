@@ -8,6 +8,8 @@ area:
   - packages/utils/src/formatters/**
   - packages/ui/src/components/Agenda/utils/**
   - packages/ui/src/components/Table/TableGroupKeyCell/utils/**
+  - packages/ui/src/components/Table/Table.groupKeyCellRenderers.test.tsx
+  - packages/utils/package.json
   - .changeset/same-english-dates.md
 started: 2026-12-27
 updated: 2026-12-27
@@ -22,4 +24,4 @@ An English date with a leading weekday loses the comma that only some engines wr
 
 ## Status / next
 
-- Release 21
+- In review as #2215; a WebKit check of the Agenda follows once the change is published

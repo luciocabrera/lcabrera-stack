@@ -1,5 +1,5 @@
 ---
-'@lcabrera/ui': patch
+'@lcabrera/ui': minor
 '@lcabrera/utils': minor
 ---
 
