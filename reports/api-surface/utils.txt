@@ -68,7 +68,7 @@ DEFAULT_LOCALE [const] "en-US"
 
 ## ./formatters/formatters.types
 CurrencyFormatOptions [type] { readonly currency?: string; readonly locale?: string; }
-DateFormatOptions [type] { readonly locale?: string; readonly preset?: DateFormatPreset; readonly timeStyle?: DateFormatPreset; /** IANA time zone. Omitted uses the runtime's zone, so SSR and browser can differ. */ readonly timeZone?: string; }
+DateFormatOptions [type] { readonly locale?: string; readonly preset?: DateFormatPreset; /** Left out of a value that is a day without a time, such as `2026-01-01`. */ readonly timeStyle?: DateFormatPreset; /** IANA time zone. Omitted uses the runtime's zone, so SSR and browser can differ. Moves no day without a time. */ readonly timeZone?: string; }
 DateFormatPreset [type] 'full' | 'long' | 'medium' | 'short'
 NumberFormatOptions [type] { readonly locale?: string; readonly maximumFractionDigits?: number; readonly minimumFractionDigits?: number; /** `false` writes the digits without group separators. Omitted groups as the locale does. */ readonly useGrouping?: boolean; }
 
@@ -86,6 +86,9 @@ getDefaultLocale [const] () => string
 
 ## ./formatters/get-number-formatter.util
 getNumberFormatter [const] ({ locale, options }: GetNumberFormatterArgs) => Intl.NumberFormat
+
+## ./formatters/is-day-without-time.util
+isDayWithoutTime [const] (value: unknown) => boolean
 
 ## ./formatters/is-supported-locale.util
 isSupportedLocale [const] (locale: string | undefined) => locale is string

@@ -1,7 +1,7 @@
+import { isDayWithoutTime } from '@lcabrera/utils/formatters/is-day-without-time.util';
 import { parseDate } from '@lcabrera/utils/formatters/parse-date.util';
 
 import { createDayOfMonthReader } from './createDayOfMonthReader.util';
-import { isDayWithoutTime } from './isDayWithoutTime.util';
 
 const DAY_IN_MS = 86_400_000;
 

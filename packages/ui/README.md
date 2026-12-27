@@ -2724,7 +2724,7 @@ numbers, so format a count there with the locale of that file.
 
 Three things do not follow the locale:
 
-- The time zone. A date cell is written in the zone of the runtime, so a server and a
+- The time zone. A date with a time is written in the zone of the runtime, so a server and a
   browser in different zones can show different days. Name a `timeZone` on the column to
   [keep them on one day](#the-time-zone-and-time-of-a-date-column).
 - The browser's own date inputs, which follow the browser.
@@ -2771,15 +2771,13 @@ give the reader the column's zone too, as `timeZones: { orderedAt: 'UTC' }` besi
 `timeZone: 'UTC'` of `format.date`. Filters that run on a server of your own follow
 your query instead.
 
-Two kinds of value need care:
+A day without a time, such as `2026-01-01`, shows as that day in every zone. `timeZone`
+does not move it and `timeStyle` adds no time to it. The filter uses the same day.
 
-- A time without an offset, such as `2026-01-01T00:30:00`, is read in the zone of the
-  runtime before `timeZone` applies. Send the offset, or a `Z`.
-- A day without a time, such as `2026-01-01`, is read as midnight UTC. Use
-  `timeZone: 'UTC'` to keep that day. A zone west of it shows the day before, while the
-  filter still uses the day in the value.
+A time without an offset, such as `2026-01-01T00:30:00`, is read in the zone of the
+runtime before `timeZone` applies. Send the offset, or a `Z`.
 
-A `timeZone` the runtime does not know gives the date as an ISO string.
+A `timeZone` the runtime does not know gives a value with a time as an ISO string.
 
 ### The period a group key starts at
 
