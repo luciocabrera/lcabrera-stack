@@ -17,6 +17,7 @@ import { withExpandedColumnKeys } from './withExpandedColumnKeys.util';
 
 type ExpandAxisAggregateColumnsArgs<TData> = {
   readonly aggregates: readonly TableColumnAggregate[];
+  readonly axisKey: string;
   readonly columnOrder: ColumnOrderState<TData>;
   readonly columnPinning: ColumnPinningState<TData>;
   readonly columns: readonly TableColumn<TData>[];
@@ -27,6 +28,7 @@ type ExpandAxisAggregateColumnsArgs<TData> = {
 
 export const expandAxisAggregateColumns = <TData>({
   aggregates,
+  axisKey,
   columnOrder,
   columnPinning,
   columns,
@@ -39,6 +41,7 @@ export const expandAxisAggregateColumns = <TData>({
   const sources = new Map(
     columns.map((column) => [String(column.key), column] as const),
   );
+  const axisDateFormat = sources.get(axisKey)?.format?.date;
   const { maxWidth, minWidth } = resolveGroupedColumnWidthBand();
   const uniqueMeasures = new Set(
     emitted.map((entry) => toTableAggregateToken(entry)),
@@ -52,7 +55,10 @@ export const expandAxisAggregateColumns = <TData>({
     if (source === undefined || groupKeys.has(entry.columnKey)) continue;
 
     const axisValue = entry.axis?.value;
-    const header = toAxisHeaderLabel({ value: axisValue });
+    const header = toAxisHeaderLabel({
+      format: axisDateFormat,
+      value: axisValue,
+    });
     const derived = {
       dataType: resolveAggregateDataType({
         columnDataType: source.dataType,
@@ -69,7 +75,10 @@ export const expandAxisAggregateColumns = <TData>({
         : `${TABLE_AGGREGATE_LABELS[entry.fn]} · ${header}`,
       maxWidth,
       minWidth,
-      ...(axisValue instanceof Date && { axisDate: axisValue }),
+      ...(axisValue instanceof Date && {
+        axisDate: axisValue,
+        ...(axisDateFormat !== undefined && { axisDateFormat }),
+      }),
       ...(!isSingleMeasure && {
         headerGroupLabel: source.label,
         measure: { axisHeader: header, fn: entry.fn },

@@ -115,6 +115,25 @@ it there, so neither prop is drilled and neither is written to a store.
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
+- `compactLayout='cards'` resolves into `TablePresentationContext`, always
+  `'none'` in the virtual layout, and `useHasTableCards` reads it. The rows are
+  in the document once: `TableStaticContent` makes its scroll box the size
+  container `table-cards`, and every part of the table carries a second set of
+  styles under the one condition `tableCards.narrow`. The condition is in `em`,
+  which a container query reads from the container's own font size, so
+  `compactBelow` is only that font size (`cardsBelow`) and the table and the sort
+  control set theirs back to `1rem`. A row becomes a wrapping
+  flex box, `resolveTableCards` gives each column its slot in it, and
+  `resolveCellCardStyles` turns the slot into styles. Changing `display` removes
+  the implicit table roles, so the row groups, rows and cells state theirs.
+  `TableBodyCardContent` renders a field's label as text that has
+  `display: none` in the wide layout, where the column header names the cell.
+  `resolveContentCard` moves a cell with nothing to show to the `hidden` slot,
+  after its content is resolved and never while the rows load.
+  `TableCardsSort` is mounted only with the `columnMenu` feature, because that
+  is what lets a reader sort the wide table and a card offers no more than the
+  table does. It is hidden in the wide layout
+  ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
 - An empty static body renders `TableStaticEmptyState`, whose height comes from
   its content. The virtual `TableEmptyState` measures the scroll container
   instead, which an auto-height container would feed back into.
@@ -146,7 +165,9 @@ static layout. `className` and `style` are replaced by the table's own styles;
 `'multiple'`. Every action that writes a sort reads it there rather than from a
 store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 `getNewSortingBasedOnColumnKey`, which in `'single'` returns the picked column
-alone, and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
+alone and which `TableCardsSort` asks for per call when a column is picked (a
+clear drops only its own column in either mode, and a call without a column,
+which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write. `TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
 `columnsState.sorting`, or of an `initialSorting`, in single mode (`limitSortingToSortMode`), so the
@@ -305,7 +326,9 @@ header unless a header level is named. `TableBase` reads each level's step from 
 row heights and token names, and sets the body font, the header font, the header
 band's font and the inline padding on `<table>`, as values of `tableDensityVars`
 (`TableBase/tableDensity.stylex.ts`), whose defaults are the compact level; every
-cell reads its padding and font from those variables. The title bar has no row
+cell reads its padding and font from those variables. An element beside the
+`<table>` does not inherit them, so `TableCardsSort` takes its inline padding
+from the same scale. The title bar has no row
 height: `TableTitle` maps its level to a `Title` `size` through
 `TABLE_TITLE_DENSITY_SIZE`, whose block padding per size keeps the bar close to
 the row height of the same level. A `Title` with no `size` keeps a roomier padding
@@ -460,8 +483,9 @@ the same hook, and `useTableDataState` hands it to `deriveLocalRows`, so a text
 column is ordered in the language it is shown in.
 
 `expandAxisAggregateColumns` runs outside React and has no locale. It leaves the date of
-a date axis on the column as `axisDate`, and `withLocalizedLabel` writes the header
-when the column is read
+a date axis on the column as `axisDate`, with the axis column's `format.date` as
+`axisDateFormat`, and `withLocalizedLabel` writes the header when the column is read. So the
+header reads like a cell of the axis column, in the same zone, preset and locale
 ([ADR-156](../../../../../docs/decisions/ADR-156-one-locale-for-the-app-taken-from-its-language.md)).
 
 ## Grouped rows

@@ -1,3 +1,5 @@
+import type { DateFormatOptions } from '@lcabrera/utils/formatters/formatters.types';
+
 import type { Translations } from '#ui/contexts/TranslationsContext';
 
 import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
@@ -10,6 +12,7 @@ import { toAxisHeaderLabel } from './toAxisHeaderLabel.util';
 
 type LabelledColumn = {
   readonly axisDate?: Date;
+  readonly axisDateFormat?: DateFormatOptions;
   readonly key: unknown;
   readonly label: string;
   readonly measure?: TableColumnMeasure;
@@ -27,7 +30,12 @@ export const withLocalizedLabel = <TColumn extends LabelledColumn | undefined>({
   translations,
 }: WithLocalizedLabelArgs<TColumn>): TColumn => {
   const axisLabel =
-    column?.axisDate && toAxisHeaderLabel({ locale, value: column.axisDate });
+    column?.axisDate &&
+    toAxisHeaderLabel({
+      format: column.axisDateFormat,
+      locale,
+      value: column.axisDate,
+    });
 
   if (column?.measure !== undefined) {
     const label = resolveMeasureLabel({

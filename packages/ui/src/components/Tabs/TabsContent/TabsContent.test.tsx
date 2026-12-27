@@ -2,15 +2,22 @@
 
 import * as stylex from '@stylexjs/stylex';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
+import { TabsCompletePanelsContext } from '../contexts/TabsCompletePanelsContext/TabsCompletePanelsContext.context';
 import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { TABS_FIXTURE as tabs } from '../Tabs.fixtures';
 import { TabsContent } from './TabsContent.component';
+
+type EffectfulProps = {
+  readonly onChange: (isOn: boolean) => void;
+};
 
 type Heights = {
   readonly clientHeight: number;
@@ -24,6 +31,7 @@ type RenderScrollAreaArgs = {
 };
 
 const referenceStyles = stylex.create({
+  closed: { display: 'none' },
   gutter: { scrollbarGutter: 'stable' },
   inset: { paddingInline: spacing.sm },
   ringRoom: {
@@ -134,6 +142,22 @@ describe('TabsContent', () => {
     const visiblePanels = screen.getAllByRole('tabpanel');
     expect(visiblePanels).toHaveLength(1);
     expect(visiblePanels[0]?.getAttribute('id')).toBe('tabpanel-b');
+  });
+
+  it('takes the closed panels out of the layout, whose own display beats the hidden attribute', () => {
+    render(<TabsContent activeTab='b' shouldFillHeight tabs={tabs} />);
+    const panels = screen.getAllByRole('tabpanel', { hidden: true });
+
+    expect(
+      panels.map((element) => ({
+        hasNoBox: hasStylexStyle({ element, style: referenceStyles.closed }),
+        isHidden: element.hidden,
+      })),
+    ).toEqual([
+      { hasNoBox: true, isHidden: true },
+      { hasNoBox: false, isHidden: false },
+      { hasNoBox: true, isHidden: true },
+    ]);
   });
 
   it('wires each panel to its tab button via ARIA attributes', () => {
@@ -259,6 +283,65 @@ describe('TabsContent shared edges', () => {
       await Promise.resolve();
 
       expect(observer.callbacks).toHaveLength(expected);
+    },
+  );
+});
+
+const Effectful = ({ onChange }: EffectfulProps) => {
+  useEffect(() => {
+    onChange(true);
+
+    return () => {
+      onChange(false);
+    };
+  }, [onChange]);
+
+  return 'Effectful';
+};
+
+describe('TabsContent under TabsCompletePanelsContext', () => {
+  it.each([
+    { calls: [], hasCompletePanels: false },
+    { calls: [[true], [false]], hasCompletePanels: true },
+  ])(
+    'runs the effects of a closed panel $calls when it is $hasCompletePanels',
+    ({ calls, hasCompletePanels }) => {
+      const onChange = vi.fn<(isOn: boolean) => void>();
+      render(
+        <TabsCompletePanelsContext value={hasCompletePanels}>
+          <TabsContent
+            activeTab='open'
+            shouldFillHeight
+            tabs={[
+              { children: 'Open', header: 'Open', key: 'open' },
+              {
+                children: <Effectful onChange={onChange} />,
+                header: 'Closed',
+                key: 'closed',
+              },
+            ]}
+          />
+        </TabsCompletePanelsContext>,
+      );
+
+      expect(onChange.mock.calls).toEqual(calls);
+    },
+  );
+
+  it.each([
+    { hasCompletePanels: false, isRendered: false },
+    { hasCompletePanels: true, isRendered: true },
+  ])(
+    'renders a closed panel on the server: $isRendered with complete panels $hasCompletePanels',
+    ({ hasCompletePanels, isRendered }) => {
+      const markup = renderToString(
+        <TabsCompletePanelsContext value={hasCompletePanels}>
+          <TabsContent activeTab='a' shouldFillHeight tabs={tabs} />
+        </TabsCompletePanelsContext>,
+      );
+
+      expect(markup).toContain('Content A');
+      expect(markup.includes('Content B')).toBe(isRendered);
     },
   );
 });

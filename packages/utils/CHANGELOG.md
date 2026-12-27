@@ -1,5 +1,12 @@
 # @lcabrera/utils
 
+## 0.8.0
+
+### Minor Changes
+
+- 89c0eb7: A day without a time, such as `2026-01-01`, now shows as that day in every time zone. `formatDate` read it as midnight UTC and wrote it in the zone of the runtime, so a reader west of UTC saw the day before in a `Table` date cell and in a `Form` in view mode. `timeZone` no longer moves such a day and `timeStyle` adds no time to it, so `timeZone: 'UTC'` on a column only for this can go. Values with a time are written as before, and so is a `Date` object, which some database drivers give for a `date` column: it is a moment, so the zone still applies. `@lcabrera/utils` also exports `isDayWithoutTime`, which tells such a value from one with a time.
+- e8beb03: An English date that starts with a weekday is now written the same way on the server and in every browser. Safari's engine places the comma after the weekday differently from Node, so an `Agenda` in `en-GB` did not hydrate there and was drawn again on every load. Such dates now have no comma after the weekday when the day comes first: `Monday 28 December 2026`, `Mon 28 Dec`. `en-US` and other languages keep their text. `formatDate` with the `full` preset and the label of a `Table` group by day follow the same rule, and the new `toSameDateText` in `@lcabrera/utils` applies it to the parts of a date you format yourself (`formatToParts` or `formatRangeToParts`).
+
 ## 0.7.0
 
 ### Minor Changes

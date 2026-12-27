@@ -15,6 +15,10 @@ import { deriveColumnViewState } from '#ui/components/Table/utils';
 import { getNewSortingBasedOnColumnKey } from '#ui/components/Table/utils/getNewSortingBasedOnColumnKey.util';
 import { serializeSortingToURL } from '#ui/utils/urlState';
 
+export type SortingChange<TData> =
+  | Sorting<TData>
+  | { readonly columnKey?: undefined; readonly direction?: undefined };
+
 type ResolveColumnSortingUpdateArgs<TData> = {
   readonly aggregates: readonly TableColumnAggregate[];
   readonly columnAxis?: string;
@@ -27,7 +31,7 @@ type ResolveColumnSortingUpdateArgs<TData> = {
   readonly existingSorting?: SortingState<TData>;
   readonly groupingKeys: readonly string[];
   readonly hasDefaultSorting?: boolean;
-  readonly sort: Sorting<TData>;
+  readonly sort: SortingChange<TData>;
   readonly sortMode?: TableSortMode;
 };
 
@@ -73,16 +77,25 @@ export const resolveColumnSortingUpdate = <TData>({
     (entry) => entry.columnKey === columnKey,
   );
 
-  if (currentSort?.direction === direction) {
+  const isWholeSort =
+    columnKey === undefined ||
+    (direction !== undefined && sortMode === 'single');
+  const hasKeysToDrop =
+    isWholeSort && existingSorting.some((entry) => entry !== currentSort);
+
+  if (!hasKeysToDrop && currentSort?.direction === direction) {
     return { kind: 'unchanged' };
   }
 
-  const sorting = getNewSortingBasedOnColumnKey<TData>({
-    columnKey,
-    existingSorting,
-    sorting: direction,
-    sortMode,
-  });
+  const sorting =
+    columnKey === undefined
+      ? []
+      : getNewSortingBasedOnColumnKey<TData>({
+          columnKey,
+          existingSorting,
+          sorting: direction,
+          sortMode,
+        });
 
   return {
     kind: 'updated',

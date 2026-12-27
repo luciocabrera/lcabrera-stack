@@ -43,6 +43,7 @@ type RunArgs = {
       readonly columnKey: string;
       readonly fn: TableColumnAggregate['fn'];
     }[];
+    readonly key: string;
   };
   readonly columnOrder?: readonly string[];
   readonly columnPinning?: ColumnPinningState<Row>;
@@ -393,7 +394,7 @@ describe('a column axis', () => {
   it('uses the emitted alias as the column key and the axis value as the header', () => {
     const result = run({
       aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
-      columnAxis: { emitted },
+      columnAxis: { emitted, key: 'order_status' },
     });
 
     expect(keysOf(result)).toStrictEqual([
@@ -414,7 +415,7 @@ describe('a column axis', () => {
   it('renders SQL NULL as an empty header', () => {
     const result = run({
       aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
-      columnAxis: { emitted },
+      columnAxis: { emitted, key: 'order_status' },
     });
 
     expect(columnAt({ key: 'sum_total_amount_c1', result })?.label).toBe('');
@@ -423,7 +424,7 @@ describe('a column axis', () => {
   it('emits no measure columns when the axis is empty', () => {
     const result = run({
       aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
-      columnAxis: { emitted: [] },
+      columnAxis: { emitted: [], key: 'order_status' },
     });
 
     expect(keysOf(result)).toStrictEqual([
@@ -454,6 +455,7 @@ describe('a column axis', () => {
             fn: 'avg',
           },
         ],
+        key: 'order_status',
       },
     });
 

@@ -98,6 +98,7 @@ describe('translationsEs', () => {
       table?.columnActions?.('suma'),
       table?.groupingByColumnRefused?.('suma'),
       table?.resizeColumn?.('suma'),
+      table?.sortDirection?.('suma'),
       table?.wholeBand?.('suma'),
       tableSettings?.densityDefault?.('suma'),
       tableSettings?.removeFilter?.('suma'),

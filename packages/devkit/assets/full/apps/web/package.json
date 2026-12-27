@@ -11,10 +11,10 @@
     "typegen": "react-router typegen"
   },
   "dependencies": {
-    "@lcabrera/api": ">=0.7.0 <1.0.0",
-    "@lcabrera/server": ">=0.24.0 <1.0.0",
-    "@lcabrera/ui": ">=0.42.0 <1.0.0",
-    "@lcabrera/utils": ">=0.7.0 <1.0.0",
+    "@lcabrera/api": ">=0.7.1 <1.0.0",
+    "@lcabrera/server": ">=0.25.0 <1.0.0",
+    "@lcabrera/ui": ">=0.43.0 <1.0.0",
+    "@lcabrera/utils": ">=0.8.0 <1.0.0",
     "@react-router/serve": "catalog:react",
     "@stylexjs/stylex": "catalog:react",
     "react": "catalog:react",

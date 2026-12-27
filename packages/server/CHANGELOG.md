@@ -1,5 +1,18 @@
 # @lcabrera/server
 
+## 0.25.0
+
+### Minor Changes
+
+- 51cf57a: `readAuditSaves` reads the change log a page of saves at a time: everything one transaction wrote is one save, and it is never split between two pages. It takes the filters of `readAuditLog`, a table order and naming rules that say what a save did, and filters on that name. `isAuditSavesCursor` checks a cursor that comes from an address.
+
+### Patch Changes
+
+- Updated dependencies [89c0eb7]
+- Updated dependencies [e8beb03]
+  - @lcabrera/utils@0.8.0
+  - @lcabrera/api@0.7.1
+
 ## 0.24.0
 
 ### Minor Changes

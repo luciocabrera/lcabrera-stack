@@ -2,7 +2,8 @@ import type { TableBodyCellLayout } from '#ui/components/Table/TableBodyCell/Tab
 
 export const toCellLayout = ({
   align,
+  card,
   isFill,
   isNumeric,
   staticWidths,
-}: TableBodyCellLayout) => ({ align, isFill, isNumeric, staticWidths });
+}: TableBodyCellLayout) => ({ align, card, isFill, isNumeric, staticWidths });

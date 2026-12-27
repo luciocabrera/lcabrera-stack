@@ -236,6 +236,12 @@ A `tab` node's open tab is `FormFieldTabs`' own state unless the node sets
   in the previous commit, kept in a ref an effect updates after each commit. A
   submit whose field is already in the open tab therefore reports nothing.
 
+`FormFieldTabs` provides `TabsCompletePanelsContext`, so a closed tab's fields
+render with the open tab's and go into an `<Activity>` hidden only once they have
+mounted. A submission reads the document, so they have to be there from the
+server's HTML on
+([ADR-201](../../../../../docs/decisions/ADR-201-render-a-form-s-closed-tabs-from-the-start.md)).
+
 A tab's `badge` follows its label inside the tab button, after a space, so the
 button's accessible name is the label and the badge's text.
 

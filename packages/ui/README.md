@@ -346,6 +346,84 @@ no height of its own gives a table as tall as its rows, as without the option.
 - The option does nothing in the virtual layout, which always scrolls inside
   itself.
 
+### A static table as cards on a narrow screen
+
+Set `compactLayout='cards'` and a static table shows each row as a card while the
+table is narrower than 40rem. The width that counts is the table's own, so a
+table in a side column of a wide window shows cards too. A wider table looks as
+it does without the option.
+
+A table with many columns scrolls sideways well above 40rem. Set
+`compactBelow='48rem'` or `compactBelow='64rem'` beside `compactLayout='cards'`
+and it shows cards up to that width. Pick the first width at which all the
+columns fit.
+
+```tsx
+const columns: readonly TableColumn<Delivery>[] = [
+  { compact: 'hidden', isPrimaryKey: true, key: 'id', label: 'Id' },
+  { compact: 'title', key: 'parcel', label: 'Parcel' },
+  { compact: 'title', key: 'status', label: 'Status' },
+  { key: 'customer', label: 'Customer' },
+  { dataType: 'currency', key: 'total', label: 'Total' },
+];
+
+<Table
+  columns={columns}
+  compactLayout='cards'
+  features={{ columnMenu: true }}
+  layout='static'
+  response={deliveries}
+  title='Deliveries'
+/>;
+```
+
+`compact` on a column says where its value goes in a card:
+
+- `'title'` puts it on the first line, without its label. The first such column
+  starts the line and the others end it, before the row's actions.
+- `'field'`, the default, gives it a line of its own under the title, with the
+  column's label beside it.
+- `'full'` gives it the whole width of the card, under the fields and without a
+  visible label. Use it for a column of your own buttons, or for anything else
+  that does not fit beside a label, such as a chart. A screen reader still gets
+  the label. It works on the `actions` column too, which otherwise ends the
+  first line.
+- `'hidden'` leaves it out of the card. It stays in the wide table.
+
+With no `'title'` column every value is a field, and the first one shares its
+line with the actions. In a row where that first value is empty, the actions
+have the line to themselves. The `actions` column shows no label. A value too
+wide for the space beside its label, such as a badge that does not wrap, goes
+under the label.
+
+- **Sorting.** A card layout has no header to sort from. With
+  `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
+  stand above the cards. The column menu is what lets a reader sort the wide
+  static table, and a card offers no more than the table does. The list has every
+  sortable column, also one the card hides, and picking from it replaces the
+  sort. The direction button changes only the first key of a longer sort and
+  keeps the others. Without a column menu or a sortable column there is no
+  control. Its texts are `table.sortBy` and `table.sortDirection`.
+- **What a card leaves out.** Column widths, pinned columns, stripes and the
+  lines between columns apply to the wide table only. Text wraps in a card.
+- **Empty values.** A field, a `'full'` value or a second title with nothing to
+  show is left out of the card with its label: `null`, `undefined` and an empty
+  string. `0` and `false` stay. An empty value of a `boolean` column is left out
+  too, though the wide table draws it as an unticked box. So is a column whose `render` returns nothing for
+  a row, unless the row has a value under the column's key, which the table then
+  shows. An element that renders nothing cannot be told apart and keeps its line.
+- **Width.** The table takes the width of its parent. In a parent that sizes
+  itself to its content, such as an inline block or a flex item that does not
+  grow, give the parent a width.
+- **Your own `render`.** The same element shows in both layouts, so give it no
+  fixed width wider than a card.
+- **Focus.** The Tab key follows the order of `columns`. Put the `'title'`
+  columns first when they hold links or controls.
+- **On a route.** `TableLayout` takes `compactLayout` and `compactBelow` with
+  `layout='static'`, and `features`. Its placeholder rows show as cards too.
+- The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
+  without `layout='static'`.
+
 ### Sorting by one column at a time
 
 A table sorts by several columns: sorting a second column from its menu adds it
@@ -864,6 +942,8 @@ const NoteForm = () => {
 ```
 
 - The badge is read with the label, so a screen reader hears "English ready".
+- The fields of every tab are in the server's HTML and in the first render, so a
+  form submitted early, or without JavaScript, carries the closed tabs too.
 - `onSelectedTabChange(label)` is called when the person picks a tab, and when a
   failed submit opens the tab that holds the first invalid field.
 - With `selectedTab`, the open tab is yours: the form asks for the invalid
@@ -2756,7 +2836,8 @@ const columns: readonly TableColumn<Order>[] = [
 
 With the value `2026-01-01T00:30:00Z` that cell reads `Jan 1, 2026, 12:30 AM` in the
 `en-US` locale, whatever the zone of the runtime. A minimum or maximum of the column in a
-grouped table uses the same options.
+grouped table uses the same options, and so does a column header made from a date of a
+column axis.
 
 A table that filters in the browser compares the day the cell shows, so a filter on
 January 1 keeps every time of that day, and a range includes both of its days. A date
@@ -3082,6 +3163,46 @@ that is still loading on the same page, so two strips keep both choices, and it
 cancels one that is loading another page, even when the tab chosen is the open
 one.
 
+A tab chosen while the page reloads after a form submission, or after
+`revalidate()`, takes the place of that load. `Tabs` starts the reload again once
+the tab is open, so the page still ends with the new data, with or without
+`shouldRevalidateTabChange` below. The page shows the old data until then.
+`useRevalidator().state` is `'loading'` during that reload, and
+`useNavigation().state` is `'idle'`.
+
+A choice does not cancel the action of a navigation form, one sent with `Form` or
+`useSubmit`, while it still runs. The tab opens at once, and the URL gets it when
+the action and the reload after it are done. The choice is dropped when:
+
+- the action throws, so the error boundary shows;
+- the action redirects to another page, and the reader goes there;
+- a link, or Back, takes the reader somewhere else first, even on the same page.
+
+There is one exception to the last case. On a page an earlier redirect led to,
+where no loader runs, a link with a copy of `location.state`, as in
+`state={{ ...location.state }}`, looks like a redirect of the action. The choice
+then wins over the tab in that link. Pass `location.state` itself instead.
+Framework mode does not have this case.
+
+What such an action returns, a validation error for example, is not an error to
+the router. The choice is still written, and `useActionData` is then empty, as
+described below.
+
+The action of a `useFetcher` form is not a navigation, so a tab chosen while it
+runs goes to the URL at once. React Router then ignores a redirect that this
+action returns, and the reader stays on the page.
+
+In these cases a save's reload is still lost:
+
+- A `Link` or Back that changes only the tab, during the save or its reload, is
+  not a choice in the strip. It cancels them, and with
+  `shouldRevalidateTabChange` the page keeps the old data.
+- The reader follows a link to another page during the reload, and chooses a tab
+  before that page has loaded. They stay, and with the helper the page keeps the
+  old data.
+- A tab chosen during the reload after an action that threw cancels that reload,
+  and the error boundary does not show.
+
 A choice is a navigation. A `useBlocker` on the page is asked about it, and
 `useActionData` is empty afterwards, so keep an action's answer elsewhere if it
 has to stay on screen across tabs.
@@ -3112,12 +3233,6 @@ a loader never sees it. Otherwise it returns
 `defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
 combine it with a rule of your own, pass that rule's answer as
 `defaultShouldRevalidate`.
-
-A tab chosen while the page still reloads after a form submission, or after
-`revalidate()`, cancels that load, and the skipped routes keep the data they had.
-On a page with a form that saves, leave the helper out of every matched route whose
-data the save changes, a parent or `root` included. Those routes then load on each tab
-change.
 
 ### The name of a tab strip
 
