@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { GlobalSettingsContext } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.context';
 import { NotificationContext } from '#ui/contexts/NotificationContext/NotificationContext.context';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+import { tabSequence } from '#ui/utils/tests/tabSequence.util';
 
 import type {
   TableColumn,
@@ -69,14 +70,6 @@ const ancestorsOf = (element: Element) => {
 
   return chain;
 };
-
-const TABBABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
-
-const tabSequence = (root: ParentNode) =>
-  [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(
-    (element) => element.tabIndex >= 0,
-  );
 
 const cellOf = (columnKey: string) => {
   const cell = screen
@@ -383,13 +376,19 @@ describe('Table static layout keyboard order', () => {
     }
   });
 
-  it('puts the grid itself ahead of the link in the virtual layout', () => {
+  it('puts the grid body ahead of the link in the virtual layout', () => {
     render(<Table columns={LINKED_COLUMNS} response={FEW_ROWS} />);
 
     const table = screen.getByTestId('table');
-    const tableStops = tabSequence(table.parentElement ?? document.body);
+    const tableStops = tabSequence(document.body);
+    const [bodyIndex, linkIndex] = [
+      screen.getByTestId('table-body'),
+      screen.getAllByRole('link')[0] as HTMLElement,
+    ].map((element) => tableStops.indexOf(element));
 
-    expect(tableStops[0]).toBe(table);
+    expect(tableStops).not.toContain(table);
+    expect(bodyIndex).toBeGreaterThan(-1);
+    expect(linkIndex).toBeGreaterThan(bodyIndex as number);
   });
 });
 

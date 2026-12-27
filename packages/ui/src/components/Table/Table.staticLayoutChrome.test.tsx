@@ -900,23 +900,23 @@ describe('Table element props the grid also uses', () => {
       />,
     );
 
-    const table = screen.getByTestId('table');
+    const body = screen.getByTestId('table-body');
 
-    expect(table.getAttribute('tabindex')).toBe('0');
+    expect(body.getAttribute('tabindex')).toBe('0');
 
     act(() => {
-      table.focus();
+      body.focus();
     });
 
     expect(onFocus).toHaveBeenCalled();
-    expect(table.getAttribute('tabindex')).toBe('-1');
+    expect(body.getAttribute('tabindex')).toBe('-1');
 
     act(() => {
       (document.activeElement as HTMLElement).blur();
     });
 
     expect(onBlur).toHaveBeenCalled();
-    expect(table.getAttribute('tabindex')).toBe('0');
+    expect(body.getAttribute('tabindex')).toBe('0');
   });
 
   it('keeps the grid role, tab stop and row count over the consumer in the virtual layout', () => {
@@ -926,14 +926,15 @@ describe('Table element props the grid also uses', () => {
         columns={COLUMNS}
         response={ROWS}
         role='presentation'
-        tabIndex={-1}
+        tabIndex={0}
       />,
     );
 
     const table = screen.getByTestId('table');
 
     expect(table.getAttribute('role')).toBe('grid');
-    expect(table.getAttribute('tabindex')).toBe('0');
+    expect(table.getAttribute('tabindex')).toBe('-1');
+    expect(screen.getByTestId('table-body').getAttribute('tabindex')).toBe('0');
     expect(table.getAttribute('aria-rowcount')).toBe(String(ROWS.length + 1));
   });
 

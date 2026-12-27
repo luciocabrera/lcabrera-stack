@@ -85,15 +85,23 @@ answer changed and no others.
 
 ## Exactly one tab stop
 
-| State                                        | `tabIndex={0}` on |
-| -------------------------------------------- | ----------------- |
-| Grid not focused                             | the container     |
-| Grid focused, focused row rendered           | that cell         |
-| Grid focused, focused row outside the window | the container     |
-| Grid focused, no rows at all                 | the container     |
+| State                                      | `tabIndex={0}` on |
+| ------------------------------------------ | ----------------- |
+| No cell focused                            | the body          |
+| A cell focused, its row rendered           | that cell         |
+| A cell focused, its row outside the window | the body          |
+| No rows at all                             | the container     |
+
+The entry stop is the `<tbody>` and not the `<table>`, because the header's own
+controls stay in the page's tab order and sit between the two. A stop on the
+`<table>` would send forward Tab into a cell past every sort button, and
+Shift+Tab from after the grid into the header past every row. An empty grid has
+no `rowgroup` to stop on, so there the `<table>` keeps it. Focus on a header
+control is not grid focus: it writes nothing to the store, so the body or the
+focused cell stays the next stop.
 
 The third row is the one that takes work. When the focused row is unmounted the
-grid must hand the tab stop back — and a browser does **not** reliably raise
+body must take the tab stop back — and a browser does **not** reliably raise
 `focusout` for a node it has removed, so the signal comes from the node itself:
 the cell's unmount cleanup calls `useReleaseTableGridFocus`, which clears
 `isGridFocused` only if the store still names that cell. The guard is what keeps
@@ -104,7 +112,7 @@ neighbour was just granted.
 
 ```mermaid
 graph TD
-  Tab["Tab reaches the grid container"] --> Enter["useEnterTableGrid"]
+  Tab["Tab reaches the grid body"] --> Enter["useEnterTableGrid"]
   Key["arrow / Home / End / PageUp / PageDown"] --> Move["useMoveTableGridFocus"]
   Click["a cell takes focus on its own"] --> Cell["useFocusTableCell"]
 
@@ -137,7 +145,7 @@ lives:
 | Row still at its stored index    | stays (checked first — the ordinary case is free) |
 | Row moved (sort, filter, insert) | follows the row, found by identity                |
 | Row gone from the data           | nearest surviving row at the same absolute index  |
-| No rows survive                  | the grid container, which is always focusable     |
+| No rows survive                  | the grid container, the stop of an empty grid     |
 
 One feature overrides the third row rather than inheriting it, exactly as ADR-062
 required each of them to decide: a **collapse** that hides the focused row hands
@@ -162,8 +170,9 @@ navigation second, so nothing is lost and the fallback is one more press
 
 | Consumer                                    | Reads / dispatches                                              |
 | ------------------------------------------- | --------------------------------------------------------------- |
-| `hooks/useTableGridFocus` → `TableBase`     | container tab stop; enter / leave / move                        |
+| `hooks/useTableGridFocus` → `TableBase`     | container tab stop when empty; enter / leave / move             |
+| `useGetIsTableGridTabStop` → `TableBody`    | body tab stop, when there are rows                              |
 | `hooks/useTableCellFocus` → `TableBodyCell` | cell tab stop; focus request; pointer focus; release on unmount |
 
-Neither component touches the store: the two hooks in `Table/hooks/` are the
-whole surface, exactly as the store pattern requires.
+No component touches the store: two of them go through the hooks in
+`Table/hooks/`, and `TableBody` reads one selector.

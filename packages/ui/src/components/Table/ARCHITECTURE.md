@@ -366,15 +366,17 @@ role — where the implicit one survives, none is added.
 
 | Element                  | Carries                                                                                                           |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `TableBase` `<table>`    | `role='grid'` / `'treegrid'`, `aria-rowcount`, the roving tab stop                                                |
-| `TableBody` `<tbody>`    | `role='rowgroup'` — on the populated branch only                                                                  |
+| `TableBase` `<table>`    | `role='grid'` / `'treegrid'`, `aria-rowcount`, the tab stop of an empty grid                                      |
+| `TableBody` `<tbody>`    | `role='rowgroup'` and the roving tab stop — on the populated branch only                                          |
 | `TableRow` `<tr>`        | `role='row'`, `aria-rowindex`, and under a tree `aria-level` / `aria-posinset` / `aria-setsize` / `aria-expanded` |
 | `TableHeaderCell` `<th>` | `role='columnheader'`, `scope='col'`, `aria-sort`                                                                 |
 | `TableBodyCell` `<td>`   | `role='gridcell'`, `tabIndex` 0 on exactly one cell                                                               |
 | `SpacerRow` `<tr>`       | `aria-hidden='true'`, and no role at all                                                                          |
 
 Exactly one element carries `tabIndex={0}` at any time — the focused cell while
-the grid holds focus and that row is rendered, the grid container otherwise.
+the grid holds focus and that row is rendered, the `<tbody>` otherwise, and the
+`<table>` when there are no rows. The header's controls keep their own stops,
+before the body in both directions.
 Arrow, `Home`, `End`, `PageUp` and `PageDown` move it; the focus target is held
 in the store as a data-derived row key so it survives the row being unmounted by
 a scroll. The model is

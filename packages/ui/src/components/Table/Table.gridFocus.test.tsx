@@ -100,6 +100,8 @@ const Harness = () => {
 
 const getGrid = () => screen.getByRole('grid');
 
+const getBody = () => screen.getByTestId('table-body');
+
 const getScrollContainer = () => screen.getByTestId('scroll-container');
 
 const getTabStops = () => [...getGrid().querySelectorAll('[tabindex="0"]')];
@@ -149,7 +151,7 @@ const pressKey = async ({ isRangeModifier = false, key }: PressKeyArgs) => {
 };
 
 const enterGrid = async () => {
-  getGrid().focus();
+  getBody().focus();
   await flushScroll();
 };
 
@@ -250,7 +252,7 @@ describe('grid focus model', () => {
   it('keeps exactly one tab stop as focus enters, moves and leaves the window', async () => {
     render(<Harness />);
 
-    expect(getAllTabStops()).toEqual([getGrid()]);
+    expect(getAllTabStops()).toEqual([getBody()]);
 
     await enterGrid();
     const entered = getAllTabStops();
@@ -261,7 +263,7 @@ describe('grid focus model', () => {
     expect(getAllTabStops().length).toBe(1);
 
     await scrollTo(ROW_HEIGHT * 150);
-    expect(getAllTabStops()).toEqual([getGrid()]);
+    expect(getAllTabStops()).toEqual([getBody()]);
   });
 
   it('moves the tab stop with the arrow keys, without wrapping at an edge', async () => {
