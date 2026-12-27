@@ -51,9 +51,11 @@ export const holdChoice = ({ router, update, write }: ChoiceArgs) => {
       return;
     }
 
-    await (isOnPageWithoutError && last.updates.length > 0
-      ? write(last.updates)
-      : last.writing);
+    if (isOnPageWithoutError) {
+      await write(last.updates);
+    }
+
+    await last.writing;
   };
 
   const done = writeWhenDone();
