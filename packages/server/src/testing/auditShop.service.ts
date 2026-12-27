@@ -26,6 +26,7 @@ type InShopArgs<TResult> = {
   readonly actor?: string;
   readonly role?: string;
   readonly run: (tx: TransactionClient) => Promise<TResult>;
+  readonly settings?: Readonly<Record<string, string>>;
   readonly tenant?: string;
 };
 
@@ -56,6 +57,7 @@ RESET ROLE;`;
     actor = '',
     role = APP,
     run,
+    settings = {},
     tenant = TENANT,
   }: InShopArgs<TResult>) =>
     runAsRole({
@@ -65,14 +67,19 @@ RESET ROLE;`;
         'app.actor_id': actor,
         'app.actor_kind': 'user',
         'app.tenant_id': tenant,
+        ...settings,
       },
     });
 
   const write = async ({ statements, ...scope }: WriteArgs) => {
     await inShop({
       ...scope,
-      run: (tx) =>
-        tx.query(`SET LOCAL search_path = ${SCHEMA}; ${statements.join('; ')}`),
+      run: async (tx) => {
+        for (const statement of statements) {
+          await tx.query(statement);
+        }
+      },
+      settings: { search_path: SCHEMA },
     });
   };
 
