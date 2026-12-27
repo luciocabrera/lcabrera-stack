@@ -1,5 +1,19 @@
 # @lcabrera/devkit
 
+## 0.17.4
+
+### Patch Changes
+
+- 95e8945: The "Client Action" example in the `react-router-framework-mode` skill reads the form data from `request.clone()`. The previous example read `request.formData()` and then called `serverAction()`, which reads the same body again, so a form built from it failed in the browser with "body stream already read" and posted nothing.
+
+  If you copied that example, change your own code: in every `clientAction` that reads the body and then calls `serverAction()`, replace `request.formData()` with `request.clone().formData()`. The same applies to `request.json()` and `request.text()`. `devkit sync` updates the skill, not the code you wrote from it.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/ui` `>=0.40.0 <1.0.0` (was `>=0.39.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.17.3
 
 ### Patch Changes

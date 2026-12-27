@@ -1,5 +1,32 @@
 # @lcabrera/ui
 
+## 0.40.0
+
+### Minor Changes
+
+- ebadace: `Form` takes `isFooterPinned`. Set to `false`, its buttons stay after the last field in every browser. Use it for a form that ends with a required field, such as a consent checkbox: in Chromium the pinned footer can hide that field until the person scrolls. Left out, the footer pins as before.
+- cd8ff69: A single select treats an option whose value is an empty string like every other option. A `Form` select shows its label and posts the field with an empty value, also when the form starts with no value for it. Before, it showed the placeholder and posted nothing. A `Form` select without such an option does not change, and a `required` one still reports an empty value as missing.
+
+  **Breaking:** picking such an option in a `VirtualSelect` with `mode='single'` now calls `onChange` with `['']`, where it was `[]`. `[]` now only means that the selection was cleared. What an app must change, if it offers an option with an empty value:
+
+  - A handler that reads `[]`, or `selected.length === 0`, as that option has to accept `['']` too. `selected[0] ?? ''` gives the same result as before.
+  - With a `name`, the select posts one empty value for that option once the app keeps `['']` as `selected`. A server that read a missing field as that option has to accept an empty one too.
+  - The same goes for the action of a `Form` with such a select: the field is now in the form data, with an empty value.
+
+- 8c4c747: `Select` shows its whole text in WebKit, the engine of Safari, at every size and with a mouse or a touch screen. WebKit cut the top and bottom of the letters. Each size keeps its height.
+
+  `Select` now draws its own arrow, the same in every browser, in the colour of the text. A `customStylex` that sets `backgroundImage` replaces the arrow. The arrow keeps 24px at the end of the select, which `paddingInlineEnd` changes and `paddingInline` does not.
+
+  A disabled `Select` is dimmed to 60% in every browser, as a disabled `Button` is. Only Chromium dimmed it before, to 70%.
+
+### Patch Changes
+
+- c0cf9ff: In an `Agenda` with `renderEventDetails`, the tooltip of an event stays hidden while the details of that event are open.
+
+  An event for which `renderEventDetails` returns `null`, `undefined` or `false` opens no popover. Selecting it calls `onSelectEvent`, closes a popover open for another event and leaves focus on the event. Before, it opened an empty one.
+
+  `renderEventDetails` now runs while the agenda itself renders. If yours calls a React hook directly, which React's rules do not allow, selecting an event throws. Move the hook into a component that the function returns.
+
 ## 0.39.0
 
 ### Minor Changes
