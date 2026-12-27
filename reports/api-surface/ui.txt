@@ -194,7 +194,7 @@ TrendPoint [type] { readonly label?: string; readonly to?: To; readonly tone?: T
 TrendSparkline [const] ({ density, features, ...props }: TrendSparklineProps) => JSX.Element
 TrendSparklineProps [type] TrendSparklineChartProps & (TrendSparklinePointsProps | TrendSparklineValuesProps)
 TrendSparklineTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
-useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: () => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; submit: { readonly form?: string; readonly name?: string; readonly value?: string; } | undefined; }; }
+useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; submit: { readonly form?: string; readonly name?: string; readonly value?: string; } | undefined; }; }
 useLanguage [const] () => { language: string; setLanguage: (newLanguage: string) => void; }
 useLocale [const] () => string
 useNotifyOnError [const] (error: unknown) => void
@@ -893,7 +893,7 @@ ProvideStoreContext [const] <TErased, TValue>({ children, context: StoreContext,
 TStore [type] { get: () => TData; getServerSnapshot: () => TData; reset: () => void; set: (value: Partial<TData>) => void; subscribe: (callback: () => void) => () => void; }
 useBackNavigate [const] () => (fallbackTo: string) => void
 useClickOutside [const] ({ onClickOutside, ref, }: UseClickOutsideArgs) => void
-useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: () => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; submit: { readonly form?: string; readonly name?: string; readonly value?: string; } | undefined; }; }
+useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; submit: { readonly form?: string; readonly name?: string; readonly value?: string; } | undefined; }; }
 useElementSize [const] ({ ref }: UseElementSizeArgs) => ElementSize
 useInfiniteScrollObserver [const] ({ isEnabled, onReachEnd, rootRef, sentinelRef, shouldFetchToFill, threshold, }: UseInfiniteScrollObserverArgs) => void
 useIsHydrated [const] () => boolean

@@ -3456,6 +3456,11 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
 
+Enter in a text box presses the form's first submit button, open dialog or not.
+In a form with a text box, a `type="button"` trigger leaves the confirm button as
+the only one, so Enter submits without asking. Use `useConfirmedAction` there,
+described under "Actions that ask first".
+
 ### Actions that ask first
 
 `ConfirmationProvider` takes one setting for the whole application, and every
@@ -3479,7 +3484,8 @@ person may do.
 **A button.** `useConfirmedAction` gives the props of the button and of its
 `ConfirmDialog`. With `submit`, the button submits the form it is in, with the
 same name and value whether it asked or not. `onConfirm` runs in the click that
-goes ahead, in both cases:
+goes ahead, in both cases. Enter in a text box of the form asks too, if the
+button is the form's first submit button, so put it before the dialog:
 
 ```tsx
 import { Button } from '@lcabrera/ui/components/Button';

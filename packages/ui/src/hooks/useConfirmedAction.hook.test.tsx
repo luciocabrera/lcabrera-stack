@@ -3,6 +3,7 @@
 import type { SubmitEvent } from 'react';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import {
   afterEach,
   beforeEach,
@@ -22,7 +23,7 @@ import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
 import { useConfirmedAction } from './useConfirmedAction.hook';
 
 type ActionProps = {
-  readonly submit?: ConfirmDialogProps['submit'];
+  readonly submit?: NonNullable<ConfirmDialogProps['submit']>;
 };
 
 const onConfirm = vi.fn();
@@ -152,6 +153,37 @@ describe('useConfirmedAction', () => {
       [{ intent: 'send' }],
     ]);
     expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('is the first submit button of its form when it asks, so Enter asks too', () => {
+    renderAction({ submit: SUBMIT });
+
+    const button = screen.getByRole('button', { name: 'Send' });
+
+    expect(document.querySelector('[type="submit"]')).toBe(button);
+    expect(button.getAttribute('name')).toBe('intent');
+    expect(button.getAttribute('value')).toBe('send');
+  });
+
+  it('is a plain button with no form to submit', () => {
+    renderAction({ setting: { message: false } });
+
+    expect(
+      screen.getByRole('button', { name: 'Send' }).getAttribute('type'),
+    ).toBe('button');
+  });
+
+  it('has no submit button in the server markup while it asks', () => {
+    expect(renderToString(<Action submit={SUBMIT} />)).not.toContain(
+      'type="submit"',
+    );
+    expect(
+      renderToString(
+        <ConfirmationProvider setting={{ message: false }}>
+          <Action submit={SUBMIT} />
+        </ConfirmationProvider>,
+      ),
+    ).toContain('type="submit"');
   });
 
   it('works with no callback', () => {
