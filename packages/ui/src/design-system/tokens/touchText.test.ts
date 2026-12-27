@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
-import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
+import { typography } from '#ui/design-system/tokens/base.stylex';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
 import { filterBaseStyles } from '#ui/design-system/tokens/filters.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
@@ -127,15 +127,17 @@ describe('the text of a control on a touch screen', () => {
     ).toStrictEqual(['/src/design-system/tokens/touchText.stylex.ts']);
   });
 
-  it('fits a native select, which cuts its text at its padding', () => {
-    expect(
-      readValues({
-        name: 'padding',
-        style: [formInputStyles.input, formInputStyles.select],
-      }),
-    ).toStrictEqual({
-      '@media (pointer: coarse)': `${spacing.xxs} ${spacing.sm}`,
-      default: `${spacing.xs} ${spacing.sm}`,
-    });
+  it.each([
+    { name: 'appearance', value: 'none' },
+    { name: 'padding-block', value: '0' },
+  ])('is not cut in a native select of any size: $name', ({ name, value }) => {
+    for (const size of Object.values(controlSizeVariants)) {
+      expect(
+        readValues({
+          name,
+          style: [formInputStyles.input, size, formInputStyles.select],
+        }),
+      ).toStrictEqual({ default: value });
+    }
   });
 });

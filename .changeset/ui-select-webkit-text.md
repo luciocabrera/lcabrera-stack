@@ -1,0 +1,7 @@
+---
+'@lcabrera/ui': patch
+---
+
+`Select` shows its whole text in WebKit, the engine of Safari, at every size and with a mouse or a touch screen. WebKit cut the top and bottom of the letters. Each size keeps its height.
+
+`Select` now draws its own arrow, the same in every browser, in the colour of the text. A `customStylex` that sets `backgroundImage` replaces the arrow.

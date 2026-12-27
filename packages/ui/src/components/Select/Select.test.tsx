@@ -115,7 +115,7 @@ describe('Select', () => {
     expect(ref.current).toBe(screen.getByRole('combobox'));
   });
 
-  it('draws the shared input styles with the native arrow, and no size by default', () => {
+  it('draws the shared input styles with an arrow, and no size by default', () => {
     render(<Select aria-label='State' options={OPTIONS} />);
 
     expect(screen.getByRole('combobox').className).toBe(
@@ -128,12 +128,13 @@ describe('Select', () => {
   )('applies the %s size', (size) => {
     render(<Select aria-label='State' options={OPTIONS} size={size} />);
 
-    expect(
-      hasStylexStyle({
-        element: screen.getByRole('combobox'),
-        style: controlSizeVariants[size],
-      }),
-    ).toBe(true);
+    expect(screen.getByRole('combobox').className).toBe(
+      stylex.props(
+        formInputStyles.input,
+        controlSizeVariants[size],
+        formInputStyles.select,
+      ).className,
+    );
   });
 
   it('applies customStylex last, over the size it is given', () => {
