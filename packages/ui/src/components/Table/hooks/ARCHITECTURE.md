@@ -27,7 +27,7 @@ hooks/
 ├── useTableColumnLayoutLock.hook.ts     → Whether a grouped column refuses pinning, and hiding with it — asked once by `PinAndHideActions`, drilled to its four delegates
 ├── utils/
 │   ├── createResizeStartData.util.ts    → Drag-start snapshot: origin + effective width/bounds (+ .test)
-│   ├── isGridEntry.util.ts              → Did focus land on the grid or its body (+ .test)
+│   ├── isKeyboardEntry.util.ts          → Is this focus the keyboard arriving on the entry cell (+ .test)
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
 │   ├── resolveKeyboardResizeAction.util.ts → Key → step/jump/reset/ignore policy (+ .test)

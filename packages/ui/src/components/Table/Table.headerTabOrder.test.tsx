@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
@@ -75,7 +75,10 @@ const isCell = (element: Element | null) =>
 const isInHeader = (element: Element | null) =>
   element !== null && element.closest('thead') !== null;
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('Table tab order between its header and its body', () => {
   it('visits every header control before the first cell, going forward', () => {
@@ -124,6 +127,22 @@ describe('Table tab order between its header and its body', () => {
 
     expect(isInHeader(pressTab(-1))).toBe(true);
     expect(pressTab()?.textContent).toBe('Utrecht');
+  });
+
+  it('stays on the first cell when a pointer focuses it, wherever focus was', () => {
+    renderTable();
+    act(() => {
+      screen.getByRole('gridcell', { name: 'Utrecht' }).focus();
+    });
+    focusButton('before');
+
+    const firstCell = screen.getByRole('gridcell', { name: '1' });
+    vi.spyOn(firstCell, 'matches').mockReturnValue(false);
+    act(() => {
+      firstCell.focus();
+    });
+
+    expect(document.activeElement).toBe(firstCell);
   });
 
   it('keeps the grid itself as the stop while it has no rows', () => {

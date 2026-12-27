@@ -73,3 +73,24 @@ it('Tab from the header returns to the row it left, after that row has scrolled 
       rowIndex: '4',
     });
 });
+
+it('a click on the first cell stays there, though focus was left on another row', async ({
+  page,
+}) => {
+  await openGrid(page);
+  await waitForHydration(page, 'table tbody');
+  await focusLastHeaderButton(page);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => readFocus(page)).toMatchObject({ rowIndex: '3' });
+  await focusLastHeaderButton(page);
+
+  await grid(page)
+    .locator('tr[aria-rowindex="2"] [role="gridcell"]')
+    .first()
+    .click({ position: { x: 2, y: 2 } });
+
+  await expect
+    .poll(() => readFocus(page))
+    .toMatchObject({ isCell: true, rowIndex: '2' });
+});

@@ -4,7 +4,6 @@ import {
   useGetTableOverscan,
   useGetTableRowHeight,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
-import { useGetIsTableGridTabStop } from '#ui/components/Table/contexts/TableFocus/focus/selectors';
 import { useTableGroupTree } from '#ui/components/Table/hooks';
 import { SpacerRow } from '#ui/components/Table/SpacerRow';
 import { TableBodyRows } from '#ui/components/Table/TableBodyRows';
@@ -27,7 +26,6 @@ export const TableBody = ({ tableContainerRef }: TableBodyProps) => {
   const rowHeight = useGetTableRowHeight();
   const overscan = useGetTableOverscan();
   const { rows } = useTableGroupTree();
-  const isTabStop = useGetIsTableGridTabStop() && rows[0] !== undefined;
 
   const isLoadingState = isLoading || isLoadingMore;
   const isEmpty = totalLoadedRows === 0 && !isLoadingState;
@@ -51,7 +49,6 @@ export const TableBody = ({ tableContainerRef }: TableBodyProps) => {
     <tbody
       data-testid='table-body'
       role='rowgroup'
-      tabIndex={isTabStop ? 0 : -1}
       {...stylex.props(styles.body(totalHeight))}
     >
       {offsetY > 0 && <SpacerRow height={offsetY} />}

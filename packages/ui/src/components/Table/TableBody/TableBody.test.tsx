@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { TableBody } from './TableBody.component';
 
 const {
-  useGetIsTableGridTabStopMock,
   useGetPinnedColumnPartitionMock,
   useGetTableIsLoadingMock,
   useGetTableIsLoadingMoreMock,
@@ -17,7 +16,6 @@ const {
   useTableGroupTreeMock,
   useVirtualizationMock,
 } = vi.hoisted(() => ({
-  useGetIsTableGridTabStopMock: vi.fn(),
   useGetPinnedColumnPartitionMock: vi.fn(),
   useGetTableIsLoadingMock: vi.fn(),
   useGetTableIsLoadingMoreMock: vi.fn(),
@@ -73,10 +71,6 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
   useGetTableRowHeight: useGetTableRowHeightMock,
 }));
 
-vi.mock('#ui/components/Table/contexts/TableFocus/focus/selectors', () => ({
-  useGetIsTableGridTabStop: useGetIsTableGridTabStopMock,
-}));
-
 vi.mock('#ui/components/Table/SpacerRow', () => ({
   get SpacerRow() {
     return MockSpacerRow;
@@ -112,7 +106,6 @@ vi.mock('../contexts/TableData/data/selectors', () => ({
 }));
 
 const setupDefaultMocks = () => {
-  useGetIsTableGridTabStopMock.mockReturnValue(true);
   useGetTableIsLoadingMock.mockReturnValue(false);
   useGetTableIsLoadingMoreMock.mockReturnValue(false);
   useGetTableTotalLoadedRowsMock.mockReturnValue(3);
@@ -274,11 +267,6 @@ describe('TableBody', () => {
     setupDefaultMocks();
     useGetTableTotalLoadedRowsMock.mockReturnValue(0);
     useGetTableIsLoadingMock.mockReturnValue(true);
-    useTableGroupTreeMock.mockReturnValue({
-      isTreeGrid: false,
-      rowMeta: undefined,
-      rows: [],
-    });
     useVirtualizationMock.mockReturnValue({
       bottomSpacerHeight: 0,
       endIndex: 0,
@@ -299,7 +287,6 @@ describe('TableBody', () => {
 
     expect(screen.queryByTestId('table-empty-state')).toBeNull();
     expect(screen.getByTestId('table-body-rows')).not.toBeNull();
-    expect(screen.getByTestId('table-body').tabIndex).toBe(-1);
   });
   it('declares role=rowgroup on the populated body, whose display: grid removed it', () => {
     setupDefaultMocks();

@@ -367,16 +367,16 @@ role — where the implicit one survives, none is added.
 | Element                  | Carries                                                                                                           |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `TableBase` `<table>`    | `role='grid'` / `'treegrid'`, `aria-rowcount`, the tab stop of an empty grid                                      |
-| `TableBody` `<tbody>`    | `role='rowgroup'` and the roving tab stop — on the populated branch only                                          |
+| `TableBody` `<tbody>`    | `role='rowgroup'` — on the populated branch only                                                                  |
 | `TableRow` `<tr>`        | `role='row'`, `aria-rowindex`, and under a tree `aria-level` / `aria-posinset` / `aria-setsize` / `aria-expanded` |
 | `TableHeaderCell` `<th>` | `role='columnheader'`, `scope='col'`, `aria-sort`                                                                 |
 | `TableBodyCell` `<td>`   | `role='gridcell'`, `tabIndex` 0 on exactly one cell                                                               |
 | `SpacerRow` `<tr>`       | `aria-hidden='true'`, and no role at all                                                                          |
 
 The grid's roving stop is on exactly one element at any time — the focused cell while
-the grid holds focus and that row is rendered, the `<tbody>` otherwise, and the
+the grid holds focus and that row is rendered, the first drawn cell otherwise, and the
 `<table>` when there are no rows. The header's controls keep their own stops,
-ahead of the body in the page's tab order.
+ahead of the rows in the page's tab order.
 Arrow, `Home`, `End`, `PageUp` and `PageDown` move it; the focus target is held
 in the store as a data-derived row key so it survives the row being unmounted by
 a scroll. The model is

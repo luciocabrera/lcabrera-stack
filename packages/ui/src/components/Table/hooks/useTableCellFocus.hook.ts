@@ -1,3 +1,5 @@
+import type { FocusEvent } from 'react';
+
 import { useEffect, useRef } from 'react';
 
 import {
@@ -6,12 +8,14 @@ import {
 } from '#ui/components/Table/contexts/TableFocus/focus/actions';
 import {
   useGetIsTableCellTabStop,
+  useGetIsTableEntryCell,
   useGetTableCellFocusRequest,
 } from '#ui/components/Table/contexts/TableFocus/focus/selectors';
 
 import type { UseTableCellFocusArgs } from './useTableCellFocus.types';
 
 import { getShouldApplyCellFocus } from './utils/getShouldApplyCellFocus.util';
+import { isKeyboardEntry } from './utils/isKeyboardEntry.util';
 
 export const useTableCellFocus = ({
   columnKey,
@@ -20,6 +24,7 @@ export const useTableCellFocus = ({
 }: UseTableCellFocusArgs) => {
   const cellRef = useRef<HTMLTableCellElement>(null);
   const isTabStop = useGetIsTableCellTabStop({ columnKey, rowKey });
+  const isEntryCell = useGetIsTableEntryCell({ columnKey });
   const focusRequestId = useGetTableCellFocusRequest({ columnKey, rowKey });
   const focusTableCell = useFocusTableCell();
   const releaseTableGridFocus = useReleaseTableGridFocus();
@@ -50,13 +55,18 @@ export const useTableCellFocus = ({
     };
   }, [columnKey, isTabStop, rowKey]);
 
-  const handleFocus = () => {
+  const handleFocus = ({ currentTarget }: FocusEvent<HTMLElement>) => {
+    if (
+      isKeyboardEntry({ isAwaitingEntry: isEntryCell, target: currentTarget })
+    )
+      return;
+
     focusTableCell({ columnKey, rowIndex, rowKey });
   };
 
   return {
     cellRef,
     onFocus: handleFocus,
-    tabIndex: isTabStop ? 0 : -1,
+    tabIndex: isTabStop || isEntryCell ? 0 : -1,
   };
 };

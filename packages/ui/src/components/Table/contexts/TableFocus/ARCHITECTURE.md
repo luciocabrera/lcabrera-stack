@@ -32,6 +32,7 @@ rows to hold outside a `TableLayout`, or when no provider stack sits above it.
 ```
 TableFocus/
 ├── TableFocusContext.context.ts     → createContext
+├── TableGridEntryContext.context.ts → the entry column, for the first drawn row only
 ├── TableFocusContext.provider.tsx   → creates focusStore
 ├── TableFocusContext.types.ts       → TableFocusContextValue, provider props
 ├── useTableFocusContextValue.hook.ts→ guarded context read (infrastructure)
@@ -43,7 +44,8 @@ TableFocus/
     ├── utils/
     │   └── getInitialFocusState.util.ts → no target, no focus, request id 0
     ├── selectors/
-    │   ├── useGetIsTableGridTabStop.hook.ts     → does the container carry tabIndex 0
+    │   ├── useGetIsTableEntryCell.hook.ts       → does this cell carry the entry stop
+    │   ├── useGetIsTableGridTabStop.hook.ts     → is no cell holding the stop
     │   ├── useGetIsTableCellTabStop.hook.ts     → does this cell carry it
     │   └── useGetTableCellFocusRequest.hook.ts  → outstanding request id, or 0
     └── actions/
@@ -85,23 +87,29 @@ answer changed and no others.
 
 ## Exactly one tab stop
 
-| State                                      | `tabIndex={0}` on |
-| ------------------------------------------ | ----------------- |
-| Rows present, no cell focused              | the body          |
-| A cell focused, its row rendered           | that cell         |
-| A cell focused, its row outside the window | the body          |
-| No rows at all                             | the container     |
+| State                                      | `tabIndex={0}` on    |
+| ------------------------------------------ | -------------------- |
+| Rows present, no cell focused              | the first drawn cell |
+| A cell focused, its row rendered           | that cell            |
+| A cell focused, its row outside the window | the first drawn cell |
+| No rows at all                             | the container        |
 
-The entry stop is the `<tbody>` and not the `<table>`, because the header's own
-controls stay in the page's tab order and sit between the two. A stop on the
+The entry stop is the first drawn cell and not the `<table>`, because the header's
+own controls stay in the page's tab order and sit between the two. A stop on the
 `<table>` would send forward Tab into a cell past every sort button, and
 Shift+Tab from after the grid into the header past every row. An empty grid has
-no `rowgroup` to stop on, so there the `<table>` keeps it. Focus on a header
-control is not grid focus: it writes nothing to the store, so the body or the
-focused cell stays the next stop.
+no cell to stop on, so there the `<table>` keeps it. Focus on a header control is
+not grid focus: it writes nothing to the store, so the entry or the focused cell
+stays the next stop.
+
+`TableBodyRows` names the entry column to the window's first row through
+`TableGridEntryContext`. Keyboard focus that lands on that cell is an entry, not a
+choice of that cell: the cell records nothing and the grid sends focus to the
+remembered one (`isKeyboardEntry`). A pointer that focuses it did choose it, which
+is what `:focus-visible` tells apart.
 
 The third row is the one that takes work. When the focused row is unmounted the
-body must take the tab stop back — and a browser does **not** reliably raise
+entry must take the tab stop back — and a browser does **not** reliably raise
 `focusout` for a node it has removed, so the signal comes from the node itself:
 the cell's unmount cleanup calls `useReleaseTableGridFocus`, which clears
 `isGridFocused` only if the store still names that cell. The guard is what keeps
@@ -112,7 +120,7 @@ neighbour was just granted.
 
 ```mermaid
 graph TD
-  Tab["Tab reaches the grid body"] --> Enter["useEnterTableGrid"]
+  Tab["Tab reaches the entry cell"] --> Enter["useEnterTableGrid"]
   Key["arrow / Home / End / PageUp / PageDown"] --> Move["useMoveTableGridFocus"]
   Click["a cell takes focus on its own"] --> Cell["useFocusTableCell"]
 
@@ -168,11 +176,10 @@ navigation second, so nothing is lost and the fallback is one more press
 
 ## Consumers
 
-| Consumer                                    | Reads / dispatches                                              |
-| ------------------------------------------- | --------------------------------------------------------------- |
-| `hooks/useTableGridFocus` → `TableBase`     | container tab stop when empty; enter / leave / move             |
-| `useGetIsTableGridTabStop` → `TableBody`    | body tab stop, when there are rows                              |
-| `hooks/useTableCellFocus` → `TableBodyCell` | cell tab stop; focus request; pointer focus; release on unmount |
+| Consumer                                    | Reads / dispatches                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| `hooks/useTableGridFocus` → `TableBase`     | container tab stop when empty; enter / leave / move                       |
+| `hooks/useTableCellFocus` → `TableBodyCell` | cell and entry tab stop; focus request; pointer focus; release on unmount |
 
-No component touches the store: two of them go through the hooks in
-`Table/hooks/`, and `TableBody` reads one selector.
+Neither component touches the store: the two hooks in `Table/hooks/` are the
+whole surface, exactly as the store pattern requires.
