@@ -18,9 +18,8 @@ import type { ConfirmationSetting } from '#ui/contexts/ConfirmationContext';
 
 import { ConfirmDialog } from '#ui/components/ConfirmDialog';
 import { ConfirmationProvider } from '#ui/contexts/ConfirmationContext';
+import { useConfirmedAction } from '#ui/hooks';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
-
-import { useConfirmedAction } from './useConfirmedAction.hook';
 
 type ActionProps = {
   readonly submit?: NonNullable<ConfirmDialogProps['submit']>;
