@@ -25,6 +25,7 @@ const FLOATING_LAYER = '[popover], dialog';
 export const FormBody = ({
   action,
   children,
+  isFooterPinned = true,
   method = 'post',
 }: FormBodyProps) => {
   const formId = useGetFormId();
@@ -38,6 +39,7 @@ export const FormBody = ({
   } = useFooterBlockSize();
   const endRef = useRef<HTMLDivElement>(null);
   const isEndBelowFold = useIsFormEndBelowFold({ endRef });
+  const isPinned = isFooterPinned && isEndBelowFold;
 
   useSyncIsFormSubmitting();
 
@@ -53,7 +55,7 @@ export const FormBody = ({
     currentTarget,
     target,
   }: FocusEvent<HTMLFormElement>) => {
-    if (!isEndBelowFold) return;
+    if (!isPinned) return;
 
     const floatingLayer = target.closest(FLOATING_LAYER);
 
@@ -87,7 +89,7 @@ export const FormBody = ({
       {...stylex.props(
         styles.form,
         styles.footerBlockSize(`${footerBlockSize}px`),
-        isEndBelowFold && styles.pinnedFooter,
+        isPinned && styles.pinnedFooter,
       )}
     >
       <input name='formId' type='hidden' value={formId} />
