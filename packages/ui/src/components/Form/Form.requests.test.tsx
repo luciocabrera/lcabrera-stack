@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { ReactElement } from 'react';
+
 import {
   cleanup,
   fireEvent,
@@ -117,7 +119,20 @@ const expectFormReadyToSendAgain = async (action: SendFormArgs['action']) => {
   expect(getMessage().value).toBe(TYPED_TEXT);
 };
 
+const unmounts: (() => void)[] = [];
+
+const hydrate = async (tree: ReactElement) => {
+  const { onRecoverableError, unmount } = await hydrateServerMarkup({
+    container: renderServerMarkup(tree),
+    tree,
+  });
+  unmounts.push(unmount);
+
+  return onRecoverableError;
+};
+
 afterEach(() => {
+  for (const unmount of unmounts.splice(0)) unmount();
   cleanup();
   document.body.replaceChildren();
 });
@@ -292,10 +307,7 @@ describe('Form server markup', () => {
 
   it('cannot be sent unchanged in edit mode once hydrated', async () => {
     const Stub = createRoutesStub([{ Component: EditPage, path: '/' }]);
-    const { onRecoverableError, unmount } = await hydrateServerMarkup({
-      container: renderServerMarkup(<Stub />),
-      tree: <Stub />,
-    });
+    const onRecoverableError = await hydrate(<Stub />);
 
     expect(getSendButton().disabled).toBe(true);
     expect(onRecoverableError).not.toHaveBeenCalled();
@@ -303,19 +315,14 @@ describe('Form server markup', () => {
     fireEvent.change(getMessage(), { target: { value: CHANGED_TEXT } });
 
     expect(getSendButton().disabled).toBe(false);
-    unmount();
   });
 
   it('can be sent unchanged in create mode once hydrated', async () => {
     const Stub = createRoutesStub([
       { Component: NavigationContactForm, path: '/' },
     ]);
-    const { unmount } = await hydrateServerMarkup({
-      container: renderServerMarkup(<Stub />),
-      tree: <Stub />,
-    });
+    await hydrate(<Stub />);
 
     expect(getSendButton().disabled).toBe(false);
-    unmount();
   });
 });
