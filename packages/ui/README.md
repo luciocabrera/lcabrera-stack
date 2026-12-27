@@ -128,16 +128,16 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
-`Checkbox`, `ClockIcon`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
+`ActivityList`, `Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
+`Checkbox`, `ClockIcon`, `ConfirmationProvider`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `ThemePicker`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
-`saveLanguagePreference`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
+`saveLanguagePreference`, `shouldConfirm`, `useConfirmedAction`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `ActivityListChange`, `ActivityListEntry`, `ActivityListProps`, `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
 `AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
-`ChartTone`, `ChartX`, `CheckboxProps`, `FieldNode`, `FileInputProps`, `FormPreviewOption`, `FormPreviewPathArgs`,
+`ChartTone`, `ChartX`, `CheckboxProps`, `ConfirmationKind`, `ConfirmationKinds`, `ConfirmationProviderProps`, `ConfirmationSetting`, `FieldNode`, `FileInputProps`, `FormConfirmation`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideNotesHeading`, `HelpGuideProps`,
@@ -172,7 +172,7 @@ Anything reachable from the root barrel needs no subpath at all.
 
 ### Hooks — `@lcabrera/ui/hooks`
 
-`useBackNavigate`, `useClickOutside`, `useElementSize`, `useInfiniteScrollObserver`,
+`useBackNavigate`, `useClickOutside`, `useConfirmedAction`, `useElementSize`, `useInfiniteScrollObserver`,
 `useIsHydrated`, `useNotifyOnError`, `usePersistCookieAction`, `useResizeObserver`,
 `useStore`, `useStoreSelector`, `useTableRoutePage`, `useViewportWidth`,
 `useVirtualization`, and `ProvideStoreContext` for a provider whose state type is
@@ -3533,6 +3533,82 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
+
+Enter in a text box or on a tick box presses the form's first submit button, open
+dialog or not. In a form with such a field, a `type="button"` trigger leaves the
+confirm button as the only one, so Enter submits without asking. Use
+`useConfirmedAction` there, described under "Actions that ask first".
+
+### Actions that ask first
+
+`ConfirmationProvider` takes one setting for the whole application, and every
+action below it follows that setting. An action has a kind: `everyday` for a
+routine change that is easy to put right, `message` for one that sends something
+to a person, or `always`. The setting switches the first two off. `always` cannot be switched off, and a kind the
+setting leaves out asks:
+
+```tsx
+import { ConfirmationProvider } from '@lcabrera/ui/contexts/ConfirmationContext';
+
+<ConfirmationProvider setting={{ everyday: false, message: true }}>
+  <Outlet />
+</ConfirmationProvider>;
+```
+
+Where the setting is stored is up to you, for example a root loader that reads
+it. The setting decides about the question only: the server still checks what a
+person may do.
+
+**A button.** `useConfirmedAction` gives the props of the button and of its
+`ConfirmDialog`. With `submit`, the button submits the form it is in, with the
+same name and value whether it asked or not. `onConfirm` runs in the click that
+goes ahead, in both cases. Enter in a field of the form asks too. Before the page
+hydrates, a button that would ask does nothing, since a real submit button would
+send the form unasked. A button whose kind is switched off submits from the first
+paint. This one goes inside a form:
+
+```tsx
+import { Button } from '@lcabrera/ui/components/Button';
+import { ConfirmDialog } from '@lcabrera/ui/components/ConfirmDialog';
+import { useConfirmedAction } from '@lcabrera/ui/hooks';
+
+const RemoveButton = () => {
+  const { buttonProps, dialogProps } = useConfirmedAction({
+    kind: ['everyday', 'message'],
+    submit: { name: 'intent', value: 'remove' },
+  });
+
+  return (
+    <>
+      <Button {...buttonProps}>Remove</Button>
+      <ConfirmDialog
+        {...dialogProps}
+        description='The members get a message.'
+        title='Remove this event?'
+      />
+    </>
+  );
+};
+```
+
+An action with several kinds asks one question when any of them asks. Keep the
+`ConfirmDialog` mounted, as here, so the focus goes back to the button when it
+closes.
+
+**A `Form`.** `toConfirmation` gets the values of a submit that passed
+validation. Return a question, or `undefined` to send the form at once:
+
+```tsx
+<Form<Values>
+  fields={fields}
+  mode='edit'
+  toConfirmation={({ isPublic }) =>
+    isPublic ? { kind: 'message', title: 'Publish this page?' } : undefined
+  }
+/>
+```
+
+`shouldConfirm({ kind, setting })` gives the same answer outside a component.
 
 ### A history of changes
 
