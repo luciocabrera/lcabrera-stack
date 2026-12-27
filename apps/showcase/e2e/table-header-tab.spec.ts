@@ -48,14 +48,18 @@ it('Tab enters the grid at its first header button, and goes from the last one t
   expect(await readFocus(page)).toMatchObject({ isInHeader: true });
 });
 
-it('Tab from the header returns to the row it left, after that row has scrolled away', async ({
-  page,
-}) => {
+const tabIntoRows = async (page: Page) => {
   await openGrid(page);
   await waitForHydration(page, 'table tbody');
   await focusLastHeaderButton(page);
   await page.keyboard.press('Tab');
   await page.keyboard.press('ArrowDown');
+};
+
+it('Tab from the header returns to the row it left, after that row has scrolled away', async ({
+  page,
+}) => {
+  await tabIntoRows(page);
   await page.keyboard.press('ArrowDown');
   await expect.poll(() => readFocus(page)).toMatchObject({ rowIndex: '4' });
 
@@ -77,11 +81,7 @@ it('Tab from the header returns to the row it left, after that row has scrolled 
 it('a click on the first cell stays there, though focus was left on another row', async ({
   page,
 }) => {
-  await openGrid(page);
-  await waitForHydration(page, 'table tbody');
-  await focusLastHeaderButton(page);
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('ArrowDown');
+  await tabIntoRows(page);
   await expect.poll(() => readFocus(page)).toMatchObject({ rowIndex: '3' });
   await focusLastHeaderButton(page);
 
