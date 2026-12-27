@@ -8,8 +8,7 @@ area:
   - packages/ui/src/components/Form/fields/TextField/**
   - packages/ui/src/components/Form/fields/NumericFieldControl/**
   - packages/ui/src/components/Table/filters/filters.constants.ts
-  - packages/ui/src/components/Table/filters/NumberFilterInput/NumberFilterInput.component.test.tsx
-  - packages/ui/src/components/Table/filters/DateFilterInput/DateFilterInput.component.test.tsx
+  - packages/ui/src/components/Table/filters/filters.autofill.test.tsx
   - packages/ui/src/components/Form/fields/NumberField/NumberField.component.test.tsx
   - packages/ui/src/components/Form/fields/CurrencyField/CurrencyField.component.test.tsx
   - packages/ui/src/components/Form/Form.types.ts
