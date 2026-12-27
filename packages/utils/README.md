@@ -41,6 +41,7 @@ export for each helper:
 | `formatters` | `formatDate`                                                                            | `@lcabrera/utils/formatters/format-date.util`                  |
 | `formatters` | `formatNumber`                                                                          | `@lcabrera/utils/formatters/format-number.util`                |
 | `formatters` | `parseDate`                                                                             | `@lcabrera/utils/formatters/parse-date.util`                   |
+| `formatters` | `toSameDateText`                                                                        | `@lcabrera/utils/formatters/to-same-date-text.util`            |
 | `formatters` | `getDateTimeFormatOptions`                                                              | `@lcabrera/utils/formatters/get-date-time-format-options.util` |
 | `formatters` | `getDefaultLocale`                                                                      | `@lcabrera/utils/formatters/get-default-locale.util`           |
 | `formatters` | `getNumberFormatter`                                                                    | `@lcabrera/utils/formatters/get-number-formatter.util`         |
