@@ -9,8 +9,15 @@ import { useGetIsTableGridTabStop } from '#ui/components/Table/contexts/TableFoc
 
 import { activateGridCellLink } from './utils/activateGridCellLink.util';
 import { getIsGridNavigationTarget } from './utils/getIsGridNavigationTarget.util';
+import { isKeyboardEntry } from './utils/isKeyboardEntry.util';
 
-export const useTableGridFocus = <TData extends Record<string, unknown>>() => {
+type UseTableGridFocusArgs = {
+  readonly hasRows: boolean;
+};
+
+export const useTableGridFocus = <TData extends Record<string, unknown>>({
+  hasRows,
+}: UseTableGridFocusArgs) => {
   const isTabStop = useGetIsTableGridTabStop();
   const enterTableGrid = useEnterTableGrid<TData>();
   const leaveTableGrid = useLeaveTableGrid();
@@ -22,8 +29,15 @@ export const useTableGridFocus = <TData extends Record<string, unknown>>() => {
     leaveTableGrid();
   };
 
-  const handleFocus = (event: FocusEvent<HTMLTableElement>) => {
-    enterTableGrid({ isGridElement: event.target === event.currentTarget });
+  const handleFocus = ({
+    currentTarget,
+    target,
+  }: FocusEvent<HTMLTableElement>) => {
+    const isEntry =
+      target === currentTarget ||
+      isKeyboardEntry({ isAwaitingEntry: isTabStop, target });
+
+    if (isEntry) enterTableGrid();
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
@@ -52,6 +66,6 @@ export const useTableGridFocus = <TData extends Record<string, unknown>>() => {
     onBlur: handleBlur,
     onFocus: handleFocus,
     onKeyDown: handleKeyDown,
-    tabIndex: isTabStop ? 0 : -1,
+    tabIndex: isTabStop && !hasRows ? 0 : -1,
   };
 };

@@ -42,8 +42,10 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
   const title = useGetTableTitlePlural();
   const totalRows = useGetTableTotalRows();
   const isLoading = useGetTableIsLoading();
-  const gridFocusProps = useTableGridFocus<TData>();
   const { isTreeGrid, rows } = useTableGroupTree<TData>();
+  const gridFocusProps = useTableGridFocus<TData>({
+    hasRows: rows[0] !== undefined,
+  });
   const { layout } = use(TablePresentationContext);
 
   useSyncTableGroupExpansion<TData>();

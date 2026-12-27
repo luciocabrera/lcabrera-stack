@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-08-12
+- **Amended:** 2026-12-27 — the entry stop is the first drawn cell, not the grid (#1775)
 - **Scope:** `@lcabrera/ui` — `src/components/Table/` (body, rows, cells, header cells) and the virtualization window they render through
 - **Issue:** #554 — implemented by #559 (row identity) and #560 (roles and focus)
 - **Related:** [ADR-011](./ADR-011-grid-interaction-architecture.md) (deferred this as "Step 0"), [ADR-012](./ADR-012-column-width.md) (the first instance of ADR-011's model), [ADR-052](./ADR-052-keyset-pagination-for-infinite-scroll.md) (where a page of rows comes from)
@@ -116,6 +117,16 @@ because the `display` overrides removed the implicit ones.
 other focusable descendant carries `tabIndex={-1}`. Arrow keys, `Home`, `End`,
 `PageUp` and `PageDown` move that single tab stop. The grid is therefore one stop
 in the page's tab order, entered where it was left rather than at its first cell.
+
+_Amended 2026-12-27._ While no cell holds focus, the stop is on the first drawn
+cell, and on the `<table>` only when there are no rows. Keyboard focus landing there
+still goes on to the remembered cell; a pointer's does not. The header's sort and menu buttons are
+stops of their own and come between the two, so a stop on the `<table>` skipped
+them going forward and skipped the rows coming back. Making the header part of
+the roving stop was the alternative; it would take those buttons out of the page's
+tab order and give them arrow keys that no reader has learned here. A stop on the
+`<tbody>` was the other; it needs no entry cell, but a `rowgroup` is nothing a reader
+can operate, and before hydration focus would rest on it.
 
 **Focus is held as data in the store — a row key plus a column key — and applied
 to the DOM node that currently represents it**, never read back from

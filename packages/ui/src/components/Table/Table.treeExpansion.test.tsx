@@ -1,21 +1,8 @@
 // @vitest-environment jsdom
 
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { describe, expect, it } from 'vite-plus/test';
 
 import type {
   TableColumn,
@@ -28,6 +15,7 @@ import { resolveGroupPathKey } from '#ui/components/Table/contexts/TableConfig/g
 import { useFocusStore } from '#ui/components/Table/contexts/TableFocus/focus/useFocusStore.hook';
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { setUpMicrotaskFrames } from '#ui/utils/tests/setUpMicrotaskFrames.util';
 
 type TestRow = Record<string, unknown>;
 
@@ -261,21 +249,7 @@ const clickButton = (testId: string) => {
 };
 
 describe('a grouped table that expands and collapses', () => {
-  beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      queueMicrotask(() => {
-        callback(0);
-      });
-
-      return 1;
-    });
-    vi.stubGlobal('cancelAnimationFrame', () => {});
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
+  setUpMicrotaskFrames();
 
   it('folds a group when its own disclosure chevron is clicked', () => {
     render(<Harness data={rows} />);

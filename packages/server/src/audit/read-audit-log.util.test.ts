@@ -1,8 +1,6 @@
-import type { Pool } from 'pg';
-
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import { getPool } from '../db/get-pool.util.ts';
+import { answerWithNoRows } from '../testing/poolQuery.service.ts';
 import { parseAuditCursor } from './audit-cursor.util.ts';
 import { readAuditLog } from './read-audit-log.util.ts';
 import { toAuditLogQuery } from './to-audit-log-query.util.ts';
@@ -27,8 +25,7 @@ const toRow = (position: number) => ({
 const readValues = () => query.mock.calls[0]?.[1] as readonly unknown[];
 
 beforeEach(() => {
-  query.mockReset().mockResolvedValue({ rows: [] });
-  vi.mocked(getPool).mockReturnValue({ query } as unknown as Pool);
+  answerWithNoRows(query);
 });
 
 describe('readAuditLog', () => {

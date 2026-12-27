@@ -278,16 +278,18 @@ own. The writes take `schema`, `table` and an optional `tx`.
 
 SQL text for your migrations, for tables whose changes you need to answer for: who
 changed which row, when, and from what to what. `readAuditLog` then reads the log a page
-at a time. Requires Postgres 18 or later.
+of entries at a time, and `readAuditSaves` a page of saves. Requires Postgres 18 or later.
 
-| Import                        | What it does                                                                                                                        |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role                                            |
-| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                                                   |
-| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log                                           |
-| `read-audit-log.util`         | `{ schema, filters, before, limit, redact, tx }` → `{ entries, nextCursor }`, newest first, inside the current tenant               |
-| `plan-audit-revert.util`      | `{ schema, tables, tx }` and an `entryId` or a `transactionId` → the steps that undo it, or why it cannot be undone; writes nothing |
-| `audit.types`                 | The filters, entries and changes of the reader, and the steps and refusals of an undo                                               |
+| Import                        | What it does                                                                                                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role                                                                                                       |
+| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                                                                                                              |
+| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log                                                                                                      |
+| `read-audit-log.util`         | `{ schema, filters, before, limit, redact, tx }` → `{ entries, nextCursor }`, newest first, inside the current tenant                                                                          |
+| `read-audit-saves.util`       | `{ schema, filters, before, limit, tableOrder, verbs, maxEntries, redact, withTotals, tx }` → `{ saves, nextCursor }`: everything one transaction wrote is one save, never split between pages |
+| `is-audit-saves-cursor.util`  | `{ text }` → whether a text, such as one from the page's address, is a cursor of `readAuditSaves`                                                                                              |
+| `plan-audit-revert.util`      | `{ schema, tables, tx }` and an `entryId` or a `transactionId` → the steps that undo it, or why it cannot be undone; writes nothing                                                            |
+| `audit.types`                 | The filters, entries and changes of the reader, and the steps and refusals of an undo                                                                                                          |
 
 ### Permissions — `@lcabrera/server/permissions/*`
 
@@ -1751,6 +1753,80 @@ CREATE INDEX ON app.audit_log (tenant_id, table_name, at);
 An index on `row_key` or `changes` does not help the app role. Under row-level security
 Postgres does not use the `jsonb` operators in an index search, because they are not
 marked leakproof.
+
+#### Read the change log by save
+
+People think in saves, and one save writes several entries. `readAuditSaves` answers one
+page of saves, newest first; a save is everything one transaction wrote, as far as it
+matches the filters. Its `limit` counts saves, 50 unless you pass one, and a save is never
+split between two pages.
+
+```ts
+import { isAuditSavesCursor } from '@lcabrera/server/audit/is-audit-saves-cursor.util';
+import { readAuditSaves } from '@lcabrera/server/audit/read-audit-saves.util';
+
+const before = url.searchParams.get('before') ?? undefined;
+
+const { nextCursor, saves } = await withTenant({
+  run: (tx) =>
+    readAuditSaves({
+      before: isAuditSavesCursor({ text: before }) ? before : undefined,
+      filters: { tables: ['orders', 'order_lines'], verb: 'ship' },
+      schema: 'app',
+      tableOrder: ['orders', 'order_lines'],
+      tx,
+      verbs: [
+        {
+          action: 'update',
+          column: 'shipped_at',
+          isSet: true,
+          table: 'orders',
+          verb: 'ship',
+        },
+        { table: 'order_lines', verb: 'update' },
+      ],
+    }),
+  tenantId,
+});
+```
+
+Each save has `at`, `transactionId`, `actorId`, `actorKind`, `verb`, `isCut`, `cursor` and
+its `entries`, in the shape `readAuditLog` answers. `before` takes the `nextCursor` of the
+page before, or the `cursor` of any save; anything else throws a `RangeError`. The cursors
+of the two readers are not interchangeable. Two saves with the same transaction id and
+another time, as after a restored backup, stay apart.
+
+**What names a save.** Its entries are sorted by the place of their table in `tableOrder`,
+then rows that are new or gone before rows that changed, then as they were written. The
+first entry names the save. The first rule in `verbs` that fits that entry gives its
+`verb`; when none does, the verb is the entry's action. In a rule, only `table` and `verb`
+are required:
+
+- `action` leaves out entries of another action.
+- `column` asks that the entry touched the column. An insert and a delete touch every
+  column.
+- `value` asks that the column was given that value, `isSet` that it was filled (`true`) or
+  emptied (`false`). Neither fits a delete, nor a redacted column. On an insert the log
+  stores a redacted value as an empty one, so list the redacted columns in `redact`.
+
+**Filters** are those of `readAuditLog`, and two more:
+
+- `verb` keeps the saves with that `verb`.
+- `columns` leaves out an update that touched none of the columns listed for its table:
+  `{ orders: ['status', 'note'] }`. Inserts and deletes stay, and a table you do not name
+  is not filtered. An update of a listed column that is redacted stays too.
+
+All filters except `verb` apply to the entries, before they are put together as saves. Pass
+the tables the reader may see as `tables`, and nothing about a save tells of an entry in
+another one: not its verb, not its place, not `isCut`. `withTotals: true` is the exception:
+it adds `total`, the `size` and `tables` of the whole save, so that you can check whether
+all of it may be undone. Do not show it.
+
+`maxEntries` limits the entries of one save, for a list that would otherwise read an import
+of thousands of rows; `isCut` says that there are more.
+
+A `verb` that few saves have makes Postgres read the log until the page is full, so combine
+it with a period in a large log.
 
 #### Undo a change
 
