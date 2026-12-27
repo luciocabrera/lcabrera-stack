@@ -24,8 +24,7 @@ export const TableCardsSort = () => {
   const { paddingInline } = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
-  const sorting = useGetColumnsSorting();
-  const [sort] = sorting;
+  const [sort] = useGetColumnsSorting();
   const setSorting = useSetColumnSorting<Record<string, unknown>>();
   const options = toCardsSortOptions({
     columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols],
@@ -44,8 +43,7 @@ export const TableCardsSort = () => {
 
   const handleColumnChange = ({ target }: ChangeEvent<HTMLSelectElement>) => {
     if (target.value === '') {
-      for (const { columnKey } of sorting)
-        setSorting({ columnKey, direction: undefined });
+      setSorting({});
 
       return;
     }

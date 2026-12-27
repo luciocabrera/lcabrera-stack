@@ -15,9 +15,18 @@ import {
   within,
 } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
+import {
+  afterEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from 'vite-plus/test';
 
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
+import { useGetNotifications } from '#ui/contexts/NotificationContext/selectors';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext/TranslationsContext.constants';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
@@ -33,7 +42,12 @@ import type {
   TableProps,
 } from './Table.types';
 
+import { TableConfigProvider } from './contexts/TableConfig';
+import { TableOwnStackContext } from './contexts/TableConfig/TableOwnStackContext.context';
+import { TablePersistenceContext } from './contexts/TableConfig/TablePersistenceContext.context';
+import { TableFocusProvider } from './contexts/TableFocus';
 import { Table } from './Table.component';
+import { tableCards } from './TableBase/tableCards.stylex';
 import { TableLayout } from './TableLayout';
 import { createEmptyColumnsState } from './utils/createEmptyColumnsState.util';
 
@@ -57,8 +71,6 @@ type RenderOrdersArgs = {
   readonly isLoading?: boolean;
   readonly rows?: readonly Order[];
 };
-
-const NARROW = '@container table-cards (width < 16em)';
 
 const read = await createStylexDeclarationReader(
   import.meta.glob<string>(
@@ -128,7 +140,7 @@ const cellOf = (key: string) =>
   only(`tbody tr:first-child [data-column-key="${key}"]`);
 
 const narrow = ({ element, property }: ReadNarrowArgs) =>
-  read({ condition: NARROW, element, property });
+  read({ condition: tableCards.narrow, element, property });
 
 const names = () => screen.getAllByRole('link').map((link) => link.textContent);
 
@@ -156,6 +168,14 @@ const pick = (value: string) => {
 
 const displayOf = (key: string) =>
   narrow({ element: cellOf(key), property: 'display' });
+
+const Notifications = () => (
+  <output>
+    {useGetNotifications()
+      .map(({ message }) => message)
+      .join('|')}
+  </output>
+);
 
 const renderFirst = (row: Partial<Record<keyof Order, unknown>>) => {
   render(
@@ -744,6 +764,54 @@ describe('the sort of a table with cards', () => {
       expect(sortedLabels()).toStrictEqual(left);
     },
   );
+
+  it('clears a longer sort with one submission and one notification', () => {
+    const persistence = {
+      columnSizing: vi.fn(),
+      tableState: vi.fn(),
+      uiFlags: vi.fn(),
+    };
+
+    render(
+      <NotificationProvider>
+        <TablePersistenceContext value={persistence}>
+          <TableConfigProvider<Order>
+            columnsState={{
+              ...createEmptyColumnsState({ columns: [...COLUMNS] }),
+              sorting: [
+                { columnKey: 'state', direction: 'asc' },
+                { columnKey: 'amount', direction: 'desc' },
+              ],
+            }}
+            metaState={{ persistenceKey: 'orders' }}
+          >
+            <TableFocusProvider>
+              <TableOwnStackContext value>{orders()}</TableOwnStackContext>
+            </TableFocusProvider>
+          </TableConfigProvider>
+        </TablePersistenceContext>
+        <Notifications />
+      </NotificationProvider>,
+    );
+
+    pick('');
+
+    expect(persistence.tableState.mock.calls).toStrictEqual([
+      [
+        [
+          expect.objectContaining({
+            searchParamKey: 'sorting',
+            searchParamValue: '',
+          }),
+        ],
+      ],
+    ]);
+    expect(screen.getByRole('status').textContent).toBe(
+      DEFAULT_TRANSLATIONS.table.stateSaved,
+    );
+    expect(sortedLabels()).toStrictEqual([]);
+    expect(sortSelect().value).toBe('');
+  });
 
   it('does nothing when the empty choice is picked with no sort to clear', () => {
     render(orders());

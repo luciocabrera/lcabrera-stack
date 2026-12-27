@@ -72,7 +72,7 @@ beside the title, and centring the line put it halfway down a title of several l
 depend on a container query.
 
 **The sort control needs the column menu.** `columnMenu` is what lets a reader sort a
-static table, so without it a card must not offer more than the table does. Picking a
+static table, and a card offers no more than the table does. Picking a
 column replaces the sort, since one list cannot show several keys. The direction button
 changes the first key and leaves the others alone in a table that sorts by several.
 

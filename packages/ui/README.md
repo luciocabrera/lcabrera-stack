@@ -395,9 +395,9 @@ line with the actions. The `actions` column shows no label. A value too wide for
 label, such as a badge that does not wrap, goes under the label.
 
 - **Sorting.** A card layout has no header to sort from. With
-  `features={{ columnMenu: true }}`, which is also what lets a reader sort the
-  wide static table, a "Sort by" list and a direction button stand above the
-  cards. The list has every sortable column, also one the card hides, and
+  `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
+  stand above the cards. The column menu is what lets a reader sort the wide
+  static table, and a card offers no more than the table does. The list has every sortable column, also one the card hides, and
   picking from it replaces the sort. Without a column menu or a sortable column
   there is no control. Its texts are `table.sortBy` and `table.sortDirection`.
 - **What a card leaves out.** Column widths, pinned columns, stripes and the
@@ -3156,6 +3156,46 @@ that is still loading on the same page, so two strips keep both choices, and it
 cancels one that is loading another page, even when the tab chosen is the open
 one.
 
+A tab chosen while the page reloads after a form submission, or after
+`revalidate()`, takes the place of that load. `Tabs` starts the reload again once
+the tab is open, so the page still ends with the new data, with or without
+`shouldRevalidateTabChange` below. The page shows the old data until then.
+`useRevalidator().state` is `'loading'` during that reload, and
+`useNavigation().state` is `'idle'`.
+
+A choice does not cancel the action of a navigation form, one sent with `Form` or
+`useSubmit`, while it still runs. The tab opens at once, and the URL gets it when
+the action and the reload after it are done. The choice is dropped when:
+
+- the action throws, so the error boundary shows;
+- the action redirects to another page, and the reader goes there;
+- a link, or Back, takes the reader somewhere else first, even on the same page.
+
+There is one exception to the last case. On a page an earlier redirect led to,
+where no loader runs, a link with a copy of `location.state`, as in
+`state={{ ...location.state }}`, looks like a redirect of the action. The choice
+then wins over the tab in that link. Pass `location.state` itself instead.
+Framework mode does not have this case.
+
+What such an action returns, a validation error for example, is not an error to
+the router. The choice is still written, and `useActionData` is then empty, as
+described below.
+
+The action of a `useFetcher` form is not a navigation, so a tab chosen while it
+runs goes to the URL at once. React Router then ignores a redirect that this
+action returns, and the reader stays on the page.
+
+In these cases a save's reload is still lost:
+
+- A `Link` or Back that changes only the tab, during the save or its reload, is
+  not a choice in the strip. It cancels them, and with
+  `shouldRevalidateTabChange` the page keeps the old data.
+- The reader follows a link to another page during the reload, and chooses a tab
+  before that page has loaded. They stay, and with the helper the page keeps the
+  old data.
+- A tab chosen during the reload after an action that threw cancels that reload,
+  and the error boundary does not show.
+
 A choice is a navigation. A `useBlocker` on the page is asked about it, and
 `useActionData` is empty afterwards, so keep an action's answer elsewhere if it
 has to stay on screen across tabs.
@@ -3186,12 +3226,6 @@ a loader never sees it. Otherwise it returns
 `defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
 combine it with a rule of your own, pass that rule's answer as
 `defaultShouldRevalidate`.
-
-A tab chosen while the page still reloads after a form submission, or after
-`revalidate()`, cancels that load, and the skipped routes keep the data they had.
-On a page with a form that saves, leave the helper out of every matched route whose
-data the save changes, a parent or `root` included. Those routes then load on each tab
-change.
 
 ### The name of a tab strip
 

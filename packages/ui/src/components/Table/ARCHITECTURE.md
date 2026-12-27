@@ -130,9 +130,9 @@ it there, so neither prop is drilled and neither is written to a store.
   `display: none` in the wide layout, where the column header names the cell.
   `resolveContentCard` moves a cell with nothing to show to the `hidden` slot,
   after its content is resolved and never while the rows load.
-  `TableCardsSort` is mounted only with the `columnMenu` feature, because it
-  writes the sort through the action that needs the chrome providers, and it is
-  hidden in the wide layout
+  `TableCardsSort` is mounted only with the `columnMenu` feature, because that
+  is what lets a reader sort the wide table and a card offers no more than the
+  table does. It is hidden in the wide layout
   ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
 - An empty static body renders `TableStaticEmptyState`, whose height comes from
   its content. The virtual `TableEmptyState` measures the scroll container
@@ -166,8 +166,8 @@ static layout. `className` and `style` are replaced by the table's own styles;
 store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 `getNewSortingBasedOnColumnKey`, which in `'single'` returns the picked column
 alone and which `TableCardsSort` asks for per call when a column is picked (a
-clear drops only its own column in either mode, so its empty choice clears each
-sorted column), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
+clear drops only its own column in either mode, and a call without a column,
+which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write. `TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
 `columnsState.sorting`, or of an `initialSorting`, in single mode (`limitSortingToSortMode`), so the

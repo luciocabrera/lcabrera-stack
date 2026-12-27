@@ -8,6 +8,8 @@ import type {
   TableColumnAggregate,
 } from '#ui/components/Table/Table.types';
 
+import { serializeSortingToURL } from '#ui/utils/urlState';
+
 import { resolveColumnSortingUpdate } from './resolveColumnSortingUpdate.util';
 
 type Row = {
@@ -128,6 +130,47 @@ describe('resolveColumnSortingUpdate', () => {
         existingSorting: LONGER_SORT,
         sort: { columnKey: 'total_amount', direction: undefined },
         sortMode: 'single',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
+  it.each(['multiple', 'single'] as const)(
+    'clears the whole sort when no column is given in %s mode',
+    (sortMode) => {
+      const clear = (hasDefaultSorting: boolean) =>
+        resolveColumnSortingUpdate<Row>({
+          ...baseArgs(),
+          existingSorting: LONGER_SORT,
+          hasDefaultSorting,
+          sort: {},
+          sortMode,
+        });
+
+      expect(clear(false)).toMatchObject({
+        kind: 'updated',
+        persistenceEntry: {
+          searchParamKey: 'sorting',
+          searchParamValue: serializeSortingToURL({ sorting: [] }),
+        },
+        sorting: [],
+      });
+      expect(clear(true)).toMatchObject({
+        persistenceEntry: {
+          searchParamValue: serializeSortingToURL({
+            keepWhenEmpty: true,
+            sorting: [],
+          }),
+        },
+      });
+    },
+  );
+
+  it('returns unchanged when no column is given and nothing is sorted', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: [],
+        sort: {},
       }),
     ).toEqual({ kind: 'unchanged' });
   });
