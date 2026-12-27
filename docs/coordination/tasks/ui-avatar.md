@@ -8,6 +8,8 @@ area:
   - packages/ui/src/components/Avatar/**
   - packages/ui/src/components/Agenda/**
   - packages/ui/src/utils/contrast/**
+  - packages/ui/src/public-api.ts
+  - apps/showcase/src/routes/agenda/**
   - apps/showcase/src/features/showcase/ShowcasePage/AvatarSection/**
   - .changeset/ui-avatar.md
 started: 2026-12-27

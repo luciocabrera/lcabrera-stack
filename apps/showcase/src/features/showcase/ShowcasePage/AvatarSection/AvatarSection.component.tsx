@@ -9,7 +9,7 @@ export const AvatarSection = () => (
     <div {...stylex.props(styles.row)}>
       <Avatar color='#fffde7' name='Robin Vos' size='sm' />
       <Avatar color='#2f855a' name='Sam de Wit' />
-      <Avatar name='Kim' size='lg' src='/no-such-picture.webp' />
+      <Avatar name='Kim' size='lg' src='data:image/webp,' />
       <Avatar
         color='#1a1a1a'
         name='Alex Stone'
