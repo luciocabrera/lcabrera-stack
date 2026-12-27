@@ -51,7 +51,7 @@ export const getPinnedDerivedColumnsState = <TData>({
     columnVisibility,
     groupingKeys,
     ...(columnAxis !== undefined && {
-      columnAxis: { emitted: columnAxisEmitted },
+      columnAxis: { emitted: columnAxisEmitted, key: columnAxis },
     }),
   });
 
