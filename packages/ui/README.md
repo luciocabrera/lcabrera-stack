@@ -997,8 +997,8 @@ the text as it was typed. Thousands separators are not read. A phone shows its d
 
 **`required` on a `boolean` field** depends on its `variant`. A `checkbox`, which is
 the default, must be ticked: until then the form is not sent and the field shows its
-message, so it suits a consent. A `toggle` that is off is an answer, so it passes. Only
-a toggle with no value at all is stopped.
+message, so it suits a consent. Its label carries the `*`. A `toggle` that is off is an
+answer, so `required` does nothing on it.
 
 **With JavaScript off** the browser posts the form itself, in both submission
 modes, and the page comes back with the action's result in `useActionData`:

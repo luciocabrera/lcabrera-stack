@@ -76,6 +76,15 @@ describe('Form with a required checkbox', () => {
     expect(action).not.toHaveBeenCalled();
   });
 
+  it('shows that the box is required before anything is sent', async () => {
+    renderForm();
+
+    const box = await screen.findByRole('checkbox', { name: /^I agree/u });
+
+    expect(box.hasAttribute('required')).toBe(true);
+    expect(screen.getByText(/^I agree/u).textContent).toBe('I agree *');
+  });
+
   it('is sent once the box is ticked', async () => {
     const { action } = renderForm();
 

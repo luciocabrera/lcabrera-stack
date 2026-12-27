@@ -8,6 +8,7 @@ area:
   - packages/ui/src/components/Form/utils/validateField*
   - packages/ui/src/components/Form/Form.requiredCheckbox.test.tsx
   - packages/ui/README.md
+  - packages/ui/src/components/Form/fields/BooleanField/**
   - .changeset/ui-required-checkbox.md
 started: 2026-12-27
 updated: 2026-12-27
@@ -22,6 +23,6 @@ Stop a form whose required checkbox is not ticked
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
-- Next:
+- Next: merge

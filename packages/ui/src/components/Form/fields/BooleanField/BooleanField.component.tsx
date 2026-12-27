@@ -14,6 +14,8 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
 
   const isChecked = Boolean(value);
   const variant = field.variant ?? 'checkbox';
+  const isRequired =
+    variant === 'checkbox' && field.clientValidation?.required === true;
 
   useAdoptEarlyInput({
     adopt: (control) => {
@@ -37,6 +39,7 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
       error={error}
       fieldId={fieldId}
       hideLabel={variant === 'toggle'}
+      isRequired={isRequired}
       label={field.label}
     >
       {variant === 'toggle' ? (
@@ -57,6 +60,7 @@ export const BooleanField = <TValues extends Record<string, unknown>>({
           isDisabled={isDisabled}
           name={field.accessor}
           onChange={handleCheckboxChange}
+          required={isRequired}
         />
       )}
     </FormFieldChrome>
