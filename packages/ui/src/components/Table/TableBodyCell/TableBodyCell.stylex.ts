@@ -5,7 +5,11 @@ import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolve
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { tableDensityVars } from '#ui/components/Table/TableBase/tableDensity.stylex';
 import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
-import { typography, zIndex } from '#ui/design-system/tokens/base.stylex';
+import {
+  spacing,
+  typography,
+  zIndex,
+} from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const tableBodyCellStyles = stylex.create({
@@ -87,6 +91,20 @@ export const tableBodyCellStyles = stylex.create({
   booleanContent: {
     width: 'auto',
   },
+  innerLine: {
+    borderBottomWidth: 0,
+  },
+  topContent: {
+    paddingBlock: { default: spacing.xxs, [tableCards.narrow]: 0 },
+    verticalAlign: 'baseline',
+  },
+  topText: (rowHeight: number) => ({
+    paddingBlock: {
+      default: `max(0px, calc((${rowHeight}px - 1lh) / 2 - 1px))`,
+      [tableCards.narrow]: 0,
+    },
+    verticalAlign: 'baseline',
+  }),
   tabularFigures: {
     fontVariantNumeric: 'tabular-nums',
   },

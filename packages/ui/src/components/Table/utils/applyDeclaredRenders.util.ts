@@ -14,18 +14,26 @@ export const applyDeclaredRenders = ({
   declaredColumns = [],
   partition,
 }: ApplyDeclaredRendersArgs): PinnedColumnPartitionState => {
-  const renders = new Map(
-    declaredColumns.map(({ key, render }) => [key, render]),
+  const declared = new Map(
+    declaredColumns.map(({ key, render, renderLines }) => [
+      key,
+      { render, renderLines },
+    ]),
   );
   const withDeclaredRender = (column: TableColumn<Record<string, unknown>>) => {
-    const { key, render: storedRender } = column;
-    const render = renders.get(key);
+    const { key, render, renderLines } = column;
+    const current = declared.get(key);
+    const nextRender = render && (current?.render ?? render);
+    const nextRenderLines =
+      renderLines && (current?.renderLines ?? renderLines);
 
-    return storedRender === undefined ||
-      render === undefined ||
-      render === storedRender
+    return nextRender === render && nextRenderLines === renderLines
       ? column
-      : { ...column, render };
+      : {
+          ...column,
+          ...(nextRender && { render: nextRender }),
+          ...(nextRenderLines && { renderLines: nextRenderLines }),
+        };
   };
 
   return {

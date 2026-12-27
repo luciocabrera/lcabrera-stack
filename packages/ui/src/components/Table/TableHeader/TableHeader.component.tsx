@@ -5,7 +5,10 @@ import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
 } from '#ui/components/Table/contexts/TableData/data/selectors';
-import { useHasTableCards } from '#ui/components/Table/hooks';
+import {
+  useHasTableCards,
+  useHasTableRowLines,
+} from '#ui/components/Table/hooks';
 import { HEADER_ARIA_ROW_INDEX } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
 
 import type { TableHeaderProps } from './TableHeader.types';
@@ -26,6 +29,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
   const hasCards = useHasTableCards();
+  const hasRowLines = useHasTableRowLines();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isLoadingState = isLoading || isLoadingMore;
@@ -58,7 +62,10 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
           )}
         </TableRow>
       )}
-      <TableRow aria-rowindex={HEADER_ARIA_ROW_INDEX} isHeader>
+      <TableRow
+        aria-rowindex={hasRowLines ? undefined : HEADER_ARIA_ROW_INDEX}
+        isHeader
+      >
         {leftPinnedCols.map((col) => (
           <TableHeaderCell
             columnKey={col.key}

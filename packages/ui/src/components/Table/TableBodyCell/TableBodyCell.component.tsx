@@ -9,8 +9,10 @@ import { useTableBodyCellSemantics } from './useTableBodyCellSemantics.hook';
 import {
   detectDataType,
   getCellStyleProps,
+  isTextCellContent,
   renderDisplayedContent,
   resolveCellContent,
+  resolveCellRowSpan,
   resolveContentCard,
 } from './utils';
 
@@ -59,6 +61,7 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
     <td
       data-column-key={String(columnKey)}
       data-testid='table-body-cell'
+      rowSpan={resolveCellRowSpan(cellLayout?.place)}
       {...rest}
       {...cellProps}
       ref={cellRef}
@@ -68,6 +71,7 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
         customStylex,
         dataType,
         isAlignedByDataType,
+        isTextContent: !hasCustomContent || isTextCellContent(content),
         minWidth,
         pinInfo,
         width,

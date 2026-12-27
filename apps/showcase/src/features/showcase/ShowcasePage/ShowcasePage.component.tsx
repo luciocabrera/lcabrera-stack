@@ -11,6 +11,7 @@ import { LanguageSwitch } from './LanguageSwitch';
 import { styles } from './ShowcasePage.stylex';
 import { SidePanelSection } from './SidePanelSection';
 import { TableCardsSection } from './TableCardsSection';
+import { TableLinesSection } from './TableLinesSection';
 
 export const ShowcasePage = () => {
   const { isDarkMode, toggleTheme } = useTheme();
@@ -33,6 +34,7 @@ export const ShowcasePage = () => {
         <ActivityListSection />
         <EditableTableSection />
         <TableCardsSection />
+        <TableLinesSection />
       </div>
     </div>
   );

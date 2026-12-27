@@ -16,6 +16,7 @@ const declared: Column = {
   label: 'Declared',
   render: () => 'declared',
 };
+const renderLines = () => ['declared'];
 const plain: Column = { key: 'plain', label: 'Plain' };
 
 const toPartition = (column: Column) => ({
@@ -32,6 +33,32 @@ describe('applyDeclaredRenders', () => {
         partition: toPartition(stored),
       }),
     ).toStrictEqual(toPartition({ ...stored, render: declared.render }));
+  });
+
+  it('takes the declared lines beside a render that did not change', () => {
+    const lines: Column = { ...stored, renderLines: () => ['stored'] };
+
+    expect(
+      applyDeclaredRenders({
+        declaredColumns: [{ ...plain, key: 'note', renderLines }],
+        partition: toPartition(lines),
+      }),
+    ).toStrictEqual(toPartition({ ...lines, renderLines }));
+    expect(
+      applyDeclaredRenders({
+        declaredColumns: [declared],
+        partition: toPartition(lines),
+      }),
+    ).toStrictEqual(toPartition({ ...lines, render: declared.render }));
+  });
+
+  it('adds no key a stored column lacks', () => {
+    const { centerCols } = applyDeclaredRenders({
+      declaredColumns: [{ ...plain, renderLines: () => ['declared'] }],
+      partition: toPartition({ ...plain, renderLines: () => ['stored'] }),
+    });
+
+    expect(Object.keys(centerCols[0] ?? {})).not.toContain('render');
   });
 
   it('keeps the same column object when the render did not change', () => {
