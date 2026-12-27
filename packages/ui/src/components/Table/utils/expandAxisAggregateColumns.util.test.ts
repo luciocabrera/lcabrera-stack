@@ -16,6 +16,28 @@ const columns: readonly TableColumn<Row>[] = [
   { dataType: 'currency', key: 'total_amount', label: 'Total Amount' },
 ];
 
+type ExpandAxisValuesArgs = {
+  readonly sourceColumns: readonly TableColumn<Row>[];
+  readonly values: readonly unknown[];
+};
+
+const expandAxisValues = ({ sourceColumns, values }: ExpandAxisValuesArgs) =>
+  expandAxisAggregateColumns<Row>({
+    aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
+    axisKey: 'sold_on',
+    columnOrder: ['customer_type', 'total_amount'] as never,
+    columnPinning: { left: [], right: [] },
+    columns: sourceColumns,
+    columnVisibility: new Set(),
+    emitted: values.map((value, index) => ({
+      alias: `sum_total_amount_c${String(index)}`,
+      axis: { value },
+      columnKey: 'total_amount',
+      fn: 'sum',
+    })),
+    groupingKeys: ['customer_type'],
+  }).columns.filter((column) => String(column.key).startsWith('sum_'));
+
 describe('expandAxisAggregateColumns', () => {
   it('replaces the measured column with one column per emitted alias', () => {
     const result = expandAxisAggregateColumns<Row>({
@@ -117,38 +139,23 @@ describe('expandAxisAggregateColumns', () => {
 
   it('keeps the date of the axis beside its label, and only a date', () => {
     const soldOn = new Date('2026-03-15T12:00:00');
-    const { columns: derived } = expandAxisAggregateColumns<Row>({
-      aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
-      axisKey: 'sold_on',
-      columnOrder: ['customer_type', 'total_amount'] as never,
-      columnPinning: { left: [], right: [] },
-      columns,
-      columnVisibility: new Set(),
-      emitted: [soldOn, 'Pending'].map((value, index) => ({
-        alias: `sum_total_amount_c${String(index)}`,
-        axis: { value },
-        columnKey: 'total_amount',
-        fn: 'sum',
-      })),
-      groupingKeys: ['customer_type'],
+    const derived = expandAxisValues({
+      sourceColumns: columns,
+      values: [soldOn, 'Pending'],
     });
 
-    expect(derived[1]).toMatchObject({
+    expect(derived[0]).toMatchObject({
       axisDate: soldOn,
       label: 'Mar 15, 2026',
     });
-    expect(derived[2]).not.toHaveProperty('axisDate');
-    expect(derived[1]).not.toHaveProperty('axisDateFormat');
+    expect(derived[0]).not.toHaveProperty('axisDateFormat');
+    expect(derived[1]).not.toHaveProperty('axisDate');
   });
 
   it("writes a date header in the format of the axis column, not the measure's", () => {
     const date = { preset: 'long', timeZone: 'Asia/Tokyo' } as const;
-    const { columns: derived } = expandAxisAggregateColumns<Row>({
-      aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
-      axisKey: 'sold_on',
-      columnOrder: ['customer_type', 'total_amount'] as never,
-      columnPinning: { left: [], right: [] },
-      columns: [
+    const derived = expandAxisValues({
+      sourceColumns: [
         { format: { date }, key: 'sold_on', label: 'Sold On' },
         {
           format: { date: { preset: 'short' } },
@@ -156,22 +163,13 @@ describe('expandAxisAggregateColumns', () => {
           label: 'Total Amount',
         },
       ],
-      columnVisibility: new Set(),
-      emitted: [new Date('2025-12-31T15:30:00Z'), 'Pending'].map(
-        (value, index) => ({
-          alias: `sum_total_amount_c${String(index)}`,
-          axis: { value },
-          columnKey: 'total_amount',
-          fn: 'sum',
-        }),
-      ),
-      groupingKeys: ['customer_type'],
+      values: [new Date('2025-12-31T15:30:00Z'), 'Pending'],
     });
 
-    expect(derived[1]).toMatchObject({
+    expect(derived[0]).toMatchObject({
       axisDateFormat: date,
       label: 'January 1, 2026',
     });
-    expect(derived[2]).not.toHaveProperty('axisDateFormat');
+    expect(derived[1]).not.toHaveProperty('axisDateFormat');
   });
 });
