@@ -19,6 +19,7 @@ type WithAggregateColumnsArgs<TData> = {
   readonly aggregates: readonly TableColumnAggregate[];
   readonly columnAxis?: {
     readonly emitted: readonly ColumnAxisEmittedAggregate[];
+    readonly key: string;
   };
   readonly columnOrder: ColumnOrderState<TData>;
   readonly columnPinning: ColumnPinningState<TData>;
@@ -39,6 +40,7 @@ export const withAggregateColumns = <TData>({
   if (columnAxis !== undefined) {
     return expandAxisAggregateColumns({
       aggregates,
+      axisKey: columnAxis.key,
       columnOrder,
       columnPinning,
       columns,

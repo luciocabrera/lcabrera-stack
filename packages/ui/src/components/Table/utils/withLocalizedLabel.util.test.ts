@@ -66,6 +66,21 @@ describe('withLocalizedLabel', () => {
     ).toBe(expected);
   });
 
+  it('writes the axis date in the format of its column', () => {
+    expect(
+      withLocalizedLabel({
+        column: {
+          axisDate: new Date('2026-01-01T00:30:00Z'),
+          axisDateFormat: { preset: 'long', timeZone: 'UTC' } as const,
+          key: 'total:sum:2026',
+          label: 'Dec 31, 2025',
+        },
+        locale: 'es',
+        translations,
+      }).label,
+    ).toBe('1 de enero de 2026');
+  });
+
   it('names the built-in actions column, not one the app labelled', () => {
     expect(toActionsLabel('Actions')).toBe('Acciones');
     expect(toActionsLabel('Tools')).toBe('Tools');

@@ -262,6 +262,8 @@ export type TableColumn<TData> = {
   readonly align?: TableColumnAlign;
   /** Set only on a derived measure read under a date of the column axis. */
   readonly axisDate?: Date;
+  /** `format.date` of the column the axis is read from; set only beside `axisDate`. */
+  readonly axisDateFormat?: DateFormatOptions;
   /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */
   readonly cell?: TableCellCall;
   /** The column's place in a card of `compactLayout='cards'`: `'title'` heads it, any further `'title'` sits at the end of the same row, `'field'` shows the label beside the value, `'full'` gives the value the card's whole width under the fields and `'hidden'` leaves the column out. Defaults to `'field'`; row actions are in the title row unless `'full'` or `'hidden'`. */
