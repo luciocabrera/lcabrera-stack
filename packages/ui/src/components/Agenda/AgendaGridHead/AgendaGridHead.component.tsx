@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
 import { AgendaHeaderCell } from '#ui/components/Agenda/AgendaHeaderCell/AgendaHeaderCell.component';
+import { AgendaResourceMark } from '#ui/components/Agenda/AgendaResourceMark/AgendaResourceMark.component';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 
 import type { AgendaGridHeadProps } from './AgendaGridHead.types';
@@ -48,12 +49,7 @@ export const AgendaGridHead = ({
           scope='col'
           text={column.resource.label}
         >
-          {column.resource.color !== undefined && (
-            <span
-              aria-hidden='true'
-              {...stylex.props(agendaStyles.marker(column.resource.color))}
-            />
-          )}
+          <AgendaResourceMark resource={column.resource} />
           {column.resource.label}
         </AgendaHeaderCell>
       ))}

@@ -17,6 +17,7 @@
   "src/components/AppNavigation/NavigationHeaderActions/NavigationHeaderActions.stylex.ts",
   "src/components/AppNavigation/NavigationPhoneMenu/NavigationPhoneMenu.stylex.ts",
   "src/components/AppShell/AppShell.stylex.ts",
+  "src/components/Avatar/Avatar.stylex.ts",
   "src/components/BackToTopButton/BackToTopButton.stylex.ts",
   "src/components/Breadcrumbs/Breadcrumbs.stylex.ts",
   "src/components/Button/Button.fixtures.stylex.ts",

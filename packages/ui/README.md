@@ -128,14 +128,14 @@ section above.
 
 ### Root barrel — `@lcabrera/ui`
 
-`ActivityList`, `Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
+`ActivityList`, `Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `Avatar`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
 `Checkbox`, `ClockIcon`, `ConfirmationProvider`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
 `JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `ThemePicker`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `shouldConfirm`, `useConfirmedAction`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `ActivityListChange`, `ActivityListEntry`, `ActivityListProps`, `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
-`AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
+`AgendaResource`, `AgendaResourceAvatar`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `AvatarProps`, `AvatarSize`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
 `ChartTone`, `ChartX`, `CheckboxProps`, `ConfirmationKind`, `ConfirmationKinds`, `ConfirmationProviderProps`, `ConfirmationSetting`, `FieldNode`, `FileInputProps`, `FormConfirmation`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
@@ -3808,6 +3808,36 @@ validation. Return a question, or `undefined` to send the form at once:
 
 `shouldConfirm({ kind, setting })` gives the same answer outside a component.
 
+### A person's picture or initials
+
+`Avatar` draws a round picture, and the initials of `name` when there is none:
+
+```tsx
+import { Avatar } from '@lcabrera/ui/components/Avatar';
+
+<Avatar
+  color='#2f855a'
+  name='Robin Vos'
+  sizes='40px'
+  src='/people/robin-96.webp'
+  srcSet='/people/robin-96.webp 96w, /people/robin-192.webp 192w'
+/>;
+```
+
+- **Initials.** The first letter of the first and of the last word of `name`.
+  They are drawn under the picture, so they show while it loads, and they stay
+  when it fails, also when it failed before the page hydrated. A picture with
+  transparent parts lets them through.
+- **Colour.** With `color` as `#rgb` or `#rrggbb`, the initials are drawn on it
+  in black or white, whichever has more contrast, which is never less than 4.5
+  to 1. A picture gets a ring in that colour. A thin line of the theme's border
+  colour keeps a very light or very dark colour apart from the page. Any other CSS colour draws only
+  the ring, and the initials keep the theme's colours.
+- **Size.** `sm`, `md` (the default), `lg` or `xl`. For another size, set
+  `blockSize`, `inlineSize` and `fontSize` through `customStylex`.
+- **Accessible name.** It is an image named `name`. Beside the written name,
+  pass `isDecorative`, or a screen reader reads the name twice.
+
 ### A history of changes
 
 `ActivityList` draws who changed what, when, and from which value to which. It
@@ -4321,6 +4351,10 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   same day and resource. New `events` that keep the event's `id` there show the
   event as it is now, beside its block even when its times moved, and a `date`,
   `view` or `events` that no longer draw the block close it.
+- **Avatars.** A resource with an `avatar` gets an `Avatar` in its headers, drawn
+  from its `label` and `color` in place of the colour marker. Pass `src`,
+  `srcSet` and `sizes` for a picture, or `{}` for the initials. The label stays
+  as text, and the avatar is hidden from assistive technology.
 - **Long headers.** A day or resource header too long for its column is cut
   with an ellipsis, and then shows its whole text in a tooltip on hover and
   while it has focus. The tooltip repeats the header's name, so it is hidden
