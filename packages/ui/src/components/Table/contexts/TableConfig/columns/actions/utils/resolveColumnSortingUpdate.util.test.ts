@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import type {
   ColumnOrderState,
   ColumnPinningState,
+  SortingState,
   TableColumn,
   TableColumnAggregate,
 } from '#ui/components/Table/Table.types';
@@ -20,6 +21,11 @@ const columns = [
   { key: 'status', label: 'Status' },
   { dataType: 'number', key: 'total_amount', label: 'Total Amount' },
 ] as TableColumn<Row>[];
+
+const LONGER_SORT: SortingState<Row> = [
+  { columnKey: 'status', direction: 'asc' },
+  { columnKey: 'priority', direction: 'desc' },
+];
 
 type BaseArgsOverrides = {
   readonly aggregates?: readonly TableColumnAggregate[];
@@ -76,28 +82,44 @@ describe('resolveColumnSortingUpdate', () => {
     });
   });
 
-  it.each([
-    { direction: undefined, sorting: [] },
-    {
-      direction: 'asc',
-      sorting: [{ columnKey: 'status', direction: 'asc' }],
-    },
-  ] as const)(
-    'drops the other keys of a longer sort in single mode, for $direction',
-    ({ direction, sorting }) => {
-      const result = resolveColumnSortingUpdate<Row>({
+  it('drops the other keys of a longer sort when a direction is picked in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
         ...baseArgs(),
-        existingSorting: [
-          { columnKey: 'status', direction: 'asc' },
-          { columnKey: 'priority', direction: 'desc' },
-        ],
-        sort: { columnKey: 'status', direction },
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'status', direction: 'asc' },
         sortMode: 'single',
-      });
+      }),
+    ).toMatchObject({
+      kind: 'updated',
+      sorting: [{ columnKey: 'status', direction: 'asc' }],
+    });
+  });
 
-      expect(result).toMatchObject({ kind: 'updated', sorting });
-    },
-  );
+  it('keeps the other keys of a longer sort when one is cleared in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'status', direction: undefined },
+        sortMode: 'single',
+      }),
+    ).toMatchObject({
+      kind: 'updated',
+      sorting: [{ columnKey: 'priority', direction: 'desc' }],
+    });
+  });
+
+  it('returns unchanged for a clear of a column a longer sort does not hold in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        sort: { columnKey: 'total_amount', direction: undefined },
+        sortMode: 'single',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
 
   it('returns unchanged for a clear with nothing sorted in single mode', () => {
     expect(

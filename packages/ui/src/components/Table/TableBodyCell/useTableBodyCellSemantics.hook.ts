@@ -13,11 +13,8 @@ export const useTableBodyCellSemantics = (args: UseTableCellFocusArgs) => {
   const hasCards = useHasTableCards();
   const { cellRef, ...focusProps } = useTableCellFocus(args);
 
-  return {
-    cellProps:
-      layout === 'static'
-        ? hasCards && { role: 'cell' }
-        : { ...focusProps, role: 'gridcell' },
-    cellRef,
-  };
+  if (layout === 'static')
+    return { cellProps: hasCards ? { role: 'cell' } : {}, cellRef };
+
+  return { cellProps: { ...focusProps, role: 'gridcell' }, cellRef };
 };

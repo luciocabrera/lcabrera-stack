@@ -14,6 +14,7 @@ import {
   screen,
   within,
 } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
@@ -22,12 +23,12 @@ import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
-import { renderRouteStub } from '#ui/utils/tests/renderRouteStub.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 import { tabSequence } from '#ui/utils/tests/tabSequence.util';
 
 import type {
   ColumnPinningState,
+  SortingState,
   TableColumn,
   TableProps,
 } from './Table.types';
@@ -134,6 +135,17 @@ const names = () => screen.getAllByRole('link').map((link) => link.textContent);
 const sortSelect = () =>
   screen.getByRole<HTMLSelectElement>('combobox', { name: 'Sort by' });
 
+const sortedLabels = () =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      'th[aria-sort="ascending"], th[aria-sort="descending"]',
+    ),
+  ].map(
+    (header) =>
+      header.querySelector(':scope [data-testid="table-header-label"]')
+        ?.textContent,
+  );
+
 const directionIcon = () =>
   screen.getByRole('button', { name: /^Sort direction/u }).querySelector('svg')
     ?.outerHTML;
@@ -155,7 +167,17 @@ const renderFirst = (row: Partial<Record<keyof Order, unknown>>) => {
 
 const renderInLayout = async (tree: ReactElement) => {
   await act(async () => {
-    renderRouteStub(() => <NotificationProvider>{tree}</NotificationProvider>);
+    render(
+      <RouterProvider
+        router={createMemoryRouter([
+          {
+            element: <NotificationProvider>{tree}</NotificationProvider>,
+            path: '/',
+          },
+          { action: () => ({ ok: true }), path: '/_action/persist-cookie' },
+        ])}
+      />,
+    );
     await Promise.resolve();
   });
 };
@@ -678,6 +700,50 @@ describe('the sort of a table with cards', () => {
       }).disabled,
     ).toBe(true);
   });
+
+  it.each([
+    { left: ['Name'], picked: 'name', title: 'replaces' },
+    { left: [], picked: '', title: 'clears' },
+  ])(
+    '$title every key of a longer sort when "$picked" is picked',
+    async ({ left, picked }) => {
+      const { promise, resolve } = Promise.withResolvers<readonly Order[]>();
+      const sorting: SortingState<Order> = [
+        { columnKey: 'state', direction: 'asc' },
+        { columnKey: 'amount', direction: 'desc' },
+      ];
+
+      await renderInLayout(
+        <TableLayout<Order, readonly Order[]>
+          columnsState={{
+            ...createEmptyColumnsState({ columns: [...COLUMNS] }),
+            sorting,
+          }}
+          compactLayout='cards'
+          dataPromise={promise}
+          features={{ columnMenu: true }}
+          layout='static'
+          metaState={{}}
+        />,
+      );
+
+      await act(async () => {
+        resolve(ROWS);
+        await promise;
+      });
+
+      expect(sortedLabels()).toStrictEqual(['Amount', 'State']);
+      expect(sortSelect().value).toBe('state');
+
+      await act(async () => {
+        pick(picked);
+        await Promise.resolve();
+      });
+
+      expect(sortSelect().value).toBe(picked);
+      expect(sortedLabels()).toStrictEqual(left);
+    },
+  );
 
   it('does nothing when the empty choice is picked with no sort to clear', () => {
     render(orders());

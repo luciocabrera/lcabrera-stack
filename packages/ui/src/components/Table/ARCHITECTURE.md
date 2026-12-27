@@ -165,7 +165,9 @@ static layout. `className` and `style` are replaced by the table's own styles;
 `'multiple'`. Every action that writes a sort reads it there rather than from a
 store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 `getNewSortingBasedOnColumnKey`, which in `'single'` returns the picked column
-alone and which `TableCardsSort` asks for per call when a column is picked, and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
+alone and which `TableCardsSort` asks for per call when a column is picked (a
+clear drops only its own column in either mode, so its empty choice clears each
+sorted column), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write. `TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
 `columnsState.sorting`, or of an `initialSorting`, in single mode (`limitSortingToSortMode`), so the
