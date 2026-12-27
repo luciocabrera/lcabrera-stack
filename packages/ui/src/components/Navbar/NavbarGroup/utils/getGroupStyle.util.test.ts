@@ -17,7 +17,7 @@ describe('getGroupStyle', () => {
     ]);
   });
 
-  it('draws no separator beside a heading', () => {
+  it('sets a group with a heading apart by space instead of a separator', () => {
     expect(
       getGroupStyle({
         ...COMPACT,
@@ -25,7 +25,13 @@ describe('getGroupStyle', () => {
         isCompact: false,
         isFirst: false,
       }),
-    ).toEqual([groupStyles.group]);
+    ).toEqual([groupStyles.group, groupStyles.gapBefore, groupStyles.gapAfter]);
+  });
+
+  it('adds no space at the ends of the list or twice between two groups', () => {
+    expect(
+      getGroupStyle({ ...COMPACT, followedBy: 'group', isCompact: false }),
+    ).toEqual([groupStyles.group, false, false]);
   });
 
   it.each([

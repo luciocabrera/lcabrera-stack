@@ -20,7 +20,7 @@ export const NavbarGroupHeading = ({
 }: NavbarGroupHeadingProps) => {
   if (!isCollapsible) {
     return (
-      <span id={id} {...stylex.props(styles.plain)}>
+      <span id={id} {...stylex.props(styles.heading, styles.plain)}>
         {label}
       </span>
     );
@@ -31,7 +31,11 @@ export const NavbarGroupHeading = ({
       aria-controls={listId}
       aria-current={isCurrent || undefined}
       aria-expanded={isOpen}
-      customStylex={[styles.toggle, isCurrent && styles.current]}
+      customStylex={[
+        styles.heading,
+        styles.toggle,
+        isCurrent && styles.current,
+      ]}
       icon={
         <span
           {...stylex.props(styles.chevron, !isOpen && styles.chevronFolded)}
@@ -39,6 +43,7 @@ export const NavbarGroupHeading = ({
           <DisclosureIcon size={ICON_SIZE_SM} />
         </span>
       }
+      iconStylex={styles.chevronSlot}
       id={id}
       onClick={onToggle}
       size={size}

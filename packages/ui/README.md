@@ -1075,6 +1075,12 @@ A `Form` field of type `textarea` renders it:
 />
 ```
 
+Safari on an iPhone zooms into the page when a field with text under 16px gets
+the focus. With a coarse pointer every `size` of `TextInput`, `Textarea` and
+`Select`, the fields of a `Form`, and the filter and search inputs therefore
+draw at least 16px text. A `fontSize` in `customStylex` replaces that, on every
+screen.
+
 `TextInput`, `Textarea` and `Checkbox` draw their border in the error color when
 `aria-invalid` is set to anything but `undefined`, `false` or `'false'`, so a
 page that checks a value itself shows it the way `Form` does. Point

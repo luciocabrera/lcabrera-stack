@@ -57,6 +57,7 @@ export const GroupKeyPeriodSelect = ({
           value: period,
         })),
       ]}
+      size='embedded'
       value={stagedPeriod ?? RAW_VALUE}
     />
   );

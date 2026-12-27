@@ -6,6 +6,7 @@
 import type { StylexModuleSource } from './tests.types';
 
 import { compileStylexCode } from './compileStylexCode.util';
+import { inlineStylexConstants } from './inlineStylexConstants.util';
 import { readStylexRules } from './readStylexRules.util';
 
 export const compileStylexRules = async (
@@ -15,5 +16,5 @@ export const compileStylexRules = async (
     modules.map((module) => compileStylexCode(module)),
   );
 
-  return outputs.flatMap((code) => readStylexRules(code));
+  return readStylexRules(inlineStylexConstants(outputs.join('\n')));
 };

@@ -13,7 +13,11 @@ const SOURCE = `import * as stylex from '@stylexjs/stylex';
 import { spacing } from '../../design-system/tokens/base.stylex';
 
 export const styles = stylex.create({
-  probe: { color: 'red', padding: spacing.xs },
+  probe: {
+    color: 'red',
+    cursor: { default: 'auto', '@media print': 'none' },
+    padding: spacing.xs,
+  },
   sized: (height: string) => ({ height }),
 });
 `;
@@ -43,6 +47,23 @@ describe('createStylexDeclarationReader', () => {
     expect(read({ element: elementWith('color'), property: 'color' })).toBe(
       'red',
     );
+  });
+
+  it('reads the value a property has under a condition', () => {
+    const element = document.createElement('div');
+
+    element.setAttribute(
+      'class',
+      rules
+        .filter((rule) => rule.property === 'cursor')
+        .map((rule) => rule.className)
+        .join(' '),
+    );
+
+    expect([
+      read({ element, property: 'cursor' }),
+      read({ condition: '@media print', element, property: 'cursor' }),
+    ]).toStrictEqual(['auto', 'none']);
   });
 
   it('resolves a dynamic value from the custom property the element carries inline', () => {
