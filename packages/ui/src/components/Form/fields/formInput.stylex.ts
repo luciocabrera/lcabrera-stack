@@ -73,6 +73,10 @@ export const formInputStyles = stylex.create({
       default: 'pointer',
       ':disabled': 'not-allowed',
     },
+    opacity: {
+      default: 1,
+      ':disabled': 0.6,
+    },
     paddingInlineEnd: spacing.lg,
   },
 });

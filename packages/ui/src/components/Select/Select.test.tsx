@@ -186,6 +186,22 @@ describe('Select', () => {
     ).toBe(value);
   });
 
+  it.each([
+    { pseudo: '', value: '1' },
+    { pseudo: ':disabled', value: '.6' },
+  ])('has an opacity of $value under "$pseudo"', ({ pseudo, value }) => {
+    render(<Select aria-label='State' options={OPTIONS} />);
+
+    expect(
+      readStylexDeclaration({
+        className: screen.getByRole('combobox').className,
+        property: 'opacity',
+        pseudo,
+        rules,
+      }),
+    ).toBe(value);
+  });
+
   it.each(
     Object.keys(controlSizeVariants) as (keyof typeof controlSizeVariants)[],
   )('applies the %s size', (size) => {
