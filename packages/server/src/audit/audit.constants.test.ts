@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import {
   ALWAYS_IGNORED_COLUMNS,
+  AUDIT_ACTIONS,
   AUDIT_FUNCTION,
   AUDIT_LOG_TABLE,
 } from './audit.constants.ts';
@@ -12,6 +13,10 @@ describe('audit constants', () => {
       AUDIT_FUNCTION: 'audit_row',
       AUDIT_LOG_TABLE: 'audit_log',
     });
+  });
+
+  it('names the actions as the trigger writes them', () => {
+    expect(AUDIT_ACTIONS).toEqual(['insert', 'update', 'delete']);
   });
 
   it('never counts the updated pair as a change', () => {

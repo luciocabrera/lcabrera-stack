@@ -277,14 +277,16 @@ own. The writes take `schema`, `table` and an optional `tx`.
 ### Change log — `@lcabrera/server/audit/*`
 
 SQL text for your migrations, for tables whose changes you need to answer for: who
-changed which row, when, and from what to what. Nothing here opens a connection.
-Requires Postgres 18 or later.
+changed which row, when, and from what to what. `readAuditLog` then reads the log a page
+at a time. Requires Postgres 18 or later.
 
-| Import                        | What it does                                                                              |
-| ----------------------------- | ----------------------------------------------------------------------------------------- |
-| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role  |
-| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares         |
-| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log |
+| Import                        | What it does                                                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role                              |
+| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                                     |
+| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log                             |
+| `read-audit-log.util`         | `{ schema, filters, before, limit, redact, tx }` → `{ entries, nextCursor }`, newest first, inside the current tenant |
+| `audit.types`                 | The filters, entries and changes of the reader                                                                        |
 
 ### Permissions — `@lcabrera/server/permissions/*`
 
@@ -1676,6 +1678,78 @@ A value the statement passes for any of the four is replaced. Declare `created_b
 past the policy. So, as with the login functions, **the role that creates it must be a
 superuser or have `BYPASSRLS`.** A row with a tenant is written under its own tenant,
 whatever the transaction set.
+
+#### Read the change log
+
+`readAuditLog` answers one page of the log, newest first. Run it in the transaction that
+sets the tenant, such as `withTenant`'s:
+
+```ts
+import { readAuditLog } from '@lcabrera/server/audit/read-audit-log.util';
+import { withTenant } from '@lcabrera/server/db/with-tenant.util';
+
+const { entries, nextCursor } = await withTenant({
+  run: (tx) =>
+    readAuditLog({
+      before: url.searchParams.get('before') ?? undefined,
+      filters: { actorId, actions: ['update', 'delete'], from, to },
+      redact: { customers: ['password_hash'] },
+      schema: 'app',
+      tx,
+    }),
+  tenantId,
+});
+```
+
+It answers only entries of the current tenant, also when the connection's role bypasses
+row-level security. With no tenant set it answers none.
+
+**Paging.** Pass `nextCursor` as `before` to get the next page; it is `undefined` on the
+last one. A `before` that is not a cursor throws a `RangeError`. A page holds 50 entries
+unless you pass `limit`. The entries of one transaction are always next to each other, and
+may continue on the next page. With `filters.transactionId` and no `limit` you get the
+whole transaction.
+
+**Filters** combine with AND. An empty list matches nothing; leave the filter out to
+match everything.
+
+- `actorId`, `actorKinds`, `actions`, `tables`, `entryId` and `transactionId` match the
+  columns of those names. Check an id that comes from a URL first: one that is not a uuid,
+  or a transaction id that is not a number, fails in the database.
+- `from` is inclusive and `to` is exclusive.
+- `targets` is for the history of one thing. An entry matches when any one target does:
+
+  ```ts
+  targets: [
+    { table: 'orders', rowKey: { id: orderId } },
+    { table: 'order_lines', parent: { column: 'order_id', value: orderId } },
+  ];
+  ```
+
+  `rowKey` compares key columns; part of a composite key is enough. `parent` finds the
+  child rows: every row of the table for which some entry has that value in that column,
+  and then all entries of those rows. An update stores only the columns it changed, so
+  this is how an edit to a line is found by its order. It includes lines that were deleted
+  or moved to another order. A row added before the log existed, and neither moved nor
+  deleted since, has no entry that names its parent: add a `rowKey` target for it.
+  Values are compared as text, so `7` and `'7'` are the same.
+
+**Entries.** `changes` has one shape for every action, one item per logged column:
+`{ column, before, after, isRedacted }`. On an insert `before` is `undefined`, on a delete
+`after` is, and `null` means the column was empty. A redacted column has neither value. On
+an insert or a delete the log stores a redacted value and an empty one alike, so list the
+redacted columns in `redact` to have them marked. A number with more digits than
+JavaScript keeps is answered as text.
+
+**The index.** To show the history of one thing in a large log, add an index:
+
+```sql
+CREATE INDEX ON app.audit_log (tenant_id, table_name, at);
+```
+
+An index on `row_key` or `changes` does not help the app role. Under row-level security
+Postgres does not use the `jsonb` operators in an index search, because they are not
+marked leakproof.
 
 ### Hand out a temporary password
 
