@@ -2,8 +2,6 @@ import { useTableFocusContextValue } from '#ui/components/Table/contexts/TableFo
 import { useTableContainerRef } from '#ui/components/Table/contexts/TableWrapper';
 import { resolveRowKey } from '#ui/components/Table/TableBodyRows/utils/resolveRowKey.util';
 
-import type { EnterTableGridArgs } from './useEnterTableGrid.types';
-
 import { useReadGridFocusContext } from './useReadGridFocusContext.hook';
 import { commitTableFocusTarget } from './utils';
 
@@ -12,18 +10,8 @@ export const useEnterTableGrid = <TData extends Record<string, unknown>>() => {
   const readGridFocusContext = useReadGridFocusContext<TData>();
   const containerRef = useTableContainerRef();
 
-  return ({ isGridElement }: EnterTableGridArgs) => {
+  return () => {
     const focusState = focusStore.get();
-
-    const markFocused = () => {
-      if (!focusState.isGridFocused) focusStore.set({ isGridFocused: true });
-    };
-
-    if (!isGridElement) {
-      markFocused();
-
-      return;
-    }
 
     const {
       columnKeys,
@@ -40,11 +28,7 @@ export const useEnterTableGrid = <TData extends Record<string, unknown>>() => {
         ? focusState.columnKey
         : columnKeys[0];
 
-    if (targetRow === undefined || columnKey === undefined) {
-      markFocused();
-
-      return;
-    }
+    if (targetRow === undefined || columnKey === undefined) return;
 
     commitTableFocusTarget({
       columnKey,

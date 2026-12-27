@@ -224,6 +224,6 @@ describe('Table without shouldFillHeight', () => {
       ),
     ).toStrictEqual(classes);
     expect(screen.queryByRole('region')).toBeNull();
-    expect(screen.getByTestId('table').tabIndex).toBe(0);
+    expect(screen.getAllByRole('gridcell')[0]?.tabIndex).toBe(0);
   });
 });

@@ -12,6 +12,8 @@ evidence:
   - type: test
     ref: packages/ui/src/components/Table/Table.gridFocus.test.tsx
   - type: test
+    ref: packages/ui/src/components/Table/Table.headerTabOrder.test.tsx
+  - type: test
     ref: packages/ui/src/components/Table/Table.groupedGridSemantics.test.tsx
   - type: command
     ref: vp run test:ci
@@ -34,17 +36,19 @@ has no use for should still do what they do everywhere else.
 
 - The grid declares its roles on the elements that carry them, and becomes a
   tree grid once the rows are a tree.
-- Exactly one tab stop exists as focus enters, moves through and leaves the
-  table; the arrow keys move it without wrapping at an edge; Home and End move
+- The rows have exactly one tab stop as focus enters, moves through and leaves
+  them; the arrow keys move it without wrapping at an edge; Home and End move
   within the row, the range modifier moves across the grid, and PageUp/PageDown
   move by a viewport of rows.
+- Tab visits the header's own controls, such as sort, before the rows, and
+  Shift+Tab visits the rows before the header.
 - A key the grid does not claim is left to the page.
 - The row count reported is the whole dataset and each row's index is absolute,
   so virtualization is invisible to a screen reader — and the spacer rows that
   make virtualization work are hidden from the accessibility tree.
 - A group row states its own level and its position within its parent set rather
   than within the whole grid, and exposes whether it can be expanded.
-- Both test files above run in CI through `vp run test:ci`.
+- The test files above run in CI through `vp run test:ci`.
 
 ## Notes
 
