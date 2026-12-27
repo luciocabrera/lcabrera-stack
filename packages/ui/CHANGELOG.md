@@ -1,5 +1,45 @@
 # @lcabrera/ui
 
+## 0.43.0
+
+### Minor Changes
+
+- ad68d8e: The headers of a grouped table with a date column on its column axis now follow the `format.date` of that column: its `timeZone`, `locale`, `preset` and `timeStyle`. They used the default format in the zone of the runtime before, so a header could show another day than a cell of the same column, and another day on the server than in the browser. A column without those options keeps its headers.
+- 89c0eb7: A day without a time, such as `2026-01-01`, now shows as that day in every time zone. `formatDate` read it as midnight UTC and wrote it in the zone of the runtime, so a reader west of UTC saw the day before in a `Table` date cell and in a `Form` in view mode. `timeZone` no longer moves such a day and `timeStyle` adds no time to it, so `timeZone: 'UTC'` on a column only for this can go. Values with a time are written as before, and so is a `Date` object, which some database drivers give for a `date` column: it is a moment, so the zone still applies. `@lcabrera/utils` also exports `isDayWithoutTime`, which tells such a value from one with a time.
+- e8beb03: An English date that starts with a weekday is now written the same way on the server and in every browser. Safari's engine places the comma after the weekday differently from Node, so an `Agenda` in `en-GB` did not hydrate there and was drawn again on every load. Such dates now have no comma after the weekday when the day comes first: `Monday 28 December 2026`, `Mon 28 Dec`. `en-US` and other languages keep their text. `formatDate` with the `full` preset and the label of a `Table` group by day follow the same rule, and the new `toSameDateText` in `@lcabrera/utils` applies it to the parts of a date you format yourself (`formatToParts` or `formatRangeToParts`).
+- 7f2ca88: A static `Table` can show its rows as cards while it is narrow. Set
+  `compactLayout='cards'` with `layout='static'`, and each row becomes a card when
+  the table's own width is under 40rem, or under the `compactBelow` you set
+  (`'40rem'`, `'48rem'` or `'64rem'`). `compact` on a column puts its value on the
+  card's first line (`'title'`), on a line of its own with its label (`'field'`,
+  the default), on the card's whole width under the fields (`'full'`) or leaves it
+  out (`'hidden'`). A field with no value is left out of its card. With `features={{ columnMenu: true }}`
+  a "Sort by" list and a direction button stand above the cards. A table without
+  `compactLayout` renders as before.
+
+  `TableLayout` now takes `layout`, `features`, `compactLayout` and `compactBelow`, as `Table` does.
+
+  The `table` texts have two new keys, `sortBy`, a string, and
+  `sortDirection`, a function that takes the direction's text and returns the name
+  of the direction button: `(direction) => string`. An application
+  that writes a complete `Translations` object fails its type check until it adds
+  them.
+
+### Patch Changes
+
+- 42f1c88: A `Form` with tabs now has the fields of its closed tabs in the server's HTML and in its first render. Before, React rendered them once the browser was idle, so a form submitted early posted only the open tab's fields: required ones came back as empty, and optional ones could be stored as empty.
+- 0ad19bf: Forward Tab now visits a `Table`'s header controls (sort, column menu) before its rows, and Shift+Tab from after the table enters the rows first. Before, Tab went from the control before the table straight to the first cell, and from a header control past every row. In the virtual layout the grid's entry tab stop is now its first drawn cell; an empty grid keeps it on the `<table>`.
+- 60621ad: A tab chosen in a `Tabs` with `searchParam` while the page reloads after a form submission, or after `revalidate()`, no longer leaves the old data on the page. The tab opens as before, and `Tabs` then starts the reload again. This covers `Form`, `useFetcher` and `useSubmit`. A tab change with nothing else running still runs no loader on a route with `shouldRevalidateTabChange`.
+
+  A tab chosen while the action of a `Form` or `useSubmit` still runs no longer cancels it. The tab opens at once, and the URL gets it when the action and its reload are done. The choice is dropped when the action throws, so the error boundary shows, when it redirects to another page, or when a link or Back takes the reader elsewhere first. For a `useFetcher` form nothing changes here: the tab goes to the URL at once, and React Router then ignores a redirect from its action.
+
+  The 0.42.0 notes advised leaving `shouldRevalidateTabChange` out of every route whose data a form on the page saves. A tab chosen in the strip no longer needs that. A `Link` or Back that changes only the tab during a save or its reload still cancels it, and with the helper the page then keeps the old data. Keep the helper off the routes of a page with such links.
+
+- Updated dependencies [89c0eb7]
+- Updated dependencies [e8beb03]
+  - @lcabrera/utils@0.8.0
+  - @lcabrera/api@0.7.1
+
 ## 0.42.0
 
 ### Minor Changes

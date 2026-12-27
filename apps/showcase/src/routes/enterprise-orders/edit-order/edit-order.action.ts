@@ -38,7 +38,7 @@ export const action = async ({
   }
 
   try {
-    const actor = context.get(authContext)?.sub ?? SYSTEM_ACTOR;
+    const actor = context.get(authContext).sub ?? SYSTEM_ACTOR;
     const values = toOrderUpdateValues({
       actor,
       input: parsed.data,

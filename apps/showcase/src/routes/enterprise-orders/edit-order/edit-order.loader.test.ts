@@ -2,9 +2,9 @@ import type { LoaderFunctionArgs } from 'react-router';
 
 import { expect, it, vi } from 'vite-plus/test';
 
-import type { EnterpriseOrder } from '../config';
-
 import { selectOrderById } from '../.server/enterpriseOrders.service';
+import { toOrderFormValues } from '../.server/toOrderFormValues.util';
+import { buildStoredOrder } from '../config/enterpriseOrders.fixtures';
 import { loader } from './edit-order.loader';
 
 vi.mock('../.server/enterpriseOrders.service', () => ({
@@ -14,16 +14,13 @@ vi.mock('../.server/enterpriseOrders.service', () => ({
 const run = (orderId: string | undefined) =>
   loader({ params: { orderId } } as unknown as LoaderFunctionArgs);
 
-it('returns the loaded order for a valid id', async () => {
-  const order = {
-    order_id: 7,
-    order_number: 'ORD-00000007',
-  } as EnterpriseOrder;
+it('returns the form values of the order for a valid id', async () => {
+  const order = buildStoredOrder({ order_id: 7 });
   vi.mocked(selectOrderById).mockResolvedValueOnce(order);
 
   const result = await run('7');
 
-  expect(result).toStrictEqual({ order });
+  expect(result).toStrictEqual({ order: toOrderFormValues(order) });
   expect(selectOrderById).toHaveBeenCalledWith(7);
 });
 
