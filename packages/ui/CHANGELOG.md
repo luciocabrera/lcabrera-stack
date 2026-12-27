@@ -1,5 +1,24 @@
 # @lcabrera/ui
 
+## 0.42.0
+
+### Minor Changes
+
+- ef7de98: A `Form` in `edit` mode can be submitted before the page has hydrated, and with JavaScript off. Its submit button arrived disabled in the server markup; now it is disabled for an unchanged form only after hydration. An action can therefore receive an edit in which no value changed.
+- 97c7058: One setting can now decide which actions ask for confirmation. Pass it to `ConfirmationProvider`: actions of kind `everyday` and `message` ask unless the setting switches them off, and `always` cannot be switched off. `useConfirmedAction` gives the props of a button and its `ConfirmDialog`, including a button that submits a form with a name and value. `Form` takes `toConfirmation`, which gets the values after validation and returns the question to ask before the form is sent. Nothing changes for an application that uses none of these.
+- 54af2c9: A `Tabs` without `label` is now named "Sections" for a screen reader, not "Settings tabs". The same goes for the tabs of a `Form` and of `JsonExplorer`, which take no name of their own. The table settings, the column settings and the Settings page keep "Settings tabs". The name is the new `common.sections` translation.
+
+  An app whose translations satisfy the complete `Translations` type must add `common.sections` to them, or its typecheck fails. An app that passes partial overrides gets the English default until it adds the text. An app that changed `common.settingsTabs` to name its own strips must now set `common.sections`, or pass `label`. A test that finds an unlabelled strip by the name "Settings tabs" must look for "Sections".
+
+- 54af2c9: `Tabs` takes `searchParam`, the name of a URL search parameter that keeps the open tab, so a reload or a shared link opens the same tab. A choice replaces the history entry and keeps the scroll position, `location.state` and the other parameters. It removes the hash, which would make React Router scroll to the element it names. While loaders are running, the last choice wins. Choosing the default tab removes the parameter, and a missing or unknown value opens the default. It needs React Router, and passing it together with `selectedTab` is a type error. Without `searchParam`, `Tabs` still uses no router.
+
+  `shouldRevalidateTabChange`, from `@lcabrera/ui/routing/shared/shouldRevalidateTabChange.util`, returns `false` from a route's `shouldRevalidate` when only that parameter changed, whatever happened to the hash, and `defaultShouldRevalidate` otherwise. Export it from every matched route with a loader, the parents and `root` included, because React Router asks each one separately. On a page with a form that saves, leave it out of every matched route whose data the save changes: a tab chosen while the page reloads after the save cancels that load, and the old data stays on screen.
+
+### Patch Changes
+
+- 574f429: `Modal` and `ConfirmDialog` keep their title and footer in view when the content is taller than the dialog. Only the body scrolls, and it becomes a tab stop while it overflows, so the keyboard can scroll it too. Before, the whole dialog scrolled, and a `ConfirmDialog` with a long description opened with its title out of view.
+- 97c7058: A long word in the `note` of an `ActivityList` change now wraps instead of running past the edge of a narrow list.
+
 ## 0.41.0
 
 ### Minor Changes
