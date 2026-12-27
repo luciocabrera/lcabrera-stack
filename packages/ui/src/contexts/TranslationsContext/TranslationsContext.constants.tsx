@@ -184,6 +184,7 @@ export const DEFAULT_TRANSLATIONS = {
     pixels: (count: number) => `${count} pixels`,
     remove: (name: string) => `Remove ${name}`,
     resetAllSettings: 'Reset All Settings',
+    sections: 'Sections',
     settingsTabs: 'Settings tabs',
     yes: 'Yes',
   },

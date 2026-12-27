@@ -143,6 +143,7 @@
     "./routing/loaders/createTableRouteLoader.util": "./src/routing/loaders/createTableRouteLoader.util.ts",
     "./routing/shared/getRootLoaderData.util": "./src/routing/shared/getRootLoaderData.util.ts",
     "./routing/shared/sanitizeSorting.util": "./src/routing/shared/sanitizeSorting.util.ts",
+    "./routing/shared/shouldRevalidateTabChange.util": "./src/routing/shared/shouldRevalidateTabChange.util.ts",
     "./routing/shared/toQuerySort.util": "./src/routing/shared/toQuerySort.util.ts",
     "./server": "./src/server.ts",
     "./types/filterOperators.types": "./src/types/filterOperators.types.ts",

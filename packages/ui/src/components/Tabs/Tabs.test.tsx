@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
+import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
@@ -151,6 +152,38 @@ describe('Tabs', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
     expect(lastSelectedTab).toBe('b');
+  });
+});
+
+describe('Tabs label', () => {
+  it('names an unlabelled strip as sections, not as settings', () => {
+    render(<Tabs tabs={tabs} />);
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Sections',
+    );
+  });
+
+  it('names the strip with the label it is given', () => {
+    render(<Tabs label='Client details' tabs={tabs} />);
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Client details',
+    );
+  });
+
+  it('names an unlabelled strip in the language of its provider', () => {
+    render(
+      <TranslationsProvider
+        translations={{ common: { sections: 'Secciones' } }}
+      >
+        <Tabs tabs={tabs} />
+      </TranslationsProvider>,
+    );
+
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe(
+      'Secciones',
+    );
   });
 });
 

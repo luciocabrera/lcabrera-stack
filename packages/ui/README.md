@@ -3044,6 +3044,68 @@ Nothing inside the tabs scrolls in this mode. Give a wide table its own scroll
 area, and give content that takes its height from its parent, such as a virtual
 table, a height of its own.
 
+### The open tab in the URL
+
+Give `Tabs` a `searchParam` and it keeps the open tab in that search parameter,
+so a reload or a shared link opens the same tab:
+
+```tsx
+import { Tabs } from '@lcabrera/ui';
+
+<Tabs
+  defaultSelectedTab='details'
+  label='Order sections'
+  searchParam='tab'
+  tabs={[
+    { children: <Details />, header: 'Details', key: 'details' },
+    { children: <History />, header: 'History', key: 'history' },
+  ]}
+/>;
+```
+
+Choosing History puts `?tab=history` in the URL. Choosing the default tab takes
+the parameter away again. The default is `defaultSelectedTab`, or the first tab
+without it, and it also opens when the parameter is missing or names no tab. The
+value is the tab's `key`, so a renamed key sends old links to the default.
+
+A choice replaces the history entry instead of adding one. It keeps the scroll
+position, `location.state`, the hash and every other parameter. `onSelectTab` is
+still called. The URL decides which tab is open, so `searchParam` and
+`selectedTab` together are a type error.
+
+`searchParam` needs React Router around the `Tabs`. Without it, `Tabs` uses no
+router and works outside one. Give two `Tabs` on one page a parameter each.
+
+React Router runs the loaders again when a search parameter changes, and the tab
+opens once they finish. Where no loader reads the parameter, skip them with
+`shouldRevalidateTabChange`:
+
+```tsx
+import type { ShouldRevalidateFunctionArgs } from 'react-router';
+
+import { shouldRevalidateTabChange } from '@lcabrera/ui/routing/shared/shouldRevalidateTabChange.util';
+
+export const shouldRevalidate = (args: ShouldRevalidateFunctionArgs) =>
+  shouldRevalidateTabChange({ ...args, searchParam: 'tab' });
+```
+
+React Router asks each matched route on its own, so export this from every
+matched route that has a loader: the page, its parent layouts and `root`. One
+that is left out still loads, and the tab waits for it.
+
+It returns `false` only for a navigation, not a form submission, that stays on
+the pathname and changes that parameter alone. Otherwise it returns
+`defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
+combine it with a rule of your own, pass that rule's answer as
+`defaultShouldRevalidate`. A tab chosen while `revalidate()` is still loading
+cancels that load, and the skipped routes keep the data they had.
+
+### The name of a tab strip
+
+`label` names the strip for a screen reader. Without it the name is "Sections",
+the `common.sections` translation. Pass a `label` that fits the page, and always
+when a page shows more than one strip.
+
 ### A control of your own in a form
 
 A `custom` field draws your control inside the form's label, description and
