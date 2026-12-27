@@ -134,24 +134,24 @@ export const action = async ({ request }: Route.ActionArgs) => {
 
 ## Client Action
 
-Runs in the browser:
+Runs in the browser, before the server action:
 
 ```tsx
 export const clientAction = async ({
   request,
   serverAction,
 }: Route.ClientActionArgs) => {
-  const formData = await request.formData();
+  const formData = await request.clone().formData();
 
-  // Can call server action
-  const result = await serverAction();
+  if (!formData.get('title')) {
+    return { errors: { title: 'Title is required' } };
+  }
 
-  // Or handle entirely on client
-  await clientApi.update(formData);
-
-  return result;
+  return serverAction();
 };
 ```
+
+`serverAction()` reads the body of `request` to send it to the server, and a body can be read only once. Read the form data from `request.clone()`, or the call fails with "body stream already read". A `clientAction` that never calls `serverAction()` can read `request` directly.
 
 ---
 

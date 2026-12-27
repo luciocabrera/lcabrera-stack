@@ -52,4 +52,20 @@ describe('login clientAction', () => {
     expect(serverAction).toHaveBeenCalledTimes(1);
     expect(result).toBe(SERVER_RESULT);
   });
+
+  it('leaves the body of the request for serverAction to read', async () => {
+    const fields = {
+      email: 'demo@example.com',
+      password: 'demo-password-123',
+      redirectTo: '/enterprise-orders',
+    };
+    const request = formRequest(fields);
+
+    const result = await invoke({
+      request,
+      serverAction: async () => Object.fromEntries(await request.formData()),
+    });
+
+    expect(result).toEqual(fields);
+  });
 });
