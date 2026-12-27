@@ -7,6 +7,7 @@ import {
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useHasTableCards } from '#ui/components/Table/hooks';
+import { tableCardBoxStyles } from '#ui/components/Table/TableBase/tableCardBox.stylex';
 
 import type { TableRowProps } from './TableRow.types';
 
@@ -39,6 +40,7 @@ export const TableRow = ({
           (isHeader
             ? tableRowStyles.staticHeaderLines
             : tableRowStyles.staticBodyLines),
+        hasCards && tableCardBoxStyles.box,
         hasCards && tableRowStyles.cards(rowHeight),
         hasCards && isStriped && tableRowStyles.cardsStriped,
         customStylex,

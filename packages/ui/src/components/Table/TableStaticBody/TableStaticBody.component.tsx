@@ -16,10 +16,11 @@ export const TableStaticBody = () => {
   const hasRowLines = useHasTableRowLines();
   const isLoadingState = useGetTableIsLoading();
   const { rows } = useTableGroupTree();
-  const isEmpty = !isLoadingState && rows.length === 0;
+  const hasNoRows = rows.length === 0;
+  const isEmpty = !isLoadingState && hasNoRows;
   const bodyProps = { endIndex: rows.length, isLoadingState, startIndex: 0 };
 
-  if (hasRowLines && rows.length > 0) return <TableBodyRows {...bodyProps} />;
+  if (hasRowLines && !hasNoRows) return <TableBodyRows {...bodyProps} />;
 
   return (
     <tbody

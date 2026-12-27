@@ -201,19 +201,72 @@ const setupGroupedMocks = () => {
   });
 };
 
+type GroupRowArgs = {
+  readonly count: number;
+  readonly isSubtotal?: boolean;
+  readonly path: readonly unknown[];
+};
+
+type TableRowsArgs = {
+  readonly endIndex: number;
+  readonly startIndex?: number;
+};
+
+const namePart = (name: string) => ({
+  columnKey: 'name',
+  label: name,
+  value: name,
+});
+
+const amountPart = (amount: number) => ({
+  columnKey: 'amount',
+  label: String(amount),
+  value: amount,
+});
+
+const groupRow = ({ count, isSubtotal = false, path }: GroupRowArgs) => ({
+  [TABLE_GROUP_ROW_FIELD]: { aggregates: [], count, isSubtotal, path },
+});
+
+const tableRows = ({ endIndex, startIndex = 0 }: TableRowsArgs) => (
+  <table>
+    <tbody>
+      <TableBodyRows
+        endIndex={endIndex}
+        isLoadingState={false}
+        startIndex={startIndex}
+      />
+    </tbody>
+  </table>
+);
+
+const cellTexts = (row: Element | undefined) =>
+  [...(row?.querySelectorAll('td') ?? [])].map((cell) => cell.textContent);
+
+const setupTwoLevelMocks = () => {
+  setupGroupedMocks();
+  useGetTableGroupingKeysMock.mockReturnValue(['name', 'amount']);
+  useGetPinnedColumnPartitionMock.mockReturnValue({
+    centerCols: [],
+    leftPinnedCols: [
+      { key: 'name', label: 'Name' },
+      { key: 'amount', label: 'Amount' },
+    ],
+    rightPinnedCols: [],
+  });
+  useGetTableDataMock.mockReturnValue([
+    groupRow({ count: 1, path: [namePart('A'), amountPart(10)] }),
+    groupRow({ count: 1, path: [namePart('A'), amountPart(20)] }),
+  ]);
+};
+
 describe('TableBodyRows', () => {
   afterEach(cleanup);
 
   it('renders visible rows from startIndex to endIndex', () => {
     setupDefaultMocks();
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 2 }));
 
     expect(screen.getByText('Name:A').textContent).toBe('Name:A');
     expect(screen.getByText('Amount:10').textContent).toBe('Amount:10');
@@ -239,13 +292,7 @@ describe('TableBodyRows', () => {
     useGetPinnedColumnOffsetsMock.mockReturnValue({});
     useGetTableDataMock.mockReturnValue([{ name: 'Z' }]);
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={1} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 1 }));
 
     expect(screen.getByText('custom:Z').textContent).toBe('custom:Z');
   });
@@ -267,13 +314,7 @@ describe('TableBodyRows', () => {
       { id: 1, name: 'A', status: 'active' },
     ]);
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={1} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 1 }));
 
     expect(screen.getByText('ID:1')).toBeTruthy();
     expect(screen.getByText('Name:A')).toBeTruthy();
@@ -297,13 +338,7 @@ describe('TableBodyRows', () => {
       { id: 2, name: 'B' },
     ]);
 
-    const { container, rerender } = render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    const { container, rerender } = render(tableRows({ endIndex: 2 }));
 
     const rowNodeForA = container.querySelector('tr');
 
@@ -314,13 +349,7 @@ describe('TableBodyRows', () => {
       { id: 1, name: 'A' },
     ]);
 
-    rerender(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    rerender(tableRows({ endIndex: 2 }));
 
     const reorderedRowNodes = container.querySelectorAll('tr');
 
@@ -332,133 +361,40 @@ describe('TableBodyRows', () => {
   it("renders a group row as a full row of cells, each key's value in its own column", () => {
     setupGroupedMocks();
     useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 3,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'A', value: 'A' }],
-        },
-      },
+      groupRow({ count: 3, path: [namePart('A')] }),
     ]);
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={1} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 1 }));
 
-    const cells = [...(screen.getByRole('row').querySelectorAll('td') ?? [])];
-
-    expect(cells.map((cell) => cell.textContent)).toStrictEqual([
+    expect(cellTexts(screen.getByRole('row'))).toStrictEqual([
       'key:name:A:3',
       'agg:amount',
     ]);
   });
 
   it('carries an ancestor rather than repeating it down a run of siblings', () => {
-    setupGroupedMocks();
-    useGetTableGroupingKeysMock.mockReturnValue(['name', 'amount']);
-    useGetPinnedColumnPartitionMock.mockReturnValue({
-      centerCols: [],
-      leftPinnedCols: [
-        { key: 'name', label: 'Name' },
-        { key: 'amount', label: 'Amount' },
-      ],
-      rightPinnedCols: [],
-    });
-    useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 1,
-          isSubtotal: false,
-          path: [
-            { columnKey: 'name', label: 'A', value: 'A' },
-            { columnKey: 'amount', label: '10', value: 10 },
-          ],
-        },
-      },
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 1,
-          isSubtotal: false,
-          path: [
-            { columnKey: 'name', label: 'A', value: 'A' },
-            { columnKey: 'amount', label: '20', value: 20 },
-          ],
-        },
-      },
-    ]);
+    setupTwoLevelMocks();
 
-    const { container } = render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    const { container } = render(tableRows({ endIndex: 2 }));
 
     const rows = [...container.querySelectorAll('tr')];
 
-    expect(
-      [...(rows[0]?.querySelectorAll('td') ?? [])].map((c) => c.textContent),
-    ).toStrictEqual(['key:name:A:1', 'key:amount:10:1']);
-    expect(
-      [...(rows[1]?.querySelectorAll('td') ?? [])].map((c) => c.textContent),
-    ).toStrictEqual(['key:name:carried:A', 'key:amount:20:1']);
+    expect(cellTexts(rows[0])).toStrictEqual([
+      'key:name:A:1',
+      'key:amount:10:1',
+    ]);
+    expect(cellTexts(rows[1])).toStrictEqual([
+      'key:name:carried:A',
+      'key:amount:20:1',
+    ]);
   });
 
   it('refills a carried level at the top of the rendered window', () => {
-    setupGroupedMocks();
-    useGetTableGroupingKeysMock.mockReturnValue(['name', 'amount']);
-    useGetPinnedColumnPartitionMock.mockReturnValue({
-      centerCols: [],
-      leftPinnedCols: [
-        { key: 'name', label: 'Name' },
-        { key: 'amount', label: 'Amount' },
-      ],
-      rightPinnedCols: [],
-    });
-    useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 1,
-          isSubtotal: false,
-          path: [
-            { columnKey: 'name', label: 'A', value: 'A' },
-            { columnKey: 'amount', label: '10', value: 10 },
-          ],
-        },
-      },
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 1,
-          isSubtotal: false,
-          path: [
-            { columnKey: 'name', label: 'A', value: 'A' },
-            { columnKey: 'amount', label: '20', value: 20 },
-          ],
-        },
-      },
-    ]);
+    setupTwoLevelMocks();
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={1} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 2, startIndex: 1 }));
 
-    const cells = [...(screen.getByRole('row').querySelectorAll('td') ?? [])];
-
-    expect(cells.map((cell) => cell.textContent)).toStrictEqual([
+    expect(cellTexts(screen.getByRole('row'))).toStrictEqual([
       'key:name:A:1',
       'key:amount:20:1',
     ]);
@@ -467,24 +403,11 @@ describe('TableBodyRows', () => {
   it('marks a group row so a grouped body is recognisable in the DOM', () => {
     setupGroupedMocks();
     useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 3,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'A', value: 'A' }],
-        },
-      },
+      groupRow({ count: 3, path: [namePart('A')] }),
       { amount: 10, name: 'A' },
     ]);
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 2 }));
 
     expect(screen.getAllByTestId('table-group-header-row')).toHaveLength(1);
   });
@@ -493,13 +416,7 @@ describe('TableBodyRows', () => {
     setupGroupedMocks();
     useGetTableDataMock.mockReturnValue([{ amount: 10, name: 'A' }]);
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={1} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 1 }));
 
     expect(screen.queryByText('Name:A')).toBeNull();
     expect(screen.getByText('Amount:10')).toBeTruthy();
@@ -509,24 +426,11 @@ describe('TableBodyRows', () => {
     setupGroupedMocks();
     useGetTableGroupingKeysMock.mockReturnValue([]);
     useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 1,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'A', value: 'A' }],
-        },
-      },
+      groupRow({ count: 1, path: [namePart('A')] }),
       { amount: 10, name: 'A' },
     ]);
 
-    const { container } = render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    const { container } = render(tableRows({ endIndex: 2 }));
 
     expect(container.querySelectorAll('tr')).toHaveLength(2);
     expect(screen.getAllByTestId('table-group-header-row')).toHaveLength(1);
@@ -537,39 +441,12 @@ describe('TableBodyRows', () => {
   it('emits exactly one row per data row under grouping, which is what the window math counts', () => {
     setupGroupedMocks();
     useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 2,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'A', value: 'A' }],
-        },
-      },
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 5,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'B', value: 'B' }],
-        },
-      },
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 1,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'C', value: 'C' }],
-        },
-      },
+      groupRow({ count: 2, path: [namePart('A')] }),
+      groupRow({ count: 5, path: [namePart('B')] }),
+      groupRow({ count: 1, path: [namePart('C')] }),
     ]);
 
-    const { container } = render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={3} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    const { container } = render(tableRows({ endIndex: 3 }));
 
     expect(container.querySelectorAll('tr')).toHaveLength(3);
   });
@@ -577,62 +454,22 @@ describe('TableBodyRows', () => {
   it('keys group rows by their own values, so a reorder moves the group node', () => {
     setupGroupedMocks();
     useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 2,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'A', value: 'A' }],
-        },
-      },
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 5,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'B', value: 'B' }],
-        },
-      },
+      groupRow({ count: 2, path: [namePart('A')] }),
+      groupRow({ count: 5, path: [namePart('B')] }),
     ]);
 
-    const { container, rerender } = render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    const { container, rerender } = render(tableRows({ endIndex: 2 }));
 
     const groupNodeForA = container.querySelector('tr');
 
     expect(groupNodeForA?.textContent).toContain('key:name:A:2');
 
     useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 5,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'B', value: 'B' }],
-        },
-      },
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 2,
-          isSubtotal: false,
-          path: [{ columnKey: 'name', label: 'A', value: 'A' }],
-        },
-      },
+      groupRow({ count: 5, path: [namePart('B')] }),
+      groupRow({ count: 2, path: [namePart('A')] }),
     ]);
 
-    rerender(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={2} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    rerender(tableRows({ endIndex: 2 }));
 
     const reordered = container.querySelectorAll('tr');
 
@@ -644,27 +481,12 @@ describe('TableBodyRows', () => {
     setupGroupedMocks();
     useGetTableGroupingKeysMock.mockReturnValue(['not_a_column', 'name']);
     useGetTableDataMock.mockReturnValue([
-      {
-        [TABLE_GROUP_ROW_FIELD]: {
-          aggregates: [],
-          count: 9,
-          isSubtotal: true,
-          path: [],
-        },
-      },
+      groupRow({ count: 9, isSubtotal: true, path: [] }),
     ]);
 
-    render(
-      <table>
-        <tbody>
-          <TableBodyRows endIndex={1} isLoadingState={false} startIndex={0} />
-        </tbody>
-      </table>,
-    );
+    render(tableRows({ endIndex: 1 }));
 
-    const cells = [...(screen.getByRole('row').querySelectorAll('td') ?? [])];
-
-    expect(cells.map((cell) => cell.textContent)).toStrictEqual([
+    expect(cellTexts(screen.getByRole('row'))).toStrictEqual([
       'key:name:grand',
       'agg:amount',
     ]);

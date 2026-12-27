@@ -37,25 +37,21 @@ export const TableLinesSection = () => {
   });
 
   const columns: readonly TableColumn<OrderSave>[] = [
-    { compact: 'hidden', isPrimaryKey: true, key: 'id', label: 'Id' },
+    { compact: 'hidden', key: 'id', label: 'Id' },
     { compact: 'title', dataType: 'date', key: 'savedAt', label: 'Saved on' },
     { compact: 'title', key: 'person', label: 'Person' },
     {
       compact: 'title',
-      isSortable: false,
       key: 'field',
       label: 'Field',
       renderLines: ({ field }) => field,
     },
     {
-      isSortable: false,
       key: 'before',
       label: 'Before',
       renderLines: ({ before }) => before,
-      shouldFitLabel: true,
     },
     {
-      isSortable: false,
       key: 'after',
       label: 'After',
       renderLines: ({ after }) => after,
@@ -63,7 +59,6 @@ export const TableLinesSection = () => {
     },
     {
       compact: 'full',
-      isSortable: false,
       key: 'more',
       label: 'More',
       render: ({ id, more }) =>

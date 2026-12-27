@@ -101,6 +101,10 @@ describe('TableLinesSection', () => {
       [3, 1, 2],
       [3, 1, 2],
     ]);
+    expect(TITLES.map((title) => readRows(title)[0]?.[2])).toStrictEqual([
+      ['Delivery date', 'Before2027-01-04', 'After2027-01-05'],
+      ['Delivery date', 'Before2027-01-04', 'After2027-01-05'],
+    ]);
     expect(getToggle().getAttribute('aria-expanded')).toBe('true');
     expect(getToggle().textContent).toBe('Show fewer');
 

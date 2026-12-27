@@ -448,6 +448,23 @@ describe('the vertical alignment of a row', () => {
     );
   });
 
+  it('gives a yes or no the depth of a text', () => {
+    render(
+      <Table
+        columns={[
+          { key: 'id', label: 'Id' },
+          { key: 'isPaid', label: 'Paid' },
+        ]}
+        layout='static'
+        response={[{ id: 'a', isPaid: true }]}
+        title='Orders'
+        verticalAlign='top'
+      />,
+    );
+
+    expect(alignmentOf('isPaid')).toStrictEqual(alignmentOf('id'));
+  });
+
   it('is always the top in a table with lines', () => {
     render(saves({ verticalAlign: 'middle' }));
 

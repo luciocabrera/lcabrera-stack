@@ -6,6 +6,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { useHasTableCards } from '#ui/components/Table/hooks';
+import { tableCardBoxStyles } from '#ui/components/Table/TableBase/tableCardBox.stylex';
 import { TableRow } from '#ui/components/Table/TableRow';
 import { resolveLineCardOrder } from '#ui/components/Table/utils/resolveLineCardOrder.util';
 import { resolveRowLines } from '#ui/components/Table/utils/resolveRowLines.util';
@@ -33,6 +34,7 @@ export const TableRowLines = <TData extends Record<string, unknown>>({
       {...stylex.props(
         styles.row,
         isStriped && styles.striped,
+        hasCards && tableCardBoxStyles.box,
         hasCards && styles.cards,
         hasCards && isStriped && styles.cardsStriped,
       )}
@@ -48,7 +50,6 @@ export const TableRowLines = <TData extends Record<string, unknown>>({
               styles.cardRule(resolveLineCardOrder(index)),
             customStylex,
           ]}
-          isStriped={false}
           key={key}
         >
           {cells.map((cell) => renderCell(cell))}
