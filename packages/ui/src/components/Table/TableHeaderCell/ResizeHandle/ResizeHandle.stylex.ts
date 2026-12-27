@@ -14,7 +14,7 @@ export const resizeHandleStyles = stylex.create({
     position: 'absolute',
     touchAction: 'none',
     userSelect: 'none',
-    zIndex: zIndex.sticky + 1,
+    zIndex: `calc(${zIndex.sticky} + 1)`,
     bottom: 0,
     right: -4,
     top: 0,
