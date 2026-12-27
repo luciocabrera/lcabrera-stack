@@ -3484,8 +3484,7 @@ person may do.
 **A button.** `useConfirmedAction` gives the props of the button and of its
 `ConfirmDialog`. With `submit`, the button submits the form it is in, with the
 same name and value whether it asked or not. `onConfirm` runs in the click that
-goes ahead, in both cases. Enter in a field of the form asks too, if the
-button is the form's first submit button, so put it before the dialog:
+goes ahead, in both cases. Enter in a field of the form asks too:
 
 ```tsx
 import { Button } from '@lcabrera/ui/components/Button';

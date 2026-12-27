@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 
-import { use, useState } from 'react';
+import { use, useRef, useState } from 'react';
 
 import type { ConfirmDialogProps } from '#ui/components/ConfirmDialog/ConfirmDialog.types';
 import type { ConfirmationKinds } from '#ui/contexts/ConfirmationContext';
@@ -25,6 +25,7 @@ export const useConfirmedAction = ({
 }: UseConfirmedActionArgs) => {
   const setting = use(ConfirmationContext);
   const isHydrated = useIsHydrated();
+  const pressedButtonRef = useRef<HTMLButtonElement>(undefined);
   const [isOpen, setIsOpen] = useState(false);
   const isAsking = shouldConfirm({ kind, setting });
   const readySubmit = isHydrated || !isAsking ? submit : undefined;
@@ -39,6 +40,7 @@ export const useConfirmedAction = ({
       onClick: (event?: MouseEvent<HTMLButtonElement>) => {
         if (isAsking) {
           event?.preventDefault();
+          pressedButtonRef.current = event?.currentTarget;
           setIsOpen(true);
           return;
         }
@@ -54,8 +56,12 @@ export const useConfirmedAction = ({
       onConfirm: () => {
         close();
         onConfirm?.();
+
+        if (submit === undefined) return;
+
+        const button = pressedButtonRef.current;
+        button?.form?.requestSubmit(button);
       },
-      submit: readySubmit,
     },
   };
 };

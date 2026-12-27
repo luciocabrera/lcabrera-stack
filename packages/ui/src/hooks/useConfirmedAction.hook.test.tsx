@@ -2,7 +2,14 @@
 
 import type { SubmitEvent } from 'react';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import {
   afterEach,
@@ -24,6 +31,8 @@ import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
 type ActionProps = {
   readonly submit?: NonNullable<ConfirmDialogProps['submit']>;
 };
+
+const SUBMIT = { name: 'intent', value: 'send' };
 
 const onConfirm = vi.fn();
 const onSubmit = vi.fn();
@@ -52,6 +61,20 @@ const Action = ({ submit }: ActionProps) => {
   );
 };
 
+const ActionOutsideForm = () => {
+  const { buttonProps, dialogProps } = useConfirmedAction({
+    kind: 'always',
+    submit: SUBMIT,
+  });
+
+  return (
+    <>
+      <button {...buttonProps}>Send</button>
+      <ConfirmDialog {...dialogProps} title='Send it?' />
+    </>
+  );
+};
+
 const ActionWithoutCallback = () => {
   const { buttonProps, dialogProps } = useConfirmedAction({ kind: 'always' });
 
@@ -73,8 +96,6 @@ const renderAction = ({ setting, submit }: RenderActionArgs = {}) =>
       <Action submit={submit} />
     </ConfirmationProvider>,
   );
-
-const SUBMIT = { name: 'intent', value: 'send' };
 
 const click = (name: string) => {
   fireEvent.click(screen.getByRole('button', { name }));
@@ -154,14 +175,40 @@ describe('useConfirmedAction', () => {
     expect(onConfirm).toHaveBeenCalledTimes(2);
   });
 
-  it('is the first submit button of its form when it asks, so Enter asks too', () => {
+  it('is the only submit button of its form when it asks, so Enter asks too', () => {
     renderAction({ submit: SUBMIT });
 
     const button = screen.getByRole('button', { name: 'Send' });
 
-    expect(document.querySelector('[type="submit"]')).toBe(button);
+    expect([...document.querySelectorAll('[type="submit"]')]).toEqual([button]);
     expect(button.getAttribute('name')).toBe('intent');
     expect(button.getAttribute('value')).toBe('send');
+  });
+
+  it('runs, and submits nothing, when it was opened without a click event', () => {
+    const { result } = renderHook(() =>
+      useConfirmedAction({ kind: 'always', onConfirm, submit: SUBMIT }),
+    );
+
+    act(() => {
+      result.current.buttonProps.onClick();
+    });
+    expect(result.current.dialogProps.isOpen).toBe(true);
+
+    act(() => {
+      result.current.dialogProps.onConfirm();
+    });
+    expect(result.current.dialogProps.isOpen).toBe(false);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('submits nothing when its button has no form', () => {
+    render(<ActionOutsideForm />);
+    click('Send');
+    click('Confirm');
+
+    expect(isDialogOpen()).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('is a plain button with no form to submit', () => {
