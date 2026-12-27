@@ -199,6 +199,15 @@ describe('Tabs with searchParam, writing the URL', () => {
     expect(router.state.location.search).toBe('?tab=b');
   });
 
+  it('follows the URL again after a choice', async () => {
+    const { router } = renderAt({ entry: '/page' });
+
+    await choose('Tab B');
+    await act(() => router.navigate('/page?tab=c'));
+
+    expect(openTab()).toBe('Tab C');
+  });
+
   it('does not navigate when the open tab is chosen again', async () => {
     const onSelectTab = vi.fn();
     const { onNavigate } = renderAt({ entry: '/page?tab=b', onSelectTab });
