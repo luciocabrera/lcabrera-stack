@@ -40,6 +40,10 @@ const EXAMPLE_BUNDLE = 'dist/assets';
 
 const EXAMPLE_PLUGIN = 'vite-plugin-babel';
 
+const FENCE = '```';
+
+const TYPESCRIPT = 'ts\n';
+
 const EXAMPLE_FILES = {
   'index.html': '<script type="module" src="./main.ts"></script>\n',
   'main.ts':
@@ -56,31 +60,30 @@ const functionsHolding = ({ marker, node, source }) => {
   const inner = childrenOf(node).flatMap((child) =>
     functionsHolding({ marker, node: child, source }),
   );
-  if (inner.length > 0) return inner;
-  return node.type.includes('Function') ? [node] : [];
+  if (!node.type.includes('Function')) return inner;
+  return inner.some(Boolean) ? inner : [node];
 };
 
 /**
- * @param {string} source
+ * @param {{ code: string, file: string }} script
  * @returns {boolean[]}
  */
-export const tableCompilations = (source) =>
+export const tableCompilations = ({ code, file }) =>
   functionsHolding({
     marker: TABLE_MARKER,
-    node: parseSync('bundle.js', source).program,
-    source,
-  }).map(({ end, start }) =>
-    source.slice(start, end).includes(COMPILED_MARKER),
-  );
+    node: parseSync(file, code).program,
+    source: code,
+  }).map(({ end, start }) => code.slice(start, end).includes(COMPILED_MARKER));
 
 /**
- * @param {{ bundle: string, sources: readonly string[] }} args
+ * @param {{ bundle: string,
+ *           scripts: ReadonlyArray<{ code: string, file: string }> }} args
  * @returns {string[]}
  */
-export const compiledTableFindings = ({ bundle, sources }) => {
-  const compilations = sources
-    .filter((source) => source.includes(TABLE_MARKER))
-    .flatMap((source) => tableCompilations(source));
+export const compiledTableFindings = ({ bundle, scripts }) => {
+  const compilations = scripts
+    .filter(({ code }) => code.includes(TABLE_MARKER))
+    .flatMap((script) => tableCompilations(script));
   if (compilations.length === 0) {
     return [
       `no function in ${bundle} holds \`${TABLE_MARKER}\`, so nothing shows whether the React Compiler reached the installed \`@lcabrera/ui\``,
@@ -97,7 +100,10 @@ const scriptsIn = (directory) =>
   existsSync(directory)
     ? readdirSync(directory, { recursive: true })
         .filter((file) => file.endsWith('.js'))
-        .map((file) => readFileSync(join(directory, file), 'utf8'))
+        .map((file) => ({
+          code: readFileSync(join(directory, file), 'utf8'),
+          file,
+        }))
     : [];
 
 /**
@@ -108,7 +114,7 @@ export const builtTableFindings = ({ tree }) =>
   [CLIENT_BUNDLE, SERVER_BUNDLE].flatMap((bundle) =>
     compiledTableFindings({
       bundle: `the created tree's \`${APP}/${bundle}\``,
-      sources: scriptsIn(join(tree, APP, bundle)),
+      scripts: scriptsIn(join(tree, APP, bundle)),
     }),
   );
 
@@ -118,9 +124,11 @@ export const builtTableFindings = ({ tree }) =>
  */
 export const viteExampleIn = (readme) =>
   readme
-    .matchAll(/^```ts\n(.*?)^```$/gmsu)
-    .map(([, code]) => code)
-    .find((code) => code.includes(EXAMPLE_PLUGIN));
+    .split(FENCE)
+    .find(
+      (block) => block.startsWith(TYPESCRIPT) && block.includes(EXAMPLE_PLUGIN),
+    )
+    ?.slice(TYPESCRIPT.length);
 
 /**
  * @param {{ tree: string }} args
@@ -149,7 +157,7 @@ export const readmeExampleFindings = ({ tree }) => {
       ? built
       : compiledTableFindings({
           bundle: 'a page built with the Vite example from its README',
-          sources: scriptsIn(join(example, EXAMPLE_BUNDLE)),
+          scripts: scriptsIn(join(example, EXAMPLE_BUNDLE)),
         });
   } finally {
     rmSync(example, { force: true, recursive: true });

@@ -46,9 +46,11 @@ const COMPILED_NEIGHBOUR =
 
 const CONFIG = "import babel from 'vite-plugin-babel';\n\nexport default {};\n";
 
-const README = `\`\`\`ts\nimport { Button } from '@lcabrera/ui';\n\`\`\`\n\n\`\`\`ts\n${CONFIG}\`\`\`\n`;
+const README = `\`\`\`bash\nnpm install vite-plugin-babel\n\`\`\`\n\n\`\`\`ts\nimport { Button } from '@lcabrera/ui';\n\`\`\`\n\n\`\`\`ts\n${CONFIG}\`\`\`\n`;
 
 const scratch = { tree: '' };
+
+const script = (code) => ({ code, file: 'bundle.js' });
 
 const write = (path, content) => {
   mkdirSync(dirname(path), { recursive: true });
@@ -58,6 +60,9 @@ const write = (path, content) => {
 const inApp = (...path) => join(scratch.tree, 'apps', 'web', ...path);
 
 const readmePath = () => inApp('node_modules', '@lcabrera', 'ui', 'README.md');
+
+const pageFile = (name) =>
+  readFileSync(join(scratch.tree, 'page', name), 'utf8');
 
 const stubVp = (body) => {
   const path = join(scratch.tree, 'bin', 'vp');
@@ -69,7 +74,13 @@ const stubVp = (body) => {
 const stubBuild = (bundle) => {
   write(join(scratch.tree, 'bundle.js'), bundle);
   stubVp(
-    `cp vite.config.ts "${scratch.tree}/config.ts"; mkdir -p dist/assets; cp "${scratch.tree}/bundle.js" dist/assets/`,
+    [
+      `mkdir "${scratch.tree}/page"`,
+      `cp index.html main.ts vite.config.ts "${scratch.tree}/page/"`,
+      'mkdir -p dist/assets',
+      `cp "${scratch.tree}/bundle.js" dist/assets/`,
+      `echo '${PLAIN}' > unbuilt.js`,
+    ].join('\n'),
   );
 };
 
@@ -84,32 +95,47 @@ afterEach(() => {
 
 describe('tableCompilations', () => {
   it('reads the function that holds the marker, not the code beside it', () => {
-    expect(tableCompilations(COMPILED)).toEqual([true]);
-    expect(tableCompilations(`${COMPILED_NEIGHBOUR}${PLAIN}`)).toEqual([false]);
+    expect(tableCompilations(script(COMPILED))).toEqual([true]);
+    expect(tableCompilations(script(`${COMPILED_NEIGHBOUR}${PLAIN}`))).toEqual([
+      false,
+    ]);
+  });
+
+  it('reads the inner function when a compiled one wraps it', () => {
+    const wrapped = `const outer=()=>{Symbol.for("react.memo_cache_sentinel");${PLAIN}};`;
+
+    expect(tableCompilations(script(wrapped))).toEqual([false]);
   });
 
   it('reads each function that holds the marker', () => {
-    expect(tableCompilations(`{${COMPILED}}{${PLAIN}}`)).toEqual([true, false]);
+    expect(tableCompilations(script(`{${COMPILED}}{${PLAIN}}`))).toEqual([
+      true,
+      false,
+    ]);
   });
 });
 
 describe('compiledTableFindings', () => {
+  const findingsFor = (...codes) =>
+    compiledTableFindings({
+      bundle: 'it',
+      scripts: codes.map((code) => script(code)),
+    });
+
   it('passes a bundle whose table is compiled', () => {
-    expect(
-      compiledTableFindings({ bundle: 'it', sources: ['', COMPILED] }),
-    ).toEqual([]);
+    expect(findingsFor('', COMPILED)).toEqual([]);
   });
 
   it('fails when one of the tables is not compiled', () => {
-    expect(
-      compiledTableFindings({ bundle: 'it', sources: [COMPILED, PLAIN] })[0],
-    ).toContain("without the React Compiler's cache");
+    expect(findingsFor(COMPILED, PLAIN)[0]).toContain(
+      "without the React Compiler's cache",
+    );
   });
 
   it('fails a bundle with no table rather than passing it', () => {
-    expect(
-      compiledTableFindings({ bundle: 'it', sources: [COMPILED_NEIGHBOUR] })[0],
-    ).toContain('no function in it holds');
+    expect(findingsFor(COMPILED_NEIGHBOUR)[0]).toContain(
+      'no function in it holds',
+    );
   });
 });
 
@@ -122,6 +148,15 @@ describe('builtTableFindings', () => {
 
     expect(findings).toHaveLength(1);
     expect(findings[0]).toContain('apps/web/build/server');
+  });
+
+  it('reads scripts alone, not their source maps', () => {
+    for (const bundle of ['client/assets', 'server']) {
+      write(inApp('build', bundle, 'table.js'), COMPILED);
+      write(inApp('build', bundle, 'table.js.map'), PLAIN);
+    }
+
+    expect(builtTableFindings({ tree: scratch.tree })).toEqual([]);
   });
 
   it('fails a tree that built nothing', () => {
@@ -149,8 +184,11 @@ describe('readmeExampleFindings', () => {
     stubBuild(COMPILED);
 
     expect(readmeExampleFindings({ tree: scratch.tree })).toEqual([]);
-    expect(readFileSync(join(scratch.tree, 'config.ts'), 'utf8')).toBe(CONFIG);
+    expect(pageFile('vite.config.ts')).toBe(CONFIG);
+    expect(pageFile('index.html')).toContain('src="./main.ts"');
+    expect(pageFile('main.ts')).toContain("from '@lcabrera/ui'");
     expect(existsSync(inApp('.readme-example'))).toBe(false);
+    expect(existsSync(readmePath())).toBe(true);
   });
 
   it('fails when that build leaves the table uncompiled', () => {

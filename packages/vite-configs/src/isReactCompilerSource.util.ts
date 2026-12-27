@@ -1,15 +1,5 @@
-const PACKAGES_FOLDER = '/node_modules/';
-const SOURCE_PACKAGE = '@lcabrera/ui/';
+const OTHER_PACKAGE_FILE =
+  /^[^?]*[\\/]node_modules[\\/](?!@lcabrera[\\/]ui[\\/]|[^?]*[\\/]node_modules[\\/])/u;
 
-export const isReactCompilerSource = (filename: string) => {
-  const [path = ''] = filename.replaceAll('\\', '/').split('?', 1);
-  const packagesFolderStart = path.lastIndexOf(PACKAGES_FOLDER);
-
-  return (
-    packagesFolderStart === -1 ||
-    path.startsWith(
-      SOURCE_PACKAGE,
-      packagesFolderStart + PACKAGES_FOLDER.length,
-    )
-  );
-};
+export const isReactCompilerSource = (filename: string) =>
+  !OTHER_PACKAGE_FILE.test(filename);
