@@ -2292,9 +2292,9 @@ radio buttons and the rows of a draggable list draw theirs in `brandPrimaryCardT
 If you change a background, check that both still have a contrast of 3:1 against it.
 
 The knob of a `ToggleSwitch` is `textSecondary` on `surfaceSecondary` when off, and
-`brandPrimaryText` on `brandPrimary` with a check icon in `textInverse` when on. A theme
-that changes one colour of a pair keeps the pair at 3:1: a white `brandPrimaryText`, for
-example, needs a dark `textInverse`.
+`brandSecondaryText` on `brandSecondary` when on, as on the primary button. Its icon has
+the colour of the track. If you change one colour of a pair, check that the pair still has
+a contrast of 3:1.
 
 #### Following the device
 

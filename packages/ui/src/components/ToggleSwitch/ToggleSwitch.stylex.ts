@@ -44,7 +44,7 @@ export const styles = stylex.create({
   },
   trackChecked: {
     borderColor: colors.borderPrimary,
-    backgroundColor: colors.brandPrimary,
+    backgroundColor: colors.brandSecondary,
   },
   trackDisabled: {
     cursor: 'not-allowed',
@@ -60,7 +60,7 @@ export const styles = stylex.create({
     alignItems: 'center',
     backgroundColor: colors.textSecondary,
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.3)',
-    color: colors.textInverse,
+    color: colors.surfaceSecondary,
     display: 'flex',
     justifyContent: 'center',
     transform: 'translateX(0)',
@@ -68,7 +68,8 @@ export const styles = stylex.create({
     width: '18px',
   },
   thumbChecked: {
-    backgroundColor: colors.brandPrimaryText,
+    backgroundColor: colors.brandSecondaryText,
+    color: colors.brandSecondary,
     transform: `translateX(${spacing.md})`,
   },
   label: {

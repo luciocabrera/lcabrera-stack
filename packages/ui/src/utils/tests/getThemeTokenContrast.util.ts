@@ -3,6 +3,7 @@
  * The background is composited over the surface and the foreground over that result, in sRGB, the way a browser paints them.
  * A translucent surface is first composited over `backgroundPrimary`, the page under every surface, which must itself be opaque.
  * A list of surfaces is composited in order, the lowest first.
+ * `overrides` holds the values an application's theme sets by token name; the rest come from the built-in theme.
  */
 
 import { colors } from '#ui/design-system/tokens/colors.stylex';
@@ -18,6 +19,7 @@ import { readThemeValue } from './readThemeValue.util';
 type ThemeTokenContrastArgs = {
   readonly background: string;
   readonly foreground: string;
+  readonly overrides?: Readonly<Record<string, string>>;
   readonly surface?: readonly string[] | string;
   readonly theme: ThemeName;
 };
@@ -25,11 +27,15 @@ type ThemeTokenContrastArgs = {
 export const getThemeTokenContrast = ({
   background,
   foreground,
+  overrides = {},
   surface = colors.backgroundPrimary,
   theme,
 }: ThemeTokenContrastArgs) => {
-  const readToken = (token: string) =>
-    readColor(readThemeValue({ name: getColorTokenName(token), theme }));
+  const readToken = (token: string) => {
+    const name = getColorTokenName(token);
+
+    return readColor(overrides[name] ?? readThemeValue({ name, theme }));
+  };
   const page = readToken(colors.backgroundPrimary);
 
   if (page.alpha !== 1) {

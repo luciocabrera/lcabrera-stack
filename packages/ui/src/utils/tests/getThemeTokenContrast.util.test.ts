@@ -4,6 +4,14 @@ import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 import { getThemeTokenContrast } from './getThemeTokenContrast.util';
 
+const measureText = (overrides: Readonly<Record<string, string>>) =>
+  getThemeTokenContrast({
+    background: colors.backgroundPrimary,
+    foreground: colors.textPrimary,
+    overrides,
+    theme: 'light',
+  });
+
 describe('getThemeTokenContrast', () => {
   it('measures the same ratio whichever token is the lighter one', () => {
     const forward = getThemeTokenContrast({
@@ -115,6 +123,13 @@ describe('getThemeTokenContrast', () => {
     expect(measure([translucent, opaque])).toBeCloseTo(measure(opaque), 10);
     expect(measure([opaque, translucent])).toBeLessThan(measure(translucent));
     expect(measure([opaque, translucent])).toBeGreaterThan(measure(opaque));
+  });
+
+  it('reads an overridden token from the overrides and the rest from the theme', () => {
+    expect(
+      measureText({ backgroundPrimary: '#ffffff', textPrimary: '#000000' }),
+    ).toBeCloseTo(21, 10);
+    expect(measureText({ textSecondary: '#000000' })).toBe(measureText({}));
   });
 
   it('measures over backgroundPrimary itself the same as with no surface named', () => {
