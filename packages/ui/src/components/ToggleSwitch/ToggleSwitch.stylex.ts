@@ -58,9 +58,9 @@ export const styles = stylex.create({
     borderRadius: borderRadius.full,
     transition: `transform ${transitions.fast}`,
     alignItems: 'center',
-    backgroundColor: colors.surfacePrimary,
+    backgroundColor: colors.textSecondary,
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.3)',
-    color: colors.textPrimary,
+    color: colors.textInverse,
     display: 'flex',
     justifyContent: 'center',
     transform: 'translateX(0)',
@@ -68,6 +68,7 @@ export const styles = stylex.create({
     width: '18px',
   },
   thumbChecked: {
+    backgroundColor: colors.brandPrimaryText,
     transform: `translateX(${spacing.md})`,
   },
   label: {

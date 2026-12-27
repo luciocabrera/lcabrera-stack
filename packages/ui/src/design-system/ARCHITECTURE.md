@@ -179,6 +179,8 @@ holds the listed status styles to 4.5:1 in both themes. `StatusBadge`, `InfoBox`
 and `DetailsSection` are measured on the wash each style sets, laid over every
 surface in `PAGE_BACKGROUNDS`, and `Text` and `FormFieldChrome` on each of those
 surfaces directly. A translucent surface is composited over `backgroundPrimary`.
+`ToggleSwitch` holds its knob to 3:1 on the track and an icon to 3:1 on the knob,
+off and on, over the same surfaces.
 
 `NotificationItem`'s dismiss buttons are measured on the base `surfacePrimary`
 only. They are drawn on a gradient toward the solid status colour, which the test

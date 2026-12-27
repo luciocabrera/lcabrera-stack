@@ -2,11 +2,12 @@
  * Computes the WCAG contrast ratio between two colour tokens as a theme assigns them.
  * The background is composited over the surface and the foreground over that result, in sRGB, the way a browser paints them.
  * A translucent surface is first composited over `backgroundPrimary`, the page under every surface, which must itself be opaque.
+ * A list of surfaces is composited in order, the lowest first.
  */
 
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
-import type { ThemeName } from './tests.types';
+import type { Rgb, ThemeName } from './tests.types';
 
 import { compositeOverSurface } from './compositeOverSurface.util';
 import { getColorTokenName } from './getColorTokenName.util';
@@ -17,7 +18,7 @@ import { readThemeValue } from './readThemeValue.util';
 type ThemeTokenContrastArgs = {
   readonly background: string;
   readonly foreground: string;
-  readonly surface?: string;
+  readonly surface?: readonly string[] | string;
   readonly theme: ThemeName;
 };
 
@@ -35,14 +36,13 @@ export const getThemeTokenContrast = ({
     throw new Error(`The ${theme} theme's backgroundPrimary is translucent`);
   }
 
-  const base = compositeOverSurface({
-    color: readToken(surface),
-    surface: page.rgb,
-  });
-  const backdrop = compositeOverSurface({
-    color: readToken(background),
-    surface: base,
-  });
+  const backdrop = [surface, background]
+    .flat()
+    .reduce<Rgb>(
+      (below, token) =>
+        compositeOverSurface({ color: readToken(token), surface: below }),
+      page.rgb,
+    );
   const painted = compositeOverSurface({
     color: readToken(foreground),
     surface: backdrop,

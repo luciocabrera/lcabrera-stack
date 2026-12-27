@@ -101,6 +101,22 @@ describe('getThemeTokenContrast', () => {
     ).toBeCloseTo(6.815, 2);
   });
 
+  it('lays a list of surfaces one over the other, the first one lowest', () => {
+    const measure = (surface: readonly string[] | string) =>
+      getThemeTokenContrast({
+        background: colors.errorBackground,
+        foreground: colors.errorCardText,
+        surface,
+        theme: 'light',
+      });
+    const opaque = colors.textTertiary;
+    const translucent = colors.surfaceElevated;
+
+    expect(measure([translucent, opaque])).toBeCloseTo(measure(opaque), 10);
+    expect(measure([opaque, translucent])).toBeLessThan(measure(translucent));
+    expect(measure([opaque, translucent])).toBeGreaterThan(measure(opaque));
+  });
+
   it('measures over backgroundPrimary itself the same as with no surface named', () => {
     expect(
       getThemeTokenContrast({
