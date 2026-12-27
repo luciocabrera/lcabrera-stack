@@ -142,6 +142,9 @@ describe('useConfirmedAction', () => {
     cleanup();
 
     renderAction({ setting: { message: false }, submit: SUBMIT });
+    expect(
+      screen.getByRole('button', { name: 'Send' }).getAttribute('type'),
+    ).toBe('submit');
     click('Send');
 
     expect(onSubmit.mock.calls).toEqual([

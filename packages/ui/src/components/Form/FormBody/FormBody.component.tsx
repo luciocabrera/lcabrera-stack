@@ -31,7 +31,7 @@ export const FormBody = ({
 }: FormBodyProps) => {
   const formId = useGetFormId();
   const submission = useGetFormSubmission();
-  const { confirmation, handleCancel, handleConfirm, handleSubmit, isOpen } =
+  const { asked, closeDialog, handleConfirm, handleSubmit } =
     useConfirmSubmit();
   const fetcher = useFetcher({ key: formId });
   const {
@@ -92,15 +92,15 @@ export const FormBody = ({
       <FormFields />
       <FormFooter ref={attachFooter}>{children}</FormFooter>
       <div ref={endRef} />
-      {confirmation !== undefined && (
+      {asked !== undefined && (
         <ConfirmDialog
-          cancelLabel={confirmation.cancelLabel}
-          confirmLabel={confirmation.confirmLabel}
-          description={confirmation.description}
-          isOpen={isOpen}
-          onCancel={handleCancel}
+          cancelLabel={asked.confirmation.cancelLabel}
+          confirmLabel={asked.confirmation.confirmLabel}
+          description={asked.confirmation.description}
+          isOpen={asked.isOpen}
+          onCancel={closeDialog}
           onConfirm={handleConfirm}
-          title={confirmation.title}
+          title={asked.confirmation.title}
         />
       )}
     </FormComponent>

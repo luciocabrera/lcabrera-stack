@@ -11,6 +11,11 @@ import {
 import { shouldConfirm } from '#ui/contexts/ConfirmationContext';
 import { ConfirmationContext } from '#ui/contexts/ConfirmationContext/ConfirmationContext.context';
 
+type AskedConfirmation = {
+  readonly confirmation: FormConfirmation;
+  readonly isOpen: boolean;
+};
+
 type PendingSubmit = {
   readonly form: HTMLFormElement;
   readonly submitter: HTMLElement | null;
@@ -22,8 +27,7 @@ export const useConfirmSubmit = () => {
   const readConfirmation = useReadFormConfirmation();
   const pendingRef = useRef<PendingSubmit>(undefined);
   const isConfirmedRef = useRef(false);
-  const [confirmation, setConfirmation] = useState<FormConfirmation>();
-  const [isOpen, setIsOpen] = useState(false);
+  const [asked, setAsked] = useState<AskedConfirmation>();
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     if (!submitForm()) {
@@ -33,11 +37,11 @@ export const useConfirmSubmit = () => {
 
     if (isConfirmedRef.current) return;
 
-    const nextConfirmation = readConfirmation();
+    const confirmation = readConfirmation();
 
     if (
-      nextConfirmation === undefined ||
-      !shouldConfirm({ kind: nextConfirmation.kind, setting })
+      confirmation === undefined ||
+      !shouldConfirm({ kind: confirmation.kind, setting })
     ) {
       return;
     }
@@ -47,20 +51,19 @@ export const useConfirmSubmit = () => {
       form: event.currentTarget,
       submitter: event.nativeEvent.submitter,
     };
-    setConfirmation(nextConfirmation);
-    setIsOpen(true);
+    setAsked({ confirmation, isOpen: true });
   };
 
-  const handleCancel = () => {
-    setIsOpen(false);
+  const closeDialog = () => {
+    setAsked((current) => current && { ...current, isOpen: false });
   };
 
   const handleConfirm = () => {
-    setIsOpen(false);
+    closeDialog();
     isConfirmedRef.current = true;
     pendingRef.current?.form.requestSubmit(pendingRef.current.submitter);
     isConfirmedRef.current = false;
   };
 
-  return { confirmation, handleCancel, handleConfirm, handleSubmit, isOpen };
+  return { asked, closeDialog, handleConfirm, handleSubmit };
 };
