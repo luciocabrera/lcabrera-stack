@@ -3464,9 +3464,9 @@ confirm button as the only one, so Enter submits without asking. Use
 ### Actions that ask first
 
 `ConfirmationProvider` takes one setting for the whole application, and every
-action below it follows that setting. An action has a kind: `everyday`,
-`message` for one that sends something to a person, or `always`. The setting
-switches the first two off. `always` cannot be switched off, and a kind the
+action below it follows that setting. An action has a kind: `everyday` for a
+routine change that is easy to put right, `message` for one that sends something
+to a person, or `always`. The setting switches the first two off. `always` cannot be switched off, and a kind the
 setting leaves out asks:
 
 ```tsx
@@ -3484,7 +3484,10 @@ person may do.
 **A button.** `useConfirmedAction` gives the props of the button and of its
 `ConfirmDialog`. With `submit`, the button submits the form it is in, with the
 same name and value whether it asked or not. `onConfirm` runs in the click that
-goes ahead, in both cases. Enter in a field of the form asks too:
+goes ahead, in both cases. Enter in a field of the form asks too. Before the page
+hydrates, a button that would ask does nothing, since a real submit button would
+send the form unasked. A button whose kind is switched off submits from the first
+paint. This one goes inside a form:
 
 ```tsx
 import { Button } from '@lcabrera/ui/components/Button';

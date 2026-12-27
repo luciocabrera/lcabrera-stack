@@ -1,7 +1,10 @@
 import { useFormContextValue } from '#ui/components/Form/contexts/FormContext/useFormContextValue.hook';
 
-export const useReadFormConfirmation = () => {
-  const { fieldsStore, metaStore } = useFormContextValue();
+import { useReadFormValues } from './useReadFormValues.hook';
 
-  return () => metaStore.get().toConfirmation?.(fieldsStore.get().values);
+export const useReadFormConfirmation = () => {
+  const { metaStore } = useFormContextValue();
+  const readValues = useReadFormValues();
+
+  return () => metaStore.get().toConfirmation?.(readValues());
 };
