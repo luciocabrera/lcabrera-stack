@@ -524,6 +524,8 @@ export const translationsEs: TranslationOverrides = {
     rowActions: 'Acciones de la fila',
     scrollArea: 'Filas de la tabla',
     settings: 'Configuración de la tabla',
+    sortBy: 'Ordenar por',
+    sortDirection: (direction) => `Dirección del orden: ${direction}`,
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',
     stateTooLarge:

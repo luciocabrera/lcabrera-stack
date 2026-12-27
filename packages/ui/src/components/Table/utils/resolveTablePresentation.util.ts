@@ -1,12 +1,14 @@
 import type { TitleLevel } from '#ui/components/Title/Title.types';
 
 import type {
+  TableCompactLayout,
   TableFeatures,
   TableLayoutMode,
   TableSortMode,
 } from '../Table.types';
 
 type ResolveTablePresentationArgs = {
+  readonly compactLayout?: TableCompactLayout;
   readonly features?: TableFeatures;
   readonly hasColumnLines?: boolean;
   readonly isStriped?: boolean;
@@ -16,6 +18,7 @@ type ResolveTablePresentationArgs = {
 };
 
 export const resolveTablePresentation = ({
+  compactLayout = 'none',
   features = {},
   hasColumnLines = true,
   isStriped = true,
@@ -26,6 +29,7 @@ export const resolveTablePresentation = ({
   const isOnByDefault = layout === 'virtual';
 
   return {
+    compactLayout: layout === 'static' ? compactLayout : 'none',
     features: {
       columnMenu: features.columnMenu ?? isOnByDefault,
       resize: features.resize ?? isOnByDefault,

@@ -1,4 +1,4 @@
-import type { TableProps } from '../Table.types';
+import type { TableLayoutChoice, TableProps } from '../Table.types';
 
 export type SkeletonResponse<TData extends Record<string, unknown>> = {
   readonly data: TData[];
@@ -7,5 +7,6 @@ export type SkeletonResponse<TData extends Record<string, unknown>> = {
 
 export type TableSkeletonProps<TData extends Record<string, unknown>> = Pick<
   TableProps<TData, SkeletonResponse<TData>>,
-  'actions'
->;
+  'actions' | 'features'
+> &
+  TableLayoutChoice;

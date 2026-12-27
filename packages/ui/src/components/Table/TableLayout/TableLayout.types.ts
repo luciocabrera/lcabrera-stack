@@ -5,6 +5,7 @@ import type {
   TableProps,
 } from '#ui/components/Table';
 import type {
+  TableLayoutChoice,
   TableRowsSource,
   TableSelectedSource,
 } from '#ui/components/Table/Table.types';
@@ -22,8 +23,9 @@ export type TableLayoutProps<
 ) &
   Pick<
     TableProps<TData, TResponse>,
-    'actions' | 'cellPalette' | 'cellRenderers' | 'sortMode'
-  > & {
+    'actions' | 'cellPalette' | 'cellRenderers' | 'features' | 'sortMode'
+  > &
+  TableLayoutChoice & {
     readonly columnsState: TableColumnsStateInput<TData>;
     readonly groupingState?: Partial<TableGroupingState>;
     readonly metaState: Partial<TableMetaState>;

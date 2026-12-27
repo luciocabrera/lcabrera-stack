@@ -69,17 +69,22 @@ export const resolveColumnSortingUpdate = <TData>({
     return { kind: 'ignored' };
   }
 
+  const isSingle = sortMode === 'single';
   const currentSort = existingSorting.find(
     (entry) => entry.columnKey === columnKey,
   );
 
-  if (currentSort?.direction === direction) {
+  const hasKeysToDrop = isSingle && existingSorting.length > 1;
+
+  if (!hasKeysToDrop && currentSort?.direction === direction) {
     return { kind: 'unchanged' };
   }
 
   const sorting = getNewSortingBasedOnColumnKey<TData>({
     columnKey,
-    existingSorting,
+    existingSorting: isSingle
+      ? existingSorting.filter((entry) => entry === currentSort)
+      : existingSorting,
     sorting: direction,
     sortMode,
   });

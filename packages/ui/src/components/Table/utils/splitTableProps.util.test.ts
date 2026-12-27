@@ -18,6 +18,7 @@ const OWN_KEYS = [
   'cellPalette',
   'cellRenderers',
   'columns',
+  'compactLayout',
   'customStylex',
   'dataErrorSelector',
   'dataSelector',

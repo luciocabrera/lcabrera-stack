@@ -4,6 +4,7 @@ import { skeleton } from '#ui/design-system/tokens/commons.stylex';
 
 import type { TableBodyCellProps } from './TableBodyCell.types';
 
+import { TableBodyCardContent } from './TableBodyCardContent/TableBodyCardContent.component';
 import { useTableBodyCellSemantics } from './useTableBodyCellSemantics.hook';
 import {
   detectDataType,
@@ -39,6 +40,7 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
     rowKey,
   });
 
+  const card = cellLayout?.card;
   const content = resolveCellContent({
     children,
     dataType,
@@ -70,7 +72,14 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
           <div {...stylex.props(skeleton.shimmerWave)} />
         </div>
       )}
-      {renderDisplayedContent({ content, dataType, hasCustomContent })}
+      <TableBodyCardContent card={card}>
+        {renderDisplayedContent({
+          content,
+          dataType,
+          hasCustomContent,
+          isInCard: card !== undefined,
+        })}
+      </TableBodyCardContent>
     </td>
   );
 };

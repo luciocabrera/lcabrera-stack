@@ -76,6 +76,51 @@ describe('resolveColumnSortingUpdate', () => {
     });
   });
 
+  it.each([
+    { direction: undefined, sorting: [] },
+    {
+      direction: 'asc',
+      sorting: [{ columnKey: 'status', direction: 'asc' }],
+    },
+  ] as const)(
+    'drops the other keys of a longer sort in single mode, for $direction',
+    ({ direction, sorting }) => {
+      const result = resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: [
+          { columnKey: 'status', direction: 'asc' },
+          { columnKey: 'priority', direction: 'desc' },
+        ],
+        sort: { columnKey: 'status', direction },
+        sortMode: 'single',
+      });
+
+      expect(result).toMatchObject({ kind: 'updated', sorting });
+    },
+  );
+
+  it('returns unchanged for a clear with nothing sorted in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: [],
+        sort: { columnKey: 'status', direction: undefined },
+        sortMode: 'single',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
+  it('returns unchanged for the only key of a sort in single mode', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: [{ columnKey: 'status', direction: 'asc' }],
+        sort: { columnKey: 'status', direction: 'asc' },
+        sortMode: 'single',
+      }),
+    ).toEqual({ kind: 'unchanged' });
+  });
+
   it('returns updated sorting and a persistence entry when sorting changes', () => {
     const result = resolveColumnSortingUpdate<Row>({
       ...baseArgs(),

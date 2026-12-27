@@ -1,9 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { useGetPinnedColumnPartition } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { useGetTableTotalRows } from '#ui/components/Table/contexts/TableData/data/selectors';
+import { useHasTableCards } from '#ui/components/Table/hooks/useHasTableCards.hook';
 import { useTableGroupTree } from '#ui/components/Table/hooks/useTableGroupTree.hook';
-import { countRenderedColumns } from '#ui/components/Table/utils/countRenderedColumns.util';
+import { TableSpanningCell } from '#ui/components/Table/TableSpanningCell/TableSpanningCell.component';
 import { resolveFooterAriaRowIndex } from '#ui/components/Table/utils/resolveFooterAriaRowIndex.util';
 
 import type { TableFooterProps } from './TableFooter.types';
@@ -11,21 +11,26 @@ import type { TableFooterProps } from './TableFooter.types';
 import { styles } from './TableFooter.stylex';
 
 export const TableFooter = ({ children }: TableFooterProps) => {
-  const colSpan = countRenderedColumns(useGetPinnedColumnPartition());
+  const hasCards = useHasTableCards();
   const totalRows = useGetTableTotalRows();
   const { isTreeGrid, rows } = useTableGroupTree();
 
   return (
-    <tfoot data-testid='table-footer' {...stylex.props(styles.footer)}>
+    <tfoot
+      data-testid='table-footer'
+      role={hasCards ? 'rowgroup' : undefined}
+      {...stylex.props(styles.footer, hasCards && styles.footerCards)}
+    >
       <tr
         aria-rowindex={resolveFooterAriaRowIndex({
           totalRows: isTreeGrid ? rows.length : totalRows,
         })}
-        {...stylex.props(styles.row)}
+        role={hasCards ? 'row' : undefined}
+        {...stylex.props(styles.row, hasCards && styles.rowCards)}
       >
-        <td colSpan={colSpan} {...stylex.props(styles.cell)}>
+        <TableSpanningCell customStylex={styles.cell}>
           {children}
-        </td>
+        </TableSpanningCell>
       </tr>
     </tfoot>
   );

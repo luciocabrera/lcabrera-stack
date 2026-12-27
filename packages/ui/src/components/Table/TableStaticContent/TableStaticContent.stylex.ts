@@ -1,9 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { borderRadius } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const tableStaticContentStyles = stylex.create({
+  cards: {
+    containerName: tableCards.containerName,
+    containerType: 'inline-size',
+  },
   container: {
     scrollbarColor: `${colors.borderSecondary} transparent`,
     scrollbarWidth: 'thin',

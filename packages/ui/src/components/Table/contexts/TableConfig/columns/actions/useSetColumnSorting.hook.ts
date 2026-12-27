@@ -1,5 +1,6 @@
 import { use } from 'react';
 
+import type { TableSortMode } from '#ui/components/Table/Table.types';
 import type { Sorting } from '#ui/types/ui.types';
 
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
@@ -10,14 +11,22 @@ import { toColumnAxisDerivationArgs } from '#ui/components/Table/utils/toColumnA
 import { usePersistTableStateAction } from './hooks/usePersistTableStateAction.hook';
 import { getPinningActionContext, resolveColumnSortingUpdate } from './utils';
 
+type SetColumnSortingArgs<TData> = Sorting<TData> & {
+  readonly sortMode?: TableSortMode;
+};
+
 export const useSetColumnSorting = <TData>() => {
   const { columnsStore, groupingStore, metaStore } =
     useTableConfigContextValue<TData>();
   const { dataStore } = useTableDataContextValue();
   const persistTableState = usePersistTableStateAction();
-  const { sortMode } = use(TablePresentationContext);
+  const { sortMode: tableSortMode } = use(TablePresentationContext);
 
-  return ({ columnKey, direction }: Sorting<TData>) => {
+  return ({
+    columnKey,
+    direction,
+    sortMode = tableSortMode,
+  }: SetColumnSortingArgs<TData>) => {
     const {
       columnOrder,
       columnPinning,

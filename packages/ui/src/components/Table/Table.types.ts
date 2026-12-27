@@ -264,6 +264,8 @@ export type TableColumn<TData> = {
   readonly axisDate?: Date;
   /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */
   readonly cell?: TableCellCall;
+  /** The column's place in a card of `compactLayout='cards'`: `'title'` heads it, any further `'title'` sits at the end of the same row, `'field'` shows the label beside the value and `'hidden'` leaves the column out. Defaults to `'field'`; row actions are always in the title row. */
+  readonly compact?: TableColumnCompact;
   readonly dataType?: TableColumnDataType;
   /** Never a function: columns must cross the loader serialization boundary. */
   readonly filterOptionsDescriptor?: FilterOptionsDescriptor;
@@ -301,6 +303,8 @@ export type TableColumnAggregate = {
 export type TableColumnAlign = 'center' | 'end' | 'start';
 
 export type TableColumnAnalyticalRole = 'dimension' | 'fact' | 'unsupported';
+
+export type TableColumnCompact = 'field' | 'hidden' | 'title';
 
 export type TableColumnDataType =
   | 'boolean'
@@ -368,6 +372,8 @@ export type TableColumnsStateInput<TData = Record<string, unknown>> = Omit<
   /** Tones the columns' `cell` calls name; a client `cellPalette` entry of the same name wins. */
   readonly cellPalette?: TableCellPalette;
 };
+
+export type TableCompactLayout = 'cards' | 'none';
 
 export type TableCrudConfig = {
   readonly create?: boolean;
@@ -504,6 +510,18 @@ export type TableGroupRowSummary = {
   readonly path: readonly TableGroupKeyValue[];
 };
 
+export type TableLayoutChoice =
+  | {
+      /** `'cards'` shows each row as a card while the table is narrower than 40rem, measured on the table and not on the window; defaults to `'none'`. */
+      readonly compactLayout?: TableCompactLayout;
+      readonly layout: 'static';
+    }
+  | {
+      readonly compactLayout?: 'none';
+      /** `'static'` renders every row at its content's height, as `role="table"`; defaults to `'virtual'`. */
+      readonly layout?: TableLayoutMode;
+    };
+
 export type TableLayoutMode = 'static' | 'virtual';
 
 export type TableLockedFilter = {
@@ -550,6 +568,7 @@ export type TableProps<
   TData extends Record<string, unknown>,
   TResponse,
 > = BaseProps &
+  TableLayoutChoice &
   (
     | TableRowsSource<TData>
     | TableSelectedSource<TData, TResponse, Promise<TResponse> | TResponse>
@@ -573,8 +592,6 @@ export type TableProps<
     readonly isLoading?: boolean;
     /** The alternating row background when the meta state holds no choice; on by default in both layouts. */
     readonly isStriped?: boolean;
-    /** `'static'` renders every row at its content's height, as `role="table"`; defaults to `'virtual'`. */
-    readonly layout?: TableLayoutMode;
     /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
     readonly shouldFillHeight?: boolean;
     /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key. */

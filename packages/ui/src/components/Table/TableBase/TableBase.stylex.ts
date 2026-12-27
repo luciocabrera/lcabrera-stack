@@ -5,6 +5,7 @@ import type { TableDensityStep } from '#ui/components/Table/Table.types';
 import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
+import { tableCards } from './tableCards.stylex';
 import { tableDensityVars } from './tableDensity.stylex';
 import { tableLineVars } from './tableLines.stylex';
 
@@ -24,6 +25,22 @@ const baseStyles = stylex.create({
 const tableVariants = stylex.create({
   borderless: {
     borderWidth: 0,
+  },
+});
+
+const cardStyles = stylex.create({
+  lines: {
+    [tableLineVars.columnLineWidth]: {
+      default: '1px',
+      [tableCards.narrow]: '0px',
+    },
+    [tableLineVars.pinnedEdgeWidth]: {
+      default: '2px',
+      [tableCards.narrow]: '0px',
+    },
+  },
+  table: {
+    display: { default: 'table', [tableCards.narrow]: 'block' },
   },
 });
 
@@ -75,6 +92,7 @@ const resolveDensityVariables = ({
 
 export const tableStyles = {
   base: baseStyles.table,
+  cards: cardStyles,
   density: resolveDensityVariables,
   lines: columnLineStyles,
   variants: tableVariants,

@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
 
+import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { tableDensityVars } from '#ui/components/Table/TableBase/tableDensity.stylex';
 import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
 import { typography, zIndex } from '#ui/design-system/tokens/base.stylex';
@@ -95,5 +96,9 @@ export const tableBodyCellStyles = stylex.create({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     width: '100%',
+  },
+  textContentCards: {
+    overflow: { default: 'hidden', [tableCards.narrow]: 'visible' },
+    whiteSpace: { default: 'nowrap', [tableCards.narrow]: 'normal' },
   },
 });

@@ -4,9 +4,11 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { TABLE_CELL_NEUTRAL_TONE } from '#ui/components/Table/cellRenderers/cellRenderers.constants';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import { TableCellText } from './TableCellText.component';
 import { TABLE_CELL_TEXT_RENDERER } from './TableCellText.constants';
+import { styles } from './TableCellText.stylex';
 
 afterEach(cleanup);
 
@@ -29,9 +31,12 @@ describe('TableCellText', () => {
       </>,
     );
 
-    expect(screen.getByText('styled').className).not.toBe(
-      screen.getByText('plain').className,
-    );
+    for (const style of [styles.bold, styles.monospace])
+      expect(
+        ['styled', 'plain'].map((text) =>
+          hasStylexStyle({ element: screen.getByText(text), style }),
+        ),
+      ).toStrictEqual([true, false]);
   });
 });
 

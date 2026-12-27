@@ -1,0 +1,255 @@
+import type { Locator, Page } from '@playwright/test';
+
+import { expect, test as it } from '@playwright/test';
+
+import { waitForHydration } from './hydration';
+
+const ROOMY = 'Deliveries';
+
+const NARROW = 'Deliveries in a narrow box';
+
+type OpenArgs = { readonly page: Page; readonly width?: number };
+
+const open = async ({ page, width = 1440 }: OpenArgs) => {
+  await page.setViewportSize({ height: 900, width });
+  await page.goto('/');
+  await waitForHydration(page, '[data-testid="table-cards-sort"] select');
+};
+
+const tableOf = (page: Page, name: string) =>
+  page.getByRole('table', { exact: true, name });
+
+const boxOf = (table: Locator) => table.locator('..');
+
+const readOverflow = (box: Locator) =>
+  box.evaluate((element) => {
+    const { left, right } = element.getBoundingClientRect();
+
+    return {
+      escaping: [
+        ...element.querySelectorAll(':scope :is(td, td *, button, select)'),
+      ]
+        .map((child) => child.getBoundingClientRect())
+        .filter(
+          (child) =>
+            child.width > 0 &&
+            (child.left < left - 1 || child.right > right + 1),
+        ).length,
+      page:
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+      table: element.scrollWidth - element.clientWidth,
+    };
+  });
+
+const readFocus = (page: Page) =>
+  page
+    .locator(':focus')
+    .evaluate(
+      (element) => element.getAttribute('aria-label') ?? element.textContent,
+    );
+
+const parcelsOf = (table: Locator) =>
+  table
+    .getByRole('link')
+    .evaluateAll((links) =>
+      links.map((link) => link.textContent?.slice(0, 10)),
+    );
+
+for (const width of [320, 390]) {
+  it(`shows cards that fit a window ${width}px wide`, async ({ page }) => {
+    await open({ page, width });
+
+    for (const name of [ROOMY, NARROW]) {
+      const table = tableOf(page, name);
+
+      await expect(table.getByRole('columnheader')).toHaveCount(0);
+      await expect(
+        table.getByRole('cell', { name: /^Customer/u }).first(),
+      ).toBeVisible();
+      expect(await readOverflow(boxOf(table))).toStrictEqual({
+        escaping: 0,
+        page: 0,
+        table: 0,
+      });
+    }
+  });
+}
+
+it('follows the box of the table, not the window or the container around it', async ({
+  page,
+}) => {
+  await open({ page });
+
+  const roomy = tableOf(page, ROOMY);
+  const narrow = tableOf(page, NARROW);
+
+  await expect(roomy.getByRole('columnheader')).toHaveCount(10);
+  await expect(narrow.getByRole('columnheader')).toHaveCount(0);
+  await expect(boxOf(roomy).getByLabel('Sort by')).toBeHidden();
+  await expect(boxOf(narrow).getByLabel('Sort by')).toBeVisible();
+  expect(await readOverflow(boxOf(narrow))).toStrictEqual({
+    escaping: 0,
+    page: 0,
+    table: 0,
+  });
+});
+
+it('reads as a table in both layouts, with a label in the cells of a card', async ({
+  page,
+}) => {
+  await open({ page });
+
+  await expect(tableOf(page, ROOMY)).toMatchAriaSnapshot(`
+    - table "Deliveries":
+      - rowgroup:
+        - row:
+          - columnheader /Id/
+          - columnheader /Parcel/
+          - columnheader /Status/
+          - columnheader /Customer/
+      - rowgroup:
+        - row:
+          - cell "D-104"
+          - cell "Parcel 104"
+          - cell "On its way"
+          - cell "Robin de Vries"
+      - rowgroup:
+        - row:
+          - cell "Totals include tax"
+  `);
+  await expect(tableOf(page, NARROW)).toMatchAriaSnapshot(`
+    - table "Deliveries in a narrow box":
+      - rowgroup:
+        - row:
+          - cell "Parcel 104"
+          - cell "On its way"
+          - cell "Customer Robin de Vries"
+      - rowgroup:
+        - row:
+          - cell "Totals include tax"
+  `);
+});
+
+it('puts the title, the status and the actions on one line over the fields', async ({
+  page,
+}) => {
+  await open({ page });
+
+  const row = tableOf(page, NARROW).getByRole('row', { name: /Parcel 104/u });
+  const [title, status, action, label, value] = await Promise.all(
+    [
+      row.getByRole('link'),
+      row.getByText('On its way'),
+      row.getByRole('button'),
+      row.getByText('Customer'),
+      row.getByText('Robin de Vries'),
+    ].map((part) =>
+      part.evaluate((element) => {
+        const { bottom, left, right, top } = element.getBoundingClientRect();
+
+        return { bottom, left, right, top };
+      }),
+    ),
+  );
+
+  if (!title || !status || !action || !label || !value)
+    throw new Error('A part of the card is not rendered.');
+
+  expect(status.left).toBeGreaterThan(title.right);
+  expect(action.left).toBeGreaterThan(status.right);
+  expect(status.top).toBeLessThan(title.bottom);
+  expect(action.top).toBeLessThan(title.bottom);
+  expect(label.top).toBeGreaterThanOrEqual(title.bottom);
+  expect(label.left).toBeCloseTo(title.left, 0);
+  expect(value.left).toBeGreaterThan(label.right);
+  expect(value.top).toBeLessThan(label.bottom);
+});
+
+it('sorts from the keyboard, then moves through the cards from top to bottom', async ({
+  page,
+}) => {
+  await open({ page });
+
+  const table = tableOf(page, NARROW);
+  const select = boxOf(table).getByLabel('Sort by');
+
+  await select.focus();
+  await page.keyboard.type('Total');
+  await expect(select).toHaveValue('total');
+  await expect
+    .poll(() => parcelsOf(table))
+    .toStrictEqual(['Parcel 101', 'Parcel 104', 'Parcel 107']);
+
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toBe('Sort direction: Ascending');
+  await page.keyboard.press('Enter');
+  await expect
+    .poll(() => parcelsOf(table))
+    .toStrictEqual(['Parcel 107', 'Parcel 104', 'Parcel 101']);
+  expect(await readFocus(page)).toBe('Sort direction: Descending');
+
+  const visited: (null | string)[] = [];
+
+  for (let step = 0; step < 4; step += 1) {
+    await page.keyboard.press('Tab');
+    visited.push(await readFocus(page));
+  }
+
+  expect(visited).toStrictEqual([
+    'Parcel 107',
+    'Open Parcel 107',
+    'Parcel 104',
+    'Open Parcel 104',
+  ]);
+});
+
+for (const theme of ['light', 'dark']) {
+  it(`keeps a card without stripes and with a line under it in ${theme}`, async ({
+    page,
+  }) => {
+    await page.context().addCookies([
+      {
+        name: 'react-router-theme',
+        url: it.info().project.use.baseURL ?? '',
+        value: theme,
+      },
+    ]);
+    await open({ page });
+
+    await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
+
+    const rows = tableOf(page, NARROW).locator('tbody > tr');
+    const looks = await rows.evaluateAll((elements) =>
+      elements.map((element) => {
+        const { backgroundColor, borderBottomWidth } =
+          getComputedStyle(element);
+
+        return { backgroundColor, borderBottomWidth };
+      }),
+    );
+
+    expect(
+      looks.map(({ borderBottomWidth }) => borderBottomWidth),
+    ).toStrictEqual(['1px', '1px', '0px']);
+    expect(
+      new Set(looks.map(({ backgroundColor }) => backgroundColor)).size,
+    ).toBe(1);
+  });
+}
+
+it.describe('the first paint, without JavaScript', () => {
+  it.use({ javaScriptEnabled: false });
+
+  it('already shows the cards', async ({ page }) => {
+    await page.setViewportSize({ height: 900, width: 390 });
+    await page.goto('/');
+
+    const table = tableOf(page, ROOMY);
+
+    await expect(
+      table.getByRole('cell', { name: /^Customer/u }).first(),
+    ).toBeVisible();
+    await expect(table.getByRole('columnheader')).toHaveCount(0);
+  });
+});
