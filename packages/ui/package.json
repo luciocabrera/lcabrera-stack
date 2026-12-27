@@ -45,6 +45,7 @@
   },
   "exports": {
     ".": "./src/public-api.ts",
+    "./components/ActivityList": "./src/components/ActivityList/index.ts",
     "./components/Agenda": "./src/components/Agenda/index.ts",
     "./components/Agenda/Agenda.vars.stylex": "./src/components/Agenda/Agenda.vars.stylex.ts",
     "./components/AppDocument": "./src/components/AppDocument/index.ts",

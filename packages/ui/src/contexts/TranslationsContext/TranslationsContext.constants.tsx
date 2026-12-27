@@ -33,6 +33,14 @@ const toCount = ({ count, limit }: ToCountArgs) =>
   limit === undefined ? `(${count})` : `(${count}/${limit})`;
 
 export const DEFAULT_TRANSLATIONS = {
+  activity: {
+    empty: 'No activity yet',
+    emptyValue: 'Empty',
+    newValue: 'New value:',
+    oldValue: 'Old value:',
+    showFewer: 'Show fewer',
+    showMore: (count: number) => `Show ${count} more`,
+  },
   agenda: {
     closed: 'Closed',
     event: ({ label, marks, resource, times }: AgendaEventText) =>
