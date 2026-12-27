@@ -1,3 +1,9 @@
+/**
+ * The sign-in form in a browser, because only a real submit sends the body of
+ * the request. The form's own rules stop invalid input before the route's
+ * `clientAction` runs; `login.clientAction.test.ts` covers the validation there.
+ */
+
 import type { Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
@@ -40,7 +46,7 @@ it('posts a valid sign-in to the server once and shows its answer', async ({
   expect(posts).toHaveLength(1);
 });
 
-it('shows the field errors of an invalid sign-in and posts nothing', async ({
+it('stops an invalid sign-in in the form, before anything is posted', async ({
   page,
 }) => {
   const posts = await openLogin(page);
