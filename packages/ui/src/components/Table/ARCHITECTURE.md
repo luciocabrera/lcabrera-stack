@@ -460,8 +460,9 @@ the same hook, and `useTableDataState` hands it to `deriveLocalRows`, so a text
 column is ordered in the language it is shown in.
 
 `expandAxisAggregateColumns` runs outside React and has no locale. It leaves the date of
-a date axis on the column as `axisDate`, and `withLocalizedLabel` writes the header
-when the column is read
+a date axis on the column as `axisDate`, with the axis column's `format.date` as
+`axisDateFormat`, and `withLocalizedLabel` writes the header when the column is read. So the
+header reads like a cell of the axis column, in the same zone, preset and locale
 ([ADR-156](../../../../../docs/decisions/ADR-156-one-locale-for-the-app-taken-from-its-language.md)).
 
 ## Grouped rows

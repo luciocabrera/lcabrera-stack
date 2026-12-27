@@ -262,6 +262,8 @@ export type TableColumn<TData> = {
   readonly align?: TableColumnAlign;
   /** Set only on a derived measure read under a date of the column axis. */
   readonly axisDate?: Date;
+  /** `format.date` of the column the axis is read from; set only beside `axisDate`. */
+  readonly axisDateFormat?: DateFormatOptions;
   /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */
   readonly cell?: TableCellCall;
   readonly dataType?: TableColumnDataType;

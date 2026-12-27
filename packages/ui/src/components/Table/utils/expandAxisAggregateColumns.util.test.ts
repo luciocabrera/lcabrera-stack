@@ -7,6 +7,7 @@ import { expandAxisAggregateColumns } from './expandAxisAggregateColumns.util';
 type Row = {
   readonly customer_type: string;
   readonly quantity: number;
+  readonly sold_on?: Date;
   readonly total_amount: number;
 };
 
@@ -19,6 +20,7 @@ describe('expandAxisAggregateColumns', () => {
   it('replaces the measured column with one column per emitted alias', () => {
     const result = expandAxisAggregateColumns<Row>({
       aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
+      axisKey: 'sold_on',
       columnOrder: ['customer_type', 'total_amount'] as never,
       columnPinning: { left: [], right: [] },
       columns,
@@ -55,6 +57,7 @@ describe('expandAxisAggregateColumns', () => {
         { columnKey: 'total_amount', fn: 'sum' },
         { columnKey: 'quantity', fn: 'sum' },
       ],
+      axisKey: 'sold_on',
       columnOrder: ['customer_type', 'total_amount', 'quantity'] as never,
       columnPinning: { left: [], right: [] },
       columns: twoMeasures,
@@ -116,6 +119,7 @@ describe('expandAxisAggregateColumns', () => {
     const soldOn = new Date('2026-03-15T12:00:00');
     const { columns: derived } = expandAxisAggregateColumns<Row>({
       aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
+      axisKey: 'sold_on',
       columnOrder: ['customer_type', 'total_amount'] as never,
       columnPinning: { left: [], right: [] },
       columns,
@@ -134,5 +138,40 @@ describe('expandAxisAggregateColumns', () => {
       label: 'Mar 15, 2026',
     });
     expect(derived[2]).not.toHaveProperty('axisDate');
+    expect(derived[1]).not.toHaveProperty('axisDateFormat');
+  });
+
+  it("writes a date header in the format of the axis column, not the measure's", () => {
+    const date = { preset: 'long', timeZone: 'Asia/Tokyo' } as const;
+    const { columns: derived } = expandAxisAggregateColumns<Row>({
+      aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
+      axisKey: 'sold_on',
+      columnOrder: ['customer_type', 'total_amount'] as never,
+      columnPinning: { left: [], right: [] },
+      columns: [
+        { format: { date }, key: 'sold_on', label: 'Sold On' },
+        {
+          format: { date: { preset: 'short' } },
+          key: 'total_amount',
+          label: 'Total Amount',
+        },
+      ],
+      columnVisibility: new Set(),
+      emitted: [new Date('2025-12-31T15:30:00Z'), 'Pending'].map(
+        (value, index) => ({
+          alias: `sum_total_amount_c${String(index)}`,
+          axis: { value },
+          columnKey: 'total_amount',
+          fn: 'sum',
+        }),
+      ),
+      groupingKeys: ['customer_type'],
+    });
+
+    expect(derived[1]).toMatchObject({
+      axisDateFormat: date,
+      label: 'January 1, 2026',
+    });
+    expect(derived[2]).not.toHaveProperty('axisDateFormat');
   });
 });

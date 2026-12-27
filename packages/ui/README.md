@@ -2756,7 +2756,8 @@ const columns: readonly TableColumn<Order>[] = [
 
 With the value `2026-01-01T00:30:00Z` that cell reads `Jan 1, 2026, 12:30 AM` in the
 `en-US` locale, whatever the zone of the runtime. A minimum or maximum of the column in a
-grouped table uses the same options.
+grouped table uses the same options, and so does a column header made from a date of a
+column axis.
 
 A table that filters in the browser compares the day the cell shows, so a filter on
 January 1 keeps every time of that day, and a range includes both of its days. A date
