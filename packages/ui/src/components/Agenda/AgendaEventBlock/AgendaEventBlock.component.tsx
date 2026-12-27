@@ -20,6 +20,7 @@ export const AgendaEventBlock = ({
   onSelectEvent,
 }: AgendaEventBlockProps) => {
   const { event } = block;
+  const isOpened = details?.key === block.key;
   const marks = event.marks ?? [];
   const label = (
     <span {...stylex.props(agendaStyles.blockText, agendaStyles.eventLabel)}>
@@ -37,6 +38,7 @@ export const AgendaEventBlock = ({
           block.lane,
           block.lanes,
         ),
+        isOpened && agendaStyles.blockOpened,
       )}
     >
       <Tooltip
@@ -53,11 +55,12 @@ export const AgendaEventBlock = ({
             onSelectEvent?.(event);
             details?.onOpen(block.key);
           }}
-          ref={details?.key === block.key ? details.anchorRef : undefined}
+          ref={isOpened ? details.anchorRef : undefined}
           tabIndex={isTabStop ? 0 : -1}
           type='button'
           {...stylex.props(
             agendaStyles.event,
+            isOpened && agendaStyles.eventOpened,
             event.kind === 'timeOff'
               ? agendaStyles.timeOff
               : agendaToneStyles[event.tone ?? AGENDA_DEFAULT_TONE],

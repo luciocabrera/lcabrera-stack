@@ -3854,7 +3854,13 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   Escape pressed inside a dialog opened from the content, or already handled
   with `preventDefault()`, is left alone. Selecting another block moves the
   popover to it. Clicking the block whose popover is open closes it and opens
-  it again. Without `renderEventDetails` there is no popover. The popover sits
+  it again. The block's own tooltip stays hidden while its popover is open.
+  Without `renderEventDetails` there is no popover, and an event for which it
+  returns `null`, `undefined` or `false` has none either: selecting that event
+  calls `onSelectEvent`, closes a popover open for another event and leaves
+  focus on the block. An element that renders nothing still opens a popover.
+  The function runs on each render while its event is selected, and never for an
+  event nobody selected. The popover sits
   beside the block through CSS anchor positioning, before it or below it when
   there is no room there, and in the middle of the viewport, over the block,
   when there is none anywhere. It

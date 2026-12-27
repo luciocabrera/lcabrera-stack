@@ -27,12 +27,19 @@ export const AgendaGrid = ({
     });
   const [openedKey, setOpenedKey] = useState<string>();
   const [anchor, setAnchor] = useState<HTMLElement>();
-  const openedBlock =
-    renderEventDetails === undefined
-      ? undefined
-      : layout.blocks.find(({ key }) => key === openedKey);
 
-  if (openedKey !== undefined && openedBlock === undefined) {
+  const close = () => {
+    setOpenedKey(undefined);
+    anchor?.focus();
+  };
+
+  const openedBlock = layout.blocks.find(({ key }) => key === openedKey);
+  const details =
+    openedBlock === undefined
+      ? false
+      : (renderEventDetails?.(openedBlock.event, { close }) ?? false);
+
+  if (openedKey !== undefined && details === false) {
     setOpenedKey(undefined);
   }
 
@@ -96,18 +103,15 @@ export const AgendaGrid = ({
           ))}
         </tbody>
       </table>
-      {renderEventDetails !== undefined &&
-        openedBlock !== undefined &&
-        anchor !== undefined && (
-          <AgendaEventDetails
-            anchor={anchor}
-            label={openedBlock.name}
-            onClose={() => setOpenedKey(undefined)}
-            renderContent={(args) =>
-              renderEventDetails(openedBlock.event, args)
-            }
-          />
-        )}
+      {openedBlock !== undefined && anchor !== undefined && (
+        <AgendaEventDetails
+          anchor={anchor}
+          label={openedBlock.name}
+          onClose={close}
+        >
+          {details}
+        </AgendaEventDetails>
+      )}
     </div>
   );
 };

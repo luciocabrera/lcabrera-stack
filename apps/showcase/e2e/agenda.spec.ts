@@ -51,6 +51,11 @@ type PlacementArgs = {
   readonly details: Box;
 };
 
+type SelectArgs = {
+  readonly block: Locator;
+  readonly key: 'a press' | 'Enter';
+};
+
 type Side = 'left' | 'right';
 
 type View = (typeof VIEWS)[number];
@@ -289,6 +294,59 @@ const expectFocusOn = async (locator: Locator) => {
       locator.evaluate((element) => element === document.activeElement),
     )
     .toBe(true);
+};
+
+const tooltipOf = (block: Locator) =>
+  block.locator('xpath=../following-sibling::*[@role="tooltip"]');
+
+const hoverClosedAgenda = async (page: Page) => {
+  const first = await openAgenda({ page, view: 'day' });
+
+  await page.keyboard.press('Escape');
+  await expect(detailsOf(page)).toBeHidden();
+  await page.mouse.move(1, 1);
+  await first.blur();
+  await expect(tooltipOf(first)).toBeHidden();
+  await first.hover();
+  await expect(tooltipOf(first)).toBeVisible();
+
+  return first;
+};
+
+const expectOpenButUnseen = async (tooltip: Locator) => {
+  await expect
+    .poll(() => tooltip.evaluate((element) => element.matches(':popover-open')))
+    .toBe(true);
+  await expect(tooltip).toBeHidden();
+};
+
+const isShownOnceCardOpens = (tooltip: Locator) =>
+  tooltip.evaluate(
+    (element) =>
+      new Promise<boolean>((resolve) => {
+        const look = () => {
+          if (globalThis.document.querySelector('dialog:popover-open')) {
+            resolve(element.checkVisibility({ visibilityProperty: true }));
+
+            return;
+          }
+
+          globalThis.requestAnimationFrame(look);
+        };
+
+        look();
+      }),
+  );
+
+const selectWith = async ({ block, key }: SelectArgs) => {
+  if (key === 'a press') {
+    await block.click();
+
+    return;
+  }
+
+  await block.focus();
+  await block.press(key);
 };
 
 for (const view of VIEWS) {
@@ -552,6 +610,73 @@ it.describe('closing the details', () => {
     await expect(detailsOf(page)).toBeHidden();
     await expectFocusOn(first);
   });
+});
+
+it.describe('the tooltip of a block', () => {
+  it('goes as the card opens, stays away while it is open, and comes back on a hover after it closes', async ({
+    page,
+  }) => {
+    const first = await hoverClosedAgenda(page);
+    const tooltip = tooltipOf(first);
+
+    const isShown = isShownOnceCardOpens(tooltip);
+
+    await first.click();
+
+    expect(await isShown).toBe(false);
+
+    await page.mouse.move(1, 1);
+    await first.hover();
+    await expectOpenButUnseen(tooltip);
+    await expect(first).toBeVisible();
+    await expect(detailsOf(page)).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(detailsOf(page)).toBeHidden();
+    await page.mouse.move(1, 1);
+    await expect(tooltip).toBeHidden();
+    await first.hover();
+    await expect(tooltip).toBeVisible();
+  });
+
+  it('stays away when the same block is pressed again and when it takes focus', async ({
+    page,
+  }) => {
+    const first = await hoverClosedAgenda(page);
+    const tooltip = tooltipOf(first);
+
+    await first.click();
+    await first.click();
+    await expect(detailsOf(page)).toBeVisible();
+    await expect(tooltip).toBeHidden();
+
+    await first.focus();
+    await expectOpenButUnseen(tooltip);
+    await expect(detailsOf(page)).toBeVisible();
+  });
+});
+
+it.describe('an event without details', () => {
+  for (const key of ['a press', 'Enter'] as const) {
+    it(`opens no card on ${key}, closes the card of another event, and keeps the focus`, async ({
+      page,
+    }) => {
+      await openAgenda({ page, view: 'day' });
+
+      const lunch = page.getByRole('button', { name: /Lunch/u });
+
+      await selectWith({ block: lunch, key });
+
+      await expect(detailsOf(page)).toBeHidden();
+      await expectFocusOn(lunch);
+
+      await selectWith({ block: lunch, key });
+
+      await expect(tooltipOf(lunch)).toBeVisible();
+      await expect(detailsOf(page)).toBeHidden();
+      await expectFocusOn(lunch);
+    });
+  }
 });
 
 it('shows the whole text of a header renamed in place to one too long for its column', async ({

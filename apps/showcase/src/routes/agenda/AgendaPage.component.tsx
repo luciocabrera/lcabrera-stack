@@ -17,14 +17,15 @@ import { styles } from './AgendaPage.stylex';
 const renderDetails: NonNullable<AgendaProps['renderEventDetails']> = (
   event,
   { close },
-) => (
-  <div {...stylex.props(styles.details)}>
-    <p {...stylex.props(styles.label)}>{event.label}</p>
-    <Button onClick={close} size='sm' variant='secondary'>
-      Close
-    </Button>
-  </div>
-);
+) =>
+  event.kind === 'booking' && (
+    <div {...stylex.props(styles.details)}>
+      <p {...stylex.props(styles.label)}>{event.label}</p>
+      <Button onClick={close} size='sm' variant='secondary'>
+        Close
+      </Button>
+    </div>
+  );
 
 export const AgendaPage = () => {
   const [searchParams] = useSearchParams();

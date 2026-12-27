@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { StyleXStyles } from '@stylexjs/stylex';
+
 import * as stylex from '@stylexjs/stylex';
 import {
   act,
@@ -238,6 +240,9 @@ const renderClosable: NonNullable<AgendaProps['renderEventDetails']> = (
     Close {event.label}
   </button>
 );
+
+const classOf = (style: StyleXStyles) =>
+  stylex.props(style).className?.split(' ').at(-1) ?? '';
 
 const queryDetails = () => screen.queryByRole('dialog');
 
@@ -1420,13 +1425,15 @@ describe('Agenda', () => {
     const renderDetails = (props: Partial<AgendaProps> = {}) =>
       renderAgenda({ events: [EVENT, OTHER], renderEventDetails, ...props });
 
+    const besideTree = (details: AgendaProps['renderEventDetails']) => (
+      <>
+        <input aria-label='Elsewhere' />
+        {agendaTree({ events: [EVENT], renderEventDetails: details })}
+      </>
+    );
+
     const renderBeside = (details: AgendaProps['renderEventDetails']) =>
-      render(
-        <>
-          <input aria-label='Elsewhere' />
-          {agendaTree({ events: [EVENT], renderEventDetails: details })}
-        </>,
-      );
+      render(besideTree(details));
 
     const openDetails = () => {
       const block = screen.getByRole('button', { name: NAME });
@@ -1520,6 +1527,163 @@ describe('Agenda', () => {
       fireEvent.keyDown(details, { key: 'Escape' });
 
       expect(document.activeElement).toBe(other);
+    });
+
+    describe('the tooltip of the block', () => {
+      const HIDDEN = classOf(agendaStyles.blockOpened);
+      const SHOWN = classOf(agendaStyles.eventOpened);
+
+      const readCover = (block: HTMLElement) => {
+        const frame = block.parentElement?.parentElement;
+
+        return [
+          frame?.classList.contains(HIDDEN),
+          block.classList.contains(SHOWN),
+        ];
+      };
+
+      it('is hidden with everything of the block but its button while the card is open, and only for that block', () => {
+        renderDetails();
+
+        const other = screen.getByRole('button', { name: OTHER_NAME });
+
+        expect(readCover(other)).toEqual([false, false]);
+
+        const { block, details } = openDetails();
+
+        expect(readCover(block)).toEqual([true, true]);
+        expect(readCover(other)).toEqual([false, false]);
+
+        fireEvent.click(other);
+
+        expect(readCover(block)).toEqual([false, false]);
+        expect(readCover(other)).toEqual([true, true]);
+
+        fireEvent.keyDown(details, { key: 'Escape' });
+
+        expect(readCover(other)).toEqual([false, false]);
+      });
+
+      it('still describes the block while the card is open', () => {
+        renderDetails();
+
+        const block = screen.getByRole('button', { name: NAME });
+        const readDescription = () =>
+          document.getElementById(
+            block.parentElement?.getAttribute('aria-describedby') ?? '',
+          )?.textContent;
+
+        const closed = readDescription();
+
+        openDetails();
+
+        expect(closed).toBe('Booking a\n09:30–10:00');
+        expect(readDescription()).toBe(closed);
+        expect(block.getAttribute('aria-label')).toBe(NAME);
+      });
+    });
+
+    describe.each([
+      { nothing: 'null', value: null },
+      { nothing: 'undefined', value: undefined },
+      { nothing: 'false', value: false },
+    ])('when renderEventDetails returns $nothing for an event', ({ value }) => {
+      const renderOther: NonNullable<AgendaProps['renderEventDetails']> = (
+        event,
+      ) => (event.id === OTHER.id ? renderEventDetails(event) : value);
+
+      it('reports the event once and opens no popover, and focus and tooltip stay as they were', () => {
+        const onSelectEvent = vi.fn();
+
+        renderDetails({ onSelectEvent, renderEventDetails: renderOther });
+
+        const block = focusTarget(NAME);
+        const frame = block.parentElement?.parentElement;
+
+        showPopover.mockClear();
+        fireEvent.click(block);
+
+        expect(onSelectEvent).toHaveBeenCalledExactlyOnceWith(EVENT);
+        expect(queryDetails()).toBeNull();
+        expect(showPopover).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(block);
+        expect(
+          frame?.classList.contains(classOf(agendaStyles.blockOpened)),
+        ).toBe(false);
+      });
+
+      it('closes the popover of another event, and leaves focus on the block that was selected', () => {
+        renderDetails({ renderEventDetails: renderOther });
+        fireEvent.click(screen.getByRole('button', { name: OTHER_NAME }));
+
+        expect(queryDetails()?.getAttribute('aria-label')).toBe(OTHER_NAME);
+
+        const block = focusTarget(NAME);
+
+        fireEvent.click(block);
+
+        expect(queryDetails()).toBeNull();
+        expect(document.activeElement).toBe(block);
+      });
+
+      it('closes a popover that was open, gives focus back to the block, and stays closed', () => {
+        const { rerender } = renderDetails();
+        const { block } = openDetails();
+
+        rerender(
+          agendaTree({
+            events: [EVENT, OTHER],
+            renderEventDetails: renderOther,
+          }),
+        );
+
+        expect(queryDetails()).toBeNull();
+        expect(document.activeElement).toBe(block);
+
+        rerender(agendaTree({ events: [EVENT, OTHER], renderEventDetails }));
+
+        expect(queryDetails()).toBeNull();
+      });
+    });
+
+    it.each([
+      { content: 0, text: '0', title: 'a zero' },
+      { content: '', text: '', title: 'an empty text' },
+      { content: <></>, text: '', title: 'an element that renders nothing' },
+    ])('opens a popover for $title', ({ content, text }) => {
+      renderDetails({ renderEventDetails: () => content });
+
+      expect(openDetails().details.textContent).toBe(text);
+    });
+
+    it('asks for the details of a selected event only', () => {
+      const renderAsked = vi.fn(renderEventDetails);
+
+      renderDetails({ renderEventDetails: renderAsked });
+
+      expect(renderAsked).not.toHaveBeenCalled();
+
+      openDetails();
+
+      expect(new Set(renderAsked.mock.calls.map(([event]) => event))).toEqual(
+        new Set([EVENT]),
+      );
+    });
+
+    it('leaves focus outside the popover where it is when the details go', () => {
+      const { rerender } = renderBeside(renderEventDetails);
+
+      openDetails();
+
+      const elsewhere = screen.getByRole('textbox', { name: 'Elsewhere' });
+
+      act(() => {
+        elsewhere.focus();
+      });
+      rerender(besideTree(() => null));
+
+      expect(queryDetails()).toBeNull();
+      expect(document.activeElement).toBe(elsewhere);
     });
 
     it('renders a popover only while renderEventDetails is given', () => {

@@ -27,7 +27,17 @@ export const AGENDA_PAGE_RESOURCES: readonly AgendaResource[] = [
   { id: 'bart', label: 'Bartholomew Lindqvist' },
 ];
 
-export const AGENDA_PAGE_EVENTS: readonly AgendaEvent[] = [
+const TIME_OFF: AgendaEvent = {
+  ...toBooking({
+    end: '2026-12-07T15:00:00+01:00',
+    label: 'Lunch',
+    resourceId: 'cleo',
+    start: '2026-12-07T14:00:00+01:00',
+  }),
+  kind: 'timeOff',
+};
+
+const BOOKINGS = [
   {
     end: '2026-12-07T09:30:00+01:00',
     label: 'Haircut',
@@ -79,5 +89,10 @@ export const AGENDA_PAGE_EVENTS: readonly AgendaEvent[] = [
     start: '2026-12-13T17:30:00+01:00',
   },
 ].map((booking) => toBooking(booking));
+
+export const AGENDA_PAGE_EVENTS: readonly AgendaEvent[] = [
+  ...BOOKINGS,
+  TIME_OFF,
+];
 
 export const AGENDA_PAGE_TIME_ZONE = 'Europe/Amsterdam';

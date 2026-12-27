@@ -149,7 +149,7 @@ export type AgendaProps = {
   readonly onSelectSlot?: (slot: AgendaSlot) => void;
   /** When given, only the slots inside a resource's ranges can be selected, and the rest are drawn closed. */
   readonly openRanges?: readonly AgendaOpenRange[];
-  /** Selecting a block opens a popover anchored to it, holding what this returns. */
+  /** Selecting a block opens a popover anchored to it, holding what this returns. Returning `null`, `undefined` or `false` opens none; an element that renders nothing still opens one. */
   readonly renderEventDetails?: (
     event: AgendaEvent,
     args: AgendaEventDetailsArgs,
