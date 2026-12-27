@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe('EditableTableSection', () => {
-  it('draws a labelled text box for each line of a static table', () => {
+  it('draws a labelled text box for each line, beside its column label for the cards', () => {
     renderSection();
 
     expect(
@@ -37,7 +37,7 @@ describe('EditableTableSection', () => {
       screen.getAllByRole('columnheader').map(({ textContent }) => textContent),
     ).toStrictEqual(['Line', 'Description']);
     expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(
-      ['1', '', '2', ''],
+      ['Line1', 'Description', 'Line2', 'Description'],
     );
     expect(readDescriptions()).toStrictEqual([
       ['Description of line 1', 'Oak table'],
