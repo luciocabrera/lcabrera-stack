@@ -26,6 +26,7 @@ export const readAuditLog = async ({
   }
 
   const { targets } = filters;
+  const redactedByTable = new Map(Object.entries(redact));
   const cursor = before === undefined ? undefined : parseAuditCursor(before);
 
   const { rows } = await runQuery<AuditLogRow>({
@@ -55,7 +56,10 @@ export const readAuditLog = async ({
 
   return {
     entries: page.map((row) =>
-      toAuditEntry({ redacted: redact[row.table_name] ?? [], row }),
+      toAuditEntry({
+        redacted: redactedByTable.get(row.table_name) ?? [],
+        row,
+      }),
     ),
     nextCursor:
       last &&

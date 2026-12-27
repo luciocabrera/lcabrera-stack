@@ -280,13 +280,14 @@ SQL text for your migrations, for tables whose changes you need to answer for: w
 changed which row, when, and from what to what. `readAuditLog` then reads the log a page
 at a time. Requires Postgres 18 or later.
 
-| Import                        | What it does                                                                                                          |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role                              |
-| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                                     |
-| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log                             |
-| `read-audit-log.util`         | `{ schema, filters, before, limit, redact, tx }` → `{ entries, nextCursor }`, newest first, inside the current tenant |
-| `audit.types`                 | The filters, entries and changes of the reader                                                                        |
+| Import                        | What it does                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role                                            |
+| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                                                   |
+| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log                                           |
+| `read-audit-log.util`         | `{ schema, filters, before, limit, redact, tx }` → `{ entries, nextCursor }`, newest first, inside the current tenant               |
+| `plan-audit-revert.util`      | `{ schema, tables, tx }` and an `entryId` or a `transactionId` → the steps that undo it, or why it cannot be undone; writes nothing |
+| `audit.types`                 | The filters, entries and changes of the reader, and the steps and refusals of an undo                                               |
 
 ### Permissions — `@lcabrera/server/permissions/*`
 
@@ -1706,9 +1707,9 @@ row-level security. With no tenant set it answers none.
 
 **Paging.** Pass `nextCursor` as `before` to get the next page; it is `undefined` on the
 last one. A `before` that is not a cursor throws a `RangeError`. A page holds 50 entries
-unless you pass `limit`. The entries of one transaction are always next to each other, and
+unless you pass `limit`, a whole number from 1. The entries of one transaction are always next to each other, and
 may continue on the next page. With `filters.transactionId` and no `limit` you get the
-whole transaction.
+whole transaction, however large; pass a `limit` when the id comes from a URL.
 
 **Filters** combine with AND. An empty list matches nothing; leave the filter out to
 match everything.
@@ -1750,6 +1751,91 @@ CREATE INDEX ON app.audit_log (tenant_id, table_name, at);
 An index on `row_key` or `changes` does not help the app role. Under row-level security
 Postgres does not use the `jsonb` operators in an index search, because they are not
 marked leakproof.
+
+#### Undo a change
+
+`planAuditRevert` works out what to write to undo one entry of the log, or everything one
+transaction wrote. It writes nothing. Your app checks the values and writes them, so the
+undo is logged like any other change and can be undone too.
+
+```ts
+import { planAuditRevert } from '@lcabrera/server/audit/plan-audit-revert.util';
+import { withActor } from '@lcabrera/server/db/with-actor.util';
+
+await withActor({
+  actor,
+  run: async (tx) => {
+    const plan = await planAuditRevert({
+      schema: 'app',
+      tables: { products: {}, product_texts: { ignore: ['views'] } },
+      transactionId,
+      tx,
+    });
+
+    if (!plan.ok) {
+      return plan.refusal;
+    }
+
+    for (const step of plan.steps) {
+      await writeStep({ step, tx });
+    }
+  },
+  tenantId,
+});
+```
+
+Plan and write in the same transaction: the rows it plans for are locked until that
+transaction ends. The lock needs the `UPDATE` privilege on those tables. To ask for
+confirmation first, plan once to show the page and again when it is submitted.
+
+`tables` lists the tables that may go back, with two options each: `redact`, the columns
+its trigger redacts, and `ignore`, columns to leave as they are. `skipTables` leaves
+tables out of a transaction's plan; `skippedTables` in the answer names those that had an
+entry.
+
+**Steps** come in the order to run them, the last written row first. There is one per
+row, however often it was written.
+
+| `action` | Undoes    | Holds                                                           |
+| -------- | --------- | --------------------------------------------------------------- |
+| `update` | An update | `current` and `target`, with only the columns that would change |
+| `delete` | An insert | `current`, the whole row                                        |
+| `insert` | A delete  | `target`, the old row with its old key and tenant               |
+
+- A row that was deleted and inserted again under the same key is an `update`.
+- `rowKey` finds the row as it is now, also after an update that changed its key.
+- `hasChangedSince` says that something happened to the row after the entries being
+  undone. For an update that means one of the columns that go back; for the other two,
+  anything.
+- `created_at`, `created_by`, `updated_at`, `updated_by` and generated columns are never
+  in `target`.
+
+**Refusals.** `{ ok: false, refusal }`, where `refusal.reason` is one of these. One
+refusal refuses the whole transaction.
+
+| `reason`            | Meaning                                                                    |
+| ------------------- | -------------------------------------------------------------------------- |
+| `not-found`         | No such entry in this tenant                                               |
+| `table-not-allowed` | `tables` names every table that is neither in `tables` nor in `skipTables` |
+| `redacted`          | The old values of `columns` were never logged                              |
+| `column-missing`    | `columns` no longer exist in the table                                     |
+| `row-missing`       | The row is gone, or its key changed later                                  |
+| `row-exists`        | A deleted row is there again                                               |
+| `nothing-to-revert` | Every row is already as it was                                             |
+
+**Values** can go into `insertRow`, `updateRows` and `deleteRows` as they are. They are what
+the log's JSON holds, so a date or a time is text, and so is a number with more digits
+than JavaScript keeps. One exception: for a `json` or `jsonb` column, pass
+`JSON.stringify(value)`, because `pg` sends an array as a Postgres array.
+
+**What it cannot know**
+
+- Whether an old value is still valid, such as a category that was removed or a file that
+  is no longer on disk. Check that before you write.
+- A clash on a unique constraint other than the logged key. The write fails with
+  `UniqueConstraintViolationError`.
+- An order that foreign keys accept in every case. When one transaction writes a row, then
+  the row it refers to, then the first row again, declare the foreign key `DEFERRABLE`.
 
 ### Hand out a temporary password
 
