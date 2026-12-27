@@ -9,6 +9,7 @@ import { CardsSection } from './CardsSection';
 import { LanguageSwitch } from './LanguageSwitch';
 import { styles } from './ShowcasePage.stylex';
 import { SidePanelSection } from './SidePanelSection';
+import { TableCardsSection } from './TableCardsSection';
 
 export const ShowcasePage = () => {
   const { isDarkMode, toggleTheme } = useTheme();
@@ -29,6 +30,7 @@ export const ShowcasePage = () => {
         <CardsSection />
         <SidePanelSection />
         <ActivityListSection />
+        <TableCardsSection />
       </div>
     </div>
   );

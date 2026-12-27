@@ -5,10 +5,12 @@ import type {
   TableColumnDataType,
 } from '#ui/components/Table/Table.types';
 import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
+import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import type { TableBodyCellProps } from '../TableBodyCell.types';
 
 import { tableBodyCellStyles } from '../TableBodyCell.stylex';
+import { resolveCellCardStyles } from './resolveCellCardStyles.util';
 import { resolveCellDataTypeAlignStyles } from './resolveCellDataTypeAlignStyles.util';
 import { resolveCellLayoutStyles } from './resolveCellLayoutStyles.util';
 import { resolveCellNumericStyles } from './resolveCellNumericStyles.util';
@@ -19,6 +21,7 @@ type GetCellStylePropsArgs = Pick<
   'customStylex' | 'minWidth' | 'pinInfo' | 'width'
 > & {
   readonly align?: TableColumnAlign;
+  readonly card?: TableCard;
   readonly dataType: TableColumnDataType;
   readonly isAlignedByDataType: boolean;
   readonly isFill?: boolean;
@@ -28,6 +31,7 @@ type GetCellStylePropsArgs = Pick<
 
 export const getCellStyleProps = ({
   align,
+  card,
   customStylex,
   dataType,
   isAlignedByDataType,
@@ -44,5 +48,6 @@ export const getCellStyleProps = ({
     resolveCellNumericStyles({ dataType, isAlignedByDataType, isNumeric }),
     ...resolveCellPinStyles(pinInfo),
     ...resolveCellLayoutStyles({ align, isFill, staticWidths }),
+    ...resolveCellCardStyles({ card, pinInfo, staticWidths }),
     customStylex,
   );

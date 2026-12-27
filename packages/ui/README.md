@@ -346,6 +346,84 @@ no height of its own gives a table as tall as its rows, as without the option.
 - The option does nothing in the virtual layout, which always scrolls inside
   itself.
 
+### A static table as cards on a narrow screen
+
+Set `compactLayout='cards'` and a static table shows each row as a card while the
+table is narrower than 40rem. The width that counts is the table's own, so a
+table in a side column of a wide window shows cards too. A wider table looks as
+it does without the option.
+
+A table with many columns scrolls sideways well above 40rem. Set
+`compactBelow='48rem'` or `compactBelow='64rem'` beside `compactLayout='cards'`
+and it shows cards up to that width. Pick the first width at which all the
+columns fit.
+
+```tsx
+const columns: readonly TableColumn<Delivery>[] = [
+  { compact: 'hidden', isPrimaryKey: true, key: 'id', label: 'Id' },
+  { compact: 'title', key: 'parcel', label: 'Parcel' },
+  { compact: 'title', key: 'status', label: 'Status' },
+  { key: 'customer', label: 'Customer' },
+  { dataType: 'currency', key: 'total', label: 'Total' },
+];
+
+<Table
+  columns={columns}
+  compactLayout='cards'
+  features={{ columnMenu: true }}
+  layout='static'
+  response={deliveries}
+  title='Deliveries'
+/>;
+```
+
+`compact` on a column says where its value goes in a card:
+
+- `'title'` puts it on the first line, without its label. The first such column
+  starts the line and the others end it, before the row's actions.
+- `'field'`, the default, gives it a line of its own under the title, with the
+  column's label beside it.
+- `'full'` gives it the whole width of the card, under the fields and without a
+  visible label. Use it for a column of your own buttons, or for anything else
+  that does not fit beside a label, such as a chart. A screen reader still gets
+  the label. It works on the `actions` column too, which otherwise ends the
+  first line.
+- `'hidden'` leaves it out of the card. It stays in the wide table.
+
+With no `'title'` column every value is a field, and the first one shares its
+line with the actions. In a row where that first value is empty, the actions
+have the line to themselves. The `actions` column shows no label. A value too
+wide for the space beside its label, such as a badge that does not wrap, goes
+under the label.
+
+- **Sorting.** A card layout has no header to sort from. With
+  `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
+  stand above the cards. The column menu is what lets a reader sort the wide
+  static table, and a card offers no more than the table does. The list has every
+  sortable column, also one the card hides, and picking from it replaces the
+  sort. The direction button changes only the first key of a longer sort and
+  keeps the others. Without a column menu or a sortable column there is no
+  control. Its texts are `table.sortBy` and `table.sortDirection`.
+- **What a card leaves out.** Column widths, pinned columns, stripes and the
+  lines between columns apply to the wide table only. Text wraps in a card.
+- **Empty values.** A field, a `'full'` value or a second title with nothing to
+  show is left out of the card with its label: `null`, `undefined` and an empty
+  string. `0` and `false` stay. An empty value of a `boolean` column is left out
+  too, though the wide table draws it as an unticked box. So is a column whose `render` returns nothing for
+  a row, unless the row has a value under the column's key, which the table then
+  shows. An element that renders nothing cannot be told apart and keeps its line.
+- **Width.** The table takes the width of its parent. In a parent that sizes
+  itself to its content, such as an inline block or a flex item that does not
+  grow, give the parent a width.
+- **Your own `render`.** The same element shows in both layouts, so give it no
+  fixed width wider than a card.
+- **Focus.** The Tab key follows the order of `columns`. Put the `'title'`
+  columns first when they hold links or controls.
+- **On a route.** `TableLayout` takes `compactLayout` and `compactBelow` with
+  `layout='static'`, and `features`. Its placeholder rows show as cards too.
+- The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
+  without `layout='static'`.
+
 ### Sorting by one column at a time
 
 A table sorts by several columns: sorting a second column from its menu adds it

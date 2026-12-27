@@ -1,23 +1,27 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { useGetPinnedColumnPartition } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
-import { countRenderedColumns } from '#ui/components/Table/utils/countRenderedColumns.util';
+import { useHasTableCards } from '#ui/components/Table/hooks';
+import { TableSpanningCell } from '#ui/components/Table/TableSpanningCell/TableSpanningCell.component';
 
 import { styles } from './TableEmptyState.stylex';
 import { TableEmptyStateBody } from './TableEmptyStateBody.component';
 
-export const TableStaticEmptyState = () => (
-  <tr {...stylex.props(styles.row)}>
-    <td
-      colSpan={countRenderedColumns(useGetPinnedColumnPartition())}
-      {...stylex.props(styles.cell)}
+export const TableStaticEmptyState = () => {
+  const hasCards = useHasTableCards();
+
+  return (
+    <tr
+      role={hasCards ? 'row' : undefined}
+      {...stylex.props(styles.row, hasCards && styles.rowCards)}
     >
-      <div
-        data-testid='table-empty-state-viewport'
-        {...stylex.props(styles.staticViewport)}
-      >
-        <TableEmptyStateBody />
-      </div>
-    </td>
-  </tr>
-);
+      <TableSpanningCell customStylex={styles.cell}>
+        <div
+          data-testid='table-empty-state-viewport'
+          {...stylex.props(styles.staticViewport)}
+        >
+          <TableEmptyStateBody />
+        </div>
+      </TableSpanningCell>
+    </tr>
+  );
+};

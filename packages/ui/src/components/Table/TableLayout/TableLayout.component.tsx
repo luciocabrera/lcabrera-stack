@@ -10,6 +10,7 @@ import {
 import { TableOwnStackContext } from '#ui/components/Table/contexts/TableConfig/TableOwnStackContext.context';
 import { TablePersistenceContext } from '#ui/components/Table/contexts/TableConfig/TablePersistenceContext.context';
 import { TableSuspenseBoundary } from '#ui/components/Table/TableSuspenseBoundary';
+import { toTableLayoutChoice } from '#ui/components/Table/utils/toTableLayoutChoice.util';
 
 import type { TableLayoutProps } from './TableLayout.types';
 
@@ -27,10 +28,12 @@ export const TableLayout = <
     cellPalette,
     cellRenderers,
     columnsState,
+    features,
     groupingState,
     metaState,
     sortMode,
   } = props;
+  const layoutChoice = toTableLayoutChoice(props);
   const persistence = useTablePersistence();
   const { columns } = columnsState;
   const table =
@@ -38,11 +41,15 @@ export const TableLayout = <
       <TableSuspenseBoundary<TData, readonly TData[]>
         actions={actions}
         dataPromise={props.dataPromise}
+        features={features}
+        {...layoutChoice}
       >
         {(rows) => (
           <Table<TData, TResponse>
             actions={actions}
             columns={columns}
+            features={features}
+            {...layoutChoice}
             response={rows}
             sortMode={sortMode}
           />
@@ -52,11 +59,15 @@ export const TableLayout = <
       <TableSuspenseBoundary<TData, TResponse>
         actions={actions}
         dataPromise={props.dataPromise}
+        features={features}
+        {...layoutChoice}
       >
         {(response) => (
           <Table<TData, TResponse>
             actions={actions}
             columns={columns}
+            features={features}
+            {...layoutChoice}
             dataErrorSelector={props.dataErrorSelector}
             dataSelector={props.dataSelector}
             dataTotalSelector={props.dataTotalSelector}

@@ -10,12 +10,14 @@ type RenderDisplayedContentArgs = {
   readonly content: ReactNode;
   readonly dataType: TableColumnDataType;
   readonly hasCustomContent: boolean;
+  readonly isInCard?: boolean;
 };
 
 export const renderDisplayedContent = ({
   content,
   dataType,
   hasCustomContent,
+  isInCard = false,
 }: RenderDisplayedContentArgs) => {
   if (hasCustomContent) {
     return content;
@@ -26,6 +28,7 @@ export const renderDisplayedContent = ({
       title={typeof content === 'string' ? content : undefined}
       {...stylex.props(
         tableBodyCellStyles.textContent,
+        isInCard && tableBodyCellStyles.textContentCards,
         dataType === 'boolean' && tableBodyCellStyles.booleanContent,
       )}
     >

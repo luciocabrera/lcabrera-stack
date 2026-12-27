@@ -10,6 +10,7 @@ import { generatePlaceholderData } from '../TableBody/utils';
 
 export const TableSkeleton = <TData extends Record<string, unknown>>({
   actions,
+  ...presentation
 }: TableSkeletonProps<TData>) => {
   const columns = useGetColumns<TData>();
   const placeholderRowCount = useGetTablePlaceholderRowCount();
@@ -21,6 +22,7 @@ export const TableSkeleton = <TData extends Record<string, unknown>>({
 
   return (
     <Table<TData, SkeletonResponse<TData>>
+      {...presentation}
       actions={actions}
       columns={columns}
       dataSelector={(response) => response.data}
