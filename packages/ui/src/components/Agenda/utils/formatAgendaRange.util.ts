@@ -21,10 +21,10 @@ export const formatAgendaRange = ({
     locale,
     options: { ...options, timeZone: 'UTC' },
   });
-  const text = formatter.formatRange(
+  const parts = formatter.formatRangeToParts(
     parsePlainDate(start),
     parsePlainDate(end),
   );
 
-  return toSameDateText({ locale, text: toPlainSpaces(text) });
+  return toPlainSpaces(toSameDateText({ locale, parts }));
 };

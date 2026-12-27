@@ -2,39 +2,86 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { toSameDateText } from './to-same-date-text.util';
 
-describe('toSameDateText', () => {
-  it.each(['Monday, 28 December 2026', 'Monday 28 December 2026'])(
-    'gives "%s" one spelling in en-GB',
-    (text) => {
-      expect(toSameDateText({ locale: 'en-GB', text })).toBe(
-        'Monday 28 December 2026',
-      );
-    },
-  );
+type ToPartsArgs = {
+  readonly locale: string;
+  readonly options: Intl.DateTimeFormatOptions;
+};
 
-  it.each(['Mon, 28 Dec', 'Mon 28 Dec'])(
-    'gives "%s" one spelling in en-GB',
-    (text) => {
-      expect(toSameDateText({ locale: 'en-GB', text })).toBe('Mon 28 Dec');
+const DATE = new Date('2026-12-28T10:05:00Z');
+
+const toParts = ({ locale, options }: ToPartsArgs) =>
+  new Intl.DateTimeFormat(locale, {
+    ...options,
+    timeZone: 'UTC',
+  }).formatToParts(DATE);
+
+const toDayFirstParts = (separator: string) =>
+  [
+    { type: 'weekday', value: 'Mon' },
+    { type: 'literal', value: separator },
+    { type: 'day', value: '28' },
+    { type: 'literal', value: ' ' },
+    { type: 'month', value: 'Dec' },
+  ] as const;
+
+describe('toSameDateText', () => {
+  it.each([', ', ' '])(
+    'gives one spelling when the engine separates the weekday with "%s"',
+    (separator) => {
+      expect(
+        toSameDateText({ locale: 'en-GB', parts: toDayFirstParts(separator) }),
+      ).toBe('Mon 28 Dec');
     },
   );
 
   it.each([undefined, 'not_a_locale'])(
     'uses the default locale for %s, as the formatter does',
     (locale) => {
-      expect(toSameDateText({ locale, text: 'Mon, 28 Dec' })).toBe(
+      expect(toSameDateText({ locale, parts: toDayFirstParts(', ') })).toBe(
         'Mon 28 Dec',
       );
     },
   );
 
-  it.each([
-    { locale: 'en-US', text: 'Monday, December 28, 2026' },
-    { locale: 'es-ES', text: 'lunes, 28 de diciembre de 2026' },
-    { locale: 'en-GB', text: '28 December 2026, 10:05' },
-    { locale: 'en-GB', text: 'Q4, 28' },
-    { locale: 'en-GB', text: '28 December, 10:05' },
-  ])('leaves "$text" as it is in $locale', ({ locale, text }) => {
-    expect(toSameDateText({ locale, text })).toBe(text);
+  it('writes a numeric day-first date without the comma', () => {
+    const locale = 'en-GB';
+    const parts = toParts({
+      locale,
+      options: {
+        day: 'numeric',
+        month: 'numeric',
+        weekday: 'long',
+        year: 'numeric',
+      },
+    });
+
+    expect(toSameDateText({ locale, parts })).toBe('Monday 28/12/2026');
+  });
+
+  it.each<ToPartsArgs & { readonly expected: string }>([
+    {
+      expected: 'Monday, December 28, 2026',
+      locale: 'en-US',
+      options: { dateStyle: 'full' },
+    },
+    {
+      expected: 'Mon, 12/28',
+      locale: 'en-US',
+      options: { day: 'numeric', month: 'numeric', weekday: 'short' },
+    },
+    {
+      expected: 'lunes, 28 de diciembre de 2026',
+      locale: 'es-ES',
+      options: { dateStyle: 'full' },
+    },
+    {
+      expected: '28/12/2026, 10:05',
+      locale: 'en-GB',
+      options: { dateStyle: 'short', timeStyle: 'short' },
+    },
+  ])('leaves "$expected" as it is in $locale', ({ expected, ...args }) => {
+    expect(toSameDateText({ locale: args.locale, parts: toParts(args) })).toBe(
+      expected,
+    );
   });
 });

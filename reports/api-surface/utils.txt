@@ -97,7 +97,7 @@ parseDate [const] (value: unknown) => Date | undefined
 resolveLocale [const] ({ fallback, locale }: ResolveLocaleArgs) => string
 
 ## ./formatters/to-same-date-text.util
-toSameDateText [const] ({ locale, text }: ToSameDateTextArgs) => string
+toSameDateText [const] ({ locale, parts }: ToSameDateTextArgs) => string
 
 ## ./forms/is-checkbox-checked.util
 isCheckboxChecked [const] ({ formData, name }: IsCheckboxCheckedArgs) => boolean

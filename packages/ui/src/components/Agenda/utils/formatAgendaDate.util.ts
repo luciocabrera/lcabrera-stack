@@ -16,8 +16,8 @@ export const formatAgendaDate = ({
 }: FormatAgendaDateArgs) =>
   toSameDateText({
     locale,
-    text: getDateTimeFormatter({
+    parts: getDateTimeFormatter({
       locale,
       options: { ...options, timeZone: 'UTC' },
-    }).format(parsePlainDate(date)),
+    }).formatToParts(parsePlainDate(date)),
   });

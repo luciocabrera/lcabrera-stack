@@ -29,10 +29,10 @@ export const formatDate = ({
   try {
     return toSameDateText({
       locale,
-      text: getDateTimeFormatter({
+      parts: getDateTimeFormatter({
         locale,
         options: { ...getDateTimeFormatOptions(preset), timeStyle, timeZone },
-      }).format(date),
+      }).formatToParts(date),
     });
   } catch {
     return timeZone === undefined
