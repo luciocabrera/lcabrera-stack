@@ -13,6 +13,11 @@ describe('toAuditLogQuery', () => {
 
       expect(query.match(/"shop"\."audit_log"/g)).toHaveLength(reads);
       expect(query.match(/tenant_id = NULLIF/g)).toHaveLength(tenantChecks);
+      expect(query).toContain(
+        hasTargets
+          ? 'FROM history AS entry'
+          : 'FROM "shop"."audit_log" AS entry',
+      );
       expect(query.startsWith(hasTargets ? 'WITH target' : 'SELECT')).toBe(
         true,
       );

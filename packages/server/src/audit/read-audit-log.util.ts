@@ -51,7 +51,7 @@ export const readAuditLog = async ({
   });
 
   const page = rows.slice(0, limit);
-  const last = rows.length > page.length ? page.at(-1) : undefined;
+  const last = rows[page.length] === undefined ? undefined : page.at(-1);
 
   return {
     entries: page.map((row) =>

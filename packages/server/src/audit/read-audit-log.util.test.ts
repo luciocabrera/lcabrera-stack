@@ -128,7 +128,7 @@ describe('readAuditLog', () => {
     'refuses a limit of %d without asking the database',
     async (limit) => {
       await expect(readAuditLog({ limit, schema: 'shop' })).rejects.toThrow(
-        RangeError,
+        'limit must be a whole number',
       );
       expect(query).not.toHaveBeenCalled();
     },

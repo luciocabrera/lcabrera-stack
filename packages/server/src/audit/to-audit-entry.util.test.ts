@@ -46,8 +46,8 @@ describe('toAuditEntry', () => {
     {
       action: 'delete',
       after: undefined,
-      before: 'a',
-      changes: '{"note":"a"}',
+      before: 'ab',
+      changes: '{"note":"ab"}',
     },
     {
       action: 'update',
@@ -65,9 +65,17 @@ describe('toAuditEntry', () => {
     { action: 'update', changes: '{"note":null}' },
     { action: 'insert', changes: '{"note":null}', redacted: ['note'] },
     { action: 'update', changes: '{"note":["a","b"]}', redacted: ['note'] },
-  ])('keeps no value of a redacted column in $changes', (args) => {
-    expect(toChanges(args)).toEqual([
-      { after: undefined, before: undefined, column: 'note', isRedacted: true },
-    ]);
-  });
+  ])(
+    'keeps no value of a redacted column in $changes of an $action',
+    (args) => {
+      expect(toChanges(args)).toEqual([
+        {
+          after: undefined,
+          before: undefined,
+          column: 'note',
+          isRedacted: true,
+        },
+      ]);
+    },
+  );
 });

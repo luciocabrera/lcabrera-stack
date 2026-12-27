@@ -9,7 +9,7 @@ const encode = (text: string) => Buffer.from(text).toString('base64url');
 
 describe('the change-log cursor', () => {
   it('reads back what it wrote, to the microsecond', () => {
-    const cursor = { at: AT, id: ID, transactionId: '7' };
+    const cursor = { at: AT, id: ID, transactionId: '42' };
 
     expect(parseAuditCursor(toAuditCursor(cursor))).toEqual(cursor);
     expect(toAuditCursor(cursor)).toMatch(/^[\w-]+$/);
