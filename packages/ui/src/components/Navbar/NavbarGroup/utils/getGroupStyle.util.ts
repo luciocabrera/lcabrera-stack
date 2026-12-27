@@ -17,15 +17,11 @@ export const getGroupStyle = ({
     return [groupStyles.inlineBox];
   }
 
-  if (!isCompact) {
-    return [groupStyles.group];
-  }
-
+  const before = isCompact
+    ? groupStyles.separatorBefore
+    : groupStyles.gapBefore;
+  const after = isCompact ? groupStyles.separatorAfter : groupStyles.gapAfter;
   const isBeforeItem = followedBy === 'button' || followedBy === 'link';
 
-  return [
-    groupStyles.group,
-    !isFirst && groupStyles.separatorBefore,
-    isBeforeItem && groupStyles.separatorAfter,
-  ];
+  return [groupStyles.group, !isFirst && before, isBeforeItem && after];
 };
