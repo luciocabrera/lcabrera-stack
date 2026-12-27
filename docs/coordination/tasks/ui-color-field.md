@@ -24,4 +24,4 @@ Add a colour field to the Form
 
 ## Status / next
 
-- In review as #2232; it builds on #2231 and merges after it
+- In review as #2232
