@@ -134,7 +134,7 @@ describe('formatDate', () => {
     );
   });
 
-  it('falls back to the ISO day, not a day of the runtime, when a day cannot be written', () => {
+  it('falls back to the ISO instant, not a day of the runtime, when a day cannot be written', () => {
     vi.stubEnv('TZ', 'America/New_York');
     vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockImplementation(
       () => {
