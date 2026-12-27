@@ -71,7 +71,7 @@ RESET ROLE;`;
       },
     });
 
-  const write = async ({ statements, ...scope }: WriteArgs) => {
+  const write = async ({ settings, statements, ...scope }: WriteArgs) => {
     await inShop({
       ...scope,
       run: async (tx) => {
@@ -79,7 +79,7 @@ RESET ROLE;`;
           await tx.query(statement);
         }
       },
-      settings: { search_path: SCHEMA },
+      settings: { ...settings, search_path: SCHEMA },
     });
   };
 
