@@ -29,6 +29,7 @@ const MONDAY = [
   'Haircut, Ana, 9:00 – 9:30 AM',
   'Last cut, New client, Ana, 5:30 – 6:00 PM',
   'Late shave, Bartholomew Lindqvist, 5:30 – 6:00 PM',
+  'Time off: Lunch, Cleo, 2:00 – 3:00 PM',
 ];
 
 const renderAt = async (path: string) => {
@@ -59,11 +60,13 @@ describe('the agenda route', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
       'Agenda',
     );
-    expect(readBlocks(grid)).toEqual([
-      ...MONDAY,
-      'Sunday shave, Bartholomew Lindqvist, 5:30 – 6:00 PM',
-      'Sunday trim, Bartholomew Lindqvist, 9:00 – 9:30 AM',
-    ]);
+    expect(readBlocks(grid)).toEqual(
+      [
+        ...MONDAY,
+        'Sunday shave, Bartholomew Lindqvist, 5:30 – 6:00 PM',
+        'Sunday trim, Bartholomew Lindqvist, 9:00 – 9:30 AM',
+      ].toSorted((first, second) => first.localeCompare(second)),
+    );
   });
 
   it('shows one day when the query asks for it', async () => {
@@ -119,6 +122,14 @@ describe('the agenda route', () => {
 
     expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
     expect(document.activeElement).toBe(block);
+  });
+
+  it('opens no details for time off', async () => {
+    const grid = await renderAt('/agenda?view=day');
+
+    fireEvent.click(within(grid).getByRole('button', { name: /Lunch/u }));
+
+    expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
   });
 
   it('keys each mark within its booking by what it stands for', () => {

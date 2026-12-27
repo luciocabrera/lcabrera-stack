@@ -75,6 +75,9 @@ export const agendaStyles = stylex.create({
     position: 'absolute',
     zIndex: 1,
   },
+  blockOpened: {
+    visibility: 'hidden',
+  },
   blockPlace: (offset: number, span: number, lane: number, lanes: number) => ({
     blockSize: `calc(${span} * ${SLOT})`,
     inlineSize: `calc(100% / ${lanes})`,
@@ -195,6 +198,9 @@ export const agendaStyles = stylex.create({
   },
   eventLabel: {
     fontWeight: typography.fontWeightSemibold,
+  },
+  eventOpened: {
+    visibility: 'visible',
   },
   head: {
     insetBlockStart: 0,

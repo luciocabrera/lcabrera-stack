@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
 import { isOperableElement } from '#ui/components/Agenda/utils/isOperableElement.util';
@@ -9,19 +9,14 @@ import type { AgendaEventDetailsProps } from './AgendaEventDetails.types';
 
 export const AgendaEventDetails = ({
   anchor,
+  children,
   label,
   onClose,
-  renderContent,
 }: AgendaEventDetailsProps) => {
   const ref = useRef<HTMLDialogElement>(null);
 
-  const close = () => {
-    onClose();
-    anchor.focus();
-  };
-
   const handleClickOutside = () => {
-    close();
+    onClose();
 
     const refocus = globalThis.setTimeout(() => {
       anchor.focus();
@@ -44,10 +39,18 @@ export const AgendaEventDetails = ({
     if (owner?.contains(anchor) === false) return;
 
     event.preventDefault();
-    close();
+    onClose();
   });
 
   useClickOutside({ onClickOutside: handleClickOutside, ref });
+
+  useLayoutEffect(() => {
+    const popover = ref.current;
+
+    return () => {
+      if (popover?.contains(globalThis.document.activeElement)) anchor.focus();
+    };
+  }, [anchor]);
 
   useEffect(() => {
     const popover = ref.current;
@@ -80,7 +83,7 @@ export const AgendaEventDetails = ({
       tabIndex={-1}
       {...stylex.props(agendaStyles.details)}
     >
-      {renderContent({ close })}
+      {children}
     </dialog>
   );
 };

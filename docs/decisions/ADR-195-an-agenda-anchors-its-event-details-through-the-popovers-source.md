@@ -99,6 +99,17 @@ and the package takes none it can avoid. The same rule does accept
   the agenda through a ref, and the popover is shown again with that button as
   its source whenever the button is a new element, as it is when the event
   moves to another slot.
+- While a block's popover is open, the block is `visibility: hidden` and its
+  button `visibility: visible`, so the block's `Tooltip`, which inherits from
+  the block even in the top layer, cannot be seen whether a hover or a focus
+  shows it. Taking the `Tooltip` away instead would mount a new button and lose
+  the popover's source, and emptying it would drop the text its trigger's
+  `aria-describedby` points to (#2177).
+- An event for which `renderEventDetails` returns `null`, `undefined` or `false`
+  opens no popover. The agenda calls the function while it renders, for the
+  selected event only, and forgets the key when nothing comes back, as it does
+  for a key the layout no longer holds. A popover that closes that way while it
+  holds the focus gives it back to the block (#2177).
 - The popover is `manual`, and the agenda closes it on Escape, on a `mousedown`
   outside it, and when its content calls the `close` it is handed as the
   second argument of `renderEventDetails`. A render function that takes only
