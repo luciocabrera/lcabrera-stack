@@ -558,6 +558,12 @@ describe('the label of a field in a card', () => {
             label: 'Own',
             render: ({ name }) => name,
           },
+          {
+            cell: { kind: 'text' },
+            dataType: 'boolean',
+            key: 'id',
+            label: 'Drawn',
+          },
         ],
         rows: ROWS.slice(0, 1),
       }),
@@ -571,6 +577,7 @@ describe('the label of a field in a card', () => {
       ['Paid', 'true'],
       ['State', null],
       ['Own', null],
+      ['Drawn', null],
     ]);
     expect(screen.getByRole('checkbox', { name: 'Paid: Yes' })).toBeTruthy();
   });
