@@ -864,6 +864,8 @@ const NoteForm = () => {
 ```
 
 - The badge is read with the label, so a screen reader hears "English ready".
+- The fields of every tab are in the server's HTML and in the first render, so a
+  form submitted early, or without JavaScript, carries the closed tabs too.
 - `onSelectedTabChange(label)` is called when the person picks a tab, and when a
   failed submit opens the tab that holds the first invalid field.
 - With `selectedTab`, the open tab is yours: the form asks for the invalid
