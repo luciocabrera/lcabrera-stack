@@ -211,6 +211,9 @@ export const agendaStyles = stylex.create({
     display: 'grid',
     gridTemplateColumns: 'minmax(0, 1fr)',
   },
+  headerAvatar: {
+    marginInlineEnd: spacing.xs,
+  },
   headerText: {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
