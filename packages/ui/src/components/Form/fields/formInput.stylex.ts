@@ -10,6 +10,8 @@ import {
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
+const CHEVRON_STROKE = 'transparent 40%, currentcolor 40% 60%, transparent 60%';
+
 export const formInputStyles = stylex.create({
   input: {
     padding: `${spacing.xs} ${spacing.sm}`,
@@ -58,14 +60,23 @@ export const formInputStyles = stylex.create({
     minWidth: 0,
   },
   select: {
-    padding: {
-      default: `${spacing.xs} ${spacing.sm}`,
-      [touchText.coarsePointer]: `${spacing.xxs} ${spacing.sm}`,
+    backgroundPosition: {
+      default: `right calc(${spacing.sm} + 4px) center, right ${spacing.sm} center`,
+      ':dir(rtl)': `left ${spacing.sm} center, left calc(${spacing.sm} + 4px) center`,
     },
-    appearance: 'auto',
+    paddingBlock: 0,
+    appearance: 'none',
+    backgroundImage: `linear-gradient(45deg, ${CHEVRON_STROKE}), linear-gradient(-45deg, ${CHEVRON_STROKE})`,
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: '5px 5px',
     cursor: {
       default: 'pointer',
       ':disabled': 'not-allowed',
     },
+    opacity: {
+      default: 1,
+      ':disabled': 0.6,
+    },
+    paddingInlineEnd: spacing.lg,
   },
 });

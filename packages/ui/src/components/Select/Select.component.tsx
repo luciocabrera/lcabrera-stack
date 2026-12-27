@@ -28,8 +28,8 @@ export const Select = ({
       id={selectId}
       {...stylex.props(
         formInputStyles.input,
-        formInputStyles.select,
         !isIconOnly && size && controlSizeVariants[size],
+        formInputStyles.select,
         isIconOnly ? styles.iconOnly : customStylex,
       )}
     >
