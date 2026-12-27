@@ -42,6 +42,7 @@ export type FormMetaState<
   readonly onValuesChange?: NonNullable<FormProps<TValues>['onValuesChange']>;
   readonly submission: FormSubmission;
   readonly submitLabel: string;
+  readonly toConfirmation?: NonNullable<FormProps<TValues>['toConfirmation']>;
 };
 
 export type FormProviderProps<TValues extends Record<string, unknown>> = Pick<
@@ -57,6 +58,7 @@ export type FormProviderProps<TValues extends Record<string, unknown>> = Pick<
   | 'serverErrors'
   | 'submission'
   | 'submitLabel'
+  | 'toConfirmation'
 > & {
   readonly children: ReactNode;
 };

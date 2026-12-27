@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+
+import type { SubmitEvent } from 'react';
+
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
+
+import type { ConfirmDialogProps } from '#ui/components/ConfirmDialog/ConfirmDialog.types';
+import type { ConfirmationSetting } from '#ui/contexts/ConfirmationContext';
+
+import { ConfirmDialog } from '#ui/components/ConfirmDialog';
+import { ConfirmationProvider } from '#ui/contexts/ConfirmationContext';
+import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
+
+import { useConfirmedAction } from './useConfirmedAction.hook';
+
+type ActionProps = {
+  readonly submit?: ConfirmDialogProps['submit'];
+};
+
+const onConfirm = vi.fn();
+const onSubmit = vi.fn();
+
+const Action = ({ submit }: ActionProps) => {
+  const { buttonProps, dialogProps } = useConfirmedAction({
+    kind: 'message',
+    onConfirm,
+    submit,
+  });
+
+  return (
+    <form
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        onSubmit(
+          Object.fromEntries(
+            new FormData(event.currentTarget, event.nativeEvent.submitter),
+          ),
+        );
+      }}
+    >
+      <button {...buttonProps}>Send</button>
+      <ConfirmDialog {...dialogProps} title='Send it?' />
+    </form>
+  );
+};
+
+const ActionWithoutCallback = () => {
+  const { buttonProps, dialogProps } = useConfirmedAction({ kind: 'always' });
+
+  return (
+    <>
+      <button {...buttonProps}>Send</button>
+      <ConfirmDialog {...dialogProps} title='Send it?' />
+    </>
+  );
+};
+
+type RenderActionArgs = ActionProps & {
+  readonly setting?: ConfirmationSetting;
+};
+
+const renderAction = ({ setting, submit }: RenderActionArgs = {}) =>
+  render(
+    <ConfirmationProvider setting={setting}>
+      <Action submit={submit} />
+    </ConfirmationProvider>,
+  );
+
+const SUBMIT = { name: 'intent', value: 'send' };
+
+const click = (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name }));
+};
+
+const isDialogOpen = () => document.querySelector('dialog')?.open === true;
+
+beforeEach(() => {
+  mockDialogElement();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('useConfirmedAction', () => {
+  it('asks without a provider, and runs once confirmed', () => {
+    render(<Action />);
+
+    click('Send');
+    expect(isDialogOpen()).toBe(true);
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    click('Confirm');
+    expect(isDialogOpen()).toBe(false);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('asks when the provider has no setting', () => {
+    renderAction();
+
+    click('Send');
+
+    expect(isDialogOpen()).toBe(true);
+  });
+
+  it('runs nothing when cancelled', () => {
+    renderAction({ setting: {}, submit: SUBMIT });
+
+    click('Send');
+    click('Cancel');
+
+    expect(isDialogOpen()).toBe(false);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('runs at once when the setting does not ask', () => {
+    renderAction({ setting: { message: false } });
+
+    click('Send');
+
+    expect(isDialogOpen()).toBe(false);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('sends the same name and value whether it asked or not', () => {
+    renderAction({ setting: { message: true }, submit: SUBMIT });
+    click('Send');
+    expect(onSubmit).not.toHaveBeenCalled();
+    click('Confirm');
+    cleanup();
+
+    renderAction({ setting: { message: false }, submit: SUBMIT });
+    click('Send');
+
+    expect(onSubmit.mock.calls).toEqual([
+      [{ intent: 'send' }],
+      [{ intent: 'send' }],
+    ]);
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('works with no callback', () => {
+    render(<ActionWithoutCallback />);
+    click('Send');
+    click('Confirm');
+
+    expect(isDialogOpen()).toBe(false);
+  });
+});

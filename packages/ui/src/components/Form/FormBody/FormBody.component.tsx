@@ -1,10 +1,10 @@
-import type { FocusEvent, SubmitEvent } from 'react';
+import type { FocusEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 import { Form as RouterForm, useFetcher } from 'react-router';
 
-import { useSubmitForm } from '#ui/components/Form/contexts/FormContext/actions';
+import { ConfirmDialog } from '#ui/components/ConfirmDialog';
 import {
   useGetFormId,
   useGetFormSubmission,
@@ -16,6 +16,7 @@ import { getVisibleBottom } from '#ui/components/Form/utils/getVisibleBottom.uti
 import type { FormBodyProps } from './FormBody.types';
 
 import { styles } from './FormBody.stylex';
+import { useConfirmSubmit } from './useConfirmSubmit.hook';
 import { useFooterBlockSize } from './useFooterBlockSize.hook';
 import { useIsFormEndBelowFold } from './useIsFormEndBelowFold.hook';
 import { useSyncIsFormSubmitting } from './useSyncIsFormSubmitting.hook';
@@ -30,7 +31,8 @@ export const FormBody = ({
 }: FormBodyProps) => {
   const formId = useGetFormId();
   const submission = useGetFormSubmission();
-  const submitForm = useSubmitForm();
+  const { confirmation, handleCancel, handleConfirm, handleSubmit, isOpen } =
+    useConfirmSubmit();
   const fetcher = useFetcher({ key: formId });
   const {
     blockSize: footerBlockSize,
@@ -44,12 +46,6 @@ export const FormBody = ({
   useSyncIsFormSubmitting();
 
   const FormComponent = submission === 'fetcher' ? fetcher.Form : RouterForm;
-
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    if (!submitForm()) {
-      event.preventDefault();
-    }
-  };
 
   const handleFocus = ({
     currentTarget,
@@ -96,6 +92,17 @@ export const FormBody = ({
       <FormFields />
       <FormFooter ref={attachFooter}>{children}</FormFooter>
       <div ref={endRef} />
+      {confirmation !== undefined && (
+        <ConfirmDialog
+          cancelLabel={confirmation.cancelLabel}
+          confirmLabel={confirmation.confirmLabel}
+          description={confirmation.description}
+          isOpen={isOpen}
+          onCancel={handleCancel}
+          onConfirm={handleConfirm}
+          title={confirmation.title}
+        />
+      )}
     </FormComponent>
   );
 };

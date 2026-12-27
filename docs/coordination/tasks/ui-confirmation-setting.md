@@ -1,0 +1,26 @@
+---
+id: ui-confirmation-setting
+title: Let one setting decide which actions ask for confirmation
+owner: agent:claude
+status: review
+branch: feat/2206-ui-confirmation-setting
+area:
+  - packages/ui/src/contexts/ConfirmationContext/**
+  - packages/ui/src/components/Form/FormBody/**
+  - packages/ui/src/components/Form/contexts/**
+  - packages/ui/src/hooks/useConfirmedAction.hook.ts
+  - .changeset/ui-confirmation-setting.md
+started: 2026-12-27
+updated: 2026-12-27
+plan: (none)
+pr: (none)
+issue: #2206
+---
+
+## What
+
+A provider for the setting, a hook for buttons, and a prop on `Form` that asks before it submits.
+
+## Status / next
+
+- Release 21
