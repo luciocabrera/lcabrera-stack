@@ -11,4 +11,8 @@ export const styles = stylex.create({
   outer: {
     containerType: 'inline-size',
   },
+  select: {
+    marginBottom: spacing.sm,
+    maxWidth: '12rem',
+  },
 });

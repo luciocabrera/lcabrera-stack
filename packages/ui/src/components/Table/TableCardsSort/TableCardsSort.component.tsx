@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { Button } from '#ui/components/Button';
 import { Select } from '#ui/components/Select';
+import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import {
@@ -13,11 +14,14 @@ import {
 import { useSetColumnSorting } from '../contexts/TableConfig/columns/actions';
 import { useGetPinnedColumnPartition } from '../contexts/TableConfig/columns/selectors';
 import { useGetColumnsSorting } from '../contexts/TableConfig/columns/selectors/useGetColumnsSorting.hook';
+import { useGetTableDensity } from '../contexts/TableConfig/meta/selectors';
+import { TABLE_DENSITY_SCALE } from '../Table.constants';
 import { styles } from './TableCardsSort.stylex';
 import { toCardsSortOptions } from './utils/toCardsSortOptions.util';
 
 export const TableCardsSort = () => {
   const { commands, common, table } = useTranslations();
+  const { paddingInline } = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
   const [sort] = useGetColumnsSorting();
@@ -60,7 +64,10 @@ export const TableCardsSort = () => {
   };
 
   return (
-    <div data-testid='table-cards-sort' {...stylex.props(styles.sort)}>
+    <div
+      data-testid='table-cards-sort'
+      {...stylex.props(styles.sort, styles.inset(spacing[paddingInline]))}
+    >
       <div {...stylex.props(styles.column)}>
         <Select
           label={table.sortBy}

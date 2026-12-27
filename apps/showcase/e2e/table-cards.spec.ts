@@ -248,6 +248,38 @@ for (const { below, width } of [
   });
 }
 
+for (const density of ['dense', 'compact', 'comfortable', 'spacious']) {
+  it(`lines the sort up with the cards at the ${density} density`, async ({
+    page,
+  }) => {
+    await open({ page });
+    await page.getByLabel('Card density').selectOption(density);
+
+    const edges = await boxOf(tableOf(page, NARROW)).evaluate((box) => {
+      const boundsOf = (selector: string) => {
+        const element = box.querySelector(selector);
+
+        if (element === null) throw new Error(`No ${selector} in the table.`);
+
+        return element.getBoundingClientRect();
+      };
+
+      return {
+        cardLeft: boundsOf(':scope tbody [data-column-key="parcel"]').left,
+        cardRight: boundsOf(':scope tbody [data-column-key="actions"]').right,
+        sortLeft: boundsOf(':scope > [data-testid="table-cards-sort"] select')
+          .left,
+        sortRight: boundsOf(
+          ':scope > [data-testid="table-cards-sort"] > button',
+        ).right,
+      };
+    });
+
+    expect(edges.sortLeft).toBeCloseTo(edges.cardLeft, 1);
+    expect(edges.sortRight).toBeCloseTo(edges.cardRight, 1);
+  });
+}
+
 it('fits a badge that does not wrap in a padded box at 320px', async ({
   page,
 }) => {

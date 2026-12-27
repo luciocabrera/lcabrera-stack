@@ -6,6 +6,13 @@ import { Link } from 'react-router';
 
 import type { Delivery } from './TableCardsSection.types';
 
+export const DENSITY_OPTIONS = [
+  'dense',
+  'compact',
+  'comfortable',
+  'spacious',
+] as const;
+
 export const DELIVERIES: readonly Delivery[] = [
   {
     customer: 'Robin de Vries',

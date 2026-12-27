@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { StatusBadge } from '@lcabrera/ui/components/StatusBadge';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
@@ -145,6 +151,39 @@ describe('TableCardsSection', () => {
         .getAllByTestId('table-cell-badge')
         .map((badge) => badge.textContent),
     ).toStrictEqual(['North', 'South', 'East', 'North', 'South', 'East']);
+  });
+
+  it('changes the density of both tables with the picked one, and ignores one it does not offer', () => {
+    const select = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: 'Card density',
+    });
+    const readStyles = () =>
+      TITLES.map((name) =>
+        screen.getByRole('table', { name }).getAttribute('style'),
+      );
+
+    expect(
+      [...select.options].map(({ label, value }) => [label, value]),
+    ).toStrictEqual(
+      ['dense', 'compact', 'comfortable', 'spacious'].map((density) => [
+        density,
+        density,
+      ]),
+    );
+    expect(select.value).toBe('compact');
+
+    const before = readStyles();
+
+    fireEvent.change(select, { target: { value: 'spacious' } });
+    expect(select.value).toBe('spacious');
+
+    const picked = readStyles();
+
+    expect(picked[0]).not.toBe(before[0]);
+    expect(picked[1]).not.toBe(before[1]);
+
+    fireEvent.change(select, { target: { value: 'huge' } });
+    expect(readStyles()).toStrictEqual(picked);
   });
 
   it('offers every column but the notes and the actions to sort by', () => {

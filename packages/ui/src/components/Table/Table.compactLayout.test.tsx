@@ -17,6 +17,7 @@ import {
 import { afterEach, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
+import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
@@ -49,6 +50,7 @@ type ReadNarrowArgs = {
 
 type RenderOrdersArgs = {
   readonly columns?: readonly TableColumn<Order>[];
+  readonly density?: TableProps<Order, readonly Order[]>['density'];
   readonly footer?: string;
   readonly hasColumnMenu?: boolean;
   readonly isLoading?: boolean;
@@ -93,6 +95,7 @@ const COLUMNS: readonly TableColumn<Order>[] = [
 
 const orders = ({
   columns = COLUMNS,
+  density,
   footer,
   hasColumnMenu = true,
   isLoading,
@@ -101,6 +104,7 @@ const orders = ({
   <Table
     columns={columns}
     compactLayout='cards'
+    density={density}
     features={{ columnMenu: hasColumnMenu }}
     footer={footer}
     isLoading={isLoading}
@@ -696,6 +700,24 @@ describe('the sort of a table with cards', () => {
       ['state', 'State'],
     ]);
   });
+
+  it.each([
+    { density: 'dense', padding: spacing.xxs },
+    { density: 'compact', padding: spacing.xs },
+    { density: 'comfortable', padding: spacing.sm },
+    { density: 'spacious', padding: spacing.md },
+  ] as const)(
+    'has the inline padding of the cards at the $density density',
+    ({ density, padding }) => {
+      render(orders({ density }));
+
+      const { style } = screen.getByTestId('table-cards-sort');
+
+      expect(
+        [...style].map((name) => style.getPropertyValue(name).trim()),
+      ).toStrictEqual([padding]);
+    },
+  );
 
   it('is displayed in the narrow container only', () => {
     render(orders());

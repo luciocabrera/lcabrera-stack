@@ -324,7 +324,9 @@ header unless a header level is named. `TableBase` reads each level's step from 
 row heights and token names, and sets the body font, the header font, the header
 band's font and the inline padding on `<table>`, as values of `tableDensityVars`
 (`TableBase/tableDensity.stylex.ts`), whose defaults are the compact level; every
-cell reads its padding and font from those variables. The title bar has no row
+cell reads its padding and font from those variables. An element beside the
+`<table>` does not inherit them, so `TableCardsSort` takes its inline padding
+from the same scale. The title bar has no row
 height: `TableTitle` maps its level to a `Title` `size` through
 `TABLE_TITLE_DENSITY_SIZE`, whose block padding per size keeps the bar close to
 the row height of the same level. A `Title` with no `size` keeps a roomier padding
