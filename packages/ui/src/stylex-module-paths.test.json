@@ -1,5 +1,10 @@
 [
   "src/components/ActionButtons/ActionButtons.stylex.ts",
+  "src/components/ActivityList/ActivityList.stylex.ts",
+  "src/components/ActivityList/ActivityListChange/ActivityListChange.stylex.ts",
+  "src/components/ActivityList/ActivityListChanges/ActivityListChanges.stylex.ts",
+  "src/components/ActivityList/ActivityListEntry/ActivityListEntry.stylex.ts",
+  "src/components/ActivityList/ActivityListValue/ActivityListValue.stylex.ts",
   "src/components/Agenda/Agenda.fixtures.stylex.ts",
   "src/components/Agenda/Agenda.stylex.ts",
   "src/components/Agenda/Agenda.vars.stylex.ts",

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
   ALWAYS_IGNORED_COLUMNS,
   AUDIT_ACTIONS,
+  AUDIT_COLUMNS,
   AUDIT_FUNCTION,
   AUDIT_LOG_TABLE,
 } from './audit.constants.ts';
@@ -21,5 +22,14 @@ describe('audit constants', () => {
 
   it('never counts the updated pair as a change', () => {
     expect(ALWAYS_IGNORED_COLUMNS).toEqual(['updated_at', 'updated_by']);
+  });
+
+  it('names the four audit columns', () => {
+    expect(AUDIT_COLUMNS).toEqual([
+      'created_at',
+      'created_by',
+      'updated_at',
+      'updated_by',
+    ]);
   });
 });

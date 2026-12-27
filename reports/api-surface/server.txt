@@ -9,10 +9,19 @@ AuditEntry [type] { readonly action: AuditAction; readonly actorId: null | strin
 AuditFilters [type] { readonly actions?: readonly AuditAction[]; readonly actorId?: string; readonly actorKinds?: readonly string[]; readonly entryId?: string; /** Inclusive. */ readonly from?: Date; readonly tables?: readonly string[]; /** Entries that match any one of these. */ readonly targets?: readonly AuditTarget[]; /** Exclusive. */ readonly to?: Date; readonly transactionId?: string; }
 AuditKeyValue [type] boolean | number | string
 AuditPage [type] { readonly entries: readonly AuditEntry[]; /** `undefined` on the last page. */ readonly nextCursor: string | undefined; }
+AuditRevertPlan [type] { readonly ok: false; readonly refusal: AuditRevertRefusal; } | { readonly ok: true; /** The tables of `skipTables` that had an entry. */ readonly skippedTables: readonly string[]; /** In the order to run them. */ readonly steps: readonly AuditRevertStep[]; }
+AuditRevertRefusal [type] (AuditRowRefusal & { readonly columns: readonly string[]; readonly reason: 'column-missing' | 'redacted'; }) | (AuditRowRefusal & { readonly reason: 'row-exists' | 'row-missing'; }) | { readonly reason: 'not-found' | 'nothing-to-revert'; } | { readonly reason: 'table-not-allowed'; readonly tables: readonly string[]; }
+AuditRevertStep [type] (AuditRevertStepBase & { readonly action: 'delete'; /** The whole row as it is now. */ readonly current: AuditRowValues; }) | (AuditRevertStepBase & { readonly action: 'insert'; readonly target: AuditRowValues; }) | (AuditRevertStepBase & { readonly action: 'update'; /** The columns of `target`, as they are now. */ readonly current: AuditRowValues; /** Only the columns whose value would change. */ readonly target: AuditRowValues; })
+AuditRevertTable [type] { /** Columns left as they are. The four audit columns and generated columns always are. */ readonly ignore?: readonly string[]; /** The columns the table's trigger redacts. */ readonly redact?: readonly string[]; }
 AuditRowKey [type] Readonly<Record<string, AuditKeyValue>>
+AuditRowValues [type] Readonly<Record<string, unknown>>
 AuditTarget [type] { /** Rows of `table` whose logged `column` ever held `value`. Not together with `rowKey`. */ readonly parent?: { readonly column: string; readonly value: AuditKeyValue; }; /** Key columns the entry must match; some of a composite key is enough. */ readonly rowKey?: AuditRowKey; readonly table: string; }
+PlanAuditRevertArgs [type] ({ readonly entryId: string; readonly transactionId?: undefined; } | { readonly entryId?: undefined; readonly transactionId: string; }) & { readonly schema: string; /** Tables to leave out of the plan. */ readonly skipTables?: readonly string[]; /** The tables that may go back. */ readonly tables: Readonly<Record<string, AuditRevertTable>>; /** The transaction that also writes the steps: the rows stay locked until it ends. */ readonly tx: TransactionClient; }
 ReadAuditLogArgs [type] ExecutorOptions & { /** The `nextCursor` of the page before this one. */ readonly before?: string; readonly filters?: AuditFilters; /** 50 by default; no limit by default when `filters` names a transaction. */ readonly limit?: number; /** The columns each table's trigger redacts. */ readonly redact?: RedactedColumns; readonly schema: string; }
 RedactedColumns [type] Readonly<Record<string, readonly string[]>>
+
+## ./audit/plan-audit-revert.util
+planAuditRevert [const] ({ entryId, schema, skipTables, tables, transactionId, tx }: PlanAuditRevertArgs) => Promise<AuditRevertPlan>
 
 ## ./audit/read-audit-log.util
 readAuditLog [const] ({ before, filters, limit, redact, schema, tx }: ReadAuditLogArgs) => Promise<AuditPage>

@@ -34,6 +34,7 @@
   "sideEffects": false,
   "exports": {
     "./audit/audit.types": "./src/audit/audit.types.ts",
+    "./audit/plan-audit-revert.util": "./src/audit/plan-audit-revert.util.ts",
     "./audit/read-audit-log.util": "./src/audit/read-audit-log.util.ts",
     "./audit/to-audit-function-sql.util": "./src/audit/to-audit-function-sql.util.ts",
     "./audit/to-audit-log-table-sql.util": "./src/audit/to-audit-log-table-sql.util.ts",
@@ -172,6 +173,10 @@
       "./audit/audit.types": {
         "types": "./dist/audit/audit.types.d.mts",
         "default": "./dist/audit/audit.types.mjs"
+      },
+      "./audit/plan-audit-revert.util": {
+        "types": "./dist/audit/plan-audit-revert.util.d.mts",
+        "default": "./dist/audit/plan-audit-revert.util.mjs"
       },
       "./audit/read-audit-log.util": {
         "types": "./dist/audit/read-audit-log.util.d.mts",
