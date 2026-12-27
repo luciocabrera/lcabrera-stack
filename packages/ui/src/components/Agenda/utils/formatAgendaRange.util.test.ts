@@ -13,7 +13,7 @@ describe('formatAgendaRange', () => {
     },
     {
       end: '2026-12-07',
-      expected: 'Monday, 7 December 2026',
+      expected: 'Monday 7 December 2026',
       options: AGENDA_FORMATS.dayTitle,
     },
   ])(

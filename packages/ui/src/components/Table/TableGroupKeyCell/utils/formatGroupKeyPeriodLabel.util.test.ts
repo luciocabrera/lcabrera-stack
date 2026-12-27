@@ -25,7 +25,7 @@ const ORDINAL_QUARTER: LabelCase['quarter'] = ({ quarter, year }) =>
 
 const CASES: readonly LabelCase[] = [
   {
-    expected: 'Friday, 25 December 2026',
+    expected: 'Friday 25 December 2026',
     key: '2026-12-25',
     locale: 'en-GB',
     period: 'day',
@@ -37,7 +37,7 @@ const CASES: readonly LabelCase[] = [
     period: 'day',
   },
   {
-    expected: 'Thursday, 1 January 2026',
+    expected: 'Thursday 1 January 2026',
     key: '2026-01-01',
     locale: 'en-GB',
     period: 'day',

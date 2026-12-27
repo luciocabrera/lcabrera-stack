@@ -2,6 +2,7 @@ import { getDateTimeFormatOptions } from '@lcabrera/utils/formatters/get-date-ti
 import { getDateTimeFormatter } from '@lcabrera/utils/formatters/get-date-time-formatter.util';
 import { getNumberFormatter } from '@lcabrera/utils/formatters/get-number-formatter.util';
 import { resolveLocale } from '@lcabrera/utils/formatters/resolve-locale.util';
+import { toSameDateText } from '@lcabrera/utils/formatters/to-same-date-text.util';
 
 import type { TableGroupKeyPeriod } from '#ui/components/Table/TableGroupKeyCell/TableGroupKeyCell.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
@@ -32,10 +33,13 @@ export const formatGroupKeyPeriodLabel = ({
     locale: format?.locale,
   });
   const formatCalendar = (options: Intl.DateTimeFormatOptions) =>
-    getDateTimeFormatter({
+    toSameDateText({
       locale,
-      options: { ...options, timeZone: 'UTC' },
-    }).format(date);
+      parts: getDateTimeFormatter({
+        locale,
+        options: { ...options, timeZone: 'UTC' },
+      }).formatToParts(date),
+    });
 
   switch (period) {
     case 'day': {

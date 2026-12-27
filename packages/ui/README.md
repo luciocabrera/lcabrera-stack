@@ -2895,12 +2895,12 @@ its way to the browser.
 A group key grouped by a period shows its period in the table's locale, not the
 key the server sends:
 
-| Period  | Key          | Label in `en-GB`           | Label in `es-ES`                   |
-| ------- | ------------ | -------------------------- | ---------------------------------- |
-| day     | `2026-12-25` | `Friday, 25 December 2026` | `viernes, 25 de diciembre de 2026` |
-| month   | `2026-12`    | `December 2026`            | `diciembre de 2026`                |
-| quarter | `2026-Q4`    | `Q4 2026`                  | `Q4 2026`                          |
-| year    | `2026`       | `2026`                     | `2026`                             |
+| Period  | Key          | Label in `en-GB`          | Label in `es-ES`                   |
+| ------- | ------------ | ------------------------- | ---------------------------------- |
+| day     | `2026-12-25` | `Friday 25 December 2026` | `viernes, 25 de diciembre de 2026` |
+| month   | `2026-12`    | `December 2026`           | `diciembre de 2026`                |
+| quarter | `2026-Q4`    | `Q4 2026`                 | `Q4 2026`                          |
+| year    | `2026`       | `2026`                    | `2026`                             |
 
 The key names a calendar day, month, quarter or year, not an instant, so the
 label shows that same period whatever time zone the browser or the server runs
