@@ -2,7 +2,7 @@
 id: release-wave-18
 title: Version the queued changesets (wave 18)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2180-release-wave-18
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: 2181
 issue: #2180
 ---
 
@@ -26,6 +26,6 @@ Version the queued changesets (wave 18)
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: versions written and checked, waiting for CI
 - Blockers: none
-- Next:
+- Next: merge, then watch the publish and check npm
