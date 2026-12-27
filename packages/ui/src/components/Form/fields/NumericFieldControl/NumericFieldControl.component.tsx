@@ -5,7 +5,7 @@ import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { useAdoptEarlyText } from '#ui/components/Form/fields/useAdoptEarlyText.hook';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
-import { NO_AUTOFILL_INPUT_PROPS } from '#ui/components/Table/filters/filters.constants';
+import { PASSWORD_MANAGER_IGNORE_PROPS } from '#ui/constants/autofill.constants';
 import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 import { useLocale } from '#ui/hooks/useLocale.hook';
 import { parseDecimalInput } from '#ui/utils/decimalInput/parseDecimalInput.util';
@@ -55,7 +55,8 @@ export const NumericFieldControl = <TValues extends Record<string, unknown>>({
       <div {...stylex.props(formInputStyles.inputWrapper)}>
         {adornment}
         <input
-          {...NO_AUTOFILL_INPUT_PROPS}
+          autoComplete='off'
+          {...PASSWORD_MANAGER_IGNORE_PROPS}
           {...ariaProps}
           disabled={isDisabled}
           id={fieldId}

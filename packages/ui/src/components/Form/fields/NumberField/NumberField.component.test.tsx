@@ -243,12 +243,20 @@ describe('NumberField', () => {
     expect(getAmountInput().disabled).toBe(false);
   });
 
-  it('opts the input out of browser autofill', () => {
+  it('opts the input out of browser autofill and password managers', () => {
     renderNumberField({
       field: { accessor: 'amount', label: 'Amount', type: 'number' },
     });
 
-    expect(getAmountInput().autocomplete).toBe('one-time-code');
+    const input = getAmountInput();
+
+    expect(input.getAttribute('autocomplete')).toBe('off');
+    expect(Object.fromEntries(Object.entries(input.dataset))).toStrictEqual({
+      '1pIgnore': 'true',
+      bwignore: 'true',
+      formType: 'other',
+      lpignore: 'true',
+    });
   });
 
   it('styles the input with the shared Form input token set', () => {
