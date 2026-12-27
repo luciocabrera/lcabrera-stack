@@ -15,6 +15,7 @@ import {
   useGetIsFormDirty,
 } from '#ui/components/Form/contexts/FormContext/selectors';
 import { useIsFormSubmitting } from '#ui/components/Form/hooks/useIsFormSubmitting.hook';
+import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 
 import type { FormFooterActionsProps } from './FormFooterActions.types';
 
@@ -32,11 +33,13 @@ export const FormFooterActions = ({
   const leafFields = useGetFormLeafFields();
   const isDirty = useGetIsFormDirty(leafFields.map((field) => field.accessor));
   const isSubmitting = useIsFormSubmitting();
+  const isHydrated = useIsHydrated();
   const hasSubmit = useGetFormHasSubmit();
   const footerActions = useGetFormFooterActions();
   const readValues = useReadFormValues();
 
-  const isSubmitDisabled = isSubmitting || (mode === 'edit' && !isDirty);
+  const isUnchangedEdit = isHydrated && mode === 'edit' && !isDirty;
+  const isSubmitDisabled = isSubmitting || isUnchangedEdit;
 
   const handleCancelAction = () => {
     onCancelClick(isDirty);

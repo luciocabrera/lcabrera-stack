@@ -10,6 +10,7 @@ import {
 import { createRoutesStub, data, useActionData } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
 import type { FieldErrors, FieldNode, FormSubmission } from './Form.types';
@@ -27,6 +28,8 @@ type ContactFormProps = {
 };
 
 type Values = { readonly message: string };
+
+const CHANGED_TEXT = 'Another message';
 
 const TYPED_TEXT = 'A long message';
 
@@ -77,6 +80,9 @@ type SendFormArgs = {
 
 const getMessage = () => screen.getByRole<HTMLTextAreaElement>('textbox');
 
+const getSendButton = () =>
+  screen.getByRole<HTMLButtonElement>('button', { name: 'Send' });
+
 const sendForm = async ({ action, loader, submission }: SendFormArgs) => {
   const Stub = createRoutesStub([
     {
@@ -99,9 +105,7 @@ const sendForm = async ({ action, loader, submission }: SendFormArgs) => {
 const expectFormReadyToSendAgain = async (action: SendFormArgs['action']) => {
   await waitFor(() => {
     expect(action).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Send' }).disabled,
-    ).toBe(false);
+    expect(getSendButton().disabled).toBe(false);
   });
   expect(getMessage().value).toBe(TYPED_TEXT);
 
@@ -200,9 +204,7 @@ describe.each(submissions)('Form requests with submission %s', (submission) => {
     expect(form?.method).toBe('post');
     expect(form?.getAttribute('action')).toBe('/contact');
     expect(form?.noValidate).toBe(true);
-    expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Send' }).form,
-    ).toBe(form);
+    expect(getSendButton().form).toBe(form);
     expect(Object.fromEntries(new FormData(form ?? undefined))).toMatchObject({
       message: TYPED_TEXT,
       topic: 'sales',
@@ -274,12 +276,46 @@ describe('Form server markup', () => {
     expect(getMessage().value).toBe(TYPED_TEXT);
   });
 
-  it('has a disabled submit button in edit mode', () => {
+  it('can be sent in edit mode, with the typed text', () => {
     const Stub = createRoutesStub([{ Component: EditPage, path: '/' }]);
     renderServerMarkup(<Stub />);
+    const button = getSendButton();
 
-    expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Send' }).disabled,
-    ).toBe(true);
+    getMessage().value = CHANGED_TEXT;
+
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-disabled')).not.toBe('true');
+    expect(new FormData(button.form ?? undefined).get('message')).toBe(
+      CHANGED_TEXT,
+    );
+  });
+
+  it('cannot be sent unchanged in edit mode once hydrated', async () => {
+    const Stub = createRoutesStub([{ Component: EditPage, path: '/' }]);
+    const { onRecoverableError, unmount } = await hydrateServerMarkup({
+      container: renderServerMarkup(<Stub />),
+      tree: <Stub />,
+    });
+
+    expect(getSendButton().disabled).toBe(true);
+    expect(onRecoverableError).not.toHaveBeenCalled();
+
+    fireEvent.change(getMessage(), { target: { value: CHANGED_TEXT } });
+
+    expect(getSendButton().disabled).toBe(false);
+    unmount();
+  });
+
+  it('can be sent unchanged in create mode once hydrated', async () => {
+    const Stub = createRoutesStub([
+      { Component: NavigationContactForm, path: '/' },
+    ]);
+    const { unmount } = await hydrateServerMarkup({
+      container: renderServerMarkup(<Stub />),
+      tree: <Stub />,
+    });
+
+    expect(getSendButton().disabled).toBe(false);
+    unmount();
   });
 });

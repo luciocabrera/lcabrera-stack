@@ -6,6 +6,9 @@ status: active
 branch: fix/1791-ui-edit-form-no-js
 area:
   - packages/ui/src/components/Form/FormFooter/FormFooterActions/**
+  - packages/ui/src/components/Form/Form.requests.test.tsx
+  - packages/ui/src/components/Form/ARCHITECTURE.md
+  - packages/ui/README.md
   - .changeset/edit-form-before-hydration.md
 started: 2026-12-27
 updated: 2026-12-27

@@ -516,7 +516,10 @@ in view, and clears a bar the host sticks to an edge of the page.
   unless at least one field's value differs from the frozen `initialValues`
   baseline (`isFormDirty`, array-aware — a regenerated-but-unchanged array
   from `VirtualSelect` does not count as dirty). Avoids writing to the DB
-  when nothing actually changed.
+  when nothing actually changed. The server cannot tell what a reader changed,
+  so its markup leaves the button enabled and the check starts at hydration
+  (`useIsHydrated`): the browser can post the form before that, or without
+  JavaScript.
 - **`view`**: each leaf renders read-only as **label + formatted value text**
   (`FormFieldDisplay`), not a disabled input — currency, numbers and
   dates are written in the app's locale (`useLocale`), booleans as Yes/No, and
