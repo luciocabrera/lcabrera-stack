@@ -15,6 +15,7 @@ export const openOrderForm = async (page: Page, path = EDIT_ORDER_PATH) => {
       timeout: 1000,
     });
   }).toPass();
+  await expect(form.getByLabel('Customer Name *')).toBeAttached();
 
   return form;
 };

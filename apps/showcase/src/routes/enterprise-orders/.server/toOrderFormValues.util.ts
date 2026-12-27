@@ -2,6 +2,8 @@ import { toDayText } from '@lcabrera/server/db/to-day-text.util';
 
 import type { EnterpriseOrder, EnterpriseOrderValues } from '../config';
 
+import { toWallClockText } from './toWallClockText.util';
+
 export const toOrderFormValues = (
   order: EnterpriseOrder,
 ): EnterpriseOrderValues => ({
@@ -12,7 +14,7 @@ export const toOrderFormValues = (
   billing_postal_code: order.billing_postal_code,
   billing_state: order.billing_state,
   carrier: order.carrier,
-  created_at: order.created_at.toISOString(),
+  created_at: toWallClockText(order.created_at),
   customer_email: order.customer_email,
   customer_id: order.customer_id,
   customer_name: order.customer_name,
@@ -60,7 +62,7 @@ export const toOrderFormValues = (
   total_amount: Number(order.total_amount),
   tracking_number: order.tracking_number ?? '',
   unit_price: Number(order.unit_price),
-  updated_at: order.updated_at.toISOString(),
+  updated_at: toWallClockText(order.updated_at),
   volume_m3: Number(order.volume_m3),
   warehouse_location: order.warehouse_location,
   weight_kg: Number(order.weight_kg),

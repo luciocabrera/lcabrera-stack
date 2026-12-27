@@ -417,7 +417,9 @@ export const toBookingFormValues = (booking: StoredBooking) => ({
 
 An empty column becomes an empty text. Call it in the process that ran the
 query: a browser in another zone reads another day from the same `Date`. A
-`timestamptz` column is a moment, not a day, so `toISOString()` is right there.
+`timestamptz` column is a moment, not a day, so `toISOString()` is right there. A
+`timestamp` column has no zone and is read in the server's zone too, so
+`toISOString()` shifts it as it does a day.
 
 ### Filter a date column by calendar day
 
