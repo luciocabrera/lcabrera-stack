@@ -20,7 +20,9 @@ export const TabsHeader = ({
   onSelectTab,
   tabs,
 }: TabsHeaderProps) => {
-  const tabRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  const tabRefs = useRef<Map<string | undefined, HTMLButtonElement | null>>(
+    new Map(),
+  );
   const activeIndex = tabs.findIndex((tab) => tab.key === activeTab);
   const {
     hasEndOverflow,

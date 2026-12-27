@@ -1,7 +1,7 @@
 import type { TabItem } from '../Tabs.types';
 
 export type TabsHeaderProps = {
-  readonly activeTab: string;
+  readonly activeTab: string | undefined;
   readonly isBusy: boolean;
   readonly label: string;
   readonly onSelectTab: (tabKey: string) => void;

@@ -44,7 +44,7 @@ export const SearchParamTabs = ({
     <TabsBase
       {...props}
       onSelectTab={handleSelectTab}
-      selectedTab={openTab?.key ?? ''}
+      selectedTab={openTab?.key}
       tabs={tabs}
     />
   );

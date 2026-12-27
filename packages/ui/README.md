@@ -3073,6 +3073,10 @@ position, `location.state`, the hash and every other parameter. `onSelectTab` is
 still called. The URL decides which tab is open, so `searchParam` and
 `selectedTab` together are a type error.
 
+A choice is a navigation. A `useBlocker` on the page is asked about it, and
+`useActionData` is empty afterwards, so keep an action's answer elsewhere if it
+has to stay on screen across tabs.
+
 `searchParam` needs React Router around the `Tabs`. Without it, `Tabs` uses no
 router and works outside one. Give two `Tabs` on one page a parameter each.
 

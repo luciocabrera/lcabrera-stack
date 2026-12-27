@@ -2,7 +2,7 @@
 
 import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
@@ -152,6 +152,40 @@ describe('Tabs', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
     expect(lastSelectedTab).toBe('b');
+  });
+});
+
+describe('Tabs that change after the first render', () => {
+  it('keeps no choice of its own while selectedTab is set', () => {
+    const { rerender } = render(<Tabs selectedTab='a' tabs={tabs} />);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
+    rerender(<Tabs tabs={tabs} />);
+
+    expect(focusedTab().textContent).toBe('Tab A');
+  });
+
+  it('keeps the first tab open when another is put before it', () => {
+    const { rerender } = render(<Tabs tabs={tabs} />);
+
+    rerender(
+      <Tabs
+        tabs={[{ children: 'Content Z', header: 'Tab Z', key: 'z' }, ...tabs]}
+      />,
+    );
+
+    expect(focusedTab().textContent).toBe('Tab A');
+  });
+
+  it('calls nothing and stays on its tab while busy', () => {
+    const onSelectTab = vi.fn();
+
+    render(<Tabs isBusy onSelectTab={onSelectTab} tabs={tabs} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Tab B' }));
+    fireEvent.keyDown(focusedTab(), { key: 'ArrowRight' });
+
+    expect(onSelectTab).not.toHaveBeenCalled();
+    expect(focusedTab().textContent).toBe('Tab A');
   });
 });
 

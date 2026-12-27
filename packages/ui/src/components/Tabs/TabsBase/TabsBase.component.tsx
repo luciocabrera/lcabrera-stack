@@ -21,18 +21,14 @@ export const TabsBase = ({
 }: TabsBaseProps) => {
   const translations = useTranslations();
   const [uncontrolledActiveTab, setUncontrolledActiveTab] = useState(
-    defaultSelectedTab ?? tabs[0]?.key ?? '',
+    defaultSelectedTab ?? tabs[0]?.key,
   );
   const isControlled = selectedTab !== undefined;
   const requestedActiveTab = isControlled ? selectedTab : uncontrolledActiveTab;
   const hasRequestedTab = tabs.some((tab) => tab.key === requestedActiveTab);
-  const activeTab = hasRequestedTab ? requestedActiveTab : (tabs[0]?.key ?? '');
+  const activeTab = hasRequestedTab ? requestedActiveTab : tabs[0]?.key;
 
   const handleSelectTab = (nextActiveTab: string) => {
-    if (isBusy) {
-      return;
-    }
-
     if (!isControlled) {
       setUncontrolledActiveTab(nextActiveTab);
     }

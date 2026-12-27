@@ -28,6 +28,11 @@ describe('shouldRevalidateTabChange', () => {
     { from: '/page?tab=b', name: 'removes it', to: '/page' },
     { from: '/page?tab=b', name: 'changes it', to: '/page?tab=c' },
     {
+      from: '/page?tab=b&tab=c',
+      name: 'puts one value where there were two',
+      to: '/page?tab=bc',
+    },
+    {
       from: '/page?q=1&tab=b#notes',
       name: 'keeps the other parameters and the hash',
       to: '/page?q=1&tab=c#notes',
