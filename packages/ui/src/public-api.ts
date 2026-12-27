@@ -206,6 +206,7 @@ export { ConfirmationProvider } from './contexts/ConfirmationContext/Confirmatio
 export type {
   ConfirmationKind,
   ConfirmationKinds,
+  ConfirmationProviderProps,
   ConfirmationSetting,
 } from './contexts/ConfirmationContext/ConfirmationContext.types';
 export { shouldConfirm } from './contexts/ConfirmationContext/utils/shouldConfirm.util';

@@ -137,7 +137,7 @@ section above.
 `saveLanguagePreference`, `shouldConfirm`, `useConfirmedAction`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `ActivityListChange`, `ActivityListEntry`, `ActivityListProps`, `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
 `AgendaResource`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `BackToTopButtonProps`, `BreadcrumbHandle`,
 `BreadcrumbItem`, `BreadcrumbsProps`, `ChartAxis`, `ChartMarker`, `ChartPoint`,
-`ChartTone`, `ChartX`, `CheckboxProps`, `ConfirmationKind`, `ConfirmationKinds`, `ConfirmationSetting`, `FieldNode`, `FileInputProps`, `FormConfirmation`, `FormPreviewOption`, `FormPreviewPathArgs`,
+`ChartTone`, `ChartX`, `CheckboxProps`, `ConfirmationKind`, `ConfirmationKinds`, `ConfirmationProviderProps`, `ConfirmationSetting`, `FieldNode`, `FileInputProps`, `FormConfirmation`, `FormPreviewOption`, `FormPreviewPathArgs`,
 `FormPreviewProps`, `FormPreviewSaveChoice`, `FormPreviewScreen`, `HeatmapAxisItem`, `HeatmapCell`,
 `HeatmapLegendItem`, `HeatmapPattern`, `HeatmapProps`, `HeatmapScale`,
 `HelpGuideHeadingLevel`, `HelpGuideLabels`, `HelpGuideNotesHeading`, `HelpGuideProps`,
@@ -3456,10 +3456,10 @@ const DeleteRow = ({ id }: DeleteRowProps) => {
 Closing the dialog in `onConfirm` does not stop the submit. Keep the dialog
 mounted until the submission has started.
 
-Enter in a text box presses the form's first submit button, open dialog or not.
-In a form with a text box, a `type="button"` trigger leaves the confirm button as
-the only one, so Enter submits without asking. Use `useConfirmedAction` there,
-described under "Actions that ask first".
+Enter in a text box or on a tick box presses the form's first submit button, open
+dialog or not. In a form with such a field, a `type="button"` trigger leaves the
+confirm button as the only one, so Enter submits without asking. Use
+`useConfirmedAction` there, described under "Actions that ask first".
 
 ### Actions that ask first
 
@@ -3484,7 +3484,7 @@ person may do.
 **A button.** `useConfirmedAction` gives the props of the button and of its
 `ConfirmDialog`. With `submit`, the button submits the form it is in, with the
 same name and value whether it asked or not. `onConfirm` runs in the click that
-goes ahead, in both cases. Enter in a text box of the form asks too, if the
+goes ahead, in both cases. Enter in a field of the form asks too, if the
 button is the form's first submit button, so put it before the dialog:
 
 ```tsx

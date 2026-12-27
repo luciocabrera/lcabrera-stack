@@ -58,6 +58,7 @@ ClockIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ConfirmationKind [type] 'always' | 'everyday' | 'message'
 ConfirmationKinds [type] ConfirmationKind | readonly ConfirmationKind[]
 ConfirmationProvider [const] ({ children, setting, }: ConfirmationProviderProps) => JSX.Element
+ConfirmationProviderProps [type] { readonly children: ReactNode; readonly setting?: ConfirmationSetting; }
 ConfirmationSetting [type] { readonly [Kind in Exclude<ConfirmationKind, 'always'>]?: boolean; }
 DescriptionList [const] ({ customStylex, items, layout, ...rest }: DescriptionListProps) => JSX.Element
 DescriptionListItem [type] { readonly term: string; readonly value: ReactNode; }
