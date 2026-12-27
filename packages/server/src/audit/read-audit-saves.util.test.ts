@@ -1,5 +1,3 @@
-import type { Pool } from 'pg';
-
 import {
   beforeEach,
   describe,
@@ -11,7 +9,7 @@ import {
 
 import type { AuditAction } from './audit.types.ts';
 
-import { getPool } from '../db/get-pool.util.ts';
+import { answerWithNoRows } from '../testing/poolQuery.service.ts';
 import { toAuditSaveCursor } from './audit-cursor.util.ts';
 import { readAuditSaves } from './read-audit-saves.util.ts';
 import { toAuditSavesQuery } from './to-audit-saves-query.util.ts';
@@ -41,8 +39,7 @@ const toRow = ({ id = 1, transactionId = '7', ...rest } = {}) => ({
 const readCall = () => query.mock.calls[0] as [string, readonly unknown[]];
 
 beforeEach(() => {
-  query.mockReset().mockResolvedValue({ rows: [] });
-  vi.mocked(getPool).mockReturnValue({ query } as unknown as Pool);
+  answerWithNoRows(query);
 });
 
 describe('readAuditSaves', () => {
