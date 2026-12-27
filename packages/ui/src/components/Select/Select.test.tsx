@@ -6,12 +6,47 @@ import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
+import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
+import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { expectFieldLabel } from '#ui/utils/tests/expectFieldLabel.util';
 import { expectServerMarkupMatchesClient } from '#ui/utils/tests/expectServerMarkupMatchesClient.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
 import { Select } from './Select.component';
+
+const PATH = 'components/Form/fields/formInput.stylex.ts';
+
+const SOURCES = import.meta.glob<string>(
+  '/src/components/Form/fields/formInput.stylex.ts',
+  { eager: true, import: 'default', query: '?raw' },
+);
+
+const rules = await compileStylexRules([
+  { path: PATH, source: SOURCES[`/src/${PATH}`] ?? '' },
+]);
+
+const STROKE = 'transparent 40%,currentcolor 40% 60%,transparent 60%';
+
+const ARROW = [
+  {
+    property: 'background-image',
+    value: `linear-gradient(45deg,${STROKE}),linear-gradient(-45deg,${STROKE})`,
+  },
+  {
+    property: 'background-position',
+    value: `right calc(${spacing.sm} + 4px) center,right ${spacing.sm} center`,
+  },
+  {
+    property: 'background-position',
+    pseudo: ':dir(rtl)',
+    value: `left ${spacing.sm} center,left calc(${spacing.sm} + 4px) center`,
+  },
+  { property: 'background-repeat', value: 'no-repeat' },
+  { property: 'background-size', value: '5px 5px' },
+  { property: 'padding-inline-end', value: spacing.lg },
+] as const;
 
 const overrideStyles = stylex.create({
   tall: { height: '3rem' },
@@ -115,12 +150,25 @@ describe('Select', () => {
     expect(ref.current).toBe(screen.getByRole('combobox'));
   });
 
-  it('draws the shared input styles with an arrow, and no size by default', () => {
+  it('draws the shared input and select styles, and no size by default', () => {
     render(<Select aria-label='State' options={OPTIONS} />);
 
     expect(screen.getByRole('combobox').className).toBe(
       stylex.props(formInputStyles.input, formInputStyles.select).className,
     );
+  });
+
+  it.each(ARROW)('draws its arrow: $property $pseudo', (declaration) => {
+    render(<Select aria-label='State' options={OPTIONS} size='sm' />);
+
+    expect(
+      readStylexDeclaration({
+        className: screen.getByRole('combobox').className,
+        property: declaration.property,
+        pseudo: 'pseudo' in declaration ? declaration.pseudo : undefined,
+        rules,
+      }),
+    ).toBe(declaration.value);
   });
 
   it.each(
