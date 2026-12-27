@@ -70,14 +70,17 @@ its own gate, not a shared value.
 - `./formatters/get-date-time-formatter.util` — one reused `Intl.DateTimeFormat` per locale and options
 - `./formatters/get-default-locale.util` — the default locale, the same in every runtime
 - `./formatters/get-number-formatter.util` — one reused `Intl.NumberFormat` per locale and options
+- `./formatters/is-day-without-time.util` — whether a value is ISO text of a day, month or year with no time
 - `./formatters/is-supported-locale.util` — whether a tag is well formed and the runtime has data for it
 - `./formatters/resolve-locale.util` — a supported tag, else the fallback, else the default
 - `./formatters/to-same-date-text.util` — one spelling for an English date that engines punctuate differently; pass the locale the formatter was built with
 - `./formatters/parse-date.util` — coerce a date-like input to a `Date`
 - `./forms/is-checkbox-checked.util` — strict `'on'` checkbox read from `FormData`
 - `./forms/read-form-string.util` — read a named `FormData` text value (or `''`)
+- `./guards/is-finite-number.util` — narrow `unknown` to a finite number
 - `./guards/is-object.util` — narrow `unknown` to a plain object record
 - `./guards/is-non-empty-array.util` — narrow an array to a tuple with a first element
+- `./guards/is-string-list.util` — narrow `unknown` to an array of strings
 - `./json/safe-json-parse.util` — parse JSON, returning `undefined` instead of throwing
 - `./language/assert-language-tags.util` — throw on the first value that is not a language tag, so `/<language>` stays one path segment
 - `./language/define-page-paths.util` — a typed table of page paths per language, with collections whose items keep their id

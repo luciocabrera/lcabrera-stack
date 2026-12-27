@@ -164,6 +164,7 @@ describe('formatFieldDisplayValue', () => {
       type: 'currency',
       value: 1_234_567.5,
     },
+    { expected: '19 jul 2026', type: 'date', value: '2026-07-19' },
     { expected: '19 jul 2026', type: 'date', value: '2026-07-19T12:00:00' },
     { expected: '19 jul 2026', type: 'datetime', value: '2026-07-19T12:00:00' },
   ] as const)(
