@@ -8,6 +8,7 @@ export type {
   AgendaOpenRange,
   AgendaProps,
   AgendaResource,
+  AgendaResourceAvatar,
   AgendaSlot,
   AgendaView,
   AgendaWeekday,

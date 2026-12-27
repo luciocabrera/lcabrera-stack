@@ -377,6 +377,41 @@ describe('Agenda', () => {
       expect(markers[1]?.getAttribute('style')).toContain('tomato');
     });
 
+    it('draws an avatar in place of the marker for a resource that gives one, and keeps its name', () => {
+      const { container } = renderAgenda({
+        resources: [
+          { avatar: {}, color: '#2f855a', id: 'ana', label: 'Ana Ruiz' },
+          {
+            avatar: {
+              sizes: '24px',
+              src: '/ben-96.webp',
+              srcSet: '/ben-96.webp 96w',
+            },
+            id: 'ben',
+            label: 'Ben',
+          },
+          { color: 'tomato', id: 'cleo', label: 'Cleo' },
+        ],
+      });
+      const cells = [...(getGrid(container).tHead?.rows[1]?.cells ?? [])];
+      const [initials, picture, marker] = cells.map((cell) =>
+        cell.querySelector<HTMLElement>('[aria-hidden="true"]'),
+      );
+
+      expect(initials?.textContent).toBe('AR');
+      expect(initials?.getAttribute('style')).toContain('#2f855a');
+      expect(cells[0]?.querySelector('img')).toBeNull();
+      expect(
+        ['sizes', 'src', 'srcset'].map((attribute) =>
+          picture?.querySelector('img')?.getAttribute(attribute),
+        ),
+      ).toEqual(['24px', '/ben-96.webp', '/ben-96.webp 96w']);
+      expect(marker?.textContent).toBe('');
+      for (const name of ['Ana Ruiz', 'Ben', 'Cleo']) {
+        expect(screen.getByRole('columnheader', { name })).toBeTruthy();
+      }
+    });
+
     it('derives the hours from the open and booked minutes when none are given', () => {
       const { container } = renderAgenda({
         endHour: undefined,

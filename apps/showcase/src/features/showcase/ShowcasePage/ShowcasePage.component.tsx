@@ -4,6 +4,7 @@ import { useTheme } from '@lcabrera/ui/hooks/useTheme.hook';
 import * as stylex from '@stylexjs/stylex';
 
 import { ActivityListSection } from './ActivityListSection';
+import { AvatarSection } from './AvatarSection';
 import { ButtonsSection } from './ButtonsSection';
 import { CardsSection } from './CardsSection';
 import { LanguageSwitch } from './LanguageSwitch';
@@ -29,6 +30,7 @@ export const ShowcasePage = () => {
         <CardsSection />
         <SidePanelSection />
         <ActivityListSection />
+        <AvatarSection />
       </div>
     </div>
   );

@@ -7,12 +7,12 @@
  */
 
 import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { getLuminance } from '#ui/utils/contrast/getLuminance.util';
 
 import type { Rgb, ThemeName } from './tests.types';
 
 import { compositeOverSurface } from './compositeOverSurface.util';
 import { getColorTokenName } from './getColorTokenName.util';
-import { getLuminance } from './getLuminance.util';
 import { readColor } from './readColor.util';
 import { readThemeValue } from './readThemeValue.util';
 
