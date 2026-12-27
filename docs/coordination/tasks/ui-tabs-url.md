@@ -14,6 +14,7 @@ area:
   - packages/ui/src/components/JsonExplorer/**
   - packages/ui/src/components/Form/FormFields/FormFieldTabs/**
   - packages/ui/src/routing/shared/shouldRevalidateTabChange*
+  - packages/ui/src/routing/shared/splitUrl*
   - packages/ui/src/contexts/TranslationsContext/**
 started: 2026-12-27
 updated: 2026-12-27

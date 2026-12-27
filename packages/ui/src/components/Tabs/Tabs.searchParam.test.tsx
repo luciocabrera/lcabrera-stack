@@ -32,7 +32,6 @@ import { focusedTab, TABS_FIXTURE as tabs } from './Tabs.fixtures';
 type RenderAtArgs = {
   readonly defaultSelectedTab?: string;
   readonly entry: InitialEntry;
-  readonly isBusy?: boolean;
   readonly onSelectTab?: (tabKey: string) => void;
 };
 
@@ -134,7 +133,7 @@ describe('Tabs with searchParam, reading the URL', () => {
 });
 
 describe('Tabs with searchParam, writing the URL', () => {
-  it('replaces the entry and keeps the scroll position, the state, the hash and the other parameters', async () => {
+  it('replaces the entry, keeps the state and the other parameters, and removes the hash', async () => {
     const { router } = renderAt({
       entry: {
         hash: '#notes',
@@ -148,7 +147,7 @@ describe('Tabs with searchParam, writing the URL', () => {
 
     expect(openTab()).toBe('Tab C');
     expect(router.state.location).toMatchObject({
-      hash: '#notes',
+      hash: '',
       pathname: '/page',
       search: '?q=a+b&tab=c&page=2',
       state: { from: 'list' },
@@ -208,6 +207,18 @@ describe('Tabs with searchParam, writing the URL', () => {
 
     expect(onNavigate).not.toHaveBeenCalled();
     expect(onSelectTab).toHaveBeenCalledExactlyOnceWith('b');
+  });
+
+  it('writes the tab under a router that takes no loaders', async () => {
+    render(
+      <MemoryRouter initialEntries={['/page?tab=b']}>
+        <Tabs searchParam='tab' tabs={tabs} />
+      </MemoryRouter>,
+    );
+
+    await choose('Tab C');
+
+    expect(openTab()).toBe('Tab C');
   });
 
   it('calls onSelectTab with the chosen tab', async () => {

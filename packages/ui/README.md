@@ -3074,9 +3074,15 @@ without it, and it also opens when the parameter is missing or names no tab. The
 value is the tab's `key`, so a renamed key sends old links to the default.
 
 A choice replaces the history entry instead of adding one. It keeps the scroll
-position, `location.state`, the hash and every other parameter. `onSelectTab` is
+position, `location.state` and every other parameter. It removes the hash,
+because React Router would scroll to the element the hash names. `onSelectTab` is
 still called. The URL decides which tab is open, so `searchParam` and
 `selectedTab` together are a type error.
+
+The last choice wins while loaders are running. A choice adds to a navigation
+that is still loading on the same page, so two strips keep both choices, and it
+cancels one that is loading another page, even when the tab chosen is the open
+one.
 
 A choice is a navigation. A `useBlocker` on the page is asked about it, and
 `useActionData` is empty afterwards, so keep an action's answer elsewhere if it
@@ -3103,7 +3109,8 @@ matched route that has a loader: the page, its parent layouts and `root`. One
 that is left out still loads, and the tab waits for it.
 
 It returns `false` only for a navigation, not a form submission, that stays on
-the pathname and changes that parameter alone. Otherwise it returns
+the pathname and changes that parameter alone. The hash does not count, because
+a loader never sees it. Otherwise it returns
 `defaultShouldRevalidate`, so a submission or `revalidate()` loads as before. To
 combine it with a rule of your own, pass that rule's answer as
 `defaultShouldRevalidate`. A tab chosen while `revalidate()` is still loading
