@@ -8,6 +8,7 @@ area:
   - packages/ui/src/components/ColorSwatch/**
   - packages/ui/src/components/Form/**
   - packages/ui/src/components/RadioOptionGroup/**
+  - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
   - apps/showcase/src/features/showcase/ShowcasePage/ColorFieldSection/**
   - .changeset/ui-color-field.md
 started: 2026-12-27

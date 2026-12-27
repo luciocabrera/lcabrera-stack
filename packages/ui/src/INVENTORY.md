@@ -567,20 +567,17 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 
 Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components/Form`. A generic builder cannot infer `TValues` from a string `accessor`, so `createFieldBuilders<TValues>()` binds the value shape once and returns the tree builders with `accessor` type-checked against the value keys; `buildFieldValidation`/`toFieldOptions` are value-shape-agnostic and exported standalone.
 
-| Function               | Location                                                            | Description                                                                                      |
-| ---------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `createFieldBuilders`  | `components/Form/builders/createFieldBuilders.util.ts`              | Binds `TValues`, returns `{ field, choiceField, colorField, toggleField, fieldRow, fieldGroup }` |
-| `field`                | `components/Form/builders/field.util.ts`                            | Base leaf builder (text/email/tel/number/currency/date/textarea) + flat `clientValidation`       |
-| `choiceField`          | `components/Form/builders/choiceField.util.ts`                      | Options leaf builder (`select`/`radio`/`color`)                                                  |
-| `colorField`           | `components/Form/builders/colorField.util.ts`                       | Colour leaf builder: `choiceField` plus `hasCustomColor` and `previewText`                       |
-| `findColorOption`      | `components/Form/fields/ColorField/utils/findColorOption.util.ts`   | Private delegate — the option whose colour a value is, whatever the letter case                  |
-| `toColorInputValue`    | `components/Form/fields/ColorField/utils/toColorInputValue.util.ts` | Private delegate — a value a native colour input can hold, grey when it cannot                   |
-| `toColorOptions`       | `components/Form/fields/ColorField/utils/toColorOptions.util.ts`    | Private delegate — the choices of a `color` field, each with its swatch                          |
-| `toggleField`          | `components/Form/builders/toggleField.util.ts`                      | Boolean toggle leaf builder (`variant: 'toggle'`)                                                |
-| `fieldRow`             | `components/Form/builders/fieldRow.util.ts`                         | Row container builder (optional positional `spans`)                                              |
-| `fieldGroup`           | `components/Form/builders/fieldGroup.util.ts`                       | Card-group builder (optional `collapsible`/`defaultCollapsed`/`description`)                     |
-| `buildFieldValidation` | `components/Form/builders/buildFieldValidation.util.ts`             | Flat validation opts → `{ clientValidation }`, dropping unset keys                               |
-| `toFieldOptions`       | `components/Form/builders/toFieldOptions.util.ts`                   | `readonly string[]` → `{ label, value }[]` for select/radio options                              |
+| Function               | Location                                                | Description                                                                                      |
+| ---------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `createFieldBuilders`  | `components/Form/builders/createFieldBuilders.util.ts`  | Binds `TValues`, returns `{ field, choiceField, colorField, toggleField, fieldRow, fieldGroup }` |
+| `field`                | `components/Form/builders/field.util.ts`                | Base leaf builder (text/email/tel/number/currency/date/textarea) + flat `clientValidation`       |
+| `choiceField`          | `components/Form/builders/choiceField.util.ts`          | Options leaf builder (`select`/`radio`/`color`)                                                  |
+| `colorField`           | `components/Form/builders/colorField.util.ts`           | Colour leaf builder: `choiceField` plus `hasCustomColor` and `previewText`                       |
+| `toggleField`          | `components/Form/builders/toggleField.util.ts`          | Boolean toggle leaf builder (`variant: 'toggle'`)                                                |
+| `fieldRow`             | `components/Form/builders/fieldRow.util.ts`             | Row container builder (optional positional `spans`)                                              |
+| `fieldGroup`           | `components/Form/builders/fieldGroup.util.ts`           | Card-group builder (optional `collapsible`/`defaultCollapsed`/`description`)                     |
+| `buildFieldValidation` | `components/Form/builders/buildFieldValidation.util.ts` | Flat validation opts → `{ clientValidation }`, dropping unset keys                               |
+| `toFieldOptions`       | `components/Form/builders/toFieldOptions.util.ts`       | `readonly string[]` → `{ label, value }[]` for select/radio options                              |
 
 ### `src/components/Form/utils/` _(private delegates)_
 
@@ -599,6 +596,14 @@ Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components
 | `getFirstInvalidAccessor` | `components/Form/utils/getFirstInvalidAccessor.util.ts` | The first field with an error, in field order                                                                                                                          |
 | `getVisibleBottom`        | `components/Form/utils/getVisibleBottom.util.ts`        | An element's bottom edge, cut off at the bottom of every ancestor below a boundary whose overflow is not `visible`; `FormBody` compares it with the stuck footer's top |
 | `isFormDirty`             | `components/Form/utils/isFormDirty.util.ts`             | Array-aware subset compare of values vs the initial snapshot for edit-mode gating                                                                                      |
+
+### `src/components/Form/fields/ColorField/utils/` _(private delegates)_
+
+| Function            | File                                                                | Description                                                                     |
+| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `findColorOption`   | `components/Form/fields/ColorField/utils/findColorOption.util.ts`   | Private delegate — the option whose colour a value is, whatever the letter case |
+| `toColorInputValue` | `components/Form/fields/ColorField/utils/toColorInputValue.util.ts` | Private delegate — a value a native colour input can hold, grey when it cannot  |
+| `toColorOptions`    | `components/Form/fields/ColorField/utils/toColorOptions.util.ts`    | Private delegate — the choices of a `color` field, each with its swatch         |
 
 ### `src/components/Form/FormFieldChrome/utils/` _(private delegates)_
 
