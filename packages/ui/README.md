@@ -54,7 +54,8 @@ against your theme, to be themeable and to dedupe with your own styles.
 That means your bundler must:
 
 1. **Compile TypeScript/JSX from `node_modules/@lcabrera/ui`** — most setups
-   exclude `node_modules` from transpilation by default.
+   exclude `node_modules` from transpilation by default. The React Compiler does
+   too, and it is what memoizes these components.
 2. **Run the StyleX plugin over the package source.** No alias is needed for the
    package's internal imports: they use a `#ui/*` specifier declared in this
    package's own `imports` field, which every Node-compatible resolver handles.
@@ -65,12 +66,19 @@ With Vite:
 import { unplugin as stylex } from '@stylexjs/unplugin';
 import babel from 'vite-plugin-babel';
 
+const INSTALLED_UI = /node_modules[\\/]@lcabrera[\\/]ui[\\/]src[\\/]/;
+
+const isCompiledSource = (file: string) =>
+  !file.includes('node_modules') || INSTALLED_UI.test(file);
+
 export default {
   plugins: [
     stylex.vite({ useCSSLayers: true }),
     babel({
       babelConfig: {
-        plugins: [['babel-plugin-react-compiler']],
+        plugins: [
+          ['babel-plugin-react-compiler', { sources: isCompiledSource }],
+        ],
         presets: [
           [
             '@babel/preset-typescript',
@@ -83,6 +91,17 @@ export default {
   ],
 };
 ```
+
+`sources` is what gets the package compiled. Without it the React Compiler skips
+every file under `node_modules` and says nothing, and this package's components
+then render without the memoization they are written for. It replaces the
+plugin's own check, so the function also accepts files outside `node_modules`:
+widen `include` to your application's source and the compiler runs there too.
+The pattern takes both separators because Babel resolves the file name for the
+platform, so on Windows it has backslashes.
+
+A build on `createReactRouterPluginsConfig` from `@lcabrera/vite-config` has this
+already.
 
 The build has to supply `@babel/core` itself, and these preset options belong to
 the older `@babel/preset-typescript` major, which matches the `@babel/core` major

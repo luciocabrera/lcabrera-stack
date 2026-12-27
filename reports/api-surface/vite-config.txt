@@ -38,6 +38,7 @@ createPackConfig [const] () => { dts: { tsconfig: string; }; entry: string[]; so
 
 ## ./plugins
 createReactRouterPluginsConfig [const] ({ appRootUrl, babelConfigOverrides, babelIncludePattern, isTestTaskRun, pluginsAfter, pluginsBefore, stylexAliases, stylexAliasPattern, stylexDev, stylexUseCSSLayers, withBabelPlugin, withFixReactRouterAssetsPlugin, withReactRouterPlugin }: CreateReactRouterPluginsConfigArgs) => PluginOption[]
+isReactCompilerSource [const] (filename: string) => boolean
 
 ## ./run
 createLoadLocalEnv [const] (envFiles?: readonly string[]) => string

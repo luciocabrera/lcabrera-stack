@@ -5,13 +5,19 @@ owner: agent:claude
 status: active
 branch: fix/2243-vite-config-compile-ui
 area:
-  - packages/vite-config/**
+  - packages/vite-configs/**
   - packages/ui/README.md
-  - .changeset/compile-installed-ui.md
+  - reports/api-surface/vite-config.txt
+  - scripts/lib/devkit-tree-compiled-ui*
+  - scripts/verify-devkit-workspace.mjs
+  - scripts/verify-devkit-registry.mjs
+  - docs/decisions/ADR-202-*.md
+  - COMMANDS.md
+  - .changeset/compile-installed-ui*.md
 started: 2026-12-27
 updated: 2026-12-27
 plan: (none)
-pr: (none)
+pr: #2248
 issue: #2243
 ---
 

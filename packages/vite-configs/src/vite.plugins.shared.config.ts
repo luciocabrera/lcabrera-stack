@@ -6,6 +6,9 @@ import { fileURLToPath, URL } from 'node:url';
 import babel from 'vite-plugin-babel';
 
 import { fixReactRouterAssets } from './fixReactRouterAssets.plugin.ts';
+import { isReactCompilerSource } from './isReactCompilerSource.util.ts';
+
+export { isReactCompilerSource } from './isReactCompilerSource.util.ts';
 
 type CreateReactRouterPluginsConfigArgs = {
   readonly appRootUrl: string;
@@ -124,7 +127,12 @@ export const createReactRouterPluginsConfig = ({
           patchDeprecatedOptimizeDeps(
             babel({
               babelConfig: {
-                plugins: [['babel-plugin-react-compiler']],
+                plugins: [
+                  [
+                    'babel-plugin-react-compiler',
+                    { sources: isReactCompilerSource },
+                  ],
+                ],
                 presets: ['@babel/preset-typescript'],
                 ...babelConfigOverrides,
               },
