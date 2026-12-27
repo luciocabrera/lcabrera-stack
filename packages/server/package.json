@@ -34,8 +34,10 @@
   "sideEffects": false,
   "exports": {
     "./audit/audit.types": "./src/audit/audit.types.ts",
+    "./audit/is-audit-saves-cursor.util": "./src/audit/is-audit-saves-cursor.util.ts",
     "./audit/plan-audit-revert.util": "./src/audit/plan-audit-revert.util.ts",
     "./audit/read-audit-log.util": "./src/audit/read-audit-log.util.ts",
+    "./audit/read-audit-saves.util": "./src/audit/read-audit-saves.util.ts",
     "./audit/to-audit-function-sql.util": "./src/audit/to-audit-function-sql.util.ts",
     "./audit/to-audit-log-table-sql.util": "./src/audit/to-audit-log-table-sql.util.ts",
     "./audit/to-audit-trigger-sql.util": "./src/audit/to-audit-trigger-sql.util.ts",
@@ -174,6 +176,10 @@
         "types": "./dist/audit/audit.types.d.mts",
         "default": "./dist/audit/audit.types.mjs"
       },
+      "./audit/is-audit-saves-cursor.util": {
+        "types": "./dist/audit/is-audit-saves-cursor.util.d.mts",
+        "default": "./dist/audit/is-audit-saves-cursor.util.mjs"
+      },
       "./audit/plan-audit-revert.util": {
         "types": "./dist/audit/plan-audit-revert.util.d.mts",
         "default": "./dist/audit/plan-audit-revert.util.mjs"
@@ -181,6 +187,10 @@
       "./audit/read-audit-log.util": {
         "types": "./dist/audit/read-audit-log.util.d.mts",
         "default": "./dist/audit/read-audit-log.util.mjs"
+      },
+      "./audit/read-audit-saves.util": {
+        "types": "./dist/audit/read-audit-saves.util.d.mts",
+        "default": "./dist/audit/read-audit-saves.util.mjs"
       },
       "./audit/to-audit-function-sql.util": {
         "types": "./dist/audit/to-audit-function-sql.util.d.mts",
