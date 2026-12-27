@@ -32,10 +32,12 @@ const STROKE = 'transparent 40%,currentcolor 40% 60%,transparent 60%';
 const ARROW = [
   {
     property: 'background-image',
+    pseudo: '',
     value: `linear-gradient(45deg,${STROKE}),linear-gradient(-45deg,${STROKE})`,
   },
   {
     property: 'background-position',
+    pseudo: '',
     value: `right calc(${spacing.sm} + 4px) center,right ${spacing.sm} center`,
   },
   {
@@ -43,9 +45,9 @@ const ARROW = [
     pseudo: ':dir(rtl)',
     value: `left ${spacing.sm} center,left calc(${spacing.sm} + 4px) center`,
   },
-  { property: 'background-repeat', value: 'no-repeat' },
-  { property: 'background-size', value: '5px 5px' },
-  { property: 'padding-inline-end', value: spacing.lg },
+  { property: 'background-repeat', pseudo: '', value: 'no-repeat' },
+  { property: 'background-size', pseudo: '', value: '5px 5px' },
+  { property: 'padding-inline-end', pseudo: '', value: spacing.lg },
 ] as const;
 
 const overrideStyles = stylex.create({
@@ -158,18 +160,21 @@ describe('Select', () => {
     );
   });
 
-  it.each(ARROW)('draws its arrow: $property $pseudo', (declaration) => {
-    render(<Select aria-label='State' options={OPTIONS} size='sm' />);
+  it.each(ARROW)(
+    'draws its arrow: $property$pseudo',
+    ({ property, pseudo, value }) => {
+      render(<Select aria-label='State' options={OPTIONS} size='sm' />);
 
-    expect(
-      readStylexDeclaration({
-        className: screen.getByRole('combobox').className,
-        property: declaration.property,
-        pseudo: 'pseudo' in declaration ? declaration.pseudo : undefined,
-        rules,
-      }),
-    ).toBe(declaration.value);
-  });
+      expect(
+        readStylexDeclaration({
+          className: screen.getByRole('combobox').className,
+          property,
+          pseudo,
+          rules,
+        }),
+      ).toBe(value);
+    },
+  );
 
   it.each(
     Object.keys(controlSizeVariants) as (keyof typeof controlSizeVariants)[],

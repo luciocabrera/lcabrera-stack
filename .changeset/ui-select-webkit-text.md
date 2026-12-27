@@ -1,5 +1,5 @@
 ---
-'@lcabrera/ui': patch
+'@lcabrera/ui': minor
 ---
 
 `Select` shows its whole text in WebKit, the engine of Safari, at every size and with a mouse or a touch screen. WebKit cut the top and bottom of the letters. Each size keeps its height.
