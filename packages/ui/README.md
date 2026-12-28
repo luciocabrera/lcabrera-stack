@@ -487,6 +487,46 @@ under the label.
 - The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
   without `layout='static'`.
 
+#### Let the reader pick the view
+
+A static table with `compactLayout='cards'` has three views. `viewMode` sets the
+one it starts in:
+
+- `'adaptive'`, the default, shows cards while the table is narrower than
+  `compactBelow` and a table from there on.
+- `'table'` always shows a table. In a narrow box it scrolls sideways.
+- `'cards'` always shows cards.
+
+Set `viewSwitchKey` and the reader gets a "View" list with the three. It stands
+in the title bar when `features.toolbar` is on, and otherwise in a row of its own
+above the table.
+
+```tsx
+<Table
+  columns={columns}
+  compactLayout='cards'
+  layout='static'
+  response={deliveries}
+  title='Deliveries'
+  viewSwitchKey='deliveries'
+/>
+```
+
+- **The key names the saved choice.** Give each table its own, and use a fixed
+  word, not a translated title. Tables with the same key share one choice, which
+  suits the same table on the pages of different records.
+- **What is saved.** The choice is part of the global settings that `AppProviders`
+  holds and `/_action/persist-cookie` writes to a cookie, so the server renders
+  the saved view and the first paint is right. Your root loader has to return
+  `globalSettings`, as it does for the other settings. Only a choice that differs
+  from `viewMode` is stored, and a stored value the package does not know counts
+  as none. Without `AppProviders` the list works, but the choice can be lost on
+  the next page. It needs a React Router app in both cases.
+- **What stays.** The rows are the same elements in every view, so text typed in a
+  cell, a ticked box and the focus survive a change.
+- **Without the key** there is no list, and a saved choice is not read.
+- The texts are `table.viewMode` and `table.viewModes`.
+
 ### Several lines in one row
 
 Give a column `renderLines` when a row holds a list in it, such as every field

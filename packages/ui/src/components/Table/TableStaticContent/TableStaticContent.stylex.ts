@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
-import { borderRadius } from '#ui/design-system/tokens/base.stylex';
+import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const cardsBelow = stylex.create({
@@ -9,6 +9,11 @@ export const cardsBelow = stylex.create({
   '48rem': { fontSize: '3rem' },
   '56rem': { fontSize: '3.5rem' },
   '64rem': { fontSize: '4rem' },
+});
+
+export const cardsAlways = stylex.create({
+  cards: { fontSize: '1000rem' },
+  table: { fontSize: 0 },
 });
 
 export const tableStaticContentStyles = stylex.create({
@@ -36,6 +41,16 @@ export const tableStaticContentStyles = stylex.create({
   },
   tableFill: {
     boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
+  },
+  viewBar: {
+    paddingBlock: spacing.xs,
+    paddingInline: spacing.sm,
+    backgroundColor: colors.surfacePrimary,
+    display: 'flex',
+    justifyContent: 'flex-end',
+    borderBottomColor: colors.borderSecondary,
+    borderBottomStyle: 'solid',
+    borderBottomWidth: '1px',
   },
   wrapper: {
     borderColor: colors.borderPrimary,

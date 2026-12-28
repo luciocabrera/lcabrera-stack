@@ -4,6 +4,7 @@ import type {
   TableGroupingMode,
   TableSettingsTabRole,
   TableTotalsPlacement,
+  TableViewMode,
 } from '#ui/components/Table/Table.types';
 
 import type {
@@ -56,8 +57,12 @@ export type GlobalTableDisplayPreferences = {
   readonly density?: TableDensity;
   readonly headerDensity?: TableDensity;
   readonly titleDensity?: TableDensity;
+  /** Keyed by a table's `viewSwitchKey`; a table shown in its own `viewMode` is absent. */
+  readonly views?: GlobalTableViews;
 };
 
 export type GlobalTablePanelPreferences = {
   readonly settingsTabOrder?: readonly TableSettingsTabRole[];
 };
+
+export type GlobalTableViews = Readonly<Record<string, TableViewMode>>;

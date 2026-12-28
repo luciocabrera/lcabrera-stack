@@ -8,5 +8,7 @@ export const toTableLayoutChoice = (
         compactBelow: props.compactBelow,
         compactLayout: props.compactLayout,
         layout: props.layout,
+        viewMode: props.viewMode,
+        viewSwitchKey: props.viewSwitchKey,
       }
     : { layout: props.layout };

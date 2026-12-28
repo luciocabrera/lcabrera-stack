@@ -4,3 +4,4 @@ export { useSetGlobalNavigationPreferences } from './useSetGlobalNavigationPrefe
 export { useSetGlobalPinningPreferences } from './useSetGlobalPinningPreferences.hook';
 export { useSetGlobalTableDisplayPreferences } from './useSetGlobalTableDisplayPreferences.hook';
 export { useSetGlobalTablePanelPreferences } from './useSetGlobalTablePanelPreferences.hook';
+export { useSetGlobalTableView } from './useSetGlobalTableView.hook';

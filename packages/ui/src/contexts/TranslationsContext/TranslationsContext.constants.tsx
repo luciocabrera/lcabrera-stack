@@ -664,6 +664,8 @@ export const DEFAULT_TRANSLATIONS = {
     timedOut: 'This query took too long',
     unchecked: 'Unchecked',
     view: (record: string) => `View ${record}`,
+    viewMode: 'View',
+    viewModes: { adaptive: 'Adaptive', cards: 'Cards', table: 'Table' },
     wholeBand: (reason: string) => `Applies to the whole band: ${reason}.`,
   },
   tableSettings: {

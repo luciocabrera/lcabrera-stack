@@ -15,6 +15,7 @@ import type {
   TableGroupRow,
   TableSettingsTabRole,
   TableTotalsPlacement,
+  TableViewMode,
 } from './Table.types';
 
 import { toSettingsTabRoleLabels } from './utils/toSettingsTabRoleLabels.util';
@@ -197,3 +198,9 @@ export const TABLE_SHAREABLE_AGGREGATE_FNS: readonly TableAggregateFn[] = [
 ];
 
 export const TABLE_SHARE_UNAVAILABLE_GLYPH = '—';
+
+export const TABLE_VIEW_MODES = [
+  'adaptive',
+  'table',
+  'cards',
+] as const satisfies readonly TableViewMode[];
