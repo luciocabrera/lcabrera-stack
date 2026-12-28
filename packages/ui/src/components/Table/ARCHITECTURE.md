@@ -134,6 +134,16 @@ it there, so neither prop is drilled and neither is written to a store.
   is what lets a reader sort the wide table and a card offers no more than the
   table does. It is hidden in the wide layout
   ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
+- A static table with a `renderLines` column draws each row through
+  `TableRowLines`: a `<tbody>` per row and a `<tr>` per line, with
+  `useHasTableRowLines` as the one switch. `resolveRowLines` decides what each
+  `<tr>` holds and gives every cell its `place`: a line, or a cell that spans
+  them. The stripe and the line under a row are on the `<tbody>`, so a line's
+  `<tr>` is transparent and sets no line width. In a card the `<tbody>` is the
+  flex box and its `<tr>` elements have `display: contents`;
+  `resolveLineCardOrder` keeps the values of one line together in it. No row has
+  an `aria-rowindex` there, the header and the footer included
+  ([ADR-202](../../../../../docs/decisions/ADR-202-draw-a-row-with-several-lines-as-its-own-tbody.md)).
 - An empty static body renders `TableStaticEmptyState`, whose height comes from
   its content. The virtual `TableEmptyState` measures the scroll container
   instead, which an auto-height container would feed back into.

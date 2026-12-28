@@ -4,6 +4,7 @@ import type {
   TableColumnAlign,
   TableColumnDataType,
 } from '#ui/components/Table/Table.types';
+import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.util';
 import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
@@ -15,6 +16,8 @@ import { resolveCellDataTypeAlignStyles } from './resolveCellDataTypeAlignStyles
 import { resolveCellLayoutStyles } from './resolveCellLayoutStyles.util';
 import { resolveCellNumericStyles } from './resolveCellNumericStyles.util';
 import { resolveCellPinStyles } from './resolveCellPinStyles.util';
+import { resolveCellPlaceStyles } from './resolveCellPlaceStyles.util';
+import { resolveCellTopStyles } from './resolveCellTopStyles.util';
 
 type GetCellStylePropsArgs = Pick<
   TableBodyCellProps<Record<string, unknown>>,
@@ -26,7 +29,10 @@ type GetCellStylePropsArgs = Pick<
   readonly isAlignedByDataType: boolean;
   readonly isFill?: boolean;
   readonly isNumeric?: boolean;
+  readonly isTextContent?: boolean;
+  readonly place?: TableCellPlace;
   readonly staticWidths?: TableStaticColumnWidths;
+  readonly topRowHeight?: number;
 };
 
 export const getCellStyleProps = ({
@@ -37,9 +43,12 @@ export const getCellStyleProps = ({
   isAlignedByDataType,
   isFill,
   isNumeric,
+  isTextContent,
   minWidth,
   pinInfo,
+  place,
   staticWidths,
+  topRowHeight,
   width,
 }: GetCellStylePropsArgs) =>
   stylex.props(
@@ -48,6 +57,8 @@ export const getCellStyleProps = ({
     resolveCellNumericStyles({ dataType, isAlignedByDataType, isNumeric }),
     ...resolveCellPinStyles(pinInfo),
     ...resolveCellLayoutStyles({ align, isFill, staticWidths }),
+    ...resolveCellTopStyles({ isTextContent, topRowHeight }),
     ...resolveCellCardStyles({ card, pinInfo, staticWidths }),
+    ...resolveCellPlaceStyles({ card, place }),
     customStylex,
   );

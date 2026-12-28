@@ -14,6 +14,7 @@ const LEFT_OUT_SLOTS: ReadonlySet<TableCard['slot']> = new Set([
   'aside',
   'field',
   'full',
+  'lineTitle',
 ]);
 
 export const resolveContentCard = ({

@@ -11,7 +11,7 @@ const cardIn = (slot: TableCard['slot']): TableCard => ({
 });
 
 describe('resolveContentCard', () => {
-  it.each(['aside', 'field', 'full'] as const)(
+  it.each(['aside', 'field', 'full', 'lineTitle'] as const)(
     'leaves an empty %s out of the card',
     (slot) => {
       expect(

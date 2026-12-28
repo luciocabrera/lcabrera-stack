@@ -266,7 +266,7 @@ export type TableColumn<TData> = {
   readonly axisDateFormat?: DateFormatOptions;
   /** Plain data like `filterOptionsDescriptor`; resolved against the renderers registered on the client. */
   readonly cell?: TableCellCall;
-  /** The column's place in a card of `compactLayout='cards'`: `'title'` heads it, any further `'title'` sits at the end of the same row, `'field'` shows the label beside the value, `'full'` gives the value the card's whole width under the fields and `'hidden'` leaves the column out. Defaults to `'field'`; row actions are in the title row unless `'full'` or `'hidden'`. */
+  /** The column's place in a card of `compactLayout='cards'`: `'title'` heads it, any further `'title'` sits at the end of the same row, on a column with `renderLines` it heads each line instead, `'field'` shows the label beside the value, `'full'` gives the value the card's whole width under the fields and `'hidden'` leaves the column out. Defaults to `'field'`; row actions are in the title row unless `'full'` or `'hidden'`. */
   readonly compact?: TableColumnCompact;
   readonly dataType?: TableColumnDataType;
   /** Never a function: columns must cross the loader serialization boundary. */
@@ -291,6 +291,8 @@ export type TableColumn<TData> = {
   readonly measure?: TableColumnMeasure;
   readonly minWidth?: number;
   readonly render?: (row: TData) => ReactNode;
+  /** Static layout only: the column's value for each line of the row, drawn as `render` draws one value and in place of it. A row has as many lines as its longest list, a shorter list leaves empty cells, and the columns without it span the lines. Ignored on the `actions` column. */
+  readonly renderLines?: (row: TData) => readonly ReactNode[];
   /** Static layout only: the column is at least as wide as its label, which is otherwise cut to the width its cells give. */
   readonly shouldFitLabel?: boolean;
   /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */
@@ -609,6 +611,8 @@ export type TableProps<
     readonly titleDensity?: TableDensity;
     /** The title bar heading's level; defaults to 2. */
     readonly titleLevel?: TitleLevel;
+    /** Static layout only: `'top'` lines the cells of a row up on their first line of text; defaults to `'middle'`. A table with `renderLines` is always `'top'`. */
+    readonly verticalAlign?: TableVerticalAlign;
   };
 
 export type TableQueryRefusalReason =
@@ -691,6 +695,8 @@ export type TableTitle = {
 };
 
 export type TableTotalsPlacement = 'first' | 'last';
+
+export type TableVerticalAlign = 'middle' | 'top';
 
 type BaseProps = ComponentPropsWithRef<'table'> & {
   readonly actions?: ReactNode;

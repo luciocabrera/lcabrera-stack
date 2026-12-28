@@ -5,6 +5,7 @@ import type {
   TableColumn,
   TableLayoutMode,
 } from '#ui/components/Table/Table.types';
+import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.util';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import { resolveColumnMinWidth } from '#ui/components/Table/utils/resolveColumnMinWidth.util';
@@ -19,8 +20,10 @@ type ResolveSharedCellFieldsArgs<TData extends Record<string, unknown>> = {
   readonly isLoadingState: boolean;
   readonly layout?: TableLayoutMode;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
+  readonly place?: TableCellPlace;
   readonly rowIndex: number;
   readonly rowKey: string;
+  readonly topRowHeight?: number;
 };
 
 export const resolveSharedCellFields = <TData extends Record<string, unknown>>({
@@ -30,8 +33,10 @@ export const resolveSharedCellFields = <TData extends Record<string, unknown>>({
   isLoadingState,
   layout,
   pinnedOffsets,
+  place,
   rowIndex,
   rowKey,
+  topRowHeight,
 }: ResolveSharedCellFieldsArgs<TData>) => {
   const { key } = col;
   const sized = columnSizing[key];
@@ -47,8 +52,10 @@ export const resolveSharedCellFields = <TData extends Record<string, unknown>>({
     label: '',
     minWidth: resolveColumnMinWidth(col),
     pinInfo,
+    place,
     rowIndex,
     rowKey,
+    topRowHeight,
     width: sized ?? resolveColumnStartWidth(col),
   } as const;
 };

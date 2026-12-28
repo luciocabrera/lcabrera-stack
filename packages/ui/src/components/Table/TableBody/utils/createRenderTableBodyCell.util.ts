@@ -10,6 +10,7 @@ import type {
   TableLayoutMode,
 } from '#ui/components/Table/Table.types';
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
+import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.util';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import { buildTableBodyCellDescriptor } from './buildTableBodyCellDescriptor.util';
@@ -26,6 +27,7 @@ type CreateRenderTableBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
   readonly tone: (name: string) => TableCellToneColors;
+  readonly topRowHeight?: number;
 };
 
 type RenderBodyCellArgs<TData extends Record<string, unknown>> = {
@@ -34,6 +36,7 @@ type RenderBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly disclosure?: TableGroupDisclosureState;
   readonly groupSummary?: TableGroupRowSummary;
   readonly hasStructuralMarker: boolean;
+  readonly place?: TableCellPlace;
   readonly row: TData;
   readonly rowIndex: number;
   readonly rowKey: string;
@@ -51,6 +54,7 @@ export const createRenderTableBodyCell =
     periods,
     pinnedOffsets,
     tone,
+    topRowHeight,
   }: CreateRenderTableBodyCellArgs<TData>) =>
   ({
     carriedGroupKeys,
@@ -58,6 +62,7 @@ export const createRenderTableBodyCell =
     disclosure,
     groupSummary,
     hasStructuralMarker,
+    place,
     row,
     rowIndex,
     rowKey,
@@ -77,9 +82,11 @@ export const createRenderTableBodyCell =
       locale,
       periods,
       pinnedOffsets,
+      place,
       row,
       rowIndex,
       rowKey,
+      topRowHeight,
     });
 
     return renderFromDescriptor({ descriptor });

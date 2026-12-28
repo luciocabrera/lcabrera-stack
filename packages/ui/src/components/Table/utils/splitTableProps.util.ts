@@ -44,6 +44,7 @@ const OWN_TABLE_PROP_KEYS = {
   title: true,
   titleDensity: true,
   titleLevel: true,
+  verticalAlign: true,
 } as const satisfies Record<OwnTablePropKey, true>;
 
 const isOwnTablePropKey = (key: string) =>
