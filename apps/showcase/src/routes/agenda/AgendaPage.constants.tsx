@@ -7,7 +7,7 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
 
 type AgendaPageBooking = Pick<
   AgendaEvent,
-  'end' | 'label' | 'marks' | 'resourceId' | 'start'
+  'end' | 'groupId' | 'label' | 'marks' | 'resourceId' | 'start'
 >;
 
 const toBooking = ({ resourceId, start, ...booking }: AgendaPageBooking) =>
@@ -46,6 +46,7 @@ const BOOKINGS = [
   },
   {
     end: '2026-12-07T11:00:00+01:00',
+    groupId: 'colour-visit',
     label: 'Colour',
     resourceId: 'cleo',
     start: '2026-12-07T10:00:00+01:00',
@@ -56,6 +57,14 @@ const BOOKINGS = [
     marks: [{ icon: <CheckIcon />, key: 'paid', label: 'Paid' }],
     resourceId: 'bart',
     start: '2026-12-07T09:00:00+01:00',
+  },
+  {
+    end: '2026-12-07T12:00:00+01:00',
+    groupId: 'colour-visit',
+    label:
+      'Blow dry with a treatment for dry ends and a second look at the colour in daylight',
+    resourceId: 'ana',
+    start: '2026-12-07T11:00:00+01:00',
   },
   {
     end: '2026-12-07T13:30:00+01:00',

@@ -241,8 +241,25 @@ const renderClosable: NonNullable<AgendaProps['renderEventDetails']> = (
   </button>
 );
 
+const getBlock = (id: string) => {
+  const block = screen
+    .getAllByRole('button')
+    .find((button) =>
+      button.getAttribute('aria-label')?.startsWith(`Booking ${id},`),
+    );
+
+  if (block === undefined) throw new Error(`No block for ${id}`);
+
+  return block;
+};
+
 const classOf = (style: StyleXStyles) =>
   stylex.props(style).className?.split(' ').at(-1) ?? '';
+
+const listHighlighted = () =>
+  ['wash', 'dry', 'trim'].filter((id) =>
+    getBlock(id).classList.contains(classOf(agendaStyles.eventGrouped)),
+  );
 
 const queryDetails = () => screen.queryByRole('dialog');
 
@@ -1062,7 +1079,7 @@ describe('Agenda', () => {
         ],
       });
 
-    it('keeps its whole label in its accessible name and in a tooltip, on one line that never cuts the text in script', () => {
+    it('keeps its whole label in its accessible name and in a tooltip, and never cuts the text in script', () => {
       renderShortBlock();
 
       const block = screen.getByRole('button', {
@@ -1078,7 +1095,10 @@ describe('Agenda', () => {
       );
       expect(label?.textContent).toBe(LABEL);
       expect(label?.getAttribute('class')).toBe(
-        stylex.props(agendaStyles.blockText, agendaStyles.eventLabel).className,
+        stylex.props(
+          agendaStyles.eventLabel,
+          agendaStyles.eventLabelLines(4 / 3),
+        ).className,
       );
       expect(tooltip?.getAttribute('role')).toBe('tooltip');
       expect(tooltip?.textContent).toBe(`${LABEL}\n09:00–09:20`);
@@ -1100,6 +1120,102 @@ describe('Agenda', () => {
       );
 
       expect(showPopover).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('events of one group', () => {
+    const WASH = {
+      ...booking({
+        end: '09:30',
+        id: 'wash',
+        resourceId: 'ana',
+        start: '09:00',
+      }),
+      groupId: 'visit',
+    };
+    const DRY = {
+      ...booking({
+        end: '10:00',
+        id: 'dry',
+        resourceId: 'ben',
+        start: '09:30',
+      }),
+      groupId: 'visit',
+    };
+    const TRIM = booking({
+      end: '10:30',
+      id: 'trim',
+      resourceId: 'cleo',
+      start: '10:00',
+    });
+
+    const renderGroup = (props: RenderArgs = {}) =>
+      renderAgenda({ events: [WASH, DRY, TRIM], ...props });
+
+    it('are highlighted together while one is hovered, from anywhere inside it', () => {
+      renderGroup();
+
+      expect(listHighlighted()).toEqual([]);
+
+      fireEvent.pointerOver(getBlock('wash').firstElementChild ?? document);
+      expect(listHighlighted()).toEqual(['wash', 'dry']);
+
+      fireEvent.pointerOver(getBlock('trim'));
+      expect(listHighlighted()).toEqual([]);
+
+      fireEvent.pointerOver(getBlock('dry'));
+      expect(listHighlighted()).toEqual(['wash', 'dry']);
+
+      fireEvent.pointerLeave(getGrid(document.body).parentElement ?? document);
+      expect(listHighlighted()).toEqual([]);
+    });
+
+    it('are highlighted together while one is focused, also as another block is hovered', () => {
+      renderGroup();
+
+      act(() => {
+        getBlock('dry').focus();
+      });
+      fireEvent.pointerOver(getBlock('trim'));
+      expect(listHighlighted()).toEqual(['wash', 'dry']);
+
+      act(() => {
+        getBlock('dry').blur();
+      });
+      expect(listHighlighted()).toEqual([]);
+    });
+
+    it('are named, and described in their tooltip, as parts of one', () => {
+      renderGroup();
+
+      const tooltip = document.getElementById(
+        getBlock('dry').parentElement?.getAttribute('aria-describedby') ?? '',
+      );
+
+      expect(getBlock('wash').getAttribute('aria-label')).toBe(
+        'Booking wash, Ana, 09:00–09:30, part 1 of 2',
+      );
+      expect(tooltip?.textContent).toBe(
+        'Booking dry\n09:30–10:00\npart 2 of 2',
+      );
+      expect(getBlock('trim').getAttribute('aria-label')).toBe(
+        'Booking trim, Cleo, 10:00–10:30',
+      );
+    });
+
+    it('take the words for a part from the translations, also with an event text that knows no parts', () => {
+      renderGroup({
+        translations: {
+          agenda: {
+            event: ({ label }) => label,
+            part: ({ number, total }) => `parte ${number} de ${total}`,
+          },
+        },
+      });
+
+      expect(
+        screen.getByRole('button', { name: 'Booking dry, parte 2 de 2' }),
+      ).toBeDefined();
     });
   });
 

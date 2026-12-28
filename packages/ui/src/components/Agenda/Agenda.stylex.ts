@@ -86,13 +86,15 @@ export const agendaStyles = stylex.create({
   }),
   blockLine: {
     gap: spacing.xxs,
-    alignItems: 'center',
+    alignItems: 'flex-start',
     display: 'flex',
+    flexShrink: 0,
     maxInlineSize: '100%',
     minInlineSize: 0,
   },
   blockText: {
     overflow: 'hidden',
+    flexShrink: 0,
     maxInlineSize: '100%',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
@@ -196,9 +198,29 @@ export const agendaStyles = stylex.create({
     outlineOffset: '-2px',
     textAlign: 'start',
   },
-  eventLabel: {
-    fontWeight: typography.fontWeightSemibold,
+  eventGrouped: {
+    outline: {
+      default: 'none',
+      ':focus-visible': FOCUS,
+      '@media (forced-colors: active)': {
+        default: '2px dashed CanvasText',
+        ':focus-visible': FOCUS,
+      },
+    },
+    boxShadow: '0 0 0 1px currentColor, inset 0 0 0 1px currentColor',
   },
+  eventLabel: {
+    overflow: 'hidden',
+    WebkitBoxOrient: 'vertical',
+    display: '-webkit-box',
+    flexShrink: 0,
+    fontWeight: typography.fontWeightSemibold,
+    maxInlineSize: '100%',
+    overflowWrap: 'anywhere',
+  },
+  eventLabelLines: (span: number) => ({
+    WebkitLineClamp: `max(1, round(down, tan(atan2(${span} * ${SLOT} - 2px - 1lh, 1lh)), 1))`,
+  }),
   eventOpened: {
     visibility: 'visible',
   },
