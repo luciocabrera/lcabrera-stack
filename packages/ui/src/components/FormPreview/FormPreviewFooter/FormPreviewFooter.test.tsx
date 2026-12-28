@@ -13,6 +13,8 @@ import { parseStylexRule } from '#ui/utils/tests/parseStylexRule.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 import { readStylexRules } from '#ui/utils/tests/readStylexRules.util';
 
+import type { FormPreviewSaveChoice } from '../FormPreview.types';
+
 import { FormPreviewFooter } from './FormPreviewFooter.component';
 
 const STYLES_PATH = 'components/FormPreview/FormPreview.stylex.ts';
@@ -46,7 +48,12 @@ const narrowRules = code
   .map((css) => toNarrowRule(css))
   .filter((rule): rule is CompiledStylexRule => rule !== undefined);
 
-const renderFooter = () => {
+const renderFooter = (
+  saveChoices: readonly FormPreviewSaveChoice[] = [
+    { label: 'Save draft' },
+    { label: 'Publish' },
+  ],
+) => {
   const router = createMemoryRouter(
     [
       {
@@ -57,7 +64,7 @@ const renderFooter = () => {
             formData={new FormData()}
             keepEditingLabel='Keep editing'
             onClose={() => {}}
-            saveChoices={[{ label: 'Save draft' }, { label: 'Publish' }]}
+            saveChoices={saveChoices}
             shouldCloseOnSave={false}
           />
         ),
@@ -105,6 +112,21 @@ describe('FormPreviewFooter', () => {
       '1fr',
       undefined,
     ]);
+  });
+
+  it.each([
+    { labels: ['Save'], order: ['Save', 'Keep editing'] },
+    {
+      labels: ['Save draft', 'Schedule', 'Publish'],
+      order: ['Publish', 'Save draft', 'Schedule', 'Keep editing'],
+    },
+    { labels: [], order: ['Keep editing'] },
+  ])('puts the primary button first in $order', ({ labels, order }) => {
+    renderFooter(labels.map((label) => ({ label })));
+
+    expect(
+      screen.getAllByRole('button').map(({ textContent }) => textContent),
+    ).toStrictEqual(order);
   });
 
   it('draws every button with a visible edge, the last save choice as primary', () => {
