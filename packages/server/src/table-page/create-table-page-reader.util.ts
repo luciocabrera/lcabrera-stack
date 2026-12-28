@@ -9,6 +9,7 @@ import type {
   TablePageTarget,
 } from './table-page.types.ts';
 
+import { DAY_TEXT_TYPES } from '../db/db.constants.ts';
 import { deleteRows } from '../db/delete-rows.util.ts';
 import { getColumnGroupingCapabilities } from '../db/get-column-grouping-capabilities.util.ts';
 import { getRowsCount } from '../db/get-rows-count.util.ts';
@@ -153,6 +154,7 @@ const bindTablePageReads = <
         limit: boundedLimit,
         sort: boundedSort,
         tx,
+        types: DAY_TEXT_TYPES,
         ...(keysetCursor === undefined ? { offset } : { cursor: keysetCursor }),
       });
     const readTotal = async () =>

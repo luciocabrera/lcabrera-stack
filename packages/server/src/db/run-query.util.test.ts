@@ -6,6 +6,7 @@ import type { TransactionClient } from './db.types.ts';
 
 import { PersistenceError } from '../errors/persistence.error.ts';
 import { UniqueConstraintViolationError } from '../errors/unique-constraint-violation.error.ts';
+import { DAY_TEXT_TYPES } from './db.constants.ts';
 import { getPool } from './get-pool.util.ts';
 import { runQuery } from './run-query.util.ts';
 
@@ -41,6 +42,23 @@ describe('runQuery', () => {
 
     expect(txQuery).toHaveBeenCalledWith('SELECT $1', ['a']);
     expect(query).not.toHaveBeenCalled();
+  });
+
+  it('hands the type parsers to the driver with the statement', async () => {
+    txQuery.mockResolvedValue({ rows: [] });
+
+    await runQuery({
+      text: 'SELECT $1',
+      tx,
+      types: DAY_TEXT_TYPES,
+      values: ['a'],
+    });
+
+    expect(txQuery).toHaveBeenCalledWith({
+      text: 'SELECT $1',
+      types: DAY_TEXT_TYPES,
+      values: ['a'],
+    });
   });
 
   it('copies the readonly values into the mutable array pg expects', async () => {

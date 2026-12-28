@@ -1,5 +1,6 @@
 import type { SortingState } from '@lcabrera/ui/components/Table';
 
+import { DAY_TEXT_TYPES } from '@lcabrera/server/db/db.constants';
 import { getRowsCount } from '@lcabrera/server/db/get-rows-count.util';
 import { selectRows } from '@lcabrera/server/db/select-rows.util';
 import { resolveQuerySort } from '@lcabrera/server/sort/resolve-query-sort.util';
@@ -12,8 +13,6 @@ import { fetchCarSalesPage } from '@/services';
 import { fakeDelay } from '@/services/fakeDelay.util';
 import { isExternalApiEnabled } from '@/services/isExternalApiEnabled.util';
 
-import type { CarSaleRow } from '../config';
-
 import {
   CAR_SALES_ALLOWED_COLUMNS,
   CAR_SALES_COLUMNS,
@@ -22,7 +21,6 @@ import {
   CAR_SALES_SCHEMA,
   CAR_SALES_TABLE,
   MAX_CAR_SALES_SORT_RULES,
-  toCarSaleRow,
 } from '../config';
 
 const TARGET = {
@@ -38,8 +36,8 @@ export const selectCarSalesPage = async ({
 }: TablePageWindow) => {
   const boundedSorting = sorting.slice(0, MAX_CAR_SALES_SORT_RULES);
 
-  const [rows, total] = await Promise.all([
-    selectRows<CarSaleRow>({
+  const [data, total] = await Promise.all([
+    selectRows<CarSale>({
       ...TARGET,
       fields: CAR_SALES_COLUMNS,
       limit,
@@ -48,11 +46,10 @@ export const selectCarSalesPage = async ({
         fallback: CAR_SALES_FALLBACK_SORT,
         sorting: boundedSorting,
       }),
+      types: DAY_TEXT_TYPES,
     }),
     getRowsCount({ ...TARGET, column: CAR_SALES_PRIMARY_KEY }),
   ]);
-
-  const data = rows.map((row) => toCarSaleRow(row));
 
   return { data, hasMore: offset + data.length < total, total };
 };

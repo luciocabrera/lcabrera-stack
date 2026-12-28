@@ -1,4 +1,4 @@
-import type { QueryResultRow } from 'pg';
+import type { CustomTypesConfig, QueryResultRow } from 'pg';
 
 import type { ExecutorOptions, TransactionClient } from './db.types.ts';
 import type {
@@ -31,10 +31,13 @@ type SelectGroupedRowsArgs = Omit<
   'capabilities' | 'columnAxis'
 > & {
   readonly columnAxis?: ColumnAxisRequest;
+  /** The driver's type parsers for the group rows. Defaults to the pool's. */
+  readonly types?: CustomTypesConfig;
 };
 
 export const selectGroupedRows = async <TRow extends QueryResultRow>({
   tx,
+  types,
   ...descriptor
 }: ExecutorOptions & SelectGroupedRowsArgs) => {
   const { columnAxis: columnAxisRequest, ...grouped } = descriptor;
@@ -116,6 +119,7 @@ export const selectGroupedRows = async <TRow extends QueryResultRow>({
     const result = await runQuery<TRow>({
       text: built.text,
       tx: client,
+      types,
       values: built.values,
     });
 

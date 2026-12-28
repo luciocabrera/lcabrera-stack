@@ -1,3 +1,4 @@
+import { DAY_TEXT_TYPES } from '@lcabrera/server/db/db.constants';
 import { getRowsCount } from '@lcabrera/server/db/get-rows-count.util';
 import { selectRows } from '@lcabrera/server/db/select-rows.util';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -19,9 +20,9 @@ vi.mock('@lcabrera/server/db/select-rows.util', () => ({
   selectRows: vi.fn(async () => [
     {
       car_id: 1,
-      date_of_ingress: new Date('2020-01-01T23:00:00.000Z'),
-      date_of_sale: new Date('2020-01-03T23:00:00.000Z'),
-      insurance_expiration_date: new Date('2025-01-01T23:00:00.000Z'),
+      date_of_ingress: '2020-01-01',
+      date_of_sale: '2020-01-03',
+      insurance_expiration_date: '2025-01-01',
       model: 'Model 2',
     },
   ]),
@@ -50,6 +51,7 @@ describe('selectCarSalesPage', () => {
         offset: 50,
         schema: CAR_SALES_SCHEMA,
         table: CAR_SALES_TABLE,
+        types: DAY_TEXT_TYPES,
       }),
     );
   });
@@ -111,7 +113,7 @@ describe('selectCarSalesPage', () => {
     );
   });
 
-  it('answers `{ data, hasMore, total }` with date columns already JSON-rendered', async () => {
+  it('answers `{ data, hasMore, total }` with each date column as the text of its day', async () => {
     const page = await selectCarSalesPage({
       limit: 10,
       offset: 0,
@@ -122,7 +124,7 @@ describe('selectCarSalesPage', () => {
       Object.keys(page).toSorted((a, b) => a.localeCompare(b)),
     ).toStrictEqual(['data', 'hasMore', 'total']);
     expect(page.total).toBe(500_000);
-    expect(page.data.at(0)?.date_of_sale).toBe('2020-01-03T23:00:00.000Z');
+    expect(page.data.at(0)?.date_of_sale).toBe('2020-01-03');
   });
 
   it('reports the end of the set when the window reaches the total', async () => {

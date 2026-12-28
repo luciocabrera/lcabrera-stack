@@ -392,6 +392,34 @@ that package's README shows the route and the view. `allowedColumns` is the
 whole surface a request can reach — the query builder rejects a filter, sort or
 cursor naming any other column before a statement is built.
 
+### A `date` column in a table is a day
+
+The rows, groups, minimums and maximums that a table-page reader returns carry a
+`date` column as its text, such as `2026-03-05`, on every page. `formatDate` and a
+`date` column of `Table` write that text as the same day in every time zone. A
+row type names such a column `string`. `timestamp` and `timestamptz` columns stay
+a `Date`, or its ISO text in JSON.
+
+A read of your own keeps the driver's `Date` unless you ask for the text:
+
+```ts
+import { DAY_TEXT_TYPES } from '@lcabrera/server/db/db.constants';
+import { selectRows } from '@lcabrera/server/db/select-rows.util';
+
+type Holiday = { readonly day: string; readonly id: number };
+
+export const readHolidays = async () =>
+  selectRows<Holiday>({
+    fields: ['id', 'day'],
+    schema: 'app',
+    table: 'holidays',
+    types: DAY_TEXT_TYPES,
+  });
+```
+
+`selectGroupedRows` takes `types` too. The values a column axis spreads into
+columns stay a `Date`.
+
 ### Show a `date` column in a date input
 
 The driver reads a `date` column as a `Date` at midnight in the zone of the

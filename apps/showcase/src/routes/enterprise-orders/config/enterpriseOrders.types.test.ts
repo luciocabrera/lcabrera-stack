@@ -34,16 +34,14 @@ describe('EnterpriseOrderTableRow', () => {
     >().toEqualTypeOf<string>();
   });
 
-  it('takes a date as the first page has it and as text, the way a later page delivers it', () => {
+  it('has a date column as the text of its day', () => {
     type DataRow = Extract<
       EnterpriseOrderTableRow,
       { readonly order_id: number }
     >;
 
-    expectTypeOf<DataRow['order_date']>().toEqualTypeOf<Date | string>();
-    expectTypeOf<DataRow['shipped_date']>().toEqualTypeOf<
-      Date | null | string
-    >();
+    expectTypeOf<DataRow['order_date']>().toEqualTypeOf<string>();
+    expectTypeOf<DataRow['shipped_date']>().toEqualTypeOf<null | string>();
     expectTypeOf<DataRow['order_status']>().toEqualTypeOf<string>();
   });
 
