@@ -51,9 +51,11 @@ longer. The numbers and the method are in
   its own check applies as before.
 - With it, the compiler reads files outside `node_modules` and files whose
   innermost `node_modules` package is on the list.
-- With it, the default `babelIncludePattern` also accepts Vite's `?v=` query, which
-  the development server adds to files of an installed package. Without it the
-  default stays as it was, so no more files go through Babel.
+- The development server adds a `?v=` query to files of an installed package. For
+  the named packages, the factory removes it before Babel sees the file name. The
+  include pattern refuses a name with a query, and a preset picks its parser by
+  the extension, so both need the plain name. Other packages keep the query, and
+  Babel does not see those files.
 - `babelConfigOverrides.plugins` still replaces the whole list. `compiledPackages`
   would then have no effect, so the types refuse the two together.
 - The README of `@lcabrera/ui` says that the package runs uncompiled unless the

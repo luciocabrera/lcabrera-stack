@@ -1,3 +1,4 @@
+import type { BabelPluginOptions } from 'vite-plugin-babel';
 import type { PluginOption } from 'vite-plus';
 
 import { reactRouter } from '@react-router/dev/vite';
@@ -7,6 +8,10 @@ import babel from 'vite-plugin-babel';
 
 import { createReactCompilerSources } from './createReactCompilerSources.util.ts';
 import { fixReactRouterAssets } from './fixReactRouterAssets.plugin.ts';
+
+type BabelTransformer = {
+  readonly transform: (...args: TransformArgs) => unknown;
+};
 
 type CompilerArgs =
   | {
@@ -21,6 +26,10 @@ type CompilerArgs =
       /** Installed packages the React Compiler also compiles, by name; default: none. */
       readonly compiledPackages?: readonly string[];
     };
+
+type CreateBabelPluginArgs = BabelPluginOptions & {
+  readonly compiledPackages: readonly string[];
+};
 
 type CreateReactRouterPluginsConfigArgs = CompilerArgs & {
   readonly appRootUrl: string;
@@ -37,10 +46,11 @@ type CreateReactRouterPluginsConfigArgs = CompilerArgs & {
   readonly withReactRouterPlugin?: boolean;
 };
 
+type TransformArgs = readonly [code: string, id: string];
+
 type UnknownRecord = Record<string, unknown>;
 
-const SCRIPT_FILE = /^(?!.*\.test\.).*\.[jt]sx?$/;
-const SCRIPT_FILE_WITH_VERSION = /^(?!.*\.test\.).*\.[jt]sx?(?:$|\?v=)/;
+const VERSION_QUERY = /\?v=[^&]*$/;
 
 const isRecord = (value: unknown): value is UnknownRecord =>
   typeof value === 'object' && value !== null;
@@ -125,13 +135,31 @@ const toReactCompilerPlugin = (compiledPackages: readonly string[]) =>
         { sources: createReactCompilerSources(compiledPackages) },
       ];
 
-const toDefaultIncludePattern = (compiledPackages: readonly string[]) =>
-  compiledPackages.length === 0 ? SCRIPT_FILE : SCRIPT_FILE_WITH_VERSION;
+const createBabelPlugin = ({
+  compiledPackages,
+  ...options
+}: CreateBabelPluginArgs) => {
+  const plugin: unknown = babel(options);
+
+  if (compiledPackages.length === 0) return plugin;
+
+  const babelPlugin = plugin as BabelTransformer;
+  const isCompiled = createReactCompilerSources(compiledPackages);
+
+  return {
+    ...babelPlugin,
+    transform: (...[code, id]: TransformArgs) =>
+      babelPlugin.transform(
+        code,
+        isCompiled(id) ? id.replace(VERSION_QUERY, '') : id,
+      ),
+  };
+};
 
 export const createReactRouterPluginsConfig = ({
   appRootUrl,
   babelConfigOverrides = {},
-  babelIncludePattern,
+  babelIncludePattern = /^(?!.*\.test\.).*\.[jt]sx?$/,
   compiledPackages = [],
   isTestTaskRun = isTestTaskRunFromEnv(),
   pluginsAfter = [],
@@ -151,15 +179,14 @@ export const createReactRouterPluginsConfig = ({
       ? []
       : [
           patchDeprecatedOptimizeDeps(
-            babel({
+            createBabelPlugin({
               babelConfig: {
                 plugins: [toReactCompilerPlugin(compiledPackages)],
                 presets: ['@babel/preset-typescript'],
                 ...babelConfigOverrides,
               },
-              include:
-                babelIncludePattern ??
-                toDefaultIncludePattern(compiledPackages),
+              compiledPackages,
+              include: babelIncludePattern,
             }),
           ),
         ];

@@ -17,6 +17,7 @@ type BabelTransform = (
 ) => Promise<undefined | { readonly code: string }>;
 
 type CompiledArgs = {
+  readonly code?: string;
   readonly id: string;
   readonly options?: Partial<FactoryArgs>;
 };
@@ -25,17 +26,23 @@ type FactoryArgs = Parameters<typeof createReactRouterPluginsConfig>[0];
 
 const COMPILER = 'babel-plugin-react-compiler';
 const COMPILER_RUNTIME = 'react/compiler-runtime';
-const COMPONENT = 'export const Row = ({ label }) => <p>{label.trim()}</p>;';
+const COMPONENT = `
+  export const Row = ({ label }: { readonly label: string }) => (
+    <p>{label.trim()}</p>
+  );
+`;
+const HOOK = `
+  import { useState } from 'react';
+  const toText = <T>(value: T) => <string>(<unknown>value);
+  export const useLabel = (value: unknown) => {
+    const [label] = useState(value);
+    return { label: toText(label).trim() };
+  };
+`;
 const NAMED = ['@acme/ui'];
-const PRESETS = [
-  [
-    '@babel/preset-typescript',
-    { allExtensions: true, allowDeclareFields: true, isTSX: true },
-  ],
-];
-const APP_FILE = '/app/src/Row.jsx';
-const OTHER_FILE = '/app/node_modules/other/Row.jsx';
-const UI_FILE = '/app/node_modules/@acme/ui/src/Row.jsx';
+const APP_FILE = '/app/src/Row.tsx';
+const OTHER_FILE = '/app/node_modules/other/Row.tsx';
+const UI_FILE = '/app/node_modules/@acme/ui/src/Row.tsx';
 const VERSION_QUERY = '?v=1a2b3c4d';
 
 const isBabelPlugin = (
@@ -50,7 +57,6 @@ const isBabelPlugin = (
 const babelPlugin = (options: Partial<FactoryArgs> = {}) => {
   const args = {
     appRootUrl: import.meta.url,
-    babelConfigOverrides: { presets: PRESETS },
     isTestTaskRun: false,
     withFixReactRouterAssetsPlugin: false,
     withReactRouterPlugin: false,
@@ -64,8 +70,8 @@ const babelPlugin = (options: Partial<FactoryArgs> = {}) => {
   return plugin;
 };
 
-const transformed = ({ id, options }: CompiledArgs) =>
-  babelPlugin(options).transform(COMPONENT, id);
+const transformed = ({ code = COMPONENT, id, options }: CompiledArgs) =>
+  babelPlugin(options).transform(code, id);
 
 const compiled = async (args: CompiledArgs) => {
   const result = await transformed(args);
@@ -79,10 +85,9 @@ const compiled = async (args: CompiledArgs) => {
 describe('createReactRouterPluginsConfig', () => {
   it.each([
     { id: APP_FILE, isCompiled: true, name: 'the application' },
-    { id: '/app/src/Row.js', isCompiled: true, name: 'a file with no x' },
     { id: UI_FILE, isCompiled: false, name: 'a package' },
     {
-      id: '/app/my_node_modules/Row.jsx',
+      id: '/app/my_node_modules/Row.tsx',
       isCompiled: false,
       name: 'a path only the check of the compiler itself refuses',
     },
@@ -101,17 +106,7 @@ describe('createReactRouterPluginsConfig', () => {
       isCompiled: true,
       name: 'the named package as the development server asks for it',
     },
-    {
-      id: `/app/node_modules/@acme/ui/Row.js${VERSION_QUERY}`,
-      isCompiled: true,
-      name: 'a file of the named package with no x',
-    },
     { id: OTHER_FILE, isCompiled: false, name: 'another package' },
-    {
-      id: `${OTHER_FILE}${VERSION_QUERY}`,
-      isCompiled: false,
-      name: 'another package as the development server asks for it',
-    },
   ])(
     'with compiledPackages compiles $name: $isCompiled',
     async ({ id, isCompiled }) => {
@@ -122,10 +117,40 @@ describe('createReactRouterPluginsConfig', () => {
   );
 
   it.each([
+    { id: '/app/src/useLabel.ts', name: 'the application' },
+    {
+      id: '/app/node_modules/@acme/ui/src/useLabel.ts',
+      name: 'the named package',
+    },
+    {
+      id: `/app/node_modules/@acme/ui/src/useLabel.ts${VERSION_QUERY}`,
+      name: 'the named package as the development server asks for it',
+    },
+  ])('reads a .ts file of $name as TypeScript without JSX', async ({ id }) => {
+    expect(
+      await compiled({
+        code: HOOK,
+        id,
+        options: { compiledPackages: NAMED },
+      }),
+    ).toBe(true);
+  });
+
+  it.each([
     {
       id: `${UI_FILE}${VERSION_QUERY}`,
       name: 'a versioned file when no package is named',
       options: {},
+    },
+    {
+      id: `${OTHER_FILE}${VERSION_QUERY}`,
+      name: 'a versioned file of another package',
+      options: { compiledPackages: NAMED },
+    },
+    {
+      id: `${UI_FILE}${VERSION_QUERY}&raw`,
+      name: 'a versioned file imported as text',
+      options: { compiledPackages: NAMED },
     },
     {
       id: `${UI_FILE}?raw`,
@@ -133,19 +158,19 @@ describe('createReactRouterPluginsConfig', () => {
       options: { compiledPackages: NAMED },
     },
     {
-      id: `/app/src/Row.test.jsx${VERSION_QUERY}`,
+      id: `/app/src/Row.test.tsx${VERSION_QUERY}`,
       name: 'a test file when a package is named',
       options: { compiledPackages: NAMED },
     },
     {
-      id: '/app/src/Row.test.jsx',
+      id: '/app/src/Row.test.tsx',
       name: 'a test file when no package is named',
       options: {},
     },
     {
       id: `${UI_FILE}${VERSION_QUERY}`,
       name: 'a file the pattern of the caller refuses',
-      options: { babelIncludePattern: /\.jsx$/, compiledPackages: NAMED },
+      options: { babelIncludePattern: /\/app\/src\//, compiledPackages: NAMED },
     },
   ])('keeps Babel away from $name', async ({ id, options }) => {
     expect(await transformed({ id, options })).toBeUndefined();
@@ -165,7 +190,6 @@ describe('createReactRouterPluginsConfig', () => {
     const options = {
       babelConfigOverrides: {
         plugins: [[COMPILER, { sources: isOtherFile }]],
-        presets: PRESETS,
       },
     };
 
