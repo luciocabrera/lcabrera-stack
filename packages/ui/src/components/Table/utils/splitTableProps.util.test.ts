@@ -42,6 +42,7 @@ const OWN_KEYS = [
   'title',
   'titleDensity',
   'titleLevel',
+  'verticalAlign',
 ] as const;
 
 const toArgs = (props: Readonly<Record<string, unknown>>) =>

@@ -43,6 +43,7 @@ export const TableGridContent = <
     sortMode,
     titleDensity,
     titleLevel,
+    verticalAlign,
   } = own;
   const globalDensity = useGlobalTableDensityDefaults();
   const presentation = resolveTablePresentation({
@@ -54,6 +55,7 @@ export const TableGridContent = <
     layout,
     sortMode,
     titleLevel,
+    verticalAlign,
   });
   const isStatic = presentation.layout === 'static';
   const { isFlexWrapperEnabled = !isStatic } = own;

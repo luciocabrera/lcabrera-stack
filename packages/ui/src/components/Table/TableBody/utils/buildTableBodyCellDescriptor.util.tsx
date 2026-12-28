@@ -13,6 +13,7 @@ import type {
   TableBodyCellProps,
 } from '#ui/components/Table/TableBodyCell/TableBodyCell.types';
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
+import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.util';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import { TableRowActionsMenu } from '#ui/components/Table/TableRowActionsMenu';
@@ -41,9 +42,11 @@ type BuildTableBodyCellDescriptorArgs<TData extends Record<string, unknown>> = {
   readonly locale: string;
   readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
+  readonly place?: TableCellPlace;
   readonly row: TData;
   readonly rowIndex: number;
   readonly rowKey: string;
+  readonly topRowHeight?: number;
 };
 
 type TableBodyCellCustomFields<TData extends Record<string, unknown>> = {
@@ -74,9 +77,11 @@ type TableBodyCellDescriptorBase<TData extends Record<string, unknown>> = {
   readonly key: DataKey<TData>;
   readonly minWidth: NonNullable<TableBodyCellProps<TData>['minWidth']>;
   readonly pinInfo: TableBodyCellProps<TData>['pinInfo'];
+  readonly place?: NonNullable<TableBodyCellLayout['place']>;
   readonly rowIndex: TableBodyCellProps<TData>['rowIndex'];
   readonly rowKey: TableBodyCellProps<TData>['rowKey'];
   readonly staticWidths?: NonNullable<TableBodyCellLayout['staticWidths']>;
+  readonly topRowHeight?: NonNullable<TableBodyCellLayout['topRowHeight']>;
   readonly width: NonNullable<TableBodyCellProps<TData>['width']>;
 };
 
@@ -97,9 +102,11 @@ export const buildTableBodyCellDescriptor = <
   locale,
   periods,
   pinnedOffsets,
+  place,
   row,
   rowIndex,
   rowKey,
+  topRowHeight,
 }: BuildTableBodyCellDescriptorArgs<TData>): TableBodyCellDescriptor<TData> => {
   const shared = resolveSharedCellFields({
     card,
@@ -108,8 +115,10 @@ export const buildTableBodyCellDescriptor = <
     isLoadingState,
     layout,
     pinnedOffsets,
+    place,
     rowIndex,
     rowKey,
+    topRowHeight,
   });
   const { columnKey } = shared;
 
@@ -129,6 +138,10 @@ export const buildTableBodyCellDescriptor = <
 
   if (structuralChildren !== undefined) {
     return { ...shared, children: structuralChildren, dataType: col.dataType };
+  }
+
+  if (place?.kind === 'line') {
+    return { ...shared, children: place.content, dataType: col.dataType };
   }
 
   const customActions = isTablePlaceholderRow(row)

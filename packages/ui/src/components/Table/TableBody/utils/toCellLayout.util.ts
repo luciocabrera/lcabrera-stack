@@ -5,5 +5,15 @@ export const toCellLayout = ({
   card,
   isFill,
   isNumeric,
+  place,
   staticWidths,
-}: TableBodyCellLayout) => ({ align, card, isFill, isNumeric, staticWidths });
+  topRowHeight,
+}: TableBodyCellLayout) => ({
+  align,
+  card,
+  isFill,
+  isNumeric,
+  place,
+  staticWidths,
+  topRowHeight,
+});

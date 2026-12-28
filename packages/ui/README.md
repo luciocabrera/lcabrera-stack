@@ -463,6 +463,86 @@ under the label.
 - The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
   without `layout='static'`.
 
+### Several lines in one row
+
+Give a column `renderLines` when a row holds a list in it, such as every field
+that one save changed. It returns the value for each line, and the columns
+without it span all the lines of the row.
+
+```tsx
+type Save = {
+  readonly after: readonly string[];
+  readonly before: readonly string[];
+  readonly field: readonly string[];
+  readonly id: string;
+  readonly person: string;
+};
+
+const columns: readonly TableColumn<Save>[] = [
+  { compact: 'hidden', isPrimaryKey: true, key: 'id', label: 'Id' },
+  { compact: 'title', key: 'person', label: 'Person' },
+  {
+    compact: 'title',
+    isSortable: false,
+    key: 'field',
+    label: 'Field',
+    renderLines: ({ field }) => field,
+  },
+  {
+    isSortable: false,
+    key: 'before',
+    label: 'Before',
+    renderLines: ({ before }) => before,
+  },
+  {
+    isSortable: false,
+    key: 'after',
+    label: 'After',
+    renderLines: ({ after }) => after,
+  },
+];
+
+<Table
+  columns={columns}
+  compactLayout='cards'
+  layout='static'
+  response={saves}
+  title='Changes'
+/>;
+```
+
+- **How many lines.** A row has as many lines as its longest list. A shorter list
+  leaves empty cells, and a row whose lists are all empty has one line.
+- **What a line shows.** Text or an element, drawn as `render` would draw it.
+  `renderLines` takes the place of `render` and `cell` on its column. The
+  `actions` column ignores it.
+- **Keys.** A column's `key` is still a field of the row. Set `isSortable: false`
+  when that field holds a list, because a list has no useful order.
+- **In a card.** The row with all its lines is one card. The values that span the
+  lines come first, then each line under a rule of its own, then the spanning
+  columns with `compact: 'full'`. On a column with `renderLines`,
+  `compact: 'title'` makes its value the heading of each line. The other values
+  stand under it with their labels.
+- **Reading order in a card.** A spanning `'full'` value is drawn after the lines,
+  but the Tab key and a screen reader reach it before the second line. If the
+  lines hold links or controls, leave that column at `'field'`.
+- **Controls.** A control in a spanning cell keeps the focus when lines come or
+  go. Lines are matched by position, so a control inside a line belongs to the
+  third line, say, and not to the item it shows.
+- **Alignment.** The cells of a row line up on their first line of text, as with
+  `verticalAlign='top'` below.
+- **Rows and `<tbody>`.** Each row is a `<tbody>` with a `<tr>` for every line, so
+  count the `<tbody>` elements when a test counts rows. The rows have no
+  `aria-rowindex`.
+- Static layout only. The virtual layout and group rows ignore `renderLines`.
+
+### Aligning cells at the top
+
+The cells of a static row are centred on its height. Set `verticalAlign='top'`
+when some cells hold much more text than others, and all cells of a row start on
+the same line. A row of one line keeps its height, unless it holds something
+nearly as tall as the row, such as a button. The virtual layout ignores it.
+
 ### Sorting by one column at a time
 
 A table sorts by several columns: sorting a second column from its menu adds it

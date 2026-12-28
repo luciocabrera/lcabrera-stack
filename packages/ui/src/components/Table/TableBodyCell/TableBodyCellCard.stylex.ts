@@ -63,6 +63,16 @@ export const tableBodyCellCardStyles = stylex.create({
     alignContent: { default: null, [tableCards.narrow]: 'center' },
     minHeight: { default: null, [tableCards.narrow]: '2rem' },
   },
+  lineTitle: {
+    flexBasis: { default: null, [tableCards.narrow]: '100%' },
+    fontWeight: {
+      default: typography.fontWeightNormal,
+      [tableCards.narrow]: typography.fontWeightMedium,
+    },
+  },
+  order: (order: number) => ({
+    order: { default: null, [tableCards.narrow]: order },
+  }),
   pinned: {
     backgroundColor: {
       default: colors.surfaceSecondary,

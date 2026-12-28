@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import {
   useHasTableCards,
+  useHasTableRowLines,
   useTableGroupTree,
 } from '#ui/components/Table/hooks';
 import { TableBodyRows } from '#ui/components/Table/TableBodyRows';
@@ -12,8 +13,14 @@ import { styles } from './TableStaticBody.stylex';
 
 export const TableStaticBody = () => {
   const hasCards = useHasTableCards();
+  const hasRowLines = useHasTableRowLines();
   const isLoadingState = useGetTableIsLoading();
   const { rows } = useTableGroupTree();
+  const hasNoRows = rows.length === 0;
+  const isEmpty = !isLoadingState && hasNoRows;
+  const bodyProps = { endIndex: rows.length, isLoadingState, startIndex: 0 };
+
+  if (hasRowLines && !hasNoRows) return <TableBodyRows {...bodyProps} />;
 
   return (
     <tbody
@@ -21,15 +28,7 @@ export const TableStaticBody = () => {
       role={hasCards ? 'rowgroup' : undefined}
       {...stylex.props(styles.body, hasCards && styles.cards)}
     >
-      {!isLoadingState && rows.length === 0 ? (
-        <TableStaticEmptyState />
-      ) : (
-        <TableBodyRows
-          endIndex={rows.length}
-          isLoadingState={isLoadingState}
-          startIndex={0}
-        />
-      )}
+      {isEmpty ? <TableStaticEmptyState /> : <TableBodyRows {...bodyProps} />}
     </tbody>
   );
 };

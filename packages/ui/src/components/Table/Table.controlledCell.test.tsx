@@ -11,27 +11,32 @@ import { Table } from './Table.component';
 
 type EditableTableProps = {
   readonly layout: 'static' | 'virtual';
-  readonly source: 'closure' | 'row';
+  readonly source: 'closure' | 'line' | 'row';
 };
 
 type Line = { readonly id: string; readonly text: string };
 
 const EditableTable = ({ layout, source }: EditableTableProps) => {
   const [text, setText] = useState('aaaabbbb');
+  const renderInput = (value: string) => (
+    <TextInput
+      aria-label='Line text'
+      onChange={(event) => {
+        setText(event.target.value);
+      }}
+      value={value}
+    />
+  );
   const columns: readonly TableColumn<Line>[] = [
     { isPrimaryKey: true, key: 'id', label: 'Id' },
     {
       key: 'text',
       label: 'Text',
-      render: (row) => (
-        <TextInput
-          aria-label='Line text'
-          onChange={(event) => {
-            setText(event.target.value);
-          }}
-          value={source === 'row' ? row.text : text}
-        />
-      ),
+      ...(source === 'line'
+        ? { renderLines: () => ['', renderInput(text)] }
+        : {
+            render: (row) => renderInput(source === 'row' ? row.text : text),
+          }),
     },
   ];
 
@@ -57,6 +62,7 @@ afterEach(cleanup);
 
 it.each([
   { layout: 'static', source: 'closure' },
+  { layout: 'static', source: 'line' },
   { layout: 'static', source: 'row' },
   { layout: 'virtual', source: 'closure' },
   { layout: 'virtual', source: 'row' },
