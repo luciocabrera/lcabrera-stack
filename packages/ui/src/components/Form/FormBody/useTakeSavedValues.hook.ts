@@ -4,12 +4,7 @@
  * A layout effect does it, so the reader never sees the sent values next to the new data.
  */
 import { useLayoutEffect, useRef } from 'react';
-import {
-  useActionData,
-  useFetcher,
-  useLocation,
-  useNavigation,
-} from 'react-router';
+import { useActionData, useFetcher, useLocation } from 'react-router';
 
 import {
   useGetFormId,
@@ -34,9 +29,8 @@ export const useTakeSavedValues = (
   const fetcher = useFetcher<unknown>({ key: useGetFormId() });
   const actionData = useActionData<unknown>();
   const { key: locationKey } = useLocation();
-  const navigation = useNavigation();
   const result = submission === 'fetcher' ? fetcher.data : actionData;
-  const isIdle = navigation.state === 'idle' && fetcher.state === 'idle';
+  const isIdle = fetcher.state === 'idle';
 
   useLayoutEffect(() => {
     const sent = sentRef.current;
@@ -57,7 +51,6 @@ export const useTakeSavedValues = (
     fieldsStore.set({
       errors: {},
       initialValues: saved,
-      isErrorFocusPending: false,
       values: mergeSavedValues({
         accessors: leafFields.map(({ accessor }) => accessor),
         current: fieldsStore.get().values,

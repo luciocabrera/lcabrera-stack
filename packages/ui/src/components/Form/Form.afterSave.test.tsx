@@ -15,6 +15,7 @@ import {
   redirect,
   useActionData,
   useLoaderData,
+  useLocation,
 } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -59,12 +60,14 @@ const send = () => {
 const Page = ({ mode, submission }: PageProps) => {
   const { code } = useLoaderData<{ readonly code: string }>();
   const failure = useActionData<string>();
+  const { search } = useLocation();
 
   return (
     <>
       <Link to='/?tab=2'>Second tab</Link>
       <p>{`Stored ${code}`}</p>
       <p>{failure}</p>
+      <p>{`At ${search}`}</p>
       <Form<Values>
         fields={FIELDS}
         initialValues={{ code, name: 'Ada' }}
@@ -221,6 +224,31 @@ describe('a form that keeps the typed text', () => {
     await waitFor(() => {
       expect(input('Code').value).toBe('MINE');
     });
+  });
+
+  it('does so when the reader moves on the page before a fetcher save fails', async () => {
+    const gate = Promise.withResolvers<undefined>();
+    await open({
+      save: async () => {
+        await gate.promise;
+
+        return 'Not saved';
+      },
+      submission: 'fetcher',
+    });
+    type({ field: 'Code', value: 'mine' });
+    send();
+    fireEvent.click(screen.getByText('Second tab'));
+    await screen.findByText('At ?tab=2');
+    await act(async () => {
+      gate.resolve(undefined);
+      await gate.promise;
+    });
+
+    await waitFor(() => {
+      expect(isSendable()).toBe(true);
+    });
+    expect(input('Code').value).toBe('mine');
   });
 
   it('does so when the page is loaded again without a save', async () => {

@@ -745,7 +745,9 @@ a save. It has to tell a save from a failure, because a failed one must keep the
 typed text, also when the loader brings somebody else's changes with it. The status
 of the action does not reach the page, but a redirect does: the location has a new
 `key` and there is no action result. So the hook notes the location key, the result
-and the values when the form is sent, and waits for the router to be idle.
+and the values when the form is sent. The location changes together with the loader's
+data, so there is nothing else to wait for. Only a form sent by a fetcher waits for
+that fetcher too, because the reader can open another tab while it is on its way.
 
 - A new result drops the note, so a later navigation cannot take the text away.
 - A new key without a new result means the save worked. The store takes the loader's
