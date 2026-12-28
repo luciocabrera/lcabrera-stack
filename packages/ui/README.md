@@ -4203,7 +4203,7 @@ What the dialog does:
   `onClose`, as outlined buttons of one width aligned to the end, or stacked at
   the full width of a narrow dialog. Each choice submits the values with its `overrides` set on top,
   through the router, to `action` or the current route. The last choice is the
-  primary button and is drawn first, as in the footer of a `Form`. Without `saveChoices` there is one, labelled "Save". The save
+  primary button and is drawn first, where a `Form` has its own. Without `saveChoices` there is one, labelled "Save". The save
   choices are disabled while the router navigates. The dialog stays open after
   a save until you close it, unless `shouldCloseOnSave` is on. It is off by default.
 - The texts come from the `formPreview` translations. Override them for the
