@@ -8,7 +8,7 @@ import type { StockItem } from './StockTable.types';
 
 import { styles } from './StockTable.stylex';
 
-export const WIDTH_OPTIONS = ['40rem', '48rem', '64rem'] as const;
+export const WIDTH_OPTIONS = ['40rem', '48rem', '56rem', '64rem'] as const;
 
 const CHANGES = ['Order', 'Move', 'Retire'] as const;
 

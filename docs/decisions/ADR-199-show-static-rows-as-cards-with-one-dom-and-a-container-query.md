@@ -36,13 +36,13 @@ known height, which a card does not have.
 
 **The container is the table's own scroll box, and it has a name.** A named query cannot
 match another size container around the table or inside a cell. StyleX
-compiles the condition ahead of time, so the width is one of three, `compactBelow`, and
+compiles the condition ahead of time, so the width is one of a fixed list, `compactBelow`, and
 not any length.
 
-**One condition serves the three widths.** It reads `width < 16em`, and an `em` in a
+**One condition serves every width.** It reads `width < 16em`, and an `em` in a
 container condition is the font size of the container. The scroll box takes a font size of
 a sixteenth of the chosen width, and the table and the sort control inside it go back to
-`1rem`. A container name per width would need each narrow declaration three times, in the
+`1rem`. A container name per width would need each narrow declaration once per width, in the
 source and in the CSS. The font sizes are whole pixels at the default root size, because
 a rounded one moves the switch by a pixel in Chromium.
 

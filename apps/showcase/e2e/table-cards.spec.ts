@@ -225,6 +225,7 @@ it('sorts from the keyboard, then moves through the cards from top to bottom', a
 for (const { below, width } of [
   { below: '40rem', width: 640 },
   { below: '48rem', width: 768 },
+  { below: '56rem', width: 896 },
   { below: '64rem', width: 1024 },
 ]) {
   it(`shows cards just under ${below} and a table from there on`, async ({

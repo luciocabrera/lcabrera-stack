@@ -412,7 +412,7 @@ describe('a static table with cards', () => {
 
     expectTypeOf<
       Extract<Props, { readonly layout: 'static' }>['compactBelow']
-    >().toEqualTypeOf<'40rem' | '48rem' | '64rem' | undefined>();
+    >().toEqualTypeOf<'40rem' | '48rem' | '56rem' | '64rem' | undefined>();
     expectTypeOf<
       Source & { readonly compactLayout: 'cards'; readonly layout: 'static' }
     >().toExtend<Props>();
@@ -430,6 +430,7 @@ describe('the width a table shows cards under', () => {
     { compactBelow: undefined, fontSize: '2.5rem' },
     { compactBelow: '40rem', fontSize: '2.5rem' },
     { compactBelow: '48rem', fontSize: '3rem' },
+    { compactBelow: '56rem', fontSize: '3.5rem' },
     { compactBelow: '64rem', fontSize: '4rem' },
   ] as const)(
     'is sixteen times the font size of its container, for $compactBelow',
