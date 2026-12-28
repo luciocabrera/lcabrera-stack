@@ -1,7 +1,11 @@
 import { Avatar } from '@lcabrera/ui/components/Avatar';
+import { Form } from '@lcabrera/ui/components/Form';
 import * as stylex from '@stylexjs/stylex';
 
+import type { PersonValues } from './AvatarSection.constants';
+
 import { ShowcaseSection } from '../ShowcaseSection';
+import { PERSON_FIELDS } from './AvatarSection.constants';
 import { styles } from './AvatarSection.stylex';
 
 export const AvatarSection = () => (
@@ -17,5 +21,11 @@ export const AvatarSection = () => (
         src='/avatar-example.svg'
       />
     </div>
+    <Form<PersonValues>
+      fields={PERSON_FIELDS}
+      hasSubmit={false}
+      initialValues={{ person: 'alex' }}
+      mode='edit'
+    />
   </ShowcaseSection>
 );

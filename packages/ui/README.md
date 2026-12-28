@@ -3371,6 +3371,33 @@ colour code. The palette and its names come from you:
 
 `description` works on the options of a `radio` field as well.
 
+### People in a select
+
+An option of a `select` field takes an `avatar`, drawn as an `Avatar` before its
+label:
+
+```tsx
+{
+  accessor: 'person',
+  label: 'Person',
+  options: [
+    { avatar: { color: '#2f855a', src: '/robin-96.webp' }, label: 'Robin Vos', value: '1' },
+    { avatar: {}, label: 'Sam de Wit', value: '2' },
+    { label: 'Anyone', value: '' },
+  ],
+  type: 'select',
+}
+```
+
+- **What it takes.** `color`, `src`, `srcSet` and `sizes`, as on `Avatar`. The
+  initials come from the label, and `{}` draws only those.
+- **Where it shows.** In the list, and in the field once the option is chosen. With
+  `mode: 'multi'` the chosen options stay text.
+- **Names.** The avatar is hidden from assistive technology. The option's name, and
+  what the search looks in, stay the label.
+
+`VirtualSelect` takes the same `avatar` on its options.
+
 ### A control of your own in a form
 
 A `custom` field draws your control inside the form's label, description and
@@ -4209,11 +4236,11 @@ What the dialog does:
 - While `errors` has any entry, the dialog lists them in a warning `InfoBox`
   instead of the frame, posts nothing, and offers only keep editing.
   `renderErrors` replaces the box.
-- The footer has a keep-editing action, which calls `onClose`, and the save
-  choices, as outlined buttons of one width aligned to the end, or stacked at
+- The footer has the save choices and then a keep-editing action, which calls
+  `onClose`, as outlined buttons of one width aligned to the end, or stacked at
   the full width of a narrow dialog. Each choice submits the values with its `overrides` set on top,
   through the router, to `action` or the current route. The last choice is the
-  primary button. Without `saveChoices` there is one, labelled "Save". The save
+  primary button and is drawn first, where a `Form` has its own. Without `saveChoices` there is one, labelled "Save". The save
   choices are disabled while the router navigates. The dialog stays open after
   a save until you close it, unless `shouldCloseOnSave` is on. It is off by default.
 - The texts come from the `formPreview` translations. Override them for the
@@ -4404,8 +4431,9 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   `view` or `events` that no longer draw the block close it.
 - **Avatars.** A resource with an `avatar` gets an `Avatar` in its headers, drawn
   from its `label` and `color` in place of the colour marker. Pass `src`,
-  `srcSet` and `sizes` for a picture, or `{}` for the initials. The label stays
-  as text, and the avatar is hidden from assistive technology.
+  `srcSet` and `sizes` for a picture, or `{}` for the initials. When the label says
+  more than the name, `name` gives the initials their own. The label stays as
+  text, and the avatar is hidden from assistive technology.
 - **Long headers.** A day or resource header too long for its column is cut
   with an ellipsis, and then shows its whole text in a tooltip on hover and
   while it has focus. The tooltip repeats the header's name, so it is hidden

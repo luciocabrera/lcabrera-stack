@@ -6,6 +6,7 @@ import type {
 } from 'react';
 
 import type { ButtonProps } from '#ui/components/Button';
+import type { OptionAvatar } from '#ui/components/VirtualList';
 import type { ConfirmationKinds } from '#ui/contexts/ConfirmationContext';
 
 export type BooleanFieldDef<TValues extends Record<string, unknown>> =
@@ -63,6 +64,8 @@ export type FieldNode<TValues extends Record<string, unknown>> =
   | TabFieldNode<TValues>;
 
 export type FieldOption = {
+  /** Drawn before the label by a `select` field, in its list and, in `single` mode, in the field once chosen; a `radio` and a `color` field leave it out. Its initials come from the label; `{}` draws only those. */
+  readonly avatar?: OptionAvatar;
   /** Drawn under the label by a `radio` and a `color` field; a `select` leaves it out. */
   readonly description?: string;
   readonly label: string;

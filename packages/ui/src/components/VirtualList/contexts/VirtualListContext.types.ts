@@ -4,6 +4,7 @@ import type { TStore } from '#ui/hooks/useStore.hook';
 import type { SelectFilter } from '#ui/types/filterOperators.types';
 
 import type {
+  OptionAvatar,
   VirtualListDataState,
   VirtualListDataStoreState,
   VirtualListProps,
@@ -29,6 +30,7 @@ export type VirtualListStateProps = Omit<
   VirtualListProps,
   'dataState' | 'filter'
 > & {
+  readonly avatars?: ReadonlyMap<string, OptionAvatar | undefined>;
   readonly labelId?: string;
   readonly listboxId?: string;
   readonly shouldShowLoadedCount?: boolean;

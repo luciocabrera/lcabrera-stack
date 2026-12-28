@@ -4,6 +4,8 @@ import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
 
+const RADIO_SIZE = '16px';
+
 const localStyles = stylex.create({
   container: {
     gap: spacing.sm,
@@ -52,6 +54,8 @@ const localStyles = stylex.create({
     backgroundColor: colors.brandPrimaryBackground,
   },
   text: {
+    fontSize: typography.fontSizeSm,
+    lineHeight: typography.lineHeightNormal,
     overflowWrap: 'anywhere',
     minWidth: 0,
   },
@@ -59,11 +63,12 @@ const localStyles = stylex.create({
   // what actually takes focus; `<label>` never does, so `:focus-visible` on the
   // card would never match.
   radio: {
-    margin: 0,
     borderColor: colors.borderSecondary,
     borderRadius: '50%',
     borderStyle: 'solid',
     borderWidth: '1px',
+    marginBlock: `calc((${typography.fontSizeSm} * ${typography.lineHeightNormal} - ${RADIO_SIZE}) / 2)`,
+    marginInline: 0,
     outline: {
       default: 'none',
       ':focus-visible': `2px solid ${colors.brandPrimaryCardText}`,
@@ -76,8 +81,8 @@ const localStyles = stylex.create({
       default: '0px',
       ':focus-visible': '2px',
     },
-    height: '16px',
-    width: '16px',
+    height: RADIO_SIZE,
+    width: RADIO_SIZE,
   },
   radioChecked: {
     borderColor: colors.brandSecondary,

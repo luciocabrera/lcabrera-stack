@@ -30,6 +30,29 @@ describe('resolveVirtualSelectOptions', () => {
     expect(result.getValueFromLabel('Banana')).toBe('b');
   });
 
+  it('finds an avatar by the label of its option', () => {
+    const { avatars } = resolveVirtualSelectOptions({
+      options: [
+        { avatar: { src: '/ana.webp' }, label: 'Ana', value: '1' },
+        { label: 'Ben', value: '2' },
+      ],
+      selected: [],
+    });
+
+    expect(avatars?.get('Ana')).toEqual({ src: '/ana.webp' });
+    expect(avatars?.has('Ben')).toBe(true);
+    expect(avatars?.get('Ben')).toBeUndefined();
+  });
+
+  it('gives no avatars when no option has one', () => {
+    const { avatars } = resolveVirtualSelectOptions({
+      options: ['Ana', { label: 'Ben', value: '2' }],
+      selected: [],
+    });
+
+    expect(avatars).toBeUndefined();
+  });
+
   it('falls back to raw value/label when lookup misses', () => {
     const result = resolveVirtualSelectOptions({
       options: [{ label: 'Apple', value: 'a' }],

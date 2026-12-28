@@ -47,7 +47,7 @@ export type FormPreviewProps<
   ];
   /** Replaces the warning box that lists `errors`. */
   readonly renderErrors?: (errors: readonly string[]) => ReactNode;
-  /** The last one is the primary button. Defaults to one choice labelled by the `formPreview.save` translation. */
+  /** The last one is the primary button, and is drawn first. Defaults to one choice labelled by the `formPreview.save` translation. */
   readonly saveChoices?: readonly FormPreviewSaveChoice[];
   /** The first one is shown first; the toggle appears when there are two or more. Without any, the frame takes the dialog's width. */
   readonly screens?: readonly FormPreviewScreen[];

@@ -1,6 +1,12 @@
+import type { AvatarProps } from '#ui/components/Avatar';
 import type { SelectFilter } from '#ui/types/filterOperators.types';
 
 export type ListFilterMode = 'all' | 'selected' | 'unselected';
+
+export type OptionAvatar = Pick<
+  AvatarProps,
+  'color' | 'sizes' | 'src' | 'srcSet'
+>;
 
 export type VirtualListContentMode = 'empty' | 'list' | 'loading';
 
@@ -50,6 +56,7 @@ export type VirtualListUiState = {
 };
 
 type VirtualListConfigState = {
+  readonly avatars?: ReadonlyMap<string, OptionAvatar | undefined>;
   readonly hasCheckboxes: boolean;
   readonly hasFetchInitial: boolean;
   readonly hasFetchMore: boolean;
