@@ -5,8 +5,9 @@
 
 import type { SendEmailArgs } from './email.types.ts';
 
-import { RESEND_ENDPOINT } from './email.constants.ts';
 import { readAnswer } from './readAnswer.service.ts';
+
+const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 
 type PostEmailArgs = {
   readonly apiKey: string;

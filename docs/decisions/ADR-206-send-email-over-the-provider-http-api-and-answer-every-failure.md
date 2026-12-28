@@ -23,7 +23,7 @@ The provider's error text can repeat what was sent, such as the recipient's addr
 ## Options considered
 
 1. **SMTP.** Hosting companies often block its ports, so it works on a laptop and not on the
-   server. It has no idempotency key either. Rejected.
+   server. It also needs a client library. Rejected.
 2. **The provider's SDK.** It adds a dependency for one `POST`, and its errors still have to be
    sorted. Rejected.
 3. **`fetch`, throwing typed errors.** Every caller then needs a `catch` that sorts them, and

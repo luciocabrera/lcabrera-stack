@@ -1,7 +1,5 @@
 import type { EmailFailure, EmailFailureReason } from './email.types.ts';
 
-export const RESEND_ENDPOINT = 'https://api.resend.com/emails';
-
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
 export const MAX_TIMEOUT_MS = 2_147_483_647;
