@@ -398,7 +398,8 @@ The rows, groups, minimums and maximums that a table-page reader returns carry a
 `date` column as its text, such as `2026-03-05`, on every page. `formatDate` and a
 `date` column of `Table` write that text as the same day in every time zone. A
 row type names such a column `string`. `timestamp` and `timestamptz` columns stay
-a `Date`, or its ISO text in JSON.
+a `Date`, or its ISO text in JSON. A key grouped by a period stays one too, since
+it is the start of a month or a year, and its `label` names the period.
 
 A read of your own keeps the driver's `Date` unless you ask for the text:
 

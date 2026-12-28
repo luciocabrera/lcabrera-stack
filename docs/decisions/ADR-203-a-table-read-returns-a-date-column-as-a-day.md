@@ -38,6 +38,9 @@ the same choice.
 
 **A column axis keeps its `Date`.** `Table` recognises a date header by it.
 
+**A key grouped by a period keeps its `Date`.** The query truncates it as a `timestamp`, and
+its label is written on the server.
+
 ## Consequences
 
 - A row type that calls such a column a `Date` is wrong for the first page too, and has to
