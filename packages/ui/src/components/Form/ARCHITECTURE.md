@@ -36,7 +36,11 @@ Form/
 │
 ├── FormDiscardDialog/         → The "Discard changes?" question, drawn for Cancel and for a navigation
 │
-├── FormLeaveGuard/            → Mounts FormLeaveQuestion while the form has unsaved changes and asks before leaving
+├── Form.leavingTabs.test.tsx → The same question for a form in a closed tab, and for two forms at once
+├── FormLeaveGuard/            → Reports the form to the host that asks before its changes are lost
+│   ├── FormLeaveHost/         → Holds the forms below it and asks for them; the outermost one wins, and Tabs is one
+│   ├── FormLeaveReport/       → Hands the form's stores and element to the host
+│   ├── FormLeaveAsker/        → Mounts FormLeaveQuestion while a form of the host has unsaved changes
 │   └── FormLeaveQuestion/     → The router blocker and the beforeunload listener, so neither exists for an unchanged form (ADR-205)
 │
 ├── FormHandle/
@@ -65,7 +69,6 @@ Form/
 │       │   ├── useReadFormConfirmation.hook.ts → Calls `toConfirmation` with the values as they are now
 │       │   ├── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (hasSubmit + mode + leafFields) + fieldsStore; refuses every submit when hasSubmit is false, else dirty-check + validateFields
 │       │   ├── useAllowFormLeave.hook.ts → Lets the one navigation that follows leave a changed form without a question
-│       │   └── useTakeFormLeavePermission.hook.ts → Reads that permission and clears it
 │       ├── selectors/
 │       │   ├── useGetAccessorToFocus.hook.ts → The first invalid field while a submit still owes it the focus
 │       │   ├── useGetFieldError.hook.ts   → useFieldsStore((s) => s.errors[accessor])
@@ -80,7 +83,6 @@ Form/
 │       │   ├── useGetFormMode.hook.ts        → useMetaStore((s) => s.mode)
 │       │   ├── useGetFormSubmission.hook.ts  → useMetaStore((s) => s.submission)
 │       │   ├── useGetFormSubmitLabel.hook.ts → useMetaStore((s) => s.submitLabel)
-│       │   ├── useGetShouldAskBeforeLeaving.hook.ts → useMetaStore((s) => s.shouldAskBeforeLeaving)
 │       │   └── useGetIsFormDirty.hook.ts     → useFieldsStore((s) => isFormDirty(...))
 │       └── utils/
 │           ├── getInitialFieldsState.util.ts   → initialValues/leafFields/serverErrors → first fieldsStore snapshot (+ .test)
@@ -600,6 +602,15 @@ navigation:
 - a fetcher submit does not set it, since it never reaches a blocker;
 - the blocker reads it before it compares pathnames, so a submit to the same page
   clears it too.
+
+React's `Activity` removes the effects of a closed `Tabs` panel, and a blocker is
+an effect. So the question does not live in the form but in a `FormLeaveHost`:
+the outermost `Tabs` around the form, or the form itself without one. A form
+hands its host a `FormLeaveSource`, which reads the form's own stores. A closed
+tab removes the form's effects the same way unmounting does, so the source stays
+listed while the form's element is still in the document. One host asks one
+question for all its forms. A permission counts for the form that gave it, so
+sending one form still asks about edits in another.
 
 ## Footer Actions
 
