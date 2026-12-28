@@ -1,6 +1,6 @@
 {
   "files": {
-    ".claude/rules/react-components.md": "fc754c38b0849b1d263dcf2772953b2ea38548be3626f94fcb8a2edb878642f3",
+    ".claude/rules/react-components.md": "a4034fdd1a2f75fbb698f031f4f98d6ab8de8a2aade405dfa351764adb5c1642",
     ".claude/rules/routes-data.md": "b72520762706ab2d475af9de541eac4e714f81580ec36b0dc3354cea9ccfebe2",
     ".claude/rules/testing.md": "14357eeb281d0f6f6ce2cf2181fee5f920288bcf6e52c8ed3911c53d8c5d1881",
     ".claude/rules/typescript.md": "fb26fd9b17bf372afd7e40463d878dade99d3e8896ebcccca432140b38666aa0",
@@ -24,7 +24,7 @@
     ".github/skills/store-pattern/SKILL.md": "4d617dbcd38ef2a71f92c3cf2ba3c6dc57439027972c0122e64efb97f3dbbded",
     ".github/skills/worktree-housekeeping/SKILL.md": "ba158be9c2b544224300d24763a3212b3aea7c9eded960cb5df10e45499947aa"
   },
-  "packageVersion": "0.17.4",
+  "packageVersion": "0.17.11",
   "tasks": {
     "branch:verify": "repo-verify-branch",
     "commit:verify": "repo-verify-commit",

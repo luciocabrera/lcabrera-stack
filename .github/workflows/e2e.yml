@@ -8,11 +8,13 @@ on:
       - 'packages/api/**'
       - 'packages/server/**'
       - 'packages/eval-history/**'
+      - 'apps/showcase/config/**'
       - 'apps/showcase/src/routes/**'
       - 'apps/showcase/e2e/**'
       - 'apps/showcase/db/**'
       - 'apps/showcase/playwright.config.ts'
       - 'apps/showcase/package.json'
+      - 'apps/showcase/vite.config.ts'
       - '.github/workflows/e2e.yml'
   workflow_dispatch:
 
@@ -32,6 +34,12 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: [compiled, uncompiled]
+    env:
+      SHOWCASE_UI_BUILD: ${{ matrix.ui }}
 
     services:
       postgres:
@@ -79,6 +87,6 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.ui }}
           path: .tmp/playwright
           retention-days: 7
