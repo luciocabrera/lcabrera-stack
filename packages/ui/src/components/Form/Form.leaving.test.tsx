@@ -21,6 +21,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { isUnloadStopped } from '#ui/utils/tests/isUnloadStopped.util';
+import { pressInOpenDialog } from '#ui/utils/tests/pressInOpenDialog.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type { FieldNode, FormHandle, FormProps } from './Form.types';
@@ -105,15 +106,6 @@ const findOpenDialog = () =>
     return dialog;
   });
 
-const answer = async (name: string) => {
-  const dialog = await findOpenDialog();
-  const button = [...(dialog?.querySelectorAll('button') ?? [])].find(
-    ({ textContent }) => textContent === name,
-  );
-  expect(button).toBeDefined();
-  if (button) fireEvent.click(button);
-};
-
 beforeEach(stubPopoverAndDialog);
 afterEach(cleanup);
 
@@ -129,13 +121,13 @@ describe('Form with unsaved changes', () => {
       type('Grace');
 
       press(how);
-      await answer('Keep Editing');
+      await pressInOpenDialog('Keep Editing');
 
       expect(document.querySelector('dialog[open]')).toBeNull();
       expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('Grace');
 
       press(how);
-      await answer('Discard Changes');
+      await pressInOpenDialog('Discard Changes');
 
       expect(await screen.findByText(page)).toBeDefined();
     },

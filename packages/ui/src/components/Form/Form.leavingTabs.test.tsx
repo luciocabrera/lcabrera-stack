@@ -28,6 +28,7 @@ import {
 
 import { Tabs } from '#ui/components/Tabs';
 import { isUnloadStopped } from '#ui/utils/tests/isUnloadStopped.util';
+import { pressInOpenDialog } from '#ui/utils/tests/pressInOpenDialog.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type { FieldNode, FormHandle, FormProps } from './Form.types';
@@ -67,19 +68,19 @@ const TwoTabs = ({
 );
 
 const RemovableForm = () => {
-  const [isShown, setIsShown] = useState(true);
+  const [isRemoved, setIsRemoved] = useState(false);
 
   return (
     <>
       <button
         onClick={() => {
-          setIsShown(false);
+          setIsRemoved(true);
         }}
         type='button'
       >
         Remove
       </button>
-      <TwoTabs first={isShown && <EditForm />} />
+      {!isRemoved && <EditForm />}
     </>
   );
 };
@@ -129,19 +130,6 @@ const leave = () => {
   fireEvent.click(screen.getByText('Away'));
 };
 
-const listOpenDialogs = () => [...document.querySelectorAll('dialog[open]')];
-
-const answer = async (name: string) => {
-  await waitFor(() => {
-    expect(listOpenDialogs()).toHaveLength(1);
-  });
-  const button = [
-    ...(listOpenDialogs()[0]?.querySelectorAll('button') ?? []),
-  ].find(({ textContent }) => textContent === name);
-  expect(button).toBeDefined();
-  if (button) fireEvent.click(button);
-};
-
 beforeEach(stubPopoverAndDialog);
 afterEach(cleanup);
 
@@ -168,14 +156,14 @@ describe('Form with unsaved changes in a closed tab', () => {
       expect(isUnloadStopped()).toBe(true);
 
       leave();
-      await answer('Keep Editing');
+      await pressInOpenDialog('Keep Editing');
 
       expect(listInputs()[0]?.value).toBe('Grace');
 
       act(() => {
         void router.navigate(-1);
       });
-      await answer('Discard Changes');
+      await pressInOpenDialog('Discard Changes');
 
       expect(await screen.findByText('Before page')).toBeDefined();
       expect(isUnloadStopped()).toBe(false);
@@ -195,7 +183,7 @@ describe('Form with unsaved changes in a closed tab', () => {
     type({ value: 'Grace' });
     openTab('Second');
     leave();
-    await answer('Keep Editing');
+    await pressInOpenDialog('Keep Editing');
 
     expect(screen.queryByText('Away page')).toBeNull();
   });
@@ -236,7 +224,7 @@ describe('Form with unsaved changes in a closed tab', () => {
     openTab('Second');
     type({ index: 1, value: 'Joan' });
     leave();
-    await answer('Discard Changes');
+    await pressInOpenDialog('Discard Changes');
 
     expect(await screen.findByText('Away page')).toBeDefined();
   });
@@ -248,7 +236,7 @@ describe('Form with unsaved changes in a closed tab', () => {
     type({ index: 1, value: 'Joan' });
     type({ index: 1, value: 'Ada' });
     leave();
-    await answer('Keep Editing');
+    await pressInOpenDialog('Keep Editing');
 
     expect(isUnloadStopped()).toBe(true);
   });
@@ -261,14 +249,14 @@ describe('Form with unsaved changes in a closed tab', () => {
     const cancels = screen.getAllByText('Cancel');
     const cancel = cancels.at(-1);
     if (cancel) fireEvent.click(cancel);
-    await answer('Discard Changes');
+    await pressInOpenDialog('Discard Changes');
 
     expect(await screen.findByText('List page')).toBeDefined();
   });
 
   it('stops listening for an unload when an edited form is removed from an open tab', async () => {
     const removeListener = vi.spyOn(globalThis, 'removeEventListener');
-    renderPage(<RemovableForm />);
+    renderPage(<TwoTabs first={<RemovableForm />} />);
     type({ value: 'Grace' });
     removeListener.mockClear();
     fireEvent.click(screen.getByText('Remove'));
@@ -288,7 +276,7 @@ describe('Form with unsaved changes in a closed tab', () => {
   ])(
     'asks nothing about a form that is gone, removed while its tab $when',
     async ({ isTabOpen }) => {
-      renderPage(<RemovableForm />);
+      renderPage(<TwoTabs first={<RemovableForm />} />);
       type({ value: 'Grace' });
       if (!isTabOpen) openTab('Second');
       fireEvent.click(screen.getByText('Remove'));
