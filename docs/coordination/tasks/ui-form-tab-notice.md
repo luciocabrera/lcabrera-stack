@@ -9,7 +9,7 @@ area:
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)
-pr: (none)
+pr: #2262
 issue: #2226
 ---
 
@@ -19,6 +19,6 @@ add a place for a notice inside a Form tab
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
-- Next:
+- Next: merge for release 25
