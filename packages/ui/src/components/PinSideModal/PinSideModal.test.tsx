@@ -27,8 +27,8 @@ const dialogMocksRef: {
 };
 
 afterEach(() => {
-  dialogMocksRef.current.restoreMockDialog();
   cleanup();
+  dialogMocksRef.current.restoreMockDialog();
 });
 
 beforeEach(() => {

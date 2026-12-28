@@ -58,6 +58,8 @@ export const styles = stylex.create({
     width: 'auto',
   },
   toggleOption: {
+    flexBasis: 'auto',
+    flexGrow: 0,
     width: 'auto',
   },
   toggles: {

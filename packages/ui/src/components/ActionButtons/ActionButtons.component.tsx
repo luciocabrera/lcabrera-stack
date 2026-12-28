@@ -17,15 +17,26 @@ export const ActionButtons = ({
     {...props}
     {...stylex.props(styles.container, customStylex)}
   >
-    {actions.map(({ key, label, onClick, ...buttonProps }) => (
-      <Button
-        isBusy={isBusy}
-        key={key ?? label}
-        onClick={onClick}
-        {...buttonProps}
-      >
-        {label}
-      </Button>
-    ))}
+    {actions.map(
+      ({
+        customStylex: actionStylex,
+        key,
+        label,
+        labelStylex,
+        onClick,
+        ...buttonProps
+      }) => (
+        <Button
+          isBusy={isBusy}
+          key={key ?? label}
+          onClick={onClick}
+          {...buttonProps}
+          customStylex={[styles.action, actionStylex]}
+          labelStylex={[!buttonProps.icon && styles.wholeLabel, labelStylex]}
+        >
+          {label}
+        </Button>
+      ),
+    )}
   </div>
 );

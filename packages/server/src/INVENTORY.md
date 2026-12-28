@@ -647,6 +647,37 @@ them against a real Postgres with the real `pg_dump` and `psql`.
 
 ---
 
+## `src/email/`
+
+One message through the Resend HTTP API, and the HTML around a plain text. The first
+five rows are exported per-file in the `exports` map; the rest is private to this
+folder. Why it answers what it answers is
+[ADR-206](../../../docs/decisions/ADR-206-send-email-over-the-provider-http-api-and-answer-every-failure.md).
+
+| Artifact             | Location                             | Description                                                                                                                                             |
+| -------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sendEmail`          | `email/sendEmail.service.ts`         | Checks the message, then the setup, posts it once and answers an `EmailResult`; an accepted message whose answer cannot be read is `sent` without an id |
+| `readEmailConfig`    | `email/read-email-config.util.ts`    | `RESEND_API_KEY` and `EMAIL_FROM` of an environment, trimmed → an `EmailSetup`; never throws and never repeats a value                                  |
+| `toEmailHtml`        | `email/to-email-html.util.ts`        | Plain text → an HTML page with inline styles, everything escaped, line breaks kept and only addresses of `origin` linked                                |
+| `escapeHtml`         | `email/escape-html.util.ts`          | Escapes `&`, `<`, `>`, `"` and `'` for HTML text and quoted attributes                                                                                  |
+| `email.types`        | `email/email.types.ts`               | `EmailSetup`, `EmailResult`, `EmailFailureReason`, `EmailTheme` and `SendEmailArgs`                                                                     |
+| `postEmail`          | `email/postEmail.service.ts`         | Private. One `POST` to the provider under one timer that also covers the body, following no redirect → the answer, `timed-out` or `unreachable`         |
+| `readAnswer`         | `email/readAnswer.service.ts`        | Private. The JSON of a response, or `undefined` when it cannot be read before the time is up                                                            |
+| `toAnswerFailure`    | `email/to-answer-failure.util.ts`    | Private. An answer that is not a 2xx → an `EmailFailure`, by the provider's error name and then by the status                                           |
+| `toValidationReason` | `email/to-validation-reason.util.ts` | Private. Tells a wrong key and a refused sender from a bad message, which the provider all names `validation_error`                                     |
+| `toEmailFailure`     | `email/to-email-failure.util.ts`     | Private. A reason and an optional detail → the `EmailFailure` with its status and text                                                                  |
+| `toEmailSetup`       | `email/to-email-setup.util.ts`       | Private. A key and a sender → an `EmailSetup`; `sendEmail` runs it again on a config built by hand                                                      |
+| `findMessageProblem` | `email/find-message-problem.util.ts` | Private. The reason an idempotency key, recipient, reply address or subject cannot be sent, or `undefined`                                              |
+| `isMailbox`          | `email/is-mailbox.util.ts`           | Private. Whether a text is one `address` or `Name <address>` without a line break, with a name that cannot be read as another address                   |
+| `readAnswerText`     | `email/read-answer-text.util.ts`     | Private. A non-empty text field of an unknown body, or `undefined`                                                                                      |
+| `toLinkedHtml`       | `email/to-linked-html.util.ts`       | Private. One line of text → escaped HTML with its own addresses linked                                                                                  |
+| `toOwnAddress`       | `email/to-own-address.util.ts`       | Private. The normalised address when its parsed origin is the given one and it names no user, or `undefined`                                            |
+| `trimAddress`        | `email/trim-address.util.ts`         | Private. An address without the punctuation that closes a sentence                                                                                      |
+| `toStyleValue`       | `email/to-style-value.util.ts`       | Private. A style value escaped for the attribute; a `RangeError` for one that could end its declaration                                                 |
+| `FAILURE_TEXTS`      | `email/email.constants.ts`           | Private. The status and text of each reason, beside the maps from error names and statuses to reasons, the default theme and the timeouts               |
+
+---
+
 ## `src/tickets/`
 
 Reusable, DB-free **stateless capability** primitives. A ticket

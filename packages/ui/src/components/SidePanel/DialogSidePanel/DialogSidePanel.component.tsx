@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef } from 'react';
 
+import { useCloseDialogOnUnmount } from '#ui/hooks/useCloseDialogOnUnmount.hook';
+
 import type { DialogSidePanelProps } from './DialogSidePanel.types';
 
 import { useSidePanelLightDismiss } from '../hooks/useSidePanelLightDismiss.hook';
@@ -59,6 +61,7 @@ export const DialogSidePanel = ({
     };
   }, [onClose]);
 
+  useCloseDialogOnUnmount({ dialogRef });
   useSidePanelLightDismiss({
     dialogRef,
     isEnabled: isLightDismiss,
