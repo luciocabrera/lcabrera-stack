@@ -15,7 +15,7 @@ export type ChoiceFieldArgs<
   readonly type: T;
 };
 
-export type ChoiceFieldType = 'radio' | 'select';
+export type ChoiceFieldType = 'color' | 'radio' | 'select';
 
 export const choiceField = <
   TValues extends Record<string, unknown>,

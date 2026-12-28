@@ -3240,6 +3240,41 @@ combine it with a rule of your own, pass that rule's answer as
 the `common.sections` translation. Pass a `label` that fits the page, and always
 when a page shows more than one strip.
 
+### A colour, chosen by name
+
+A `color` field offers a palette as named choices, so nobody has to know a
+colour code. The palette and its names come from you:
+
+```tsx
+{
+  accessor: 'color',
+  hasCustomColor: true,
+  label: 'Colour in the agenda',
+  options: [
+    { label: 'Green', value: '#2f855a' },
+    { description: 'Used by Sam', label: 'Sun', value: '#fffde7' },
+  ],
+  previewText: 'Robin',
+  type: 'color',
+}
+```
+
+- **Value.** The form posts the option's `value` under the accessor, or an empty
+  text for no colour. Write each one as `#rrggbb`. The choices are radio
+  buttons, so they work and post before the scripts load.
+- **No colour.** The first choice, unless `clientValidation.required` is set.
+- **A value that is not in the palette** stays, as one more choice with its code
+  under it. Letter case makes no difference in the comparison.
+- **Another colour.** `hasCustomColor` adds a control that opens the browser's
+  own colour chooser. What the person picks there becomes one more choice. It is
+  disabled until the page has hydrated.
+- **Preview.** The chosen colour with `previewText` on it, or the colour's name,
+  in black or white, whichever has more contrast.
+- **Texts.** `noColor`, `anotherColor` and `ownColor` in the `form` section of
+  the translations.
+
+`description` works on the options of a `radio` field as well.
+
 ### A control of your own in a form
 
 A `custom` field draws your control inside the form's label, description and

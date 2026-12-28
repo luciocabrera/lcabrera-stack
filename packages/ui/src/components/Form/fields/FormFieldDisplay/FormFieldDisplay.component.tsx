@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { ColorSwatch } from '#ui/components/ColorSwatch';
 import { useGetFieldValue } from '#ui/components/Form/contexts/FormContext/selectors';
 import { useLocale } from '#ui/hooks/useLocale.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
@@ -27,6 +28,11 @@ export const FormFieldDisplay = <TValues extends Record<string, unknown>>({
     <div {...stylex.props(styles.container)}>
       <span {...stylex.props(styles.label)}>{field.label}</span>
       <p lang={lang} {...stylex.props(styles.value)}>
+        {field.type === 'color' && Boolean(displayValue) && (
+          <>
+            <ColorSwatch color={String(value)} />{' '}
+          </>
+        )}
         {displayValue || '—'}
       </p>
       {Boolean(field.description) && (

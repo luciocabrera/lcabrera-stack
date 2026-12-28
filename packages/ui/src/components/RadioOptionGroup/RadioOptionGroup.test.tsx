@@ -177,4 +177,35 @@ describe('RadioOptionGroup', () => {
       'With description',
     );
   });
+
+  it.each([
+    { container: [], layout: undefined, option: [] },
+    { container: [], layout: 'column', option: [] },
+    {
+      container: [styles.grid],
+      layout: 'grid',
+      option: [styles.gridOption],
+    },
+  ] as const)(
+    'lays the options out for the layout $layout',
+    ({ container, layout, option }) => {
+      render(
+        <RadioOptionGroup
+          layout={layout}
+          name='group'
+          onChange={vi.fn()}
+          options={[...options]}
+          value='a'
+        />,
+      );
+
+      expect(screen.getByRole('radiogroup').className).toBe(
+        stylex.props(styles.container, ...container).className,
+      );
+      expect(
+        screen.getByRole('radio', { name: 'Option B' }).closest('label')
+          ?.className,
+      ).toBe(stylex.props(styles.option, ...option).className);
+    },
+  );
 });
