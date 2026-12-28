@@ -2,7 +2,7 @@
 id: ui-form-tab-notice
 title: add a place for a notice inside a Form tab
 owner: agent:claude
-status: active
+status: review
 branch: feat/2226-ui-form-tab-notice
 area:
   - packages/ui/src/components/Form/**
