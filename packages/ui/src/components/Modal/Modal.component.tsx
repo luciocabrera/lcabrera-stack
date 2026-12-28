@@ -63,9 +63,11 @@ export const Modal = ({
   };
 
   const handleClose = (event: SyntheticEvent<HTMLDialogElement>) => {
-    if (!isOpen || event.target !== event.currentTarget) return;
+    const dialog = event.currentTarget;
 
-    event.currentTarget.showModal();
+    if (!isOpen || dialog.open || event.target !== dialog) return;
+
+    dialog.showModal();
     onClose();
   };
 

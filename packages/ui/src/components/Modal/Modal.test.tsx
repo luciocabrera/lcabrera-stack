@@ -20,6 +20,7 @@ import {
 
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 import { Modal } from './Modal.component';
@@ -158,21 +159,16 @@ describe('Modal', () => {
     expect(hasAllGlassClasses).toBe(true);
   });
 
-  it('calls onClose when the native dialog close event fires', () => {
+  it('ignores a close event that arrives after the dialog opened again', () => {
     const onClose = vi.fn();
-
     render(
       <Modal isOpen onClose={onClose}>
-        <span>content</span>
+        content
       </Modal>,
     );
+    fireEvent(screen.getByRole('dialog', { hidden: true }), new Event('close'));
 
-    fireEvent(
-      screen.getByText('content').closest('dialog') as HTMLDialogElement,
-      new Event('close'),
-    );
-
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('is named by its title', () => {
@@ -271,10 +267,14 @@ describe('Modal', () => {
           </Modal>
         </Modal>,
       );
-      fireEvent(
-        screen.getByRole('dialog', { hidden: true, name: 'Inner' }),
-        new Event(name, { cancelable: true }),
-      );
+      const inner = screen.getByRole<HTMLDialogElement>('dialog', {
+        hidden: true,
+        name: 'Inner',
+      });
+      stubPopoverAndDialog();
+      for (const dialog of document.querySelectorAll('dialog'))
+        dialog.open = false;
+      fireEvent(inner, new Event(name, { cancelable: true }));
 
       expect(onInnerClose).toHaveBeenCalledOnce();
       expect(onClose).not.toHaveBeenCalled();
