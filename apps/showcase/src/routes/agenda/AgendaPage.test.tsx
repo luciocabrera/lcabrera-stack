@@ -24,7 +24,8 @@ const Stub = createRoutesStub([{ Component: agenda.default, path: '/agenda' }]);
 
 const MONDAY = [
   'Beard trim, Paid, Bartholomew Lindqvist, 9:00 – 9:30 AM',
-  'Colour, Cleo, 10:00 – 11:00 AM',
+  'Blow dry with a treatment for dry ends and a second look at the colour in daylight, Ana, 11:00 AM – 12:00 PM, part 2 of 2',
+  'Colour, Cleo, 10:00 – 11:00 AM, part 1 of 2',
   'Fringe, Ana, 1:00 – 1:30 PM',
   'Haircut, Ana, 9:00 – 9:30 AM',
   'Last cut, New client, Ana, 5:30 – 6:00 PM',

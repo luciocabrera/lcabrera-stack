@@ -8,6 +8,7 @@ import type {
 import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { getAgendaBlocks } from './getAgendaBlocks.util';
+import { getAgendaEventParts } from './getAgendaEventParts.util';
 
 const COLUMN: AgendaColumn = {
   date: '2026-12-07',
@@ -39,6 +40,7 @@ const getBlocks = (events: readonly AgendaEvent[]) =>
     column: COLUMN,
     events,
     locale: 'en-GB',
+    parts: getAgendaEventParts(events),
     slotMinutes: 15,
     texts: DEFAULT_TRANSLATIONS.agenda,
     timeZone: 'Europe/Amsterdam',
@@ -97,6 +99,32 @@ describe('getAgendaBlocks', () => {
     );
   });
 
+  it('numbers the events of one group after the name, and leaves an event alone in its group as it is', () => {
+    const blocks = getBlocks([
+      event({ from: '09:00', groupId: 'visit', id: 'wash', to: '09:30' }),
+      event({ from: '09:30', groupId: 'visit', id: 'dry', to: '10:00' }),
+      event({ from: '10:00', groupId: 'solo', id: 'trim', to: '10:30' }),
+      event({ from: '10:30', id: 'shave', to: '11:00' }),
+    ]);
+
+    expect(
+      blocks.map(({ groupId, name, part }) => ({ groupId, name, part })),
+    ).toEqual([
+      {
+        groupId: 'visit',
+        name: 'Event wash, Ana, 09:00–09:30, part 1 of 2',
+        part: 'part 1 of 2',
+      },
+      {
+        groupId: 'visit',
+        name: 'Event dry, Ana, 09:30–10:00, part 2 of 2',
+        part: 'part 2 of 2',
+      },
+      { groupId: undefined, name: 'Event trim, Ana, 10:00–10:30' },
+      { groupId: undefined, name: 'Event shave, Ana, 10:30–11:00' },
+    ]);
+  });
+
   it('hands the label of every mark to the text that names the block', () => {
     const [block] = getAgendaBlocks({
       column: COLUMN,
@@ -112,6 +140,7 @@ describe('getAgendaBlocks', () => {
         }),
       ],
       locale: 'en-GB',
+      parts: new Map(),
       slotMinutes: 15,
       texts: {
         ...DEFAULT_TRANSLATIONS.agenda,

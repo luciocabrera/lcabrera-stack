@@ -4481,11 +4481,19 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   header to its column's first slot or event. Left and Right move along a
   header row. A header is not a button, so Enter and Space do nothing on it. A
   key that has nowhere to go is left to the browser, so the page still scrolls.
-- **Short events.** A block keeps its label on one line and cuts it with an
-  ellipsis when it is too narrow. The full label, the marks, the resource and
-  the times are its accessible name, and a tooltip shows the label, the marks
-  and the times on hover and on focus.
-- **Marks.** An event's `marks` are drawn after its label, on the same line. A
+- **Long labels.** A block's label takes as many lines as fit above its times,
+  and ends in an ellipsis when it needs more. A short block keeps it on one
+  line. The full label, the marks, the resource and the times are its accessible
+  name, and a tooltip shows the label, the marks and the times on hover and on
+  focus.
+- **Events that belong together.** Give events the same `groupId` when they are
+  parts of one thing, such as a visit with two professionals that has a block in
+  each one's column. While one of them is hovered or focused, all of them get a
+  ring. Each one's accessible name and tooltip end with its place among them,
+  "part 1 of 2", counted over `events` by start time. An event alone in its
+  group is drawn and named like any other. An app in another language sets the
+  `part` text of the `agenda` translations.
+- **Marks.** An event's `marks` are drawn after its label, level with its first line. A
   mark with an `icon` is drawn as that icon, with its `label` as the icon's
   accessible name; a mark without one is drawn as its `label`. Each `key` is
   unique within the event. The labels follow the event's label in the block's
