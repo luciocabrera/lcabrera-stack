@@ -4,7 +4,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
+import { styles } from '../VirtualSelectTrigger.stylex';
 import { renderTriggerContent } from './renderTriggerContent.util';
 
 afterEach(cleanup);
@@ -84,4 +86,37 @@ describe('renderTriggerContent', () => {
     expect(onRemoveTag).toHaveBeenCalledWith('Alpha');
     expect(screen.getByText('+2 more').textContent).toBe('+2 more');
   });
+
+  it.each([
+    { isDisabled: true, mode: 'single', selected: [], text: 'Pick one' },
+    { isDisabled: true, mode: 'single', selected: ['Alpha'], text: 'Alpha' },
+    { isDisabled: true, mode: 'multi', selected: ['Alpha'], text: '+2 more' },
+    { isDisabled: false, mode: 'single', selected: [], text: 'Pick one' },
+    { isDisabled: false, mode: 'single', selected: ['Alpha'], text: 'Alpha' },
+    { isDisabled: false, mode: 'multi', selected: ['Alpha'], text: '+2 more' },
+  ] as const)(
+    'mutes "$text" only while disabled: $isDisabled',
+    ({ isDisabled, mode, selected, text }) => {
+      render(
+        renderTriggerContent({
+          hasSelection: selected.length > 0,
+          isDisabled,
+          mode,
+          onRemoveTag: vi.fn(),
+          overflowCount: 2,
+          placeholder: 'Pick one',
+          selected,
+          translations: DEFAULT_TRANSLATIONS.select,
+          visibleTags: selected,
+        }),
+      );
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByText(text),
+          style: styles.triggerTextDisabled,
+        }),
+      ).toBe(isDisabled);
+    },
+  );
 });

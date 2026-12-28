@@ -14,6 +14,7 @@ import {
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 import type { FieldNode, FormMode } from './Form.types';
 
@@ -164,16 +165,7 @@ const MUTED_BOX = [
 const MUTED = String(colors.textTertiary);
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      public disconnect() {}
-
-      public observe() {}
-
-      public unobserve() {}
-    },
-  );
+  stubResizeObserver();
 });
 
 afterEach(() => {
