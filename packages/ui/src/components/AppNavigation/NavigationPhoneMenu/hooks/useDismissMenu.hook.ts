@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { useEffect } from 'react';
 
 import { useClickOutside } from '#ui/hooks/useClickOutside.hook';
+import { isFocusInOtherDialog } from '#ui/utils/isFocusInOtherDialog.util';
 
 type UseDismissMenuArgs = {
   readonly isOpen: boolean;
@@ -24,7 +25,7 @@ export const useDismissMenu = ({
       if (!ref.current?.contains(event.target as Node)) onDismiss();
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || isFocusInOtherDialog(ref.current)) return;
 
       onDismiss();
       ref.current?.querySelector('button')?.focus();
