@@ -51,7 +51,7 @@ export const SelectField = <TValues extends Record<string, unknown>>({
         {...ariaProps}
         aria-labelledby={labelId}
         id={fieldId}
-        isBusy={isDisabled}
+        isDisabled={isDisabled}
         mode={selectMode}
         onChange={handleChange}
         options={field.options}

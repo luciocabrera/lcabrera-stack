@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
 import { RadioOptionGroup } from './RadioOptionGroup.component';
@@ -131,6 +132,25 @@ describe('RadioOptionGroup', () => {
 
     expect(selectedHasAccent).toBe(true);
     expect(unselectedHasAccent).toBe(false);
+  });
+
+  it('fills the circle of the checked option only', () => {
+    render(
+      <RadioOptionGroup
+        name='group'
+        onChange={vi.fn()}
+        options={[...options]}
+        value='b'
+      />,
+    );
+
+    expect(
+      screen
+        .getAllByRole('radio')
+        .map((element) =>
+          hasStylexStyle({ element, style: styles.radioChecked }),
+        ),
+    ).toStrictEqual([false, true, false]);
   });
 
   it('applies the shared interactive-card surface to unselected option cards', () => {

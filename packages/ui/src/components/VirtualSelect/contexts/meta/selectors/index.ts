@@ -4,6 +4,7 @@ export { useGetDescribedBy } from './useGetDescribedBy.hook';
 export { useGetHasOwnLabel } from './useGetHasOwnLabel.hook';
 export { useGetIsAlwaysOpen } from './useGetIsAlwaysOpen.hook';
 export { useGetIsBusy } from './useGetIsBusy.hook';
+export { useGetIsDisabled } from './useGetIsDisabled.hook';
 export { useGetIsInert } from './useGetIsInert.hook';
 export { useGetIsInvalid } from './useGetIsInvalid.hook';
 export { useGetIsListVisible } from './useGetIsListVisible.hook';

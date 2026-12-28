@@ -1315,6 +1315,30 @@ the default, must be ticked: until then the form is not sent and the field shows
 message, so it suits a consent. Its label carries the `*`. A `toggle` that is off is an
 answer, so `required` does nothing on it.
 
+**A field that is off** takes `disabled: true` in its definition, for a setting that
+people may see but not change here. It keeps its value and its label, and its text,
+border and fill are muted, so it does not look like one to press. Say why in its
+`description`. A theme sets the look with the color tokens `disabled` (fill),
+`disabledText` (border) and `textTertiary` (text):
+
+```tsx
+{
+  accessor: 'reminders',
+  description: 'Reminders are not available on this site yet.',
+  disabled: true,
+  label: 'Reminders',
+  options: [
+    { label: 'By email', value: 'email' },
+    { label: 'By message', value: 'message' },
+  ],
+  type: 'radio',
+}
+```
+
+The browser leaves a disabled control out of what it posts, while a `select` still
+posts its value, so the action must not read a missing field as an empty one. In
+`view` mode every field is plain text, disabled or not.
+
 **With JavaScript off** the browser posts the form itself, in both submission
 modes, and the page comes back with the action's result in `useActionData`:
 
