@@ -64,6 +64,7 @@ Form/
 │       │   ├── useFocusInvalidField.hook.ts → Focuses one field and scrolls to it, once per submit
 │       │   ├── useReadFormValues.hook.ts → A reader of fieldsStore's values, called when a footer action is clicked, so the footer does not re-render per edit
 │       │   ├── useResetFormValues.hook.ts → The handle's reset: values and baseline together, or back to the baseline; drops every error
+│       │   ├── useSetSavedFormValues.hook.ts → The values a save left, as values and baseline; keeps what was edited since it was sent
 │       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
 │       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)

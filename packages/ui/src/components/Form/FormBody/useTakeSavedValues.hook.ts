@@ -3,18 +3,19 @@
  * The redirect is what tells a save from a failure. An action result cannot: a second failure can return the same one as the first.
  * A layout effect does it, so the reader never sees the sent values next to the new data.
  */
+import type { Location } from 'react-router';
+
 import { useLayoutEffect, useRef } from 'react';
 import { useFetcher, useLocation, useNavigationType } from 'react-router';
 
+import { useSetSavedFormValues } from '#ui/components/Form/contexts/FormContext/actions';
 import { useGetFormId } from '#ui/components/Form/contexts/FormContext/selectors';
 import { useFormContextValue } from '#ui/components/Form/contexts/FormContext/useFormContextValue.hook';
-import { getInitialValues } from '#ui/components/Form/utils/getInitialValues.util';
-import { mergeSavedValues } from '#ui/components/Form/utils/mergeSavedValues.util';
 import { isNewRedirect } from '#ui/utils/isNewRedirect.util';
 
 type SentForm = {
   readonly hasStarted: boolean;
-  readonly location: ReturnType<typeof useLocation>;
+  readonly location: Location;
   readonly values: Record<string, unknown>;
 };
 
@@ -22,6 +23,7 @@ export const useTakeSavedValues = (
   initialValues: Record<string, unknown> | undefined,
 ) => {
   const { fieldsStore, metaStore } = useFormContextValue();
+  const setSavedValues = useSetSavedFormValues();
   const sentRef = useRef<SentForm>(undefined);
   const { state } = useFetcher({ key: useGetFormId() });
   const location = useLocation();
@@ -49,20 +51,8 @@ export const useTakeSavedValues = (
     )
       return;
 
-    const { leafFields } = metaStore.get();
-    const saved = getInitialValues({ initialValues, leafFields });
-
-    fieldsStore.set({
-      errors: {},
-      initialValues: saved,
-      values: mergeSavedValues({
-        accessors: leafFields.map(({ accessor }) => accessor),
-        current: fieldsStore.get().values,
-        saved,
-        sent: sent.values,
-      }),
-    });
-  }, [fieldsStore, historyAction, initialValues, isIdle, location, metaStore]);
+    setSavedValues({ initialValues, sent: sent.values });
+  }, [historyAction, initialValues, isIdle, location, setSavedValues]);
 
   return () => {
     sentRef.current =

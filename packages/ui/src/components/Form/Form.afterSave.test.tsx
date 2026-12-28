@@ -339,11 +339,7 @@ describe('a form that keeps the typed text', () => {
     await open({ save: saveInUpperCase });
     type({ field: 'Code', value: 'typed' });
     fireEvent.click(screen.getByText('Second tab'));
-    await act(async () => {
-      await new Promise((resolve) => {
-        setTimeout(resolve, 50);
-      });
-    });
+    await screen.findByText('At ?tab=2');
 
     expect(input('Code').value).toBe('typed');
   });
