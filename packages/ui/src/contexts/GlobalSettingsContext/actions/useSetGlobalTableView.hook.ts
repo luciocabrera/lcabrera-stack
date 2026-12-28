@@ -16,7 +16,7 @@ export const useSetGlobalTableView = () => {
 
   return ({ key, view }: SetGlobalTableViewArgs) => {
     const others = Object.entries(
-      settingsStore.get()?.tableDisplay.views ?? {},
+      settingsStore.get().tableDisplay.views ?? {},
     ).filter(([savedKey]) => savedKey !== key);
 
     setGlobalTableDisplayPreferences({

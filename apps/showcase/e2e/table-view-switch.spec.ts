@@ -2,24 +2,11 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
-import { waitForHydration } from './hydration';
+import { boxOf, openTableCards, tableOf } from './table-cards';
 
 const WIDE = 'Repairs';
 
 const NARROW = 'Repairs in a narrow box';
-
-type OpenArgs = { readonly page: Page; readonly width?: number };
-
-const open = async ({ page, width = 1440 }: OpenArgs) => {
-  await page.setViewportSize({ height: 900, width });
-  await page.goto('/');
-  await waitForHydration(page, '[data-testid="table-cards-sort"] select');
-};
-
-const tableOf = (page: Page, name: string) =>
-  page.getByRole('table', { exact: true, name });
-
-const boxOf = (table: Locator) => table.locator('..');
 
 const switchOf = (table: Locator) =>
   boxOf(table).locator('..').getByRole('combobox', { name: 'View' });
@@ -44,7 +31,7 @@ const waitForSave = (page: Page) =>
 it('keeps a table in a narrow box and scrolls it there, not the page', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, NARROW);
 
@@ -61,7 +48,7 @@ it('keeps a table in a narrow box and scrolls it there, not the page', async ({
 it('keeps cards in a wide box, and follows the box again when asked to', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, WIDE);
 
@@ -83,7 +70,7 @@ it('keeps cards in a wide box, and follows the box again when asked to', async (
 it('draws the text of a table and of cards at the same size in every view', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, WIDE);
   const name = table.getByText('Robin de Vries');
@@ -100,7 +87,7 @@ it('draws the text of a table and of cards at the same size in every view', asyn
 });
 
 it('keeps a typed note and the focus through every view', async ({ page }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, WIDE);
   const note = table.getByRole('textbox', { name: 'Note for Oak chair' });
@@ -117,7 +104,7 @@ it('keeps a typed note and the focus through every view', async ({ page }) => {
 });
 
 it('is reached and changed with the keyboard', async ({ page }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, NARROW);
   const control = switchOf(table);
@@ -134,7 +121,7 @@ it('is reached and changed with the keyboard', async ({ page }) => {
 
 for (const width of [320, 390]) {
   it(`fits a window ${width}px wide in every view`, async ({ page }) => {
-    await open({ page, width });
+    await openTableCards({ page, width });
 
     for (const name of [WIDE, NARROW]) {
       const table = tableOf(page, name);
@@ -160,7 +147,7 @@ it('has the saved view in the first paint of the next visit, for that table only
   browser,
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const saved = waitForSave(page);
 

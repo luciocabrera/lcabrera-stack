@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
-import { waitForHydration } from './hydration';
+import { boxOf, openTableCards, tableOf } from './table-cards';
 
 const ROOMY = 'Deliveries';
 
@@ -10,20 +10,7 @@ const NARROW = 'Deliveries in a narrow box';
 
 const STOCK = 'Stock';
 
-type OpenArgs = { readonly page: Page; readonly width?: number };
-
 type ResizeArgs = { readonly box: Locator; readonly width: number };
-
-const open = async ({ page, width = 1440 }: OpenArgs) => {
-  await page.setViewportSize({ height: 900, width });
-  await page.goto('/');
-  await waitForHydration(page, '[data-testid="table-cards-sort"] select');
-};
-
-const tableOf = (page: Page, name: string) =>
-  page.getByRole('table', { exact: true, name });
-
-const boxOf = (table: Locator) => table.locator('..');
 
 const readOverflow = (box: Locator) =>
   box.evaluate((element) => {
@@ -76,7 +63,7 @@ const parcelsOf = (table: Locator) =>
 
 for (const width of [320, 390]) {
   it(`shows cards that fit a window ${width}px wide`, async ({ page }) => {
-    await open({ page, width });
+    await openTableCards({ page, width });
 
     for (const name of [ROOMY, NARROW]) {
       const table = tableOf(page, name);
@@ -97,7 +84,7 @@ for (const width of [320, 390]) {
 it('follows the box of the table, not the window or the container around it', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const roomy = tableOf(page, ROOMY);
   const narrow = tableOf(page, NARROW);
@@ -116,7 +103,7 @@ it('follows the box of the table, not the window or the container around it', as
 it('reads as a table in both layouts, with a label in the cells of a card', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   await expect(tableOf(page, ROOMY)).toMatchAriaSnapshot(`
     - table "Deliveries":
@@ -152,7 +139,7 @@ it('reads as a table in both layouts, with a label in the cells of a card', asyn
 it('puts the title, the status and the actions on one line over the fields', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const row = tableOf(page, NARROW).getByRole('row', { name: /Parcel 104/u });
   const [title, status, action, label, value] = await Promise.all(
@@ -187,7 +174,7 @@ it('puts the title, the status and the actions on one line over the fields', asy
 it('sorts from the keyboard, then moves through the cards from top to bottom', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, NARROW);
   const select = boxOf(table).getByLabel('Sort by');
@@ -231,7 +218,7 @@ for (const { below, width } of [
   it(`shows cards just under ${below} and a table from there on`, async ({
     page,
   }) => {
-    await open({ page });
+    await openTableCards({ page });
     await page.getByLabel('Cards below').selectOption(below);
 
     const table = tableOf(page, STOCK);
@@ -253,7 +240,7 @@ for (const density of ['dense', 'compact', 'comfortable', 'spacious']) {
   it(`lines the sort up with the cards at the ${density} density`, async ({
     page,
   }) => {
-    await open({ page });
+    await openTableCards({ page });
     await page.getByLabel('Card density').selectOption(density);
 
     const edges = await boxOf(tableOf(page, NARROW)).evaluate((box) => {
@@ -284,7 +271,7 @@ for (const density of ['dense', 'compact', 'comfortable', 'spacious']) {
 it('fits a badge that does not wrap in a padded box at 320px', async ({
   page,
 }) => {
-  await open({ page, width: 320 });
+  await openTableCards({ page, width: 320 });
 
   const table = tableOf(page, STOCK);
 
@@ -298,7 +285,7 @@ it('fits a badge that does not wrap in a padded box at 320px', async ({
 it('gives a full value the width of the card under the fields', async ({
   page,
 }) => {
-  await open({ page, width: 390 });
+  await openTableCards({ page, width: 390 });
 
   const row = tableOf(page, STOCK).getByRole('row', { name: /Vase/u });
   const cell = row.getByRole('cell', { name: /^Changes/u });
@@ -327,7 +314,7 @@ it('gives a full value the width of the card under the fields', async ({
 it('leaves a line without a value out of the card and keeps its cell in the table', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, STOCK);
   const box = boxOf(table);
@@ -346,7 +333,7 @@ it('leaves a line without a value out of the card and keeps its cell in the tabl
 it('lines a badge and an action up with a title of one line, with a picture and of several lines', async ({
   page,
 }) => {
-  await open({ page });
+  await openTableCards({ page });
 
   const table = tableOf(page, STOCK);
 
@@ -408,7 +395,7 @@ for (const theme of ['light', 'dark']) {
         value: theme,
       },
     ]);
-    await open({ page });
+    await openTableCards({ page });
 
     await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
 
@@ -451,7 +438,7 @@ for (const width of [390, 1440]) {
   it(`keeps a badge inside its cell and outlines the neutral one at ${width}px`, async ({
     page,
   }) => {
-    await open({ page, width });
+    await openTableCards({ page, width });
 
     const table = tableOf(page, STOCK);
     const badges = await Promise.all(

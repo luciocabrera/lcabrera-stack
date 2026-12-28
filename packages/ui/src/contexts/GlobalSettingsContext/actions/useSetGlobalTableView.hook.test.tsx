@@ -6,27 +6,18 @@ import { describe, expect, it, vi } from 'vite-plus/test';
 import type { TableViewMode } from '#ui/components/Table/Table.types';
 import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
 
-import { createMockStore } from '#ui/utils/tests/createMockStore.util';
-
 import { INITIAL_GLOBAL_SETTINGS } from '../GlobalSettingsContext.constants';
-
-const { persistGlobalSettings, useContextValue } = vi.hoisted(() => ({
-  persistGlobalSettings: vi.fn(),
-  useContextValue: vi.fn(),
-}));
-
-vi.mock('../useGlobalSettingsContextValue.hook', () => ({
-  useGlobalSettingsContextValue: useContextValue,
-}));
+import { GlobalSettingsProvider } from '../GlobalSettingsContext.provider';
+import { useGetGlobalTableDisplayPreferences } from '../selectors';
 
 vi.mock('./usePersistGlobalSettingsAction.hook', () => ({
-  usePersistGlobalSettingsAction: () => persistGlobalSettings,
+  usePersistGlobalSettingsAction: () => vi.fn<() => void>(),
 }));
 
 import { useSetGlobalTableView } from './useSetGlobalTableView.hook';
 
 type PickViewArgs = {
-  readonly settings: GlobalSettingsState | undefined;
+  readonly settings: GlobalSettingsState;
   readonly view: TableViewMode | undefined;
 };
 
@@ -39,15 +30,25 @@ const SAVED: GlobalSettingsState = {
 };
 
 const pickVisits = ({ settings, view }: PickViewArgs) => {
-  const settingsStore = createMockStore(settings);
-  useContextValue.mockReturnValue({ settingsStore });
-  const { result } = renderHook(() => useSetGlobalTableView());
+  const { result } = renderHook(
+    () => ({
+      display: useGetGlobalTableDisplayPreferences(),
+      setView: useSetGlobalTableView(),
+    }),
+    {
+      wrapper: ({ children }) => (
+        <GlobalSettingsProvider initialSettings={settings}>
+          {children}
+        </GlobalSettingsProvider>
+      ),
+    },
+  );
 
   act(() => {
-    result.current({ key: 'visits', view });
+    result.current.setView({ key: 'visits', view });
   });
 
-  return settingsStore.get()?.tableDisplay;
+  return result.current.display;
 };
 
 describe('useSetGlobalTableView', () => {
@@ -65,8 +66,10 @@ describe('useSetGlobalTableView', () => {
     });
   });
 
-  it('starts from the initial settings when the store has none', () => {
-    expect(pickVisits({ settings: undefined, view: 'table' })).toStrictEqual({
+  it('adds the first choice of a reader', () => {
+    expect(
+      pickVisits({ settings: INITIAL_GLOBAL_SETTINGS, view: 'table' }),
+    ).toStrictEqual({
       views: { visits: 'table' },
     });
   });
