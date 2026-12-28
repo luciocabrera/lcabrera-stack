@@ -46,7 +46,7 @@ export const renderTriggerContent = ({
   }
 
   if (mode === 'single') {
-    const label = visibleTags[0] ?? selected[0] ?? '';
+    const label = visibleTags[0] ?? selected[0];
 
     return (
       <>
@@ -55,7 +55,7 @@ export const renderTriggerContent = ({
             {...avatar}
             customStylex={styles.triggerAvatar}
             isDecorative
-            name={label}
+            name={String(label)}
             size='sm'
           />
         )}

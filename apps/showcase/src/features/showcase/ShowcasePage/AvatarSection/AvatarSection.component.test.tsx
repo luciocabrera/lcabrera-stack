@@ -5,6 +5,7 @@ import { createRoutesStub } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { AvatarSection } from './AvatarSection.component';
+import { PERSON_FIELDS } from './AvatarSection.constants';
 
 afterEach(cleanup);
 
@@ -50,5 +51,19 @@ describe('AvatarSection', () => {
         (name) => screen.getByRole('option', { name }).textContent,
       ),
     ).toEqual(['ASAlex Stone', 'SWSam de Wit', 'KKim', 'Anyone']);
+  });
+
+  it('gives each person a value of their own, and a color to those who have one', () => {
+    expect(PERSON_FIELDS).toMatchObject([
+      {
+        label: 'Person',
+        options: [
+          { avatar: { color: '#1a1a1a' }, label: 'Alex Stone', value: 'alex' },
+          { avatar: { color: '#2f855a' }, label: 'Sam de Wit', value: 'sam' },
+          { avatar: {}, label: 'Kim', value: 'kim' },
+          { label: 'Anyone', value: 'any' },
+        ],
+      },
+    ]);
   });
 });
