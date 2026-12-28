@@ -520,8 +520,10 @@ above the table.
   the saved view and the first paint is right. Your root loader has to return
   `globalSettings`, as it does for the other settings. Only a choice that differs
   from `viewMode` is stored, and a stored value the package does not know counts
-  as none. Without `AppProviders` the list works, but the choice can be lost on
-  the next page. It needs a React Router app in both cases.
+  as none. The list posts to a route, so it needs a React Router app.
+- **Without `AppProviders`** a table that is given its rows in `response` keeps the
+  choice only until it leaves the page. A table in `TableLayout` needs
+  `AppProviders` around it.
 - **What stays.** The rows are the same elements in every view, so text typed in a
   cell, a ticked box and the focus survive a change.
 - **Without the key** there is no list, and a saved choice is not read.

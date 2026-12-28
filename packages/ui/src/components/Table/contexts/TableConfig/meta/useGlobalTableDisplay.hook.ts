@@ -5,7 +5,7 @@ import { GlobalSettingsContext } from '#ui/contexts/GlobalSettingsContext/Global
 import { useStore } from '#ui/hooks/useStore.hook';
 import { useStoreSelector } from '#ui/hooks/useStoreSelector.hook';
 
-export const useGlobalTableDensityDefaults = () => {
+export const useGlobalTableDisplay = () => {
   const context = use(GlobalSettingsContext);
   const detachedStore = useStore(INITIAL_GLOBAL_SETTINGS);
 

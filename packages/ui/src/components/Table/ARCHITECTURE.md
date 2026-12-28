@@ -335,7 +335,7 @@ rows and the resolved row level for the header and the title bar
 ([ADR-148](../../../../../docs/decisions/ADR-148-table-density-falls-back-from-the-table-to-its-prop-to-the-global-default.md)).
 The global default enters where the props do: `TableGridContent` provides
 `prop ?? global` for each level through `TableDensityContext`, read by
-`useGlobalTableDensityDefaults`, which reads no default when no
+`useGlobalTableDisplay`, which reads no default when no
 `GlobalSettingsProvider` is mounted. Neither is written to the store, so they
 reach the rows on the first render, on the server as on the client, and a level
 the settings drawer commits on Accept, which it also writes to the UI-flags

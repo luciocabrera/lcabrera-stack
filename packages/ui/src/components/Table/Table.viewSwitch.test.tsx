@@ -166,6 +166,15 @@ describe('the view of a table with cards', () => {
     expect(sizeOf('Orders')).toBe('3rem');
   });
 
+  it('is not read from what an object inherits', () => {
+    render(
+      stub({ children: orders({ viewSwitchKey: 'toString' }), views: {} }),
+    );
+
+    expect(sizeOf('Orders')).toBe('3rem');
+    expect(switches()[0]?.value).toBe('adaptive');
+  });
+
   it('is refused in the virtual layout', () => {
     expectTypeOf<{
       readonly columns: readonly TableColumn<Order>[];

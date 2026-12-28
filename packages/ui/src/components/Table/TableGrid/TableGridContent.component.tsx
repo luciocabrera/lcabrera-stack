@@ -5,7 +5,7 @@ import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 import type { TableGridContentProps } from './TableGrid.types';
 
 import { TableCellRenderingProvider, TableDataProvider } from '../contexts';
-import { useGlobalTableDensityDefaults } from '../contexts/TableConfig/meta/useGlobalTableDensityDefaults.hook';
+import { useGlobalTableDisplay } from '../contexts/TableConfig/meta/useGlobalTableDisplay.hook';
 import { TableDensityContext } from '../contexts/TableConfig/TableDensityContext.context';
 import { TableLinesFooterContext } from '../contexts/TableConfig/TableLinesFooterContext.context';
 import { TableOwnStackContext } from '../contexts/TableConfig/TableOwnStackContext.context';
@@ -51,7 +51,7 @@ export const TableGridContent = <
     viewMode,
     viewSwitchKey,
   } = own;
-  const globalDensity = useGlobalTableDensityDefaults();
+  const globalDensity = useGlobalTableDisplay();
   const presentation = resolveTablePresentation({
     compactBelow,
     compactLayout,

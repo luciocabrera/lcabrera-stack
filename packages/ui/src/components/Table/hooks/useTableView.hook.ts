@@ -1,13 +1,14 @@
 import { use } from 'react';
 
-import { useGlobalTableDensityDefaults } from '../contexts/TableConfig/meta/useGlobalTableDensityDefaults.hook';
+import { useGlobalTableDisplay } from '../contexts/TableConfig/meta/useGlobalTableDisplay.hook';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
+import { isTableViewMode } from '../utils/isTableViewMode.util';
 
 export const useTableView = () => {
   const { viewMode, viewSwitchKey } = use(TablePresentationContext);
-  const { views } = useGlobalTableDensityDefaults();
+  const { views } = useGlobalTableDisplay();
+  const saved =
+    viewSwitchKey === undefined ? undefined : views?.[viewSwitchKey];
 
-  return viewSwitchKey === undefined
-    ? viewMode
-    : (views?.[viewSwitchKey] ?? viewMode);
+  return isTableViewMode(saved) ? saved : viewMode;
 };

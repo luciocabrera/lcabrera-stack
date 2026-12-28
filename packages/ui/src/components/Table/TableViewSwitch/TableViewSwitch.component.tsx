@@ -11,6 +11,7 @@ import type { TableViewSwitchProps } from './TableViewSwitch.types';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { useTableView } from '../hooks/useTableView.hook';
 import { TABLE_VIEW_MODES } from '../Table.constants';
+import { isTableViewMode } from '../utils/isTableViewMode.util';
 import { styles } from './TableViewSwitch.stylex';
 
 export const TableViewSwitch = ({ viewSwitchKey }: TableViewSwitchProps) => {
@@ -20,12 +21,10 @@ export const TableViewSwitch = ({ viewSwitchKey }: TableViewSwitchProps) => {
   const setView = useSetGlobalTableView();
 
   const handleChange = ({ target }: ChangeEvent<HTMLSelectElement>) => {
-    const picked = TABLE_VIEW_MODES.find((mode) => mode === target.value);
+    const { value } = target;
+    const isOwnChoice = isTableViewMode(value) && value !== viewMode;
 
-    setView({
-      key: viewSwitchKey,
-      view: picked === viewMode ? undefined : picked,
-    });
+    setView({ key: viewSwitchKey, view: isOwnChoice ? value : undefined });
   };
 
   return (
