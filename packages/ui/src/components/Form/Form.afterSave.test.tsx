@@ -16,6 +16,7 @@ import {
   useActionData,
   useLoaderData,
   useLocation,
+  useNavigation,
 } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -61,6 +62,7 @@ const Page = ({ mode, submission }: PageProps) => {
   const { code } = useLoaderData<{ readonly code: string }>();
   const failure = useActionData<string>();
   const { search } = useLocation();
+  const { state } = useNavigation();
 
   return (
     <>
@@ -68,6 +70,7 @@ const Page = ({ mode, submission }: PageProps) => {
       <p>{`Stored ${code}`}</p>
       <p>{failure}</p>
       <p>{`At ${search}`}</p>
+      <p>{`The page is ${state}`}</p>
       <Form<Values>
         fields={FIELDS}
         initialValues={{ code, name: 'Ada' }}
