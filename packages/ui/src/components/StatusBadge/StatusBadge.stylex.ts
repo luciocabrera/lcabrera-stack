@@ -7,10 +7,12 @@ import {
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
+import { statusBadgeVars } from './statusBadgeVars.stylex';
+
 const base = stylex.create({
   badge: {
     borderRadius: borderRadius.full,
-    paddingBlock: spacing.xs,
+    paddingBlock: statusBadgeVars.paddingBlock,
     paddingInline: spacing.sm,
     alignItems: 'center',
     display: 'inline-flex',
@@ -32,6 +34,7 @@ const toneVariants = stylex.create({
   },
   neutral: {
     backgroundColor: colors.backgroundTertiary,
+    boxShadow: `inset 0 0 0 1px ${statusBadgeVars.neutralEdge}`,
     color: colors.textSecondary,
   },
   success: {
