@@ -97,6 +97,9 @@ isLoginSecretValid [const] ({ secret, secretHash }: IsLoginSecretValidArgs) => P
 ## ./crypto/is-secret-hash-valid.util
 isSecretHashValid [const] ({ secret, secretHash }: IsSecretHashValidArgs) => boolean
 
+## ./db/db.constants
+DAY_TEXT_TYPES [const] CustomTypesConfig
+
 ## ./db/db.types
 Actor [type] { /** Sent to Postgres as text; a `user` id must be a uuid. */ readonly id: string; readonly kind: ActorKind; }
 ActorKind [type] 'script' | 'system' | 'user' | 'visitor'
@@ -292,10 +295,10 @@ selectDistinctRows [const] <TRow extends QueryResultRow>(descriptor: ExecutorOpt
 selectFilterOptions [const] ({ allowedColumns, column, columnType, limit, offset, schema, table, tx }: SelectFilterOptionsArgs) => Promise<FilterOptionsPage>
 
 ## ./db/select-grouped-rows.util
-selectGroupedRows [const] <TRow extends QueryResultRow>({ tx, ...descriptor }: ExecutorOptions & SelectGroupedRowsArgs) => Promise<{ aggregates: readonly BuiltGroupAggregate[]; estimate: GroupCardinalityEstimate; groupingSetMasks: readonly number[]; keys: readonly string[]; maskAlias: "group_mask"; rows: readonly TRow[]; columnAxis?: BuiltColumnAxis | undefined; truncations: Readonly<Record<string, GroupKeyTruncation>>; warning?: GroupCardinalityWarning | undefined; }>
+selectGroupedRows [const] <TRow extends QueryResultRow>({ tx, types, ...descriptor }: ExecutorOptions & SelectGroupedRowsArgs) => Promise<{ aggregates: readonly BuiltGroupAggregate[]; estimate: GroupCardinalityEstimate; groupingSetMasks: readonly number[]; keys: readonly string[]; maskAlias: "group_mask"; rows: readonly TRow[]; columnAxis?: BuiltColumnAxis | undefined; truncations: Readonly<Record<string, GroupKeyTruncation>>; warning?: GroupCardinalityWarning | undefined; }>
 
 ## ./db/select-rows.util
-selectRows [const] <TRow extends QueryResultRow>({ tx, ...descriptor }: ExecutorOptions & SelectQueryDescriptor) => Promise<readonly TRow[]>
+selectRows [const] <TRow extends QueryResultRow>({ tx, types, ...descriptor }: SelectRowsArgs) => Promise<readonly TRow[]>
 
 ## ./db/set-actor.util
 setActor [const] ({ actor, tenantId, tx }: SetActorArgs) => Promise<void>
