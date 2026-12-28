@@ -27,7 +27,7 @@ export const findUiBuildProblems = ({
       problem: `none of the ${String(ui.total)} ui modules has a compiler cache`,
     },
     {
-      failed: !isCompiled && ui.compiled > 0,
+      failed: !isCompiled && ui.compiled !== 0,
       problem: `${String(ui.compiled)} of the ${String(ui.total)} ui modules have a compiler cache`,
     },
     ...chunks.map(({ cacheMarks, fileName }) => ({

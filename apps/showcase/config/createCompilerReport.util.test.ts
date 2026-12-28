@@ -27,10 +27,12 @@ describe('createCompilerReport', () => {
     expect(reportOf({ [UI]: ['react/compiler-runtime'] }).ui.compiled).toBe(1);
   });
 
-  it('does not take another react module for the runtime', () => {
-    expect(
-      reportOf({ [UI]: ['react', '/repo/node_modules/react/jsx-runtime.js'] })
-        .ui.compiled,
-    ).toBe(0);
+  it.each([
+    'react',
+    '/repo/node_modules/react/jsx-runtime.js',
+    'preact/compiler-runtime',
+    'react/compiler-runtime.json',
+  ])('does not take %s for the runtime', (imported) => {
+    expect(reportOf({ [UI]: [imported] }).ui.compiled).toBe(0);
   });
 });

@@ -3,7 +3,7 @@
  * compiled and the uncompiled browser run cannot silently be the same one.
  * The global setup of the browser suite runs it; `COMMANDS.md` has the details.
  *
- * Usage: SHOWCASE_UI_BUILD=<compiled|uncompiled> node scripts/check-ui-build.mjs
+ * Usage: SHOWCASE_UI_BUILD=<compiled|uncompiled> node scripts/check-ui-build.mjs <build directory>
  * Exit codes: 0 the build has the expected form · 1 it does not, or cannot be read.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -17,15 +17,11 @@ import {
   UI_BUILD_ENV,
 } from '../config/uiBuild.constants.ts';
 
-const BUILD_ROOT = path.join(import.meta.dirname, '../build');
+const readIfPresent = (file) =>
+  existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 
-const readBuildFile = (file) => {
-  const target = path.join(BUILD_ROOT, file);
-  return existsSync(target) ? readFileSync(target, 'utf8') : undefined;
-};
-
-const findProblemsIn = (side, form) => {
-  const report = readBuildFile(`${side}/${COMPILER_REPORT_FILE}`);
+const findProblemsIn = (directory, form) => {
+  const report = readIfPresent(path.join(directory, COMPILER_REPORT_FILE));
 
   if (report === undefined) return [`there is no ${COMPILER_REPORT_FILE}`];
 
@@ -33,7 +29,7 @@ const findProblemsIn = (side, form) => {
     form,
     report: JSON.parse(report),
     servedCacheMarks: (fileName) => {
-      const code = readBuildFile(`${side}/${fileName}`);
+      const code = readIfPresent(path.join(directory, fileName));
       return code === undefined ? undefined : countCacheMarks(code);
     },
   });
@@ -42,7 +38,9 @@ const findProblemsIn = (side, form) => {
 try {
   const form = readUiBuildForm(process.env[UI_BUILD_ENV]) ?? 'compiled';
   const problems = ['client', 'server'].flatMap((side) =>
-    findProblemsIn(side, form).map((problem) => `build/${side}: ${problem}`),
+    findProblemsIn(path.join(process.argv[2], side), form).map(
+      (problem) => `build/${side}: ${problem}`,
+    ),
   );
 
   if (problems.length > 0) {
@@ -53,6 +51,6 @@ try {
 
   console.log(`The ui in this build is ${form}.`);
 } catch (error) {
-  console.error(error instanceof Error ? error.message : error);
+  console.error(error.message);
   process.exitCode = 1;
 }

@@ -6,13 +6,13 @@ import { seedEvalsDatabases } from './evals/seedDatabase';
 import { isCi } from './isCi';
 import { readOrderSample } from './oracle';
 
-const CHECK_UI_BUILD = fileURLToPath(
-  new URL('../scripts/check-ui-build.mjs', import.meta.url),
+const CHECK_UI_BUILD = ['../scripts/check-ui-build.mjs', '../build'].map(
+  (file) => fileURLToPath(new URL(file, import.meta.url)),
 );
 
 export default async function globalSetup() {
   if (isCi) {
-    execFileSync(process.execPath, [CHECK_UI_BUILD], { stdio: 'inherit' });
+    execFileSync(process.execPath, CHECK_UI_BUILD, { stdio: 'inherit' });
   }
 
   const sample = await readOrderSample();
