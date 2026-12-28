@@ -11,6 +11,7 @@ area:
   - packages/ui/README.md
   - apps/showcase/e2e/order-form-leaving.spec.ts
   - docs/decisions/ADR-205-a-form-asks-before-a-navigation-loses-its-changes.md
+  - reports/api-surface/ui.txt
   - .changeset/form-asks-before-leaving.md
 started: 2026-12-28
 updated: 2026-12-28

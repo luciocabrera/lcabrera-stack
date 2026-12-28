@@ -10,4 +10,4 @@
 - React Router asks one blocker at a time, the last one registered. Where you have your own `useBlocker` around a form with `cancelTo`, remove it, or set the prop to false.
 - A form that saves and stays on the page needs `reset(values)` on its `ref` after the save. It then counts as unchanged and does not ask.
 
-`Modal` stays open until `isOpen` is false. Escape used to close it before `onClose` ran, so a question asked in `onClose` had nothing behind it. A `Modal` whose `onClose` does not set `isOpen` to false no longer closes on Escape.
+`Modal` stays open until `isOpen` is false. Escape used to close it before `onClose` ran, so a question asked in `onClose` had nothing behind it. A `Modal` whose `onClose` does not set `isOpen` to false no longer closes on Escape. `onClose` is a request to close: it is no longer called a second time after the application itself sets `isOpen` to false. If you used it to learn that the modal had closed, do that work where you set `isOpen`.

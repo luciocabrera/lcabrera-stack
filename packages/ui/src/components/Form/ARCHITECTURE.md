@@ -63,6 +63,9 @@ Form/
 │       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)
 │       │   ├── useReadFormConfirmation.hook.ts → Calls `toConfirmation` with the values as they are now
+│       │   ├── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (hasSubmit + mode + leafFields) + fieldsStore; refuses every submit when hasSubmit is false, else dirty-check + validateFields
+│       │   ├── useAllowFormLeave.hook.ts → Lets the one navigation that follows leave a changed form without a question
+│       │   └── useTakeFormLeavePermission.hook.ts → Reads that permission and clears it
 │       ├── selectors/
 │       │   ├── useGetAccessorToFocus.hook.ts → The first invalid field while a submit still owes it the focus
 │       │   ├── useGetFieldError.hook.ts   → useFieldsStore((s) => s.errors[accessor])
