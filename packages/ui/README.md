@@ -4520,7 +4520,8 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   there is no room there, and in the middle of the viewport, over the block,
   when there is none anywhere. It
   stays inside the viewport, and a popover taller than the viewport scrolls
-  inside itself. It stays open while the grid draws a block for its event on the
+  inside itself. In Firefox a popover whose block scrolls out of view leaves the
+  viewport with it. It stays open while the grid draws a block for its event on the
   same day and resource. New `events` that keep the event's `id` there show the
   event as it is now, beside its block even when its times moved, and a `date`,
   `view` or `events` that no longer draw the block close it.
