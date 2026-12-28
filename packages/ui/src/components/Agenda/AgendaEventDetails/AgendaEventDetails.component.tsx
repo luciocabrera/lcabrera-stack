@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
 import { isOperableElement } from '#ui/components/Agenda/utils/isOperableElement.util';
 import { useClickOutside } from '#ui/hooks/useClickOutside.hook';
+import { isFocusInOtherDialog } from '#ui/utils/isFocusInOtherDialog.util';
 
 import type { AgendaEventDetailsProps } from './AgendaEventDetails.types';
 
@@ -32,11 +33,12 @@ export const AgendaEventDetails = ({
   };
 
   const onEscape = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
-
-    const owner = globalThis.document.activeElement?.closest('dialog[open]');
-
-    if (owner?.contains(anchor) === false) return;
+    if (
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      isFocusInOtherDialog(anchor)
+    )
+      return;
 
     event.preventDefault();
     onClose();
