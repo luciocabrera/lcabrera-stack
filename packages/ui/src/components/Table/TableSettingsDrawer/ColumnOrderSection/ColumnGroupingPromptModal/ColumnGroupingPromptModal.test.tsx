@@ -70,8 +70,8 @@ const restoreRef: { current: () => void } = {
 };
 
 afterEach(() => {
-  restoreRef.current();
   cleanup();
+  restoreRef.current();
 });
 
 beforeEach(() => {

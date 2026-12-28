@@ -132,6 +132,7 @@ describe('SidePanelTitle', () => {
     });
 
     afterEach(() => {
+      cleanup();
       restoreDialogRef.current();
     });
 

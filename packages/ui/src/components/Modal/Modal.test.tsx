@@ -42,8 +42,8 @@ const dialogMocksRef: {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  dialogMocksRef.current.restoreMockDialog();
   cleanup();
+  dialogMocksRef.current.restoreMockDialog();
 });
 
 beforeEach(() => {

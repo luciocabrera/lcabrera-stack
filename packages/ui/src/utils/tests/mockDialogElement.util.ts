@@ -1,4 +1,3 @@
-import { cleanup } from '@testing-library/react';
 import { vi } from 'vite-plus/test';
 
 const setDialogOpen = ({
@@ -55,7 +54,6 @@ export const mockDialogElement = (shouldSetOpenOnShow = true) => {
   return {
     closeMock,
     restore: () => {
-      cleanup();
       HTMLDialogElement.prototype.close = savedClose;
       HTMLDialogElement.prototype.show = savedShow;
       HTMLDialogElement.prototype.showModal = savedShowModal;

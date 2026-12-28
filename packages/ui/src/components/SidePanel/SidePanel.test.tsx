@@ -9,6 +9,7 @@ import {
   render,
   screen,
 } from '@testing-library/react';
+import { StrictMode } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -39,8 +40,8 @@ const dialogMocksRef: {
 };
 
 afterEach(() => {
-  dialogMocksRef.current.restoreMockDialog();
   cleanup();
+  dialogMocksRef.current.restoreMockDialog();
 });
 
 beforeEach(() => {
@@ -280,6 +281,28 @@ describe('SidePanel', () => {
     unmount();
 
     expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('ends up open, without onClose, when StrictMode mounts it twice', () => {
+    const onClose = vi.fn();
+    const { closeMock } = dialogMocksRef.current;
+    closeMock.mockImplementation(() => {
+      const dialog = screen.getByTestId<HTMLDialogElement>('side-panel');
+      dialog.open = false;
+      dialog.dispatchEvent(new Event('close'));
+    });
+
+    render(
+      <StrictMode>
+        <SidePanel isOpen isPinned={false} onClose={onClose}>
+          body
+        </SidePanel>
+      </StrictMode>,
+    );
+
+    expect(closeMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId<HTMLDialogElement>('side-panel').open).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
   });
 
