@@ -107,7 +107,7 @@ const sendForm = async ({ action, loader, submission }: SendFormArgs) => {
 const expectFormReadyToSendAgain = async (action: SendFormArgs['action']) => {
   await waitFor(() => {
     expect(action).toHaveBeenCalledTimes(1);
-    expect(getSendButton().disabled).toBe(false);
+    expect(getSendButton().hasAttribute('aria-disabled')).toBe(false);
   });
   expect(getMessage().value).toBe(TYPED_TEXT);
 

@@ -127,15 +127,15 @@ describe('TableSettingsDrawerFooter', () => {
   it('ignores accept and cancel while busy', () => {
     render(<TableSettingsDrawerFooter isBusy />);
 
-    const acceptButton = screen.getByRole<HTMLButtonElement>('button', {
+    const acceptButton = screen.getByRole('button', {
       name: 'Accept',
     });
-    const cancelButton = screen.getByRole<HTMLButtonElement>('button', {
+    const cancelButton = screen.getByRole('button', {
       name: 'Cancel',
     });
 
-    expect(acceptButton.disabled).toBe(true);
-    expect(cancelButton.disabled).toBe(true);
+    expect(acceptButton.hasAttribute('aria-disabled')).toBe(true);
+    expect(cancelButton.hasAttribute('aria-disabled')).toBe(true);
 
     fireEvent.click(acceptButton);
     fireEvent.click(cancelButton);
@@ -149,12 +149,14 @@ describe('TableSettingsDrawerFooter', () => {
     render(<TableSettingsDrawerFooter />);
 
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Accept' })
-        .disabled,
+      screen
+        .getByRole('button', { name: 'Accept' })
+        .hasAttribute('aria-disabled'),
     ).toBe(false);
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' })
-        .disabled,
+      screen
+        .getByRole('button', { name: 'Cancel' })
+        .hasAttribute('aria-disabled'),
     ).toBe(false);
   });
 });

@@ -6,10 +6,10 @@ import {
   evalsE2eServer,
   hasEvalsE2eServer,
 } from './e2e/evals/evalsDatabase';
+import { isCi } from './e2e/isCi';
 
 process.env[EVALS_E2E_READER_PASSWORD] ??= randomBytes(24).toString('hex');
 
-const isCi = process.env.CI === 'true' || process.env.CI === '1';
 const port = isCi ? 3000 : 4173;
 const emptyPort = isCi ? 3100 : 4174;
 const brokenPort = isCi ? 3200 : 4175;

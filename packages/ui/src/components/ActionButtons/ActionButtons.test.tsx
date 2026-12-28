@@ -85,8 +85,8 @@ describe('ActionButtons', () => {
       name: 'Cancel',
     });
 
-    expect(accept.disabled).toBe(true);
-    expect(cancel.disabled).toBe(true);
+    expect(accept.getAttribute('aria-disabled')).toBe('true');
+    expect(cancel.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('wraps the buttons in a single container div', () => {

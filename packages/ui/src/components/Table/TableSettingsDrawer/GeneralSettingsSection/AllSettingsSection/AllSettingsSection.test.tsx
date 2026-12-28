@@ -63,15 +63,15 @@ describe('AllSettingsSection', () => {
   it('disables both actions while busy, so neither fires', () => {
     render(<AllSettingsSection isBusy />);
 
-    const clearButton = screen.getByRole<HTMLButtonElement>('button', {
+    const clearButton = screen.getByRole('button', {
       name: /Clear All Settings/,
     });
-    const resetButton = screen.getByRole<HTMLButtonElement>('button', {
+    const resetButton = screen.getByRole('button', {
       name: /Reset All Settings/,
     });
 
-    expect(clearButton.disabled).toBe(true);
-    expect(resetButton.disabled).toBe(true);
+    expect(clearButton.hasAttribute('aria-disabled')).toBe(true);
+    expect(resetButton.hasAttribute('aria-disabled')).toBe(true);
 
     fireEvent.click(clearButton);
     fireEvent.click(resetButton);
@@ -84,14 +84,18 @@ describe('AllSettingsSection', () => {
     render(<AllSettingsSection />);
 
     expect(
-      screen.getByRole<HTMLButtonElement>('button', {
-        name: /Clear All Settings/,
-      }).disabled,
+      screen
+        .getByRole('button', {
+          name: /Clear All Settings/,
+        })
+        .hasAttribute('aria-disabled'),
     ).toBe(false);
     expect(
-      screen.getByRole<HTMLButtonElement>('button', {
-        name: /Reset All Settings/,
-      }).disabled,
+      screen
+        .getByRole('button', {
+          name: /Reset All Settings/,
+        })
+        .hasAttribute('aria-disabled'),
     ).toBe(false);
   });
 });

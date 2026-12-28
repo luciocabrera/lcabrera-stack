@@ -67,5 +67,8 @@ longer. The numbers and the method are in
 - An upgrade changes nothing for an application that does not set the option.
 - Both forms of `@lcabrera/ui` are in use, so a component has to be correct
   without the compiler. One that is right only when memoized is a defect.
-- This repository's own application compiles the package, because it links it. A
-  defect that shows only in the uncompiled form can pass here unseen.
+- This repository's own application compiles the package, because it links it, so
+  its browser specs also run against a build that leaves the package uncompiled
+  (`SHOWCASE_UI_BUILD=uncompiled`). Unit tests only ever run the uncompiled form,
+  and a local browser run on the development servers uses the compiled one unless
+  the variable is set, with nothing checking which form it got.
