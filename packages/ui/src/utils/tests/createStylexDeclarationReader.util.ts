@@ -1,5 +1,5 @@
 /**
- * Compiles the StyleX modules a raw-source `import.meta.glob` loaded and returns a reader for the value a rendered element gets for one property, outside any at-rule unless a `condition` is named.
+ * Compiles the StyleX modules a raw-source `import.meta.glob` loaded and returns a reader for the value a rendered element gets for one property, outside any at-rule unless a `condition` is named and outside any pseudo unless a `pseudo` is.
  * A dynamic StyleX value is a custom property the element carries inline, so the reader resolves it from the element's style.
  */
 
@@ -10,6 +10,7 @@ type ReadArgs = {
   readonly condition?: string;
   readonly element: HTMLElement;
   readonly property: string;
+  readonly pseudo?: string;
 };
 
 const CUSTOM_PROPERTY = /^var\((--[\w-]+)\)$/u;
@@ -24,11 +25,12 @@ export const createStylexDeclarationReader = async (
     })),
   );
 
-  return ({ condition, element, property }: ReadArgs) => {
+  return ({ condition, element, property, pseudo }: ReadArgs) => {
     const declared = readStylexDeclaration({
       className: element.getAttribute('class') ?? undefined,
       condition,
       property,
+      pseudo,
       rules,
     });
     const name = CUSTOM_PROPERTY.exec(declared ?? '')?.[1] ?? '';

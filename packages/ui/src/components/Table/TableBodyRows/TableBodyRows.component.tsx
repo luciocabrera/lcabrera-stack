@@ -16,16 +16,19 @@ import {
 import {
   useGetTableIsStriped,
   useGetTableLocale,
+  useGetTableRowHeight,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { TableGridEntryContext } from '#ui/components/Table/contexts/TableFocus/TableGridEntryContext.context';
 import {
   useHasTableCards,
+  useHasTableRowLines,
   useTableGroupTree,
 } from '#ui/components/Table/hooks';
 import { createRenderTableBodyCell } from '#ui/components/Table/TableBody/utils/createRenderTableBodyCell.util';
 import { renderTableBodyPinnedGroup } from '#ui/components/Table/TableBody/utils/renderTableBodyPinnedGroup.util';
 import { TableRow } from '#ui/components/Table/TableRow';
+import { TableRowLines } from '#ui/components/Table/TableRowLines/TableRowLines.component';
 import { getTableGroupRowSummary } from '#ui/components/Table/utils';
 import { hasTableStructuralMarker } from '#ui/components/Table/utils/hasTableStructuralMarker.util';
 import { resolveCarriedGroupKeys } from '#ui/components/Table/utils/resolveCarriedGroupKeys.util';
@@ -55,8 +58,10 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const { renderers, tone } = useTableCellRendering();
   const isStriped = useGetTableIsStriped();
   const locale = useGetTableLocale();
-  const { layout } = use(TablePresentationContext);
+  const rowHeight = useGetTableRowHeight();
+  const { layout, verticalAlign } = use(TablePresentationContext);
   const hasCards = useHasTableCards();
+  const hasRowLines = useHasTableRowLines();
   const drawnColumns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
   const entryColumnKey = drawnColumns[0]?.key;
   const cards = hasCards
@@ -84,6 +89,8 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
     periods,
     pinnedOffsets,
     tone,
+    topRowHeight:
+      hasRowLines || verticalAlign === 'top' ? rowHeight : undefined,
   });
 
   return (
@@ -105,10 +112,15 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
           disclosure: rowMeta?.[rowIndex],
           groupSummary,
           hasStructuralMarker: hasTableStructuralMarker(row),
-          renderCell: renderBodyCell,
           row,
           rowIndex,
           rowKey,
+        };
+        const rowProps = {
+          ...treeProps,
+          customStylex: resolveGroupRowStyle(groupSummary),
+          'data-testid': isGroupRow ? 'table-group-header-row' : undefined,
+          isStriped,
         };
 
         return (
@@ -116,23 +128,23 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
             key={rowKey}
             value={index === 0 ? entryColumnKey : undefined}
           >
-            <TableRow
-              {...treeProps}
-              aria-rowindex={ariaRowIndex}
-              customStylex={resolveGroupRowStyle(groupSummary)}
-              data-testid={isGroupRow ? 'table-group-header-row' : undefined}
-              isStriped={isStriped}
-            >
-              {renderTableBodyPinnedGroup({
-                ...cellArgs,
-                columns: leftPinnedCols,
-              })}
-              {renderTableBodyPinnedGroup({ ...cellArgs, columns: centerCols })}
-              {renderTableBodyPinnedGroup({
-                ...cellArgs,
-                columns: rightPinnedCols,
-              })}
-            </TableRow>
+            {hasRowLines ? (
+              <TableRowLines
+                {...rowProps}
+                columns={drawnColumns}
+                isStructural={cellArgs.hasStructuralMarker}
+                renderCell={(cell) => renderBodyCell({ ...cellArgs, ...cell })}
+                row={row}
+              />
+            ) : (
+              <TableRow {...rowProps} aria-rowindex={ariaRowIndex}>
+                {renderTableBodyPinnedGroup({
+                  ...cellArgs,
+                  columns: drawnColumns,
+                  renderCell: renderBodyCell,
+                })}
+              </TableRow>
+            )}
           </TableGridEntryContext>
         );
       })}

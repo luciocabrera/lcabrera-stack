@@ -1,6 +1,7 @@
 import type { TableColumn } from '../Table.types';
 
 import { ACTIONS_COLUMN_KEY } from '../Table.constants';
+import { isLineColumn } from './isLineColumn.util';
 
 export type TableCard = {
   readonly isLead: boolean;
@@ -23,15 +24,20 @@ type TableCardSlot =
   | 'field'
   | 'full'
   | 'hidden'
+  | 'lineTitle'
   | 'title';
 
 const resolveSlot = <TData>({
-  column: { compact = 'field', key },
+  column,
   isLead,
 }: ResolveSlotArgs<TData>): TableCardSlot => {
+  const { compact = 'field', key } = column;
+
   if (compact === 'full' || compact === 'hidden') return compact;
   if (key === ACTIONS_COLUMN_KEY) return 'actions';
   if (compact === 'field') return 'field';
+
+  if (isLineColumn(column)) return 'lineTitle';
 
   return isLead ? 'title' : 'aside';
 };
@@ -39,7 +45,9 @@ const resolveSlot = <TData>({
 export const resolveTableCards = <TData>({
   columns,
 }: ResolveTableCardsArgs<TData>): ReadonlyMap<string, TableCard> => {
-  const slots = columns.filter(({ key }) => key !== ACTIONS_COLUMN_KEY);
+  const slots = columns.filter(
+    (column) => column.key !== ACTIONS_COLUMN_KEY && !isLineColumn(column),
+  );
   const lead =
     slots.find(({ compact }) => compact === 'title') ??
     slots.find(({ compact = 'field' }) => compact === 'field');
