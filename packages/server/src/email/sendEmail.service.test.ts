@@ -147,12 +147,16 @@ describe('sendEmail', () => {
         ...MESSAGE,
         fetch,
         setup: {
-          problems: [{ reason: 'missing', variable: 'RESEND_API_KEY' }],
+          problems: [
+            { reason: 'missing', variable: 'RESEND_API_KEY' },
+            { reason: 'malformed', variable: 'EMAIL_FROM' },
+          ],
           status: 'incomplete',
         },
       }),
     ).resolves.toEqual({
-      message: 'Email is not set up. RESEND_API_KEY is missing.',
+      message:
+        'Email is not set up. RESEND_API_KEY is missing. EMAIL_FROM is malformed.',
       reason: 'setup-incomplete',
       status: 'blocked',
     });

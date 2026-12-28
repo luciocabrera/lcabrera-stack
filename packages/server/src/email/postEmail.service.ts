@@ -28,7 +28,7 @@ export const postEmail = async ({
   const expiry = Promise.withResolvers<never>();
   const timer = setTimeout(() => {
     controller.abort();
-    expiry.reject(new Error('The time for the request is up.'));
+    expiry.reject(controller.signal.reason);
   }, timeoutMs);
 
   try {

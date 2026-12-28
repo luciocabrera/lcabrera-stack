@@ -11,7 +11,7 @@ describe('toEmailSetup', () => {
     expect(toEmailSetup(config)).toEqual({ config, status: 'ready' });
   });
 
-  it.each(['re_', 'sk_test', 're_a b', 're_a\nb', 're_é'])(
+  it.each(['re_', 'xre_a', 'sk_test', 're_a b', 're_a\nb', 're_é'])(
     'refuses the key %j',
     (apiKey) => {
       expect(toEmailSetup({ apiKey, from: FROM })).toEqual({

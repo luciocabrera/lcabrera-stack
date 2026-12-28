@@ -86,28 +86,30 @@ export const EMAIL_FAILURES: Readonly<Record<EmailFailureReason, FailureKind>> =
     },
   };
 
-export const REASONS_BY_ERROR_NAME: ReadonlyMap<string, EmailFailureReason> =
-  new Map<string, EmailFailureReason>([
-    ['application_error', 'provider-unavailable'],
-    ['concurrent_idempotent_requests', 'request-in-progress'],
-    ['daily_quota_exceeded', 'quota-exceeded'],
-    ['dns_lookup_failed', 'provider-unavailable'],
-    ['internal_server_error', 'provider-unavailable'],
-    ['invalid_access', 'key-rejected'],
-    ['invalid_api_key', 'key-rejected'],
-    ['invalid_from_address', 'sender-rejected'],
-    ['invalid_idempotency_key', 'idempotency-key-malformed'],
-    ['invalid_idempotent_request', 'idempotency-key-reused'],
-    ['invalid_parameter', 'message-rejected'],
-    ['invalid_permission', 'key-rejected'],
-    ['missing_api_key', 'key-rejected'],
-    ['missing_required_field', 'message-rejected'],
-    ['monthly_quota_exceeded', 'quota-exceeded'],
-    ['rate_limit_exceeded', 'rate-limited'],
-    ['restricted_api_key', 'key-rejected'],
-    ['service_unavailable', 'provider-unavailable'],
-    ['suspended_api_key', 'key-rejected'],
-  ]);
+export const REASONS_BY_ERROR_NAME: ReadonlyMap<
+  string | undefined,
+  EmailFailureReason
+> = new Map<string | undefined, EmailFailureReason>([
+  ['application_error', 'provider-unavailable'],
+  ['concurrent_idempotent_requests', 'request-in-progress'],
+  ['daily_quota_exceeded', 'quota-exceeded'],
+  ['dns_lookup_failed', 'provider-unavailable'],
+  ['internal_server_error', 'provider-unavailable'],
+  ['invalid_access', 'key-rejected'],
+  ['invalid_api_key', 'key-rejected'],
+  ['invalid_from_address', 'sender-rejected'],
+  ['invalid_idempotency_key', 'idempotency-key-malformed'],
+  ['invalid_idempotent_request', 'idempotency-key-reused'],
+  ['invalid_parameter', 'message-rejected'],
+  ['invalid_permission', 'key-rejected'],
+  ['missing_api_key', 'key-rejected'],
+  ['missing_required_field', 'message-rejected'],
+  ['monthly_quota_exceeded', 'quota-exceeded'],
+  ['rate_limit_exceeded', 'rate-limited'],
+  ['restricted_api_key', 'key-rejected'],
+  ['service_unavailable', 'provider-unavailable'],
+  ['suspended_api_key', 'key-rejected'],
+]);
 
 export const REASONS_BY_STATUS: ReadonlyMap<number, EmailFailureReason> =
   new Map<number, EmailFailureReason>([

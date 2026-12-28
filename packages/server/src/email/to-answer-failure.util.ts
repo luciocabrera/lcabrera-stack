@@ -11,8 +11,8 @@ type ToAnswerFailureArgs = {
 };
 
 export const toAnswerFailure = ({ body, httpStatus }: ToAnswerFailureArgs) => {
-  const message = readAnswerText({ body, field: 'message' }) ?? '';
-  const name = readAnswerText({ body, field: 'name' }) ?? '';
+  const message = readAnswerText({ body, field: 'message' });
+  const name = readAnswerText({ body, field: 'name' });
   const isValidationError = name === VALIDATION_ERROR;
   const namedReason = isValidationError
     ? toValidationReason({ httpStatus, message })

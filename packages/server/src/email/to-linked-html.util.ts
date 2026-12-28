@@ -7,12 +7,10 @@ const ADDRESSES = /(https?:\/\/[^\s<>"]+)/i;
 type ToLinkedHtmlArgs = {
   readonly line: string;
   readonly linkStyle: string;
-  readonly origin: string | undefined;
+  readonly origin: string;
 };
 
 export const toLinkedHtml = ({ line, linkStyle, origin }: ToLinkedHtmlArgs) => {
-  if (origin === undefined) return escapeHtml(line);
-
   return line
     .split(ADDRESSES)
     .map((part, index) => {

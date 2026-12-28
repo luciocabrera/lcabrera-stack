@@ -3,13 +3,18 @@ import { describe, expect, it } from 'vite-plus/test';
 import { isMailbox } from './is-mailbox.util.ts';
 
 const LINE_BREAKS = [
-  '\n',
-  '\r',
-  '\r\n',
-  '\v',
-  '\f',
-  ...[0x85, 0x20_28, 0x20_29].map((code) => String.fromCodePoint(code)),
-];
+  { codes: [10], name: 'LF' },
+  { codes: [13], name: 'CR' },
+  { codes: [13, 10], name: 'CRLF' },
+  { codes: [11], name: 'VT' },
+  { codes: [12], name: 'FF' },
+  { codes: [0x85], name: 'NEL' },
+  { codes: [0x20_28], name: 'LS' },
+  { codes: [0x20_29], name: 'PS' },
+].map(({ codes, name }) => ({
+  lineBreak: String.fromCodePoint(...codes),
+  name,
+}));
 
 describe('isMailbox', () => {
   it.each([
@@ -41,8 +46,8 @@ describe('isMailbox', () => {
   });
 
   it.each(LINE_BREAKS)(
-    'refuses the line break %j in the name or after the address',
-    (lineBreak) => {
+    'refuses a $name in the name or after the address',
+    ({ lineBreak }) => {
       expect(isMailbox(`Ac${lineBreak}me <a@acme.example>`)).toBe(false);
       expect(isMailbox(`a@acme.example${lineBreak}`)).toBe(false);
     },

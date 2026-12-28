@@ -11,7 +11,7 @@ type ToEmailHtmlArgs = {
   /** The language of the text, such as `en`. */
   readonly language?: string;
   /** Where your site is, such as `https://site.example`: only its addresses become links. */
-  readonly origin?: string;
+  readonly origin: string;
   readonly text: string;
   readonly theme?: EmailTheme;
 };

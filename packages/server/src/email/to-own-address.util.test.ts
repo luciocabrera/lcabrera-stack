@@ -24,6 +24,7 @@ describe('toOwnAddress', () => {
     'https://site.example@evil.test/',
     'https://site.example:a@evil.test/',
     'https://evil.test@site.example/',
+    'https://:evil.test@site.example/',
     String.raw`https://site.example\@evil.test/`,
     'https://evil.test/https://site.example/',
     'http://site.example/',

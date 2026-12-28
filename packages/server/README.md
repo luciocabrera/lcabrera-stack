@@ -2827,8 +2827,7 @@ What to do with each result:
 
 `toEmailHtml` escapes everything it is given and keeps the line breaks. An address
 becomes a link only when its origin is exactly `origin`, so an address a visitor
-typed, or one that only starts like yours, stays text. Without an `origin` nothing
-is linked. An optional `heading` goes above the text. `theme` takes
+typed, or one that only starts like yours, stays text. An optional `heading` goes above the text. `theme` takes
 `backgroundColor`, `textColor`, `linkColor` and `fontFamily`; a value that could end
 its style declaration throws a `RangeError`.
 

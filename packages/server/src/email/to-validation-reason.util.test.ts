@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vite-plus/test';
 import { toValidationReason } from './to-validation-reason.util.ts';
 
 describe('toValidationReason', () => {
+  it('needs no text to read a 403', () => {
+    expect(toValidationReason({ httpStatus: 403, message: undefined })).toBe(
+      'sender-rejected',
+    );
+    expect(
+      toValidationReason({ httpStatus: 422, message: undefined }),
+    ).toBeUndefined();
+  });
+
   it.each([
     { httpStatus: 400, message: 'API key is invalid', reason: 'key-rejected' },
     { httpStatus: 401, message: 'API key is invalid', reason: 'key-rejected' },

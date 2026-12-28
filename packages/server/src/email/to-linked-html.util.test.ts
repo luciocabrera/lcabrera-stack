@@ -4,7 +4,7 @@ import { toLinkedHtml } from './to-linked-html.util.ts';
 
 type ToHtmlArgs = {
   readonly line: string;
-  readonly origin?: string;
+  readonly origin: string;
 };
 
 const toHtml = ({ line, origin }: ToHtmlArgs) =>
@@ -24,10 +24,21 @@ describe('toLinkedHtml', () => {
     );
   });
 
-  it('links nothing without an origin', () => {
-    expect(toHtml({ line: 'See https://site.example/a' })).toBe(
-      'See https://site.example/a',
+  it('links an http address when that is the origin', () => {
+    expect(
+      toHtml({
+        line: 'http://localhost:3000/a',
+        origin: 'http://localhost:3000',
+      }),
+    ).toBe(
+      '<a href="http://localhost:3000/a" style="color:blue">http://localhost:3000/a</a>',
     );
+  });
+
+  it('leaves text that only a parser would take for an address', () => {
+    const line = 'https://evil.test/ https:site.example/a';
+
+    expect(toHtml({ line, origin: ORIGIN })).toBe(line);
   });
 
   it('keeps a quote in an address inside the attribute', () => {

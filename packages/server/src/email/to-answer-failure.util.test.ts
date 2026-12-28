@@ -16,6 +16,48 @@ const classify = ({ body, httpStatus }: ClassifyArgs) => {
 describe('toAnswerFailure', () => {
   it.each([
     {
+      httpStatus: 418,
+      name: 'dns_lookup_failed',
+      reason: 'provider-unavailable',
+      status: 'retry',
+    },
+    {
+      httpStatus: 418,
+      name: 'internal_server_error',
+      reason: 'provider-unavailable',
+      status: 'retry',
+    },
+    {
+      httpStatus: 418,
+      name: 'invalid_access',
+      reason: 'key-rejected',
+      status: 'blocked',
+    },
+    {
+      httpStatus: 418,
+      name: 'invalid_api_key',
+      reason: 'key-rejected',
+      status: 'blocked',
+    },
+    {
+      httpStatus: 418,
+      name: 'invalid_from_address',
+      reason: 'sender-rejected',
+      status: 'blocked',
+    },
+    {
+      httpStatus: 418,
+      name: 'invalid_parameter',
+      reason: 'message-rejected',
+      status: 'refused',
+    },
+    {
+      httpStatus: 418,
+      name: 'invalid_permission',
+      reason: 'key-rejected',
+      status: 'blocked',
+    },
+    {
       httpStatus: 429,
       name: 'rate_limit_exceeded',
       reason: 'rate-limited',
@@ -117,20 +159,36 @@ describe('toAnswerFailure', () => {
       reason: 'provider-unavailable',
       status: 'retry',
     },
-    {
-      httpStatus: 404,
-      name: 'not_found',
-      reason: 'unexpected-answer',
-      status: 'blocked',
-    },
   ])(
     'reads $httpStatus $name as $status, $reason',
     ({ httpStatus, name, reason, status }) => {
-      expect(classify({ body: { message: 'Text', name }, httpStatus })).toEqual(
-        [status, reason],
+      const failure = toAnswerFailure({
+        body: { message: 'Text', name },
+        httpStatus,
+      });
+
+      expect(failure).toMatchObject({ reason, status });
+      expect(failure.message).toContain(
+        ` Resend answered ${httpStatus} ${name}.`,
       );
     },
   );
+
+  it('reads a wrong key from the text of a bad request', () => {
+    expect(
+      classify({
+        body: { message: 'API key is invalid', name: 'validation_error' },
+        httpStatus: 400,
+      }),
+    ).toEqual(['blocked', 'key-rejected']);
+  });
+
+  it('blocks a name it does not know, on a status it does not know', () => {
+    expect(classify({ body: { name: 'not_found' }, httpStatus: 404 })).toEqual([
+      'blocked',
+      'unexpected-answer',
+    ]);
+  });
 
   it('trusts the name over the status', () => {
     expect(
