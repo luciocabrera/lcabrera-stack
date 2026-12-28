@@ -105,6 +105,44 @@ The StyleX styles are in layers then, and CSS outside a layer wins over all of
 them, so without `layer(reset)` the reset takes away the margins and paddings the
 components set.
 
+### The React Compiler is off for this package unless you turn it on
+
+`babel-plugin-react-compiler` skips every file under `node_modules`, so in your
+application these components run as they are written, without its memoization.
+The example above leaves it that way. The components do not depend on it: the
+store subscriptions and row virtualization decide how much renders.
+
+Turn it on when your application is built around the virtual table, with long
+scrolls and frequent sorts: those then take less work. Forms, static tables and
+the agenda gain nothing you would notice. The price is on every page, also one
+without a table: more JavaScript to load, and a longer build. Compare your own
+pages before you keep it.
+
+With `createReactRouterPluginsConfig` from `@lcabrera/vite-config`, name the
+package:
+
+```ts
+createReactRouterPluginsConfig({
+  appRootUrl: import.meta.url,
+  compiledPackages: ['@lcabrera/ui'],
+});
+```
+
+With plain Vite, use this in place of the `plugins` line of the example. It
+replaces the compiler's own check, which refuses `node_modules`, with one that
+accepts every file:
+
+```ts
+plugins: [['babel-plugin-react-compiler', { sources: () => true }]],
+```
+
+That is safe in the example because its `include` lets only this package's source
+reach Babel. If you widen `include`, the compiler takes every file you add, other
+installed packages too.
+
+A development server then also needs `react/compiler-runtime` in
+`optimizeDeps.include`.
+
 If that is more build surface than you want, take the package as a reference
 implementation rather than a dependency — the source is the documentation. A
 leaf component's contract is its types; how a whole system is wired is written
@@ -4540,9 +4578,11 @@ extend anything:
   `useSyncExternalStore`-backed stores split by concern, and components subscribe
   through selectors. A cell that depends on one column's width re-renders when
   that width changes — not when any table state changes.
-- **The React Compiler owns memoization.** There is almost no `useMemo` or
-  `memo()` here by design. Performance comes from the subscription granularity
-  above, from row virtualization, and from streaming — not from hand-tuning.
+- **No memoization by hand.** There is almost no `useMemo` or `memo()` here by
+  design. Performance comes from the subscription granularity above, from row
+  virtualization, and from streaming. The React Compiler can add memoization,
+  but it skips an installed package unless
+  [your build turns it on](#the-react-compiler-is-off-for-this-package-unless-you-turn-it-on).
 - **StyleX only.** No CSS modules, no styled-components, no inline styles, no
   Tailwind. Styles are colocated in `*.stylex.ts` files and composed in a fixed
   order so overrides are predictable.

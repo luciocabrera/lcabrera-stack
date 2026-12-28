@@ -205,6 +205,63 @@ export const runConfig = createReactRouterRunConfig({
 });
 ```
 
+The React Compiler runs on your own files and skips everything in
+`node_modules`, which is its default. `compiledPackages` names installed
+packages it compiles as well, for a library that ships source written for it:
+
+```ts
+export const pluginsConfig = createReactRouterPluginsConfig({
+  appRootUrl: import.meta.url,
+  compiledPackages: ['@acme/ui'],
+});
+```
+
+Each entry is a package name, scope included. A dependency installed inside a
+named package is not compiled unless you name it too. A compiled package makes
+the client bundle larger and the build longer, so measure before you add one.
+
+`babelIncludePattern` decides first which files reach Babel. The development
+server adds a `?v=` query to files of an installed package. For the packages you
+name, that query is removed first, so the pattern and the Babel presets see the
+plain file name.
+
+`babelConfigOverrides` is spread over the default Babel config, so a `plugins`
+list in it replaces the default one, the React Compiler with it.
+`compiledPackages` would then do nothing, and the types refuse the two together.
+Set the compiler's own `sources` option in your list instead. The `?v=` query
+then stays, so for the development server the pattern has to accept it and the
+preset must not depend on the file extension:
+
+```ts
+export const pluginsConfig = createReactRouterPluginsConfig({
+  appRootUrl: import.meta.url,
+  babelConfigOverrides: {
+    plugins: [
+      [
+        'babel-plugin-react-compiler',
+        {
+          sources: (file: string) =>
+            !file.includes('node_modules') ||
+            /[\\/]@acme[\\/]ui[\\/]/.test(file),
+        },
+      ],
+    ],
+    presets: [
+      [
+        '@babel/preset-typescript',
+        { allExtensions: true, allowDeclareFields: true, isTSX: true },
+      ],
+    ],
+  },
+  babelIncludePattern:
+    /^(?!.*\.test\.).*(?:\.[jt]sx?$|\/@acme\/ui\/.*\.[jt]sx?\?v=)/,
+});
+```
+
+`allowDeclareFields` keeps the class fields that have no value, which matters
+because the preset now reads every file, plain JavaScript included. `isTSX` reads every file as TSX, so a `.ts` file with a `<Type>value` cast fails
+to parse. `compiledPackages` does not have that limit.
+
 `build` passes `react-router build` only `NODE_ENV`, the names in `buildEnv`
 and the system variables Vite Task always passes, and it keys its cache on the
 first two. A variable the build reads that is not in `buildEnv` is empty in the
