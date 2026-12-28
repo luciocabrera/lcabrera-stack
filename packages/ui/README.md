@@ -3283,7 +3283,7 @@ field either:
 </Button>
 ```
 
-While it is busy, `onClick` does not run and the click does not reach a parent.
+While it is busy, neither its `onClick` nor a parent's runs for a press.
 Look for `aria-disabled` in a test that waits for a busy button. With
 `isDisabled` as well, the button is `disabled`, and a focused one loses the focus.
 The buttons of a `Form` follow the same rule while it is sent.
