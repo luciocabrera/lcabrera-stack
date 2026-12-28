@@ -1,7 +1,7 @@
 import { LINE_BREAK } from './email.constants.ts';
 
-const NAMED_ADDRESS = /^[^<>]*<([^<>]+)>$/;
-const ADDRESS = /^[^\s<>@,;]+@[^\s<>@,;]+$/;
+const NAMED_ADDRESS = /^(?:"[^"\\<>]*" *|[^"\\<>,;:@]*)<([^<>]+)>$/;
+const ADDRESS = /^[^\s<>@,;:"\\()[\]]+@[^\s<>@,;:"\\()[\]]+$/;
 
 export const isMailbox = (value: string) => {
   const address = NAMED_ADDRESS.exec(value)?.[1] ?? value;

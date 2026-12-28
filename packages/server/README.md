@@ -2767,6 +2767,10 @@ expiry trivially testable.
 Set two variables: `RESEND_API_KEY`, and `EMAIL_FROM` as `address` or
 `Name <address>` on a domain you verified with Resend.
 
+The sender, `to` and `replyTo` each take one mailbox. A name with a `,`, `;`, `:` or
+`@` goes in double quotes, as in `"Doe, Jane" <jane@mail.example>`. Without them it is
+refused, because it could be read as a second address.
+
 ```ts
 import { readEmailConfig } from '@lcabrera/server/email/read-email-config.util';
 import { sendEmail } from '@lcabrera/server/email/sendEmail.service';

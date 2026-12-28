@@ -23,6 +23,9 @@ describe('isMailbox', () => {
     '<a@acme.example>',
     'Acme <a@acme.example>',
     '"Acme, Inc." <a@acme.example>',
+    '"Doe: Jane; a@b"<a@acme.example>',
+    "Zoë O'Neil-Núñez Jr. & Co. (Sales) <a@acme.example>",
+    "o'neil@acme.example",
   ])('takes %s', (value) => {
     expect(isMailbox(value)).toBe(true);
   });
@@ -41,6 +44,23 @@ describe('isMailbox', () => {
     'a@acme.example>',
     'Acme <a@acme.example',
     'Acme <a@acme.example> <b@acme.example>',
+    'one@a.example, Two <two@b.example>',
+    'one@a.example Two <two@b.example>',
+    'Doe, Jane <jane@acme.example>',
+    'One; Two <two@b.example>',
+    'Team: Two <two@b.example>',
+    'Team:two@b.example',
+    '"Two <two@b.example>',
+    'Two" <two@b.example>',
+    '"One" "Two" <two@b.example>',
+    '"One", Two <two@b.example>',
+    'One "Two" <two@b.example>',
+    String.raw`"One\" <two@b.example>`,
+    String.raw`One\ <two@b.example>`,
+    '"two@b.example',
+    '"one"@b.example',
+    '(one)two@b.example',
+    'one@[10.0.0.1]',
   ])('refuses %j', (value) => {
     expect(isMailbox(value)).toBe(false);
   });

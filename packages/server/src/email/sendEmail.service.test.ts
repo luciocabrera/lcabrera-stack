@@ -13,6 +13,7 @@ type Fetch = typeof globalThis.fetch;
 
 const API_KEY = 're_secret_key';
 const RECIPIENT = 'person@acme.example';
+const TWO_ADDRESSES = 'one@a.example, Two <two@b.example>';
 const BODY_TEXT = 'Words only the reader may see';
 
 const MESSAGE = {
@@ -195,6 +196,30 @@ describe('sendEmail', () => {
     expect(JSON.stringify(result)).not.toContain('acme.example');
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { change: { to: TWO_ADDRESSES }, reason: 'recipient-malformed' },
+    { change: { replyTo: TWO_ADDRESSES }, reason: 'reply-to-malformed' },
+    {
+      change: {
+        setup: {
+          config: { apiKey: API_KEY, from: TWO_ADDRESSES },
+          status: 'ready',
+        },
+      },
+      reason: 'setup-incomplete',
+    },
+  ] as const)(
+    'answers $reason for a second address in the name, without a request',
+    async ({ change, reason }) => {
+      const fetch = answerWith({ body: { id: 'email-1' } });
+
+      await expect(
+        sendEmail({ ...MESSAGE, ...change, fetch }),
+      ).resolves.toMatchObject({ reason });
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([400, 401, 403, 404, 409, 422, 429, 500])(
     'keeps what a %i answer repeats out of the result',
