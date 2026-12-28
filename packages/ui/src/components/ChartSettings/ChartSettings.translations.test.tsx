@@ -20,8 +20,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   dialogMocksRef.current.restore();
+  cleanup();
 });
 
 const LINE = [

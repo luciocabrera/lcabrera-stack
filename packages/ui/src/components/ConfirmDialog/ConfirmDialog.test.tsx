@@ -23,8 +23,8 @@ const dialogMocksRef: { current: { readonly restoreMockDialog: () => void } } =
   };
 
 afterEach(() => {
-  cleanup();
   dialogMocksRef.current.restoreMockDialog();
+  cleanup();
 });
 
 beforeEach(() => {

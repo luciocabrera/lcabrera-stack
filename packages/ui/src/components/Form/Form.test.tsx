@@ -35,8 +35,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   dialogMocksRef.current.restoreMockDialog();
+  cleanup();
 });
 
 type Values = {

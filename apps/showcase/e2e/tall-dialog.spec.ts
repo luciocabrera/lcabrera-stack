@@ -29,6 +29,11 @@ const openDiscardQuestion = async (page: Page, description?: string) => {
   return question;
 };
 
+type OpenWithLabelsArgs = {
+  readonly labels: readonly [string, string];
+  readonly page: Page;
+};
+
 type SetTextArgs = {
   readonly locator: Locator;
   readonly text: string;
@@ -38,6 +43,18 @@ const setText = ({ locator, text }: SetTextArgs) =>
   locator.evaluate((element, value) => {
     element.textContent = value;
   }, text);
+
+const openWithLabels = async ({ labels, page }: OpenWithLabelsArgs) => {
+  const question = await openDiscardQuestion(page);
+  const spans = question.getByTestId('action-buttons').locator('span');
+  const first = spans.nth(0);
+  const second = spans.nth(1);
+
+  await setText({ locator: first, text: labels[0] });
+  await setText({ locator: second, text: labels[1] });
+
+  return { first, second };
+};
 
 const isCut = (locator: Locator) =>
   locator.evaluate((element) => element.scrollWidth > element.clientWidth);
@@ -52,14 +69,10 @@ for (const width of [320, 390]) {
     it('shows long labels whole, in the order of the tab key', async ({
       page,
     }) => {
-      const question = await openDiscardQuestion(page);
-      const labels = question.getByTestId('action-buttons').locator('span');
-      const [first, second] = await labels.all();
-
-      if (!first || !second) throw new Error('The question has two buttons');
-
-      await setText({ locator: first, text: 'Descartar todos los cambios' });
-      await setText({ locator: second, text: 'Seguir editando el pedido' });
+      const { first, second } = await openWithLabels({
+        labels: ['Descartar todos los cambios', 'Seguir editando el pedido'],
+        page,
+      });
 
       expect(await isCut(first)).toBe(false);
       expect(await isCut(second)).toBe(false);
@@ -92,14 +105,10 @@ for (const width of [320, 390]) {
     });
 
     it('keeps short labels side by side, each as wide', async ({ page }) => {
-      const question = await openDiscardQuestion(page);
-      const labels = question.getByTestId('action-buttons').locator('span');
-      const [first, second] = await labels.all();
-
-      if (!first || !second) throw new Error('The question has two buttons');
-
-      await setText({ locator: first, text: 'Yes' });
-      await setText({ locator: second, text: 'Cancel' });
+      const { first, second } = await openWithLabels({
+        labels: ['Yes', 'Cancel'],
+        page,
+      });
 
       const left = await boxOf(first, 'the first label');
       const right = await boxOf(second, 'the second label');
