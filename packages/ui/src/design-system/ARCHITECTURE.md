@@ -335,6 +335,8 @@ The themes share the same base anchors for semantic colors (`success`, `error`, 
 
 Interactive state layers (`hover`, `active`) are also inverted — light uses dark-on-light overlays; dark uses light-on-dark overlays.
 
+A token compiles to `var(--…)`, so a style never joins text or a number to one: a browser drops `var(--…)80` and `var(--…)1`. Use `color-mix(in srgb, ${colors.hover} 50%, transparent)` for a part of a colour and `calc(${zIndex.sticky} + 1)` for a sum. `joinedValues.test.ts` compiles every `*.stylex.ts` module and refuses a joined value.
+
 Every colour value is a literal: a hex colour, `oklch()` or `lab()`. A relative colour such as `oklch(from brandPrimary l-0.05 c h)` is not valid here, because a token name is not a CSS colour, and a browser drops a declaration whose custom property holds one. `themeStateColors.test.ts` refuses such a value, and holds `borderFocus` to 3:1 on every background token and the text on each hover and active fill to 4.5:1.
 
 A focus ring on a button, an input or a select is a 2px `borderFocus` outline, and so is the one around the track of a switch. Tabs, breadcrumbs, inline links, radio buttons and the rows of a draggable list use `brandPrimaryCardText`, and heatmap links `textPrimary`. A control whose parent clips its overflow draws it inside its own edge with `outlineOffset: '-2px'`.

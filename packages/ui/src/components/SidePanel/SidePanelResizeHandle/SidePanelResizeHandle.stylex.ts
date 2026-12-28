@@ -19,7 +19,7 @@ export const styles = stylex.create({
     position: 'absolute',
     touchAction: 'none',
     userSelect: 'none',
-    zIndex: zIndex.sticky + 1,
+    zIndex: `calc(${zIndex.sticky} + 1)`,
     bottom: 0,
     top: 0,
     width: 10,
