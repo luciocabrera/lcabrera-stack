@@ -377,7 +377,7 @@ export type TableColumnsStateInput<TData = Record<string, unknown>> = Omit<
   readonly cellPalette?: TableCellPalette;
 };
 
-export type TableCompactBelow = '40rem' | '48rem' | '64rem';
+export type TableCompactBelow = '40rem' | '48rem' | '56rem' | '64rem';
 
 export type TableCompactLayout = 'cards' | 'none';
 

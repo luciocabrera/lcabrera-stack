@@ -2,7 +2,7 @@
 id: ui-table-cards-56rem
 title: Cards below 56rem
 owner: agent:claude
-status: active
+status: review
 branch: feat/2257-ui-table-cards-56rem
 area:
   - packages/ui/src/components/Table/TableStaticContent/**
@@ -11,7 +11,7 @@ area:
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)
-pr: (none)
+pr: #2258
 issue: #2257
 ---
 

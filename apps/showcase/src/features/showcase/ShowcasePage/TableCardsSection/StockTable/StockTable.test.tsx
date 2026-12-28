@@ -119,6 +119,7 @@ describe('StockTable', () => {
     ).toStrictEqual([
       ['40rem', '40rem'],
       ['48rem', '48rem'],
+      ['56rem', '56rem'],
       ['64rem', '64rem'],
     ]);
 

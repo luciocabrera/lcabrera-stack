@@ -7,6 +7,7 @@ import { colors } from '#ui/design-system/tokens/colors.stylex';
 export const cardsBelow = stylex.create({
   '40rem': { fontSize: '2.5rem' },
   '48rem': { fontSize: '3rem' },
+  '56rem': { fontSize: '3.5rem' },
   '64rem': { fontSize: '4rem' },
 });
 
