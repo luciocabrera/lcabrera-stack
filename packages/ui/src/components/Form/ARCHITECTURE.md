@@ -150,8 +150,8 @@ Form/
     ├── getFirstInvalidAccessor.util.ts → First leaf with an error, in field order (+ .test)
     ├── flattenFields.util.ts    → Recursive walker → readonly LeafFieldDef[]
     ├── getInitialValues.util.ts → leafFields + initialValues → full TValues
-    ├── validateFields.util.ts   → Hand-rolled client validation (non-Zod, instant feedback only)
     ├── mergeSavedValues.util.ts → The saved values, with the fields changed since the form was sent (+ .test)
+    ├── validateFields.util.ts   → Hand-rolled client validation (non-Zod, instant feedback only)
     └── isFormDirty.util.ts      → Subset compare (array-aware) for edit-mode gating
 ```
 
@@ -743,18 +743,20 @@ neither takes part.
 `initialValues` seeds the store once, and `useTakeSavedValues` seeds it again after
 a save. It has to tell a save from a failure, because a failed one must keep the
 typed text, also when the loader brings somebody else's changes with it. The status
-of the action does not reach the page, but a redirect does: the location has a new
-`key` and there is no action result. So the hook notes the location key, the result
-and the values when the form is sent. The location changes together with the loader's
-data, so there is nothing else to wait for. Only a form sent by a fetcher waits for
-that fetcher too, because the reader can open another tab while it is on its way.
+of the action does not reach the page, and its result does not help either: a second
+failure can return the same one as the first. A redirect does, because React Router
+marks the location it leads to (`isNewRedirect`). So the hook notes the location and
+the values when the form is sent.
 
-- A new result drops the note, so a later navigation cannot take the text away.
-- A new key without a new result means the save worked. The store takes the loader's
-  values as `values` and `initialValues`. `mergeSavedValues` keeps the fields that
-  changed since the form was sent.
-- It compares with the noted result and not with `undefined`, because the result of
-  an earlier failed try is still there while the next one starts.
+- A redirect to the page means the save worked. The store takes the loader's values
+  as `values` and `initialValues`. `mergeSavedValues` keeps the fields that changed
+  since the form was sent. The location changes together with the loader's data, so
+  there is nothing else to wait for.
+- Any other navigation drops the note, so nothing later can take the text away.
+- A form sent by a fetcher waits for that fetcher, because the reader can open
+  another tab while it is on its way. The noted location follows the page until then:
+  only the fetcher's own redirect changes it at the moment the fetcher is done. A
+  fetcher that is done on the same location returned a result, which drops the note.
 
 It runs in a layout effect, before the browser paints the new data. Only `edit` mode
 does this.

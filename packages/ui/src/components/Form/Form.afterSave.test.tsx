@@ -13,6 +13,7 @@ import {
   createRoutesStub,
   Link,
   redirect,
+  Form as RouterForm,
   useActionData,
   useLoaderData,
   useLocation,
@@ -67,6 +68,11 @@ const Page = ({ mode, submission }: PageProps) => {
   return (
     <>
       <Link to='/?tab=2'>Second tab</Link>
+      <RouterForm method='post'>
+        <button name='code' type='submit' value='other'>
+          Other form
+        </button>
+      </RouterForm>
       <p>{`Stored ${code}`}</p>
       <p>{failure}</p>
       <p>{`At ${search}`}</p>
@@ -227,6 +233,77 @@ describe('a form that keeps the typed text', () => {
     await waitFor(() => {
       expect(input('Code').value).toBe('MINE');
     });
+  });
+
+  it.each([undefined, 'fetcher'] as const)(
+    'does so when a second try fails the same way and the reader moves on, sent by %s',
+    async (submission) => {
+      const save = await open({ save: () => 'Try again', submission });
+      type({ field: 'Code', value: 'mine' });
+
+      for (const tries of [1, 2]) {
+        send();
+        await waitFor(() => {
+          expect(save).toHaveBeenCalledTimes(tries);
+        });
+        await waitFor(() => {
+          expect(isSendable()).toBe(true);
+        });
+      }
+
+      fireEvent.click(screen.getByText('Second tab'));
+      await screen.findByText('At ?tab=2');
+
+      expect(input('Code').value).toBe('mine');
+      expect(isSendable()).toBe(true);
+    },
+  );
+
+  it('does so when another form saves after a fetcher save failed', async () => {
+    const save = vi
+      .fn<OpenArgs['save']>()
+      .mockImplementationOnce(() => 'Not saved')
+      .mockImplementation(saveInUpperCase);
+    await open({ save, submission: 'fetcher' });
+    type({ field: 'Code', value: 'mine' });
+    send();
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledOnce();
+    });
+    await waitFor(() => {
+      expect(isSendable()).toBe(true);
+    });
+
+    fireEvent.click(screen.getByText('Other form'));
+    await screen.findByText('Stored OTHER');
+
+    expect(input('Code').value).toBe('mine');
+  });
+
+  it('does so when another form saves before a fetcher save fails', async () => {
+    const gate = Promise.withResolvers<undefined>();
+    const save = vi
+      .fn<OpenArgs['save']>()
+      .mockImplementationOnce(async () => {
+        await gate.promise;
+
+        return 'Not saved';
+      })
+      .mockImplementation(saveInUpperCase);
+    await open({ save, submission: 'fetcher' });
+    type({ field: 'Code', value: 'mine' });
+    send();
+    fireEvent.click(screen.getByText('Other form'));
+    await screen.findByText('Stored OTHER');
+    await act(async () => {
+      gate.resolve(undefined);
+      await gate.promise;
+    });
+
+    await waitFor(() => {
+      expect(isSendable()).toBe(true);
+    });
+    expect(input('Code').value).toBe('mine');
   });
 
   it('does so when the reader moves on the page before a fetcher save fails', async () => {
