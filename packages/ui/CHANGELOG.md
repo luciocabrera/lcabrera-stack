@@ -1,5 +1,22 @@
 # @lcabrera/ui
 
+## 0.46.1
+
+### Patch Changes
+
+- 291f239: The README says that the React Compiler skips this package in your application
+  unless your build turns it on, how to turn it on, and when it is worth it: in an
+  application built around the virtual table.
+- da29187: Escape in a dialog opened from the phone menu, such as a `SidePanel` that a `navigationFooter` button opens, closes only the dialog. The menu stays open and focus returns to the control that opened the dialog. With no dialog open, Escape still closes the menu.
+- ffa1314: - A `VirtualSelect` at the very end of a scrolling container stays open when opened. Its field no longer gets a pixel shorter as the list opens below it, and a scroll of a pixel no longer closes the list. Scrolling the field away still does.
+  - The search of a `VirtualSelect` is empty each time its list opens. The text used to stay after the list closed.
+- c33b7ce: The Vite example in the README works on the development server too. It gives
+  Vite's dependency scan this package's own files in `optimizeDeps.entries`.
+  Without them the CommonJS packages the components import reached the browser as
+  they are, and the page stayed empty.
+- @lcabrera/api@0.7.2
+  - @lcabrera/utils@0.8.1
+
 ## 0.46.0
 
 ### Minor Changes
