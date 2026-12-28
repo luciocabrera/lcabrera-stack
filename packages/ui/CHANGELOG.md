@@ -5,7 +5,7 @@
 ### Minor Changes
 
 - e22de05: New `Avatar`: a round picture of a person, or their initials when there is no picture or it fails to load, also before hydration. Pass a `color` as `#rrggbb` and the initials turn black or white to be read on it. `isDecorative` hides it from assistive technology beside a written name. An `Agenda` resource takes an optional `avatar` and draws it beside its name in the column headings, in place of the colour marker; a resource without one is drawn as before.
-- df9e7c8: `Form` has a new field type, `color`: a palette you pass in as named choices with a swatch, posted as `#rrggbb`. It offers no colour unless the field is required, keeps a saved value that is not in the palette, and previews text on the chosen colour. `hasCustomColor` adds the browser's own colour chooser. The options of a `radio` field take a `description` too, and `createFieldBuilders` gives a `colorField`. An application with its own translations can add `anotherColor`, `noColor` and `ownColor` to its `form` section; without them the English texts are used.
+- df9e7c8: `Form` has a new field type, `color`: a palette you pass in as named choices with a swatch, posted as `#rrggbb`. It offers no colour unless the field is required, keeps a saved value that is not in the palette, and previews text on the chosen colour. `hasCustomColor` adds the browser's own colour chooser. The options of a `radio` field take a `description` too, and `createFieldBuilders` gives a `colorField`. An application with its own translations can add `anotherColor`, `noColor` and `ownColor` to its `form` section; without them the English texts are used. One that writes a complete `Translations` object fails its type check until it adds them.
 
 ### Patch Changes
 
