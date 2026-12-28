@@ -105,7 +105,7 @@ it. The StyleX plugin keeps this package out of Vite's dependency pre-bundling,
 and Vite's scan stops there, so it misses what the package imports. React is
 CommonJS, and so are some of the others. Without pre-bundling the browser cannot
 import a name from them, and the page stays empty. The second entry starts the
-scan in this package's own files as well.
+scan in this package's own files as well. This example requires Vite 8.0.0+.
 
 The first entry is your page. `entries` replaces the HTML files Vite finds by
 itself, so list every page you have. Both paths start at the Vite root: if the
@@ -158,10 +158,9 @@ That is safe in the example because its `include` lets only this package's sourc
 reach Babel. If you widen `include`, the compiler takes every file you add, other
 installed packages too.
 
-The compiled files import `react/compiler-runtime`, and the development server
-has to pre-bundle that as well. With the `entries` of the example it does: the
-scan runs Babel on this package's files and finds the import. A config without
-those `entries` needs `react/compiler-runtime` in `optimizeDeps.include`.
+The compiled files import `react/compiler-runtime`, which is CommonJS too. For the
+development server, also add `include: ['react/compiler-runtime']` to
+`optimizeDeps`.
 
 If that is more build surface than you want, take the package as a reference
 implementation rather than a dependency — the source is the documentation. A
