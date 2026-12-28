@@ -40,10 +40,10 @@ const dialogMocksRef: {
 };
 
 afterEach(() => {
+  cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   dialogMocksRef.current.restoreMockDialog();
-  cleanup();
 });
 
 beforeEach(() => {
@@ -138,6 +138,20 @@ describe('Modal', () => {
     );
 
     expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the native dialog, without onClose, when it is removed while open', () => {
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <Modal isOpen onClose={onClose}>
+        body
+      </Modal>,
+    );
+
+    unmount();
+
+    expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('applies the shared glass surface recipe to the dialog', () => {

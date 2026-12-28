@@ -39,8 +39,8 @@ const dialogMocksRef: {
 };
 
 afterEach(() => {
-  dialogMocksRef.current.restoreMockDialog();
   cleanup();
+  dialogMocksRef.current.restoreMockDialog();
 });
 
 beforeEach(() => {
@@ -262,6 +262,20 @@ describe('SidePanel', () => {
     );
     const panel = screen.getByTestId('side-panel');
     expect(panel.tagName).toBe('DIALOG');
+  });
+
+  it('closes the native dialog, without onClose, when it is removed while open', () => {
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <SidePanel isOpen isPinned={false} onClose={onClose}>
+        body
+      </SidePanel>,
+    );
+
+    unmount();
+
+    expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('uses showModal when the overlay is enabled and show when it is disabled', () => {
