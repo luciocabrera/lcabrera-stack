@@ -24,8 +24,8 @@ const TIME_OFF = `${agendaVars.timeOffBackground.slice(0, -1)}, ${colors.backgro
 const TODAY = `${agendaVars.todayBackground.slice(0, -1)}, color-mix(in srgb, ${colors.brandPrimaryBackground} 40%, transparent))`;
 const HATCH = `repeating-linear-gradient(135deg, transparent 0 6px, ${colors.borderSecondary} 6px 7px)`;
 const FOCUS = `2px solid ${colors.borderFocus}`;
-const ANCHOR_START = 'max(0px, anchor(start))';
-const ANCHOR_END = 'max(0px, anchor(end))';
+const ANCHOR_START = 'max(var(--agenda-details-edge), anchor(start))';
+const ANCHOR_END = 'max(var(--agenda-details-edge), anchor(end))';
 
 const DETAILS_AFTER_END = stylex.positionTry({
   insetBlockEnd: ANCHOR_END,
@@ -150,6 +150,10 @@ export const agendaStyles = stylex.create({
     zIndex: 2,
   },
   details: {
+    '--agenda-details-edge': {
+      default: '0px',
+      '@supports (-moz-appearance: none)': '-1000000px',
+    },
     // eslint-disable-next-line @stylexjs/valid-styles -- false positive, case FP-0013: position-anchor is valid CSS that StyleX compiles, and anchor() finds no anchor without it; the plugin's allowlist lacks it
     positionAnchor: 'auto',
     positionTryFallbacks: `${DETAILS_AFTER_END}, ${DETAILS_BEFORE}, ${DETAILS_BEFORE_END}, ${DETAILS_BELOW}, ${DETAILS_CENTRED}`,
