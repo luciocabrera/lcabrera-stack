@@ -8,6 +8,8 @@ type OpenArgs = { readonly page: Page; readonly width?: number };
 
 const TOGGLE = 'button[aria-label="All changes of S-3"]';
 
+const FOOTER = '[data-testid="table-lines-footer"]';
+
 const ROOMY = 'Changes';
 
 const NARROW = 'Changes in a narrow box';
@@ -43,7 +45,7 @@ it('is a table with room, its row spanning the lines from the top', async ({
   const row = rowOf(page, ROOMY);
 
   await expect(row).toHaveCSS('display', 'table-row-group');
-  await expect(row.locator('td[rowspan="2"]')).toHaveCount(4);
+  await expect(row.locator('td[rowspan="3"]')).toHaveCount(3);
 
   const tops = await readTops(
     row.locator(
@@ -52,6 +54,50 @@ it('is a table with room, its row spanning the lines from the top', async ({
   );
 
   expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+});
+
+it('cuts no heading', async ({ page }) => {
+  await open({ page });
+
+  const labels = page
+    .getByRole('table', { exact: true, name: ROOMY })
+    .getByTestId('table-header-label');
+
+  await expect(labels).toHaveCount(6);
+  expect(
+    await labels.evaluateAll((elements) =>
+      elements
+        .filter(({ clientWidth, scrollWidth }) => scrollWidth > clientWidth)
+        .map(({ textContent }) => textContent),
+    ),
+  ).toStrictEqual([]);
+});
+
+it('puts the button under the lines, as wide as their columns', async ({
+  page,
+}) => {
+  await open({ page });
+
+  const row = rowOf(page, ROOMY);
+  const boxOf = async (selector: string) => {
+    const box = await row.locator(selector).boundingBox();
+
+    if (box === null) throw new Error(`${selector} is not drawn.`);
+
+    return {
+      bottom: box.y + box.height,
+      left: box.x,
+      right: box.x + box.width,
+    };
+  };
+  const footer = await boxOf(FOOTER);
+  const field = await boxOf('tr:first-child > [data-column-key="field"]');
+  const after = await boxOf('tr:first-child > [data-column-key="after"]');
+  const person = await boxOf('tr:first-child > [data-column-key="person"]');
+
+  expect(Math.abs(footer.left - field.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(footer.right - after.right)).toBeLessThanOrEqual(1);
+  expect(Math.abs(footer.bottom - person.bottom)).toBeLessThanOrEqual(1);
 });
 
 it('is one card per row in a narrow box of a wide window', async ({ page }) => {
@@ -73,7 +119,7 @@ it('is one card per row in a narrow box of a wide window', async ({ page }) => {
       cell(1, 'after'),
       cell(2, 'field'),
       cell(2, 'after'),
-      cell(1, 'more'),
+      row.locator(FOOTER),
     ].map((locator) => locator.boundingBox()),
   );
   const tops = boxes.map((box) => box?.y ?? 0);
@@ -90,7 +136,7 @@ it('keeps its rows and cells for assistive technology in a card', async ({
 
   const table = page.getByRole('table', { exact: true, name: NARROW });
 
-  await expect(table.getByRole('row')).toHaveCount(5);
+  await expect(table.getByRole('row')).toHaveCount(6);
   await expect(table.getByRole('cell', { name: 'After North' })).toHaveCount(1);
 });
 
@@ -105,10 +151,10 @@ for (const width of [390, 1440]) {
 
     await toggle.focus();
     await page.keyboard.press('Enter');
-    await expect(row.locator(':scope > tr')).toHaveCount(3);
+    await expect(row.locator(':scope > tr')).toHaveCount(4);
     await expect(toggle).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(row.locator(':scope > tr')).toHaveCount(2);
+    await expect(row.locator(':scope > tr')).toHaveCount(3);
     await expect(toggle).toBeFocused();
   });
 }

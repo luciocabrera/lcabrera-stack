@@ -1,10 +1,13 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
+
 import type { TableGridContentProps } from './TableGrid.types';
 
 import { TableCellRenderingProvider, TableDataProvider } from '../contexts';
 import { useGlobalTableDensityDefaults } from '../contexts/TableConfig/meta/useGlobalTableDensityDefaults.hook';
 import { TableDensityContext } from '../contexts/TableConfig/TableDensityContext.context';
+import { TableLinesFooterContext } from '../contexts/TableConfig/TableLinesFooterContext.context';
 import { TableOwnStackContext } from '../contexts/TableConfig/TableOwnStackContext.context';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { styles } from '../Table.stylex';
@@ -39,6 +42,7 @@ export const TableGridContent = <
     isStriped,
     layout,
     onLoadMore,
+    renderLinesFooter,
     shouldFillHeight,
     sortMode,
     titleDensity,
@@ -82,10 +86,15 @@ export const TableGridContent = <
           >
             <TablePresentationContext value={presentation}>
               {isStatic ? (
-                <TableStaticContent<TData, TResponse>
-                  {...contentProps}
-                  shouldFillHeight={shouldFillHeight}
-                />
+                <ProvideStoreContext
+                  context={TableLinesFooterContext}
+                  value={renderLinesFooter}
+                >
+                  <TableStaticContent<TData, TResponse>
+                    {...contentProps}
+                    shouldFillHeight={shouldFillHeight}
+                  />
+                </ProvideStoreContext>
               ) : (
                 <TableContent
                   {...contentProps}

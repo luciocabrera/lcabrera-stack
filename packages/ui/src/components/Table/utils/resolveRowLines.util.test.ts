@@ -25,13 +25,15 @@ const AFTER: TableColumn<Save> = {
 
 const resolve = ({
   columns = [AT, FIELD, AFTER],
+  hasFooter = false,
   isStructural = false,
   row,
 }: {
   readonly columns?: readonly TableColumn<Save>[];
+  readonly hasFooter?: boolean;
   readonly isStructural?: boolean;
   readonly row: Save;
-}) => resolveRowLines({ columns, isStructural, row });
+}) => resolveRowLines({ columns, hasFooter, isStructural, row });
 
 const rules = ({
   columns,
@@ -40,6 +42,24 @@ const rules = ({
   resolve({ columns, row }).map(({ hasCardRule }) => hasCardRule);
 
 describe('resolveRowLines', () => {
+  it('spans a footer too, and leaves the end of the row to it', () => {
+    const lines = resolve({
+      columns: [AT, FIELD],
+      hasFooter: true,
+      row: { after: [], at: 'today', field: ['Price', 'Name'] },
+    });
+
+    expect(
+      lines.map(({ cells }) => cells.map(({ place }) => place)),
+    ).toStrictEqual([
+      [
+        { kind: 'spanning', rowSpan: 3 },
+        { content: 'Price', index: 0, isLast: false, kind: 'line' },
+      ],
+      [{ content: 'Name', index: 1, isLast: false, kind: 'line' }],
+    ]);
+  });
+
   it('has as many lines as the longest list and spans the other columns over them', () => {
     expect(
       resolve({

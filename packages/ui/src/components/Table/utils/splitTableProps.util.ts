@@ -38,6 +38,7 @@ const OWN_TABLE_PROP_KEYS = {
   isStriped: true,
   layout: true,
   onLoadMore: true,
+  renderLinesFooter: true,
   response: true,
   shouldFillHeight: true,
   sortMode: true,

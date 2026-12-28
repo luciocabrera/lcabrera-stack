@@ -490,6 +490,12 @@ const columns: readonly TableColumn<Save>[] = [
 - **Controls.** A control in a spanning cell keeps the focus when lines come or
   go. Lines are matched by position, so a control inside a line belongs to the
   third line, say, and not to the item it shows.
+- **Under the lines.** `renderLinesFooter` on the table returns what stands under
+  the lines of a row, such as a button that shows more of them. It is as wide as
+  the columns with `renderLines`, or as the card, and a control in it keeps the
+  focus when lines come or go. Nothing is drawn for a row it returns nothing for.
+  When the columns with `renderLines` do not stand next to each other, it is
+  under the first ones that do.
 - **Alignment.** The cells of a row line up on their first line of text, as with
   `verticalAlign='top'` below.
 - **Rows and `<tbody>`.** Each row is a `<tbody>` with a `<tr>` for every line, so
