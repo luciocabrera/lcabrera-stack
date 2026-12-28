@@ -1,5 +1,19 @@
 # @lcabrera/ui
 
+## 0.46.0
+
+### Minor Changes
+
+- 1b55891: A tab of a `Form` takes a `notice`: any content, drawn first in the tab's panel, before the fields and without a card. The row of tabs stays where it is when the notice comes or goes. A tab may have a notice and no fields.
+- b41f268: An option of a `select` field, and of `VirtualSelect`, takes an `avatar` with an optional `color`, `src`, `srcSet` and `sizes`. It is drawn before the label in the list and, in a single select, in the field once chosen. The initials come from the label, which stays the option's name. The `avatar` of an `Agenda` resource takes a `name` for its initials, for a label that says more than the name.
+- a81bb23: - The footer of `FormPreview` puts its primary button first, then the other save choices, and keep editing last. A `Form`'s footer starts with its primary button too. A test that finds these buttons by position has to follow the new order. The last entry of `saveChoices` is still the primary one.
+  - A `NavLink` in a button variant centres its text, as a `Button` does. A list of such links that should start at the edge, outside `Navbar`, needs `textAlign: 'start'` in `customStylex`.
+  - The circle of a radio option is level with the first line of its label, whatever line height the page has.
+
+### Patch Changes
+
+- 75f87d1: A `StatusBadge` in a table cell fits the default row height, with space above and below it, and its `neutral` tone has an edge in the colour of its text, so it shows on every row background. A badge outside a table looks as before.
+
 ## 0.45.0
 
 ### Minor Changes
