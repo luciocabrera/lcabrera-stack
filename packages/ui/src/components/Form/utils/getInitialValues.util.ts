@@ -7,6 +7,7 @@ const getDefaultValueForField = <TValues extends Record<string, unknown>>(
     case 'boolean': {
       return false;
     }
+    case 'currency':
     case 'number': {
       return undefined;
     }

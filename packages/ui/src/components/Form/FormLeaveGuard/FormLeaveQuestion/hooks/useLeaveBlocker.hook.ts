@@ -3,15 +3,21 @@ import type { BlockerFunction } from 'react-router';
 import { useState } from 'react';
 import { useBlocker } from 'react-router';
 
-import { useTakeFormLeavePermission } from '#ui/components/Form/contexts/FormContext/actions';
+import type { FormLeaveSource } from '#ui/components/Form/FormLeaveGuard/FormLeaveGuard.types';
 
-export const useLeaveBlocker = () => {
-  const takePermission = useTakeFormLeavePermission();
+export const useLeaveBlocker = (sources: readonly FormLeaveSource[]) => {
   const [hasAsked, setHasAsked] = useState(false);
 
   const shouldBlock: BlockerFunction = ({ currentLocation, nextLocation }) => {
+    const asking = new Set(sources);
+
+    for (const source of sources) {
+      if (source.takePermission()) asking.delete(source);
+    }
+
     const isBlocked =
-      !takePermission() && currentLocation.pathname !== nextLocation.pathname;
+      [...asking].some((source) => source.isUnsaved()) &&
+      currentLocation.pathname !== nextLocation.pathname;
 
     if (isBlocked) setHasAsked(true);
 

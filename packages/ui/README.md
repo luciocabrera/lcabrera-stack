@@ -1006,6 +1006,11 @@ on for a form without `cancelTo`:
 - It does not ask when only the search params change, when the values are back to
   what they were, or about the form's own submit and the redirect after it, to
   another site included.
+- A form in a closed tab of `Tabs` still asks, and the forms of all its tabs ask
+  one question together. Discarding there discards the changes in every tab.
+  Sending one form to another page, or confirming its Cancel, still asks about
+  edits in another. A form that posts to its own page and is then redirected by
+  the action does not: React Router asks nobody about a redirect.
 - After a save that stays on the page, call `reset(values)` on the form's `ref`.
   Until then the form still differs from what it started with, so it asks.
 - A `footerActions` button that submits to another pathname with your own
@@ -4575,7 +4580,8 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   there is no room there, and in the middle of the viewport, over the block,
   when there is none anywhere. It
   stays inside the viewport, and a popover taller than the viewport scrolls
-  inside itself. It stays open while the grid draws a block for its event on the
+  inside itself. In Firefox a popover whose block scrolls out of view leaves the
+  viewport with it. It stays open while the grid draws a block for its event on the
   same day and resource. New `events` that keep the event's `id` there show the
   event as it is now, beside its block even when its times moved, and a `date`,
   `view` or `events` that no longer draw the block close it.
