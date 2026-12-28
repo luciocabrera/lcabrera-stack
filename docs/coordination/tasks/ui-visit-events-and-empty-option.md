@@ -1,26 +1,31 @@
 ---
 id: ui-visit-events-and-empty-option
-title: feat(ui): link the events of one visit and show an option with an empty value
+title: feat(ui): highlight the events of one visit and wrap an event's label
 owner: agent:claude
-status: active
+status: review
 branch: feat/2130-ui-visit-events-and-empty-option
 area:
   - packages/ui/src/components/Agenda/**
-  - packages/ui/src/components/VirtualSelect/**
-  - packages/ui/src/components/Form/fields/SelectField/**
+  - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
+  - packages/ui/src/INVENTORY.md
+  - packages/ui/README.md
+  - apps/showcase/e2e/agenda.spec.ts
+  - apps/showcase/src/routes/agenda/**
+  - reports/api-surface/ui.txt
+  - .changeset/agenda-visit-events.md
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)
-pr: (none)
+pr: #2280
 issue: #2130
 ---
 
 ## What
 
-feat(ui): link the events of one visit and show an option with an empty value
+feat(ui): highlight the events of one visit and wrap an event's label
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review.
 - Blockers: none
 - Next:

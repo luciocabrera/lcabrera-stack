@@ -6,7 +6,9 @@ import type { AgendaHeaderMeasure } from '#ui/components/Agenda/Agenda.types';
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
 import { AgendaEventDetails } from '#ui/components/Agenda/AgendaEventDetails/AgendaEventDetails.component';
 import { AgendaGridHead } from '#ui/components/Agenda/AgendaGridHead/AgendaGridHead.component';
+import { AgendaGroupContext } from '#ui/components/Agenda/AgendaGroupContext/AgendaGroupContext.context';
 import { AgendaSlotRow } from '#ui/components/Agenda/AgendaSlotRow/AgendaSlotRow.component';
+import { useAgendaGroupTracking } from '#ui/components/Agenda/hooks/useAgendaGroupTracking.hook';
 import { useAgendaRovingFocus } from '#ui/components/Agenda/hooks/useAgendaRovingFocus.hook';
 
 import type { AgendaGridProps } from './AgendaGrid.types';
@@ -25,6 +27,7 @@ export const AgendaGrid = ({
       headers: layout.headers,
       targets: layout.targets,
     });
+  const { groupProps, groupStore } = useAgendaGroupTracking(layout.blocks);
   const [openedKey, setOpenedKey] = useState<string>();
   const [anchor, setAnchor] = useState<HTMLElement>();
 
@@ -67,7 +70,7 @@ export const AgendaGrid = ({
   };
 
   return (
-    <div {...stylex.props(agendaStyles.scroller)}>
+    <div {...groupProps} {...stylex.props(agendaStyles.scroller)}>
       <table
         aria-label={label}
         {...gridProps}
@@ -91,17 +94,19 @@ export const AgendaGrid = ({
           headers={layout.headers}
           timeLabel={texts.time}
         />
-        <tbody>
-          {layout.rows.map((row) => (
-            <AgendaSlotRow
-              closedLabel={texts.closed}
-              key={row.key}
-              row={row}
-              selection={rowSelection}
-              tabStopKey={tabStopKey}
-            />
-          ))}
-        </tbody>
+        <AgendaGroupContext value={{ groupStore }}>
+          <tbody>
+            {layout.rows.map((row) => (
+              <AgendaSlotRow
+                closedLabel={texts.closed}
+                key={row.key}
+                row={row}
+                selection={rowSelection}
+                tabStopKey={tabStopKey}
+              />
+            ))}
+          </tbody>
+        </AgendaGroupContext>
       </table>
       {openedBlock !== undefined && anchor !== undefined && (
         <AgendaEventDetails

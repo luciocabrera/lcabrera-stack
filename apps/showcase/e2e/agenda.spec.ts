@@ -51,6 +51,11 @@ type PlacementArgs = {
   readonly details: Box;
 };
 
+type RingsArgs = {
+  readonly blocks: readonly Locator[];
+  readonly isRinged: boolean;
+};
+
 type SelectArgs = {
   readonly block: Locator;
   readonly key: 'a press' | 'Enter';
@@ -347,6 +352,33 @@ const selectWith = async ({ block, key }: SelectArgs) => {
 
   await block.focus();
   await block.press(key);
+};
+
+const labelOf = (block: Locator) => block.locator('span').first();
+
+const linesOf = async (block: Locator) => {
+  const { height } = await boxOf(labelOf(block), 'the label');
+  const lineHeight = await block.evaluate((element) =>
+    Number(globalThis.getComputedStyle(element).lineHeight.replace('px', '')),
+  );
+
+  return height / lineHeight;
+};
+
+const setLongLabel = (block: Locator) =>
+  labelOf(block).evaluate((element) => {
+    element.textContent = 'A long label for a narrow column '.repeat(20);
+  });
+
+const ringOf = (block: Locator) =>
+  block.evaluate((element) => globalThis.getComputedStyle(element).boxShadow);
+
+const expectRings = async ({ blocks, isRinged }: RingsArgs) => {
+  for (const block of blocks) {
+    const ring = expect.poll(() => ringOf(block));
+
+    await (isRinged ? ring.toContain('inset') : ring.toBe('none'));
+  }
 };
 
 for (const view of VIEWS) {
@@ -677,6 +709,76 @@ it.describe('an event without details', () => {
       await expectFocusOn(lunch);
     });
   }
+});
+
+it.describe('a label longer than its block is wide', () => {
+  for (const view of VIEWS) {
+    it(`fills the whole lines a block has room for above its times in the ${view} view`, async ({
+      page,
+    }) => {
+      await openAgenda({ page, view });
+      await page.keyboard.press('Escape');
+
+      for (const { lines, name } of [
+        { lines: 2, name: FIRST },
+        { lines: 5, name: /^Blow dry/u },
+      ]) {
+        const block = page.getByRole('button', { name });
+        const times = block.locator(':scope > span').last();
+
+        await setLongLabel(block);
+
+        expect(await linesOf(block)).toBeCloseTo(lines, 1);
+
+        const blockBox = await boxOf(block, 'the block');
+        const labelBox = await boxOf(labelOf(block), 'the label');
+        const timesBox = await boxOf(times, 'the times');
+
+        expect(timesBox.y).toBeGreaterThanOrEqual(bottomOf(labelBox) - 0.5);
+        expect(bottomOf(timesBox)).toBeLessThanOrEqual(
+          bottomOf(blockBox) + 0.5,
+        );
+      }
+    });
+  }
+
+  it('keeps a short label on one line, with the times right below it', async ({
+    page,
+  }) => {
+    const first = await openAgenda({ page, view: 'day' });
+
+    expect(await linesOf(first)).toBeCloseTo(1, 1);
+  });
+});
+
+it.describe('two events of one group', () => {
+  it('are highlighted together while either is hovered or focused, and named as parts of one', async ({
+    page,
+  }) => {
+    const first = await openAgenda({ page, view: 'day' });
+    const colour = page.getByRole('button', {
+      name: /^Colour, Cleo.*part 1 of 2$/u,
+    });
+    const dry = page.getByRole('button', { name: /^Blow dry.*part 2 of 2$/u });
+    const parts = [colour, dry];
+
+    await page.keyboard.press('Escape');
+    await expect(detailsOf(page)).toBeHidden();
+    await expectRings({ blocks: [...parts, first], isRinged: false });
+
+    await colour.hover();
+    await expectRings({ blocks: parts, isRinged: true });
+    await expectRings({ blocks: [first], isRinged: false });
+
+    await first.hover();
+    await expectRings({ blocks: parts, isRinged: false });
+
+    await dry.focus();
+    await expectRings({ blocks: parts, isRinged: true });
+
+    await first.focus();
+    await expectRings({ blocks: parts, isRinged: false });
+  });
 });
 
 it('shows the whole text of a header renamed in place to one too long for its column', async ({
