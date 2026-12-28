@@ -51,7 +51,7 @@ export const TableGridContent = <
     viewMode,
     viewSwitchKey,
   } = own;
-  const globalDensity = useGlobalTableDisplay();
+  const globalDisplay = useGlobalTableDisplay();
   const presentation = resolveTablePresentation({
     compactBelow,
     compactLayout,
@@ -83,9 +83,9 @@ export const TableGridContent = <
         <TableDataProvider<TData> dataState={dataState}>
           <TableDensityContext
             value={{
-              density: density ?? globalDensity.density,
-              headerDensity: headerDensity ?? globalDensity.headerDensity,
-              titleDensity: titleDensity ?? globalDensity.titleDensity,
+              density: density ?? globalDisplay.density,
+              headerDensity: headerDensity ?? globalDisplay.headerDensity,
+              titleDensity: titleDensity ?? globalDisplay.titleDensity,
             }}
           >
             <TablePresentationContext value={presentation}>

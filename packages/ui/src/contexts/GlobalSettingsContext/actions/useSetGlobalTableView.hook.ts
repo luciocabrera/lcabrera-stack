@@ -5,7 +5,6 @@ import { useSetGlobalTableDisplayPreferences } from './useSetGlobalTableDisplayP
 
 type SetGlobalTableViewArgs = {
   readonly key: string;
-  /** `undefined` forgets the choice, so the table goes back to its own `viewMode`. */
   readonly view: TableViewMode | undefined;
 };
 
