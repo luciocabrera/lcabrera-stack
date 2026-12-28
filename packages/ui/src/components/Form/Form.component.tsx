@@ -17,6 +17,7 @@ export const Form = <TValues extends Record<string, unknown>>({
       <FormHandle<TValues> ref={ref}>
         <FormBody
           action={action}
+          initialValues={providerProps.initialValues}
           isFooterPinned={isFooterPinned}
           method={method}
         >

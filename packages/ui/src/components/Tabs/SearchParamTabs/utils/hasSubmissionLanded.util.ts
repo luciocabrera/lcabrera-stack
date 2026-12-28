@@ -1,6 +1,6 @@
 import type { DataRouter, Location } from 'react-router';
 
-import { isNewRedirect } from './isNewRedirect.util';
+import { isNewRedirect } from '#ui/utils/isNewRedirect.util';
 
 type HasSubmissionLandedArgs = Pick<
   DataRouter['state'],
