@@ -230,7 +230,9 @@ message.
 `babelConfigOverrides` is spread over the default Babel config, so a `plugins`
 list in it replaces the default one, the React Compiler with it.
 `compiledPackages` would then do nothing, and the types refuse the two together.
-Set the compiler's own `sources` option in your list instead.
+Set the compiler's own `sources` option in your list instead, and set
+`babelIncludePattern` to one that accepts `?v=`, such as `/\.[jt]sx?(?:$|\?v=)/`,
+because the default does so only when `compiledPackages` names a package.
 
 `build` passes `react-router build` only `NODE_ENV`, the names in `buildEnv`
 and the system variables Vite Task always passes, and it keys its cache on the

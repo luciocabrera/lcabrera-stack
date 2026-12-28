@@ -128,18 +128,17 @@ createReactRouterPluginsConfig({
 });
 ```
 
-With plain Vite, give the compiler a `sources` function in place of the
-`plugins` line of the example. It replaces the compiler's own check, so it also
-has to accept your files. Babel gives it a path with backslashes on Windows:
+With plain Vite, use this in place of the `plugins` line of the example. It
+replaces the compiler's own check, which refuses `node_modules`, with one that
+accepts every file:
 
 ```ts
-const INSTALLED_UI = /node_modules[\\/]@lcabrera[\\/]ui[\\/]src[\\/]/;
-
-const isCompiled = (file: string) =>
-  !file.includes('node_modules') || INSTALLED_UI.test(file);
-
-const plugins = [['babel-plugin-react-compiler', { sources: isCompiled }]];
+plugins: [['babel-plugin-react-compiler', { sources: () => true }]],
 ```
+
+That is safe in the example because its `include` lets only this package's source
+reach Babel. If you widen `include`, the compiler takes every file you add, other
+installed packages too.
 
 A development server then also needs `react/compiler-runtime` in
 `optimizeDeps.include`.
