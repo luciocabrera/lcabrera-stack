@@ -18,7 +18,7 @@ export type ColorFieldDef<TValues extends Record<string, unknown>> =
   BaseFieldDef<TValues> & {
     /** Adds a control that opens the browser's own colour chooser. It works once the page has hydrated. */
     readonly hasCustomColor?: boolean;
-    /** Each value as `#rrggbb`. A current value that is not among them stays, as one more choice. */
+    /** Each value as `#rrggbb`, never empty. A current value that is not among them stays, as one more choice. */
     readonly options: readonly FieldOption[];
     /** The text drawn on the chosen colour; left out, the colour's label. */
     readonly previewText?: string;

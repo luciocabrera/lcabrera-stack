@@ -133,6 +133,7 @@ Form/
 │   └── index.ts                     → Barrel (each builder: .util + .test)
 │
 └── utils/
+    ├── findColorOption.util.ts  → The option whose colour a value is, whatever the letter case (+ .test)
     ├── findFieldControl.util.ts → Field id → its focusable control, or the chosen/first radio (+ .test)
     ├── getFirstInvalidAccessor.util.ts → First leaf with an error, in field order (+ .test)
     ├── flattenFields.util.ts    → Recursive walker → readonly LeafFieldDef[]

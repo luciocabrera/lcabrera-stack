@@ -1,5 +1,4 @@
 import type { FieldOption } from '#ui/components/Form/Form.types';
-import type { RadioOption } from '#ui/components/RadioOptionGroup';
 import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type ToColorOptionsArgs = {
@@ -14,7 +13,7 @@ export const toColorOptions = ({
   options,
   ownColor,
   texts,
-}: ToColorOptionsArgs): readonly RadioOption[] =>
+}: ToColorOptionsArgs) =>
   [
     ...(isRequired ? [] : [{ label: texts.noColor, value: '' }]),
     ...options,

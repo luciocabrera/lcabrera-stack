@@ -308,7 +308,7 @@ toFieldOptions [const] (values: readonly string[]) => { label: string; value: st
 
 ## ./components/Form/Form.types
 BooleanFieldDef [type] BaseFieldDef<TValues> & { readonly type: 'boolean'; readonly variant?: 'checkbox' | 'toggle'; }
-ColorFieldDef [type] BaseFieldDef<TValues> & { /** Adds a control that opens the browser's own colour chooser. It works once the page has hydrated. */ readonly hasCustomColor?: boolean; /** Each value as `#rrggbb`. A current value that is not among them stays, as one more choice. */ readonly options: readonly FieldOption[]; /** The text drawn on the chosen colour; left out, the colour's label. */ readonly previewText?: string; readonly type: 'color'; }
+ColorFieldDef [type] BaseFieldDef<TValues> & { /** Adds a control that opens the browser's own colour chooser. It works once the page has hydrated. */ readonly hasCustomColor?: boolean; /** Each value as `#rrggbb`, never empty. A current value that is not among them stays, as one more choice. */ readonly options: readonly FieldOption[]; /** The text drawn on the chosen colour; left out, the colour's label. */ readonly previewText?: string; readonly type: 'color'; }
 CurrencyFieldDef [type] BaseFieldDef<TValues> & { readonly currency?: string; readonly type: 'currency'; }
 CustomFieldDef [type] BaseFieldDef<TValues> & { readonly renderField: (args: RenderFieldArgs) => ReactNode; readonly type: 'custom'; }
 DateFieldDef [type] BaseFieldDef<TValues> & { readonly type: 'date' | 'datetime'; }

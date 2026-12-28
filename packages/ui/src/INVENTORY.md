@@ -604,6 +604,7 @@ Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components
 | `validateField`           | `components/Form/utils/validateField.util.ts`           | Validates one leaf field's value; a `NaN` answers `form.notANumber` before any `clientValidation`, the rest delegates to the string/number helpers                     |
 | `validateStringValue`     | `components/Form/utils/validateStringValue.util.ts`     | `minLength`/`maxLength`/`pattern` check for string values                                                                                                              |
 | `validateNumberValue`     | `components/Form/utils/validateNumberValue.util.ts`     | `min`/`max` check for number values                                                                                                                                    |
+| `findColorOption`         | `components/Form/utils/findColorOption.util.ts`         | The option whose colour a value is, whatever the letter case                                                                                                           |
 | `findFieldControl`        | `components/Form/utils/findFieldControl.util.ts`        | Field id → the control to focus: the element with that id, or the chosen (else first) option of a radio field                                                          |
 | `getEarlyText`            | `components/Form/utils/getEarlyText.util.ts`            | The text a control holds when it differs from the text it was served with, after the browser's own normalizing                                                         |
 | `readEarlyTextarea`       | `components/Form/utils/readEarlyTextarea.util.ts`       | The early text and cursor of a textarea, read while its field first renders, before React writes the served text back                                                  |
@@ -614,11 +615,10 @@ Ergonomic builders for the `fields` tree, exported from `@lcabrera/ui/components
 
 ### `src/components/Form/fields/ColorField/utils/` _(private delegates)_
 
-| Function            | File                                                                | Description                                                                     |
-| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `findColorOption`   | `components/Form/fields/ColorField/utils/findColorOption.util.ts`   | Private delegate — the option whose colour a value is, whatever the letter case |
-| `toColorInputValue` | `components/Form/fields/ColorField/utils/toColorInputValue.util.ts` | Private delegate — a value a native colour input can hold, grey when it cannot  |
-| `toColorOptions`    | `components/Form/fields/ColorField/utils/toColorOptions.util.ts`    | Private delegate — the choices of a `color` field, each with its swatch         |
+| Function            | File                                                                | Description                                                                    |
+| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `toColorInputValue` | `components/Form/fields/ColorField/utils/toColorInputValue.util.ts` | Private delegate — a value a native colour input can hold, grey when it cannot |
+| `toColorOptions`    | `components/Form/fields/ColorField/utils/toColorOptions.util.ts`    | Private delegate — the choices of a `color` field, each with its swatch        |
 
 ### `src/components/Form/FormFieldChrome/utils/` _(private delegates)_
 

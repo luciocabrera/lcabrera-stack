@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAdoptEarlyChoice } from '#ui/components/Form/fields/useAdoptEarlyChoice.hook';
 import { useFormField } from '#ui/components/Form/fields/useFormField.hook';
 import { FormFieldChrome } from '#ui/components/Form/FormFieldChrome/FormFieldChrome.component';
+import { findColorOption } from '#ui/components/Form/utils/findColorOption.util';
 import { RadioOptionGroup } from '#ui/components/RadioOptionGroup';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -12,7 +13,6 @@ import type { ColorFieldProps } from './ColorField.types';
 import { ColorChooser } from './ColorChooser/ColorChooser.component';
 import { styles } from './ColorField.stylex';
 import { ColorPreview } from './ColorPreview/ColorPreview.component';
-import { findColorOption } from './utils/findColorOption.util';
 import { toColorOptions } from './utils/toColorOptions.util';
 
 export const ColorField = <TValues extends Record<string, unknown>>({

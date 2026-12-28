@@ -5,7 +5,7 @@ import { formatNumber } from '@lcabrera/utils/formatters/format-number.util';
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
 
-import { findColorOption } from '#ui/components/Form/fields/ColorField/utils/findColorOption.util';
+import { findColorOption } from '#ui/components/Form/utils/findColorOption.util';
 
 import { resolveOptionLabels } from './resolveOptionLabels.util';
 import { stringifyLeafValue } from './stringifyLeafValue.util';
