@@ -1599,6 +1599,7 @@ export const Root = () => (
   and session controls, in the sidebar and in the phone menu. At phone width the
   hidden sidebar stays mounted, so while the menu is open your element is in the
   page twice: give it no `id`, and keep any state it holds outside it.
+  Escape in a dialog opened from it closes the dialog and leaves the menu open.
 
 Build each slot element once, at the top of a module, the way you build the
 translations. An element written inline in the root is a new one every time the
