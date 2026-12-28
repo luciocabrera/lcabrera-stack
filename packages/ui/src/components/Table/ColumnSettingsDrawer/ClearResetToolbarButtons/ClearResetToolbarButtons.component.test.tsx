@@ -107,7 +107,7 @@ describe('ClearResetToolbarButtons', () => {
   });
 
   describe('isBusy', () => {
-    it('disables both buttons and ignores clicks while busy', () => {
+    it('marks both buttons unavailable and ignores clicks while busy', () => {
       const { onClear, onReset } = renderButtons({
         hasValue: true,
         isBusy: true,
@@ -117,8 +117,8 @@ describe('ClearResetToolbarButtons', () => {
       const clearButton = getClearButton();
       const resetButton = getResetButton();
 
-      expect(getIsDisabled(clearButton)).toBe(true);
-      expect(getIsDisabled(resetButton)).toBe(true);
+      expect(clearButton.getAttribute('aria-disabled')).toBe('true');
+      expect(resetButton.getAttribute('aria-disabled')).toBe('true');
 
       fireEvent.click(clearButton);
       fireEvent.click(resetButton);
@@ -130,8 +130,8 @@ describe('ClearResetToolbarButtons', () => {
     it('defaults to not busy when the prop is omitted', () => {
       renderButtons({ hasValue: true, variant: 'footer' });
 
-      expect(getIsDisabled(getClearButton())).toBe(false);
-      expect(getIsDisabled(getResetButton())).toBe(false);
+      expect(getClearButton().hasAttribute('aria-disabled')).toBe(false);
+      expect(getResetButton().hasAttribute('aria-disabled')).toBe(false);
     });
   });
 

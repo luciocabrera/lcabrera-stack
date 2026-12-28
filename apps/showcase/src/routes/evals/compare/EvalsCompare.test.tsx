@@ -345,14 +345,14 @@ describe('EvalsCompare', () => {
       const submitted = screen.getByRole('button', { name: busy });
       const other = screen.getByRole('button', { name: idle });
 
-      expect(submitted.hasAttribute('disabled')).toBe(false);
+      expect(submitted.hasAttribute('aria-disabled')).toBe(false);
 
       fireEvent.click(submitted);
 
       await waitFor(() => {
-        expect(submitted.hasAttribute('disabled')).toBe(true);
+        expect(submitted.hasAttribute('aria-disabled')).toBe(true);
       });
-      expect(other.hasAttribute('disabled')).toBe(false);
+      expect(other.hasAttribute('aria-disabled')).toBe(false);
     },
   );
 });

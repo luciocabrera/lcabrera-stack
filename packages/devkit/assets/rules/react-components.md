@@ -121,6 +121,10 @@ Stop and split into sub-components/hooks/slots as soon as any of these show up:
   the idiomatic form here, not a reference to hoist. Reach for `useCallback` /
   `useMemo` only when the identity of a value is semantically load-bearing, and
   for nothing else.
+- **A component must be correct without the compiler** — the compiler skips
+  `node_modules`, so a component shipped as source in an installed package runs
+  uncompiled unless the application opts in. Treat memoization as speed only: a
+  component that works only because a value or a render was memoized is a defect.
 
 ## Styling — StyleX Only
 

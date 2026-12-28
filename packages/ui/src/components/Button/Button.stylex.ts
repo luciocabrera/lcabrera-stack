@@ -29,9 +29,8 @@ const buttonSpecificStyles = stylex.create({
     justifyContent: 'center',
   },
   busyState: {
-    opacity: {
-      ':disabled': 1,
-    },
+    cursor: 'not-allowed',
+    opacity: 1,
   },
   labelHidden: {
     display: 'none',

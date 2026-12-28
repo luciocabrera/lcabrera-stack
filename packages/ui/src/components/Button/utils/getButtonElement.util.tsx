@@ -1,3 +1,5 @@
+import type { MouseEvent } from 'react';
+
 import * as stylex from '@stylexjs/stylex';
 
 import type { ButtonProps } from '../Button.types';
@@ -8,6 +10,12 @@ type ButtonElementArgs = Omit<
   ButtonProps,
   'tooltipContent' | 'tooltipPlacement'
 >;
+
+const handleBusyClick = (event: MouseEvent<HTMLButtonElement>) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
 export const getButtonElement = ({
   children,
   customStylex,
@@ -18,6 +26,7 @@ export const getButtonElement = ({
   isDisabled = false,
   isIconOnly = false,
   labelStylex,
+  onClick,
   orientation = 'vertical',
   size = 'sm',
   type = 'button',
@@ -32,8 +41,10 @@ export const getButtonElement = ({
   return (
     <button
       data-testid='button'
-      disabled={isDisabled || isBusy}
+      disabled={isDisabled}
       {...rest}
+      {...(isBusy && { 'aria-disabled': true })}
+      onClick={isBusy ? handleBusyClick : onClick}
       type={type}
       {...stylex.props(
         buttonStyles.base,

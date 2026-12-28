@@ -86,6 +86,54 @@ const ActionWithoutCallback = () => {
   );
 };
 
+const GuardedForm = () => {
+  const { buttonProps, dialogProps, formProps, isReady } = useConfirmedAction({
+    kind: 'message',
+    onConfirm,
+    submit: SUBMIT,
+  });
+
+  return (
+    <form
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+        formProps.onSubmit(event);
+
+        if (event.defaultPrevented) return;
+
+        event.preventDefault();
+        onSubmit(
+          Object.fromEntries(
+            new FormData(event.currentTarget, event.nativeEvent.submitter),
+          ),
+        );
+      }}
+    >
+      <input aria-label='Note' defaultValue='hi' name='note' />
+      <button {...buttonProps}>Send</button>
+      <button disabled={!isReady} name='intent' type='submit' value='copy'>
+        Copy
+      </button>
+      <ConfirmDialog {...dialogProps} title='Send it?' />
+    </form>
+  );
+};
+
+const renderGuardedForm = (setting?: ConfirmationSetting) => {
+  render(
+    <ConfirmationProvider setting={setting}>
+      <GuardedForm />
+    </ConfirmationProvider>,
+  );
+};
+
+const sendWithoutButton = () => {
+  const form = screen.getByRole<HTMLInputElement>('textbox').form;
+
+  act(() => {
+    form?.requestSubmit();
+  });
+};
+
 type RenderActionArgs = ActionProps & {
   readonly setting?: ConfirmationSetting;
 };
@@ -219,17 +267,26 @@ describe('useConfirmedAction', () => {
     ).toBe('button');
   });
 
-  it('has no submit button in the server markup while it asks', () => {
-    expect(renderToString(<Action submit={SUBMIT} />)).not.toContain(
-      'type="submit"',
+  it('is a disabled submit button in the server markup while it asks, so Enter sends nothing', () => {
+    expect(renderToString(<Action submit={SUBMIT} />)).toMatch(
+      /<button(?=[^>]* type="submit")[^>]* disabled=""/u,
     );
+    expect(renderToString(<Action />)).not.toContain('disabled');
     expect(
       renderToString(
         <ConfirmationProvider setting={{ message: false }}>
           <Action submit={SUBMIT} />
         </ConfirmationProvider>,
       ),
-    ).toContain('type="submit"');
+    ).toMatch(/<button(?![^>]* disabled)[^>]* type="submit"/u);
+  });
+
+  it('is enabled once the page has hydrated', () => {
+    renderAction({ submit: SUBMIT });
+
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Send' }).disabled,
+    ).toBe(false);
   });
 
   it('works with no callback', () => {
@@ -238,5 +295,109 @@ describe('useConfirmedAction', () => {
     click('Confirm');
 
     expect(isDialogOpen()).toBe(false);
+  });
+});
+
+describe('useConfirmedAction on a whole form', () => {
+  it.each([
+    {
+      name: 'its own button',
+      send: () => {
+        click('Send');
+      },
+      sent: { intent: 'send', note: 'hi' },
+    },
+    {
+      name: 'another submit button',
+      send: () => {
+        click('Copy');
+      },
+      sent: { intent: 'copy', note: 'hi' },
+    },
+    { name: 'no button', send: sendWithoutButton, sent: { note: 'hi' } },
+  ])(
+    'asks once when it is sent by $name, then sends it so',
+    ({ send, sent }) => {
+      renderGuardedForm();
+
+      send();
+      expect(isDialogOpen()).toBe(true);
+      expect(onConfirm).not.toHaveBeenCalled();
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      click('Confirm');
+      expect(isDialogOpen()).toBe(false);
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(onSubmit.mock.calls).toEqual([[sent]]);
+    },
+  );
+
+  it('asks again for the next submit, and sends nothing when cancelled', () => {
+    renderGuardedForm();
+    click('Copy');
+    click('Confirm');
+    onSubmit.mockClear();
+
+    click('Copy');
+    expect(isDialogOpen()).toBe(true);
+    click('Cancel');
+
+    expect(isDialogOpen()).toBe(false);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      name: 'its own button',
+      send: () => {
+        click('Send');
+      },
+    },
+    {
+      name: 'another submit button',
+      send: () => {
+        click('Copy');
+      },
+    },
+    { name: 'no button', send: sendWithoutButton },
+  ])(
+    'runs onConfirm once and sends at once when the setting does not ask: $name',
+    ({ send }) => {
+      renderGuardedForm({ message: false });
+
+      send();
+
+      expect(isDialogOpen()).toBe(false);
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('runs onConfirm again when the button it was pressed with is sent by code', () => {
+    renderGuardedForm({ message: false });
+    click('Send');
+
+    const button = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'Send',
+    });
+    act(() => {
+      button.form?.requestSubmit(button);
+    });
+
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it('is not ready in the server markup while it asks', () => {
+    expect(renderToString(<GuardedForm />)).toMatch(
+      /<button(?=[^>]* disabled="")[^>]* value="copy"/u,
+    );
+    expect(
+      renderToString(
+        <ConfirmationProvider setting={{ message: false }}>
+          <GuardedForm />
+        </ConfirmationProvider>,
+      ),
+    ).not.toContain('disabled');
   });
 });

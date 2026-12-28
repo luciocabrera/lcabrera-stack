@@ -21,6 +21,7 @@ export type ButtonProps = Omit<
   readonly icon?: ReactNode;
   /** Applied last to the box around `icon`. */
   readonly iconStylex?: StyleXStyles;
+  /** Keeps the focus, with `aria-disabled`, and ignores a press and Enter, so a submit button does not send its form. */
   readonly isBusy?: boolean;
   readonly isDisabled?: boolean;
   readonly isIconOnly?: boolean;

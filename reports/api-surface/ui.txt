@@ -130,6 +130,7 @@ NewTabLinkProps [type] Omit< ComponentProps<'a'>, 'children' | 'className' | 're
 PageHeader [const] ({ actions, breadcrumbLabel, breadcrumbs, description, title, }: PageHeaderProps) => JSX.Element
 PageHeaderProps [type] { readonly actions?: ReactNode; /** The accessible name of the breadcrumb `nav`. Defaults to `Breadcrumbs`' own `'Breadcrumb'`. */ readonly breadcrumbLabel?: string; /** Defaults to the matched routes' `handle.breadcrumb` entries, which needs a data router. */ readonly breadcrumbs?: readonly BreadcrumbItem[]; readonly description?: ReactNode; readonly title: string; }
 Pagination [type] { /** The anchor a keyset data source resumes from. */ readonly lastRow?: TData; readonly limit: number; readonly skip: number; }
+PaidIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PERSIST_COOKIE_ACTION [const] "/_action/persist-cookie"
 PriceTagIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ReceiptIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -199,13 +200,14 @@ TrendPoint [type] { readonly label?: string; readonly to?: To; readonly tone?: T
 TrendSparkline [const] ({ density, features, ...props }: TrendSparklineProps) => JSX.Element
 TrendSparklineProps [type] TrendSparklineChartProps & (TrendSparklinePointsProps | TrendSparklineValuesProps)
 TrendSparklineTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
-useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; }; }
+useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; disabled?: boolean | undefined; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; }; formProps: { onSubmit: (event: SubmitEvent<HTMLFormElement>) => void; }; isReady: boolean; }
 useLanguage [const] () => { language: string; setLanguage: (newLanguage: string) => void; }
 useLocale [const] () => string
 useNotifyOnError [const] (error: unknown) => void
 useRouteBreadcrumbs [const] () => BreadcrumbItem[]
 UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 useTableRoutePage [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ fetchPage }?: UseTableRoutePageArgs<TResponse>) => { columnsState: { columnFilters: ColumnFiltersState<TData>; columnOrder: ColumnOrderState<TData>; columnPinning: ColumnPinningState<TData>; columns: TableColumn<TData>[]; columnSizing: ColumnSizingState<TData>; columnVisibility: ColumnVisibilityState<TData>; sorting: { columnKey: keyof TData & string; direction: "asc" | "desc"; }[]; cellPalette?: Readonly<Record<string, TableCellPaletteEntry>> | undefined; }; dataPromise: Promise<TResponse>; groupingState: { totalsPlacement: TableTotalsPlacement; aggregates: readonly TableColumnAggregate[]; columnAxis?: string; keys: readonly string[]; mode: TableGroupingMode; periods: Readonly<Record<string, TableGroupPeriod>>; shares: readonly TableColumnAggregate[]; }; metaState: { isGroupingEnabled: boolean; isGroupingLocked: boolean; isKeysetEnabled: boolean; isServerFilterEnabled: boolean; defaultGroupFold: TableGroupFold | undefined; groupDetailsPath: string | undefined; groupingCapabilities: Readonly<Record<string, TableColumnGroupingCapability>>; hasDefaultFilters: boolean; hasDefaultGrouping: boolean; hasDefaultSorting: boolean; isColumnLayoutTransient: boolean; isUrlStateNested: boolean; lockedFilters: TableLockedFilters | undefined; preferredGroupingMode: TableGroupingMode | undefined; settingsTabOrder: readonly TableSettingsTabRole[] | undefined; additionalMetadata?: Readonly<Record<string, null | TableMetadataValue | undefined>>; crud?: TableCrudConfig; deleteActionPath?: string; enablePrefetch?: boolean | undefined; locale?: string; pagePath?: string; schemaName?: string; tableName: string; title: TableTitle; appId: string; columnSelectedKey?: string; columnSettingsSelectedTab?: string; density?: TableDensity; drawersSyncNonce?: number; hasColumnLines?: boolean; headerDensity?: TableDensity; initialPageSize?: number | undefined; isBordered?: boolean | undefined; isColumnSettingsOpen?: boolean; isColumnSettingsPinned?: boolean; isRounded?: boolean | undefined; isStriped?: boolean; isTableSettingsOpen?: boolean; isTableSettingsPinned?: boolean; loadMorePageSize?: number | undefined; overscan?: number | undefined; persistenceKey: string; placeholderRowCount?: number | undefined; rowHeight?: number; settingsPanelWidth?: number; tableSettingsExpandedFilters?: readonly string[]; tableSettingsSelectedTab?: string; threshold?: number | undefined; titleDensity?: TableDensity; wasTableSettingsOpenBeforeColumnSettings?: boolean; }; onLoadMore: (({ lastRow, limit, skip }: Pagination<TData>) => Promise<TResponse>) | undefined; }
+WalkInIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/ActivityList
 ActivityList [const] ({ customStylex, emptyText, entries, formatDateTime, ...rest }: ActivityListProps) => JSX.Element
@@ -255,7 +257,7 @@ useRouteBreadcrumbs [const] () => BreadcrumbItem[]
 
 ## ./components/Button
 Button [const] ({ tooltipContent, tooltipPlacement, ...rest }: ButtonProps) => JSX.Element
-ButtonProps [type] Omit< ComponentPropsWithRef<'button'>, 'color' | 'onClick' > & { readonly customStylex?: StyleXStyles; /** Defaults to `true`. With `false`, the children are the button's own flex items, spaced by its `gap`, with no ellipsis and no collapse to the icon; an icon-only button keeps the label. */ readonly hasLabelWrapper?: boolean; readonly icon?: ReactNode; /** Applied last to the box around `icon`. */ readonly iconStylex?: StyleXStyles; readonly isBusy?: boolean; readonly isDisabled?: boolean; readonly isIconOnly?: boolean; /** Applied last to the label that wraps the children. */ readonly labelStylex?: StyleXStyles; readonly onClick?: (() => void) | MouseEventHandler<HTMLButtonElement>; readonly orientation?: DesignSystemOrientation; readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; readonly variant?: DesignSystemColor; }
+ButtonProps [type] Omit< ComponentPropsWithRef<'button'>, 'color' | 'onClick' > & { readonly customStylex?: StyleXStyles; /** Defaults to `true`. With `false`, the children are the button's own flex items, spaced by its `gap`, with no ellipsis and no collapse to the icon; an icon-only button keeps the label. */ readonly hasLabelWrapper?: boolean; readonly icon?: ReactNode; /** Applied last to the box around `icon`. */ readonly iconStylex?: StyleXStyles; /** Keeps the focus, with `aria-disabled`, and ignores a press and Enter, so a submit button does not send its form. */ readonly isBusy?: boolean; readonly isDisabled?: boolean; readonly isIconOnly?: boolean; /** Applied last to the label that wraps the children. */ readonly labelStylex?: StyleXStyles; readonly onClick?: (() => void) | MouseEventHandler<HTMLButtonElement>; readonly orientation?: DesignSystemOrientation; readonly size?: DesignSystemSize; readonly tooltipContent?: ReactNode; readonly tooltipPlacement?: 'bottom' | 'left' | 'right' | 'top'; readonly variant?: DesignSystemColor; }
 
 ## ./components/Card
 Card [const] ({ children, color, customStylex, elevation, interactive, padding, ...props }: CardProps) => JSX.Element
@@ -411,6 +413,7 @@ MenuIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MinimizeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MoreVerticalIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 NoDataDescriptive [const] () => JSX.Element
+PaidIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PanelLeftCloseIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PanelLeftOpenIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 PinIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -430,6 +433,7 @@ SuccessIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UngroupRowsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UserIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+WalkInIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 WarningIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/Icons/ArrowUpIcon
@@ -459,6 +463,9 @@ LinkIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 ## ./components/Icons/LogOutIcon
 LogOutIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
+## ./components/Icons/PaidIcon
+PaidIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
 ## ./components/Icons/PriceTagIcon
 PriceTagIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
@@ -470,6 +477,9 @@ SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/Icons/UsersIcon
 UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+
+## ./components/Icons/WalkInIcon
+WalkInIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 
 ## ./components/InfoBox
 InfoBox [const] ({ customStylex, tone, ...rest }: InfoBoxProps) => JSX.Element
@@ -911,7 +921,7 @@ ProvideStoreContext [const] <TErased, TValue>({ children, context: StoreContext,
 TStore [type] { get: () => TData; getServerSnapshot: () => TData; reset: () => void; set: (value: Partial<TData>) => void; subscribe: (callback: () => void) => () => void; }
 useBackNavigate [const] () => (fallbackTo: string) => void
 useClickOutside [const] ({ onClickOutside, ref, }: UseClickOutsideArgs) => void
-useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; }; }
+useConfirmedAction [const] ({ kind, onConfirm, submit, }: UseConfirmedActionArgs) => { buttonProps: { onClick: (event?: MouseEvent<HTMLButtonElement>) => void; type: "button" | "submit"; disabled?: boolean | undefined; form?: string; name?: string; value?: string; }; dialogProps: { isOpen: boolean; onCancel: () => void; onConfirm: () => void; }; formProps: { onSubmit: (event: SubmitEvent<HTMLFormElement>) => void; }; isReady: boolean; }
 useElementSize [const] ({ ref }: UseElementSizeArgs) => ElementSize
 useInfiniteScrollObserver [const] ({ isEnabled, onReachEnd, rootRef, sentinelRef, shouldFetchToFill, threshold, }: UseInfiniteScrollObserverArgs) => void
 useIsHydrated [const] () => boolean
