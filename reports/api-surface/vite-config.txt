@@ -37,8 +37,7 @@ SourceLibrary [type] { /** Scan roots as globs relative to the folder of the lib
 createPackConfig [const] () => { dts: { tsconfig: string; }; entry: string[]; sourcemap: boolean; unbundle: boolean; }
 
 ## ./plugins
-createReactRouterPluginsConfig [const] ({ appRootUrl, babelConfigOverrides, babelIncludePattern, isTestTaskRun, pluginsAfter, pluginsBefore, stylexAliases, stylexAliasPattern, stylexDev, stylexUseCSSLayers, withBabelPlugin, withFixReactRouterAssetsPlugin, withReactRouterPlugin }: CreateReactRouterPluginsConfigArgs) => PluginOption[]
-isReactCompilerSource [const] (filename: string) => boolean
+createReactRouterPluginsConfig [const] ({ appRootUrl, babelConfigOverrides, babelIncludePattern, compiledPackages, isTestTaskRun, pluginsAfter, pluginsBefore, stylexAliases, stylexAliasPattern, stylexDev, stylexUseCSSLayers, withBabelPlugin, withFixReactRouterAssetsPlugin, withReactRouterPlugin }: CreateReactRouterPluginsConfigArgs) => PluginOption[]
 
 ## ./run
 createLoadLocalEnv [const] (envFiles?: readonly string[]) => string
