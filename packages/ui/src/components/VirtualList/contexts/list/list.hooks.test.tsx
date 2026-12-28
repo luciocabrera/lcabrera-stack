@@ -31,6 +31,7 @@ import { useGetLabelId } from './selectors/useGetLabelId.hook';
 import { useGetListboxId } from './selectors/useGetListboxId.hook';
 import { useGetListFilterMode } from './selectors/useGetListFilterMode.hook';
 import { useGetListMaxHeight } from './selectors/useGetListMaxHeight.hook';
+import { useGetOptionAvatar } from './selectors/useGetOptionAvatar.hook';
 import { useGetSearchInputName } from './selectors/useGetSearchInputName.hook';
 import { useGetSearchTerm } from './selectors/useGetSearchTerm.hook';
 import { useGetShouldFillHeight } from './selectors/useGetShouldFillHeight.hook';
@@ -219,6 +220,29 @@ describe('VirtualList list hooks', () => {
         { wrapper },
       ).result.current,
     ).toEqual({ labelId: 'label-id', listboxId: 'listbox-id' });
+  });
+
+  it('finds the avatar of an option by its label', () => {
+    const avatar = { src: '/apple.webp' };
+    const { wrapper } = setup({
+      listState: { avatars: new Map([['apple', avatar]]) },
+    });
+    const readAvatars = (args: Pick<ReturnType<typeof setup>, 'wrapper'>) =>
+      renderHook(
+        () => [
+          useGetOptionAvatar('apple'),
+          useGetOptionAvatar('banana'),
+          useGetOptionAvatar(undefined),
+        ],
+        args,
+      ).result.current;
+
+    expect(readAvatars({ wrapper })).toEqual([avatar, undefined, undefined]);
+    expect(readAvatars({ wrapper: setup().wrapper })).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 
   it('moves the active option', () => {

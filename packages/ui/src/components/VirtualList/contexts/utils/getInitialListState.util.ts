@@ -12,6 +12,7 @@ type GetInitialListStateArgs = Partial<VirtualListUiState> &
 
 export const getInitialListState = ({
   activeIndex = INITIAL_LIST_STATE.activeIndex,
+  avatars,
   hasCheckboxes = true,
   hasSelectAll = true,
   isTopAttached = INITIAL_LIST_STATE.isTopAttached,
@@ -28,6 +29,7 @@ export const getInitialListState = ({
 }: GetInitialListStateArgs) => {
   const state: VirtualListState = {
     activeIndex,
+    avatars,
     hasCheckboxes,
     hasFetchInitial: Boolean(onFetchInitial),
     hasFetchMore: Boolean(onFetchMore),

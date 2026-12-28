@@ -2,6 +2,7 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
 
+import { Avatar } from '#ui/components/Avatar';
 import { Checkbox } from '#ui/components/Checkbox';
 
 import type { SelectOptionProps } from './SelectOption.types';
@@ -13,6 +14,7 @@ const keepFocusInSearch = (event: MouseEvent<HTMLDivElement>) => {
 };
 
 export const SelectOption = ({
+  avatar,
   hasCheckbox = true,
   id,
   index,
@@ -52,6 +54,9 @@ export const SelectOption = ({
         <span aria-hidden='true' inert {...stylex.props(styles.optionCheckbox)}>
           <Checkbox isChecked={isSelected} isDisabled={isLoading} isReadOnly />
         </span>
+      )}
+      {avatar !== undefined && (
+        <Avatar {...avatar} isDecorative name={option} size='sm' />
       )}
       <span {...stylex.props(styles.label)}>{option}</span>
       {Boolean(isLoading) && (

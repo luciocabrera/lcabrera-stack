@@ -8,6 +8,7 @@ export { useGetLabelId } from './useGetLabelId.hook';
 export { useGetListboxId } from './useGetListboxId.hook';
 export { useGetListFilterMode } from './useGetListFilterMode.hook';
 export { useGetListMaxHeight } from './useGetListMaxHeight.hook';
+export { useGetOptionAvatar } from './useGetOptionAvatar.hook';
 export { useGetSearchInputName } from './useGetSearchInputName.hook';
 export { useGetSearchTerm } from './useGetSearchTerm.hook';
 export { useGetShouldFillHeight } from './useGetShouldFillHeight.hook';

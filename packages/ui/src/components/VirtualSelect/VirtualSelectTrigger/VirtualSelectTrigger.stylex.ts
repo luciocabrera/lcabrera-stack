@@ -78,6 +78,9 @@ export const styles = stylex.create({
     borderBottomRightRadius: 0,
     borderBottomWidth: 0,
   },
+  triggerAvatar: {
+    marginBlock: `calc(-1 * ${spacing.xxs})`,
+  },
   triggerBusy: {
     cursor: 'not-allowed',
     opacity: 0.75,

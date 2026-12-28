@@ -93,6 +93,8 @@ graph TD
 
 The shell resolves the option mapping (`resolveVirtualSelectOptions`), the effective data state (`dataState ?? buildFallbackDataState`), and the open state (`useVirtualSelectDropdown`); every list-side selection change — option toggle, select-all, and header tag removal alike — funnels through the list context's `onChange` (`handleListChange`, passed on `listState`), which maps labels back to values via `resolveVirtualSelectChange` and closes the dropdown after a single-mode pick.
 
+An option's `avatar` takes the same way as its label. The list knows an option by its label alone, so `resolveVirtualSelectOptions` builds a map from label to avatar, the shell passes it on `listState`, and `useGetOptionAvatar(label)` reads it in the row and, for the chosen option of a `single` select, in the trigger. The avatar is `isDecorative`, and in the trigger it stands outside the element the value id is on, so names and descriptions stay the label.
+
 ## Provider Lifetime (differs from standalone VirtualList)
 
 The provider lives for the **select's lifetime**, not per dropdown open:

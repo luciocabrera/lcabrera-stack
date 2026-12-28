@@ -44,6 +44,25 @@ describe('renderTriggerContent', () => {
     expect(screen.getByText('Visible Alpha').textContent).toBe('Visible Alpha');
   });
 
+  it('draws no avatar without a label to take initials from', () => {
+    const { container } = render(
+      renderTriggerContent({
+        avatar: {},
+        hasSelection: true,
+        mode: 'single',
+        onRemoveTag: vi.fn(),
+        overflowCount: 0,
+        placeholder: 'Pick one',
+        selected: [],
+        translations: DEFAULT_TRANSLATIONS.select,
+        visibleTags: [],
+      }),
+    );
+
+    expect(container.childElementCount).toBe(1);
+    expect(container.textContent).toBe('');
+  });
+
   it('renders removable multi tags with overflow text', () => {
     const onRemoveTag = vi.fn();
 

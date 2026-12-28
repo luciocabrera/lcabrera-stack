@@ -181,7 +181,10 @@ export type AgendaResource = {
 export type AgendaResourceAvatar = Pick<
   AvatarProps,
   'sizes' | 'src' | 'srcSet'
->;
+> & {
+  /** The name the initials come from. Defaults to the resource's `label`. */
+  readonly name?: string;
+};
 
 export type AgendaRow = {
   readonly cells: readonly AgendaCell[];
