@@ -419,6 +419,22 @@ for (const view of VIEWS) {
   });
 }
 
+it('moves open details straight to each block selected with the keyboard', async ({
+  page,
+}) => {
+  await openAgenda({ page, view: 'week' });
+
+  for (const { name, side } of CORNERS.week) {
+    const block = page.getByRole('button', { name });
+
+    await selectWith({ block, key: 'Enter' });
+
+    await expect
+      .poll(() => measure({ block, page }))
+      .toEqual({ isInViewport: true, placement: side });
+  }
+});
+
 it('keeps the details inside the viewport when a resize leaves their block out of view', async ({
   page,
 }) => {
