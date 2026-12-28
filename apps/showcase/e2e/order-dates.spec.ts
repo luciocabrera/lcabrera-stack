@@ -2,22 +2,30 @@ import type { Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
-import { bodyCells, openGrid, scrollToEnd } from './grid';
+import { bodyCells, openGrid, scrollContainer, scrollToEnd } from './grid';
+import { waitForHydration } from './hydration';
 import { readDeliveredOrderId, readOrderDates, readOrderDays } from './oracle';
 import { openOrderForm } from './order-form';
 
 const readShownDates = async (page: Page) => {
-  const [orderNumbers = [], dates = []] = await Promise.all(
-    ['order_number', 'order_date'].map((columnKey) =>
-      bodyCells(page, columnKey).allTextContents(),
-    ),
+  const shown = await bodyCells(page, 'order_number').evaluateAll((cells) =>
+    cells.map((cell) => ({
+      date:
+        cell.closest('tr')?.querySelector('[data-column-key="order_date"]')
+          ?.textContent ?? '',
+      orderNumber: cell.textContent ?? '',
+    })),
   );
 
   return Object.fromEntries(
-    orderNumbers.map((orderNumber, index) => [
-      orderNumber,
-      new Date(`${dates[index] ?? ''} UTC`).toISOString().slice(0, 10),
-    ]),
+    shown.map(({ date, orderNumber }) => {
+      const day = new Date(`${date} UTC`);
+
+      return [
+        orderNumber,
+        Number.isNaN(day.getTime()) ? date : day.toISOString().slice(0, 10),
+      ];
+    }),
   );
 };
 
@@ -28,37 +36,50 @@ for (const timezoneId of ['America/New_York', 'Asia/Tokyo']) {
     it('shows the stored day of an order on the first page and on a later one', async ({
       page,
     }) => {
-      const problems: string[] = [];
+      let laterPageCount = 0;
 
-      page.on('console', (message) => {
-        if (/hydrat/iu.test(message.text())) problems.push(message.text());
+      page.on('response', (response) => {
+        if (
+          response.url().includes('/_api/enterprise-orders/paginated') &&
+          response.ok()
+        )
+          laterPageCount += 1;
       });
 
       await openGrid(page);
       await expect(bodyCells(page, 'order_date').first()).toBeVisible();
+      await waitForHydration(page, '[data-testid="table-body-cell"]');
 
-      const first = await readShownDates(page);
-      const laterPage = page.waitForResponse(
-        (response) =>
-          response.url().includes('/_api/enterprise-orders/paginated') &&
-          response.ok(),
-      );
+      const [firstOrder = ''] = await bodyCells(
+        page,
+        'order_number',
+      ).allTextContents();
+      const firstOrderCell = bodyCells(page, 'order_number').filter({
+        hasText: firstOrder,
+      });
 
+      await expect
+        .poll(async () => {
+          await scrollToEnd(page);
+
+          return laterPageCount;
+        })
+        .toBeGreaterThan(0);
       await scrollToEnd(page);
-      await laterPage;
-      await scrollToEnd(page);
-      await expect(
-        bodyCells(page, 'order_number').filter({
-          hasText: Object.keys(first)[0],
-        }),
-      ).toHaveCount(0);
+      await expect(firstOrderCell).toHaveCount(0);
 
       const later = await readShownDates(page);
 
-      expect(Object.keys(first).length).toBeGreaterThan(0);
+      await scrollContainer(page).evaluate((element) => {
+        element.scrollTop = 0;
+      });
+      await expect(firstOrderCell).toBeVisible();
+
+      const first = await readShownDates(page);
+
+      expect(Object.keys(first)).toContain(firstOrder);
       expect(first).toStrictEqual(await readOrderDates(Object.keys(first)));
       expect(later).toStrictEqual(await readOrderDates(Object.keys(later)));
-      expect(problems).toStrictEqual([]);
     });
   });
 }

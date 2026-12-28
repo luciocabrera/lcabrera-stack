@@ -26,6 +26,8 @@ type Visit = {
 
 const SCHEMA = 'app';
 
+const INITIAL_ZONE = process.env.TZ;
+
 const migration = () => `
 CREATE SCHEMA ${SCHEMA};
 CREATE TABLE ${SCHEMA}.visits (
@@ -76,7 +78,7 @@ const readFirstPage = async (keys: readonly string[]) =>
 requireDatabaseUnderCi('date column');
 
 afterEach(() => {
-  vi.unstubAllEnvs();
+  vi.stubEnv('TZ', INITIAL_ZONE);
 });
 
 describe.runIf(DATABASE_URL)('a date column on a table page', () => {
