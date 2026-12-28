@@ -71,10 +71,10 @@ graph TD
   NativeClose["native close event while isOpen is true"] --> Reopen["dialog.showModal()"] --> onClose
 ```
 
-Two `useEffect`s in the component are used:
+The component syncs both ways:
 
 1. **Open/close effect** — syncs `isOpen` prop to `dialog.showModal()` / `dialog.close()`.
-2. **Request-to-close effect** — turns the native `cancel` event (a back gesture, or Esc where the key did not reach the dialog) into a call to `onClose()` and leaves the dialog open. If the browser closes the dialog anyway, it opens again before it calls `onClose()`.
+2. **`onCancel` and `onClose`** — turn the native `cancel` event (a back gesture, or Esc where the key did not reach the dialog) into a call to the `onClose` prop and leave the dialog open. If the browser closes the dialog anyway, it opens again before it calls `onClose()`.
 
 `useModalEscape` handles the Esc key before either. It listens on `window`, so anything inside the dialog can handle the key first, and it leaves Esc to an open popover. Left to the browser, Chromium closes a dialog without a cancelable event when Esc is pressed again with no click or key in between, and closes the dialogs under it in the same step.
 

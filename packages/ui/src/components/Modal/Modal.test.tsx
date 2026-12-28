@@ -259,6 +259,28 @@ describe('Modal', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it.each(['cancel', 'close'])(
+    'leaves a %s of a dialog inside it to that dialog',
+    (name) => {
+      const onClose = vi.fn();
+      const onInnerClose = vi.fn();
+      render(
+        <Modal isOpen onClose={onClose} title='Outer'>
+          <Modal isOpen onClose={onInnerClose} title='Inner'>
+            content
+          </Modal>
+        </Modal>,
+      );
+      fireEvent(
+        screen.getByRole('dialog', { hidden: true, name: 'Inner' }),
+        new Event(name, { cancelable: true }),
+      );
+
+      expect(onInnerClose).toHaveBeenCalledOnce();
+      expect(onClose).not.toHaveBeenCalled();
+    },
+  );
+
   it('opens again when the browser closed it while isOpen is true', () => {
     const onClose = vi.fn();
     const { rerender } = render(

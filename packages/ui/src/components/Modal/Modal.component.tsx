@@ -1,5 +1,7 @@
+import type { SyntheticEvent } from 'react';
+
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useEffectEvent, useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { AppBackground } from '#ui/components/AppBackground';
 import { AppDotted } from '#ui/components/AppDotted';
@@ -53,44 +55,27 @@ export const Modal = ({
 
   useModalEscape({ dialogRef, isOpen, onClose });
 
-  const onCancel = useEffectEvent((event: Event) => {
-    if (event.target !== dialogRef.current) return;
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (event.target !== event.currentTarget) return;
 
     event.preventDefault();
     onClose();
-  });
+  };
 
-  const onNativeClose = useEffectEvent(() => {
-    if (!isOpen) return;
+  const handleClose = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (!isOpen || event.target !== event.currentTarget) return;
 
-    dialogRef.current?.showModal();
+    event.currentTarget.showModal();
     onClose();
-  });
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleCancel = (event: Event) => {
-      onCancel(event);
-    };
-    const handleClose = () => {
-      onNativeClose();
-    };
-
-    dialog.addEventListener('cancel', handleCancel);
-    dialog.addEventListener('close', handleClose);
-    return () => {
-      dialog.removeEventListener('cancel', handleCancel);
-      dialog.removeEventListener('close', handleClose);
-    };
-  }, []);
+  };
 
   return (
     <dialog
       aria-describedby={ariaDescribedBy}
       aria-label={label}
       aria-labelledby={labelledBy}
+      onCancel={handleCancel}
+      onClose={handleClose}
       ref={dialogRef}
       {...stylex.props(surfaceStyles.glass, modalStyles.dialog, customStylex)}
     >
