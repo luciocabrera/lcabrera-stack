@@ -15,6 +15,7 @@ import {
   useGetHasCheckboxes,
   useGetIsActiveOption,
   useGetListboxId,
+  useGetOptionAvatar,
 } from '../contexts/list/selectors';
 import { SelectAllOption } from '../SelectAllOption';
 import { SelectOption } from '../SelectOption';
@@ -34,6 +35,10 @@ export const VirtualizedOption = ({ index }: VirtualizedOptionProps) => {
   const setActiveIndex = useSetActiveIndex();
   const pickOption = usePickOption();
   const toggleSelectAll = useToggleSelectAll();
+
+  const optionIndex = shouldShowSelectAll ? index - 1 : index;
+  const option = filteredOptions[optionIndex];
+  const avatar = useGetOptionAvatar(option);
 
   const rowProps = {
     id: getOptionId({ index, listboxId }),
@@ -58,9 +63,6 @@ export const VirtualizedOption = ({ index }: VirtualizedOptionProps) => {
     );
   }
 
-  const optionIndex = shouldShowSelectAll ? index - 1 : index;
-  const option = filteredOptions[optionIndex];
-
   if (option === undefined) {
     return;
   }
@@ -73,6 +75,7 @@ export const VirtualizedOption = ({ index }: VirtualizedOptionProps) => {
   return (
     <SelectOption
       {...rowProps}
+      avatar={avatar}
       hasCheckbox={hasCheckboxes}
       isSelected={selectedValues.includes(option)}
       onToggle={handleToggle}

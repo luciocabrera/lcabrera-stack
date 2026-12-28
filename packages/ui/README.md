@@ -3361,6 +3361,33 @@ colour code. The palette and its names come from you:
 
 `description` works on the options of a `radio` field as well.
 
+### People in a select
+
+An option of a `select` field takes an `avatar`, drawn as an `Avatar` before its
+label:
+
+```tsx
+{
+  accessor: 'person',
+  label: 'Person',
+  options: [
+    { avatar: { color: '#2f855a', src: '/robin-96.webp' }, label: 'Robin Vos', value: '1' },
+    { avatar: {}, label: 'Sam de Wit', value: '2' },
+    { label: 'Anyone', value: '' },
+  ],
+  type: 'select',
+}
+```
+
+- **What it takes.** `color`, `src`, `srcSet` and `sizes`, as on `Avatar`. The
+  initials come from the label, and `{}` draws only those.
+- **Where it shows.** In the list, and in the field once the option is chosen. With
+  `mode: 'multi'` the chosen options stay text.
+- **Names.** The avatar is hidden from assistive technology. The option's name, and
+  what the search looks in, stay the label.
+
+`VirtualSelect` takes the same `avatar` on its options.
+
 ### A control of your own in a form
 
 A `custom` field draws your control inside the form's label, description and
@@ -4394,8 +4421,8 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
   `view` or `events` that no longer draw the block close it.
 - **Avatars.** A resource with an `avatar` gets an `Avatar` in its headers, drawn
   from its `label` and `color` in place of the colour marker. Pass `src`,
-  `srcSet` and `sizes` for a picture, or `{}` for the initials. The label stays
-  as text, and the avatar is hidden from assistive technology.
+  `srcSet` and `sizes` for a picture, or `{}` for the initials. When the label says
+  more than the name, `name` gives the initials their own. The label stays as text, and the avatar is hidden from assistive technology.
 - **Long headers.** A day or resource header too long for its column is cut
   with an ellipsis, and then shows its whole text in a tooltip on hover and
   while it has focus. The tooltip repeats the header's name, so it is hidden

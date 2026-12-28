@@ -1,6 +1,9 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
 
-import type { VirtualListDataState } from '#ui/components/VirtualList';
+import type {
+  OptionAvatar,
+  VirtualListDataState,
+} from '#ui/components/VirtualList';
 
 export type VirtualSelectAttachedEdge = 'bottom' | 'top';
 
@@ -25,6 +28,8 @@ export type VirtualSelectMetaState = {
 export type VirtualSelectMode = 'multi' | 'single';
 
 export type VirtualSelectOption = {
+  /** Drawn before the label in the list, and in the trigger of a `single` select once chosen. Its initials come from the label; `{}` draws only those. */
+  readonly avatar?: OptionAvatar;
   readonly label: string;
   readonly value: string;
 };

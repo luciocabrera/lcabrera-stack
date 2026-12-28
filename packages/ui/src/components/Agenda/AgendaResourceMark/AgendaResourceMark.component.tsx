@@ -14,7 +14,7 @@ export const AgendaResourceMark = ({
         color={color}
         customStylex={agendaStyles.headerAvatar}
         isDecorative
-        name={label}
+        name={avatar.name ?? label}
         size='sm'
         sizes={avatar.sizes}
         src={avatar.src}

@@ -64,6 +64,7 @@ export const VirtualSelect = ({
       dataState={shell.effectiveDataState}
       filter={{ type: 'select', values: selectedLabels }}
       listState={{
+        avatars: shell.avatars,
         hasCheckboxes: shell.isMulti,
         hasSelectAll: shell.isMulti,
         labelId: shell.labelId ?? labelledBy,

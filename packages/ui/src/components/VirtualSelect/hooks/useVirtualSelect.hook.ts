@@ -68,7 +68,7 @@ export const useVirtualSelect = ({
   const labelledTriggerId =
     labelId === undefined ? generatedTriggerId : `${labelId}-trigger`;
 
-  const { getValueFromLabel, optionEntries, selectedLabels } =
+  const { avatars, getValueFromLabel, optionEntries, selectedLabels } =
     resolveVirtualSelectOptions({ options, selected });
 
   const { closeDropdown, isOpen, isOpenedByTouch, toggleDropdown } =
@@ -116,6 +116,7 @@ export const useVirtualSelect = ({
   };
 
   return {
+    avatars,
     closeDropdown,
     containerRef,
     dismissDropdown,

@@ -70,6 +70,7 @@ vi.mock('#ui/components/VirtualList/contexts/list/selectors', () => ({
   useGetIsTopAttached: () => false,
   useGetLabelId: () => metaState.current.labelId,
   useGetListboxId: () => metaState.current.listboxId,
+  useGetOptionAvatar: () => undefined,
 }));
 
 vi.mock('#ui/components/VirtualList/contexts/list/actions', () => ({

@@ -90,6 +90,9 @@ export const styles = stylex.create({
     justifyContent: 'flex-start',
     height: '2.25rem',
   },
+  triggerAvatar: {
+    marginBlock: `calc(-1 * ${spacing.xxs})`,
+  },
   triggerLabel: {
     flex: '1 1 0%',
     overflow: 'hidden',

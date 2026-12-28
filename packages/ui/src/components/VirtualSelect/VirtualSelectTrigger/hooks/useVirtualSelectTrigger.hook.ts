@@ -4,6 +4,7 @@ import { useGetSelectedValues } from '#ui/components/VirtualList/contexts/data/s
 import {
   useGetLabelId,
   useGetListboxId,
+  useGetOptionAvatar,
 } from '#ui/components/VirtualList/contexts/list/selectors';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -46,6 +47,7 @@ export const useVirtualSelectTrigger = () => {
   const mode = useGetMode();
   const placeholder = useGetPlaceholder();
   const selectedLabels = useGetSelectedValues();
+  const avatar = useGetOptionAvatar(selectedLabels[0]);
   const toggleDropdown = useToggleDropdown();
   const triggerId = useGetTriggerId();
   const triggerRef = useVirtualSelectTriggerRef();
@@ -74,6 +76,7 @@ export const useVirtualSelectTrigger = () => {
   );
 
   const content = renderTriggerContent({
+    avatar,
     hasSelection,
     mode,
     onRemoveTag: removeTag,

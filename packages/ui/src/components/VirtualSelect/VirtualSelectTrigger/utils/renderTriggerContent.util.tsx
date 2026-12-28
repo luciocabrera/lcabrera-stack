@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
 
+import type { OptionAvatar } from '#ui/components/VirtualList';
 import type { Translations } from '#ui/contexts/TranslationsContext';
 
+import { Avatar } from '#ui/components/Avatar';
 import { Tag } from '#ui/components/Tag';
 
 import type { VirtualSelectMode } from '../../VirtualSelect.types';
@@ -11,6 +13,7 @@ import type { VirtualSelectMode } from '../../VirtualSelect.types';
 import { styles } from '../VirtualSelectTrigger.stylex';
 
 type RenderTriggerContentArgs = {
+  readonly avatar?: OptionAvatar;
   readonly hasSelection: boolean;
   readonly mode: VirtualSelectMode;
   readonly onRemoveTag: (option: string) => void;
@@ -23,6 +26,7 @@ type RenderTriggerContentArgs = {
 };
 
 export const renderTriggerContent = ({
+  avatar,
   hasSelection,
   mode,
   onRemoveTag,
@@ -42,10 +46,23 @@ export const renderTriggerContent = ({
   }
 
   if (mode === 'single') {
+    const label = visibleTags[0] ?? selected[0] ?? '';
+
     return (
-      <span id={valueIds[0]} {...stylex.props(styles.triggerLabel)}>
-        {visibleTags[0] ?? selected[0]}
-      </span>
+      <>
+        {avatar !== undefined && (
+          <Avatar
+            {...avatar}
+            customStylex={styles.triggerAvatar}
+            isDecorative
+            name={label}
+            size='sm'
+          />
+        )}
+        <span id={valueIds[0]} {...stylex.props(styles.triggerLabel)}>
+          {label}
+        </span>
+      </>
     );
   }
 

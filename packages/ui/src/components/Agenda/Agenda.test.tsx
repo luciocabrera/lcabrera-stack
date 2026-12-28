@@ -412,6 +412,26 @@ describe('Agenda', () => {
       }
     });
 
+    it('takes the initials of an avatar from its own name, and keeps the label as the text', () => {
+      const { container } = renderAgenda({
+        resources: [
+          {
+            avatar: { name: 'Laura Gómez' },
+            id: 'ana',
+            label: 'Laura Gómez · Disabled',
+          },
+        ],
+      });
+
+      expect(
+        getGrid(container).tHead?.querySelector('[aria-hidden="true"]')
+          ?.textContent,
+      ).toBe('LG');
+      expect(
+        screen.getByRole('columnheader', { name: 'Laura Gómez · Disabled' }),
+      ).toBeTruthy();
+    });
+
     it('derives the hours from the open and booked minutes when none are given', () => {
       const { container } = renderAgenda({
         endHour: undefined,

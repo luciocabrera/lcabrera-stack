@@ -11,8 +11,11 @@ export const resolveVirtualSelectOptions = ({
   options,
   selected,
 }: ResolveVirtualSelectOptionsArgs) => {
-  const optionEntries = options.map((option) => toOptionEntry(option));
+  const optionEntries: readonly VirtualSelectOption[] = options.map((option) =>
+    toOptionEntry(option),
+  );
 
+  const avatars = new Map(optionEntries.map((o) => [o.label, o.avatar]));
   const labelByValue = new Map(optionEntries.map((o) => [o.value, o.label]));
   const valueByLabel = new Map(optionEntries.map((o) => [o.label, o.value]));
 
@@ -22,6 +25,7 @@ export const resolveVirtualSelectOptions = ({
   const selectedLabels = selected.map((value) => getLabelFromValue(value));
 
   return {
+    avatars,
     getLabelFromValue,
     getValueFromLabel,
     optionEntries,

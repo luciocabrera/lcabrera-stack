@@ -17,7 +17,7 @@ The context value also carries `onChange` and `onFetchMore` (parent callbacks re
 
 `VirtualListState` is `VirtualListConfigState & VirtualListUiState`, but the two halves have **different writers** — this is the invariant that replaces the old two-store split:
 
-- **Config fields** (`hasCheckboxes`, `hasSelectAll`, `hasFetchInitial`, `hasFetchMore`, `labelId`, `listboxId`, `listMaxHeight`, `name`, `shouldFillHeight`, `shouldShowLoadedCount`) are mirrored from props by the provider's list-sync effect, and by nothing else.
+- **Config fields** (`avatars`, `hasCheckboxes`, `hasSelectAll`, `hasFetchInitial`, `hasFetchMore`, `labelId`, `listboxId`, `listMaxHeight`, `name`, `shouldFillHeight`, `shouldShowLoadedCount`) are mirrored from props by the provider's list-sync effect, and by nothing else.
 - **UI fields** (`searchTerm`, `listFilterMode`, `activeIndex`, `isTopAttached`) are written only by the UI actions — plus one reset: the data-sync effect clears an `activeIndex` the new data no longer reaches — seeded once, and must survive prop re-syncs.
 
 The provider's list-sync effect re-reads the current UI fields from `listStore.get()` and passes them back into `getInitialListState`, so every write is **total** yet never clobbers in-flight UI state. (`VirtualListContext.provider.test.tsx` guards this with a set-search-term-then-change-a-config-prop test.) No value is ever passed to two stores; cross-concern reads (the data-sync effect reading `searchTerm`/`listFilterMode`) snapshot `listStore` directly. Both sync writes go through `syncStoreFromProps`, the same hydration helper `TableDataProvider` uses (`packages/ui/src/PATTERNS.md` → Store provider hydration).
@@ -57,7 +57,7 @@ contexts/
 ├── VirtualListContext.{context,provider,types,constants}.ts(x)
 ├── useVirtualListContextValue.hook.ts
 ├── utils/                          → getInitialListState (config + ui), getInitialListDataState (mirror + derived)
-├── list/                          → useListStore + selectors/ (hasCheckboxes, hasFetchInitial, hasFetchMore,
+├── list/                          → useListStore + selectors/ (optionAvatar, hasCheckboxes, hasFetchInitial, hasFetchMore,
 │                                    hasSelectAll, listFilterMode, listMaxHeight, searchInputName, searchTerm, activeIndex, labelId, listboxId,
 │                                    shouldFillHeight, shouldShowLoadedCount) + actions/ (setSearchTerm, clearSearch, setListFilterMode, setActiveIndex, activateSelectedOption, focusSearch)
 └── data/                          → useListDataStore + selectors/ (13 one-liners)
