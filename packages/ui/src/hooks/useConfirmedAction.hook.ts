@@ -93,9 +93,9 @@ export const useConfirmedAction = ({
           return;
         }
 
-        if (submitter === null || submitter !== pressedButtonRef.current) {
-          onConfirm?.();
-        }
+        if (submitter !== pressedButtonRef.current) onConfirm?.();
+
+        pressedButtonRef.current = undefined;
       },
     },
     isReady,

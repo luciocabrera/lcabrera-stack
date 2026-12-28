@@ -373,6 +373,21 @@ describe('useConfirmedAction on a whole form', () => {
     },
   );
 
+  it('runs onConfirm again when the button it was pressed with is sent by code', () => {
+    renderGuardedForm({ message: false });
+    click('Send');
+
+    const button = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'Send',
+    });
+    act(() => {
+      button.form?.requestSubmit(button);
+    });
+
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
   it('is not ready in the server markup while it asks', () => {
     expect(renderToString(<GuardedForm />)).toMatch(
       /<button(?=[^>]* disabled="")[^>]* value="copy"/u,
