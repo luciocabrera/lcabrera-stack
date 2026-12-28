@@ -297,8 +297,8 @@ const columns: readonly TableColumn<Order>[] = [
 A column's `align` (`'start'`, `'center'` or `'end'`) wins over the alignment its
 `dataType` gives, and applies to a `render` cell too. `width` is a starting width
 in pixels, or `'fill'` for the width the other columns leave. Give one column
-`'fill'`: with two, the first takes all of that width and the second stays at its
-`minWidth`. `title` names the
+`'fill'` in the static layout: with two, the first takes all of that width and the
+second stays at its `minWidth`. The virtual layout shares it between them. `title` names the
 table and shows in its title bar when the toolbar is on, and `footer` renders as
 one `<tfoot>` row across every column, in either layout. A static row is at least the density's row height and grows to fit
 its content.
