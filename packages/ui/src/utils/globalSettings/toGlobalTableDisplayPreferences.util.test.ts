@@ -14,6 +14,7 @@ describe('toGlobalTableDisplayPreferences', () => {
       density: 'comfortable',
       headerDensity: 'dense',
       titleDensity: 'spacious',
+      views: undefined,
     });
   });
 
@@ -28,7 +29,16 @@ describe('toGlobalTableDisplayPreferences', () => {
       density: undefined,
       headerDensity: undefined,
       titleDensity: undefined,
+      views: undefined,
     });
+  });
+
+  it('keeps the view of a table and drops one it does not know', () => {
+    expect(
+      toGlobalTableDisplayPreferences({
+        views: { orders: 'cards', visits: 'grid' },
+      })?.views,
+    ).toStrictEqual({ orders: 'cards' });
   });
 
   it('reads nothing from a value that is not an object', () => {

@@ -11,12 +11,14 @@ import { getAppScopedCookieKey } from '#ui/utils/storage';
 import { useGlobalSettingsContextValue } from '../useGlobalSettingsContextValue.hook';
 
 export const usePersistGlobalSettingsAction = () => {
-  const { appId } = useGlobalSettingsContextValue();
+  const { appId, isPersisted } = useGlobalSettingsContextValue();
   const persistCookie = usePersistCookieAction({
     fetcherKey: 'persist-global-settings',
   });
 
   return (settings: GlobalSettingsState) => {
+    if (!isPersisted) return;
+
     persistCookie([
       buildPersistCookieEntry({
         key: getAppScopedCookieKey({ appId, key: GLOBAL_SETTINGS_COOKIE_KEY }),

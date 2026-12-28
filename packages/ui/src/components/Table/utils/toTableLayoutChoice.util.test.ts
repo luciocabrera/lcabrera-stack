@@ -9,11 +9,15 @@ describe('toTableLayoutChoice', () => {
         compactBelow: '48rem',
         compactLayout: 'cards',
         layout: 'static',
+        viewMode: 'table',
+        viewSwitchKey: 'orders',
       }),
     ).toStrictEqual({
       compactBelow: '48rem',
       compactLayout: 'cards',
       layout: 'static',
+      viewMode: 'table',
+      viewSwitchKey: 'orders',
     });
   });
 

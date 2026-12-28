@@ -9,11 +9,12 @@ export const GlobalSettingsProvider = ({
   appId,
   children,
   initialSettings = INITIAL_GLOBAL_SETTINGS,
+  isPersisted = true,
 }: GlobalSettingsProviderProps) => {
   const settingsStore = useStore(initialSettings);
 
   return (
-    <GlobalSettingsContext value={{ appId, settingsStore }}>
+    <GlobalSettingsContext value={{ appId, isPersisted, settingsStore }}>
       {children}
     </GlobalSettingsContext>
   );

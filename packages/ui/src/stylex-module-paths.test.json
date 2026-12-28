@@ -189,6 +189,7 @@
   "src/components/Table/TableSpanningCell/TableSpanningCell.stylex.ts",
   "src/components/Table/TableStaticBody/TableStaticBody.stylex.ts",
   "src/components/Table/TableStaticContent/TableStaticContent.stylex.ts",
+  "src/components/Table/TableViewSwitch/TableViewSwitch.stylex.ts",
   "src/components/Table/filters/BooleanFilterInput/BooleanFilterInput.stylex.ts",
   "src/components/Table/filters/DateFilterInput/DateFilterInput.stylex.ts",
   "src/components/Table/filters/FilterInputs/FilterInputs.stylex.ts",

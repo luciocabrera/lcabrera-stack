@@ -523,12 +523,18 @@ export type TableLayoutChoice =
       /** `'cards'` shows each row as a card while the table is narrower than `compactBelow`; defaults to `'none'`. */
       readonly compactLayout: 'cards';
       readonly layout: 'static';
+      /** The view a reader who has not picked one gets: `'adaptive'` follows `compactBelow`, `'table'` and `'cards'` hold at any width; defaults to `'adaptive'`. */
+      readonly viewMode?: TableViewMode;
+      /** Shows the reader a control for the view, and is the name their choice is saved under. Tables with the same key share it. Needs a router and, to be saved, `AppProviders`. */
+      readonly viewSwitchKey?: string;
     }
   | {
       readonly compactBelow?: undefined;
       readonly compactLayout?: 'none';
       /** `'static'` renders every row at its content's height, as `role="table"`; defaults to `'virtual'`. */
       readonly layout?: TableLayoutMode;
+      readonly viewMode?: undefined;
+      readonly viewSwitchKey?: undefined;
     };
 
 export type TableLayoutMode = 'static' | 'virtual';
@@ -699,6 +705,8 @@ export type TableTitle = {
 export type TableTotalsPlacement = 'first' | 'last';
 
 export type TableVerticalAlign = 'middle' | 'top';
+
+export type TableViewMode = 'adaptive' | 'cards' | 'table';
 
 type BaseProps = ComponentPropsWithRef<'table'> & {
   readonly actions?: ReactNode;

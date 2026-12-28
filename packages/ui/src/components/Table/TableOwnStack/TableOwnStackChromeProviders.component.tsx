@@ -25,7 +25,9 @@ export const TableOwnStackChromeProviders = <
   const withSettings = hasGlobalSettings ? (
     withFilters
   ) : (
-    <GlobalSettingsProvider>{withFilters}</GlobalSettingsProvider>
+    <GlobalSettingsProvider isPersisted={false}>
+      {withFilters}
+    </GlobalSettingsProvider>
   );
 
   return hasNotifications ? (
