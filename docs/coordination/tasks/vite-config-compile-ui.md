@@ -8,7 +8,7 @@ area:
   - packages/vite-configs/**
   - packages/ui/README.md
   - reports/api-surface/vite-config.txt
-  - docs/decisions/ADR-203-*.md
+  - docs/decisions/ADR-204-*.md
   - .changeset/compiled-packages.md
   - .changeset/compiler-off-readme.md
 started: 2026-12-27

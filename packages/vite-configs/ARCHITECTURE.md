@@ -29,7 +29,7 @@ config package would fail when a consumer's Vite config loads it.
 | `src/toGlobPath.util.ts`                         | A resolved path, escaped so a glob reads it literally           |
 | `src/vite.pack.shared.config.ts`                 | `createPackConfig` — tsdown settings for a built package        |
 | `src/vite.plugins.shared.config.ts`              | `createReactRouterPluginsConfig` — StyleX/React Router/Babel    |
-| `src/createReactCompilerSources.util.ts`         | Which files the React Compiler reads (ADR-203)                  |
+| `src/createReactCompilerSources.util.ts`         | Which files the React Compiler reads (ADR-204)                  |
 | `src/vite.run.shared.config.ts`                  | `createReactRouterRunConfig`, `VITEST_COVERAGE_FLAGS`           |
 | `src/fixReactRouterAssets.plugin.ts`             | The Vite plugin folded in from `@repo/plugins`                  |
 | `src/eslint.custom-rules.shared.config.mjs`      | `createCustomRulesLintConfig` — React + StyleX flat config      |

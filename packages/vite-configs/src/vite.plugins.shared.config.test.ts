@@ -143,6 +143,11 @@ describe('createReactRouterPluginsConfig', () => {
       options: {},
     },
     {
+      id: `${APP_FILE}${VERSION_QUERY}`,
+      name: 'a versioned application file when no package is named',
+      options: {},
+    },
+    {
       id: `${OTHER_FILE}${VERSION_QUERY}`,
       name: 'a versioned file of another package',
       options: { compiledPackages: NAMED },
@@ -174,6 +179,17 @@ describe('createReactRouterPluginsConfig', () => {
     },
   ])('keeps Babel away from $name', async ({ id, options }) => {
     expect(await transformed({ id, options })).toBeUndefined();
+  });
+
+  it('leaves a query with more than a version in the file name', async () => {
+    const query = `${VERSION_QUERY}&raw`;
+
+    await expect(
+      transformed({
+        id: `${UI_FILE}${query}`,
+        options: { babelIncludePattern: /Row/, compiledPackages: NAMED },
+      }),
+    ).rejects.toThrow(query);
   });
 
   it('runs the same Babel pass on a dependency that is pre-bundled', async () => {

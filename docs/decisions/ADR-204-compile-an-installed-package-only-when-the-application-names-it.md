@@ -4,7 +4,7 @@ governs:
   - vite-configs
 ---
 
-# ADR-203 — Compile an installed package only when the application names it
+# ADR-204 — Compile an installed package only when the application names it
 
 **Status:** Accepted
 
