@@ -11,7 +11,9 @@ import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import type { TransactionClient } from '../db/db.types.ts';
 import type { StartingRole } from './permissions.types.ts';
 
+import { deleteRows } from '../db/delete-rows.util.ts';
 import { getPool } from '../db/get-pool.util.ts';
+import { ForeignKeyViolationError } from '../errors/foreign-key-violation.error.ts';
 import { toRolesMigrationSql } from '../testing/rolesMigration.service.ts';
 import {
   DATABASE_URL,
@@ -410,6 +412,22 @@ describe.runIf(DATABASE_URL)('the roles schema against Postgres', () => {
       ).rejects.toMatchObject({
         code: RESTRICT_VIOLATION,
         message: 'The system role "owner" cannot be deleted.',
+      });
+    });
+
+    it('reports the refusal through an executor as a foreign-key violation that names no constraint', async () => {
+      const deleting = asApp(TENANT_A)((tx) =>
+        deleteRows({
+          filters: [{ column: 'key', operator: 'eq', value: 'owner' }],
+          schema: SCHEMA,
+          table: 'roles',
+          tx,
+        }),
+      );
+
+      await expect(deleting).rejects.toThrow(ForeignKeyViolationError);
+      await expect(deleting).rejects.toMatchObject({
+        fields: { code: RESTRICT_VIOLATION, constraint: undefined },
       });
     });
 

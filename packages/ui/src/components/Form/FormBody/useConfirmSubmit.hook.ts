@@ -23,7 +23,7 @@ type PendingSubmit = {
   readonly submitter: HTMLElement | null;
 };
 
-export const useConfirmSubmit = () => {
+export const useConfirmSubmit = (onSend: () => void) => {
   const setting = use(ConfirmationContext);
   const submission = useGetFormSubmission();
   const allowLeave = useAllowFormLeave();
@@ -48,6 +48,7 @@ export const useConfirmSubmit = () => {
       !shouldConfirm({ kind: confirmation.kind, setting })
     ) {
       if (submission === 'navigation') allowLeave();
+      onSend();
       return;
     }
 

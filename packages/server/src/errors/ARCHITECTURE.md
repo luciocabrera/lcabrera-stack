@@ -36,7 +36,8 @@ call.
 
 ```
 pg rejection ──▶ mapDbError ──┬─ 23505 ─▶ UniqueConstraintViolationError ─┐
-                              ├─ 23503 ─▶ ForeignKeyViolationError ───────┤─▶ extends PersistenceError
+                              ├─ 23503,
+                              │  23001 ─▶ ForeignKeyViolationError ───────┤─▶ extends PersistenceError
                               ├─ 57014 ─▶ QueryCanceledError ────────────┤
                               └─ else ──▶ PersistenceError ───────────────┘
 
@@ -59,6 +60,16 @@ base.
 `57014` is named for the **SQLSTATE, not the cause**: `statement_timeout` raises
 it and so does `pg_cancel_backend`, so `StatementTimeoutError` would be a claim
 the code cannot support.
+
+`23001` is what Postgres reports, from version 18 on, when `ON DELETE RESTRICT` or
+`ON UPDATE RESTRICT` refuses a change; before that it reported `23503`. Both are
+one class, so a caller's "still in use" branch does not depend on how the key was
+declared or on the server's version, and `fields.code` keeps the difference. A
+trigger can raise `23001` too, as `system_role_guard` does; the guard sets no
+constraint name, so its error carries no `fields.constraint`. The class keeps the
+base class's message for `23001`, because "A referenced record does not exist." is
+false of a refused delete and `toSerializableDbError` sends the message to the
+client.
 
 `db/run-query.util.ts` applies `mapDbError` for every executor, so a consumer of
 `selectRows`/`insertRow`/… inherits this without doing anything. Reach for
@@ -125,7 +136,7 @@ PersistenceError` first.
 | `map-db-error.util.ts`                 | **Public entry point.** SQLSTATE → typed error; idempotent; refusals pass through      |
 | `persistence.error.ts`                 | **Public.** The base class and the fallback                                            |
 | `unique-constraint-violation.error.ts` | **Public.** `23505`                                                                    |
-| `foreign-key-violation.error.ts`       | **Public.** `23503`                                                                    |
+| `foreign-key-violation.error.ts`       | **Public.** `23503`, and `23001` for a `RESTRICT` refusal                              |
 | `query-canceled.error.ts`              | **Public.** `57014` — named for the code, since `pg_cancel_backend` raises it too      |
 | `grouping-refused.error.ts`            | **Public.** A grouped read this package refused; carries `reason`, `column`, the bound |
 | `query-refused.error.ts`               | **Public.** A column or keyset cursor this package refused; carries `reason`, `column` |
