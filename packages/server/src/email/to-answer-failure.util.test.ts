@@ -2,6 +2,46 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { toAnswerFailure } from './to-answer-failure.util.ts';
 
+const BY_NAME = [
+  '418 dns_lookup_failed retry provider-unavailable',
+  '418 internal_server_error retry provider-unavailable',
+  '418 invalid_access blocked key-rejected',
+  '418 invalid_api_key blocked key-rejected',
+  '418 invalid_from_address blocked sender-rejected',
+  '418 invalid_parameter refused message-rejected',
+  '418 invalid_permission blocked key-rejected',
+  '429 rate_limit_exceeded retry rate-limited',
+  '429 daily_quota_exceeded blocked quota-exceeded',
+  '429 monthly_quota_exceeded blocked quota-exceeded',
+  '409 concurrent_idempotent_requests retry request-in-progress',
+  '409 invalid_idempotent_request refused idempotency-key-reused',
+  '400 invalid_idempotency_key refused idempotency-key-malformed',
+  '401 missing_api_key blocked key-rejected',
+  '401 restricted_api_key blocked key-rejected',
+  '403 restricted_api_key blocked key-rejected',
+  '403 suspended_api_key blocked key-rejected',
+  '401 validation_error blocked key-rejected',
+  '403 validation_error blocked sender-rejected',
+  '400 validation_error refused message-rejected',
+  '422 validation_error refused message-rejected',
+  '422 missing_required_field refused message-rejected',
+  '500 application_error retry provider-unavailable',
+  '503 service_unavailable retry provider-unavailable',
+];
+
+const BY_STATUS = [
+  '400 refused message-rejected',
+  '401 blocked key-rejected',
+  '403 blocked unexpected-answer',
+  '307 blocked unexpected-answer',
+  '408 retry provider-unavailable',
+  '409 retry request-in-progress',
+  '413 refused message-rejected',
+  '422 refused message-rejected',
+  '429 retry rate-limited',
+  '502 retry provider-unavailable',
+];
+
 type ClassifyArgs = {
   readonly body?: unknown;
   readonly httpStatus: number;
@@ -14,165 +54,19 @@ const classify = ({ body, httpStatus }: ClassifyArgs) => {
 };
 
 describe('toAnswerFailure', () => {
-  it.each([
-    {
-      httpStatus: 418,
-      name: 'dns_lookup_failed',
-      reason: 'provider-unavailable',
-      status: 'retry',
-    },
-    {
-      httpStatus: 418,
-      name: 'internal_server_error',
-      reason: 'provider-unavailable',
-      status: 'retry',
-    },
-    {
-      httpStatus: 418,
-      name: 'invalid_access',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 418,
-      name: 'invalid_api_key',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 418,
-      name: 'invalid_from_address',
-      reason: 'sender-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 418,
-      name: 'invalid_parameter',
-      reason: 'message-rejected',
-      status: 'refused',
-    },
-    {
-      httpStatus: 418,
-      name: 'invalid_permission',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 429,
-      name: 'rate_limit_exceeded',
-      reason: 'rate-limited',
-      status: 'retry',
-    },
-    {
-      httpStatus: 429,
-      name: 'daily_quota_exceeded',
-      reason: 'quota-exceeded',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 429,
-      name: 'monthly_quota_exceeded',
-      reason: 'quota-exceeded',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 409,
-      name: 'concurrent_idempotent_requests',
-      reason: 'request-in-progress',
-      status: 'retry',
-    },
-    {
-      httpStatus: 409,
-      name: 'invalid_idempotent_request',
-      reason: 'idempotency-key-reused',
-      status: 'refused',
-    },
-    {
-      httpStatus: 400,
-      name: 'invalid_idempotency_key',
-      reason: 'idempotency-key-malformed',
-      status: 'refused',
-    },
-    {
-      httpStatus: 401,
-      name: 'missing_api_key',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 401,
-      name: 'restricted_api_key',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 403,
-      name: 'restricted_api_key',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 403,
-      name: 'suspended_api_key',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 401,
-      name: 'validation_error',
-      reason: 'key-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 403,
-      name: 'validation_error',
-      reason: 'sender-rejected',
-      status: 'blocked',
-    },
-    {
-      httpStatus: 400,
-      name: 'validation_error',
-      reason: 'message-rejected',
-      status: 'refused',
-    },
-    {
-      httpStatus: 422,
-      name: 'validation_error',
-      reason: 'message-rejected',
-      status: 'refused',
-    },
-    {
-      httpStatus: 422,
-      name: 'missing_required_field',
-      reason: 'message-rejected',
-      status: 'refused',
-    },
-    {
-      httpStatus: 500,
-      name: 'application_error',
-      reason: 'provider-unavailable',
-      status: 'retry',
-    },
-    {
-      httpStatus: 503,
-      name: 'service_unavailable',
-      reason: 'provider-unavailable',
-      status: 'retry',
-    },
-  ])(
-    'reads $httpStatus $name as $status, $reason',
-    ({ httpStatus, name, reason, status }) => {
-      const failure = toAnswerFailure({
-        body: { message: 'Text', name },
-        httpStatus,
-      });
+  it.each(BY_NAME)('reads %s', (line) => {
+    const [code, name, status, reason] = line.split(' ', 4);
+    const httpStatus = Number(code);
+    const failure = toAnswerFailure({
+      body: { message: 'Text', name },
+      httpStatus,
+    });
 
-      expect(failure).toMatchObject({ reason, status });
-      expect(failure.message).toContain(
-        ` Resend answered ${httpStatus} ${name}.`,
-      );
-    },
-  );
+    expect(failure).toMatchObject({ reason, status });
+    expect(failure.message).toContain(
+      ` Resend answered ${httpStatus} ${name}.`,
+    );
+  });
 
   it('reads a wrong key from the text of a bad request', () => {
     expect(
@@ -196,27 +90,16 @@ describe('toAnswerFailure', () => {
     ).toEqual(['blocked', 'quota-exceeded']);
   });
 
-  it.each([
-    { httpStatus: 400, reason: 'message-rejected', status: 'refused' },
-    { httpStatus: 401, reason: 'key-rejected', status: 'blocked' },
-    { httpStatus: 403, reason: 'unexpected-answer', status: 'blocked' },
-    { httpStatus: 307, reason: 'unexpected-answer', status: 'blocked' },
-    { httpStatus: 408, reason: 'provider-unavailable', status: 'retry' },
-    { httpStatus: 409, reason: 'request-in-progress', status: 'retry' },
-    { httpStatus: 413, reason: 'message-rejected', status: 'refused' },
-    { httpStatus: 422, reason: 'message-rejected', status: 'refused' },
-    { httpStatus: 429, reason: 'rate-limited', status: 'retry' },
-    { httpStatus: 502, reason: 'provider-unavailable', status: 'retry' },
-  ])(
-    'falls back to the status $httpStatus without a name',
-    ({ httpStatus, reason, status }) => {
-      expect(classify({ httpStatus })).toEqual([status, reason]);
-      expect(classify({ body: { name: 'constructor' }, httpStatus })).toEqual([
-        status,
-        reason,
-      ]);
-    },
-  );
+  it.each(BY_STATUS)('falls back to the status without a name: %s', (line) => {
+    const [code, status, reason] = line.split(' ', 3);
+    const httpStatus = Number(code);
+
+    expect(classify({ httpStatus })).toEqual([status, reason]);
+    expect(classify({ body: { name: 'constructor' }, httpStatus })).toEqual([
+      status,
+      reason,
+    ]);
+  });
 
   it('repeats a name it knows and no other text of the provider', () => {
     expect(

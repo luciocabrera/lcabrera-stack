@@ -674,7 +674,7 @@ folder. Why it answers what it answers is
 | `toOwnAddress`       | `email/to-own-address.util.ts`       | Private. The normalised address when its parsed origin is the given one and it names no user, or `undefined`                                            |
 | `trimAddress`        | `email/trim-address.util.ts`         | Private. An address without the punctuation that closes a sentence                                                                                      |
 | `toStyleValue`       | `email/to-style-value.util.ts`       | Private. A style value escaped for the attribute; a `RangeError` for one that could end its declaration                                                 |
-| `EMAIL_FAILURES`     | `email/email.constants.ts`           | Private. The status and text of each reason, beside the maps from error names and statuses to reasons, the default theme and the timeouts               |
+| `FAILURE_TEXTS`      | `email/email.constants.ts`           | Private. The status and text of each reason, beside the maps from error names and statuses to reasons, the default theme and the timeouts               |
 
 ---
 

@@ -13,78 +13,48 @@ export const DEFAULT_EMAIL_THEME = {
   textColor: '#222222',
 } as const;
 
-type FailureKind = {
-  readonly status: EmailFailure['status'];
-  readonly text: string;
+export const FAILURE_STATUSES: Readonly<
+  Record<EmailFailureReason, EmailFailure['status']>
+> = {
+  'idempotency-key-malformed': 'refused',
+  'idempotency-key-reused': 'refused',
+  'key-rejected': 'blocked',
+  'message-rejected': 'refused',
+  'provider-unavailable': 'retry',
+  'quota-exceeded': 'blocked',
+  'rate-limited': 'retry',
+  'recipient-malformed': 'refused',
+  'reply-to-malformed': 'refused',
+  'request-in-progress': 'retry',
+  'sender-rejected': 'blocked',
+  'setup-incomplete': 'blocked',
+  'subject-malformed': 'refused',
+  'timed-out': 'retry',
+  'unexpected-answer': 'blocked',
+  unreachable: 'retry',
 };
 
-export const EMAIL_FAILURES: Readonly<Record<EmailFailureReason, FailureKind>> =
-  {
-    'idempotency-key-malformed': {
-      status: 'refused',
-      text: 'The idempotency key is not 1 to 256 printable ASCII characters without a space at either end.',
-    },
-    'idempotency-key-reused': {
-      status: 'refused',
-      text: 'The idempotency key was used before for a different message.',
-    },
-    'key-rejected': {
-      status: 'blocked',
-      text: 'The provider does not accept the API key.',
-    },
-    'message-rejected': {
-      status: 'refused',
-      text: 'The provider does not accept this message.',
-    },
-    'provider-unavailable': {
-      status: 'retry',
-      text: 'The provider failed to handle the request.',
-    },
-    'quota-exceeded': {
-      status: 'blocked',
-      text: 'The sending quota of the account is used up.',
-    },
-    'rate-limited': {
-      status: 'retry',
-      text: 'Too many requests in a short time.',
-    },
-    'recipient-malformed': {
-      status: 'refused',
-      text: 'The recipient is not one email address.',
-    },
-    'reply-to-malformed': {
-      status: 'refused',
-      text: 'The reply address is not one email address.',
-    },
-    'request-in-progress': {
-      status: 'retry',
-      text: 'Another request with this idempotency key is in progress.',
-    },
-    'sender-rejected': {
-      status: 'blocked',
-      text: 'The provider does not accept the sender.',
-    },
-    'setup-incomplete': {
-      status: 'blocked',
-      text: 'Email is not set up.',
-    },
-    'subject-malformed': {
-      status: 'refused',
-      text: 'The subject holds a line break.',
-    },
-    'timed-out': {
-      status: 'retry',
-      text: 'The provider did not answer in time.',
-    },
-    'unexpected-answer': {
-      status: 'blocked',
-      text: 'The provider gave an answer that is not known here.',
-    },
-    unreachable: {
-      status: 'retry',
-      text: 'The provider could not be reached.',
-    },
-  };
+export const FAILURE_TEXTS: Readonly<Record<EmailFailureReason, string>> = {
+  'idempotency-key-malformed':
+    'The idempotency key is not 1 to 256 printable ASCII characters without a space at either end.',
+  'idempotency-key-reused':
+    'The idempotency key was used before for a different message.',
+  'key-rejected': 'The provider does not accept the API key.',
+  'message-rejected': 'The provider does not accept this message.',
+  'provider-unavailable': 'The provider failed to handle the request.',
+  'quota-exceeded': 'The sending quota of the account is used up.',
+  'rate-limited': 'Too many requests in a short time.',
+  'recipient-malformed': 'The recipient is not one email address.',
+  'reply-to-malformed': 'The reply address is not one email address.',
+  'request-in-progress':
+    'Another request with this idempotency key is in progress.',
+  'sender-rejected': 'The provider does not accept the sender.',
+  'setup-incomplete': 'Email is not set up.',
+  'subject-malformed': 'The subject holds a line break.',
+  'timed-out': 'The provider did not answer in time.',
+  'unexpected-answer': 'The provider gave an answer that is not known here.',
+  unreachable: 'The provider could not be reached.',
+};
 
 export const REASONS_BY_ERROR_NAME: ReadonlyMap<
   string | undefined,

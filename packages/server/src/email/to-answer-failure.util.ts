@@ -22,9 +22,10 @@ export const toAnswerFailure = ({ body, httpStatus }: ToAnswerFailureArgs) => {
       ? 'provider-unavailable'
       : REASONS_BY_STATUS.get(httpStatus);
   const isKnownName = isValidationError || REASONS_BY_ERROR_NAME.has(name);
+  const knownName = isKnownName ? ` ${name}` : '';
 
   return toEmailFailure({
-    detail: `Resend answered ${httpStatus}${isKnownName ? ` ${name}` : ''}.`,
+    detail: `Resend answered ${httpStatus}${knownName}.`,
     reason: namedReason ?? statusReason ?? 'unexpected-answer',
   });
 };

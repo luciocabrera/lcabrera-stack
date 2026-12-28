@@ -2,16 +2,16 @@ import { LINE_BREAK } from './email.constants.ts';
 
 const NAMED_ADDRESS = /^[^<>]*<([^<>]+)>$/;
 const ADDRESS = /^[^\s<>@,;]+@[^\s<>@,;]+$/;
-const DOTTED_DOMAIN = /@[^.]+\./;
-const EMPTY_LABEL = /[.@]\.|\.$/;
 
 export const isMailbox = (value: string) => {
   const address = NAMED_ADDRESS.exec(value)?.[1] ?? value;
+  const labels = address.split('@', 2)[1]?.split('.');
 
   return (
     !LINE_BREAK.test(value) &&
     ADDRESS.test(address) &&
-    DOTTED_DOMAIN.test(address) &&
-    !EMPTY_LABEL.test(address)
+    labels !== undefined &&
+    labels.length >= 2 &&
+    !labels.includes('')
   );
 };
