@@ -1,0 +1,247 @@
+// @vitest-environment jsdom
+/** What an edit form shows after a save that comes back to the same page. */
+
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import {
+  createRoutesStub,
+  Link,
+  redirect,
+  useActionData,
+  useLoaderData,
+} from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import type { FieldNode, FormMode, FormSubmission } from './Form.types';
+
+import { Form } from './Form.component';
+
+type OpenArgs = {
+  readonly initial?: string;
+  readonly mode?: FormMode;
+  readonly save: (args: SaveArgs) => unknown;
+  readonly submission?: FormSubmission;
+};
+
+type PageProps = Pick<OpenArgs, 'submission'> & { readonly mode: FormMode };
+
+type SaveArgs = {
+  readonly code: string;
+  readonly store: (code: string) => void;
+};
+
+type Values = { readonly code: string; readonly name: string };
+
+const FIELDS: readonly FieldNode<Values>[] = [
+  { accessor: 'code', label: 'Code', type: 'text' },
+  { accessor: 'name', label: 'Name', type: 'text' },
+];
+
+const input = (name: string) =>
+  screen.getByRole<HTMLInputElement>('textbox', { name });
+
+type TypeArgs = { readonly field: string; readonly value: string };
+
+const type = ({ field, value }: TypeArgs) => {
+  fireEvent.change(input(field), { target: { value } });
+};
+
+const send = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+};
+
+const Page = ({ mode, submission }: PageProps) => {
+  const { code } = useLoaderData<{ readonly code: string }>();
+  const failure = useActionData<string>();
+
+  return (
+    <>
+      <Link to='/?tab=2'>Second tab</Link>
+      <p>{`Stored ${code}`}</p>
+      <p>{failure}</p>
+      <Form<Values>
+        fields={FIELDS}
+        initialValues={{ code, name: 'Ada' }}
+        mode={mode}
+        submission={submission}
+        submitLabel='Save'
+      />
+    </>
+  );
+};
+
+const saveInUpperCase = ({ code, store }: SaveArgs) => {
+  store(code.toUpperCase());
+
+  return redirect('/');
+};
+
+const open = async ({
+  initial = 'OLD',
+  mode = 'edit',
+  save,
+  submission,
+}: OpenArgs) => {
+  let stored = initial;
+  const onSave = vi.fn(save);
+  const page = <Page mode={mode} submission={submission} />;
+  const Stub = createRoutesStub([
+    {
+      action: async ({ request }) => {
+        const form = await request.formData();
+
+        return onSave({
+          code: form.get('code') as string,
+          store: (code) => {
+            stored = code;
+          },
+        });
+      },
+      Component: () => page,
+      HydrateFallback: () => undefined,
+      loader: () => ({ code: stored }),
+      path: '/',
+    },
+  ]);
+
+  render(<Stub />);
+  await screen.findByRole('textbox', { name: 'Code' });
+
+  return onSave;
+};
+
+const isSendable = () =>
+  !screen
+    .getByRole<HTMLButtonElement>('button', { name: 'Save' })
+    .matches(':disabled, [aria-disabled="true"]');
+
+afterEach(cleanup);
+
+describe('an edit form after a save that redirects to its own page', () => {
+  it.each([undefined, 'fetcher'] as const)(
+    'shows what the loader gives, sent by %s',
+    async (submission) => {
+      await open({ save: saveInUpperCase, submission });
+      type({ field: 'Code', value: 'new' });
+      send();
+
+      await screen.findByText('Stored NEW');
+      await waitFor(() => {
+        expect(input('Code').value).toBe('NEW');
+      });
+      expect(input('Name').value).toBe('Ada');
+      expect(isSendable()).toBe(false);
+    },
+  );
+
+  it('shows it too when the loader gives what the page started with', async () => {
+    const onSave = await open({ save: saveInUpperCase });
+    type({ field: 'Code', value: 'old' });
+    send();
+
+    await waitFor(() => {
+      expect(input('Code').value).toBe('OLD');
+    });
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a field edited while the save was on its way', async () => {
+    const gate = Promise.withResolvers<undefined>();
+    await open({
+      save: async (args) => {
+        await gate.promise;
+
+        return saveInUpperCase(args);
+      },
+    });
+    type({ field: 'Code', value: 'new' });
+    send();
+    type({ field: 'Name', value: 'Grace' });
+    await act(async () => {
+      gate.resolve(undefined);
+      await gate.promise;
+    });
+
+    await waitFor(() => {
+      expect(input('Code').value).toBe('NEW');
+    });
+    expect(input('Name').value).toBe('Grace');
+    expect(isSendable()).toBe(true);
+  });
+});
+
+describe('a form that keeps the typed text', () => {
+  it('does so when the save fails, also once the page has changed since', async () => {
+    const save = vi
+      .fn<OpenArgs['save']>()
+      .mockImplementationOnce(({ store }) => {
+        store('THEIRS');
+
+        return 'Somebody else saved first';
+      })
+      .mockImplementation(saveInUpperCase);
+    await open({ save });
+    type({ field: 'Code', value: 'mine' });
+    send();
+
+    await screen.findByText('Somebody else saved first');
+    await screen.findByText('Stored THEIRS');
+    expect(input('Code').value).toBe('mine');
+
+    fireEvent.click(screen.getByText('Second tab'));
+    await waitFor(() => {
+      expect(screen.queryByText('Somebody else saved first')).toBeNull();
+    });
+    expect(input('Code').value).toBe('mine');
+
+    send();
+    await screen.findByText('Stored MINE');
+    await waitFor(() => {
+      expect(input('Code').value).toBe('MINE');
+    });
+  });
+
+  it('takes the values when a second try works while the first failure still shows', async () => {
+    const save = vi
+      .fn<OpenArgs['save']>()
+      .mockImplementationOnce(() => 'Try again')
+      .mockImplementation(saveInUpperCase);
+    await open({ save });
+    type({ field: 'Code', value: 'mine' });
+    send();
+    await screen.findByText('Try again');
+    send();
+
+    await waitFor(() => {
+      expect(input('Code').value).toBe('MINE');
+    });
+  });
+
+  it('does so when the page is loaded again without a save', async () => {
+    await open({ save: saveInUpperCase });
+    type({ field: 'Code', value: 'typed' });
+    fireEvent.click(screen.getByText('Second tab'));
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
+    });
+
+    expect(input('Code').value).toBe('typed');
+  });
+
+  it('does so in create mode', async () => {
+    await open({ mode: 'create', save: saveInUpperCase });
+    type({ field: 'Code', value: 'new' });
+    send();
+
+    await screen.findByText('Stored NEW');
+    expect(input('Code').value).toBe('new');
+  });
+});

@@ -31,6 +31,7 @@ Form/
 │   ├── FormBodyFooter/        → Footer shell for discard-changes confirmation + private action-row delegate
 │   ├── FormBody.stylex.ts
 │   ├── FormBody.types.ts      → Pick<FormProps, 'action' | 'children' | 'method'>
+│   ├── useTakeSavedValues.hook.ts → Seeds the store again after a save that redirects back to the page
 │   ├── useSyncIsFormSubmitting.hook.ts → Mirrors the router's submitting state into metaStore
 │   └── index.ts
 │
@@ -150,6 +151,7 @@ Form/
     ├── flattenFields.util.ts    → Recursive walker → readonly LeafFieldDef[]
     ├── getInitialValues.util.ts → leafFields + initialValues → full TValues
     ├── validateFields.util.ts   → Hand-rolled client validation (non-Zod, instant feedback only)
+    ├── mergeSavedValues.util.ts → The saved values, with the fields changed since the form was sent (+ .test)
     └── isFormDirty.util.ts      → Subset compare (array-aware) for edit-mode gating
 ```
 
@@ -735,6 +737,25 @@ later has a new id, so it finds no control to read.
 
 A select needs JavaScript to open, and a custom field owns its control, so
 neither takes part.
+
+## After A Save On The Same Page
+
+`initialValues` seeds the store once, and `useTakeSavedValues` seeds it again after
+a save. It has to tell a save from a failure, because a failed one must keep the
+typed text, also when the loader brings somebody else's changes with it. The status
+of the action does not reach the page, but a redirect does: the location has a new
+`key` and there is no action result. So the hook notes the location key, the result
+and the values when the form is sent, and waits for the router to be idle.
+
+- A new result drops the note, so a later navigation cannot take the text away.
+- A new key without a new result means the save worked. The store takes the loader's
+  values as `values` and `initialValues`. `mergeSavedValues` keeps the fields that
+  changed since the form was sent.
+- It compares with the noted result and not with `undefined`, because the result of
+  an earlier failed try is still there while the next one starts.
+
+It runs in a layout effect, before the browser paints the new data. Only `edit` mode
+does this.
 
 ## No filesystem-coupled field types
 

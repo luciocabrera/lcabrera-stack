@@ -21,19 +21,22 @@ import { useConfirmSubmit } from './useConfirmSubmit.hook';
 import { useFooterBlockSize } from './useFooterBlockSize.hook';
 import { useIsFormEndBelowFold } from './useIsFormEndBelowFold.hook';
 import { useSyncIsFormSubmitting } from './useSyncIsFormSubmitting.hook';
+import { useTakeSavedValues } from './useTakeSavedValues.hook';
 
 const FLOATING_LAYER = '[popover], dialog';
 
 export const FormBody = ({
   action,
   children,
+  initialValues,
   isFooterPinned = true,
   method = 'post',
 }: FormBodyProps) => {
   const formId = useGetFormId();
   const submission = useGetFormSubmission();
+  const handleSend = useTakeSavedValues(initialValues);
   const { asked, closeDialog, handleConfirm, handleSubmit } =
-    useConfirmSubmit();
+    useConfirmSubmit(handleSend);
   const fetcher = useFetcher({ key: formId });
   const {
     blockSize: footerBlockSize,

@@ -1053,8 +1053,10 @@ on for a form without `cancelTo`:
   discards the changes in every tab. Sending one form to another page still asks
   about edits in another. A form that posts to its own page and is then redirected by
   the action does not: React Router asks nobody about a redirect.
-- After a save that stays on the page, call `reset(values)` on the form's `ref`.
-  Until then the form still differs from what it started with, so it asks.
+- After a save that redirects back to the page, an `edit` form takes the new
+  `initialValues`, so it does not ask. After a save whose action returns a result
+  instead, call `reset(values)` on the form's `ref`. Until then the form still
+  differs from what it started with, so it asks.
 - A `footerActions` button that submits to another pathname with your own
   `useSubmit` is a navigation like any other, so the form asks about it.
 - React Router asks one blocker at a time, the last one registered. If the page
@@ -1202,6 +1204,19 @@ form.current?.reset(theirs);
   `reset()` with nothing goes back to the starting point. Both clear every error.
 - Neither calls `onValuesChange`. Call the handle from an event or an effect:
   it is empty during the server render.
+
+**After a save that redirects back to the same page**, a form in `edit` mode shows
+the `initialValues` the loader then gives, also when the server changed a value on
+the way in, such as a code it stores in upper case. They are the new starting
+point, so the form is not dirty. A field the reader edited while the save was on
+its way keeps its text. The form stays mounted, so an open tab and the focus stay
+too, and it needs no `key` for this.
+
+- An action that returns a result says nothing certain about the save: it can be
+  "Saved" or "Somebody else saved first". The form then keeps the typed text, and
+  you call `reset(values)` when the save worked.
+- When one route shows one record after another, give the form the record's id as
+  `key`. New `initialValues` without a save do not change what a form shows.
 
 **When a request fails**, both modes do the same with the typed text:
 
