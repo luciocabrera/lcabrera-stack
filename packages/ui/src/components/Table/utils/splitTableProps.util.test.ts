@@ -36,6 +36,7 @@ const OWN_KEYS = [
   'isStriped',
   'layout',
   'onLoadMore',
+  'renderLinesFooter',
   'response',
   'shouldFillHeight',
   'sortMode',

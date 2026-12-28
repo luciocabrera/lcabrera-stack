@@ -377,7 +377,7 @@ export type TableColumnsStateInput<TData = Record<string, unknown>> = Omit<
   readonly cellPalette?: TableCellPalette;
 };
 
-export type TableCompactBelow = '40rem' | '48rem' | '64rem';
+export type TableCompactBelow = '40rem' | '48rem' | '56rem' | '64rem';
 
 export type TableCompactLayout = 'cards' | 'none';
 
@@ -601,6 +601,8 @@ export type TableProps<
     readonly isLoading?: boolean;
     /** The alternating row background when the meta state holds no choice; on by default in both layouts. */
     readonly isStriped?: boolean;
+    /** Static layout only: content under the lines of a row, as wide as the columns with `renderLines` when those stand next to each other. A row for which it returns nothing has no such line. */
+    readonly renderLinesFooter?: (row: TData) => ReactNode;
     /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
     readonly shouldFillHeight?: boolean;
     /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key. */
