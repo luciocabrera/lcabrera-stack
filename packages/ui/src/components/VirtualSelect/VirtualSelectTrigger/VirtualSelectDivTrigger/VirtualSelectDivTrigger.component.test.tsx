@@ -34,6 +34,7 @@ vi.mock('#ui/components/VirtualList/contexts/list/selectors', () => ({
 vi.mock('../../contexts/meta/selectors', () => ({
   useGetAttachedEdge: () => undefined,
   useGetIsAlwaysOpen: () => metaState.current.isAlwaysOpen,
+  useGetIsDisabled: () => false,
   useGetIsInert: () => metaState.current.isInert,
   useGetIsOpen: () => false,
 }));

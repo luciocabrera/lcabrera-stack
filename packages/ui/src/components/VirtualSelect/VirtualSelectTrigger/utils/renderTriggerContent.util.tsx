@@ -15,6 +15,7 @@ import { styles } from '../VirtualSelectTrigger.stylex';
 type RenderTriggerContentArgs = {
   readonly avatar?: OptionAvatar;
   readonly hasSelection: boolean;
+  readonly isDisabled?: boolean;
   readonly mode: VirtualSelectMode;
   readonly onRemoveTag: (option: string) => void;
   readonly overflowCount: number;
@@ -28,6 +29,7 @@ type RenderTriggerContentArgs = {
 export const renderTriggerContent = ({
   avatar,
   hasSelection,
+  isDisabled = false,
   mode,
   onRemoveTag,
   overflowCount,
@@ -39,7 +41,13 @@ export const renderTriggerContent = ({
 }: RenderTriggerContentArgs): ReactNode => {
   if (!hasSelection) {
     return (
-      <span id={valueIds[0]} {...stylex.props(styles.triggerPlaceholder)}>
+      <span
+        id={valueIds[0]}
+        {...stylex.props(
+          styles.triggerPlaceholder,
+          isDisabled && styles.triggerTextDisabled,
+        )}
+      >
         {placeholder}
       </span>
     );
@@ -59,7 +67,13 @@ export const renderTriggerContent = ({
             size='sm'
           />
         )}
-        <span id={valueIds[0]} {...stylex.props(styles.triggerLabel)}>
+        <span
+          id={valueIds[0]}
+          {...stylex.props(
+            styles.triggerLabel,
+            isDisabled && styles.triggerTextDisabled,
+          )}
+        >
           {label}
         </span>
       </>
@@ -70,6 +84,7 @@ export const renderTriggerContent = ({
     <>
       {visibleTags.map((value, index) => (
         <Tag
+          isDisabled={isDisabled}
           key={value}
           label={value}
           labelId={valueIds[index]}
@@ -82,7 +97,10 @@ export const renderTriggerContent = ({
         <span
           data-overflow
           id={valueIds[visibleTags.length]}
-          {...stylex.props(styles.overflowTag)}
+          {...stylex.props(
+            styles.overflowTag,
+            isDisabled && styles.triggerTextDisabled,
+          )}
         >
           {translations.overflow(overflowCount)}
         </span>

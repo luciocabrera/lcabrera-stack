@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { formInputStyles } from '#ui/components/Form/fields/formInput.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { controlSizeVariants } from '#ui/design-system/tokens/commons.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { expectFieldLabel } from '#ui/utils/tests/expectFieldLabel.util';
@@ -186,20 +187,20 @@ describe('Select', () => {
     ).toBe(value);
   });
 
-  it.each([
-    { pseudo: '', value: '1' },
-    { pseudo: ':disabled', value: '.6' },
-  ])('has an opacity of $value under "$pseudo"', ({ pseudo, value }) => {
-    render(<Select aria-label='State' options={OPTIONS} />);
-
-    expect(
+  it('is muted while disabled, and not faded on top of that', () => {
+    render(<Select aria-label='State' disabled options={OPTIONS} />);
+    const { className } = screen.getByRole('combobox');
+    const readDisabled = (property: string) =>
       readStylexDeclaration({
-        className: screen.getByRole('combobox').className,
-        property: 'opacity',
-        pseudo,
+        className,
+        property,
+        pseudo: ':disabled',
         rules,
-      }),
-    ).toBe(value);
+      });
+
+    expect(readDisabled('background-color')).toBe(String(colors.disabled));
+    expect(readDisabled('color')).toBe(String(colors.textTertiary));
+    expect(readDisabled('opacity')).toBeUndefined();
   });
 
   it.each(

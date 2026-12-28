@@ -9,15 +9,23 @@ import type { TagProps } from './Tag.types';
 
 import { styles } from './Tag.stylex';
 
-export const Tag = ({ label, labelId, onRemove }: TagProps) => {
+export const Tag = ({
+  isDisabled = false,
+  label,
+  labelId,
+  onRemove,
+}: TagProps) => {
   const translations = useTranslations();
 
   return (
-    <span {...stylex.props(styles.tag)}>
-      <span id={labelId} {...stylex.props(styles.label)}>
+    <span {...stylex.props(styles.tag, isDisabled && styles.tagDisabled)}>
+      <span
+        id={labelId}
+        {...stylex.props(styles.label, isDisabled && styles.labelDisabled)}
+      >
         {label}
       </span>
-      {onRemove !== undefined && (
+      {!isDisabled && onRemove !== undefined && (
         <Button
           aria-label={translations.common.remove(label)}
           icon={<MenuCloseIcon size={ICON_SIZE_XS} />}

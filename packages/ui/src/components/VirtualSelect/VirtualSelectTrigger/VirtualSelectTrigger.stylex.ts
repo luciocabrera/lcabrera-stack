@@ -93,6 +93,11 @@ export const styles = stylex.create({
     justifyContent: 'flex-start',
     height: '2.25rem',
   },
+  triggerDisabled: {
+    borderColor: colors.disabledText,
+    backgroundColor: colors.disabled,
+    opacity: 1,
+  },
   triggerLabel: {
     flex: '1 1 0%',
     overflow: 'hidden',
@@ -115,6 +120,9 @@ export const styles = stylex.create({
     color: colors.textSecondary,
     fontSize: typography.fontSizeSm,
     minWidth: 0,
+  },
+  triggerTextDisabled: {
+    color: colors.textTertiary,
   },
   triggerStatic: {
     cursor: 'default',

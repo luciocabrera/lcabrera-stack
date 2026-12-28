@@ -2,6 +2,7 @@ import { useGetIsTopAttached } from '#ui/components/VirtualList/contexts/list/se
 
 import {
   useGetAttachedEdge,
+  useGetIsDisabled,
   useGetIsInert,
   useGetIsOpen,
 } from '../../contexts/meta/selectors';
@@ -18,6 +19,7 @@ export const useTriggerStyleProps = ({
 }: UseTriggerStylePropsArgs) => {
   const attachedEdge = useGetAttachedEdge();
   const isAttachedBelow = useGetIsTopAttached();
+  const isDisabled = useGetIsDisabled();
   const isInert = useGetIsInert();
   const isOpen = useGetIsOpen();
 
@@ -25,6 +27,7 @@ export const useTriggerStyleProps = ({
     attachedEdge,
     hasTags,
     isAttachedBelow,
+    isDisabled,
     isInert,
     isOpen,
     isStatic,

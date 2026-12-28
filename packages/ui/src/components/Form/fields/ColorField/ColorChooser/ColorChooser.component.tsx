@@ -6,19 +6,29 @@ import { useIsHydrated } from '#ui/hooks/useIsHydrated.hook';
 
 import type { ColorChooserProps } from './ColorChooser.types';
 
-export const ColorChooser = ({ label, onChange, value }: ColorChooserProps) => {
+export const ColorChooser = ({
+  isDisabled,
+  label,
+  onChange,
+  value,
+}: ColorChooserProps) => {
   const isHydrated = useIsHydrated();
 
   return (
-    <label {...stylex.props(styles.chooser)}>
+    <label
+      {...stylex.props(styles.chooser, isDisabled && styles.chooserDisabled)}
+    >
       <input
-        disabled={!isHydrated}
+        disabled={isDisabled || !isHydrated}
         onChange={({ target }) => {
           onChange(target.value);
         }}
         type='color'
         value={toColorInputValue(value)}
-        {...stylex.props(styles.chooserInput)}
+        {...stylex.props(
+          styles.chooserInput,
+          isDisabled && styles.chooserInputDisabled,
+        )}
       />
       {label}
     </label>

@@ -15,6 +15,9 @@ export const styles = stylex.create({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  labelDisabled: {
+    color: colors.textTertiary,
+  },
   tag: {
     padding: `${spacing.xxs} ${spacing.xs}`,
     borderColor: colors.borderPrimary,
@@ -32,5 +35,9 @@ export const styles = stylex.create({
     lineHeight: typography.lineHeightTight,
     height: spacing.lg,
     minWidth: '1.5rem',
+  },
+  tagDisabled: {
+    borderColor: colors.disabledText,
+    backgroundColor: 'transparent',
   },
 });

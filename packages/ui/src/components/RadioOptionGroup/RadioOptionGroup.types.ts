@@ -11,6 +11,8 @@ export type RadioOptionGroupProps<TValue extends string = string> = Pick<
   AriaAttributes,
   'aria-describedby' | 'aria-invalid' | 'aria-labelledby' | 'aria-required'
 > & {
+  /** Draws every option as switched off, and keeps it from being chosen. */
+  readonly isDisabled?: boolean;
   readonly layout?: 'column' | 'grid';
   readonly name: string;
   readonly onChange: (value: TValue) => void;

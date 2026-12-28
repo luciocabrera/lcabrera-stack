@@ -58,6 +58,7 @@ vi.mock('../contexts/meta/selectors', () => ({
   useGetHasOwnLabel: () => metaState.current.hasOwnLabel,
   useGetIsAlwaysOpen: () => metaState.current.isAlwaysOpen,
   useGetIsBusy: () => metaState.current.isBusy,
+  useGetIsDisabled: () => metaState.current.isDisabled,
   useGetIsInert: () => metaState.current.isBusy || metaState.current.isDisabled,
   useGetIsInvalid: () => metaState.current.isInvalid,
   useGetIsOpen: () => metaState.current.isOpen,
