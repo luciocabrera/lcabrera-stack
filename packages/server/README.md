@@ -145,7 +145,7 @@ optional `tx` and translates driver rejections (see the two sections below).
 | `map-db-error.util`                 | SQLSTATE → a typed error; returns an already-translated one unchanged                       |
 | `persistence.error`                 | `PersistenceError` — the base class and the fallback                                        |
 | `unique-constraint-violation.error` | `23505`; `fields.constraint` names the index                                                |
-| `foreign-key-violation.error`       | `23503`; `fields.constraint` tells the insert and delete directions apart                   |
+| `foreign-key-violation.error`       | `23503` or, for `RESTRICT`, `23001`; `fields.constraint` tells insert and delete apart      |
 | `query-canceled.error`              | `57014`; the statement was stopped, by `statement_timeout` or a cancel                      |
 | `grouping-refused.error`            | A grouped read this package refused; a `QueryRefusedError` with grouping reasons            |
 | `query-refused.error`               | The base of every refusal, thrown for a column or cursor the call named; not a driver error |
@@ -1618,9 +1618,9 @@ so the policy hides it from all of them.
 
 Choose `ON DELETE CASCADE` when the child means nothing without its parent, such as
 the lines of an order: they are deleted with it. Choose `ON DELETE RESTRICT`, or no
-action as in the table above, when someone has to deal with the children first. The
-two raise different errors: `RESTRICT` fails with `23001`, which reaches you as a
-`PersistenceError`, and no action with `23503`, a `ForeignKeyViolationError`.
+action as in the table above, when someone has to deal with the children first. Both
+refusals reach you as a `ForeignKeyViolationError`, and `fields.code` tells them apart:
+`23001` for `RESTRICT`, `23503` for no action.
 
 **The policy.** `toRowSecuritySql` adds one policy, `tenant_isolation`, for every
 command. Its `USING` hides the rows of other tenants from reads, updates and deletes,
@@ -2326,6 +2326,10 @@ including keys added later, so it has no rows in `role_permissions`. Its `name` 
 | A `role_permissions` row for the system role, inserted or moved onto it   | the trigger `system_role_guard` on `role_permissions`                                          | `23001`          |
 | A second system role, or a role keyed `owner` that is not the system role | `roles_system_is_owner`, `CHECK (is_system = (key = 'owner'))`, with `UNIQUE (tenant_id, key)` | `23514`, `23505` |
 | A role `key` that is not snake_case                                       | `roles_key_snake_case`                                                                         | `23514`          |
+
+Through an executor or `mapDbError`, a `23001` from these triggers arrives as a
+`ForeignKeyViolationError`, the class a `RESTRICT` refusal gets. It carries no
+`fields.constraint`, where a refusal by a foreign key names its constraint.
 
 A tenant's second system role is refused by constraints rather than by the trigger.
 A concurrent insert cannot slip past a unique key, and the seed's `ON CONFLICT`

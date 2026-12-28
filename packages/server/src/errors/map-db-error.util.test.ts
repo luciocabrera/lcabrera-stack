@@ -36,14 +36,26 @@ describe('mapDbError', () => {
     });
   });
 
-  it('translates 23503 into a foreign-key violation', () => {
-    const cause = pgError({
-      code: '23503',
-      fields: { constraint: 'orders_customer_id_fkey' },
-    });
+  it.each([
+    { code: '23001', refusal: 'a RESTRICT refusal' },
+    { code: '23503', refusal: 'any other foreign-key refusal' },
+  ])(
+    'translates $code, $refusal, into a foreign-key violation that keeps the code',
+    ({ code }) => {
+      const cause = pgError({
+        code,
+        fields: { constraint: 'orders_customer_id_fkey' },
+      });
+      const error = mapDbError(cause);
 
-    expect(mapDbError(cause)).toBeInstanceOf(ForeignKeyViolationError);
-  });
+      expect(error).toBeInstanceOf(ForeignKeyViolationError);
+      expect(error).toBeInstanceOf(PersistenceError);
+      expect(error).toMatchObject({
+        cause,
+        fields: { code, constraint: 'orders_customer_id_fkey' },
+      });
+    },
+  );
 
   it('translates 57014 into a query cancellation', () => {
     const cause = pgError({ code: '57014' });

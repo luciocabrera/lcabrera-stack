@@ -1,5 +1,6 @@
 import type { PgErrorFields } from './errors.types.ts';
 
+import { SQLSTATE_RESTRICT_VIOLATION } from './errors.constants.ts';
 import { PersistenceError } from './persistence.error.ts';
 
 type ForeignKeyViolationErrorArgs = {
@@ -12,7 +13,9 @@ export class ForeignKeyViolationError extends PersistenceError {
     super({
       cause,
       fields,
-      message: 'A referenced record does not exist.',
+      ...(fields.code !== SQLSTATE_RESTRICT_VIOLATION && {
+        message: 'A referenced record does not exist.',
+      }),
     });
     this.name = 'ForeignKeyViolationError';
   }
