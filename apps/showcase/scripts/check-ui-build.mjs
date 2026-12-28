@@ -43,13 +43,14 @@ try {
     ),
   );
 
-  if (problems.length > 0) {
-    throw new Error(
+  if (problems.length === 0) {
+    console.log(`The ui in this build is ${form}.`);
+  } else {
+    console.error(
       `The ui in this build is not ${form}. Build it with ${UI_BUILD_ENV}=${form}.\n${problems.join('\n')}`,
     );
+    process.exitCode = 1;
   }
-
-  console.log(`The ui in this build is ${form}.`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
