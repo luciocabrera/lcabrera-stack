@@ -115,15 +115,17 @@ Form/
 │   ├── BooleanField/  → wraps Checkbox or ToggleSwitch
 │   ├── SelectField/   → wraps VirtualSelect + hidden inputs for FormData
 │   ├── RadioField/    → wraps RadioOptionGroup
+│   ├── ColorField/    → RadioOptionGroup over a palette with swatches; the radio carries the value, so it posts without scripts. ColorChooser is an unnamed native colour input that only sets the value; ColorPreview draws text on it
 │   ├── CustomField/   → escape hatch via field.renderField(...)
 │   └── FormFieldDisplay/ → read-only `view`-mode renderer: label + formatted value text (not a disabled widget). utils/{formatFieldDisplayValue,resolveOptionLabels,stringifyLeafValue}.util
 │   (each: <Name>.component.tsx + <Name>.types.ts; TextField/RadioField/FormFieldDisplay/CurrencyField/NumericFieldControl also <Name>.stylex.ts; per-consumer helpers live in <Name>/utils/ behind an index.ts barrel)
 │   (the former PathField/PathBrowserModal `path` leaf was removed — no filesystem-coupled field types)
 │
 ├── builders/                   → Public field-tree DSL (exported from the barrel):
-│   ├── createFieldBuilders.util.ts → Binds TValues once → { field, choiceField, toggleField, fieldRow, fieldGroup } (a generic builder can't infer TValues from a string accessor)
+│   ├── createFieldBuilders.util.ts → Binds TValues once → { field, choiceField, colorField, toggleField, fieldRow, fieldGroup } (a generic builder can't infer TValues from a string accessor)
 │   ├── field.util.ts               → Base leaf (text/email/tel/number/currency/date/textarea) + flat clientValidation
-│   ├── choiceField.util.ts         → Options leaf (select | radio)
+│   ├── choiceField.util.ts         → Options leaf (select | radio | color)
+│   ├── colorField.util.ts          → Colour leaf: choiceField plus `hasCustomColor` and `previewText`
 │   ├── toggleField.util.ts         → Boolean toggle leaf (variant: 'toggle')
 │   ├── fieldRow.util.ts / fieldGroup.util.ts → Row / card-group containers
 │   ├── buildFieldValidation.util.ts → Flat opts → { clientValidation } (value-shape-agnostic)
@@ -131,6 +133,7 @@ Form/
 │   └── index.ts                     → Barrel (each builder: .util + .test)
 │
 └── utils/
+    ├── findColorOption.util.ts  → The option whose colour a value is, whatever the letter case (+ .test)
     ├── findFieldControl.util.ts → Field id → its focusable control, or the chosen/first radio (+ .test)
     ├── getFirstInvalidAccessor.util.ts → First leaf with an error, in field order (+ .test)
     ├── flattenFields.util.ts    → Recursive walker → readonly LeafFieldDef[]

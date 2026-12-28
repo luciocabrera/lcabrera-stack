@@ -16,6 +16,18 @@ const localStyles = stylex.create({
     fontSize: typography.fontSizeSm,
     lineHeight: typography.lineHeightNormal,
   },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(9rem, 100%), 1fr))',
+  },
+  gridOption: {
+    gap: spacing.xs,
+    paddingBlock: spacing.xs,
+    paddingInline: spacing.sm,
+    alignItems: 'center',
+    boxSizing: 'border-box',
+    minHeight: '2.75rem',
+  },
   label: {
     color: colors.textPrimary,
     fontSize: typography.fontSizeSm,
@@ -38,6 +50,10 @@ const localStyles = stylex.create({
   optionSelected: {
     borderColor: colors.brandSecondary,
     backgroundColor: colors.brandPrimaryBackground,
+  },
+  text: {
+    overflowWrap: 'anywhere',
+    minWidth: 0,
   },
   // The focus ring lives on the input rather than the card because the input is
   // what actually takes focus; `<label>` never does, so `:focus-visible` on the

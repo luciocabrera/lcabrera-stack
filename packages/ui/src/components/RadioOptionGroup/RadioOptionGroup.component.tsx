@@ -1,11 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
+import { ColorSwatch } from '#ui/components/ColorSwatch';
+
 import type { RadioOptionGroupProps } from './RadioOptionGroup.types';
 
 import { styles } from './RadioOptionGroup.stylex';
 
 export const RadioOptionGroup = <TValue extends string>({
+  layout = 'column',
   name,
   onChange,
   options,
@@ -15,7 +18,11 @@ export const RadioOptionGroup = <TValue extends string>({
   const groupId = useId();
 
   return (
-    <div {...ariaProps} role='radiogroup' {...stylex.props(styles.container)}>
+    <div
+      {...ariaProps}
+      role='radiogroup'
+      {...stylex.props(styles.container, layout === 'grid' && styles.grid)}
+    >
       {options.map((option, index) => {
         const optionId = `${groupId}-option-${index}`;
         const descriptionId = `${optionId}-description`;
@@ -26,6 +33,7 @@ export const RadioOptionGroup = <TValue extends string>({
             key={option.value}
             {...stylex.props(
               styles.option,
+              layout === 'grid' && styles.gridOption,
               value === option.value && styles.optionSelected,
             )}
           >
@@ -44,7 +52,10 @@ export const RadioOptionGroup = <TValue extends string>({
               type='radio'
               value={option.value}
             />
-            <span>
+            {option.swatch !== undefined && (
+              <ColorSwatch color={option.swatch} />
+            )}
+            <span {...stylex.props(styles.text)}>
               <span id={labelId} {...stylex.props(styles.label)}>
                 {option.label}
               </span>

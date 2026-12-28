@@ -5,6 +5,8 @@ import { formatNumber } from '@lcabrera/utils/formatters/format-number.util';
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
 
+import { findColorOption } from '#ui/components/Form/utils/findColorOption.util';
+
 import { resolveOptionLabels } from './resolveOptionLabels.util';
 import { stringifyLeafValue } from './stringifyLeafValue.util';
 
@@ -32,6 +34,14 @@ export const formatFieldDisplayValue = <
   }
 
   switch (field.type) {
+    case 'color': {
+      const color = stringifyLeafValue(value);
+
+      return (
+        findColorOption({ options: field.options, value: color })?.label ??
+        color
+      );
+    }
     case 'currency': {
       const numeric = typeof value === 'number' ? value : Number(value);
 
