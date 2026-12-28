@@ -296,7 +296,9 @@ const columns: readonly TableColumn<Order>[] = [
 
 A column's `align` (`'start'`, `'center'` or `'end'`) wins over the alignment its
 `dataType` gives, and applies to a `render` cell too. `width` is a starting width
-in pixels, or `'fill'` for the width the other columns leave. `title` names the
+in pixels, or `'fill'` for the width the other columns leave. Give one column
+`'fill'` in the static layout: with two, the first takes all of that width and the
+second stays at its `minWidth`. The virtual layout shares it between them. `title` names the
 table and shows in its title bar when the toolbar is on, and `footer` renders as
 one `<tfoot>` row across every column, in either layout. A static row is at least the density's row height and grows to fit
 its content.
@@ -305,6 +307,10 @@ A static header label does not widen its column, so a label longer than the
 column's cells is cut with an ellipsis. Set `shouldFitLabel` on a column whose
 cells are narrower than its label, such as a column of tick boxes, and the
 column is at least as wide as the label.
+
+A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
+default row height, and its `neutral` tone has an edge in the colour of its text,
+because its fill is close to the row's. Neither needs a prop.
 
 ### A static table in a box of fixed height
 
@@ -998,8 +1004,8 @@ It is not called when the form mounts, when `serverErrors` arrive, or for an edi
 that leaves the value as it was. Each render's function is the one called. How
 often to save is yours to decide: the form calls it on every keystroke.
 
-**A `tab` node** can show a `badge` after each label, and you can decide which
-tab is open:
+**A `tab` node** can show a `badge` after each label and a `notice` above the
+fields of a tab, and you can decide which tab is open:
 
 ```tsx
 const NoteForm = () => {
@@ -1017,6 +1023,7 @@ const NoteForm = () => {
         {
           fields: [{ accessor: 'titleEs', label: 'Título', type: 'text' }],
           label: 'Spanish',
+          notice: <InfoBox tone='warning'>Not translated yet.</InfoBox>,
         },
       ],
       type: 'tab',
@@ -1028,6 +1035,9 @@ const NoteForm = () => {
 ```
 
 - The badge is read with the label, so a screen reader hears "English ready".
+- `notice` takes any content, such as an `InfoBox` or a `SavedNotice`. It is drawn
+  inside the panel, so the row of tabs stays where it is when the notice comes or
+  goes, and it is in the server's HTML too. A tab may have a notice and no fields.
 - The fields of every tab are in the server's HTML and in the first render, so a
   form submitted early, or without JavaScript, carries the closed tabs too.
 - `onSelectedTabChange(label)` is called when the person picks a tab, and when a

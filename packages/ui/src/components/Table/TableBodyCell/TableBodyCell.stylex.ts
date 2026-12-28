@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
 
+import { statusBadgeVars } from '#ui/components/StatusBadge/statusBadgeVars.stylex';
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { tableDensityVars } from '#ui/components/Table/TableBase/tableDensity.stylex';
 import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
@@ -46,6 +47,8 @@ export const tableBodyCellStyles = stylex.create({
     width: widths.width ?? null,
   }),
   base: (minWidth?: number | string, width?: number | string) => ({
+    [statusBadgeVars.neutralEdge]: 'currentColor',
+    [statusBadgeVars.paddingBlock]: '2px',
     paddingInline: tableDensityVars.bodyPaddingInline,
     alignItems: 'center',
     boxSizing: 'border-box',

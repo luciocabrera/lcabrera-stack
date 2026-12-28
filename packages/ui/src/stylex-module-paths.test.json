@@ -115,6 +115,7 @@
   "src/components/SidePanel/SidePanelSectionOverlay/SidePanelSectionOverlay.stylex.ts",
   "src/components/SidePanel/SidePanelTitle/SidePanelTitle.stylex.ts",
   "src/components/StatusBadge/StatusBadge.stylex.ts",
+  "src/components/StatusBadge/statusBadgeVars.stylex.ts",
   "src/components/Table/ColumnSettingsDrawer/DetailsSection/DetailsSection.stylex.ts",
   "src/components/Table/ColumnSettingsDrawer/FilterSection/FilterSection.stylex.ts",
   "src/components/Table/ColumnSettingsDrawer/FilterSection/FilterSectionToolbar/FilterSectionToolbar.stylex.ts",

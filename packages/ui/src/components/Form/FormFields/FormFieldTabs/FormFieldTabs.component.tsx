@@ -71,9 +71,14 @@ export const FormFieldTabs = <TValues extends Record<string, unknown>>({
                   isScrollOwner && styles.scrollEnd,
                 )}
               >
-                {renderFields(
-                  tab.fields as readonly FieldNode<Record<string, unknown>>[],
-                )}
+                {tab.notice}
+                {tab.fields.length === 0
+                  ? undefined
+                  : renderFields(
+                      tab.fields as readonly FieldNode<
+                        Record<string, unknown>
+                      >[],
+                    )}
               </div>
             ),
             hasPadding: !isRootNode,

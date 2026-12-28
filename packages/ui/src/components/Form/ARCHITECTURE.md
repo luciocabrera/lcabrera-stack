@@ -90,7 +90,7 @@ Form/
 │   │       └── useFormFieldsRendererContext.hook.ts → use(context) with guard (infra only)
 │   ├── FormFieldGroup/           → `group` node: bordered card section with an optional header; `collapsible`/`defaultCollapsed` make the header a toggle button (collapsed body is display:none, not unmounted, so values still submit) (.component + .types + .stylex + .test)
 │   ├── FormFieldRow/             → `row` node: horizontal cells of nested fields; equal-width by default, optional positional `spans` widen individual cells (per-cell grow factor via dynamic StyleX); the cells stack when the row is narrower than 26rem (.component + .types + .stylex + .test)
-│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab, a `badge` after a label, the open tab its own or the node's `selectedTab`; fills the height and scrolls only as the root's lone node (.component + .types + .test)
+│   ├── FormFieldTabs/            → `tab` node: one Tabs panel per tab, a `badge` after a label, a `notice` before the fields, the open tab its own or the node's `selectedTab`; fills the height and scrolls only as the root's lone node (.component + .types + .test)
 │   └── utils/
 │       ├── collectAccessors.util.ts     → Node → flattened leaf accessors (recursive, + .test)
 │       ├── findTabLabel.util.ts         → Accessor → label of the tab that holds it (+ .test)
@@ -244,6 +244,10 @@ render with the open tab's and go into an `<Activity>` hidden only once they hav
 mounted. A submission reads the document, so they have to be there from the
 server's HTML on
 ([ADR-201](../../../../../docs/decisions/ADR-201-render-a-form-s-closed-tabs-from-the-start.md)).
+
+A tab's `notice` is the first child of the panel's own column, with the gap the
+fields have between them. It has no wrapper, so a notice that renders nothing
+leaves no gap, and a tab without fields draws no empty list after it.
 
 A tab's `badge` follows its label inside the tab button, after a space, so the
 button's accessible name is the label and the badge's text.
