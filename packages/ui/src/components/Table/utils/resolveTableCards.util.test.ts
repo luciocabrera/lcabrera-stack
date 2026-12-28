@@ -10,6 +10,8 @@ type Row = {
   readonly state: string;
 };
 
+const renderLines = () => ['one'];
+
 const slotsOf = (columns: readonly TableColumn<Row>[]) =>
   [...resolveTableCards({ columns })].map(([name, { isLead, slot }]) => [
     name,
@@ -18,6 +20,27 @@ const slotsOf = (columns: readonly TableColumn<Row>[]) =>
   ]);
 
 describe('resolveTableCards', () => {
+  it('heads each line with a title that has lines, and never leads the card with one', () => {
+    expect(
+      slotsOf([
+        { compact: 'title', key: 'state', label: 'State', renderLines },
+        { key: 'name', label: 'Name' },
+      ]),
+    ).toStrictEqual([
+      ['state', 'lineTitle', false],
+      ['name', 'field', true],
+    ]);
+    expect(
+      slotsOf([
+        { key: 'state', label: 'State', renderLines },
+        { compact: 'full', key: 'name', label: 'Name', renderLines },
+      ]),
+    ).toStrictEqual([
+      ['state', 'field', false],
+      ['name', 'full', false],
+    ]);
+  });
+
   it('makes every column a field when none is a title, and the first one leads', () => {
     expect(
       slotsOf([

@@ -6,6 +6,7 @@ import type {
   TableColumn,
   TableColumnAlign,
 } from '#ui/components/Table/Table.types';
+import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.util';
 import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolveStaticColumnWidths.util';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
@@ -14,7 +15,9 @@ export type TableBodyCellLayout = {
   readonly card?: TableCard;
   readonly isFill?: boolean;
   readonly isNumeric?: boolean;
+  readonly place?: TableCellPlace;
   readonly staticWidths?: TableStaticColumnWidths;
+  readonly topRowHeight?: number;
 };
 
 export type TableBodyCellProps<TData extends Record<string, unknown>> = Omit<

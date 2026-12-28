@@ -18,6 +18,7 @@ describe('resolveTablePresentation', () => {
       layout: 'virtual',
       sortMode: 'multiple',
       titleLevel: 2,
+      verticalAlign: 'middle',
     });
   });
 
@@ -36,6 +37,7 @@ describe('resolveTablePresentation', () => {
       layout: 'static',
       sortMode: 'multiple',
       titleLevel: 2,
+      verticalAlign: 'middle',
     });
   });
 
@@ -63,6 +65,15 @@ describe('resolveTablePresentation', () => {
     ).toMatchObject({ compactLayout: 'cards' });
     expect(resolveTablePresentation({ compactLayout: 'cards' })).toMatchObject({
       compactLayout: 'none',
+    });
+  });
+
+  it('keeps the top alignment to the static layout', () => {
+    expect(
+      resolveTablePresentation({ layout: 'static', verticalAlign: 'top' }),
+    ).toMatchObject({ verticalAlign: 'top' });
+    expect(resolveTablePresentation({ verticalAlign: 'top' })).toMatchObject({
+      verticalAlign: 'middle',
     });
   });
 

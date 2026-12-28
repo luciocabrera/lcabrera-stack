@@ -6,6 +6,7 @@ import type {
   TableFeatures,
   TableLayoutMode,
   TableSortMode,
+  TableVerticalAlign,
 } from '../Table.types';
 
 type ResolveTablePresentationArgs = {
@@ -17,6 +18,7 @@ type ResolveTablePresentationArgs = {
   readonly layout?: TableLayoutMode;
   readonly sortMode?: TableSortMode;
   readonly titleLevel?: TitleLevel;
+  readonly verticalAlign?: TableVerticalAlign;
 };
 
 export const resolveTablePresentation = ({
@@ -28,6 +30,7 @@ export const resolveTablePresentation = ({
   layout = 'virtual',
   sortMode = 'multiple',
   titleLevel = 2,
+  verticalAlign = 'middle',
 }: ResolveTablePresentationArgs) => {
   const isOnByDefault = layout === 'virtual';
 
@@ -45,5 +48,6 @@ export const resolveTablePresentation = ({
     layout,
     sortMode,
     titleLevel,
+    verticalAlign: layout === 'static' ? verticalAlign : 'middle',
   };
 };
