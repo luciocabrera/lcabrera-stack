@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, renderHook } from '@testing-library/react';
+import { Activity } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -21,6 +22,35 @@ const createSource = (formId: string): FormLeaveSource => ({
   takePermission: () => false,
 });
 
+const renderReportingForm = (sources: readonly FormLeaveSource[]) => {
+  const { current: store } = renderHook(() =>
+    useStore<FormLeaveState>({ sources }),
+  ).result;
+  const router = createMemoryRouter([
+    {
+      element: (
+        <FormLeaveContext value={store}>
+          <Form fields={[]} mode='create' submitLabel='Save' />
+        </FormLeaveContext>
+      ),
+      path: '/',
+    },
+  ]);
+  const renderIn = (mode: 'hidden' | 'visible') => (
+    <Activity mode={mode}>
+      <RouterProvider router={router} />
+    </Activity>
+  );
+  const { rerender } = render(renderIn('visible'));
+
+  return {
+    setMode: (mode: 'hidden' | 'visible') => {
+      rerender(renderIn(mode));
+    },
+    store,
+  };
+};
+
 afterEach(cleanup);
 
 describe('useReportUnsavedChanges', () => {
@@ -28,20 +58,7 @@ describe('useReportUnsavedChanges', () => {
     const shown = createSource('shown');
     const gone = createSource('gone');
     document.body.append(shown.element);
-    const { current: store } = renderHook(() =>
-      useStore<FormLeaveState>({ sources: [shown, gone] }),
-    ).result;
-    const router = createMemoryRouter([
-      {
-        element: (
-          <FormLeaveContext value={store}>
-            <Form fields={[]} mode='create' submitLabel='Save' />
-          </FormLeaveContext>
-        ),
-        path: '/',
-      },
-    ]);
-    render(<RouterProvider router={router} />);
+    const { store } = renderReportingForm([shown, gone]);
     const { sources } = store.get();
 
     expect(sources).toHaveLength(2);
@@ -53,5 +70,17 @@ describe('useReportUnsavedChanges', () => {
     expect(store.get().sources).toEqual([shown]);
 
     shown.element.remove();
+  });
+
+  it('lists a form once after it was hidden and shown again', () => {
+    const { setMode, store } = renderReportingForm([]);
+
+    setMode('hidden');
+
+    expect(store.get().sources).toHaveLength(1);
+
+    setMode('visible');
+
+    expect(store.get().sources).toHaveLength(1);
   });
 });
