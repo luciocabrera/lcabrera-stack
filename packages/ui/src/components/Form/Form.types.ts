@@ -211,6 +211,8 @@ export type TabFieldNode<TValues extends Record<string, unknown>> = (
     readonly badge?: ReactNode;
     readonly fields: readonly FieldNode<TValues>[];
     readonly label: string;
+    /** Drawn first in the tab's panel, before its fields and without a card. */
+    readonly notice?: ReactNode;
   }[];
   readonly type: 'tab';
 };
