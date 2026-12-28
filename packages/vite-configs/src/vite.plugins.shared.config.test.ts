@@ -79,6 +79,7 @@ const compiled = async (args: CompiledArgs) => {
 describe('createReactRouterPluginsConfig', () => {
   it.each([
     { id: APP_FILE, isCompiled: true, name: 'the application' },
+    { id: '/app/src/Row.js', isCompiled: true, name: 'a file with no x' },
     { id: UI_FILE, isCompiled: false, name: 'a package' },
     {
       id: '/app/my_node_modules/Row.jsx',
@@ -99,6 +100,11 @@ describe('createReactRouterPluginsConfig', () => {
       id: `${UI_FILE}${VERSION_QUERY}`,
       isCompiled: true,
       name: 'the named package as the development server asks for it',
+    },
+    {
+      id: `/app/node_modules/@acme/ui/Row.js${VERSION_QUERY}`,
+      isCompiled: true,
+      name: 'a file of the named package with no x',
     },
     { id: OTHER_FILE, isCompiled: false, name: 'another package' },
     {
@@ -128,8 +134,13 @@ describe('createReactRouterPluginsConfig', () => {
     },
     {
       id: `/app/src/Row.test.jsx${VERSION_QUERY}`,
-      name: 'a test file',
+      name: 'a test file when a package is named',
       options: { compiledPackages: NAMED },
+    },
+    {
+      id: '/app/src/Row.test.jsx',
+      name: 'a test file when no package is named',
+      options: {},
     },
     {
       id: `${UI_FILE}${VERSION_QUERY}`,
