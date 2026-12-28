@@ -8,7 +8,7 @@ export const useAskBeforeUnload = (sources: readonly FormLeaveSource[]) => {
   const fetchers = useFetchers();
   const sentFormIds = new Set([
     formData?.get('formId'),
-    ...fetchers.map(({ key }) => key),
+    ...fetchers.filter(({ state }) => state !== 'idle').map(({ key }) => key),
   ]);
 
   const handleBeforeUnload = useEffectEvent((event: BeforeUnloadEvent) => {
