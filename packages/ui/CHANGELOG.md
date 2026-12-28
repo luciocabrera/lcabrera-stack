@@ -1,5 +1,28 @@
 # @lcabrera/ui
 
+## 0.48.0
+
+### Minor Changes
+
+- b24f5b6: `Agenda` can show that events belong together, and shows more of a long label.
+
+  - An event takes an optional `groupId`. Events with the same one, such as one visit with two professionals, get a ring together while either is hovered or focused, and each one's accessible name and tooltip end with "part 1 of 2". An app in another language sets the new `part` text of the `agenda` translations.
+  - An event's label takes as many lines as its block has room for above the times, instead of always one. It still ends in an ellipsis when it needs more.
+
+  **What to check when you upgrade:** an object typed as the whole `Translations` needs `agenda.part` to pass the type check, also in an app that does not use `groupId`. One typed as `TranslationOverrides`, as in the README, needs nothing: a text it leaves out is in English.
+
+- f8afc33: - A `Button` with `isBusy` keeps the focus. It takes `aria-disabled` instead of `disabled`, and ignores a press and Enter, so a busy submit button does not send its form. A test that looks for `disabled` on a busy button has to look for `aria-disabled`. The buttons of a `Form` do the same while it is sent.
+  - `useConfirmedAction` also gives `formProps`, for a form that asks however it is sent, and `isReady`, to disable the form's other submit buttons until it can ask.
+  - The button of `useConfirmedAction` that asks and submits is `disabled` until the page has hydrated. Before, Enter in a form with one text field sent it without a question in that time.
+  - Two icons join the set: `PaidIcon` and `WalkInIcon`.
+
+### Patch Changes
+
+- 9e55b96: In Firefox, the details of an `Agenda` event open beside its block when the block was scrolled into view. Before, they opened away from it, by the distance the grid was scrolled. A popover whose block scrolls out of view leaves the viewport with it in Firefox; other browsers keep it at the edge.
+- e6bd8ce: A `Form` with unsaved changes in a closed tab of `Tabs` asks "Discard changes?" before a navigation or a reload loses them. The question that came with 0.47.0 missed it: it was asked only while the form's own tab was open. Several forms in the tabs of one page ask one question together.
+
+  A `currency` field that starts empty and is typed in and emptied again no longer counts as a change, as a `number` field already did not.
+
 ## 0.47.0
 
 ### Minor Changes
