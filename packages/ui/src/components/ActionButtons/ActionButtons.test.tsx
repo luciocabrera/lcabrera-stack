@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 
-import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import { ActionButtons } from './ActionButtons.component';
 import { styles } from './ActionButtons.stylex';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 describe('ActionButtons', () => {
@@ -105,7 +107,6 @@ describe('ActionButtons', () => {
 
     expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(2);
     expect(consoleError).not.toHaveBeenCalled();
-    consoleError.mockRestore();
   });
 
   it('breaks a label into lines, except beside an icon', () => {
@@ -117,15 +118,12 @@ describe('ActionButtons', () => {
         ]}
       />,
     );
-    const whole = (stylex.props(styles.wholeLabel).className ?? '').split(' ');
-    const hasWholeLabel = (label: string) => {
-      const { classList } = screen.getByText(label);
+    const plain = screen.getByText('Plain');
+    const besideIcon = screen.getByText('With icon');
+    const style = styles.wholeLabel;
 
-      return whole.every((name) => classList.contains(name));
-    };
-
-    expect(hasWholeLabel('Plain')).toBe(true);
-    expect(hasWholeLabel('With icon')).toBe(false);
+    expect(hasStylexStyle({ element: plain, style })).toBe(true);
+    expect(hasStylexStyle({ element: besideIcon, style })).toBe(false);
   });
 
   it('wraps the buttons in a single container div', () => {
