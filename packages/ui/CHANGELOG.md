@@ -1,5 +1,24 @@
 # @lcabrera/ui
 
+## 0.49.0
+
+### Minor Changes
+
+- d58e46c: A `Form` field with `disabled: true` looks disabled: its text, border and fill are muted, in both themes, for every field type. Before, only the mouse cursor told it apart, so nothing did on a touch screen. The chosen option of a disabled `radio` or `color` field keeps its dot. `TextInput`, `Textarea` and `Select` look the same when `disabled`, and `view` mode is unchanged. A theme sets the look with the color tokens `disabled`, `disabledText` and `textTertiary`.
+
+  A disabled `select` field no longer shows the shimmer of a loading one, and a disabled multi select no longer offers the buttons that take its values off, which still worked. The same goes for a `VirtualSelect` with `isDisabled`.
+
+- 109f926: - A static `Table` with `compactLayout='cards'` takes `viewMode`: `'adaptive'` (the default, as before), `'table'` or `'cards'`.
+  - It also takes `viewSwitchKey`, a fixed name for the table. With it the reader gets a "View" list to pick one of the three. The choice is saved under that name in the global settings cookie, so the server renders it on the next visit.
+  - New texts: `table.viewMode` and `table.viewModes`. An app that translates the package should add them.
+
+### Patch Changes
+
+- d845890: - The buttons of a `ConfirmDialog`, a `Form` footer and every other `ActionButtons` row show their whole label. They share the row as before, and go under each other when a label does not fit. A button with an icon still shortens its label.
+  - A `Modal`, `ConfirmDialog` or `SidePanel` that is removed while it is open gives the focus back to the control that opened it. `onClose` is not called for that.
+  - jsdom has no `dialog.close()`. A test that stubs it has to unmount before it takes the stub away, since an open dialog now calls it when it is removed.
+- c44f5b1: With edits in the forms of two tabs, a form's Cancel asks "Discard changes?" once, as a link does. Before, it asked a second time after "Discard Changes". Discarding there discards the changes in every tab.
+
 ## 0.48.0
 
 ### Minor Changes
