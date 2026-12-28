@@ -123,6 +123,8 @@ export type FormProps<TValues extends Record<string, unknown>> = {
   /** Neither method calls `onValuesChange`. */
   readonly ref?: Ref<FormHandle<TValues>>;
   readonly serverErrors?: FieldErrors<TValues>;
+  /** Ask before a navigation to another pathname, a reload or a closed tab loses edits. Left out, a form with `cancelTo` asks and one without does not. */
+  readonly shouldAskBeforeLeaving?: boolean;
   readonly submission?: FormSubmission;
   readonly submitLabel?: string;
   /** Called on a submit whose values pass validation. Return a question to ask before the form is sent, if the confirmation setting asks for its kind. */

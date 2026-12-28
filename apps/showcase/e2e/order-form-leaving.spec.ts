@@ -1,0 +1,56 @@
+import type { Page } from '@playwright/test';
+
+import { expect, test as it } from '@playwright/test';
+
+import { EDIT_ORDER_PATH, openOrderForm } from './order-form';
+
+const editOrder = async (page: Page) => {
+  const form = await openOrderForm(page);
+  const text = form.getByRole('textbox').first();
+  await text.fill('Something not saved');
+  await expect(form.locator('button[type="submit"]')).toBeEnabled();
+
+  return {
+    question: page.getByRole('dialog', { name: 'Discard changes?' }),
+    text,
+  };
+};
+
+it('asks before Escape closes a form with unsaved changes, however often it is pressed', async ({
+  page,
+}) => {
+  const { question, text } = await editOrder(page);
+
+  for (const attempt of ['first', 'second', 'third']) {
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(question).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.keyboard.press('Escape');
+    await expect(question).toBeHidden();
+    await expect(text).toHaveValue('Something not saved');
+    await expect(text, `after the ${attempt} question`).toBeVisible();
+  }
+
+  await page.keyboard.press('Escape');
+  await question.getByRole('button', { name: 'Discard Changes' }).click();
+  await expect(page).toHaveURL(/\/enterprise-orders$/u);
+});
+
+it('has the browser ask before a reload loses unsaved changes', async ({
+  page,
+}) => {
+  const { text } = await editOrder(page);
+  const asked = page.waitForEvent('dialog');
+  const reload = page.evaluate(() => {
+    globalThis.location.reload();
+  });
+  const dialog = await asked;
+
+  expect(dialog.type()).toBe('beforeunload');
+
+  await dialog.dismiss();
+  await reload;
+  expect(new URL(page.url()).pathname).toBe(EDIT_ORDER_PATH);
+  await expect(text).toHaveValue('Something not saved');
+});

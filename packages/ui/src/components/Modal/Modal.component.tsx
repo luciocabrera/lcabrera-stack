@@ -54,15 +54,26 @@ export const Modal = ({
     const dialog = dialogRef.current;
     if (!dialog) return;
 
+    const handleCancel = (event: Event) => {
+      if (event.target !== dialog) return;
+
+      event.preventDefault();
+      onClose();
+    };
     const handleClose = () => {
+      if (!isOpen) return;
+
+      if (!dialog.open) dialog.showModal();
       onClose();
     };
 
+    dialog.addEventListener('cancel', handleCancel);
     dialog.addEventListener('close', handleClose);
     return () => {
+      dialog.removeEventListener('cancel', handleCancel);
       dialog.removeEventListener('close', handleClose);
     };
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   return (
     <dialog

@@ -19,6 +19,7 @@ type GetInitialFormMetaStateArgs<TValues extends Record<string, unknown>> = {
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
   readonly onValuesChange?: NonNullable<FormProps<TValues>['onValuesChange']>;
+  readonly shouldAskBeforeLeaving: boolean;
   readonly submission?: FormSubmission;
   readonly submitLabel: string;
   readonly toConfirmation?: NonNullable<FormProps<TValues>['toConfirmation']>;
@@ -36,6 +37,7 @@ export const getInitialFormMetaState = <
   leafFields,
   mode,
   onValuesChange,
+  shouldAskBeforeLeaving,
   submission = 'navigation',
   submitLabel,
   toConfirmation,
@@ -47,10 +49,12 @@ export const getInitialFormMetaState = <
     footerActions,
     formId,
     hasSubmit,
+    isLeaveAllowed: false,
     isSubmitting: false,
     leafFields,
     mode,
     onValuesChange,
+    shouldAskBeforeLeaving,
     submission,
     submitLabel,
     toConfirmation,

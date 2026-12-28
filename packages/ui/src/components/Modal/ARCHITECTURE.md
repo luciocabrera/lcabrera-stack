@@ -66,13 +66,14 @@ graph TD
   F -->|yes| G["dialog.close()"]
   F -->|no| H["(already closed, no-op)"]
 
-  NativeClose["native close event (Esc key or dialog.close())"] --> onClose["onClose() callback"]
+  Cancel["native cancel event (Esc key)"] --> Prevent["preventDefault()"] --> onClose["onClose() callback"]
+  NativeClose["native close event while isOpen is true"] --> Reopen["dialog.showModal()"] --> onClose
 ```
 
 Two separate `useEffect`s are used:
 
 1. **Open/close effect** — syncs `isOpen` prop to `dialog.showModal()` / `dialog.close()`.
-2. **Close-event effect** — listens for the native `close` event (fired on Esc key press) and calls `onClose()` to keep the parent in sync.
+2. **Request-to-close effect** — turns Esc (the native `cancel` event) into a call to `onClose()` and leaves the dialog open, so only the parent closes it by changing `isOpen`. A parent that asks a question first keeps the modal behind it. A browser may skip `cancel` and close the dialog itself when Esc is pressed again without a click or a key in between; the modal then opens again before it calls `onClose()`.
 
 ## Layout Sections
 

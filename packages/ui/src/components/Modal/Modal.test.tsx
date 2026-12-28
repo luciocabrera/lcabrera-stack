@@ -199,6 +199,56 @@ describe('Modal', () => {
     ).not.toBeNull();
   });
 
+  it('hands Escape to onClose and stays open while isOpen is true', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen onClose={onClose}>
+        <input aria-label='Photo' type='file' />
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+
+    expect(fireEvent(dialog, new Event('cancel', { cancelable: true }))).toBe(
+      false,
+    );
+    expect(onClose).toHaveBeenCalledOnce();
+
+    const pickerCancel = new Event('cancel', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    expect(fireEvent(screen.getByLabelText('Photo'), pickerCancel)).toBe(true);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('opens again when the browser closed it while isOpen is true', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <Modal isOpen onClose={onClose}>
+        content
+      </Modal>,
+    );
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', {
+      hidden: true,
+    });
+    dialog.close();
+    fireEvent(dialog, new Event('close'));
+
+    expect(dialog.open).toBe(true);
+    expect(onClose).toHaveBeenCalledOnce();
+
+    rerender(
+      <Modal isOpen={false} onClose={onClose}>
+        content
+      </Modal>,
+    );
+    fireEvent(dialog, new Event('close'));
+
+    expect(dialog.open).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('focuses initialFocusRef when it opens', () => {
     const initialFocusRef = createRef<HTMLButtonElement>();
 
