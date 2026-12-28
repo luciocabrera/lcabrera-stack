@@ -21,10 +21,6 @@ export type GlobalGroupingPreferences = {
 
 export type GlobalNavigationCollapsedPreference = 'collapsed' | 'expanded';
 
-export type GlobalNavigationGroupFolds = Readonly<
-  Record<string, GlobalNavigationCollapsedPreference>
->;
-
 export type GlobalNavigationPreferences = {
   readonly collapsed?: GlobalNavigationCollapsedPreference;
   /** Keyed by the group's `id`; a group the reader never folded or unfolded is absent. */
@@ -65,4 +61,8 @@ export type GlobalTablePanelPreferences = {
   readonly settingsTabOrder?: readonly TableSettingsTabRole[];
 };
 
-export type GlobalTableViews = Readonly<Record<string, TableViewMode>>;
+type GlobalNavigationGroupFolds = Readonly<
+  Record<string, GlobalNavigationCollapsedPreference>
+>;
+
+type GlobalTableViews = Readonly<Record<string, TableViewMode>>;
