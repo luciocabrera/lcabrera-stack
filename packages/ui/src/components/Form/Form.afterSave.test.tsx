@@ -354,17 +354,11 @@ describe('a form that keeps the typed text', () => {
     expect(input('Code').value).toBe('typed');
   });
 
-  it('does so when the app gives no initialValues to start from', async () => {
-    await open({ hasInitialValues: false, save: saveInUpperCase });
-    type({ field: 'Code', value: 'new' });
-    send();
-
-    await screen.findByText('Stored NEW');
-    expect(input('Code').value).toBe('new');
-  });
-
-  it('does so in create mode', async () => {
-    await open({ mode: 'create', save: saveInUpperCase });
+  it.each([
+    { name: 'without initialValues', settings: { hasInitialValues: false } },
+    { name: 'in create mode', settings: { mode: 'create' } },
+  ] as const)('does so $name', async ({ settings }) => {
+    await open({ save: saveInUpperCase, ...settings });
     type({ field: 'Code', value: 'new' });
     send();
 
