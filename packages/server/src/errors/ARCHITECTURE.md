@@ -66,10 +66,15 @@ the code cannot support.
 one class, so a caller's "still in use" branch does not depend on how the key was
 declared or on the server's version, and `fields.code` keeps the difference. A
 trigger can raise `23001` too, as `system_role_guard` does; the guard sets no
-constraint name, so its error carries no `fields.constraint`. The class keeps the
-base class's message for `23001`, because "A referenced record does not exist." is
-false of a refused delete and `toSerializableDbError` sends the message to the
-client.
+constraint name, so its error carries no `fields.constraint`.
+
+A foreign key refuses in two directions: a write that names a missing parent, and a
+delete or update of a parent that is still referenced. Under no action both are
+`23503`, and Postgres names the same schema, table and constraint for both. The
+message and `detail` differ, but they are in the server's language. The source line
+Postgres reports differs too, but it moves between versions. So the error carries no
+direction. The class has one message for both codes, and it has to stay true of
+either direction, because `toSerializableDbError` sends it to the client.
 
 `db/run-query.util.ts` applies `mapDbError` for every executor, so a consumer of
 `selectRows`/`insertRow`/… inherits this without doing anything. Reach for

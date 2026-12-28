@@ -14,17 +14,21 @@ describe('ForeignKeyViolationError', () => {
     });
 
     expect(error.fields.constraint).toBe('orders_customer_id_fkey');
-    expect(error.message).toBe('A referenced record does not exist.');
+    expect(error.message).toBe(
+      'This change was refused to keep linked records consistent.',
+    );
     expect(error.cause).toBe(cause);
   });
 
-  it('does not say a record is missing when RESTRICT refused the change', () => {
+  it('reports the same message when RESTRICT refused the change', () => {
     const error = new ForeignKeyViolationError({
       cause: undefined,
       fields: { code: '23001', constraint: 'orders_customer_id_fkey' },
     });
 
-    expect(error.message).toBe('The database rejected the operation.');
+    expect(error.message).toBe(
+      'This change was refused to keep linked records consistent.',
+    );
     expect(error.fields.code).toBe('23001');
   });
 

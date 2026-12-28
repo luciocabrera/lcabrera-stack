@@ -114,31 +114,23 @@ describe('toSerializableDbError', () => {
     });
   });
 
-  it('maps a translated driver failure with its SQLSTATE', () => {
-    expect(
-      toSerializableDbError(
-        new ForeignKeyViolationError({
-          cause: undefined,
-          fields: { code: '23503', constraint: 'orders_customer_id_fkey' },
-        }),
-      ),
-    ).toMatchObject({ code: '23503', kind: 'db-failed' });
-  });
-
-  it('maps a RESTRICT refusal without saying a record is missing', () => {
-    expect(
-      toSerializableDbError(
-        new ForeignKeyViolationError({
-          cause: undefined,
-          fields: { code: '23001', constraint: 'orders_customer_id_fkey' },
-        }),
-      ),
-    ).toEqual({
-      code: '23001',
-      kind: 'db-failed',
-      message: 'The database rejected the operation.',
-    });
-  });
+  it.each(['23001', '23503'])(
+    'maps a foreign-key refusal with its SQLSTATE, %s, without saying a record is missing',
+    (code) => {
+      expect(
+        toSerializableDbError(
+          new ForeignKeyViolationError({
+            cause: undefined,
+            fields: { code, constraint: 'orders_customer_id_fkey' },
+          }),
+        ),
+      ).toEqual({
+        code,
+        kind: 'db-failed',
+        message: 'This change was refused to keep linked records consistent.',
+      });
+    },
+  );
 
   it('says nothing about an untranslated throw', () => {
     const mapped = toSerializableDbError(
