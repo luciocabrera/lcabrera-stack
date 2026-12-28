@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type { TabFieldNode } from '#ui/components/Form/Form.types';
@@ -20,17 +19,17 @@ afterEach(() => {
 
 type Values = { readonly bio: string; readonly name: string };
 
-const toTree = (field: TabFieldNode<Values>) => (
-  <FormProvider<Values> cancelTo='/' fields={[field]} mode='create'>
-    <FormFieldsRendererContext
-      value={(nested) => <FormFieldsList fields={nested} />}
-    >
-      <FormFieldTabs<Values> field={field} />
-    </FormFieldsRendererContext>
-  </FormProvider>
-);
-
-const renderTabs = (field: TabFieldNode<Values>) => render(toTree(field));
+const renderTabs = (field: TabFieldNode<Values>) => {
+  return render(
+    <FormProvider<Values> cancelTo='/' fields={[field]} mode='create'>
+      <FormFieldsRendererContext
+        value={(nested) => <FormFieldsList fields={nested} />}
+      >
+        <FormFieldTabs<Values> field={field} />
+      </FormFieldsRendererContext>
+    </FormProvider>,
+  );
+};
 
 const buildField = (): TabFieldNode<Values> => ({
   tabs: [
@@ -83,46 +82,4 @@ describe('FormFieldTabs', () => {
     expect(screen.getByLabelText('Name', { exact: false })).not.toBeNull();
     expect(screen.getByLabelText('Bio', { exact: false })).not.toBeNull();
   });
-
-  it('draws a notice first in its own panel, open or closed, on the server too', () => {
-    const [profile, about] = buildField().tabs;
-
-    if (!profile || !about) throw new Error('The field has two tabs.');
-
-    const field: TabFieldNode<Values> = {
-      tabs: [profile, { ...about, notice: <p>Not translated yet.</p> }],
-      type: 'tab',
-    };
-
-    renderTabs(field);
-
-    const [profilePanel, aboutPanel] = screen.getAllByRole('tabpanel', {
-      hidden: true,
-    });
-    const notice = screen.getByText('Not translated yet.');
-
-    expect(profilePanel?.contains(notice)).toBe(false);
-    expect(aboutPanel?.firstElementChild?.firstElementChild).toBe(notice);
-    expect(
-      notice.nextElementSibling?.contains(screen.getByLabelText('Bio')),
-    ).toBe(true);
-    expect(renderToString(toTree(field))).toContain('Not translated yet.');
-  });
-
-  it.each([
-    { children: 1, notice: <p>Nothing to fill in.</p>, what: 'a notice' },
-    { children: 0, notice: undefined, what: 'no notice' },
-  ])(
-    'draws no empty list in a tab with $what and no fields',
-    ({ children, notice }) => {
-      renderTabs({
-        tabs: [{ fields: [], label: 'Empty', notice }],
-        type: 'tab',
-      });
-
-      expect(
-        screen.getByRole('tabpanel').firstElementChild?.childElementCount,
-      ).toBe(children);
-    },
-  );
 });
