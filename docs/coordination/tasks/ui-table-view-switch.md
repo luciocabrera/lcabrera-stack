@@ -11,7 +11,7 @@ area:
   - packages/ui/src/utils/globalSettings/toGlobalTable*
   - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/**
   - apps/showcase/e2e/table-view-switch.spec.ts
-  - docs/decisions/ADR-206-*
+  - docs/decisions/ADR-207-*
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)

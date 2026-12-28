@@ -140,7 +140,7 @@ it there, so neither prop is drilled and neither is written to a store.
   `viewSwitchKey`, or `viewMode`. The choice is in the global settings
   (`tableDisplay.views`), and `TableViewSwitch` writes it through
   `useSetGlobalTableView`
-  ([ADR-206](../../../../../docs/decisions/ADR-206-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
+  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
 - A static table with a `renderLines` column draws each row through
   `TableRowLines`: a `<tbody>` per row and a `<tr>` per line, with
   `useHasTableRowLines` as the one switch. `resolveRowLines` decides what each

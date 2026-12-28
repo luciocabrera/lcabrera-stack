@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-206 — A reader's table view is a global setting, named by the app
+# ADR-207 — A reader's table view is a global setting, named by the app
 
 **Status:** Accepted
 
