@@ -1,6 +1,7 @@
 import {
   SQLSTATE_FOREIGN_KEY_VIOLATION,
   SQLSTATE_QUERY_CANCELED,
+  SQLSTATE_RESTRICT_VIOLATION,
   SQLSTATE_UNIQUE_VIOLATION,
 } from './errors.constants.ts';
 import { ForeignKeyViolationError } from './foreign-key-violation.error.ts';
@@ -22,7 +23,10 @@ export const mapDbError = (error: unknown) => {
     return new UniqueConstraintViolationError({ cause: error, fields });
   }
 
-  if (hasPostgresErrorCode({ code: SQLSTATE_FOREIGN_KEY_VIOLATION, error })) {
+  if (
+    hasPostgresErrorCode({ code: SQLSTATE_FOREIGN_KEY_VIOLATION, error }) ||
+    hasPostgresErrorCode({ code: SQLSTATE_RESTRICT_VIOLATION, error })
+  ) {
     return new ForeignKeyViolationError({ cause: error, fields });
   }
 

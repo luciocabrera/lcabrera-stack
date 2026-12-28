@@ -10,6 +10,7 @@ import type {
 } from './errors.types.ts';
 
 export const SQLSTATE_FOREIGN_KEY_VIOLATION = '23503';
+export const SQLSTATE_RESTRICT_VIOLATION = '23001';
 export const SQLSTATE_UNIQUE_VIOLATION = '23505';
 export const SQLSTATE_QUERY_CANCELED = '57014';
 
