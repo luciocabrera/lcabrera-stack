@@ -25,8 +25,8 @@ export const getTriggerStyleProps = ({
     styles.trigger,
     isInert && styles.triggerBusy,
     isOpen && styles.triggerOpen,
-    ((isOpen && isAttachedBelow) || attachedEdge === 'bottom') &&
-      styles.triggerAttachedBelow,
+    isOpen && isAttachedBelow && styles.triggerListBelow,
+    attachedEdge === 'bottom' && styles.triggerAttachedBelow,
     hasTags && styles.triggerClamped,
     isStatic && styles.triggerStatic,
     attachedEdge === 'top' && styles.triggerAttachedAbove,

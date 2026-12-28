@@ -548,11 +548,11 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 
 ### `src/components/VirtualSelect/VirtualSelectDropdown/utils/` _(private delegates)_
 
-| Function                | Location                                                                             | Description                                                                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shouldOpenAbove`       | `components/VirtualSelect/VirtualSelectDropdown/utils/shouldOpenAbove.util.ts`       | Whether a floating list opens above its trigger: always for `top`, never for `bottom`, and for `auto` only when it overflows a space below too small to use and above has more room |
-| `resolvePopoverMode`    | `components/VirtualSelect/VirtualSelectDropdown/utils/resolvePopoverMode.util.ts`    | `manual` for a floating list in a browser with the popover API, so it renders in the top layer; nothing otherwise                                                                   |
-| `hasScrollMovedTrigger` | `components/VirtualSelect/VirtualSelectDropdown/utils/hasScrollMovedTrigger.util.ts` | Whether a scroll moved the trigger away from its list: the scrolled element holds the trigger and the trigger is somewhere else                                                     |
+| Function             | Location                                                                          | Description                                                                                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shouldOpenAbove`    | `components/VirtualSelect/VirtualSelectDropdown/utils/shouldOpenAbove.util.ts`    | Whether a floating list opens above its trigger: always for `top`, never for `bottom`, and for `auto` only when it overflows a space below too small to use and above has more room |
+| `resolvePopoverMode` | `components/VirtualSelect/VirtualSelectDropdown/utils/resolvePopoverMode.util.ts` | `manual` for a floating list in a browser with the popover API, so it renders in the top layer; nothing otherwise                                                                   |
+| `getScrollDrift`     | `components/VirtualSelect/VirtualSelectDropdown/utils/getScrollDrift.util.ts`     | How far scrolls have moved the trigger since its list opened, or nothing when the scrolled element does not hold it                                                                 |
 
 ### `src/components/VirtualList/utils/` _(private delegates)_
 

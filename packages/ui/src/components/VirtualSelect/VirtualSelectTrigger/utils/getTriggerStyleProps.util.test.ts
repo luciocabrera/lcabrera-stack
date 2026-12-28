@@ -14,6 +14,7 @@ vi.mock('../VirtualSelectTrigger.stylex', () => ({
     triggerAttachedAbove: 'triggerAttachedAbove',
     triggerAttachedBelow: 'triggerAttachedBelow',
     triggerClamped: 'triggerClamped',
+    triggerListBelow: 'triggerListBelow',
     triggerOpen: 'triggerOpen',
     triggerStatic: 'triggerStatic',
   },
@@ -31,6 +32,7 @@ describe('getTriggerStyleProps', () => {
         false,
         'triggerOpen',
         false,
+        false,
         'triggerClamped',
         false,
         false,
@@ -40,11 +42,20 @@ describe('getTriggerStyleProps', () => {
 
   it('includes static styling when requested', () => {
     expect(getTriggerStyleProps({ isOpen: false, isStatic: true })).toEqual({
-      args: ['trigger', false, false, false, false, 'triggerStatic', false],
+      args: [
+        'trigger',
+        false,
+        false,
+        false,
+        false,
+        false,
+        'triggerStatic',
+        false,
+      ],
     });
   });
 
-  it('squares the bottom of an open trigger with the dropdown attached below', () => {
+  it('squares the bottom of an open trigger with the dropdown attached below, and keeps its border width', () => {
     expect(
       getTriggerStyleProps({
         isAttachedBelow: true,
@@ -55,7 +66,8 @@ describe('getTriggerStyleProps', () => {
         'trigger',
         false,
         'triggerOpen',
-        'triggerAttachedBelow',
+        'triggerListBelow',
+        false,
         false,
         false,
         false,
@@ -65,7 +77,7 @@ describe('getTriggerStyleProps', () => {
 
   it('leaves an empty multi trigger laid out like a single one', () => {
     expect(getTriggerStyleProps({ hasTags: false, isOpen: false })).toEqual({
-      args: ['trigger', false, false, false, false, false, false],
+      args: ['trigger', false, false, false, false, false, false, false],
     });
   });
 
@@ -75,7 +87,9 @@ describe('getTriggerStyleProps', () => {
         isAttachedBelow: true,
         isOpen: false,
       }),
-    ).toEqual({ args: ['trigger', false, false, false, false, false, false] });
+    ).toEqual({
+      args: ['trigger', false, false, false, false, false, false, false],
+    });
   });
 
   it('squares the edge a select shares with a neighbouring control', () => {
@@ -84,6 +98,7 @@ describe('getTriggerStyleProps', () => {
     ).toEqual({
       args: [
         'trigger',
+        false,
         false,
         false,
         'triggerAttachedBelow',
@@ -101,6 +116,7 @@ describe('getTriggerStyleProps', () => {
     ).toEqual({
       args: [
         'trigger',
+        false,
         false,
         false,
         false,
