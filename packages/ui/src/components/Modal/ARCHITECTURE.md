@@ -23,6 +23,7 @@ graph LR
   Modal --> Button
   Modal --> MenuCloseIcon
   Modal --> ICON_SIZE_MD["ICON_SIZE_MD (constant)"]
+  Modal --> useCloseDialogOnUnmount["useCloseDialogOnUnmount (hook)"]
   Modal --> useHasOverflowed["useHasOverflowed (hook)"]
   Modal --> Modal_stylex["Modal.stylex (modalStyles)"]
   Modal --> surfaces["design-system/tokens/surfaces.stylex (surfaceStyles.glass)"]
@@ -78,7 +79,7 @@ The component syncs both ways:
 
 `useModalEscape` handles the Esc key before either. It listens on `window`, so anything inside the dialog can handle the key first, and it leaves Esc to an open popover. Left to the browser, Chromium closes a dialog without a cancelable event when Esc is pressed again with no click or key in between, and closes the dialogs under it in the same step.
 
-Only the parent closes the modal, by changing `isOpen`. A parent that asks a question first keeps the modal behind it.
+Only the parent closes the modal, by changing `isOpen` or by removing it. The browser gives the focus back to the opener on `close()` alone, so `useCloseDialogOnUnmount` closes a dialog that is still open when it unmounts, and keeps the `close` event of that from `onClose`. A parent that asks a question first keeps the modal behind it.
 
 ## Layout Sections
 

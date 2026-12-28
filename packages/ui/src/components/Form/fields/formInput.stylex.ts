@@ -14,10 +14,15 @@ const CHEVRON_STROKE = 'transparent 40%, currentcolor 40% 60%, transparent 60%';
 
 export const formInputStyles = stylex.create({
   input: {
+    WebkitTextFillColor: {
+      default: null,
+      ':disabled': colors.textTertiary,
+    },
     padding: `${spacing.xs} ${spacing.sm}`,
     borderColor: {
       default: colors.borderPrimary,
       ':focus-visible': colors.borderFocus,
+      ':disabled': colors.disabledText,
       ':focus': colors.borderFocus,
     },
     borderRadius: borderRadius.md,
@@ -29,19 +34,30 @@ export const formInputStyles = stylex.create({
     },
     transition: `border-color ${transitions.fast} ${easing.easeInOut}, box-shadow ${transitions.fast} ${easing.easeInOut}`,
     appearance: 'none',
-    backgroundColor: colors.surfacePrimary,
+    backgroundColor: {
+      default: colors.surfacePrimary,
+      ':disabled': colors.disabled,
+    },
     boxShadow: {
       default: 'none',
       ':focus-visible': `0 0 0 3px ${colors.brandPrimaryBackground}`,
       ':focus': `0 0 0 3px ${colors.brandPrimaryBackground}`,
     },
     boxSizing: 'border-box',
-    color: colors.textPrimary,
+    color: {
+      default: colors.textPrimary,
+      ':disabled': colors.textTertiary,
+    },
+    cursor: {
+      default: null,
+      ':disabled': 'not-allowed',
+    },
     fontFamily: typography.fontFamily,
     fontSize: {
       default: typography.fontSizeSm,
       [touchText.coarsePointer]: `max(${touchText.minFontSize}, ${typography.fontSizeSm})`,
     },
+    opacity: 1,
     outlineOffset: '-2px',
     height: '2.25rem',
     width: '100%',
@@ -72,10 +88,6 @@ export const formInputStyles = stylex.create({
     cursor: {
       default: 'pointer',
       ':disabled': 'not-allowed',
-    },
-    opacity: {
-      default: 1,
-      ':disabled': 0.6,
     },
     paddingInlineEnd: spacing.lg,
   },

@@ -34,6 +34,7 @@ export const RadioField = <TValues extends Record<string, unknown>>({
           {...ariaProps}
           aria-labelledby={labelId}
           aria-required={field.clientValidation?.required}
+          isDisabled={isDisabled}
           name={field.accessor}
           onChange={handleChange}
           options={field.options}

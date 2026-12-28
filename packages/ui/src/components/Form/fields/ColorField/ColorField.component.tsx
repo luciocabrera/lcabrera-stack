@@ -45,6 +45,7 @@ export const ColorField = <TValues extends Record<string, unknown>>({
           {...ariaProps}
           aria-labelledby={labelId}
           aria-required={isRequired || undefined}
+          isDisabled={isDisabled}
           layout='grid'
           name={field.accessor}
           onChange={setValue}
@@ -59,6 +60,7 @@ export const ColorField = <TValues extends Record<string, unknown>>({
         <div {...stylex.props(styles.footer)}>
           {Boolean(field.hasCustomColor) && (
             <ColorChooser
+              isDisabled={isDisabled}
               label={texts.anotherColor}
               onChange={setValue}
               value={current}

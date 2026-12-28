@@ -23,6 +23,7 @@ import {
 import type { ConfirmDialogProps } from '#ui/components/ConfirmDialog/ConfirmDialog.types';
 import type { ConfirmationSetting } from '#ui/contexts/ConfirmationContext';
 
+import { Button } from '#ui/components/Button';
 import { ConfirmDialog } from '#ui/components/ConfirmDialog';
 import { ConfirmationProvider } from '#ui/contexts/ConfirmationContext';
 import { useConfirmedAction } from '#ui/hooks';
@@ -109,7 +110,7 @@ const GuardedForm = () => {
       }}
     >
       <input aria-label='Note' defaultValue='hi' name='note' />
-      <button {...buttonProps}>Send</button>
+      <Button {...buttonProps}>Send</Button>
       <button disabled={!isReady} name='intent' type='submit' value='copy'>
         Copy
       </button>
@@ -388,10 +389,11 @@ describe('useConfirmedAction on a whole form', () => {
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
-  it('is not ready in the server markup while it asks', () => {
-    expect(renderToString(<GuardedForm />)).toMatch(
-      /<button(?=[^>]* disabled="")[^>]* value="copy"/u,
-    );
+  it('has no submit button in the server markup that can send it unasked', () => {
+    const markup = renderToString(<GuardedForm />);
+
+    expect(markup).toMatch(/<button(?=[^>]* disabled="")[^>]* value="copy"/u);
+    expect(markup).toMatch(/<button(?=[^>]* disabled="")[^>]* value="send"/u);
     expect(
       renderToString(
         <ConfirmationProvider setting={{ message: false }}>

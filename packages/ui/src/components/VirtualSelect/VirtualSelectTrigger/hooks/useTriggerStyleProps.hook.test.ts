@@ -13,7 +13,8 @@ vi.mock('#ui/components/VirtualList/contexts/list/selectors', () => ({
 
 vi.mock('../../contexts/meta/selectors', () => ({
   useGetAttachedEdge: () => 'bottom',
-  useGetIsInert: () => false,
+  useGetIsDisabled: () => true,
+  useGetIsInert: () => true,
   useGetIsOpen: () => true,
 }));
 
@@ -24,7 +25,7 @@ vi.mock('../utils', () => ({
 import { useTriggerStyleProps } from './useTriggerStyleProps.hook';
 
 describe('useTriggerStyleProps', () => {
-  it('styles the trigger from the attach, inert and open state in the stores', () => {
+  it('styles the trigger from the attach, disabled, inert and open state in the stores', () => {
     const { result } = renderHook(() =>
       useTriggerStyleProps({ hasTags: true, isStatic: false }),
     );
@@ -34,7 +35,8 @@ describe('useTriggerStyleProps', () => {
       attachedEdge: 'bottom',
       hasTags: true,
       isAttachedBelow: true,
-      isInert: false,
+      isDisabled: true,
+      isInert: true,
       isOpen: true,
       isStatic: false,
     });
