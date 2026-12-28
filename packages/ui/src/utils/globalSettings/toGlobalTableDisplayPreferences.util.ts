@@ -2,6 +2,8 @@ import { isObject } from '@lcabrera/utils/guards/is-object.util';
 
 import { isTableDensity } from '#ui/components/Table/utils/isTableDensity.util';
 
+import { toGlobalTableViews } from './toGlobalTableViews.util';
+
 export const toGlobalTableDisplayPreferences = (value: unknown) => {
   if (!isObject(value)) {
     return;
@@ -15,5 +17,7 @@ export const toGlobalTableDisplayPreferences = (value: unknown) => {
     ? value.titleDensity
     : undefined;
 
-  return { density, headerDensity, titleDensity };
+  const views = toGlobalTableViews(value.views);
+
+  return { density, headerDensity, titleDensity, views };
 };

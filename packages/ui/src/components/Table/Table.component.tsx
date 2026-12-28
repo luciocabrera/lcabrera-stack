@@ -25,6 +25,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
     response,
     sortMode,
     title,
+    viewSwitchKey,
   } = props;
   const isNeedsOwnStack = needsOwnTableStack({
     hasConfig: use(TableConfigContext) !== undefined,
@@ -36,9 +37,12 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
     return (
       <TableOwnStack<TData>
         columns={columns}
-        hasChrome={hasTableChrome(
-          resolveTablePresentation({ features, layout }).features,
-        )}
+        hasChrome={
+          viewSwitchKey !== undefined ||
+          hasTableChrome(
+            resolveTablePresentation({ features, layout }).features,
+          )
+        }
         initialSorting={initialSorting}
         sortMode={sortMode}
         title={title}

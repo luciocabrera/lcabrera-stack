@@ -134,6 +134,13 @@ it there, so neither prop is drilled and neither is written to a store.
   is what lets a reader sort the wide table and a card offers no more than the
   table does. It is hidden in the wide layout
   ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
+- `viewMode` decides that same font size. `cardsAlways` makes the condition true
+  or false at every width, so the three views share one DOM. `useTableView` is the
+  one place that says which view shows: the reader's saved choice under
+  `viewSwitchKey`, or `viewMode`. The choice is in the global settings
+  (`tableDisplay.views`), and `TableViewSwitch` writes it through
+  `useSetGlobalTableView`
+  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
 - A static table with a `renderLines` column draws each row through
   `TableRowLines`: a `<tbody>` per row and a `<tr>` per line, with
   `useHasTableRowLines` as the one switch. `resolveRowLines` decides what each
@@ -328,7 +335,7 @@ rows and the resolved row level for the header and the title bar
 ([ADR-148](../../../../../docs/decisions/ADR-148-table-density-falls-back-from-the-table-to-its-prop-to-the-global-default.md)).
 The global default enters where the props do: `TableGridContent` provides
 `prop ?? global` for each level through `TableDensityContext`, read by
-`useGlobalTableDensityDefaults`, which reads no default when no
+`useGlobalTableDisplay`, which reads no default when no
 `GlobalSettingsProvider` is mounted. Neither is written to the store, so they
 reach the rows on the first render, on the server as on the client, and a level
 the settings drawer commits on Accept, which it also writes to the UI-flags

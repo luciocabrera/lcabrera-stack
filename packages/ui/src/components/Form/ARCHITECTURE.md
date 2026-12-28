@@ -609,8 +609,10 @@ the outermost `Tabs` around the form, or the form itself without one. A form
 hands its host a `FormLeaveSource`, which reads the form's own stores. A closed
 tab removes the form's effects the same way unmounting does, so the source stays
 listed while the form's element is still in the document. One host asks one
-question for all its forms. A permission counts for the form that gave it, so
-sending one form still asks about edits in another.
+question for all its forms. A submit gives permission for its own form, so
+sending one form still asks about edits in another. A confirmed Cancel gives it
+for every form of the host (`useAllowEveryFormLeave`), because its question
+reads the same as the one for a link.
 
 ## Footer Actions
 

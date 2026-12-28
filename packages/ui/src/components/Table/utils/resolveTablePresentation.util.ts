@@ -7,6 +7,7 @@ import type {
   TableLayoutMode,
   TableSortMode,
   TableVerticalAlign,
+  TableViewMode,
 } from '../Table.types';
 
 type ResolveTablePresentationArgs = {
@@ -19,6 +20,8 @@ type ResolveTablePresentationArgs = {
   readonly sortMode?: TableSortMode;
   readonly titleLevel?: TitleLevel;
   readonly verticalAlign?: TableVerticalAlign;
+  readonly viewMode?: TableViewMode;
+  readonly viewSwitchKey?: string;
 };
 
 export const resolveTablePresentation = ({
@@ -31,12 +34,15 @@ export const resolveTablePresentation = ({
   sortMode = 'multiple',
   titleLevel = 2,
   verticalAlign = 'middle',
+  viewMode = 'adaptive',
+  viewSwitchKey,
 }: ResolveTablePresentationArgs) => {
   const isOnByDefault = layout === 'virtual';
+  const hasCards = layout === 'static' && compactLayout === 'cards';
 
   return {
     compactBelow,
-    compactLayout: layout === 'static' ? compactLayout : 'none',
+    compactLayout: hasCards ? compactLayout : 'none',
     features: {
       columnMenu: features.columnMenu ?? isOnByDefault,
       resize: features.resize ?? isOnByDefault,
@@ -49,5 +55,7 @@ export const resolveTablePresentation = ({
     sortMode,
     titleLevel,
     verticalAlign: layout === 'static' ? verticalAlign : 'middle',
+    viewMode,
+    viewSwitchKey: hasCards ? viewSwitchKey : undefined,
   };
 };

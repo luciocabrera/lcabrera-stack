@@ -5,7 +5,7 @@ import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 import type { TableGridContentProps } from './TableGrid.types';
 
 import { TableCellRenderingProvider, TableDataProvider } from '../contexts';
-import { useGlobalTableDensityDefaults } from '../contexts/TableConfig/meta/useGlobalTableDensityDefaults.hook';
+import { useGlobalTableDisplay } from '../contexts/TableConfig/meta/useGlobalTableDisplay.hook';
 import { TableDensityContext } from '../contexts/TableConfig/TableDensityContext.context';
 import { TableLinesFooterContext } from '../contexts/TableConfig/TableLinesFooterContext.context';
 import { TableOwnStackContext } from '../contexts/TableConfig/TableOwnStackContext.context';
@@ -48,8 +48,10 @@ export const TableGridContent = <
     titleDensity,
     titleLevel,
     verticalAlign,
+    viewMode,
+    viewSwitchKey,
   } = own;
-  const globalDensity = useGlobalTableDensityDefaults();
+  const globalDisplay = useGlobalTableDisplay();
   const presentation = resolveTablePresentation({
     compactBelow,
     compactLayout,
@@ -60,6 +62,8 @@ export const TableGridContent = <
     sortMode,
     titleLevel,
     verticalAlign,
+    viewMode,
+    viewSwitchKey,
   });
   const isStatic = presentation.layout === 'static';
   const { isFlexWrapperEnabled = !isStatic } = own;
@@ -79,9 +83,9 @@ export const TableGridContent = <
         <TableDataProvider<TData> dataState={dataState}>
           <TableDensityContext
             value={{
-              density: density ?? globalDensity.density,
-              headerDensity: headerDensity ?? globalDensity.headerDensity,
-              titleDensity: titleDensity ?? globalDensity.titleDensity,
+              density: density ?? globalDisplay.density,
+              headerDensity: headerDensity ?? globalDisplay.headerDensity,
+              titleDensity: titleDensity ?? globalDisplay.titleDensity,
             }}
           >
             <TablePresentationContext value={presentation}>

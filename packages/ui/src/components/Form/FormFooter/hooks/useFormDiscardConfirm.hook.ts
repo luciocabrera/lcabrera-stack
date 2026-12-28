@@ -1,13 +1,14 @@
 import { useState } from 'react';
 
-import { useAllowFormLeave } from '#ui/components/Form/contexts/FormContext/actions';
 import { useGetFormCancelTo } from '#ui/components/Form/contexts/FormContext/selectors';
 import { useBackNavigate } from '#ui/hooks';
+
+import { useAllowEveryFormLeave } from './useAllowEveryFormLeave.hook';
 
 export const useFormDiscardConfirm = () => {
   const cancelTo = useGetFormCancelTo();
   const goBack = useBackNavigate();
-  const allowLeave = useAllowFormLeave();
+  const allowEveryLeave = useAllowEveryFormLeave();
   const [isConfirmDiscardOpen, setIsConfirmDiscardOpen] = useState(false);
 
   const leaveForm = () => {
@@ -27,7 +28,7 @@ export const useFormDiscardConfirm = () => {
 
   const handleAcceptConfirm = () => {
     setIsConfirmDiscardOpen(false);
-    allowLeave();
+    allowEveryLeave();
     leaveForm();
   };
 

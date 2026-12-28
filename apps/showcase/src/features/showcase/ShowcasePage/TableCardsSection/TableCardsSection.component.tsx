@@ -13,6 +13,7 @@ import {
   DENSITY_OPTIONS,
 } from './TableCardsSection.constants';
 import { styles } from './TableCardsSection.stylex';
+import { ViewTables } from './ViewTables';
 
 export const TableCardsSection = () => {
   const [density, setDensity] =
@@ -56,6 +57,7 @@ export const TableCardsSection = () => {
           {renderDeliveries('Deliveries in a narrow box')}
         </div>
         <StockTable />
+        <ViewTables />
       </div>
     </ShowcaseSection>
   );

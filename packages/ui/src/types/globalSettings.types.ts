@@ -4,6 +4,7 @@ import type {
   TableGroupingMode,
   TableSettingsTabRole,
   TableTotalsPlacement,
+  TableViewMode,
 } from '#ui/components/Table/Table.types';
 
 import type {
@@ -19,10 +20,6 @@ export type GlobalGroupingPreferences = {
 };
 
 export type GlobalNavigationCollapsedPreference = 'collapsed' | 'expanded';
-
-export type GlobalNavigationGroupFolds = Readonly<
-  Record<string, GlobalNavigationCollapsedPreference>
->;
 
 export type GlobalNavigationPreferences = {
   readonly collapsed?: GlobalNavigationCollapsedPreference;
@@ -56,8 +53,16 @@ export type GlobalTableDisplayPreferences = {
   readonly density?: TableDensity;
   readonly headerDensity?: TableDensity;
   readonly titleDensity?: TableDensity;
+  /** Keyed by a table's `viewSwitchKey`; a table shown in its own `viewMode` is absent. */
+  readonly views?: GlobalTableViews;
 };
 
 export type GlobalTablePanelPreferences = {
   readonly settingsTabOrder?: readonly TableSettingsTabRole[];
 };
+
+type GlobalNavigationGroupFolds = Readonly<
+  Record<string, GlobalNavigationCollapsedPreference>
+>;
+
+type GlobalTableViews = Readonly<Record<string, TableViewMode>>;

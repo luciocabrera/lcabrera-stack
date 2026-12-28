@@ -19,6 +19,8 @@ describe('resolveTablePresentation', () => {
       sortMode: 'multiple',
       titleLevel: 2,
       verticalAlign: 'middle',
+      viewMode: 'adaptive',
+      viewSwitchKey: undefined,
     });
   });
 
@@ -38,6 +40,8 @@ describe('resolveTablePresentation', () => {
       sortMode: 'multiple',
       titleLevel: 2,
       verticalAlign: 'middle',
+      viewMode: 'adaptive',
+      viewSwitchKey: undefined,
     });
   });
 
@@ -67,6 +71,29 @@ describe('resolveTablePresentation', () => {
       compactLayout: 'none',
     });
   });
+
+  it('keeps the view the caller names', () => {
+    expect(resolveTablePresentation({ viewMode: 'table' })).toMatchObject({
+      viewMode: 'table',
+    });
+  });
+
+  it.each([
+    { compactLayout: 'cards', expected: 'orders', layout: 'static' },
+    { compactLayout: 'none', expected: undefined, layout: 'static' },
+    { compactLayout: 'cards', expected: undefined, layout: 'virtual' },
+  ] as const)(
+    'offers a view only where there are cards: $layout, $compactLayout',
+    ({ compactLayout, expected, layout }) => {
+      expect(
+        resolveTablePresentation({
+          compactLayout,
+          layout,
+          viewSwitchKey: 'orders',
+        }).viewSwitchKey,
+      ).toBe(expected);
+    },
+  );
 
   it('keeps the top alignment to the static layout', () => {
     expect(
