@@ -15,6 +15,7 @@ import { getAgendaBlocks } from './getAgendaBlocks.util';
 import { getAgendaColumnKey } from './getAgendaColumnKey.util';
 import { getAgendaColumnTargets } from './getAgendaColumnTargets.util';
 import { getAgendaDates } from './getAgendaDates.util';
+import { getAgendaEventParts } from './getAgendaEventParts.util';
 import { getAgendaSlotCells } from './getAgendaSlotCells.util';
 import { getAgendaWindow } from './getAgendaWindow.util';
 
@@ -88,11 +89,13 @@ export const getAgendaLayout = ({
       resource,
     })),
   );
+  const parts = getAgendaEventParts(events);
   const placed = columns.map((column, columnIndex) => {
     const blocks = getAgendaBlocks({
       column,
       events,
       locale,
+      parts,
       slotMinutes,
       texts,
       timeZone,

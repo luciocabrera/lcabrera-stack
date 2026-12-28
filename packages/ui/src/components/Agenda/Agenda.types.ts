@@ -12,11 +12,13 @@ import type { StatusBadgeTone } from '#ui/components/StatusBadge/StatusBadge.typ
 
 export type AgendaBlock = AgendaInterval & {
   readonly event: AgendaEvent;
+  readonly groupId: string | undefined;
   readonly key: string;
   readonly lane: number;
   readonly lanes: number;
   readonly name: string;
   readonly offset: number;
+  readonly part: string | undefined;
   readonly row: number;
   readonly span: number;
   readonly times: string;
@@ -50,6 +52,8 @@ export type AgendaDay = {
 export type AgendaEvent = {
   /** An ISO 8601 string with an offset, or a `Date`; the event ends before it. */
   readonly end: AgendaInstant;
+  /** Events with the same one are parts of one thing: they are highlighted together, and each is named as one of the parts. */
+  readonly groupId?: string;
   readonly id: string;
   /** `timeOff` draws the block muted; its label is the reason. */
   readonly kind: AgendaEventKind;
@@ -75,6 +79,12 @@ export type AgendaEventMark = {
   readonly icon?: ReactNode;
   readonly key: string;
   readonly label: string;
+};
+
+export type AgendaEventPart = {
+  readonly groupId: string;
+  readonly number: number;
+  readonly total: number;
 };
 
 export type AgendaHeaderMeasure = {

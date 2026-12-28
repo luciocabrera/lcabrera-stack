@@ -1,6 +1,7 @@
 import type {
   AgendaColumn,
   AgendaEvent,
+  AgendaEventPart,
   AgendaInterval,
 } from '#ui/components/Agenda/Agenda.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
@@ -13,6 +14,7 @@ type GetAgendaBlocksArgs = {
   readonly column: AgendaColumn;
   readonly events: readonly AgendaEvent[];
   readonly locale: string;
+  readonly parts: ReadonlyMap<string, AgendaEventPart>;
   readonly slotMinutes: number;
   readonly texts: Translations['agenda'];
   readonly timeZone: string;
@@ -23,6 +25,7 @@ export const getAgendaBlocks = ({
   column,
   events,
   locale,
+  parts,
   slotMinutes,
   texts,
   timeZone,
@@ -60,11 +63,18 @@ export const getAgendaBlocks = ({
       times,
     };
 
+    const name =
+      event.kind === 'timeOff' ? texts.timeOff(text) : texts.event(text);
+    const eventPart = parts.get(event.id);
+    const part = eventPart && texts.part(eventPart);
+
     return {
       ...placement,
+      groupId: eventPart?.groupId,
       key: `${column.key}/event/${encodeURIComponent(event.id)}`,
-      name: event.kind === 'timeOff' ? texts.timeOff(text) : texts.event(text),
+      name: part === undefined ? name : `${name}, ${part}`,
       offset: fromTop - row,
+      part,
       row,
       span: (end - start) / slotMinutes,
       times,

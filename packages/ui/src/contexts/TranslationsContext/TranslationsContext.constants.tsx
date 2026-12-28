@@ -7,6 +7,11 @@ type AgendaEventText = {
   readonly times: string;
 };
 
+type AgendaPartText = {
+  readonly number: number;
+  readonly total: number;
+};
+
 type AgendaSlotText = {
   readonly day: string;
   readonly resource: string;
@@ -46,6 +51,7 @@ export const DEFAULT_TRANSLATIONS = {
     event: ({ label, marks, resource, times }: AgendaEventText) =>
       [label, ...marks, resource, times].join(', '),
     next: { day: 'Next day', week: 'Next week' },
+    part: ({ number, total }: AgendaPartText) => `part ${number} of ${total}`,
     previous: { day: 'Previous day', week: 'Previous week' },
     slot: ({ day, resource, times }: AgendaSlotText) =>
       `${resource}, ${day}, ${times}`,
