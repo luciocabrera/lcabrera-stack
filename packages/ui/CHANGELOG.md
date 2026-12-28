@@ -1,5 +1,21 @@
 # @lcabrera/ui
 
+## 0.44.0
+
+### Minor Changes
+
+- e22de05: New `Avatar`: a round picture of a person, or their initials when there is no picture or it fails to load, also before hydration. Pass a `color` as `#rrggbb` and the initials turn black or white to be read on it. `isDecorative` hides it from assistive technology beside a written name. An `Agenda` resource takes an optional `avatar` and draws it beside its name in the column headings, in place of the colour marker; a resource without one is drawn as before.
+- df9e7c8: `Form` has a new field type, `color`: a palette you pass in as named choices with a swatch, posted as `#rrggbb`. It offers no colour unless the field is required, keeps a saved value that is not in the palette, and previews text on the chosen colour. `hasCustomColor` adds the browser's own colour chooser. The options of a `radio` field take a `description` too, and `createFieldBuilders` gives a `colorField`. An application with its own translations can add `anotherColor`, `noColor` and `ownColor` to its `form` section; without them the English texts are used.
+
+### Patch Changes
+
+- 8b8485a: Two styles had a value browsers drop. A loading placeholder, such as the one over a table cell, a button or a select option, now has its background: the hover colour at half strength, behind the moving highlight. The resize handles of a table column and of a `SidePanel` now have their place in the stacking order, one above a sticky element.
+- 0280d7b: `toSameDateText` writes two days of one month in day-first English as `18–24 January 2027`, without spaces around the dash, whichever way the engine spells it. The title of an `Agenda` week inside one month therefore no longer differs between the server and WebKit, which made React report a hydration mismatch and draw the page again.
+- 5cbf78e: A controlled input drawn by a column's `render` keeps its caret. Typing in the middle of a text in a `Table` cell used to move the caret to the end after the first character, because the cell got the new rows and the column's new `render` one render late. Both now reach the cell in the same render as the application's own state.
+- Updated dependencies [0280d7b]
+  - @lcabrera/utils@0.8.1
+  - @lcabrera/api@0.7.2
+
 ## 0.43.0
 
 ### Minor Changes
