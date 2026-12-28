@@ -102,6 +102,11 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
     minWidth: 0,
   },
+  triggerListBelow: {
+    borderBottomColor: 'transparent',
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
   triggerOpen: {
     borderColor: colors.borderPrimary,
   },

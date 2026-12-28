@@ -68,6 +68,10 @@ it('fills a form select from the keyboard, keeping the dialog open', async ({
   await expect(
     page.getByRole('option', { name: 'Delivered', selected: true }),
   ).toHaveCount(1);
+  await expect(searchBox(page)).toHaveValue('');
+  await expect(page.getByRole('option', { name: 'Pending' })).toBeVisible();
+
+  await page.keyboard.type('deliv');
   await page.keyboard.press('Tab');
   await expect(
     page.getByRole('button', { name: 'Clear search' }),
