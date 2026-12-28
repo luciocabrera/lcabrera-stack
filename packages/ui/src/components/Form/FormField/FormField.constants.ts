@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { LeafFieldDef } from '#ui/components/Form/Form.types';
 
 import { BooleanField } from '#ui/components/Form/fields/BooleanField/BooleanField.component';
+import { ColorField } from '#ui/components/Form/fields/ColorField/ColorField.component';
 import { CurrencyField } from '#ui/components/Form/fields/CurrencyField/CurrencyField.component';
 import { CustomField } from '#ui/components/Form/fields/CustomField/CustomField.component';
 import { DateField } from '#ui/components/Form/fields/DateField/DateField.component';
@@ -20,6 +21,7 @@ export const fieldRegistry: Record<
   AnyFieldComponent
 > = {
   boolean: BooleanField as AnyFieldComponent,
+  color: ColorField as AnyFieldComponent,
   currency: CurrencyField as AnyFieldComponent,
   custom: CustomField as AnyFieldComponent,
   date: DateField as AnyFieldComponent,

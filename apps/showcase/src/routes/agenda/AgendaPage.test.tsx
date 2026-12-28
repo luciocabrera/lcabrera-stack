@@ -96,14 +96,27 @@ describe('the agenda route', () => {
 
   it('names only the resource whose label the query gives', async () => {
     const grid = await renderAt('/agenda?view=day&label-cleo=Clementine');
-    const names = within(grid)
-      .getAllByRole('columnheader')
-      .map(({ textContent }) => textContent);
 
-    expect(names).toEqual(
-      expect.arrayContaining(['Ana', 'Clementine', 'Bartholomew Lindqvist']),
+    for (const name of ['Ana', 'Clementine', 'Bartholomew Lindqvist']) {
+      expect(within(grid).getByRole('columnheader', { name })).toBeTruthy();
+    }
+
+    expect(
+      within(grid).queryByRole('columnheader', { name: 'Cleo' }),
+    ).toBeNull();
+  });
+
+  it('draws the avatar of a resource on its colour', async () => {
+    const grid = await renderAt('/agenda?view=day');
+    const colors = ['Ana', 'Bartholomew Lindqvist'].map((name) =>
+      within(grid)
+        .getByRole('columnheader', { name })
+        .querySelector('[aria-hidden="true"]')
+        ?.getAttribute('style'),
     );
-    expect(names).not.toContain('Cleo');
+
+    expect(colors[0]).toContain('#2f855a');
+    expect(colors[1]).toContain('#fffde7');
   });
 
   it('opens the details of the block that was selected, with a button that closes them', async () => {

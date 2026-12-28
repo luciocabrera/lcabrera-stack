@@ -41,9 +41,9 @@ const createInitialColumnsState = () => {
       },
     },
     pinnedColumnPartition: {
-      center: [{ key: 'status' }],
-      left: [{ key: 'id' }],
-      right: [{ key: 'actions' }],
+      centerCols: [{ key: 'status' }],
+      leftPinnedCols: [{ key: 'id' }],
+      rightPinnedCols: [{ key: 'actions' }],
     },
     sorting: [{ columnKey: 'status', direction: 'desc' }],
     staticKeys: new Set(['id']),
@@ -121,9 +121,9 @@ describe('TableConfig column hooks', () => {
     expect(
       renderHook(() => useGetPinnedColumnPartition()).result.current,
     ).toEqual({
-      center: [{ key: 'status' }],
-      left: [{ key: 'id' }],
-      right: [{ key: 'actions' }],
+      centerCols: [{ key: 'status' }],
+      leftPinnedCols: [{ key: 'id' }],
+      rightPinnedCols: [{ key: 'actions' }],
     });
     expect(renderHook(() => useGetColumnOrder()).result.current).toEqual([
       'id',

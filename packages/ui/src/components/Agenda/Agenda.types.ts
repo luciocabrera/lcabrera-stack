@@ -7,6 +7,7 @@ import type {
 import type { ReactNode } from 'react';
 import type { To } from 'react-router';
 
+import type { AvatarProps } from '#ui/components/Avatar/Avatar.types';
 import type { StatusBadgeTone } from '#ui/components/StatusBadge/StatusBadge.types';
 
 export type AgendaBlock = AgendaInterval & {
@@ -169,11 +170,18 @@ export type AgendaProps = {
 };
 
 export type AgendaResource = {
+  /** Draws an avatar beside the label, in place of the marker, from the label and `color`; `{}` draws the initials. */
+  readonly avatar?: AgendaResourceAvatar;
   /** A CSS colour for a marker beside the label. */
   readonly color?: string;
   readonly id: string;
   readonly label: string;
 };
+
+export type AgendaResourceAvatar = Pick<
+  AvatarProps,
+  'sizes' | 'src' | 'srcSet'
+>;
 
 export type AgendaRow = {
   readonly cells: readonly AgendaCell[];

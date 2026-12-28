@@ -7,6 +7,7 @@ the Suspense boundary so loading/error states are handled by React transitions.
 
 ```
 TableData/
+├── IncomingRowsContext.context.ts           → The rows of the current render, and which rows the store last took from props
 ├── TableDataContext.context.ts              → createContext (undefined default)
 ├── TableDataContext.provider.tsx             → Provider: seeds the store from the first snapshot, then syncs a later snapshot's values through `syncStoreFromProps`
 ├── TableDataContext.types.ts                → TableDataState, ContextValue
@@ -31,6 +32,7 @@ TableData/
 └── utils/
 
     ├── getInitialDataState.util.ts          → Build initial state with derived fields
+    ├── selectCurrentRows.util.ts            → Incoming rows until the store holds them, stored rows after
     └── index.ts                             → Barrel: utils
 ```
 
@@ -90,6 +92,17 @@ re-render above the table (a route re-rendering with the same response, or a
 router state change reaching a subscribed ancestor) reset the store to the first
 page and threw away every page loaded since, so scrolling re-requested the same
 pages and never grew (`packages/ui/src/PATTERNS.md` → Store provider hydration).
+
+### New rows reach the cells in the same render
+
+The store takes new rows in a layout effect, one render after the application
+passed them. A cell that rendered again with the old row in between would write
+the old text into a controlled input, and the browser then moves the caret to
+the end. `useGetTableData` therefore returns the rows of the current render
+until the store has taken them, and the stored rows after that, so the pages
+loaded since stay. `selectCurrentRows` is that choice. The other fields of the
+state still come from the store, which the layout effect updates before the
+browser paints.
 
 ## Actions
 

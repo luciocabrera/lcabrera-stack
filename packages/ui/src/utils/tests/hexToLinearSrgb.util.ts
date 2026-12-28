@@ -1,4 +1,4 @@
-import { decodeSrgbChannel } from './decodeSrgbChannel.util';
+import { decodeSrgbChannel } from '#ui/utils/contrast/decodeSrgbChannel.util';
 
 const HEX_COLOR = /^#(?:[\da-f]{6}|[\da-f]{8})$/iu;
 

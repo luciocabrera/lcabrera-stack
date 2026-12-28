@@ -50,6 +50,7 @@
     "./components/Agenda/Agenda.vars.stylex": "./src/components/Agenda/Agenda.vars.stylex.ts",
     "./components/AppDocument": "./src/components/AppDocument/index.ts",
     "./components/AppShell": "./src/components/AppShell/index.ts",
+    "./components/Avatar": "./src/components/Avatar/index.ts",
     "./components/BackToTopButton": "./src/components/BackToTopButton/index.ts",
     "./components/Breadcrumbs": "./src/components/Breadcrumbs/index.ts",
     "./components/Button": "./src/components/Button/index.ts",

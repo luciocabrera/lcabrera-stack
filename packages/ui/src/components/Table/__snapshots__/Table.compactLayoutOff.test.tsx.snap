@@ -138,7 +138,7 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 <thead data-testid="table-header" class="x1ee2qf8 x1usd8yt xphfyxy x7wzq59 x1ah107m xu96u03 x3m8u43 x13vifvy xh8yej3">
 <tr aria-rowindex="1" role="row" class="x5lecoc x1q0q8m5 xso031l xh8yej3 x1717udv x1ee2qf8 x1usd8yt xf5m44m   x16ye13r x1q5gytg" style="--x-maxHeight:32px;--x-minHeight:32px;--x-height:32px">
 <th aria-sort="none" role="columnheader" scope="col" class="xwd4olv x6s0dn4 x9f619 x19v20h4 x10ak4b5 xhrsh9a x1nhvcw1 x7wzq59 x32b0ac x13vifvy x1usd8yt x13xmy2h xgq9j65 x1m6bybq x1tpvxpp x14g2j4r x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd   xf68679 xkj4a21 x5lhr3w" style="--x-left:0px;--x-maxWidth:60px;--x-minWidth:60px;--x-width:60px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
@@ -147,7 +147,7 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 </div>
 </th>
 <th aria-sort="none" role="columnheader" scope="col" class="xwd4olv x6s0dn4 x9f619 x19v20h4 x10ak4b5 xhrsh9a x1nhvcw1 x7wzq59 x1ah107m xad0z9o x32b0ac x183tbqn x13vifvy x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd   xkj4a21" style="--x-maxWidth:60px;--x-width:60px;--x-minWidth:60px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
@@ -156,7 +156,7 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 </div>
 </th>
 <th aria-sort="none" role="columnheader" scope="col" class="xwd4olv x6s0dn4 x9f619 x19v20h4 x10ak4b5 xhrsh9a x7wzq59 x1ah107m xad0z9o x32b0ac x183tbqn x13vifvy x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd   xkj4a21 x5lhr3w x13a6bvl x1hr2gdg" style="--x-maxWidth:90px;--x-minWidth:60px;--x-width:90px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
@@ -165,7 +165,7 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 </div>
 </th>
 <th role="columnheader" scope="col" class="xwd4olv x6s0dn4 x9f619 x19v20h4 x10ak4b5 xhrsh9a x1nhvcw1 x7wzq59 xad0z9o x32b0ac x183tbqn x13vifvy x1usd8yt x13xmy2h x7ok3n0 x1xk5gk x133xy13 x19ypqd9 x1ykcso2 x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd   xf68679 xkj4a21 x5lhr3w" style="--x-right:0px;--x-maxWidth:32px;--x-minWidth:32px;--x-width:32px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
@@ -176,14 +176,14 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 <tbody data-testid="table-body" class="x5yl94v">
 <tr aria-rowindex="2" role="row" class="x5lecoc x1q0q8m5 xso031l xh8yej3 x13ncem3 x1jfspt8 xf5m44m   x16ye13r x1q5gytg x14bo43s xlq1m98" style="--x-maxHeight:32px;--x-minHeight:32px;--x-height:32px">
 <td data-column-key="id" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx x1usd8yt x7wzq59 xb8cq3f xgq9j65 xpc9dcg x1tpvxpp x32b0ac x14g2j4r x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xf68679 xkj4a21 x5lhr3w" style="--x-left:0px;--x-maxWidth:60px;--x-minWidth:60px;--x-width:60px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
 <span title="A-1" class="xb3r6kr x1lliihq xlyipyv xuxw1ft xh8yej3">A-1</span>
 </td>
 <td data-column-key="isPaid" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx x1n2onr6 xad0z9o x32b0ac x183tbqn xl56j7k x2b8uid x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xkj4a21" style="--x-maxWidth:60px;--x-width:60px;--x-minWidth:60px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
@@ -198,14 +198,14 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 </span>
 </td>
 <td data-column-key="amount" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx x1n2onr6 xad0z9o x32b0ac x183tbqn xss6m8b x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xkj4a21 x5lhr3w x13a6bvl x1hr2gdg" style="--x-maxWidth:90px;--x-minWidth:60px;--x-width:90px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
 <span title="12" class="xb3r6kr x1lliihq xlyipyv xuxw1ft xh8yej3">12</span>
 </td>
 <td data-column-key="actions" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx xad0z9o x32b0ac x183tbqn x1usd8yt x7wzq59 xb8cq3f x7ok3n0 x1bz6g17 x133xy13 x19ypqd9 x1ykcso2 x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xf68679 xkj4a21 x5lhr3w" style="--x-right:0px;--x-maxWidth:32px;--x-minWidth:32px;--x-width:32px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
@@ -214,14 +214,14 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 </tr>
 <tr aria-rowindex="3" role="row" class="x5lecoc x1q0q8m5 xso031l xh8yej3 x13ncem3 x1jfspt8 xf5m44m   x16ye13r x1q5gytg x14bo43s xlq1m98" style="--x-maxHeight:32px;--x-minHeight:32px;--x-height:32px">
 <td data-column-key="id" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx x1usd8yt x7wzq59 xb8cq3f xgq9j65 xpc9dcg x1tpvxpp x32b0ac x14g2j4r x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xf68679 xkj4a21 x5lhr3w" style="--x-left:0px;--x-maxWidth:60px;--x-minWidth:60px;--x-width:60px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
 <span title="A-2" class="xb3r6kr x1lliihq xlyipyv xuxw1ft xh8yej3">A-2</span>
 </td>
 <td data-column-key="isPaid" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx x1n2onr6 xad0z9o x32b0ac x183tbqn xl56j7k x2b8uid x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xkj4a21" style="--x-maxWidth:60px;--x-width:60px;--x-minWidth:60px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
@@ -234,14 +234,14 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 </span>
 </td>
 <td data-column-key="amount" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx x1n2onr6 xad0z9o x32b0ac x183tbqn xss6m8b x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xkj4a21 x5lhr3w x13a6bvl x1hr2gdg" style="--x-maxWidth:90px;--x-minWidth:60px;--x-width:90px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
 <span title="7" class="xb3r6kr x1lliihq xlyipyv xuxw1ft xh8yej3">7</span>
 </td>
 <td data-column-key="actions" data-testid="table-body-cell" class="x1bohbpu x6s0dn4 x9f619 xeh7om0 x17csu1u x9b47jx xad0z9o x32b0ac x183tbqn x1usd8yt x7wzq59 xb8cq3f x7ok3n0 x1bz6g17 x133xy13 x19ypqd9 x1ykcso2 x1n9xxwz  xxymvpz x5lecoc x1q0q8m5 x1posjrd x17w54hw x13fuv20 xk807q4   xf68679 xkj4a21 x5lhr3w" style="--x-right:0px;--x-maxWidth:32px;--x-minWidth:32px;--x-width:32px">
-<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr x1oh4swq x10l6tqk x1vjfegm">
+<div class="xs17fph xfm3jkf x17y0mx6 xb3r6kr xhcojtr x10l6tqk x1vjfegm">
 <div class="xmg6eyc xa4qsjk x1r8kjuh x4hg4is x1rf9pdr x1lliihq x47corl x5yr21d xh8yej3">
 </div>
 </div>
