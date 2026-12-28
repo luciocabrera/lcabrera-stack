@@ -13,7 +13,7 @@ area:
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)
-pr: (none)
+pr: #2263
 issue: #2259
 ---
 
@@ -23,6 +23,6 @@ draw an avatar in a select option and name an Agenda avatar
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
-- Next:
+- Next: merge for release 25
