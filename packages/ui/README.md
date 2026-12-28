@@ -66,6 +66,12 @@ import { unplugin as stylex } from '@stylexjs/unplugin';
 import babel from 'vite-plugin-babel';
 
 export default {
+  optimizeDeps: {
+    entries: [
+      'index.html',
+      'node_modules/@lcabrera/ui/src/{public-api.ts,components/*/index.ts}',
+    ],
+  },
   plugins: [
     stylex.vite({ useCSSLayers: true }),
     babel({
@@ -93,6 +99,18 @@ take `allExtensions` or `isTSX`. A build on it passes `{ ignoreExtensions: true 
 and adds `parserOpts: { plugins: ['jsx'] }`, because that option does not enable
 JSX. It also installs the newer `@babel/core`, which leaves `vite-plugin-babel`'s
 peer unmet.
+
+`optimizeDeps.entries` is for the development server; `vite build` does not use
+it. The StyleX plugin keeps this package out of Vite's dependency pre-bundling,
+and Vite's scan stops there, so it misses what the package imports. React is
+CommonJS, and so are some of the others. Without pre-bundling the browser cannot
+import a name from them, and the page stays empty. The second entry starts the
+scan in this package's own files as well.
+
+The first entry is your page. `entries` replaces the HTML files Vite finds by
+itself, so list every page you have. Both paths start at the Vite root: if the
+package is installed in a folder above it, as in some workspaces, put `../` before
+`node_modules` for each folder in between.
 
 The package has a CSS reset. With `useCSSLayers` on, import it into a layer of its
 own, and load this file before the StyleX styles:
@@ -140,8 +158,10 @@ That is safe in the example because its `include` lets only this package's sourc
 reach Babel. If you widen `include`, the compiler takes every file you add, other
 installed packages too.
 
-A development server then also needs `react/compiler-runtime` in
-`optimizeDeps.include`.
+The compiled files import `react/compiler-runtime`, and the development server
+has to pre-bundle that as well. With the `entries` of the example it does: the
+scan runs Babel on this package's files and finds the import. A config without
+those `entries` needs `react/compiler-runtime` in `optimizeDeps.include`.
 
 If that is more build surface than you want, take the package as a reference
 implementation rather than a dependency — the source is the documentation. A
