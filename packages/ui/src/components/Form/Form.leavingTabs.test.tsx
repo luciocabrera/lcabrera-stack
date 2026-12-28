@@ -86,10 +86,10 @@ const RemovableForm = () => {
 };
 
 const renderPage = (page: ReactNode) => {
+  const onSave = vi.fn(() => redirect('/list'));
   const router = createMemoryRouter(
     [
       {
-        action: () => redirect('/list'),
         element: (
           <>
             <Link to='/away'>Away</Link>
@@ -98,6 +98,7 @@ const renderPage = (page: ReactNode) => {
         ),
         path: '/edit',
       },
+      { action: onSave, element: <p>Save page</p>, path: '/save' },
       { element: <p>Before page</p>, path: '/before' },
       { element: <p>Away page</p>, path: '/away' },
       { element: <p>List page</p>, path: '/list' },
@@ -105,9 +106,9 @@ const renderPage = (page: ReactNode) => {
     { initialEntries: ['/before', '/edit'], initialIndex: 1 },
   );
 
-  const { rerender } = render(<RouterProvider router={router} />);
+  render(<RouterProvider router={router} />);
 
-  return { rerender, router };
+  return { onSave, router };
 };
 
 const listInputs = () => [
@@ -241,15 +242,58 @@ describe('Form with unsaved changes in a closed tab', () => {
     expect(isUnloadStopped()).toBe(true);
   });
 
-  it('does not ask again after a confirmed Cancel of the open form', async () => {
+  it('asks about the other form after a confirmed Cancel, and leaves once both are answered', async () => {
     renderPage(<TwoTabs first={<EditForm />} second={<EditForm />} />);
     type({ value: 'Grace' });
     openTab('Second');
     type({ index: 1, value: 'Joan' });
-    const cancels = screen.getAllByText('Cancel');
-    const cancel = cancels.at(-1);
+    const cancel = screen.getAllByText('Cancel').at(-1);
     if (cancel) fireEvent.click(cancel);
     await pressInOpenDialog('Discard Changes');
+    await pressInOpenDialog('Keep Editing');
+
+    expect(listInputs().map(({ value }) => value)).toEqual(['Grace', 'Joan']);
+
+    if (cancel) fireEvent.click(cancel);
+    await pressInOpenDialog('Discard Changes');
+    await pressInOpenDialog('Discard Changes');
+
+    expect(await screen.findByText('List page')).toBeDefined();
+  });
+
+  it('asks about the other form before one is sent to another page, and sends it once that is answered', async () => {
+    const { onSave } = renderPage(
+      <TwoTabs
+        first={<EditForm />}
+        second={<EditForm action='/save' submitLabel='Send' />}
+      />,
+    );
+    type({ value: 'Grace' });
+    openTab('Second');
+    type({ index: 1, value: 'Joan' });
+    fireEvent.click(screen.getByText('Send'));
+    await pressInOpenDialog('Keep Editing');
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(listInputs().map(({ value }) => value)).toEqual(['Grace', 'Joan']);
+
+    fireEvent.click(screen.getByText('Send'));
+    await pressInOpenDialog('Discard Changes');
+
+    expect(await screen.findByText('List page')).toBeDefined();
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it('sends one form without a question when the other has no changes', async () => {
+    renderPage(
+      <TwoTabs
+        first={<EditForm />}
+        second={<EditForm action='/save' submitLabel='Send' />}
+      />,
+    );
+    openTab('Second');
+    type({ index: 1, value: 'Joan' });
+    fireEvent.click(screen.getByText('Send'));
 
     expect(await screen.findByText('List page')).toBeDefined();
   });

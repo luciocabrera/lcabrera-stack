@@ -5,7 +5,7 @@ import { useFormContextValue } from '#ui/components/Form/contexts/FormContext/us
 import type { FormLeaveGuardProps } from '../FormLeaveGuard.types';
 
 import { FormLeaveContext } from '../FormLeaveContext/FormLeaveContext.context';
-import { createFormLeaveSource } from '../utils/createFormLeaveSource.util';
+import { createFormLeaveSource } from '../utils/createFormLeaveSource.service';
 
 export const useReportUnsavedChanges = (
   anchorRef: FormLeaveGuardProps['anchorRef'],

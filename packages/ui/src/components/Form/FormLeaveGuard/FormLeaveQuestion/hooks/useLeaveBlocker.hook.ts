@@ -9,10 +9,9 @@ export const useLeaveBlocker = (sources: readonly FormLeaveSource[]) => {
   const [hasAsked, setHasAsked] = useState(false);
 
   const shouldBlock: BlockerFunction = ({ currentLocation, nextLocation }) => {
-    const permissions = sources.map((source) => source.takePermission());
+    const asking = sources.filter((source) => !source.takePermission());
     const isBlocked =
-      !permissions.includes(true) &&
-      sources.some((source) => source.isUnsaved()) &&
+      asking.some((source) => source.isUnsaved()) &&
       currentLocation.pathname !== nextLocation.pathname;
 
     if (isBlocked) setHasAsked(true);
