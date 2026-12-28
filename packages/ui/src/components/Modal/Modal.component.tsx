@@ -10,6 +10,7 @@ import { MenuCloseIcon } from '#ui/components/Icons';
 import { Title } from '#ui/components/Title';
 import { ICON_SIZE_MD } from '#ui/design-system/constants/iconSizes.constants';
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
+import { useCloseDialogOnUnmount } from '#ui/hooks/useCloseDialogOnUnmount.hook';
 import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -53,6 +54,7 @@ export const Modal = ({
     }
   }, [initialFocusRef, isOpen]);
 
+  useCloseDialogOnUnmount({ dialogRef });
   useModalEscape({ dialogRef, isOpen, onClose });
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {

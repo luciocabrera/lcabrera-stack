@@ -42,8 +42,8 @@ const dialogMocksRef: {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  dialogMocksRef.current.restoreMockDialog();
   cleanup();
+  dialogMocksRef.current.restoreMockDialog();
 });
 
 beforeEach(() => {
@@ -136,6 +136,18 @@ describe('Modal', () => {
         <span>content</span>
       </Modal>,
     );
+
+    expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the native dialog when it is removed while open', () => {
+    const { unmount } = render(
+      <Modal isOpen onClose={() => void 0}>
+        body
+      </Modal>,
+    );
+
+    unmount();
 
     expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
   });

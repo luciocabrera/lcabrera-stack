@@ -18,7 +18,7 @@ SidePanel/
 │   ├── PinnedSidePanel.component.tsx
 │   └── PinnedSidePanel.types.ts      → children, portalContainer?, position, resizeHandle?, size, width?
 │
-├── DialogSidePanel/                  → Private delegate (no barrel): native dialog lifecycle + close-event forwarding
+├── DialogSidePanel/                  → Private delegate (no barrel): native dialog lifecycle, close-event forwarding, close on unmount
 │   ├── DialogSidePanel.component.tsx
 │   └── DialogSidePanel.types.ts      → children, isLightDismiss, isOpen, onClose?, position, resizeHandle?, shouldShowOverlay, size, width?
 │
@@ -96,6 +96,7 @@ graph LR
   PinnedSidePanel --> SidePanel.stylex
   PinnedSidePanel --> ReactDOM["createPortal (react-dom)"]
   DialogSidePanel --> SidePanel.stylex
+  DialogSidePanel --> useCloseDialogOnUnmount
   DialogSidePanel --> useSidePanelLightDismiss
 
   SidePanel.stylex --> base.stylex
@@ -155,10 +156,15 @@ graph TD
   I --> Q{isLightDismiss?}
   Q -- Yes --> R["closedby='any'; without native closedby, useSidePanelLightDismiss fires cancel, then dialog.close() unless prevented"]
   R --> O
+  I --> S["Unmounts while open: useCloseDialogOnUnmount calls dialog.close(), onClose does not run"]
 ```
 
-Switching to pinned mode unmounts `DialogSidePanel`; removing the `<dialog>`
-from the document closes it natively, so no cross-mode guard effects exist.
+Switching to pinned mode unmounts `DialogSidePanel`, as does a parent that
+removes an open panel. Removing a `<dialog>` from the document does not close
+it: no `close` event fires and the focus does not go back to the opener. So
+`useCloseDialogOnUnmount` calls `dialog.close()` just before the element leaves,
+and keeps the `close` event of that from every other listener. `onClose` does
+not run on the pin toggle or on a removal.
 
 ## Props
 
