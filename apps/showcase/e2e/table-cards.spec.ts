@@ -446,3 +446,39 @@ it.describe('the first paint, without JavaScript', () => {
     await expect(table.getByRole('columnheader')).toHaveCount(0);
   });
 });
+
+for (const width of [390, 1440]) {
+  it(`keeps a badge inside its cell and outlines the neutral one at ${width}px`, async ({
+    page,
+  }) => {
+    await open({ page, width });
+
+    const table = tableOf(page, STOCK);
+    const badges = await Promise.all(
+      ['Sold out', 'A 12'].map((label) =>
+        table
+          .getByText(label, { exact: true })
+          .first()
+          .evaluate((badge) => {
+            const cell = badge.closest('td');
+
+            if (cell === null) throw new Error('The badge has no cell.');
+
+            const inner = badge.getBoundingClientRect();
+            const outer = cell.getBoundingClientRect();
+            const { boxShadow, color } = getComputedStyle(badge);
+
+            return {
+              hasEdge: boxShadow.startsWith(color),
+              hasSpace: inner.top > outer.top && inner.bottom < outer.bottom,
+            };
+          }),
+      ),
+    );
+
+    expect(badges).toStrictEqual([
+      { hasEdge: false, hasSpace: true },
+      { hasEdge: true, hasSpace: true },
+    ]);
+  });
+}
