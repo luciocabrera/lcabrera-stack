@@ -522,8 +522,8 @@ above the table.
   from `viewMode` is stored, and a stored value the package does not know counts
   as none. The list posts to a route, so it needs a React Router app.
 - **Without `AppProviders`** a table that is given its rows in `response` keeps the
-  choice only until it leaves the page, and does not share it. A table in `TableLayout` needs
-  `AppProviders` around it.
+  choice only until it leaves the page. It shares it with no other table and writes
+  no cookie. A table in `TableLayout` needs `AppProviders` around it.
 - **What stays.** The rows are the same elements in every view, so text typed in a
   cell, a ticked box and the focus survive a change.
 - **Without the key** there is no list, and a saved choice is not read.

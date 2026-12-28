@@ -60,4 +60,7 @@ phone and with a keyboard without code of its own.
 
 - Two tables with the same name share one choice.
 - The control needs a router, because the settings are saved by posting to a route.
+- A table outside `AppProviders` holds its own settings, which start from the defaults. It
+  does not save a choice, because the cookie is written whole and the defaults would
+  replace the reader's other settings.
 - The virtual layout has neither prop, since it has no cards.

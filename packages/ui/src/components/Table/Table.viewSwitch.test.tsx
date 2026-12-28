@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react';
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -221,20 +222,24 @@ describe('the control for the view', () => {
     expect(sizeOf('Invoices')).toBe('3rem');
   });
 
-  it('works without an app around the table that holds the settings', () => {
+  it('works without an app that holds the settings, and leaves the settings cookie alone', async () => {
+    const onPersist = vi.fn(() => new Response(undefined, { status: 204 }));
     const table = orders({ viewSwitchKey: 'orders' });
     const Stub = createRoutesStub([
       { Component: () => table, path: '/' },
-      {
-        action: () => new Response(undefined, { status: 204 }),
-        path: '/_action/persist-cookie',
-      },
+      { action: onPersist, path: '/_action/persist-cookie' },
     ]);
     render(<Stub />);
 
     pick('cards');
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
+    });
 
     expect(sizeOf('Orders')).toBe('1000rem');
+    expect(onPersist).not.toHaveBeenCalled();
   });
 
   it('keeps the elements of the rows, what is typed in them and the focus', () => {
