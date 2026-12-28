@@ -16,6 +16,7 @@ import { useGetPinnedColumnPartition } from '../contexts/TableConfig/columns/sel
 import { useGetColumnsSorting } from '../contexts/TableConfig/columns/selectors/useGetColumnsSorting.hook';
 import { useGetTableDensity } from '../contexts/TableConfig/meta/selectors';
 import { TABLE_DENSITY_SCALE } from '../Table.constants';
+import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
 import { styles } from './TableCardsSort.stylex';
 import { toCardsSortOptions } from './utils/toCardsSortOptions.util';
 
@@ -65,28 +66,30 @@ export const TableCardsSort = () => {
   };
 
   return (
-    <div
-      data-testid='table-cards-sort'
-      {...stylex.props(styles.sort, styles.inset(spacing[paddingInline]))}
-    >
-      <div {...stylex.props(styles.column)}>
-        <Select
-          label={table.sortBy}
-          onChange={handleColumnChange}
-          options={options}
-          value={sort?.columnKey ?? ''}
-        />
-      </div>
-      <Button
-        aria-label={table.sortDirection(directionText)}
-        customStylex={styles.direction}
-        icon={<DirectionIcon size={16} />}
-        isDisabled={sort === undefined}
-        onClick={handleDirectionClick}
-        orientation='horizontal'
+    <TableOwnControls>
+      <div
+        data-testid='table-cards-sort'
+        {...stylex.props(styles.sort, styles.inset(spacing[paddingInline]))}
       >
-        {directionText}
-      </Button>
-    </div>
+        <div {...stylex.props(styles.column)}>
+          <Select
+            label={table.sortBy}
+            onChange={handleColumnChange}
+            options={options}
+            value={sort?.columnKey ?? ''}
+          />
+        </div>
+        <Button
+          aria-label={table.sortDirection(directionText)}
+          customStylex={styles.direction}
+          icon={<DirectionIcon size={16} />}
+          isDisabled={sort === undefined}
+          onClick={handleDirectionClick}
+          orientation='horizontal'
+        >
+          {directionText}
+        </Button>
+      </div>
+    </TableOwnControls>
   );
 };

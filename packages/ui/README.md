@@ -497,8 +497,8 @@ one it starts in:
 - `'table'` always shows a table. In a narrow box it scrolls sideways.
 - `'cards'` always shows cards.
 
-Set `viewSwitchKey` and the reader gets a "View" list with the three. It stands
-in the title bar when `features.toolbar` is on, and otherwise in a row of its own
+Set `viewSwitchKey` and the reader gets a list with the three, labelled "View". It
+stands in the title bar when `features.toolbar` is on, and otherwise in a row of its own
 above the table.
 
 ```tsx
@@ -527,7 +527,16 @@ above the table.
 - **What stays.** The rows are the same elements in every view, so text typed in a
   cell, a ticked box and the focus survive a change.
 - **Without the key** there is no list, and a saved choice is not read.
-- The texts are `table.viewMode` and `table.viewModes`.
+- **The texts** are `table.viewMode` for the label and `table.viewModes` for the
+  names. Keep the names short nouns, such as "Adaptive", "Table" and "Cards": they
+  stand beside the title, and on a phone there is little room for them.
+
+#### A table inside a form
+
+The controls a table draws itself are not fields of a form around it: the view
+list, the "Sort by" list above the cards, and the settings drawers. Changing one
+does not call the `onChange` or `onInput` of that form, so a page that counts edits
+there does not count these. A field that you render in a cell does reach the form.
 
 ### Several lines in one row
 

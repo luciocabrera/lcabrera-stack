@@ -158,6 +158,7 @@
   "src/components/Table/TableHeaderCell/TableHeaderActionsMenu/TableHeaderActionsMenu.stylex.ts",
   "src/components/Table/TableHeaderCell/TableHeaderCell.stylex.ts",
   "src/components/Table/TableLayout/TableLayout.stylex.ts",
+  "src/components/Table/TableOwnControls/TableOwnControls.stylex.ts",
   "src/components/Table/TableRow/TableRow.stylex.ts",
   "src/components/Table/TableRowLines/TableRowLines.stylex.ts",
   "src/components/Table/TableRowActionsMenu/TableRowActionsMenu.stylex.ts",

@@ -12,6 +12,7 @@ import {
   useGetTableIsTableSettingsOpen,
 } from '../contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
+import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
 
 export const TableDrawersSection = () => {
   const isColumnSettingsOpen = useGetTableIsColumnSettingsOpen();
@@ -24,14 +25,18 @@ export const TableDrawersSection = () => {
 
   if (isColumnSettingsOpen && columnKey)
     return (
-      <ColumnDrawerProvider key={`${columnKey}-${drawersSyncNonce}`}>
-        <ColumnSettingsDrawer />
-      </ColumnDrawerProvider>
+      <TableOwnControls>
+        <ColumnDrawerProvider key={`${columnKey}-${drawersSyncNonce}`}>
+          <ColumnSettingsDrawer />
+        </ColumnDrawerProvider>
+      </TableOwnControls>
     );
   if (isTableSettingsOpen)
     return (
-      <TableDrawerProvider key={`table-${drawersSyncNonce}`}>
-        <TableSettingsDrawer />
-      </TableDrawerProvider>
+      <TableOwnControls>
+        <TableDrawerProvider key={`table-${drawersSyncNonce}`}>
+          <TableSettingsDrawer />
+        </TableDrawerProvider>
+      </TableOwnControls>
     );
 };

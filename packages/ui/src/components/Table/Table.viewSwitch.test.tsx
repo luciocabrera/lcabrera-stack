@@ -195,6 +195,7 @@ describe('the control for the view', () => {
 
       expect(switches()).toHaveLength(1);
       expect(control?.value).toBe('adaptive');
+      expect(control?.labels[0]?.textContent).toBe('View');
       expect(
         within(control as HTMLElement)
           .getAllByRole('option')

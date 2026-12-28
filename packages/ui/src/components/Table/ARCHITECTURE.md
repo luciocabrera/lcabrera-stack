@@ -141,6 +141,11 @@ it there, so neither prop is drilled and neither is written to a store.
   (`tableDisplay.views`), and `TableViewSwitch` writes it through
   `useSetGlobalTableView`
   ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
+- A form around the table must not take the table's own controls for its fields, so
+  `TableViewSwitch`, `TableCardsSort` and `TableDrawersSection` each stand in
+  `TableOwnControls`, which stops their change and input events. React sends an
+  event through the component tree, so a drawer drawn elsewhere in the page needs
+  it too. Cells are not in it.
 - A static table with a `renderLines` column draws each row through
   `TableRowLines`: a `<tbody>` per row and a `<tr>` per line, with
   `useHasTableRowLines` as the one switch. `resolveRowLines` decides what each
