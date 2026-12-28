@@ -5,5 +5,5 @@ import { useReportUnsavedChanges } from './useReportUnsavedChanges.hook';
 export const FormLeaveReport = ({ anchorRef }: FormLeaveGuardProps) => {
   useReportUnsavedChanges(anchorRef);
 
-  return false;
+  return undefined;
 };

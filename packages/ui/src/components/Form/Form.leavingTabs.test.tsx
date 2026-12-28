@@ -17,9 +17,17 @@ import {
   redirect,
   RouterProvider,
 } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
 
 import { Tabs } from '#ui/components/Tabs';
+import { isUnloadStopped } from '#ui/utils/tests/isUnloadStopped.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type { FieldNode, FormHandle, FormProps } from './Form.types';
@@ -132,13 +140,6 @@ const answer = async (name: string) => {
   ].find(({ textContent }) => textContent === name);
   expect(button).toBeDefined();
   if (button) fireEvent.click(button);
-};
-
-const isUnloadStopped = () => {
-  const event = new Event('beforeunload', { cancelable: true });
-  globalThis.dispatchEvent(event);
-
-  return event.defaultPrevented;
 };
 
 beforeEach(stubPopoverAndDialog);
@@ -265,6 +266,22 @@ describe('Form with unsaved changes in a closed tab', () => {
     expect(await screen.findByText('List page')).toBeDefined();
   });
 
+  it('stops listening for an unload when an edited form is removed from an open tab', async () => {
+    const removeListener = vi.spyOn(globalThis, 'removeEventListener');
+    renderPage(<RemovableForm />);
+    type({ value: 'Grace' });
+    removeListener.mockClear();
+    fireEvent.click(screen.getByText('Remove'));
+
+    await waitFor(() => {
+      expect(removeListener).toHaveBeenCalledWith(
+        'beforeunload',
+        expect.any(Function),
+      );
+    });
+    removeListener.mockRestore();
+  });
+
   it.each([
     { isTabOpen: true, when: 'is open' },
     { isTabOpen: false, when: 'is closed' },
@@ -278,6 +295,9 @@ describe('Form with unsaved changes in a closed tab', () => {
       await waitFor(() => {
         expect(listInputs()).toHaveLength(0);
       });
+
+      expect(isUnloadStopped()).toBe(false);
+
       leave();
 
       expect(await screen.findByText('Away page')).toBeDefined();

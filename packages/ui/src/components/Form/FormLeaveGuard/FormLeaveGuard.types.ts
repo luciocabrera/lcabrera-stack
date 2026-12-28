@@ -11,7 +11,6 @@ export type FormLeaveHostProps = {
 
 export type FormLeaveQuestionProps = {
   readonly sources: readonly FormLeaveSource[];
-  readonly unsavedFormIds: readonly string[];
 };
 
 export type FormLeaveSource = {

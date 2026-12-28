@@ -20,6 +20,7 @@ import {
 } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
+import { isUnloadStopped } from '#ui/utils/tests/isUnloadStopped.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type { FieldNode, FormHandle, FormProps } from './Form.types';
@@ -111,13 +112,6 @@ const answer = async (name: string) => {
   );
   expect(button).toBeDefined();
   if (button) fireEvent.click(button);
-};
-
-const isUnloadStopped = () => {
-  const event = new Event('beforeunload', { cancelable: true });
-  globalThis.dispatchEvent(event);
-
-  return event.defaultPrevented;
 };
 
 beforeEach(stubPopoverAndDialog);

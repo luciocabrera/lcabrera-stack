@@ -5,13 +5,10 @@ import type { FormLeaveQuestionProps } from '../FormLeaveGuard.types';
 import { useAskBeforeUnload } from './hooks/useAskBeforeUnload.hook';
 import { useLeaveBlocker } from './hooks/useLeaveBlocker.hook';
 
-export const FormLeaveQuestion = ({
-  sources,
-  unsavedFormIds,
-}: FormLeaveQuestionProps) => {
+export const FormLeaveQuestion = ({ sources }: FormLeaveQuestionProps) => {
   const { hasAsked, isAsking, leave, stay } = useLeaveBlocker(sources);
 
-  useAskBeforeUnload(unsavedFormIds);
+  useAskBeforeUnload(sources);
 
   return (
     hasAsked && (
