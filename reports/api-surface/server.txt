@@ -318,6 +318,28 @@ withTenant [const] <TResult>({ run, tenantId }: WithTenantArgs<TResult>) => Prom
 ## ./db/with-transaction.util
 withTransaction [const] <TResult>({ run }: WithTransactionArgs<TResult>) => Promise<TResult>
 
+## ./email/email.types
+EmailConfig [type] { /** A secret: never log the config. */ readonly apiKey: string; /** `address` or `Name <address>`, on a domain the provider has verified. */ readonly from: string; }
+EmailFailure [type] { /** Safe to log: holds no key, address, subject, body or text of the provider. */ readonly message: string; readonly reason: EmailFailureReason; /** `retry` passes by itself, `blocked` waits for the account or the server, `refused` never goes. */ readonly status: 'blocked' | 'refused' | 'retry'; }
+EmailFailureReason [type] 'idempotency-key-malformed' | 'idempotency-key-reused' | 'key-rejected' | 'message-rejected' | 'provider-unavailable' | 'quota-exceeded' | 'rate-limited' | 'recipient-malformed' | 'reply-to-malformed' | 'request-in-progress' | 'sender-rejected' | 'setup-incomplete' | 'subject-malformed' | 'timed-out' | 'unexpected-answer' | 'unreachable'
+EmailResult [type] EmailFailure | { /** The provider's id, or `undefined` when it accepted the message and no id could be read. */ readonly id: string | undefined; readonly status: 'sent'; }
+EmailSetup [type] { readonly config: EmailConfig; readonly status: 'ready'; } | { readonly problems: readonly EmailSetupProblem[]; readonly status: 'incomplete'; }
+EmailSetupProblem [type] { readonly reason: 'malformed' | 'missing'; readonly variable: 'EMAIL_FROM' | 'RESEND_API_KEY'; }
+EmailTheme [type] { /** Any CSS colour without a `/`. */ readonly backgroundColor?: string; /** A CSS font list, such as `Georgia, serif`. */ readonly fontFamily?: string; readonly linkColor?: string; readonly textColor?: string; }
+SendEmailArgs [type] { /** Stands in for the global `fetch`, for tests. */ readonly fetch?: typeof globalThis.fetch; readonly html?: string; /** The same for every try of one message: 1 to 256 printable ASCII characters. */ readonly idempotencyKey: string; readonly replyTo?: string; readonly setup: EmailSetup; readonly subject: string; readonly text: string; /** For the whole call, the reading of the answer included; 10 seconds by default. */ readonly timeoutMs?: number; /** One recipient. */ readonly to: string; }
+
+## ./email/escape-html.util
+escapeHtml [const] (value: string) => string
+
+## ./email/read-email-config.util
+readEmailConfig [const] ({ env }: ReadEmailConfigArgs) => EmailSetup
+
+## ./email/sendEmail.service
+sendEmail [const] ({ fetch, html, idempotencyKey, replyTo, setup, subject, text, timeoutMs, to }: SendEmailArgs) => Promise<EmailResult>
+
+## ./email/to-email-html.util
+toEmailHtml [const] ({ heading, language, origin, text, theme }: ToEmailHtmlArgs) => string
+
 ## ./errors/errors.types
 GroupingRefusalReason [type] 'aggregate-not-legal' | 'column-axis-too-wide' | 'column-not-groupable' | 'duplicate-keys' | 'estimate-too-large' | 'no-keys' | 'row-limit-reached' | 'too-many-keys' | 'unknown-column'
 PgErrorFields [type] { readonly code?: string; readonly column?: string; readonly constraint?: string; }
