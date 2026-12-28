@@ -244,6 +244,21 @@ describe('Modal', () => {
     expect(lastOnClose).toHaveBeenCalledOnce();
   });
 
+  it('listens to the dialog no longer once it has unmounted', () => {
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <Modal isOpen onClose={onClose}>
+        content
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    unmount();
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    fireEvent(dialog, new Event('close'));
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('opens again when the browser closed it while isOpen is true', () => {
     const onClose = vi.fn();
     const { rerender } = render(

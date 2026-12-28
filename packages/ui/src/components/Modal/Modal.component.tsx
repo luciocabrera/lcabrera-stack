@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useEffectEvent, useId, useRef } from 'react';
 
 import { AppBackground } from '#ui/components/AppBackground';
 import { AppDotted } from '#ui/components/AppDotted';
@@ -50,21 +50,29 @@ export const Modal = ({
     }
   }, [initialFocusRef, isOpen]);
 
+  const onCancel = useEffectEvent((event: Event) => {
+    if (event.target !== dialogRef.current) return;
+
+    event.preventDefault();
+    onClose();
+  });
+
+  const onNativeClose = useEffectEvent(() => {
+    if (!isOpen) return;
+
+    dialogRef.current?.showModal();
+    onClose();
+  });
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     const handleCancel = (event: Event) => {
-      if (event.target !== dialog) return;
-
-      event.preventDefault();
-      onClose();
+      onCancel(event);
     };
     const handleClose = () => {
-      if (!isOpen) return;
-
-      dialog.showModal();
-      onClose();
+      onNativeClose();
     };
 
     dialog.addEventListener('cancel', handleCancel);
@@ -73,7 +81,7 @@ export const Modal = ({
       dialog.removeEventListener('cancel', handleCancel);
       dialog.removeEventListener('close', handleClose);
     };
-  }, [isOpen, onClose]);
+  }, []);
 
   return (
     <dialog
