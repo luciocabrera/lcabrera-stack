@@ -3,7 +3,7 @@ import { getInitialValues } from '#ui/components/Form/utils/getInitialValues.uti
 import { mergeSavedValues } from '#ui/components/Form/utils/mergeSavedValues.util';
 
 type SetSavedFormValuesArgs = {
-  readonly initialValues: Record<string, unknown> | undefined;
+  readonly initialValues: Record<string, unknown>;
   readonly sent: Record<string, unknown>;
 };
 

@@ -12,7 +12,7 @@ export const mergeSavedValues = <TValues extends Record<string, unknown>>({
   current,
   saved,
   sent,
-}: MergeSavedValuesArgs<TValues>): TValues => {
+}: MergeSavedValuesArgs<TValues>) => {
   const editedSince = accessors.filter((accessor) =>
     isFormDirty({
       accessors: [accessor],
@@ -24,7 +24,7 @@ export const mergeSavedValues = <TValues extends Record<string, unknown>>({
   return {
     ...saved,
     ...Object.fromEntries(
-      editedSince.map((accessor) => [accessor, current[accessor]]),
+      editedSince.map((accessor) => [accessor, current[accessor]] as const),
     ),
   };
 };

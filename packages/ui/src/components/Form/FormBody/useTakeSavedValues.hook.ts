@@ -47,6 +47,7 @@ export const useTakeSavedValues = (
     sentRef.current = undefined;
 
     if (
+      initialValues === undefined ||
       !isNewRedirect({ historyAction, location, startLocation: sent.location })
     )
       return;

@@ -1215,6 +1215,8 @@ too, and it needs no `key` for this.
 - An action that returns a result says nothing certain about the save: it can be
   "Saved" or "Somebody else saved first". The form then keeps the typed text, and
   you call `reset(values)` when the save worked.
+- A form without `initialValues`, which you fill through its `ref`, has nothing to take
+  and keeps the typed text. Call `reset(values)` after its save.
 - When one route shows one record after another, give the form the record's id as
   `key`. New `initialValues` without a save do not change what a form shows.
 

@@ -26,13 +26,16 @@ import type { FieldNode, FormMode, FormSubmission } from './Form.types';
 import { Form } from './Form.component';
 
 type OpenArgs = {
+  readonly hasInitialValues?: boolean;
   readonly initial?: string;
   readonly mode?: FormMode;
   readonly save: (args: SaveArgs) => unknown;
   readonly submission?: FormSubmission;
 };
 
-type PageProps = Pick<OpenArgs, 'submission'> & { readonly mode: FormMode };
+type PageProps = Pick<OpenArgs, 'hasInitialValues' | 'submission'> & {
+  readonly mode: FormMode;
+};
 
 type SaveArgs = {
   readonly code: string;
@@ -59,7 +62,7 @@ const send = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 };
 
-const Page = ({ mode, submission }: PageProps) => {
+const Page = ({ hasInitialValues, mode, submission }: PageProps) => {
   const { code } = useLoaderData<{ readonly code: string }>();
   const failure = useActionData<string>();
   const { search } = useLocation();
@@ -79,7 +82,7 @@ const Page = ({ mode, submission }: PageProps) => {
       <p>{`The page is ${state}`}</p>
       <Form<Values>
         fields={FIELDS}
-        initialValues={{ code, name: 'Ada' }}
+        initialValues={hasInitialValues ? { code, name: 'Ada' } : undefined}
         mode={mode}
         submission={submission}
         submitLabel='Save'
@@ -95,6 +98,7 @@ const saveInUpperCase = ({ code, store }: SaveArgs) => {
 };
 
 const open = async ({
+  hasInitialValues = true,
   initial = 'OLD',
   mode = 'edit',
   save,
@@ -102,7 +106,13 @@ const open = async ({
 }: OpenArgs) => {
   let stored = initial;
   const onSave = vi.fn(save);
-  const page = <Page mode={mode} submission={submission} />;
+  const page = (
+    <Page
+      hasInitialValues={hasInitialValues}
+      mode={mode}
+      submission={submission}
+    />
+  );
   const Stub = createRoutesStub([
     {
       action: async ({ request }) => {
@@ -342,6 +352,15 @@ describe('a form that keeps the typed text', () => {
     await screen.findByText('At ?tab=2');
 
     expect(input('Code').value).toBe('typed');
+  });
+
+  it('does so when the app gives no initialValues to start from', async () => {
+    await open({ hasInitialValues: false, save: saveInUpperCase });
+    type({ field: 'Code', value: 'new' });
+    send();
+
+    await screen.findByText('Stored NEW');
+    expect(input('Code').value).toBe('new');
   });
 
   it('does so in create mode', async () => {
