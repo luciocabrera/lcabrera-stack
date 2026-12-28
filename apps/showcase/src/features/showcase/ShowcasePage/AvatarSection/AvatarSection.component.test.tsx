@@ -38,7 +38,9 @@ describe('AvatarSection', () => {
   it('offers the people in a select with their avatars, and one choice without', () => {
     renderSection();
 
-    const trigger = screen.getByRole('button', { name: 'Person' });
+    const trigger = screen.getByRole('button');
+
+    expect(screen.getByRole('button', { name: 'Person' })).toBe(trigger);
 
     expect(trigger.querySelector('img')?.getAttribute('src')).toBe(
       '/avatar-example.svg',
