@@ -79,7 +79,8 @@ and the package takes none it can avoid. The same rule does accept
   sixth. So the list has five entries, the last of them the one that always
   fits, and the option above the block gave up its place to it: a popover
   that fits neither beside nor below its block opens centred over it.
-- Every inset that reads the block is `max(0px, anchor(…))`. Chromium judges an
+- Every inset that reads the block is `max(…, anchor(…))`, with a floor of 0 in
+  every browser but Firefox. Chromium judges an
   option by whether the popover fits its inset-modified containing block, and an
   `anchor()` inset is negative once the block is outside the viewport, which
   stretches that containing block past the viewport. An option that puts the
@@ -87,6 +88,21 @@ and the package takes none it can avoid. The same rule does accept
   every option's containing block inside the viewport, so the options are judged
   against what can be seen. A block that is visible gives every inset a value of
   0 or more already, and the clamp changes nothing there.
+- Firefox gets no clamp (#2283). It resolves an `anchor()` inset from where the
+  block sits before its scroll container is scrolled, clamps that, and adds the
+  scroll distance afterwards. A block that was scrolled into view then opened its
+  popover off by that distance, or below or over it when no option seemed to fit.
+  A sum of the two is right only without a `max()` between them. The clamp's
+  floor is therefore the custom property `--agenda-details-edge`: 0 by default,
+  and too low to matter under `@supports (-moz-appearance: none)`, which only
+  Firefox passes. When Firefox resolves the scroll distance first, the condition
+  can go; until then it does no harm there. The showcase's browser tests run in
+  Chromium only, so a unit test reads the compiled floors instead. In a manual
+  run in Firefox, the test that resizes the window until the block is out of view
+  is the one expected to fail.
+- `position-area` was measured as a replacement for the insets. It opens beside
+  the block in Chromium, Firefox and WebKit, but follows a block out of the
+  viewport in all three, which is what the clamp prevents in two of them.
 - Selecting another block moves the popover to it. A click there closes the
   popover on its `mousedown` and opens it again on the click; a selection with
   no click outside, such as Enter on another block, hides the same dialog and
@@ -150,7 +166,8 @@ and the package takes none it can avoid. The same rule does accept
   one whose text is wider than the space beside its block, and after a resize.
 - A popover whose block a resize or a scroll of the grid has taken out of view
   stays inside the viewport, at the edge nearest its block, rather than beside a
-  block nobody can see.
+  block nobody can see. In Firefox it leaves the viewport with its block, and
+  Escape still closes it.
 - The centred option has to stay the fifth fallback. A sixth would never be
   tried, and when no option that is tried fits, the browser keeps the base
   position beside the block, off-screen.

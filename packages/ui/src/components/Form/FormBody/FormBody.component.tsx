@@ -93,7 +93,7 @@ export const FormBody = ({
       <FormFields />
       <FormFooter ref={attachFooter}>{children}</FormFooter>
       <div ref={endRef} />
-      <FormLeaveGuard />
+      <FormLeaveGuard anchorRef={endRef} />
       {asked !== undefined && (
         <ConfirmDialog
           cancelLabel={asked.confirmation.cancelLabel}

@@ -1,21 +1,33 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
+import { useFetchers, useNavigation } from 'react-router';
 
-import { useIsFormSubmitting } from '#ui/components/Form/hooks/useIsFormSubmitting.hook';
+import type { FormLeaveSource } from '#ui/components/Form/FormLeaveGuard/FormLeaveGuard.types';
 
-const askBeforeUnload = (event: BeforeUnloadEvent) => {
-  event.preventDefault();
-};
+export const useAskBeforeUnload = (sources: readonly FormLeaveSource[]) => {
+  const { formData } = useNavigation();
+  const fetchers = useFetchers();
+  const sentFormIds = new Set([
+    formData?.get('formId'),
+    ...fetchers.filter(({ state }) => state !== 'idle').map(({ key }) => key),
+  ]);
 
-export const useAskBeforeUnload = () => {
-  const isSubmitting = useIsFormSubmitting();
+  const handleBeforeUnload = useEffectEvent((event: BeforeUnloadEvent) => {
+    const isLosingChanges = sources.some(
+      ({ formId, isUnsaved }) => !sentFormIds.has(formId) && isUnsaved(),
+    );
+
+    if (isLosingChanges) event.preventDefault();
+  });
 
   useEffect(() => {
-    if (isSubmitting) return;
+    const ask = (event: BeforeUnloadEvent) => {
+      handleBeforeUnload(event);
+    };
 
-    globalThis.addEventListener('beforeunload', askBeforeUnload);
+    globalThis.addEventListener('beforeunload', ask);
 
     return () => {
-      globalThis.removeEventListener('beforeunload', askBeforeUnload);
+      globalThis.removeEventListener('beforeunload', ask);
     };
-  }, [isSubmitting]);
+  }, []);
 };
