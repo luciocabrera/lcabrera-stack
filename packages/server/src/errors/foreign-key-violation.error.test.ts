@@ -18,6 +18,16 @@ describe('ForeignKeyViolationError', () => {
     expect(error.cause).toBe(cause);
   });
 
+  it('does not say a record is missing when RESTRICT refused the change', () => {
+    const error = new ForeignKeyViolationError({
+      cause: undefined,
+      fields: { code: '23001', constraint: 'orders_customer_id_fkey' },
+    });
+
+    expect(error.message).toBe('The database rejected the operation.');
+    expect(error.fields.code).toBe('23001');
+  });
+
   it('is caught by a PersistenceError check', () => {
     const error = new ForeignKeyViolationError({
       cause: undefined,
