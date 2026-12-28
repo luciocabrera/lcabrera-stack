@@ -63,7 +63,7 @@ export const Modal = ({
     const handleClose = () => {
       if (!isOpen) return;
 
-      if (!dialog.open) dialog.showModal();
+      dialog.showModal();
       onClose();
     };
 

@@ -222,6 +222,28 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('hands Escape to the onClose of the last render only', () => {
+    const firstOnClose = vi.fn();
+    const lastOnClose = vi.fn();
+    const { rerender } = render(
+      <Modal isOpen onClose={firstOnClose}>
+        content
+      </Modal>,
+    );
+    rerender(
+      <Modal isOpen onClose={lastOnClose}>
+        content
+      </Modal>,
+    );
+    fireEvent(
+      screen.getByRole('dialog', { hidden: true }),
+      new Event('cancel', { cancelable: true }),
+    );
+
+    expect(firstOnClose).not.toHaveBeenCalled();
+    expect(lastOnClose).toHaveBeenCalledOnce();
+  });
+
   it('opens again when the browser closed it while isOpen is true', () => {
     const onClose = vi.fn();
     const { rerender } = render(

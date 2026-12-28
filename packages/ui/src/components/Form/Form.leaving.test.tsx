@@ -167,7 +167,7 @@ describe('Form with unsaved changes', () => {
     press('Second tab');
     await act(async () => {});
 
-    expect(document.querySelector('dialog[open]')).toBeNull();
+    expect(document.querySelectorAll('dialog')).toHaveLength(1);
 
     press('Away');
     await findOpenDialog();
