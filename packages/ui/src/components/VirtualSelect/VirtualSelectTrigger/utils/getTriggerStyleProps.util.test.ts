@@ -13,7 +13,9 @@ vi.mock('../VirtualSelectTrigger.stylex', () => ({
     trigger: 'trigger',
     triggerAttachedAbove: 'triggerAttachedAbove',
     triggerAttachedBelow: 'triggerAttachedBelow',
+    triggerBusy: 'triggerBusy',
     triggerClamped: 'triggerClamped',
+    triggerDisabled: 'triggerDisabled',
     triggerListBelow: 'triggerListBelow',
     triggerOpen: 'triggerOpen',
     triggerStatic: 'triggerStatic',
@@ -30,6 +32,7 @@ describe('getTriggerStyleProps', () => {
       args: [
         'trigger',
         false,
+        false,
         'triggerOpen',
         false,
         false,
@@ -40,10 +43,24 @@ describe('getTriggerStyleProps', () => {
     });
   });
 
+  it('draws a disabled trigger apart from a busy one', () => {
+    const rest = [false, false, false, false, false, false];
+
+    expect(
+      getTriggerStyleProps({ isDisabled: true, isInert: true, isOpen: false }),
+    ).toEqual({
+      args: ['trigger', 'triggerBusy', 'triggerDisabled', ...rest],
+    });
+    expect(getTriggerStyleProps({ isInert: true, isOpen: false })).toEqual({
+      args: ['trigger', 'triggerBusy', false, ...rest],
+    });
+  });
+
   it('includes static styling when requested', () => {
     expect(getTriggerStyleProps({ isOpen: false, isStatic: true })).toEqual({
       args: [
         'trigger',
+        false,
         false,
         false,
         false,
@@ -65,6 +82,7 @@ describe('getTriggerStyleProps', () => {
       args: [
         'trigger',
         false,
+        false,
         'triggerOpen',
         'triggerListBelow',
         false,
@@ -77,7 +95,7 @@ describe('getTriggerStyleProps', () => {
 
   it('leaves an empty multi trigger laid out like a single one', () => {
     expect(getTriggerStyleProps({ hasTags: false, isOpen: false })).toEqual({
-      args: ['trigger', false, false, false, false, false, false, false],
+      args: ['trigger', false, false, false, false, false, false, false, false],
     });
   });
 
@@ -88,7 +106,7 @@ describe('getTriggerStyleProps', () => {
         isOpen: false,
       }),
     ).toEqual({
-      args: ['trigger', false, false, false, false, false, false, false],
+      args: ['trigger', false, false, false, false, false, false, false, false],
     });
   });
 
@@ -98,6 +116,7 @@ describe('getTriggerStyleProps', () => {
     ).toEqual({
       args: [
         'trigger',
+        false,
         false,
         false,
         false,
@@ -116,6 +135,7 @@ describe('getTriggerStyleProps', () => {
     ).toEqual({
       args: [
         'trigger',
+        false,
         false,
         false,
         false,

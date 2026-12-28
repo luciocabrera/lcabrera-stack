@@ -45,6 +45,11 @@ const localStyles = stylex.create({
     cursor: 'pointer',
     display: 'flex',
   },
+  optionDisabled: {
+    borderColor: colors.disabledText,
+    backgroundColor: colors.disabled,
+    cursor: 'not-allowed',
+  },
   // Flat values, so they replace the recipe's `borderColor` and
   // `backgroundColor` keys outright — the recipe's `:hover` fill included.
   // Intended: a chosen card holds its accent rather than lifting under the
@@ -88,6 +93,19 @@ const localStyles = stylex.create({
     borderColor: colors.brandSecondary,
     backgroundColor: colors.brandSecondary,
     boxShadow: `inset 0 0 0 3px ${colors.brandPrimaryBackground}`,
+  },
+  radioCheckedDisabled: {
+    borderColor: colors.textTertiary,
+    backgroundColor: colors.textTertiary,
+    boxShadow: `inset 0 0 0 3px ${colors.disabled}`,
+  },
+  radioDisabled: {
+    borderColor: colors.disabledText,
+    backgroundColor: colors.disabled,
+    cursor: 'not-allowed',
+  },
+  textDisabled: {
+    color: colors.textTertiary,
   },
 });
 

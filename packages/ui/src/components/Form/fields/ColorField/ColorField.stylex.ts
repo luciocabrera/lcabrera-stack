@@ -17,6 +17,10 @@ export const styles = stylex.create({
     fontSize: typography.fontSizeSm,
     fontWeight: typography.fontWeightMedium,
   },
+  chooserDisabled: {
+    color: colors.textTertiary,
+    cursor: 'not-allowed',
+  },
   chooserInput: {
     padding: 0,
     borderColor: colors.borderPrimary,
@@ -33,6 +37,10 @@ export const styles = stylex.create({
     cursor: 'inherit',
     inlineSize: '2.75rem',
     outlineOffset: '2px',
+  },
+  chooserInputDisabled: {
+    borderColor: colors.disabledText,
+    opacity: 0.5,
   },
   fieldset: {
     margin: 0,
