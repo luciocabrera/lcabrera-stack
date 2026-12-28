@@ -79,7 +79,8 @@ and the package takes none it can avoid. The same rule does accept
   sixth. So the list has five entries, the last of them the one that always
   fits, and the option above the block gave up its place to it: a popover
   that fits neither beside nor below its block opens centred over it.
-- Every inset that reads the block is `max(0px, anchor(…))`. Chromium judges an
+- Every inset that reads the block is `max(…, anchor(…))`, with a floor of 0 in
+  every browser but Firefox. Chromium judges an
   option by whether the popover fits its inset-modified containing block, and an
   `anchor()` inset is negative once the block is outside the viewport, which
   stretches that containing block past the viewport. An option that puts the
@@ -95,7 +96,10 @@ and the package takes none it can avoid. The same rule does accept
   floor is therefore the custom property `--agenda-details-edge`: 0 by default,
   and too low to matter under `@supports (-moz-appearance: none)`, which only
   Firefox passes. When Firefox resolves the scroll distance first, the condition
-  can go; until then it does no harm there.
+  can go; until then it does no harm there. The showcase's browser tests run in
+  Chromium only, so a unit test reads the compiled floors instead. In a manual
+  run in Firefox, the test that resizes the window until the block is out of view
+  is the one expected to fail.
 - `position-area` was measured as a replacement for the insets. It opens beside
   the block in Chromium, Firefox and WebKit, but follows a block out of the
   viewport in all three, which is what the clamp prevents in two of them.

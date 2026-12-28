@@ -435,8 +435,7 @@ it('moves open details straight to each block selected with the keyboard', async
   }
 });
 
-it('keeps the details inside the viewport when a resize leaves their block out of view, except in Firefox', async ({
-  browserName,
+it('keeps the details inside the viewport when a resize leaves their block out of view', async ({
   page,
 }) => {
   await openAgenda({ page, view: 'week' });
@@ -447,7 +446,7 @@ it('keeps the details inside the viewport when a resize leaves their block out o
 
   await expect
     .poll(() => measure({ block, page }))
-    .toMatchObject({ isInViewport: browserName !== 'firefox' });
+    .toMatchObject({ isInViewport: true });
 });
 
 it.describe('in a viewport 360px wide', () => {
