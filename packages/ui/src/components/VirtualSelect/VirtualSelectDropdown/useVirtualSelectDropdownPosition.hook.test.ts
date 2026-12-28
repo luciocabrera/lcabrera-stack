@@ -46,13 +46,17 @@ const setup = () => {
   stubRect({ bottom: 100, element: anchor, left: 20, top: 80, width: 200 });
   stubRect({ element: dropdown, height: 150 });
 
+  const anchorRef = { current: anchor };
+  const dropdownRef = { current: dropdown };
   const onScrollAway = vi.fn();
   const view = renderHook(() =>
     useVirtualSelectDropdownPosition({
-      anchorRef: { current: anchor },
-      dropdownRef: { current: dropdown },
+      anchorRef,
+      dropdownRef,
       isEnabled: true,
-      onScrollAway,
+      onScrollAway: () => {
+        onScrollAway();
+      },
       placement: 'auto',
     }),
   );
@@ -164,14 +168,64 @@ describe('useVirtualSelectDropdownPosition', () => {
     expect(onScrollAway).toHaveBeenCalledTimes(1);
   });
 
-  it('stays open when a neighbour of the trigger scrolls', () => {
+  it.each([
+    { left: 20, top: 79 },
+    { left: 20, top: 81 },
+    { left: 19, top: 80 },
+    { left: 21, top: 80 },
+  ])(
+    'follows a scroll of one pixel, as one the opening itself causes: %o',
+    ({ left, top }) => {
+      const { anchor, onScrollAway, view } = setup();
+      document.body.append(anchor);
+      observe();
+
+      stubRect({ bottom: top + 20, element: anchor, left, top, width: 200 });
+      act(() => {
+        document.dispatchEvent(new Event('scroll'));
+      });
+
+      expect(onScrollAway).not.toHaveBeenCalled();
+      expect(view.result.current).toMatchObject({ left, top: top + 20 });
+    },
+  );
+
+  it.each([
+    { x: 0, y: -1 },
+    { x: 0, y: 1 },
+    { x: -1, y: 0 },
+    { x: 1, y: 0 },
+  ])(
+    'dismisses once a slow scroll has moved the trigger two pixels: %o',
+    ({ x, y }) => {
+      const { anchor, onScrollAway } = setup();
+      document.body.append(anchor);
+
+      stubRect({ element: anchor, left: 20 + x, top: 80 + y });
+      act(() => {
+        document.dispatchEvent(new Event('scroll'));
+      });
+      observe();
+      expect(onScrollAway).not.toHaveBeenCalled();
+
+      stubRect({ element: anchor, left: 20 + 2 * x, top: 80 + 2 * y });
+      act(() => {
+        document.dispatchEvent(new Event('scroll'));
+      });
+      expect(onScrollAway).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('stays open when something that does not hold the trigger scrolls', () => {
     const { anchor, onScrollAway } = setup();
     const drawerBody = document.createElement('div');
     const tabStrip = document.createElement('div');
     drawerBody.append(tabStrip, anchor);
     document.body.append(drawerBody);
 
+    stubRect({ element: anchor, left: 20, top: 40 });
     tabStrip.dispatchEvent(new Event('scroll'));
+    globalThis.dispatchEvent(new Event('scroll'));
 
     expect(onScrollAway).not.toHaveBeenCalled();
   });

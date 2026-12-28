@@ -100,7 +100,7 @@ An option's `avatar` takes the same way as its label. The list knows an option b
 The provider lives for the **select's lifetime**, not per dropdown open:
 
 - `onFetchInitial` fires once when the select mounts (the data store comes alive), not on every open.
-- Loaded data, the search term, and the filter mode persist across close/reopen cycles.
+- Loaded data and the filter mode persist across close/reopen cycles. The search term does not: `useEnterList` clears it as a floating list closes, so the list never opens on an old search.
 - Only the dropdown's DOM (`VirtualListContent`) unmounts while closed; the trigger keeps reading the selected labels from the store the whole time.
 
 ## Selection Modes
@@ -117,7 +117,7 @@ value is an empty string, and `[]` only when the selection is cleared.
 
 Owned by `VirtualSelectDropdown`: `getDropdownStyle({ isAlwaysOpen, shouldFillHeight })` picks between floating (`dropdownFloatingPosition` — promoted to the top layer so no scrolling ancestor can clip it), inline (`dropdownStatic`), and fill-height (`dropdownStaticFill`) positioning. The shell supplies the anchor: its `containerRef` is passed to the provider as `anchorRef`, and the dropdown measures against it.
 
-Where a floating dropdown opens is the `placement` prop. `resolveDropdownPlacement` returns a `top`, a `maxHeight` and the `side` it picks, and the list shrinks to the cap and scrolls. `bottom` and `top` fix the side, and their cap never drops under `DROPDOWN_MIN_USABLE_HEIGHT_PX`: with less room than that on its side, the list keeps the minimum height and `top` is clamped to stay `DROPDOWN_GAP_PX` inside the viewport, so it overlaps its own trigger rather than running past an edge it cannot be scrolled back from. `auto`, the default, opens below and moves above only when the list overflows a space below smaller than `DROPDOWN_MIN_USABLE_HEIGHT_PX` and above has more room (`shouldOpenAbove`). The overflow comparison is strict on purpose: once the cap applies, the measured height equals the space below, and a `>=` would read that as overflowing and flip a list that had settled. Below, the list attaches flush to the trigger: the dropdown writes the list store's `isTopAttached` (also true when `isAlwaysOpen`), the search box squares its top corners, and an open trigger reading the same flag drops its bottom border and corners. Above, it keeps `DROPDOWN_GAP_PX` of space, because the list's bottom edge, with its footer, faces the trigger there.
+Where a floating dropdown opens is the `placement` prop. `resolveDropdownPlacement` returns a `top`, a `maxHeight` and the `side` it picks, and the list shrinks to the cap and scrolls. `bottom` and `top` fix the side, and their cap never drops under `DROPDOWN_MIN_USABLE_HEIGHT_PX`: with less room than that on its side, the list keeps the minimum height and `top` is clamped to stay `DROPDOWN_GAP_PX` inside the viewport, so it overlaps its own trigger rather than running past an edge it cannot be scrolled back from. `auto`, the default, opens below and moves above only when the list overflows a space below smaller than `DROPDOWN_MIN_USABLE_HEIGHT_PX` and above has more room (`shouldOpenAbove`). The overflow comparison is strict on purpose: once the cap applies, the measured height equals the space below, and a `>=` would read that as overflowing and flip a list that had settled. Below, the list attaches flush to the trigger: the dropdown writes the list store's `isTopAttached` (also true when `isAlwaysOpen`), the search box squares its top corners, and an open trigger reading the same flag squares its bottom corners and makes its bottom border transparent. The border keeps its width: a trigger that got shorter on opening would make the page shorter, and at the end of a scrolling container that scrolls it. Above, it keeps `DROPDOWN_GAP_PX` of space, because the list's bottom edge, with its footer, faces the trigger there.
 
 `attachedEdge` (`'top' | 'bottom'`) is for a select stacked flush against another control. It goes through the meta store to both triggers, which build their styles through `useTriggerStyleProps`: `bottom` drops the trigger's bottom border and corners, so the control below draws the dividing line; `top` squares the top corners, after the always-open trigger's own rounding. The table's filter inputs use it to join the operator select to an always-open value list beneath it.
 
@@ -163,18 +163,23 @@ is in the VirtualList architecture. The shell adds what depends on the trigger:
 - `useEnterList`: on opening, the chosen option becomes active and the search box
   takes the focus. A list opened with a finger skips the focus, so the on-screen
   keyboard does not cover it. The focus needs the dropdown to be rendered, so an
-  unplaced dropdown is transparent rather than `visibility: hidden`.
+  unplaced dropdown is transparent rather than `visibility: hidden`. On closing,
+  by any route, it clears the search.
 - `useLeaveDropdown`: Escape closes the list, returns to the trigger and stops
   there, so a dialog around the select stays open. Focus moving out of the select
   closes the list without pulling the focus back.
 
 ## What Closes a Floating List on Scroll
 
-A floating list does not follow its trigger, so a scroll that moves the trigger
-closes it. `hasScrollMovedTrigger` asks both questions: does the scrolled element
-contain the trigger, and is the trigger somewhere else now. A neighbour that is
-still scrolling, such as a tab strip bringing its tab into view, leaves the list
-open.
+A scroll that moves the trigger away closes a floating list. Only an element that
+contains the trigger counts, so a neighbour that is still scrolling, such as a tab
+strip bringing its tab into view, leaves the list open.
+
+A move of up to `DROPDOWN_SCROLL_TOLERANCE_PX` is followed instead, because
+content that changes height as the list opens can scroll the page by a pixel.
+`getScrollDrift` adds up every scroll since the list opened, so a slow scroll
+closes it too. A move the resize observer reports is not a scroll and does not
+count.
 
 ## Label and Form Submission
 

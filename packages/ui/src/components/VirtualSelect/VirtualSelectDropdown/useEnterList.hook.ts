@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent } from 'react';
 
 import {
   useActivateSelectedOption,
+  useClearSearch,
   useFocusSearch,
 } from '#ui/components/VirtualList/contexts/list/actions';
 
@@ -14,6 +15,7 @@ type UseEnterListArgs = {
 export const useEnterList = ({ isEnabled }: UseEnterListArgs) => {
   const isOpenedByTouch = useGetIsOpenedByTouch();
   const activateSelectedOption = useActivateSelectedOption();
+  const clearSearch = useClearSearch();
   const focusSearch = useFocusSearch();
 
   const enterList = useEffectEvent(() => {
@@ -21,7 +23,17 @@ export const useEnterList = ({ isEnabled }: UseEnterListArgs) => {
     if (!isOpenedByTouch) focusSearch();
   });
 
+  const leaveList = useEffectEvent(() => {
+    clearSearch();
+  });
+
   useEffect(() => {
-    if (isEnabled) enterList();
+    if (!isEnabled) return;
+
+    enterList();
+
+    return () => {
+      leaveList();
+    };
   }, [isEnabled]);
 };
