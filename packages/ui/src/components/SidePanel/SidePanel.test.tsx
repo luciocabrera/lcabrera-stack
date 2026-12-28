@@ -272,6 +272,11 @@ describe('SidePanel', () => {
       </SidePanel>,
     );
 
+    const dialog = screen.getByTestId('side-panel');
+    dialogMocksRef.current.closeMock.mockImplementation(() => {
+      dialog.dispatchEvent(new Event('close'));
+    });
+
     unmount();
 
     expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
