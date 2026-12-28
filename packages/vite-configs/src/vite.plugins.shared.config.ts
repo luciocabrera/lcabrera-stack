@@ -5,14 +5,25 @@ import { unplugin as stylex } from '@stylexjs/unplugin';
 import { fileURLToPath, URL } from 'node:url';
 import babel from 'vite-plugin-babel';
 
+import { createReactCompilerSources } from './createReactCompilerSources.util.ts';
 import { fixReactRouterAssets } from './fixReactRouterAssets.plugin.ts';
-import { isReactCompilerSource } from './isReactCompilerSource.util.ts';
 
-export { isReactCompilerSource } from './isReactCompilerSource.util.ts';
+type CompilerArgs =
+  | {
+      /** A `plugins` list replaces the default one, the React Compiler included. */
+      readonly babelConfigOverrides?: UnknownRecord;
+      readonly compiledPackages?: never;
+    }
+  | {
+      readonly babelConfigOverrides?: UnknownRecord & {
+        readonly plugins?: never;
+      };
+      /** Installed packages the React Compiler also compiles, by name; default: none. */
+      readonly compiledPackages?: readonly string[];
+    };
 
-type CreateReactRouterPluginsConfigArgs = {
+type CreateReactRouterPluginsConfigArgs = CompilerArgs & {
   readonly appRootUrl: string;
-  readonly babelConfigOverrides?: UnknownRecord;
   readonly babelIncludePattern?: RegExp;
   readonly isTestTaskRun?: boolean;
   readonly pluginsAfter?: PluginOption[];
@@ -103,10 +114,19 @@ const isTestTaskRunFromEnv = (): boolean =>
   process.env.REACT_ROUTER_TEST_TASK === 'true' ||
   process.env.VITEST === 'true';
 
+const toReactCompilerPlugin = (compiledPackages: readonly string[]) =>
+  compiledPackages.length === 0
+    ? ['babel-plugin-react-compiler']
+    : [
+        'babel-plugin-react-compiler',
+        { sources: createReactCompilerSources(compiledPackages) },
+      ];
+
 export const createReactRouterPluginsConfig = ({
   appRootUrl,
   babelConfigOverrides = {},
   babelIncludePattern = /^(?!.*\.test\.).*\.[jt]sx?$/,
+  compiledPackages = [],
   isTestTaskRun = isTestTaskRunFromEnv(),
   pluginsAfter = [],
   pluginsBefore = [],
@@ -127,12 +147,7 @@ export const createReactRouterPluginsConfig = ({
           patchDeprecatedOptimizeDeps(
             babel({
               babelConfig: {
-                plugins: [
-                  [
-                    'babel-plugin-react-compiler',
-                    { sources: isReactCompilerSource },
-                  ],
-                ],
+                plugins: [toReactCompilerPlugin(compiledPackages)],
                 presets: ['@babel/preset-typescript'],
                 ...babelConfigOverrides,
               },

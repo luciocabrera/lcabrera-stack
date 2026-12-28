@@ -14,18 +14,18 @@ npm install --save-dev @lcabrera/vite-config
 
 ## Exports
 
-| Subpath                      | Export                                                    | What it is                                                        |
-| ---------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------- |
-| `./fmt`                      | `createFmtConfig`                                         | Oxfmt settings, with extra `ignorePatterns` and overrides         |
-| `./lint`                     | `createLintConfig`                                        | The one Oxlint config — for the **root** config only, see below   |
-| `./optimizeDeps`             | `createSourceLibraryOptimizeDepsConfig`                   | Dev pre-bundling for an app that compiles a library from source   |
-| `./pack`                     | `createPackConfig`                                        | `vp pack` (tsdown) settings for a package that ships built `dist` |
-| `./plugins`                  | `createReactRouterPluginsConfig`, `isReactCompilerSource` | StyleX + React Router + Babel plugin list                         |
-| `./run`                      | `createReactRouterRunConfig`, `VITEST_COVERAGE_FLAGS`     | The `build`/`start`/`test` task set, and the coverage flags       |
-| `./eslint-custom-rules`      | `createCustomRulesLintConfig`                             | ESLint flat config for React + StyleX workspaces                  |
-| `./eslint-base-custom-rules` | `createBaseCustomRulesLintConfig`                         | The same stack minus React/StyleX, for Node and library packages  |
-| `./eslint-restrictions`      | the generic restriction tables                            | Compose them into your own `no-restricted-*` values               |
-| `./fixReactRouterAssets`     | `fixReactRouterAssets`                                    | Vite plugin: pre-create the CSS assets an SSR build never emitted |
+| Subpath                      | Export                                                | What it is                                                        |
+| ---------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `./fmt`                      | `createFmtConfig`                                     | Oxfmt settings, with extra `ignorePatterns` and overrides         |
+| `./lint`                     | `createLintConfig`                                    | The one Oxlint config — for the **root** config only, see below   |
+| `./optimizeDeps`             | `createSourceLibraryOptimizeDepsConfig`               | Dev pre-bundling for an app that compiles a library from source   |
+| `./pack`                     | `createPackConfig`                                    | `vp pack` (tsdown) settings for a package that ships built `dist` |
+| `./plugins`                  | `createReactRouterPluginsConfig`                      | StyleX + React Router + Babel plugin list                         |
+| `./run`                      | `createReactRouterRunConfig`, `VITEST_COVERAGE_FLAGS` | The `build`/`start`/`test` task set, and the coverage flags       |
+| `./eslint-custom-rules`      | `createCustomRulesLintConfig`                         | ESLint flat config for React + StyleX workspaces                  |
+| `./eslint-base-custom-rules` | `createBaseCustomRulesLintConfig`                     | The same stack minus React/StyleX, for Node and library packages  |
+| `./eslint-restrictions`      | the generic restriction tables                        | Compose them into your own `no-restricted-*` values               |
+| `./fixReactRouterAssets`     | `fixReactRouterAssets`                                | Vite plugin: pre-create the CSS assets an SSR build never emitted |
 
 `./fmt`, `./lint`, `./optimizeDeps`, `./pack`, `./run`, `./eslint-restrictions`
 and `./fixReactRouterAssets` need only `vite-plus`. `./plugins` needs the Vite
@@ -205,31 +205,27 @@ export const runConfig = createReactRouterRunConfig({
 });
 ```
 
-The React Compiler runs on your own files and on an installed `@lcabrera/ui`,
-which ships source and relies on it for memoization. It skips every other
-package in `node_modules`, `@lcabrera/ui`'s own dependencies included. The Babel
-pass still has to reach the files: `babelIncludePattern` decides that first.
-
-`babelConfigOverrides` is spread over the default Babel config, so a `plugins`
-list in it replaces the default one, the compiler with it. The compiler's own
-default skips all of `node_modules`, so pass `isReactCompilerSource` on:
+The React Compiler runs on your own files and skips everything in
+`node_modules`, which is its default. `compiledPackages` names installed
+packages it compiles as well, for a library that ships source written for it:
 
 ```ts
-import {
-  createReactRouterPluginsConfig,
-  isReactCompilerSource,
-} from '@lcabrera/vite-config/plugins';
-
 export const pluginsConfig = createReactRouterPluginsConfig({
   appRootUrl: import.meta.url,
-  babelConfigOverrides: {
-    plugins: [
-      ['babel-plugin-react-compiler', { sources: isReactCompilerSource }],
-      'your-own-babel-plugin',
-    ],
-  },
+  compiledPackages: ['@acme/ui'],
 });
 ```
+
+Each entry is a package name, scope included. A dependency installed inside a
+named package is not compiled unless you name it too. The Babel pass still has to
+reach the files: `babelIncludePattern` decides that first. A compiled package
+makes the client bundle larger and the build longer, so measure before you add
+one.
+
+`babelConfigOverrides` is spread over the default Babel config, so a `plugins`
+list in it replaces the default one, the React Compiler with it.
+`compiledPackages` would then do nothing, and the types refuse the two together.
+Set the compiler's own `sources` option in your list instead.
 
 `build` passes `react-router build` only `NODE_ENV`, the names in `buildEnv`
 and the system variables Vite Task always passes, and it keys its cache on the

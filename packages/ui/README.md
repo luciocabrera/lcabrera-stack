@@ -54,8 +54,7 @@ against your theme, to be themeable and to dedupe with your own styles.
 That means your bundler must:
 
 1. **Compile TypeScript/JSX from `node_modules/@lcabrera/ui`** — most setups
-   exclude `node_modules` from transpilation by default. The React Compiler does
-   too, and it is what memoizes these components.
+   exclude `node_modules` from transpilation by default.
 2. **Run the StyleX plugin over the package source.** No alias is needed for the
    package's internal imports: they use a `#ui/*` specifier declared in this
    package's own `imports` field, which every Node-compatible resolver handles.
@@ -66,19 +65,12 @@ With Vite:
 import { unplugin as stylex } from '@stylexjs/unplugin';
 import babel from 'vite-plugin-babel';
 
-const INSTALLED_UI = /node_modules[\\/]@lcabrera[\\/]ui[\\/]src[\\/]/;
-
-const isCompiledSource = (file: string) =>
-  !file.includes('node_modules') || INSTALLED_UI.test(file);
-
 export default {
   plugins: [
     stylex.vite({ useCSSLayers: true }),
     babel({
       babelConfig: {
-        plugins: [
-          ['babel-plugin-react-compiler', { sources: isCompiledSource }],
-        ],
+        plugins: [['babel-plugin-react-compiler']],
         presets: [
           [
             '@babel/preset-typescript',
@@ -91,17 +83,6 @@ export default {
   ],
 };
 ```
-
-`sources` is what gets the package compiled. Without it the React Compiler skips
-every file under `node_modules` and says nothing, and this package's components
-then render without the memoization they are written for. It replaces the
-plugin's own check, so the function also accepts files outside `node_modules`:
-widen `include` to your application's source and the compiler runs there too.
-The pattern takes both separators because Babel resolves the file name for the
-platform, so on Windows it has backslashes.
-
-A build on `createReactRouterPluginsConfig` from `@lcabrera/vite-config` has this
-already.
 
 The build has to supply `@babel/core` itself, and these preset options belong to
 the older `@babel/preset-typescript` major, which matches the `@babel/core` major
@@ -123,6 +104,45 @@ own, and load this file before the StyleX styles:
 The StyleX styles are in layers then, and CSS outside a layer wins over all of
 them, so without `layer(reset)` the reset takes away the margins and paddings the
 components set.
+
+### The React Compiler is off for this package unless you turn it on
+
+`babel-plugin-react-compiler` skips every file under `node_modules`, so in your
+application these components run as they are written, without its memoization.
+The example above leaves it that way. The components do not depend on it: the
+store subscriptions and row virtualization decide how much renders.
+
+Turn it on when your application is built around the virtual table, with long
+scrolls and frequent sorts: those then take less work. Forms, static tables and
+the agenda gain nothing you would notice. The price is on every page, also one
+without a table: more JavaScript to load, and a longer build. Compare your own
+pages before you keep it.
+
+With `createReactRouterPluginsConfig` from `@lcabrera/vite-config`, name the
+package:
+
+```ts
+createReactRouterPluginsConfig({
+  appRootUrl: import.meta.url,
+  compiledPackages: ['@lcabrera/ui'],
+});
+```
+
+With plain Vite, give the compiler a `sources` function in place of the
+`plugins` line of the example. It replaces the compiler's own check, so it also
+has to accept your files. Babel gives it a path with backslashes on Windows:
+
+```ts
+const INSTALLED_UI = /node_modules[\\/]@lcabrera[\\/]ui[\\/]src[\\/]/;
+
+const isCompiled = (file: string) =>
+  !file.includes('node_modules') || INSTALLED_UI.test(file);
+
+const plugins = [['babel-plugin-react-compiler', { sources: isCompiled }]];
+```
+
+A development server then also needs `react/compiler-runtime` in
+`optimizeDeps.include`.
 
 If that is more build surface than you want, take the package as a reference
 implementation rather than a dependency — the source is the documentation. A
@@ -4435,9 +4455,11 @@ extend anything:
   `useSyncExternalStore`-backed stores split by concern, and components subscribe
   through selectors. A cell that depends on one column's width re-renders when
   that width changes — not when any table state changes.
-- **The React Compiler owns memoization.** There is almost no `useMemo` or
-  `memo()` here by design. Performance comes from the subscription granularity
-  above, from row virtualization, and from streaming — not from hand-tuning.
+- **No memoization by hand.** There is almost no `useMemo` or `memo()` here by
+  design. Performance comes from the subscription granularity above, from row
+  virtualization, and from streaming. The React Compiler can add memoization,
+  but it skips an installed package unless
+  [your build turns it on](#the-react-compiler-is-off-for-this-package-unless-you-turn-it-on).
 - **StyleX only.** No CSS modules, no styled-components, no inline styles, no
   Tailwind. Styles are colocated in `*.stylex.ts` files and composed in a fixed
   order so overrides are predictable.
