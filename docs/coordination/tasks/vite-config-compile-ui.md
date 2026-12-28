@@ -1,8 +1,8 @@
 ---
 id: vite-config-compile-ui
-title: Compile an installed ui with the React Compiler
+title: Name the installed packages the React Compiler compiles
 owner: agent:claude
-status: active
+status: review
 branch: fix/2243-vite-config-compile-ui
 area:
   - packages/vite-configs/**
@@ -24,6 +24,6 @@ Let an application compile an installed package with the React Compiler
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review; the option is built and compiling stays off by default
 - Blockers: none
-- Next:
+- Next: a blind verdict on the final head, then merge and delete this file

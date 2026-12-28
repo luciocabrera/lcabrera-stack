@@ -39,6 +39,9 @@ type CreateReactRouterPluginsConfigArgs = CompilerArgs & {
 
 type UnknownRecord = Record<string, unknown>;
 
+const SCRIPT_FILE = /^(?!.*\.test\.).*\.[jt]sx?$/;
+const SCRIPT_FILE_WITH_VERSION = /^(?!.*\.test\.).*\.[jt]sx?(?:$|\?v=)/;
+
 const isRecord = (value: unknown): value is UnknownRecord =>
   typeof value === 'object' && value !== null;
 
@@ -122,10 +125,13 @@ const toReactCompilerPlugin = (compiledPackages: readonly string[]) =>
         { sources: createReactCompilerSources(compiledPackages) },
       ];
 
+const toDefaultIncludePattern = (compiledPackages: readonly string[]) =>
+  compiledPackages.length === 0 ? SCRIPT_FILE : SCRIPT_FILE_WITH_VERSION;
+
 export const createReactRouterPluginsConfig = ({
   appRootUrl,
   babelConfigOverrides = {},
-  babelIncludePattern = /^(?!.*\.test\.).*\.[jt]sx?$/,
+  babelIncludePattern,
   compiledPackages = [],
   isTestTaskRun = isTestTaskRunFromEnv(),
   pluginsAfter = [],
@@ -151,7 +157,9 @@ export const createReactRouterPluginsConfig = ({
                 presets: ['@babel/preset-typescript'],
                 ...babelConfigOverrides,
               },
-              include: babelIncludePattern,
+              include:
+                babelIncludePattern ??
+                toDefaultIncludePattern(compiledPackages),
             }),
           ),
         ];

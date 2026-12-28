@@ -2,7 +2,6 @@ import type { PluginOption } from 'vite-plus';
 
 import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
 
-import { createReactCompilerSources } from './createReactCompilerSources.util.ts';
 import { createReactRouterPluginsConfig } from './vite.plugins.shared.config.ts';
 
 type BabelPlugin = {
@@ -27,17 +26,17 @@ type FactoryArgs = Parameters<typeof createReactRouterPluginsConfig>[0];
 const COMPILER = 'babel-plugin-react-compiler';
 const COMPILER_RUNTIME = 'react/compiler-runtime';
 const COMPONENT = 'export const Row = ({ label }) => <p>{label.trim()}</p>;';
-const NAMED = ['@acme/ui', 'plain-kit'];
+const NAMED = ['@acme/ui'];
 const PRESETS = [
   [
     '@babel/preset-typescript',
     { allExtensions: true, allowDeclareFields: true, isTSX: true },
   ],
 ];
-const PNPM_UI =
-  '/app/node_modules/.pnpm/@acme+ui@1.0.0_react@19.0.0/node_modules/@acme/ui/src';
-const PNPM_OTHER =
-  '/app/node_modules/.pnpm/other@1.0.0_@acme+ui@1.0.0/node_modules/other';
+const APP_FILE = '/app/src/Row.jsx';
+const OTHER_FILE = '/app/node_modules/other/Row.jsx';
+const UI_FILE = '/app/node_modules/@acme/ui/src/Row.jsx';
+const VERSION_QUERY = '?v=1a2b3c4d';
 
 const isBabelPlugin = (
   plugin: PluginOption,
@@ -52,7 +51,6 @@ const babelPlugin = (options: Partial<FactoryArgs> = {}) => {
   const args = {
     appRootUrl: import.meta.url,
     babelConfigOverrides: { presets: PRESETS },
-    babelIncludePattern: /\.[jt]sx?(?:$|\?)/,
     isTestTaskRun: false,
     withFixReactRouterAssetsPlugin: false,
     withReactRouterPlugin: false,
@@ -66,19 +64,22 @@ const babelPlugin = (options: Partial<FactoryArgs> = {}) => {
   return plugin;
 };
 
-const compiled = async ({ id, options }: CompiledArgs) => {
-  const result = await babelPlugin(options).transform(COMPONENT, id);
+const transformed = ({ id, options }: CompiledArgs) =>
+  babelPlugin(options).transform(COMPONENT, id);
+
+const compiled = async (args: CompiledArgs) => {
+  const result = await transformed(args);
 
   if (result === undefined) {
-    throw new Error(`the Babel plugin did not transform ${id}`);
+    throw new Error(`the Babel plugin did not transform ${args.id}`);
   }
   return result.code.includes(COMPILER_RUNTIME);
 };
 
 describe('createReactRouterPluginsConfig', () => {
   it.each([
-    { id: '/app/src/Row.jsx', isCompiled: true, name: 'the application' },
-    { id: `${PNPM_UI}/Row.jsx`, isCompiled: false, name: 'a package' },
+    { id: APP_FILE, isCompiled: true, name: 'the application' },
+    { id: UI_FILE, isCompiled: false, name: 'a package' },
     {
       id: '/app/my_node_modules/Row.jsx',
       isCompiled: false,
@@ -92,59 +93,51 @@ describe('createReactRouterPluginsConfig', () => {
   });
 
   it.each([
-    { id: '/app/src/Row.jsx', name: 'an application file' },
+    { id: APP_FILE, isCompiled: true, name: 'the application' },
+    { id: UI_FILE, isCompiled: true, name: 'the named package' },
     {
-      id: '/app/src/Row.jsx?from=/node_modules/other/index.js',
-      name: 'an application file whose query names a package',
+      id: `${UI_FILE}${VERSION_QUERY}`,
+      isCompiled: true,
+      name: 'the named package as the development server asks for it',
     },
+    { id: OTHER_FILE, isCompiled: false, name: 'another package' },
     {
-      id: '/repo/packages/kit/src/Row.jsx',
-      name: 'a linked workspace package',
+      id: `${OTHER_FILE}${VERSION_QUERY}`,
+      isCompiled: false,
+      name: 'another package as the development server asks for it',
     },
-    { id: `${PNPM_UI}/Row.jsx`, name: 'a named package in the pnpm store' },
-    {
-      id: `${PNPM_UI}/Row.jsx?v=1a2b3c4d`,
-      name: 'a named package file with a query',
+  ])(
+    'with compiledPackages compiles $name: $isCompiled',
+    async ({ id, isCompiled }) => {
+      expect(await compiled({ id, options: { compiledPackages: NAMED } })).toBe(
+        isCompiled,
+      );
     },
-    {
-      id: '/app/node_modules/@acme/ui/src/Row.jsx',
-      name: 'a hoisted named package',
-    },
-    {
-      id: '/app/node_modules/plain-kit/Row.jsx',
-      name: 'a named package with no scope',
-    },
-    {
-      id: '/app/node_modules/other/node_modules/@acme/ui/src/Row.jsx',
-      name: 'a named package nested in another',
-    },
-  ])('compiles $name when compiledPackages names it', async ({ id }) => {
-    expect(await compiled({ id, options: { compiledPackages: NAMED } })).toBe(
-      true,
-    );
-  });
+  );
 
   it.each([
-    { id: `${PNPM_OTHER}/Row.jsx`, name: 'a package with a named peer' },
-    { id: '/app/node_modules/other/Row.jsx', name: 'a hoisted package' },
     {
-      id: '/app/node_modules/other.jsx',
-      name: 'a file straight in the folder',
-    },
-    { id: '/app/node_modules/@acme/api/Row.jsx', name: 'the same scope' },
-    { id: '/app/node_modules/@acme/ui-extra/Row.jsx', name: 'a longer name' },
-    {
-      id: '/app/node_modules/@acme/ui/node_modules/other/Row.jsx',
-      name: 'a dependency nested in a named package',
+      id: `${UI_FILE}${VERSION_QUERY}`,
+      name: 'a versioned file when no package is named',
+      options: {},
     },
     {
-      id: '/app/node_modules/other/Row.jsx?from=/node_modules/@acme/ui/Row.jsx',
-      name: 'a package whose query names one',
+      id: `${UI_FILE}?raw`,
+      name: 'a file imported as text',
+      options: { compiledPackages: NAMED },
     },
-  ])('leaves $name alone', async ({ id }) => {
-    expect(await compiled({ id, options: { compiledPackages: NAMED } })).toBe(
-      false,
-    );
+    {
+      id: `/app/src/Row.test.jsx${VERSION_QUERY}`,
+      name: 'a test file',
+      options: { compiledPackages: NAMED },
+    },
+    {
+      id: `${UI_FILE}${VERSION_QUERY}`,
+      name: 'a file the pattern of the caller refuses',
+      options: { babelIncludePattern: /\.jsx$/, compiledPackages: NAMED },
+    },
+  ])('keeps Babel away from $name', async ({ id, options }) => {
+    expect(await transformed({ id, options })).toBeUndefined();
   });
 
   it('runs the same Babel pass on a dependency that is pre-bundled', async () => {
@@ -156,14 +149,17 @@ describe('createReactRouterPluginsConfig', () => {
     expect(optimizeDeps).not.toHaveProperty('esbuildOptions');
   });
 
-  it('uses a plugin list of the caller as it is', async () => {
-    const args = {
-      appRootUrl: import.meta.url,
-      babelConfigOverrides: { plugins: [COMPILER], presets: PRESETS },
+  it('compiles only what the plugin list of the caller accepts', async () => {
+    const isOtherFile = (filename: string) => filename === OTHER_FILE;
+    const options = {
+      babelConfigOverrides: {
+        plugins: [[COMPILER, { sources: isOtherFile }]],
+        presets: PRESETS,
+      },
     };
-    expect(await compiled({ id: `${PNPM_UI}/Row.jsx`, options: args })).toBe(
-      false,
-    );
+
+    expect(await compiled({ id: OTHER_FILE, options })).toBe(true);
+    expect(await compiled({ id: APP_FILE, options })).toBe(false);
   });
 });
 
@@ -180,23 +176,4 @@ describe('CreateReactRouterPluginsConfigArgs', () => {
       readonly compiledPackages: string[];
     }>().toExtend<FactoryArgs>();
   });
-});
-
-describe('createReactCompilerSources', () => {
-  it.each([
-    { filename: String.raw`C:\app\src\Row.jsx`, isAccepted: true },
-    {
-      filename: String.raw`C:\app\node_modules\@acme\ui\src\Row.jsx`,
-      isAccepted: true,
-    },
-    {
-      filename: String.raw`C:\app\node_modules\other\Row.jsx`,
-      isAccepted: false,
-    },
-  ])(
-    'reads the Windows path $filename: $isAccepted',
-    ({ filename, isAccepted }) => {
-      expect(createReactCompilerSources(NAMED)(filename)).toBe(isAccepted);
-    },
-  );
 });

@@ -217,10 +217,15 @@ export const pluginsConfig = createReactRouterPluginsConfig({
 ```
 
 Each entry is a package name, scope included. A dependency installed inside a
-named package is not compiled unless you name it too. The Babel pass still has to
-reach the files: `babelIncludePattern` decides that first. A compiled package
-makes the client bundle larger and the build longer, so measure before you add
-one.
+named package is not compiled unless you name it too. A compiled package makes
+the client bundle larger and the build longer, so measure before you add one.
+
+`babelIncludePattern` decides first which files reach Babel. The development
+server adds a `?v=` query to files of an installed package. The default pattern
+accepts that query once `compiledPackages` names a package. A pattern of your own
+has to accept it too, for example `/\.[jt]sx?(?:$|\?v=)/`. Without it the build
+compiles the whole package and the development server only part of it, with no
+message.
 
 `babelConfigOverrides` is spread over the default Babel config, so a `plugins`
 list in it replaces the default one, the React Compiler with it.
