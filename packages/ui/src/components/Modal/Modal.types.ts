@@ -13,6 +13,7 @@ export type ModalProps = {
   /** Receives focus when the dialog opens. Unset, the browser focuses the first focusable element, the close button when there is a `title`. */
   readonly initialFocusRef?: RefObject<HTMLElement | null>;
   readonly isOpen: boolean;
+  /** Called on Escape and by the close button. The modal stays open until `isOpen` is false. */
   readonly onClose: () => void;
   readonly title?: string;
 };

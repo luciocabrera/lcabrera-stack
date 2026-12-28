@@ -66,13 +66,19 @@ graph TD
   F -->|yes| G["dialog.close()"]
   F -->|no| H["(already closed, no-op)"]
 
-  NativeClose["native close event (Esc key or dialog.close())"] --> onClose["onClose() callback"]
+  Esc["Esc keydown, not handled inside"] --> Prevent
+  Cancel["native cancel event"] --> Prevent["preventDefault()"] --> onClose["onClose() callback"]
+  NativeClose["native close event while isOpen is true"] --> Reopen["dialog.showModal()"] --> onClose
 ```
 
-Two separate `useEffect`s are used:
+The component syncs both ways:
 
 1. **Open/close effect** — syncs `isOpen` prop to `dialog.showModal()` / `dialog.close()`.
-2. **Close-event effect** — listens for the native `close` event (fired on Esc key press) and calls `onClose()` to keep the parent in sync.
+2. **`onCancel` and `onClose`** — turn the native `cancel` event (a back gesture, or Esc where the key did not reach the dialog) into a call to the `onClose` prop and leave the dialog open. If the browser closes the dialog anyway, it opens again before it calls `onClose()`. The browser fires `close` later than it closes, so one that arrives while the dialog is open again belongs to an earlier round and is ignored.
+
+`useModalEscape` handles the Esc key before either. It listens on `window`, so anything inside the dialog can handle the key first, and it leaves Esc to an open popover. Left to the browser, Chromium closes a dialog without a cancelable event when Esc is pressed again with no click or key in between, and closes the dialogs under it in the same step.
+
+Only the parent closes the modal, by changing `isOpen`. A parent that asks a question first keeps the modal behind it.
 
 ## Layout Sections
 

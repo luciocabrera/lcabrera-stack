@@ -36,10 +36,13 @@ export type FormMetaState<
   readonly footerActions: readonly FormFooterAction<TValues>[];
   readonly formId: string;
   readonly hasSubmit: boolean;
+  /** Set by the form's own submit and by a confirmed Cancel, for the one navigation that follows. */
+  readonly isLeaveAllowed: boolean;
   readonly isSubmitting: boolean;
   readonly leafFields: readonly LeafFieldDef<TValues>[];
   readonly mode: FormMode;
   readonly onValuesChange?: NonNullable<FormProps<TValues>['onValuesChange']>;
+  readonly shouldAskBeforeLeaving: boolean;
   readonly submission: FormSubmission;
   readonly submitLabel: string;
   readonly toConfirmation?: NonNullable<FormProps<TValues>['toConfirmation']>;
@@ -56,6 +59,7 @@ export type FormProviderProps<TValues extends Record<string, unknown>> = Pick<
   | 'mode'
   | 'onValuesChange'
   | 'serverErrors'
+  | 'shouldAskBeforeLeaving'
   | 'submission'
   | 'submitLabel'
   | 'toConfirmation'

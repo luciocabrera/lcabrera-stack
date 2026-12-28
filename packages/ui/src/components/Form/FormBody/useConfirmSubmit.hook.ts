@@ -5,9 +5,11 @@ import { use, useRef, useState } from 'react';
 import type { FormConfirmation } from '#ui/components/Form/Form.types';
 
 import {
+  useAllowFormLeave,
   useReadFormConfirmation,
   useSubmitForm,
 } from '#ui/components/Form/contexts/FormContext/actions';
+import { useGetFormSubmission } from '#ui/components/Form/contexts/FormContext/selectors';
 import { shouldConfirm } from '#ui/contexts/ConfirmationContext';
 import { ConfirmationContext } from '#ui/contexts/ConfirmationContext/ConfirmationContext.context';
 
@@ -23,6 +25,8 @@ type PendingSubmit = {
 
 export const useConfirmSubmit = () => {
   const setting = use(ConfirmationContext);
+  const submission = useGetFormSubmission();
+  const allowLeave = useAllowFormLeave();
   const submitForm = useSubmitForm();
   const readConfirmation = useReadFormConfirmation();
   const pendingRef = useRef<PendingSubmit>(undefined);
@@ -35,14 +39,15 @@ export const useConfirmSubmit = () => {
       return;
     }
 
-    if (isConfirmedRef.current) return;
-
-    const confirmation = readConfirmation();
+    const confirmation = isConfirmedRef.current
+      ? undefined
+      : readConfirmation();
 
     if (
       confirmation === undefined ||
       !shouldConfirm({ kind: confirmation.kind, setting })
     ) {
+      if (submission === 'navigation') allowLeave();
       return;
     }
 

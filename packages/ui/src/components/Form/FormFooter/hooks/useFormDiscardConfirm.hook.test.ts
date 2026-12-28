@@ -3,13 +3,18 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-const { getCancelToMock, goBackMock } = vi.hoisted(() => ({
+const { allowLeaveMock, getCancelToMock, goBackMock } = vi.hoisted(() => ({
+  allowLeaveMock: vi.fn(),
   getCancelToMock: vi.fn<() => string | undefined>(),
   goBackMock: vi.fn(),
 }));
 
 vi.mock('#ui/components/Form/contexts/FormContext/selectors', () => ({
   useGetFormCancelTo: getCancelToMock,
+}));
+
+vi.mock('#ui/components/Form/contexts/FormContext/actions', () => ({
+  useAllowFormLeave: () => allowLeaveMock,
 }));
 
 vi.mock('#ui/hooks', () => ({
