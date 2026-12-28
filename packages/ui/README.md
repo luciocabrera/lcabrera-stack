@@ -187,9 +187,9 @@ section above.
 
 `ActivityList`, `Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `Avatar`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
 `Checkbox`, `ClockIcon`, `ConfirmationProvider`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
-`JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PriceTagIcon`,
+`JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PaidIcon`, `PriceTagIcon`,
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
-`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `ThemePicker`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `hydrateApp`,
+`Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `ThemePicker`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `WalkInIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
 `saveLanguagePreference`, `shouldConfirm`, `useConfirmedAction`, `useNotifyOnError`, `useRouteBreadcrumbs`, plus the `ActivityListChange`, `ActivityListEntry`, `ActivityListProps`, `AgendaEvent`, `AgendaEventDetailsArgs`, `AgendaEventKind`, `AgendaEventMark`, `AgendaInstant`, `AgendaOpenRange`, `AgendaProps`,
 `AgendaResource`, `AgendaResourceAvatar`, `AgendaSlot`, `AgendaView`, `AgendaWeekday`, `AppBackgroundProps`, `AvatarProps`, `AvatarSize`, `BackToTopButtonProps`, `BreadcrumbHandle`,
@@ -3270,6 +3270,24 @@ const styles = stylex.create({
 </NavLink>;
 ```
 
+### A busy button
+
+`isBusy` draws the loading wave over a `Button` and ignores a press and Enter
+until it is off. The button keeps the focus, since it takes `aria-disabled`
+instead of `disabled`. A busy submit button does not send its form, by Enter in a
+field either:
+
+```tsx
+<Button isBusy={isSending} type='submit'>
+  Send
+</Button>
+```
+
+While it is busy, `onClick` does not run and the click does not reach a parent.
+Look for `aria-disabled` in a test that waits for a busy button. With
+`isDisabled` as well, the button is `disabled`, and a focused one loses the focus.
+The buttons of a `Form` follow the same rule while it is sent.
+
 ### Tabs as tall as their content
 
 `Tabs` fills the height of its parent, and a panel that is taller scrolls inside
@@ -3900,7 +3918,8 @@ mounted until the submission has started.
 Enter in a text box or on a tick box presses the form's first submit button, open
 dialog or not. In a form with such a field, a `type="button"` trigger leaves the
 confirm button as the only one, so Enter submits without asking. Use
-`useConfirmedAction` there, described under "Actions that ask first".
+`useConfirmedAction` there, with its `formProps`, described under "Actions that
+ask first".
 
 ### Actions that ask first
 
@@ -3925,10 +3944,10 @@ person may do.
 **A button.** `useConfirmedAction` gives the props of the button and of its
 `ConfirmDialog`. With `submit`, the button submits the form it is in, with the
 same name and value whether it asked or not. `onConfirm` runs in the click that
-goes ahead, in both cases. Enter in a field of the form asks too. Before the page
-hydrates, a button that would ask does nothing, since a real submit button would
-send the form unasked. A button whose kind is switched off submits from the first
-paint. This one goes inside a form:
+goes ahead, in both cases. Enter in a field of the form asks too, when this is the
+form's first submit button. Before the page hydrates, a button that would ask and
+submit is disabled, so neither a press nor Enter sends the form unasked. A button
+whose kind is switched off submits from the first paint. This one goes inside a form:
 
 ```tsx
 import { Button } from '@lcabrera/ui/components/Button';
@@ -3957,6 +3976,42 @@ const RemoveButton = () => {
 An action with several kinds asks one question when any of them asks. Keep the
 `ConfirmDialog` mounted, as here, so the focus goes back to the button when it
 closes.
+
+**A form that always asks.** Give the hook's `formProps` to your own form, and it
+asks however it is sent: by this button, by another submit button, by Enter in a
+field or by `requestSubmit()`. After a yes it goes with the button that sent it,
+so that button's name and value are kept. `always` asks whatever the setting says:
+
+```tsx
+import { Form } from 'react-router';
+
+const RemoveForm = () => {
+  const { buttonProps, dialogProps, formProps, isReady } = useConfirmedAction({
+    kind: 'always',
+    submit: { name: 'intent', value: 'remove' },
+  });
+
+  return (
+    <Form method='post' {...formProps}>
+      <input aria-label='Reason' name='reason' />
+      <Button {...buttonProps}>Remove</Button>
+      <Button
+        isDisabled={!isReady}
+        name='intent'
+        type='submit'
+        value='removeAll'
+      >
+        Remove all
+      </Button>
+      <ConfirmDialog {...dialogProps} title='Remove it?' />
+    </Form>
+  );
+};
+```
+
+`isReady` is `false` until the page has hydrated, unless the setting does not ask.
+Disable the form's other submit buttons while it is, as here: before that, the
+browser sends the form with no question.
 
 **A `Form`.** `toConfirmation` gets the values of a submit that passed
 validation. Return a question, or `undefined` to send the form at once:

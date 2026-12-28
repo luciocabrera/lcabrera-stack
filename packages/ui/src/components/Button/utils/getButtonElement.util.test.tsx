@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { SubmitEvent } from 'react';
+
 import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -90,10 +92,63 @@ describe('getButtonElement', () => {
     expect(screen.getByTestId<HTMLButtonElement>('button').disabled).toBe(true);
   });
 
-  it('renders as disabled when isBusy is true', () => {
-    render(getButtonElement({ children: 'Busy', isBusy: true }));
+  it('keeps the focus when it becomes busy, and says it is unavailable', () => {
+    const { rerender } = render(getButtonElement({ children: 'Save' }));
+    const button = screen.getByRole<HTMLButtonElement>('button');
+    button.focus();
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
 
-    expect(screen.getByTestId<HTMLButtonElement>('button').disabled).toBe(true);
+    rerender(
+      getButtonElement({
+        'aria-disabled': false,
+        children: 'Save',
+        isBusy: true,
+      }),
+    );
+
+    expect(document.activeElement).toBe(button);
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('is disabled when it is both busy and disabled', () => {
+    render(
+      getButtonElement({ children: 'Save', isBusy: true, isDisabled: true }),
+    );
+
+    expect(screen.getByRole<HTMLButtonElement>('button').disabled).toBe(true);
+  });
+
+  it('neither acts nor submits its form while busy', () => {
+    const onClick = vi.fn();
+    const onBodyClick = vi.fn();
+    const onSubmit = vi.fn((event: SubmitEvent<HTMLFormElement>) => {
+      event.preventDefault();
+    });
+    const toForm = (isBusy: boolean) => (
+      <form onSubmit={onSubmit}>
+        {getButtonElement({
+          children: 'Save',
+          isBusy,
+          onClick,
+          type: 'submit',
+        })}
+      </form>
+    );
+    document.body.addEventListener('click', onBodyClick);
+    const { rerender } = render(toForm(true));
+
+    fireEvent.click(screen.getByRole('button'));
+    expect(onBodyClick).not.toHaveBeenCalled();
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    rerender(toForm(false));
+    fireEvent.click(screen.getByRole('button'));
+    document.body.removeEventListener('click', onBodyClick);
+    expect(onBodyClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it('renders the icon slot when icon prop is provided', () => {

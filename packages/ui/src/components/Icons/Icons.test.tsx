@@ -44,6 +44,7 @@ import { MenuCloseIcon } from './MenuCloseIcon';
 import { MenuIcon } from './MenuIcon';
 import { MinimizeIcon } from './MinimizeIcon';
 import { MoreVerticalIcon } from './MoreVerticalIcon';
+import { PaidIcon } from './PaidIcon';
 import { PanelLeftCloseIcon } from './PanelLeftCloseIcon';
 import { PanelLeftOpenIcon } from './PanelLeftOpenIcon';
 import { PinIcon } from './PinIcon';
@@ -63,6 +64,7 @@ import { SuccessIcon } from './SuccessIcon';
 import { UngroupRowsIcon } from './UngroupRowsIcon';
 import { UserIcon } from './UserIcon';
 import { UsersIcon } from './UsersIcon';
+import { WalkInIcon } from './WalkInIcon';
 import { WarningIcon } from './WarningIcon';
 
 const iconComponents = [
@@ -124,6 +126,8 @@ const iconComponents = [
   { Component: PriceTagIcon, defaultSize: 24, name: 'PriceTagIcon' },
   { Component: ReceiptIcon, defaultSize: 24, name: 'ReceiptIcon' },
   { Component: UsersIcon, defaultSize: 24, name: 'UsersIcon' },
+  { Component: PaidIcon, defaultSize: 24, name: 'PaidIcon' },
+  { Component: WalkInIcon, defaultSize: 24, name: 'WalkInIcon' },
 ] as const;
 
 const iconsOnTheSetGrid = [
@@ -137,6 +141,8 @@ const iconsOnTheSetGrid = [
   { Component: PriceTagIcon, name: 'PriceTagIcon' },
   { Component: ReceiptIcon, name: 'ReceiptIcon' },
   { Component: UsersIcon, name: 'UsersIcon' },
+  { Component: PaidIcon, name: 'PaidIcon' },
+  { Component: WalkInIcon, name: 'WalkInIcon' },
 ] as const;
 
 const iconsWithASubpath = [

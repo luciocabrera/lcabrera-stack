@@ -8,7 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { FormSubmission } from '#ui/components/Form/Form.types';
 
@@ -32,31 +32,40 @@ const pages = {
   navigation: () => <TwoForms submission='navigation' />,
 };
 
-const isDisabled = (name: string) =>
-  screen.getByRole<HTMLButtonElement>('button', { name }).disabled;
+const isBusy = (name: string) =>
+  screen.getByRole('button', { name }).getAttribute('aria-disabled') === 'true';
 
 afterEach(cleanup);
 
 describe.each(['navigation', 'fetcher'] as const)(
   'useIsFormSubmitting with submission %s',
   (submission) => {
-    it('is true for the form that is being sent and no other', async () => {
+    it('is true for the form that is being sent and no other, whose button keeps the focus and sends once', async () => {
+      const action = vi.fn(() => new Promise(() => {}));
       const Stub = createRoutesStub([
         {
-          action: () => new Promise(() => {}),
+          action,
           Component: pages[submission],
           path: '/',
         },
       ]);
       render(<Stub />);
-      expect(isDisabled('Save')).toBe(false);
+      const save = screen.getByRole<HTMLButtonElement>('button', {
+        name: 'Save',
+      });
+      save.focus();
+      expect(isBusy('Save')).toBe(false);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(save);
 
       await waitFor(() => {
-        expect(isDisabled('Save')).toBe(true);
+        expect(isBusy('Save')).toBe(true);
       });
-      expect(isDisabled('Send')).toBe(false);
+      expect(isBusy('Send')).toBe(false);
+      expect(document.activeElement).toBe(save);
+
+      fireEvent.click(save);
+      expect(action).toHaveBeenCalledTimes(1);
     });
   },
 );
