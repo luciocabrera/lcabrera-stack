@@ -141,7 +141,10 @@ it there, so neither prop is drilled and neither is written to a store.
   them. The stripe and the line under a row are on the `<tbody>`, so a line's
   `<tr>` is transparent and sets no line width. In a card the `<tbody>` is the
   flex box and its `<tr>` elements have `display: contents`;
-  `resolveLineCardOrder` keeps the values of one line together in it. No row has
+  `resolveLineCardOrder` keeps the values of one line together in it. What
+  `renderLinesFooter` returns is one more `<tr>`, `TableLinesFooter`, with a key
+  of its own; it reaches the rows through `TableLinesFooterContext`, so it is
+  drawn with the current render's values. No row has
   an `aria-rowindex` there, the header and the footer included
   ([ADR-202](../../../../../docs/decisions/ADR-202-draw-a-row-with-several-lines-as-its-own-tbody.md)).
 - An empty static body renders `TableStaticEmptyState`, whose height comes from

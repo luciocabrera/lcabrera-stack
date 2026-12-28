@@ -25,6 +25,7 @@ type PlacedColumn<TData> = {
 
 type ResolveRowLinesArgs<TData> = {
   readonly columns: readonly TableColumn<TData>[];
+  readonly hasFooter: boolean;
   readonly isStructural: boolean;
   readonly row: TData;
 };
@@ -36,6 +37,7 @@ const isShownInCard = <TData>({ col, place }: PlacedColumn<TData>) =>
 
 export const resolveRowLines = <TData extends Record<string, unknown>>({
   columns,
+  hasFooter,
   isStructural,
   row,
 }: ResolveRowLinesArgs<TData>) => {
@@ -46,6 +48,7 @@ export const resolveRowLines = <TData extends Record<string, unknown>>({
       .map((col) => [col.key, col.renderLines?.(row) ?? []]),
   );
   const count = Math.max(1, ...contents.values().map(({ length }) => length));
+  const rowSpan = hasFooter ? count + 1 : count;
 
   return Array.from({ length: count }, (_, index) => {
     const cells = columns.flatMap((col): readonly PlacedColumn<TData>[] => {
@@ -58,15 +61,13 @@ export const resolveRowLines = <TData extends Record<string, unknown>>({
             place: {
               content: lines[index] ?? '',
               index,
-              isLast: index === count - 1,
+              isLast: !hasFooter && index === count - 1,
               kind: 'line',
             },
           },
         ];
 
-      return index === 0
-        ? [{ col, place: { kind: 'spanning', rowSpan: count } }]
-        : [];
+      return index === 0 ? [{ col, place: { kind: 'spanning', rowSpan } }] : [];
     });
 
     return {
