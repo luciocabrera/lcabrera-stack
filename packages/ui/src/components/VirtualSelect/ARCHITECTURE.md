@@ -213,6 +213,11 @@ select inert — `useVirtualSelectDropdown` and `useVirtualSelectTrigger` read
 overlay belongs to `isBusy` alone, and `VirtualSelectHeader` reads that selector
 and no other, so it cannot be drawn for a disabled select.
 
+The look is apart too. A disabled trigger has the muted fill, border and text of
+a disabled input (`triggerDisabled`), and its tags carry no remove button: a tag's
+button acts on its own, so the inert trigger around it would not stop it. A busy
+trigger only fades, and keeps its tags as they are.
+
 That separation is the fix for a real bug rather than a tidy-up: with no disabled
 state, a caller that needed one reached for `isBusy`, and the "Select a
 function…" picker shimmered permanently.

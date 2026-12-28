@@ -13,6 +13,7 @@ import {
   useGetDescribedBy,
   useGetHasOwnLabel,
   useGetIsAlwaysOpen,
+  useGetIsDisabled,
   useGetIsInert,
   useGetIsInvalid,
   useGetIsOpen,
@@ -39,6 +40,7 @@ export const useVirtualSelectTrigger = () => {
   const describedBy = useGetDescribedBy();
   const hasOwnLabel = useGetHasOwnLabel();
   const isAlwaysOpen = useGetIsAlwaysOpen();
+  const isDisabled = useGetIsDisabled();
   const isInert = useGetIsInert();
   const isInvalid = useGetIsInvalid();
   const isOpen = useGetIsOpen();
@@ -78,6 +80,7 @@ export const useVirtualSelectTrigger = () => {
   const content = renderTriggerContent({
     avatar,
     hasSelection,
+    isDisabled,
     mode,
     onRemoveTag: removeTag,
     overflowCount,
