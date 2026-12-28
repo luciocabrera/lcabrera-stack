@@ -128,6 +128,27 @@ const open = async ({
   return onSave;
 };
 
+const holdSave = () => {
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+
+  return {
+    held: promise,
+    release: async () => {
+      await act(async () => {
+        resolve(undefined);
+        await promise;
+      });
+    },
+  };
+};
+
+const expectTypedTextKept = async () => {
+  await waitFor(() => {
+    expect(isSendable()).toBe(true);
+  });
+  expect(input('Code').value).toBe('mine');
+};
+
 const isSendable = () =>
   !screen
     .getByRole<HTMLButtonElement>('button', { name: 'Save' })
@@ -164,10 +185,10 @@ describe('an edit form after a save that redirects to its own page', () => {
   });
 
   it('keeps a field edited while the save was on its way', async () => {
-    const gate = Promise.withResolvers<undefined>();
+    const { held, release } = holdSave();
     await open({
       save: async (args) => {
-        await gate.promise;
+        await held;
 
         return saveInUpperCase(args);
       },
@@ -175,10 +196,7 @@ describe('an edit form after a save that redirects to its own page', () => {
     type({ field: 'Code', value: 'new' });
     send();
     type({ field: 'Name', value: 'Grace' });
-    await act(async () => {
-      gate.resolve(undefined);
-      await gate.promise;
-    });
+    await release();
 
     await waitFor(() => {
       expect(input('Code').value).toBe('NEW');
@@ -270,9 +288,7 @@ describe('a form that keeps the typed text', () => {
     await waitFor(() => {
       expect(save).toHaveBeenCalledOnce();
     });
-    await waitFor(() => {
-      expect(isSendable()).toBe(true);
-    });
+    await expectTypedTextKept();
 
     fireEvent.click(screen.getByText('Other form'));
     await screen.findByText('Stored OTHER');
@@ -281,11 +297,11 @@ describe('a form that keeps the typed text', () => {
   });
 
   it('does so when another form saves before a fetcher save fails', async () => {
-    const gate = Promise.withResolvers<undefined>();
+    const { held, release } = holdSave();
     const save = vi
       .fn<OpenArgs['save']>()
       .mockImplementationOnce(async () => {
-        await gate.promise;
+        await held;
 
         return 'Not saved';
       })
@@ -295,22 +311,16 @@ describe('a form that keeps the typed text', () => {
     send();
     fireEvent.click(screen.getByText('Other form'));
     await screen.findByText('Stored OTHER');
-    await act(async () => {
-      gate.resolve(undefined);
-      await gate.promise;
-    });
+    await release();
 
-    await waitFor(() => {
-      expect(isSendable()).toBe(true);
-    });
-    expect(input('Code').value).toBe('mine');
+    await expectTypedTextKept();
   });
 
   it('does so when the reader moves on the page before a fetcher save fails', async () => {
-    const gate = Promise.withResolvers<undefined>();
+    const { held, release } = holdSave();
     await open({
       save: async () => {
-        await gate.promise;
+        await held;
 
         return 'Not saved';
       },
@@ -320,15 +330,9 @@ describe('a form that keeps the typed text', () => {
     send();
     fireEvent.click(screen.getByText('Second tab'));
     await screen.findByText('At ?tab=2');
-    await act(async () => {
-      gate.resolve(undefined);
-      await gate.promise;
-    });
+    await release();
 
-    await waitFor(() => {
-      expect(isSendable()).toBe(true);
-    });
-    expect(input('Code').value).toBe('mine');
+    await expectTypedTextKept();
   });
 
   it('does so when the page is loaded again without a save', async () => {
