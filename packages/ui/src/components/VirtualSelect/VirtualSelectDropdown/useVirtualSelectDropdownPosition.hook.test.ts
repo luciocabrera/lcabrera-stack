@@ -173,8 +173,10 @@ describe('useVirtualSelectDropdownPosition', () => {
     { left: 20, top: 81 },
     { left: 19, top: 80 },
     { left: 21, top: 80 },
+    { left: 20, top: 81.5 },
+    { left: 21.5, top: 80 },
   ])(
-    'follows a scroll of one pixel, as one the opening itself causes: %o',
+    'follows a scroll of up to a pixel and a half, as one the opening itself causes: %o',
     ({ left, top }) => {
       const { anchor, onScrollAway, view } = setup();
       document.body.append(anchor);
