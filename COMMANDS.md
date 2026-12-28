@@ -231,6 +231,29 @@ servers each optimise dependencies into their own `node_modules/.vite-e2e-*`
 folder instead of racing on the shared `.vite` one. Unset, Vite keeps its
 default cache, so a dev server started by hand behaves as before.
 
+`SHOWCASE_UI_BUILD` picks the form of `@lcabrera/ui` in the showcase build:
+`compiled` or `uncompiled`, which leaves `packages/ui/src` out of the React
+Compiler as an installed copy is
+([ADR-204](docs/decisions/ADR-204-compile-an-installed-package-only-when-the-application-names-it.md)).
+The application's own files are compiled in both. Any other value stops the
+build. With the variable set, the build also writes a `compiler-report.json`
+into `build/client` and `build/server`; unset, ui is compiled and there is no
+report. To run the specs against the uncompiled form, from `apps/showcase`:
+
+```bash
+export SHOWCASE_UI_BUILD=uncompiled
+vp run build
+CI=1 vp run test:e2e
+```
+
+`CI=1` serves the production build. The global setup then runs
+`apps/showcase/scripts/check-ui-build.mjs`, which compares the reports and the
+files in `build/` with the variable. It stops the run when ui is in the other
+form, when no ui module is in the build, or when a report is missing.
+With `CI` set and the variable unset it expects `compiled`, and the build still
+needs the variable to write its reports. Without `CI` the specs run against dev
+servers, and nothing checks the form. `e2e.yml` runs both forms side by side.
+
 `test:scripts` is chained into both, and needs to be: root `scripts/` is **not a
 workspace**, so `vp run -r test` never reaches it. That is why the logic behind
 `commit:verify`, `coordination:verify` and `docs:verify` went untested for as

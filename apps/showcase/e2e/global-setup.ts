@@ -1,8 +1,20 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
 import { evalsE2eServer } from './evals/evalsDatabase';
 import { seedEvalsDatabases } from './evals/seedDatabase';
+import { isCi } from './isCi';
 import { readOrderSample } from './oracle';
 
+const CHECK_UI_BUILD = fileURLToPath(
+  new URL('../scripts/check-ui-build.mjs', import.meta.url),
+);
+
 export default async function globalSetup() {
+  if (isCi) {
+    execFileSync(process.execPath, [CHECK_UI_BUILD], { stdio: 'inherit' });
+  }
+
   const sample = await readOrderSample();
 
   if (sample.count === 0) {
