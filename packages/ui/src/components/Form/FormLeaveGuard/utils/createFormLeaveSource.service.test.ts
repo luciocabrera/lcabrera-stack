@@ -90,6 +90,17 @@ describe('createFormLeaveSource', () => {
     expect(source.takePermission()).toBe(false);
   });
 
+  it('gives permission from outside only while it is unsaved', () => {
+    const { fieldsStore, source } = createSource();
+
+    source.allowLeave();
+    expect(source.takePermission()).toBe(true);
+
+    fieldsStore.set({ values: { name: 'Ada' } });
+    source.allowLeave();
+    expect(source.takePermission()).toBe(false);
+  });
+
   it('tells a subscriber about both stores until it unsubscribes', () => {
     const { fieldsStore, metaStore, source } = createSource();
     const onChange = vi.fn();

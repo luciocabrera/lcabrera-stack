@@ -1007,9 +1007,9 @@ on for a form without `cancelTo`:
   what they were, or about the form's own submit and the redirect after it, to
   another site included.
 - A form in a closed tab of `Tabs` still asks, and the forms of all its tabs ask
-  one question together. Discarding there discards the changes in every tab.
-  Sending one form to another page, or confirming its Cancel, still asks about
-  edits in another. A form that posts to its own page and is then redirected by
+  one question together, also when one of them is cancelled. Discarding there
+  discards the changes in every tab. Sending one form to another page still asks
+  about edits in another. A form that posts to its own page and is then redirected by
   the action does not: React Router asks nobody about a redirect.
 - After a save that stays on the page, call `reset(values)` on the form's `ref`.
   Until then the form still differs from what it started with, so it asks.

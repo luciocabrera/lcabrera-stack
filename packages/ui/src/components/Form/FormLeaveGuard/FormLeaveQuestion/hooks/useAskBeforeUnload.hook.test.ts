@@ -18,6 +18,7 @@ vi.mock('react-router', async (importOriginal) => ({
 const { useAskBeforeUnload } = await import('./useAskBeforeUnload.hook');
 
 const createSource = (formId: string): FormLeaveSource => ({
+  allowLeave: vi.fn(),
   element: document.createElement('form'),
   formId,
   isUnsaved: () => true,
