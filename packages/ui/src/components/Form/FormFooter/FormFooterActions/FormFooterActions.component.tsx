@@ -39,14 +39,13 @@ export const FormFooterActions = ({
   const readValues = useReadFormValues();
 
   const isUnchangedEdit = isHydrated && mode === 'edit' && !isDirty;
-  const isSubmitDisabled = isSubmitting || isUnchangedEdit;
 
   const handleCancelAction = () => {
     onCancelClick(isDirty);
   };
 
   const submitAction: ActionButtonDescriptor = {
-    isDisabled: isSubmitDisabled,
+    isDisabled: isUnchangedEdit,
     label: submitLabel,
     type: 'submit',
     variant: 'primary',

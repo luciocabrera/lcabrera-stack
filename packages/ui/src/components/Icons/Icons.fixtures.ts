@@ -208,6 +208,12 @@ export const capturedIconMarkup = {
     overridden:
       '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-width="3" viewBox="0 0 12 12" width="32" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="2" fill="currentColor" r="1"></circle><circle cx="6" cy="6" fill="currentColor" r="1"></circle><circle cx="6" cy="10" fill="currentColor" r="1"></circle></svg>',
   },
+  PaidIcon: {
+    default:
+      '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M22 10V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7"></path><circle cx="12" cy="11" r="2.5"></circle><path d="M6 11h.01"></path><path d="m14.5 17.5 2.5 2.5 5-5"></path></svg>',
+    overridden:
+      '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="32" xmlns="http://www.w3.org/2000/svg"><path d="M22 10V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7"></path><circle cx="12" cy="11" r="2.5"></circle><path d="M6 11h.01"></path><path d="m14.5 17.5 2.5 2.5 5-5"></path></svg>',
+  },
   PanelLeftCloseIcon: {
     default:
       '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><rect height="18" rx="2" width="18" x="3" y="3"></rect><path d="M9 3v18"></path><path d="m16 15-3-3 3-3"></path></svg>',
@@ -321,6 +327,12 @@ export const capturedIconMarkup = {
       '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M16 3a4 4 0 0 1 0 8"></path><path d="M18 15a3 3 0 0 1 3 3v3"></path></svg>',
     overridden:
       '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="32" xmlns="http://www.w3.org/2000/svg"><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M16 3a4 4 0 0 1 0 8"></path><path d="M18 15a3 3 0 0 1 3 3v3"></path></svg>',
+  },
+  WalkInIcon: {
+    default:
+      '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><circle cx="14" cy="4" r="2"></circle><path d="M13 9l-3 6 4 2.5V22"></path><path d="M10 15l-3 7"></path><path d="M7 13l1.5-3.5L13 9l2.5 3 3 1"></path></svg>',
+    overridden:
+      '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="32" xmlns="http://www.w3.org/2000/svg"><circle cx="14" cy="4" r="2"></circle><path d="M13 9l-3 6 4 2.5V22"></path><path d="M10 15l-3 7"></path><path d="M7 13l1.5-3.5L13 9l2.5 3 3 1"></path></svg>',
   },
   WarningIcon: {
     default:

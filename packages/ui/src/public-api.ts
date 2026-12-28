@@ -107,10 +107,12 @@ export { GlobeIcon } from './components/Icons/GlobeIcon/GlobeIcon.component';
 export { LifeBuoyIcon } from './components/Icons/LifeBuoyIcon/LifeBuoyIcon.component';
 export { LinkIcon } from './components/Icons/LinkIcon/LinkIcon.component';
 export { LogOutIcon } from './components/Icons/LogOutIcon/LogOutIcon.component';
+export { PaidIcon } from './components/Icons/PaidIcon/PaidIcon.component';
 export { PriceTagIcon } from './components/Icons/PriceTagIcon/PriceTagIcon.component';
 export { ReceiptIcon } from './components/Icons/ReceiptIcon/ReceiptIcon.component';
 export { SortClearIcon } from './components/Icons/SortClearIcon/SortClearIcon.component';
 export { UsersIcon } from './components/Icons/UsersIcon/UsersIcon.component';
+export { WalkInIcon } from './components/Icons/WalkInIcon/WalkInIcon.component';
 export { InfoBox } from './components/InfoBox/InfoBox.component';
 export type {
   InfoBoxProps,

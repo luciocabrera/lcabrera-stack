@@ -478,9 +478,10 @@ describe('errors from the server', () => {
     submit();
     await waitFor(() => {
       expect(
-        screen.getByRole<HTMLButtonElement>('button', { name: 'Send' })
-          .disabled,
-      ).toBe(true);
+        screen
+          .getByRole('button', { name: 'Send' })
+          .getAttribute('aria-disabled'),
+      ).toBe('true');
     });
     rerender();
     expect(document.activeElement).toBe(document.body);

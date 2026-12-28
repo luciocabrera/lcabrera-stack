@@ -89,15 +89,15 @@ describe('ColumnSettingsDrawerFooter', () => {
     useGetTableIsLoadingMock.mockReturnValue(true);
     render(<ColumnSettingsDrawerFooter />);
 
-    const acceptButton = screen.getByRole<HTMLButtonElement>('button', {
+    const acceptButton = screen.getByRole('button', {
       name: 'Accept',
     });
-    const cancelButton = screen.getByRole<HTMLButtonElement>('button', {
+    const cancelButton = screen.getByRole('button', {
       name: 'Cancel',
     });
 
-    expect(acceptButton.disabled).toBe(true);
-    expect(cancelButton.disabled).toBe(true);
+    expect(acceptButton.hasAttribute('aria-disabled')).toBe(true);
+    expect(cancelButton.hasAttribute('aria-disabled')).toBe(true);
 
     fireEvent.click(acceptButton);
     fireEvent.click(cancelButton);
@@ -111,12 +111,14 @@ describe('ColumnSettingsDrawerFooter', () => {
     render(<ColumnSettingsDrawerFooter />);
 
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Accept' })
-        .disabled,
+      screen
+        .getByRole('button', { name: 'Accept' })
+        .hasAttribute('aria-disabled'),
     ).toBe(true);
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' })
-        .disabled,
+      screen
+        .getByRole('button', { name: 'Cancel' })
+        .hasAttribute('aria-disabled'),
     ).toBe(true);
   });
 
@@ -124,12 +126,14 @@ describe('ColumnSettingsDrawerFooter', () => {
     render(<ColumnSettingsDrawerFooter />);
 
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Accept' })
-        .disabled,
+      screen
+        .getByRole('button', { name: 'Accept' })
+        .hasAttribute('aria-disabled'),
     ).toBe(false);
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' })
-        .disabled,
+      screen
+        .getByRole('button', { name: 'Cancel' })
+        .hasAttribute('aria-disabled'),
     ).toBe(false);
   });
 });

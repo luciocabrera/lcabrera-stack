@@ -13,7 +13,12 @@ export const MockButton = ({
   isDisabled = false,
   onClick,
 }: MockButtonProps) => (
-  <button disabled={isDisabled || isBusy} onClick={onClick} type='button'>
+  <button
+    aria-disabled={isBusy || undefined}
+    disabled={isDisabled}
+    onClick={isBusy ? undefined : onClick}
+    type='button'
+  >
     {children}
   </button>
 );
