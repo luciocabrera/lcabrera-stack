@@ -24,7 +24,12 @@ export const useReportUnsavedChanges = (
       metaStore,
     });
     const listOthers = () =>
-      store.get().sources.filter(({ formId }) => formId !== reported.formId);
+      store
+        .get()
+        .sources.filter(
+          (source) =>
+            source.formId !== reported.formId && source.element.isConnected,
+        );
 
     store.set({ sources: [...listOthers(), reported] });
 
