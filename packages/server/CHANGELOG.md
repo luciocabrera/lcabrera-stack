@@ -1,5 +1,19 @@
 # @lcabrera/server
 
+## 0.26.0
+
+### Minor Changes
+
+- f51a691: `toDayText` turns a `date` column into its day, `YYYY-MM-DD`. The driver reads
+  such a column as midnight in the server's own zone, which a date input cannot
+  show and `toISOString()` can move to the day before.
+
+### Patch Changes
+
+- Updated dependencies [0280d7b]
+  - @lcabrera/utils@0.8.1
+  - @lcabrera/api@0.7.2
+
 ## 0.25.0
 
 ### Minor Changes
