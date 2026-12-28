@@ -46,18 +46,16 @@ const ROWS: readonly Save[] = [
   { after: ['14'], field: ['Price'], id: 'b', note: 'Early' },
 ];
 
-const ID: TableColumn<Save> = { isPrimaryKey: true, key: 'id', label: 'Id' };
-const FIELD: TableColumn<Save> = {
-  key: 'field',
-  label: 'Field',
-  renderLines: ({ field }) => field,
-};
-const AFTER: TableColumn<Save> = {
-  key: 'after',
-  label: 'After',
-  renderLines: ({ after }) => after,
-};
+const toLineColumn = (key: 'after' | 'field'): TableColumn<Save> => ({
+  key,
+  label: key === 'after' ? 'After' : 'Field',
+  renderLines: (row) => row[key],
+});
+
 const NOTE: TableColumn<Save> = { compact: 'full', key: 'note', label: 'Note' };
+const AFTER = toLineColumn('after');
+const FIELD = toLineColumn('field');
+const ID: TableColumn<Save> = { isPrimaryKey: true, key: 'id', label: 'Id' };
 
 const Saves = ({
   columns = [ID, FIELD, AFTER, NOTE],
