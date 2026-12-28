@@ -5,9 +5,24 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
+import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
+import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 
 import { RadioOptionGroup } from './RadioOptionGroup.component';
 import { styles } from './RadioOptionGroup.stylex';
+
+const SOURCES = import.meta.glob<string>('./RadioOptionGroup.stylex.ts', {
+  eager: true,
+  import: 'default',
+  query: '?raw',
+});
+
+const rules = await compileStylexRules([
+  {
+    path: 'components/RadioOptionGroup/RadioOptionGroup.stylex.ts',
+    source: SOURCES['./RadioOptionGroup.stylex.ts'] ?? '',
+  },
+]);
 
 afterEach(cleanup);
 
@@ -208,4 +223,32 @@ describe('RadioOptionGroup', () => {
       ).toBe(stylex.props(styles.option, ...option).className);
     },
   );
+
+  it('makes the circle and its margins as high as one line of the label', () => {
+    render(
+      <RadioOptionGroup
+        name='group'
+        onChange={vi.fn()}
+        options={[...options]}
+        value='a'
+      />,
+    );
+
+    const circle = screen.getByRole('radio', { name: 'Option C' }).className;
+    const text = screen.getByText('Option C').parentElement?.className;
+    const readText = (property: string) =>
+      readStylexDeclaration({ className: text, property, rules });
+
+    expect(readText('font-size')).toBeDefined();
+    expect(readText('line-height')).toBeDefined();
+    expect(
+      readStylexDeclaration({
+        className: circle,
+        property: 'margin-block',
+        rules,
+      })?.replaceAll(' ', ''),
+    ).toBe(
+      `calc((${readText('font-size')}*${readText('line-height')}-16px)/2)`,
+    );
+  });
 });

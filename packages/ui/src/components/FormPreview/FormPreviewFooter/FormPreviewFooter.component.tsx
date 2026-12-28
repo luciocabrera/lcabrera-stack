@@ -18,7 +18,7 @@ export const FormPreviewFooter = ({
 }: FormPreviewFooterProps) => {
   const submit = useSubmit();
   const isNavigating = useNavigation().state !== 'idle';
-  const lastIndex = saveChoices.length - 1;
+  const primaryFirst = [...saveChoices.slice(-1), ...saveChoices.slice(0, -1)];
 
   const save = ({ overrides }: FormPreviewSaveChoice) => {
     void submit(toSaveFormData({ formData, overrides }), {
@@ -32,14 +32,13 @@ export const FormPreviewFooter = ({
   return (
     <ActionButtons
       actions={[
-        { label: keepEditingLabel, onClick: onClose, variant: 'outline' },
-        ...saveChoices.map((choice, index) => ({
+        ...primaryFirst.map((choice, index) => ({
           isDisabled: isNavigating,
           label: choice.label,
           onClick: () => save(choice),
-          variant:
-            index === lastIndex ? ('primary' as const) : ('outline' as const),
+          variant: index === 0 ? ('primary' as const) : ('outline' as const),
         })),
+        { label: keepEditingLabel, onClick: onClose, variant: 'outline' },
       ]}
       customStylex={styles.footer}
     />

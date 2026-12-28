@@ -18,6 +18,7 @@ import {
 const styles = stylex.create({
   item: {
     containerName: 'toolbarLink',
+    textAlign: 'center',
   },
   itemBusy: {
     pointerEvents: 'none',
