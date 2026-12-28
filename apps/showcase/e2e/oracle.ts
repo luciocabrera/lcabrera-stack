@@ -163,6 +163,22 @@ export const readOrderDays = (orderId: number) =>
     return row;
   });
 
+export const readOrderDates = (orderNumbers: readonly string[]) =>
+  withClient(async (client) => {
+    const result = await client.query<{
+      readonly day: string;
+      readonly orderNumber: string;
+    }>(
+      `SELECT order_number AS "orderNumber", order_date::text AS day
+         FROM enterprise_orders WHERE order_number = ANY($1)`,
+      [orderNumbers],
+    );
+
+    return Object.fromEntries(
+      result.rows.map(({ day, orderNumber }) => [orderNumber, day]),
+    );
+  });
+
 export const readDeliveredOrderId = () =>
   withClient(async (client) => {
     const result = await client.query<{ readonly id: number }>(

@@ -8,6 +8,7 @@
 
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import type { QueryConfig } from 'pg';
 
 import { once } from 'node:events';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -22,6 +23,8 @@ import {
   it,
   vi,
 } from 'vite-plus/test';
+
+import { DAY_TEXT_TYPES } from '../db/db.constants.ts';
 
 type PoolListener = (error: Error) => void;
 
@@ -158,8 +161,8 @@ describe('the README HTTP API example', () => {
   });
 
   it('serves a page of rows read through the pool', async () => {
-    query.mockImplementation(async (text: string) => ({
-      rows: text.startsWith('SELECT count(') ? [{ count: '2' }] : PAGE_ROWS,
+    query.mockImplementation(async (statement: QueryConfig | string) => ({
+      rows: typeof statement === 'string' ? [{ count: '2' }] : PAGE_ROWS,
     }));
 
     const response = await request({ path: '/items?limit=2' });
@@ -170,10 +173,11 @@ describe('the README HTTP API example', () => {
       hasMore: false,
       total: 2,
     });
-    expect(query).toHaveBeenCalledWith(
-      'SELECT "id", "name", "status" FROM "catalog"."items" ORDER BY "id" ASC LIMIT $1 OFFSET $2',
-      [2, 0],
-    );
+    expect(query).toHaveBeenCalledWith({
+      text: 'SELECT "id", "name", "status" FROM "catalog"."items" ORDER BY "id" ASC LIMIT $1 OFFSET $2',
+      types: DAY_TEXT_TYPES,
+      values: [2, 0],
+    });
   });
 
   it('inserts the posted row and returns it', async () => {

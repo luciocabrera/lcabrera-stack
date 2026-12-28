@@ -9,6 +9,7 @@ import type {
   TablePageTarget,
 } from './table-page.types.ts';
 
+import { DAY_TEXT_TYPES } from '../db/db.constants.ts';
 import { readPivotMaxDistinct } from '../db/env.schema.ts';
 import {
   decodeGroupedRows,
@@ -57,6 +58,7 @@ export const selectGroupedTablePage = async ({
       subtotalPlacement,
       timeZones,
       tx,
+      types: DAY_TEXT_TYPES,
       ...(columnAxis !== undefined && {
         columnAxis: {
           key: columnAxis,
