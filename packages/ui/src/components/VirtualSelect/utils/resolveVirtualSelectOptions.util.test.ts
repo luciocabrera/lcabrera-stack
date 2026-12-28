@@ -39,8 +39,18 @@ describe('resolveVirtualSelectOptions', () => {
       selected: [],
     });
 
-    expect(avatars.get('Ana')).toEqual({ src: '/ana.webp' });
-    expect(avatars.get('Ben')).toBeUndefined();
+    expect(avatars?.get('Ana')).toEqual({ src: '/ana.webp' });
+    expect(avatars?.has('Ben')).toBe(true);
+    expect(avatars?.get('Ben')).toBeUndefined();
+  });
+
+  it('gives no avatars when no option has one', () => {
+    const { avatars } = resolveVirtualSelectOptions({
+      options: ['Ana', { label: 'Ben', value: '2' }],
+      selected: [],
+    });
+
+    expect(avatars).toBeUndefined();
   });
 
   it('falls back to raw value/label when lookup misses', () => {

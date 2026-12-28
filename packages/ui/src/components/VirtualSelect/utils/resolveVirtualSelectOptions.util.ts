@@ -1,3 +1,5 @@
+import type { OptionAvatar } from '#ui/components/VirtualList';
+
 import type { VirtualSelectOption } from '../VirtualSelect.types';
 
 import { toOptionEntry } from './toOptionEntry.util';
@@ -15,7 +17,11 @@ export const resolveVirtualSelectOptions = ({
     toOptionEntry(option),
   );
 
-  const avatars = new Map(optionEntries.map((o) => [o.label, o.avatar]));
+  const hasAvatars = optionEntries.some((o) => o.avatar !== undefined);
+  const avatars: ReadonlyMap<string, OptionAvatar | undefined> | undefined =
+    hasAvatars
+      ? new Map(optionEntries.map((o) => [o.label, o.avatar]))
+      : undefined;
   const labelByValue = new Map(optionEntries.map((o) => [o.value, o.label]));
   const valueByLabel = new Map(optionEntries.map((o) => [o.label, o.value]));
 

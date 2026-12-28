@@ -4426,7 +4426,8 @@ import { CheckIcon } from '@lcabrera/ui/components/Icons';
 - **Avatars.** A resource with an `avatar` gets an `Avatar` in its headers, drawn
   from its `label` and `color` in place of the colour marker. Pass `src`,
   `srcSet` and `sizes` for a picture, or `{}` for the initials. When the label says
-  more than the name, `name` gives the initials their own. The label stays as text, and the avatar is hidden from assistive technology.
+  more than the name, `name` gives the initials their own. The label stays as
+  text, and the avatar is hidden from assistive technology.
 - **Long headers.** A day or resource header too long for its column is cut
   with an ellipsis, and then shows its whole text in a tooltip on hover and
   while it has focus. The tooltip repeats the header's name, so it is hidden

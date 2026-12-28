@@ -50,12 +50,12 @@ export const renderTriggerContent = ({
 
     return (
       <>
-        {avatar !== undefined && (
+        {avatar !== undefined && label !== undefined && (
           <Avatar
             {...avatar}
             customStylex={styles.triggerAvatar}
             isDecorative
-            name={String(label)}
+            name={label}
             size='sm'
           />
         )}
