@@ -1,5 +1,12 @@
 # @lcabrera/api
 
+## 0.7.2
+
+### Patch Changes
+
+- Updated dependencies [0280d7b]
+  - @lcabrera/utils@0.8.1
+
 ## 0.7.1
 
 ### Patch Changes
