@@ -334,7 +334,9 @@ const columns: readonly TableColumn<Order>[] = [
 
 A column's `align` (`'start'`, `'center'` or `'end'`) wins over the alignment its
 `dataType` gives, and applies to a `render` cell too. `width` is a starting width
-in pixels, or `'fill'` for the width the other columns leave. `title` names the
+in pixels, or `'fill'` for the width the other columns leave. Give one column
+`'fill'` in the static layout: with two, the first takes all of that width and the
+second stays at its `minWidth`. The virtual layout shares it between them. `title` names the
 table and shows in its title bar when the toolbar is on, and `footer` renders as
 one `<tfoot>` row across every column, in either layout. A static row is at least the density's row height and grows to fit
 its content.
@@ -343,6 +345,10 @@ A static header label does not widen its column, so a label longer than the
 column's cells is cut with an ellipsis. Set `shouldFitLabel` on a column whose
 cells are narrower than its label, such as a column of tick boxes, and the
 column is at least as wide as the label.
+
+A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
+default row height, and its `neutral` tone has an edge in the colour of its text,
+because its fill is close to the row's. Neither needs a prop.
 
 ### A static table in a box of fixed height
 
@@ -4241,11 +4247,11 @@ What the dialog does:
 - While `errors` has any entry, the dialog lists them in a warning `InfoBox`
   instead of the frame, posts nothing, and offers only keep editing.
   `renderErrors` replaces the box.
-- The footer has a keep-editing action, which calls `onClose`, and the save
-  choices, as outlined buttons of one width aligned to the end, or stacked at
+- The footer has the save choices and then a keep-editing action, which calls
+  `onClose`, as outlined buttons of one width aligned to the end, or stacked at
   the full width of a narrow dialog. Each choice submits the values with its `overrides` set on top,
   through the router, to `action` or the current route. The last choice is the
-  primary button. Without `saveChoices` there is one, labelled "Save". The save
+  primary button and is drawn first, where a `Form` has its own. Without `saveChoices` there is one, labelled "Save". The save
   choices are disabled while the router navigates. The dialog stays open after
   a save until you close it, unless `shouldCloseOnSave` is on. It is off by default.
 - The texts come from the `formPreview` translations. Override them for the

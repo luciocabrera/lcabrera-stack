@@ -82,7 +82,7 @@ export const STOCK_COLUMNS: readonly TableColumn<StockItem>[] = [
   {
     key: 'shelf',
     label: 'Shelf',
-    render: ({ shelf }) => <StatusBadge label={shelf} tone='info' />,
+    render: ({ shelf }) => <StatusBadge label={shelf} tone='neutral' />,
   },
   {
     compact: 'full',

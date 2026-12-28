@@ -214,3 +214,26 @@ describe('the active NavLink colour tokens', () => {
     },
   );
 });
+
+describe('the text of a NavLink drawn as a button', () => {
+  it.each(['vertical', 'horizontal'] as const)(
+    'is centred in the %s orientation, as a button centres its own',
+    (orientation) => {
+      const className = getClassName({
+        isActive: false,
+        orientation,
+        size: 'sm',
+        styles: linkItemStyles,
+        variant: 'outline',
+      });
+
+      expect(
+        readStylexDeclaration({ className, property: 'text-align', rules }),
+      ).toBe('center');
+    },
+  );
+
+  it('follows the surrounding text in the inline variant', () => {
+    expect(read({ property: 'text-align' })).toBeUndefined();
+  });
+});
