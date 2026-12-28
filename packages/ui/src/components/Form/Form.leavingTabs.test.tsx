@@ -131,6 +131,12 @@ const leave = () => {
   fireEvent.click(screen.getByText('Away'));
 };
 
+const pressCancel = () => {
+  const cancel = screen.getAllByText('Cancel').at(-1);
+  expect(cancel).toBeDefined();
+  if (cancel) fireEvent.click(cancel);
+};
+
 beforeEach(stubPopoverAndDialog);
 afterEach(cleanup);
 
@@ -242,20 +248,33 @@ describe('Form with unsaved changes in a closed tab', () => {
     expect(isUnloadStopped()).toBe(true);
   });
 
-  it('asks about the other form after a confirmed Cancel, and leaves once both are answered', async () => {
+  it('asks one question when Cancel leaves two edited forms', async () => {
     renderPage(<TwoTabs first={<EditForm />} second={<EditForm />} />);
     type({ value: 'Grace' });
     openTab('Second');
     type({ index: 1, value: 'Joan' });
-    const cancel = screen.getAllByText('Cancel').at(-1);
-    if (cancel) fireEvent.click(cancel);
-    await pressInOpenDialog('Discard Changes');
+    pressCancel();
     await pressInOpenDialog('Keep Editing');
 
     expect(listInputs().map(({ value }) => value)).toEqual(['Grace', 'Joan']);
+    expect(isUnloadStopped()).toBe(true);
 
-    if (cancel) fireEvent.click(cancel);
+    pressCancel();
     await pressInOpenDialog('Discard Changes');
+
+    expect(await screen.findByText('List page')).toBeDefined();
+  });
+
+  it('asks when Cancel leaves an unchanged form next to an edited one', async () => {
+    renderPage(<TwoTabs first={<EditForm />} second={<EditForm />} />);
+    type({ value: 'Grace' });
+    openTab('Second');
+    pressCancel();
+    await pressInOpenDialog('Keep Editing');
+
+    expect(listInputs().map(({ value }) => value)).toEqual(['Grace', 'Ada']);
+
+    pressCancel();
     await pressInOpenDialog('Discard Changes');
 
     expect(await screen.findByText('List page')).toBeDefined();

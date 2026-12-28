@@ -11,10 +11,8 @@ export const createFormLeaveSource = ({
   element,
   fieldsStore,
   metaStore,
-}: CreateFormLeaveSourceArgs): FormLeaveSource => ({
-  element,
-  formId: metaStore.get().formId,
-  isUnsaved: () => {
+}: CreateFormLeaveSourceArgs): FormLeaveSource => {
+  const isUnsaved = () => {
     const { leafFields, mode, shouldAskBeforeLeaving } = metaStore.get();
     const { initialValues, values } = fieldsStore.get();
 
@@ -28,21 +26,30 @@ export const createFormLeaveSource = ({
         initialValues,
       })
     );
-  },
-  subscribe: (callback) => {
-    const unsubscribeFields = fieldsStore.subscribe(callback);
-    const unsubscribeMeta = metaStore.subscribe(callback);
+  };
 
-    return () => {
-      unsubscribeFields();
-      unsubscribeMeta();
-    };
-  },
-  takePermission: () => {
-    const { isLeaveAllowed } = metaStore.get();
+  return {
+    allowLeave: () => {
+      if (isUnsaved()) metaStore.set({ isLeaveAllowed: true });
+    },
+    element,
+    formId: metaStore.get().formId,
+    isUnsaved,
+    subscribe: (callback) => {
+      const unsubscribeFields = fieldsStore.subscribe(callback);
+      const unsubscribeMeta = metaStore.subscribe(callback);
 
-    metaStore.set({ isLeaveAllowed: false });
+      return () => {
+        unsubscribeFields();
+        unsubscribeMeta();
+      };
+    },
+    takePermission: () => {
+      const { isLeaveAllowed } = metaStore.get();
 
-    return isLeaveAllowed;
-  },
-});
+      metaStore.set({ isLeaveAllowed: false });
+
+      return isLeaveAllowed;
+    },
+  };
+};

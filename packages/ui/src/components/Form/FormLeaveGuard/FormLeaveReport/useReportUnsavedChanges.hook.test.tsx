@@ -15,6 +15,7 @@ import { FormLeaveContext } from '#ui/components/Form/FormLeaveGuard/FormLeaveCo
 import { useStore } from '#ui/hooks/useStore.hook';
 
 const createSource = (formId: string): FormLeaveSource => ({
+  allowLeave: vi.fn(),
   element: document.createElement('div'),
   formId,
   isUnsaved: () => false,
