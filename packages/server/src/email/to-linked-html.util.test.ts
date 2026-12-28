@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vite-plus/test';
+
+import { toLinkedHtml } from './to-linked-html.util.ts';
+
+type ToHtmlArgs = {
+  readonly line: string;
+  readonly origin?: string;
+};
+
+const toHtml = ({ line, origin }: ToHtmlArgs) =>
+  toLinkedHtml({ line, linkStyle: 'color:blue', origin });
+
+const ORIGIN = 'https://site.example';
+
+describe('toLinkedHtml', () => {
+  it('links its own addresses and escapes the rest', () => {
+    expect(
+      toHtml({
+        line: '<b> https://site.example/a?b=1&c=2. https://evil.test/ "x"',
+        origin: ORIGIN,
+      }),
+    ).toBe(
+      '&lt;b&gt; <a href="https://site.example/a?b=1&amp;c=2" style="color:blue">https://site.example/a?b=1&amp;c=2</a>. https://evil.test/ &quot;x&quot;',
+    );
+  });
+
+  it('links nothing without an origin', () => {
+    expect(toHtml({ line: 'See https://site.example/a' })).toBe(
+      'See https://site.example/a',
+    );
+  });
+
+  it('keeps a quote in an address inside the attribute', () => {
+    expect(
+      toHtml({ line: `https://site.example/a'b"onclick="x`, origin: ORIGIN }),
+    ).toBe(
+      '<a href="https://site.example/a&#39;b" style="color:blue">https://site.example/a&#39;b</a>&quot;onclick=&quot;x',
+    );
+  });
+});

@@ -4,7 +4,7 @@
 reads and writes on Postgres, a column-filter contract that maps
 straight into it, and the credential primitives — secret hashing, API tokens,
 short-lived access tickets, a login check, login sessions, a login log and a rate
-limiter — that every service ends up rewriting.
+limiter — that every service ends up rewriting. An email sender comes with them.
 
 No DOM, no React, no HTTP framework. It assumes Postgres and Node and nothing
 else, and the TypeScript config enforces the boundary rather than trusting it: no
@@ -322,6 +322,20 @@ and imports none.
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `assert-tenant-isolation.util` | Creates a second tenant and checks, as the app role, that the first tenant reads, changes and deletes none of its rows; rolls everything back afterwards |
 | `assert-routes-refused.util`   | Sends each path through a request handler as a person who holds no permission, and expects `403` from every path that is not named as open               |
+
+### Email — `@lcabrera/server/email/*`
+
+One message at a time through the HTTP API of [Resend](https://resend.com), with
+`fetch` and no SDK. Nothing here reads the environment or opens a connection until
+you call it.
+
+| Import                   | What it does                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `read-email-config.util` | `{ env }` → a ready config, or the list of what is missing or malformed; never throws                          |
+| `sendEmail.service`      | Sends one message → `sent`, `retry`, `blocked` or `refused`, with a reason and a text that is safe to log      |
+| `to-email-html.util`     | Plain text → an HTML page with inline styles; only addresses of the origin you name become links               |
+| `escape-html.util`       | Makes `&`, `<`, `>`, `"` and `'` harmless in HTML text and in a quoted attribute, for a layout of your own     |
+| `email.types`            | `EmailSetup`, `EmailResult`, `EmailFailureReason`, `EmailTheme` and `SendEmailArgs`, for a wrapper of your own |
 
 ### Backups — `@lcabrera/server/backup/*`
 
@@ -2747,6 +2761,76 @@ Passing the **requested** subject rather than one parsed out of the ticket is wh
 makes the check meaningful: a valid ticket for a different subject fails. The
 caller supplies `expiresAt` and `now`, which keeps both functions pure and makes
 expiry trivially testable.
+
+### Send an email
+
+Set two variables: `RESEND_API_KEY`, and `EMAIL_FROM` as `address` or
+`Name <address>` on a domain you verified with Resend.
+
+```ts
+import { readEmailConfig } from '@lcabrera/server/email/read-email-config.util';
+import { sendEmail } from '@lcabrera/server/email/sendEmail.service';
+import { toEmailHtml } from '@lcabrera/server/email/to-email-html.util';
+
+const setup = readEmailConfig({ env: process.env });
+
+if (setup.status === 'incomplete') {
+  console.warn('Email is off:', setup.problems); // names the variables, never a value
+}
+
+const text = 'Your order is on its way.\n\nhttps://shop.example/orders/123';
+
+const result = await sendEmail({
+  html: toEmailHtml({ language: 'en', origin: 'https://shop.example', text }),
+  idempotencyKey: 'order-shipped/123',
+  setup,
+  subject: 'Your order is on its way',
+  text,
+  to: 'person@mail.example',
+});
+
+if (result.status !== 'sent') {
+  console.warn(result.status, result.reason, result.message);
+}
+```
+
+`setup` goes in as it is, incomplete or not. Do not log a ready one: it holds the
+key. `replyTo` and `timeoutMs` are optional. The timeout is 10 seconds by default
+and covers the whole call, the reading of the answer included.
+
+What to do with each result:
+
+| `status`  | What it means                                                                                                                                                                    | What to do                                                                                                                          |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `sent`    | The provider accepted the message. `id` is its id, or `undefined` when the answer could not be read.                                                                             | Mark it as sent. Never send it again, also without an `id`.                                                                         |
+| `retry`   | A failure that passes by itself: `timed-out`, `unreachable`, `rate-limited`, `request-in-progress` or `provider-unavailable`.                                                    | Wait, then send the same message with the same `idempotencyKey`. Wait longer each time, and stop after as many tries as you choose. |
+| `blocked` | Nothing is wrong with the message, but the account or the server needs a person: `setup-incomplete`, `key-rejected`, `sender-rejected`, `quota-exceeded` or `unexpected-answer`. | Keep the message, tell whoever runs the server, and send it once that is put right.                                                 |
+| `refused` | This message can never go: `recipient-malformed`, `reply-to-malformed`, `subject-malformed`, `message-rejected`, `idempotency-key-malformed` or `idempotency-key-reused`.        | Do not try it again. Show or record the reason.                                                                                     |
+
+- **The same `idempotencyKey` sends once, for 24 hours.** That is how long Resend
+  remembers a key. A message that timed out may have gone out, so a retry after
+  those 24 hours can send it twice. Make the key from what the message is about,
+  such as `order-shipped/123`, not from the attempt. It takes 1 to 256 printable
+  ASCII characters.
+- **A retry must repeat the message exactly.** The same key with another subject,
+  text or recipient is refused as `idempotency-key-reused`. The first message with
+  that key may have gone out, so check before you send with a new key.
+- **`message` and `reason` are safe to log.** They hold no key, address, subject
+  or body, and no text of the provider, which can repeat any of them. The
+  provider's own log has the details.
+- **A line break in the sender, a recipient, `replyTo`, the subject or the key
+  stops the call before any request**, so text a visitor typed cannot add a header.
+  In the sender it counts as an incomplete setup and answers `blocked`.
+- `sendEmail` answers every failure and throws only for a `timeoutMs` that is not a
+  whole number from 1.
+- In a test, pass your own `fetch`.
+
+`toEmailHtml` escapes everything it is given and keeps the line breaks. An address
+becomes a link only when its origin is exactly `origin`, so an address a visitor
+typed, or one that only starts like yours, stays text. Without an `origin` nothing
+is linked. An optional `heading` goes above the text. `theme` takes
+`backgroundColor`, `textColor`, `linkColor` and `fontFamily`; a value that could end
+its style declaration throws a `RangeError`.
 
 ### Back up and restore a database and its folders
 

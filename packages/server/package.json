@@ -2,8 +2,9 @@
   "name": "@lcabrera/server",
   "version": "0.27.0",
   "private": false,
-  "description": "Node-only Postgres primitives: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, the checks of what a person may do, and test helpers that check tenants stay apart and a person with no permission is refused.",
+  "description": "Node-only server primitives, most of them for Postgres: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, the checks of what a person may do, an email sender, and test helpers that check tenants stay apart and a person with no permission is refused.",
   "keywords": [
+    "email",
     "node",
     "postgres",
     "query-builder",
@@ -97,6 +98,11 @@
     "./db/with-actor.util": "./src/db/with-actor.util.ts",
     "./db/with-tenant.util": "./src/db/with-tenant.util.ts",
     "./db/with-transaction.util": "./src/db/with-transaction.util.ts",
+    "./email/email.types": "./src/email/email.types.ts",
+    "./email/escape-html.util": "./src/email/escape-html.util.ts",
+    "./email/read-email-config.util": "./src/email/read-email-config.util.ts",
+    "./email/sendEmail.service": "./src/email/sendEmail.service.ts",
+    "./email/to-email-html.util": "./src/email/to-email-html.util.ts",
     "./errors/errors.types": "./src/errors/errors.types.ts",
     "./errors/foreign-key-violation.error": "./src/errors/foreign-key-violation.error.ts",
     "./errors/grouping-refused.error": "./src/errors/grouping-refused.error.ts",
@@ -429,6 +435,26 @@
       "./db/with-transaction.util": {
         "types": "./dist/db/with-transaction.util.d.mts",
         "default": "./dist/db/with-transaction.util.mjs"
+      },
+      "./email/email.types": {
+        "types": "./dist/email/email.types.d.mts",
+        "default": "./dist/email/email.types.mjs"
+      },
+      "./email/escape-html.util": {
+        "types": "./dist/email/escape-html.util.d.mts",
+        "default": "./dist/email/escape-html.util.mjs"
+      },
+      "./email/read-email-config.util": {
+        "types": "./dist/email/read-email-config.util.d.mts",
+        "default": "./dist/email/read-email-config.util.mjs"
+      },
+      "./email/sendEmail.service": {
+        "types": "./dist/email/sendEmail.service.d.mts",
+        "default": "./dist/email/sendEmail.service.mjs"
+      },
+      "./email/to-email-html.util": {
+        "types": "./dist/email/to-email-html.util.d.mts",
+        "default": "./dist/email/to-email-html.util.mjs"
       },
       "./errors/errors.types": {
         "types": "./dist/errors/errors.types.d.mts",
