@@ -64,7 +64,10 @@ between.
 - A `Modal` whose `onClose` does nothing no longer closes on Escape.
 - A form inside an application's own hidden `Activity` does not ask, because no host of the
   package is above it.
-- A permission is the form's own: sending one form to another page, or confirming its
-  Cancel, still asks about another edited form in the same tabs.
+- A submit gives permission for its own form only: sending one form to another page still
+  asks about another edited form in the same tabs.
+- A confirmed Cancel gives permission for every form of the host. Its question reads the same
+  as the one for a link, so a second one looks like a repeat and not like a question about
+  another form ([#2300](https://github.com/luciocabrera/lcabrera-stack/issues/2300)).
 - A form sent to its own page whose action then redirects leaves without that question,
   because a redirect never reaches a blocker.

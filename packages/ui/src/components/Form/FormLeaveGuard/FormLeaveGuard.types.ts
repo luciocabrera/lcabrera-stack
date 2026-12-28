@@ -14,6 +14,8 @@ export type FormLeaveQuestionProps = {
 };
 
 export type FormLeaveSource = {
+  /** Lets the navigation that follows leave the form without a question, when it has something to ask about. */
+  readonly allowLeave: () => void;
   readonly element: HTMLElement;
   readonly formId: string;
   /** False once the form's element has left the document. */
