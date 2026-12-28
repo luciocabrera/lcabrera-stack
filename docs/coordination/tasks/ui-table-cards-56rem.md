@@ -8,6 +8,8 @@ area:
   - packages/ui/src/components/Table/TableStaticContent/**
   - packages/ui/src/components/Table/Table.compactLayout.test.tsx
   - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/StockTable/**
+  - packages/ui/src/components/Table/Table.types.ts
+  - apps/showcase/e2e/table-cards.spec.ts
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)
@@ -21,6 +23,6 @@ Cards below 56rem
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review.
 - Blockers: none
 - Next:
