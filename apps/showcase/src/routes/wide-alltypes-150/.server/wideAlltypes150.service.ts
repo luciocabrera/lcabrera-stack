@@ -3,6 +3,7 @@ import type { ColumnSort } from '@lcabrera/server/sort/sort.types';
 import type { SortingState } from '@lcabrera/ui/components/Table';
 import type { TableGroupingState } from '@lcabrera/ui/components/Table/Table.types';
 
+import { DAY_TEXT_TYPES } from '@lcabrera/server/db/db.constants';
 import { getColumnGroupingCapabilities } from '@lcabrera/server/db/get-column-grouping-capabilities.util';
 import { getRowsCount } from '@lcabrera/server/db/get-rows-count.util';
 import {
@@ -88,6 +89,7 @@ const selectGroupedWideAlltypes150 = async ({
             sorting: sort,
           }),
         }),
+        types: DAY_TEXT_TYPES,
       });
 
     const data = decodeGroupedRows({
@@ -156,6 +158,7 @@ export const selectWideAlltypes150Page = async ({
         fallback: WIDE_ALLTYPES_FALLBACK_SORT,
         sorting: sortableSorting,
       }),
+      types: DAY_TEXT_TYPES,
     }),
     getRowsCount({ ...TARGET, column: WIDE_ALLTYPES_PRIMARY_KEY }),
   ]);

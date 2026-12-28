@@ -1,3 +1,4 @@
+import { DAY_TEXT_TYPES } from '@lcabrera/server/db/db.constants';
 import { getColumnGroupingCapabilities } from '@lcabrera/server/db/get-column-grouping-capabilities.util';
 import { getRowsCount } from '@lcabrera/server/db/get-rows-count.util';
 import { selectGroupedRows } from '@lcabrera/server/db/select-grouped-rows.util';
@@ -83,7 +84,10 @@ describe('a truncated group key on this route too', () => {
     });
 
     expect(vi.mocked(selectGroupedRows)).toHaveBeenCalledWith(
-      expect.objectContaining({ periods: { c_001: 'month' } }),
+      expect.objectContaining({
+        periods: { c_001: 'month' },
+        types: DAY_TEXT_TYPES,
+      }),
     );
   });
 });
@@ -100,6 +104,7 @@ describe('selectWideAlltypes150Page', () => {
         offset: 100,
         schema: WIDE_ALLTYPES_SCHEMA,
         table: WIDE_ALLTYPES_TABLE,
+        types: DAY_TEXT_TYPES,
       }),
     );
   });

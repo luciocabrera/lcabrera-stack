@@ -53,6 +53,7 @@
     "./crypto/hash-secret.util": "./src/crypto/hash-secret.util.ts",
     "./crypto/is-login-secret-valid.util": "./src/crypto/is-login-secret-valid.util.ts",
     "./crypto/is-secret-hash-valid.util": "./src/crypto/is-secret-hash-valid.util.ts",
+    "./db/db.constants": "./src/db/db.constants.ts",
     "./db/db.types": "./src/db/db.types.ts",
     "./db/delete-rows.util": "./src/db/delete-rows.util.ts",
     "./db/env.schema": "./src/db/env.schema.ts",
@@ -252,6 +253,10 @@
       "./crypto/is-secret-hash-valid.util": {
         "types": "./dist/crypto/is-secret-hash-valid.util.d.mts",
         "default": "./dist/crypto/is-secret-hash-valid.util.mjs"
+      },
+      "./db/db.constants": {
+        "types": "./dist/db/db.constants.d.mts",
+        "default": "./dist/db/db.constants.mjs"
       },
       "./db/db.types": {
         "types": "./dist/db/db.types.d.mts",

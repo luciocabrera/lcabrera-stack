@@ -65,10 +65,13 @@ export type EnterpriseOrder = {
   readonly weight_kg: string;
 };
 
-export type EnterpriseOrderListRow = Pick<
-  EnterpriseOrder,
-  (typeof ENTERPRISE_ORDER_LIST_COLUMNS)[number]
->;
+export type EnterpriseOrderListRow = {
+  readonly [
+    Column in (typeof ENTERPRISE_ORDER_LIST_COLUMNS)[number]
+  ]: Date extends EnterpriseOrder[Column]
+    ? Exclude<EnterpriseOrder[Column], Date> | string
+    : EnterpriseOrder[Column];
+};
 
 export type EnterpriseOrdersResponse = Omit<
   TablePage<EnterpriseOrderListRow>,
@@ -77,7 +80,7 @@ export type EnterpriseOrdersResponse = Omit<
   readonly data: readonly EnterpriseOrderTableRow[];
 };
 
-export type EnterpriseOrderTableRow = TableGridRow<SerializedOrderListRow>;
+export type EnterpriseOrderTableRow = TableGridRow<EnterpriseOrderListRow>;
 
 export type EnterpriseOrderValues = {
   readonly balance_due: number;
@@ -139,12 +142,4 @@ export type EnterpriseOrderValues = {
   readonly volume_m3: number;
   readonly warehouse_location: string;
   readonly weight_kg: number;
-};
-
-type SerializedOrderListRow = {
-  readonly [
-    Column in keyof EnterpriseOrderListRow
-  ]: Date extends EnterpriseOrderListRow[Column]
-    ? EnterpriseOrderListRow[Column] | string
-    : EnterpriseOrderListRow[Column];
 };
