@@ -4,11 +4,22 @@ import { expect, test as it } from '@playwright/test';
 
 import { EDIT_ORDER_PATH, openOrderForm } from './order-form';
 
+const isUnloadAskedAbout = async (page: Page) =>
+  page.evaluate(async () => {
+    const unload = new globalThis.Event('beforeunload', { cancelable: true });
+    globalThis.dispatchEvent(unload);
+    await new Promise((resolve) => {
+      globalThis.setTimeout(resolve, 50);
+    });
+
+    return unload.defaultPrevented;
+  });
+
 const editOrder = async (page: Page) => {
   const form = await openOrderForm(page);
   const text = form.getByRole('textbox').first();
   await text.fill('Something not saved');
-  await expect(form.locator('button[type="submit"]')).toBeEnabled();
+  await expect.poll(async () => isUnloadAskedAbout(page)).toBe(true);
 
   return {
     question: page.getByRole('dialog', { name: 'Discard changes?' }),
