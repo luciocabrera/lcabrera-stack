@@ -13,6 +13,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ModalProps } from './Modal.types';
 
+import { useModalEscape } from './hooks/useModalEscape.hook';
 import { modalStyles } from './Modal.stylex';
 
 export const Modal = ({
@@ -49,6 +50,8 @@ export const Modal = ({
       dialog.close();
     }
   }, [initialFocusRef, isOpen]);
+
+  useModalEscape({ dialogRef, isOpen, onClose });
 
   const onCancel = useEffectEvent((event: Event) => {
     if (event.target !== dialogRef.current) return;

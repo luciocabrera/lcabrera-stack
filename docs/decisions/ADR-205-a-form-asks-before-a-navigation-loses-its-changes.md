@@ -44,7 +44,9 @@ does not stop an unload while it is being sent.
 
 **`Modal` stays open until `isOpen` changes.** The browser closed the dialog on Escape before
 the application heard about it. The question of a form inside it then opened in a closed
-dialog, where nobody could see it.
+dialog, where nobody could see it. `Modal` takes the Escape key itself, because Chromium
+closes a dialog without a cancelable event on a second Escape with no click or key in
+between.
 
 ## Consequences
 

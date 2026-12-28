@@ -37,6 +37,26 @@ it('asks before Escape closes a form with unsaved changes, however often it is p
   await expect(page).toHaveURL(/\/enterprise-orders$/u);
 });
 
+it('keeps the form and its text while Escape is pressed fast', async ({
+  page,
+}) => {
+  const { question, text } = await editOrder(page);
+
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await expect(question).toBeVisible({ timeout: 1000 });
+  }).toPass();
+
+  const presses = Array.from({ length: 30 }, () => 'Escape');
+
+  for (const key of presses) {
+    await page.keyboard.press(key);
+  }
+
+  await expect(text).toBeVisible();
+  await expect(text).toHaveValue('Something not saved');
+});
+
 it('has the browser ask before a reload loses unsaved changes', async ({
   page,
 }) => {
