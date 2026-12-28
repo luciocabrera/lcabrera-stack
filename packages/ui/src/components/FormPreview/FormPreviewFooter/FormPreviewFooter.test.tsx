@@ -121,7 +121,7 @@ describe('FormPreviewFooter', () => {
       order: ['Publish', 'Save draft', 'Schedule', 'Keep editing'],
     },
     { labels: [], order: ['Keep editing'] },
-  ])('puts the primary button first in $order', ({ labels, order }) => {
+  ])('draws its buttons in the order $order', ({ labels, order }) => {
     renderFooter(labels.map((label) => ({ label })));
 
     expect(
