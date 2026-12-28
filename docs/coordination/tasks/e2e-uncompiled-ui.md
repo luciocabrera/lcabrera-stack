@@ -9,6 +9,8 @@ area:
   - apps/showcase/e2e/global-setup.ts
   - apps/showcase/e2e/isCi.ts
   - apps/showcase/scripts/check-ui-build.mjs
+  - apps/showcase/scripts/check-ui-build.test.mjs
+  - docs/decisions/ADR-204-compile-an-installed-package-only-when-the-application-names-it.md
   - apps/showcase/playwright.config.ts
   - .github/workflows/e2e.yml
   - packages/devkit/assets/rules/react-components.md
