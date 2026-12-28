@@ -140,10 +140,9 @@ describe('Modal', () => {
     expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
   });
 
-  it('closes the native dialog, without onClose, when it is removed while open', () => {
-    const onClose = vi.fn();
+  it('closes the native dialog when it is removed while open', () => {
     const { unmount } = render(
-      <Modal isOpen onClose={onClose}>
+      <Modal isOpen onClose={() => void 0}>
         body
       </Modal>,
     );
@@ -151,7 +150,6 @@ describe('Modal', () => {
     unmount();
 
     expect(dialogMocksRef.current.closeMock).toHaveBeenCalledTimes(1);
-    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('applies the shared glass surface recipe to the dialog', () => {

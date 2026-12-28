@@ -35,8 +35,9 @@ export const mockDialogElement = (shouldSetOpenOnShow = true) => {
   // oxlint-disable-next-line typescript-eslint/unbound-method -- Saving prototype methods for test teardown restoration (Oxlint rule: ESLint has no `typescript-eslint/` prefix, so it read this as unused)
   const savedShowModal = HTMLDialogElement.prototype.showModal;
 
-  const closeMock = vi.fn(() => {
+  const closeMock = vi.fn(function closeDialog(this: HTMLDialogElement) {
     setAllDialogsOpen({ isOpen: false });
+    this.dispatchEvent(new Event('close'));
   });
   const showMock = vi.fn(() => {
     if (shouldSetOpenOnShow) {
