@@ -2,7 +2,7 @@
 id: release-wave-29
 title: Version the queued changesets (wave 29)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2304-release-wave-29
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)
-pr: (none)
+pr: #2305
 issue: #2304
 ---
 
