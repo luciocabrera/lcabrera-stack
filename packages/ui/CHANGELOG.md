@@ -1,5 +1,17 @@
 # @lcabrera/ui
 
+## 0.45.0
+
+### Minor Changes
+
+- 51c54ce: `compactBelow='56rem'` is a new width between `'48rem'` and `'64rem'`: a static `Table` with `compactLayout='cards'` is a table from 896px and shows cards below that. It suits a list of six to eight columns beside an open side menu in a 1280px window.
+- 33007c3: `renderLinesFooter` on a static `Table` draws content under the lines of a row, such as a button that shows more of them. It is as wide as the columns with `renderLines`, or as the card, and a control in it keeps the focus when lines come or go.
+- 8bb8a41: A row of a static `Table` can hold several lines. Give a column `renderLines`, which returns the column's value for each line of a row: `renderLines: (row) => row.changes.map(({ after }) => after)`. The columns without it span the lines. Each row is then its own `<tbody>` with a `<tr>` per line, and with `compactLayout='cards'` a row and all its lines are one card, where `compact: 'title'` on a column with `renderLines` heads each line.
+
+  `verticalAlign='top'` lines the cells of a static row up on their first line of text instead of centring them. A table with `renderLines` always does this.
+
+  A table that uses neither keeps its markup.
+
 ## 0.44.0
 
 ### Minor Changes

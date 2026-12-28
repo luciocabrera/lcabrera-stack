@@ -1,5 +1,12 @@
 # create-lcabrera-stack
 
+## 0.4.39
+
+### Patch Changes
+
+- Updated dependencies
+  - @lcabrera/devkit@0.17.9
+
 ## 0.4.38
 
 ### Patch Changes
