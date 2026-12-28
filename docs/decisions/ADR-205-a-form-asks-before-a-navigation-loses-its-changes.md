@@ -34,6 +34,13 @@ the last one registered.
 the whole life of the form would silence one the application registered earlier, also on a
 form nobody touched.
 
+**The question lives above the tab panels** ([#2286](https://github.com/luciocabrera/lcabrera-stack/issues/2286)).
+`Tabs` hides a closed panel with React's `Activity`, which removes the panel's effects and
+the blocker with them. The outermost `Tabs` therefore asks for every form inside it. That
+also gives two edited forms one question, where the router would have asked only the last
+blocker registered. Keeping the effects of closed panels alive instead would keep every
+subscription and timer in them running.
+
 **Only another pathname counts as leaving.** Search params hold tabs and filters on the same
 page.
 
@@ -55,3 +62,7 @@ between.
 - A form that saves and stays on the page still differs from what it started with. The
   application calls `reset(values)` after the save.
 - A `Modal` whose `onClose` does nothing no longer closes on Escape.
+- A form inside an application's own hidden `Activity` does not ask, because no host of the
+  package is above it.
+- Sending one form, or confirming its Cancel, leaves without a question about another form
+  in the same tabs.

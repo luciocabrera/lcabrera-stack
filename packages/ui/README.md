@@ -1006,6 +1006,8 @@ on for a form without `cancelTo`:
 - It does not ask when only the search params change, when the values are back to
   what they were, or about the form's own submit and the redirect after it, to
   another site included.
+- A form in a closed tab of `Tabs` still asks, and the forms of all its tabs ask
+  one question together. Discarding there discards the changes in every tab.
 - After a save that stays on the page, call `reset(values)` on the form's `ref`.
   Until then the form still differs from what it started with, so it asks.
 - A `footerActions` button that submits to another pathname with your own

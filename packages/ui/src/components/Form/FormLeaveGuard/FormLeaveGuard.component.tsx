@@ -1,17 +1,10 @@
-import {
-  useGetFormLeafFields,
-  useGetFormMode,
-  useGetIsFormDirty,
-  useGetShouldAskBeforeLeaving,
-} from '#ui/components/Form/contexts/FormContext/selectors';
+import type { FormLeaveGuardProps } from './FormLeaveGuard.types';
 
-import { FormLeaveQuestion } from './FormLeaveQuestion/FormLeaveQuestion.component';
+import { FormLeaveHost } from './FormLeaveHost/FormLeaveHost.component';
+import { FormLeaveReport } from './FormLeaveReport/FormLeaveReport.component';
 
-export const FormLeaveGuard = () => {
-  const mode = useGetFormMode();
-  const shouldAsk = useGetShouldAskBeforeLeaving();
-  const leafFields = useGetFormLeafFields();
-  const isDirty = useGetIsFormDirty(leafFields.map((field) => field.accessor));
-
-  return shouldAsk && isDirty && mode !== 'view' && <FormLeaveQuestion />;
-};
+export const FormLeaveGuard = ({ anchorRef }: FormLeaveGuardProps) => (
+  <FormLeaveHost>
+    <FormLeaveReport anchorRef={anchorRef} />
+  </FormLeaveHost>
+);

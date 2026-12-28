@@ -161,6 +161,33 @@ describe('Form with unsaved changes', () => {
     expect(await screen.findByText('Away page')).toBeDefined();
   });
 
+  it.each(['currency', 'number'] as const)(
+    'does not count a %s typed in an empty field and erased again',
+    (type) => {
+      const router = createMemoryRouter([
+        {
+          element: (
+            <Form<{ readonly price: number }>
+              cancelTo='/list'
+              fields={[{ accessor: 'price', label: 'Price', type }]}
+              mode='create'
+              submitLabel='Save'
+            />
+          ),
+          path: '/',
+        },
+      ]);
+      render(<RouterProvider router={router} />);
+      const input = screen.getByLabelText('Price');
+
+      fireEvent.change(input, { target: { value: '1' } });
+      expect(isUnloadStopped()).toBe(true);
+
+      fireEvent.change(input, { target: { value: '' } });
+      expect(isUnloadStopped()).toBe(false);
+    },
+  );
+
   it('does not ask when only the search params change', async () => {
     renderForm();
     type('Grace');
