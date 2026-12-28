@@ -50,6 +50,7 @@ export const TableLinesSection = () => {
       key: 'before',
       label: 'Before',
       renderLines: ({ before }) => before,
+      shouldFitLabel: true,
     },
     {
       key: 'after',
@@ -57,32 +58,29 @@ export const TableLinesSection = () => {
       renderLines: ({ after }) => after,
       width: 'fill',
     },
-    {
-      compact: 'full',
-      key: 'more',
-      label: 'More',
-      render: ({ id, more }) =>
-        more !== '' && (
-          <Button
-            aria-expanded={more === 'fewer'}
-            aria-label={`All changes of ${id}`}
-            onClick={() => {
-              handleToggle(id);
-            }}
-            size='sm'
-            variant='outline'
-          >
-            Show {more}
-          </Button>
-        ),
-    },
   ];
+
+  const renderToggle = ({ id, more }: OrderSave) =>
+    more !== '' && (
+      <Button
+        aria-expanded={more === 'fewer'}
+        aria-label={`All changes of ${id}`}
+        onClick={() => {
+          handleToggle(id);
+        }}
+        size='sm'
+        variant='outline'
+      >
+        Show {more}
+      </Button>
+    );
 
   const renderHistory = (title: string) => (
     <Table
       columns={columns}
       compactLayout='cards'
       layout='static'
+      renderLinesFooter={renderToggle}
       response={rows}
       title={title}
     />

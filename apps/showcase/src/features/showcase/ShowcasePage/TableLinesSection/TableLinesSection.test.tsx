@@ -59,13 +59,13 @@ describe('TableLinesSection', () => {
             'Status',
             'BeforeOn its way',
             'AfterDelivered',
-            'MoreShow all',
           ],
           [
             'Notes',
             '',
             'AfterLeft with the neighbours at number 12, who signed for it',
           ],
+          ['Show all'],
         ],
         [
           [
@@ -75,7 +75,6 @@ describe('TableLinesSection', () => {
             'Route',
             'BeforeSouth',
             'AfterNorth',
-            '',
           ],
         ],
         [
@@ -86,7 +85,6 @@ describe('TableLinesSection', () => {
             'Total',
             'Before42.00',
             'After48.50',
-            '',
           ],
           ['Notes', 'BeforeGift wrap', ''],
         ],
@@ -98,8 +96,8 @@ describe('TableLinesSection', () => {
     fireEvent.click(getToggle());
 
     expect(TITLES.map((title) => readLineCounts(title))).toStrictEqual([
-      [3, 1, 2],
-      [3, 1, 2],
+      [4, 1, 2],
+      [4, 1, 2],
     ]);
     expect(TITLES.map((title) => readRows(title)[0]?.[2])).toStrictEqual([
       ['Delivery date', 'Before2027-01-04', 'After2027-01-05'],
@@ -109,7 +107,19 @@ describe('TableLinesSection', () => {
     expect(getToggle().textContent).toBe('Show fewer');
 
     fireEvent.click(getToggle());
-    expect(readLineCounts('Changes')).toStrictEqual([2, 1, 2]);
+    expect(readLineCounts('Changes')).toStrictEqual([3, 1, 2]);
+  });
+
+  it('keeps room for the label of the column with the shortest values', () => {
+    const [before, after] = ['Before', 'After'].map(
+      (label) =>
+        screen
+          .getAllByTestId('table-header-label')
+          .find(({ textContent }) => textContent === label)?.className,
+    );
+
+    expect(before).toBeDefined();
+    expect(before).not.toBe(after);
   });
 
   it('names every column', () => {
@@ -121,14 +131,6 @@ describe('TableLinesSection', () => {
       within(table)
         .getAllByRole('columnheader')
         .map(({ textContent }) => textContent),
-    ).toStrictEqual([
-      'Id',
-      'Saved on',
-      'Person',
-      'Field',
-      'Before',
-      'After',
-      'More',
-    ]);
+    ).toStrictEqual(['Id', 'Saved on', 'Person', 'Field', 'Before', 'After']);
   });
 });

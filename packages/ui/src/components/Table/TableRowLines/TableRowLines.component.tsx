@@ -4,15 +4,20 @@
  */
 
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
+import { TableLinesFooterContext } from '#ui/components/Table/contexts/TableConfig/TableLinesFooterContext.context';
 import { useHasTableCards } from '#ui/components/Table/hooks';
 import { tableCardBoxStyles } from '#ui/components/Table/TableBase/tableCardBox.stylex';
+import { isEmptyCellContent } from '#ui/components/Table/TableBodyCell/utils/isEmptyCellContent.util';
 import { TableRow } from '#ui/components/Table/TableRow';
+import { isTablePlaceholderRow } from '#ui/components/Table/utils/isTablePlaceholderRow.util';
 import { resolveLineCardOrder } from '#ui/components/Table/utils/resolveLineCardOrder.util';
 import { resolveRowLines } from '#ui/components/Table/utils/resolveRowLines.util';
 
 import type { TableRowLinesProps } from './TableRowLines.types';
 
+import { TableLinesFooter } from './TableLinesFooter/TableLinesFooter.component';
 import { styles } from './TableRowLines.stylex';
 
 export const TableRowLines = <TData extends Record<string, unknown>>({
@@ -25,7 +30,13 @@ export const TableRowLines = <TData extends Record<string, unknown>>({
   ...rest
 }: TableRowLinesProps<TData>) => {
   const hasCards = useHasTableCards();
-  const lines = resolveRowLines({ columns, isStructural, row });
+  const renderLinesFooter = use(TableLinesFooterContext);
+  const footer =
+    isStructural || isTablePlaceholderRow(row)
+      ? undefined
+      : renderLinesFooter?.(row);
+  const hasFooter = typeof footer !== 'boolean' && !isEmptyCellContent(footer);
+  const lines = resolveRowLines({ columns, hasFooter, isStructural, row });
 
   return (
     <tbody
@@ -55,6 +66,14 @@ export const TableRowLines = <TData extends Record<string, unknown>>({
           {cells.map((cell) => renderCell(cell))}
         </TableRow>
       ))}
+      {Boolean(hasFooter) && (
+        <TableLinesFooter
+          columns={columns}
+          content={footer}
+          customStylex={[styles.line, hasCards && styles.cardLine]}
+          lineCount={lines.length}
+        />
+      )}
     </tbody>
   );
 };
