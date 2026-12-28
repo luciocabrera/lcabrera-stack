@@ -3,10 +3,14 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+
 import { ActionButtons } from './ActionButtons.component';
+import { styles } from './ActionButtons.stylex';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 describe('ActionButtons', () => {
@@ -87,6 +91,39 @@ describe('ActionButtons', () => {
 
     expect(accept.getAttribute('aria-disabled')).toBe('true');
     expect(cancel.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('takes two actions with one label when their keys differ', () => {
+    const consoleError = vi.spyOn(console, 'error').mockReturnValue();
+
+    render(
+      <ActionButtons
+        actions={[
+          { key: 'first', label: 'Open' },
+          { key: 'second', label: 'Open' },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByRole('button', { name: 'Open' })).toHaveLength(2);
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('breaks a label into lines, except beside an icon', () => {
+    render(
+      <ActionButtons
+        actions={[
+          { label: 'Plain' },
+          { icon: <svg aria-hidden />, label: 'With icon' },
+        ]}
+      />,
+    );
+    const plain = screen.getByText('Plain');
+    const besideIcon = screen.getByText('With icon');
+    const style = styles.wholeLabel;
+
+    expect(hasStylexStyle({ element: plain, style })).toBe(true);
+    expect(hasStylexStyle({ element: besideIcon, style })).toBe(false);
   });
 
   it('wraps the buttons in a single container div', () => {
