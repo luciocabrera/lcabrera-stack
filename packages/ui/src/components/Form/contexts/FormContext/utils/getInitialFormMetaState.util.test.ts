@@ -29,6 +29,7 @@ describe('getInitialFormMetaState', () => {
       formId: ':r1:',
       leafFields: fields,
       mode: 'create',
+      shouldAskBeforeLeaving: true,
       submitLabel: 'Accept',
     });
 
@@ -39,9 +40,11 @@ describe('getInitialFormMetaState', () => {
       footerActions: [],
       formId: ':r1:',
       hasSubmit: true,
+      isLeaveAllowed: false,
       isSubmitting: false,
       leafFields: fields,
       mode: 'create',
+      shouldAskBeforeLeaving: true,
       submission: 'navigation',
       submitLabel: 'Accept',
     });
@@ -57,6 +60,7 @@ describe('getInitialFormMetaState', () => {
       hasSubmit: false,
       leafFields: fields,
       mode: 'edit',
+      shouldAskBeforeLeaving: false,
       submission: 'fetcher',
       submitLabel: 'Save',
     });
@@ -64,6 +68,7 @@ describe('getInitialFormMetaState', () => {
     expect(state.cancelLabel).toBe('Back');
     expect(state.footerActions).toEqual([preview]);
     expect(state.hasSubmit).toBe(false);
+    expect(state.shouldAskBeforeLeaving).toBe(false);
     expect(state.submission).toBe('fetcher');
     expect(state.submitLabel).toBe('Save');
   });

@@ -21,6 +21,7 @@ Form/
 ├── Form.component.tsx        → Root: thin shell — FormProvider (owns all init) > FormHandle > FormBody
 ├── Form.test.tsx             → Integration tests via react-router's createRoutesStub
 ├── Form.requests.test.tsx    → What the README says about failed requests, JavaScript off, hidden inputs and results
+├── Form.leaving.test.tsx     → What asks before unsaved changes are lost, and what does not
 ├── Form.withoutCancel.test.tsx → The footer with and without `cancelTo`
 ├── Form.types.ts             → FieldNode union, FormProps, FormMode
 ├── index.ts                  → Barrel: Form + public types
@@ -32,6 +33,11 @@ Form/
 │   ├── FormBody.types.ts      → Pick<FormProps, 'action' | 'children' | 'method'>
 │   ├── useSyncIsFormSubmitting.hook.ts → Mirrors the router's submitting state into metaStore
 │   └── index.ts
+│
+├── FormDiscardDialog/         → The "Discard changes?" question, drawn for Cancel and for a navigation
+│
+├── FormLeaveGuard/            → Mounts FormLeaveQuestion while the form has unsaved changes and asks before leaving
+│   └── FormLeaveQuestion/     → The router blocker and the beforeunload listener, so neither exists for an unchanged form (ADR-205)
 │
 ├── FormHandle/
 │   ├── FormHandle.component.tsx → Renders its children (FormBody); binds `ref` to the setValues/reset actions with useImperativeHandle (ADR-176)
@@ -57,7 +63,9 @@ Form/
 │       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)
 │       │   ├── useReadFormConfirmation.hook.ts → Calls `toConfirmation` with the values as they are now
-│       │   └── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (hasSubmit + mode + leafFields) + fieldsStore; refuses every submit when hasSubmit is false, else dirty-check + validateFields
+│       │   ├── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (hasSubmit + mode + leafFields) + fieldsStore; refuses every submit when hasSubmit is false, else dirty-check + validateFields
+│       │   ├── useAllowFormLeave.hook.ts → Lets the one navigation that follows leave a changed form without a question
+│       │   └── useTakeFormLeavePermission.hook.ts → Reads that permission and clears it
 │       ├── selectors/
 │       │   ├── useGetAccessorToFocus.hook.ts → The first invalid field while a submit still owes it the focus
 │       │   ├── useGetFieldError.hook.ts   → useFieldsStore((s) => s.errors[accessor])
@@ -72,6 +80,7 @@ Form/
 │       │   ├── useGetFormMode.hook.ts        → useMetaStore((s) => s.mode)
 │       │   ├── useGetFormSubmission.hook.ts  → useMetaStore((s) => s.submission)
 │       │   ├── useGetFormSubmitLabel.hook.ts → useMetaStore((s) => s.submitLabel)
+│       │   ├── useGetShouldAskBeforeLeaving.hook.ts → useMetaStore((s) => s.shouldAskBeforeLeaving)
 │       │   └── useGetIsFormDirty.hook.ts     → useFieldsStore((s) => isFormDirty(...))
 │       └── utils/
 │           ├── getInitialFieldsState.util.ts   → initialValues/leafFields/serverErrors → first fieldsStore snapshot (+ .test)
@@ -159,10 +168,12 @@ FormMetaState<TValues> = {
   cancelTo?: string;        // undefined → no Cancel button, no discard dialog
   fields: readonly FieldNode<TValues>[];
   formId: string;           // provider-owned useId — hidden-input marker + fetcher key
+  isLeaveAllowed: boolean;  // set by the form's own submit and a confirmed Cancel, cleared by the blocker
   isSubmitting: boolean;    // written by FormBody from the router's state
   leafFields: readonly LeafFieldDef<TValues>[];
   mode: FormMode;
   onValuesChange?: ({ changedAccessor, values }) => void; // synced on identity change
+  shouldAskBeforeLeaving: boolean; // left out, whether there is a cancelTo
   submission: FormSubmission; // default resolved at init ('navigation')
   submitLabel: string;      // default resolved at init ('Accept')
 };
@@ -575,6 +586,20 @@ graph TD
   computes, so "don't bother the API with no changes" (submit-disabled)
   and "don't silently lose changes on cancel" (confirm-gated) are two
   faces of the same dirty check.
+
+## Leaving With Unsaved Changes
+
+`FormLeaveGuard` covers every other way out ([ADR-205](../../../../../docs/decisions/ADR-205-a-form-asks-before-a-navigation-loses-its-changes.md)).
+The router tells a blocker where a navigation goes and not what started it, so
+the form's own submit and a confirmed Cancel first set `isLeaveAllowed`. The
+blocker reads and clears it. Three details keep that flag from outliving its
+navigation:
+
+- it is set only while the form is dirty, since a clean form has no blocker to
+  clear it;
+- a fetcher submit does not set it, since it never reaches a blocker;
+- the blocker reads it before it compares pathnames, so a submit to the same page
+  clears it too.
 
 ## Footer Actions
 

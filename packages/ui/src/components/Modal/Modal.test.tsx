@@ -20,6 +20,7 @@ import {
 
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
 import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 import { Modal } from './Modal.component';
@@ -158,21 +159,16 @@ describe('Modal', () => {
     expect(hasAllGlassClasses).toBe(true);
   });
 
-  it('calls onClose when the native dialog close event fires', () => {
+  it('ignores a close event that arrives after the dialog opened again', () => {
     const onClose = vi.fn();
-
     render(
       <Modal isOpen onClose={onClose}>
-        <span>content</span>
+        content
       </Modal>,
     );
+    fireEvent(screen.getByRole('dialog', { hidden: true }), new Event('close'));
 
-    fireEvent(
-      screen.getByText('content').closest('dialog') as HTMLDialogElement,
-      new Event('close'),
-    );
-
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('is named by its title', () => {
@@ -197,6 +193,119 @@ describe('Modal', () => {
     expect(
       screen.getByRole('dialog', { hidden: true, name: 'Preview' }),
     ).not.toBeNull();
+  });
+
+  it('hands Escape to onClose and stays open while isOpen is true', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal isOpen onClose={onClose}>
+        <input aria-label='Photo' type='file' />
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+
+    expect(fireEvent(dialog, new Event('cancel', { cancelable: true }))).toBe(
+      false,
+    );
+    expect(onClose).toHaveBeenCalledOnce();
+
+    const pickerCancel = new Event('cancel', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    expect(fireEvent(screen.getByLabelText('Photo'), pickerCancel)).toBe(true);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('hands Escape to the onClose of the last render only', () => {
+    const firstOnClose = vi.fn();
+    const lastOnClose = vi.fn();
+    const { rerender } = render(
+      <Modal isOpen onClose={firstOnClose}>
+        content
+      </Modal>,
+    );
+    rerender(
+      <Modal isOpen onClose={lastOnClose}>
+        content
+      </Modal>,
+    );
+    fireEvent(
+      screen.getByRole('dialog', { hidden: true }),
+      new Event('cancel', { cancelable: true }),
+    );
+
+    expect(firstOnClose).not.toHaveBeenCalled();
+    expect(lastOnClose).toHaveBeenCalledOnce();
+  });
+
+  it('listens to the dialog no longer once it has unmounted', () => {
+    const onClose = vi.fn();
+    const { unmount } = render(
+      <Modal isOpen onClose={onClose}>
+        content
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    unmount();
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    fireEvent(dialog, new Event('close'));
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it.each(['cancel', 'close'])(
+    'leaves a %s of a dialog inside it to that dialog',
+    (name) => {
+      const onClose = vi.fn();
+      const onInnerClose = vi.fn();
+      render(
+        <Modal isOpen onClose={onClose} title='Outer'>
+          <Modal isOpen onClose={onInnerClose} title='Inner'>
+            content
+          </Modal>
+        </Modal>,
+      );
+      const inner = screen.getByRole<HTMLDialogElement>('dialog', {
+        hidden: true,
+        name: 'Inner',
+      });
+      stubPopoverAndDialog();
+      for (const dialog of document.querySelectorAll('dialog'))
+        dialog.open = false;
+      fireEvent(inner, new Event(name, { cancelable: true }));
+
+      expect(onInnerClose).toHaveBeenCalledOnce();
+      expect(onClose).not.toHaveBeenCalled();
+    },
+  );
+
+  it('opens again when the browser closed it while isOpen is true', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <Modal isOpen onClose={onClose}>
+        content
+      </Modal>,
+    );
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', {
+      hidden: true,
+    });
+    dialog.close();
+    fireEvent(dialog, new Event('close'));
+
+    expect(dialog.open).toBe(true);
+    expect(onClose).toHaveBeenCalledOnce();
+
+    rerender(
+      <Modal isOpen={false} onClose={onClose}>
+        content
+      </Modal>,
+    );
+    fireEvent(dialog, new Event('close'));
+
+    expect(dialog.open).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('focuses initialFocusRef when it opens', () => {

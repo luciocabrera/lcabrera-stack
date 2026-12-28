@@ -987,6 +987,35 @@ input:
 A form with no Submit, no Cancel, no `footerActions` and no `children` draws no
 footer. In `view` mode there is no footer either, so the actions are not shown.
 
+**Unsaved changes** are asked about before they are lost. A form with `cancelTo`
+asks "Discard changes?" when its Cancel, a link, the back button or any other
+navigation to another pathname would leave it with edits, and the browser asks
+before a reload or a closed tab does. `shouldAskBeforeLeaving` turns this off, or
+on for a form without `cancelTo`:
+
+```tsx
+<Form<LoginValues>
+  cancelTo='/'
+  fields={FIELDS}
+  mode='create'
+  shouldAskBeforeLeaving={false}
+  submitLabel='Log in'
+/>
+```
+
+- It does not ask when only the search params change, when the values are back to
+  what they were, or about the form's own submit and the redirect after it, to
+  another site included.
+- After a save that stays on the page, call `reset(values)` on the form's `ref`.
+  Until then the form still differs from what it started with, so it asks.
+- A `footerActions` button that submits to another pathname with your own
+  `useSubmit` is a navigation like any other, so the form asks about it.
+- React Router asks one blocker at a time, the last one registered. If the page
+  has its own `useBlocker`, set `shouldAskBeforeLeaving={false}` or remove yours.
+- In a `Modal`, Escape asks too. A `SidePanel` closes itself on Escape before
+  `onClose` runs, so when closing it is a navigation, prevent that and call your
+  own close: `onCancel={(event) => { event.preventDefault(); close(); }}`.
+
 **A message after sending** is yours to render, as above: show it in place of the
 form when the action's result says it was sent.
 

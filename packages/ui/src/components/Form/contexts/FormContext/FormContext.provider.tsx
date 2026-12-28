@@ -29,6 +29,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
   mode,
   onValuesChange,
   serverErrors,
+  shouldAskBeforeLeaving = cancelTo !== undefined,
   submission,
   submitLabel,
   toConfirmation,
@@ -53,6 +54,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
       leafFields,
       mode,
       onValuesChange,
+      shouldAskBeforeLeaving,
       submission,
       submitLabel: resolvedSubmitLabel,
       toConfirmation,
@@ -73,6 +75,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
         hasSubmit,
         mode,
         onValuesChange,
+        shouldAskBeforeLeaving,
         submitLabel: resolvedSubmitLabel,
         toConfirmation,
       },
@@ -87,6 +90,7 @@ export const FormProvider = <TValues extends Record<string, unknown>>({
     onValuesChange,
     resolvedCancelLabel,
     resolvedSubmitLabel,
+    shouldAskBeforeLeaving,
     toConfirmation,
   ]);
 
