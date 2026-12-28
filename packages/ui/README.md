@@ -354,7 +354,7 @@ table in a side column of a wide window shows cards too. A wider table looks as
 it does without the option.
 
 A table with many columns scrolls sideways well above 40rem. Set
-`compactBelow='48rem'` or `compactBelow='64rem'` beside `compactLayout='cards'`
+`compactBelow` to `'48rem'`, `'56rem'` or `'64rem'` beside `compactLayout='cards'`
 and it shows cards up to that width. Pick the first width at which all the
 columns fit.
 
