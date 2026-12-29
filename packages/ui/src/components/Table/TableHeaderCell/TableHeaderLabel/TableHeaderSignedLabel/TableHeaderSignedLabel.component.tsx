@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
-import { SORT_SIGN_SIZE } from '#ui/components/Table/Table.constants';
+import { SORT_SIGN_SIZE } from '#ui/components/Table/utils/sortSign.constants';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { NotificationContext } from '#ui/contexts/NotificationContext/NotificationContext.context';
 

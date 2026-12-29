@@ -3,7 +3,6 @@ import { OLAP_GROUP_ROW_FIELD } from '@lcabrera/api/olap/olap.constants';
 import type { TitleSize } from '#ui/components/Title/Title.types';
 
 import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
-import { ICON_SIZE_SM } from '#ui/design-system/constants/iconSizes.constants';
 
 import type {
   TableAggregateFn,
@@ -22,12 +21,6 @@ import type {
 import { toSettingsTabRoleLabels } from './utils/toSettingsTabRoleLabels.util';
 
 export const DEFAULT_MIN_COLUMN_WIDTH = 60;
-
-export const SORT_SIGN_SIZE = ICON_SIZE_SM;
-
-const SORT_SIGN_GAP = 2;
-
-export const SORT_SIGN_ROOM = SORT_SIGN_SIZE + SORT_SIGN_GAP;
 
 export const DEFAULT_MAX_COLUMN_WIDTH = 600;
 

@@ -3,7 +3,7 @@ import type {
   TableColumnDataType,
 } from '#ui/components/Table/Table.types';
 
-import { SORT_SIGN_ROOM } from '#ui/components/Table/Table.constants';
+import { SORT_SIGN_ROOM } from '#ui/components/Table/utils/sortSign.constants';
 
 import { tableBodyCellStyles } from '../TableBodyCell.stylex';
 import { tableBodyCellCardStyles } from '../TableBodyCellCard.stylex';

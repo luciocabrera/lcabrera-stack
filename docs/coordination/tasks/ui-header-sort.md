@@ -6,7 +6,7 @@ status: active
 branch: feat/2332-ui-header-sort
 area:
   - packages/ui/src/components/Table/TableHeaderCell/**
-  - packages/ui/src/components/Table/Table.constants.ts
+  - packages/ui/src/components/Table/Table.sortSignRoom.test.tsx
   - packages/ui/src/components/Table/ARCHITECTURE.md
   - packages/ui/src/components/Table/TableBody/utils/**
   - packages/ui/src/components/Table/TableBodyCell/**
@@ -20,6 +20,7 @@ area:
   - packages/ui/src/components/Table/utils/hasSortSign.util*
   - packages/ui/src/components/Table/utils/resolveColumnWidth.util*
   - packages/ui/src/components/Table/utils/resolveStaticColumnWidths.util.ts
+  - packages/ui/src/components/Table/utils/sortSign.constants.ts
   - packages/ui/src/components/Table/utils/sumColumnWidths.util.ts
   - packages/ui/src/components/Table/utils/withSortSign*
   - packages/ui/README.md

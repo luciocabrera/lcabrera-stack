@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { DEFAULT_MIN_COLUMN_WIDTH, SORT_SIGN_ROOM } from '../Table.constants';
+import { DEFAULT_MIN_COLUMN_WIDTH } from '../Table.constants';
+import { SORT_SIGN_ROOM } from './sortSign.constants';
 import { withSortSignRoom } from './withSortSignRoom.util';
 
 type Row = { readonly name: string };

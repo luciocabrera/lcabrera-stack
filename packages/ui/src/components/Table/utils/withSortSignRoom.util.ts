@@ -1,9 +1,9 @@
 import type { TableColumn } from '../Table.types';
 import type { HasSortSignArgs } from './hasSortSign.util';
 
-import { SORT_SIGN_ROOM } from '../Table.constants';
 import { hasSortSign } from './hasSortSign.util';
 import { resolveColumnMinWidth } from './resolveColumnMinWidth.util';
+import { SORT_SIGN_ROOM } from './sortSign.constants';
 
 type WithSortSignRoomArgs<TData> = Omit<HasSortSignArgs<TData>, 'column'> & {
   readonly column: TableColumn<TData>;

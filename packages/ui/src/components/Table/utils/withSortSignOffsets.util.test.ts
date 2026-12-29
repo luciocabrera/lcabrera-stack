@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { ColumnSizingState, TableColumn } from '../Table.types';
 
-import { SORT_SIGN_ROOM } from '../Table.constants';
 import { getPinnedColumnOffsets } from './getPinnedColumnOffsets.util';
+import { SORT_SIGN_ROOM } from './sortSign.constants';
 import { withSortSignOffsets } from './withSortSignOffsets.util';
 
 type Row = { readonly age: number; readonly id: number; readonly name: string };
