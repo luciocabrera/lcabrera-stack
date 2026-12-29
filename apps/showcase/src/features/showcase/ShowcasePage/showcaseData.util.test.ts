@@ -4,6 +4,7 @@ import {
   FAKE_API_DELAY_MS,
   getTableDataPromise,
   resetTableDataPromise,
+  SHOWCASE_COLUMNS_STATE,
 } from './showcaseData.util';
 
 const loadRows = async () => {
@@ -54,6 +55,13 @@ describe('the mock table data', () => {
       new Set([false, true]),
     );
     expect(data.slice(3, 4).map(({ col6 }) => col6)).toEqual([15]);
+  });
+
+  it('labels the columns by their position, from one', () => {
+    const labels = SHOWCASE_COLUMNS_STATE.columns.map(({ label }) => label);
+
+    expect(labels).toHaveLength(20);
+    expect(labels.slice(0, 2)).toEqual(['Column 1', 'Column 2']);
   });
 
   it('has whole words and no negative amounts', async () => {
