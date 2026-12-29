@@ -10,7 +10,7 @@ type GetSearchColumnsArgs<TData> = {
 
 const isSearchable = <TData>(column: TableColumn<TData>) =>
   (column.dataType === undefined || column.dataType === 'string') &&
-  column.filterOptionsDescriptor === undefined &&
+  column.filterOptionsDescriptor?.kind !== 'static' &&
   resolveColumnCapabilities(column).isFilterable;
 
 export const getSearchColumns = <TData>({
