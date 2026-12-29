@@ -95,6 +95,36 @@ it('puts the menu in the title row of a card and a single button under its field
   await expect(table.getByText('No price agreed yet')).toBeVisible();
 });
 
+it('opens the menu beside its button, wherever the window has room', async ({
+  page,
+}) => {
+  const trigger = triggerOf(page, WIDE);
+  const menu = page.locator('[popover]:popover-open');
+  const readGaps = async () => {
+    const [button, list] = [await rectOf(trigger), await rectOf(menu)];
+
+    return { above: button.top - list.bottom, below: list.top - button.bottom };
+  };
+
+  for (const { block, side } of [
+    { block: 'start', side: 'below' },
+    { block: 'end', side: 'above' },
+  ] as const) {
+    await trigger.evaluate((element, place) => {
+      element.scrollIntoView({ block: place });
+    }, block);
+    await trigger.click();
+    await expect
+      .poll(async () => {
+        const gaps = await readGaps();
+
+        return gaps[side];
+      })
+      .toBeGreaterThanOrEqual(0);
+    await page.keyboard.press('Escape');
+  }
+});
+
 it('works by keyboard and gives the focus back to its button', async ({
   page,
 }) => {
