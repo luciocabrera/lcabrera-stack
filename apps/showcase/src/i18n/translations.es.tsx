@@ -202,6 +202,7 @@ export const translationsEs: TranslationOverrides = {
   },
   filters: {
     all: 'Todos',
+    columnFiltered: (label) => `${label} ⚠️ (con filtro)`,
     false: 'Falso',
     max: 'Máx.',
     min: 'Mín.',

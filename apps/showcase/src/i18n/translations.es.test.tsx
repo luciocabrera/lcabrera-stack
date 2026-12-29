@@ -21,6 +21,7 @@ const {
   charts,
   columnGroupingRefusals,
   common,
+  filters,
   form,
   grouping,
   pinning,
@@ -48,6 +49,10 @@ describe('translationsEs', () => {
 
   it('leaves no text blank', () => {
     expect(JSON.stringify(translationsEs)).not.toContain('""');
+  });
+
+  it('marks a column that already has a filter', () => {
+    expect(filters?.columnFiltered?.('Precio')).toBe('Precio ⚠️ (con filtro)');
   });
 
   it('adds the limit or the total to a count only when there is one', () => {

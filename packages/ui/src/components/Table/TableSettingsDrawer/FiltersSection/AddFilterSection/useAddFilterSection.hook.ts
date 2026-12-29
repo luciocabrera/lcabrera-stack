@@ -4,6 +4,7 @@ import { useGetColumns } from '#ui/components/Table/contexts/TableConfig/columns
 import { useSetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import { useGetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { useSetColumnFilters } from '../../TableDrawerContext/actions';
 import { useGetColumnFilters } from '../../TableDrawerContext/selectors';
@@ -16,6 +17,7 @@ type UseAddFilterSectionArgs = {
 export const useAddFilterSection = ({
   onDropdownOpenChange,
 }: UseAddFilterSectionArgs) => {
+  const translations = useTranslations();
   const columns = useGetColumns();
   const filters = useGetColumnFilters();
   const expandedFilters = useGetTableSettingsExpandedFilters();
@@ -32,7 +34,9 @@ export const useAddFilterSection = ({
   const filterableColumnOptions = filterableColumns.map((col) => {
     const hasActiveFilter = Object.hasOwn(filters, col.key);
     return {
-      label: hasActiveFilter ? `${col.label} ⚠️ (filtered)` : col.label,
+      label: hasActiveFilter
+        ? translations.filters.columnFiltered(col.label)
+        : col.label,
       value: col.key,
     };
   });
