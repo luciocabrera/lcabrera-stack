@@ -486,6 +486,7 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 | `useLoadedImage`  | `components/PositionedImage/hooks/useLoadedImage.hook.ts`  | The natural size of the image at an address, or that it failed, also when it settled before hydration |
 | `useImageDrag`    | `components/ImagePositioner/hooks/useImageDrag.hook.ts`    | The pointer handlers of the frame: one finger moves the image, two also zoom it                       |
 | `dragImage`       | `components/ImagePositioner/utils/dragImage.util.ts`       | The part shown once one or two fingers have moved, keeping the spot under them                        |
+| `focusInPlace`    | `components/ImagePositioner/utils/focusInPlace.util.ts`    | Focuses an element and leaves the page where it is scrolled                                           |
 | `fromSlide`       | `components/ImagePositioner/utils/slide.util.ts`           | The centre for a slider that says how far along its room the image is                                 |
 | `toSlide`         | `components/ImagePositioner/utils/slide.util.ts`           | The slider's value for a centre, 50 without room to move                                              |
 | `toImagePosition` | `components/ImagePositioner/utils/toImagePosition.util.ts` | The three numbers of a position, to four decimals                                                     |

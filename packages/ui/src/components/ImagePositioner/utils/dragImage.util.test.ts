@@ -95,9 +95,9 @@ describe('dragImage', () => {
   });
 
   it.each([
-    { from: [], to: [{ x: 120, y: 100 }] },
-    { from: [{ x: 120, y: 100 }], to: [] },
-  ])('stays where it is without a finger to follow', ({ from, to }) => {
+    { from: [], name: 'before', to: [{ x: 120, y: 100 }] },
+    { from: [{ x: 120, y: 100 }], name: 'after', to: [] },
+  ])('stays where it is without a finger $name the move', ({ from, to }) => {
     expect(dragImage({ ...BASE, from, to })).toMatchObject(BASE.position);
   });
 });
