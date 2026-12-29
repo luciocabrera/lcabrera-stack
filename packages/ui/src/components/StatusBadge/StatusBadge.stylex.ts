@@ -15,6 +15,7 @@ const base = stylex.create({
     paddingBlock: statusBadgeVars.paddingBlock,
     paddingInline: spacing.sm,
     alignItems: 'center',
+    boxShadow: `inset 0 0 0 1px ${statusBadgeVars.edge}`,
     display: 'inline-flex',
     fontSize: typography.fontSizeXs,
     fontWeight: typography.fontWeightSemibold,
@@ -34,7 +35,6 @@ const toneVariants = stylex.create({
   },
   neutral: {
     backgroundColor: colors.backgroundTertiary,
-    boxShadow: `inset 0 0 0 1px ${statusBadgeVars.neutralEdge}`,
     color: colors.textSecondary,
   },
   success: {

@@ -49,7 +49,7 @@ const readEdge = (tone: StatusBadgeTone) => {
 afterEach(cleanup);
 
 describe('StatusBadge in a table cell', () => {
-  it('gets a small block padding and a neutral edge in the colour of its text', () => {
+  it('gets a small block padding and an edge in the colour of its text', () => {
     render(
       <Table
         columns={COLUMNS}
@@ -62,15 +62,15 @@ describe('StatusBadge in a table cell', () => {
     const cell = screen.getByRole('cell', { name: 'Draft' });
 
     expect({
-      neutralEdge: read({
+      edge: read({
         element: cell,
-        property: toPropertyName(statusBadgeVars.neutralEdge),
+        property: toPropertyName(statusBadgeVars.edge),
       }),
       paddingBlock: read({
         element: cell,
         property: toPropertyName(statusBadgeVars.paddingBlock),
       }),
-    }).toStrictEqual({ neutralEdge: 'currentColor', paddingBlock: '2px' });
+    }).toStrictEqual({ edge: 'currentColor', paddingBlock: '2px' });
   });
 
   it('reads both from the place it is drawn in', () => {
@@ -83,14 +83,14 @@ describe('StatusBadge in a table cell', () => {
       read({ element: badge, property: 'box-shadow' }),
     ]).toStrictEqual([
       statusBadgeVars.paddingBlock,
-      `inset 0 0 0 1px ${statusBadgeVars.neutralEdge}`,
+      `inset 0 0 0 1px ${statusBadgeVars.edge}`,
     ]);
   });
 
-  it.each(['error', 'info', 'success', 'warning'] as const)(
-    'draws no edge on the %s tone',
+  it.each(['error', 'info', 'neutral', 'success', 'warning'] as const)(
+    'draws the edge of its place on the %s tone',
     (tone) => {
-      expect(readEdge(tone)).toBeUndefined();
+      expect(readEdge(tone)).toBe(`inset 0 0 0 1px ${statusBadgeVars.edge}`);
     },
   );
 
@@ -101,7 +101,7 @@ describe('StatusBadge in a table cell', () => {
     });
 
     expect(css).toContain(
-      `${toPropertyName(statusBadgeVars.neutralEdge)}:transparent`,
+      `${toPropertyName(statusBadgeVars.edge)}:transparent`,
     );
     expect(css).toContain(
       `${toPropertyName(statusBadgeVars.paddingBlock)}:${spacing.xs}`,
