@@ -366,8 +366,8 @@ cells are narrower than its label, such as a column of tick boxes, and the
 column is at least as wide as the label.
 
 A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
-default row height, and its `neutral` tone has an edge in the colour of its text,
-because its fill is close to the row's. Neither needs a prop.
+default row height, and it has an edge in the colour of its text, because its fill
+can match the row's. Neither needs a prop.
 
 ### A static table in a box of fixed height
 

@@ -434,7 +434,7 @@ it.describe('the first paint, without JavaScript', () => {
 });
 
 for (const width of [390, 1440]) {
-  it(`keeps a badge inside its cell and outlines the neutral one at ${width}px`, async ({
+  it(`outlines a badge, neutral or not, and keeps it inside its cell at ${width}px`, async ({
     page,
   }) => {
     await openTableCards({ page, width });
@@ -463,7 +463,7 @@ for (const width of [390, 1440]) {
     );
 
     expect(badges).toStrictEqual([
-      { hasEdge: false, hasSpace: true },
+      { hasEdge: true, hasSpace: true },
       { hasEdge: true, hasSpace: true },
     ]);
   });
