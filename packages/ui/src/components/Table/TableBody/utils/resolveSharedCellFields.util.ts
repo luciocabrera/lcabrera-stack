@@ -17,6 +17,7 @@ type ResolveSharedCellFieldsArgs<TData extends Record<string, unknown>> = {
   readonly card?: TableCard;
   readonly col: TableColumn<TData>;
   readonly columnSizing: ColumnSizingState<TData>;
+  readonly hasSortSign?: boolean;
   readonly isLoadingState: boolean;
   readonly layout?: TableLayoutMode;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
@@ -30,6 +31,7 @@ export const resolveSharedCellFields = <TData extends Record<string, unknown>>({
   card,
   col,
   columnSizing,
+  hasSortSign,
   isLoadingState,
   layout,
   pinnedOffsets,
@@ -43,7 +45,13 @@ export const resolveSharedCellFields = <TData extends Record<string, unknown>>({
   const pinInfo = pinnedOffsets[key];
 
   return {
-    ...resolveCellLayout({ col, layout, pinInfo, sizedWidth: sized }),
+    ...resolveCellLayout({
+      col,
+      hasSortSign,
+      layout,
+      pinInfo,
+      sizedWidth: sized,
+    }),
     card,
     columnKey: key as string,
     isLoadingState,

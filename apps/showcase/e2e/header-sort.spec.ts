@@ -1,9 +1,17 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
-import { boxOf, columnHeader, grid, openGrid } from './grid';
+import {
+  boxOf,
+  clickMenuAction,
+  columnHeader,
+  grid,
+  openColumnMenu,
+  openGrid,
+} from './grid';
 import { waitForHydration } from './hydration';
+import { openTableCards, tableOf } from './table-cards';
 
 const ORDER_DATE_MIN_WIDTH = 120;
 
@@ -108,3 +116,106 @@ it('dragging the resize handle does not sort the column', async ({ page }) => {
   await expect(handle).not.toHaveAttribute('aria-valuenow', before ?? '');
   await expectSort(page, 'Order Date', 'none');
 });
+
+it('a label under a pinned column scrolls into view when it takes the focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 800, width: 700 });
+  await openOrders(page);
+  await openColumnMenu(page, 'Customer');
+  await clickMenuAction(page, 'Pin Left');
+
+  const label = sortButton(page, 'Order Date');
+  const pinned = columnHeader(page, 'Customer');
+  const readHiddenWidth = async () => {
+    const pinnedBox = await boxOf(pinned, 'Customer header');
+    const labelBox = await boxOf(label, 'Order Date label');
+
+    return Math.round(pinnedBox.x + pinnedBox.width - labelBox.x);
+  };
+
+  await columnHeader(page, 'Order Date')
+    .getByRole('button', { name: 'Order Date column actions' })
+    .focus();
+  const shown = await readHiddenWidth();
+
+  await grid(page).evaluate((table, distance) => {
+    const container = table.closest('[data-testid="table-scroll-container"]');
+
+    if (container !== null) container.scrollLeft += distance;
+  }, 40 - shown);
+  await expect.poll(readHiddenWidth).toBe(40);
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(label).toBeFocused();
+  await expect.poll(readHiddenWidth).toBeLessThanOrEqual(0);
+});
+
+const readHeaders = (table: Locator) =>
+  table.evaluate((element) =>
+    [...element.querySelectorAll(':scope thead tr:last-child th')].map(
+      (header) => ({
+        hasSign:
+          header.querySelector('[data-testid="table-header-sort-sign"]') !==
+          null,
+        isSortable: header.hasAttribute('aria-sort'),
+        labelWidth: header.querySelector('[data-testid="table-header-label"]')
+          ?.clientWidth,
+        width: header.getBoundingClientRect().width,
+      }),
+    ),
+  );
+
+const LAYOUTS = [
+  {
+    labels: ['Customer', 'Placed on', 'Total'],
+    layout: 'static',
+    open: async (page: Page) => {
+      await openTableCards({ page });
+
+      return tableOf(page, 'Deliveries');
+    },
+  },
+  {
+    labels: ['Order Date', 'Customer', 'Quantity'],
+    layout: 'virtual',
+    open: async (page: Page) => {
+      await openOrders(page);
+
+      return grid(page);
+    },
+  },
+] as const;
+
+for (const { labels, layout, open } of LAYOUTS) {
+  it(`sorting by a label moves no column and cuts no label in a ${layout} table`, async ({
+    page,
+  }) => {
+    const table = await open(page);
+    const before = await readHeaders(table);
+
+    for (const label of labels) {
+      const header = table
+        .getByRole('columnheader')
+        .filter({ has: page.getByText(label, { exact: true }) });
+      const button = header.getByRole('button', { exact: true, name: label });
+
+      for (const sort of ['ascending', 'descending']) {
+        await button.click();
+        await expect(header).toHaveAttribute('aria-sort', sort);
+        expect(await readHeaders(table)).toStrictEqual(before);
+      }
+    }
+  });
+
+  it(`every sortable header of a ${layout} table has a sign, sorted or not`, async ({
+    page,
+  }) => {
+    const table = await open(page);
+    const headers = await readHeaders(table);
+    const sortable = headers.filter(({ isSortable }) => isSortable);
+
+    expect(sortable.length).toBeGreaterThan(1);
+    expect(sortable.filter(({ hasSign }) => !hasSign)).toStrictEqual([]);
+  });
+}

@@ -19,7 +19,7 @@ export const TableHeaderBand = <TData extends Record<string, unknown>>({
   label,
 }: TableHeaderBandProps<TData>) => {
   const columnSizing = useGetColumnSizing<TData>();
-  const withRoom = useSortSignRoom();
+  const { withRoom } = useSortSignRoom();
   const pinnedOffsets = useGetPinnedColumnOffsets();
   const isStatic = use(TablePresentationContext).layout === 'static';
 

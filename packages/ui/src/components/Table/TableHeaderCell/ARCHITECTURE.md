@@ -134,7 +134,8 @@ column is sorted ascending; clearing a sort stays in the menu. That action needs
 `TableHeaderSignedLabel` brings one when there is none.
 
 The label's width is protected by `withSortSignRoom`, which adds the sign to the
-column's minimum
+column's minimum, and in a static table by the padding that
+`resolveCellSignRoomStyles` gives the column's body cells
 ([ADR-208](../../../../../../docs/decisions/ADR-208-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
 `ResizeHandle` gets that minimum as `minWidth`, so a drag stops where the column
 does.

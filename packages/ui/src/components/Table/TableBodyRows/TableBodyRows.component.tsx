@@ -53,7 +53,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
   const columnSizing = useGetColumnSizing<TData>();
-  const withRoom = useSortSignRoom();
+  const { getSignedKeys, withRoom } = useSortSignRoom();
   const pinnedOffsets = useGetPinnedColumnOffsets();
   const appliedGroupingKeys = useGetTableGroupingKeys();
   const periods = useGetTableGroupingPeriods();
@@ -94,6 +94,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
     locale,
     periods,
     pinnedOffsets,
+    signedKeys: getSignedKeys(drawnColumns),
     tone,
     topRowHeight:
       hasRowLines || verticalAlign === 'top' ? rowHeight : undefined,

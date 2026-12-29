@@ -90,7 +90,9 @@ it there, so neither prop is drilled and neither is written to a store.
   `getPinnedColumnOffsets` computes the sticky offsets from, so the offsets
   match the widths the browser renders.
 - A header with a sort sign needs room for it, so `withSortSignRoom` raises the
-  column's minimum where the table is drawn, in both layouts. Read a pinned
+  column's minimum where the table is drawn, in both layouts. A static column takes
+  its width from its cells, so `resolveCellSignRoomStyles` gives them the same room as
+  padding on the side away from their content. Read a pinned
   column's offset through `useGetPinnedColumnInfo` or
   `useGetPinnedColumnOffsets`: the store's own offsets do not have the room
   ([ADR-208](../../../../../docs/decisions/ADR-208-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
