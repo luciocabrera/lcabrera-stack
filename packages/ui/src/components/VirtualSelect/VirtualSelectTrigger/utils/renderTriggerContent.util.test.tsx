@@ -85,6 +85,12 @@ describe('renderTriggerContent', () => {
 
     expect(onRemoveTag).toHaveBeenCalledWith('Alpha');
     expect(screen.getByText('+2 more').textContent).toBe('+2 more');
+    expect(
+      hasStylexStyle({
+        element: screen.getByText('Alpha').parentElement ?? document.body,
+        style: styles.triggerTag,
+      }),
+    ).toBe(true);
   });
 
   it.each([
