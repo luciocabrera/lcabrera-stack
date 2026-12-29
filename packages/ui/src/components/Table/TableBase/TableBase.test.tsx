@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { use } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -14,6 +15,7 @@ import {
 
 import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 
+import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableBase } from './TableBase.component';
 import { tableDensityVars } from './tableDensity.stylex';
 
@@ -108,6 +110,22 @@ const renderTableBase = ({
     </TableBase>,
   );
 
+const PresentationIn = ({
+  children,
+  layout,
+}: {
+  readonly children: ReactNode;
+  readonly layout: 'static' | 'virtual';
+}) => {
+  const presentation = use(TablePresentationContext);
+
+  return (
+    <TablePresentationContext value={{ ...presentation, layout }}>
+      {children}
+    </TablePresentationContext>
+  );
+};
+
 describe('TableBase', () => {
   beforeEach(() => {
     useGetTableDensityMock.mockReturnValue('comfortable');
@@ -198,6 +216,33 @@ describe('TableBase', () => {
     expect(grid.getAttribute('role')).toBe('treegrid');
     expect(grid.getAttribute('aria-rowcount')).toBe('4');
   });
+
+  it.each([
+    { gridCalls: 0, layout: 'static' },
+    { gridCalls: 1, layout: 'virtual' },
+  ] as const)(
+    'gives a focus in a $layout table to the caller, and $gridCalls times to the grid',
+    ({ gridCalls, layout }) => {
+      const onGridFocus = vi.fn();
+      const onFocus = vi.fn();
+
+      useTableGridFocusMock.mockReturnValue({
+        onFocus: onGridFocus,
+        tabIndex: 0,
+      });
+      render(
+        <PresentationIn layout={layout}>
+          <TableBase onFocus={onFocus}>
+            <tbody />
+          </TableBase>
+        </PresentationIn>,
+      );
+      fireEvent.focus(screen.getByTestId('table'));
+
+      expect(onFocus).toHaveBeenCalledOnce();
+      expect(onGridFocus).toHaveBeenCalledTimes(gridCalls);
+    },
+  );
 
   it('forwards native table attributes', () => {
     renderTableBase({ cellText: 'Summary', props: { title: 'orders-table' } });
