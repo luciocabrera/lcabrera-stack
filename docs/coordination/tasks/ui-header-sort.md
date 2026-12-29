@@ -25,6 +25,7 @@ area:
   - packages/ui/src/components/Table/utils/withSortSign*
   - packages/ui/README.md
   - packages/ui/src/INVENTORY.md
+  - packages/ui/src/stylex-module-paths.test.json
   - packages/devkit/assets/skills/lcabrera-packages/SKILL.md
   - .github/skills/lcabrera-packages/SKILL.md
   - apps/showcase/e2e/header-sort.spec.ts
