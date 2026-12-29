@@ -16,6 +16,7 @@ describe('toAuditSavesQuery', () => {
       const query = toAuditSavesQuery({
         hasTargets,
         hasTotals,
+        isOldestFirst: false,
         schema: 'shop',
       });
       const source = hasTargets ? 'history' : LOG;
@@ -61,6 +62,7 @@ describe('toAuditSavesQuery', () => {
     const query = toAuditSavesQuery({
       hasTargets: false,
       hasTotals: false,
+      isOldestFirst: false,
       schema: 'shop',
     });
 
@@ -69,11 +71,34 @@ describe('toAuditSavesQuery', () => {
     expect(query).toContain('), entry.action) AS verb) AS said');
   });
 
+  it.each([
+    { direction: 'DESC', isAfter: '<', isOldestFirst: false },
+    { direction: 'ASC', isAfter: '>', isOldestFirst: true },
+  ])(
+    'pages and answers $direction, and continues with what is $isAfter the cursor',
+    ({ direction, isAfter, isOldestFirst }) => {
+      const query = toAuditSavesQuery({
+        hasTargets: false,
+        hasTotals: false,
+        isOldestFirst,
+        schema: 'shop',
+      });
+      const order = `ORDER BY entry.at ${direction}, entry.transaction_id ${direction}`;
+
+      expect(query).toContain(`${order}\n  LIMIT`);
+      expect(query.endsWith(`${order}, entry.place`)).toBe(true);
+      expect(query).toContain(
+        `(entry.at, entry.transaction_id) ${isAfter} ($9,`,
+      );
+    },
+  );
+
   it('refuses an unsafe schema name', () => {
     expect(() =>
       toAuditSavesQuery({
         hasTargets: false,
         hasTotals: false,
+        isOldestFirst: false,
         schema: 'Shop',
       }),
     ).toThrow('Unsafe identifier');

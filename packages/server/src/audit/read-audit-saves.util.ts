@@ -79,6 +79,7 @@ export const readAuditSaves = async <const TVerb extends string = AuditAction>({
   filters = {},
   limit = AUDIT_PAGE_SIZE,
   maxEntries,
+  order = 'newest',
   redact = {},
   schema,
   tableOrder = [],
@@ -103,6 +104,7 @@ export const readAuditSaves = async <const TVerb extends string = AuditAction>({
     text: toAuditSavesQuery({
       hasTargets: filters.targets !== undefined,
       hasTotals: withTotals,
+      isOldestFirst: order === 'oldest',
       schema,
     }),
     tx,

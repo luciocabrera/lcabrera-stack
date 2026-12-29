@@ -163,8 +163,8 @@ TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<s
 TablePageResponse [type] { readonly data: readonly TData[]; /** A refusal arrives as a successful response carrying data, not a rejected promise. */ readonly error?: TableResponseError; readonly hasMore?: boolean; readonly total?: number; }
 TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>(props: TableRouteViewProps<TData, TResponse>) => JSX.Element
 Tabs [const] ({ searchParam, ...props }: TabsProps) => JSX.Element
-Tag [const] ({ isDisabled, label, labelId, onRemove, }: TagProps) => JSX.Element
-TagProps [type] { /** Mutes the text and leaves the remove button out. */ readonly isDisabled?: boolean; readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
+Tag [const] ({ customStylex, isDisabled, label, labelId, onRemove, }: TagProps) => JSX.Element
+TagProps [type] { readonly customStylex?: StyleXStyles; /** Mutes the text and leaves the remove button out. */ readonly isDisabled?: boolean; readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
 Textarea [const] ({ customStylex, id, label, maxRows, rows, size, ...rest }: TextareaProps) => JSX.Element
 TextareaProps [type] Omit< ComponentPropsWithRef<'textarea'>, 'className' | 'style' > & { readonly customStylex?: StyleXStyles; readonly label?: string; /** Lines the field grows to before it scrolls, 20 by default; `rows` wins when it is larger. */ readonly maxRows?: number; /** Sets the font size, padding and corner radius; the height grows with the text from `rows` lines to `maxRows`. */ readonly size?: DesignSystemSize; }
@@ -776,8 +776,8 @@ createEmptyColumnsState [const] <TData extends Record<string, unknown>>({ column
 inferTableColumnsFromJson [const] ({ rows, }: InferTableColumnsFromJsonArgs) => readonly TableColumn<Record<string, unknown>>[]
 
 ## ./components/Tag
-Tag [const] ({ isDisabled, label, labelId, onRemove, }: TagProps) => JSX.Element
-TagProps [type] { /** Mutes the text and leaves the remove button out. */ readonly isDisabled?: boolean; readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
+Tag [const] ({ customStylex, isDisabled, label, labelId, onRemove, }: TagProps) => JSX.Element
+TagProps [type] { readonly customStylex?: StyleXStyles; /** Mutes the text and leaves the remove button out. */ readonly isDisabled?: boolean; readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
 
 ## ./components/Text
 Text [const] <TElement extends TextElement = "p">(props: TextProps<TElement>) => JSX.Element
