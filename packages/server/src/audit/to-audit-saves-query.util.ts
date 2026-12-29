@@ -61,16 +61,19 @@ const toWholeSql = (log: string) => `, whole AS MATERIALIZED (
 type ToAuditSavesQueryArgs = {
   readonly hasTargets: boolean;
   readonly hasTotals: boolean;
+  readonly isOldestFirst: boolean;
   readonly schema: string;
 };
 
 export const toAuditSavesQuery = ({
   hasTargets,
   hasTotals,
+  isOldestFirst,
   schema,
 }: ToAuditSavesQueryArgs) => {
   const log = toSessionTarget({ schema, table: AUDIT_LOG_TABLE });
   const source = hasTargets ? 'history' : log;
+  const [direction, isAfter] = isOldestFirst ? ['ASC', '>'] : ['DESC', '<'];
   const totals = hasTotals ? 'save.total_size, save.total_tables, ' : '';
   const history = hasTargets
     ? `${toAuditHistorySql({ firstParameter: 18, log })}, `
@@ -82,10 +85,10 @@ export const toAuditSavesQuery = ({
   FROM ${source} AS entry
   CROSS JOIN LATERAL (${VERB_SQL}) AS said
   WHERE ${SAVE_FILTERS_SQL}
-  AND ($9::timestamptz IS NULL OR (entry.at, entry.transaction_id) < ($9, $10::text::xid8))
+  AND ($9::timestamptz IS NULL OR (entry.at, entry.transaction_id) ${isAfter} ($9, $10::text::xid8))
   GROUP BY entry.at, entry.transaction_id
   HAVING $16::text IS NULL OR (array_agg(said.verb ORDER BY ${ENTRY_ORDER_SQL}))[1] = $16
-  ORDER BY entry.at DESC, entry.transaction_id DESC
+  ORDER BY entry.at ${direction}, entry.transaction_id ${direction}
   LIMIT $11::bigint
 )${hasTotals ? toWholeSql(log) : ''}, seen AS (
   SELECT entry.*, save.verb, ${totals}
@@ -100,5 +103,5 @@ SELECT ${AUDIT_ENTRY_COLUMNS_SQL},
   entry.verb, entry.seen_size${hasTotals ? ', entry.total_size, entry.total_tables' : ''}
 FROM seen AS entry
 WHERE $17::bigint IS NULL OR entry.place <= $17
-ORDER BY entry.at DESC, entry.transaction_id DESC, entry.place`;
+ORDER BY entry.at ${direction}, entry.transaction_id ${direction}, entry.place`;
 };
