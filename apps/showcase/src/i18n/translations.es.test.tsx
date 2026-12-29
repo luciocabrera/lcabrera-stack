@@ -51,6 +51,14 @@ describe('translationsEs', () => {
     expect(JSON.stringify(translationsEs)).not.toContain('""');
   });
 
+  it('counts one row in the singular', () => {
+    expect([0, 1, 2].map((count) => table?.rowCount?.(count))).toStrictEqual([
+      '0 filas',
+      '1 fila',
+      '2 filas',
+    ]);
+  });
+
   it('marks a column that already has a filter', () => {
     expect(filters?.columnFiltered?.('Precio')).toBe('Precio ⚠️ (con filtro)');
   });

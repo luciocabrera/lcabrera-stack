@@ -30,6 +30,10 @@ export type TableConfigProviderProps<TData extends Record<string, unknown>> = {
 
 export type TablePersistence = {
   readonly columnSizing: PersistCookie;
+  /** Always reloads the rows, and starts a history step. */
+  readonly tableSearch: PersistCookie;
+  /** Always reloads the rows, and replaces the step `tableSearch` started once the page is on it. */
+  readonly tableSearchChange: PersistCookie;
   readonly tableState: PersistCookie;
   readonly uiFlags: PersistCookie;
 };

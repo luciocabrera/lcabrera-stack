@@ -45,6 +45,7 @@ TableConfig/
 │   │   └── useSyncColumnsSizing.hook.ts         → Persist the stored widths without changing any
 │   │
 │   └── selectors/
+│       ├── useGetColumnFilter.hook.ts           → One column's filter by key (granular)
 │       ├── useGetColumnFilters.hook.ts          → All column filters
 │       ├── useGetPinnedColumnPartition.hook.ts           → Pre-split pinning partition (derived)
 │       ├── useGetColumnOrder.hook.ts            → Column order array
@@ -445,12 +446,20 @@ Supports both single entries and batch submissions. Each entry specifies:
   only cookie persistence occurs.
 - Oversized entries block the entire apply flow before URL sync or cookie persistence to avoid partial restored state
 - No-op when `persistenceKey` is empty
+- With `searchStep`, for text typed into a quick filter, it shows no message and the
+  loader runs even when the URL ends up unchanged, because the rows are marked as
+  loading. `'add'` submits through `tableSearch` and adds a history step, `'replace'`
+  submits through `tableSearchChange` and replaces it. While the address is still
+  the one the search started from, `tableSearchChange` adds instead, or it would
+  overwrite the unfiltered list. It reads `globalThis.location`, because
+  `useLocation` keeps the old address until the rows are in
 
 ## Columns Selectors
 
 | Hook                          | Returns                         | Description                                                                     |
 | ----------------------------- | ------------------------------- | ------------------------------------------------------------------------------- |
 | `useGetColumns`               | `ColumnDef[]`                   | Raw column definitions                                                          |
+| `useGetColumnFilter`          | `ColumnFilter \| undefined`     | One column's filter by key (granular)                                           |
 | `useGetColumnFilters`         | `ColumnFilters`                 | All active column filters                                                       |
 | `useGetColumnOrder`           | `ColumnOrderState`              | Column order array                                                              |
 | `useGetColumnPinning`         | `ColumnPinningState`            | Pinning state `{ left, right }`                                                 |

@@ -1,5 +1,6 @@
 import type { ActionFunctionArgs } from 'react-router';
 
+import { redirect, replace } from 'react-router';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { MAX_COOKIE_ENTRY_VALUE_LENGTH } from '#ui/constants/globalSettings.constants';
@@ -14,6 +15,7 @@ type CallActionArgs = {
   readonly entriesRaw?: string;
   readonly headers?: Readonly<Record<string, string>>;
   readonly requestOrigin?: string;
+  readonly shouldReplace?: boolean;
 };
 
 const ORIGIN = 'https://example.com';
@@ -38,10 +40,12 @@ const callAction = async ({
   entriesRaw = JSON.stringify(entries),
   headers = {},
   requestOrigin = ORIGIN,
+  shouldReplace = false,
 }: CallActionArgs) => {
   const formData = new FormData();
   formData.set('currentUrl', currentUrl);
   formData.set('entries', entriesRaw);
+  if (shouldReplace) formData.set('replace', 'true');
 
   const request = new Request(`${requestOrigin}/_action/persist-cookie`, {
     body: formData,
@@ -63,6 +67,26 @@ const expectRefusedEntries = async (entries: readonly PersistCookieEntry[]) => {
 
 describe('persist-cookie.action', () => {
   describe('what it writes', () => {
+    it.each([
+      { respond: redirect, shouldReplace: false },
+      { respond: replace, shouldReplace: true },
+    ])(
+      'answers like the router redirect it stands for, with shouldReplace $shouldReplace',
+      async ({ respond, shouldReplace }) => {
+        const response = await callAction({
+          entries: [{ searchParamKey: 'filters', searchParamValue: '{}' }],
+          shouldReplace,
+        });
+
+        const location = response.headers.get('Location') ?? '';
+
+        expect(response.status).toBe(302);
+        expect(new Map(response.headers)).toStrictEqual(
+          new Map(respond(location).headers),
+        );
+      },
+    );
+
     it('redirects when a query param value changes and sets cookies', async () => {
       const value = sortingSlice([{ columnKey: 'id', direction: 'desc' }]);
       const response = await callAction({

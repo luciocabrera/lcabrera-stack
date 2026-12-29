@@ -1,5 +1,6 @@
 export { useBatchSetColumnSettings } from './useBatchSetColumnSettings.hook';
 export { useBatchSetTableSettings } from './useBatchSetTableSettings.hook';
+export { useSetColumnFilter } from './useSetColumnFilter.hook';
 export { useSetColumnPinning } from './useSetColumnPinning.hook';
 export { useSetColumnSizing } from './useSetColumnSizing.hook';
 export { useSetColumnSizingWithoutSync } from './useSetColumnSizingWithoutSync.hook';

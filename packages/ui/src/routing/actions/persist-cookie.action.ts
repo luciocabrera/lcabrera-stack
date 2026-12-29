@@ -2,6 +2,8 @@ import type { ActionFunctionArgs } from 'react-router';
 
 import { redirect } from 'react-router';
 
+import { PERSIST_COOKIE_REPLACE_FIELD } from '#ui/constants/globalSettings.constants';
+
 import { applySearchParamUpdates } from './applySearchParamUpdates.util';
 import { buildSetCookieHeaders } from './buildSetCookieHeaders.util';
 import { isPersistableCookieEntry } from './isPersistableCookieEntry.util';
@@ -9,6 +11,8 @@ import { isSameOriginRequest } from './isSameOriginRequest.util';
 import { isSecureRequest } from './isSecureRequest.util';
 import { parseCurrentPath } from './parseCurrentPath.util';
 import { parsePersistCookieEntries } from './parsePersistCookieEntries.util';
+
+const ROUTER_REPLACE_HEADER = 'X-Remix-Replace';
 
 const refuse = (reason: string) => new Response(reason, { status: 400 });
 
@@ -68,6 +72,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   if (!changed) {
     return new Response(undefined, { headers, status: 204 });
+  }
+
+  if (formData?.has(PERSIST_COOKIE_REPLACE_FIELD)) {
+    headers.set(ROUTER_REPLACE_HEADER, 'true');
   }
 
   url.search = searchParams.toString();

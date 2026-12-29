@@ -1,4 +1,7 @@
+import { isShallowEqual } from '@lcabrera/utils/comparison/is-shallow-equal.util';
+
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
+import { useAppliedFiltersChange } from '#ui/components/Table/hooks/useAppliedFiltersChange.hook';
 import { useStore } from '#ui/hooks';
 
 import type {
@@ -24,6 +27,14 @@ export const ColumnDrawerProvider = ({
 
   const columnStore =
     useStore<ColumnDrawerState<Record<string, unknown>>>(initialState);
+
+  useAppliedFiltersChange(({ applied, next }) => {
+    const { columnFilter, columnKey: draftKey } = columnStore.get();
+
+    if (isShallowEqual({ objA: columnFilter, objB: applied[draftKey] })) {
+      columnStore.set({ columnFilter: next[draftKey] });
+    }
+  });
 
   return (
     <ColumnDrawerContext value={{ columnStore }}>
