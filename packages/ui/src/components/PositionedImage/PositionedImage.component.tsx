@@ -8,10 +8,7 @@ export const PositionedImage = ({
   src,
   ...frameProps
 }: PositionedImageProps) => {
-  const { imageProps, imageSize } = useLoadedImage({
-    src,
-    ...(onError !== undefined && { onError }),
-  });
+  const { imageProps, imageSize } = useLoadedImage({ onError, src });
 
   return (
     <PositionedImageFrame

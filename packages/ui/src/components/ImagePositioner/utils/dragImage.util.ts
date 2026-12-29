@@ -36,9 +36,11 @@ type GetGripArgs = {
 
 /** The point between the fingers, from the centre of the frame in frames, and how far apart they are. */
 const getGrip = ({ frame, points }: GetGripArgs) => {
-  const [first, second = first] = points;
+  const [first] = points;
 
-  if (first === undefined || second === undefined) return;
+  if (first === undefined) return;
+
+  const second = points[1] ?? first;
 
   return {
     spread: Math.hypot(second.x - first.x, second.y - first.y),
@@ -63,8 +65,7 @@ export const dragImage = ({
 
   if (start === undefined || end === undefined) return part;
 
-  const scale =
-    start.spread > 0 && end.spread > 0 ? start.spread / end.spread : 1;
+  const scale = start.spread && end.spread ? start.spread / end.spread : 1;
   const zoomed = getVisiblePart({
     aspectRatio,
     imageSize,

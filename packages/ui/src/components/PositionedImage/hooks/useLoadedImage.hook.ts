@@ -9,7 +9,7 @@ type LoadResult = {
 };
 
 type UseLoadedImageArgs = {
-  readonly onError?: () => void;
+  readonly onError: (() => void) | undefined;
   readonly src: string;
 };
 

@@ -53,6 +53,25 @@ describe('dragImage', () => {
     expect(part.x + 0.25 * part.width).toBeCloseTo(0.5 + 0.25 * 0.5);
   });
 
+  it('zooms around a spot that is off the middle both ways', () => {
+    const part = dragImage({
+      ...BASE,
+      from: [
+        { x: 120, y: 120 },
+        { x: 120, y: 160 },
+      ],
+      to: [
+        { x: 100, y: 75 },
+        { x: 100, y: 125 },
+      ],
+    });
+
+    expect(part.size).toBeCloseTo(0.4);
+    // The spot was a tenth and a fifth of a frame from the middle.
+    expect(part.x).toBeCloseTo(0.55);
+    expect(part.y).toBeCloseTo(0.6);
+  });
+
   it('keeps the size when two fingers are in one spot', () => {
     const point = { x: 100, y: 100 };
     const part = dragImage({
@@ -64,9 +83,21 @@ describe('dragImage', () => {
     expect(part.size).toBe(0.5);
   });
 
-  it('stays where it is without a finger', () => {
-    expect(dragImage({ ...BASE, from: [], to: [] })).toMatchObject(
-      BASE.position,
-    );
+  it('keeps the size when two fingers come together in one spot', () => {
+    const point = { x: 100, y: 100 };
+    const part = dragImage({
+      ...BASE,
+      from: [point, { x: 120, y: 100 }],
+      to: [point, point],
+    });
+
+    expect(part.size).toBe(0.5);
+  });
+
+  it.each([
+    { from: [], to: [{ x: 120, y: 100 }] },
+    { from: [{ x: 120, y: 100 }], to: [] },
+  ])('stays where it is without a finger to follow', ({ from, to }) => {
+    expect(dragImage({ ...BASE, from, to })).toMatchObject(BASE.position);
   });
 });

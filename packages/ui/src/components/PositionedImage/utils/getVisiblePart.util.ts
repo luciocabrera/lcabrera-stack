@@ -1,5 +1,7 @@
 import type { ImagePosition, ImageSize } from '../PositionedImage.types';
 
+export type VisiblePart = ImagePosition & ImageSize;
+
 type ClampArgs = {
   readonly max: number;
   readonly min: number;
@@ -33,7 +35,7 @@ export const getVisiblePart = ({
   imageSize,
   minSize = SMALLEST_SIZE,
   position,
-}: GetVisiblePartArgs) => {
+}: GetVisiblePartArgs): VisiblePart => {
   const imageRatio = imageSize.width / imageSize.height;
   const size = clamp({
     max: 1,

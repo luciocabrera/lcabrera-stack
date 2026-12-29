@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 
+import type { StyleXStyles } from '@stylexjs/stylex';
+
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { createRoutesStub } from 'react-router';
@@ -13,6 +16,7 @@ import {
 } from 'vite-plus/test';
 
 import { Form } from '#ui/components/Form';
+import { Text } from '#ui/components/Text';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 import { stubImageSize } from '#ui/utils/tests/stubImageSize.util';
 
@@ -20,7 +24,11 @@ import type { ImagePosition } from '.';
 import type { ImagePositionerProps } from './ImagePositioner.types';
 
 import { ImagePositioner } from './ImagePositioner.component';
+import { styles } from './ImagePositionerFrame/ImagePositionerFrame.stylex';
 
+const FAILED = 'The image could not be loaded.';
+const HINT =
+  'Drag the image, or use the arrow keys. Zoom in to move it further.';
 const START: ImagePosition = { size: 0.5, x: 0.5, y: 0.5 };
 
 const onChange = vi.fn<(value: ImagePosition) => void>();
@@ -73,7 +81,30 @@ const getSlider = (name: string) =>
 
 const getHorizontal = () => getSlider('Position from left to right');
 
+type HasStyleArgs = {
+  readonly element: Element | null;
+  readonly style: StyleXStyles;
+};
+
+/** Every class of the style is on the element. */
+const hasStyle = ({ element, style }: HasStyleArgs) =>
+  (stylex.props(style).className ?? '')
+    .split(' ')
+    .every((name) => element?.classList.contains(name));
+
+/** The classes a small text of this tone gets. */
+const getTextStyle = (tone: 'error' | 'secondary') => {
+  const { container } = render(
+    <Text as='span' size='sm' tone={tone}>
+      Text
+    </Text>,
+  );
+
+  return container.firstElementChild?.className;
+};
+
 const onValuesChange = vi.fn<(args: unknown) => void>();
+const setPointerCapture = vi.fn<(id: number) => void>();
 
 const PortraitForm = () => (
   <Form<{ readonly portrait: ImagePosition }>
@@ -106,7 +137,7 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
     new DOMRect(0, 0, 200, 200),
   );
-  HTMLElement.prototype.setPointerCapture = vi.fn<(id: number) => void>();
+  HTMLElement.prototype.setPointerCapture = setPointerCapture;
 });
 
 afterEach(() => {
@@ -114,6 +145,7 @@ afterEach(() => {
   document.body.replaceChildren();
   onChange.mockReset();
   onValuesChange.mockReset();
+  setPointerCapture.mockReset();
   vi.restoreAllMocks();
 });
 
@@ -151,6 +183,88 @@ describe('ImagePositioner', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('follows only the pointer that was pressed', () => {
+    const { frame } = renderLoaded();
+
+    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
+
+    expect(setPointerCapture).toHaveBeenCalledWith(1);
+
+    fireEvent.pointerMove(frame, { clientX: 150, clientY: 100, pointerId: 2 });
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('starts each drag from where the image is by then', () => {
+    const { frame } = renderLoaded({ initialValue: START });
+
+    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(frame, { clientX: 140, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(frame, { pointerId: 1 });
+    fireEvent.click(screen.getByRole('button', { name: 'Center again' }));
+    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(frame, { clientX: 120, clientY: 100, pointerId: 1 });
+
+    expect(onChange).toHaveBeenLastCalledWith({ size: 0.5, x: 0.45, y: 0.5 });
+  });
+
+  it('only takes the focus when a pointer is lifted without a press', () => {
+    const { frame } = renderLoaded();
+
+    fireEvent.pointerUp(frame, { pointerId: 1 });
+
+    expect(document.activeElement).toBe(getHorizontal());
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('zooms from the middle of the frame, wherever that is on the page', () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(50, 100, 200, 200),
+    );
+
+    const { frame } = renderLoaded();
+
+    fireEvent.pointerDown(frame, { clientX: 130, clientY: 200, pointerId: 1 });
+    fireEvent.pointerDown(frame, { clientX: 170, clientY: 200, pointerId: 2 });
+    fireEvent.pointerMove(frame, { clientX: 180, clientY: 200, pointerId: 2 });
+
+    expect(onChange).toHaveBeenLastCalledWith({ size: 0.4, x: 0.49, y: 0.5 });
+  });
+
+  it('ignores a third finger', () => {
+    const { frame } = renderLoaded();
+
+    fireEvent.pointerDown(frame, { clientX: 80, clientY: 100, pointerId: 1 });
+    fireEvent.pointerDown(frame, { clientX: 120, clientY: 100, pointerId: 2 });
+    fireEvent.pointerDown(frame, { clientX: 100, clientY: 150, pointerId: 3 });
+    fireEvent.pointerMove(frame, { clientX: 100, clientY: 180, pointerId: 3 });
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('forgets a press from before the image loaded', () => {
+    const { container } = render(<Controlled />);
+    const frame = getFrame(container);
+
+    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.load(getPicture(container));
+    fireEvent.pointerMove(frame, { clientX: 150, clientY: 100, pointerId: 1 });
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('stops a drag when another image comes in', () => {
+    const { container, rerender } = render(<Controlled />);
+    const frame = getFrame(container);
+
+    fireEvent.load(getPicture(container));
+    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
+    rerender(<Controlled src='/other.webp' />);
+    fireEvent.pointerMove(frame, { clientX: 150, clientY: 100, pointerId: 1 });
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('zooms with two fingers and goes on with the one that stays', () => {
     const { frame } = renderLoaded();
 
@@ -171,6 +285,7 @@ describe('ImagePositioner', () => {
     expect(onChange.mock.lastCall?.[0]).toMatchObject({
       size: 0.4,
       x: zoomed?.x,
+      y: 0.46,
     });
   });
 
@@ -181,8 +296,9 @@ describe('ImagePositioner', () => {
     { key: 'ArrowUp', x: 0.5, y: 0.51 },
   ])('moves the image the way $key points', ({ key, x, y }) => {
     renderLoaded();
-    fireEvent.keyDown(getHorizontal(), { key });
 
+    // The key does not also move the slider.
+    expect(fireEvent.keyDown(getHorizontal(), { key })).toBe(false);
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ size: 0.5, x, y });
   });
 
@@ -220,6 +336,26 @@ describe('ImagePositioner', () => {
     expect(onChange).toHaveBeenLastCalledWith({ size: 0.5, x: 0.25, y: 0.75 });
   });
 
+  it('takes one stop with the Tab key, on the first slider', () => {
+    renderLoaded();
+
+    expect(getHorizontal().tabIndex).toBe(0);
+    expect(getSlider('Position from top to bottom').tabIndex).toBe(-1);
+  });
+
+  it('zooms in as far as the smallest size', () => {
+    renderLoaded({ minSize: 0.25 });
+
+    const zoom = getSlider('Zoom');
+
+    expect(zoom.disabled).toBe(false);
+    expect(zoom.max).toBe('4');
+
+    fireEvent.change(zoom, { target: { value: '2.5' } });
+
+    expect(onChange).toHaveBeenLastCalledWith({ size: 0.4, x: 0.5, y: 0.5 });
+  });
+
   it('zooms from the slider, and out again without leaving the image', () => {
     renderLoaded({ value: { size: 0.5, x: 0.25, y: 0.5 } });
 
@@ -232,8 +368,8 @@ describe('ImagePositioner', () => {
     expect(onChange).toHaveBeenLastCalledWith({ size: 1, x: 0.5, y: 0.5 });
   });
 
-  it('has no zoom when the smallest size is all of it', () => {
-    renderLoaded({ minSize: 1 });
+  it.each([1, 2])('has no zoom when the smallest size is %d', (minSize) => {
+    renderLoaded({ minSize });
 
     expect(getSlider('Zoom').disabled).toBe(true);
     expect(getHorizontal().disabled).toBe(false);
@@ -257,18 +393,79 @@ describe('ImagePositioner', () => {
     expect(container.querySelectorAll('img')).toHaveLength(3);
   });
 
+  it('draws no preview, no circle and no field it was not asked for', () => {
+    const { container, frame } = renderLoaded();
+
+    expect(screen.queryByRole('img', { name: 'Preview' })).toBeNull();
+    expect(container.querySelector('input[type="hidden"]')).toBeNull();
+    expect(
+      hasStyle({ element: frame.parentElement, style: styles.round }),
+    ).toBe(false);
+  });
+
+  it('puts the focus ring around the circle', () => {
+    const { frame } = renderLoaded({ isRound: true });
+
+    expect(
+      hasStyle({ element: frame.parentElement, style: styles.round }),
+    ).toBe(true);
+  });
+
+  it('describes the sliders with the hint, and with what the field adds', () => {
+    renderLoaded({ 'aria-describedby': 'help' });
+
+    const ids = getHorizontal().getAttribute('aria-describedby')?.split(' ');
+
+    expect(ids).toEqual([screen.getByText(HINT).id, 'help']);
+
+    cleanup();
+    renderLoaded();
+
+    expect(getHorizontal().getAttribute('aria-describedby')).toBe(
+      screen.getByText(HINT).id,
+    );
+  });
+
   it('is disabled until the image loads, and again for a new one', () => {
     const { container, rerender } = render(<Controlled />);
 
-    expect(getHorizontal().disabled).toBe(true);
+    const controls = [
+      ...screen.getAllByRole<HTMLInputElement>('slider'),
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Center again' }),
+    ];
+    const frame = getFrame(container);
+
+    expect(controls.map(({ disabled }) => disabled)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(hasStyle({ element: frame, style: styles.disabled })).toBe(true);
 
     fireEvent.load(getPicture(container));
 
-    expect(getHorizontal().disabled).toBe(false);
+    expect(controls.map(({ disabled }) => disabled)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(hasStyle({ element: frame, style: styles.disabled })).toBe(false);
 
     rerender(<Controlled src='/other.webp' />);
 
     expect(getHorizontal().disabled).toBe(true);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('moves nothing from a key or a slider before the image loads', () => {
+    render(<Controlled />);
+    fireEvent.keyDown(getHorizontal(), { key: 'ArrowRight' });
+
+    for (const slider of screen.getAllByRole('slider'))
+      fireEvent.change(slider, { target: { value: '1' } });
+
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -286,11 +483,28 @@ describe('ImagePositioner', () => {
     const onError = vi.fn<() => void>();
     const { container } = render(<Controlled onError={onError} />);
 
+    expect(screen.getByText(HINT).className).toBe(getTextStyle('secondary'));
+
     fireEvent.error(getPicture(container));
 
     expect(onError).toHaveBeenCalledOnce();
-    expect(screen.getByText('The image could not be loaded.')).toBeTruthy();
+    expect(screen.getByText(FAILED).className).toBe(getTextStyle('error'));
     expect(getHorizontal().disabled).toBe(true);
+  });
+
+  it('counts an image without pixels as failed', () => {
+    stubImageSize({ height: 0, width: 0 });
+    renderLoaded();
+
+    expect(screen.getByText(FAILED)).toBeTruthy();
+    expect(getHorizontal().disabled).toBe(true);
+  });
+
+  it('keeps the hint for an image that loaded', () => {
+    renderLoaded();
+
+    expect(screen.getByText(HINT)).toBeTruthy();
+    expect(screen.queryByText(FAILED)).toBeNull();
   });
 
   it('posts the value as JSON under its name', () => {

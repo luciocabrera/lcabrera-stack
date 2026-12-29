@@ -69,6 +69,30 @@ describe('ImagePositionerSection', () => {
     expect(readPortrait()).not.toBe(start);
   });
 
+  it('shows the portrait as a field of a form that saves nothing', () => {
+    const container = renderSection();
+    const portrait = screen
+      .getByRole('group', { name: 'Portrait' })
+      .querySelector('img');
+
+    expect(portrait?.getAttribute('src')).toBe('/portrait-example.svg');
+    expect(screen.getByText('Portrait')).toBeTruthy();
+    expect(screen.getByText('The circle is what a visitor sees.')).toBeTruthy();
+    expect(container.querySelector('[type="submit"]')).toBeNull();
+  });
+
+  it('gives the cover the same wide frame in both places', () => {
+    renderSection();
+
+    const cover = screen.getByAltText('The cover as a visitor sees it');
+    const editor = screen
+      .getByRole('group', { name: 'Cover' })
+      .querySelector('img');
+
+    expect(cover.parentElement?.getAttribute('style')).toContain('1.77');
+    expect(editor?.parentElement?.getAttribute('style')).toContain('1.77');
+  });
+
   it('draws the cover where it was moved', () => {
     const container = renderSection();
 

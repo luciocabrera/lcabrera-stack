@@ -4,13 +4,13 @@ import * as stylex from '@stylexjs/stylex';
 import { useId, useRef } from 'react';
 
 import { PositionedImageFrame } from '#ui/components/PositionedImage/PositionedImageFrame/PositionedImageFrame.component';
-import { getVisiblePart } from '#ui/components/PositionedImage/utils/getVisiblePart.util';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ImagePositionerFrameProps } from './ImagePositionerFrame.types';
 
 import { useImageDrag } from '../hooks/useImageDrag.hook';
+import { focusInPlace } from '../utils/focusInPlace.util';
 import { fromSlide, toSlide } from '../utils/slide.util';
 import { ARROW_MOVES } from './ImagePositionerFrame.constants';
 import { styles } from './ImagePositionerFrame.stylex';
@@ -26,24 +26,20 @@ export const ImagePositionerFrame = ({
   isRound,
   minSize,
   onMove,
+  part,
   value,
 }: ImagePositionerFrameProps) => {
   const { imagePositioner } = useTranslations();
   const generatedId = useId();
   const sliderId = id ?? generatedId;
   const sliderRef = useRef<HTMLInputElement>(null);
-  const movableSize = isDisabled ? undefined : imageSize;
   const { onPointerUp, ...dragProps } = useImageDrag({
     aspectRatio,
-    imageSize: movableSize,
+    imageSize: isDisabled ? undefined : imageSize,
     minSize,
     onMove,
     position: value,
   });
-  const part =
-    imageSize &&
-    getVisiblePart({ aspectRatio, imageSize, minSize, position: value });
-
   const left = part ? toSlide({ center: part.x, extent: part.width }) : 50;
   const top = part ? toSlide({ center: part.y, extent: part.height }) : 50;
   // An arrow key can move the other direction than the slider it is pressed on,
@@ -53,7 +49,7 @@ export const ImagePositionerFrame = ({
   // Not as the press starts: the browser then moves the focus off the slider.
   const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
     onPointerUp(event);
-    sliderRef.current?.focus({ preventScroll: true });
+    focusInPlace(sliderRef.current);
   };
   const handleKeyDown = (event: KeyboardEvent) => {
     const move = ARROW_MOVES.get(event.key);
@@ -88,10 +84,7 @@ export const ImagePositionerFrame = ({
         {...dragProps}
         htmlFor={sliderId}
         onPointerUp={handlePointerUp}
-        {...stylex.props(
-          styles.handle,
-          movableSize === undefined && styles.disabled,
-        )}
+        {...stylex.props(styles.handle, isDisabled && styles.disabled)}
       >
         <PositionedImageFrame
           alt=''
@@ -100,14 +93,14 @@ export const ImagePositionerFrame = ({
           imageProps={imageProps}
           imageSize={imageSize}
           isRound={isRound}
-          value={part ?? value}
+          value={value}
         />
       </label>
       <input
         aria-describedby={describedBy}
         aria-label={imagePositioner.horizontal}
         aria-valuetext={place}
-        disabled={movableSize === undefined}
+        disabled={isDisabled}
         id={sliderId}
         onChange={handleHorizontal}
         onKeyDown={handleKeyDown}
@@ -120,7 +113,7 @@ export const ImagePositionerFrame = ({
         aria-describedby={describedBy}
         aria-label={imagePositioner.vertical}
         aria-valuetext={place}
-        disabled={movableSize === undefined}
+        disabled={isDisabled}
         onChange={handleVertical}
         onKeyDown={handleKeyDown}
         // The arrow keys already move both ways from the first one. A screen

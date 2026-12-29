@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -8,6 +9,7 @@ import { stubImageSize } from '#ui/utils/tests/stubImageSize.util';
 import type { PositionedImageProps } from './PositionedImage.types';
 
 import { PositionedImage } from './PositionedImage.component';
+import { styles } from './PositionedImageFrame/PositionedImageFrame.stylex';
 
 const PROPS = {
   alt: 'Robin Vos',
@@ -59,6 +61,23 @@ describe('PositionedImage', () => {
     rerender(<PositionedImage {...PROPS} src='/other.webp' />);
 
     expect(getPlace()).toBeUndefined();
+  });
+
+  it('keeps square corners unless it is asked for a circle', () => {
+    const round = stylex.props(styles.round).className ?? '';
+    const { rerender } = render(<PositionedImage {...PROPS} />);
+
+    expect(getPicture().parentElement?.classList.contains(round)).toBe(false);
+
+    rerender(<PositionedImage {...PROPS} isRound />);
+
+    expect(getPicture().parentElement?.classList.contains(round)).toBe(true);
+  });
+
+  it('cannot be dragged out of the page', () => {
+    render(<PositionedImage {...PROPS} />);
+
+    expect(getPicture().getAttribute('draggable')).toBe('false');
   });
 
   it('tells when the image fails', () => {

@@ -12,6 +12,10 @@ describe('slide', () => {
     expect(fromSlide({ extent: 0.4, slide })).toBeCloseTo(center);
   });
 
+  it('still slides in the least room there can be', () => {
+    expect(toSlide({ center: 0.5000005, extent: 0.999999 })).toBeCloseTo(0);
+  });
+
   it('is in the middle when there is no room to move', () => {
     expect(toSlide({ center: 0.5, extent: 1 })).toBe(50);
     expect(fromSlide({ extent: 1, slide: 90 })).toBeCloseTo(0.5);

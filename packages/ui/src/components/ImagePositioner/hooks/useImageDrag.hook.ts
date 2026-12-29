@@ -113,7 +113,7 @@ export const useImageDrag = ({
   const handlePointerEnd = (event: PointerEvent<HTMLElement>) => {
     const drag = dragRef.current;
 
-    if (!drag?.to.some(({ id }) => id === event.pointerId)) return;
+    if (drag === undefined) return;
 
     restart({
       fingers: drag.to.filter(({ id }) => id !== event.pointerId),

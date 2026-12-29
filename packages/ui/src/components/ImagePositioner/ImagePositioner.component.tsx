@@ -40,14 +40,12 @@ export const ImagePositioner = ({
 }: ImagePositionerProps) => {
   const { imagePositioner } = useTranslations();
   const hintId = useId();
-  const { hasFailed, imageProps, imageSize } = useLoadedImage({
-    src,
-    ...(onError !== undefined && { onError }),
-  });
+  const { hasFailed, imageProps, imageSize } = useLoadedImage({ onError, src });
   const isDisabled = disabled || imageSize === undefined;
-  const shown = imageSize
-    ? getVisiblePart({ aspectRatio, imageSize, minSize, position: value })
-    : value;
+  const part =
+    imageSize &&
+    getVisiblePart({ aspectRatio, imageSize, minSize, position: value });
+  const shown = part ?? value;
 
   const handleMove = (position: ImagePosition) => {
     if (imageSize === undefined) return;
@@ -64,14 +62,15 @@ export const ImagePositioner = ({
       <ImagePositionerFrame
         aspectRatio={aspectRatio}
         describedBy={describedBy ? `${hintId} ${describedBy}` : hintId}
+        id={id}
         imageProps={imageProps}
         imageSize={imageSize}
         isDisabled={isDisabled}
         isRound={isRound}
         minSize={minSize}
         onMove={handleMove}
+        part={part}
         value={shown}
-        {...(id !== undefined && { id })}
       />
       <Text
         aria-live='polite'
@@ -101,7 +100,7 @@ export const ImagePositioner = ({
       >
         {imagePositioner.center}
       </Button>
-      {previewWidths.length > 0 && (
+      {previewWidths[0] !== undefined && (
         <div
           aria-label={imagePositioner.previews}
           role='img'

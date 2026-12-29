@@ -11,7 +11,8 @@ type ToSlideArgs = {
   readonly extent: number;
 };
 
-const NO_ROOM = 1e-6;
+/** A part this long or longer has no room, whatever the rounding. */
+const NO_ROOM = 0.999999;
 
 /** The centre for a slider that says how far along its room the image has moved: 100 is as far right, or down, as it goes. */
 export const fromSlide = ({ extent, slide }: FromSlideArgs) =>
@@ -19,6 +20,6 @@ export const fromSlide = ({ extent, slide }: FromSlideArgs) =>
 
 /** 50 when the image has no room to move. */
 export const toSlide = ({ center, extent }: ToSlideArgs) =>
-  1 - extent < NO_ROOM
+  extent > NO_ROOM
     ? 50
     : Math.round(((1 - extent / 2 - center) / (1 - extent)) * 100);
