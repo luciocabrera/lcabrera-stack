@@ -27,12 +27,12 @@ describe('getSignedLabelStyles', () => {
 
   it('keeps a static label from widening its column unless the column asks for it', () => {
     expect(
-      [false, true].map((shouldFitLabel) =>
+      [{}, { shouldFitLabel: false }, { shouldFitLabel: true }].map((column) =>
         getSignedLabelStyles({
-          column: { shouldFitLabel },
+          column,
           layout: 'static',
         }).includes(tableHeaderCellStyles.staticLabel),
       ),
-    ).toStrictEqual([true, false]);
+    ).toStrictEqual([true, true, false]);
   });
 });

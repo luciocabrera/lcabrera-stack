@@ -15,13 +15,12 @@ export const useGetPinnedColumnInfo = <TData>(columnKey: DataKey<TData>) => {
   const pinInfo = useColumnsStore<PinnedColumnInfo | undefined, TData>(
     (state) => state.pinnedColumnOffsets[columnKey],
   );
-  const offset = useColumnsStore<number | undefined, TData>((state) =>
-    state.pinnedColumnOffsets[columnKey] === undefined
-      ? undefined
-      : withSortSignOffsets({ columnsState: state, hasColumnMenu: columnMenu })[
-          columnKey
-        ]?.offset,
+  const offset = useColumnsStore<number, TData>(
+    (state) =>
+      withSortSignOffsets({ columnsState: state, hasColumnMenu: columnMenu })[
+        columnKey
+      ]?.offset ?? 0,
   );
 
-  return pinInfo && { ...pinInfo, offset: offset ?? pinInfo.offset };
+  return pinInfo && { ...pinInfo, offset };
 };
