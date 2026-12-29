@@ -68,6 +68,7 @@ export const TableActionsPopover = ({
         onToggle={handlePopoverToggle}
         popover='auto'
         ref={menuRef}
+        tabIndex={-1}
         {...stylex.props(
           surfaceStyles.glassPanel,
           styles.menu,

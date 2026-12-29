@@ -22,6 +22,7 @@ export const styles = stylex.create({
     borderWidth: '1px',
     backdropFilter: backdropBlur.floating,
     boxShadow: shadows.md,
+    outlineStyle: 'none',
     zIndex: zIndex.popover,
     maxWidth: 'min(24rem, 100vw)',
     minWidth: '12rem',

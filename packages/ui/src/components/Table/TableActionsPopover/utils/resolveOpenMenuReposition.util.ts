@@ -22,10 +22,17 @@ export const resolveOpenMenuReposition = ({
     return { kind: 'close' } as const;
   }
 
+  const containerRect = getContainerRect();
+  const { bottom, top } = triggerElement.getBoundingClientRect();
+
+  if (bottom < containerRect.top || top > containerRect.bottom) {
+    return { kind: 'close' } as const;
+  }
+
   return {
     kind: 'reposition',
     position: computeMenuPosition({
-      containerRect: getContainerRect(),
+      containerRect,
       menuElement,
       triggerElement,
     }),

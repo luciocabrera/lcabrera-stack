@@ -131,5 +131,8 @@ describe('TableActionsPopover', () => {
 
     expect(fireEvent.click(button)).toBe(false);
     expect(button.getAttribute('popovertarget')).toBe(button.dataset.menuId);
+    expect(document.getElementById(button.dataset.menuId ?? '')?.tabIndex).toBe(
+      -1,
+    );
   });
 });

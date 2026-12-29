@@ -164,8 +164,9 @@ it there, so neither prop is drilled and neither is written to a store.
   `hasTableCorner` also gives the last header cell the room for it.
 - `TableActionsPopover` gives its button `popovertarget` and takes the press itself.
   Without it the browser closes the menu on the press, as one outside, and the click
-  opens it again. An open menu follows its button on a scroll and closes when the focus
-  goes elsewhere.
+  opens it again. An open menu follows its button on a scroll, and closes when the
+  button leaves the window or the focus goes elsewhere. The menu itself takes the focus
+  (`tabIndex={-1}`), so a press on a label in it does not count as elsewhere.
 - The wrapper is the container `table-box`, which `tableCards.phone` reads to hide the
   button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
   the full settings at once.

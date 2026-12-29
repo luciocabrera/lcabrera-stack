@@ -52,7 +52,12 @@ export const TableSortSignsSwitch = ({
         }}
       />
       <span>
-        <Text as='span' id={labelId} size='sm'>
+        <Text
+          as='span'
+          id={labelId}
+          size='sm'
+          tone={isInCards ? 'tertiary' : undefined}
+        >
           {table.sortSigns}
         </Text>
         {Boolean(isInCards) && (

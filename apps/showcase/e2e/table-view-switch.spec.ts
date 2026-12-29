@@ -223,6 +223,43 @@ it('keeps the menu under its button while the page scrolls', async ({
     .toStrictEqual({ button: before.button - 60, gap: before.gap });
 });
 
+it('changes the sort signs with a press anywhere on their line', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+
+  const table = tableOf(page, WIDE);
+  const signs = page.getByRole('checkbox', {
+    name: 'Sort signs in the headers',
+  });
+  const line = page.locator('label').filter({ has: signs });
+
+  await settingsOf(table).click();
+  await line.getByText('Sort signs in the headers').click();
+  await expect(signs).not.toBeChecked();
+
+  const box = await line.boundingBox();
+
+  if (box === null) throw new Error('The line is not on the page.');
+
+  await page.mouse.click(box.x + box.width - 4, box.y + box.height / 2);
+  await expect(signs).toBeChecked();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
+it('closes the menu when its button leaves the window', async ({ page }) => {
+  await openTableCards({ page });
+
+  const table = tableOf(page, WIDE);
+  const option = optionOf({ table, view: 'Adaptive' });
+
+  await settingsOf(table).click();
+  await expect(option).toBeFocused();
+  await page.mouse.move(700, 20);
+  await page.mouse.wheel(0, 700);
+  await expect(option).toHaveCount(0);
+});
+
 it('closes the menu when the focus leaves it', async ({ page }) => {
   await openTableCards({ page });
 

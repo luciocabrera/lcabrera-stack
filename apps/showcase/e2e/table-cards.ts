@@ -36,7 +36,10 @@ export const optionOf = ({ table, view }: PickArgs) =>
 
 export const pick = async ({ table, view }: PickArgs) => {
   await settingsOf(table).click();
-  await optionOf({ table, view }).click();
+  await optionOf({ table, view })
+    .locator('..')
+    .getByText(view, { exact: true })
+    .click();
   await expect(optionOf({ table, view })).toBeChecked();
   await table.page().keyboard.press('Escape');
   await expect(optionOf({ table, view })).toHaveCount(0);
