@@ -60,6 +60,7 @@ export const TableBodyCell = <TData extends Record<string, unknown>>({
   return (
     <td
       data-column-key={String(columnKey)}
+      data-pin-side={pinInfo?.side}
       data-testid='table-body-cell'
       rowSpan={resolveCellRowSpan(cellLayout?.place)}
       {...rest}
