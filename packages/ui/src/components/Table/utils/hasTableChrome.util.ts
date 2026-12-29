@@ -1,4 +1,8 @@
 import type { TableFeatures } from '../Table.types';
 
-export const hasTableChrome = (features: Required<TableFeatures>) =>
-  Object.values(features).includes(true);
+export const hasTableChrome = ({
+  columnMenu,
+  resize,
+  settings,
+  toolbar,
+}: Required<TableFeatures>) => columnMenu || resize || settings || toolbar;

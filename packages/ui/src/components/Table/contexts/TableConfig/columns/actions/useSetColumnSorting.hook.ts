@@ -13,6 +13,7 @@ import { usePersistTableStateAction } from './hooks/usePersistTableStateAction.h
 import { getPinningActionContext, resolveColumnSortingUpdate } from './utils';
 
 type SetColumnSortingArgs<TData> = SortingChange<TData> & {
+  readonly isSilent?: boolean;
   readonly sortMode?: TableSortMode;
 };
 
@@ -24,6 +25,7 @@ export const useSetColumnSorting = <TData>() => {
   const { sortMode: tableSortMode } = use(TablePresentationContext);
 
   return ({
+    isSilent = false,
     sortMode = tableSortMode,
     ...sort
   }: SetColumnSortingArgs<TData>) => {
@@ -57,9 +59,14 @@ export const useSetColumnSorting = <TData>() => {
       }),
     });
 
+    if (result.kind !== 'updated') return;
+
+    const { persistenceEntry } = result;
+
     if (
-      result.kind !== 'updated' ||
-      !persistTableState(result.persistenceEntry)
+      !persistTableState(
+        isSilent ? { entries: [persistenceEntry], isSilent } : persistenceEntry,
+      )
     )
       return;
 

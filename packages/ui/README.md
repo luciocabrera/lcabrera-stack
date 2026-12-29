@@ -461,8 +461,8 @@ under the label.
 
 - **Sorting.** A card layout has no header to sort from. With
   `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
-  stand above the cards. The column menu is what lets a reader sort the wide
-  static table, and a card offers no more than the table does. The list has every
+  stand above the cards. That feature is also what lets a reader sort the wide
+  static table from its headers, and a card offers no more than the table does. The list has every
   sortable column, also one the card hides, and picking from it replaces the
   sort. The direction button changes only the first key of a longer sort and
   keeps the others. Without a column menu or a sortable column there is no
@@ -574,6 +574,77 @@ these. A field that you render in a cell does reach the form.
 - While the table settings are open, the form also submits some of their choices,
   such as `table-density`. Read the fields you expect by name.
 
+### Actions on a row
+
+Give the column with the key `actions` a `rowActions` function. It returns what a
+reader can do with a row, and the table draws it: a button for one action, the ⋮
+menu for two or more. The column is always the last one.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'reference', label: 'Reference' },
+  { dataType: 'currency', key: 'orderTotal', label: 'Order Total' },
+  {
+    key: 'actions',
+    label: 'Actions',
+    rowActions: ({ id, isPaid }) => [
+      { id: 'open', label: 'Open', to: `/orders/${id}` },
+      {
+        disabledReason: isPaid ? 'A paid order cannot be cancelled' : undefined,
+        id: 'cancel',
+        isDanger: true,
+        label: 'Cancel',
+        onSelect: () => cancelOrder(id),
+      },
+    ],
+    rowLabel: ({ reference }) => `Order ${reference}`,
+  },
+];
+```
+
+- **An action** has an `id`, a `label` and either `to` or `onSelect`. `icon`,
+  `isDanger`, `isHidden` and `disabledReason` are optional. An action with a
+  `disabledReason` stays in reach, shows the reason and does nothing.
+- **`rowLabel`** names the row in the accessible names, such as "Row actions: Order
+  1042". Without it the table takes the text or number of the column that heads the
+  card.
+- **With `crud`** its items are in the same menu.
+- **Width.** In the virtual layout give the column a `width` that fits a single
+  button. In the static layout it grows to fit.
+
+`rowActions` is a function, so it is lost in loader data, and `TableRouteView` has
+no prop for it. On a route, read the page with `useTableRoutePage` and add the
+column in the component:
+
+```tsx
+import { TableLayout } from '@lcabrera/ui';
+import { useTableRoutePage } from '@lcabrera/ui/hooks';
+
+export const Orders = () => {
+  const { columnsState, dataPromise, groupingState, metaState, onLoadMore } =
+    useTableRoutePage<Order, OrdersPage>();
+
+  return (
+    <TableLayout<Order, OrdersPage>
+      columnsState={{
+        ...columnsState,
+        columns: [...columnsState.columns, ACTIONS_COLUMN],
+      }}
+      dataErrorSelector={({ error }) => error}
+      dataPromise={dataPromise}
+      dataSelector={({ data }) => data}
+      dataTotalSelector={({ total }) => total}
+      groupingState={groupingState}
+      metaState={metaState}
+      onLoadMore={onLoadMore}
+    />
+  );
+};
+```
+
+Leave the `actions` column out of the loader's `columns`: the first one wins, and
+there it has no actions.
+
 ### Several lines in one row
 
 Give a column `renderLines` when a row holds a list in it, such as every field
@@ -660,10 +731,62 @@ when some cells hold much more text than others, and all cells of a row start on
 the same line. A row of one line keeps its height, unless it holds something
 nearly as tall as the row, such as a button. The virtual layout ignores it.
 
+### A search box above the rows
+
+`quickFilters` puts controls above a table's rows, in both layouts and above
+cards. Each one is bound to a column and writes that column's filter, the same
+filter the settings drawer shows, so nothing is filtered twice.
+
+```tsx
+<TableRouteView
+  quickFilters={[{ columnKey: 'search', placeholder: 'Name or number' }]}
+/>
+```
+
+A text column gets a search box, labelled with the column's `label`. It sets a
+"contains" filter when typing pauses, or at once on Enter. Escape or the clear
+button empties it.
+To search several fields with one box, give the rows a column that joins them,
+and hide it with the loader's `defaultColumnVisibility: ['search']`.
+
+- **On a route** the filter is in the `filters` address parameter, like any other,
+  so a reload and a shared link keep it. A search is one step in the history however
+  often its text changes, so Back returns to the full list. Emptying the box is a
+  step too, and Back brings the search back.
+- **A table given its rows** filters them in memory.
+- **A filter the box cannot show**, such as "Does not contain" from the settings
+  drawer, is written out under the box. Typing replaces it.
+- A column that is not text, that has `static` filter options, or that sets
+  `isFilterable: false` gets no control for now. The options a loader's
+  `filterOptions` adds are the column's own values, so that column keeps its box.
+
+`Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
+drawn.
+
 ### Sorting by one column at a time
 
-A table sorts by several columns: sorting a second column from its menu adds it
-as the next sort key, and the first stays in charge. Set `sortMode='single'` and
+With the column menu on, a reader sorts by pressing a header's label, or from the
+column's menu. The first press sorts ascending and the next one turns the
+direction. A sign after the label shows the direction, and a neutral sign marks
+the other sortable columns. With two or more sorted columns each sign has a number,
+the column's place in the sort. The virtual layout has the menu on; a static table
+needs `features={{ columnMenu: true }}`. The sign adds its width to the column's
+minimum, a declared `minWidth` included, but never past `maxWidth`. In a static
+table the cells of such a column ask for that width too, on the side away from
+their content, so sorting changes no width. A long label may still be cut, as in any
+static column; `shouldFitLabel` keeps it whole.
+
+`maxWidth` stays a firm limit. In a column whose `maxWidth` is less than 16 pixels
+above its minimum width, the sign takes the missing room from the label, so the label
+is cut shorter than without a sign. Raise `maxWidth`, or turn the sign off for the
+table with `features={{ sortSign: false }}`.
+
+`features={{ sortSign: false }}` leaves out the signs, the numbers and the room for
+them, in either layout. A label still sorts when the column menu is on, and
+`aria-sort` stays.
+
+A table sorts by several columns: sorting a second column adds it as the next
+sort key, and the first stays in charge. Set `sortMode='single'` and
 the column picked last replaces the sort instead, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
@@ -686,9 +809,9 @@ mode.
 ### Starting with a sort selected
 
 Rows often arrive already ordered, newest first for example. Pass that order as
-`initialSorting` so the table says so: the header carries `aria-sort`, the column
-menu marks the matching direction, and the rows are sorted by it from the first
-render, server render included.
+`initialSorting` so the table says so: the header carries `aria-sort` and
+shows the direction, the column menu marks the matching direction, and the rows
+are sorted by it from the first render, server render included.
 
 ```tsx
 <Table

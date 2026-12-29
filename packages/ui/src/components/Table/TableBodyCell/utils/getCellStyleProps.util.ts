@@ -17,6 +17,7 @@ import { resolveCellLayoutStyles } from './resolveCellLayoutStyles.util';
 import { resolveCellNumericStyles } from './resolveCellNumericStyles.util';
 import { resolveCellPinStyles } from './resolveCellPinStyles.util';
 import { resolveCellPlaceStyles } from './resolveCellPlaceStyles.util';
+import { resolveCellSignRoomStyles } from './resolveCellSignRoomStyles.util';
 import { resolveCellTopStyles } from './resolveCellTopStyles.util';
 
 type GetCellStylePropsArgs = Pick<
@@ -26,6 +27,7 @@ type GetCellStylePropsArgs = Pick<
   readonly align?: TableColumnAlign;
   readonly card?: TableCard;
   readonly dataType: TableColumnDataType;
+  readonly hasSignRoom?: boolean;
   readonly isAlignedByDataType: boolean;
   readonly isFill?: boolean;
   readonly isNumeric?: boolean;
@@ -40,6 +42,7 @@ export const getCellStyleProps = ({
   card,
   customStylex,
   dataType,
+  hasSignRoom,
   isAlignedByDataType,
   isFill,
   isNumeric,
@@ -60,5 +63,12 @@ export const getCellStyleProps = ({
     ...resolveCellTopStyles({ isTextContent, topRowHeight }),
     ...resolveCellCardStyles({ card, pinInfo, staticWidths }),
     ...resolveCellPlaceStyles({ card, place }),
+    ...resolveCellSignRoomStyles({
+      align,
+      dataType,
+      hasSignRoom,
+      isAlignedByDataType,
+      isCard: card !== undefined,
+    }),
     customStylex,
   );

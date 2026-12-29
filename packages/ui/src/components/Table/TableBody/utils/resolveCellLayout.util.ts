@@ -12,6 +12,7 @@ type ResolveCellLayoutArgs<TData> = {
     TableColumn<TData>,
     'align' | 'dataType' | 'maxWidth' | 'minWidth' | 'rowActions' | 'width'
   >;
+  readonly hasSortSign?: boolean;
   readonly layout?: TableLayoutMode;
   readonly pinInfo?: PinnedColumnInfo;
   readonly sizedWidth?: number;
@@ -19,6 +20,7 @@ type ResolveCellLayoutArgs<TData> = {
 
 export const resolveCellLayout = <TData>({
   col,
+  hasSortSign = false,
   layout,
   pinInfo,
   sizedWidth,
@@ -27,6 +29,9 @@ export const resolveCellLayout = <TData>({
 
   if (layout === 'static')
     return {
+      ...(hasSortSign &&
+        pinInfo === undefined &&
+        col.maxWidth === undefined && { hasSignRoom: true }),
       align: col.align,
       isFill: undefined,
       isNumeric,

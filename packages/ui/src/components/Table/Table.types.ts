@@ -286,6 +286,7 @@ export type TableColumn<TData> = {
   readonly isStatic?: boolean;
   readonly key: DataKey<TData>;
   readonly label: string;
+  /** The column never gets wider than this. With less than 16px above its minimum width the sort sign takes its room from the label; raise the maximum or set `features.sortSign` to `false`. */
   readonly maxWidth?: number;
   /** Set only on a derived measure whose label names its aggregate function. */
   readonly measure?: TableColumnMeasure;
@@ -434,6 +435,8 @@ export type TableFeatures = {
   readonly resize?: boolean;
   /** The settings button and the drawers it opens. */
   readonly settings?: boolean;
+  /** The sign that shows how a header's column is sorted, its number, and the room for them. On by default in both layouts. */
+  readonly sortSign?: boolean;
   /** The title bar. */
   readonly toolbar?: boolean;
 };
@@ -611,6 +614,8 @@ export type TableProps<
     readonly isLoading?: boolean;
     /** The alternating row background when the meta state holds no choice; on by default in both layouts. */
     readonly isStriped?: boolean;
+    /** Controls above the rows, each writing the filter of its column. */
+    readonly quickFilters?: readonly TableQuickFilter<TData>[];
     /** Static layout only: content under the lines of a row, as wide as the columns with `renderLines` when those stand next to each other. A row for which it returns nothing has no such line. */
     readonly renderLinesFooter?: (row: TData) => ReactNode;
     /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
@@ -646,6 +651,13 @@ export type TableQueryRefusalReason =
   | 'keyset-unique-column-joined'
   | 'keyset-unique-value-missing'
   | 'projected-alias-too-long';
+
+/** One control of the bar above the rows, for the filter of one column. */
+export type TableQuickFilter<TData = Record<string, unknown>> = {
+  /** A text column, drawn as a search box labelled with the column's label; the column may be hidden. */
+  readonly columnKey: keyof TData & string;
+  readonly placeholder?: string;
+};
 
 export type TableResponseError =
   | {

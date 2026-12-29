@@ -521,6 +521,8 @@ describe('Table given rows inside another grid', () => {
   ];
   const ENCLOSING_PERSISTENCE = {
     columnSizing: vi.fn(),
+    tableSearch: vi.fn(),
+    tableSearchChange: vi.fn(),
     tableState: vi.fn(),
     uiFlags: vi.fn(),
   };
@@ -569,6 +571,8 @@ describe('Table persistence inside a router', () => {
     const dataSelector = vi.fn((page: OrderPage) => page.data);
     const routePersistence = {
       columnSizing: vi.fn(),
+      tableSearch: vi.fn(),
+      tableSearchChange: vi.fn(),
       tableState: vi.fn(),
       uiFlags: vi.fn(),
     };
@@ -926,6 +930,8 @@ describe('Table with an initial sort', () => {
         <TablePersistenceContext
           value={{
             columnSizing: vi.fn(),
+            tableSearch: vi.fn(),
+            tableSearchChange: vi.fn(),
             tableState: vi.fn(),
             uiFlags: vi.fn(),
           }}

@@ -1,6 +1,6 @@
 import type { ColumnSizingState, TableColumn } from '../Table.types';
 
-import { resolveColumnStartWidth } from './resolveColumnStartWidth.util';
+import { resolveColumnWidth } from './resolveColumnWidth.util';
 
 type SumColumnWidthsArgs<TData> = {
   readonly columns: readonly TableColumn<TData>[];
@@ -13,6 +13,7 @@ export const sumColumnWidths = <TData>({
 }: SumColumnWidthsArgs<TData>) =>
   columns.reduce(
     (total, column) =>
-      total + (columnSizing[column.key] ?? resolveColumnStartWidth(column)),
+      total +
+      resolveColumnWidth({ column, sizedWidth: columnSizing[column.key] }),
     0,
   );

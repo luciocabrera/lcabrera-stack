@@ -177,6 +177,8 @@ const readPersistedChromeFlags = (persistence: TablePersistence) => {
 const createPersistence = () =>
   ({
     columnSizing: vi.fn(),
+    tableSearch: vi.fn(),
+    tableSearchChange: vi.fn(),
     tableState: vi.fn(),
     uiFlags: vi.fn(),
   }) as unknown as TablePersistence;
