@@ -84,6 +84,7 @@ export const renderTriggerContent = ({
     <>
       {visibleTags.map((value, index) => (
         <Tag
+          customStylex={styles.triggerTag}
           isDisabled={isDisabled}
           key={value}
           label={value}

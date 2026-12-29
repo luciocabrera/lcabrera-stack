@@ -24,7 +24,6 @@ export const styles = stylex.create({
     borderRadius: borderRadius.sm,
     borderStyle: 'solid',
     borderWidth: '1px',
-    flex: '1 1 auto',
     gap: spacing.xxs,
     overflow: 'hidden',
     alignItems: 'center',
