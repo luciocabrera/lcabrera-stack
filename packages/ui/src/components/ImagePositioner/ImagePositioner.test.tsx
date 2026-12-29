@@ -21,6 +21,7 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import { buttonStyles } from '#ui/components/Button/Button.stylex';
 import { Form } from '#ui/components/Form';
 import { Text } from '#ui/components/Text';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
@@ -446,6 +447,26 @@ describe('ImagePositioner', () => {
     fireEvent.change(getSlider(slider), { target: { value } });
 
     expect(getCenterButton().hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('is only disabled, and not faded twice, at the initial value of a disabled field', () => {
+    renderLoaded({ initialValue: START, isDisabled: true });
+
+    const button = getCenterButton();
+
+    expect(button.disabled).toBe(true);
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('draws the button lighter than the Submit of a form', () => {
+    renderLoaded();
+
+    expect(
+      hasStyle({
+        element: getCenterButton(),
+        style: buttonStyles.variant.outline,
+      }),
+    ).toBe(true);
   });
 
   it('keeps the focus on the button that centred the image', () => {
