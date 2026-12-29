@@ -106,28 +106,41 @@ has the details and wins where the two differ.
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
   the width, and `compact` on a column its place in the card. `TableRouteView`
   takes these too, for a list the server pages: it loads the next page as the
-  reader scrolls. The virtual layout has no cards.
+  reader scrolls. The virtual layout has no cards. It suits a list of thousands of
+  rows, because the static layout keeps every loaded row in the document.
 - **Row actions.** `rowActions` on a column with the key `actions`, which the
   table puts last: a function from the row to a list of actions, each with an
   `id`, a `label` and an `onSelect` or a `to`, and optionally an `icon`,
-  `isDanger`, `isHidden` and a `disabledReason`. One visible action is a button,
-  two or more are the ⋮ menu, together with the items of `crud`. On a card the
-  menu ends the title row and a single button is under the fields. In the virtual
-  layout give the column a `width` that fits a single button. If the installed
-  version has no `rowActions`, update `@lcabrera/ui` rather than draw buttons in
-  `render`.
+  `isDanger`, `isHidden` and a `disabledReason`. `rowLabel` on the same column names
+  the row for a screen reader when the value that heads the card does not. One
+  visible action is a button, two or more are the ⋮ menu, together with the items of
+  `crud`. On a card the menu ends the title row and a single button is under the
+  fields. In the virtual layout give the column a `width` that fits a single button.
+  If the installed version has no `rowActions`, update `@lcabrera/ui` rather than
+  draw buttons in `render`.
+- **Row actions on a route.** `rowActions` is a function, so it is lost in loader
+  data, and `TableRouteView` has no prop for it: the actions do not show, without an
+  error. Call `useTableRoutePage` in the route's component and give its result to
+  `TableLayout`, with the `actions` column added to `columnsState.columns` there. The
+  README has the code under "Actions on a row". `crud` in the loader's `meta` works
+  on `TableRouteView` as it is.
 - **Long values.** A `render` or a `cell` renderer that shows the short form, and
-  a `SidePanel` for the details.
+  a `SidePanel` for the details. On `TableRouteView` use `cell` with
+  `cellRenderers`, because `render` is a function too.
 - **Sorting.** A `Table` given all its rows sorts them in memory. A list the
   server pages sorts in its query, through `createTableRouteLoader` or your own
   loader. `isSortable: false` marks a column the query cannot sort. A static
   table needs `features={{ columnMenu: true }}` before a reader can sort it, as a
   table and as cards.
-- **Filters.** The table's own column filters. If the page keeps a filter form of
-  its own, set `isFilterable: false` on the columns that form covers.
+- **Filters.** The table's own column filters. A static table needs
+  `features={{ settings: true, toolbar: true }}` before a reader can reach them, as a
+  table and as cards. If the page keeps a filter form of its own, set
+  `isFilterable: false` on the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a
   missing value. The table shows nothing for it and sorts it as missing, while an
-  empty string sorts as text. `dataType` aligns a column, and `align` overrides it.
+  empty string sorts as text. A `boolean` column of the wide table shows an unticked
+  box for it, the same as for `false`: where the two must differ, draw the cell
+  yourself. `dataType` aligns a column, and `align` overrides it.
 
 When the installed version cannot meet a point, look for it in a newer version,
 then ask for it as described under "Asking for a change".
