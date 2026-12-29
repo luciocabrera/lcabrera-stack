@@ -830,6 +830,38 @@ const InitialSortSwitcher = () => {
   );
 };
 
+const RANKS: Readonly<Record<string, number>> = { Alpha: 2, Beta: 3, Gamma: 1 };
+
+const RANKED_COLUMNS: readonly TableColumn<Order>[] = [
+  {
+    dataType: 'string',
+    key: 'reference',
+    label: 'Reference',
+    sortValue: ({ reference }) => RANKS[reference],
+  },
+];
+
+describe('Table with a sort value on a column', () => {
+  it.each([
+    { from: 'the column menu', sort: sortColumn },
+    { from: 'the column drawer', sort: sortFromColumnDrawer },
+  ])('sorts by it from $from', async ({ sort }) => {
+    render(<Table columns={RANKED_COLUMNS} response={ORDERS} />);
+
+    await sort({ command: 'Ascending', label: 'Reference' });
+
+    expect(columnValues('reference')).toStrictEqual(['Gamma', 'Alpha', 'Beta']);
+  });
+
+  it('filters the column by the value under its key', async () => {
+    render(<Table columns={RANKED_COLUMNS} response={ORDERS} />);
+
+    await filterReference('Alpha');
+
+    expect(columnValues('reference')).toStrictEqual(['Alpha']);
+  });
+});
+
 describe('Table with an initial sort', () => {
   it('marks the header, the column menu and the row order on the first render', () => {
     render(
