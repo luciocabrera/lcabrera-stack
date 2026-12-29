@@ -114,6 +114,11 @@ const places = () =>
         ?.textContent,
   );
 
+const emptySpans = () =>
+  headers().flatMap((header) => [
+    ...header.querySelectorAll(':scope span:empty'),
+  ]);
+
 const descriptionOf = (name: string) => {
   const id = labelButton(name).getAttribute('aria-describedby');
 
@@ -268,6 +273,7 @@ describe('TableHeaderLabel', () => {
       undefined,
     ]);
     expect(descriptionOf('City')).toBeUndefined();
+    expect(emptySpans()).toHaveLength(0);
 
     press('Name');
 
@@ -320,6 +326,10 @@ describe('TableHeaderLabel', () => {
 
     expect(isStacked()).toBe(false);
 
+    rerender(<TableHeaderSortSign place={1} sortDirection='asc' />);
+
+    expect(isStacked()).toBe(false);
+
     rerender(<TableHeaderSortSign place={10} sortDirection='asc' />);
 
     expect(isStacked()).toBe(true);
@@ -344,6 +354,7 @@ describe('TableHeaderLabel', () => {
     renderTable({ features: {}, initialSorting: [initialSorting[0]] });
 
     expect(screen.queryByText(/Sort order/u)).toBeNull();
+    expect(emptySpans()).toHaveLength(0);
   });
 
   it('draws no sign, number or description with sortSign off, and still sorts from the label', () => {

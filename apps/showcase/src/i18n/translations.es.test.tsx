@@ -137,6 +137,10 @@ describe('translationsEs', () => {
     ]).toEqual(['Orden de Precio: ascendente', 'Orden de Precio: descendente']);
   });
 
+  it('names the place of a column in the sort', () => {
+    expect(table?.sortPlace?.({ count: 3, place: 2 })).toBe('Orden: 2 de 3');
+  });
+
   it('names the side a column is pinned to', () => {
     expect([
       pinning?.moveNextTo?.('left'),
