@@ -335,6 +335,8 @@ export type TableColumn<TData> = {
   readonly rowLabel?: (row: TData) => string;
   /** Static layout only: the column is at least as wide as its label, which is otherwise cut to the width its cells give. */
   readonly shouldFitLabel?: boolean;
+  /** Read by a table that sorts its rows in memory: the value to sort the column by, in place of the one under `key`. The filter keeps reading `key`. Ignored on a list the server sorts. */
+  readonly sortValue?: (row: TData) => TableColumnSortValue;
   /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */
   readonly width?: 'fill' | number;
 };
@@ -386,6 +388,14 @@ export type TableColumnMeasure = {
   readonly axisHeader?: string;
   readonly fn: TableAggregateFn;
 };
+
+export type TableColumnSortValue =
+  | boolean
+  | Date
+  | null
+  | number
+  | string
+  | undefined;
 
 export type TableColumnsState<TData = Record<string, unknown>> = {
   /** Emitted aliases from the last column-axis paint. */
