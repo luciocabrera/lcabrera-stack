@@ -186,8 +186,8 @@ section above.
 ### Root barrel — `@lcabrera/ui`
 
 `ActivityList`, `Agenda`, `AppBackground`, `AppDocument`, `AppProviders`, `AppShell`, `ArrowUpIcon`, `Avatar`, `BackToTopButton`, `Breadcrumbs`, `Button`, `CalendarIcon`, `CameraIcon`,
-`Checkbox`, `ClockIcon`, `ConfirmationProvider`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`,
-`JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PaidIcon`, `PriceTagIcon`,
+`Checkbox`, `ClockIcon`, `ConfirmationProvider`, `FileInput`, `Form`, `FormPreview`, `GlobeIcon`, `Heatmap`, `HelpGuide`, `HelpLink`, `ImagePositioner`,
+`JsonExplorer`, `LifeBuoyIcon`, `LineChart`, `LinkIcon`, `NavLink`, `NewTabLink`, `PageHeader`, `PaidIcon`, `PositionedImage`, `PriceTagIcon`,
 `ReceiptIcon`, `RolesScreen`, `RootErrorBoundary`, `RouteErrorBoundary`, `SavedNotice`, `ScrollProgress`, `SectionCard`, `StatusBadge`,
 `Table`, `TableLayout`, `Tabs`, `Text`, `Textarea`, `ThemePicker`, `Title`, `ToggleSwitch`, `TrendSparkline`, `UsersIcon`, `WalkInIcon`, `hydrateApp`,
 `assertHelpTopicsExist`, `buildPersistCookieEntry`, `PERSIST_COOKIE_ACTION`,
@@ -202,9 +202,9 @@ section above.
 `HelpGuideRenderLinkArgs`, `HelpGuideRenderMediaArgs`,
 `HelpGuideRenderNoteArgs`, `HelpGuideRenderQuestionArgs`,
 `HelpGuideRenderStepArgs`, `HelpGuideSubheadingLevel`, `HelpLinkProps`,
-`HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`,
+`HelpTopic`, `HelpTopicLink`, `HelpTopicQuestion`, `ImagePosition`, `ImagePositionerProps`,
 `LayoutProps`, `LineBandPoint`, `LineChartPointsMode`, `LineChartProps`,
-`LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`,
+`LineSeries`, `NavLinkProps`, `NavLinkVariant`, `NewTabLinkProps`, `PageHeaderProps`, `Pagination`, `PositionedImageProps`,
 `RolesScreenChange`, `RolesScreenPermission`, `RolesScreenProps`,
 `SavedNoticeProps`, `ScrollProgressFollows`, `ScrollProgressProps`, `StatusBadgeTone`,
 `TextElement`, `TextProps`, `TextSize`, `TextTone`, `TextWeight`, `TextareaProps`, `ThemePickerProps`, `TitleLevel`,
@@ -4168,6 +4168,74 @@ import { Avatar } from '@lcabrera/ui/components/Avatar';
   `blockSize`, `inlineSize` and `fontSize` through `customStylex`.
 - **Accessible name.** It is an image named `name`. Beside the written name,
   pass `isDecorative`, or a screen reader reads the name twice.
+
+### Moving and zooming an image in its frame
+
+`ImagePositioner` lets a reader choose which part of an image a frame shows.
+`PositionedImage` draws that part anywhere else:
+
+```tsx
+import type { ImagePosition } from '@lcabrera/ui/components/ImagePositioner';
+
+import { ImagePositioner } from '@lcabrera/ui/components/ImagePositioner';
+import { PositionedImage } from '@lcabrera/ui/components/PositionedImage';
+import { useState } from 'react';
+
+const Cover = () => {
+  const [position, setPosition] = useState<ImagePosition>({
+    size: 1,
+    x: 0.5,
+    y: 0.5,
+  });
+
+  return (
+    <>
+      <ImagePositioner
+        aspectRatio={16 / 9}
+        label='Cover'
+        name='cover'
+        onChange={setPosition}
+        src='/covers/1.webp'
+        value={position}
+      />
+      <PositionedImage
+        alt='The cover'
+        aspectRatio={16 / 9}
+        src='/covers/1.webp'
+        value={position}
+      />
+    </>
+  );
+};
+```
+
+- **The value.** `x` and `y` are the centre of the part shown, from 0 to 1 of the
+  image's width and height. `size` is how much of the largest part with the
+  frame's proportions is shown: 1 is no zoom, 0.5 is a zoom of 2. So
+  `{ size: 1, x: 0.5, y: 0.5 }` is right for any image and any frame.
+- **Cutting the image** is the server's work. For an image of `W` by `H` pixels,
+  upright, and a frame of `ratio`, the part is `width = min(W, H * ratio) * size`
+  by `width / ratio`, around `x * W` and `y * H`. Keep it inside the image there
+  too: the value comes from a browser.
+- **`onChange`** is called when the reader does something, never on load, and
+  its value keeps the frame filled. A `value` outside the image is drawn inside
+  it and not reported.
+- **Ways to move it.** Drag, touch, two fingers to zoom, the arrow keys, and a
+  zoom slider. For a screen reader each direction is a slider that reads out
+  both. A touch that starts on the frame moves the image and does not scroll the
+  page, so leave room beside the frame on a phone.
+- **Limits.** `minSize` sets the largest zoom, 1/3 (a zoom of 3) when left out.
+  With 1 there is no zoom, for an image with no pixels to spare.
+- **The button to centre again** goes to `initialValue`, or to the middle.
+- **Previews.** `previewWidths={[120, 64]}` draws the result at those widths.
+- **In a form,** render it in a `custom` field: give it `fieldId` as `id`,
+  `describedBy` as `aria-describedby`, the field's own label as `label`, and
+  `onChange` and `value`. `label` names the group: without it a screen reader
+  reads the sliders and not which field they belong to. With `name`, a hidden
+  input posts the value as JSON.
+- **When the image fails,** a text says so, the controls are disabled and
+  `onError` is called. A new `src` keeps `value`.
+- **Texts** are the `imagePositioner` translations.
 
 ### A history of changes
 

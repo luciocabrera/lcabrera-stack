@@ -4,7 +4,11 @@ import { Button } from '#ui/components/Button';
 import { MenuCloseIcon } from '#ui/components/Icons';
 import { useGetDeclaredColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { useSetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/actions';
-import { useGetTableSettingsExpandedFilters } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import {
+  useGetTableLocale,
+  useGetTableSettingsExpandedFilters,
+} from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { getFilterSummary } from '#ui/components/Table/filters/utils/getFilterSummary.util';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -20,6 +24,7 @@ export const FilterItemHeader = ({
   isBusy,
 }: FilterItemHeaderProps) => {
   const translations = useTranslations();
+  const locale = useGetTableLocale();
   const filters = useGetColumnFilters();
   const column = useGetDeclaredColumn(columnKey);
   const expandedFilters = useGetTableSettingsExpandedFilters();
@@ -28,7 +33,12 @@ export const FilterItemHeader = ({
 
   const label = column?.label ?? columnKey;
   const isExpanded = expandedFilters.includes(columnKey);
-  const isValid = isFilterValid(filters[columnKey]);
+  const filter = filters[columnKey];
+  const isValid = isFilterValid(filter);
+  const summary =
+    column === undefined || isExpanded
+      ? undefined
+      : getFilterSummary({ column, filter, locale, translations });
 
   const handleToggleExpanded = () => {
     setExpandedFilters(
@@ -53,8 +63,15 @@ export const FilterItemHeader = ({
         <span {...stylex.props(styles.filterToggleIcon)}>
           {isExpanded ? '▼' : '▶'}
         </span>
-        <span {...stylex.props(styles.filterItemLabel)}>
+        <span
+          title={summary === undefined ? undefined : label}
+          {...stylex.props(
+            styles.filterItemLabel,
+            summary !== undefined && styles.filterItemLabelBesideSummary,
+          )}
+        >
           {label}
+          {summary !== undefined && ': '}
           {!isValid && (
             <span {...stylex.props(styles.invalidBadge)}>
               {' '}
@@ -62,6 +79,11 @@ export const FilterItemHeader = ({
             </span>
           )}
         </span>
+        {summary !== undefined && (
+          <span {...stylex.props(styles.filterItemSummary)} title={summary}>
+            {summary}
+          </span>
+        )}
       </button>
       <Button
         aria-label={translations.tableSettings.removeFilter(label)}

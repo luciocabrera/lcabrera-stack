@@ -113,6 +113,8 @@ export { ReceiptIcon } from './components/Icons/ReceiptIcon/ReceiptIcon.componen
 export { SortClearIcon } from './components/Icons/SortClearIcon/SortClearIcon.component';
 export { UsersIcon } from './components/Icons/UsersIcon/UsersIcon.component';
 export { WalkInIcon } from './components/Icons/WalkInIcon/WalkInIcon.component';
+export { ImagePositioner } from './components/ImagePositioner/ImagePositioner.component';
+export type { ImagePositionerProps } from './components/ImagePositioner/ImagePositioner.types';
 export { InfoBox } from './components/InfoBox/InfoBox.component';
 export type {
   InfoBoxProps,
@@ -140,6 +142,11 @@ export { NewTabLink } from './components/NewTabLink/NewTabLink.component';
 export type { NewTabLinkProps } from './components/NewTabLink/NewTabLink.types';
 export { PageHeader } from './components/PageHeader/PageHeader.component';
 export type { PageHeaderProps } from './components/PageHeader/PageHeader.types';
+export { PositionedImage } from './components/PositionedImage/PositionedImage.component';
+export type {
+  ImagePosition,
+  PositionedImageProps,
+} from './components/PositionedImage/PositionedImage.types';
 export { RolesScreen } from './components/RolesScreen/RolesScreen.component';
 export type {
   RolesScreenChange,
