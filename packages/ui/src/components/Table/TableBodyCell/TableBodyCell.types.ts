@@ -13,6 +13,7 @@ import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.uti
 export type TableBodyCellLayout = {
   readonly align?: TableColumnAlign;
   readonly card?: TableCard;
+  readonly hasSignRoom?: boolean;
   readonly isFill?: boolean;
   readonly isNumeric?: boolean;
   readonly place?: TableCellPlace;

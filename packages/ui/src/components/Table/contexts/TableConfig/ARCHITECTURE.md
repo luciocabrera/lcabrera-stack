@@ -45,6 +45,7 @@ TableConfig/
 │   │   └── useSyncColumnsSizing.hook.ts         → Persist the stored widths without changing any
 │   │
 │   └── selectors/
+│       ├── useGetColumnFilter.hook.ts           → One column's filter by key (granular)
 │       ├── useGetColumnFilters.hook.ts          → All column filters
 │       ├── useGetPinnedColumnPartition.hook.ts           → Pre-split pinning partition (derived)
 │       ├── useGetColumnOrder.hook.ts            → Column order array
@@ -55,9 +56,10 @@ TableConfig/
 │       ├── useGetColumns.hook.ts                → Raw column definitions
 │       ├── useGetColumnsSorting.hook.ts         → Sorting state array
 │       ├── useGetDeclaredColumn.hook.ts         → Single column as the consumer declared it, by key
+│       ├── useGetColumnSortPlace.hook.ts        → One column's place in a sort of two or more, with their count (granular)
 │       ├── useGetNormalizedColumn.hook.ts       → Single normalized column by key
-│       ├── useGetPinnedColumnInfo.hook.ts       → Single column's pinned-offset entry by key (granular)
-│       └── useGetPinnedColumnOffsets.hook.ts    → Pre-computed pinned offsets, whole map (derived)
+│       ├── useGetPinnedColumnInfo.hook.ts       → Single column's pinned-offset entry by key (granular), with the room of the sort signs
+│       └── useGetPinnedColumnOffsets.hook.ts    → Pinned offsets, whole map (derived), with the room of the sort signs
 │
 ├── meta/                                    → UI meta store, actions, selectors
 │   ├── useMetaStore.hook.ts                 → useSyncExternalStore + selector
@@ -434,7 +436,10 @@ graph TD
   Decision -->|No| NoRedirect["204 response without revalidation"]
 ```
 
-Supports both single entries and batch submissions. Each entry specifies:
+Supports both single entries and batch submissions, and an object
+`{ entries, cookieEntries?, isSilent?, searchStep? }`. `isSilent` leaves out the success message
+for a change whose result the reader already sees where they made it; the message for
+a state too large to save is always shown. Each entry specifies:
 
 - `persistenceKey` — cookie name namespace
 - `slice` — which state slice (columnFilters, sorting, etc.)
@@ -445,24 +450,33 @@ Supports both single entries and batch submissions. Each entry specifies:
   only cookie persistence occurs.
 - Oversized entries block the entire apply flow before URL sync or cookie persistence to avoid partial restored state
 - No-op when `persistenceKey` is empty
+- With `searchStep`, for text typed into a quick filter and sent with `isSilent`, the
+  loader runs even when the URL ends up unchanged, because the rows are marked as
+  loading. `'add'` submits through `tableSearch` and adds a history step, `'replace'`
+  submits through `tableSearchChange` and replaces it. While the address is still
+  the one the search started from, `tableSearchChange` adds instead, or it would
+  overwrite the unfiltered list. It reads `globalThis.location`, because
+  `useLocation` keeps the old address until the rows are in
 
 ## Columns Selectors
 
-| Hook                          | Returns                         | Description                                                                     |
-| ----------------------------- | ------------------------------- | ------------------------------------------------------------------------------- |
-| `useGetColumns`               | `ColumnDef[]`                   | Raw column definitions                                                          |
-| `useGetColumnFilters`         | `ColumnFilters`                 | All active column filters                                                       |
-| `useGetColumnOrder`           | `ColumnOrderState`              | Column order array                                                              |
-| `useGetColumnPinning`         | `ColumnPinningState`            | Pinning state `{ left, right }`                                                 |
-| `useGetColumnSizing`          | `ColumnSizingState`             | Column width map (whole map)                                                    |
-| `useGetColumnWidth`           | `number \| undefined`           | One column's width by key (granular)                                            |
-| `useGetColumnVisibility`      | `Set<string>`                   | Set of hidden column keys                                                       |
-| `useGetColumnsSorting`        | `SortingState[]`                | Active sorting entries                                                          |
-| `useGetDeclaredColumn`        | `TableColumn \| undefined`      | One column as the consumer declared it, by key — the list no derivation narrows |
-| `useGetNormalizedColumn`      | `NormalizedColumn`              | Single enriched column by key, from the list the grid paints                    |
-| `useGetPinnedColumnPartition` | `PinnedColumnPartitionState`    | Pre-split left/center/right columns                                             |
-| `useGetPinnedColumnOffsets`   | `PinnedColumnOffsetsState`      | Sticky offsets, whole map                                                       |
-| `useGetPinnedColumnInfo`      | `PinnedColumnInfo \| undefined` | One column's pinned entry by key (granular)                                     |
+| Hook                          | Returns                         | Description                                                                        |
+| ----------------------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
+| `useGetColumns`               | `ColumnDef[]`                   | Raw column definitions                                                             |
+| `useGetColumnFilter`          | `ColumnFilter \| undefined`     | One column's filter by key (granular)                                              |
+| `useGetColumnFilters`         | `ColumnFilters`                 | All active column filters                                                          |
+| `useGetColumnOrder`           | `ColumnOrderState`              | Column order array                                                                 |
+| `useGetColumnPinning`         | `ColumnPinningState`            | Pinning state `{ left, right }`                                                    |
+| `useGetColumnSizing`          | `ColumnSizingState`             | Column width map (whole map)                                                       |
+| `useGetColumnWidth`           | `number \| undefined`           | One column's width by key (granular)                                               |
+| `useGetColumnVisibility`      | `Set<string>`                   | Set of hidden column keys                                                          |
+| `useGetColumnsSorting`        | `SortingState[]`                | Active sorting entries                                                             |
+| `useGetDeclaredColumn`        | `TableColumn \| undefined`      | One column as the consumer declared it, by key — the list no derivation narrows    |
+| `useGetColumnSortPlace`       | `{ count, place }`              | One column's place in the sort, or nothing while fewer than two columns are sorted |
+| `useGetNormalizedColumn`      | `NormalizedColumn`              | Single enriched column by key, from the list the grid paints                       |
+| `useGetPinnedColumnPartition` | `PinnedColumnPartitionState`    | Pre-split left/center/right columns                                                |
+| `useGetPinnedColumnOffsets`   | `PinnedColumnOffsetsState`      | Sticky offsets, whole map                                                          |
+| `useGetPinnedColumnInfo`      | `PinnedColumnInfo \| undefined` | One column's pinned entry by key (granular)                                        |
 
 ## Meta Actions
 

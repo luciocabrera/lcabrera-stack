@@ -12,32 +12,51 @@ import { MAX_COOKIE_ENTRY_VALUE_LENGTH } from '#ui/constants/globalSettings.cons
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
+import type { SearchHistoryStep } from '../searchHistoryStep.types';
+
 type PersistTableStateArgs =
   | readonly TablePersistenceEntry[]
   | TablePersistenceEntry
   | {
-      readonly cookieEntries: readonly PersistCookieEntry[];
+      readonly cookieEntries?: readonly PersistCookieEntry[];
       readonly entries: readonly TablePersistenceEntry[];
+      readonly isSilent?: boolean;
+      readonly searchStep?: SearchHistoryStep;
     };
+
+const SEARCH_PERSISTERS = {
+  add: 'tableSearch',
+  replace: 'tableSearchChange',
+} as const satisfies Record<SearchHistoryStep, string>;
+
+const isEntryList = (
+  args: PersistTableStateArgs,
+): args is readonly TablePersistenceEntry[] => Array.isArray(args);
 
 const readPersistRequest = (args: PersistTableStateArgs) => {
-  if ('cookieEntries' in args) {
-    return {
-      cookieEntries: args.cookieEntries,
-      entries: args.entries,
-    };
-  }
-
-  if (Array.isArray(args)) {
+  if (isEntryList(args)) {
     return {
       cookieEntries: [],
       entries: args,
+      isSilent: false,
+      searchStep: undefined,
+    };
+  }
+
+  if ('entries' in args) {
+    return {
+      cookieEntries: args.cookieEntries ?? [],
+      entries: args.entries,
+      isSilent: args.isSilent === true,
+      searchStep: args.searchStep,
     };
   }
 
   return {
     cookieEntries: [],
     entries: [args],
+    isSilent: false,
+    searchStep: undefined,
   };
 };
 
@@ -50,7 +69,8 @@ export const usePersistTableStateAction = () => {
   return (args: PersistTableStateArgs) => {
     if (persistence === undefined) return true;
 
-    const { cookieEntries, entries } = readPersistRequest(args);
+    const { cookieEntries, entries, isSilent, searchStep } =
+      readPersistRequest(args);
     const meta = metaStore.get();
     const appId = meta?.appId;
     const paramPrefix =
@@ -105,14 +125,19 @@ export const usePersistTableStateAction = () => {
       return true;
     }
 
-    notify({
-      durationMs: 10_000,
-      message: translations.table.stateSaved,
-      title: translations.table.stateSavedTitle,
-      variant: 'success' as const,
-    });
+    if (!isSilent) {
+      notify({
+        durationMs: 10_000,
+        message: translations.table.stateSaved,
+        title: translations.table.stateSavedTitle,
+        variant: 'success' as const,
+      });
+    }
 
-    persistence.tableState(payload);
+    const persister =
+      searchStep === undefined ? 'tableState' : SEARCH_PERSISTERS[searchStep];
+
+    persistence[persister](payload);
 
     return true;
   };

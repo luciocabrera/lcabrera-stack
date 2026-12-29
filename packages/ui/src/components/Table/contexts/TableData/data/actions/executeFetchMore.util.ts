@@ -1,3 +1,5 @@
+import { clearPrefetchCache } from '#ui/utils/prefetch/clearPrefetchCache.util';
+
 import type { ExecuteFetchMoreArgs } from './fetchMoreData.types';
 
 import { commitFetchMoreError } from './commitFetchMoreError.util';
@@ -9,8 +11,9 @@ export const executeFetchMore = async <TData, TResponse>({
   args,
   dataStore,
   errorFallback,
-  isFetchingRef,
+  fetchingRef,
   metaStore,
+  prefetchedForRef,
   prefetchRef,
 }: ExecuteFetchMoreArgs<TData, TResponse>) => {
   const { dataSelector, dataTotalSelector } = args;
@@ -23,11 +26,21 @@ export const executeFetchMore = async <TData, TResponse>({
       metaState,
     });
 
-  if (isFetchingRef.current || dataState?.hasMore === false) {
+  if (fetchingRef.current === dataState.data || dataState.hasMore === false) {
     return;
   }
 
-  isFetchingRef.current = true;
+  const isStale = () => {
+    const latest = dataStore.get();
+
+    return latest.isLoading === true || latest.data !== dataState.data;
+  };
+
+  if (prefetchedForRef.current !== dataState.data) {
+    clearPrefetchCache({ prefetchRef });
+  }
+
+  fetchingRef.current = dataState.data;
 
   try {
     dataStore.set({
@@ -42,9 +55,11 @@ export const executeFetchMore = async <TData, TResponse>({
       requiredOnLoadMore,
     });
 
+    if (isStale()) return;
+
     commitFetchMoreSuccess({
       currentData,
-      currentTotalRows: dataState?.totalRows,
+      currentTotalRows: dataState.totalRows,
       dataSelector,
       dataStore,
       dataTotalSelector,
@@ -54,13 +69,16 @@ export const executeFetchMore = async <TData, TResponse>({
       requiredOnLoadMore,
       response,
     });
+    prefetchedForRef.current = dataStore.get().data;
   } catch (error) {
+    if (isStale()) return;
+
     commitFetchMoreError({
       dataStore,
       error,
       fallback: errorFallback,
     });
   } finally {
-    isFetchingRef.current = false;
+    if (fetchingRef.current === dataState.data) fetchingRef.current = false;
   }
 };

@@ -110,6 +110,15 @@ browser paints.
 | ------------------ | ------------------------ | ----------- | ------------------------------------------------------------------------------------------------- |
 | `useFetchMoreData` | `dataStore`, `metaStore` | `dataStore` | Appends next page; configurable page size; opt-in prefetch buffer; direct `dataStore.set()` calls |
 
+### Pages of replaced rows
+
+A page belongs to the rows it was asked for. `executeFetchMore` compares the rows in
+the store by reference: when they were replaced, or a new query is loading, it drops
+the late page and its error. A prefetched page is used only for the rows it follows.
+A new query's first page may be asked for while the old one is still under way, so
+`fetchingRef` holds the rows, not a flag. A dropped page leaves `isLoadingMore` set
+until the new rows arrive and reset it, which makes the scroll observer look again.
+
 ### Prefetch Buffer (ADR-006)
 
 When `enablePrefetch` is true in `metaStore`, `useFetchMoreData` silently fetches the next page

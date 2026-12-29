@@ -8,6 +8,7 @@ import type { TableHeaderActionsMenuProps } from './TableHeaderActionsMenu/Table
 export type TableHeaderCellControlsProps<TData> =
   TableHeaderActionsMenuProps<TData> & {
     readonly isResizable: boolean;
+    readonly minWidth: number;
   };
 
 export type TableHeaderCellProps<TData> = ComponentPropsWithoutRef<'th'> & {

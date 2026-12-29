@@ -906,6 +906,8 @@ describe('the sort of a table with cards', () => {
   it('clears a longer sort with one submission and one notification', () => {
     const persistence = {
       columnSizing: vi.fn(),
+      tableSearch: vi.fn(),
+      tableSearchChange: vi.fn(),
       tableState: vi.fn(),
       uiFlags: vi.fn(),
     };

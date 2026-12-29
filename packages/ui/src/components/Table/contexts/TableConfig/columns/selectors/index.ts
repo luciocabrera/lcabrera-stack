@@ -1,5 +1,7 @@
+export { useGetColumnFilter } from './useGetColumnFilter.hook';
 export { useGetColumns } from './useGetColumns.hook';
 export { useGetColumnSizing } from './useGetColumnSizing.hook';
+export { useGetColumnSortPlace } from './useGetColumnSortPlace.hook';
 export { useGetColumnWidth } from './useGetColumnWidth.hook';
 export { useGetDeclaredColumn } from './useGetDeclaredColumn.hook';
 export { useGetHasColumnFilter } from './useGetHasColumnFilter.hook';

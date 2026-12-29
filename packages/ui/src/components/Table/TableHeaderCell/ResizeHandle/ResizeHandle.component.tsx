@@ -6,7 +6,7 @@ import {
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { useColumnResize } from '#ui/components/Table/hooks';
 import { resolveColumnMinWidth } from '#ui/components/Table/utils/resolveColumnMinWidth.util';
-import { resolveColumnStartWidth } from '#ui/components/Table/utils/resolveColumnStartWidth.util';
+import { resolveColumnWidth } from '#ui/components/Table/utils/resolveColumnWidth.util';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { ResizeHandleProps } from './ResizeHandle.types';
@@ -16,13 +16,17 @@ import { resizeHandleStyles } from './ResizeHandle.stylex';
 export const ResizeHandle = <TData,>({
   columnKey,
   columnLabel,
+  minWidth,
 }: ResizeHandleProps<TData>) => {
   const translations = useTranslations();
   const column = useGetNormalizedColumn<TData>(columnKey);
   const storedWidth = useGetColumnWidth<TData>(columnKey);
   const { maxWidth } = column;
-  const effectiveMinWidth = resolveColumnMinWidth(column);
-  const currentWidth = storedWidth ?? resolveColumnStartWidth(column);
+  const effectiveMinWidth = minWidth ?? resolveColumnMinWidth(column);
+  const currentWidth = resolveColumnWidth({
+    column: { ...column, minWidth: effectiveMinWidth },
+    sizedWidth: storedWidth,
+  });
 
   const { bounds, isResizing, onDoubleClick, onKeyDown, onMouseDown, width } =
     useColumnResize<TData>({

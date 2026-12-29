@@ -127,17 +127,22 @@ has the details and wins where the two differ.
 - **Long values.** A `render` or a `cell` renderer that shows the short form, and
   a `SidePanel` for the details. On `TableRouteView` use `cell` with
   `cellRenderers`, because `render` is a function too.
-- **Sorting.** A `Table` given all its rows sorts them in memory, by
-  the value under the column's `key` or by the column's `sortValue`, for example
-  the word a code is shown as. A list the server pages sorts in its query, through
+- **Sorting.** A `Table` given all its rows sorts them in memory, by the value
+  under the column's `key` or by the column's `sortValue`, for example the word a
+  code is shown as. A list the server pages sorts in its query, through
   `createTableRouteLoader` or your own loader, and `sortOrders` of
-  `createTablePageReader` sorts a column there by a list of codes or a collation. `isSortable: false` marks a column the query cannot sort. A static
-  table needs `features={{ columnMenu: true }}` before a reader can sort it, as a
-  table and as cards.
+  `createTablePageReader` sorts a column there by a list of codes or a collation.
+  `isSortable: false` marks a column the query cannot sort. A reader sorts from a
+  header's label or its column menu, and with `sortMode='multiple'`, the default,
+  each further column is added to the sort. A static table needs
+  `features={{ columnMenu: true }}` before a reader can sort it, as a table and as
+  cards.
 - **Filters.** The table's own column filters. A static table needs
   `features={{ settings: true, toolbar: true }}` before a reader can reach them, as a
-  table and as cards. If the page keeps a filter form of its own, set
-  `isFilterable: false` on the columns that form covers.
+  table and as cards. For a search box above the rows, bind `quickFilters` to a text
+  column, which may be hidden, instead of building a form; it needs none of those
+  `features`. If the page keeps a filter form of its own, set `isFilterable: false`
+  on the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a
   missing value. The table shows nothing for it and sorts it as missing, while an
   empty string sorts as text. A `boolean` column of the wide table shows an unticked
