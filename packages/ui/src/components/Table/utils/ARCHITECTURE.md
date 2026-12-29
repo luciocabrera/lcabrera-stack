@@ -15,6 +15,7 @@ utils/
 ├── matchesColumnFilter.util.ts                   → Whether a cell satisfies a ColumnFilter, read the way the server reads it, except a date, compared by day
 ├── matchesDateFilter.util.ts / matchesNumberFilter.util.ts / matchesSelectFilter.util.ts / matchesTextFilter.util.ts → One matcher per filter type
 ├── selectTableResponse.util.ts                   → A response as a data state: rows as given, or read through its selectors
+├── toSortRow.util.ts                             → A row with the `sortValue` of each given column under its key, for the sort only
 ├── toComparableCellValue.util.ts                 → A cell value as something that compares the way it reads
 ├── deriveColumnViewState.util.ts                 → Compose normalized columns + pinning-derived slices
 ├── getColumnSettingsNextStatePatch.util.ts       → Build the next table-meta patch after column-settings accept

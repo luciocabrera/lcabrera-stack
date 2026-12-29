@@ -887,6 +887,22 @@ describe('the sort of a table with cards', () => {
     },
   );
 
+  it('sorts by the sort value of the picked column', () => {
+    render(
+      orders({
+        columns: COLUMNS.map((column) =>
+          column.key === 'name'
+            ? { ...column, sortValue: ({ amount }) => -amount }
+            : column,
+        ),
+      }),
+    );
+
+    pick('name');
+
+    expect(names()).toStrictEqual(['Gamma', 'Beta', 'Alpha']);
+  });
+
   it('clears a longer sort with one submission and one notification', () => {
     const persistence = {
       columnSizing: vi.fn(),
