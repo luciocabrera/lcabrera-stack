@@ -431,10 +431,12 @@ export type TableDensityStep = {
 
 export type TableFeatures = {
   readonly columnMenu?: boolean;
+  /** The "Details" tab of the settings: technical facts about the table. Off by default in both layouts. */
+  readonly details?: boolean;
   readonly resize?: boolean;
-  /** The settings button and the drawers it opens. */
+  /** The full settings: the drawers, and the way to them from the settings button. */
   readonly settings?: boolean;
-  /** The sign that shows how a header's column is sorted, its number, and the room for them. On by default in both layouts. */
+  /** The sign that shows how a header's column is sorted, its number, and the room for them. On by default in both layouts; the reader can turn it off where the table has a settings button. */
   readonly sortSign?: boolean;
   /** The title bar. */
   readonly toolbar?: boolean;

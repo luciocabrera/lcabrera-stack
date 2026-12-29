@@ -1,10 +1,13 @@
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
+import { GlobalSettingsContext } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.context';
 import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 
 import type { TableGridContentProps } from './TableGrid.types';
 
 import { TableCellRenderingProvider, TableDataProvider } from '../contexts';
+import { useGetTablePersistenceKey } from '../contexts/TableConfig/meta/selectors';
 import { useGlobalTableDisplay } from '../contexts/TableConfig/meta/useGlobalTableDisplay.hook';
 import { TableDensityContext } from '../contexts/TableConfig/TableDensityContext.context';
 import { TableLinesFooterContext } from '../contexts/TableConfig/TableLinesFooterContext.context';
@@ -13,6 +16,7 @@ import { TablePresentationContext } from '../contexts/TableConfig/TablePresentat
 import { styles } from '../Table.stylex';
 import { TableContent } from '../TableContent';
 import { TableStaticContent } from '../TableStaticContent/TableStaticContent.component';
+import { resolveSortSignKey } from '../utils/resolveSortSignKey.util';
 import { resolveTablePresentation } from '../utils/resolveTablePresentation.util';
 import { splitTableProps } from '../utils/splitTableProps.util';
 
@@ -53,6 +57,13 @@ export const TableGridContent = <
     viewSwitchKey,
   } = own;
   const globalDisplay = useGlobalTableDisplay();
+  const canSaveChoices = use(GlobalSettingsContext) !== undefined;
+  const persistenceKey = useGetTablePersistenceKey();
+  const sortSignKey = resolveSortSignKey({
+    canSaveChoices,
+    persistenceKey,
+    viewSwitchKey,
+  });
   const presentation = resolveTablePresentation({
     compactBelow,
     compactLayout,
@@ -62,6 +73,12 @@ export const TableGridContent = <
     layout,
     quickFilters,
     sortMode,
+    sortSign: {
+      isHidden:
+        sortSignKey !== undefined &&
+        globalDisplay.sortSigns?.[sortSignKey] === 'hidden',
+      key: sortSignKey,
+    },
     titleLevel,
     verticalAlign,
     viewMode,

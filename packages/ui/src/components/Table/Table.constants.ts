@@ -130,6 +130,8 @@ export const TABLE_SETTINGS_TAB_ROLE_BY_KEY: Readonly<
   sorting: 'sorting',
 };
 
+export const TABLE_PHONE_WIDTH_REM = 30;
+
 export const TABLE_GROUP_ROW_FIELD: keyof TableGroupRow = OLAP_GROUP_ROW_FIELD;
 
 export const MAX_TABLE_GROUP_KEYS = 4;

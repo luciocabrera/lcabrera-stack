@@ -66,21 +66,35 @@ const change = ({ control, value }: ChangeArgs) => {
 beforeAll(stubPopoverAndDialog);
 
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
   document.body.replaceChildren();
 });
 
 describe('a form around a table', () => {
-  it.each([
-    { name: 'View', value: 'cards' },
-    { name: 'Sort by', value: 'name' },
-  ])('does not hear of the "$name" list', ({ name, value }) => {
+  it('does not hear of the "Sort by" list', () => {
     const heard = open();
-    const control = screen.getByLabelText<HTMLSelectElement>(name);
+    const control = screen.getByLabelText<HTMLSelectElement>('Sort by');
 
-    change({ control, value });
+    change({ control, value: 'name' });
 
-    expect(control.value).toBe(value);
+    expect(control.value).toBe('name');
+    expect(heard.onChange).not.toHaveBeenCalled();
+    expect(heard.onInput).not.toHaveBeenCalled();
+  });
+
+  it('does not hear of the view in the settings menu', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
+    const heard = open();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Table settings' }));
+    const cards = screen.getByRole<HTMLInputElement>('radio', {
+      hidden: true,
+      name: /^Cards/u,
+    });
+    fireEvent.click(cards);
+
+    expect(cards.checked).toBe(true);
     expect(heard.onChange).not.toHaveBeenCalled();
     expect(heard.onInput).not.toHaveBeenCalled();
   });

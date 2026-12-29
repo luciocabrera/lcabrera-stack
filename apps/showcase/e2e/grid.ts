@@ -80,11 +80,13 @@ export const visiblePanel = (page: Page) =>
 
 export const openSettings = async (page: Page) => {
   const trigger = page.getByRole('button', { name: 'Table settings' });
+  const allSettings = page.getByRole('button', { name: 'All settings' });
   const filters = page.getByRole('tab', { exact: true, name: 'Filters' });
 
   await expect(async () => {
     if (!(await filters.isVisible())) {
-      await trigger.click();
+      if (!(await allSettings.isVisible())) await trigger.click();
+      await allSettings.click({ timeout: 1000 });
     }
 
     await expect(filters).toBeVisible();

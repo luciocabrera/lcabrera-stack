@@ -641,6 +641,7 @@ export const DEFAULT_TRANSLATIONS = {
   },
   table: {
     actions: 'Actions',
+    allSettings: 'All settings',
     cannotGroup: (reason: string) => `Cannot group by this column: ${reason}.`,
     cannotHide: (reason: string) => `Cannot hide this column: ${reason}.`,
     cannotPin: (reason: string) => `Cannot pin this column: ${reason}.`,
@@ -684,6 +685,8 @@ export const DEFAULT_TRANSLATIONS = {
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
     sortPlace: ({ count, place }: SortPlaceArgs) =>
       `Sort order: ${place} of ${count}`,
+    sortSigns: 'Sort signs in the headers',
+    sortSignsInCards: 'Cards have no headers',
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',
     stateTooLarge:
@@ -693,6 +696,11 @@ export const DEFAULT_TRANSLATIONS = {
     unchecked: 'Unchecked',
     view: (record: string) => `View ${record}`,
     viewMode: 'View',
+    viewModeHints: {
+      adaptive: 'A table if it fits, cards if not',
+      cards: 'Also when there is plenty of room',
+      table: 'Even if you have to scroll sideways',
+    },
     viewModes: { adaptive: 'Adaptive', cards: 'Cards', table: 'Table' },
     wholeBand: (reason: string) => `Applies to the whole band: ${reason}.`,
   },

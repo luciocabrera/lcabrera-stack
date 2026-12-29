@@ -13,6 +13,7 @@ describe('toGlobalTableDisplayPreferences', () => {
     ).toStrictEqual({
       density: 'comfortable',
       headerDensity: 'dense',
+      sortSigns: undefined,
       titleDensity: 'spacious',
       views: undefined,
     });
@@ -28,6 +29,7 @@ describe('toGlobalTableDisplayPreferences', () => {
     ).toStrictEqual({
       density: undefined,
       headerDensity: undefined,
+      sortSigns: undefined,
       titleDensity: undefined,
       views: undefined,
     });
@@ -39,6 +41,14 @@ describe('toGlobalTableDisplayPreferences', () => {
         views: { orders: 'cards', visits: 'grid' },
       })?.views,
     ).toStrictEqual({ orders: 'cards' });
+  });
+
+  it('keeps the tables whose sort signs are hidden', () => {
+    expect(
+      toGlobalTableDisplayPreferences({
+        sortSigns: { orders: 'hidden', visits: true },
+      })?.sortSigns,
+    ).toStrictEqual({ orders: 'hidden' });
   });
 
   it('reads nothing from a value that is not an object', () => {

@@ -9,7 +9,7 @@ import {
   openGrid,
   scrollHorizontally,
 } from './grid';
-import { boxOf, openTableCards, tableOf } from './table-cards';
+import { boxOf, openTableCards, pick, tableOf } from './table-cards';
 
 const BACK = Array.from({ length: 6 }, () => 'Shift+Tab');
 
@@ -70,15 +70,12 @@ const waitForFrames = (page: Page) =>
   );
 
 const openPinnedRepairs = async (page: Page) => {
-  await openTableCards({ page, width: 460 });
+  await openTableCards({ page, width: 560 });
 
   const table = tableOf(page, 'Repairs');
   const box = boxOf(table);
 
-  await box
-    .locator('..')
-    .getByRole('combobox', { name: 'View' })
-    .selectOption('table');
+  await pick({ table, view: 'Table' });
 
   for (const [column, side] of [
     ['Item', 'Pin Left'],

@@ -115,6 +115,8 @@ vi.mock('../SortingSection', () => ({
   SortingSection: () => <div>Sorting section</div>,
 }));
 
+import { TablePresentationContext } from '../../contexts/TableConfig/TablePresentationContext.context';
+import { resolveTablePresentation } from '../../utils/resolveTablePresentation.util';
 import { TableSettingsDrawerBody } from './TableSettingsDrawerBody.component';
 
 afterEach(() => {
@@ -139,9 +141,25 @@ describe('TableSettingsDrawerBody', () => {
       'Sorting',
     );
     expect(screen.getByText('Columns').textContent).toBe('Columns');
-    expect(screen.getByText('Details').textContent).toBe('Details');
     expect(screen.getByText('Display').textContent).toBe('Display');
     expect(screen.getByText('Display section')).not.toBeNull();
+  });
+
+  it('has a Details tab only where the app asks for one', () => {
+    render(<TableSettingsDrawerBody />);
+
+    expect(screen.queryByText('Details')).toBeNull();
+
+    cleanup();
+    render(
+      <TablePresentationContext
+        value={resolveTablePresentation({ features: { details: true } })}
+      >
+        <TableSettingsDrawerBody />
+      </TablePresentationContext>,
+    );
+
+    expect(screen.getByText('Details section')).not.toBeNull();
   });
 
   it('paints no top-level Advanced tab, which the Grouping tab now holds', () => {
@@ -184,14 +202,13 @@ describe('TableSettingsDrawerBody', () => {
       'Filters',
       'Sorting',
       'Grouping',
-      'Details',
       'Display',
     ]);
   });
 
   it('appends the Display tab to an order stored before it existed', () => {
     isGroupingEnabledRef.current = true;
-    tabOrderRef.current = ['details', 'grouping', 'general'];
+    tabOrderRef.current = ['grouping', 'general'];
 
     render(<TableSettingsDrawerBody />);
 
@@ -200,7 +217,6 @@ describe('TableSettingsDrawerBody', () => {
       .map((heading) => heading.textContent);
 
     expect(headers).toEqual([
-      'Details',
       'Grouping',
       'General',
       'Columns',
@@ -224,7 +240,6 @@ describe('TableSettingsDrawerBody', () => {
       'General',
       'Columns',
       'Filters',
-      'Details',
       'Display',
     ]);
   });

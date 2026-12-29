@@ -22,7 +22,9 @@ import { TableDrawersSection } from '../TableDrawersSection';
 import { TableHeader } from '../TableHeader';
 import { TablePageEnd } from '../TablePageEnd/TablePageEnd.component';
 import { TableStaticBody } from '../TableStaticBody/TableStaticBody.component';
+import { hasTableCorner } from '../utils/hasTableCorner.util';
 import { getScrollRegionProps } from './getScrollRegionProps.util';
+import { TableCornerBar } from './TableCornerBar/TableCornerBar.component';
 import {
   cardsAlways,
   cardsBelow,
@@ -44,19 +46,25 @@ export const TableStaticContent = <
   shouldFillHeight = false,
   tableProps,
 }: TableStaticContentProps<TData, TResponse>) => {
-  const { compactBelow, features } = use(TablePresentationContext);
+  const presentation = use(TablePresentationContext);
+  const { compactBelow, features } = presentation;
   const view = useTableView();
   const isRounded = useGetTableIsRounded();
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const hasCards = useHasTableCards();
   const cardsSort = features.columnMenu ? <TableCardsSort /> : undefined;
+  const cardsStylex = hasCards && [
+    styles.cards,
+    view === 'adaptive' ? cardsBelow[compactBelow] : cardsAlways[view],
+  ];
+  const hasCorner = hasTableCorner(presentation);
   const title = useGetTableTitlePlural();
   const { table } = useTranslations();
   const actionsExtraWidth = useActionsExtraWidth({ containerRef });
   const headerHeight = useTableHeaderHeight({
     containerRef,
-    isEnabled: shouldFillHeight,
+    isEnabled: shouldFillHeight || hasCorner,
   });
 
   const pageEnd = onLoadMore && (
@@ -77,11 +85,20 @@ export const TableStaticContent = <
         ref={wrapperRef}
         {...stylex.props(
           styles.wrapper,
+          hasCards && styles.box,
           isRounded && styles.rounded,
           shouldFillHeight && styles.wrapperFill,
         )}
       >
         <TableStaticHeading actions={actions} icon={icon} />
+        {hasCorner && (
+          <TableCornerBar
+            customStylex={cardsStylex}
+            headerHeight={headerHeight}
+          >
+            {cardsSort}
+          </TableCornerBar>
+        )}
         <div
           data-testid='table-scroll-container'
           ref={containerRef}
@@ -95,16 +112,11 @@ export const TableStaticContent = <
             styles.container,
             actionsExtraWidth !== 0 &&
               styles.actionsExtraWidth(actionsExtraWidth),
-            hasCards && [
-              styles.cards,
-              view === 'adaptive'
-                ? cardsBelow[compactBelow]
-                : cardsAlways[view],
-            ],
+            cardsStylex,
             shouldFillHeight && styles.containerFill(headerHeight),
           )}
         >
-          {hasCards && cardsSort}
+          {hasCards && !hasCorner && cardsSort}
           <TableBase
             {...tableProps}
             customStylex={[shouldFillHeight && styles.tableFill, customStylex]}

@@ -81,6 +81,7 @@ vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableCrud: useGetTableCrudMock,
   useGetTableDeleteActionPath: useGetTableDeleteActionPathMock,
   useGetTableIsRounded: useGetTableIsRoundedMock,
+  useGetTableIsTableSettingsOpen: () => false,
   useGetTableThreshold: useGetTableThresholdMock,
   useGetTableTitleSingular: useGetTableTitleSingularMock,
 }));

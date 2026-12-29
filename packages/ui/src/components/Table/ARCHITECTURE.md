@@ -149,12 +149,25 @@ it there, so neither prop is drilled and neither is written to a store.
   table does. It is hidden in the wide layout
   ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
-  or false at every width, so the three views share one DOM. `useTableView` is the
+  at every width or only under 30rem, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under
   `viewSwitchKey`, or `viewMode`. The choice is in the global settings
-  (`tableDisplay.views`), and `TableViewSwitch` writes it through
+  (`tableDisplay.views`), and `TableViewOptions` in `TableSettingsMenu` writes it through
   `useSetGlobalTableView`
-  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
+  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md),
+  [ADR-212](../../../../../docs/decisions/ADR-212-a-table-s-settings-button-opens-a-small-menu.md)).
+- A table has one settings button in the DOM. With a title bar it is in
+  `TableTitleActions`. Without one, `TableCornerBar` holds it above the scroll box:
+  a bar with no height over the header row, and a normal row beside `TableCardsSort`
+  in cards. The bar is a `table-cards` container of its own with the font size of
+  the scroll box, so both change at the same width and an open menu stays open.
+  `hasTableCorner` also gives the last header cell the room for it.
+- The wrapper is the container `table-box`, which `tableCards.phone` reads to hide the
+  button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
+  the full settings at once.
+- The reader's choice for the sort signs is `tableDisplay.sortSigns`.
+  `TableGridContent` lays it over `features.sortSign`, so every part of the header
+  reads one answer, and `sortSignKey` says whether there is a choice to offer.
 - What can be done with a row is data: `rowActions` on the `actions` column. `crud`
   is turned into the same list by `toCrudRowActions`, so there is one menu and one
   way to draw an item. A table with `crud` and no `rowActions` keeps its menu for a
@@ -185,7 +198,7 @@ it there, so neither prop is drilled and neither is written to a store.
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
   search.
 - A form around the table must not take the table's own controls for its fields, so
-  `TableViewSwitch`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
+  `TableSettingsMenu`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an
   event through the component tree, so a drawer drawn elsewhere in the page needs
   it too. Cells are not in it.
@@ -207,10 +220,10 @@ it there, so neither prop is drilled and neither is written to a store.
   instead, which an auto-height container would feed back into.
 
 `features` also governs the virtual layout. Each gate sits in the component it
-hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
-`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
-`resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch but `sortSign` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
+hides: `toolbar` gates `TableTitle`, `settings` gates "All settings" in
+`TableSettingsMenu`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
+`resize` gates `ResizeHandle`. `details` gates the "Details" tab. `Table` passes `hasTableChrome` to `TableOwnStack`:
+with every switch but `sortSign` and `details` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 

@@ -2,17 +2,41 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vite-plus/test';
 
 import { ViewTables } from './ViewTables.component';
 import { REPAIR_COLUMNS } from './ViewTables.constants';
 
-const readViews = () =>
-  screen
-    .getAllByRole<HTMLSelectElement>('combobox', { name: 'View' })
-    .map(({ value }) => value);
+const openMenu = (index: number) => {
+  const button = screen.getAllByRole('button', { name: 'Table settings' })[
+    index
+  ];
 
-beforeEach(() => {
+  if (button === undefined) throw new Error('No settings button is rendered.');
+
+  fireEvent.click(button);
+};
+
+const readView = () =>
+  screen
+    .getAllByRole<HTMLInputElement>('radio', { hidden: true })
+    .find(({ checked }) => checked)?.value;
+
+beforeAll(() => {
+  Object.assign(HTMLElement.prototype, {
+    hidePopover: () => undefined,
+    showPopover: () => undefined,
+  });
+});
+
+const renderTables = () => {
   const Stub = createRoutesStub([
     { Component: ViewTables, path: '/' },
     {
@@ -22,7 +46,9 @@ beforeEach(() => {
   ]);
 
   render(<Stub />);
-});
+};
+
+beforeEach(renderTables);
 
 afterEach(cleanup);
 
@@ -99,14 +125,17 @@ describe('ViewTables', () => {
   });
 
   it('changes the view of one table and not of the other', () => {
-    expect(readViews()).toStrictEqual(['adaptive', 'adaptive']);
+    openMenu(0);
+    expect(readView()).toBe('adaptive');
 
-    const [first] = screen.getAllByRole('combobox', { name: 'View' });
+    fireEvent.click(
+      screen.getByRole('radio', { hidden: true, name: /^Cards/u }),
+    );
+    expect(readView()).toBe('cards');
 
-    if (first === undefined) throw new Error('No view control is rendered.');
-
-    fireEvent.change(first, { target: { value: 'cards' } });
-
-    expect(readViews()).toStrictEqual(['cards', 'adaptive']);
+    cleanup();
+    renderTables();
+    openMenu(1);
+    expect(readView()).toBe('adaptive');
   });
 });

@@ -52,6 +52,8 @@ export type GlobalSettingsState = {
 export type GlobalTableDisplayPreferences = {
   readonly density?: TableDensity;
   readonly headerDensity?: TableDensity;
+  /** Keyed like `views`, or by a table's `persistenceKey`; a table that shows its sort signs is absent. */
+  readonly sortSigns?: GlobalTableSortSigns;
   readonly titleDensity?: TableDensity;
   /** Keyed by a table's `viewSwitchKey`; a table shown in its own `viewMode` is absent. */
   readonly views?: GlobalTableViews;
@@ -64,5 +66,7 @@ export type GlobalTablePanelPreferences = {
 type GlobalNavigationGroupFolds = Readonly<
   Record<string, GlobalNavigationCollapsedPreference>
 >;
+
+type GlobalTableSortSigns = Readonly<Record<string, 'hidden'>>;
 
 type GlobalTableViews = Readonly<Record<string, TableViewMode>>;

@@ -1,3 +1,5 @@
+import { use } from 'react';
+
 import type { TabItem } from '#ui/components/Tabs';
 
 import { SidePanelBody } from '#ui/components/SidePanel';
@@ -7,6 +9,7 @@ import {
   useGetTableSettingsSelectedTab,
   useGetTableSettingsTabOrder,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { orderSettingsTabs } from '#ui/components/Table/utils/orderSettingsTabs.util';
 import { resolveSettingsTabOrder } from '#ui/components/Table/utils/resolveSettingsTabOrder.util';
 import { Tabs } from '#ui/components/Tabs';
@@ -27,6 +30,7 @@ export const TableSettingsDrawerBody = ({
   isBusy = false,
 }: TableSettingsDrawerBodyProps) => {
   const translations = useTranslations();
+  const { features } = use(TablePresentationContext);
   const selectedTab = useGetTableSettingsSelectedTab();
   const setSelectedTab = useSetTableSettingsSelectedTab();
   const isGroupingEnabled = useGetTableIsGroupingEnabled();
@@ -39,6 +43,16 @@ export const TableSettingsDrawerBody = ({
           hasPadding: false,
           header: translations.tableSettings.groupingTab,
           key: 'grouping',
+        },
+      ]
+    : [];
+
+  const detailsTabs: TabItem[] = features.details
+    ? [
+        {
+          children: <DetailsSection isBusy={isBusy} />,
+          header: translations.tableSettings.detailsTab,
+          key: 'details',
         },
       ]
     : [];
@@ -67,11 +81,7 @@ export const TableSettingsDrawerBody = ({
         key: 'sorting',
       },
       ...groupingTabs,
-      {
-        children: <DetailsSection isBusy={isBusy} />,
-        header: translations.tableSettings.detailsTab,
-        key: 'details',
-      },
+      ...detailsTabs,
       {
         children: <DisplaySettingsSection isBusy={isBusy} />,
         header: translations.tableSettings.displayTab,

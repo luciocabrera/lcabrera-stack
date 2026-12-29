@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { hasTableCorner } from '#ui/components/Table/utils/hasTableCorner.util';
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { resolveColumnMinWidth } from '#ui/components/Table/utils/resolveColumnMinWidth.util';
 import { resolveColumnWidth } from '#ui/components/Table/utils/resolveColumnWidth.util';
@@ -38,7 +39,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   const column = useGetNormalizedColumn<TData>(columnKey);
   const width = useGetColumnWidth<TData>(columnKey);
   const pinInfo = useGetPinnedColumnInfo<TData>(columnKey);
-  const { features, layout } = use(TablePresentationContext);
+  const { features, layout, viewSwitchKey } = use(TablePresentationContext);
 
   const { isHeaderHidden, label } = column;
   const sortDirection = column.sortDirection;
@@ -55,6 +56,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   const { isResizable, isSortable, isStatic } =
     resolveColumnCapabilities(column);
 
+  const hasCorner = hasTableCorner({ features, layout, viewSwitchKey });
   const isStaticFill = features.columnMenu && layout === 'static';
   const pinnedStylex = getPinnedStyle(pinInfo);
   const shadowStylex = getShadowStyle(pinInfo);
@@ -83,6 +85,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
         shadowStylex,
         layoutStylex.cell,
         isStaticFill && tableHeaderCellStyles.staticFill,
+        hasCorner && tableHeaderCellStyles.cornerRoom,
         customStylex,
       )}
     >

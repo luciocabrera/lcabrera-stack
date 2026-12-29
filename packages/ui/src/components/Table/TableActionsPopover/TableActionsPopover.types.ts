@@ -22,7 +22,16 @@ export type TableActionsPopoverProps = {
   readonly isDisabled?: boolean;
   readonly isEnabled?: boolean;
   readonly label: ReactNode;
+  /** Draws the button in place of the ⋮ one. */
+  readonly renderTrigger?: (props: TableActionsTriggerProps) => ReactNode;
   readonly triggerStylex?: StyleXStyles;
+};
+
+export type TableActionsTriggerProps = {
+  readonly isExpanded: boolean;
+  readonly menuId: string;
+  readonly onClick: () => void;
+  readonly triggerId: string;
 };
 
 type TableActionsPopoverRenderProps = {

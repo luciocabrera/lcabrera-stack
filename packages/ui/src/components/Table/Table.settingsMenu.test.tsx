@@ -1,0 +1,328 @@
+// @vitest-environment jsdom
+/**
+ * What the settings button of a table opens: the small menu, or the full settings at once.
+ * jsdom lays nothing out, so a test names the width of the table itself.
+ */
+
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { createRoutesStub } from 'react-router';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
+
+import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
+import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
+import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
+
+import type { TableColumn, TableFeatures, TableViewMode } from './Table.types';
+
+import { Table } from './Table.component';
+
+type OpenArgs = {
+  readonly features?: TableFeatures;
+  readonly hasCards?: boolean;
+  readonly isHidden?: boolean;
+  readonly view?: TableViewMode;
+  readonly width?: number;
+};
+
+type Order = { readonly id: string; readonly name: string };
+
+const read = await createStylexDeclarationReader(
+  import.meta.glob<string>(
+    [
+      '/src/components/Table/TableSettingsMenu/*.stylex.ts',
+      '/src/components/Table/TableBase/tableCards.stylex.ts',
+    ],
+    { eager: true, import: 'default', query: '?raw' },
+  ),
+);
+
+const COLUMNS: readonly TableColumn<Order>[] = [
+  { compact: 'title', isPrimaryKey: true, key: 'id', label: 'Id' },
+  { isSortable: true, key: 'name', label: 'Name' },
+];
+
+const ROWS: readonly Order[] = [{ id: 'a', name: 'Alpha' }];
+
+const ALL = { columnMenu: true, settings: true, toolbar: true };
+
+const setWidth = (width: number) => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
+};
+
+const open = ({
+  features = ALL,
+  hasCards = true,
+  isHidden = false,
+  view,
+  width = 1200,
+}: OpenArgs = {}) => {
+  setWidth(width);
+  const table = hasCards ? (
+    <Table
+      columns={COLUMNS}
+      compactLayout='cards'
+      features={features}
+      layout='static'
+      response={ROWS}
+      viewMode={view}
+      viewSwitchKey='orders'
+    />
+  ) : (
+    <Table
+      columns={COLUMNS}
+      features={features}
+      layout='static'
+      response={ROWS}
+    />
+  );
+  const content = (
+    <GlobalSettingsProvider
+      initialSettings={{
+        ...INITIAL_GLOBAL_SETTINGS,
+        tableDisplay: isHidden ? { sortSigns: { orders: 'hidden' } } : {},
+      }}
+    >
+      {table}
+    </GlobalSettingsProvider>
+  );
+  const Stub = createRoutesStub([
+    { Component: () => content, path: '/' },
+    {
+      action: () => new Response(undefined, { status: 204 }),
+      path: '/_action/persist-cookie',
+    },
+  ]);
+
+  render(<Stub />);
+};
+
+const press = async () => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Table settings' }));
+  });
+};
+
+const queryViews = () =>
+  screen.queryByRole('radiogroup', { hidden: true, name: 'View' });
+
+const signs = () =>
+  screen.getByRole<HTMLInputElement>('checkbox', {
+    hidden: true,
+    name: 'Sort signs in the headers',
+  });
+
+beforeAll(stubPopoverAndDialog);
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      readonly disconnect = () => undefined;
+      readonly observe = () => undefined;
+      readonly unobserve = () => undefined;
+    },
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+});
+
+describe('the settings button of a table', () => {
+  it('opens the menu, and the full settings from its last line', async () => {
+    open();
+
+    await press();
+
+    expect(screen.getAllByRole('radio', { hidden: true })).toHaveLength(3);
+    expect(screen.queryByRole('tab')).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { hidden: true, name: 'All settings' }),
+      );
+    });
+
+    expect(await screen.findByRole('tab', { name: 'Sorting' })).toBeTruthy();
+    expect(queryViews()).toBeNull();
+  });
+
+  it('closes the full settings while they are open', async () => {
+    open();
+    await press();
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', { hidden: true, name: 'All settings' }),
+      );
+    });
+    await screen.findByRole('tab', { name: 'Sorting' });
+
+    await press();
+
+    expect(queryViews()).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole('tab', { name: 'Sorting' })).toBeNull();
+    });
+  });
+
+  it('opens the full settings at once where only cards fit', async () => {
+    open({ width: 479 });
+
+    await press();
+
+    expect(await screen.findByRole('tab', { name: 'Sorting' })).toBeTruthy();
+    expect(queryViews()).toBeNull();
+  });
+
+  it('opens the full settings at once where there is nothing to pick', async () => {
+    open({ features: { settings: true, toolbar: true }, hasCards: false });
+
+    await press();
+
+    expect(await screen.findByRole('tab', { name: 'Sorting' })).toBeTruthy();
+  });
+
+  it('has no line for the full settings in a table without them', async () => {
+    open({ features: { columnMenu: true } });
+
+    await press();
+
+    expect(screen.getAllByRole('radio', { hidden: true })).toHaveLength(3);
+    expect(
+      screen.queryByRole('button', { hidden: true, name: 'All settings' }),
+    ).toBeNull();
+  });
+
+  it('is not there without a view to pick and without settings', () => {
+    open({ features: { columnMenu: true, toolbar: true }, hasCards: false });
+
+    expect(screen.queryByRole('button', { name: 'Table settings' })).toBeNull();
+  });
+});
+
+describe('the sort signs in the settings menu', () => {
+  it('can be turned off and on again', async () => {
+    open();
+    await press();
+
+    expect(signs().checked).toBe(true);
+
+    fireEvent.click(signs());
+    expect(signs().checked).toBe(false);
+
+    fireEvent.click(signs());
+    expect(signs().checked).toBe(true);
+  });
+
+  it('are off where the reader turned them off before', async () => {
+    open({ isHidden: true });
+    await press();
+
+    expect(signs().checked).toBe(false);
+  });
+
+  it('are not offered where the app has none', async () => {
+    open({ features: { ...ALL, sortSign: false } });
+    await press();
+
+    expect(screen.queryByRole('checkbox', { hidden: true })).toBeNull();
+  });
+});
+
+describe('what the settings menu shows', () => {
+  it.each([
+    { features: ALL, hasCards: true, lines: 2 },
+    { features: { columnMenu: true, toolbar: true }, hasCards: true, lines: 1 },
+    { features: { settings: true, toolbar: true }, hasCards: true, lines: 1 },
+    { features: { toolbar: true }, hasCards: true, lines: 0 },
+  ])(
+    'has $lines lines between its parts with $features',
+    async ({ features, hasCards, lines }) => {
+      open({ features, hasCards });
+
+      await press();
+
+      expect(queryViews()).not.toBeNull();
+      expect(screen.queryAllByRole('separator', { hidden: true })).toHaveLength(
+        lines,
+      );
+    },
+  );
+
+  it.each([
+    { expected: true, view: 'cards', width: 1200 },
+    { expected: true, view: 'adaptive', width: 639 },
+    { expected: false, view: 'adaptive', width: 640 },
+    { expected: false, view: 'table', width: 500 },
+  ] as const)(
+    'says the signs are off in cards: $expected for $view at $width',
+    async ({ expected, view, width }) => {
+      open({ features: { columnMenu: true }, view, width });
+
+      await press();
+
+      expect(signs().disabled).toBe(expected);
+      expect(screen.queryByText('Cards have no headers') === null).toBe(
+        !expected,
+      );
+      expect(signs().hasAttribute('aria-describedby')).toBe(expected);
+    },
+  );
+
+  it('has one list to sort the cards by, and none in a table without cards', () => {
+    open({ features: { columnMenu: true } });
+
+    expect(
+      within(screen.getByTestId('table-corner-bar')).getAllByLabelText(
+        'Sort by',
+      ),
+    ).toHaveLength(1);
+    expect(screen.getAllByLabelText('Sort by')).toHaveLength(1);
+
+    cleanup();
+    open({ features: { columnMenu: true }, hasCards: false });
+
+    expect(screen.queryAllByLabelText('Sort by')).toHaveLength(0);
+    expect(screen.queryByTestId('table-corner-bar')).toBeNull();
+  });
+
+  it.each([
+    { display: 'none', features: { toolbar: true } },
+    { display: undefined, features: { settings: true, toolbar: true } },
+  ])(
+    'has display $display on a phone with $features',
+    ({ display, features }) => {
+      open({ features });
+      const box = screen.getByRole('button', { name: 'Table settings' })
+        .parentElement as HTMLElement;
+
+      expect(
+        read({
+          condition: '@container table-box (width < 30rem)',
+          element: box,
+          property: 'display',
+        }),
+      ).toBe(display);
+    },
+  );
+});

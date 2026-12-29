@@ -9,6 +9,7 @@ describe('resolveTablePresentation', () => {
       compactLayout: 'none',
       features: {
         columnMenu: true,
+        details: false,
         resize: true,
         settings: true,
         sortSign: true,
@@ -19,6 +20,7 @@ describe('resolveTablePresentation', () => {
       layout: 'virtual',
       quickFilters: [],
       sortMode: 'multiple',
+      sortSignKey: undefined,
       titleLevel: 2,
       verticalAlign: 'middle',
       viewMode: 'adaptive',
@@ -32,6 +34,7 @@ describe('resolveTablePresentation', () => {
       compactLayout: 'none',
       features: {
         columnMenu: false,
+        details: false,
         resize: false,
         settings: false,
         sortSign: true,
@@ -42,6 +45,7 @@ describe('resolveTablePresentation', () => {
       layout: 'static',
       quickFilters: [],
       sortMode: 'multiple',
+      sortSignKey: undefined,
       titleLevel: 2,
       verticalAlign: 'middle',
       viewMode: 'adaptive',
@@ -99,6 +103,23 @@ describe('resolveTablePresentation', () => {
     },
   );
 
+  it.each([
+    { expected: 'orders', features: { columnMenu: true } },
+    { expected: undefined, features: { columnMenu: false } },
+    { expected: undefined, features: { columnMenu: true, sortSign: false } },
+  ])(
+    'lets the reader hide the sort signs only where there are some: $features',
+    ({ expected, features }) => {
+      const { features: resolved, sortSignKey } = resolveTablePresentation({
+        features,
+        sortSign: { isHidden: true, key: 'orders' },
+      });
+
+      expect(sortSignKey).toBe(expected);
+      expect(resolved.sortSign).toBe(false);
+    },
+  );
+
   it('keeps the top alignment to the static layout', () => {
     expect(
       resolveTablePresentation({ layout: 'static', verticalAlign: 'top' }),
@@ -122,6 +143,7 @@ describe('resolveTablePresentation', () => {
       }).features,
     ).toStrictEqual({
       columnMenu: true,
+      details: false,
       resize: false,
       settings: false,
       sortSign: true,
@@ -133,6 +155,7 @@ describe('resolveTablePresentation', () => {
       }).features,
     ).toStrictEqual({
       columnMenu: true,
+      details: false,
       resize: false,
       settings: false,
       sortSign: true,

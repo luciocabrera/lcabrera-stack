@@ -221,6 +221,7 @@ describe('RadioOptionGroup', () => {
       layout: 'grid',
       option: [styles.gridOption],
     },
+    { container: [styles.list], layout: 'list', option: [styles.listOption] },
   ] as const)(
     'lays the options out for the layout $layout',
     ({ container, layout, option }) => {

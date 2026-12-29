@@ -1,0 +1,92 @@
+import { use } from 'react';
+
+import { Button } from '#ui/components/Button';
+import { SettingsIcon } from '#ui/components/Icons';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
+
+import type { TableActionsTriggerProps } from '../TableActionsPopover/TableActionsPopover.types';
+import type { TableSettingsMenuProps } from './TableSettingsMenu.types';
+
+import { useToogleTableIsTableSettingsOpen } from '../contexts/TableConfig/meta/actions';
+import { useGetTableIsTableSettingsOpen } from '../contexts/TableConfig/meta/selectors';
+import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
+import {
+  useGetTableIsLoading,
+  useGetTableIsLoadingMore,
+} from '../contexts/TableData/data/selectors';
+import { useTableContainerRef } from '../contexts/TableWrapper';
+import { useHasTableCards } from '../hooks';
+import { TableActionsPopover } from '../TableActionsPopover';
+import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
+import { styles } from './TableSettingsMenu.stylex';
+import { TableSettingsMenuPanel } from './TableSettingsMenuPanel/TableSettingsMenuPanel.component';
+import { isPhoneWide } from './utils/isPhoneWide.service';
+
+export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
+  const { table } = useTranslations();
+  const { features, sortSignKey, viewSwitchKey } = use(
+    TablePresentationContext,
+  );
+  const containerRef = useTableContainerRef();
+  const hasCards = useHasTableCards();
+  const isLoading = useGetTableIsLoading();
+  const isLoadingMore = useGetTableIsLoadingMore();
+  const isSettingsOpen = useGetTableIsTableSettingsOpen();
+  const toggleSettings = useToogleTableIsTableSettingsOpen();
+
+  if (viewSwitchKey === undefined && !features.settings) return;
+
+  const button = {
+    'aria-label': table.settings,
+    customStylex: styles.trigger,
+    icon: <SettingsIcon size={16} />,
+    isBusy: isLoading || isLoadingMore,
+    size: 'mini',
+    variant: 'ghost',
+  } as const;
+
+  if (viewSwitchKey === undefined && sortSignKey === undefined)
+    return <Button {...button} onClick={toggleSettings} />;
+
+  const renderTrigger = ({
+    isExpanded,
+    menuId,
+    onClick,
+    triggerId,
+  }: TableActionsTriggerProps) => (
+    <Button
+      {...button}
+      aria-expanded={isExpanded}
+      aria-haspopup='dialog'
+      data-menu-id={menuId}
+      id={triggerId}
+      onClick={() => {
+        const skipsMenu =
+          features.settings &&
+          (isSettingsOpen || (hasCards && isPhoneWide(containerRef.current)));
+
+        if (skipsMenu) toggleSettings();
+        else onClick();
+      }}
+    />
+  );
+
+  return (
+    <TableOwnControls>
+      <TableActionsPopover
+        ariaLabel={table.settings}
+        customStylex={[
+          styles.menu,
+          hasCards && !features.settings && styles.nothingOnPhone,
+          customStylex,
+        ]}
+        label={table.settings}
+        renderTrigger={renderTrigger}
+      >
+        {({ closeMenu, isPlaced }) => (
+          <TableSettingsMenuPanel closeMenu={closeMenu} isPlaced={isPlaced} />
+        )}
+      </TableActionsPopover>
+    </TableOwnControls>
+  );
+};

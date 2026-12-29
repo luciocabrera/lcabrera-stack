@@ -17,6 +17,7 @@ export const TableActionsPopover = ({
   isDisabled = false,
   isEnabled = true,
   label,
+  renderTrigger,
   triggerStylex,
 }: TableActionsPopoverProps) => {
   const containerRef = useTableContainerRef();
@@ -36,18 +37,26 @@ export const TableActionsPopover = ({
     triggerId,
   });
 
+  const triggerProps = {
+    isExpanded: isMenuOpen,
+    menuId,
+    onClick: handleToggleMenu,
+    triggerId,
+  };
+
   return (
     <div {...stylex.props(styles.trigger, customStylex)}>
-      <TableActionButton
-        ariaLabel={ariaLabel}
-        customStylex={triggerStylex}
-        isDisabled={isDisabled}
-        isExpanded={isMenuOpen}
-        label={label}
-        menuId={menuId}
-        onClick={handleToggleMenu}
-        triggerId={triggerId}
-      />
+      {renderTrigger === undefined ? (
+        <TableActionButton
+          {...triggerProps}
+          ariaLabel={ariaLabel}
+          customStylex={triggerStylex}
+          isDisabled={isDisabled}
+          label={label}
+        />
+      ) : (
+        renderTrigger(triggerProps)
+      )}
       <div
         id={menuId}
         onToggle={handlePopoverToggle}

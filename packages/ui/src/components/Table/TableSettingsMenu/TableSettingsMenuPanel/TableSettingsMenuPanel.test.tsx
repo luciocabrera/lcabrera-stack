@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRoutesStub } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
+import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
+
+import type { TableFeatures, TableViewMode } from '../../Table.types';
+
+const { toggleSettings } = vi.hoisted(() => ({ toggleSettings: vi.fn() }));
+
+vi.mock('../../contexts/TableConfig/meta/actions', () => ({
+  useToogleTableIsTableSettingsOpen: () => toggleSettings,
+}));
+
+vi.mock('../../contexts/TableWrapper', () => ({
+  useTableContainerRef: () => ({ current: null }),
+}));
+
+import { TablePresentationContext } from '../../contexts/TableConfig/TablePresentationContext.context';
+import { resolveTablePresentation } from '../../utils/resolveTablePresentation.util';
+import { TableSettingsMenuPanel } from './TableSettingsMenuPanel.component';
+
+type OpenArgs = {
+  readonly features?: TableFeatures;
+  readonly isHidden?: boolean;
+  readonly isPlaced?: boolean;
+  readonly viewMode?: TableViewMode;
+  readonly viewSwitchKey?: string;
+};
+
+const open = ({
+  features,
+  isHidden = false,
+  isPlaced = true,
+  viewMode,
+  viewSwitchKey,
+}: OpenArgs) => {
+  const closeMenu = vi.fn();
+  const presentation = resolveTablePresentation({
+    compactLayout: 'cards',
+    features: { columnMenu: true, ...features },
+    layout: 'static',
+    sortSign: { isHidden, key: 'orders' },
+    viewMode,
+    viewSwitchKey,
+  });
+  const content = (
+    <GlobalSettingsProvider initialSettings={INITIAL_GLOBAL_SETTINGS}>
+      <TablePresentationContext value={presentation}>
+        <TableSettingsMenuPanel closeMenu={closeMenu} isPlaced={isPlaced} />
+      </TablePresentationContext>
+    </GlobalSettingsProvider>
+  );
+  const Stub = createRoutesStub([{ Component: () => content, path: '/' }]);
+
+  render(<Stub />);
+
+  return { closeMenu };
+};
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('TableSettingsMenuPanel', () => {
+  it('puts the first focus on the view that is picked', () => {
+    open({ viewMode: 'table', viewSwitchKey: 'orders' });
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('radio', { name: /^Table/u }),
+    );
+  });
+
+  it('puts the first focus on the sort signs where there is no view', () => {
+    open({ isHidden: true });
+
+    expect(document.activeElement).toBe(screen.getByRole('checkbox'));
+  });
+
+  it('leaves the focus alone until it has its place', () => {
+    open({ isPlaced: false, viewSwitchKey: 'orders' });
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('draws no line above the sort signs where they come first', () => {
+    open({});
+
+    expect(screen.queryByRole('separator')).toBeNull();
+  });
+
+  it('closes itself and opens the full settings', () => {
+    const { closeMenu } = open({ features: { settings: true } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'All settings' }));
+
+    expect(closeMenu).toHaveBeenCalledOnce();
+    expect(toggleSettings).toHaveBeenCalledOnce();
+  });
+});

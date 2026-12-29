@@ -25,6 +25,7 @@ export const RadioOptionCard = <TValue extends string>({
         layout === 'grid' && styles.gridOption,
         isChosen && styles.optionSelected,
         isDisabled && styles.optionDisabled,
+        layout === 'list' && styles.listOption,
       )}
     >
       <input
