@@ -122,7 +122,7 @@ Go through this checklist for **every** list the change touches, not only the on
 - [ ] **Long values.** No cell grows with its content. It shows a short form, such as a count, the first two names or the start of the text, and the full details open in a side panel.
 - [ ] **Sorting.** Every column with a meaningful order can be sorted. The sort covers all matching rows, not only the loaded page. A column the query cannot sort is marked as not sortable.
 - [ ] **Filters.** A list has one filter state and one sort state, and every control reads and writes those. Where a page keeps a filter form of its own, the table does not offer a second filter on the same columns.
-- [ ] **Empty values.** A missing value looks the same in every column, and is never `null`, `undefined` or `NaN`. A list without rows says so.
+- [ ] **Empty values.** A missing value looks the same in every column, and never shows as the text `null`, `undefined` or `NaN`. A list without rows says so.
 - [ ] **Alignment.** Numbers and amounts line up at the end of their column, and the header lines up with its values.
 
 ## React 19 Mandatory Rules

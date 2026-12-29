@@ -121,8 +121,9 @@ has the details and wins where the two differ.
   table and as cards.
 - **Filters.** The table's own column filters. If the page keeps a filter form of
   its own, set `isFilterable: false` on the columns that form covers.
-- **Empty values and alignment.** `null` or `undefined` for a missing value, not
-  an empty string. `dataType` aligns a column, and `align` overrides it.
+- **Empty values and alignment.** Give the row `null` or `undefined` for a
+  missing value. The table shows nothing for it and sorts it as missing, while an
+  empty string sorts as text. `dataType` aligns a column, and `align` overrides it.
 
 When the installed version cannot meet a point, look for it in a newer version,
 then ask for it as described under "Asking for a change".
