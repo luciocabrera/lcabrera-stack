@@ -508,7 +508,7 @@ height and scrolls inside itself, under its header.
 
 - While a page loads, a line under the rows says so, and a screen reader hears it.
   After a page that fails, the table stops asking and shows a "Retry" button. The
-  texts are `select.loadingMore`, `table.loadMoreFailed` and `table.retry`.
+  texts are `table.loadingMore`, `table.loadMoreFailed` and `table.retry`.
 - Until all rows are in, the table gives assistive technology their full number.
 - Every loaded row stays in the document. For a list people scroll through by the
   thousand, use the virtual layout.

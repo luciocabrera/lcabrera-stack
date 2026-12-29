@@ -24,7 +24,7 @@ export const TablePageEnd = <TData extends Record<string, unknown>, TResponse>({
   onLoadMore,
   scrollContainerRef,
 }: TablePageEndProps<TData, TResponse>) => {
-  const { select, table } = useTranslations();
+  const { table } = useTranslations();
   const error = useGetTableDataError();
   const hasMore = useGetTableHasMore();
   const isLoading = useGetTableIsLoading();
@@ -62,7 +62,7 @@ export const TablePageEnd = <TData extends Record<string, unknown>, TResponse>({
       />
       <output {...stylex.props(styles.status)}>
         {isLoadingMore && !hasFailed && (
-          <span {...stylex.props(styles.notice)}>{select.loadingMore}</span>
+          <span {...stylex.props(styles.notice)}>{table.loadingMore}</span>
         )}
         {Boolean(hasFailed) && (
           <span {...stylex.props(styles.notice)}>{table.loadMoreFailed}</span>

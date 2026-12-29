@@ -154,7 +154,7 @@ const rowCount = () =>
 
 const scrollArea = () => screen.getByTestId('table-scroll-container');
 
-const { select, table } = DEFAULT_TRANSLATIONS;
+const { table } = DEFAULT_TRANSLATIONS;
 
 beforeEach(() => {
   watched.clear();
@@ -214,7 +214,7 @@ describe('Static table over a paged source', () => {
     await renderList({ onLoadMore: () => pending.promise });
     await reachEnd();
 
-    expect(screen.getByRole('status').textContent).toBe(select.loadingMore);
+    expect(screen.getByRole('status').textContent).toBe(table.loadingMore);
     expect(rowCount()).toBe(2);
     expect(screen.getByText('Entry 1')).toBeDefined();
 

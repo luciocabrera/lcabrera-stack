@@ -8,6 +8,10 @@ area:
   - packages/ui/src/components/Table/**
   - packages/ui/src/components/TableRouteView/**
   - packages/ui/src/hooks/useInfiniteScrollObserver.*
+  - packages/ui/src/contexts/TranslationsContext/**
+  - packages/ui/src/utils/tests/createIntersectionObserverFake.util.ts
+  - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/**
+  - apps/showcase/e2e/table-paged-cards.spec.ts
   - .changeset/ui-paged-cards.md
   - .changeset/devkit-paged-cards.md
   - packages/devkit/assets/skills/lcabrera-packages/**
