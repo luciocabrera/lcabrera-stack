@@ -1,6 +1,6 @@
 {
   "name": "@lcabrera/server",
-  "version": "0.28.1",
+  "version": "0.29.0",
   "private": false,
   "description": "Node-only server primitives, most of them for Postgres: an injection-safe SQL builder, a column-filter contract, secret/token/ticket helpers, login sessions, a login rate limiter, a login log, tenant isolation, change-log and roles SQL for migrations, permission keys declared in code, a per-tenant role seed, the checks of what a person may do, an email sender, and test helpers that check tenants stay apart and a person with no permission is refused.",
   "keywords": [
