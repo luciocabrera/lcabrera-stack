@@ -539,7 +539,8 @@ const cardFields: readonly TableCardField<Delivery>[] = [
   is named after the column that heads the card.
 - **Order the columns as the card shows them.** A screen reader and the Tab key follow
   `columns`, not `cardFields`. With the customer in the last column, a card shows the
-  name first and a listener hears it last. A field of your own comes right after the
+  name first and a listener hears it last. A reader who moves columns in the
+  table settings changes that order, and not the order the card shows. A field of your own comes right after the
   field before it.
 - **Names.** The "Sort by" list has the labels of the columns. Keep the label of a
   field close to them, such as "Price" and "Price to pay", or the reader looks for a
