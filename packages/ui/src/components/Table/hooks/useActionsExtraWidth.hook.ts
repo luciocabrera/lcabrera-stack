@@ -24,6 +24,7 @@ export const useActionsExtraWidth = ({
     useGetPinnedColumnOffsets()[ACTIONS_COLUMN_KEY] !== undefined;
 
   useResizeObserver({
+    box: 'border-box',
     getTarget: () =>
       hasPinnedActions
         ? containerRef.current?.querySelector<HTMLElement>(

@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 
 type UseResizeObserverArgs = {
+  readonly box?: ResizeObserverBoxOptions;
   readonly getTarget: () => HTMLElement | null | undefined;
   readonly onMeasure: (target: HTMLElement) => void;
 };
 
 export const useResizeObserver = ({
+  box = 'content-box',
   getTarget,
   onMeasure,
 }: UseResizeObserverArgs) => {
@@ -30,11 +32,11 @@ export const useResizeObserver = ({
     }
 
     const observer = new ResizeObserver(measure);
-    observer.observe(target);
+    observer.observe(target, { box });
 
     return () => {
       isMeasureCancelled = true;
       observer.disconnect();
     };
-  }, [getTarget, onMeasure]);
+  }, [box, getTarget, onMeasure]);
 };

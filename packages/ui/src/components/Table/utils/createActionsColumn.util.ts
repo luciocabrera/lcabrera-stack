@@ -11,7 +11,6 @@ export const createActionsColumn = <TData extends Record<string, unknown>>(
   overrides: CreateActionsColumnOverrides<TData> = {},
 ) => {
   return {
-    ...(overrides.rowActions !== undefined && { align: 'end' as const }),
     isFilterable: false,
     isGroupable: false,
     isHeaderHidden: true,
