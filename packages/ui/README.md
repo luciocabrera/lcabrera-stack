@@ -731,6 +731,37 @@ when some cells hold much more text than others, and all cells of a row start on
 the same line. A row of one line keeps its height, unless it holds something
 nearly as tall as the row, such as a button. The virtual layout ignores it.
 
+### A search box above the rows
+
+`quickFilters` puts controls above a table's rows, in both layouts and above
+cards. Each one is bound to a column and writes that column's filter, the same
+filter the settings drawer shows, so nothing is filtered twice.
+
+```tsx
+<TableRouteView
+  quickFilters={[{ columnKey: 'search', placeholder: 'Name or number' }]}
+/>
+```
+
+A text column gets a search box, labelled with the column's `label`. It sets a
+"contains" filter when typing pauses, or at once on Enter. Escape or the clear
+button empties it.
+To search several fields with one box, give the rows a column that joins them,
+and hide it with the loader's `defaultColumnVisibility: ['search']`.
+
+- **On a route** the filter is in the `filters` address parameter, like any other,
+  so a reload and a shared link keep it. A search is one step in the history however
+  often its text changes, so Back returns to the full list. Emptying the box is a
+  step too, and Back brings the search back.
+- **A table given its rows** filters them in memory.
+- **A filter the box cannot show**, such as "Does not contain" from the settings
+  drawer, is written out under the box. Typing replaces it.
+- A column that is not text, that has filter options, or that sets
+  `isFilterable: false` gets no control for now.
+
+`Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
+drawn.
+
 ### Sorting by one column at a time
 
 With the column menu on, a reader sorts by pressing a header's label, or from the

@@ -57,6 +57,10 @@ const MockTableHeader = () => {
   return <thead data-testid='table-header' />;
 };
 
+const MockTableQuickFilters = () => {
+  return <div data-testid='table-quick-filters' />;
+};
+
 const MockTableTitle = ({ actions }: { readonly actions?: ReactNode }) => {
   return <div data-testid='table-title'>{actions}</div>;
 };
@@ -89,6 +93,12 @@ vi.mock('../contexts/TableData/data/selectors', () => ({
   useGetTableHasMore: useGetTableHasMoreMock,
   useGetTableIsLoading: useGetTableIsLoadingMock,
   useGetTableIsLoadingMore: useGetTableIsLoadingMoreMock,
+}));
+
+vi.mock('../TableQuickFilters/TableQuickFilters.component', () => ({
+  get TableQuickFilters() {
+    return MockTableQuickFilters;
+  },
 }));
 
 vi.mock('../hooks', async (importOriginal) => ({

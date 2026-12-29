@@ -9,6 +9,7 @@ import type {
   TableVerticalAlign,
   TableViewMode,
 } from '../Table.types';
+import type { DeclaredQuickFilter } from '../TableQuickFilters/TableQuickFilters.types';
 
 type ResolveTablePresentationArgs = {
   readonly compactBelow?: TableCompactBelow;
@@ -17,6 +18,7 @@ type ResolveTablePresentationArgs = {
   readonly hasColumnLines?: boolean;
   readonly isStriped?: boolean;
   readonly layout?: TableLayoutMode;
+  readonly quickFilters?: readonly DeclaredQuickFilter[];
   readonly sortMode?: TableSortMode;
   readonly titleLevel?: TitleLevel;
   readonly verticalAlign?: TableVerticalAlign;
@@ -31,6 +33,7 @@ export const resolveTablePresentation = ({
   hasColumnLines = true,
   isStriped = true,
   layout = 'virtual',
+  quickFilters = [],
   sortMode = 'multiple',
   titleLevel = 2,
   verticalAlign = 'middle',
@@ -53,6 +56,7 @@ export const resolveTablePresentation = ({
     hasColumnLines,
     isStriped,
     layout,
+    quickFilters,
     sortMode,
     titleLevel,
     verticalAlign: layout === 'static' ? verticalAlign : 'middle',

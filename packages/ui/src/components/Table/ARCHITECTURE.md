@@ -172,8 +172,20 @@ it there, so neither prop is drilled and neither is written to a store.
   `data-pin-side`, so it follows a resize and does nothing without a pinned column
   or in a card. `scroll-padding` would also scroll the rows for a control inside the
   pinned column.
+- `TableQuickFilters` stands between the title bar and the rows in both layouts,
+  outside the scroll container, and renders nothing without `quickFilters`. It has
+  no state of its own beyond the text being typed: `useQuickSearch` reads and writes
+  the column's filter in the columns store. The address follows a write a moment
+  later, so a reload that was already under way can bring back an earlier value.
+  The hook remembers the values it wrote until the rows of the last one are there,
+  and keeps the typed text over those. Any other value comes from elsewhere, such as
+  the drawer or the Back button, and replaces the text.
+- An open settings drawer keeps its draft while a quick filter changes.
+  `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
+  its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
+  search.
 - A form around the table must not take the table's own controls for its fields, so
-  `TableViewSwitch`, `TableCardsSort` and `TableDrawersSection` each stand in
+  `TableViewSwitch`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an
   event through the component tree, so a drawer drawn elsewhere in the page needs
   it too. Cells are not in it.
@@ -198,7 +210,7 @@ it there, so neither prop is drilled and neither is written to a store.
 hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
 `TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
 `resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch but `sortSign` off, the own stack mounts no `FiltersDataProvider`,
+with every switch but `sortSign` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 
@@ -298,6 +310,7 @@ Table/
 ├── SpacerRow/                     → Vertical virtual-scroll spacer <tr>
 ├── SpacerCell/                    → Horizontal virtual-scroll spacer <td>/<th>
 ├── TableTitle/                    → Title bar with icon + actions slot
+├── TableQuickFilters/             → Controls above the rows, each writing one column's filter
 ├── TableCheckDisplay/             → Boolean checkbox display
 ├── TableSkeleton/                 → Loading placeholder (reuses Table)
 ├── TableSuspenseBoundary/         → Suspense wrapper + skeleton fallback

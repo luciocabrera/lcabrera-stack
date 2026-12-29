@@ -1,3 +1,4 @@
+export { useGetColumnFilter } from './useGetColumnFilter.hook';
 export { useGetColumns } from './useGetColumns.hook';
 export { useGetColumnSizing } from './useGetColumnSizing.hook';
 export { useGetColumnSortPlace } from './useGetColumnSortPlace.hook';

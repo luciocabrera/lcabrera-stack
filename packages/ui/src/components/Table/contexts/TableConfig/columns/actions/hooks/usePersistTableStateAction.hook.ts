@@ -12,6 +12,8 @@ import { MAX_COOKIE_ENTRY_VALUE_LENGTH } from '#ui/constants/globalSettings.cons
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
+import type { SearchHistoryStep } from '../searchHistoryStep.types';
+
 type PersistTableStateArgs =
   | readonly TablePersistenceEntry[]
   | TablePersistenceEntry
@@ -19,7 +21,13 @@ type PersistTableStateArgs =
       readonly cookieEntries?: readonly PersistCookieEntry[];
       readonly entries: readonly TablePersistenceEntry[];
       readonly isSilent?: boolean;
+      readonly searchStep?: SearchHistoryStep;
     };
+
+const SEARCH_PERSISTERS = {
+  add: 'tableSearch',
+  replace: 'tableSearchChange',
+} as const satisfies Record<SearchHistoryStep, string>;
 
 const isEntryList = (
   args: PersistTableStateArgs,
@@ -31,6 +39,7 @@ const readPersistRequest = (args: PersistTableStateArgs) => {
       cookieEntries: [],
       entries: args,
       isSilent: false,
+      searchStep: undefined,
     };
   }
 
@@ -39,6 +48,7 @@ const readPersistRequest = (args: PersistTableStateArgs) => {
       cookieEntries: args.cookieEntries ?? [],
       entries: args.entries,
       isSilent: args.isSilent === true,
+      searchStep: args.searchStep,
     };
   }
 
@@ -46,6 +56,7 @@ const readPersistRequest = (args: PersistTableStateArgs) => {
     cookieEntries: [],
     entries: [args],
     isSilent: false,
+    searchStep: undefined,
   };
 };
 
@@ -58,7 +69,8 @@ export const usePersistTableStateAction = () => {
   return (args: PersistTableStateArgs) => {
     if (persistence === undefined) return true;
 
-    const { cookieEntries, entries, isSilent } = readPersistRequest(args);
+    const { cookieEntries, entries, isSilent, searchStep } =
+      readPersistRequest(args);
     const meta = metaStore.get();
     const appId = meta?.appId;
     const paramPrefix =
@@ -122,7 +134,10 @@ export const usePersistTableStateAction = () => {
       });
     }
 
-    persistence.tableState(payload);
+    const persister =
+      searchStep === undefined ? 'tableState' : SEARCH_PERSISTERS[searchStep];
+
+    persistence[persister](payload);
 
     return true;
   };

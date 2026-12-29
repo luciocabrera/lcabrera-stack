@@ -1,6 +1,8 @@
 import type { TableGroupingState } from '#ui/components/Table/Table.types';
 
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
+import { useAppliedFiltersChange } from '#ui/components/Table/hooks/useAppliedFiltersChange.hook';
+import { rebaseColumnFilters } from '#ui/components/Table/utils/rebaseColumnFilters.util';
 import { useStore } from '#ui/hooks';
 
 import type {
@@ -49,6 +51,15 @@ export const TableDrawerProvider = ({ children }: TableDrawerProviderProps) => {
   });
   const totalsPlacementStore = useStore<TableDrawerTotalsPlacementState>({
     totalsPlacement: grouping.totalsPlacement,
+  });
+
+  useAppliedFiltersChange((change) => {
+    columnsStore.set({
+      columnFilters: rebaseColumnFilters({
+        ...change,
+        draft: columnsStore.get().columnFilters,
+      }),
+    });
   });
 
   return (

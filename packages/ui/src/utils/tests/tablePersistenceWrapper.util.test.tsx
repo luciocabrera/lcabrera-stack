@@ -24,6 +24,8 @@ describe('TablePersistenceWrapper', () => {
 
     expect(result.current).toStrictEqual({
       columnSizing: persistMock,
+      tableSearch: expect.any(Function),
+      tableSearchChange: expect.any(Function),
       tableState: persistMock,
       uiFlags: persistMock,
     });

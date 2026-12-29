@@ -7,6 +7,7 @@ import { TableBase } from '../TableBase';
 import { TableBody } from '../TableBody';
 import { TableDrawersSection } from '../TableDrawersSection';
 import { TableHeader } from '../TableHeader';
+import { TableQuickFilters } from '../TableQuickFilters/TableQuickFilters.component';
 import { TableTitle } from '../TableTitle';
 import { styles } from './TableContent.stylex';
 import { TableTitleActions } from './TableTitleActions/TableTitleActions.component';
@@ -41,6 +42,7 @@ export const TableContent = <TData extends Record<string, unknown>, TResponse>({
             actions={<TableTitleActions actions={actions} />}
             icon={icon}
           />
+          <TableQuickFilters />
           <div
             data-scroll-locked={String(isLoading)}
             ref={containerRef}

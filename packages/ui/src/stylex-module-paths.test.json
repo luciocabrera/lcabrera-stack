@@ -162,6 +162,8 @@
   "src/components/Table/TableLayout/TableLayout.stylex.ts",
   "src/components/Table/TableOwnControls/TableOwnControls.stylex.ts",
   "src/components/Table/TablePageEnd/TablePageEnd.stylex.ts",
+  "src/components/Table/TableQuickFilters/TableQuickFilters.stylex.ts",
+  "src/components/Table/TableQuickFilters/TableQuickSearch/TableQuickSearch.stylex.ts",
   "src/components/Table/TableRow/TableRow.stylex.ts",
   "src/components/Table/TableRowActionsMenu/TableRowActionsMenu.stylex.ts",
   "src/components/Table/TableRowLines/TableRowLines.stylex.ts",

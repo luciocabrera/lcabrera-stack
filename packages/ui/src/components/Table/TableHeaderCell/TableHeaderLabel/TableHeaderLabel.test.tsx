@@ -383,6 +383,8 @@ describe('TableHeaderLabel', () => {
         <TablePersistenceContext
           value={{
             columnSizing: vi.fn(),
+            tableSearch: vi.fn(),
+            tableSearchChange: vi.fn(),
             tableState: persist,
             uiFlags: vi.fn(),
           }}
