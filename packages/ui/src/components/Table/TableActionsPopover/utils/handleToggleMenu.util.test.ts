@@ -139,6 +139,7 @@ describe('handleToggleMenu', () => {
     });
 
     expect(handlerArgs.setIsMenuOpen).toHaveBeenCalledWith(true);
+    expect(handlerArgs.setMenuPosition.mock.calls).toEqual([[undefined]]);
     expect(showPopover).toHaveBeenCalledTimes(1);
     expect(frameQueue.getPendingFrameCount()).toBe(1);
 
@@ -167,7 +168,7 @@ describe('handleToggleMenu', () => {
     frameQueue.flushNextFrame();
 
     expect(handlerArgs.closeMenu).toHaveBeenCalledTimes(1);
-    expect(handlerArgs.setMenuPosition).not.toHaveBeenCalled();
+    expect(handlerArgs.setMenuPosition.mock.calls).toEqual([[undefined]]);
     expect(frameQueue.getPendingFrameCount()).toBe(0);
   });
 
@@ -191,7 +192,7 @@ describe('handleToggleMenu', () => {
 
     expect(flushedFrameCount).toBe(MENU_REPOSITION_FRAMES);
     expect(handlerArgs.setMenuPosition).toHaveBeenCalledTimes(
-      MENU_REPOSITION_FRAMES,
+      MENU_REPOSITION_FRAMES + 1,
     );
   });
 });

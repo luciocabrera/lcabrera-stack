@@ -7,6 +7,8 @@ type Row = {
   name: string;
 };
 
+const rowActions = () => [];
+
 describe('createActionsColumn', () => {
   it('builds the default actions column shape when no overrides are passed', () => {
     const result = createActionsColumn<Row>();
@@ -33,6 +35,13 @@ describe('createActionsColumn', () => {
     expect(result.label).toBe('Row Actions');
     expect(result.render).toBe(render);
     expect(result.isStatic).toBe(true);
+  });
+
+  it('puts declared actions at the edge unless the app aligns them', () => {
+    expect(createActionsColumn<Row>({ rowActions }).align).toBe('end');
+    expect(createActionsColumn<Row>({ align: 'start', rowActions }).align).toBe(
+      'start',
+    );
   });
 
   it('always forces key to "actions" even if overrides include a different key', () => {

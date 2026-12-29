@@ -92,7 +92,11 @@ it('puts the menu in the title row of a card and a single button under its field
   expect(
     Math.min(trigger.height, trigger.width, button.height),
   ).toBeGreaterThanOrEqual(44);
-  await expect(table.getByText('No price agreed yet')).toBeVisible();
+  await expect(
+    table.locator('[data-row-action] > span', {
+      hasText: 'No price agreed yet',
+    }),
+  ).toBeVisible();
 });
 
 it('opens the menu beside its button, wherever the window has room', async ({

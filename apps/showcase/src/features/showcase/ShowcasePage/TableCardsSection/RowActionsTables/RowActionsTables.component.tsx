@@ -21,6 +21,7 @@ export const RowActionsTables = () => {
         },
       ]}
       compactLayout='cards'
+      features={{ columnMenu: true }}
       layout='static'
       response={REPAIRS}
       title={title}
