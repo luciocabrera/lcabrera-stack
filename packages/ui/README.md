@@ -756,8 +756,9 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 - **A table given its rows** filters them in memory.
 - **A filter the box cannot show**, such as "Does not contain" from the settings
   drawer, is written out under the box. Typing replaces it.
-- A column that is not text, that has filter options, or that sets
-  `isFilterable: false` gets no control for now.
+- A column that is not text, that has `static` filter options, or that sets
+  `isFilterable: false` gets no control for now. The options a loader's
+  `filterOptions` adds are the column's own values, so that column keeps its box.
 
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
