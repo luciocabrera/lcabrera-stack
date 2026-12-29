@@ -26,6 +26,7 @@ area:
   - packages/ui/src/components/Table/utils/sumColumnWidths.util.ts
   - packages/ui/src/components/Table/utils/withSortSign*
   - packages/ui/README.md
+  - reports/api-surface/ui.txt
   - packages/ui/src/INVENTORY.md
   - packages/ui/src/stylex-module-paths.test.json
   - packages/devkit/assets/skills/lcabrera-packages/SKILL.md
