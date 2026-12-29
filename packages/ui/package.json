@@ -28,6 +28,7 @@
     "!src/benchmarks",
     "!src/**/*.md",
     "!src/utils/tests",
+    "src/utils/tests/createIntersectionObserverFake.util.ts",
     "src/utils/tests/mockDialogElement.util.ts"
   ],
   "type": "module",
@@ -156,6 +157,7 @@
     "./types/filterOperators.types": "./src/types/filterOperators.types.ts",
     "./utils/filters": "./src/utils/filters/index.ts",
     "./utils/logger": "./src/utils/logger/index.ts",
+    "./utils/tests/createIntersectionObserverFake.util": "./src/utils/tests/createIntersectionObserverFake.util.ts",
     "./utils/tests/mockDialogElement.util": "./src/utils/tests/mockDialogElement.util.ts"
   },
   "publishConfig": {

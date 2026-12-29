@@ -482,10 +482,42 @@ under the label.
   fixed width wider than a card.
 - **Focus.** The Tab key follows the order of `columns`. Put the `'title'`
   columns first when they hold links or controls.
-- **On a route.** `TableLayout` takes `compactLayout` and `compactBelow` with
-  `layout='static'`, and `features`. Its placeholder rows show as cards too.
+- **On a route.** `TableRouteView` and `TableLayout` take `compactLayout` and
+  `compactBelow` with `layout='static'`, `features` and `shouldFillHeight`. Their
+  placeholder rows show as cards too. See
+  [a list the server pages](#a-list-the-server-pages-as-cards).
 - The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
   without `layout='static'`.
+
+#### A list the server pages, as cards
+
+```tsx
+export const Orders = () => (
+  <TableRouteView<Order, OrdersPage>
+    compactBelow='56rem'
+    compactLayout='cards'
+    features={{ columnMenu: true, settings: true, toolbar: true }}
+    layout='static'
+  />
+);
+```
+
+The next page loads when the end of the rows comes near. The table is as tall as
+its rows and the page scrolls. With `shouldFillHeight` the table takes its parent's
+height and scrolls inside itself, under its header.
+
+- While a page loads, a line under the rows says so, and a screen reader hears it.
+  After a page that fails, the table stops asking and shows a "Retry" button. The
+  texts are `table.loadingMore`, `table.loadMoreFailed` and `table.retry`.
+- jsdom has no `IntersectionObserver`. In a test, `install()` the fake from
+  `@lcabrera/ui/utils/tests/createIntersectionObserverFake.util` before you render,
+  and call `trigger(true)` inside `act` to reach the end of the list.
+- Until all rows are in, the table gives assistive technology their full number.
+- Every loaded row stays in the document. For a list people scroll through by the
+  thousand, use the virtual layout.
+- Put nothing under a table that scrolls with the page: each new page moves it down,
+  and a control there can take the focus while it is out of view.
+- Group rows show flat in the static layout, and nothing folds them.
 
 #### Let the reader pick the view
 

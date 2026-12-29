@@ -12,6 +12,8 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import { createIntersectionObserverFake } from '#ui/utils/tests/createIntersectionObserverFake.util';
+
 import { useInfiniteScroll } from './useInfiniteScroll.hook';
 
 type Response = {
@@ -26,51 +28,14 @@ type Row = {
 const dataSelector = (response: Response): Row[] => [...response.rows];
 const dataTotalSelector = (response: Response): number => response.total;
 
-type ObserverCallback = (entries: readonly IntersectionObserverEntry[]) => void;
-
-const observerRef: {
-  current:
-    | undefined
-    | {
-        readonly callback: ObserverCallback;
-        readonly options: IntersectionObserverInit | undefined;
-      };
-} = {
-  current: undefined,
-};
-const disconnectSpy = vi.fn();
-const observeSpy = vi.fn();
-
-class MockIntersectionObserver {
-  disconnect = disconnectSpy;
-
-  observe = observeSpy;
-
-  constructor(...args: readonly [ObserverCallback, IntersectionObserverInit?]) {
-    const [callback, options] = args;
-    observerRef.current = { callback, options };
-  }
-
-  takeRecords(): readonly IntersectionObserverEntry[] {
-    return [];
-  }
-
-  unobserve() {}
-}
-
-const triggerIntersection = (isIntersecting: boolean) => {
-  observerRef.current?.callback([
-    { isIntersecting } as IntersectionObserverEntry,
-  ]);
-};
+const observer = createIntersectionObserverFake();
 
 const createRef = (): RefObject<HTMLElement | null> => ({
   current: document.createElement('div'),
 });
 
 beforeEach(() => {
-  observerRef.current = undefined;
-  vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+  observer.install();
 });
 
 afterEach(() => {
@@ -114,7 +79,7 @@ describe('useInfiniteScroll', () => {
       });
     });
 
-    triggerIntersection(true);
+    observer.trigger(true);
 
     expect(fetchMoreData).toHaveBeenCalledWith({
       dataSelector,
@@ -138,7 +103,7 @@ describe('useInfiniteScroll', () => {
       });
     });
 
-    expect(observerRef.current?.options?.rootMargin).toBe('0px 0px 100px 0px');
+    expect(observer.readOptions()?.rootMargin).toBe('0px 0px 100px 0px');
   });
 
   it('does not observe when already loading or when no more rows exist', () => {
@@ -156,8 +121,8 @@ describe('useInfiniteScroll', () => {
       });
     });
 
-    expect(observeSpy).not.toHaveBeenCalled();
-    triggerIntersection(true);
+    expect(observer.observe).not.toHaveBeenCalled();
+    observer.trigger(true);
     expect(fetchMoreData).not.toHaveBeenCalled();
   });
 
@@ -175,7 +140,7 @@ describe('useInfiniteScroll', () => {
       });
     });
 
-    expect(observeSpy).not.toHaveBeenCalled();
+    expect(observer.observe).not.toHaveBeenCalled();
     expect(fetchMoreData).not.toHaveBeenCalled();
   });
 
@@ -196,6 +161,6 @@ describe('useInfiniteScroll', () => {
 
     unmount();
 
-    expect(disconnectSpy).toHaveBeenCalled();
+    expect(observer.disconnect).toHaveBeenCalled();
   });
 });

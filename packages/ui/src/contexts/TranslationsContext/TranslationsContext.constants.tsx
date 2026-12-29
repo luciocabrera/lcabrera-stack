@@ -661,6 +661,7 @@ export const DEFAULT_TRANSLATIONS = {
       `Grouping by ${column} was refused`,
     groupingRefused: 'This grouping was refused',
     loadFailed: 'This table could not be loaded',
+    loadingMore: 'Loading more...',
     loadMoreFailed: 'Failed to load more data',
     measureScope:
       'these functions are the measures of the column this one measures',

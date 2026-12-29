@@ -170,6 +170,29 @@ describe('TableRouteView', () => {
     expect(lastProps().actions).toBeDefined();
   });
 
+  it('forwards the layout choice to TableLayout', () => {
+    render(
+      <TableRouteView<Row, Response>
+        compactBelow='56rem'
+        compactLayout='cards'
+        features={{ columnMenu: true }}
+        fetchPage={fetchPage}
+        layout='static'
+        shouldFillHeight
+        viewSwitchKey='orders'
+      />,
+    );
+
+    expect(lastProps()).toMatchObject({
+      compactBelow: '56rem',
+      compactLayout: 'cards',
+      features: { columnMenu: true },
+      layout: 'static',
+      shouldFillHeight: true,
+      viewSwitchKey: 'orders',
+    });
+  });
+
   it('forwards cellRenderers and cellPalette to TableLayout unchanged', () => {
     const cellRenderers: readonly TableCellRenderer[] = [
       {

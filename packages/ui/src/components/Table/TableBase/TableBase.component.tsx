@@ -3,6 +3,7 @@ import { use } from 'react';
 
 import {
   useHasTableCards,
+  useHasTableRowLines,
   useSyncTableGroupExpansion,
   useTableGridFocus,
   useTableGroupTree,
@@ -24,6 +25,7 @@ import {
 } from '../contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import {
+  useGetTableHasMore,
   useGetTableIsLoading,
   useGetTableTotalRows,
 } from '../contexts/TableData/data/selectors';
@@ -40,6 +42,8 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
   const body = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const header = TABLE_DENSITY_SCALE[useGetTableHeaderDensity()];
   const hasCards = useHasTableCards();
+  const hasRowLines = useHasTableRowLines();
+  const hasMore = useGetTableHasMore();
   const hasColumnLines = useGetTableHasColumnLines();
   const isBordered = useGetTableIsBordered();
   const isStriped = useGetTableIsStriped();
@@ -52,12 +56,14 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
   });
   const { layout } = use(TablePresentationContext);
 
+  const composedFocusProps = composeTableGridFocusProps({
+    grid: gridFocusProps,
+    tableProps: rest,
+  });
   const semantics = resolveTableSemantics({
-    gridFocusProps: composeTableGridFocusProps({
-      grid: gridFocusProps,
-      tableProps: rest,
-    }),
+    gridFocusProps: composedFocusProps,
     hasFooter: footer !== undefined,
+    hasUnloadedRows: hasMore && !hasRowLines,
     isLoading,
     isTreeGrid,
     layout,
@@ -74,7 +80,8 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
       {...rest}
       {...semantics}
       onFocus={composeEventHandlers({
-        consumer: 'onFocus' in semantics ? semantics.onFocus : rest.onFocus,
+        consumer:
+          layout === 'static' ? rest.onFocus : composedFocusProps.onFocus,
         grid: keepFocusClearOfPinned,
       })}
       {...stylex.props(
