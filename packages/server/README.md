@@ -550,6 +550,54 @@ the same day selects:
   pass zone names the reader has accepted: an offset such as `+01:00` reads with
   the opposite sign in `date_trunc`.
 
+### Change a filter before it reaches the query
+
+A column can store its values in one form while people type them in many, for
+example a phone number kept as digits only. Give the page reader a function for
+such a column in `filterMappers`. It gets the filter the reader set and answers
+the one to use:
+
+```ts
+import type { ColumnFilterMapper } from '@lcabrera/server/filters/filters.types';
+
+type Contact = {
+  readonly id: number;
+  readonly name: string;
+  readonly phone: string;
+};
+
+const toDigits: ColumnFilterMapper = (filter) => {
+  if (filter.type !== 'text') return filter;
+
+  const digits = filter.value.replaceAll(/\D/gu, '');
+
+  return digits === '' ? filter : { ...filter, value: digits };
+};
+
+export const contacts = createTablePageReader<Contact, 'id'>({
+  filterMappers: { phone: toDigits },
+  pagePath: '/contacts/page',
+  primaryKey: 'id',
+  target: {
+    allowedColumns: ['id', 'name', 'phone'],
+    schema: 'app',
+    table: 'contacts',
+  },
+});
+```
+
+- **It applies to every read that takes the table's filters**: the first page and
+  the pages after it, the count and the groups. The address and the filter the
+  table shows keep what was typed.
+- **Answer `undefined` to drop the filter**, and the read is the one without it.
+  An empty text drops it too. In the example a text with no digit in it is kept as
+  it was typed, so it finds nothing instead of every row.
+- **A key outside `target.allowedColumns` throws** a `RangeError` at creation.
+- **`selectPage` called by your own code** takes finished query filters, which are
+  not mapped. `toQueryFilters` takes the same `filterMappers`.
+- **A page that opens one group's rows** needs the same map: pass it to
+  `createGroupDetailReads`. The value of the group itself is not mapped.
+
 ### Sort a column by something other than its stored value
 
 A column can hold a code where the reader sees a word, and a list sorted by it
