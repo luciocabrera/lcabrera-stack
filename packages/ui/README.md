@@ -839,6 +839,31 @@ value in an ascending sort and before them in a descending one. An empty string
 is not missing; it is text, and sorts before any other text. Give a row
 `undefined`, not `''`, for a value that should sort as missing.
 
+### Sorting a column by another value
+
+A `Table` that has all its rows sorts and filters a column by the value under its
+`key`. Where that value is a code and the cell shows a word, set `sortValue` to
+sort by the word. The filter keeps reading the code, so a select filter whose
+options are the codes still works.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'reference', label: 'Reference' },
+  {
+    key: 'status',
+    label: 'Status',
+    render: ({ status }) => STATUS_LABELS[status],
+    sortValue: ({ status }) => STATUS_LABELS[status],
+  },
+];
+```
+
+It answers a text, a number, a date or a boolean, and `undefined` for a missing
+value. Text sorts in the table's language. To sort by a fixed order instead of the
+alphabet, answer the position: `STATUS_ORDER.indexOf(status)`. A list the server
+pages ignores `sortValue`: it is sorted by its query, where `sortOrders` of
+`createTablePageReader` in `@lcabrera/server` does the same.
+
 ### Stripes and lines
 
 A table gives every second row another background and draws a line between its

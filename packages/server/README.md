@@ -661,10 +661,10 @@ export const source = {
 
 Inside a transaction, call `withSortOrders(…).inTransaction({ tx })`.
 
-- **A code that is not in the list comes after the listed ones, and an empty
-  value after those.** Such codes sort as equal, so the next sorted column
-  decides between them. Descending turns the order around, and empty values
-  come first.
+- **A code that is not in the list comes after the listed ones, and NULL after
+  those.** An empty text is a code like any other, not NULL. Unlisted codes sort
+  as equal, so the next sorted column decides between them. Descending turns the
+  order around, and NULL comes first.
 - **The codes reach Postgres as a parameter.** They are compared with the text of
   the column, so an enum, a number or a boolean works too: write `'3'`, `'true'`.
 - **A collation is for a text column**, and has to exist in the database. `SELECT

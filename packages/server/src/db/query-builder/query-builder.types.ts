@@ -212,7 +212,7 @@ export type SelectQueryDescriptor = {
 
 export type SortOrder =
   | {
-      /** The stored values in the order to sort them. Others follow, then empty ones. */
+      /** The stored values in the order to sort them. Others follow, then NULL. */
       readonly codes: readonly string[];
       readonly collation?: never;
     }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type {
   ColumnFiltersState,
@@ -149,6 +149,85 @@ describe('deriveLocalRows', () => {
     });
 
     expect(namesOf(sorted)).toStrictEqual(expected);
+  });
+
+  describe('with a sort value on a column', () => {
+    type Order = { readonly id: number; readonly status: string };
+
+    const orders: readonly Order[] = [
+      { id: 1, status: 'a' },
+      { id: 2, status: 'b' },
+      { id: 3, status: 'c' },
+    ];
+    const WORDS: Readonly<Record<string, string>> = {
+      a: 'Shipped',
+      b: 'Cancelled',
+      c: 'Paid',
+    };
+    const toFilters = (value: string) =>
+      ({
+        status: { operator: 'equals', type: 'text', value },
+      }) as ColumnFiltersState<Order>;
+    const deriveIds = ({
+      columnFilters = {} as ColumnFiltersState<Order>,
+      sorting = [
+        { columnKey: 'status', direction: 'asc' },
+      ] as SortingState<Order>,
+      sortValue = ({ status }: Order) => WORDS[status],
+    } = {}) =>
+      deriveLocalRows({
+        columnFilters,
+        columns: [{ key: 'id' }, { key: 'status', sortValue }],
+        locale: 'en-US',
+        rows: orders,
+        sorting,
+      }).map(({ id }) => id);
+
+    it('sorts by that value in both directions', () => {
+      expect(deriveIds()).toStrictEqual([2, 3, 1]);
+      expect(
+        deriveIds({ sorting: [{ columnKey: 'status', direction: 'desc' }] }),
+      ).toStrictEqual([1, 3, 2]);
+    });
+
+    it('answers the rows it was given, not the ones it sorted by', () => {
+      const [first] = deriveLocalRows({
+        columnFilters: {} as ColumnFiltersState<Order>,
+        columns: [{ key: 'status', sortValue: ({ status }) => WORDS[status] }],
+        locale: 'en-US',
+        rows: orders,
+        sorting: [{ columnKey: 'status', direction: 'asc' }],
+      });
+
+      expect(first).toBe(orders[1]);
+    });
+
+    it('filters by the value under the key', () => {
+      expect(deriveIds({ columnFilters: toFilters('c') })).toStrictEqual([3]);
+      expect(deriveIds({ columnFilters: toFilters('Paid') })).toStrictEqual([]);
+    });
+
+    it('puts a missing sort value last', () => {
+      expect(
+        deriveIds({
+          sortValue: ({ status }) => (status === 'b' ? undefined : status),
+        }),
+      ).toStrictEqual([1, 3, 2]);
+    });
+
+    it('reads the value once per row, and only while the column is sorted', () => {
+      const sortValue = vi.fn(({ status }: Order) => WORDS[status]);
+
+      deriveIds({ sortValue });
+      expect(sortValue).toHaveBeenCalledTimes(orders.length);
+
+      sortValue.mockClear();
+      deriveIds({
+        sorting: [{ columnKey: 'id', direction: 'asc' }],
+        sortValue,
+      });
+      expect(sortValue).not.toHaveBeenCalled();
+    });
   });
 
   describe('orders blank and missing cells as Postgres does', () => {
