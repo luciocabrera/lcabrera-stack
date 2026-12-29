@@ -165,6 +165,10 @@ describe('translationsEs', () => {
     ]);
   });
 
+  it('names the row in the button of its actions', () => {
+    expect(table?.rowActionsFor?.('Silla')).toBe('Acciones de la fila: Silla');
+  });
+
   it('writes the record name in lower case inside a sentence', () => {
     expect([
       table?.create?.('Pedido'),

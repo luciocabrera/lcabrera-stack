@@ -50,6 +50,17 @@ describe('the mock table data', () => {
     const kinds = new Set(Object.values(first).map((cell) => typeof cell));
 
     expect(kinds).toEqual(new Set(['boolean', 'number', 'string']));
+    expect(new Set(data.map(({ col3 }) => col3))).toEqual(
+      new Set([false, true]),
+    );
+    expect(data.slice(3, 4).map(({ col6 }) => col6)).toEqual([15]);
+  });
+
+  it('has whole words and no negative amounts', async () => {
+    const { data } = await loadRows();
+
+    expect(data.every(({ col2 }) => String(col2).length === 8)).toBe(true);
+    expect(data.every(({ col5 }) => !String(col5).includes('-'))).toBe(true);
   });
 
   it('is the same on a server and in a browser of another time zone', async () => {

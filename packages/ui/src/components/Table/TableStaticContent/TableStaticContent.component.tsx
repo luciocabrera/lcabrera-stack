@@ -99,8 +99,7 @@ export const TableStaticContent = <
             }))}
           {...stylex.props(
             styles.container,
-            actionsExtraWidth > 0 &&
-              styles.actionsExtraWidth(actionsExtraWidth),
+            styles.actionsExtraWidth(actionsExtraWidth),
             hasCards && [
               styles.cards,
               view === 'adaptive'

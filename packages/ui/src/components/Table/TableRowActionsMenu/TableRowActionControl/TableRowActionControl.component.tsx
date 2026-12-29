@@ -17,7 +17,7 @@ export const TableRowActionControl = ({
   size,
   variant,
 }: TableRowActionControlProps) => {
-  const { disabledReason, isDanger = false, label, onSelect, to } = action;
+  const { disabledReason, isDanger, label, onSelect, to } = action;
   const isUnavailable = disabledReason !== undefined;
   const shared = {
     'aria-label': ariaLabel,

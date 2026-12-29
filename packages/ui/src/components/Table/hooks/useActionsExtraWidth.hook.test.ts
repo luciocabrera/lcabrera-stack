@@ -13,16 +13,19 @@ vi.mock('../contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnOffsets: () => offsets.current,
 }));
 
+const readWidth = vi.fn<(this: HTMLElement) => number>();
+
 const containerWith = (width: number) => {
   const container = document.createElement('div');
 
   container.innerHTML =
     '<table><thead><tr><th></th></tr><tr><th></th><th style="min-width: 32px"></th></tr></thead></table>';
   document.body.append(container);
+  readWidth.mockImplementation(function read(this: HTMLElement) {
+    return this.style.minWidth === '' ? 999 : width;
+  });
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
-    function readWidth(this: HTMLElement) {
-      return this.style.minWidth === '' ? 999 : width;
-    },
+    readWidth,
   );
 
   return { current: container };
@@ -37,6 +40,7 @@ afterEach(() => {
   cleanup();
   document.body.replaceChildren();
   vi.restoreAllMocks();
+  readWidth.mockReset();
 });
 
 describe('useActionsExtraWidth', () => {
@@ -64,6 +68,23 @@ describe('useActionsExtraWidth', () => {
     const containerRef = containerWith(150);
     const { result } = renderHook(() => useActionsExtraWidth({ containerRef }));
     await settle();
+
+    expect(result.current).toBe(0);
+    expect(readWidth).not.toHaveBeenCalled();
+  });
+
+  it('is nothing once the actions column is hidden', async () => {
+    offsets.current = { actions: { offset: 0 } };
+    const containerRef = containerWith(150);
+    const { rerender, result } = renderHook(() =>
+      useActionsExtraWidth({ containerRef }),
+    );
+    await waitFor(() => {
+      expect(result.current).toBe(118);
+    });
+
+    offsets.current = {};
+    rerender();
 
     expect(result.current).toBe(0);
   });

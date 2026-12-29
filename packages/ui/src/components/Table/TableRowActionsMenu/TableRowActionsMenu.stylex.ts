@@ -34,6 +34,9 @@ export const styles = stylex.create({
     fontSize: typography.fontSizeXs,
     maxWidth: '20rem',
   },
+  menuReasonBesideIcon: {
+    paddingInlineStart: `calc(${spacing.sm} + 1rem + ${spacing.xs})`,
+  },
   menuTrigger: {
     height: { default: null, [tableCards.narrow]: '44px' },
     width: { default: null, [tableCards.narrow]: '44px' },

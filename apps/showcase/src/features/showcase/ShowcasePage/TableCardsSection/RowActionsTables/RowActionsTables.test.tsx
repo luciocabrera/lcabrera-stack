@@ -23,7 +23,8 @@ import { toRepairActions } from './toRepairActions.util';
 const summarize = (item: string) =>
   toRepairActions({ item, onDone: vi.fn() })
     .filter(({ isHidden }) => !isHidden)
-    .map(({ disabledReason, isDanger, label, to }) => [
+    .map(({ disabledReason, id, isDanger, label, to }) => [
+      id,
       label,
       to,
       disabledReason,
@@ -56,6 +57,15 @@ describe('RowActionsTables', () => {
     ).toEqual(['/?repair=Garden%20gate', '/?repair=Garden%20gate']);
   });
 
+  it('names the actions column and lets a reader sort the others', () => {
+    expect(
+      screen.getAllByRole('columnheader', { name: 'Actions' }),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByRole('button', { name: 'Item column actions' }),
+    ).toHaveLength(2);
+  });
+
   it('says nothing for an action that is unavailable', () => {
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Mark as paid: Sailcloth' })[0] ??
@@ -70,21 +80,23 @@ describe('toRepairActions', () => {
   it.each([
     {
       actions: [
-        ['View details', '?repair=Oak%20chair', undefined, undefined],
-        ['Mark as paid', undefined, undefined, undefined],
-        ['Send the invoice', undefined, 'Sent on January 4', undefined],
-        ['Remove', undefined, undefined, true],
+        ['view', 'View details', '?repair=Oak%20chair', undefined, undefined],
+        ['pay', 'Mark as paid', undefined, undefined, undefined],
+        ['send', 'Send the invoice', undefined, 'Sent on January 4', undefined],
+        ['remove', 'Remove', undefined, undefined, true],
       ],
       item: 'Oak chair',
     },
     {
       actions: [
-        ['View details', '?repair=Garden%20gate', undefined, undefined],
+        ['view', 'View details', '?repair=Garden%20gate', undefined, undefined],
       ],
       item: 'Garden gate',
     },
     {
-      actions: [['Mark as paid', undefined, 'No price agreed yet', undefined]],
+      actions: [
+        ['pay', 'Mark as paid', undefined, 'No price agreed yet', undefined],
+      ],
       item: 'Sailcloth',
     },
   ])('gives $item its own actions', ({ actions, item }) => {

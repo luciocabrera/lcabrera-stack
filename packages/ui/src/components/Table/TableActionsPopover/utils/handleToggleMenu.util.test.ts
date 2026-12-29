@@ -141,6 +141,7 @@ describe('handleToggleMenu', () => {
     expect(handlerArgs.setIsMenuOpen).toHaveBeenCalledWith(true);
     expect(handlerArgs.setMenuPosition.mock.calls).toEqual([[undefined]]);
     expect(showPopover).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(triggerElement);
     expect(frameQueue.getPendingFrameCount()).toBe(1);
 
     frameQueue.flushNextFrame();

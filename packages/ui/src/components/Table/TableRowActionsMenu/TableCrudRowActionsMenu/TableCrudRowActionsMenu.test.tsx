@@ -24,12 +24,13 @@ type MockTableActionsPopoverProps = {
   }) => ReactNode;
 };
 
-const { useGetTableTitleSingularMock } = vi.hoisted(() => ({
+const { deletePath, useGetTableTitleSingularMock } = vi.hoisted(() => ({
+  deletePath: { current: '/_action/delete' as string | undefined },
   useGetTableTitleSingularMock: vi.fn(),
 }));
 
 vi.mock('../../contexts/TableConfig/meta/selectors', () => ({
-  useGetTableDeleteActionPath: () => '/_action/delete',
+  useGetTableDeleteActionPath: () => deletePath.current,
   useGetTableTitleSingular: useGetTableTitleSingularMock,
 }));
 
@@ -118,6 +119,17 @@ describe('TableCrudRowActionsMenu', () => {
     expect(
       Object.fromEntries(onDeleted.mock.calls.flatMap(([form]) => [...form])),
     ).toEqual({ id: '7', intent: 'delete' });
+  });
+
+  it('asks nothing when there is no route to delete with', () => {
+    const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+    deletePath.current = undefined;
+    renderMenu();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Record' }));
+
+    expect(confirm).not.toHaveBeenCalled();
+    deletePath.current = '/_action/delete';
   });
 
   it('puts the declared actions between the record links and the delete', () => {

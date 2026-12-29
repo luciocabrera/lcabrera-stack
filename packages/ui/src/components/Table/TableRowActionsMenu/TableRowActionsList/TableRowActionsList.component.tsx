@@ -55,7 +55,13 @@ export const TableRowActionsList = ({
               variant='ghost'
             />
             {disabledReason !== undefined && (
-              <div id={reasonId} {...stylex.props(styles.menuReason)}>
+              <div
+                id={reasonId}
+                {...stylex.props(
+                  styles.menuReason,
+                  hasIcons && styles.menuReasonBesideIcon,
+                )}
+              >
                 {disabledReason}
               </div>
             )}

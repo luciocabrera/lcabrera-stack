@@ -18,7 +18,7 @@ const mulberry32 = (seed: number) => {
     value = Math.trunc(value + 0x6d_2b_79_f5);
     let t = Math.imul(value ^ (value >>> 15), 1 | value);
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return Math.trunc(t ^ (t >>> 14)) / 4_294_967_296;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 };
 
@@ -50,7 +50,7 @@ const randomString = (length: number) => {
 };
 
 const CELL_GENERATORS = {
-  boolean: () => rng() > 0.5,
+  boolean: () => Boolean(Math.round(rng())),
   currency: () => `$${randomCurrency()}`,
   date: () => randomDate().toISOString().slice(0, 10),
   number: ({ colIdx, rowIdx }: GenerateCellValueArgs) => rowIdx * colIdx,
@@ -58,13 +58,13 @@ const CELL_GENERATORS = {
 } as const;
 
 const generateCellValue = (args: GenerateCellValueArgs) =>
-  args.dataType === undefined ? '' : CELL_GENERATORS[args.dataType](args);
+  CELL_GENERATORS[args.dataType](args);
 
 const tableData: MockRow[] = Array.from({ length: 10_000 }, (_, rowIdx) =>
   Object.fromEntries(
     COLUMNS.map((col, colIdx) => [
       col.key,
-      generateCellValue({ colIdx, dataType: col.dataType, rowIdx }),
+      generateCellValue({ colIdx, dataType: col.dataType ?? 'string', rowIdx }),
     ]),
   ),
 );
