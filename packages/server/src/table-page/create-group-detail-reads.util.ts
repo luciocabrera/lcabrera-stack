@@ -1,5 +1,8 @@
 import type { OlapGroupRead } from '../db/olap/olap.types.ts';
-import type { ColumnFilter } from '../filters/filters.types.ts';
+import type {
+  ColumnFilter,
+  ColumnFilterMapper,
+} from '../filters/filters.types.ts';
 import type { TablePageReader } from './create-table-page-reader.util.ts';
 import type { TablePageSortRule } from './table-page.types.ts';
 
@@ -13,6 +16,10 @@ export type CreateGroupDetailReadsArgs<TPage> = {
   readonly columns: Parameters<
     TablePageReader['resolveGroupRestriction']
   >[0]['columns'];
+  /** The reader's `filterMappers`, so a filter here finds the same rows. The columns are not checked here. */
+  readonly filterMappers?: Readonly<
+    Partial<Record<string, ColumnFilterMapper>>
+  >;
   /** Size of the first page of the group's rows. */
   readonly limit: number;
   readonly reader: Pick<
@@ -37,6 +44,7 @@ export type GroupDetailRequestArgs = {
 
 export const createGroupDetailReads = <TPage>({
   columns,
+  filterMappers,
   limit,
   reader,
   timeZones,
@@ -50,7 +58,7 @@ export const createGroupDetailReads = <TPage>({
       request,
     }: GroupDetailPageArgs) => {
       const resolved = await reader.resolveGroupRead({
-        filters: toQueryFilters({ filters, timeZones }),
+        filters: toQueryFilters({ filterMappers, filters, timeZones }),
         isGroupRequired: true,
         limit,
         params: new URL(request.url).searchParams,
