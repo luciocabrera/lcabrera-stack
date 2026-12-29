@@ -269,6 +269,8 @@ export type TableColumn<TData> = {
   /** The column's place in a card of `compactLayout='cards'`: `'title'` heads it, any further `'title'` sits at the end of the same row, on a column with `renderLines` it heads each line instead, `'field'` shows the label beside the value, `'full'` gives the value the card's whole width under the fields and `'hidden'` leaves the column out. Defaults to `'field'`; row actions are in the title row unless `'full'` or `'hidden'`. */
   readonly compact?: TableColumnCompact;
   readonly dataType?: TableColumnDataType;
+  /** Read by a table that sorts its rows in memory: where rows with no value in the column stand, in either direction. Defaults to `'last'`. */
+  readonly emptyValues?: 'first' | 'last';
   /** Never a function: columns must cross the loader serialization boundary. */
   readonly filterOptionsDescriptor?: FilterOptionsDescriptor;
   readonly format?: TableColumnFormat;

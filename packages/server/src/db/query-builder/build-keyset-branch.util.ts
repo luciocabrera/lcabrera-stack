@@ -1,8 +1,11 @@
+import type { NullPlacement } from './query-builder.types.ts';
+
 import { buildKeysetComparison } from './build-keyset-comparison.util.ts';
 
 export type KeysetSortEntry = {
   readonly direction: 'asc' | 'desc';
   readonly isNullValue: boolean;
+  readonly nulls: NullPlacement;
   readonly placeholder: string;
   readonly quotedColumn: string;
 };

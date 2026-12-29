@@ -1004,3 +1004,50 @@ describe('a reader with a filter mapper for a column', () => {
     );
   });
 });
+
+describe('a reader that places empty values', () => {
+  const placed = createTablePageReader<
+    {
+      readonly created_on: string;
+      readonly id: number;
+      readonly name: string;
+    },
+    'id'
+  >({
+    emptyValues: { columns: { created_on: 'first' }, others: 'last' },
+    primaryKey: 'id',
+    target: TARGET,
+  });
+
+  it('reads the page with the place of each column, and none for the primary key', async () => {
+    await placed.selectPage({
+      ...readArgs,
+      sort: [
+        { column: 'name', direction: 'desc' },
+        { column: 'created_on', direction: 'desc' },
+        { column: 'id', direction: 'desc' },
+      ],
+    });
+
+    expect(vi.mocked(selectRows).mock.lastCall?.[0].sort).toStrictEqual([
+      { column: 'name', direction: 'desc', nulls: 'last' },
+      { column: 'created_on', direction: 'desc', nulls: 'first' },
+      { column: 'id', direction: 'desc' },
+    ]);
+  });
+
+  it('refuses a column it may not read, at creation', () => {
+    expect(() =>
+      createTablePageReader<
+        { readonly id: number; readonly sent_on: string },
+        'id'
+      >({
+        emptyValues: { columns: { sent_on: 'first' } },
+        primaryKey: 'id',
+        target: TARGET,
+      }),
+    ).toThrow(
+      'emptyValues names the column "sent_on", which is not one of the allowed columns.',
+    );
+  });
+});

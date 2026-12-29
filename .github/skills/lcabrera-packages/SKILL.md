@@ -141,8 +141,10 @@ has the details and wins where the two differ.
   `features`. If the page keeps a filter form of its own, set `isFilterable: false`
   on the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a
-  missing value. The table shows nothing for it and sorts it as missing, while an
-  empty string sorts as text. A `boolean` column of the wide table shows an unticked
+  missing value; an empty string sorts as text. The table shows nothing for a missing
+  value. A `Table` given all its rows sorts it last in both directions, or first with
+  `emptyValues: 'first'` on the column. A list the server pages does that only with
+  `emptyValues` of `createTablePageReader`, whose README names the index it needs. A `boolean` column of the wide table shows an unticked
   box for it, the same as for `false`: where the two must differ, draw the cell
   yourself. `dataType` aligns a column, and `align` overrides it.
 

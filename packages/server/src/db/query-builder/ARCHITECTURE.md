@@ -58,6 +58,8 @@ built as the old builder's shape, as it was before the entry point existed.
 | `build-returning-clause.util.ts`            | Shared `RETURNING` builder for the write builders: `''`, `RETURNING *` (the `['*']` wildcard), or a quoted column projection                                                                                                           |
 | `resolve-sort-entries.util.ts`              | A sort with its optional `order` → the expression of each column, the same expression for a compared value, and the lists of codes to bind (ADR-209)                                                                                   |
 | `to-sort-expression.util.ts`                | One operand and its order → the operand, its place in a list of codes, or its collation                                                                                                                                                |
+| `to-sort-text.util.ts`                      | One sort column → its part of `ORDER BY`, with `NULLS …` only where it differs from Postgres's own order                                                                                                                               |
+| `to-default-null-placement.util.ts`         | Where Postgres puts NULL for a direction                                                                                                                                                                                               |
 | `assert-collation-name.util.ts`             | Refuses text that is no collation name, before it is quoted as an identifier                                                                                                                                                           |
 | `build-sort-clause.util.ts`                 | The sort of a row read → `{ text, values }`; refuses an `order` on a `distinct` read                                                                                                                                                   |
 | `build-order-by-clause.util.ts`             | `QuerySort[]` → `ORDER BY ...`, for a sort without an `order`                                                                                                                                                                          |
@@ -189,6 +191,12 @@ A sort entry with an `order` sorts by an expression, and the seek predicate has 
 compare by that same expression, on the column and on the cursor's value. Both take
 it from `resolveSortEntries`, so do not build either side on its own:
 [ADR-209](../../../../../docs/decisions/ADR-209-sort-a-paged-column-by-an-expression-applied-to-both-sides-of-the-cursor.md).
+
+Where NULL stands decides which rows are still to come, so the seek predicate reads
+the same `nulls` that `ORDER BY` does, also from `resolveSortEntries`. `toSortText`
+writes `NULLS …` only where Postgres would do otherwise, so a sort without it keeps
+its text and its plan:
+[ADR-211](../../../../../docs/decisions/ADR-211-empty-values-last-is-a-choice-on-a-paged-list.md).
 
 Two things to know before reaching for it:
 

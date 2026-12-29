@@ -2,7 +2,7 @@
 id: empty-values-last
 title: Sort empty values last in both directions
 owner: agent:claude
-status: active
+status: review
 branch: feat/2359-empty-values-last
 area:
   - packages/ui/src/components/Table/utils/compareRowsBySorting*
@@ -21,6 +21,6 @@ Sort empty values last in both directions
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, waiting for release 32
 - Blockers: none
 - Next:

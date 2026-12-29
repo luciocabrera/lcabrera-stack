@@ -808,8 +808,11 @@ initial sort. Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
-A cell that is `null` or `undefined` counts as missing: it sorts after every
-value in an ascending sort and before them in a descending one. An empty string
+A cell that is `null` or `undefined` counts as missing, and its row comes last in
+both directions. To have those rows first, for example drafts with no date yet,
+set `emptyValues: 'first'` on the column. This is for a `Table` that has all its
+rows; a list the server pages places them with `emptyValues` of
+`createTablePageReader` in `@lcabrera/server`. An empty string
 is not missing; it is text, and sorts before any other text. Give a row
 `undefined`, not `''`, for a value that should sort as missing.
 
