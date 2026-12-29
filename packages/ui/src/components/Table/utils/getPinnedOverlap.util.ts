@@ -8,11 +8,5 @@ type HorizontalEdges = {
   readonly right: number;
 };
 
-export const getPinnedOverlap = ({ control, view }: GetPinnedOverlapArgs) => {
-  const beforeStart = control.left - view.left;
-  const beyondEnd = control.right - view.right;
-
-  return beforeStart < 0
-    ? beforeStart
-    : Math.max(0, Math.min(beforeStart, beyondEnd));
-};
+export const getPinnedOverlap = ({ control, view }: GetPinnedOverlapArgs) =>
+  Math.min(control.left - view.left, Math.max(0, control.right - view.right));

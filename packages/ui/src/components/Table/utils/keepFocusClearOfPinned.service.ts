@@ -12,14 +12,14 @@ const FLOATING_LAYER = '[popover], dialog';
 const readPinnedEdges = (container: HTMLElement) => {
   const headers = [
     ...container.querySelectorAll<HTMLElement>(':scope thead [data-pin-side]'),
-  ].filter(({ offsetWidth }) => offsetWidth > 0);
+  ].filter(({ offsetWidth }) => offsetWidth !== 0);
   const boundsOf = (side: string) =>
     headers
       .filter(({ dataset }) => dataset.pinSide === side)
       .map((header) => header.getBoundingClientRect());
 
   return {
-    isPinned: headers.length > 0,
+    isPinned: headers[0] !== undefined,
     lefts: boundsOf('right').map(({ left }) => left),
     rights: boundsOf('left').map(({ right }) => right),
   };
@@ -57,7 +57,6 @@ export const keepFocusClearOfPinned = ({
   if (
     cell === null ||
     container === null ||
-    !currentTarget.contains(cell) ||
     cell.matches('[data-pin-side]') ||
     cell.contains(target.closest(FLOATING_LAYER))
   )

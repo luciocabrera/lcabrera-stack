@@ -6,7 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { keepFocusClearOfPinned } from './keepFocusClearOfPinned.service';
 
-type OpenArgs = { readonly headerWidth?: number; readonly isPinned?: boolean };
+type OpenArgs = {
+  readonly headerWidth?: number;
+  readonly pinned?: readonly ('left' | 'right')[];
+};
 
 type PlaceArgs = {
   readonly element: HTMLElement;
@@ -19,7 +22,13 @@ const place = ({ element, left, right }: PlaceArgs) => {
     DOMRect.fromRect({ width: right - left, x: left });
 };
 
-const open = ({ headerWidth = 100, isPinned = true }: OpenArgs = {}) => {
+const open = ({
+  headerWidth = 100,
+  pinned = ['left', 'right'],
+}: OpenArgs = {}) => {
+  const sideOf = (side: 'left' | 'right') =>
+    pinned.includes(side) ? side : undefined;
+
   render(
     <div data-testid='box'>
       <table onFocus={keepFocusClearOfPinned}>
@@ -28,9 +37,9 @@ const open = ({ headerWidth = 100, isPinned = true }: OpenArgs = {}) => {
         </caption>
         <thead>
           <tr>
-            <th data-pin-side={isPinned ? 'left' : undefined}>Item</th>
+            <th data-pin-side={sideOf('left')}>Item</th>
             <th>Note</th>
-            <th data-pin-side={isPinned ? 'right' : undefined}>Price</th>
+            <th data-pin-side={sideOf('right')}>Price</th>
           </tr>
         </thead>
         <tbody>
@@ -115,7 +124,7 @@ describe('keepFocusClearOfPinned', () => {
   });
 
   it.each([
-    { args: { isPinned: false }, name: 'nothing is pinned' },
+    { args: { pinned: [] }, name: 'nothing is pinned' },
     { args: { headerWidth: 0 }, name: 'the rows show as cards' },
   ])('leaves the box alone when $name', async ({ args }) => {
     const box = open(args);
@@ -124,6 +133,15 @@ describe('keepFocusClearOfPinned', () => {
     await focus('Under the left');
 
     expect(box.scrollLeft).toBe(300);
+  });
+
+  it('scrolls to the edge of the box on a side where nothing is pinned', async () => {
+    const box = open({ pinned: ['right'] });
+    place({ element: screen.getByText('Under the left'), left: -20, right: 9 });
+
+    await focus('Under the left');
+
+    expect(box.scrollLeft).toBe(280);
   });
 
   it('leaves the box alone when the focus did not come from the keyboard', async () => {
