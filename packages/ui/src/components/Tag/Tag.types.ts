@@ -1,4 +1,7 @@
+import type { StyleXStyles } from '@stylexjs/stylex';
+
 export type TagProps = {
+  readonly customStylex?: StyleXStyles;
   /** Mutes the text and leaves the remove button out. */
   readonly isDisabled?: boolean;
   readonly label: string;
