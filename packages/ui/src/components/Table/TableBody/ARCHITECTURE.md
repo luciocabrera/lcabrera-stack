@@ -79,8 +79,8 @@ When `totalLoadedRows === 0` **and** the table is not loading
 `display: table-row-group` so the empty cell can size naturally and its sticky
 content can center). During loading with zero rows the skeleton path still
 renders — the empty state never flashes before data resolves. `TableBody`
-passes the empty state no props: `TableEmptyState` reads its own title from
-`useGetTableTitleSingular` and holds a fixed default message.
+passes the empty state no props: `TableEmptyState` reads the filters, the title
+and the outcome of the read for itself.
 
 ## File Structure
 

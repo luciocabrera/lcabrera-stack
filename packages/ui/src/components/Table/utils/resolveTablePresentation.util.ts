@@ -3,6 +3,7 @@ import type { TitleLevel } from '#ui/components/Title/Title.types';
 import type {
   TableCompactBelow,
   TableCompactLayout,
+  TableEmptySearch,
   TableFeatures,
   TableLayoutMode,
   TableSortMode,
@@ -14,6 +15,7 @@ import type { DeclaredQuickFilter } from '../TableQuickFilters/TableQuickFilters
 type ResolveTablePresentationArgs = {
   readonly compactBelow?: TableCompactBelow;
   readonly compactLayout?: TableCompactLayout;
+  readonly emptySearch?: TableEmptySearch;
   readonly features?: TableFeatures;
   readonly hasColumnLines?: boolean;
   readonly isStriped?: boolean;
@@ -29,6 +31,7 @@ type ResolveTablePresentationArgs = {
 export const resolveTablePresentation = ({
   compactBelow = '40rem',
   compactLayout = 'none',
+  emptySearch = {},
   features = {},
   hasColumnLines = true,
   isStriped = true,
@@ -46,6 +49,7 @@ export const resolveTablePresentation = ({
   return {
     compactBelow,
     compactLayout: hasCards ? compactLayout : 'none',
+    emptySearch,
     features: {
       columnMenu: features.columnMenu ?? isOnByDefault,
       resize: features.resize ?? isOnByDefault,

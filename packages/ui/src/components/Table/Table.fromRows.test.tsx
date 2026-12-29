@@ -505,7 +505,10 @@ describe('Table from a plain array or a promise', () => {
 
     expect(screen.queryAllByRole('gridcell')).toStrictEqual([]);
     expect(
-      screen.getByText(/No records match the current view/),
+      screen.getByRole('heading', { name: 'No rows match these filters' }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Clear filters' }),
     ).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });

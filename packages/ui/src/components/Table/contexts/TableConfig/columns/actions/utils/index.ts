@@ -5,7 +5,6 @@ export { commitResolvedVisibilityState } from './commitResolvedVisibilityState.u
 export { getPinningActionContext } from './getPinningActionContext.util';
 export { resolveBatchColumnSettingsUpdate } from './resolveBatchColumnSettingsUpdate.util';
 export { resolveBatchSettingsPlan } from './resolveBatchSettingsPlan.util';
-export { resolveColumnFilterUpdate } from './resolveColumnFilterUpdate.util';
 export { resolveColumnPinningUpdate } from './resolveColumnPinningUpdate.util';
 export { resolveColumnSortingUpdate } from './resolveColumnSortingUpdate.util';
 export { resolveColumnVisibilityUpdate } from './resolveColumnVisibilityUpdate.util';

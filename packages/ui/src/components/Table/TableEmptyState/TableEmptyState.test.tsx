@@ -53,8 +53,14 @@ vi.mock('#ui/components/Icons', () => ({
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
+  useGetColumnFilters: () => ({}),
+  useGetColumns: () => [],
   useGetNormalizedColumn: useGetNormalizedColumnMock,
   useGetPinnedColumnPartition: useGetPinnedColumnPartitionMock,
+}));
+
+vi.mock('#ui/components/Table/contexts/TableConfig/columns/actions', () => ({
+  useClearColumnFilters: () => vi.fn(),
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/grouping/actions', () => ({
@@ -88,6 +94,8 @@ import { TableEmptyState } from './TableEmptyState.component';
 
 const REFUSAL_MESSAGE =
   'Column "total_amount" is not a legal group key: too-many-distinct.';
+
+const LOAD_FAILURE = { kind: 'db-failed', message: 'The read failed.' };
 
 const ROUTE_PERSISTENCE = {
   columnSizing: vi.fn(),
@@ -163,7 +171,14 @@ describe('TableEmptyState', () => {
     );
   });
 
-  it('revalidates the route when Retry is clicked', () => {
+  it('offers no button when nothing failed and nothing is filtered', () => {
+    renderInTable(<TableEmptyState />);
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('revalidates the route when Retry is clicked after a failed load', () => {
+    useGetTableDataErrorMock.mockReturnValue(LOAD_FAILURE);
     renderInTable(<TableEmptyState />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
@@ -172,6 +187,7 @@ describe('TableEmptyState', () => {
   });
 
   it('offers no Retry when no route-level layout supplied the rows', () => {
+    useGetTableDataErrorMock.mockReturnValue(LOAD_FAILURE);
     render(
       <table>
         <tbody>

@@ -87,8 +87,19 @@ const fetchPage = vi.fn(
   },
 );
 
+const searchAllDates = vi.fn();
+
+const EMPTY_SEARCH = {
+  actions: [
+    { id: 'dates', label: 'Search all dates', onSelect: searchAllDates },
+    { id: 'add', label: 'Add a guest', to: '/start' },
+  ],
+  message: 'This list shows this week only.',
+};
+
 const GuestsRoute = () => (
   <TableRouteView<Guest, { readonly data: readonly Guest[]; total: number }>
+    emptySearch={EMPTY_SEARCH}
     features={{ settings: true, toolbar: true }}
     layout='static'
     quickFilters={QUICK_FILTERS}
@@ -208,6 +219,28 @@ const accept = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
   await settleRouter(router);
 };
 
+const emptyControls = (heading: string) => [
+  ...(screen
+    .getByRole('heading', { name: heading })
+    .closest('td')
+    ?.querySelectorAll<HTMLElement>(':scope a, :scope button') ?? []),
+];
+
+const emptyActions = (heading: string) =>
+  emptyControls(heading).map((control) => control.textContent);
+
+const press = async (name: string) => {
+  const control = emptyControls(
+    screen.getByRole('heading', { level: 3 }).textContent,
+  ).find(({ textContent }) => textContent === name);
+
+  await act(async () => {
+    control?.focus();
+    control?.click();
+    await Promise.resolve();
+  });
+};
+
 const renderRows = (filters?: readonly { readonly columnKey: 'city' }[]) =>
   render(
     <Table<Guest, unknown>
@@ -225,6 +258,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   fetchPage.mockClear();
+  searchAllDates.mockClear();
 });
 
 afterEach(() => {
@@ -549,5 +583,84 @@ describe('the quick search of a table given rows', () => {
         key: 'Enter',
       }),
     ).toBe(false);
+  });
+});
+
+describe('a table whose search finds nothing', () => {
+  it("names the search and offers the app's actions before its own", async () => {
+    await renderRoute(withFilters('{"search":["ct","zzz"]}'));
+
+    expect(screen.getByText('This list shows this week only.')).not.toBeNull();
+    expect(emptyActions('No results for “zzz”')).toStrictEqual([
+      'Search all dates',
+      'Add a guest',
+      'Clear search',
+    ]);
+    expect(
+      screen.getByRole('link', { name: 'Add a guest' }).getAttribute('href'),
+    ).toBe('/start');
+
+    await press('Search all dates');
+
+    expect(searchAllDates).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears only the search, in one history step, and puts the focus in the box', async () => {
+    const router = await renderRoute(
+      withFilters('{"city":["ct","vigo"],"search":["ct","zzz"]}'),
+    );
+
+    expect(emptyActions('No results for “zzz”').slice(-2)).toStrictEqual([
+      'Clear search',
+      'Clear filters',
+    ]);
+
+    await press('Clear search');
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Vigo', 'Vigo']);
+    expect(readFilters(router)).toBe('{"city":["ct","vigo"]}');
+    expect(box().value).toBe('');
+    expect(document.activeElement).toBe(box());
+
+    await goBack(router);
+
+    expect(box().value).toBe('zzz');
+  });
+
+  it('clears the other filters and keeps the search', async () => {
+    const router = await renderRoute(
+      withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
+    );
+
+    await press('Clear filters');
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
+    expect(box().value).toBe('ana');
+  });
+
+  it('offers to clear the filters when only filters are on', async () => {
+    await renderRoute(withFilters('{"city":["ct","nowhere"]}'));
+
+    expect(emptyActions('No rows match these filters')).toStrictEqual([
+      'Clear filters',
+    ]);
+  });
+
+  it('clears the search of a table given its rows', async () => {
+    renderRows([{ columnKey: 'city' }]);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'City' }), {
+      target: { value: 'zzz' },
+    });
+    await pauseTyping();
+
+    expect(emptyActions('No results for “zzz”')).toStrictEqual([
+      'Clear search',
+    ]);
+
+    await press('Clear search');
+
+    expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
   });
 });

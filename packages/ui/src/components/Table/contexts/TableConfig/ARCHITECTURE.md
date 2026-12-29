@@ -36,6 +36,7 @@ TableConfig/
 │   │   ├── useBatchSetColumnSettings.hook.ts    → Bulk-update multiple column fields
 │   │   ├── useBatchSetTableSettings.hook.ts     → Push settings from drawer → store
 │   │   ├── useResetColumnFilter.hook.ts         → Clear filter for one column
+│   │   ├── useClearColumnFilters.hook.ts        → Remove the filters of some columns in one write
 │   │   ├── useSetColumnFilter.hook.ts           → Set filter for one column
 │   │   ├── useSetColumnPinning.hook.ts          → Set pinning state
 │   │   ├── useSetColumnSizing.hook.ts           → Set a column width and persist it
@@ -309,6 +310,7 @@ so SSR and the initial client render already agree on the seeded state.
 | `useBatchSetColumnSettings`     | —              | `columnsStore` | Bulk-set multiple column fields at once                                                                                                          |
 | `useBatchSetTableSettings`      | —              | `columnsStore` | Push all settings from TableSettingsDrawer                                                                                                       |
 | `useResetColumnFilter`          | —              | `columnsStore` | Remove filter for a single column                                                                                                                |
+| `useClearColumnFilters`         | —              | `columnsStore` | Remove the filters of the given columns in one write, as one history step                                                                        |
 | `useSetColumnFilter`            | —              | `columnsStore` | Set filter value for a single column                                                                                                             |
 | `useSetColumnPinning`           | `columnsStore` | `columnsStore` | Update pinning, keep column order synced (including header unpin reorder-to-fill), and commit pinning/order via shared helper                    |
 | `useSetColumnSizing`            | `columnsStore` | `columnsStore` | Set column width map, recompute pinned offsets, and persist; the default for any completed resize, so callers never pair it with a sync          |

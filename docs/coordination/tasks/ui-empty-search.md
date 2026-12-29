@@ -10,7 +10,7 @@ area:
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
-pr: (none)
+pr: #2355
 issue: #2337
 ---
 
@@ -20,6 +20,6 @@ Offer a way out of an empty search
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built; usability check, then the maintainer's yes on the drawing; merges after release 32
 - Blockers: none
 - Next:

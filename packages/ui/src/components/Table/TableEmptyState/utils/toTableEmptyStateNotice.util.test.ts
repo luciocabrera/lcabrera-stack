@@ -4,9 +4,56 @@ import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 import { toTableEmptyStateNotice } from './toTableEmptyStateNotice.util';
 
+const NO_FILTERS = {
+  emptySearchMessage: undefined,
+  hasFilters: false,
+  searchText: '',
+};
+
+const EMPTY = {
+  ...NO_FILTERS,
+  columnName: undefined,
+  error: undefined,
+  titleSingular: 'Order',
+  translations: DEFAULT_TRANSLATIONS.table,
+};
+
 describe('toTableEmptyStateNotice', () => {
+  it('names the search before the filters that are on as well', () => {
+    expect(
+      toTableEmptyStateNotice({
+        ...EMPTY,
+        hasFilters: true,
+        searchText: 'ana',
+      }),
+    ).toStrictEqual({
+      message: 'Check the spelling, or clear the search.',
+      title: 'No results for “ana”',
+    });
+  });
+
+  it("shows the app's own sentence for an empty search", () => {
+    expect(
+      toTableEmptyStateNotice({
+        ...EMPTY,
+        emptySearchMessage: 'This list shows this week only.',
+        searchText: 'ana',
+      }).message,
+    ).toBe('This list shows this week only.');
+  });
+
+  it('blames the filters when no search is on', () => {
+    expect(
+      toTableEmptyStateNotice({ ...EMPTY, hasFilters: true }),
+    ).toStrictEqual({
+      message: 'Change the filters, or clear them.',
+      title: 'No rows match these filters',
+    });
+  });
+
   it('shows the table title and the filters nudge when nothing was refused', () => {
     const notice = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: undefined,
       error: undefined,
       titleSingular: 'Order',
@@ -19,6 +66,7 @@ describe('toTableEmptyStateNotice', () => {
 
   it('names the refused column in the heading and keeps the endpoint sentence', () => {
     const notice = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: 'Total Amount',
       error: {
         column: 'total_amount',
@@ -39,6 +87,7 @@ describe('toTableEmptyStateNotice', () => {
 
   it('does not blame the widest key when a key combination is what was refused', () => {
     const notice = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: 'Delivery Date',
       error: {
         column: 'delivery_date',
@@ -59,6 +108,7 @@ describe('toTableEmptyStateNotice', () => {
 
   it('does not call an illegal aggregate a refused group key', () => {
     const notice = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: 'Order Notes',
       error: {
         column: 'order_notes',
@@ -77,6 +127,7 @@ describe('toTableEmptyStateNotice', () => {
 
   it('still says a grouping was refused when the refusal names no single column', () => {
     const notice = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: undefined,
       error: {
         kind: 'grouping-refused',
@@ -95,12 +146,14 @@ describe('toTableEmptyStateNotice', () => {
 
   it('tells a cancelled query apart from a failed one', () => {
     const canceled = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: undefined,
       error: { kind: 'db-canceled', message: 'The query was cancelled.' },
       titleSingular: 'Order',
       translations: DEFAULT_TRANSLATIONS.table,
     });
     const failed = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: undefined,
       error: { kind: 'db-failed', message: 'The database rejected the read.' },
       titleSingular: 'Order',
@@ -115,6 +168,7 @@ describe('toTableEmptyStateNotice', () => {
 
   it('never falls back to the no-data message once an error arrived', () => {
     const notice = toTableEmptyStateNotice({
+      ...NO_FILTERS,
       columnName: undefined,
       error: {
         kind: 'unexpected',

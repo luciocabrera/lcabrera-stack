@@ -18,7 +18,7 @@ export const styles = stylex.create({
     flexDirection: 'column',
     justifyContent: 'center',
     textAlign: 'center',
-    maxWidth: '100%',
+    width: '100%',
   },
   illustration: {
     color: colors.textTertiary,
@@ -46,8 +46,8 @@ export const styles = stylex.create({
     display: 'flex',
     justifyContent: 'center',
     position: 'sticky',
-    height: height > 0 ? `${height}px` : 'auto',
     left: 0,
+    minHeight: height > 0 ? `${height}px` : 'auto',
     top: 0,
     width: width > 0 ? `${width}px` : '100%',
   }),
