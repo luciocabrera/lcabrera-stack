@@ -16,8 +16,8 @@ export type ImagePositionerProps = {
   readonly initialValue?: ImagePosition;
   /** Draws the frame as a circle, or as an ellipse when it is not square. */
   readonly isRound?: boolean;
-  /** Names the frame and its controls together. */
-  readonly label?: string;
+  /** Names the frame and its controls together, in a form too: the field's own label is not read with the sliders. */
+  readonly label: string;
   /** The smallest `size` a reader can choose, which is the largest zoom. Defaults to 1/3, a zoom of 3. With 1 there is no zoom. */
   readonly minSize?: number;
   /** Adds a hidden input that posts the value as JSON. */

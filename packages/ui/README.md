@@ -4219,8 +4219,10 @@ const Cover = () => {
 - **The button to centre again** goes to `initialValue`, or to the middle.
 - **Previews.** `previewWidths={[120, 64]}` draws the result at those widths.
 - **In a form,** render it in a `custom` field: give it `fieldId` as `id`,
-  `describedBy` as `aria-describedby`, and `onChange` and `value`. With `name`, a
-  hidden input posts the value as JSON.
+  `describedBy` as `aria-describedby`, the field's own label as `label`, and
+  `onChange` and `value`. `label` names the group: without it a screen reader
+  reads the sliders and not which field they belong to. With `name`, a hidden
+  input posts the value as JSON.
 - **When the image fails,** a text says so, the controls are disabled and
   `onError` is called. A new `src` keeps `value`.
 - **Texts** are the `imagePositioner` translations.

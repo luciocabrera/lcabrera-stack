@@ -3,7 +3,13 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
 
 import * as stylex from '@stylexjs/stylex';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { useState } from 'react';
 import { createRoutesStub } from 'react-router';
 import {
@@ -133,6 +139,7 @@ const PortraitForm = () => (
             aria-describedby={describedBy}
             disabled={isDisabled}
             id={fieldId}
+            label='Portrait'
             onChange={field.onChange}
             src='/robin.webp'
             value={field.value as ImagePosition}
@@ -549,6 +556,11 @@ describe('ImagePositioner', () => {
     expect(container.querySelector('label')?.getAttribute('for')).toBe(
       getHorizontal().id,
     );
+    expect(
+      within(screen.getByRole('group', { name: 'Portrait' })).getAllByRole(
+        'slider',
+      ),
+    ).toHaveLength(3);
 
     fireEvent.keyDown(getHorizontal(), { key: 'ArrowRight' });
 
