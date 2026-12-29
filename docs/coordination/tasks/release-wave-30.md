@@ -2,7 +2,7 @@
 id: release-wave-30
 title: Version the queued changesets (wave 30)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2313-release-wave-30
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
-pr: (none)
+pr: #2314
 issue: #2313
 ---
 
@@ -26,6 +26,6 @@ Version the queued changesets (wave 30)
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:
