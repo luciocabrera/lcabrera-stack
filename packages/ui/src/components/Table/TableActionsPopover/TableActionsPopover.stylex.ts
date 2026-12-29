@@ -8,6 +8,7 @@ import {
   zIndex,
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
 export const styles = stylex.create({
   // The translucent surface is `surfaceStyles.glassPanel`, composed ahead of
@@ -49,6 +50,7 @@ export const styles = stylex.create({
     containerType: 'normal',
     justifyContent: 'flex-start',
     textAlign: 'left',
+    minHeight: { default: null, [touchText.coarsePointer]: '44px' },
     width: '100%',
   },
   // Rendered as its own flex child of `menuActions` (see

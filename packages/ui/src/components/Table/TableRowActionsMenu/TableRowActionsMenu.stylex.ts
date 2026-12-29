@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
 export const styles = stylex.create({
   // Layout only — the rule above this group is a TableActionsPopoverSeparator.
@@ -14,8 +15,18 @@ export const styles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
   },
+  control: {
+    opacity: { default: 1, ':disabled': 0.6 },
+  },
   danger: {
     color: { default: colors.errorCardText, ':hover': colors.errorCardText },
+  },
+  menuItem: {
+    minHeight: {
+      default: '40px',
+      [tableCards.narrow]: '44px',
+      [touchText.coarsePointer]: '44px',
+    },
   },
   menuReason: {
     paddingInline: spacing.sm,
@@ -43,6 +54,9 @@ export const styles = stylex.create({
     position: { default: 'absolute', [tableCards.narrow]: 'static' },
     height: { default: '1px', [tableCards.narrow]: 'auto' },
     width: { default: '1px', [tableCards.narrow]: 'auto' },
+  },
+  singleTooltip: {
+    display: { default: null, [tableCards.narrow]: 'none' },
   },
   unavailable: {
     cursor: 'not-allowed',

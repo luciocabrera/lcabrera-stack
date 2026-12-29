@@ -17,6 +17,5 @@ export type TableRowActionControlProps = {
   readonly onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
   readonly reasonId?: string;
   readonly size: DesignSystemSize;
-  readonly tooltipContent?: string;
   readonly variant: DesignSystemColor;
 };

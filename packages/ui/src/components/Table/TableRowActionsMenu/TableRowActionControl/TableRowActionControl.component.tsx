@@ -15,7 +15,6 @@ export const TableRowActionControl = ({
   onKeyDown,
   reasonId,
   size,
-  tooltipContent,
   variant,
 }: TableRowActionControlProps) => {
   const { disabledReason, isDanger = false, label, onSelect, to } = action;
@@ -24,6 +23,7 @@ export const TableRowActionControl = ({
     'aria-label': ariaLabel,
     children: label,
     customStylex: [
+      styles.control,
       customStylex,
       isDanger && styles.danger,
       isUnavailable && styles.unavailable,
@@ -32,7 +32,6 @@ export const TableRowActionControl = ({
     onKeyDown,
     orientation: 'horizontal',
     size,
-    tooltipContent,
     variant,
   } as const;
 

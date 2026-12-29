@@ -129,6 +129,52 @@ it('opens the menu beside its button, wherever the window has room', async ({
   }
 });
 
+it('has menu items a finger can hit, and shows a reason once on a card', async ({
+  page,
+}) => {
+  for (const { height, table } of [
+    { height: 40, table: WIDE },
+    { height: 44, table: NARROW },
+  ]) {
+    await triggerOf(page, table).click();
+
+    const items = page.locator('[popover]:popover-open :is(a, button)');
+
+    await expect(items).toHaveCount(4);
+    expect(
+      await items.evaluateAll((elements) =>
+        Math.min(
+          ...elements.map((element) => element.getBoundingClientRect().height),
+        ),
+      ),
+    ).toBeGreaterThanOrEqual(height);
+    expect(
+      await items.evaluateAll((elements) =>
+        elements
+          .filter((element) => !element.hasAttribute('aria-disabled'))
+          .map((element) => getComputedStyle(element).opacity),
+      ),
+    ).toEqual(['1', '1', '1']);
+    await page.keyboard.press('Escape');
+  }
+
+  for (const { isShown, table } of [
+    { isShown: true, table: WIDE },
+    { isShown: false, table: NARROW },
+  ]) {
+    const button = tableOf(page, table).getByRole('button', {
+      name: 'Mark as paid: Sailcloth',
+    });
+
+    await button.focus();
+    await expect(
+      tableOf(page, table).locator('[role="tooltip"]', {
+        hasText: 'No price agreed yet',
+      }),
+    ).toBeVisible({ visible: isShown });
+  }
+});
+
 it('works by keyboard and gives the focus back to its button', async ({
   page,
 }) => {

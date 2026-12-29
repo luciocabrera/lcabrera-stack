@@ -10,6 +10,7 @@ import { getArrowOffset } from './utils';
 export const Tooltip = ({
   children,
   content,
+  customStylex,
   isChildInteractive,
   isOpen,
   placement = 'top',
@@ -95,6 +96,7 @@ export const Tooltip = ({
       <TooltipContent
         anchorName={anchorName}
         arrowOffset={arrowOffset}
+        customStylex={customStylex}
         id={id}
         isAriaHidden={isOpen !== undefined}
         isVisible={isVisible || isOpen === true}

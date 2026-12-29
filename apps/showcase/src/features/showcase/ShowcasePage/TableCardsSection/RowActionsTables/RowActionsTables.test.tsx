@@ -72,6 +72,7 @@ describe('toRepairActions', () => {
       actions: [
         ['View details', '?repair=Oak%20chair', undefined, undefined],
         ['Mark as paid', undefined, undefined, undefined],
+        ['Send the invoice', undefined, 'Sent on January 4', undefined],
         ['Remove', undefined, undefined, true],
       ],
       item: 'Oak chair',
@@ -99,6 +100,7 @@ describe('toRepairActions', () => {
 
     expect(onDone.mock.calls).toEqual([
       ['Oak chair is paid'],
+      ['The invoice for Oak chair is sent'],
       ['Oak chair is removed'],
     ]);
   });

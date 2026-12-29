@@ -209,6 +209,7 @@
   "src/components/Textarea/Textarea.stylex.ts",
   "src/components/Title/Title.stylex.ts",
   "src/components/ToggleSwitch/ToggleSwitch.stylex.ts",
+  "src/components/Tooltip/TooltipContent/TooltipContent.fixtures.stylex.ts",
   "src/components/Tooltip/TooltipContent/TooltipContent.stylex.ts",
   "src/components/Tooltip/TooltipTrigger/TooltipTrigger.stylex.ts",
   "src/components/TrendSparkline/TrendSparkline.stylex.ts",

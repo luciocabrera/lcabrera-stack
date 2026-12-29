@@ -37,7 +37,10 @@ export const TableRowActionsList = ({
           <div key={id}>
             <TableRowActionControl
               action={action}
-              customStylex={tableActionsPopoverStyles.menuItem}
+              customStylex={[
+                tableActionsPopoverStyles.menuItem,
+                styles.menuItem,
+              ]}
               icon={
                 hasIcons && (
                   <span {...stylex.props(tableActionsPopoverStyles.menuIcon)}>

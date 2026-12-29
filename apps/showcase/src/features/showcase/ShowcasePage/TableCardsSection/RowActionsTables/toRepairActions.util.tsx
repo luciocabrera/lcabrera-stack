@@ -1,6 +1,11 @@
 import type { TableRowAction } from '@lcabrera/ui/components/Table/Table.types';
 
-import { EraserIcon, EyeIcon, PaidIcon } from '@lcabrera/ui/components/Icons';
+import {
+  EraserIcon,
+  EyeIcon,
+  PaidIcon,
+  ReceiptIcon,
+} from '@lcabrera/ui/components/Icons';
 
 type ToRepairActionsArgs = {
   readonly item: string;
@@ -28,6 +33,16 @@ export const toRepairActions = ({
     label: 'Mark as paid',
     onSelect: () => {
       onDone(`${item} is paid`);
+    },
+  },
+  {
+    disabledReason: 'Sent on January 4',
+    icon: <ReceiptIcon size={ICON_SIZE} />,
+    id: 'send',
+    isHidden: item !== 'Oak chair',
+    label: 'Send the invoice',
+    onSelect: () => {
+      onDone(`The invoice for ${item} is sent`);
     },
   },
   {
