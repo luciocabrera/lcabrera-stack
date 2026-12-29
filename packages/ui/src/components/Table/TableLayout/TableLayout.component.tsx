@@ -31,9 +31,11 @@ export const TableLayout = <
     features,
     groupingState,
     metaState,
+    shouldFillHeight,
     sortMode,
   } = props;
   const layoutChoice = toTableLayoutChoice(props);
+  const isAsTallAsRows = props.layout === 'static' && !shouldFillHeight;
   const persistence = useTablePersistence();
   const { columns } = columnsState;
   const table =
@@ -43,6 +45,7 @@ export const TableLayout = <
         dataPromise={props.dataPromise}
         features={features}
         {...layoutChoice}
+        shouldFillHeight={shouldFillHeight}
       >
         {(rows) => (
           <Table<TData, TResponse>
@@ -51,6 +54,7 @@ export const TableLayout = <
             features={features}
             {...layoutChoice}
             response={rows}
+            shouldFillHeight={shouldFillHeight}
             sortMode={sortMode}
           />
         )}
@@ -61,6 +65,7 @@ export const TableLayout = <
         dataPromise={props.dataPromise}
         features={features}
         {...layoutChoice}
+        shouldFillHeight={shouldFillHeight}
       >
         {(response) => (
           <Table<TData, TResponse>
@@ -73,6 +78,7 @@ export const TableLayout = <
             dataTotalSelector={props.dataTotalSelector}
             onLoadMore={props.onLoadMore}
             response={response}
+            shouldFillHeight={shouldFillHeight}
             sortMode={sortMode}
           />
         )}
@@ -81,7 +87,12 @@ export const TableLayout = <
 
   return (
     <TablePersistenceContext value={persistence}>
-      <div {...stylex.props(styles.container)}>
+      <div
+        {...stylex.props(
+          styles.container,
+          isAsTallAsRows && styles.contentHeight,
+        )}
+      >
         <TableCellRenderingProvider
           cellPalettes={[columnsState.cellPalette, cellPalette]}
           cellRenderers={cellRenderers}

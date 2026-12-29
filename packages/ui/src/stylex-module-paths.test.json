@@ -159,6 +159,7 @@
   "src/components/Table/TableHeaderCell/TableHeaderCell.stylex.ts",
   "src/components/Table/TableLayout/TableLayout.stylex.ts",
   "src/components/Table/TableOwnControls/TableOwnControls.stylex.ts",
+  "src/components/Table/TablePageEnd/TablePageEnd.stylex.ts",
   "src/components/Table/TableRow/TableRow.stylex.ts",
   "src/components/Table/TableRowLines/TableRowLines.stylex.ts",
   "src/components/Table/TableRowActionsMenu/TableRowActionsMenu.stylex.ts",
@@ -232,5 +233,9 @@
   "src/design-system/tokens/scrollProgress.stylex.ts",
   "src/design-system/tokens/stickyHeader.stylex.ts",
   "src/design-system/tokens/surfaces.stylex.ts",
-  "src/design-system/tokens/touchText.stylex.ts"
+  "src/design-system/tokens/touchText.stylex.ts",
+  "src/components/ImagePositioner/ImagePositionerFrame/ImagePositionerFrame.stylex.ts",
+  "src/components/ImagePositioner/ImagePositionerZoom/ImagePositionerZoom.stylex.ts",
+  "src/components/ImagePositioner/ImagePositioner.stylex.ts",
+  "src/components/PositionedImage/PositionedImageFrame/PositionedImageFrame.stylex.ts"
 ]

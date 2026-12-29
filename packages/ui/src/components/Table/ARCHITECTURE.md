@@ -68,10 +68,10 @@ it there, so neither prop is drilled and neither is written to a store.
 
 - `TableGridContent` renders `TableStaticContent` instead of `TableContent`. Its
   wrapper sets no `height: 100%` and is no size container, so the table is as
-  tall as its rows; there is no sentinel and no infinite scroll.
+  tall as its rows.
   `TableStaticBody` renders every row through `TableBodyRows`, with no
   virtualizer.
-- `TableBase` renders `role="table"`, sets no `aria-rowcount` and spreads no
+- `TableBase` renders `role="table"`, sets `aria-rowcount` only while rows are left to load and never for a table of lines, and spreads no
   grid focus handlers. `TableBodyCell` sets no role, no `tabIndex` and no focus
   handler, so the document's own tab order reaches a link in a cell. The focus
   provider stays mounted, because the shared group-fold actions read its store.
@@ -115,6 +115,13 @@ it there, so neither prop is drilled and neither is written to a store.
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
+- `TablePageEnd` pages a static table that has an `onLoadMore`, and is not mounted
+  without one. Its observer's root is the scroll area with `shouldFillHeight`, where
+  the sentinel stands inside it, and otherwise nothing, with the sentinel after it.
+  It pauses while `isLoading` is set, because the rows in the store are then those of
+  the old query, and after an error until the reader retries. `TableLayout` drops its
+  full height for a static table that does not fill its parent
+  ([ADR-208](../../../../../docs/decisions/ADR-208-page-a-static-table-by-whatever-scrolls-around-it.md)).
 - `compactLayout='cards'` resolves into `TablePresentationContext`, always
   `'none'` in the virtual layout, and `useHasTableCards` reads it. The rows are
   in the document once: `TableStaticContent` makes its scroll box the size

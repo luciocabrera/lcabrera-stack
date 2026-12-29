@@ -5,9 +5,10 @@ import { useEffect, useRef } from 'react';
 type UseInfiniteScrollObserverArgs = {
   readonly isEnabled: boolean;
   readonly onReachEnd: () => void;
-  readonly rootRef: RefObject<HTMLElement | null>;
+  /** The scroll container; without one, whatever scrolls around the sentinel. */
+  readonly rootRef?: RefObject<HTMLElement | null>;
   readonly sentinelRef: RefObject<HTMLElement | null>;
-  /** `false` when the visible rows are a client-side subset of the loaded data. */
+  /** `false` when the visible rows are a client-side subset of the loaded data. Has no effect without `rootRef`. */
   readonly shouldFetchToFill?: boolean;
   readonly threshold: number;
 };
@@ -27,14 +28,14 @@ export const useInfiniteScrollObserver = ({
   }, [onReachEnd]);
 
   useEffect(() => {
-    const root = rootRef.current;
+    const root = rootRef?.current;
     const sentinel = sentinelRef.current;
 
     if (
       !isEnabled ||
-      !root ||
       !sentinel ||
-      typeof IntersectionObserver === 'undefined'
+      typeof IntersectionObserver === 'undefined' ||
+      (rootRef && !root)
     )
       return;
 
@@ -42,13 +43,18 @@ export const useInfiniteScrollObserver = ({
       (entries) => {
         const [entry] = entries;
         if (!entry?.isIntersecting) return;
-        if (!shouldFetchToFill && root.scrollHeight <= root.clientHeight)
+        if (
+          !shouldFetchToFill &&
+          root &&
+          root.scrollHeight <= root.clientHeight
+        )
           return;
         onReachEndRef.current();
       },
       {
         root,
         rootMargin: `0px 0px ${threshold}px 0px`,
+        ...(!root && { scrollMargin: `0px 0px ${threshold}px 0px` }),
       },
     );
 

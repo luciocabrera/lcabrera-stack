@@ -28,6 +28,7 @@
     "!src/benchmarks",
     "!src/**/*.md",
     "!src/utils/tests",
+    "src/utils/tests/createIntersectionObserverFake.util.ts",
     "src/utils/tests/mockDialogElement.util.ts"
   ],
   "type": "module",
@@ -85,6 +86,7 @@
     "./components/Icons/SortClearIcon": "./src/components/Icons/SortClearIcon/index.ts",
     "./components/Icons/UsersIcon": "./src/components/Icons/UsersIcon/index.ts",
     "./components/Icons/WalkInIcon": "./src/components/Icons/WalkInIcon/index.ts",
+    "./components/ImagePositioner": "./src/components/ImagePositioner/index.ts",
     "./components/InfoBox": "./src/components/InfoBox/index.ts",
     "./components/JsonExplorer": "./src/components/JsonExplorer/index.ts",
     "./components/LineChart": "./src/components/LineChart/index.ts",
@@ -94,6 +96,7 @@
     "./components/NewTabLink": "./src/components/NewTabLink/index.ts",
     "./components/Navbar/Navbar.types": "./src/components/Navbar/Navbar.types.ts",
     "./components/PageHeader": "./src/components/PageHeader/index.ts",
+    "./components/PositionedImage": "./src/components/PositionedImage/index.ts",
     "./components/RolesScreen": "./src/components/RolesScreen/index.ts",
     "./components/RootErrorBoundary": "./src/components/RootErrorBoundary/index.ts",
     "./components/RouteErrorBoundary": "./src/components/RouteErrorBoundary/index.ts",
@@ -154,6 +157,7 @@
     "./types/filterOperators.types": "./src/types/filterOperators.types.ts",
     "./utils/filters": "./src/utils/filters/index.ts",
     "./utils/logger": "./src/utils/logger/index.ts",
+    "./utils/tests/createIntersectionObserverFake.util": "./src/utils/tests/createIntersectionObserverFake.util.ts",
     "./utils/tests/mockDialogElement.util": "./src/utils/tests/mockDialogElement.util.ts"
   },
   "publishConfig": {

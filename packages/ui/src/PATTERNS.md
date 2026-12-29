@@ -649,6 +649,7 @@ Pick by what the reader does with the table, not by how many rows it has today.
 | Rows that grow without bound, load more on scroll, or that a reader sorts, filters or pins | `'virtual'` (the default)          |
 | A table that fills a region of the page and scrolls inside it                              | `'virtual'`                        |
 | The same, with rows of different heights, such as a row that opens a form                  | `'static'` with `shouldFillHeight` |
+| A list the server pages that must show as cards when it is narrow                          | `'static'` with `compactLayout`    |
 
 ```tsx
 // ✅ a short summary: every row, as tall as its rows, links on the normal tab order
