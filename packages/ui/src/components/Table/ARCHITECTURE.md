@@ -95,7 +95,7 @@ it there, so neither prop is drilled and neither is written to a store.
   padding on the side away from their content. Read a pinned
   column's offset through `useGetPinnedColumnInfo` or
   `useGetPinnedColumnOffsets`: the store's own offsets do not have the room
-  ([ADR-208](../../../../../docs/decisions/ADR-208-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
+  ([ADR-209](../../../../../docs/decisions/ADR-209-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
 - A header cell renders the same row in both layouts: the label, truncated
   with an ellipsis, a sort sign when it has one, then its controls. A static `<th>` stays a table cell, so
   the row is an inner flex box, and the static label is kept out of the

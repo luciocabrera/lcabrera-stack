@@ -32,7 +32,7 @@ area:
   - .github/skills/lcabrera-packages/SKILL.md
   - apps/showcase/e2e/header-sort.spec.ts
   - apps/showcase/e2e/table-pinned-focus.spec.ts
-  - docs/decisions/ADR-208-*
+  - docs/decisions/ADR-209-*
   - .changeset/devkit-header-sort.md
   - .changeset/ui-header-sort.md
 started: 2026-12-29
