@@ -396,6 +396,15 @@ export const DEFAULT_TRANSLATIONS = {
     link: 'How do I do this?',
     notes: 'Good to know',
   },
+  imagePositioner: {
+    center: 'Center again',
+    failed: 'The image could not be loaded.',
+    hint: 'Drag the image, or use the arrow keys.',
+    horizontal: 'Position from left to right',
+    previews: 'Preview',
+    vertical: 'Position from top to bottom',
+    zoom: 'Zoom',
+  },
   navigation: {
     breadcrumb: 'Breadcrumb',
     collapse: 'Collapse navigation',
