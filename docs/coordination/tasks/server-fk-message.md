@@ -10,7 +10,7 @@ area:
   - packages/server/src/INVENTORY.md
   - packages/server/src/db/delete-rows.util.test.ts
   - packages/server/src/permissions/roles.integration.test.ts
-  - packages/server/src/testing/scratchDatabase.service.ts
+  - packages/server/src/testing/scratchDatabase.service*.ts
   - .changeset/server-fk-message.md
 started: 2026-12-28
 updated: 2026-12-28
