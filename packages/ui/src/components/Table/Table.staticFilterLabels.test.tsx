@@ -221,7 +221,9 @@ describe('a static filter given labels', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
     await settle();
     fireEvent.click(
-      within(screen.getByTestId('filter-item-status')).getByText('Status'),
+      within(screen.getByTestId('filter-item-status')).getByRole('button', {
+        name: /^▶Status:\s*No show$/,
+      }),
     );
     await settle();
 
