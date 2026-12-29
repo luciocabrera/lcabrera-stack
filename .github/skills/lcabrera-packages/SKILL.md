@@ -104,8 +104,9 @@ the options of `@lcabrera/ui` that meet it. The README of the installed version
 has the details and wins where the two differ.
 
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
-  the width, and `compact` on a column its place in the card. The virtual layout
-  has no cards, and `TableRouteView` takes no `layout`.
+  the width, and `compact` on a column its place in the card. `TableRouteView`
+  takes these too, for a list the server pages: it loads the next page as the
+  reader scrolls. The virtual layout has no cards.
 - **Row actions.** A column with the key `actions`, which the table puts last.
   Without `crud` it shows what its `render` returns; give it a `minWidth` and
   `maxWidth` that fit a button, because the default fits an icon. `crud` in a

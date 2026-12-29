@@ -65,6 +65,7 @@ rendered without the layout has no such context and persists nothing
 | `groupingState`     | `Partial<TableGroupingState>`                       | No       | Loader-seeded grouping query. Absent seeds empty grouping                                                |
 | `metaState`         | `Partial<TableMetaState>`                           | Yes      | Loader-seeded capability and chrome (include `crud` + `deleteActionPath` here for row/create actions)    |
 | `onLoadMore`        | Infinite scroll callback                            | No       | Fetch next page                                                                                          |
+| `shouldFillHeight`  | `boolean`                                           | No       | Static layout only: takes the parent's height; without it the layout is as tall as its rows (ADR-208)    |
 
 ## suspenseKey Behavior
 
