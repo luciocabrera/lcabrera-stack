@@ -4397,6 +4397,7 @@ const Cover = () => {
 - **Limits.** `minSize` sets the largest zoom, 1/3 (a zoom of 3) when left out.
   With 1 there is no zoom, for an image with no pixels to spare.
 - **The button to centre again** goes to `initialValue`, or to the middle.
+  While the image is there already, it is disabled and keeps the focus.
 - **Previews.** `previewWidths={[120, 64]}` draws the result at those widths.
 - **In a form,** render it in a `custom` field: give it `fieldId` as `id`,
   `describedBy` as `aria-describedby`, the field's own label as `label`, and
