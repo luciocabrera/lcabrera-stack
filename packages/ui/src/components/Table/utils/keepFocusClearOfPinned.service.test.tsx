@@ -169,6 +169,17 @@ describe('keepFocusClearOfPinned', () => {
     expect(box.scrollLeft).toBe(280);
   });
 
+  it('leaves the box alone while the control is pressed', async () => {
+    const box = open();
+    vi.spyOn(screen.getByText('Under the left'), 'matches').mockImplementation(
+      (selector) => selector === ':active' || selector === ':focus-visible',
+    );
+
+    await focus('Under the left');
+
+    expect(box.scrollLeft).toBe(300);
+  });
+
   it('leaves the box alone when the focus did not come from the keyboard', async () => {
     const box = open();
     vi.spyOn(screen.getByText('Under the left'), 'matches').mockReturnValue(

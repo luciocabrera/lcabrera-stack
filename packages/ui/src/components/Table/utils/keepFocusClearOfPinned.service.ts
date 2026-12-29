@@ -1,6 +1,7 @@
 /**
  * Scrolls a table sideways when the control that takes the keyboard focus is under a pinned column.
  * `scroll-padding` cannot do it: the browser would then also scroll for a control inside the pinned column itself.
+ * A text field shows its focus for a click too, so a pressed control is left alone: moving it would put the caret somewhere else.
  * It waits a frame, because the browser scrolls the control into view after the focus event.
  */
 import type { FocusEvent } from 'react';
@@ -72,6 +73,7 @@ export const keepFocusClearOfPinned = ({
   if (
     cell === null ||
     container === null ||
+    target.matches(':active') ||
     cell.matches('[data-pin-side]') ||
     cell.contains(target.closest(FLOATING_LAYER))
   )
