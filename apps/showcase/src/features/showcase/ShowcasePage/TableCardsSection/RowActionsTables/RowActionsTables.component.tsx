@@ -36,7 +36,7 @@ export const RowActionsTables = () => {
       <div {...stylex.props(styles.box, styles.narrow)}>
         {renderRepairs('Repairs with actions in a narrow box')}
       </div>
-      <p role='status'>{message}</p>
+      <output>{message}</output>
     </>
   );
 };
