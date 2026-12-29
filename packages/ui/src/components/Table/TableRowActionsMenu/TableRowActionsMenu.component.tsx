@@ -3,32 +3,39 @@ import type { TableRowActionsMenuProps } from './TableRowActionsMenu.types';
 import { useGetColumns } from '../contexts/TableConfig/columns/selectors';
 import { useGetTableCrud } from '../contexts/TableConfig/meta/selectors';
 import { resolveCrudRowId } from '../utils/resolveCrudRowId.util';
+import { resolveRowLabel } from '../utils/resolveRowLabel.util';
 import { TableCrudRowActionsMenu } from './TableCrudRowActionsMenu/TableCrudRowActionsMenu.component';
+import { TableRowActionsContent } from './TableRowActionsContent/TableRowActionsContent.component';
 
 export const TableRowActionsMenu = <TData extends Record<string, unknown>>({
   customActions,
   isLoadingState = false,
+  layout,
   row,
+  rowActions,
 }: TableRowActionsMenuProps<TData>) => {
   const crud = useGetTableCrud();
   const columns = useGetColumns<TData>();
+  const rowId = crud && resolveCrudRowId({ columns, row });
+  const shared = {
+    customActions,
+    isLoadingState,
+    layout,
+    rowLabel: resolveRowLabel({ columns, row }),
+  };
 
-  if (!crud) {
-    return customActions;
+  if (crud !== undefined && rowId !== undefined) {
+    return (
+      <TableCrudRowActionsMenu
+        {...shared}
+        crud={crud}
+        rowActions={rowActions}
+        rowId={rowId}
+      />
+    );
   }
 
-  const rowId = resolveCrudRowId({ columns, row });
+  if (rowActions === undefined) return customActions;
 
-  if (rowId === undefined) {
-    return customActions;
-  }
-
-  return (
-    <TableCrudRowActionsMenu
-      crud={crud}
-      customActions={customActions}
-      isLoadingState={isLoadingState}
-      rowId={rowId}
-    />
-  );
+  return <TableRowActionsContent {...shared} actions={rowActions} />;
 };

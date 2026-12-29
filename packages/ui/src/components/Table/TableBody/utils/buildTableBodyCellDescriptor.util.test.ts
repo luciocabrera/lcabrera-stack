@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import type {
   ColumnSizingState,
@@ -16,6 +16,7 @@ import { mergeTableCellRenderers } from '#ui/components/Table/cellRenderers/merg
 import { validateTableCellCall } from '#ui/components/Table/cellRenderers/validateTableCellCall.util';
 import { DEFAULT_MIN_COLUMN_WIDTH } from '#ui/components/Table/Table.constants';
 
+import { TABLE_PLACEHOLDER_ROW } from '../../utils/isTablePlaceholderRow.util';
 import { buildTableBodyCellDescriptor } from './buildTableBodyCellDescriptor.util';
 
 type Row = {
@@ -309,6 +310,26 @@ describe('buildTableBodyCellDescriptor', () => {
         }).kind,
       ).toBe('custom');
     });
+  });
+
+  it('asks no actions of a loading placeholder', () => {
+    const rowActions = vi.fn(() => []);
+    const placeholder = { ...baseArgs.row, [TABLE_PLACEHOLDER_ROW]: true };
+    const col: TableColumn<Row> = {
+      key: 'actions' as RowKey,
+      label: 'Actions',
+      rowActions,
+    };
+
+    buildTableBodyCellDescriptor({
+      ...baseArgs,
+      col,
+      row: placeholder,
+    });
+    expect(rowActions).not.toHaveBeenCalled();
+
+    buildTableBodyCellDescriptor({ ...baseArgs, col });
+    expect(rowActions).toHaveBeenCalledWith(baseArgs.row);
   });
 
   it('keeps the render of a real row while the table is loading', () => {

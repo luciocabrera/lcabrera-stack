@@ -47,6 +47,25 @@ describe('useResizeObserver', () => {
     await waitFor(() => expect(onMeasure).toHaveBeenCalledWith(target));
     expect(MockResizeObserver.instances[0]?.observe).toHaveBeenCalledWith(
       target,
+      { box: 'content-box' },
+    );
+  });
+
+  it('observes the box it is asked to', () => {
+    vi.stubGlobal('ResizeObserver', MockResizeObserver);
+    const target = document.createElement('div');
+
+    renderHook(() =>
+      useResizeObserver({
+        box: 'border-box',
+        getTarget: () => target,
+        onMeasure: vi.fn(),
+      }),
+    );
+
+    expect(MockResizeObserver.instances[0]?.observe).toHaveBeenCalledWith(
+      target,
+      { box: 'border-box' },
     );
   });
 

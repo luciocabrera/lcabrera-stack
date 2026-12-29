@@ -5,7 +5,9 @@ import type { TableActionButtonProps } from './TableActionButton.types';
 
 export const TableActionButton = ({
   ariaLabel,
+  customStylex,
   isDisabled = false,
+  isExpanded,
   label,
   menuId,
   onClick,
@@ -13,7 +15,9 @@ export const TableActionButton = ({
 }: TableActionButtonProps) => {
   return (
     <Button
+      aria-expanded={isExpanded}
       aria-label={ariaLabel}
+      customStylex={customStylex}
       data-menu-id={menuId}
       icon={<MoreVerticalIcon size={14} />}
       id={triggerId}

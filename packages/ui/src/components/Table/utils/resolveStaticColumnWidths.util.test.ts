@@ -52,4 +52,15 @@ describe('resolveStaticColumnWidths', () => {
         .width,
     ).toBe(150);
   });
+
+  it('lets a pinned actions column grow to fit the button of its rows', () => {
+    expect(
+      resolveStaticColumnWidths({
+        isPinned: true,
+        maxWidth: 32,
+        minWidth: 32,
+        rowActions: () => [],
+      }),
+    ).toStrictEqual({ maxWidth: undefined, minWidth: 32, width: 32 });
+  });
 });

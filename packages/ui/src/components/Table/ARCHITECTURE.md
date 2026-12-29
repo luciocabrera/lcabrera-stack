@@ -155,6 +155,16 @@ it there, so neither prop is drilled and neither is written to a store.
   (`tableDisplay.views`), and `TableViewSwitch` writes it through
   `useSetGlobalTableView`
   ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
+- What can be done with a row is data: `rowActions` on the `actions` column. `crud`
+  is turned into the same list by `toCrudRowActions`, so there is one menu and one
+  way to draw an item. A table with `crud` and no `rowActions` keeps its menu for a
+  single item. Whether a row has one button is not known where the cell gets its card
+  styles, so the cell reads it from its content with `:has([data-row-action])`.
+- In the static layout an actions column with `rowActions` grows to fit its button,
+  while sticky offsets are computed from declared widths. `useActionsExtraWidth`
+  measures the difference, and `toPinnedRightInset` adds it, through a CSS
+  variable, to the offset of every other column pinned right. In the virtual layout
+  widths are fixed, so the app gives the column a `width` there.
 - The browser does not know that a pinned column covers what scrolls under it.
   `TableBase` runs `keepFocusClearOfPinned` when something in the table takes the
   focus, in both layouts: when the control that takes the keyboard focus is under a pinned column,

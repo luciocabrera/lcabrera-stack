@@ -159,7 +159,11 @@ export const buildTableBodyCellDescriptor = <
         <TableRowActionsMenu
           customActions={customActions}
           isLoadingState={isLoadingState}
+          layout={layout}
           row={row}
+          rowActions={
+            isTablePlaceholderRow(row) ? undefined : col.rowActions?.(row)
+          }
         />
       ),
       dataType: undefined,

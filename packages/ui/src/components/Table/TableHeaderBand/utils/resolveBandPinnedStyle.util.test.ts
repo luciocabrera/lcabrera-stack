@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { PinnedColumnInfo } from '#ui/components/Table/Table.types';
 
+import { toPinnedRightInset } from '#ui/components/Table/utils/toPinnedRightInset.util';
+
 import { tableHeaderBandStyles } from '../TableHeaderBand.stylex';
 import { resolveBandPinnedStyle } from './resolveBandPinnedStyle.util';
 
@@ -37,7 +39,7 @@ describe('resolveBandPinnedStyle', () => {
         leading: pin({ offset: 220, side: 'right' }),
         trailing: pin({ offset: 40, side: 'right' }),
       }),
-    ).toStrictEqual(tableHeaderBandStyles.pinnedRight(40));
+    ).toStrictEqual(tableHeaderBandStyles.pinnedRight(toPinnedRightInset(40)));
   });
 
   it('does not stick an unpinned band', () => {

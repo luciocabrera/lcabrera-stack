@@ -73,11 +73,11 @@ export const tableBodyCellStyles = stylex.create({
     zIndex: `calc(${zIndex.sticky} - 1)`,
     left: offset,
   }),
-  pinnedRight: (offset: number) => ({
+  pinnedRight: (inset: string) => ({
     backgroundColor: colors.surfaceSecondary,
     position: 'sticky',
     zIndex: `calc(${zIndex.sticky} - 1)`,
-    right: offset,
+    right: inset,
   }),
   pinnedShadowLeft: {
     boxShadow: '4px 0 8px -2px rgba(0, 0, 0, 0.08)',
