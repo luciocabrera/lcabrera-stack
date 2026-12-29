@@ -1,5 +1,5 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 
 export type BoundsRect = {
   readonly bottom: number;
@@ -30,7 +30,9 @@ export type TableActionsPopoverProps = {
 export type TableActionsTriggerProps = {
   readonly isExpanded: boolean;
   readonly menuId: string;
-  readonly onClick: () => void;
+  readonly onClick: MouseEventHandler<HTMLButtonElement>;
+  /** Goes on the button with `onClick`: a press on it then does not count as one outside the open menu. */
+  readonly popoverTarget: string;
   readonly triggerId: string;
 };
 

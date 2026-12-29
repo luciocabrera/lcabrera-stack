@@ -53,6 +53,13 @@ const read = await createStylexDeclarationReader(
   ),
 );
 
+const readHeader = await createStylexDeclarationReader(
+  import.meta.glob<string>(
+    '/src/components/Table/TableHeaderCell/*.stylex.ts',
+    { eager: true, import: 'default', query: '?raw' },
+  ),
+);
+
 const COLUMNS: readonly TableColumn<Order>[] = [
   { compact: 'title', isPrimaryKey: true, key: 'id', label: 'Id' },
   { isSortable: true, key: 'name', label: 'Name' },
@@ -217,6 +224,29 @@ describe('the settings button of a table', () => {
     open({ features: { columnMenu: true, toolbar: true }, hasCards: false });
 
     expect(screen.queryByRole('button', { name: 'Table settings' })).toBeNull();
+  });
+});
+
+describe('the room for the button in the corner of the header', () => {
+  it.each([
+    { expected: ['', '2.75rem'], features: {} },
+    { expected: ['', ''], features: { toolbar: true } },
+  ])('is $expected with $features', ({ expected, features }) => {
+    open({ features });
+
+    expect(
+      screen
+        .getAllByRole('columnheader')
+        .map(
+          (element) =>
+            readHeader({ element, property: 'padding-inline-end' }) ?? '',
+        ),
+    ).toStrictEqual(expected);
+    expect(
+      screen
+        .getAllByTestId('table-header-label')
+        .map((element) => readHeader({ element, property: 'contain' }) ?? ''),
+    ).toStrictEqual(expected.map((room) => (room === '' ? 'inline-size' : '')));
   });
 });
 

@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -24,25 +30,33 @@ class FakeResizeObserver {
 
 const Harness = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { menuPosition, menuRef } = useTableActionsPopoverPosition({
-    containerRef,
-    isEnabled: true,
-    triggerId: 'trigger',
-  });
+  const { handlePopoverToggle, isMenuOpen, menuPosition, menuRef } =
+    useTableActionsPopoverPosition({
+      containerRef,
+      isEnabled: true,
+      triggerId: 'trigger',
+    });
 
   return (
     <div data-testid='box' ref={containerRef}>
       <button id='trigger' type='button'>
         Open
       </button>
-      <div ref={menuRef} />
+      <div ref={menuRef}>
+        <button onClick={handlePopoverToggle} type='button'>
+          Inside
+        </button>
+      </div>
+      <button type='button'>Outside</button>
       <output>{menuPosition?.top}</output>
+      <p>{isMenuOpen ? 'Is open' : 'Is closed'}</p>
     </div>
   );
 };
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -53,7 +67,7 @@ describe('useTableActionsPopoverPosition', () => {
     render(<Harness />);
     screen.getByTestId('box').getBoundingClientRect = () =>
       new DOMRect(0, 0, 500, 100);
-    screen.getByRole('button').getBoundingClientRect = () =>
+    screen.getByText('Open').getBoundingClientRect = () =>
       new DOMRect(400, 300, 40, 40);
 
     act(() => {
@@ -63,5 +77,41 @@ describe('useTableActionsPopoverPosition', () => {
     expect(
       Number(screen.getByRole('status').textContent),
     ).toBeGreaterThanOrEqual(340);
+  });
+
+  it('follows its button while the page scrolls, and only while it is open', () => {
+    render(<Harness />);
+    const remove = vi.spyOn(document, 'removeEventListener');
+    const readTop = () => Number(screen.getByRole('status').textContent);
+    const button = screen.getByText('Open');
+
+    vi.stubGlobal('innerHeight', 800);
+    button.getBoundingClientRect = () => new DOMRect(400, 300, 40, 40);
+    fireEvent.scroll(document);
+    expect(readTop()).toBe(0);
+
+    fireEvent.click(screen.getByText('Inside'));
+    fireEvent.scroll(document);
+    const before = readTop();
+    button.getBoundingClientRect = () => new DOMRect(400, 240, 40, 40);
+    fireEvent.scroll(screen.getByTestId('box'));
+    expect(readTop()).toBe(before - 60);
+
+    cleanup();
+    expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function), {
+      capture: true,
+    });
+  });
+
+  it('closes when the focus goes to anything but its button and itself', () => {
+    render(<Harness />);
+
+    fireEvent.click(screen.getByText('Inside'));
+    fireEvent.focusIn(screen.getByText('Inside'));
+    fireEvent.focusIn(screen.getByText('Open'));
+    expect(screen.queryByText('Is open')).not.toBeNull();
+
+    fireEvent.focusIn(screen.getByText('Outside'));
+    expect(screen.queryByText('Is closed')).not.toBeNull();
   });
 });

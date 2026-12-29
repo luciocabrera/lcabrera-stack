@@ -1,7 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
-import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
+import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
 export const styles = stylex.create({
@@ -20,11 +21,26 @@ export const styles = stylex.create({
     paddingBlock: spacing.xs,
     paddingInline: spacing.sm,
   },
+  signsBox: {
+    margin: 0,
+  },
   signs: {
+    borderRadius: borderRadius.sm,
+    gap: spacing.sm,
+    paddingBlock: spacing.xs,
     paddingInline: spacing.sm,
+    alignItems: 'center',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.backgroundSecondary,
+    },
+    cursor: 'pointer',
     display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
     minHeight: '2.75rem',
+  },
+  signsDisabled: {
+    alignItems: 'flex-start',
+    backgroundColor: 'transparent',
+    cursor: 'not-allowed',
   },
 });

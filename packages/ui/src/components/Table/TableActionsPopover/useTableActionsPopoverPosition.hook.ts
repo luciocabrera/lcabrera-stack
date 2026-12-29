@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import type { MenuPosition } from './TableActionsPopover.types';
 
@@ -36,6 +36,22 @@ export const useTableActionsPopoverPosition = ({
     closeTableActionsMenu({ menuRef, setIsMenuOpen, setMenuPosition });
   };
 
+  const repositionWhenOpen = useEffectEvent(() => {
+    const menuElement = menuRef.current;
+
+    if (!menuElement) return;
+
+    applyRepositionOutcome({
+      closeMenu,
+      outcome: resolveOpenMenuReposition({
+        getContainerRect: () => readBounds(containerRef.current),
+        menuElement,
+        triggerElement: document.getElementById(triggerId),
+      }),
+      setMenuPosition,
+    });
+  });
+
   useEffect(() => {
     const menuElement = menuRef.current;
     const containerElement = containerRef.current;
@@ -45,24 +61,14 @@ export const useTableActionsPopoverPosition = ({
       return;
     }
 
-    const repositionWhenOpen = () => {
-      applyRepositionOutcome({
-        closeMenu: () => {
-          closeTableActionsMenu({ menuRef, setIsMenuOpen, setMenuPosition });
-        },
-        outcome: resolveOpenMenuReposition({
-          getContainerRect: () => readBounds(containerElement),
-          menuElement,
-          triggerElement,
-        }),
-        setMenuPosition,
-      });
+    const reposition = () => {
+      repositionWhenOpen();
     };
 
     const resizeObserver =
       typeof ResizeObserver === 'undefined'
         ? undefined
-        : new ResizeObserver(repositionWhenOpen);
+        : new ResizeObserver(reposition);
     resizeObserver?.observe(containerElement);
     resizeObserver?.observe(menuElement);
     resizeObserver?.observe(triggerElement);
@@ -70,7 +76,7 @@ export const useTableActionsPopoverPosition = ({
     const intersectionObserver =
       typeof IntersectionObserver === 'undefined'
         ? undefined
-        : new IntersectionObserver(repositionWhenOpen, {
+        : new IntersectionObserver(reposition, {
             root: containerElement,
             threshold: [0, 1],
           });
@@ -81,6 +87,37 @@ export const useTableActionsPopoverPosition = ({
       resizeObserver?.disconnect();
     };
   }, [containerRef, isEnabled, triggerId]);
+
+  const closeWhenFocusLeaves = useEffectEvent(({ target }: FocusEvent) => {
+    const parts = [menuRef.current, document.getElementById(triggerId)];
+    const isInside =
+      target instanceof Node && parts.some((part) => part?.contains(target));
+
+    if (!isInside) closeMenu();
+  });
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const followFocus = (event: FocusEvent) => {
+      closeWhenFocusLeaves(event);
+    };
+
+    const reposition = () => {
+      repositionWhenOpen();
+    };
+
+    document.addEventListener('focusin', followFocus);
+    document.addEventListener('scroll', reposition, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      document.removeEventListener('focusin', followFocus);
+      document.removeEventListener('scroll', reposition, { capture: true });
+    };
+  }, [isMenuOpen]);
 
   return {
     closeMenu,

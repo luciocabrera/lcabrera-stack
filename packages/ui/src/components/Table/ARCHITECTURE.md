@@ -162,6 +162,10 @@ it there, so neither prop is drilled and neither is written to a store.
   in cards. The bar is a `table-cards` container of its own with the font size of
   the scroll box, so both change at the same width and an open menu stays open.
   `hasTableCorner` also gives the last header cell the room for it.
+- `TableActionsPopover` gives its button `popovertarget` and takes the press itself.
+  Without it the browser closes the menu on the press, as one outside, and the click
+  opens it again. An open menu follows its button on a scroll and closes when the focus
+  goes elsewhere.
 - The wrapper is the container `table-box`, which `tableCards.phone` reads to hide the
   button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
   the full settings at once.

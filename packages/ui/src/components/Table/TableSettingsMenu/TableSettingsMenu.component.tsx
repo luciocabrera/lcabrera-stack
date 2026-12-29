@@ -42,6 +42,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
     icon: <SettingsIcon size={16} />,
     isBusy: isLoading || isLoadingMore,
     size: 'mini',
+    title: table.settings,
     variant: 'ghost',
   } as const;
 
@@ -52,6 +53,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
     isExpanded,
     menuId,
     onClick,
+    popoverTarget,
     triggerId,
   }: TableActionsTriggerProps) => (
     <Button
@@ -60,14 +62,17 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
       aria-haspopup='dialog'
       data-menu-id={menuId}
       id={triggerId}
-      onClick={() => {
+      onClick={(event) => {
         const skipsMenu =
           features.settings &&
           (isSettingsOpen || (hasCards && isPhoneWide(containerRef.current)));
 
-        if (skipsMenu) toggleSettings();
-        else onClick();
+        if (skipsMenu) {
+          event.preventDefault();
+          toggleSettings();
+        } else onClick(event);
       }}
+      popoverTarget={popoverTarget}
     />
   );
 

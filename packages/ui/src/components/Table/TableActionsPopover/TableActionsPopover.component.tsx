@@ -1,3 +1,5 @@
+import type { MouseEvent } from 'react';
+
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
@@ -40,7 +42,11 @@ export const TableActionsPopover = ({
   const triggerProps = {
     isExpanded: isMenuOpen,
     menuId,
-    onClick: handleToggleMenu,
+    onClick: (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      handleToggleMenu();
+    },
+    popoverTarget: menuId,
     triggerId,
   };
 

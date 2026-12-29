@@ -167,10 +167,8 @@ it('puts the button of a table without a title bar in its header, clear of the l
 
   const button = await settingsOf(table).boundingBox();
   const row = await table.getByRole('row').first().boundingBox();
-  const label = await headersOf(table)
-    .last()
-    .getByText('Price', { exact: true })
-    .boundingBox();
+  const price = headersOf(table).last().getByText('Price', { exact: true });
+  const label = await price.boundingBox();
 
   if (button === null || row === null || label === null)
     throw new Error('Something is not on the page.');
@@ -178,6 +176,69 @@ it('puts the button of a table without a title bar in its header, clear of the l
   expect(button.y).toBeGreaterThanOrEqual(row.y);
   expect(button.y + button.height).toBeLessThanOrEqual(row.y + row.height);
   expect(label.x + label.width).toBeLessThanOrEqual(button.x);
+  expect(
+    await price.evaluate(
+      ({ clientWidth, scrollWidth }) => scrollWidth - clientWidth,
+    ),
+  ).toBe(0);
+});
+
+it('closes the menu with a second press on its button', async ({ page }) => {
+  await openTableCards({ page });
+
+  const table = tableOf(page, WIDE);
+  const adaptive = optionOf({ table, view: 'Adaptive' });
+
+  for (const count of [1, 0, 1, 0]) {
+    await settingsOf(table).click();
+    await expect(adaptive).toHaveCount(count);
+  }
+});
+
+it('keeps the menu under its button while the page scrolls', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+
+  const table = tableOf(page, WIDE);
+  const option = optionOf({ table, view: 'Adaptive' });
+  const readTops = async () => {
+    const button = await settingsOf(table).boundingBox();
+    const first = await option.boundingBox();
+
+    if (button === null || first === null) throw new Error('No open menu.');
+
+    return { button: button.y, gap: Math.round(first.y - button.y) };
+  };
+
+  await settingsOf(table).click();
+  await expect(option).toBeFocused();
+
+  const before = await readTops();
+
+  await page.evaluate(() => {
+    globalThis.scrollBy(0, 60);
+  });
+  await expect
+    .poll(readTops)
+    .toStrictEqual({ button: before.button - 60, gap: before.gap });
+});
+
+it('closes the menu when the focus leaves it', async ({ page }) => {
+  await openTableCards({ page });
+
+  const table = tableOf(page, WIDE);
+  const signs = page.getByRole('checkbox', {
+    name: 'Sort signs in the headers',
+  });
+
+  await settingsOf(table).click();
+  await expect(optionOf({ table, view: 'Adaptive' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(signs).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(signs).toHaveCount(0);
+  await expect(page.locator(':focus')).toHaveCount(1);
 });
 
 it('hides the sort signs on request, and says why it cannot in cards', async ({

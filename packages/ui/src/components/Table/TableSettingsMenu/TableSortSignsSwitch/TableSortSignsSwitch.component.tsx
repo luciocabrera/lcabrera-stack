@@ -20,6 +20,7 @@ import { readRootFontSize } from '../utils/readRootFontSize.service';
 export const TableSortSignsSwitch = ({
   sortSignKey,
 }: TableSortSignsSwitchProps) => {
+  const labelId = useId();
   const reasonId = useId();
   const { table } = useTranslations();
   const { compactBelow, features } = use(TablePresentationContext);
@@ -39,21 +40,30 @@ export const TableSortSignsSwitch = ({
   });
 
   return (
-    <div {...stylex.props(styles.signs)}>
+    <label {...stylex.props(styles.signs, isInCards && styles.signsDisabled)}>
       <Checkbox
         aria-describedby={isInCards ? reasonId : undefined}
+        aria-labelledby={labelId}
+        customStylex={styles.signsBox}
         isChecked={features.sortSign}
         isDisabled={isInCards}
-        label={table.sortSigns}
         onChange={({ target }) => {
           setSortSigns({ isShown: target.checked, key: sortSignKey });
         }}
       />
-      {Boolean(isInCards) && (
-        <Text as='span' id={reasonId} size='xs' tone='secondary'>
-          {table.sortSignsInCards}
+      <span>
+        <Text as='span' id={labelId} size='sm'>
+          {table.sortSigns}
         </Text>
-      )}
-    </div>
+        {Boolean(isInCards) && (
+          <>
+            <br />
+            <Text as='span' id={reasonId} size='sm' tone='secondary'>
+              {table.sortSignsInCards}
+            </Text>
+          </>
+        )}
+      </span>
+    </label>
   );
 };

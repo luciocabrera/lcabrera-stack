@@ -104,7 +104,7 @@ export const tableHeaderCellStyles = stylex.create({
     contain: 'inline-size',
   },
   cornerRoom: {
-    paddingInlineEnd: { default: null, ':last-child': '2.75rem' },
+    paddingInlineEnd: '2.75rem',
   },
   row: {
     flex: '1',

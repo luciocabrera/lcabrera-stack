@@ -112,4 +112,24 @@ describe('TableActionsPopover', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Column actions' }));
     expect(handleToggleMenu).toHaveBeenCalledTimes(1);
   });
+
+  it('takes the press on its button from the browser, which knows the button by the menu', () => {
+    mockUseTableActionsPopoverPosition.mockReturnValue({
+      closeMenu: vi.fn(),
+      handlePopoverToggle: vi.fn(),
+      handleToggleMenu: vi.fn(),
+      isMenuOpen: false,
+      menuPosition: undefined,
+      menuRef: { current: undefined },
+    });
+    render(
+      <TableActionsPopover ariaLabel='Menu' label='Menu'>
+        {() => null}
+      </TableActionsPopover>,
+    );
+    const button = screen.getByRole('button', { name: 'Menu' });
+
+    expect(fireEvent.click(button)).toBe(false);
+    expect(button.getAttribute('popovertarget')).toBe(button.dataset.menuId);
+  });
 });

@@ -245,6 +245,31 @@ describe('RadioOptionGroup', () => {
     },
   );
 
+  it('draws a clearer ring in a plain list', () => {
+    render(
+      <RadioOptionGroup
+        layout='list'
+        name='group'
+        onChange={vi.fn()}
+        options={[...options]}
+        value='a'
+      />,
+    );
+    const [chosen, other] = screen.getAllByRole('radio');
+
+    expect(chosen?.className).toBe(
+      stylex.props(
+        styles.radio,
+        styles.listRadio,
+        styles.radioChecked,
+        styles.listRadioChecked,
+      ).className,
+    );
+    expect(other?.className).toBe(
+      stylex.props(styles.radio, styles.listRadio).className,
+    );
+  });
+
   it('makes the circle and its margins as high as one line of the label', () => {
     render(
       <RadioOptionGroup

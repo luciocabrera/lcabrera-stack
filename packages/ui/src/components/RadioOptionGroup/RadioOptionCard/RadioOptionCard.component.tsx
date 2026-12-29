@@ -31,7 +31,9 @@ export const RadioOptionCard = <TValue extends string>({
       <input
         {...stylex.props(
           styles.radio,
+          layout === 'list' && styles.listRadio,
           isChosen && styles.radioChecked,
+          isChosen && layout === 'list' && styles.listRadioChecked,
           isDisabled && styles.radioDisabled,
           isDisabled && isChosen && styles.radioCheckedDisabled,
         )}

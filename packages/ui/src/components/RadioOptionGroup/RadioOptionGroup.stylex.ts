@@ -52,6 +52,13 @@ const localStyles = stylex.create({
     boxShadow: 'none',
     minHeight: '2.75rem',
   },
+  listRadio: {
+    borderColor: colors.textSecondary,
+  },
+  listRadioChecked: {
+    borderColor: colors.brandPrimaryCardText,
+    backgroundColor: colors.brandPrimaryCardText,
+  },
   option: {
     padding: spacing.md,
     gap: spacing.sm,
