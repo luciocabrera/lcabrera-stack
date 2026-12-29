@@ -33,7 +33,7 @@ export const ImagePositionerFrame = ({
   const sliderId = id ?? generatedId;
   const sliderRef = useRef<HTMLInputElement>(null);
   const movableSize = isDisabled ? undefined : imageSize;
-  const { onPointerDown, ...dragProps } = useImageDrag({
+  const { onPointerUp, ...dragProps } = useImageDrag({
     aspectRatio,
     imageSize: movableSize,
     minSize,
@@ -50,8 +50,9 @@ export const ImagePositionerFrame = ({
   // so each slider reads out both.
   const place = imagePositioner.position({ left, top });
 
-  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
-    onPointerDown(event);
+  // Not as the press starts: the browser then moves the focus off the slider.
+  const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
+    onPointerUp(event);
     sliderRef.current?.focus({ preventScroll: true });
   };
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -86,11 +87,7 @@ export const ImagePositionerFrame = ({
       <label
         {...dragProps}
         htmlFor={sliderId}
-        onMouseDown={(event) => {
-          // The press would take the focus back from the slider.
-          event.preventDefault();
-        }}
-        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
         {...stylex.props(
           styles.handle,
           movableSize === undefined && styles.disabled,

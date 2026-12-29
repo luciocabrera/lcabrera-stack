@@ -132,9 +132,11 @@ describe('ImagePositioner', () => {
     fireEvent.pointerMove(frame, { clientX: 120, clientY: 100, pointerId: 1 });
 
     expect(onChange).toHaveBeenLastCalledWith({ size: 0.5, x: 0.45, y: 0.5 });
-    expect(document.activeElement).toBe(getHorizontal());
 
     fireEvent.pointerUp(frame, { pointerId: 1 });
+
+    expect(document.activeElement).toBe(getHorizontal());
+
     fireEvent.pointerMove(frame, { clientX: 150, clientY: 100, pointerId: 1 });
 
     expect(onChange).toHaveBeenCalledOnce();

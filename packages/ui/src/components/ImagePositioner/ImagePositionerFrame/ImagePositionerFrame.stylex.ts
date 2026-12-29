@@ -23,6 +23,7 @@ export const styles = stylex.create({
     display: 'block',
     // The whole gesture moves the image, so the page does not scroll with it.
     touchAction: 'none',
+    userSelect: 'none',
   },
   image: {
     pointerEvents: 'none',
