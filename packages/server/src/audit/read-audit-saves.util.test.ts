@@ -52,6 +52,7 @@ describe('readAuditSaves', () => {
       toAuditSavesQuery({
         hasTargets: false,
         hasTotals: false,
+        isOldestFirst: false,
         schema: 'shop',
       }),
       [
@@ -88,6 +89,7 @@ describe('readAuditSaves', () => {
       },
       limit: 5,
       maxEntries: 9,
+      order: 'oldest',
       redact: { orders: ['pin'] },
       schema: 'shop',
       tableOrder: ['orders'],
@@ -107,7 +109,12 @@ describe('readAuditSaves', () => {
     const [text, values] = readCall();
 
     expect(text).toBe(
-      toAuditSavesQuery({ hasTargets: true, hasTotals: true, schema: 'shop' }),
+      toAuditSavesQuery({
+        hasTargets: true,
+        hasTotals: true,
+        isOldestFirst: true,
+        schema: 'shop',
+      }),
     );
     expect(values).toEqual([
       'entry',
