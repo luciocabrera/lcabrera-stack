@@ -255,11 +255,10 @@ for (const density of ['dense', 'compact', 'comfortable', 'spacious']) {
       return {
         cardLeft: boundsOf(':scope tbody [data-column-key="parcel"]').left,
         cardRight: boundsOf(':scope tbody [data-column-key="actions"]').right,
-        sortLeft: boundsOf(':scope > [data-testid="table-cards-sort"] select')
+        sortLeft: boundsOf(':scope [data-testid="table-cards-sort"] select')
           .left,
-        sortRight: boundsOf(
-          ':scope > [data-testid="table-cards-sort"] > button',
-        ).right,
+        sortRight: boundsOf(':scope [data-testid="table-cards-sort"] > button')
+          .right,
       };
     });
 

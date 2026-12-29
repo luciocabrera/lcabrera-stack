@@ -143,6 +143,27 @@ describe('TableDrawersSection', () => {
     ).toBe('Column Settings Drawer: revenue');
   });
 
+  it.each([
+    { columnKey: '', drawer: 'table' },
+    { columnKey: 'revenue', drawer: 'column' },
+  ])(
+    'starts the $drawer drawer again after a sync',
+    ({ columnKey, drawer }) => {
+      useGetTableIsTableSettingsOpenMock.mockReturnValue(drawer === 'table');
+      useGetTableIsColumnSettingsOpenMock.mockReturnValue(drawer === 'column');
+      useGetTableColumnSelectedKeyMock.mockReturnValue(columnKey);
+      const { rerender } = render(<TableDrawersSection />);
+      const before = screen.getByTestId(`${drawer}-drawer-provider`);
+
+      rerender(<TableDrawersSection />);
+      expect(screen.getByTestId(`${drawer}-drawer-provider`)).toBe(before);
+
+      useGetTableDrawersSyncNonceMock.mockReturnValue(1);
+      rerender(<TableDrawersSection />);
+      expect(screen.getByTestId(`${drawer}-drawer-provider`)).not.toBe(before);
+    },
+  );
+
   it('renders nothing when no drawer is open', () => {
     useGetTableIsTableSettingsOpenMock.mockReturnValue(false);
     useGetTableIsColumnSettingsOpenMock.mockReturnValue(false);
