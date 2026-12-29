@@ -3,6 +3,7 @@ import type { QueryResultRow } from 'pg';
 import type { ExecutorOptions } from '../db/db.types.ts';
 import type { GroupKeyPeriod } from '../db/group-query-builder/group-query-builder.types.ts';
 import type { SortOrder } from '../db/query-builder/query-builder.types.ts';
+import type { ColumnFilterMapper } from '../filters/filters.types.ts';
 import type { ColumnSort } from '../sort/sort.types.ts';
 import type {
   TablePage,
@@ -18,6 +19,7 @@ import { resolveGroupRead } from '../db/olap/resolve-group-read.util.ts';
 import { resolveGroupRestriction } from '../db/olap/resolve-group-restriction.util.ts';
 import { toGroupKeyTruncations } from '../db/olap/to-group-key-truncations.util.ts';
 import { selectRows } from '../db/select-rows.util.ts';
+import { assertFilterMappers } from './assert-filter-mappers.util.ts';
 import { assertSortOrders } from './assert-sort-orders.util.ts';
 import { assertTimeZones } from './assert-time-zones.util.ts';
 import { createTableLoaderReads } from './create-table-loader-reads.util.ts';
@@ -43,6 +45,8 @@ export type CreateTablePageReaderArgs<
   readonly fallbackSort?: readonly ColumnSort[];
   /** Columns a row read projects. Defaults to `target.allowedColumns`. */
   readonly fields?: readonly string[];
+  /** Changes the filter a reader set on a column before any read uses it, for a column that stores its values in one form. No answer drops the filter. Every key must be in `target.allowedColumns`. */
+  readonly filterMappers?: TableFilterMappers<TColumn>;
   /** Row ceiling of a grouped read, which is never paginated. Defaults to 5000. */
   readonly groupMaxRows?: number;
   /** Sort keys that name no data column; dropped from every read this reader resolves. */
@@ -61,6 +65,10 @@ export type CreateTablePageReaderArgs<
   /** The IANA zone a date filter on each column counts days in, and a period group on a `timestamptz` column truncates in. A column left out uses the session's for a filter and UTC for a group. Every key must be in `target.allowedColumns`. */
   readonly timeZones?: Readonly<Partial<Record<TColumn, string>>>;
 };
+
+export type TableFilterMappers<TColumn extends string = string> = Readonly<
+  Partial<Record<TColumn, ColumnFilterMapper>>
+>;
 
 export type TablePageGroupReadArgs = Omit<
   Parameters<typeof resolveGroupRead>[0],
@@ -83,6 +91,7 @@ const bindTablePageReads = <
   defaultLimit = TABLE_PAGE_DEFAULT_LIMIT,
   fallbackSort,
   fields,
+  filterMappers,
   groupMaxRows = TABLE_PAGE_DEFAULT_GROUP_MAX_ROWS,
   ignoredSortColumns,
   maxLimit = TABLE_PAGE_DEFAULT_MAX_LIMIT,
@@ -211,6 +220,7 @@ const bindTablePageReads = <
       fallbackSort: fallbackSort ?? [
         { columnKey: primaryKey, direction: 'asc' },
       ],
+      filterMappers,
       ignoredSortColumns,
       params,
       timeZones,
@@ -240,6 +250,7 @@ const bindTablePageReads = <
     selectPage,
     source: {
       ...createTableLoaderReads({
+        filterMappers,
         limit: defaultLimit,
         reader: { selectGroupingCapabilities, selectPage },
         timeZones,
@@ -277,6 +288,10 @@ export const createTablePageReader = <
 >(
   args: CreateTablePageReaderArgs<TKey, keyof TRow & string>,
 ) => {
+  assertFilterMappers({
+    columns: args.target.allowedColumns,
+    filterMappers: args.filterMappers ?? {},
+  });
   assertTimeZones({
     columns: args.target.allowedColumns,
     timeZones: args.timeZones ?? {},
