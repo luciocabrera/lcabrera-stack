@@ -77,8 +77,12 @@ const open = ({
   place({ element: box, left: -5, right: 505 });
   box.scrollLeft = 300;
 
-  for (const [name, [left = 0, right = 0]] of Object.entries(edges))
-    place({ element: screen.getByText(name), left, right });
+  for (const [name, [left = 0, right = 0]] of Object.entries(edges)) {
+    const element = screen.getByText(name);
+
+    element.style.outlineWidth = '0px';
+    place({ element, left, right });
+  }
 
   for (const [name, left, right] of [
     ['Item', 0, 100],
@@ -134,6 +138,26 @@ describe('keepFocusClearOfPinned', () => {
 
     expect(box.scrollLeft).toBe(300);
   });
+
+  it.each([
+    { name: 'Under the left', offset: '2px', scrolled: 256 },
+    { name: 'Under the right', offset: '2px', scrolled: 324 },
+    { name: 'Under the left', offset: '-2px', scrolled: 260 },
+    { name: 'Under the left', offset: '-5px', scrolled: 260 },
+  ])(
+    'scrolls to $scrolled for "$name" with a focus ring $offset away',
+    async ({ name, offset, scrolled }) => {
+      const box = open();
+      Object.assign(screen.getByText(name).style, {
+        outlineOffset: offset,
+        outlineWidth: '2px',
+      });
+
+      await focus(name);
+
+      expect(box.scrollLeft).toBe(scrolled);
+    },
+  );
 
   it('scrolls to the edge of the box on a side where nothing is pinned', async () => {
     const box = open({ pinned: ['right'] });

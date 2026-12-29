@@ -31,13 +31,19 @@ const readHiddenWidth = (page: Page) =>
             `:scope thead [data-pin-side="${CSS.escape(side)}"]`,
           ),
         ].map((header) => header.getBoundingClientRect());
+      const { outlineOffset, outlineWidth } = getComputedStyle(control);
+      const ring = Math.max(
+        0,
+        Number(outlineOffset.replace('px', '')) +
+          Number(outlineWidth.replace('px', '')),
+      );
       const { left, right } = control.getBoundingClientRect();
 
       if (cell.matches('[data-pin-side]')) return 0;
 
       return Math.max(
-        ...edgesOf('left').map((edge) => edge.right - left),
-        ...edgesOf('right').map((edge) => right - edge.left),
+        ...edgesOf('left').map((edge) => edge.right - left + ring),
+        ...edgesOf('right').map((edge) => right - edge.left + ring),
       );
     });
 

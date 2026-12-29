@@ -144,7 +144,7 @@ it there, so neither prop is drilled and neither is written to a store.
 - The browser does not know that a pinned column covers what scrolls under it.
   `TableBase` runs `keepFocusClearOfPinned` when something in the table takes the
   focus, in both layouts: when the control that takes the keyboard focus is under a pinned column,
-  it scrolls the rows sideways until it shows. It measures the header cells with
+  it scrolls the rows sideways until it and its focus ring show. It measures the header cells with
   `data-pin-side`, so it follows a resize and does nothing without a pinned column
   or in a card. `scroll-padding` would also scroll the rows for a control inside the
   pinned column.

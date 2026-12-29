@@ -25,6 +25,16 @@ const readPinnedEdges = (container: HTMLElement) => {
   };
 };
 
+const readRingWidth = (control: HTMLElement) => {
+  const { outlineOffset, outlineWidth } = getComputedStyle(control);
+
+  return Math.max(
+    0,
+    Number(outlineOffset.replace('px', '')) +
+      Number(outlineWidth.replace('px', '')),
+  );
+};
+
 type ScrollClearArgs = {
   readonly container: HTMLElement;
   readonly control: HTMLElement;
@@ -37,9 +47,11 @@ const scrollClear = ({ container, control }: ScrollClearArgs) => {
 
   const { left } = container.getBoundingClientRect();
   const start = left + container.clientLeft;
+  const edges = control.getBoundingClientRect();
+  const ring = readRingWidth(control);
 
   container.scrollLeft += getPinnedOverlap({
-    control: control.getBoundingClientRect(),
+    control: { left: edges.left - ring, right: edges.right + ring },
     view: {
       left: Math.max(start, ...rights),
       right: Math.min(start + container.clientWidth, ...lefts),
