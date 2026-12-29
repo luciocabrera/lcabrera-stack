@@ -24,9 +24,12 @@ export const resolveTableSemantics = <TFocusProps extends object>({
 }: ResolveTableSemanticsArgs<TFocusProps>) => {
   const role = resolveTableRole({ isTreeGrid, layout });
 
-  const rowCount = resolveAriaRowCount({ hasFooter, isLoading, totalRows });
+  if (layout === 'static' && !hasUnloadedRows) return { role };
 
-  return layout === 'static'
-    ? { ...(hasUnloadedRows && { 'aria-rowcount': rowCount }), role }
-    : { ...gridFocusProps, 'aria-rowcount': rowCount, role };
+  const counted = {
+    'aria-rowcount': resolveAriaRowCount({ hasFooter, isLoading, totalRows }),
+    role,
+  };
+
+  return layout === 'static' ? counted : { ...gridFocusProps, ...counted };
 };
