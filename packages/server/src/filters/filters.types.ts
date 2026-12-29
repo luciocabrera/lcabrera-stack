@@ -4,6 +4,13 @@
  * shape a client serialises and the shape this package maps cannot drift apart.
  */
 
+import type { ColumnFilter } from '@lcabrera/api/filters/filters.types';
+
+/** Turns the filter a reader set on a column into the one the query uses. No answer drops the filter. */
+export type ColumnFilterMapper = (
+  filter: ColumnFilter,
+) => ColumnFilter | undefined;
+
 export type {
   BooleanFilter,
   ColumnFilter,

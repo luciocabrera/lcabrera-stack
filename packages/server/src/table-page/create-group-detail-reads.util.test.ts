@@ -106,6 +106,29 @@ describe('fetchPage', () => {
     ]);
   });
 
+  it('maps the filter of a column before it reads the group', async () => {
+    resolveGroupRead.mockResolvedValueOnce({
+      kind: 'refused',
+      message: 'A subtotal has no rows of its own.',
+      reason: 'subtotal',
+    });
+
+    await createGroupDetailReads({
+      columns: COLUMNS,
+      filterMappers: { active: () => ({ type: 'boolean', value: false }) },
+      limit: 50,
+      reader: { resolveGroupRead, resolveGroupRestriction, selectPage },
+    }).fetchPage({
+      effectiveSorting: [],
+      filters: { active: { type: 'boolean', value: true } },
+      request,
+    });
+
+    expect(resolveGroupRead.mock.calls[0]?.[0].filters).toStrictEqual([
+      { column: 'active', operator: 'eq', value: false },
+    ]);
+  });
+
   it('refuses a time zone the runtime does not know at creation', () => {
     expect(() =>
       createGroupDetailReads({

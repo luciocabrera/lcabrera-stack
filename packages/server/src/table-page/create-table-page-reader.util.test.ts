@@ -904,3 +904,103 @@ describe('the time zones a reader is created with', () => {
     >();
   });
 });
+
+describe('a reader with a filter mapper for a column', () => {
+  type ContactRow = { readonly id: number; readonly name: string };
+
+  const digits = createTablePageReader<ContactRow, 'id'>({
+    filterMappers: {
+      name: (filter) => {
+        return filter.type === 'text'
+          ? { ...filter, value: filter.value.replaceAll(/\D/gu, '') }
+          : undefined;
+      },
+    },
+    primaryKey: 'id',
+    target: TARGET,
+  });
+  const typed = {
+    name: { operator: 'contains', type: 'text', value: '611 00-02' },
+    status: { operator: 'equals', type: 'text', value: '1 a' },
+  } as const;
+  const asDigits = [
+    { column: 'name', operator: 'ilike', value: '%6110002%' },
+    { column: 'status', operator: 'eq', value: '1 a' },
+  ];
+
+  it('maps the filter of a requested page, and of no other column', async () => {
+    const resolved = await digits.resolvePageRead(
+      paramsFor({ filter: JSON.stringify(typed) }),
+    );
+
+    expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual(
+      asDigits,
+    );
+  });
+
+  it('reads and counts the first page of the source by the mapped filter', async () => {
+    await digits.source.fetchPage({ effectiveSorting: [], filters: typed });
+
+    expect(vi.mocked(selectRows).mock.lastCall?.[0].filters).toStrictEqual(
+      asDigits,
+    );
+    expect(vi.mocked(getRowsCount).mock.lastCall?.[0].filters).toStrictEqual(
+      asDigits,
+    );
+  });
+
+  it('groups by the mapped filter', async () => {
+    await digits.source.fetchPage({
+      effectiveSorting: [],
+      filters: typed,
+      grouping: grouping(['status']),
+    });
+
+    expect(
+      vi.mocked(selectGroupedRows).mock.lastCall?.[0].filters,
+    ).toStrictEqual(asDigits);
+  });
+
+  it('reads as without the filter when the mapper answers nothing', async () => {
+    const resolved = await digits.resolvePageRead(
+      paramsFor({
+        filter: JSON.stringify({
+          name: { operator: 'isEmpty', type: 'empty' },
+        }),
+      }),
+    );
+
+    expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual([]);
+  });
+
+  it.each([
+    { bound: digits.inTransaction({ tx: fakeTx }), how: 'a transaction' },
+    {
+      bound: digits.withSortOrders({ name: { collation: 'C' } }),
+      how: 'other sort orders',
+    },
+  ])('keeps the mapper on the reads bound to $how', async ({ bound }) => {
+    const resolved = await bound.resolvePageRead(
+      paramsFor({ filter: JSON.stringify(typed) }),
+    );
+
+    expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual(
+      asDigits,
+    );
+  });
+
+  it('refuses a mapper for a column it may not read, at creation', () => {
+    expect(() =>
+      createTablePageReader<
+        { readonly id: number; readonly phone: string },
+        'id'
+      >({
+        filterMappers: { phone: (filter) => filter },
+        primaryKey: 'id',
+        target: TARGET,
+      }),
+    ).toThrow(
+      'filterMappers names the column "phone", which is not one of the allowed columns.',
+    );
+  });
+});
