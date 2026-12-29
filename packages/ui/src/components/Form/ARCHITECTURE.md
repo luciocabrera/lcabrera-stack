@@ -31,6 +31,7 @@ Form/
 │   ├── FormBodyFooter/        → Footer shell for discard-changes confirmation + private action-row delegate
 │   ├── FormBody.stylex.ts
 │   ├── FormBody.types.ts      → Pick<FormProps, 'action' | 'children' | 'method'>
+│   ├── useTakeSavedValues.hook.ts → Seeds the store again after a save that redirects back to the page
 │   ├── useSyncIsFormSubmitting.hook.ts → Mirrors the router's submitting state into metaStore
 │   └── index.ts
 │
@@ -63,6 +64,7 @@ Form/
 │       │   ├── useFocusInvalidField.hook.ts → Focuses one field and scrolls to it, once per submit
 │       │   ├── useReadFormValues.hook.ts → A reader of fieldsStore's values, called when a footer action is clicked, so the footer does not re-render per edit
 │       │   ├── useResetFormValues.hook.ts → The handle's reset: values and baseline together, or back to the baseline; drops every error
+│       │   ├── useSetSavedFormValues.hook.ts → The values a save left, as values and baseline; keeps what was edited since it was sent
 │       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
 │       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)
@@ -149,6 +151,7 @@ Form/
     ├── getFirstInvalidAccessor.util.ts → First leaf with an error, in field order (+ .test)
     ├── flattenFields.util.ts    → Recursive walker → readonly LeafFieldDef[]
     ├── getInitialValues.util.ts → leafFields + initialValues → full TValues
+    ├── mergeSavedValues.util.ts → The saved values, with the fields changed since the form was sent (+ .test)
     ├── validateFields.util.ts   → Hand-rolled client validation (non-Zod, instant feedback only)
     └── isFormDirty.util.ts      → Subset compare (array-aware) for edit-mode gating
 ```
@@ -735,6 +738,29 @@ later has a new id, so it finds no control to read.
 
 A select needs JavaScript to open, and a custom field owns its control, so
 neither takes part.
+
+## After A Save On The Same Page
+
+`initialValues` seeds the store once, and `useTakeSavedValues` seeds it again after
+a save. It has to tell a save from a failure, because a failed one must keep the
+typed text, also when the loader brings somebody else's changes with it. The status
+of the action does not reach the page, and its result does not help either: a second
+failure can return the same one as the first. A redirect does, because React Router
+marks the location it leads to (`isNewRedirect`). So the hook notes the location and
+the values when the form is sent.
+
+- A redirect to the page means the save worked. The store takes the loader's values
+  as `values` and `initialValues`. `mergeSavedValues` keeps the fields that changed
+  since the form was sent. The location changes together with the loader's data, so
+  there is nothing else to wait for.
+- Any other navigation drops the note, so nothing later can take the text away.
+- A form sent by a fetcher waits for that fetcher, because the reader can open
+  another tab while it is on its way. The noted location follows the page until then:
+  only the fetcher's own redirect changes it at the moment the fetcher is done. A
+  fetcher that is done on the same location returned a result, which drops the note.
+
+It runs in a layout effect, before the browser paints the new data. Only `edit` mode
+does this.
 
 ## No filesystem-coupled field types
 
