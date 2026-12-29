@@ -234,5 +234,9 @@
   "src/design-system/tokens/scrollProgress.stylex.ts",
   "src/design-system/tokens/stickyHeader.stylex.ts",
   "src/design-system/tokens/surfaces.stylex.ts",
-  "src/design-system/tokens/touchText.stylex.ts"
+  "src/design-system/tokens/touchText.stylex.ts",
+  "src/components/ImagePositioner/ImagePositionerFrame/ImagePositionerFrame.stylex.ts",
+  "src/components/ImagePositioner/ImagePositionerZoom/ImagePositionerZoom.stylex.ts",
+  "src/components/ImagePositioner/ImagePositioner.stylex.ts",
+  "src/components/PositionedImage/PositionedImageFrame/PositionedImageFrame.stylex.ts"
 ]

@@ -18,6 +18,11 @@ type AgendaSlotText = {
   readonly times: string;
 };
 
+type ImagePlaceText = {
+  readonly left: number;
+  readonly top: number;
+};
+
 type LimitLabel = (limit: number) => string;
 
 type PermissionLabel = (args: PermissionLabelArgs) => string;
@@ -395,6 +400,17 @@ export const DEFAULT_TRANSLATIONS = {
     index: 'Topics',
     link: 'How do I do this?',
     notes: 'Good to know',
+  },
+  imagePositioner: {
+    center: 'Center again',
+    failed: 'The image could not be loaded.',
+    hint: 'Drag the image, or use the arrow keys. Zoom in to move it further.',
+    horizontal: 'Position from left to right',
+    position: ({ left, top }: ImagePlaceText) =>
+      `${left}% from the left, ${top}% from the top`,
+    previews: 'Preview',
+    vertical: 'Position from top to bottom',
+    zoom: 'Zoom',
   },
   navigation: {
     breadcrumb: 'Breadcrumb',
