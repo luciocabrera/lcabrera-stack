@@ -19,6 +19,6 @@ Read the change log oldest first
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, in checks
 - Blockers: none
 - Next:

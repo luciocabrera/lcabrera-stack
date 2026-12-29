@@ -184,6 +184,74 @@ describe.runIf(DATABASE_URL)('readAuditSaves in Postgres', () => {
     });
   });
 
+  describe('oldest first', () => {
+    beforeEach(async () => {
+      for (const id of [1, 2, 3, 4, 5]) {
+        await write({
+          actor: id % 2 === 0 ? BOB : ADA,
+          statements: [
+            `INSERT INTO lines (id, order_id) VALUES (${id}, ${id}), (${id * 10}, ${id})`,
+            `INSERT INTO orders (id, note) VALUES (${id}, 'x')`,
+          ],
+        });
+      }
+      await setEveryTime(
+        `'2031-01-01T00:00:00Z'::timestamptz + (coalesce(changes ->> 'order_id', row_key ->> 'id')::integer / 3) * interval '1 day'`,
+      );
+    });
+
+    it.each<{ readonly args: ReadArgs; readonly name: string }>([
+      { args: {}, name: 'nothing else' },
+      { args: { filters: { actorId: ADA } }, name: 'a person' },
+      {
+        args: {
+          filters: { verb: 'annotate' },
+          tableOrder: ['orders'],
+          verbs: VERBS,
+        },
+        name: 'a verb',
+      },
+      {
+        args: {
+          filters: {
+            targets: [2, 3, 4].map((value) => ({
+              parent: { column: 'order_id', value },
+              table: 'lines',
+            })),
+          },
+          maxEntries: 1,
+          withTotals: true,
+        },
+        name: 'targets, a cut and totals',
+      },
+    ])(
+      'pages through the exact reverse of the default order with $name',
+      async ({ args }) => {
+        const { saves } = await read(args);
+
+        expect(saves.length).toBeGreaterThan(2);
+
+        for (const limit of [1, 2, 5]) {
+          const pages = await readAllPages({ ...args, limit, order: 'oldest' });
+
+          expect(pages).toHaveLength(Math.ceil(saves.length / limit));
+          expect(pages.flat()).toEqual(saves.toReversed());
+        }
+      },
+    );
+
+    it('continues after any save, whichever order it was read in', async () => {
+      const { saves } = await read({ order: 'newest' });
+
+      await expect(
+        read({ before: saves[2]?.cursor, order: 'oldest' }),
+      ).resolves.toEqual({
+        nextCursor: undefined,
+        saves: saves.slice(0, 2).toReversed(),
+      });
+    });
+  });
+
   describe('a save', () => {
     beforeEach(async () => {
       await write({

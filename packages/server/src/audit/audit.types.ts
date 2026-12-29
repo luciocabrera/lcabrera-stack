@@ -192,13 +192,15 @@ export type ReadAuditLogArgs = ExecutorOptions & {
 
 export type ReadAuditSavesArgs<TVerb extends string = AuditAction> =
   ExecutorOptions & {
-    /** The `nextCursor` of the page before this one, or the `cursor` of any save. */
+    /** The `nextCursor` of the page before this one, or the `cursor` of any save. The page continues from there in `order`. */
     readonly before?: string;
     readonly filters?: AuditSaveFilters<TVerb>;
     /** How many saves; 50 by default. */
     readonly limit?: number;
     /** How many entries of one save; no limit by default. */
     readonly maxEntries?: number;
+    /** Which saves come first; `newest` by default. */
+    readonly order?: 'newest' | 'oldest';
     /** The columns each table's trigger redacts. */
     readonly redact?: RedactedColumns;
     readonly schema: string;

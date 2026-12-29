@@ -281,16 +281,16 @@ SQL text for your migrations, for tables whose changes you need to answer for: w
 changed which row, when, and from what to what. `readAuditLog` then reads the log a page
 of entries at a time, and `readAuditSaves` a page of saves. Requires Postgres 18 or later.
 
-| Import                        | What it does                                                                                                                                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role                                                                                                       |
-| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                                                                                                              |
-| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log                                                                                                      |
-| `read-audit-log.util`         | `{ schema, filters, before, limit, redact, tx }` → `{ entries, nextCursor }`, newest first, inside the current tenant                                                                          |
-| `read-audit-saves.util`       | `{ schema, filters, before, limit, tableOrder, verbs, maxEntries, redact, withTotals, tx }` → `{ saves, nextCursor }`: everything one transaction wrote is one save, never split between pages |
-| `is-audit-saves-cursor.util`  | `{ text }` → whether a text, such as one from the page's address, is a cursor of `readAuditSaves`                                                                                              |
-| `plan-audit-revert.util`      | `{ schema, tables, tx }` and an `entryId` or a `transactionId` → the steps that undo it, or why it cannot be undone; writes nothing                                                            |
-| `audit.types`                 | The filters, entries and changes of the reader, and the steps and refusals of an undo                                                                                                          |
+| Import                        | What it does                                                                                                                                                                                          |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `to-audit-log-table-sql.util` | `{ schema, role }` → the `audit_log` table, its tenant policy, and `SELECT` for the role                                                                                                              |
+| `to-audit-function-sql.util`  | `{ schema }` → `audit_row()`, the one trigger function every audited table shares                                                                                                                     |
+| `to-audit-trigger-sql.util`   | `{ schema, table, key, ignore, redact }` → the two triggers that put one table in the log                                                                                                             |
+| `read-audit-log.util`         | `{ schema, filters, before, limit, redact, tx }` → `{ entries, nextCursor }`, newest first, inside the current tenant                                                                                 |
+| `read-audit-saves.util`       | `{ schema, filters, before, limit, order, tableOrder, verbs, maxEntries, redact, withTotals, tx }` → `{ saves, nextCursor }`: everything one transaction wrote is one save, never split between pages |
+| `is-audit-saves-cursor.util`  | `{ text }` → whether a text, such as one from the page's address, is a cursor of `readAuditSaves`                                                                                                     |
+| `plan-audit-revert.util`      | `{ schema, tables, tx }` and an `entryId` or a `transactionId` → the steps that undo it, or why it cannot be undone; writes nothing                                                                   |
+| `audit.types`                 | The filters, entries and changes of the reader, and the steps and refusals of an undo                                                                                                                 |
 
 ### Permissions — `@lcabrera/server/permissions/*`
 
@@ -1858,8 +1858,8 @@ marked leakproof.
 #### Read the change log by save
 
 People think in saves, and one save writes several entries. `readAuditSaves` answers one
-page of saves, newest first; a save is everything one transaction wrote, as far as it
-matches the filters. Its `limit` counts saves, 50 unless you pass one, and a save is never
+page of saves, newest first unless you ask otherwise; a save is everything one transaction
+wrote, as far as it matches the filters. Its `limit` counts saves, 50 unless you pass one, and a save is never
 split between two pages.
 
 ```ts
@@ -1896,6 +1896,10 @@ its `entries`, in the shape `readAuditLog` answers. `before` takes the `nextCurs
 page before, or the `cursor` of any save; anything else throws a `RangeError`. The cursors
 of the two readers are not interchangeable. Two saves with the same transaction id and
 another time, as after a restored backup, stay apart.
+
+`order: 'oldest'` answers the oldest saves first. Pass the same `order` for each page: `before`
+then continues with the saves written after that one, up to the newest. The entries inside a
+save keep their order.
 
 **What names a save.** Its entries are sorted by the place of their table in `tableOrder`,
 then rows that are new or gone before rows that changed, then as they were written. The
