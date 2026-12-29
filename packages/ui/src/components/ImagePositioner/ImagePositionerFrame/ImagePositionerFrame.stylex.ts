@@ -21,7 +21,6 @@ export const styles = stylex.create({
   handle: {
     cursor: { default: 'grab', ':active': 'grabbing' },
     display: 'block',
-    // The whole gesture moves the image, so the page does not scroll with it.
     touchAction: 'none',
     userSelect: 'none',
   },

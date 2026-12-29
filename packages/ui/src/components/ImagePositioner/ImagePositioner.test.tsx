@@ -92,13 +92,11 @@ type HasStyleArgs = {
   readonly style: StyleXStyles;
 };
 
-/** Every class of the style is on the element. */
 const hasStyle = ({ element, style }: HasStyleArgs) =>
   (stylex.props(style).className ?? '')
     .split(' ')
     .every((name) => element?.classList.contains(name));
 
-/** The classes a small text of this tone gets. */
 const getTextStyle = (tone: 'error' | 'secondary') => {
   const { container } = render(
     <Text as='span' size='sm' tone={tone}>
@@ -114,7 +112,6 @@ type DragRightArgs = {
   readonly frame: HTMLElement;
 };
 
-/** Presses in the middle of the frame and moves, without letting go. */
 const dragRight = ({ distance, frame }: DragRightArgs) => {
   fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
   fireEvent.pointerMove(frame, {
@@ -316,7 +313,6 @@ describe('ImagePositioner', () => {
   ])('moves the image the way $key points', ({ key, x, y }) => {
     renderLoaded();
 
-    // The key does not also move the slider.
     expect(fireEvent.keyDown(getHorizontal(), { key })).toBe(false);
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ size: 0.5, x, y });
   });

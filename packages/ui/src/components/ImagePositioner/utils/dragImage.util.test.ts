@@ -19,7 +19,6 @@ describe('dragImage', () => {
       to: [{ x: 120, y: 60 }],
     });
 
-    // A tenth and a fifth of a frame that shows half of the image.
     expect(part.x).toBeCloseTo(0.45);
     expect(part.y).toBeCloseTo(0.6);
     expect(part.size).toBe(0.5);
@@ -49,7 +48,6 @@ describe('dragImage', () => {
     });
 
     expect(part.size).toBe(0.25);
-    // The spot a quarter of a frame to the right of the middle stays there.
     expect(part.x + 0.25 * part.width).toBeCloseTo(0.5 + 0.25 * 0.5);
   });
 
@@ -67,7 +65,6 @@ describe('dragImage', () => {
     });
 
     expect(part.size).toBeCloseTo(0.4);
-    // The spot was a tenth and a fifth of a frame from the middle.
     expect(part.x).toBeCloseTo(0.55);
     expect(part.y).toBeCloseTo(0.6);
   });

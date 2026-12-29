@@ -6,7 +6,6 @@ type StubImageSizeArgs = {
   readonly width: number;
 };
 
-/** jsdom loads no images: gives every `<img>` this size, until the mocks are restored. */
 export const stubImageSize = ({
   height,
   isComplete = false,

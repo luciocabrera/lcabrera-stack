@@ -15,7 +15,6 @@ import { fromSlide, toSlide } from '../utils/slide.util';
 import { ARROW_MOVES } from './ImagePositionerFrame.constants';
 import { styles } from './ImagePositionerFrame.stylex';
 
-/** No role covers a move in two directions, so each direction is a slider of its own. */
 export const ImagePositionerFrame = ({
   aspectRatio,
   describedBy,
@@ -42,11 +41,8 @@ export const ImagePositionerFrame = ({
   });
   const left = part ? toSlide({ center: part.x, extent: part.width }) : 50;
   const top = part ? toSlide({ center: part.y, extent: part.height }) : 50;
-  // An arrow key can move the other direction than the slider it is pressed on,
-  // so each slider reads out both.
   const place = imagePositioner.position({ left, top });
 
-  // Not as the press starts: the browser then moves the focus off the slider.
   const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
     onPointerUp(event);
     focusInPlace(sliderRef.current);
@@ -116,8 +112,6 @@ export const ImagePositionerFrame = ({
         disabled={isDisabled}
         onChange={handleVertical}
         onKeyDown={handleKeyDown}
-        // The arrow keys already move both ways from the first one. A screen
-        // reader still finds this one, to move the image without them.
         tabIndex={-1}
         type='range'
         value={top}

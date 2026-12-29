@@ -3,7 +3,6 @@ import { useState } from 'react';
 import type { ImageSize } from '../PositionedImage.types';
 
 type LoadResult = {
-  /** Left out when the image failed. */
   readonly imageSize?: ImageSize;
   readonly src: string;
 };
@@ -13,7 +12,6 @@ type UseLoadedImageArgs = {
   readonly src: string;
 };
 
-/** The size of the image at `src` once it has loaded, and the props its `<img>` needs for that. */
 export const useLoadedImage = ({ onError, src }: UseLoadedImageArgs) => {
   const [result, setResult] = useState<LoadResult>();
   const current = result?.src === src ? result : undefined;
@@ -42,7 +40,6 @@ export const useLoadedImage = ({ onError, src }: UseLoadedImageArgs) => {
       onLoad: (event: React.SyntheticEvent<HTMLImageElement>) => {
         settle(event.currentTarget);
       },
-      // An image that settled before React attached its handlers fires no event.
       ref: (image: HTMLImageElement | null) => {
         if (current === undefined && image?.complete) settle(image);
       },

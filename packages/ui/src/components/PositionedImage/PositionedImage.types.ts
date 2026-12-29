@@ -1,6 +1,5 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
 
-/** Which part of an image a frame shows, whatever the size of either. */
 export type ImagePosition = {
   /** The share of the largest part with the frame's proportions that fits in the image: 1 shows all of that part, 0.5 is a zoom of 2. */
   readonly size: number;

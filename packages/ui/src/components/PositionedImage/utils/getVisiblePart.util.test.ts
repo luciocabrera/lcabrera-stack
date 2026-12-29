@@ -23,7 +23,6 @@ describe('getVisiblePart', () => {
 
       expect(part.width).toBeCloseTo(width);
       expect(part.height).toBeCloseTo(height);
-      // The part has the frame's proportions, in pixels of the image.
       expect(
         (part.width * imageSize.width) / (part.height * imageSize.height),
       ).toBeCloseTo(aspectRatio);
@@ -45,6 +44,7 @@ describe('getVisiblePart', () => {
     { expected: 0.4, minSize: 0.4, size: 0.1 },
     { expected: 1, minSize: 0.4, size: 3 },
     { expected: 1, minSize: 2, size: 0.5 },
+    { expected: 0.01, minSize: 0, size: 0 },
   ])(
     'keeps a size of $size between $minSize and 1',
     ({ expected, minSize, size }) => {

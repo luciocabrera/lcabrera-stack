@@ -24,7 +24,6 @@ afterEach(() => {
 
 const getPicture = () => screen.getByAltText<HTMLImageElement>('Robin Vos');
 
-/** The lengths StyleX hands to the element, in the order it writes them. */
 const getPlace = () =>
   getPicture()
     .getAttribute('style')
@@ -41,7 +40,6 @@ describe('PositionedImage', () => {
 
     fireEvent.load(getPicture());
 
-    // Twice as wide and four times as high as a square frame.
     expect(getPlace()).toEqual([-150, -50, 200, 400]);
   });
 

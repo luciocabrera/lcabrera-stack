@@ -11,7 +11,6 @@ export const styles = stylex.create({
   },
   slider: {
     margin: 0,
-    // Browsers draw the rest of the bar to contrast with this one.
     accentColor: colors.textPrimary,
     blockSize: '2.75rem',
     cursor: { default: 'pointer', ':disabled': 'not-allowed' },

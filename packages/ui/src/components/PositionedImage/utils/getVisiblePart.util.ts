@@ -20,7 +20,6 @@ type GetVisiblePartArgs = {
   readonly position: ImagePosition;
 };
 
-/** Keeps the drawing finite for a value without a usable size. */
 const SMALLEST_SIZE = 0.01;
 
 const clamp = ({ max, min, value }: ClampArgs) =>
@@ -29,7 +28,6 @@ const clamp = ({ max, min, value }: ClampArgs) =>
 const clampCenter = ({ center, extent }: ClampCenterArgs) =>
   clamp({ max: 1 - extent / 2, min: extent / 2, value: center });
 
-/** The position moved inside the image, with the part's width and height as fractions of the image's. */
 export const getVisiblePart = ({
   aspectRatio,
   imageSize,
@@ -39,7 +37,7 @@ export const getVisiblePart = ({
   const imageRatio = imageSize.width / imageSize.height;
   const size = clamp({
     max: 1,
-    min: Math.min(minSize, 1),
+    min: clamp({ max: 1, min: SMALLEST_SIZE, value: minSize }),
     value: position.size,
   });
   const width = Math.min(1, aspectRatio / imageRatio) * size;

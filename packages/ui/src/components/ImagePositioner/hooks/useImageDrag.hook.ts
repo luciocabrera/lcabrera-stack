@@ -27,7 +27,6 @@ type RestartArgs = {
 
 type UseImageDragArgs = {
   readonly aspectRatio: number;
-  /** Left out while the image cannot move. */
   readonly imageSize: ImageSize | undefined;
   readonly minSize: number;
   readonly onMove: (position: ImagePosition) => void;
@@ -51,7 +50,6 @@ const toFrameBox = (element: Element) => {
   };
 };
 
-/** The pointer handlers of the frame: one finger or the mouse moves the image, two fingers also zoom it. */
 export const useImageDrag = ({
   aspectRatio,
   imageSize,
@@ -61,8 +59,6 @@ export const useImageDrag = ({
 }: UseImageDragArgs) => {
   const dragRef = useRef<Drag>(undefined);
 
-  // The drag starts again from where it is when a finger joins or leaves, so
-  // the image does not jump to the new middle between them.
   const restart = ({ fingers, start }: RestartArgs) => {
     dragRef.current =
       fingers.length === 0

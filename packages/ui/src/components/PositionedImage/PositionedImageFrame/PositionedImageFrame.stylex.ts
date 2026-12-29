@@ -20,7 +20,6 @@ export const styles = stylex.create({
     userSelect: 'none',
     maxWidth: 'none',
   },
-  // The image keeps its own left and right in a page read from right to left.
   placed: (left: string, top: string, width: string, height: string) => ({
     opacity: 1,
     height,

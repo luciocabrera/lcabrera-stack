@@ -13,12 +13,10 @@ export type Point = {
 type DragImageArgs = {
   readonly aspectRatio: number;
   readonly frame: FrameBox;
-  /** Where the fingers were when the image had `position`. */
   readonly from: readonly Point[];
   readonly imageSize: ImageSize;
   readonly minSize: number;
   readonly position: ImagePosition;
-  /** Where the same fingers are now. */
   readonly to: readonly Point[];
 };
 
@@ -34,7 +32,6 @@ type GetGripArgs = {
   readonly points: readonly Point[];
 };
 
-/** The point between the fingers, from the centre of the frame in frames, and how far apart they are. */
 const getGrip = ({ frame, points }: GetGripArgs) => {
   const [first] = points;
 
@@ -49,7 +46,6 @@ const getGrip = ({ frame, points }: GetGripArgs) => {
   };
 };
 
-/** Keeps the spot of the image that was under the fingers under them: one moves it, two also zoom. */
 export const dragImage = ({
   aspectRatio,
   frame,
