@@ -642,6 +642,7 @@ export const DEFAULT_TRANSLATIONS = {
     checked: 'Checked',
     clearFilters: 'Clear filters',
     clearGrouping: 'Clear grouping',
+    clearOtherFilters: 'Clear other filters',
     clearsWholeBand: (reason: string) =>
       `Clears every measure in the band: ${reason}.`,
     columnActions: (column: string) => `${column} column actions`,

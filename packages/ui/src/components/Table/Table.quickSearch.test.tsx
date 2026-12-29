@@ -612,7 +612,7 @@ describe('a table whose search finds nothing', () => {
 
     expect(emptyActions('No results for “zzz”').slice(-2)).toStrictEqual([
       'Clear search',
-      'Clear filters',
+      'Clear other filters',
     ]);
 
     await press('Clear search');
@@ -633,11 +633,31 @@ describe('a table whose search finds nothing', () => {
       withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
     );
 
-    await press('Clear filters');
+    await press('Clear other filters');
     await settleRouter(router);
 
     expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
     expect(box().value).toBe('ana');
+  });
+
+  it('keeps the message in place until the next answer arrives', async () => {
+    const router = await renderRoute(withFilters('{"search":["ct","zzz"]}'));
+    const rows = holdNextRows(GUESTS.slice(0, 1));
+
+    await press('Clear search');
+
+    expect(document.activeElement).toBe(box());
+    expect(box().value).toBe('');
+    expect(
+      screen.getByRole('heading', { name: 'No results for “zzz”' }),
+    ).not.toBeNull();
+
+    await press('Clear search');
+    rows.arrive();
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Lugo']);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
   });
 
   it('offers to clear the filters when only filters are on', async () => {

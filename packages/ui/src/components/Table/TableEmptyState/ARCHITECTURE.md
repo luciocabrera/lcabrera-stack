@@ -88,7 +88,7 @@ refused.
 **A way out of the filters** for an empty result: the read worked and its answer
 was no rows, so repeating it cannot help. `TableEmptyStateFilterActions` offers the
 app's `emptySearch.actions`, then "Clear search", which leaves the other filters,
-then "Clear filters", which leaves the search. With no filter on there is nothing to
+then "Clear other filters", which leaves the search. With no filter on there is nothing to
 clear and no button. Pressing one takes the button away with the empty body, so the
 focus moves to the search box.
 
@@ -106,6 +106,14 @@ component calling it unconditionally would make every empty table require one.
 
 The offer is also guarded on the applied keys — a refusal with nothing grouped
 has nothing to clear, so it keeps Retry.
+
+## Design Decision — What shows while the next answer loads
+
+The body stays, dimmed and `aria-busy`, until the next rows arrive, so the table does
+not collapse and grow again between two empty answers. `useIsTableEmpty` keeps it,
+and only when an answer was empty before: a table that is loading for the first time
+makes no claim about its rows. `useActiveFilters` keeps naming the filters that
+answer was for, not the ones the reader has just changed.
 
 ## Design Decision — Centering Across Horizontal Overflow
 

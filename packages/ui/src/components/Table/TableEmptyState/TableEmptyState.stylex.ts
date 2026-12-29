@@ -20,6 +20,9 @@ export const styles = stylex.create({
     textAlign: 'center',
     width: '100%',
   },
+  contentBusy: {
+    opacity: 0.6,
+  },
   illustration: {
     color: colors.textTertiary,
     maxWidth: 'min(320px, 70%)',

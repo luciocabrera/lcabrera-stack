@@ -1,20 +1,18 @@
 import type { RefObject } from 'react';
 
-import { use, useLayoutEffect } from 'react';
-
-import { TableWrapperContext } from '#ui/components/Table/contexts/TableWrapper/TableWrapperContext.context';
+import { useLayoutEffect } from 'react';
 
 import { focusSearchBox } from './focusSearchBox.service';
 
 type UseReturnFocusToSearchArgs = {
   readonly containerRef: RefObject<HTMLElement | null>;
+  readonly wrapperRef: RefObject<HTMLElement | null>;
 };
 
 export const useReturnFocusToSearch = ({
   containerRef,
+  wrapperRef,
 }: UseReturnFocusToSearchArgs) => {
-  const wrapperRef = use(TableWrapperContext)?.wrapperRef;
-
   useLayoutEffect(() => {
     const container = containerRef.current;
 

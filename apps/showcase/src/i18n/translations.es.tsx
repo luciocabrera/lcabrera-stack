@@ -499,6 +499,7 @@ export const translationsEs: TranslationOverrides = {
     checked: 'Marcado',
     clearFilters: 'Borrar los filtros',
     clearGrouping: 'Quitar la agrupación',
+    clearOtherFilters: 'Borrar los otros filtros',
     clearsWholeBand: (reason) =>
       `Quita todas las medidas del grupo de columnas: ${reason}.`,
     columnActions: (c) => `Acciones de la columna ${c}`,

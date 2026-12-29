@@ -14,6 +14,7 @@ import {
 
 const {
   clearGroupingMock,
+  NO_COLUMN_FILTERS,
   revalidateMock,
   useClearTableGroupingMock,
   useElementSizeMock,
@@ -26,6 +27,7 @@ const {
   useTableContainerRefMock,
 } = vi.hoisted(() => ({
   clearGroupingMock: vi.fn(),
+  NO_COLUMN_FILTERS: {},
   revalidateMock: vi.fn(),
   useClearTableGroupingMock: vi.fn(),
   useElementSizeMock: vi.fn(),
@@ -53,7 +55,7 @@ vi.mock('#ui/components/Icons', () => ({
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
-  useGetColumnFilters: () => ({}),
+  useGetColumnFilters: () => NO_COLUMN_FILTERS,
   useGetColumns: () => [],
   useGetNormalizedColumn: useGetNormalizedColumnMock,
   useGetPinnedColumnPartition: useGetPinnedColumnPartitionMock,
@@ -77,10 +79,12 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
 
 vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
   useGetTableDataError: useGetTableDataErrorMock,
+  useGetTableIsLoading: () => false,
 }));
 
 vi.mock('#ui/components/Table/contexts/TableWrapper', () => ({
   useTableContainerRef: useTableContainerRefMock,
+  useTableWrapperRef: () => ({ current: null }),
 }));
 
 vi.mock('#ui/hooks', () => ({

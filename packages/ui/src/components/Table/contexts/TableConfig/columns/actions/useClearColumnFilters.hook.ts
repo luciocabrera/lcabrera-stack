@@ -10,16 +10,17 @@ export const useClearColumnFilters = <TData>() => {
   const commitColumnFilters = useCommitColumnFilters<TData>();
 
   return (columnKeys: readonly DataKey<TData>[]) => {
-    commitColumnFilters({
-      columnFilters: columnKeys.reduce(
-        (columnFiltersState, columnKey) =>
-          getNewColumnFiltersBasedOnColumnKey<TData>({
-            columnFiltersState,
-            columnKey,
-          }),
-        columnsStore.get().columnFilters,
-      ),
-      searchStep: 'add',
-    });
+    const current = columnsStore.get().columnFilters;
+    const columnFilters = columnKeys.reduce(
+      (columnFiltersState, columnKey) =>
+        getNewColumnFiltersBasedOnColumnKey<TData>({
+          columnFiltersState,
+          columnKey,
+        }),
+      current,
+    );
+
+    if (columnFilters !== current)
+      commitColumnFilters({ columnFilters, searchStep: 'add' });
   };
 };

@@ -779,7 +779,7 @@ in more rows than the list shows:
 An action has `onSelect` or `to`. On a route the search is in the address, so a `to`
 that should keep it has to carry the `filters` parameter along. Your actions come first and the first one is the
 main button. "Clear search" leaves the other filters on; with some on, "Clear
-filters" stands beside it. "Retry" shows only after a load that failed.
+other filters" stands beside it. "Retry" shows only after a load that failed.
 
 ### Sorting by one column at a time
 
