@@ -4,6 +4,7 @@ import {
   requireDatabaseUnderCi,
   SUFFIX,
   toDatabaseGate,
+  toRefusal,
 } from './scratchDatabase.service.ts';
 
 const SKIP_NOTE =
@@ -69,5 +70,19 @@ describe('requireDatabaseUnderCi', () => {
 describe('SUFFIX', () => {
   it('joins the process id and the start time', () => {
     expect(SUFFIX).toMatch(/^\d+_\d+$/);
+  });
+});
+
+describe('toRefusal', () => {
+  it('returns what the write was refused with', async () => {
+    const refusal = new Error('refused');
+
+    await expect(toRefusal(Promise.reject(refusal))).resolves.toBe(refusal);
+  });
+
+  it('fails when the write was accepted', async () => {
+    await expect(toRefusal(Promise.resolve())).rejects.toThrow(
+      'Postgres accepted a write it should refuse.',
+    );
   });
 });

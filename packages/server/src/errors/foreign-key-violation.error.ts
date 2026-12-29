@@ -14,7 +14,7 @@ export class ForeignKeyViolationError extends PersistenceError {
       cause,
       fields,
       ...(fields.code !== SQLSTATE_RESTRICT_VIOLATION && {
-        message: 'A referenced record does not exist.',
+        message: 'This change was refused to keep linked records consistent.',
       }),
     });
     this.name = 'ForeignKeyViolationError';

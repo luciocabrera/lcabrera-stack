@@ -85,7 +85,7 @@ describe('deleteRows', () => {
 
     await expect(deleting).rejects.toThrow(ForeignKeyViolationError);
     await expect(deleting).rejects.toThrow(
-      'A referenced record does not exist.',
+      'This change was refused to keep linked records consistent.',
     );
     await expect(deleting).rejects.toMatchObject({
       fields: { constraint: 'parts_widget_id_fkey' },
