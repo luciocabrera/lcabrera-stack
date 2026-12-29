@@ -121,6 +121,9 @@ export const styles = stylex.create({
     fontSize: typography.fontSizeSm,
     minWidth: 0,
   },
+  triggerTag: {
+    flex: '1 1 auto',
+  },
   triggerTextDisabled: {
     color: colors.textTertiary,
   },

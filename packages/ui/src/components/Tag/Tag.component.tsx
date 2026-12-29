@@ -10,6 +10,7 @@ import type { TagProps } from './Tag.types';
 import { styles } from './Tag.stylex';
 
 export const Tag = ({
+  customStylex,
   isDisabled = false,
   label,
   labelId,
@@ -18,7 +19,13 @@ export const Tag = ({
   const translations = useTranslations();
 
   return (
-    <span {...stylex.props(styles.tag, isDisabled && styles.tagDisabled)}>
+    <span
+      {...stylex.props(
+        styles.tag,
+        isDisabled && styles.tagDisabled,
+        customStylex,
+      )}
+    >
       <span
         id={labelId}
         {...stylex.props(styles.label, isDisabled && styles.labelDisabled)}
