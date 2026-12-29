@@ -12,15 +12,14 @@ import { TableEmptyStateRetryButton } from './TableEmptyStateRetryButton/TableEm
 export const TableEmptyStateAction = () => {
   const error = useGetTableDataError();
   const groupingKeys = useGetTableGroupingKeys();
-  const { filterKeys, searchKeys } = useActiveFilters();
-  const hasActiveFilters = filterKeys.length > 0 || searchKeys.length > 0;
+  const { hasFilters, hasSearch } = useActiveFilters();
   const hasRouteData = use(TablePersistenceContext) !== undefined;
 
   if (error === undefined)
-    return hasActiveFilters && <TableEmptyStateFilterActions />;
+    return (hasFilters || hasSearch) && <TableEmptyStateFilterActions />;
 
   const isGroupingRefused =
-    error.kind === 'grouping-refused' && groupingKeys.length > 0;
+    error.kind === 'grouping-refused' && groupingKeys[0] !== undefined;
 
   return isGroupingRefused ? (
     <TableEmptyStateClearGroupingButton />

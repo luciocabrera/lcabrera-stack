@@ -3,14 +3,15 @@ import { useState } from 'react';
 
 import { STOCK, STOCK_COLUMNS } from '../StockTable/StockTable.constants';
 
-const IN_STOCK = STOCK.filter(({ count }) => count > 0);
+const INCLUDE_SOLD_OUT = 'Include sold-out items';
+const IN_STOCK = STOCK.filter(({ count }) => count !== 0);
 
 export const SearchTable = () => {
   const [hasSoldOut, setHasSoldOut] = useState(false);
 
   const includeSoldOut = {
-    id: 'sold-out',
-    label: 'Include sold-out items',
+    id: INCLUDE_SOLD_OUT,
+    label: INCLUDE_SOLD_OUT,
     onSelect: () => {
       setHasSoldOut(true);
     },

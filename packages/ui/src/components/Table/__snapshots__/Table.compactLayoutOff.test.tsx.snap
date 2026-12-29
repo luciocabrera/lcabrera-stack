@@ -30,7 +30,7 @@ exports[`a table with no compact layout > renders the same markup for no rows 1`
 <tr class="xf5m44m">
 <td colSpan="4" class="x1717udv xng3xce xc342km">
 <div data-testid="table-empty-state-viewport" class="x1klpsag x6s0dn4 x9f619 x78zum5 xl56j7k">
-<div class="x1tkxup5 x107t428 x6s0dn4 x78zum5 xdt5ytf xl56j7k x2b8uid x193iq5w">
+<div aria-busy="false" class="x1tkxup5 x107t428 x6s0dn4 x78zum5 xdt5ytf xl56j7k x2b8uid xh8yej3">
 <div class="xjsx7s2 xchz896 xh8yej3">
 </div>
 <h3 class="x1ghz6dp xeh7om0 x1z0eepb xhrsh9a">

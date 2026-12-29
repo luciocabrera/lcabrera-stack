@@ -23,6 +23,8 @@ describe('splitActiveFilters', () => {
       }),
     ).toStrictEqual({
       filterKeys: ['city'],
+      hasFilters: true,
+      hasSearch: true,
       searchKeys: ['name', 'code'],
       searchText: 'ana, 12',
     });
@@ -36,6 +38,24 @@ describe('splitActiveFilters', () => {
         },
         searchKeys: ['name'],
       }),
-    ).toStrictEqual({ filterKeys: ['name'], searchKeys: [], searchText: '' });
+    ).toStrictEqual({
+      filterKeys: ['name'],
+      hasFilters: true,
+      hasSearch: false,
+      searchKeys: [],
+      searchText: '',
+    });
+  });
+
+  it('finds nothing active without filters', () => {
+    expect(
+      splitActiveFilters({ columnFilters: {}, searchKeys: ['name'] }),
+    ).toStrictEqual({
+      filterKeys: [],
+      hasFilters: false,
+      hasSearch: false,
+      searchKeys: [],
+      searchText: '',
+    });
   });
 });

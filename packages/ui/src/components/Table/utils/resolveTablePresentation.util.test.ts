@@ -7,6 +7,7 @@ describe('resolveTablePresentation', () => {
     expect(resolveTablePresentation({})).toStrictEqual({
       compactBelow: '40rem',
       compactLayout: 'none',
+      emptySearch: {},
       features: {
         columnMenu: true,
         resize: true,
@@ -29,6 +30,7 @@ describe('resolveTablePresentation', () => {
     expect(resolveTablePresentation({ layout: 'static' })).toStrictEqual({
       compactBelow: '40rem',
       compactLayout: 'none',
+      emptySearch: {},
       features: {
         columnMenu: false,
         resize: false,

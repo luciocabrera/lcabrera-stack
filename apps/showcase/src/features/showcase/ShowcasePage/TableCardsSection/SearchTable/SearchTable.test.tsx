@@ -36,6 +36,7 @@ describe('SearchTable', () => {
 
     const box = searchFor('lamp');
 
+    expect(box.placeholder).toBe('Lamp, vase');
     expect(readItems()).toStrictEqual([]);
     expect(
       screen.getByText('This list shows the items in stock.'),

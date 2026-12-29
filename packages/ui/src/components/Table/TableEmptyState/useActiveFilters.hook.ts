@@ -20,7 +20,7 @@ export const useActiveFilters = () => {
   if (!isLoading && answered !== columnFilters) setAnswered(columnFilters);
 
   return splitActiveFilters({
-    columnFilters: isLoading ? answered : columnFilters,
+    columnFilters: answered,
     searchKeys: getSearchColumns({ columns, quickFilters }).map(
       ({ column }) => column.key,
     ),

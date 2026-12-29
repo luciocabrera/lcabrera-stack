@@ -15,10 +15,15 @@ export const splitActiveFilters = ({
     (key) => readSearchText(columnFilters[key]) !== '',
   );
 
+  const activeSearchKeySet = new Set(activeSearchKeys);
+  const filterKeys = Object.keys(columnFilters).filter(
+    (key) => !activeSearchKeySet.has(key),
+  );
+
   return {
-    filterKeys: Object.keys(columnFilters).filter(
-      (key) => !activeSearchKeys.includes(key),
-    ),
+    filterKeys,
+    hasFilters: filterKeys[0] !== undefined,
+    hasSearch: activeSearchKeys[0] !== undefined,
     searchKeys: activeSearchKeys,
     searchText: activeSearchKeys
       .map((key) => readSearchText(columnFilters[key]))

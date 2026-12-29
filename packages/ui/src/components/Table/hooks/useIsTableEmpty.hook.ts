@@ -13,5 +13,5 @@ export const useIsTableEmpty = ({
 
   if (!isLoading && wasEmpty !== hasNoRows) setWasEmpty(hasNoRows);
 
-  return hasNoRows && (wasEmpty || !isLoading);
+  return hasNoRows && wasEmpty;
 };

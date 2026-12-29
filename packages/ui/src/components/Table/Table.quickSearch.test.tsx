@@ -622,7 +622,7 @@ describe('the quick search of a table given rows', () => {
 
 describe('a table whose search finds nothing', () => {
   it("names the search and offers the app's actions before its own", async () => {
-    await renderRoute(withFilters('{"search":["ct","zzz"]}'));
+    await renderRoute({ search: withFilters('{"search":["ct","zzz"]}') });
 
     expect(screen.getByText('This list shows this week only.')).not.toBeNull();
     expect(emptyActions('No results for “zzz”')).toStrictEqual([
@@ -640,9 +640,9 @@ describe('a table whose search finds nothing', () => {
   });
 
   it('clears only the search, in one history step, and puts the focus in the box', async () => {
-    const router = await renderRoute(
-      withFilters('{"city":["ct","vigo"],"search":["ct","zzz"]}'),
-    );
+    const router = await renderRoute({
+      search: withFilters('{"city":["ct","vigo"],"search":["ct","zzz"]}'),
+    });
 
     expect(emptyActions('No results for “zzz”').slice(-2)).toStrictEqual([
       'Clear search',
@@ -663,9 +663,9 @@ describe('a table whose search finds nothing', () => {
   });
 
   it('clears the other filters and keeps the search', async () => {
-    const router = await renderRoute(
-      withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
-    );
+    const router = await renderRoute({
+      search: withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
+    });
 
     await press('Clear other filters');
     await settleRouter(router);
@@ -675,7 +675,9 @@ describe('a table whose search finds nothing', () => {
   });
 
   it('keeps the message in place until the next answer arrives', async () => {
-    const router = await renderRoute(withFilters('{"search":["ct","zzz"]}'));
+    const router = await renderRoute({
+      search: withFilters('{"search":["ct","zzz"]}'),
+    });
     const rows = holdNextRows(GUESTS.slice(0, 1));
 
     await press('Clear search');
@@ -695,7 +697,7 @@ describe('a table whose search finds nothing', () => {
   });
 
   it('offers to clear the filters when only filters are on', async () => {
-    await renderRoute(withFilters('{"city":["ct","nowhere"]}'));
+    await renderRoute({ search: withFilters('{"city":["ct","nowhere"]}') });
 
     expect(emptyActions('No rows match these filters')).toStrictEqual([
       'Clear filters',
