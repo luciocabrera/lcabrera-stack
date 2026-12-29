@@ -30,11 +30,9 @@ const stringifyCellValue = (value: unknown) => {
     return String(value);
   }
 
-  if (value === null || value === undefined) {
-    return '';
-  }
-
-  return typeof value === 'object' ? JSON.stringify(value) : '';
+  return typeof value === 'object' && value !== null
+    ? JSON.stringify(value)
+    : '';
 };
 
 export const formatCellText = ({

@@ -87,7 +87,8 @@ export const getFilterSummary = <TData>({
     }
     case 'multiSelect':
     case 'select': {
-      const { operator = 'equals', value = '', values = [value] } = filter;
+      const { operator = 'equals', value } = filter;
+      const { values = value === undefined ? [] : [value] } = filter;
 
       return toCondition({
         label: textOperators[operator],
