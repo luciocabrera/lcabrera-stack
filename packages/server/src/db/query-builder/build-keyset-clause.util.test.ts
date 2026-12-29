@@ -9,6 +9,9 @@ const ORDER_DATE_DESC_THEN_ID = [
 
 const NULL_LEADING_CURSOR = JSON.parse('[null, 4821]') as readonly unknown[];
 
+const place = (operand: string) =>
+  `CASE WHEN ${operand}::text IS NULL THEN NULL ELSE COALESCE(array_position($4::text[], ${operand}::text), cardinality($4::text[]) + 1) END`;
+
 describe('buildKeysetClause', () => {
   it('emits nothing when there is no cursor', () => {
     expect(
@@ -86,6 +89,29 @@ describe('buildKeysetClause', () => {
     const placeholders = new Set(result.text.match(/\$\d+/g));
 
     expect(placeholders.size).toBe(result.values.length);
+  });
+
+  it('compares by the place in a list of codes, bound after the cursor values', () => {
+    expect(
+      buildKeysetClause({
+        cursor: { uniqueColumn: 'order_id', values: ['open', 4821] },
+        sort: [
+          {
+            column: 'status',
+            direction: 'desc',
+            order: { codes: ['open', 'closed'] },
+          },
+          { column: 'order_id', direction: 'asc' },
+        ],
+        startParamIndex: 2,
+      }),
+    ).toStrictEqual({
+      nextParamIndex: 5,
+      text:
+        `((${place('"status"')} < ${place('$2')}) OR ` +
+        `(${place('"status"')} IS NOT DISTINCT FROM ${place('$2')} AND ("order_id" > $3 OR "order_id" IS NULL)))`,
+      values: ['open', 4821, ['open', 'closed']],
+    });
   });
 
   it('rejects a cursor column outside an optional allowedColumns list', () => {

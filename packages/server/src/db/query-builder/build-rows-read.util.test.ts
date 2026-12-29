@@ -170,4 +170,35 @@ describe('buildRowsRead', () => {
       values: [],
     });
   });
+
+  it('numbers filters, cursor, codes and limit in the order it binds them', () => {
+    const { text, values } = buildRowsRead({
+      cursor: { uniqueColumn: 'id', values: ['new', 7] },
+      fields: ['id'],
+      filters: [{ column: 'kind', operator: 'eq', value: 'x' }],
+      limit: 20,
+      schema: 'app',
+      sort: [
+        { column: 'status', direction: 'asc', order: { codes: ['new'] } },
+        { column: 'id', direction: 'asc' },
+      ],
+      table: 'items',
+    });
+
+    expect(values).toStrictEqual(['x', 'new', 7, ['new'], ['new'], 20]);
+    expect(text).toMatch(/WHERE "kind" = \$1 .*\$4::text\[\].* ORDER BY /);
+    expect(text).toMatch(/ORDER BY .*\$5::text\[\].* LIMIT \$6$/);
+  });
+
+  it('refuses an order on a distinct read', () => {
+    expect(() =>
+      buildRowsRead({
+        distinct: true,
+        fields: ['status'],
+        schema: 'app',
+        sort: [{ column: 'status', direction: 'asc', order: { codes: [] } }],
+        table: 'items',
+      }),
+    ).toThrow(/A distinct read cannot take/);
+  });
 });
