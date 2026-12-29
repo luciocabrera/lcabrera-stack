@@ -1,4 +1,7 @@
-import type { ColumnFilter } from '../filters/filters.types.ts';
+import type {
+  ColumnFilter,
+  ColumnFilterMapper,
+} from '../filters/filters.types.ts';
 import type {
   TableGroupingCapabilities,
   TablePageGrouping,
@@ -13,6 +16,10 @@ export type CreateTableLoaderReadsArgs<
   TPage,
   TGrouping extends TablePageGrouping,
 > = {
+  /** Changes the filter of a column before it becomes a clause. A column left out keeps its filter. */
+  readonly filterMappers?: Readonly<
+    Partial<Record<string, ColumnFilterMapper>>
+  >;
   /** Size of the first page the table opens on. */
   readonly limit: number;
   readonly reader: {
@@ -43,6 +50,7 @@ export const createTableLoaderReads = <
   TPage,
   TGrouping extends TablePageGrouping = TablePageGrouping,
 >({
+  filterMappers,
   limit,
   reader,
   timeZones,
@@ -54,7 +62,7 @@ export const createTableLoaderReads = <
     totalsPlacement,
   }: TableLoaderPageArgs<TGrouping>) =>
     reader.selectPage({
-      filters: toQueryFilters({ filters, timeZones }),
+      filters: toQueryFilters({ filterMappers, filters, timeZones }),
       ...(grouping !== undefined && { grouping }),
       includeTotal: true,
       limit,

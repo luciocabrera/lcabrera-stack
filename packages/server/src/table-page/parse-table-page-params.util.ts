@@ -4,6 +4,7 @@ import { parseColumnFilters } from '@lcabrera/api/filters/parse-column-filters.u
 import { safeJsonParse } from '@lcabrera/utils/json/safe-json-parse.util';
 import { parsePositiveInteger } from '@lcabrera/utils/numbers/parse-positive-integer.util';
 
+import type { ColumnFilterMapper } from '../filters/filters.types.ts';
 import type { ColumnSort } from '../sort/sort.types.ts';
 import type { TablePageParamsResolution } from './table-page.types.ts';
 
@@ -16,6 +17,10 @@ export type ParseTablePageParamsArgs = {
   readonly defaultLimit: number;
   /** Used when the request carries no usable sort rule; must be non-empty. */
   readonly fallbackSort: readonly ColumnSort[];
+  /** Changes the filter of a column before it becomes a clause. A column left out keeps its filter. */
+  readonly filterMappers?: Readonly<
+    Partial<Record<string, ColumnFilterMapper>>
+  >;
   /** Columns a client may send a sort for that are not data columns. */
   readonly ignoredSortColumns?: readonly string[];
   readonly params: URLSearchParams;
@@ -35,6 +40,7 @@ const FILTER_REFUSAL_MESSAGE: Readonly<
 export const parseTablePageParams = ({
   defaultLimit,
   fallbackSort,
+  filterMappers,
   ignoredSortColumns,
   params,
   timeZones,
@@ -56,7 +62,11 @@ export const parseTablePageParams = ({
     kind: 'parsed',
     params: {
       ...(Array.isArray(rawCursor) && { cursor: rawCursor }),
-      filters: toQueryFilters({ filters: filter.filters, timeZones }),
+      filters: toQueryFilters({
+        filterMappers,
+        filters: filter.filters,
+        timeZones,
+      }),
       limit: parsePositiveInteger({
         fallback: defaultLimit,
         value: params.get('limit') ?? undefined,
