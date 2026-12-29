@@ -533,10 +533,14 @@ above the table.
 
 #### A table inside a form
 
-The controls a table draws itself are not fields of a form around it: the view
-list, the "Sort by" list above the cards, and the settings drawers. Changing one
-does not call the `onChange` or `onInput` of that form, so a page that counts edits
-there does not count these. A field that you render in a cell does reach the form.
+Changing a control the table draws itself does not call the `onChange` or `onInput`
+prop of a form around it. That covers the view list, the "Sort by" list above the
+cards and the settings drawers, so a page that counts edits there does not count
+these. A field that you render in a cell does reach the form.
+
+- A listener added with `form.addEventListener` still hears them.
+- While the table settings are open, the form also submits some of their choices,
+  such as `table-density`. Read the fields you expect by name.
 
 ### Several lines in one row
 
