@@ -8,7 +8,7 @@ import {
 } from '../contexts/TableData/data/selectors';
 
 type UseScrollResetAfterLoadArgs = {
-  readonly scrollContainerRef: RefObject<HTMLDivElement | null>;
+  readonly scrollContainerRef?: RefObject<HTMLDivElement | null>;
 };
 
 export const useScrollResetAfterLoad = ({
@@ -22,7 +22,7 @@ export const useScrollResetAfterLoad = ({
     const wasLoading = wasLoadingRef.current;
 
     if (wasLoading && !isLoading && !isLoadingMore) {
-      scrollContainerRef.current?.scrollTo({
+      scrollContainerRef?.current?.scrollTo({
         behavior: 'auto',
         left: 0,
         top: 0,

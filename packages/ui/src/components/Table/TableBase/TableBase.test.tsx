@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { use } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -14,28 +15,33 @@ import {
 
 import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 
+import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableBase } from './TableBase.component';
 import { tableDensityVars } from './tableDensity.stylex';
 
 const {
   useGetTableDensityMock,
   useGetTableHasColumnLinesMock,
+  useGetTableHasMoreMock,
   useGetTableHeaderDensityMock,
   useGetTableIsBorderedMock,
   useGetTableIsLoadingMock,
   useGetTableIsStripedMock,
   useGetTableTotalRowsMock,
+  useHasTableRowLinesMock,
   useSyncTableGroupExpansionMock,
   useTableGridFocusMock,
   useTableGroupTreeMock,
 } = vi.hoisted(() => ({
   useGetTableDensityMock: vi.fn(),
   useGetTableHasColumnLinesMock: vi.fn(),
+  useGetTableHasMoreMock: vi.fn(),
   useGetTableHeaderDensityMock: vi.fn(),
   useGetTableIsBorderedMock: vi.fn(),
   useGetTableIsLoadingMock: vi.fn(),
   useGetTableIsStripedMock: vi.fn(),
   useGetTableTotalRowsMock: vi.fn(),
+  useHasTableRowLinesMock: vi.fn(),
   useSyncTableGroupExpansionMock: vi.fn(),
   useTableGridFocusMock: vi.fn(),
   useTableGroupTreeMock: vi.fn(),
@@ -51,6 +57,7 @@ vi.mock('../contexts/TableConfig/meta/selectors', () => ({
 }));
 
 vi.mock('../contexts/TableData/data/selectors', () => ({
+  useGetTableHasMore: useGetTableHasMoreMock,
   useGetTableIsLoading: useGetTableIsLoadingMock,
   useGetTableTotalRows: useGetTableTotalRowsMock,
 }));
@@ -60,6 +67,7 @@ vi.mock('../contexts/TableData/data/selectors', () => ({
 // this suite about the element TableBase renders.
 vi.mock('#ui/components/Table/hooks', () => ({
   useHasTableCards: () => false,
+  useHasTableRowLines: useHasTableRowLinesMock,
   useSyncTableGroupExpansion: useSyncTableGroupExpansionMock,
   useTableGridFocus: useTableGridFocusMock,
   useTableGroupTree: useTableGroupTreeMock,
@@ -106,6 +114,22 @@ const renderTableBase = ({
     </TableBase>,
   );
 
+const PresentationIn = ({
+  children,
+  layout,
+}: {
+  readonly children: ReactNode;
+  readonly layout: 'static' | 'virtual';
+}) => {
+  const presentation = use(TablePresentationContext);
+
+  return (
+    <TablePresentationContext value={{ ...presentation, layout }}>
+      {children}
+    </TablePresentationContext>
+  );
+};
+
 describe('TableBase', () => {
   beforeEach(() => {
     useGetTableDensityMock.mockReturnValue('comfortable');
@@ -115,6 +139,8 @@ describe('TableBase', () => {
     useGetTableIsStripedMock.mockReturnValue(false);
     useGetTableIsLoadingMock.mockReturnValue(false);
     useGetTableTotalRowsMock.mockReturnValue(0);
+    useGetTableHasMoreMock.mockReturnValue(false);
+    useHasTableRowLinesMock.mockReturnValue(false);
     useTableGridFocusMock.mockReturnValue({ tabIndex: 0 });
     useTableGroupTreeMock.mockReturnValue({
       isTreeGrid: false,
@@ -196,6 +222,57 @@ describe('TableBase', () => {
     expect(grid.getAttribute('role')).toBe('treegrid');
     expect(grid.getAttribute('aria-rowcount')).toBe('4');
   });
+
+  it.each([
+    { gridCalls: 0, layout: 'static' },
+    { gridCalls: 1, layout: 'virtual' },
+  ] as const)(
+    'gives a focus in a $layout table to the caller, and $gridCalls times to the grid',
+    ({ gridCalls, layout }) => {
+      const onGridFocus = vi.fn();
+      const onFocus = vi.fn();
+
+      useTableGridFocusMock.mockReturnValue({
+        onFocus: onGridFocus,
+        tabIndex: 0,
+      });
+      render(
+        <PresentationIn layout={layout}>
+          <TableBase onFocus={onFocus}>
+            <tbody />
+          </TableBase>
+        </PresentationIn>,
+      );
+      fireEvent.focus(screen.getByTestId('table'));
+
+      expect(onFocus).toHaveBeenCalledOnce();
+      expect(onGridFocus).toHaveBeenCalledTimes(gridCalls);
+    },
+  );
+
+  it.each([
+    { hasMore: true, hasRowLines: false, rowCount: '121' },
+    { hasMore: false, hasRowLines: false, rowCount: null },
+    { hasMore: true, hasRowLines: true, rowCount: null },
+  ])(
+    'counts the rows of a static table as $rowCount, with hasMore $hasMore and hasRowLines $hasRowLines',
+    ({ hasMore, hasRowLines, rowCount }) => {
+      useGetTableTotalRowsMock.mockReturnValue(120);
+      useGetTableHasMoreMock.mockReturnValue(hasMore);
+      useHasTableRowLinesMock.mockReturnValue(hasRowLines);
+      render(
+        <PresentationIn layout='static'>
+          <TableBase>
+            <tbody />
+          </TableBase>
+        </PresentationIn>,
+      );
+
+      expect(screen.getByTestId('table').getAttribute('aria-rowcount')).toBe(
+        rowCount,
+      );
+    },
+  );
 
   it('forwards native table attributes', () => {
     renderTableBase({ cellText: 'Summary', props: { title: 'orders-table' } });

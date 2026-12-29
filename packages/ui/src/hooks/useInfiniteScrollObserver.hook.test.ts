@@ -12,45 +12,11 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import { createIntersectionObserverFake } from '#ui/utils/tests/createIntersectionObserverFake.util';
+
 import { useInfiniteScrollObserver } from './useInfiniteScrollObserver.hook';
 
-type ObserverCallback = (entries: readonly IntersectionObserverEntry[]) => void;
-
-const observerRef: {
-  current:
-    | undefined
-    | {
-        readonly callback: ObserverCallback;
-        readonly options: IntersectionObserverInit | undefined;
-      };
-} = {
-  current: undefined,
-};
-const disconnectSpy = vi.fn();
-const observeSpy = vi.fn();
-
-class MockIntersectionObserver {
-  disconnect = disconnectSpy;
-
-  observe = observeSpy;
-
-  constructor(...args: readonly [ObserverCallback, IntersectionObserverInit?]) {
-    const [callback, options] = args;
-    observerRef.current = { callback, options };
-  }
-
-  takeRecords(): readonly IntersectionObserverEntry[] {
-    return [];
-  }
-
-  unobserve() {}
-}
-
-const triggerIntersection = (isIntersecting: boolean) => {
-  observerRef.current?.callback([
-    { isIntersecting } as IntersectionObserverEntry,
-  ]);
-};
+const observer = createIntersectionObserverFake();
 
 const createRef = (): RefObject<HTMLElement | null> => ({
   current: document.createElement('div'),
@@ -72,8 +38,7 @@ const createSizedRef = ({
 };
 
 beforeEach(() => {
-  observerRef.current = undefined;
-  vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+  observer.install();
 });
 
 afterEach(() => {
@@ -94,8 +59,8 @@ describe('useInfiniteScrollObserver', () => {
       });
     });
 
-    expect(observeSpy).toHaveBeenCalledOnce();
-    triggerIntersection(true);
+    expect(observer.observe).toHaveBeenCalledOnce();
+    observer.trigger(true);
     expect(onReachEnd).toHaveBeenCalledOnce();
   });
 
@@ -112,22 +77,49 @@ describe('useInfiniteScrollObserver', () => {
       });
     });
 
-    triggerIntersection(false);
+    observer.trigger(false);
     expect(onReachEnd).not.toHaveBeenCalled();
   });
 
   it('expresses the threshold as the bottom rootMargin', () => {
+    const rootRef = createRef();
+
     renderHook(() => {
       useInfiniteScrollObserver({
         isEnabled: true,
         onReachEnd: vi.fn(),
-        rootRef: createRef(),
+        rootRef,
         sentinelRef: createRef(),
         threshold: 120,
       });
     });
 
-    expect(observerRef.current?.options?.rootMargin).toBe('0px 0px 120px 0px');
+    expect(observer.readOptions()).toStrictEqual({
+      root: rootRef.current,
+      rootMargin: '0px 0px 120px 0px',
+    });
+  });
+
+  it('observes against whatever scrolls when given no root', () => {
+    const onReachEnd = vi.fn();
+
+    renderHook(() => {
+      useInfiniteScrollObserver({
+        isEnabled: true,
+        onReachEnd,
+        sentinelRef: createRef(),
+        threshold: 120,
+      });
+    });
+
+    expect(observer.readOptions()).toStrictEqual({
+      root: undefined,
+      rootMargin: '0px 0px 120px 0px',
+      scrollMargin: '0px 0px 120px 0px',
+    });
+
+    observer.trigger(true);
+    expect(onReachEnd).toHaveBeenCalledOnce();
   });
 
   it('does not observe when disabled', () => {
@@ -143,7 +135,7 @@ describe('useInfiniteScrollObserver', () => {
       });
     });
 
-    expect(observeSpy).not.toHaveBeenCalled();
+    expect(observer.observe).not.toHaveBeenCalled();
   });
 
   it('does not observe when the refs are empty', () => {
@@ -161,7 +153,7 @@ describe('useInfiniteScrollObserver', () => {
       });
     });
 
-    expect(observeSpy).not.toHaveBeenCalled();
+    expect(observer.observe).not.toHaveBeenCalled();
   });
 
   it('disconnects the observer on unmount', () => {
@@ -177,7 +169,7 @@ describe('useInfiniteScrollObserver', () => {
 
     unmount();
 
-    expect(disconnectSpy).toHaveBeenCalled();
+    expect(observer.disconnect).toHaveBeenCalled();
   });
 
   it('does not recreate the observer when only onReachEnd changes', () => {
@@ -198,14 +190,14 @@ describe('useInfiniteScrollObserver', () => {
       { initialProps: { onReachEnd: vi.fn() } },
     );
 
-    expect(observeSpy).toHaveBeenCalledOnce();
+    expect(observer.observe).toHaveBeenCalledOnce();
 
     rerender({ onReachEnd: latestOnReachEnd });
 
-    expect(disconnectSpy).not.toHaveBeenCalled();
-    expect(observeSpy).toHaveBeenCalledOnce();
+    expect(observer.disconnect).not.toHaveBeenCalled();
+    expect(observer.observe).toHaveBeenCalledOnce();
 
-    triggerIntersection(true);
+    observer.trigger(true);
     expect(latestOnReachEnd).toHaveBeenCalledOnce();
   });
 
@@ -222,27 +214,30 @@ describe('useInfiniteScrollObserver', () => {
       });
     });
 
-    triggerIntersection(true);
+    observer.trigger(true);
     expect(onReachEnd).toHaveBeenCalledOnce();
   });
 
-  it('does not fetch to fill an under-filled container when shouldFetchToFill is false', () => {
-    const onReachEnd = vi.fn();
+  it.each([{ scrollHeight: 32 }, { scrollHeight: 300 }])(
+    'does not fetch to fill a container of 300 px whose content takes $scrollHeight px when shouldFetchToFill is false',
+    ({ scrollHeight }) => {
+      const onReachEnd = vi.fn();
 
-    renderHook(() => {
-      useInfiniteScrollObserver({
-        isEnabled: true,
-        onReachEnd,
-        rootRef: createSizedRef({ clientHeight: 300, scrollHeight: 32 }),
-        sentinelRef: createRef(),
-        shouldFetchToFill: false,
-        threshold: 50,
+      renderHook(() => {
+        useInfiniteScrollObserver({
+          isEnabled: true,
+          onReachEnd,
+          rootRef: createSizedRef({ clientHeight: 300, scrollHeight }),
+          sentinelRef: createRef(),
+          shouldFetchToFill: false,
+          threshold: 50,
+        });
       });
-    });
 
-    triggerIntersection(true);
-    expect(onReachEnd).not.toHaveBeenCalled();
-  });
+      observer.trigger(true);
+      expect(onReachEnd).not.toHaveBeenCalled();
+    },
+  );
 
   it('fetches on a real overflow bottom even when shouldFetchToFill is false', () => {
     const onReachEnd = vi.fn();
@@ -258,7 +253,7 @@ describe('useInfiniteScrollObserver', () => {
       });
     });
 
-    triggerIntersection(true);
+    observer.trigger(true);
     expect(onReachEnd).toHaveBeenCalledOnce();
   });
 

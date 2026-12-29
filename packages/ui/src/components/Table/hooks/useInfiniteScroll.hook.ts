@@ -16,7 +16,7 @@ type UseInfiniteScrollArgs<TData, TResponse> = InfiniteScroll<
     InfiniteScroll<TData, TResponse>,
     'hasMore' | 'isLoadingMore'
   >) => Promise<void>;
-  scrollContainerRef: RefObject<HTMLElement | null>;
+  scrollContainerRef?: RefObject<HTMLElement | null>;
   sentinelRef: RefObject<HTMLElement | null>;
   threshold: number;
 };

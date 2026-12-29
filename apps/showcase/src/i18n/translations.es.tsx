@@ -517,6 +517,7 @@ export const translationsEs: TranslationOverrides = {
     groupingByColumnRefused: (column) => `No se pudo agrupar por ${column}`,
     groupingRefused: 'No se pudo aplicar esta agrupación',
     loadFailed: 'No se pudo cargar esta tabla',
+    loadingMore: 'Cargando más...',
     loadMoreFailed: 'No se pudieron cargar más datos',
     measureScope: 'estas funciones son las medidas de la columna que esta mide',
     record: 'Registro',

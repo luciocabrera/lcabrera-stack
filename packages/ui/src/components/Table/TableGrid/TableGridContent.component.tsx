@@ -70,8 +70,11 @@ export const TableGridContent = <
   const contentProps = {
     actions,
     customStylex,
+    dataSelector,
+    dataTotalSelector,
     footer,
     icon,
+    onLoadMore,
     tableProps,
   };
   const tableContent = (
@@ -100,12 +103,7 @@ export const TableGridContent = <
                   />
                 </ProvideStoreContext>
               ) : (
-                <TableContent
-                  {...contentProps}
-                  dataSelector={dataSelector}
-                  dataTotalSelector={dataTotalSelector}
-                  onLoadMore={onLoadMore}
-                />
+                <TableContent<TData, TResponse> {...contentProps} />
               )}
             </TablePresentationContext>
           </TableDensityContext>

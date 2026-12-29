@@ -166,7 +166,7 @@ Table [const] <TData extends Record<string, unknown>, TResponse>(props: TablePro
 TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ closePath, fallbackTitle, fetchPage, }: TableGroupDetailsViewProps<TData, TResponse>) => JSX.Element
 TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<string, unknown>>(props: TableLayoutProps<TData, TResponse>) => JSX.Element
 TablePageResponse [type] { readonly data: readonly TData[]; /** A refusal arrives as a successful response carrying data, not a rejected promise. */ readonly error?: TableResponseError; readonly hasMore?: boolean; readonly total?: number; }
-TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ actions, cellPalette, cellRenderers, dataErrorSelector, dataSelector, dataTotalSelector, fetchPage, sortMode, }: TableRouteViewProps<TData, TResponse>) => JSX.Element
+TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>(props: TableRouteViewProps<TData, TResponse>) => JSX.Element
 Tabs [const] ({ searchParam, ...props }: TabsProps) => JSX.Element
 Tag [const] ({ customStylex, isDisabled, label, labelId, onRemove, }: TagProps) => JSX.Element
 TagProps [type] { readonly customStylex?: StyleXStyles; /** Mutes the text and leaves the remove button out. */ readonly isDisabled?: boolean; readonly label: string; /** Id of the text alone, for an `aria-describedby` that leaves the remove button out. */ readonly labelId?: string; readonly onRemove?: () => void; }
@@ -1012,6 +1012,9 @@ createStaticFilterOptions [const] <TData>(options: readonly (StaticFilterOption 
 ## ./utils/logger
 createLogger [const] ({ level, prefix }?: CreateLoggerArgs) => { debug: (...args: readonly unknown[]) => void; error: (...args: readonly unknown[]) => void; info: (...args: readonly unknown[]) => void; warn: (...args: readonly unknown[]) => void; }
 logger [const] { debug: (...args: readonly unknown[]) => void; error: (...args: readonly unknown[]) => void; info: (...args: readonly unknown[]) => void; warn: (...args: readonly unknown[]) => void; }
+
+## ./utils/tests/createIntersectionObserverFake.util
+createIntersectionObserverFake [const] () => { disconnect: Mock<() => void>; install: () => void; observe: Mock<(target: Element) => void>; readOptions: () => IntersectionObserverInit | undefined; trigger: (isIntersecting: boolean) => void; watchedRoots: () => (Element | Document | null | undefined)[]; }
 
 ## ./utils/tests/mockDialogElement.util
 mockDialogElement [const] (shouldSetOpenOnShow?: boolean) => { closeMock: Mock<() => void>; restore: () => void; showMock: Mock<() => void>; showModalMock: Mock<() => void>; }

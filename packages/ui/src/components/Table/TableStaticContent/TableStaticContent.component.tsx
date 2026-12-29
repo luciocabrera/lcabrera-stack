@@ -18,18 +18,17 @@ import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
 import { useTableView } from '../hooks/useTableView.hook';
 import { TableBase } from '../TableBase';
 import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
-import { TableTitleActions } from '../TableContent/TableTitleActions/TableTitleActions.component';
 import { TableDrawersSection } from '../TableDrawersSection';
 import { TableHeader } from '../TableHeader';
+import { TablePageEnd } from '../TablePageEnd/TablePageEnd.component';
 import { TableStaticBody } from '../TableStaticBody/TableStaticBody.component';
-import { TableTitle } from '../TableTitle';
-import { TableViewSwitch } from '../TableViewSwitch/TableViewSwitch.component';
 import { getScrollRegionProps } from './getScrollRegionProps.util';
 import {
   cardsAlways,
   cardsBelow,
   tableStaticContentStyles as styles,
 } from './TableStaticContent.stylex';
+import { TableStaticHeading } from './TableStaticHeading/TableStaticHeading.component';
 
 export const TableStaticContent = <
   TData extends Record<string, unknown>,
@@ -37,24 +36,21 @@ export const TableStaticContent = <
 >({
   actions,
   customStylex,
+  dataSelector,
+  dataTotalSelector,
   footer,
   icon,
+  onLoadMore,
   shouldFillHeight = false,
   tableProps,
 }: TableStaticContentProps<TData, TResponse>) => {
-  const { compactBelow, features, viewSwitchKey } = use(
-    TablePresentationContext,
-  );
+  const { compactBelow, features } = use(TablePresentationContext);
   const view = useTableView();
   const isRounded = useGetTableIsRounded();
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const hasCards = useHasTableCards();
   const cardsSort = features.columnMenu ? <TableCardsSort /> : undefined;
-  const viewSwitch =
-    viewSwitchKey === undefined ? undefined : (
-      <TableViewSwitch viewSwitchKey={viewSwitchKey} />
-    );
   const title = useGetTableTitlePlural();
   const { table } = useTranslations();
   const actionsExtraWidth = useActionsExtraWidth({ containerRef });
@@ -62,6 +58,15 @@ export const TableStaticContent = <
     containerRef,
     isEnabled: shouldFillHeight,
   });
+
+  const pageEnd = onLoadMore && (
+    <TablePageEnd<TData, TResponse>
+      dataSelector={dataSelector}
+      dataTotalSelector={dataTotalSelector}
+      onLoadMore={onLoadMore}
+      scrollContainerRef={shouldFillHeight ? containerRef : undefined}
+    />
+  );
 
   useSyncColumnAxisColumns();
 
@@ -76,18 +81,7 @@ export const TableStaticContent = <
           shouldFillHeight && styles.wrapperFill,
         )}
       >
-        <TableTitle
-          actions={
-            <>
-              {viewSwitch}
-              <TableTitleActions actions={actions} />
-            </>
-          }
-          icon={icon}
-        />
-        {viewSwitch !== undefined && !features.toolbar && (
-          <div {...stylex.props(styles.viewBar)}>{viewSwitch}</div>
-        )}
+        <TableStaticHeading actions={actions} icon={icon} />
         <div
           data-testid='table-scroll-container'
           ref={containerRef}
@@ -119,7 +113,9 @@ export const TableStaticContent = <
             <TableHeader />
             <TableStaticBody />
           </TableBase>
+          {Boolean(shouldFillHeight) && pageEnd}
         </div>
+        {!shouldFillHeight && pageEnd}
         <TableDrawersSection />
       </div>
     </TableWrapperContext>

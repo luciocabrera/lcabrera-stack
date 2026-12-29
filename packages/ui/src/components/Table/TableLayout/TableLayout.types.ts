@@ -23,7 +23,12 @@ export type TableLayoutProps<
 ) &
   Pick<
     TableProps<TData, TResponse>,
-    'actions' | 'cellPalette' | 'cellRenderers' | 'features' | 'sortMode'
+    | 'actions'
+    | 'cellPalette'
+    | 'cellRenderers'
+    | 'features'
+    | 'shouldFillHeight'
+    | 'sortMode'
   > &
   TableLayoutChoice & {
     readonly columnsState: TableColumnsStateInput<TData>;
