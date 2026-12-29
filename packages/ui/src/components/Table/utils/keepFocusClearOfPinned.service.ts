@@ -1,0 +1,69 @@
+/**
+ * Scrolls a table sideways when the control that takes the keyboard focus is under a pinned column.
+ * `scroll-padding` cannot do it: the browser would then also scroll for a control inside the pinned column itself.
+ * It waits a frame, because the browser scrolls the control into view after the focus event.
+ */
+import type { FocusEvent } from 'react';
+
+import { getPinnedOverlap } from './getPinnedOverlap.util';
+
+const FLOATING_LAYER = '[popover], dialog';
+
+const readPinnedEdges = (container: HTMLElement) => {
+  const headers = [
+    ...container.querySelectorAll<HTMLElement>(':scope thead [data-pin-side]'),
+  ].filter(({ offsetWidth }) => offsetWidth > 0);
+  const boundsOf = (side: string) =>
+    headers
+      .filter(({ dataset }) => dataset.pinSide === side)
+      .map((header) => header.getBoundingClientRect());
+
+  return {
+    isPinned: headers.length > 0,
+    lefts: boundsOf('right').map(({ left }) => left),
+    rights: boundsOf('left').map(({ right }) => right),
+  };
+};
+
+type ScrollClearArgs = {
+  readonly container: HTMLElement;
+  readonly control: HTMLElement;
+};
+
+const scrollClear = ({ container, control }: ScrollClearArgs) => {
+  const { isPinned, lefts, rights } = readPinnedEdges(container);
+
+  if (!isPinned || !control.matches(':focus-visible')) return;
+
+  const { left } = container.getBoundingClientRect();
+  const start = left + container.clientLeft;
+
+  container.scrollLeft += getPinnedOverlap({
+    control: control.getBoundingClientRect(),
+    view: {
+      left: Math.max(start, ...rights),
+      right: Math.min(start + container.clientWidth, ...lefts),
+    },
+  });
+};
+
+export const keepFocusClearOfPinned = ({
+  currentTarget,
+  target,
+}: FocusEvent<HTMLTableElement>) => {
+  const cell = target.closest('td, th');
+  const container = currentTarget.parentElement;
+
+  if (
+    cell === null ||
+    container === null ||
+    !currentTarget.contains(cell) ||
+    cell.matches('[data-pin-side]') ||
+    cell.contains(target.closest(FLOATING_LAYER))
+  )
+    return;
+
+  requestAnimationFrame(() => {
+    scrollClear({ container, control: target });
+  });
+};

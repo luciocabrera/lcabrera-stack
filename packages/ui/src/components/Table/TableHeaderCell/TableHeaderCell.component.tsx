@@ -63,6 +63,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
           : `${column.headerGroupLabel} ${label}`
       }
       aria-sort={resolveAriaSort({ isSortable, sortDirection })}
+      data-pin-side={pinInfo?.side}
       role='columnheader'
       scope='col'
       {...stylex.props(
