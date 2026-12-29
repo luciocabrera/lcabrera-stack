@@ -8,6 +8,11 @@ import { createPaginatedFetchActionMocks } from '#ui/utils/tests/createPaginated
 
 import { useFetchMoreData } from './useFetchMoreData.hook';
 
+type LoadPage = (params: {
+  readonly limit: number;
+  readonly skip: number;
+}) => Promise<TestResponse>;
+
 type TestDataState = {
   readonly data: readonly TestRow[];
   readonly error:
@@ -99,6 +104,23 @@ vi.mock('#ui/utils/prefetch/resolveFromCacheOrFetch.util', () => ({
 const defaultSelectors = {
   dataSelector: (response: TestResponse) => [...response.rows],
   dataTotalSelector: (response: TestResponse) => response.total,
+};
+
+const loadFirstPage = async (onLoadMore: LoadPage) => {
+  getHarness().setMetaState({ enablePrefetch: true, loadMorePageSize: 50 });
+
+  const { result } = renderHook(() =>
+    useFetchMoreData<TestRow, TestResponse>(),
+  );
+  const loadNextPage = () =>
+    act(async () => {
+      await result.current({ ...defaultSelectors, onLoadMore });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+  await loadNextPage();
+
+  return loadNextPage;
 };
 
 describe('useFetchMoreData', () => {
@@ -298,62 +320,36 @@ describe('useFetchMoreData', () => {
     });
 
     it('uses cached prefetch data on next scroll (cache hit)', async () => {
-      getHarness().setMetaState({ enablePrefetch: true, loadMorePageSize: 50 });
-
       const prefetchResponse: TestResponse = { rows: [{ id: 3 }], total: 5 };
       const onLoadMore = vi
-        .fn<
-          (params: { limit: number; skip: number }) => Promise<TestResponse>
-        >()
+        .fn<LoadPage>()
         .mockResolvedValueOnce({ rows: [{ id: 2 }], total: 5 })
         .mockResolvedValueOnce(prefetchResponse);
 
-      const { result } = renderHook(() =>
-        useFetchMoreData<TestRow, TestResponse>(),
-      );
-
-      await act(async () => {
-        await result.current({ ...defaultSelectors, onLoadMore });
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      const loadNextPage = await loadFirstPage(onLoadMore);
 
       expect(onLoadMore).toHaveBeenCalledTimes(2);
 
-      await act(async () => {
-        await result.current({ ...defaultSelectors, onLoadMore });
-      });
+      await loadNextPage();
 
       expect(onLoadMore).toHaveBeenCalledTimes(3);
     });
 
     it('does not use a page prefetched for rows that were replaced', async () => {
-      getHarness().setMetaState({ enablePrefetch: true, loadMorePageSize: 50 });
-
       const onLoadMore = vi
-        .fn<
-          (params: { limit: number; skip: number }) => Promise<TestResponse>
-        >()
+        .fn<LoadPage>()
         .mockResolvedValueOnce({ rows: [{ id: 2 }], total: 5 })
         .mockResolvedValueOnce({ rows: [{ id: 3 }], total: 5 })
         .mockResolvedValue({ rows: [{ id: 30 }], total: 3 });
 
-      const { result } = renderHook(() =>
-        useFetchMoreData<TestRow, TestResponse>(),
-      );
-
-      await act(async () => {
-        await result.current({ ...defaultSelectors, onLoadMore });
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      const loadNextPage = await loadFirstPage(onLoadMore);
 
       getHarness().setDataState({
         ...TWO_LOADED_ROWS,
         data: [{ id: 10 }, { id: 20 }],
       });
 
-      await act(async () => {
-        await result.current({ ...defaultSelectors, onLoadMore });
-      });
+      await loadNextPage();
 
       expect(getHarness().dataStore.get()?.data).toStrictEqual([
         { id: 10 },
@@ -363,30 +359,17 @@ describe('useFetchMoreData', () => {
     });
 
     it('silently discards failed prefetch and falls back to normal fetch', async () => {
-      getHarness().setMetaState({ enablePrefetch: true, loadMorePageSize: 50 });
-
       const onLoadMore = vi
-        .fn<
-          (params: { limit: number; skip: number }) => Promise<TestResponse>
-        >()
+        .fn<LoadPage>()
         .mockResolvedValueOnce({ rows: [{ id: 2 }], total: 5 })
         .mockRejectedValueOnce(new Error('prefetch failed'))
         .mockResolvedValueOnce({ rows: [{ id: 3 }], total: 5 });
 
-      const { result } = renderHook(() =>
-        useFetchMoreData<TestRow, TestResponse>(),
-      );
-
-      await act(async () => {
-        await result.current({ ...defaultSelectors, onLoadMore });
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      const loadNextPage = await loadFirstPage(onLoadMore);
 
       getHarness().setDataState(TWO_LOADED_ROWS);
 
-      await act(async () => {
-        await result.current({ ...defaultSelectors, onLoadMore });
-      });
+      await loadNextPage();
 
       expect(onLoadMore).toHaveBeenCalledTimes(4);
       expect(onLoadMore).toHaveBeenNthCalledWith(3, {

@@ -165,6 +165,22 @@ const readFilters = (router: Awaited<ReturnType<typeof renderRoute>>) =>
 const withFilters = (filters: string) =>
   `?filters=${encodeURIComponent(filters)}`;
 
+const holdNextRows = (data: readonly Guest[]) => {
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+
+  fetchPage.mockImplementationOnce(async () => {
+    await promise;
+
+    return { data: [...data], total: data.length };
+  });
+
+  return {
+    arrive: () => {
+      resolve(undefined);
+    },
+  };
+};
+
 const goBack = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
   const { location } = router.state;
 
@@ -178,8 +194,10 @@ const goBack = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
 };
 
 const openFilters = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Table settings' }));
-  fireEvent.click(await screen.findByRole('tab', { name: 'Filters' }));
+  const settings = screen.getByRole('button', { name: 'Table settings' });
+  fireEvent.click(settings);
+  const tab = await screen.findByRole('tab', { name: 'Filters' });
+  fireEvent.click(tab);
 };
 
 const accept = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
@@ -259,18 +277,13 @@ describe('the quick search of a route-loaded table', () => {
   });
 
   it('refines a search in place when the text was typed while it loaded', async () => {
-    const early = Promise.withResolvers<undefined>();
     const router = await renderRoute();
 
-    fetchPage.mockImplementationOnce(async () => {
-      await early.promise;
-
-      return { data: GUESTS.slice(0, 1), total: 1 };
-    });
+    const early = holdNextRows(GUESTS.slice(0, 1));
     type('an');
     await pauseTyping();
     type('ana');
-    early.resolve(undefined);
+    early.arrive();
     await pauseTyping();
     await settleRouter(router);
     expect(readFilters(router)).toContain('ana');
@@ -316,21 +329,16 @@ describe('the quick search of a route-loaded table', () => {
   });
 
   it('says how many rows a search leaves, once they are in, and adds no line under the box', async () => {
-    const rows = Promise.withResolvers<undefined>();
     const router = await renderRoute();
     const announced = () =>
       box().closest('search')?.querySelector('output')?.textContent;
 
     expect(announced()).toBe('');
-    fetchPage.mockImplementationOnce(async () => {
-      await rows.promise;
-
-      return { data: GUESTS.slice(1, 2), total: 1 };
-    });
+    const rows = holdNextRows(GUESTS.slice(1, 2));
     type('bruno');
     await pauseTyping();
     expect(announced()).toBe('');
-    rows.resolve(undefined);
+    rows.arrive();
     await settleRouter(router);
     expect(box().hasAttribute('aria-describedby')).toBe(false);
     expect(box().closest('search')?.querySelectorAll('[id]')).toHaveLength(1);
@@ -373,13 +381,7 @@ describe('the quick search of a route-loaded table', () => {
 
 describe('the quick search before the first rows', () => {
   it('waits for them, with its text and without a clear button', async () => {
-    const rows = Promise.withResolvers<undefined>();
-
-    fetchPage.mockImplementationOnce(async () => {
-      await rows.promise;
-
-      return { data: GUESTS.slice(0, 1), total: 1 };
-    });
+    const rows = holdNextRows(GUESTS.slice(0, 1));
 
     const router = await renderRoute(withFilters('{"search":["ct","ana"]}'));
 
@@ -387,7 +389,7 @@ describe('the quick search before the first rows', () => {
     expect(box().disabled).toBe(true);
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
 
-    rows.resolve(undefined);
+    rows.arrive();
     await settleRouter(router);
 
     await waitFor(() => {
@@ -399,18 +401,13 @@ describe('the quick search before the first rows', () => {
 
 describe('text typed while an earlier search still loads', () => {
   it('stays in the box when the rows of the earlier one arrive', async () => {
-    const early = Promise.withResolvers<undefined>();
     const router = await renderRoute();
 
-    fetchPage.mockImplementationOnce(async () => {
-      await early.promise;
-
-      return { data: GUESTS.slice(0, 1), total: 1 };
-    });
+    const early = holdNextRows(GUESTS.slice(0, 1));
     type('an');
     await pauseTyping();
     type('ana ');
-    early.resolve(undefined);
+    early.arrive();
     await settleRouter(router);
 
     expect(box().value).toBe('ana ');
