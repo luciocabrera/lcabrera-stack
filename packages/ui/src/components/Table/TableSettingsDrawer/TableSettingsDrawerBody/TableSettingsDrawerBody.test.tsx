@@ -146,6 +146,7 @@ describe('TableSettingsDrawerBody', () => {
   });
 
   it('has a Details tab only where the app asks for one', () => {
+    tabOrderRef.current = ['details', 'general'];
     render(<TableSettingsDrawerBody />);
 
     expect(screen.queryByText('Details')).toBeNull();
@@ -159,6 +160,7 @@ describe('TableSettingsDrawerBody', () => {
       </TablePresentationContext>,
     );
 
+    expect(screen.getAllByRole('heading')[0]?.textContent).toBe('Details');
     expect(screen.getByText('Details section')).not.toBeNull();
   });
 

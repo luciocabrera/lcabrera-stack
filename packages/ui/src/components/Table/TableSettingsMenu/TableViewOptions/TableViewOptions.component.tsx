@@ -35,7 +35,7 @@ export const TableViewOptions = ({
       <RadioOptionGroup
         aria-labelledby={headingId}
         layout='list'
-        name={`${headingId}-view`}
+        name={headingId}
         onChange={(picked) => {
           setView({
             key: viewSwitchKey,

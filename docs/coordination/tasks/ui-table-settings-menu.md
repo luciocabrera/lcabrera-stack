@@ -7,10 +7,11 @@ branch: feat/2360-ui-table-settings-menu
 area:
   - packages/ui/src/components/Table/TableSettingsMenu/**
   - packages/ui/src/components/Table/TableViewSwitch/**
+  - packages/ui/src/components/RadioOptionGroup/**
   - packages/ui/src/components/Table/TableStaticContent/**
   - packages/ui/src/components/Table/TableContent/TableTitleActions/**
   - packages/ui/src/components/Table/TableSettingsDrawer/TableSettingsDrawerBody/**
-  - apps/showcase/e2e/table-settings-menu.spec.ts
+  - apps/showcase/e2e/table-cards.ts
   - apps/showcase/e2e/table-view-switch.spec.ts
 started: 2026-12-29
 updated: 2026-12-29
@@ -25,6 +26,6 @@ Put a table's view and sort signs in a small settings menu
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built and tested; waits for the usability test and for #2334 on main
 - Blockers: none
-- Next:
+- Next: merge main, push, review

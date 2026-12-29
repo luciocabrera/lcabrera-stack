@@ -201,6 +201,22 @@ describe('TableContent', () => {
     ).toBe('false');
   });
 
+  it.each([
+    { isLoading: true, isLoadingMore: false },
+    { isLoading: false, isLoadingMore: true },
+  ])('has a busy settings button with %o', ({ isLoading, isLoadingMore }) => {
+    useGetTableIsLoadingMock.mockReturnValue(isLoading);
+    useGetTableIsLoadingMoreMock.mockReturnValue(isLoadingMore);
+
+    render(<TableContent />);
+
+    expect(
+      screen
+        .getByRole('button', { name: 'Table settings' })
+        .getAttribute('aria-disabled'),
+    ).toBe('true');
+  });
+
   it('renders square corners by default', () => {
     render(<TableContent />);
 
