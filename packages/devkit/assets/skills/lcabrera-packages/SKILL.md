@@ -120,8 +120,10 @@ has the details and wins where the two differ.
   loader. `isSortable: false` marks a column the query cannot sort. A static
   table needs `features={{ columnMenu: true }}` before a reader can sort it, as a
   table and as cards.
-- **Filters.** The table's own column filters. If the page keeps a filter form of
-  its own, set `isFilterable: false` on the columns that form covers.
+- **Filters.** The table's own column filters. For a search box above the rows,
+  bind `quickFilters` to a text column, which may be hidden, instead of building
+  a form. If the page keeps a filter form of its own, set `isFilterable: false` on
+  the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a
   missing value. The table shows nothing for it and sorts it as missing, while an
   empty string sorts as text. `dataType` aligns a column, and `align` overrides it.

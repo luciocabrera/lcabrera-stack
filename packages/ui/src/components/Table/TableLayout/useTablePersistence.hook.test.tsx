@@ -115,7 +115,13 @@ const renderRoute = (element: ReactNode) => {
   return { answered, router };
 };
 
-const SLICES = ['columnSizing', 'tableState', 'uiFlags'] as const;
+const SLICES = [
+  'columnSizing',
+  'tableSearch',
+  'tableSearchChange',
+  'tableState',
+  'uiFlags',
+] as const;
 
 describe('useTablePersistence', () => {
   it.each(SLICES)(

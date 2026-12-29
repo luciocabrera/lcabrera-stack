@@ -1,0 +1,497 @@
+// @vitest-environment jsdom
+
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
+
+import type { ColumnFilter } from '#ui/types/filterOperators.types';
+
+import { AppProviders } from '#ui/components/AppProviders';
+import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
+import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
+import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
+import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
+import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
+import { settleRouter } from '#ui/utils/tests/settleRouter.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
+
+import type { ColumnFiltersState, TableColumn } from './Table.types';
+
+import { Table } from './Table.component';
+
+type Guest = {
+  readonly city: string;
+  readonly id: number;
+  readonly search: string;
+};
+
+const GUESTS: readonly Guest[] = [
+  { city: 'Lugo', id: 1, search: 'Ana Pardo' },
+  { city: 'Vigo', id: 2, search: 'Bruno Lema' },
+  { city: 'Vigo', id: 3, search: 'Anabel Rey' },
+];
+
+const COLUMNS: TableColumn<Guest>[] = [
+  { dataType: 'number', isPrimaryKey: true, key: 'id', label: 'Key' },
+  { dataType: 'string', key: 'city', label: 'City' },
+  { dataType: 'string', key: 'search', label: 'Guest' },
+];
+
+const QUICK_FILTERS = [{ columnKey: 'search', placeholder: 'Name' }] as const;
+
+const contains = (value: string): ColumnFilter => ({
+  operator: 'contains',
+  type: 'text',
+  value,
+});
+
+const isKept = ({
+  filters,
+  row,
+}: {
+  readonly filters: ColumnFiltersState<Guest>;
+  readonly row: Guest;
+}) =>
+  Object.entries(filters).every(([key, filter]) => {
+    if (filter.type !== 'text') return true;
+
+    const hasText = row[key as 'city' | 'search']
+      .toLowerCase()
+      .includes(filter.value.toLowerCase());
+
+    return filter.operator === 'contains' ? hasText : !hasText;
+  });
+
+const fetchPage = vi.fn(
+  async ({ filters }: { readonly filters: ColumnFiltersState<Guest> }) => {
+    const data = GUESTS.filter((row) => isKept({ filters, row }));
+
+    return { data, total: data.length };
+  },
+);
+
+const GuestsRoute = () => (
+  <TableRouteView<Guest, { readonly data: readonly Guest[]; total: number }>
+    features={{ settings: true, toolbar: true }}
+    layout='static'
+    quickFilters={QUICK_FILTERS}
+  />
+);
+
+const opened: { router?: ReturnType<typeof createBrowserRouter> } = {};
+
+const renderRoute = async (search = '') => {
+  globalThis.history.pushState(null, '', '/start');
+  globalThis.history.pushState(null, '', `/guests${search}`);
+
+  const router = createBrowserRouter([
+    { element: <p>Start</p>, path: '/start' },
+    {
+      element: (
+        <AppProviders>
+          <GuestsRoute />
+        </AppProviders>
+      ),
+      loader: createTableRouteLoader<
+        Guest,
+        Awaited<ReturnType<typeof fetchPage>>
+      >({
+        appId: 'test-app',
+        columns: COLUMNS,
+        defaultColumnVisibility: ['search'],
+        fetchPage,
+        persistenceKey: 'guests',
+        tableName: 'guests',
+        title: { plural: 'Guests', singular: 'Guest' },
+      }),
+      path: '/guests',
+      shouldRevalidate: shouldRevalidatePersistCookieAction,
+    },
+    { action: persistCookieAsSameOrigin, path: PERSIST_COOKIE_ACTION },
+  ]);
+
+  opened.router = router;
+
+  await act(async () => {
+    render(<RouterProvider router={router} />);
+    await Promise.resolve();
+  });
+  await settleRouter(router);
+
+  return router;
+};
+
+const box = () =>
+  screen.getByRole<HTMLInputElement>('searchbox', { name: 'Guest' });
+
+const type = (value: string) => {
+  fireEvent.change(box(), { target: { value } });
+};
+
+const pauseTyping = async () => {
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 320);
+    });
+  });
+};
+
+const shownCities = () =>
+  screen
+    .getAllByRole('cell')
+    .filter((cell) => cell.dataset.columnKey === 'city')
+    .map((cell) => cell.textContent);
+
+const readFilters = (router: Awaited<ReturnType<typeof renderRoute>>) =>
+  new URLSearchParams(router.state.location.search).get('filters');
+
+const withFilters = (filters: string) =>
+  `?filters=${encodeURIComponent(filters)}`;
+
+const goBack = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
+  const { location } = router.state;
+
+  await act(async () => {
+    await router.navigate(-1);
+  });
+  await waitFor(() => {
+    expect(router.state.location).not.toBe(location);
+  });
+  await settleRouter(router);
+};
+
+const openFilters = async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Table settings' }));
+  fireEvent.click(await screen.findByRole('tab', { name: 'Filters' }));
+};
+
+const accept = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    await Promise.resolve();
+  });
+  await settleRouter(router);
+};
+
+const renderRows = (filters?: readonly { readonly columnKey: 'city' }[]) =>
+  render(
+    <Table<Guest, unknown>
+      columns={COLUMNS}
+      layout='static'
+      quickFilters={filters}
+      response={GUESTS}
+    />,
+  );
+
+beforeAll(() => {
+  stubPopoverAndDialog();
+  stubResizeObserver();
+});
+
+beforeEach(() => {
+  fetchPage.mockClear();
+});
+
+afterEach(() => {
+  cleanup();
+  opened.router?.dispose();
+  opened.router = undefined;
+});
+
+describe('the quick search of a route-loaded table', () => {
+  it('filters its hidden column once typing pauses and keeps it in the address', async () => {
+    const router = await renderRoute();
+
+    type('an');
+    type('ana');
+    expect(readFilters(router)).toBeNull();
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({
+      search: contains('ana'),
+    });
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+    expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
+    expect(readFilters(router)).toContain('ana');
+    expect(box().value).toBe('ana');
+  });
+
+  it('adds one history step for a search, however often it changes, and shows no saved message', async () => {
+    const router = await renderRoute();
+
+    type('ana');
+    await pauseTyping();
+    await settleRouter(router);
+    type('anab');
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Vigo']);
+    expect(screen.queryByText('Table updated')).toBeNull();
+
+    await goBack(router);
+
+    expect(router.state.location.pathname).toBe('/guests');
+    expect(readFilters(router)).toBeNull();
+    expect(box().value).toBe('');
+
+    await goBack(router);
+
+    expect(router.state.location.pathname).toBe('/start');
+  });
+
+  it('refines a search in place when the text was typed while it loaded', async () => {
+    const early = Promise.withResolvers<undefined>();
+    const router = await renderRoute();
+
+    fetchPage.mockImplementationOnce(async () => {
+      await early.promise;
+
+      return { data: GUESTS.slice(0, 1), total: 1 };
+    });
+    type('an');
+    await pauseTyping();
+    type('ana');
+    early.resolve(undefined);
+    await pauseTyping();
+    await settleRouter(router);
+    expect(readFilters(router)).toContain('ana');
+
+    await goBack(router);
+
+    expect(readFilters(router)).toBeNull();
+  });
+
+  it('keeps the full list one step back when a second search is sent before the first lands', async () => {
+    const router = await renderRoute();
+
+    type('an');
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    type('ana');
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    await settleRouter(router);
+    expect(readFilters(router)).toContain('ana');
+    await goBack(router);
+
+    expect(router.state.location.pathname).toBe('/guests');
+    expect(readFilters(router)).toBeNull();
+  });
+
+  it('empties with its button, keeps the focus, and Back brings the search back', async () => {
+    const router = await renderRoute();
+
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    type('ana');
+    await pauseTyping();
+    await settleRouter(router);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    await settleRouter(router);
+
+    expect(readFilters(router)).toBeNull();
+    expect(box().value).toBe('');
+    expect(document.activeElement).toBe(box());
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+
+    await goBack(router);
+
+    expect(box().value).toBe('ana');
+  });
+
+  it('says how many rows a search leaves', async () => {
+    const router = await renderRoute();
+
+    expect(screen.queryByText('3 rows')).toBeNull();
+    type('bruno');
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(screen.getByText('1 row').tagName).toBe('OUTPUT');
+  });
+
+  it('fills from the address and clears only its own filter with Escape', async () => {
+    const router = await renderRoute(
+      withFilters(
+        JSON.stringify({ city: ['ct', 'vigo'], search: ['ct', 'ana'] }),
+      ),
+    );
+
+    type('ana');
+    await pauseTyping();
+    await settleRouter(router);
+    fireEvent.keyDown(box(), { key: 'Escape' });
+    await settleRouter(router);
+
+    expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({
+      city: contains('vigo'),
+    });
+    expect(box().value).toBe('');
+  });
+
+  it('loads the rows again after text that was typed and removed at once', async () => {
+    const router = await renderRoute();
+
+    type('zzz');
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    fireEvent.keyDown(box(), { key: 'Escape' });
+    await settleRouter(router);
+
+    expect(readFilters(router)).toBeNull();
+    expect(screen.getByText('3 rows').tagName).toBe('OUTPUT');
+    expect(shownCities()).toHaveLength(3);
+  });
+});
+
+describe('text typed while an earlier search still loads', () => {
+  it('stays in the box when the rows of the earlier one arrive', async () => {
+    const early = Promise.withResolvers<undefined>();
+    const router = await renderRoute();
+
+    fetchPage.mockImplementationOnce(async () => {
+      await early.promise;
+
+      return { data: GUESTS.slice(0, 1), total: 1 };
+    });
+    type('an');
+    await pauseTyping();
+    type('ana ');
+    early.resolve(undefined);
+    await settleRouter(router);
+
+    expect(box().value).toBe('ana ');
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(box().value).toBe('ana ');
+    expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({
+      search: contains('ana'),
+    });
+  });
+});
+
+describe('the quick search beside the table settings', () => {
+  it('empties when its filter is removed there, also after an earlier search was cleared', async () => {
+    const router = await renderRoute(withFilters('{"search":["ct","bruno"]}'));
+
+    expect(box().value).toBe('bruno');
+    fireEvent.keyDown(box(), { key: 'Escape' });
+    type('ana');
+    await pauseTyping();
+    await settleRouter(router);
+    expect(box().value).toBe('ana');
+    await openFilters();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Remove Guest filter' }),
+    );
+    await accept(router);
+
+    expect(box().value).toBe('');
+    expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({});
+  });
+
+  it('says what a filter it cannot show does', async () => {
+    await renderRoute(withFilters('{"search":["nct","ana"]}'));
+
+    expect(box().value).toBe('');
+    const summaryId = box().getAttribute('aria-describedby') ?? '';
+
+    expect(document.getElementById(summaryId)?.textContent).toBe(
+      'Does not contain ana',
+    );
+    expect(shownCities()).toStrictEqual(['Vigo']);
+  });
+
+  it('is not undone by a draft made before the search', async () => {
+    const router = await renderRoute(withFilters('{"city":["ct","vigo"]}'));
+
+    await openFilters();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Remove City filter' }),
+    );
+    type('ana');
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(
+      screen.queryByRole('button', { name: 'Remove City filter' }),
+    ).toBeNull();
+    expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({
+      city: contains('vigo'),
+      search: contains('ana'),
+    });
+
+    await accept(router);
+
+    expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({
+      search: contains('ana'),
+    });
+  });
+});
+
+describe('the quick search of a table given rows', () => {
+  it('filters in memory, in a named search landmark', async () => {
+    const { container } = renderRows([{ columnKey: 'city' }]);
+    const landmark = container.querySelector<HTMLElement>(
+      'search[aria-label="Quick filters"]',
+    );
+
+    if (landmark === null) throw new Error('no search landmark');
+
+    const input = within(landmark).getByRole('searchbox', { name: 'City' });
+
+    fireEvent.change(input, { target: { value: ' vigo ' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await act(async () => {});
+
+    expect(shownCities()).toStrictEqual(['Vigo', 'Vigo']);
+    expect(input).toHaveProperty('value', ' vigo ');
+  });
+
+  it('draws no bar without the option', () => {
+    const { container } = renderRows();
+
+    expect(container.querySelector('search')).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
+  it('draws no box for a column it cannot search', () => {
+    const { container } = render(
+      <Table<Guest, unknown>
+        columns={COLUMNS.map((column) =>
+          column.key === 'city' ? { ...column, isFilterable: false } : column,
+        )}
+        quickFilters={[{ columnKey: 'city' }, { columnKey: 'id' }]}
+        response={GUESTS}
+      />,
+    );
+
+    expect(container.querySelector('search')).toBeNull();
+  });
+
+  it('keeps Enter from submitting a form around the table', () => {
+    renderRows([{ columnKey: 'city' }]);
+
+    expect(
+      fireEvent.keyDown(screen.getByRole('searchbox', { name: 'City' }), {
+        key: 'Enter',
+      }),
+    ).toBe(false);
+  });
+});

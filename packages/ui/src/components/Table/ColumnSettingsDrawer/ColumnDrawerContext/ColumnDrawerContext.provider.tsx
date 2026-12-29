@@ -1,4 +1,6 @@
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
+import { useAppliedFiltersChange } from '#ui/components/Table/hooks/useAppliedFiltersChange.hook';
+import { isSameFilter } from '#ui/components/Table/utils/rebaseColumnFilters.util';
 import { useStore } from '#ui/hooks';
 
 import type {
@@ -24,6 +26,14 @@ export const ColumnDrawerProvider = ({
 
   const columnStore =
     useStore<ColumnDrawerState<Record<string, unknown>>>(initialState);
+
+  useAppliedFiltersChange(({ applied, next }) => {
+    const { columnFilter, columnKey: draftKey } = columnStore.get();
+
+    if (isSameFilter({ filter: columnFilter, other: applied[draftKey] })) {
+      columnStore.set({ columnFilter: next[draftKey] });
+    }
+  });
 
   return (
     <ColumnDrawerContext value={{ columnStore }}>

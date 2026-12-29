@@ -68,6 +68,50 @@ describe('usePersistCookieAction', () => {
     );
   });
 
+  it('marks the submission that replaces the history step', () => {
+    const { result } = renderHook(() =>
+      usePersistCookieAction({ fetcherKey: 'persist-x', shouldReplace: true }),
+    );
+
+    act(() => {
+      result.current([]);
+    });
+
+    expect(submitMock).toHaveBeenCalledWith(
+      {
+        currentUrl: '/enterprise-orders?page=2',
+        entries: '[]',
+        replace: 'true',
+      },
+      { action: '/_action/persist-cookie', method: 'POST' },
+    );
+  });
+
+  it.each([
+    { address: '/enterprise-orders?sorting=new', search: '?sorting=new' },
+    { address: '/app/enterprise-orders?sorting=new', search: '?sorting=new' },
+    { address: '/elsewhere?sorting=new', search: '?page=2' },
+  ])(
+    'sends $search from the address $address, which can be ahead of the rendered location',
+    ({ address, search }) => {
+      globalThis.history.replaceState(null, '', address);
+
+      const { result } = renderHook(() =>
+        usePersistCookieAction({ fetcherKey: 'persist-x' }),
+      );
+
+      act(() => {
+        result.current([]);
+      });
+      globalThis.history.replaceState(null, '', '/');
+
+      expect(submitMock).toHaveBeenCalledWith(
+        { currentUrl: `/enterprise-orders${search}`, entries: '[]' },
+        { action: '/_action/persist-cookie', method: 'POST' },
+      );
+    },
+  );
+
   it('opens the fetcher under the provided stable key', () => {
     renderHook(() =>
       usePersistCookieAction({ fetcherKey: 'persist-column-sizing' }),

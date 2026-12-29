@@ -665,11 +665,13 @@ export const DEFAULT_TRANSLATIONS = {
     loadMoreFailed: 'Failed to load more data',
     measureScope:
       'these functions are the measures of the column this one measures',
+    quickFilters: 'Quick filters',
     record: 'Record',
     resizeColumn: (column: string) => `Resize ${column} column`,
     retry: 'Retry',
     row: 'Row',
     rowActions: 'Row actions',
+    rowCount: (count: number) => (count === 1 ? '1 row' : `${count} rows`),
     scrollArea: 'Table rows',
     settings: 'Table settings',
     sortBy: 'Sort by',

@@ -21,6 +21,7 @@ export const TableRouteView = <
     dataTotalSelector = (response) => response.total,
     features,
     fetchPage,
+    quickFilters,
     shouldFillHeight,
     sortMode,
   } = props;
@@ -42,6 +43,7 @@ export const TableRouteView = <
       groupingState={groupingState}
       metaState={metaState}
       onLoadMore={onLoadMore}
+      quickFilters={quickFilters}
       shouldFillHeight={shouldFillHeight}
       sortMode={sortMode}
     />

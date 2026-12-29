@@ -319,13 +319,47 @@ describe('useFetchMoreData', () => {
 
       expect(onLoadMore).toHaveBeenCalledTimes(2);
 
-      getHarness().setDataState(TWO_LOADED_ROWS);
-
       await act(async () => {
         await result.current({ ...defaultSelectors, onLoadMore });
       });
 
       expect(onLoadMore).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not use a page prefetched for rows that were replaced', async () => {
+      getHarness().setMetaState({ enablePrefetch: true, loadMorePageSize: 50 });
+
+      const onLoadMore = vi
+        .fn<
+          (params: { limit: number; skip: number }) => Promise<TestResponse>
+        >()
+        .mockResolvedValueOnce({ rows: [{ id: 2 }], total: 5 })
+        .mockResolvedValueOnce({ rows: [{ id: 3 }], total: 5 })
+        .mockResolvedValue({ rows: [{ id: 30 }], total: 3 });
+
+      const { result } = renderHook(() =>
+        useFetchMoreData<TestRow, TestResponse>(),
+      );
+
+      await act(async () => {
+        await result.current({ ...defaultSelectors, onLoadMore });
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      getHarness().setDataState({
+        ...TWO_LOADED_ROWS,
+        data: [{ id: 10 }, { id: 20 }],
+      });
+
+      await act(async () => {
+        await result.current({ ...defaultSelectors, onLoadMore });
+      });
+
+      expect(getHarness().dataStore.get()?.data).toStrictEqual([
+        { id: 10 },
+        { id: 20 },
+        { id: 30 },
+      ]);
     });
 
     it('silently discards failed prefetch and falls back to normal fetch', async () => {

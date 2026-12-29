@@ -12,19 +12,23 @@ import { MAX_COOKIE_ENTRY_VALUE_LENGTH } from '#ui/constants/globalSettings.cons
 import { useNotifyAction } from '#ui/contexts/NotificationContext/actions';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
+import type { SearchHistoryStep } from '../searchHistoryStep.types';
+
 type PersistTableStateArgs =
   | readonly TablePersistenceEntry[]
   | TablePersistenceEntry
   | {
-      readonly cookieEntries: readonly PersistCookieEntry[];
+      readonly cookieEntries?: readonly PersistCookieEntry[];
       readonly entries: readonly TablePersistenceEntry[];
+      readonly searchStep?: SearchHistoryStep;
     };
 
 const readPersistRequest = (args: PersistTableStateArgs) => {
-  if ('cookieEntries' in args) {
+  if ('cookieEntries' in args || 'searchStep' in args) {
     return {
-      cookieEntries: args.cookieEntries,
+      cookieEntries: args.cookieEntries ?? [],
       entries: args.entries,
+      searchStep: args.searchStep,
     };
   }
 
@@ -32,12 +36,14 @@ const readPersistRequest = (args: PersistTableStateArgs) => {
     return {
       cookieEntries: [],
       entries: args,
+      searchStep: undefined,
     };
   }
 
   return {
     cookieEntries: [],
     entries: [args],
+    searchStep: undefined,
   };
 };
 
@@ -50,7 +56,7 @@ export const usePersistTableStateAction = () => {
   return (args: PersistTableStateArgs) => {
     if (persistence === undefined) return true;
 
-    const { cookieEntries, entries } = readPersistRequest(args);
+    const { cookieEntries, entries, searchStep } = readPersistRequest(args);
     const meta = metaStore.get();
     const appId = meta?.appId;
     const paramPrefix =
@@ -102,6 +108,16 @@ export const usePersistTableStateAction = () => {
       return false;
     }
     if (payload.length === 0) {
+      return true;
+    }
+    if (searchStep === 'add') {
+      persistence.tableSearch(payload);
+
+      return true;
+    }
+    if (searchStep === 'replace') {
+      persistence.tableSearchChange(payload);
+
       return true;
     }
 

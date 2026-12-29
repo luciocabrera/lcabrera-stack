@@ -14,7 +14,8 @@ export const useFetchMoreData = <TData, TResponse>() => {
   const translations = useTranslations();
   const { dataStore } = useTableDataContextValue<TData>();
   const { metaStore } = useTableConfigContextValue<TData>();
-  const isFetchingRef = useRef(false);
+  const fetchingRef = useRef<false | readonly TData[] | undefined>(false);
+  const prefetchedForRef = useRef<readonly TData[] | undefined>(undefined);
   const prefetchRef = useRef<PrefetchCache<TResponse>>({
     data: undefined,
     promise: undefined,
@@ -26,8 +27,9 @@ export const useFetchMoreData = <TData, TResponse>() => {
       args,
       dataStore,
       errorFallback: translations.table.loadMoreFailed,
-      isFetchingRef,
+      fetchingRef,
       metaStore,
+      prefetchedForRef,
       prefetchRef,
     });
 };
