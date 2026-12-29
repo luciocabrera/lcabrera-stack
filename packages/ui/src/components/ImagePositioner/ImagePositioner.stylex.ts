@@ -4,6 +4,7 @@ import { spacing } from '#ui/design-system/tokens/base.stylex';
 
 export const styles = stylex.create({
   button: {
+    minHeight: '2.75rem',
     width: 'fit-content',
   },
   preview: (width: number) => ({

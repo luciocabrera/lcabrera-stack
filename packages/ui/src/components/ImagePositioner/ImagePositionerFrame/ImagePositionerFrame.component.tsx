@@ -44,6 +44,12 @@ export const ImagePositionerFrame = ({
     imageSize &&
     getVisiblePart({ aspectRatio, imageSize, minSize, position: value });
 
+  const left = part ? toSlide({ center: part.x, extent: part.width }) : 50;
+  const top = part ? toSlide({ center: part.y, extent: part.height }) : 50;
+  // An arrow key can move the other direction than the slider it is pressed on,
+  // so each slider reads out both.
+  const place = imagePositioner.position({ left, top });
+
   const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
     onPointerDown(event);
     sliderRef.current?.focus({ preventScroll: true });
@@ -103,18 +109,20 @@ export const ImagePositionerFrame = ({
       <input
         aria-describedby={describedBy}
         aria-label={imagePositioner.horizontal}
+        aria-valuetext={place}
         disabled={movableSize === undefined}
         id={sliderId}
         onChange={handleHorizontal}
         onKeyDown={handleKeyDown}
         ref={sliderRef}
         type='range'
-        value={part ? toSlide({ center: part.x, extent: part.width }) : 50}
+        value={left}
         {...stylex.props(accessibility.visuallyHidden)}
       />
       <input
         aria-describedby={describedBy}
         aria-label={imagePositioner.vertical}
+        aria-valuetext={place}
         disabled={movableSize === undefined}
         onChange={handleVertical}
         onKeyDown={handleKeyDown}
@@ -122,7 +130,7 @@ export const ImagePositionerFrame = ({
         // reader still finds this one, to move the image without them.
         tabIndex={-1}
         type='range'
-        value={part ? toSlide({ center: part.y, extent: part.height }) : 50}
+        value={top}
         {...stylex.props(accessibility.visuallyHidden)}
       />
     </div>

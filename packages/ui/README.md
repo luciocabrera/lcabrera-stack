@@ -4211,8 +4211,9 @@ const Cover = () => {
   its value keeps the frame filled. A `value` outside the image is drawn inside
   it and not reported.
 - **Ways to move it.** Drag, touch, two fingers to zoom, the arrow keys, and a
-  zoom slider. For a screen reader each direction is a slider. A touch that
-  starts on the frame does not scroll the page.
+  zoom slider. For a screen reader each direction is a slider that reads out
+  both. A touch that starts on the frame moves the image and does not scroll the
+  page, so leave room beside the frame on a phone.
 - **Limits.** `minSize` sets the largest zoom, 1/3 (a zoom of 3) when left out.
   With 1 there is no zoom, for an image with no pixels to spare.
 - **The button to centre again** goes to `initialValue`, or to the middle.

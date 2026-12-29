@@ -184,6 +184,20 @@ describe('ImagePositioner', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ size: 0.5, x, y });
   });
 
+  it('reads out both directions from the slider that holds the focus', () => {
+    renderLoaded();
+
+    expect(getHorizontal().getAttribute('aria-valuetext')).toBe(
+      '50% from the left, 50% from the top',
+    );
+
+    fireEvent.keyDown(getHorizontal(), { key: 'ArrowDown' });
+
+    expect(getHorizontal().getAttribute('aria-valuetext')).toBe(
+      '50% from the left, 52% from the top',
+    );
+  });
+
   it('leaves any other key alone', () => {
     renderLoaded();
 
