@@ -25,6 +25,6 @@ Let an app describe the fields of a table's cards
 
 ## Status / next
 
-- Current step: built and documented; checks, then a usability test
+- Current step: tested, usability test passed; in review
 - Blockers: none
-- Next: merge after release 32 is cut
+- Next: merge
