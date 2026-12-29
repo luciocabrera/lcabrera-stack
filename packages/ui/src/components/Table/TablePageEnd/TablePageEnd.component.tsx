@@ -30,7 +30,7 @@ export const TablePageEnd = <TData extends Record<string, unknown>, TResponse>({
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const threshold = useGetTableThreshold();
-  const hasRows = useGetTableTotalLoadedRows() > 0;
+  const hasRows = useGetTableTotalLoadedRows() !== 0;
   const fetchMoreData = useFetchMoreData<TData, TResponse>();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const hasFailed = error !== undefined && hasRows && !isLoading;

@@ -247,6 +247,38 @@ describe('Static table over a paged source', () => {
     expect(watched.size).toBe(1);
   });
 
+  it('keeps the failure on screen while the reader waits for the second try', async () => {
+    const pending = Promise.withResolvers<Page>();
+    const onLoadMore = vi
+      .fn<LoadPage>(() => pending.promise)
+      .mockRejectedValueOnce(new Error('offline'));
+
+    await renderList({ onLoadMore });
+    await reachEnd();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: table.retry }));
+    });
+
+    expect(onLoadMore).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('status').textContent).toBe(table.loadMoreFailed);
+  });
+
+  it('drops the failure when a new query starts to load', async () => {
+    await renderList({
+      onLoadMore: async () => {
+        throw new Error('offline');
+      },
+      probe: <LoadingSwitch />,
+    });
+    await reachEnd();
+    expect(screen.getByRole('status').textContent).toBe(table.loadMoreFailed);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(screen.queryByRole('button', { name: table.retry })).toBeNull();
+  });
+
   it('asks for no page while a new query loads, and then starts at the top', async () => {
     const scrollTo = vi.fn();
 
@@ -287,6 +319,41 @@ describe('Static table over a paged source', () => {
       ).toBe(isAsTallAsRows);
     },
   );
+
+  it('leaves the height of a virtual table to the parent', async () => {
+    const dataPromise = Promise.resolve(readPage({ limit: 2, skip: 0 }));
+    const { container } = render(
+      <TableLayout<Row, Page>
+        columnsState={createEmptyColumnsState({ columns: COLUMNS })}
+        dataPromise={dataPromise}
+        dataSelector={({ data }) => data}
+        dataTotalSelector={({ total }) => total}
+        metaState={{}}
+      />,
+      {
+        wrapper: ({ children }) => (
+          <RouterProvider
+            router={createMemoryRouter([{ element: children, path: '/' }])}
+          />
+        ),
+      },
+    );
+
+    await act(async () => {
+      await dataPromise;
+    });
+
+    const layout = container.firstElementChild;
+
+    if (!layout) throw new Error('the table has no layout around it');
+
+    expect(
+      hasStylexStyle({ element: layout, style: layoutStyles.container }),
+    ).toBe(true);
+    expect(
+      hasStylexStyle({ element: layout, style: layoutStyles.contentHeight }),
+    ).toBe(false);
+  });
 
   it('gives the full number of rows until all of them are in', async () => {
     await renderList({ onLoadMore: async (page) => readPage(page) });
