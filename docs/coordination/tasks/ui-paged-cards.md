@@ -9,6 +9,8 @@ area:
   - packages/ui/src/components/TableRouteView/**
   - packages/ui/src/hooks/useInfiniteScrollObserver.*
   - .changeset/ui-paged-cards.md
+  - .changeset/devkit-paged-cards.md
+  - packages/devkit/assets/skills/lcabrera-packages/**
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
@@ -22,6 +24,6 @@ Show a server-paged list as cards
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, waiting for review
 - Blockers: none
 - Next:
