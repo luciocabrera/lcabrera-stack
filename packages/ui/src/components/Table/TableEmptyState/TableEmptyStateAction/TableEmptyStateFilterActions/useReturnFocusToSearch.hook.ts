@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 
 import { useLayoutEffect } from 'react';
 
-import { focusSearchBox } from './focusSearchBox.service';
+import { focusSearchOrTable } from './focusSearchOrTable.service';
 
 type UseReturnFocusToSearchArgs = {
   readonly containerRef: RefObject<HTMLElement | null>;
@@ -18,7 +18,7 @@ export const useReturnFocusToSearch = ({
 
     return () => {
       if (container?.contains(document.activeElement) === true)
-        focusSearchBox(wrapperRef);
+        focusSearchOrTable(wrapperRef);
     };
   }, [containerRef, wrapperRef]);
 };

@@ -2,7 +2,7 @@
 id: ui-empty-search
 title: Offer a way out of an empty search
 owner: agent:claude
-status: active
+status: review
 branch: feat/2337-ui-empty-search
 area:
   - packages/ui/src/components/Table/TableEmptyState/**

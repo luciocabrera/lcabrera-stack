@@ -90,7 +90,8 @@ was no rows, so repeating it cannot help. `TableEmptyStateFilterActions` offers 
 app's `emptySearch.actions`, then "Clear search", which leaves the other filters,
 then "Clear other filters", which leaves the search. With no filter on there is nothing to
 clear and no button. Pressing one takes the button away with the empty body, so the
-focus moves to the search box.
+focus moves to the search box, or to the `<table>` when there is none. A virtual table then
+passes it on to its first cell.
 
 **Retry** for a read that failed: revalidation re-runs the loader with the filters
 and sorting already in the URL. **Clear grouping** for a grouping refusal: the refusal is a property of the

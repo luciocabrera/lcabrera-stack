@@ -10,7 +10,7 @@ import { useActiveFilters } from '#ui/components/Table/TableEmptyState/useActive
 import { TableRowActionControl } from '#ui/components/Table/TableRowActionsMenu/TableRowActionControl/TableRowActionControl.component';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
-import { focusSearchBox } from './focusSearchBox.service';
+import { focusSearchOrTable } from './focusSearchOrTable.service';
 import { styles } from './TableEmptyStateFilterActions.stylex';
 import { useReturnFocusToSearch } from './useReturnFocusToSearch.hook';
 
@@ -35,7 +35,7 @@ export const TableEmptyStateFilterActions = () => {
             label: select.clearSearch,
             onSelect: () => {
               clearColumnFilters(searchKeys);
-              focusSearchBox(wrapperRef);
+              focusSearchOrTable(wrapperRef);
             },
           },
         ]
@@ -47,7 +47,7 @@ export const TableEmptyStateFilterActions = () => {
             label: clearFiltersLabel,
             onSelect: () => {
               clearColumnFilters(filterKeys);
-              focusSearchBox(wrapperRef);
+              focusSearchOrTable(wrapperRef);
             },
           },
         ]

@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { ReactNode } from 'react';
+
 import {
   act,
   cleanup,
@@ -122,11 +124,13 @@ const opened: { router?: ReturnType<typeof createBrowserRouter> } = {};
 
 type RenderRouteArgs = {
   readonly filterOptions?: { readonly transport: FilterOptionsTransport };
+  readonly route?: ReactNode;
   readonly search?: string;
 };
 
 const renderRoute = async ({
   filterOptions,
+  route = <GuestsRoute />,
   search = '',
 }: RenderRouteArgs = {}) => {
   globalThis.history.pushState(null, '', '/start');
@@ -135,11 +139,7 @@ const renderRoute = async ({
   const router = createBrowserRouter([
     { element: <p>Start</p>, path: '/start' },
     {
-      element: (
-        <AppProviders>
-          <GuestsRoute />
-        </AppProviders>
-      ),
+      element: <AppProviders>{route}</AppProviders>,
       loader: createTableRouteLoader<
         Guest,
         Awaited<ReturnType<typeof fetchPage>>
@@ -775,6 +775,25 @@ describe('a table whose search finds nothing', () => {
     expect(emptyActions('No rows match these filters')).toStrictEqual([
       'Clear filters',
     ]);
+  });
+
+  it('moves the focus to a table that has no search box', async () => {
+    const router = await renderRoute({
+      route: (
+        <TableRouteView<
+          Guest,
+          { readonly data: readonly Guest[] }
+        > layout='static' />
+      ),
+      search: withFilters('{"city":["ct","nowhere"]}'),
+    });
+    const table = screen.getByRole('table', { name: 'Guests' });
+
+    await press('Clear filters');
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
+    expect(document.activeElement).toBe(table);
   });
 
   it('clears the search of a table given its rows', async () => {
