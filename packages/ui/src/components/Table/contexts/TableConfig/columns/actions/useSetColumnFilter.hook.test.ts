@@ -137,4 +137,24 @@ describe('useSetColumnFilter', () => {
     expect(lastCall?.searchParamKey).toBe('filters');
     expect(JSON.parse(lastCall?.searchParamValue ?? '{}')).toEqual(valueSlice);
   });
+
+  it('sends a search step silently', () => {
+    const { result } = renderHook(() =>
+      useSetColumnFilter<{ readonly status: string }>(),
+    );
+
+    act(() => {
+      result.current({
+        columnKey: 'status',
+        filter: { operator: 'contains', type: 'text', value: 'act' },
+        searchStep: 'replace',
+      });
+    });
+
+    expect(mockPersistTableState).toHaveBeenCalledWith({
+      entries: [expect.objectContaining({ searchParamKey: 'filters' })],
+      isSilent: true,
+      searchStep: 'replace',
+    });
+  });
 });

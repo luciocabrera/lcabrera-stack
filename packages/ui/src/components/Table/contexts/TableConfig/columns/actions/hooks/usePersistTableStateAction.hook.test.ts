@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
 import { act, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { TablePersistenceConfig } from '#ui/components/Table/Table.types';
 
+import { TablePersistenceContext } from '#ui/components/Table/contexts/TableConfig/TablePersistenceContext.context';
 import { MAX_COOKIE_ENTRY_VALUE_LENGTH } from '#ui/constants/globalSettings.constants';
 import { TablePersistenceWrapper } from '#ui/utils/tests/tablePersistenceWrapper.util';
 
@@ -261,6 +263,106 @@ describe('usePersistTableStateAction', () => {
       title: 'Table state too large',
       variant: 'error',
     });
+    expect(submitMock).not.toHaveBeenCalled();
+  });
+
+  it('says nothing about a silent change and still persists it', () => {
+    serializeStateSliceMock.mockReturnValue({
+      key: 'orders:sorting',
+      value: '[]',
+    });
+
+    const { result } = renderPersistTableState();
+    const entries = [
+      { persistenceKey: 'orders', slice: 'sorting', valueSlice: [] },
+    ] as const;
+
+    act(() => {
+      result.current({ entries, isSilent: true });
+    });
+
+    expect(notifyMock).not.toHaveBeenCalled();
+    expect(submitMock).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current({ entries });
+    });
+
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: 'success' }),
+    );
+    expect(submitMock.mock.calls[1]).toStrictEqual(submitMock.mock.calls[0]);
+  });
+
+  it.each([
+    { persister: 'tableSearch', searchStep: 'add' },
+    { persister: 'tableSearchChange', searchStep: 'replace' },
+    { persister: 'tableState', searchStep: undefined },
+  ] as const)(
+    'sends a change with the step $searchStep through $persister, whatever the message',
+    ({ persister, searchStep }) => {
+      serializeStateSliceMock.mockReturnValue({ key: 'orders:x', value: '[]' });
+
+      const persistence = {
+        columnSizing: vi.fn(),
+        tableSearch: vi.fn(),
+        tableSearchChange: vi.fn(),
+        tableState: vi.fn(),
+        uiFlags: vi.fn(),
+      };
+      const { result } = renderHook(() => usePersistTableStateAction(), {
+        wrapper: ({ children }) =>
+          createElement(
+            TablePersistenceContext,
+            { value: persistence },
+            children,
+          ),
+      });
+      const entries = [
+        { persistenceKey: 'orders', slice: 'sorting', valueSlice: [] },
+      ] as const;
+
+      act(() => {
+        result.current({ entries, isSilent: true, searchStep });
+      });
+
+      expect(notifyMock).not.toHaveBeenCalled();
+
+      act(() => {
+        result.current({ entries, searchStep });
+      });
+
+      expect(notifyMock).toHaveBeenCalledTimes(1);
+      expect(
+        Object.entries(persistence)
+          .filter(([, send]) => send.mock.calls.length > 0)
+          .map(([name, send]) => [name, send.mock.calls.length]),
+      ).toStrictEqual([[persister, 2]]);
+    },
+  );
+
+  it('still says when a silent change is too large to save', () => {
+    serializeStateSliceMock.mockReturnValue({
+      key: 'orders:filters',
+      value: 'x'.repeat(MAX_COOKIE_ENTRY_VALUE_LENGTH + 1),
+    });
+
+    const { result } = renderPersistTableState();
+
+    act(() => {
+      result.current({
+        entries: [
+          { persistenceKey: 'orders', slice: 'sorting', valueSlice: [] },
+        ],
+        isSilent: true,
+        searchStep: 'replace',
+      });
+    });
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: 'error' }),
+    );
     expect(submitMock).not.toHaveBeenCalled();
   });
 

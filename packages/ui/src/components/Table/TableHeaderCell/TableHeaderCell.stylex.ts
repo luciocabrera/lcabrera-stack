@@ -4,7 +4,11 @@ import type { TableStaticColumnWidths } from '#ui/components/Table/utils/resolve
 
 import { tableDensityVars } from '#ui/components/Table/TableBase/tableDensity.stylex';
 import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
-import { typography, zIndex } from '#ui/design-system/tokens/base.stylex';
+import {
+  spacing,
+  typography,
+  zIndex,
+} from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const tableHeaderCellStyles = stylex.create({
@@ -85,6 +89,16 @@ export const tableHeaderCellStyles = stylex.create({
     borderLeftColor: colors.borderPrimary,
     borderLeftStyle: 'solid',
     borderLeftWidth: tableLineVars.pinnedEdgeWidth,
+  },
+  fillRow: {
+    alignSelf: 'stretch',
+  },
+  staticFill: {
+    height: 1,
+  },
+  staticFillRow: {
+    height: '100%',
+    minHeight: spacing.lg,
   },
   staticLabel: {
     contain: 'inline-size',

@@ -20,6 +20,7 @@ type PersistTableStateArgs =
   | {
       readonly cookieEntries?: readonly PersistCookieEntry[];
       readonly entries: readonly TablePersistenceEntry[];
+      readonly isSilent?: boolean;
       readonly searchStep?: SearchHistoryStep;
     };
 
@@ -28,26 +29,33 @@ const SEARCH_PERSISTERS = {
   replace: 'tableSearchChange',
 } as const satisfies Record<SearchHistoryStep, string>;
 
-const readPersistRequest = (args: PersistTableStateArgs) => {
-  if ('cookieEntries' in args || 'searchStep' in args) {
-    return {
-      cookieEntries: args.cookieEntries ?? [],
-      entries: args.entries,
-      searchStep: args.searchStep,
-    };
-  }
+const isEntryList = (
+  args: PersistTableStateArgs,
+): args is readonly TablePersistenceEntry[] => Array.isArray(args);
 
-  if (Array.isArray(args)) {
+const readPersistRequest = (args: PersistTableStateArgs) => {
+  if (isEntryList(args)) {
     return {
       cookieEntries: [],
       entries: args,
+      isSilent: false,
       searchStep: undefined,
+    };
+  }
+
+  if ('entries' in args) {
+    return {
+      cookieEntries: args.cookieEntries ?? [],
+      entries: args.entries,
+      isSilent: args.isSilent === true,
+      searchStep: args.searchStep,
     };
   }
 
   return {
     cookieEntries: [],
     entries: [args],
+    isSilent: false,
     searchStep: undefined,
   };
 };
@@ -61,7 +69,8 @@ export const usePersistTableStateAction = () => {
   return (args: PersistTableStateArgs) => {
     if (persistence === undefined) return true;
 
-    const { cookieEntries, entries, searchStep } = readPersistRequest(args);
+    const { cookieEntries, entries, isSilent, searchStep } =
+      readPersistRequest(args);
     const meta = metaStore.get();
     const appId = meta?.appId;
     const paramPrefix =
@@ -115,20 +124,20 @@ export const usePersistTableStateAction = () => {
     if (payload.length === 0) {
       return true;
     }
-    if (searchStep !== undefined) {
-      persistence[SEARCH_PERSISTERS[searchStep]](payload);
 
-      return true;
+    if (!isSilent) {
+      notify({
+        durationMs: 10_000,
+        message: translations.table.stateSaved,
+        title: translations.table.stateSavedTitle,
+        variant: 'success' as const,
+      });
     }
 
-    notify({
-      durationMs: 10_000,
-      message: translations.table.stateSaved,
-      title: translations.table.stateSavedTitle,
-      variant: 'success' as const,
-    });
+    const persister =
+      searchStep === undefined ? 'tableState' : SEARCH_PERSISTERS[searchStep];
 
-    persistence.tableState(payload);
+    persistence[persister](payload);
 
     return true;
   };
