@@ -5,7 +5,7 @@
     ".claude/rules/testing.md": "14357eeb281d0f6f6ce2cf2181fee5f920288bcf6e52c8ed3911c53d8c5d1881",
     ".claude/rules/typescript.md": "fb26fd9b17bf372afd7e40463d878dade99d3e8896ebcccca432140b38666aa0",
     ".github/skills/codebase-explorer/SKILL.md": "a46859d982d4574d4ebc2968ba0e6c774f4f38bd60dc8cef3631992fe6ff11b5",
-    ".github/skills/lcabrera-packages/SKILL.md": "5a0fa3e4cb509c8558ee1243ed4048a00d87c35651148636f17a36893e34e981",
+    ".github/skills/lcabrera-packages/SKILL.md": "00e2acf821079a9d32ce0b11f5d7feb38a56439a327e0446f8cba0b95b56609a",
     ".github/skills/react-19/references/advanced.md": "a94fa5087b961d3b22ef7129565f0cc375660f92b9c8f3c0d9f2a08b721e1136",
     ".github/skills/react-19/SKILL.md": "8e5e231e85841b0c244a1ed2962acc6c317b2ae011d101b9269726c6d84c0b7d",
     ".github/skills/react-router-framework-mode/references/actions.md": "d12cd9afd6f49e8d1041758cc8414b2c6a9353dfb2f99ca750b9d72b4263c245",
@@ -24,7 +24,7 @@
     ".github/skills/store-pattern/SKILL.md": "4d617dbcd38ef2a71f92c3cf2ba3c6dc57439027972c0122e64efb97f3dbbded",
     ".github/skills/worktree-housekeeping/SKILL.md": "ba158be9c2b544224300d24763a3212b3aea7c9eded960cb5df10e45499947aa"
   },
-  "packageVersion": "0.17.15",
+  "packageVersion": "0.17.16",
   "tasks": {
     "branch:verify": "repo-verify-branch",
     "commit:verify": "repo-verify-commit",

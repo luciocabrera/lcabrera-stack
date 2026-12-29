@@ -106,12 +106,15 @@ has the details and wins where the two differ.
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
   the width, and `compact` on a column its place in the card. The virtual layout
   has no cards, and `TableRouteView` takes no `layout`.
-- **Row actions.** A column with the key `actions`, which the table puts last.
-  Without `crud` it shows what its `render` returns; give it a `minWidth` and
-  `maxWidth` that fit a button, because the default fits an icon. `crud` in a
-  route table's meta state draws a ⋮ menu to view, edit and delete, and what
-  `render` returns goes inside that menu. On a card the column ends the title
-  row, and `compact: 'full'` moves it under the fields.
+- **Row actions.** `rowActions` on a column with the key `actions`, which the
+  table puts last: a function from the row to a list of actions, each with an
+  `id`, a `label` and an `onSelect` or a `to`, and optionally an `icon`,
+  `isDanger`, `isHidden` and a `disabledReason`. One visible action is a button,
+  two or more are the ⋮ menu, together with the items of `crud`. On a card the
+  menu ends the title row and a single button is under the fields. In the virtual
+  layout give the column a `width` that fits a single button. If the installed
+  version has no `rowActions`, update `@lcabrera/ui` rather than draw buttons in
+  `render`.
 - **Long values.** A `render` or a `cell` renderer that shows the short form, and
   a `SidePanel` for the details.
 - **Sorting.** A `Table` given all its rows sorts them in memory. A list the
