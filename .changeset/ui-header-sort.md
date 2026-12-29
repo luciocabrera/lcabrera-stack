@@ -5,7 +5,8 @@
 A `Table` header shows how its column is sorted, and sorts from its label.
 
 - A sorted column has a sign after its label that points up or down. With the column menu on, every other sortable column has a neutral sign. `aria-sort` is unchanged, and the sign is hidden from a screen reader.
-- With the column menu on, the label of a sortable column is a button. The first press sorts ascending, and the next one turns the direction. In `sortMode='single'` a press on another column replaces the sort. In `sortMode='multiple'` it adds the column, as the menu does. The menu keeps its sort entries.
+- With the column menu on, the label of a sortable column is a button. The first press sorts ascending, and the next one turns the direction. A press always sorts by that column alone, also in `sortMode='multiple'`. The menu keeps its sort entries, and in `sortMode='multiple'` they still add a column.
+- A sort from the label shows no "Table updated" message. The error for a table state that is too large to save still shows.
 - With the column menu off there is no button and no neutral sign.
 
 Three things to check when you upgrade:

@@ -128,8 +128,12 @@ while `features.columnMenu` is on, else on a sorted column only. The sign is
 decorative, because `aria-sort` already says it.
 
 With the menu on, the label is a button that calls the same `useSetColumnSorting`
-as the menu, so both give the same sort. It asks for `asc`, or for `desc` when the
-column is sorted ascending; clearing a sort stays in the menu. That action needs a
+as the menu. It asks for `asc`, or for `desc` when the column is sorted ascending;
+clearing a sort stays in the menu. It passes `sortMode: 'single'`, so a press
+replaces the whole sort in every table, and only the menu adds a column to it. It
+also passes `isSilent`, because the header itself shows the result: no message says
+that the table is updated, while the one for a state too large to save still does.
+That action needs a
 `NotificationProvider`, which a virtual `Table` renders without today, so
 `TableHeaderSignedLabel` brings one when there is none.
 
@@ -137,6 +141,12 @@ The label's width is protected by `withSortSignRoom`, which adds the sign to the
 column's minimum, and in a static table by the padding that
 `resolveCellSignRoomStyles` gives the column's body cells
 ([ADR-208](../../../../../../docs/decisions/ADR-208-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
+The button fills the height of the header cell without changing it. A `th` in the
+static layout has no height that a child can fill, so with the menu on it gets
+`staticFill`, a height of one pixel that the row overrules, and its content keeps a
+minimum height because Firefox shrinks the row without it. The focus ring is drawn
+inside the button, where the edge of the cell cannot cut it.
+
 `ResizeHandle` gets that minimum as `minWidth`, so a drag stops where the column
 does.
 

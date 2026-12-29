@@ -6,7 +6,6 @@ import { colors } from '#ui/design-system/tokens/colors.stylex';
 export const tableHeaderLabelStyles = stylex.create({
   button: {
     font: 'inherit',
-    padding: 0,
     borderRadius: borderRadius.sm,
     borderStyle: 'none',
     borderWidth: 0,
@@ -14,12 +13,20 @@ export const tableHeaderLabelStyles = stylex.create({
       default: 'none',
       ':focus-visible': `2px solid ${colors.borderFocus}`,
     },
+    paddingBlock: 0,
+    alignSelf: 'stretch',
     appearance: 'none',
     backgroundColor: 'transparent',
     color: 'inherit',
     cursor: 'pointer',
-    outlineOffset: '2px',
-    minHeight: spacing.lg,
+    marginInlineStart: `calc(-1 * ${spacing.xxs})`,
+    outlineOffset: '-2px',
+    paddingInlineEnd: 0,
+    paddingInlineStart: spacing.xxs,
+    textDecorationLine: {
+      default: 'none',
+      ':hover': { default: 'none', '@media (hover: hover)': 'underline' },
+    },
   },
   frame: {
     flex: '1',

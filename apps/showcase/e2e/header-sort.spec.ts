@@ -15,6 +15,12 @@ import { openTableCards, tableOf } from './table-cards';
 
 const ORDER_DATE_MIN_WIDTH = 120;
 
+const sumPixels = (lengths: readonly string[]) =>
+  lengths.reduce(
+    (total, length) => total + Number(length.replace('px', '')),
+    0,
+  );
+
 const openOrders = async (page: Page) => {
   await openGrid(page);
   await waitForHydration(page, 'table tbody');
@@ -41,30 +47,72 @@ it('the keyboard sorts from a header label, which keeps the focus and shows it',
   await expect(button).toHaveCSS('outline-style', 'solid');
 });
 
-it('the sort sign leaves the label as wide as the declared minimum gives it', async ({
+it('the sort sign leaves the label the room the declared minimum gives it', async ({
   page,
 }) => {
   await openOrders(page);
-  const widths = await columnHeader(page, 'Order Date').evaluate((header) => {
-    const widthOf = (selector: string) =>
-      header.querySelector(selector)?.getBoundingClientRect().width ?? 0;
+  const { button, cellEdges, menu, sign } = await columnHeader(
+    page,
+    'Order Date',
+  ).evaluate((header) => {
+    const readPart = (selector: string) => {
+      const part = header.querySelector(selector);
+
+      if (part === null) throw new Error(`Missing ${selector}`);
+
+      const { marginLeft, paddingLeft, paddingRight } = getComputedStyle(part);
+
+      return {
+        marginLeft,
+        paddings: [paddingLeft, paddingRight],
+        width: part.getBoundingClientRect().width,
+      };
+    };
     const { borderRightWidth, paddingLeft, paddingRight } =
       getComputedStyle(header);
 
     return {
-      chrome: [borderRightWidth, paddingLeft, paddingRight].reduce(
-        (total, length) => total + Number(length.replace('px', '')),
-        widthOf(':scope button[data-menu-id]'),
+      button: readPart(
+        ':scope button:has(> [data-testid="table-header-label"])',
       ),
-      label: widthOf(':scope [data-testid="table-header-label"]'),
-      sign: widthOf(':scope [data-testid="table-header-sort-sign"]'),
+      cellEdges: [borderRightWidth, paddingLeft, paddingRight],
+      menu: readPart(':scope button[data-menu-id]'),
+      sign: readPart(':scope [data-testid="table-header-sort-sign"]'),
     };
   });
+  const declaredRoom = ORDER_DATE_MIN_WIDTH - menu.width - sumPixels(cellEdges);
+  const room =
+    button.width -
+    sumPixels(button.paddings) -
+    sign.width -
+    sumPixels([sign.marginLeft]);
 
-  expect(widths.sign).toBeGreaterThan(0);
-  expect(widths.label).toBeGreaterThanOrEqual(
-    ORDER_DATE_MIN_WIDTH - widths.chrome,
-  );
+  expect(sign.width).toBeGreaterThan(0);
+  expect(room).toBeGreaterThanOrEqual(declaredRoom);
+});
+
+it('a label replaces the sort without a message and the menu still adds to it with one', async ({
+  page,
+}) => {
+  await openOrders(page);
+  const message = page.getByText('Table updated');
+
+  await sortButton(page, 'Order Date').click();
+  await expectSort(page, 'Order Date', 'ascending');
+  await sortButton(page, 'Quantity').click();
+  await expectSort(page, 'Quantity', 'ascending');
+  await expectSort(page, 'Order Date', 'none');
+  await expect(message).toHaveCount(0);
+
+  await openColumnMenu(page, 'Order Date');
+  await clickMenuAction(page, 'Ascending');
+  await expectSort(page, 'Order Date', 'ascending');
+  await expectSort(page, 'Quantity', 'ascending');
+  await expect(message).not.toHaveCount(0);
+
+  await sortButton(page, 'Quantity').click();
+  await expectSort(page, 'Quantity', 'descending');
+  await expectSort(page, 'Order Date', 'none');
 });
 
 it('a header stands over its column when sortable columns are pinned', async ({
@@ -158,6 +206,7 @@ const readHeaders = (table: Locator) =>
         hasSign:
           header.querySelector('[data-testid="table-header-sort-sign"]') !==
           null,
+        height: header.getBoundingClientRect().height,
         isSortable: header.hasAttribute('aria-sort'),
         labelWidth: header.querySelector('[data-testid="table-header-label"]')
           ?.clientWidth,
@@ -188,7 +237,7 @@ const LAYOUTS = [
 ] as const;
 
 for (const { labels, layout, open } of LAYOUTS) {
-  it(`sorting by a label moves no column and cuts no label in a ${layout} table`, async ({
+  it(`sorting by a label moves no column, cuts no label and keeps the header's height in a ${layout} table`, async ({
     page,
   }) => {
     const table = await open(page);
@@ -201,7 +250,10 @@ for (const { labels, layout, open } of LAYOUTS) {
       const button = header.getByRole('button', { exact: true, name: label });
 
       for (const sort of ['ascending', 'descending']) {
-        await button.click();
+        await button.hover();
+        await page.mouse.down();
+        expect(await readHeaders(table)).toStrictEqual(before);
+        await page.mouse.up();
         await expect(header).toHaveAttribute('aria-sort', sort);
         expect(await readHeaders(table)).toStrictEqual(before);
       }
@@ -217,5 +269,35 @@ for (const { labels, layout, open } of LAYOUTS) {
 
     expect(sortable.length).toBeGreaterThan(1);
     expect(sortable.filter(({ hasSign }) => !hasSign)).toStrictEqual([]);
+  });
+  it(`a label fills the height of its header and is underlined under the mouse in a ${layout} table`, async ({
+    page,
+  }) => {
+    const table = await open(page);
+    const button = table.getByRole('button', { exact: true, name: labels[0] });
+    const gaps = await button.evaluate((element) => {
+      const cell = element.closest('th');
+
+      if (cell === null) return [];
+
+      const outer = cell.getBoundingClientRect();
+      const inner = element.getBoundingClientRect();
+      const { borderBottomWidth } = getComputedStyle(cell);
+
+      return [
+        inner.top - outer.top,
+        outer.bottom -
+          inner.bottom -
+          Number(borderBottomWidth.replace('px', '')),
+      ];
+    });
+
+    expect(gaps).toHaveLength(2);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(2);
+    await page.mouse.move(0, 0);
+    await expect(button).toHaveCSS('text-decoration-line', 'none');
+    await button.hover();
+    await expect(button).toHaveCSS('text-decoration-line', 'underline');
   });
 }

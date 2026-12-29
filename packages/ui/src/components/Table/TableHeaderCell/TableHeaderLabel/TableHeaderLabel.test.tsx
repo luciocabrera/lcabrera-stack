@@ -17,7 +17,15 @@ import type {
   TableSortMode,
 } from '#ui/components/Table/Table.types';
 
+import { NotificationCenter } from '#ui/components/NotificationCenter';
 import { Table } from '#ui/components/Table';
+import { TableConfigProvider } from '#ui/components/Table/contexts/TableConfig';
+import { TableOwnStackContext } from '#ui/components/Table/contexts/TableConfig/TableOwnStackContext.context';
+import { TablePersistenceContext } from '#ui/components/Table/contexts/TableConfig/TablePersistenceContext.context';
+import { TableFocusProvider } from '#ui/components/Table/contexts/TableFocus';
+import { createEmptyColumnsState } from '#ui/components/Table/utils/createEmptyColumnsState.util';
+import { NotificationProvider } from '#ui/contexts/NotificationContext';
+import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 
 type Row = {
   readonly city: string;
@@ -175,39 +183,90 @@ describe('TableHeaderLabel', () => {
     ]);
   });
 
-  it("replaces the sort when another column is pressed with sortMode='single'", () => {
-    renderTable({ sortMode: 'single' });
+  it.each(['single', 'multiple'] as const)(
+    "replaces the sort when another column is pressed with sortMode='%s'",
+    (sortMode) => {
+      renderTable({ sortMode });
+      press('Name');
 
-    press('Name');
-    press('City');
+      expect(sortStateAfterPress('City')).toStrictEqual({
+        order: ['2', '1', '3'],
+        sorts: ['none', 'none', 'ascending', null],
+      });
+    },
+  );
 
-    expect(sortState().sorts).toStrictEqual([
-      'none',
-      'none',
-      'ascending',
-      null,
-    ]);
-  });
-
-  it("gives the sort the column menu gives with sortMode='multiple'", () => {
-    renderTable({ sortMode: 'multiple' });
-    press('City');
-    press('Name');
-    press('City');
-
-    const pressed = sortState();
-
-    cleanup();
+  it('leaves only the pressed one of two sorted columns, its direction turned', () => {
     renderTable({ sortMode: 'multiple' });
     chooseFromMenu({ entry: 'Ascending', label: 'City' });
-    chooseFromMenu({ entry: 'Ascending', label: 'Name' });
-    chooseFromMenu({ entry: 'Descending', label: 'City' });
+    chooseFromMenu({ entry: 'Descending', label: 'Name' });
 
-    expect(pressed).toStrictEqual(sortState());
-    expect(pressed).toStrictEqual({
-      order: ['3', '1', '2'],
-      sorts: ['none', 'ascending', 'descending', null],
+    expect(sortState()).toStrictEqual({
+      order: ['2', '1', '3'],
+      sorts: ['none', 'descending', 'ascending', null],
     });
+    expect(sortStateAfterPress('Name')).toStrictEqual({
+      order: ['3', '1', '2'],
+      sorts: ['none', 'ascending', 'none', null],
+    });
+  });
+
+  it("adds a column from the menu after a press with sortMode='multiple'", () => {
+    renderTable({ sortMode: 'multiple' });
+    press('City');
+    chooseFromMenu({ entry: 'Ascending', label: 'Name' });
+
+    expect(sortState()).toStrictEqual({
+      order: ['2', '3', '1'],
+      sorts: ['none', 'ascending', 'ascending', null],
+    });
+  });
+
+  it('shows no message for a press and still shows one for the menu', () => {
+    const persist = vi.fn();
+
+    render(
+      <NotificationProvider>
+        <NotificationCenter />
+        <TablePersistenceContext
+          value={{
+            columnSizing: vi.fn(),
+            tableState: persist,
+            uiFlags: vi.fn(),
+          }}
+        >
+          <TableConfigProvider<Row>
+            columnsState={createEmptyColumnsState({ columns: [...COLUMNS] })}
+            metaState={{ persistenceKey: 'people' }}
+          >
+            <TableFocusProvider>
+              <TableOwnStackContext value>
+                <Table
+                  columns={COLUMNS}
+                  features={{ columnMenu: true }}
+                  layout='static'
+                  response={ROWS}
+                />
+              </TableOwnStackContext>
+            </TableFocusProvider>
+          </TableConfigProvider>
+        </TablePersistenceContext>
+      </NotificationProvider>,
+    );
+    press('Name');
+    press('Name');
+
+    expect(persist).toHaveBeenCalledTimes(2);
+    expect(
+      screen.queryByText(DEFAULT_TRANSLATIONS.table.stateSavedTitle),
+    ).toBeNull();
+
+    chooseFromMenu({ entry: 'Ascending', label: 'Name' });
+
+    expect(persist).toHaveBeenCalledTimes(3);
+    expect(
+      screen.getByText(DEFAULT_TRANSLATIONS.table.stateSavedTitle),
+    ).toBeDefined();
   });
 
   it('gives a column that cannot be sorted no button', () => {

@@ -18,6 +18,8 @@ export const TableHeaderSortButton = <TData,>({
     setSorting({
       columnKey,
       direction: sortDirection === 'asc' ? 'desc' : 'asc',
+      isSilent: true,
+      sortMode: 'single',
     });
   };
 

@@ -36,6 +36,10 @@ vi.mock('./TableHeaderActionsMenu', () => ({
   TableHeaderActionsMenu: MockTableHeaderActionsMenu,
 }));
 
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { resolveTablePresentation } from '#ui/components/Table/utils/resolveTablePresentation.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+
 import { TableHeaderCell } from './TableHeaderCell.component';
 import { tableHeaderCellStyles } from './TableHeaderCell.stylex';
 
@@ -177,6 +181,56 @@ describe('TableHeaderCell', () => {
 
     expect(container.querySelector(':scope th > div')).not.toBeNull();
   });
+
+  it.each([
+    { columnMenu: true, isFilled: true, layout: 'static' },
+    { columnMenu: false, isFilled: false, layout: 'static' },
+    { columnMenu: true, isFilled: false, layout: 'virtual' },
+  ] as const)(
+    'gives the label the height of its cell: $isFilled with a $layout layout and columnMenu $columnMenu',
+    ({ columnMenu, isFilled, layout }) => {
+      useGetColumnWidthMock.mockReturnValue(undefined);
+      useGetPinnedColumnInfoMock.mockReturnValue(undefined);
+      useGetNormalizedColumnMock.mockReturnValue(createColumn());
+      render(
+        <TablePresentationContext
+          value={resolveTablePresentation({ features: { columnMenu }, layout })}
+        >
+          <table>
+            <thead>
+              <tr>
+                <TableHeaderCell columnKey='name' />
+              </tr>
+            </thead>
+          </table>
+        </TablePresentationContext>,
+      );
+
+      const header = screen.getByRole('columnheader');
+      const row = header.querySelector(':scope > div');
+
+      expect(
+        hasStylexStyle({
+          element: header,
+          style: tableHeaderCellStyles.staticFill,
+        }),
+      ).toBe(isFilled);
+      expect(
+        row !== null &&
+          hasStylexStyle({
+            element: row,
+            style: tableHeaderCellStyles.staticFillRow,
+          }),
+      ).toBe(isFilled);
+      expect(
+        row !== null &&
+          hasStylexStyle({
+            element: row,
+            style: tableHeaderCellStyles.fillRow,
+          }),
+      ).toBe(columnMenu);
+    },
+  );
 
   it('keeps a hidden header named for assistive technology while rendering no visible label or controls', () => {
     useGetColumnWidthMock.mockReturnValue(undefined);

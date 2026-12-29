@@ -60,6 +60,11 @@ the cell instead of the label.
 With the column menu on, every sortable column has the room, sorted or not, so sorting
 never changes a width. With the menu off, only a sorted column has it.
 
+A press on a label sorts by that column alone, whatever `sortMode` says. With several
+sorted columns a reader who presses a label expects the rows in that column's order,
+and a column added as the last sort key often changes nothing they can see. The column
+menu is where a column is added to the sort in `sortMode='multiple'`.
+
 ## Consequences
 
 - A table with the column menu on is wider by one sign for each sortable column that

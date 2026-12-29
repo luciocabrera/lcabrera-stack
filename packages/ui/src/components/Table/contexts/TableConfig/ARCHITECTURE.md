@@ -434,7 +434,10 @@ graph TD
   Decision -->|No| NoRedirect["204 response without revalidation"]
 ```
 
-Supports both single entries and batch submissions. Each entry specifies:
+Supports both single entries and batch submissions, and an object
+`{ entries, cookieEntries?, isSilent? }`. `isSilent` leaves out the success message
+for a change whose result the reader already sees where they made it; the message for
+a state too large to save is always shown. Each entry specifies:
 
 - `persistenceKey` — cookie name namespace
 - `slice` — which state slice (columnFilters, sorting, etc.)

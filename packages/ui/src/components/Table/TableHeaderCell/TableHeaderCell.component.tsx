@@ -55,6 +55,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   const { isResizable, isSortable, isStatic } =
     resolveColumnCapabilities(column);
 
+  const isStaticFill = features.columnMenu && layout === 'static';
   const pinnedStylex = getPinnedStyle(pinInfo);
   const shadowStylex = getShadowStyle(pinInfo);
   const layoutStylex = getHeaderLayoutStyles({
@@ -81,6 +82,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
         pinnedStylex,
         shadowStylex,
         layoutStylex.cell,
+        isStaticFill && tableHeaderCellStyles.staticFill,
         customStylex,
       )}
     >
@@ -92,7 +94,13 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
       {isHeaderHidden ? (
         <span {...stylex.props(accessibility.visuallyHidden)}>{label}</span>
       ) : (
-        <div {...stylex.props(tableHeaderCellStyles.row)}>
+        <div
+          {...stylex.props(
+            tableHeaderCellStyles.row,
+            features.columnMenu && tableHeaderCellStyles.fillRow,
+            isStaticFill && tableHeaderCellStyles.staticFillRow,
+          )}
+        >
           <TableHeaderLabel<TData>
             column={column}
             customStylex={layoutStylex.label}

@@ -632,7 +632,7 @@ nearly as tall as the row, such as a button. The virtual layout ignores it.
 
 With the column menu on, a reader sorts by pressing a header's label, or from the
 column's menu. The first press sorts ascending and the next one turns the
-direction. A sign after the label shows the direction, and a neutral sign marks
+direction. A press always sorts by that column alone. A sign after the label shows the direction, and a neutral sign marks
 the other sortable columns. The virtual layout has the menu on; a static table
 needs `features={{ columnMenu: true }}`. The sign adds its width to the column's
 minimum, a declared `minWidth` included, but never past `maxWidth`. In a static
@@ -640,9 +640,9 @@ table the cells of such a column ask for that width too, on the side away from
 their content, so sorting changes no width. A long label may still be cut, as in any
 static column; `shouldFitLabel` keeps it whole.
 
-A table sorts by several columns: sorting a second column adds it as the next
-sort key, and the first stays in charge. Set `sortMode='single'` and
-the column picked last replaces the sort instead, so only one header carries
+A table sorts by several columns: sorting a second column from its menu adds it as
+the next sort key, and the first stays in charge. Set `sortMode='single'` and
+the column picked last replaces the sort there too, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
 ```tsx

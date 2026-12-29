@@ -264,6 +264,58 @@ describe('usePersistTableStateAction', () => {
     expect(submitMock).not.toHaveBeenCalled();
   });
 
+  it('says nothing about a silent change and still persists it', () => {
+    serializeStateSliceMock.mockReturnValue({
+      key: 'orders:sorting',
+      value: '[]',
+    });
+
+    const { result } = renderPersistTableState();
+    const entries = [
+      { persistenceKey: 'orders', slice: 'sorting', valueSlice: [] },
+    ] as const;
+
+    act(() => {
+      result.current({ entries, isSilent: true });
+    });
+
+    expect(notifyMock).not.toHaveBeenCalled();
+    expect(submitMock).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      result.current({ entries });
+    });
+
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: 'success' }),
+    );
+    expect(submitMock.mock.calls[1]).toStrictEqual(submitMock.mock.calls[0]);
+  });
+
+  it('still says when a silent change is too large to save', () => {
+    serializeStateSliceMock.mockReturnValue({
+      key: 'orders:filters',
+      value: 'x'.repeat(MAX_COOKIE_ENTRY_VALUE_LENGTH + 1),
+    });
+
+    const { result } = renderPersistTableState();
+
+    act(() => {
+      result.current({
+        entries: [
+          { persistenceKey: 'orders', slice: 'sorting', valueSlice: [] },
+        ],
+        isSilent: true,
+      });
+    });
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: 'error' }),
+    );
+    expect(submitMock).not.toHaveBeenCalled();
+  });
+
   it('writes a nested table’s params under the nested prefix', () => {
     metaStoreGetMock.mockReturnValue({ isUrlStateNested: true });
     serializeStateSliceMock.mockReturnValue({

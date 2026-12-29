@@ -16,28 +16,36 @@ type PersistTableStateArgs =
   | readonly TablePersistenceEntry[]
   | TablePersistenceEntry
   | {
-      readonly cookieEntries: readonly PersistCookieEntry[];
+      readonly cookieEntries?: readonly PersistCookieEntry[];
       readonly entries: readonly TablePersistenceEntry[];
+      readonly isSilent?: boolean;
     };
+
+const isEntryList = (
+  args: PersistTableStateArgs,
+): args is readonly TablePersistenceEntry[] => Array.isArray(args);
 
 const readPersistRequest = (args: PersistTableStateArgs) => {
-  if ('cookieEntries' in args) {
-    return {
-      cookieEntries: args.cookieEntries,
-      entries: args.entries,
-    };
-  }
-
-  if (Array.isArray(args)) {
+  if (isEntryList(args)) {
     return {
       cookieEntries: [],
       entries: args,
+      isSilent: false,
+    };
+  }
+
+  if ('entries' in args) {
+    return {
+      cookieEntries: args.cookieEntries ?? [],
+      entries: args.entries,
+      isSilent: args.isSilent === true,
     };
   }
 
   return {
     cookieEntries: [],
     entries: [args],
+    isSilent: false,
   };
 };
 
@@ -50,7 +58,7 @@ export const usePersistTableStateAction = () => {
   return (args: PersistTableStateArgs) => {
     if (persistence === undefined) return true;
 
-    const { cookieEntries, entries } = readPersistRequest(args);
+    const { cookieEntries, entries, isSilent } = readPersistRequest(args);
     const meta = metaStore.get();
     const appId = meta?.appId;
     const paramPrefix =
@@ -105,12 +113,14 @@ export const usePersistTableStateAction = () => {
       return true;
     }
 
-    notify({
-      durationMs: 10_000,
-      message: translations.table.stateSaved,
-      title: translations.table.stateSavedTitle,
-      variant: 'success' as const,
-    });
+    if (!isSilent) {
+      notify({
+        durationMs: 10_000,
+        message: translations.table.stateSaved,
+        title: translations.table.stateSavedTitle,
+        variant: 'success' as const,
+      });
+    }
 
     persistence.tableState(payload);
 

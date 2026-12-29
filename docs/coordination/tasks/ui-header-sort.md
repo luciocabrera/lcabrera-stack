@@ -2,9 +2,10 @@
 id: ui-header-sort
 title: Show the sort on a table header and sort from its label
 owner: agent:claude
-status: active
+status: review
 branch: feat/2332-ui-header-sort
 area:
+  - packages/ui/src/components/Table/Table.types.ts
   - packages/ui/src/components/Table/TableHeaderCell/**
   - packages/ui/src/components/Table/Table.sortSignRoom.test.tsx
   - packages/ui/src/components/Table/ARCHITECTURE.md
@@ -13,6 +14,7 @@ area:
   - packages/ui/src/components/Table/TableBodyRows/**
   - packages/ui/src/components/Table/TableHeaderBand/TableHeaderBand.component.tsx
   - packages/ui/src/components/Table/contexts/TableConfig/ARCHITECTURE.md
+  - packages/ui/src/components/Table/contexts/TableConfig/columns/actions/**
   - packages/ui/src/components/Table/contexts/TableConfig/columns/selectors/useGetPinnedColumn*
   - packages/ui/src/components/Table/hooks/index.ts
   - packages/ui/src/components/Table/hooks/useSortSignRoom.hook.ts
@@ -36,7 +38,7 @@ area:
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
-pr: #2334
+pr: '#2334'
 issue: #2332
 ---
 
