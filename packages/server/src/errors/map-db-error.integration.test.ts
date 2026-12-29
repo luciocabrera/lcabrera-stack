@@ -35,6 +35,9 @@ const deleteById = ({ id, target }: DeleteByIdArgs) =>
     filters: [{ column: 'id', operator: 'eq', value: id }],
   });
 
+const insertOrphan = () =>
+  insertRow({ ...MIDDLE, values: { id: 2, parent_id: 9 } });
+
 const toMigrationSql = () => `
   CREATE SCHEMA app;
   CREATE TABLE app.parents (id integer PRIMARY KEY);
@@ -112,12 +115,7 @@ describe.runIf(DATABASE_URL)('a foreign key refusal in Postgres', () => {
       code: '23503',
       label: 'an insert that names a missing parent',
       message: MESSAGE,
-      write: () =>
-        insertRow({
-          schema: 'app',
-          table: 'unspecified',
-          values: { parent_id: 9 },
-        }),
+      write: insertOrphan,
     },
     {
       code: '23503',
@@ -145,9 +143,7 @@ describe.runIf(DATABASE_URL)('a foreign key refusal in Postgres', () => {
   );
 
   it('reports the same fields for an ordinary foreign key whichever direction it refused', async () => {
-    const inserting = await toRefusal(
-      insertRow({ ...MIDDLE, values: { id: 2, parent_id: 9 } }),
-    );
+    const inserting = await toRefusal(insertOrphan());
     const deleting = await toRefusal(deleteById({ id: 4, target: PARENTS }));
 
     const fields = {
@@ -161,9 +157,7 @@ describe.runIf(DATABASE_URL)('a foreign key refusal in Postgres', () => {
   });
 
   it('names the key that refused on a table that has a foreign key and is referenced by another', async () => {
-    await expect(
-      insertRow({ ...MIDDLE, values: { id: 2, parent_id: 9 } }),
-    ).rejects.toMatchObject({
+    await expect(insertOrphan()).rejects.toMatchObject({
       fields: { constraint: 'middle_parent_fkey' },
     });
     await expect(deleteById({ id: 1, target: MIDDLE })).rejects.toMatchObject({
