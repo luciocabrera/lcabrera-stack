@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
+import { tablePinVars } from '#ui/components/Table/TableBase/tablePins.stylex';
 import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
@@ -17,6 +18,9 @@ export const cardsAlways = stylex.create({
 });
 
 export const tableStaticContentStyles = stylex.create({
+  actionsExtraWidth: (width: number) => ({
+    [tablePinVars.actionsExtraWidth]: `${width}px`,
+  }),
   cards: {
     containerName: tableCards.containerName,
     containerType: 'inline-size',

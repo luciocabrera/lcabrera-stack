@@ -70,6 +70,28 @@ describe('TableActionsPopover', () => {
     expect(closeMenu).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    { isPlaced: false, menuPosition: undefined },
+    { isPlaced: true, menuPosition: { left: 0, top: 0 } },
+  ])('tells its content whether it is placed: $isPlaced', (menu) => {
+    mockUseTableActionsPopoverPosition.mockReturnValue({
+      closeMenu: vi.fn(),
+      handlePopoverToggle: vi.fn(),
+      handleToggleMenu: vi.fn(),
+      isMenuOpen: true,
+      menuPosition: menu.menuPosition,
+      menuRef: { current: undefined },
+    });
+
+    render(
+      <TableActionsPopover ariaLabel='Column actions' label='Column actions'>
+        {({ isPlaced }) => <span>{String(isPlaced)}</span>}
+      </TableActionsPopover>,
+    );
+
+    expect(screen.getByText(String(menu.isPlaced))).toBeDefined();
+  });
+
   it('invokes handleToggleMenu when the trigger is clicked', () => {
     const handleToggleMenu = vi.fn();
     mockUseTableActionsPopoverPosition.mockReturnValue({

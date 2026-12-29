@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { ShowcaseSection } from '../ShowcaseSection';
 import { PagedTables } from './PagedTables';
+import { RowActionsTables } from './RowActionsTables';
 import { StockTable } from './StockTable';
 import {
   DELIVERIES,
@@ -59,6 +60,7 @@ export const TableCardsSection = () => {
         </div>
         <StockTable />
         <ViewTables />
+        <RowActionsTables />
         <PagedTables />
       </div>
     </ShowcaseSection>

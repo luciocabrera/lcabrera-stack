@@ -33,6 +33,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { describe, expect, it } from 'vite-plus/test';
 
+import { toPinnedRightInset } from '#ui/components/Table/utils/toPinnedRightInset.util';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 import { tableBodyCellStyles } from './TableBodyCell/TableBodyCell.stylex';
@@ -70,7 +71,7 @@ const pinnedSurfaceClassNames = toClassNames(
 
 const PINNED_CELL_STYLES = [
   ['pinnedLeft', tableBodyCellStyles.pinnedLeft(0)],
-  ['pinnedRight', tableBodyCellStyles.pinnedRight(0)],
+  ['pinnedRight', tableBodyCellStyles.pinnedRight(toPinnedRightInset(0))],
 ] as const;
 
 type DeclaresEveryArgs = {

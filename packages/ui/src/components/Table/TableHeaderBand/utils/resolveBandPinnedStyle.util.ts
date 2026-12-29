@@ -1,5 +1,7 @@
 import type { PinnedColumnInfo } from '#ui/components/Table/Table.types';
 
+import { toPinnedRightInset } from '#ui/components/Table/utils/toPinnedRightInset.util';
+
 import { tableHeaderBandStyles } from '../TableHeaderBand.stylex';
 
 type ResolveBandPinnedStyleArgs = {
@@ -15,5 +17,7 @@ export const resolveBandPinnedStyle = ({
     return tableHeaderBandStyles.pinnedLeft(leading.offset);
 
   if (trailing?.side === 'right')
-    return tableHeaderBandStyles.pinnedRight(trailing.offset);
+    return tableHeaderBandStyles.pinnedRight(
+      toPinnedRightInset(trailing.offset),
+    );
 };

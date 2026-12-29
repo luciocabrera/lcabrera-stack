@@ -61,9 +61,9 @@ export const tableHeaderBandStyles = stylex.create({
     zIndex: `calc(${zIndex.sticky} + 2)`,
     left: offset,
   }),
-  pinnedRight: (offset: number) => ({
+  pinnedRight: (inset: string) => ({
     backgroundColor: colors.surfaceSecondary,
     zIndex: `calc(${zIndex.sticky} + 2)`,
-    right: offset,
+    right: inset,
   }),
 });

@@ -5,7 +5,7 @@ import { resolveColumnStartWidth } from './resolveColumnStartWidth.util';
 
 type ResolveStaticColumnWidthsArgs<TData> = Pick<
   TableColumn<TData>,
-  'maxWidth' | 'minWidth' | 'width'
+  'maxWidth' | 'minWidth' | 'rowActions' | 'width'
 > & {
   readonly isPinned?: boolean;
   readonly sizedWidth?: number;
@@ -15,6 +15,7 @@ export const resolveStaticColumnWidths = <TData>({
   isPinned = false,
   maxWidth,
   minWidth,
+  rowActions,
   sizedWidth,
   width,
 }: ResolveStaticColumnWidthsArgs<TData>) => {
@@ -22,7 +23,11 @@ export const resolveStaticColumnWidths = <TData>({
     const pinnedWidth =
       sizedWidth ?? resolveColumnStartWidth({ maxWidth, minWidth, width });
 
-    return { maxWidth: pinnedWidth, minWidth: pinnedWidth, width: pinnedWidth };
+    return {
+      maxWidth: rowActions === undefined ? pinnedWidth : undefined,
+      minWidth: pinnedWidth,
+      width: pinnedWidth,
+    };
   }
 
   return {

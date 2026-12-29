@@ -1,6 +1,7 @@
 import type { TableColumn } from '../Table.types';
 
 import { ACTIONS_COLUMN_KEY } from '../Table.constants';
+import { findCardLeadColumn } from './findCardLeadColumn.util';
 import { isLineColumn } from './isLineColumn.util';
 
 export type TableCard = {
@@ -45,12 +46,7 @@ const resolveSlot = <TData>({
 export const resolveTableCards = <TData>({
   columns,
 }: ResolveTableCardsArgs<TData>): ReadonlyMap<string, TableCard> => {
-  const slots = columns.filter(
-    (column) => column.key !== ACTIONS_COLUMN_KEY && !isLineColumn(column),
-  );
-  const lead =
-    slots.find(({ compact }) => compact === 'title') ??
-    slots.find(({ compact = 'field' }) => compact === 'field');
+  const lead = findCardLeadColumn({ columns });
 
   return new Map(
     columns.map((column) => {

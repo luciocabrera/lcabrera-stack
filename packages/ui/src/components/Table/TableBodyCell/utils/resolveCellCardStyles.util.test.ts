@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vite-plus/test';
 import type { PinnedColumnInfo } from '#ui/components/Table/Table.types';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
+import { toPinnedRightInset } from '#ui/components/Table/utils/toPinnedRightInset.util';
+
 import { tableBodyCellCardStyles as styles } from '../TableBodyCellCard.stylex';
 import { resolveCellCardStyles } from './resolveCellCardStyles.util';
 
@@ -83,12 +85,15 @@ describe('resolveCellCardStyles', () => {
       pinInfo: { ...PIN, isLastPinnedLeft: true },
     },
     {
-      expected: [styles.pinnedRight(40)],
+      expected: [styles.pinnedRight(toPinnedRightInset(40))],
       name: 'right',
       pinInfo: { ...PIN, side: 'right' as const },
     },
     {
-      expected: [styles.pinnedRight(40), styles.pinnedShadowRight],
+      expected: [
+        styles.pinnedRight(toPinnedRightInset(40)),
+        styles.pinnedShadowRight,
+      ],
       name: 'first right',
       pinInfo: { ...PIN, isFirstPinnedRight: true, side: 'right' as const },
     },
