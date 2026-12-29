@@ -13,6 +13,7 @@ import {
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
 import { useHasTableCards } from '../hooks';
+import { useActionsExtraWidth } from '../hooks/useActionsExtraWidth.hook';
 import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
 import { useTableView } from '../hooks/useTableView.hook';
 import { TableBase } from '../TableBase';
@@ -56,6 +57,7 @@ export const TableStaticContent = <
     );
   const title = useGetTableTitlePlural();
   const { table } = useTranslations();
+  const actionsExtraWidth = useActionsExtraWidth({ containerRef });
   const headerHeight = useTableHeaderHeight({
     containerRef,
     isEnabled: shouldFillHeight,
@@ -97,6 +99,8 @@ export const TableStaticContent = <
             }))}
           {...stylex.props(
             styles.container,
+            actionsExtraWidth > 0 &&
+              styles.actionsExtraWidth(actionsExtraWidth),
             hasCards && [
               styles.cards,
               view === 'adaptive'

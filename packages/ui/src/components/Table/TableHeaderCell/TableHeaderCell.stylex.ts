@@ -70,10 +70,10 @@ export const tableHeaderCellStyles = stylex.create({
     zIndex: `calc(${zIndex.sticky} + 2)`,
     left: offset,
   }),
-  pinnedRight: (offset: number) => ({
+  pinnedRight: (inset: string) => ({
     backgroundColor: colors.surfaceSecondary,
     zIndex: `calc(${zIndex.sticky} + 2)`,
-    right: offset,
+    right: inset,
   }),
   pinnedShadowLeft: {
     boxShadow: '4px 0 8px -2px rgba(0, 0, 0, 0.12)',

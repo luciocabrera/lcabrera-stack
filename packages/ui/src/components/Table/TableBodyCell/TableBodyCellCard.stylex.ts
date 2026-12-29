@@ -107,8 +107,8 @@ export const tableBodyCellCardStyles = stylex.create({
   pinnedLeft: (offset: number) => ({
     left: { default: offset, [tableCards.narrow]: 'auto' },
   }),
-  pinnedRight: (offset: number) => ({
-    right: { default: offset, [tableCards.narrow]: 'auto' },
+  pinnedRight: (inset: string) => ({
+    right: { default: inset, [tableCards.narrow]: 'auto' },
   }),
   pinnedShadowLeft: {
     boxShadow: {

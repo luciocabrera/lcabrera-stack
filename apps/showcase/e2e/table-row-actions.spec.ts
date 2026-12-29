@@ -5,7 +5,8 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
-import { openTableCards, tableOf } from './table-cards';
+import { clickMenuAction } from './grid';
+import { boxOf, openTableCards, tableOf } from './table-cards';
 
 const WIDE = 'Repairs with actions';
 
@@ -43,7 +44,32 @@ it('shows a single action with its whole label at the right edge', async ({
   const cell = await rectOf(link.locator('xpath=ancestor::td'));
   const row = await rectOf(link.locator('xpath=ancestor::tr'));
 
+  const button = await rectOf(link);
+
   expect(Math.abs(cell.right - row.right)).toBeLessThanOrEqual(1);
+  expect(button.left).toBeGreaterThanOrEqual(cell.left);
+  expect(button.right).toBeLessThanOrEqual(cell.right);
+});
+
+it('keeps another pinned column beside the actions', async ({ page }) => {
+  const table = tableOf(page, WIDE);
+
+  await table.getByRole('button', { name: 'Item column actions' }).click();
+  await clickMenuAction(page, 'Pin Right');
+
+  const item = table.locator('tbody td[data-column-key="item"]').first();
+  const actions = table.locator('tbody td[data-column-key="actions"]').first();
+
+  await boxOf(table).evaluate((element) => {
+    element.style.width = '700px';
+  });
+  await expect
+    .poll(async () => {
+      const [pinned, last] = [await rectOf(item), await rectOf(actions)];
+
+      return Math.abs(pinned.right - last.left);
+    })
+    .toBeLessThanOrEqual(1);
 });
 
 it('puts the menu in the title row of a card and a single button under its fields', async ({

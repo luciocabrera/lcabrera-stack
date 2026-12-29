@@ -146,6 +146,11 @@ it there, so neither prop is drilled and neither is written to a store.
   way to draw an item. A table with `crud` and no `rowActions` keeps its menu for a
   single item. Whether a row has one button is not known where the cell gets its card
   styles, so the cell reads it from its content with `:has([data-row-action])`.
+- In the static layout an actions column with `rowActions` grows to fit its button,
+  while sticky offsets are computed from declared widths. `useActionsExtraWidth`
+  measures the difference, and `toPinnedRightInset` adds it, through a CSS
+  variable, to the offset of every other column pinned right. In the virtual layout
+  widths are fixed, so the app gives the column a `width` there.
 - A form around the table must not take the table's own controls for its fields, so
   `TableViewSwitch`, `TableCardsSort` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an

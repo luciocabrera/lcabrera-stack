@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import { toPinnedRightInset } from '#ui/components/Table/utils/toPinnedRightInset.util';
+
 import { tableBodyCellStyles } from '../TableBodyCell.stylex';
 import { resolveCellPinStyles } from './resolveCellPinStyles.util';
 
@@ -39,7 +41,7 @@ describe('resolveCellPinStyles', () => {
       }),
     ).toStrictEqual([
       false,
-      tableBodyCellStyles.pinnedRight(24),
+      tableBodyCellStyles.pinnedRight(toPinnedRightInset(24)),
       false,
       tableBodyCellStyles.pinnedShadowRight,
     ]);

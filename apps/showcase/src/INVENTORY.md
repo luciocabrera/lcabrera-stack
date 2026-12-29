@@ -57,10 +57,11 @@ route by default and the external API only under the `VITE_API_URL` override.
 
 ### Showcase page (`features/showcase/`)
 
-| Artifact               | Location                                                         | Description                                                                                             |
-| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `scheduleUntilAborted` | `ShowcasePage/VirtualSelectSection/scheduleUntilAborted.util.ts` | Runs a callback after a delay unless the `AbortSignal` it is given aborts first, which clears the timer |
-| `fetchedPageState`     | `ShowcasePage/VirtualSelectSection/fetchedPageState.util.ts`     | The list state of the VirtualSelect demo once its fake fetch has loaded a number of items               |
+| Artifact               | Location                                                                   | Description                                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `scheduleUntilAborted` | `ShowcasePage/VirtualSelectSection/scheduleUntilAborted.util.ts`           | Runs a callback after a delay unless the `AbortSignal` it is given aborts first, which clears the timer                  |
+| `fetchedPageState`     | `ShowcasePage/VirtualSelectSection/fetchedPageState.util.ts`               | The list state of the VirtualSelect demo once its fake fetch has loaded a number of items                                |
+| `toRepairActions`      | `ShowcasePage/TableCardsSection/RowActionsTables/toRepairActions.util.tsx` | What can be done with a repair in the row actions demo: one, two or three actions, one of them unavailable with a reason |
 
 ### Eval dashboard (`routes/evals/`)
 
