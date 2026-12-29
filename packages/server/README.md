@@ -145,7 +145,7 @@ optional `tx` and translates driver rejections (see the two sections below).
 | `map-db-error.util`                 | SQLSTATE → a typed error; returns an already-translated one unchanged                       |
 | `persistence.error`                 | `PersistenceError` — the base class and the fallback                                        |
 | `unique-constraint-violation.error` | `23505`; `fields.constraint` names the index                                                |
-| `foreign-key-violation.error`       | `23503` or, for `RESTRICT`, `23001`; `fields.constraint` tells insert and delete apart      |
+| `foreign-key-violation.error`       | `23503` or, for `RESTRICT`, `23001`; `fields.constraint` does not tell the direction        |
 | `query-canceled.error`              | `57014`; the statement was stopped, by `statement_timeout` or a cancel                      |
 | `grouping-refused.error`            | A grouped read this package refused; a `QueryRefusedError` with grouping reasons            |
 | `query-refused.error`               | The base of every refusal, thrown for a column or cursor the call named; not a driver error |

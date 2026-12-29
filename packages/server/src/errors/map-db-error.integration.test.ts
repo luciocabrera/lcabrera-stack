@@ -7,16 +7,36 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { deleteRows } from '../db/delete-rows.util.ts';
+import { insertRow } from '../db/insert-row.util.ts';
 import { updateRows } from '../db/update-rows.util.ts';
 import {
   DATABASE_URL,
   requireDatabaseUnderCi,
   SUFFIX,
+  toRefusal,
   useScratchDatabase,
 } from '../testing/scratchDatabase.service.ts';
 import { ForeignKeyViolationError } from './foreign-key-violation.error.ts';
+import { toSerializableDbError } from './to-serializable-db-error.util.ts';
 
 const PARENTS = { schema: 'app', table: 'parents' };
+const MIDDLE = { schema: 'app', table: 'middle' };
+const MESSAGE = 'This change was refused to keep linked records consistent.';
+const GENERAL_MESSAGE = 'The database rejected the operation.';
+
+type DeleteByIdArgs = {
+  readonly id: number;
+  readonly target: { readonly schema: string; readonly table: string };
+};
+
+const deleteById = ({ id, target }: DeleteByIdArgs) =>
+  deleteRows({
+    ...target,
+    filters: [{ column: 'id', operator: 'eq', value: id }],
+  });
+
+const insertOrphan = () =>
+  insertRow({ ...MIDDLE, values: { id: 2, parent_id: 9 } });
 
 const toMigrationSql = () => `
   CREATE SCHEMA app;
@@ -28,9 +48,18 @@ const toMigrationSql = () => `
   CREATE TABLE app.unspecified (
     parent_id integer CONSTRAINT unspecified_parent_fkey REFERENCES app.parents
   );
-  INSERT INTO app.parents VALUES (1), (2);
+  CREATE TABLE app.middle (
+    id integer PRIMARY KEY,
+    parent_id integer CONSTRAINT middle_parent_fkey REFERENCES app.parents
+  );
+  CREATE TABLE app.leaves (
+    middle_id integer CONSTRAINT leaves_middle_fkey REFERENCES app.middle
+  );
+  INSERT INTO app.parents VALUES (1), (2), (4);
   INSERT INTO app.restricted VALUES (1);
   INSERT INTO app.unspecified VALUES (2);
+  INSERT INTO app.middle VALUES (1, 4);
+  INSERT INTO app.leaves VALUES (1);
 `;
 
 requireDatabaseUnderCi('foreign key refusal');
@@ -59,10 +88,7 @@ describe.runIf(DATABASE_URL)('a foreign key refusal in Postgres', () => {
   ])(
     'refuses deleting a parent under $label with $code, as a foreign-key violation',
     async ({ code, constraint, id }) => {
-      const deleting = deleteRows({
-        ...PARENTS,
-        filters: [{ column: 'id', operator: 'eq', value: id }],
-      });
+      const deleting = deleteById({ id, target: PARENTS });
 
       await expect(deleting).rejects.toThrow(ForeignKeyViolationError);
       await expect(deleting).rejects.toMatchObject({
@@ -81,6 +107,61 @@ describe.runIf(DATABASE_URL)('a foreign key refusal in Postgres', () => {
     await expect(updating).rejects.toThrow(ForeignKeyViolationError);
     await expect(updating).rejects.toMatchObject({
       fields: { code: '23001', constraint: 'restricted_parent_fkey' },
+    });
+  });
+
+  it.each([
+    {
+      code: '23503',
+      label: 'an insert that names a missing parent',
+      message: MESSAGE,
+      write: insertOrphan,
+    },
+    {
+      code: '23503',
+      label: 'a delete refused under no action',
+      message: MESSAGE,
+      write: () => deleteById({ id: 2, target: PARENTS }),
+    },
+    {
+      code: '23001',
+      label: 'a delete refused under RESTRICT',
+      message: GENERAL_MESSAGE,
+      write: () => deleteById({ id: 1, target: PARENTS }),
+    },
+  ])(
+    'gives a client a sentence that is true of $label',
+    async ({ code, message, write }) => {
+      const refusal = await toRefusal(write());
+
+      expect(toSerializableDbError(refusal)).toStrictEqual({
+        code,
+        kind: 'db-failed',
+        message,
+      });
+    },
+  );
+
+  it('reports the same fields for an ordinary foreign key whichever direction it refused', async () => {
+    const inserting = await toRefusal(insertOrphan());
+    const deleting = await toRefusal(deleteById({ id: 4, target: PARENTS }));
+
+    const fields = {
+      code: '23503',
+      column: undefined,
+      constraint: 'middle_parent_fkey',
+    };
+
+    expect(inserting).toHaveProperty('fields', fields);
+    expect(deleting).toHaveProperty('fields', fields);
+  });
+
+  it('names the key that refused on a table that has a foreign key and is referenced by another', async () => {
+    await expect(insertOrphan()).rejects.toMatchObject({
+      fields: { constraint: 'middle_parent_fkey' },
+    });
+    await expect(deleteById({ id: 1, target: MIDDLE })).rejects.toMatchObject({
+      fields: { constraint: 'leaves_middle_fkey' },
     });
   });
 });
