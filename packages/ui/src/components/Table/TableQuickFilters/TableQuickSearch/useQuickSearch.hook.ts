@@ -10,19 +10,10 @@ import { readSearchText } from './readSearchText.util';
 
 const TYPING_PAUSE_MS = 300;
 
-type IsDraftOfArgs = {
-  readonly applied: string;
-  readonly draft: SearchDraft;
-};
-
 type SearchDraft = {
-  readonly base: string;
   readonly text: string;
   readonly written: readonly string[];
 };
-
-const isDraftOf = ({ applied, draft }: IsDraftOfArgs) =>
-  draft.base === applied || draft.written.includes(applied);
 
 export const useQuickSearch = (columnKey: DataKey<Record<string, unknown>>) => {
   const { columnsStore } = useTableConfigContextValue();
@@ -33,17 +24,13 @@ export const useQuickSearch = (columnKey: DataKey<Record<string, unknown>>) => {
   const [hasSearched, setHasSearched] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const applied = readSearchText(filter);
-  const current =
-    draft !== undefined && isDraftOf({ applied, draft }) ? draft : undefined;
-  const written = current?.written ?? [];
+  const current = draft?.written.includes(applied) === true ? draft : undefined;
+  const written = current?.written ?? [applied];
 
-  if (
-    !isLoading &&
-    current !== undefined &&
-    written.length > 1 &&
-    applied === written.at(-1)
-  ) {
-    setDraft({ ...current, written: [applied] });
+  const shownText = current?.text ?? applied;
+
+  if (!isLoading && written.length !== 1) {
+    setDraft({ text: shownText, written: [applied] });
   }
 
   useEffect(
@@ -59,7 +46,7 @@ export const useQuickSearch = (columnKey: DataKey<Record<string, unknown>>) => {
     const value = text.trim();
     const latest = readSearchText(columnsStore.get().columnFilters[columnKey]);
 
-    setDraft({ base: value, text, written: [...written, value] });
+    setDraft({ text, written: [...written, value] });
 
     if (value === latest) return;
 
@@ -75,18 +62,14 @@ export const useQuickSearch = (columnKey: DataKey<Record<string, unknown>>) => {
   };
 
   const change = (text: string) => {
-    const next = { base: applied, text, written };
-
     clearTimeout(timerRef.current);
-    setDraft(next);
+    setDraft({ text, written });
     timerRef.current = setTimeout(() => {
       const latest = readSearchText(
         columnsStore.get().columnFilters[columnKey],
       );
 
-      if (isDraftOf({ applied: latest, draft: next })) {
-        search(text);
-      }
+      if (written.includes(latest)) search(text);
     }, TYPING_PAUSE_MS);
   };
 
@@ -95,6 +78,6 @@ export const useQuickSearch = (columnKey: DataKey<Record<string, unknown>>) => {
     filter,
     hasSearched,
     search,
-    text: current?.text ?? applied,
+    text: shownText,
   };
 };

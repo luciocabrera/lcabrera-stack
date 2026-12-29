@@ -23,6 +23,11 @@ type PersistTableStateArgs =
       readonly searchStep?: SearchHistoryStep;
     };
 
+const SEARCH_PERSISTERS = {
+  add: 'tableSearch',
+  replace: 'tableSearchChange',
+} as const satisfies Record<SearchHistoryStep, string>;
+
 const readPersistRequest = (args: PersistTableStateArgs) => {
   if ('cookieEntries' in args || 'searchStep' in args) {
     return {
@@ -110,13 +115,8 @@ export const usePersistTableStateAction = () => {
     if (payload.length === 0) {
       return true;
     }
-    if (searchStep === 'add') {
-      persistence.tableSearch(payload);
-
-      return true;
-    }
-    if (searchStep === 'replace') {
-      persistence.tableSearchChange(payload);
+    if (searchStep !== undefined) {
+      persistence[SEARCH_PERSISTERS[searchStep]](payload);
 
       return true;
     }

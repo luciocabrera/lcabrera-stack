@@ -262,6 +262,33 @@ describe('executeFetchMore', () => {
     expect(stores.dataStore.get().data).toStrictEqual([{ id: 9 }, { id: 10 }]);
   });
 
+  it('keeps the lock of the new rows when a page of the old ones ends', async () => {
+    const stores = createStores();
+    const fetchingRef = makeFetchingRef();
+    const late = Promise.withResolvers<TestResponse>();
+    const next = Promise.withResolvers<TestResponse>();
+
+    resolveFromCacheOrFetchMock
+      .mockReturnValueOnce(late.promise)
+      .mockReturnValueOnce(next.promise);
+
+    const latePage = runFetchMore({ ...stores, fetchingRef });
+
+    stores.dataStore.set({ data: [{ id: 9 }] });
+
+    const nextPage = runFetchMore({ ...stores, fetchingRef });
+
+    late.resolve({ rows: [], total: 5 });
+    await latePage;
+
+    expect(fetchingRef.current).toStrictEqual([{ id: 9 }]);
+
+    next.resolve({ rows: [{ id: 10 }], total: 2 });
+    await nextPage;
+
+    expect(fetchingRef.current).toBe(false);
+  });
+
   it('prevents a second concurrent fetch from running', async () => {
     const { dataStore, metaStore } = createStores();
     const fetchingRef = makeFetchingRef();

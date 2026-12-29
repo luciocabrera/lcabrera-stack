@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
-import { isSameFilter, rebaseColumnFilters } from './rebaseColumnFilters.util';
+import { rebaseColumnFilters } from './rebaseColumnFilters.util';
 
 const contains = (value: string): ColumnFilter => ({
   operator: 'contains',
@@ -39,23 +39,5 @@ describe('rebaseColumnFilters', () => {
         next: { city: contains('b'), name: contains('b') },
       }),
     ).toStrictEqual({ code: contains('c'), name: contains('draft') });
-  });
-});
-
-describe('isSameFilter', () => {
-  it('compares by content, and an absent filter only with another', () => {
-    expect(isSameFilter({ filter: contains('a'), other: contains('a') })).toBe(
-      true,
-    );
-    expect(isSameFilter({ filter: contains('a'), other: contains('b') })).toBe(
-      false,
-    );
-    expect(isSameFilter({ filter: undefined, other: undefined })).toBe(true);
-    expect(isSameFilter({ filter: contains('a'), other: undefined })).toBe(
-      false,
-    );
-    expect(isSameFilter({ filter: undefined, other: contains('a') })).toBe(
-      false,
-    );
   });
 });

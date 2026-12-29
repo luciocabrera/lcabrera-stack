@@ -315,13 +315,25 @@ describe('the quick search of a route-loaded table', () => {
     expect(box().value).toBe('ana');
   });
 
-  it('says how many rows a search leaves', async () => {
+  it('says how many rows a search leaves, once they are in, and adds no line under the box', async () => {
+    const rows = Promise.withResolvers<undefined>();
     const router = await renderRoute();
+    const announced = () =>
+      box().closest('search')?.querySelector('output')?.textContent;
 
-    expect(screen.queryByText('3 rows')).toBeNull();
+    expect(announced()).toBe('');
+    fetchPage.mockImplementationOnce(async () => {
+      await rows.promise;
+
+      return { data: GUESTS.slice(1, 2), total: 1 };
+    });
     type('bruno');
     await pauseTyping();
+    expect(announced()).toBe('');
+    rows.resolve(undefined);
     await settleRouter(router);
+    expect(box().hasAttribute('aria-describedby')).toBe(false);
+    expect(box().closest('search')?.querySelectorAll('[id]')).toHaveLength(1);
 
     expect(screen.getByText('1 row').tagName).toBe('OUTPUT');
   });
@@ -356,6 +368,32 @@ describe('the quick search of a route-loaded table', () => {
     expect(readFilters(router)).toBeNull();
     expect(screen.getByText('3 rows').tagName).toBe('OUTPUT');
     expect(shownCities()).toHaveLength(3);
+  });
+});
+
+describe('the quick search before the first rows', () => {
+  it('waits for them, with its text and without a clear button', async () => {
+    const rows = Promise.withResolvers<undefined>();
+
+    fetchPage.mockImplementationOnce(async () => {
+      await rows.promise;
+
+      return { data: GUESTS.slice(0, 1), total: 1 };
+    });
+
+    const router = await renderRoute(withFilters('{"search":["ct","ana"]}'));
+
+    expect(box().value).toBe('ana');
+    expect(box().disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+
+    rows.resolve(undefined);
+    await settleRouter(router);
+
+    await waitFor(() => {
+      expect(box().disabled).toBe(false);
+    });
+    expect(screen.getByRole('button', { name: 'Clear search' })).toBeDefined();
   });
 });
 
@@ -483,6 +521,27 @@ describe('the quick search of a table given rows', () => {
     );
 
     expect(container.querySelector('search')).toBeNull();
+  });
+
+  it('takes Escape only when there is text to remove, and leaves other keys alone', () => {
+    const onKeyDown = vi.fn();
+
+    renderRows([{ columnKey: 'city' }]);
+    document.addEventListener('keydown', onKeyDown);
+
+    const input = screen.getByRole('searchbox', { name: 'City' });
+
+    expect(fireEvent.keyDown(input, { key: 'Escape' })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: 'a' })).toBe(true);
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+
+    fireEvent.change(input, { target: { value: 'vigo' } });
+    expect(fireEvent.keyDown(input, { key: 'a' })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: 'Escape' })).toBe(false);
+    expect(onKeyDown).toHaveBeenCalledTimes(3);
+    expect(input).toHaveProperty('value', '');
+
+    document.removeEventListener('keydown', onKeyDown);
   });
 
   it('keeps Enter from submitting a form around the table', () => {

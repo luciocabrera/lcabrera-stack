@@ -26,21 +26,21 @@ export const executeFetchMore = async <TData, TResponse>({
       metaState,
     });
 
-  if (fetchingRef.current === dataState?.data || dataState?.hasMore === false) {
+  if (fetchingRef.current === dataState.data || dataState.hasMore === false) {
     return;
   }
 
   const isStale = () => {
     const latest = dataStore.get();
 
-    return latest?.isLoading === true || latest?.data !== dataState?.data;
+    return latest.isLoading === true || latest.data !== dataState.data;
   };
 
-  if (prefetchedForRef.current !== dataState?.data) {
+  if (prefetchedForRef.current !== dataState.data) {
     clearPrefetchCache({ prefetchRef });
   }
 
-  fetchingRef.current = dataState?.data;
+  fetchingRef.current = dataState.data;
 
   try {
     dataStore.set({
@@ -59,7 +59,7 @@ export const executeFetchMore = async <TData, TResponse>({
 
     commitFetchMoreSuccess({
       currentData,
-      currentTotalRows: dataState?.totalRows,
+      currentTotalRows: dataState.totalRows,
       dataSelector,
       dataStore,
       dataTotalSelector,
@@ -69,7 +69,7 @@ export const executeFetchMore = async <TData, TResponse>({
       requiredOnLoadMore,
       response,
     });
-    prefetchedForRef.current = dataStore.get()?.data;
+    prefetchedForRef.current = dataStore.get().data;
   } catch (error) {
     if (isStale()) return;
 
@@ -79,6 +79,6 @@ export const executeFetchMore = async <TData, TResponse>({
       fallback: errorFallback,
     });
   } finally {
-    if (fetchingRef.current === dataState?.data) fetchingRef.current = false;
+    if (fetchingRef.current === dataState.data) fetchingRef.current = false;
   }
 };
