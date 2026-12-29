@@ -252,6 +252,7 @@ export const DEFAULT_TRANSLATIONS = {
   },
   filters: {
     all: 'All',
+    columnFiltered: (label: string) => `${label} ⚠️ (filtered)`,
     false: 'False',
     max: 'Max',
     min: 'Min',

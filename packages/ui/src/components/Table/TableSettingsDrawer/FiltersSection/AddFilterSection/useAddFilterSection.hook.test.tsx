@@ -44,6 +44,8 @@ vi.mock('../../TableDrawerContext/selectors', () => ({
   useGetColumnFilters: () => columnFiltersRef.current,
 }));
 
+import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
+
 import { useAddFilterSection } from './useAddFilterSection.hook';
 
 const columns: TableColumn<Row>[] = [
@@ -72,6 +74,24 @@ describe('useAddFilterSection', () => {
       { label: 'Name ⚠️ (filtered)', value: 'name' },
       { label: 'Age', value: 'age' },
     ]);
+  });
+
+  it('names a filtered column in the words of the app', () => {
+    const { result } = renderHook(() => useAddFilterSection({}), {
+      wrapper: ({ children }) => (
+        <TranslationsProvider
+          translations={{
+            filters: { columnFiltered: (label) => `${label} (con filtro)` },
+          }}
+        >
+          {children}
+        </TranslationsProvider>
+      ),
+    });
+
+    expect(
+      result.current.filterableColumnOptions.map(({ label }) => label),
+    ).toEqual(['Name (con filtro)', 'Age']);
   });
 
   it('adds an initial filter for the selected column and expands it first', () => {

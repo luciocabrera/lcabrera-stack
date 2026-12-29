@@ -1,5 +1,22 @@
 # @lcabrera/server
 
+## 0.28.1
+
+### Patch Changes
+
+- 91f7a71: The README covers three things it left out:
+
+  - How to write a foreign key between two tenant tables. Use `ON DELETE SET NULL (<column>)`: the plain form also clears `tenant_id`, so the delete fails, or leaves a row that belongs to no tenant. It also says when to choose `CASCADE` or `RESTRICT`, and which error each refusal raises.
+  - What `key` and `ignore` hold in `toAuditTriggerSql`. `key` is the whole primary key, with `tenant_id` first for a tenant table.
+  - The `LCABRERA_SERVER_RATE_LIMIT_NO_KEY` warning is expected in development with no proxy, and how to give those attempts a key of their own there.
+
+- d1b78dd: A delete or update that `ON DELETE RESTRICT` or `ON UPDATE RESTRICT` refuses now arrives as a `ForeignKeyViolationError`, like a refusal by a foreign key with no action. Postgres 18 reports the `RESTRICT` refusal as `23001` instead of `23503`, and it used to arrive as a plain `PersistenceError`.
+
+  - `fields.code` is still `23001`, so it tells the two refusals apart.
+  - A check for `PersistenceError`, or for `fields.code === '23001'`, still works: `ForeignKeyViolationError` extends `PersistenceError`.
+  - The message for `23001`, and what `toSerializableDbError` returns for it, are unchanged.
+  - Any other `23001` is translated the same way, such as the one the system role's triggers raise. A trigger's error has no `fields.constraint` unless the trigger sets one.
+
 ## 0.28.0
 
 ### Minor Changes
