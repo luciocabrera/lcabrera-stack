@@ -8,7 +8,8 @@ area:
   - packages/ui/src/components/Table/TableHeaderCell/**
   - packages/ui/src/components/Table/Table.constants.ts
   - packages/ui/src/components/Table/ARCHITECTURE.md
-  - packages/ui/src/components/Table/TableBody/utils/resolveSharedCellFields.util.ts
+  - packages/ui/src/components/Table/TableBody/utils/**
+  - packages/ui/src/components/Table/TableBodyCell/**
   - packages/ui/src/components/Table/TableBodyRows/**
   - packages/ui/src/components/Table/TableHeaderBand/TableHeaderBand.component.tsx
   - packages/ui/src/components/Table/contexts/TableConfig/ARCHITECTURE.md
@@ -26,6 +27,7 @@ area:
   - packages/devkit/assets/skills/lcabrera-packages/SKILL.md
   - .github/skills/lcabrera-packages/SKILL.md
   - apps/showcase/e2e/header-sort.spec.ts
+  - apps/showcase/e2e/table-pinned-focus.spec.ts
   - docs/decisions/ADR-208-*
   - .changeset/devkit-header-sort.md
   - .changeset/ui-header-sort.md
