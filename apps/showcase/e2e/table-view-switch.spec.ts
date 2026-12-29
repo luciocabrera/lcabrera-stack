@@ -216,9 +216,8 @@ it('keeps the menu under its button while the page scrolls', async ({
 
   const before = await readTops();
 
-  await page.evaluate(() => {
-    globalThis.scrollBy(0, 60);
-  });
+  await page.mouse.move(700, 20);
+  await page.mouse.wheel(0, 60);
   await expect
     .poll(readTops)
     .toStrictEqual({ button: before.button - 60, gap: before.gap });
