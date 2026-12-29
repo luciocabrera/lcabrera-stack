@@ -1930,7 +1930,13 @@ position itself, keyed by each history entry:
 
 - A link or `navigate` to another pathname starts the page at the top, or at
   the element its `#hash` names. That holds for a `replace` navigation too.
-- Back and forward return to the position that history entry had.
+- Back and forward return to the position that history entry had. A list that
+  loads its rows page by page starts again with its first page, so the shell
+  moves down with it as the pages load, until it is back at that position. It
+  stops as soon as the reader scrolls, presses a key or touches the page. This
+  needs the end of the list near the end of the page: with more than a screen
+  of content under it, the next page does not load by itself. A table that
+  scrolls in its own box is not covered.
 - A navigation that changes only the search string of the current pathname,
   such as a filter written to the URL, keeps the position.
 - A navigation with `preventScrollReset`, on a `<Link>`, a `<Form>` or

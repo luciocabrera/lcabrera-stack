@@ -2,7 +2,7 @@
 id: app-shell-paged-scroll
 title: Give a list that loads by pages its scroll position back
 owner: agent:claude
-status: active
+status: review
 branch: chore/2371-app-shell-paged-scroll
 area:
   - packages/ui/src/components/AppShell/**
