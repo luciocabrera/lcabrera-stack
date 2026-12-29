@@ -24,9 +24,11 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import { styles as textStyles } from '#ui/components/Text/Text.stylex';
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type { TableColumn, TableFeatures, TableViewMode } from './Table.types';
@@ -326,6 +328,12 @@ describe('what the settings menu shows', () => {
           property: 'cursor',
         }),
       ).toBe(expected ? 'not-allowed' : 'pointer');
+      expect(
+        hasStylexStyle({
+          element: screen.getByText('Sort signs in the headers'),
+          style: textStyles.tone.tertiary,
+        }),
+      ).toBe(expected);
       expect(screen.queryByText('Cards have no headers') === null).toBe(
         !expected,
       );
