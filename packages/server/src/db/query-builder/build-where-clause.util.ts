@@ -3,8 +3,8 @@ import type {
   ColumnReference,
   QueryCursor,
   QueryFilter,
-  QuerySort,
   ReadScope,
+  RowsReadSort,
 } from './query-builder.types.ts';
 
 import { appendFilterClause } from './append-filter-clause.util.ts';
@@ -15,7 +15,7 @@ type BuildWhereClauseArgs = {
   readonly cursor?: QueryCursor;
   readonly filters?: readonly QueryFilter<ColumnReference>[];
   readonly scope?: ReadScope;
-  readonly sort?: readonly QuerySort<ColumnReference>[];
+  readonly sort?: readonly RowsReadSort<ColumnReference>[];
   readonly startParamIndex?: number;
 };
 

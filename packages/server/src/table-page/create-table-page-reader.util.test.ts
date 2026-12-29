@@ -73,6 +73,52 @@ const firstSelect = () => vi.mocked(selectRows).mock.calls[0]?.[0];
 const firstGroupedSelect = () =>
   vi.mocked(selectGroupedRows).mock.calls[0]?.[0];
 
+describe('sort orders', () => {
+  const byName = [{ column: 'name', direction: 'asc' }] as const;
+  const named = createTablePageReader<{ id: number; name: string }, 'id'>({
+    primaryKey: 'id',
+    sortOrders: { name: { collation: 'C' } },
+    target: { ...TARGET, allowedColumns: ['id', 'name', 'status'] },
+  });
+
+  it('reads with the order the reader was declared with', async () => {
+    await named.selectPage({ ...readArgs, sort: byName });
+
+    expect(firstSelect()?.sort).toStrictEqual([
+      { ...byName[0], order: { collation: 'C' } },
+    ]);
+  });
+
+  it('takes other orders for one request, and keeps its own for the next', async () => {
+    const order = { codes: ['b', 'a'] } as const;
+
+    await named.withSortOrders({ name: order }).source.fetchPage({
+      effectiveSorting: [{ columnKey: 'name', direction: 'asc' }],
+      filters: {},
+    });
+    expect(firstSelect()?.sort).toStrictEqual([{ ...byName[0], order }]);
+
+    vi.mocked(selectRows).mockClear();
+    await named.withSortOrders({}).selectPage({ ...readArgs, sort: byName });
+    expect(firstSelect()?.sort).toStrictEqual([
+      { ...byName[0], order: { collation: 'C' } },
+    ]);
+  });
+
+  it('refuses a wrong order when the reader is made, and when one is given later', () => {
+    expect(() =>
+      createTablePageReader<{ id: number }, 'id'>({
+        primaryKey: 'id',
+        sortOrders: { id: { collation: 'C' } },
+        target: TARGET,
+      }),
+    ).toThrow(/the primary key "id"/);
+    expect(() =>
+      named.withSortOrders({ name: { collation: 'not a name' } }),
+    ).toThrow(/is not the name of a collation/);
+  });
+});
+
 describe('selectPage — rows', () => {
   it('returns a page with total and hasMore from the count query', async () => {
     const page = await reader.selectPage(readArgs);
@@ -596,7 +642,11 @@ describe('a reader bound to a caller’s transaction', () => {
 
   it('answers with the reader’s own functions, and no second binding', () => {
     expect(new Set(Object.keys(inTx))).toStrictEqual(
-      new Set(Object.keys(reader).filter((key) => key !== 'inTransaction')),
+      new Set(
+        Object.keys(reader).filter(
+          (key) => !['inTransaction', 'withSortOrders'].includes(key),
+        ),
+      ),
     );
   });
 

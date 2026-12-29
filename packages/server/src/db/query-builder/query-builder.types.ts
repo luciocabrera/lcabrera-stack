@@ -187,6 +187,10 @@ export type RowsReadQueryDescriptor = SelectQueryDescriptor & {
   readonly timeZones?: never;
 };
 
+/** A sort of a row read, with how to order its column when its stored value is not the order. */
+export type RowsReadSort<TColumn extends ColumnReference = string> =
+  QuerySort<TColumn> & { readonly order?: SortOrder };
+
 export type SelectQueryDescriptor = {
   /** Opt-in: every fields/filter/sort column must be a member. Omit only if no column is request-derived. Required once `joins` is non-empty. */
   readonly allowedColumns?: readonly string[];
@@ -202,9 +206,21 @@ export type SelectQueryDescriptor = {
   /** Required once `joins` is non-empty; resolve it with `getForeignKeyRelations`. */
   readonly relations?: readonly ForeignKeyRelation[];
   readonly schema: string;
-  readonly sort?: readonly QuerySort<ColumnReference>[];
+  readonly sort?: readonly RowsReadSort<ColumnReference>[];
   readonly table: string;
 };
+
+export type SortOrder =
+  | {
+      /** The stored values in the order to sort them. Others follow, then empty ones. */
+      readonly codes: readonly string[];
+      readonly collation?: never;
+    }
+  | {
+      readonly codes?: never;
+      /** The name of a collation of the database, for a text column. */
+      readonly collation: string;
+    };
 
 export type UnaryOperator = 'isNotNull' | 'isNull';
 
