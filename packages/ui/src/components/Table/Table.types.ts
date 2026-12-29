@@ -434,6 +434,8 @@ export type TableFeatures = {
   readonly resize?: boolean;
   /** The settings button and the drawers it opens. */
   readonly settings?: boolean;
+  /** The sign that shows how a header's column is sorted, its number, and the room for them. On by default in both layouts. */
+  readonly sortSign?: boolean;
   /** The title bar. */
   readonly toolbar?: boolean;
 };
