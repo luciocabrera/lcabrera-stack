@@ -103,6 +103,21 @@ const getTextStyle = (tone: 'error' | 'secondary') => {
   return container.firstElementChild?.className;
 };
 
+type DragRightArgs = {
+  readonly distance: number;
+  readonly frame: HTMLElement;
+};
+
+/** Presses in the middle of the frame and moves, without letting go. */
+const dragRight = ({ distance, frame }: DragRightArgs) => {
+  fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
+  fireEvent.pointerMove(frame, {
+    clientX: 100 + distance,
+    clientY: 100,
+    pointerId: 1,
+  });
+};
+
 const onValuesChange = vi.fn<(args: unknown) => void>();
 const setPointerCapture = vi.fn<(id: number) => void>();
 
@@ -160,8 +175,7 @@ describe('ImagePositioner', () => {
   it('moves the image with the pointer and stops when it is lifted', () => {
     const { frame } = renderLoaded();
 
-    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
-    fireEvent.pointerMove(frame, { clientX: 120, clientY: 100, pointerId: 1 });
+    dragRight({ distance: 20, frame });
 
     expect(onChange).toHaveBeenLastCalledWith({ size: 0.5, x: 0.45, y: 0.5 });
 
@@ -198,12 +212,10 @@ describe('ImagePositioner', () => {
   it('starts each drag from where the image is by then', () => {
     const { frame } = renderLoaded({ initialValue: START });
 
-    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
-    fireEvent.pointerMove(frame, { clientX: 140, clientY: 100, pointerId: 1 });
+    dragRight({ distance: 40, frame });
     fireEvent.pointerUp(frame, { pointerId: 1 });
     fireEvent.click(screen.getByRole('button', { name: 'Center again' }));
-    fireEvent.pointerDown(frame, { clientX: 100, clientY: 100, pointerId: 1 });
-    fireEvent.pointerMove(frame, { clientX: 120, clientY: 100, pointerId: 1 });
+    dragRight({ distance: 20, frame });
 
     expect(onChange).toHaveBeenLastCalledWith({ size: 0.5, x: 0.45, y: 0.5 });
   });
