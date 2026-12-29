@@ -66,10 +66,14 @@ the code cannot support.
 one class, so a caller's "still in use" branch does not depend on how the key was
 declared or on the server's version, and `fields.code` keeps the difference. A
 trigger can raise `23001` too, as `system_role_guard` does; the guard sets no
-constraint name, so its error carries no `fields.constraint`. The class keeps the
-base class's message for `23001`, because "A referenced record does not exist." is
-false of a refused delete and `toSerializableDbError` sends the message to the
-client.
+constraint name, so its error carries no `fields.constraint`.
+
+A `23503` has two directions: a write that names a missing parent, and a delete or
+update of a parent that is still referenced under no action. `fields.constraint` does
+not tell them apart, and the driver's message and `detail` do so only in the server's
+language, so the error carries no direction. The message for `23503` has to stay true
+of both, because `toSerializableDbError` sends it to the client. `23001` keeps the
+base class's message, because a trigger that raises it may involve no linked record.
 
 `db/run-query.util.ts` applies `mapDbError` for every executor, so a consumer of
 `selectRows`/`insertRow`/… inherits this without doing anything. Reach for

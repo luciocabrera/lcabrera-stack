@@ -135,6 +135,16 @@ export const runAsRole = <TResult>({
     },
   });
 
+export const toRefusal = async (writing: Promise<unknown>) => {
+  try {
+    await writing;
+  } catch (error) {
+    return error;
+  }
+
+  throw new Error('Postgres accepted a write it should refuse.');
+};
+
 export const readBackendPid = async (tx: TransactionClient) => {
   const { rows } = await tx.query<{ readonly pid: number }>(
     'SELECT pg_backend_pid() AS pid',
