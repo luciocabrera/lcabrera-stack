@@ -71,7 +71,7 @@ it there, so neither prop is drilled and neither is written to a store.
   tall as its rows.
   `TableStaticBody` renders every row through `TableBodyRows`, with no
   virtualizer.
-- `TableBase` renders `role="table"`, sets `aria-rowcount` only while rows are left to load, and spreads no
+- `TableBase` renders `role="table"`, sets `aria-rowcount` only while rows are left to load and never for a table of lines, and spreads no
   grid focus handlers. `TableBodyCell` sets no role, no `tabIndex` and no focus
   handler, so the document's own tab order reaches a link in a cell. The focus
   provider stays mounted, because the shared group-fold actions read its store.

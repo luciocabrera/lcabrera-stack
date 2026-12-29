@@ -11,7 +11,7 @@ for (const width of [1280, 390]) {
 
       const rows = page.getByTestId(list).locator('tbody [role="row"]');
 
-      await expect(rows).not.toHaveCount(50);
+      await expect(rows).toHaveCount(20);
       await expect(async () => {
         await rows.last().scrollIntoViewIfNeeded();
         await expect(rows).toHaveCount(50, { timeout: 500 });
