@@ -3,6 +3,7 @@ import { use } from 'react';
 
 import {
   useHasTableCards,
+  useHasTableRowLines,
   useSyncTableGroupExpansion,
   useTableGridFocus,
   useTableGroupTree,
@@ -22,6 +23,7 @@ import {
 } from '../contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import {
+  useGetTableHasMore,
   useGetTableIsLoading,
   useGetTableTotalRows,
 } from '../contexts/TableData/data/selectors';
@@ -38,6 +40,8 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
   const body = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const header = TABLE_DENSITY_SCALE[useGetTableHeaderDensity()];
   const hasCards = useHasTableCards();
+  const hasRowLines = useHasTableRowLines();
+  const hasMore = useGetTableHasMore();
   const hasColumnLines = useGetTableHasColumnLines();
   const isBordered = useGetTableIsBordered();
   const isStriped = useGetTableIsStriped();
@@ -64,6 +68,7 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
           tableProps: rest,
         }),
         hasFooter: footer !== undefined,
+        hasUnloadedRows: hasMore && !hasRowLines,
         isLoading,
         isTreeGrid,
         layout,

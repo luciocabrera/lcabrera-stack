@@ -20,6 +20,7 @@ import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
 import { TableTitleActions } from '../TableContent/TableTitleActions/TableTitleActions.component';
 import { TableDrawersSection } from '../TableDrawersSection';
 import { TableHeader } from '../TableHeader';
+import { TablePageEnd } from '../TablePageEnd/TablePageEnd.component';
 import { TableStaticBody } from '../TableStaticBody/TableStaticBody.component';
 import { TableTitle } from '../TableTitle';
 import { TableViewSwitch } from '../TableViewSwitch/TableViewSwitch.component';
@@ -36,8 +37,11 @@ export const TableStaticContent = <
 >({
   actions,
   customStylex,
+  dataSelector,
+  dataTotalSelector,
   footer,
   icon,
+  onLoadMore,
   shouldFillHeight = false,
   tableProps,
 }: TableStaticContentProps<TData, TResponse>) => {
@@ -60,6 +64,15 @@ export const TableStaticContent = <
     containerRef,
     isEnabled: shouldFillHeight,
   });
+
+  const pageEnd = onLoadMore && (
+    <TablePageEnd<TData, TResponse>
+      dataSelector={dataSelector}
+      dataTotalSelector={dataTotalSelector}
+      onLoadMore={onLoadMore}
+      scrollContainerRef={shouldFillHeight ? containerRef : undefined}
+    />
+  );
 
   useSyncColumnAxisColumns();
 
@@ -115,7 +128,9 @@ export const TableStaticContent = <
             <TableHeader />
             <TableStaticBody />
           </TableBase>
+          {Boolean(shouldFillHeight) && pageEnd}
         </div>
+        {!shouldFillHeight && pageEnd}
         <TableDrawersSection />
       </div>
     </TableWrapperContext>

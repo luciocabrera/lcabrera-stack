@@ -10,6 +10,7 @@ describe('resolveTableSemantics', () => {
       resolveTableSemantics({
         gridFocusProps: FOCUS,
         hasFooter: false,
+        hasUnloadedRows: false,
         isLoading: false,
         isTreeGrid: true,
         layout: 'static',
@@ -18,11 +19,26 @@ describe('resolveTableSemantics', () => {
     ).toStrictEqual({ role: 'table' });
   });
 
+  it('gives a static table the full number of rows while some are left to load', () => {
+    expect(
+      resolveTableSemantics({
+        gridFocusProps: FOCUS,
+        hasFooter: true,
+        hasUnloadedRows: true,
+        isLoading: false,
+        isTreeGrid: false,
+        layout: 'static',
+        totalRows: 4,
+      }),
+    ).toStrictEqual({ 'aria-rowcount': 6, role: 'table' });
+  });
+
   it('gives a virtual grid its focus props and a row count that counts the header', () => {
     expect(
       resolveTableSemantics({
         gridFocusProps: FOCUS,
         hasFooter: false,
+        hasUnloadedRows: false,
         isLoading: false,
         isTreeGrid: false,
         layout: 'virtual',

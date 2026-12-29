@@ -2,7 +2,7 @@
 id: ui-paged-cards
 title: Show a server-paged list as cards
 owner: agent:claude
-status: active
+status: review
 branch: chore/2323-ui-paged-cards
 area:
   - packages/ui/src/components/Table/**
@@ -12,7 +12,7 @@ area:
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
-pr: (none)
+pr: #2325
 issue: #2323
 ---
 

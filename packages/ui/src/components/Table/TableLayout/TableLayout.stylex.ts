@@ -8,4 +8,7 @@ export const styles = stylex.create({
     height: '100%',
     width: '100%',
   },
+  contentHeight: {
+    height: 'auto',
+  },
 });

@@ -51,6 +51,7 @@ vi.mock('../contexts/TableConfig/meta/selectors', () => ({
 }));
 
 vi.mock('../contexts/TableData/data/selectors', () => ({
+  useGetTableHasMore: () => false,
   useGetTableIsLoading: useGetTableIsLoadingMock,
   useGetTableTotalRows: useGetTableTotalRowsMock,
 }));
@@ -60,6 +61,7 @@ vi.mock('../contexts/TableData/data/selectors', () => ({
 // this suite about the element TableBase renders.
 vi.mock('#ui/components/Table/hooks', () => ({
   useHasTableCards: () => false,
+  useHasTableRowLines: () => false,
   useSyncTableGroupExpansion: useSyncTableGroupExpansionMock,
   useTableGridFocus: useTableGridFocusMock,
   useTableGroupTree: useTableGroupTreeMock,

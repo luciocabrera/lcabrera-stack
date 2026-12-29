@@ -130,6 +130,28 @@ describe('useInfiniteScrollObserver', () => {
     expect(observerRef.current?.options?.rootMargin).toBe('0px 0px 120px 0px');
   });
 
+  it('observes against whatever scrolls when given no root', () => {
+    const onReachEnd = vi.fn();
+
+    renderHook(() => {
+      useInfiniteScrollObserver({
+        isEnabled: true,
+        onReachEnd,
+        sentinelRef: createRef(),
+        threshold: 120,
+      });
+    });
+
+    expect(observerRef.current?.options).toStrictEqual({
+      root: undefined,
+      rootMargin: '0px 0px 120px 0px',
+      scrollMargin: '0px 0px 120px 0px',
+    });
+
+    triggerIntersection(true);
+    expect(onReachEnd).toHaveBeenCalledOnce();
+  });
+
   it('does not observe when disabled', () => {
     const onReachEnd = vi.fn();
 
