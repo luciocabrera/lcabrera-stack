@@ -2,7 +2,7 @@
 id: image-positioner-centre-button
 title: Make the centre button of ImagePositioner lighter, and disable it when centred
 owner: agent:claude
-status: active
+status: review
 branch: chore/2369-image-positioner-centre-button
 area:
   - packages/ui/src/components/ImagePositioner/**

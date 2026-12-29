@@ -503,6 +503,7 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 | `dragImage`       | `components/ImagePositioner/utils/dragImage.util.ts`       | The part shown once one or two fingers have moved, keeping the spot under them                        |
 | `fromSlide`       | `components/ImagePositioner/utils/slide.util.ts`           | The centre for a slider that says how far along its room the image is                                 |
 | `toSlide`         | `components/ImagePositioner/utils/slide.util.ts`           | The slider's value for a centre, 50 without room to move                                              |
+| `isSamePosition`  | `components/ImagePositioner/utils/isSamePosition.util.ts`  | Whether two positions are the same to four decimals                                                   |
 | `toImagePosition` | `components/ImagePositioner/utils/toImagePosition.util.ts` | The three numbers of a position, to four decimals                                                     |
 
 ### `src/components/Agenda/utils/` _(private delegates)_
