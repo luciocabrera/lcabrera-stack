@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { use, useRef } from 'react';
 
+import type { TableEmptySearchAction } from '#ui/components/Table/Table.types';
+
 import { useClearColumnFilters } from '#ui/components/Table/contexts/TableConfig/columns/actions';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useTableWrapperRef } from '#ui/components/Table/contexts/TableWrapper';
@@ -20,12 +22,16 @@ export const TableEmptyStateFilterActions = () => {
   const wrapperRef = useTableWrapperRef();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const actions = [
+  const clearFiltersLabel = hasSearch
+    ? table.clearOtherFilters
+    : table.clearFilters;
+
+  const actions: readonly TableEmptySearchAction[] = [
     ...(hasSearch ? (emptySearch.actions ?? []) : []),
     ...(hasSearch
       ? [
           {
-            id: 'clear-search',
+            id: select.clearSearch,
             label: select.clearSearch,
             onSelect: () => {
               clearColumnFilters(searchKeys);
@@ -37,8 +43,8 @@ export const TableEmptyStateFilterActions = () => {
     ...(hasFilters
       ? [
           {
-            id: 'clear-filters',
-            label: hasSearch ? table.clearOtherFilters : table.clearFilters,
+            id: clearFiltersLabel,
+            label: clearFiltersLabel,
             onSelect: () => {
               clearColumnFilters(filterKeys);
               focusSearchBox(wrapperRef);
@@ -57,7 +63,7 @@ export const TableEmptyStateFilterActions = () => {
           <TableRowActionControl
             action={action}
             customStylex={styles.action}
-            icon={'icon' in action ? action.icon : undefined}
+            icon={action.icon}
             key={action.id}
             size='md'
             variant={index === 0 ? 'primary' : 'outline'}

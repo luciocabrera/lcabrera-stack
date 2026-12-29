@@ -324,6 +324,7 @@ describe('TableEmptyState', () => {
       kind: 'db-canceled',
       message: 'The query was cancelled.',
     });
+    useGetTableGroupingKeysMock.mockReturnValue(['total_amount']);
 
     renderInTable(<TableEmptyState />);
 

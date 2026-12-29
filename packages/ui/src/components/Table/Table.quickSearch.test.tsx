@@ -23,10 +23,13 @@ import {
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import { AppProviders } from '#ui/components/AppProviders';
+import { buttonStyles } from '#ui/components/Button/Button.stylex';
+import { linkItemStyles } from '#ui/components/NavLink/NavLink.stylex';
 import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
 import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
@@ -95,7 +98,12 @@ const searchAllDates = vi.fn();
 
 const EMPTY_SEARCH = {
   actions: [
-    { id: 'dates', label: 'Search all dates', onSelect: searchAllDates },
+    {
+      icon: <svg data-testid='dates-icon' />,
+      id: 'dates',
+      label: 'Search all dates',
+      onSelect: searchAllDates,
+    },
     { id: 'add', label: 'Add a guest', to: '/start' },
   ],
   message: 'This list shows this week only.',
@@ -633,11 +641,70 @@ describe('a table whose search finds nothing', () => {
     expect(
       screen.getByRole('link', { name: 'Add a guest' }).getAttribute('href'),
     ).toBe('/start');
+    expect(
+      within(
+        screen.getByRole('button', { name: 'Search all dates' }),
+      ).getByTestId('dates-icon'),
+    ).not.toBeNull();
 
     await press('Search all dates');
 
     expect(searchAllDates).toHaveBeenCalledTimes(1);
   });
+
+  it('makes only the first action the main one', async () => {
+    await renderRoute({ search: withFilters('{"search":["ct","zzz"]}') });
+
+    const first = screen.getByRole('button', { name: 'Search all dates' });
+    const second = screen.getByRole('link', { name: 'Add a guest' });
+
+    expect(
+      hasStylexStyle({ element: first, style: buttonStyles.variant.primary }),
+    ).toBe(true);
+    expect(
+      hasStylexStyle({
+        element: second,
+        style: linkItemStyles.variant.outline,
+      }),
+    ).toBe(true);
+  });
+
+  it('names the next search when that finds nothing either', async () => {
+    const router = await renderRoute({
+      search: withFilters('{"search":["ct","zzz"]}'),
+    });
+
+    type('yyy');
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(emptyActions('No results for “yyy”')).toContain('Clear search');
+  });
+
+  it.each([
+    { expected: 'searchbox', focused: 'Search all dates' },
+    { expected: 'button', focused: 'Table settings' },
+  ])(
+    'leaves the focus on a $expected when rows replace the message and $focused had it',
+    async ({ expected, focused }) => {
+      const router = await renderRoute({
+        search: withFilters('{"search":["ct","zzz"]}'),
+      });
+
+      screen.getByRole('button', { name: focused }).focus();
+      await act(async () => {
+        await router.navigate('/guests');
+      });
+      await settleRouter(router);
+
+      expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
+      expect(document.activeElement).toBe(
+        expected === 'searchbox'
+          ? box()
+          : screen.getByRole('button', { name: focused }),
+      );
+    },
+  );
 
   it('clears only the search, in one history step, and puts the focus in the box', async () => {
     const router = await renderRoute({
@@ -667,7 +734,13 @@ describe('a table whose search finds nothing', () => {
       search: withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
     });
 
+    const rows = holdNextRows(GUESTS.slice(0, 2));
+
     await press('Clear other filters');
+
+    expect(document.activeElement).toBe(box());
+
+    rows.arrive();
     await settleRouter(router);
 
     expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
