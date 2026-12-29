@@ -8,7 +8,7 @@ type UseInfiniteScrollObserverArgs = {
   /** The scroll container; without one, whatever scrolls around the sentinel. */
   readonly rootRef?: RefObject<HTMLElement | null>;
   readonly sentinelRef: RefObject<HTMLElement | null>;
-  /** `false` when the visible rows are a client-side subset of the loaded data. */
+  /** `false` when the visible rows are a client-side subset of the loaded data. Has no effect without `rootRef`. */
   readonly shouldFetchToFill?: boolean;
   readonly threshold: number;
 };

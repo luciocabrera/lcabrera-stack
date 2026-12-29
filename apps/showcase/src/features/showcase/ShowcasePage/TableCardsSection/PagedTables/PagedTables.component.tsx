@@ -27,7 +27,9 @@ const renderLoans = (args: {
       loadMorePageSize: LOAN_PAGE_SIZE,
       title: { plural: args.title, singular: args.title },
     }}
-    onLoadMore={async ({ limit, skip }) => readLoans({ limit, skip })}
+    onLoadMore={({ limit, skip }) =>
+      Promise.resolve(readLoans({ limit, skip }))
+    }
     shouldFillHeight={args.shouldFillHeight}
   />
 );

@@ -60,14 +60,14 @@ export const TablePageEnd = <TData extends Record<string, unknown>, TResponse>({
         ref={sentinelRef}
         {...stylex.props(styles.sentinel)}
       />
-      <div role='status'>
+      <output {...stylex.props(styles.status)}>
         {isLoadingMore && !hasFailed && (
-          <div {...stylex.props(styles.notice)}>{select.loadingMore}</div>
+          <span {...stylex.props(styles.notice)}>{select.loadingMore}</span>
         )}
         {Boolean(hasFailed) && (
-          <div {...stylex.props(styles.notice)}>{table.loadMoreFailed}</div>
+          <span {...stylex.props(styles.notice)}>{table.loadMoreFailed}</span>
         )}
-      </div>
+      </output>
       {Boolean(hasFailed) && (
         <div {...stylex.props(styles.notice)}>
           <Button isBusy={isLoadingMore} onClick={handleRetry}>

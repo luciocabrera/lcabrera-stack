@@ -22,4 +22,7 @@ export const styles = stylex.create({
     height: '1px',
     width: '1px',
   },
+  status: {
+    display: 'block',
+  },
 });
