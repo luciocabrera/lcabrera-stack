@@ -114,9 +114,18 @@ describe('toSerializableDbError', () => {
     });
   });
 
-  it.each(['23001', '23503'])(
-    'maps a foreign-key refusal with its SQLSTATE, %s, without saying a record is missing',
-    (code) => {
+  it.each([
+    {
+      code: '23001',
+      message: 'The database rejected the operation.',
+    },
+    {
+      code: '23503',
+      message: 'This change was refused to keep linked records consistent.',
+    },
+  ])(
+    'maps a foreign-key violation with its SQLSTATE, $code, without saying a record is missing',
+    ({ code, message }) => {
       expect(
         toSerializableDbError(
           new ForeignKeyViolationError({
@@ -127,7 +136,7 @@ describe('toSerializableDbError', () => {
       ).toEqual({
         code,
         kind: 'db-failed',
-        message: 'This change was refused to keep linked records consistent.',
+        message,
       });
     },
   );

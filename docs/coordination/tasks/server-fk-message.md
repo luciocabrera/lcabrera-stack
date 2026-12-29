@@ -9,8 +9,9 @@ area:
   - packages/server/README.md
   - packages/server/src/INVENTORY.md
   - packages/server/src/db/delete-rows.util.test.ts
+  - packages/server/src/permissions/roles.integration.test.ts
+  - packages/server/src/testing/scratchDatabase.service.ts
   - .changeset/server-fk-message.md
-  - .changeset/server-restrict-violation.md
 started: 2026-12-28
 updated: 2026-12-28
 plan: (none)
@@ -20,8 +21,8 @@ issue: #2311
 
 ## What
 
-`ForeignKeyViolationError` has one message, true of a missing parent and of a parent
-still referenced, and the docs say what `fields.constraint` names.
+The message for `23503` is true of a missing parent and of a parent still referenced,
+and the docs no longer say `fields.constraint` tells the two apart.
 
 ## Status / next
 

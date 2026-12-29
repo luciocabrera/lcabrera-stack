@@ -1,5 +1,6 @@
 import type { PgErrorFields } from './errors.types.ts';
 
+import { SQLSTATE_RESTRICT_VIOLATION } from './errors.constants.ts';
 import { PersistenceError } from './persistence.error.ts';
 
 type ForeignKeyViolationErrorArgs = {
@@ -12,7 +13,9 @@ export class ForeignKeyViolationError extends PersistenceError {
     super({
       cause,
       fields,
-      message: 'This change was refused to keep linked records consistent.',
+      ...(fields.code !== SQLSTATE_RESTRICT_VIOLATION && {
+        message: 'This change was refused to keep linked records consistent.',
+      }),
     });
     this.name = 'ForeignKeyViolationError';
   }

@@ -13,6 +13,7 @@ import {
   DATABASE_URL,
   requireDatabaseUnderCi,
   SUFFIX,
+  toRefusal,
   useScratchDatabase,
 } from '../testing/scratchDatabase.service.ts';
 import { ForeignKeyViolationError } from './foreign-key-violation.error.ts';
@@ -21,16 +22,7 @@ import { toSerializableDbError } from './to-serializable-db-error.util.ts';
 const PARENTS = { schema: 'app', table: 'parents' };
 const MIDDLE = { schema: 'app', table: 'middle' };
 const MESSAGE = 'This change was refused to keep linked records consistent.';
-
-const toRefusal = async (writing: Promise<unknown>) => {
-  try {
-    await writing;
-  } catch (error) {
-    return error;
-  }
-
-  throw new Error('Postgres accepted a write its foreign key should refuse.');
-};
+const GENERAL_MESSAGE = 'The database rejected the operation.';
 
 type DeleteByIdArgs = {
   readonly id: number;
@@ -119,6 +111,7 @@ describe.runIf(DATABASE_URL)('a foreign key refusal in Postgres', () => {
     {
       code: '23503',
       label: 'an insert that names a missing parent',
+      message: MESSAGE,
       write: () =>
         insertRow({
           schema: 'app',
@@ -129,27 +122,29 @@ describe.runIf(DATABASE_URL)('a foreign key refusal in Postgres', () => {
     {
       code: '23503',
       label: 'a delete refused under no action',
+      message: MESSAGE,
       write: () => deleteById({ id: 2, target: PARENTS }),
     },
     {
       code: '23001',
       label: 'a delete refused under RESTRICT',
+      message: GENERAL_MESSAGE,
       write: () => deleteById({ id: 1, target: PARENTS }),
     },
   ])(
-    'gives a client the same sentence for $label, true of either direction',
-    async ({ code, write }) => {
+    'gives a client a sentence that is true of $label',
+    async ({ code, message, write }) => {
       const refusal = await toRefusal(write());
 
       expect(toSerializableDbError(refusal)).toStrictEqual({
         code,
         kind: 'db-failed',
-        message: MESSAGE,
+        message,
       });
     },
   );
 
-  it('names one foreign key with the same fields whichever direction it refused', async () => {
+  it('reports the same fields for an ordinary foreign key whichever direction it refused', async () => {
     const inserting = await toRefusal(
       insertRow({ ...MIDDLE, values: { id: 2, parent_id: 9 } }),
     );

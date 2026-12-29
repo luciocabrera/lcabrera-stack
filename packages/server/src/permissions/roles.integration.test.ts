@@ -14,12 +14,14 @@ import type { StartingRole } from './permissions.types.ts';
 import { deleteRows } from '../db/delete-rows.util.ts';
 import { getPool } from '../db/get-pool.util.ts';
 import { ForeignKeyViolationError } from '../errors/foreign-key-violation.error.ts';
+import { toSerializableDbError } from '../errors/to-serializable-db-error.util.ts';
 import { toRolesMigrationSql } from '../testing/rolesMigration.service.ts';
 import {
   DATABASE_URL,
   requireDatabaseUnderCi,
   runAsRole,
   SUFFIX,
+  toRefusal,
   useScratchDatabase,
 } from '../testing/scratchDatabase.service.ts';
 import { definePermissions } from './define-permissions.util.ts';
@@ -428,6 +430,25 @@ describe.runIf(DATABASE_URL)('the roles schema against Postgres', () => {
       await expect(deleting).rejects.toThrow(ForeignKeyViolationError);
       await expect(deleting).rejects.toMatchObject({
         fields: { code: RESTRICT_VIOLATION, constraint: undefined },
+      });
+    });
+
+    it('gives a client the general message, because the guard is not a foreign key', async () => {
+      const refusal = await toRefusal(
+        asApp(TENANT_A)((tx) =>
+          deleteRows({
+            filters: [{ column: 'key', operator: 'eq', value: 'owner' }],
+            schema: SCHEMA,
+            table: 'roles',
+            tx,
+          }),
+        ),
+      );
+
+      expect(toSerializableDbError(refusal)).toStrictEqual({
+        code: RESTRICT_VIOLATION,
+        kind: 'db-failed',
+        message: 'The database rejected the operation.',
       });
     });
 

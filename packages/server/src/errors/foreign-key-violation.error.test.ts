@@ -20,15 +20,13 @@ describe('ForeignKeyViolationError', () => {
     expect(error.cause).toBe(cause);
   });
 
-  it('reports the same message when RESTRICT refused the change', () => {
+  it('keeps the general message for 23001, which a trigger can raise too', () => {
     const error = new ForeignKeyViolationError({
       cause: undefined,
       fields: { code: '23001', constraint: 'orders_customer_id_fkey' },
     });
 
-    expect(error.message).toBe(
-      'This change was refused to keep linked records consistent.',
-    );
+    expect(error.message).toBe('The database rejected the operation.');
     expect(error.fields.code).toBe('23001');
   });
 
