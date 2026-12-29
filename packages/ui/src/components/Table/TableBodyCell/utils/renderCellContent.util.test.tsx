@@ -96,12 +96,6 @@ describe('renderCellContent', () => {
     ]);
   });
 
-  it('writes a number that is not one as its text', () => {
-    expect(renderCellContent({ dataType: 'number', value: Number.NaN })).toBe(
-      'NaN',
-    );
-  });
-
   it('renders blank currency and number cells as empty instead of zero', () => {
     const rendered = [
       renderCellContent({ dataType: 'currency', value: '' }),

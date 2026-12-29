@@ -22,11 +22,7 @@ const stringifyCellValue = (value: unknown) => {
     return value;
   }
 
-  if (
-    typeof value === 'boolean' ||
-    typeof value === 'number' ||
-    typeof value === 'bigint'
-  ) {
+  if (typeof value === 'boolean' || typeof value === 'bigint') {
     return String(value);
   }
 
