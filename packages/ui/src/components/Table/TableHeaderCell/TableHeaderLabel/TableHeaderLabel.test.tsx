@@ -85,11 +85,15 @@ const chooseFromMenu = (args: {
 const headers = () => screen.getAllByRole('columnheader');
 
 const signs = () =>
-  headers().map((header) =>
-    header
-      .querySelector(':scope [data-testid="table-header-sort-sign"]')
-      ?.getHTML(),
-  );
+  headers().map((header) => {
+    const paths = header.querySelectorAll(
+      ':scope [data-testid="table-header-sort-sign"] path',
+    );
+
+    return paths.length === 0
+      ? undefined
+      : [...paths].map((path) => path.getAttribute('d')).join(' ');
+  });
 
 const sortState = () => ({
   order: screen
