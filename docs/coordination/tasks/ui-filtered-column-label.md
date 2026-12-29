@@ -7,7 +7,7 @@ branch: fix/2082-ui-filtered-column-label
 area:
   - packages/ui/src/components/Table/TableSettingsDrawer/SortingSection/utils/**
   - packages/ui/src/contexts/TranslationsContext/**
-  - apps/showcase/src/i18n/translations.es.tsx
+  - apps/showcase/src/i18n/translations.es.*
   - packages/ui/src/components/Table/TableSettingsDrawer/FiltersSection/**
   - .changeset/ui-filtered-column-label.md
 started: 2026-12-29
