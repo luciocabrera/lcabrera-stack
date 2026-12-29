@@ -1,7 +1,7 @@
 import type { ChangeEvent, KeyboardEvent, PointerEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 
 import { PositionedImageFrame } from '#ui/components/PositionedImage/PositionedImageFrame/PositionedImageFrame.component';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
@@ -10,7 +10,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import type { ImagePositionerFrameProps } from './ImagePositionerFrame.types';
 
 import { useImageDrag } from '../hooks/useImageDrag.hook';
-import { focusInPlace } from '../utils/focusInPlace.util';
+import { useSliderFocus } from '../hooks/useSliderFocus.hook';
 import { fromSlide, toSlide } from '../utils/slide.util';
 import { ARROW_MOVES } from './ImagePositionerFrame.constants';
 import { styles } from './ImagePositionerFrame.stylex';
@@ -31,7 +31,7 @@ export const ImagePositionerFrame = ({
   const { imagePositioner } = useTranslations();
   const generatedId = useId();
   const sliderId = id ?? generatedId;
-  const sliderRef = useRef<HTMLInputElement>(null);
+  const { focusSlider, sliderRef } = useSliderFocus();
   const { onPointerUp, ...dragProps } = useImageDrag({
     aspectRatio,
     imageSize: isDisabled ? undefined : imageSize,
@@ -45,7 +45,7 @@ export const ImagePositionerFrame = ({
 
   const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
     onPointerUp(event);
-    focusInPlace(sliderRef.current);
+    focusSlider();
   };
   const handleKeyDown = (event: KeyboardEvent) => {
     const move = ARROW_MOVES.get(event.key);

@@ -19,9 +19,9 @@ export const PORTRAIT_FIELDS: readonly FieldNode<PortraitValues>[] = [
     renderField: ({ describedBy, fieldId, isDisabled, onChange, value }) => (
       <ImagePositioner
         aria-describedby={describedBy}
-        disabled={isDisabled}
         id={fieldId}
         initialValue={FACE}
+        isDisabled={isDisabled}
         isRound
         label='Portrait'
         name='portrait'

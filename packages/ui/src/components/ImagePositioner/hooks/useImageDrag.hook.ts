@@ -73,7 +73,9 @@ export const useImageDrag = ({
     if (imageSize === undefined || event.button !== 0 || fingers.length > 1)
       return;
 
-    event.currentTarget.setPointerCapture(event.pointerId);
+    const frame: Partial<HTMLElement> = event.currentTarget;
+
+    frame.setPointerCapture?.(event.pointerId);
     restart({
       fingers: [...fingers, toFinger(event)],
       start: drag?.latest ?? position,

@@ -25,9 +25,9 @@ export const ImagePositioner = ({
   'aria-describedby': describedBy,
   aspectRatio = 1,
   customStylex,
-  disabled = false,
   id,
   initialValue = CENTERED_POSITION,
+  isDisabled = false,
   isRound = false,
   label,
   minSize = DEFAULT_MIN_SIZE,
@@ -41,7 +41,7 @@ export const ImagePositioner = ({
   const { imagePositioner } = useTranslations();
   const hintId = useId();
   const { hasFailed, imageProps, imageSize } = useLoadedImage({ onError, src });
-  const isDisabled = disabled || imageSize === undefined;
+  const isLocked = isDisabled || imageSize === undefined;
   const part =
     imageSize &&
     getVisiblePart({ aspectRatio, imageSize, minSize, position: value });
@@ -65,7 +65,7 @@ export const ImagePositioner = ({
         id={id}
         imageProps={imageProps}
         imageSize={imageSize}
-        isDisabled={isDisabled}
+        isDisabled={isLocked}
         isRound={isRound}
         minSize={minSize}
         onMove={handleMove}
@@ -82,7 +82,7 @@ export const ImagePositioner = ({
         {hasFailed ? imagePositioner.failed : imagePositioner.hint}
       </Text>
       <ImagePositionerZoom
-        isDisabled={isDisabled}
+        isDisabled={isLocked}
         minSize={minSize}
         onSizeChange={(size) => {
           handleMove({ size, x: shown.x, y: shown.y });
@@ -91,7 +91,7 @@ export const ImagePositioner = ({
       />
       <Button
         customStylex={styles.button}
-        isDisabled={isDisabled}
+        isDisabled={isLocked}
         onClick={() => {
           handleMove(initialValue);
         }}
@@ -122,7 +122,7 @@ export const ImagePositioner = ({
       )}
       {name !== undefined && (
         <input
-          disabled={disabled}
+          disabled={isDisabled}
           name={name}
           type='hidden'
           value={JSON.stringify(value)}

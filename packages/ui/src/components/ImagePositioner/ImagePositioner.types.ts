@@ -9,11 +9,11 @@ export type ImagePositionerProps = {
   readonly aspectRatio?: number;
   /** Applied last to the box around the frame, its controls and its previews. */
   readonly customStylex?: StyleXStyles;
-  readonly disabled?: boolean;
   /** Goes on the element that takes the focus, for a label and a failed submit. */
   readonly id?: string;
   /** Where the button to centre again goes. Defaults to the middle, with no zoom. */
   readonly initialValue?: ImagePosition;
+  readonly isDisabled?: boolean;
   /** Draws the frame as a circle, or as an ellipse when it is not square. */
   readonly isRound?: boolean;
   /** Names the frame and its controls together, in a form too: the field's own label is not read with the sliders. */

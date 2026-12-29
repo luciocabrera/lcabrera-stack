@@ -134,8 +134,8 @@ const PortraitForm = () => (
         renderField: ({ describedBy, fieldId, isDisabled, ...field }) => (
           <ImagePositioner
             aria-describedby={describedBy}
-            disabled={isDisabled}
             id={fieldId}
+            isDisabled={isDisabled}
             label='Portrait'
             onChange={field.onChange}
             src='/robin.webp'
@@ -211,6 +211,16 @@ describe('ImagePositioner', () => {
     fireEvent.pointerMove(frame, { clientX: 150, clientY: 100, pointerId: 2 });
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('drags where the browser has no pointer capture', () => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'setPointerCapture');
+
+    const { frame } = renderLoaded();
+
+    dragRight({ distance: 20, frame });
+
+    expect(onChange).toHaveBeenLastCalledWith({ size: 0.5, x: 0.45, y: 0.5 });
   });
 
   it('starts each drag from where the image is by then', () => {
@@ -485,7 +495,7 @@ describe('ImagePositioner', () => {
   });
 
   it('does nothing while it is disabled', () => {
-    const { frame } = renderLoaded({ disabled: true });
+    const { frame } = renderLoaded({ isDisabled: true });
 
     fireEvent.pointerDown(frame, { pointerId: 1 });
     fireEvent.pointerMove(frame, { clientX: 150, pointerId: 1 });

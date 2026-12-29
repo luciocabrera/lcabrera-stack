@@ -1,3 +1,5 @@
+import type { SyntheticEvent } from 'react';
+
 import { useState } from 'react';
 
 import type { ImageSize } from '../PositionedImage.types';
@@ -37,7 +39,7 @@ export const useLoadedImage = ({ onError, src }: UseLoadedImageArgs) => {
     hasFailed: current !== undefined && current.imageSize === undefined,
     imageProps: {
       onError: handleError,
-      onLoad: (event: React.SyntheticEvent<HTMLImageElement>) => {
+      onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
         settle(event.currentTarget);
       },
       ref: (image: HTMLImageElement | null) => {
