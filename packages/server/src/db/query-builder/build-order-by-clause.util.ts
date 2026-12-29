@@ -4,33 +4,16 @@ import type {
   ReadScope,
 } from './query-builder.types.ts';
 
-import { resolveColumnReference } from './resolve-column-reference.util.ts';
+import { buildSortClause } from './build-sort-clause.util.ts';
 
 type BuildOrderByClauseArgs = {
   readonly allowedColumns?: readonly string[];
   readonly scope?: ReadScope;
-  readonly sort?: readonly QuerySort<ColumnReference>[];
+  /** A sort with an `order` binds values, so only a whole read can take one. */
+  readonly sort?: readonly (QuerySort<ColumnReference> & {
+    readonly order?: never;
+  })[];
 };
 
-export const buildOrderByClause = ({
-  allowedColumns,
-  scope,
-  sort = [],
-}: BuildOrderByClauseArgs): string => {
-  if (sort.length === 0) {
-    return '';
-  }
-
-  const clauses = sort.map(({ column, direction }) => {
-    const directionSql = direction === 'desc' ? 'DESC' : 'ASC';
-    const { sql } = resolveColumnReference({
-      allowedColumns,
-      reference: column,
-      scope,
-    });
-
-    return `${sql} ${directionSql}`;
-  });
-
-  return `ORDER BY ${clauses.join(', ')}`;
-};
+export const buildOrderByClause = (args: BuildOrderByClauseArgs): string =>
+  buildSortClause(args).text;

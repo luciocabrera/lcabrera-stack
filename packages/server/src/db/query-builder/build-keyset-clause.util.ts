@@ -2,19 +2,19 @@ import type { KeysetSortEntry } from './build-keyset-branch.util.ts';
 import type {
   ColumnReference,
   QueryCursor,
-  QuerySort,
   ReadScope,
+  RowsReadSort,
 } from './query-builder.types.ts';
 
 import { assertKeysetCursor } from './assert-keyset-cursor.util.ts';
 import { buildKeysetBranch } from './build-keyset-branch.util.ts';
-import { resolveColumnReference } from './resolve-column-reference.util.ts';
+import { resolveSortEntries } from './resolve-sort-entries.util.ts';
 
 type BuildKeysetClauseArgs = {
   readonly allowedColumns?: readonly string[];
   readonly cursor?: QueryCursor;
   readonly scope?: ReadScope;
-  readonly sort?: readonly QuerySort<ColumnReference>[];
+  readonly sort?: readonly RowsReadSort<ColumnReference>[];
   readonly startParamIndex?: number;
 };
 
@@ -37,19 +37,25 @@ export const buildKeysetClause = ({
 
   assertKeysetCursor({ cursor, sort });
 
-  const entries: readonly KeysetSortEntry[] = sort.map(
-    ({ column, direction }, index) => ({
+  const resolved = resolveSortEntries({
+    allowedColumns,
+    scope,
+    sort,
+    startParamIndex: startParamIndex + sort.length,
+  });
+  const entries: readonly KeysetSortEntry[] = resolved.entries.map(
+    ({ columnSql, direction, toValueSql }, index) => ({
       direction,
       isNullValue:
         cursor.values[index] === null || cursor.values[index] === undefined,
-      placeholder: `$${startParamIndex + index}`,
-      quotedColumn: resolveColumnReference({
-        allowedColumns,
-        reference: column,
-        scope,
-      }).sql,
+      placeholder: toValueSql(`$${startParamIndex + index}`),
+      quotedColumn: columnSql,
     }),
   );
+  const values =
+    resolved.values.length === 0
+      ? cursor.values
+      : [...cursor.values, ...resolved.values];
 
   const branches = entries
     .map((_, index) => buildKeysetBranch({ entries, index }))
@@ -57,8 +63,8 @@ export const buildKeysetClause = ({
     .map((branch) => `(${branch})`);
 
   return {
-    nextParamIndex: startParamIndex + entries.length,
+    nextParamIndex: startParamIndex + values.length,
     text: `(${branches.join(' OR ')})`,
-    values: cursor.values,
+    values,
   };
 };
