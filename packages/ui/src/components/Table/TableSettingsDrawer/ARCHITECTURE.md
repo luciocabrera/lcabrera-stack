@@ -331,6 +331,16 @@ empty list is the one thing it must not draw, and why none of it becomes a
 `ColumnFilter` are
 [ADR-094](../../../../../../docs/decisions/ADR-094-a-scoped-table-states-its-restriction-and-opens-declared.md).
 
+### What a collapsed filter says
+
+`FilterItemHeader` writes the condition of a collapsed, valid filter beside the
+column's name, from `getFilterSummary`. An open item leaves it out, since its
+fields already show it, and a filter that is not valid keeps its badge alone.
+The text comes from the same formatter as the cells (`formatCellText`) and the
+same labels as the option lists, so a filter never names a value differently
+from the rows it keeps. An option list fetched from the server has no labels
+here, and its summary shows the values.
+
 ### Section Toolbar Pattern
 
 Filters, Sorting, Grouping, and ColumnOrder sections each have a `*SectionToolbar` sub-component

@@ -84,6 +84,7 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/actions', () => ({
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
+  useGetTableLocale: () => 'en-US',
   useGetTableSettingsExpandedFilters: () => expandedFiltersRef.current,
 }));
 
@@ -124,7 +125,9 @@ describe('FilterItem', () => {
 
     expect(screen.queryByTestId('filter-inputs')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /^▶Status$/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^▶Status:\s*cancelled$/ }),
+    );
 
     expect(mockSetExpandedFilters).toHaveBeenCalledWith(['status']);
   });
