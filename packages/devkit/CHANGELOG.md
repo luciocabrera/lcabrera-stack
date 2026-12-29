@@ -1,5 +1,26 @@
 # @lcabrera/devkit
 
+## 0.18.0
+
+### Minor Changes
+
+- d18af26: The `react-components` rule has a "Lists and Tables" section: a checklist to go through before a list is called done, covering cards, row actions, long values, sorting, filters, empty values and alignment. The `lcabrera-packages` skill names the `@lcabrera/ui` options that meet each point.
+
+### Patch Changes
+
+- e5bc145: The `lcabrera-packages` skill says that a reader sorts a `Table` from a header's label or from the column menu.
+- 8e12935: The `lcabrera-packages` skill says how a list on a route gets its row actions, which features a static table needs before a reader can filter it, and that an empty value of a `boolean` column shows as an unticked box.
+- 85dd682: The `lcabrera-packages` skill says that `TableRouteView` takes the options for cards. A list that loads page by page can use them too.
+- d919ca2: The `lcabrera-packages` skill's standard for lists now names `quickFilters`, the table's own search box, for searching a list.
+- 8459787: The `lcabrera-packages` skill tells how to declare the actions of a table row with `rowActions`.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/server` `>=0.30.0 <1.0.0` (was `>=0.29.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.52.0 <1.0.0` (was `>=0.51.0 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.17.16
 
 ### Patch Changes
