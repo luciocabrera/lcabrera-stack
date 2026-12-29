@@ -15,10 +15,10 @@ export const VISIT_PAGE_SIZE = 10;
 export const VISIT_COLUMNS: readonly TableColumn<Visit>[] = [
   { compact: 'hidden', isPrimaryKey: true, key: 'id', label: 'Id' },
   { dataType: 'date', key: 'day', label: 'Day' },
-  { compact: 'hidden', key: 'start', label: 'Start' },
-  { compact: 'hidden', key: 'end', label: 'End' },
+  { compact: 'hidden', key: 'start', label: 'Start', shouldFitLabel: true },
+  { compact: 'hidden', key: 'end', label: 'End', shouldFitLabel: true },
   { key: 'customer', label: 'Customer' },
-  { compact: 'hidden', key: 'phone', label: 'Phone' },
+  { compact: 'hidden', key: 'phone', label: 'Phone', shouldFitLabel: true },
   { key: 'work', label: 'Work' },
   {
     key: 'status',
@@ -30,8 +30,8 @@ export const VISIT_COLUMNS: readonly TableColumn<Visit>[] = [
       />
     ),
   },
-  { dataType: 'currency', key: 'price', label: 'Price' },
-  { isSortable: false, key: 'notes', label: 'Notes', maxWidth: 160 },
+  { dataType: 'currency', key: 'price', label: 'Price', shouldFitLabel: true },
+  { isSortable: false, key: 'notes', label: 'Notes', maxWidth: 120 },
   {
     key: 'actions',
     label: 'Actions',
