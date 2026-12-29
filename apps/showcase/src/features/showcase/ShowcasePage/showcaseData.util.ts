@@ -24,14 +24,22 @@ const mulberry32 = (seed: number) => {
 
 const rng = mulberry32(123_456_789);
 
-const COLUMNS: TableColumn<MockRow>[] = Array.from({ length: 20 }, (_, i) => ({
-  dataType: (['number', 'string', 'boolean', 'date', 'currency'] as const)[
-    i % 5
-  ],
-  key: `col${i + 1}`,
-  label: `Column ${i + 1}`,
-  minWidth: 120,
-}));
+const COLUMN_TYPES = [
+  'number',
+  'string',
+  'boolean',
+  'date',
+  'currency',
+] as const;
+
+const COLUMNS = Array.from({ length: 4 }, () => COLUMN_TYPES)
+  .flat()
+  .map((dataType, i) => ({
+    dataType,
+    key: `col${i + 1}`,
+    label: `Column ${i + 1}`,
+    minWidth: 120,
+  })) satisfies TableColumn<MockRow>[];
 
 const randomCurrency = () => (rng() * 10_000).toFixed(2);
 
@@ -64,7 +72,7 @@ const tableData: MockRow[] = Array.from({ length: 10_000 }, (_, rowIdx) =>
   Object.fromEntries(
     COLUMNS.map((col, colIdx) => [
       col.key,
-      generateCellValue({ colIdx, dataType: col.dataType ?? 'string', rowIdx }),
+      generateCellValue({ colIdx, dataType: col.dataType, rowIdx }),
     ]),
   ),
 );
