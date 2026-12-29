@@ -2,7 +2,7 @@
 id: devkit-list-standard
 title: Ship a standard for lists with a checklist
 owner: agent:claude
-status: active
+status: review
 branch: feat/2322-devkit-list-standard
 area:
   - packages/devkit/assets/rules/react-components.md
@@ -14,7 +14,7 @@ area:
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
-pr: (none)
+pr: #2326
 issue: #2322
 ---
 
@@ -24,6 +24,6 @@ Ship a standard for lists with a checklist
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review; row-action and quick-filter names follow when those features are released
 - Blockers: none
 - Next:

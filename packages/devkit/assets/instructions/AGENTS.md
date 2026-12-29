@@ -9,7 +9,7 @@ Each rule in `.claude/rules/` covers the files its `paths:` frontmatter names. C
 | Rule                                | Covers                                       | Holds                                                                |
 | ----------------------------------- | -------------------------------------------- | -------------------------------------------------------------------- |
 | `.claude/rules/typescript.md`       | `.ts`, `.tsx`, `.mts`, `.cts`                | types, naming, file names, pure functions, array operations, imports |
-| `.claude/rules/react-components.md` | `.tsx`, `.jsx`, `.stylex.ts`                 | component folders, props, composition, React 19, StyleX              |
+| `.claude/rules/react-components.md` | `.tsx`, `.jsx`, `.stylex.ts`                 | component folders, props, lists, React 19, StyleX                    |
 | `.claude/rules/testing.md`          | `*.test.*`, `*.spec.*`                       | where tests sit, what they import, what an assertion may not do      |
 | `.claude/rules/routes-data.md`      | routes, services, `*.api.ts`, server entries | loaders and actions, server-only modules, shared state, validation   |
 

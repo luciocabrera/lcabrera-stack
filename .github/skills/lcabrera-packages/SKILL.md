@@ -96,6 +96,37 @@ packages move weekly.
    request as described under "Asking for a change", then write the smallest
    local version the application can live with.
 
+## Building a list
+
+The "Lists and Tables" section of the `react-components` rule is the standard
+for a list, with the checklist to go through before you call one done. These are
+the options of `@lcabrera/ui` that meet it. The README of the installed version
+has the details and wins where the two differ.
+
+- **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
+  the width, and `compact` on a column its place in the card. The virtual layout
+  has no cards, and `TableRouteView` takes no `layout`.
+- **Row actions.** A column with the key `actions`, which the table puts last.
+  Without `crud` it shows what its `render` returns; give it a `minWidth` and
+  `maxWidth` that fit a button, because the default fits an icon. `crud` in a
+  route table's meta state draws a ⋮ menu to view, edit and delete, and what
+  `render` returns goes inside that menu. On a card the column ends the title
+  row, and `compact: 'full'` moves it under the fields.
+- **Long values.** A `render` or a `cell` renderer that shows the short form, and
+  a `SidePanel` for the details.
+- **Sorting.** A `Table` given all its rows sorts them in memory. A list the
+  server pages sorts in its query, through `createTableRouteLoader` or your own
+  loader. `isSortable: false` marks a column the query cannot sort. A static
+  table needs `features={{ columnMenu: true }}` before a reader can sort it, as a
+  table and as cards.
+- **Filters.** The table's own column filters. If the page keeps a filter form of
+  its own, set `isFilterable: false` on the columns that form covers.
+- **Empty values and alignment.** `null` or `undefined` for a missing value, not
+  an empty string. `dataType` aligns a column, and `align` overrides it.
+
+When the installed version cannot meet a point, look for it in a newer version,
+then ask for it as described under "Asking for a change".
+
 ## Installing a package
 
 Add the package with your package manager. Where the repository keeps its

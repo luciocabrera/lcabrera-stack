@@ -111,6 +111,20 @@ Stop and split into sub-components/hooks/slots as soon as any of these show up:
 
 **Store wiring ownership — no selector or action prop drilling.** Never call a selector or action hook in a parent just to pass the results into a child as props. The hooks belong in the component that renders the data, which then takes no props beyond presentation flags like `isBusy`; a composite section is a thin shell of those components, and a shared presentational component gets a small store-connected wrapper as its local owner.
 
+## Lists and Tables
+
+A list is any set of rows a person reads, sorts, filters or acts on. Build it with the `Table` from `@lcabrera/ui` where that package is installed, never with a `<table>` written by hand. The `lcabrera-packages` skill names the options that meet the points below.
+
+Go through this checklist for **every** list the change touches, not only the one the request shows. Look at the list on a wide screen and at phone width, with a long value, an empty value and no rows at all. Report each point you could not meet, and why.
+
+- [ ] **Layout.** Rows show as a table when there is room and as cards when there is not. The width of the list decides, not the width of the window.
+- [ ] **Row actions.** Actions sit in their own column at the right edge, never under a value or inside a data column. One action is a visible button. Two or more go in one ⋮ menu. On a card the menu is in the title row, and a single button is under the fields.
+- [ ] **Long values.** No cell grows with its content. It shows a short form, such as a count, the first two names or the start of the text, and the full details open in a side panel.
+- [ ] **Sorting.** Every column with a meaningful order can be sorted. The sort covers all matching rows, not only the loaded page. A column the query cannot sort is marked as not sortable.
+- [ ] **Filters.** A list has one filter state and one sort state, and every control reads and writes those. Where a page keeps a filter form of its own, the table does not offer a second filter on the same columns.
+- [ ] **Empty values.** A missing value looks the same in every column, and is never `null`, `undefined` or `NaN`. A list without rows says so.
+- [ ] **Alignment.** Numbers and amounts line up at the end of their column, and the header lines up with its values.
+
 ## React 19 Mandatory Rules
 
 - **Always `use()`, never `useContext()`** — `use()` is conditional-safe and supports Promises; `useContext` is not used.
