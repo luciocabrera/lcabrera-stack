@@ -3,6 +3,7 @@ export { buildPersistencePayload } from './buildPersistencePayload.util';
 export { commitResolvedPinningState } from './commitResolvedPinningState.util';
 export { commitResolvedVisibilityState } from './commitResolvedVisibilityState.util';
 export { getPinningActionContext } from './getPinningActionContext.util';
+export { isDefaultSortingKept } from './isDefaultSortingKept.util';
 export { resolveBatchColumnSettingsUpdate } from './resolveBatchColumnSettingsUpdate.util';
 export { resolveBatchSettingsPlan } from './resolveBatchSettingsPlan.util';
 export { resolveColumnFilterUpdate } from './resolveColumnFilterUpdate.util';

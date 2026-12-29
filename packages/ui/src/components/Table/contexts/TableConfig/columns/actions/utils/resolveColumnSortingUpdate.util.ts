@@ -3,6 +3,7 @@ import type {
   ColumnPinningState,
   ColumnSizingState,
   ColumnVisibilityState,
+  DataKey,
   SortingState,
   TableColumn,
   TableColumnAggregate,
@@ -13,6 +14,7 @@ import type { Sorting } from '#ui/types/ui.types';
 
 import { deriveColumnViewState } from '#ui/components/Table/utils';
 import { getNewSortingBasedOnColumnKey } from '#ui/components/Table/utils/getNewSortingBasedOnColumnKey.util';
+import { hasSameSorting } from '#ui/components/Table/utils/hasSameSorting.util';
 import { serializeSortingToURL } from '#ui/utils/urlState';
 
 export type SortingChange<TData> =
@@ -31,6 +33,9 @@ type ResolveColumnSortingUpdateArgs<TData> = {
   readonly existingSorting?: SortingState<TData>;
   readonly groupingKeys: readonly string[];
   readonly hasDefaultSorting?: boolean;
+  readonly isDefaultSortingActive?: boolean;
+  readonly replacesColumnKey?: DataKey<TData>;
+  readonly shouldKeepDefaultSorting?: boolean;
   readonly sort: SortingChange<TData>;
   readonly sortMode?: TableSortMode;
 };
@@ -64,6 +69,9 @@ export const resolveColumnSortingUpdate = <TData>({
   existingSorting = [],
   groupingKeys,
   hasDefaultSorting = false,
+  isDefaultSortingActive,
+  replacesColumnKey,
+  shouldKeepDefaultSorting,
   sort,
   sortMode,
 }: ResolveColumnSortingUpdateArgs<TData>): ResolveColumnSortingUpdateResult<TData> => {
@@ -73,29 +81,22 @@ export const resolveColumnSortingUpdate = <TData>({
     return { kind: 'ignored' };
   }
 
-  const currentSort = existingSorting.find(
-    (entry) => entry.columnKey === columnKey,
-  );
-
-  const isWholeSort =
-    columnKey === undefined ||
-    (direction !== undefined && sortMode === 'single');
-  const hasKeysToDrop =
-    isWholeSort && existingSorting.some((entry) => entry !== currentSort);
-
-  if (!hasKeysToDrop && currentSort?.direction === direction) {
-    return { kind: 'unchanged' };
-  }
-
   const sorting =
     columnKey === undefined
       ? []
       : getNewSortingBasedOnColumnKey<TData>({
           columnKey,
           existingSorting,
+          isDefaultSortingActive,
+          replacesColumnKey,
+          shouldKeepDefaultSorting,
           sorting: direction,
           sortMode,
         });
+
+  if (hasSameSorting({ left: existingSorting, right: sorting })) {
+    return { kind: 'unchanged' };
+  }
 
   return {
     kind: 'updated',

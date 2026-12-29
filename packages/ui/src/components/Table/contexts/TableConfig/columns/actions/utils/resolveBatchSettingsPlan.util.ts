@@ -14,6 +14,7 @@ import type { BatchTableSettingsUpdate } from './resolveBatchTableSettingsUpdate
 
 import { appendQueryPersistenceEntries } from './appendQueryPersistenceEntries.util';
 import { buildPersistencePayload } from './buildPersistencePayload.util';
+import { isDefaultSortingKept } from './isDefaultSortingKept.util';
 import { resolveBatchSettingsWrite } from './resolveBatchSettingsWrite.util';
 import { resolveBatchTableSettingsUpdate } from './resolveBatchTableSettingsUpdate.util';
 
@@ -63,6 +64,11 @@ export const resolveBatchSettingsPlan = <TData>({
     nextColumnFilters: settings.columnFilters,
     nextSorting: resolvedUpdate.sorting,
   });
+  const isDefaultKept = isDefaultSortingKept<TData>({
+    currentSorting: columnsState?.sorting,
+    metaState,
+    nextSorting: resolvedUpdate.sorting,
+  });
   const hasPlacementChanged =
     totalsPlacement !== (currentGrouping.totalsPlacement ?? 'last');
   const hasLiveQueryChanged =
@@ -76,6 +82,7 @@ export const resolveBatchSettingsPlan = <TData>({
       columnVisibility: settings.columnVisibility,
       ...(metaState?.hasDefaultFilters === true && { hasDefaultFilters: true }),
       ...(metaState?.hasDefaultSorting === true && { hasDefaultSorting: true }),
+      ...(isDefaultKept && { isDefaultSortingKept: true }),
       persistenceKey: metaState?.persistenceKey ?? '',
       sorting: resolvedUpdate.sorting,
     }),
@@ -85,6 +92,8 @@ export const resolveBatchSettingsPlan = <TData>({
   });
   return {
     hasLiveQueryChanged,
+    isDefaultSortingEnded:
+      metaState?.isDefaultSortingActive === true && !isDefaultKept,
     resolvedUpdate,
     ...resolveBatchSettingsWrite({
       currentGrouping,

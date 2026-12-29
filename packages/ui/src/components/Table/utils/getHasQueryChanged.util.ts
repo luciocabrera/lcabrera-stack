@@ -2,6 +2,8 @@ import { areEqualByJson } from '@lcabrera/utils/comparison/are-equal-by-json.uti
 
 import type { TableColumnsState } from '#ui/components/Table/Table.types';
 
+import { hasSameSorting } from './hasSameSorting.util';
+
 type GetHasQueryChangedArgs<TData> = {
   readonly columnsState?: Partial<TableColumnsState<TData>>;
   readonly nextColumnFilters: TableColumnsState<TData>['columnFilters'];
@@ -13,7 +15,7 @@ export const getHasQueryChanged = <TData>({
   nextColumnFilters,
   nextSorting,
 }: GetHasQueryChangedArgs<TData>) => {
-  const hasSortingChanged = !areEqualByJson({
+  const hasSortingChanged = !hasSameSorting({
     left: columnsState?.sorting,
     right: nextSorting,
   });

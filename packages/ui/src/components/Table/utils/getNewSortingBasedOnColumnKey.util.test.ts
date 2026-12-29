@@ -4,6 +4,21 @@ import { getNewSortingBasedOnColumnKey } from './getNewSortingBasedOnColumnKey.u
 
 type Row = { age: number; id: string; name: string };
 
+const replace = (
+  args: Pick<
+    Parameters<typeof getNewSortingBasedOnColumnKey<Row>>[0],
+    'columnKey' | 'replacesColumnKey'
+  >,
+) =>
+  getNewSortingBasedOnColumnKey<Row>({
+    existingSorting: [
+      { columnKey: 'id', direction: 'desc' },
+      { columnKey: 'age', direction: 'desc' },
+    ],
+    sorting: 'asc',
+    ...args,
+  });
+
 describe('getNewSortingBasedOnColumnKey', () => {
   it('adds a new sort entry when column has no existing sort', () => {
     const result = getNewSortingBasedOnColumnKey<Row>({
@@ -110,5 +125,108 @@ describe('getNewSortingBasedOnColumnKey', () => {
     });
 
     expect(result).toStrictEqual([]);
+  });
+
+  describe('with the starting order in use', () => {
+    const existingSorting = [
+      { columnKey: 'id', direction: 'desc' },
+      { columnKey: 'age', direction: 'asc' },
+    ] as const;
+    const pick = (
+      args: Partial<Parameters<typeof getNewSortingBasedOnColumnKey<Row>>[0]>,
+    ) =>
+      getNewSortingBasedOnColumnKey<Row>({
+        columnKey: 'name',
+        existingSorting: [...existingSorting],
+        isDefaultSortingActive: true,
+        sorting: 'asc',
+        ...args,
+      });
+
+    it('gives way as a whole to another column', () => {
+      expect(pick({})).toStrictEqual([{ columnKey: 'name', direction: 'asc' }]);
+    });
+
+    it('stays when the caller asks to keep it', () => {
+      expect(pick({ shouldKeepDefaultSorting: true })).toStrictEqual([
+        ...existingSorting,
+        { columnKey: 'name', direction: 'asc' },
+      ]);
+    });
+
+    it('turns only the column picked among its own', () => {
+      expect(pick({ columnKey: 'age', sorting: 'desc' })).toStrictEqual([
+        { columnKey: 'id', direction: 'desc' },
+        { columnKey: 'age', direction: 'desc' },
+      ]);
+    });
+
+    it('keeps the others when a column takes the place of one', () => {
+      expect(pick({ replacesColumnKey: 'id' })).toStrictEqual([
+        { columnKey: 'name', direction: 'asc' },
+        { columnKey: 'age', direction: 'asc' },
+      ]);
+    });
+
+    it('keeps the others when a column is cleared', () => {
+      expect(pick({ columnKey: 'id', sorting: undefined })).toStrictEqual([
+        { columnKey: 'age', direction: 'asc' },
+      ]);
+    });
+
+    it("is replaced in sortMode 'single' whatever else is asked", () => {
+      expect(
+        pick({
+          replacesColumnKey: 'id',
+          shouldKeepDefaultSorting: true,
+          sortMode: 'single',
+        }),
+      ).toStrictEqual([{ columnKey: 'name', direction: 'asc' }]);
+    });
+  });
+
+  describe('replacesColumnKey', () => {
+    it('puts a new column in the place of the replaced one', () => {
+      expect(
+        replace({ columnKey: 'name', replacesColumnKey: 'id' }),
+      ).toStrictEqual([
+        { columnKey: 'name', direction: 'asc' },
+        { columnKey: 'age', direction: 'desc' },
+      ]);
+    });
+
+    it('changes the places of two sorted columns, the replaced one with its direction', () => {
+      expect(
+        replace({ columnKey: 'age', replacesColumnKey: 'id' }),
+      ).toStrictEqual([
+        { columnKey: 'age', direction: 'asc' },
+        { columnKey: 'id', direction: 'desc' },
+      ]);
+      expect(
+        replace({ columnKey: 'id', replacesColumnKey: 'age' }),
+      ).toStrictEqual([
+        { columnKey: 'age', direction: 'desc' },
+        { columnKey: 'id', direction: 'asc' },
+      ]);
+    });
+
+    it('only turns the direction of a column that replaces itself', () => {
+      expect(
+        replace({ columnKey: 'id', replacesColumnKey: 'id' }),
+      ).toStrictEqual([
+        { columnKey: 'id', direction: 'asc' },
+        { columnKey: 'age', direction: 'desc' },
+      ]);
+    });
+
+    it('adds the column behind the others when the replaced one is not sorted', () => {
+      expect(
+        replace({ columnKey: 'name', replacesColumnKey: 'actions' }),
+      ).toStrictEqual([
+        { columnKey: 'id', direction: 'desc' },
+        { columnKey: 'age', direction: 'desc' },
+        { columnKey: 'name', direction: 'asc' },
+      ]);
+    });
   });
 });

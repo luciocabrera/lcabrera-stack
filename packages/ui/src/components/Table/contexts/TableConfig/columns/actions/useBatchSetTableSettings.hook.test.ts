@@ -446,4 +446,43 @@ describe('useBatchSetTableSettings', () => {
     expect(mockLiveGroupingStore.set).not.toHaveBeenCalled();
     expect(mockColumnsStore.set).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { direction: 'asc', isPersisted: true, isWritten: false },
+    { direction: 'desc', isPersisted: true, isWritten: true },
+    { direction: 'desc', isPersisted: false, isWritten: false },
+  ] as const)(
+    'ends the starting order only for a sort that changed and was saved: $direction, $isPersisted',
+    ({ direction, isPersisted, isWritten }) => {
+      const sorting: SortingState<Row> = [{ columnKey: 'name', direction }];
+      const meta = {
+        hasDefaultSorting: true,
+        isDefaultSortingActive: true,
+        isTableSettingsPinned: true,
+        persistenceKey: 'orders-table',
+      };
+
+      mockMetaStore.set.mockClear();
+      mockMetaStore.get.mockReturnValue(meta);
+      mockPersistTableState.mockReturnValue(isPersisted);
+      mockResolveBatchTableSettingsUpdate.mockReturnValueOnce({
+        ...UNPINNED_EMPTY_SETTINGS,
+        sorting,
+      } as unknown as ReturnType<typeof mockResolveBatchTableSettingsUpdate>);
+
+      const { result } = renderHook(() => useBatchSetTableSettings<Row>());
+
+      act(() => {
+        result.current({
+          grouping: NO_GROUPING,
+          settings: { ...UNPINNED_EMPTY_SETTINGS, sorting },
+          totalsPlacement: 'last',
+        });
+      });
+
+      expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual(
+        isWritten ? [{ isDefaultSortingActive: false }] : [],
+      );
+    },
+  );
 });

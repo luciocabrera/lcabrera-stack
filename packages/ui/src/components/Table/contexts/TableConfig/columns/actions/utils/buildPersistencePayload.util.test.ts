@@ -28,6 +28,18 @@ const columnSizing = {
   name: 160,
 } as ColumnSizingState<Row>;
 
+const payloadFor = (isDefaultSortingKept: boolean) =>
+  buildPersistencePayload<Row>({
+    columnFilters,
+    columnOrder: ['id', 'name', 'age'],
+    columnPinning: { left: [], right: [] },
+    columnSizing,
+    hasDefaultSorting: true,
+    isDefaultSortingKept,
+    persistenceKey: 'orders-table',
+    sorting: [{ columnKey: 'name', direction: 'asc' }],
+  });
+
 describe('buildPersistencePayload', () => {
   it('builds the five-slice payload for column batch updates', () => {
     const result = buildPersistencePayload<Row>({
@@ -113,5 +125,13 @@ describe('buildPersistencePayload', () => {
       searchParamValue: '{}',
     });
     expect(result[1]?.searchParamValue).toBeUndefined();
+  });
+
+  it('writes no sort while the starting order of the route is kept', () => {
+    expect(payloadFor(true)).toStrictEqual(
+      payloadFor(false).filter((entry) => entry.searchParamKey !== 'sorting'),
+    );
+    expect(payloadFor(false)).toHaveLength(5);
+    expect(payloadFor(true)).toHaveLength(4);
   });
 });
