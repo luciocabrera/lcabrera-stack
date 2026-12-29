@@ -9,6 +9,14 @@ const PIN = {
   side: 'left',
 } as const;
 
+const resolveSigned = (args: object) =>
+  resolveCellLayout({
+    col: {},
+    hasSortSign: true,
+    layout: 'static',
+    ...args,
+  });
+
 describe('resolveCellLayout', () => {
   it('adds nothing for a plain column in the virtual layout', () => {
     expect(resolveCellLayout({ col: {} })).toStrictEqual({
@@ -55,6 +63,18 @@ describe('resolveCellLayout', () => {
       isNumeric: undefined,
       staticWidths: { maxWidth: undefined, minWidth: 40, width: '100%' },
     });
+  });
+
+  it('keeps room for the sort sign in a static column its cells size', () => {
+    expect(resolveSigned({})).toHaveProperty('hasSignRoom', true);
+    expect(
+      [
+        { hasSortSign: false },
+        { layout: 'virtual' },
+        { pinInfo: PIN },
+        { col: { maxWidth: 90 } },
+      ].map((args) => 'hasSignRoom' in resolveSigned(args)),
+    ).toStrictEqual([false, false, false, false]);
   });
 
   it.each(['static', 'virtual'] as const)(

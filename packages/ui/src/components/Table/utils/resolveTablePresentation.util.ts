@@ -50,6 +50,7 @@ export const resolveTablePresentation = ({
       columnMenu: features.columnMenu ?? isOnByDefault,
       resize: features.resize ?? isOnByDefault,
       settings: features.settings ?? isOnByDefault,
+      sortSign: features.sortSign ?? true,
       toolbar: features.toolbar ?? isOnByDefault,
     },
     hasColumnLines,

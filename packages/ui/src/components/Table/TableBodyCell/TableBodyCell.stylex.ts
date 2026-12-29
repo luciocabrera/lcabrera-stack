@@ -108,6 +108,10 @@ export const tableBodyCellStyles = stylex.create({
     },
     verticalAlign: 'baseline',
   }),
+  signRoom: (start: number, end: number) => ({
+    paddingInlineEnd: `calc(${tableDensityVars.bodyPaddingInline} + ${end}px)`,
+    paddingInlineStart: `calc(${tableDensityVars.bodyPaddingInline} + ${start}px)`,
+  }),
   tabularFigures: {
     fontVariantNumeric: 'tabular-nums',
   },

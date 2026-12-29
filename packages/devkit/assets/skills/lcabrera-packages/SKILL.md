@@ -127,13 +127,16 @@ has the details and wins where the two differ.
 - **Long values.** A `render` or a `cell` renderer that shows the short form, and
   a `SidePanel` for the details. On `TableRouteView` use `cell` with
   `cellRenderers`, because `render` is a function too.
-- **Sorting.** A `Table` given all its rows sorts them in memory, by
-  the value under the column's `key` or by the column's `sortValue`, for example
-  the word a code is shown as. A list the server pages sorts in its query, through
+- **Sorting.** A `Table` given all its rows sorts them in memory, by the value
+  under the column's `key` or by the column's `sortValue`, for example the word a
+  code is shown as. A list the server pages sorts in its query, through
   `createTableRouteLoader` or your own loader, and `sortOrders` of
-  `createTablePageReader` sorts a column there by a list of codes or a collation. `isSortable: false` marks a column the query cannot sort. A static
-  table needs `features={{ columnMenu: true }}` before a reader can sort it, as a
-  table and as cards.
+  `createTablePageReader` sorts a column there by a list of codes or a collation.
+  `isSortable: false` marks a column the query cannot sort. A reader sorts from a
+  header's label or its column menu, and with `sortMode='multiple'`, the default,
+  each further column is added to the sort. A static table needs
+  `features={{ columnMenu: true }}` before a reader can sort it, as a table and as
+  cards.
 - **Filters.** The table's own column filters. A static table needs
   `features={{ settings: true, toolbar: true }}` before a reader can reach them, as a
   table and as cards. For a search box above the rows, bind `quickFilters` to a text
@@ -144,9 +147,10 @@ has the details and wins where the two differ.
   missing value; an empty string sorts as text. The table shows nothing for a missing
   value. A `Table` given all its rows sorts it last in both directions, or first with
   `emptyValues: 'first'` on the column. A list the server pages does that only with
-  `emptyValues` of `createTablePageReader`, whose README names the index it needs. A `boolean` column of the wide table shows an unticked
-  box for it, the same as for `false`: where the two must differ, draw the cell
-  yourself. `dataType` aligns a column, and `align` overrides it.
+  `emptyValues` of `createTablePageReader`, whose README names the index it needs.
+  A `boolean` column of the wide table shows an unticked box for it, the same as for
+  `false`: where the two must differ, draw the cell yourself. `dataType` aligns a
+  column, and `align` overrides it.
 
 When the installed version cannot meet a point, look for it in a newer version,
 then ask for it as described under "Asking for a change".

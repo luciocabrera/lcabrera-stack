@@ -36,7 +36,7 @@ export const useSetColumnFilter = <TData>() => {
       !persistTableState(
         searchStep === undefined
           ? persistenceEntry
-          : { entries: [persistenceEntry], searchStep },
+          : { entries: [persistenceEntry], isSilent: true, searchStep },
       )
     )
       return;

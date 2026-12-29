@@ -26,6 +26,7 @@ type CreateRenderTableBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly locale: string;
   readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
+  readonly signedKeys?: ReadonlySet<string>;
   readonly tone: (name: string) => TableCellToneColors;
   readonly topRowHeight?: number;
 };
@@ -53,6 +54,7 @@ export const createRenderTableBodyCell =
     locale,
     periods,
     pinnedOffsets,
+    signedKeys,
     tone,
     topRowHeight,
   }: CreateRenderTableBodyCellArgs<TData>) =>
@@ -76,6 +78,7 @@ export const createRenderTableBodyCell =
       disclosure,
       groupingKeys,
       groupSummary,
+      hasSortSign: signedKeys?.has(String(col.key)),
       hasStructuralMarker,
       isLoadingState,
       layout,

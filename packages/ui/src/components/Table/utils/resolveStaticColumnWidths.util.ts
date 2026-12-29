@@ -1,7 +1,7 @@
 import type { TableColumn } from '../Table.types';
 
 import { resolveColumnMinWidth } from './resolveColumnMinWidth.util';
-import { resolveColumnStartWidth } from './resolveColumnStartWidth.util';
+import { resolveColumnWidth } from './resolveColumnWidth.util';
 
 type ResolveStaticColumnWidthsArgs<TData> = Pick<
   TableColumn<TData>,
@@ -20,8 +20,10 @@ export const resolveStaticColumnWidths = <TData>({
   width,
 }: ResolveStaticColumnWidthsArgs<TData>) => {
   if (isPinned) {
-    const pinnedWidth =
-      sizedWidth ?? resolveColumnStartWidth({ maxWidth, minWidth, width });
+    const pinnedWidth = resolveColumnWidth({
+      column: { maxWidth, minWidth, width },
+      sizedWidth,
+    });
 
     return {
       maxWidth: rowActions === undefined ? pinnedWidth : undefined,

@@ -11,6 +11,7 @@ describe('toCellLayout', () => {
       align: 'end',
       card,
       columnKey: 'name',
+      hasSignRoom: true,
       isFill: true,
       isNumeric: true,
       place,
@@ -21,6 +22,7 @@ describe('toCellLayout', () => {
     expect(toCellLayout(descriptor)).toStrictEqual({
       align: 'end',
       card,
+      hasSignRoom: true,
       isFill: true,
       isNumeric: true,
       place,
@@ -33,6 +35,7 @@ describe('toCellLayout', () => {
     expect(toCellLayout({})).toStrictEqual({
       align: undefined,
       card: undefined,
+      hasSignRoom: undefined,
       isFill: undefined,
       isNumeric: undefined,
       place: undefined,

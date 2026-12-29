@@ -160,14 +160,14 @@ The contract a table filter UI speaks, and the mappers that translate it into
 `QueryFilter[]`. Table-agnostic — any table's filter state maps through
 `toQueryFilters`.
 
-| Import                         | What it does                                                        |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `filters.types`                | `ColumnFilter` and its members, re-exported from `@lcabrera/api`    |
-| `to-query-filters.util`        | Dispatches a `Record<column, ColumnFilter>` to the per-type mappers |
-| `to-date-query-filters.util`   | Date filter → `gte`/`lt` bounds on the starts of calendar days      |
-| `to-number-query-filters.util` | Number/currency filter → comparison operators                       |
-| `to-text-query-filters.util`   | Text filter → `ilike`/`notIlike` patterns and `eq`/`neq`            |
-| `to-select-query-filters.util` | Select/multi-select → `in`/`eq`/`neq`                               |
+| Import                         | What it does                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `filters.types`                | `ColumnFilter` and its members, re-exported from `@lcabrera/api`, and `ColumnFilterMapper` |
+| `to-query-filters.util`        | Dispatches a `Record<column, ColumnFilter>` to the per-type mappers                        |
+| `to-date-query-filters.util`   | Date filter → `gte`/`lt` bounds on the starts of calendar days                             |
+| `to-number-query-filters.util` | Number/currency filter → comparison operators                                              |
+| `to-text-query-filters.util`   | Text filter → `ilike`/`notIlike` patterns and `eq`/`neq`                                   |
+| `to-select-query-filters.util` | Select/multi-select → `in`/`eq`/`neq`                                                      |
 
 ### Request sort — `@lcabrera/server/sort/*`
 

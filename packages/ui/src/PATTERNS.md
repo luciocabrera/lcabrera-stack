@@ -663,7 +663,8 @@ Pick by what the reader does with the table, not by how many rows it has today.
 The static layout renders `role="table"`, never a grid: no roving tab stop, no
 arrow-key navigation, no folding. Each `features` switch (`toolbar`, `settings`,
 `columnMenu`, `resize`) defaults to on in the virtual layout and off in the
-static one, so turn on only what the reader needs. With all four off, the table
+static one, so turn on only what the reader needs. `sortSign`, the sign on a sorted
+header, is on in both. With the first four off, the table
 mounts no filter, global-settings or notification provider, which is what keeps a
 page of many small tables cheap. A tree of group rows renders flat in the static
 layout, every row shown, because nothing there can fold it. If a reader needs to
