@@ -331,6 +331,17 @@ empty list is the one thing it must not draw, and why none of it becomes a
 `ColumnFilter` are
 [ADR-094](../../../../../../docs/decisions/ADR-094-a-scoped-table-states-its-restriction-and-opens-declared.md).
 
+### What a collapsed filter says
+
+`FilterItemHeader` writes the condition of a collapsed, valid filter beside the
+column's name, from `getFilterSummary`. An open item leaves it out, since its
+fields already show it, and a filter that is not valid keeps its badge alone.
+Days and amounts come
+from the cells' formatter (`formatCellText`), and an option of a static list has
+the label its filter's select shows. A cell of that column draws the stored
+value unless the column renders the label itself. An option list fetched from
+the server has no labels here, and its summary shows the values.
+
 ### Section Toolbar Pattern
 
 Filters, Sorting, Grouping, and ColumnOrder sections each have a `*SectionToolbar` sub-component
