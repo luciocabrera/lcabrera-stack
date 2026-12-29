@@ -3,6 +3,7 @@ import type { TableBodyCellLayout } from '#ui/components/Table/TableBodyCell/Tab
 export const toCellLayout = ({
   align,
   card,
+  hasSignRoom,
   isFill,
   isNumeric,
   place,
@@ -11,6 +12,7 @@ export const toCellLayout = ({
 }: TableBodyCellLayout) => ({
   align,
   card,
+  hasSignRoom,
   isFill,
   isNumeric,
   place,

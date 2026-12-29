@@ -29,14 +29,14 @@ actions for a search that finds nothing. It arrives through
 
 ## State Ownership Rule
 
-| Delegate                             | Selectors read                                                               | Actions dispatched      |
-| ------------------------------------ | ---------------------------------------------------------------------------- | ----------------------- |
-| `TableEmptyState` (shell)            | `useGetPinnedColumnPartition`, `useTableContainerRef`                        | —                       |
-| `TableEmptyStateMessage`             | `useGetTableDataError`, `useGetTableTitleSingular`, `useGetNormalizedColumn` | —                       |
-| `TableEmptyStateAction` (shell)      | `useGetTableDataError`, `useGetTableGroupingKeys`                            | —                       |
-| `TableEmptyStateFilterActions`       | `useActiveFilters`                                                           | `useClearColumnFilters` |
-| `TableEmptyStateRetryButton`         | —                                                                            | `useRevalidator()`      |
-| `TableEmptyStateClearGroupingButton` | —                                                                            | `useClearTableGrouping` |
+| Delegate                             | Selectors read                                                                                                               | Actions dispatched      |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `TableEmptyState` (shell)            | `useGetPinnedColumnPartition`, `useTableContainerRef`                                                                        | —                       |
+| `TableEmptyStateMessage`             | `useGetTableDataError`, `useGetTableTitleSingular`, `useGetNormalizedColumn`, `useActiveFilters`; `TablePresentationContext` | —                       |
+| `TableEmptyStateAction` (shell)      | `useGetTableDataError`, `useGetTableGroupingKeys`, `useActiveFilters`                                                        | —                       |
+| `TableEmptyStateFilterActions`       | `useActiveFilters`                                                                                                           | `useClearColumnFilters` |
+| `TableEmptyStateRetryButton`         | —                                                                                                                            | `useRevalidator()`      |
+| `TableEmptyStateClearGroupingButton` | —                                                                                                                            | `useClearTableGrouping` |
 
 ## Design Decision — What the body says, and who writes it
 
@@ -46,7 +46,7 @@ actions for a search that finds nothing. It arrives through
 | ------------------------------------------- | ---------------------------------- | ------------------------------------------ |
 | no error, a quick search is on              | `No results for “<search>”`        | the app's, or a hint to check the spelling |
 | no error, only other filters are on         | `No rows match these filters`      | change or clear them                       |
-| no error, no filter                         | the table's singular title         | the filters nudge                          |
+| no error, no filter                         | the table's singular title         | there are no records to show               |
 | `grouping-refused` + `column-not-groupable` | `Grouping by <column> was refused` | the endpoint's own                         |
 | `grouping-refused` + any other reason       | `This grouping was refused`        | the endpoint's own                         |
 | `db-canceled`                               | `This query took too long`         | the endpoint's own                         |

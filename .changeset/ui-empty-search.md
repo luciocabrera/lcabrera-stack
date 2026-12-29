@@ -6,6 +6,6 @@ A table whose search finds nothing names the search and offers "Clear search". `
 
 "Retry" now shows only after a load that failed. Before, it also showed under an empty result, where it loaded the same empty answer.
 
-The new translations are `table.clearFilters`, `table.clearOtherFilters`, `table.emptyFilters`, `table.emptyFiltersHint`, `table.emptySearch` and `table.emptySearchHint`. An app that types its texts as the complete `Translations` has to add them.
+The new translations are `table.clearFilters`, `table.clearOtherFilters`, `table.clearSearch`, `table.emptyFilters`, `table.emptyFiltersHint`, `table.emptySearch` and `table.emptySearchHint`. An app that types its texts as the complete `Translations` has to add them.
 
 The placeholder rows of a table with a primary key no longer share one React key while the table loads.

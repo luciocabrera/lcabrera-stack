@@ -34,6 +34,11 @@ type PermissionLabelArgs = {
 
 type PinnedSide = 'left' | 'right';
 
+type SortPlaceArgs = {
+  readonly count: number;
+  readonly place: number;
+};
+
 type ToCountArgs = {
   readonly count: number;
   readonly limit?: number;
@@ -643,6 +648,7 @@ export const DEFAULT_TRANSLATIONS = {
     clearFilters: 'Clear filters',
     clearGrouping: 'Clear grouping',
     clearOtherFilters: 'Clear other filters',
+    clearSearch: 'Clear search',
     clearsWholeBand: (reason: string) =>
       `Clears every measure in the band: ${reason}.`,
     columnActions: (column: string) => `${column} column actions`,
@@ -651,8 +657,7 @@ export const DEFAULT_TRANSLATIONS = {
     deleteConfirm: (record: string) =>
       `Are you sure you want to delete this ${record.toLowerCase()}?`,
     edit: (record: string) => `Edit ${record}`,
-    empty:
-      'No records match the current view. Try adjusting your filters or refreshing the table.',
+    empty: 'There are no records to show.',
     emptyFilters: 'No rows match these filters',
     emptyFiltersHint: 'Change the filters, or clear them.',
     emptyImageDescription:
@@ -683,6 +688,8 @@ export const DEFAULT_TRANSLATIONS = {
     settings: 'Table settings',
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
+    sortPlace: ({ count, place }: SortPlaceArgs) =>
+      `Sort order: ${place} of ${count}`,
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',
     stateTooLarge:

@@ -15,7 +15,7 @@ import { styles } from './TableEmptyStateFilterActions.stylex';
 import { useReturnFocusToSearch } from './useReturnFocusToSearch.hook';
 
 export const TableEmptyStateFilterActions = () => {
-  const { select, table } = useTranslations();
+  const { table } = useTranslations();
   const { emptySearch } = use(TablePresentationContext);
   const { filterKeys, hasFilters, hasSearch, searchKeys } = useActiveFilters();
   const clearColumnFilters = useClearColumnFilters<Record<string, unknown>>();
@@ -31,8 +31,8 @@ export const TableEmptyStateFilterActions = () => {
     ...(hasSearch
       ? [
           {
-            id: select.clearSearch,
-            label: select.clearSearch,
+            id: table.clearSearch,
+            label: table.clearSearch,
             onSelect: () => {
               clearColumnFilters(searchKeys);
               focusSearchOrTable(wrapperRef);

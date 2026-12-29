@@ -116,7 +116,7 @@ it('does not move the rows under the mouse', async ({ page }) => {
   const field = table.getByRole('textbox', { name: 'Note for Oak chair' });
 
   await box.evaluate((element) => {
-    element.scrollLeft = 80;
+    element.scrollLeft = 128;
   });
 
   const place = await field.evaluate((element) => {
@@ -131,10 +131,10 @@ it('does not move the rows under the mouse', async ({ page }) => {
   await page.mouse.down();
   await expect(field).toBeFocused();
   await waitForFrames(page);
-  expect(await box.evaluate(({ scrollLeft }) => scrollLeft)).toBe(80);
+  expect(await box.evaluate(({ scrollLeft }) => scrollLeft)).toBe(128);
   await page.mouse.up();
   await waitForFrames(page);
-  expect(await box.evaluate(({ scrollLeft }) => scrollLeft)).toBe(80);
+  expect(await box.evaluate(({ scrollLeft }) => scrollLeft)).toBe(128);
 });
 
 it('keeps the focused cell beside a pinned column in a virtual table', async ({

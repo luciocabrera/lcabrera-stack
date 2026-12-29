@@ -500,6 +500,7 @@ export const translationsEs: TranslationOverrides = {
     clearFilters: 'Borrar los filtros',
     clearGrouping: 'Quitar la agrupación',
     clearOtherFilters: 'Borrar los otros filtros',
+    clearSearch: 'Borrar la búsqueda',
     clearsWholeBand: (reason) =>
       `Quita todas las medidas del grupo de columnas: ${reason}.`,
     columnActions: (c) => `Acciones de la columna ${c}`,
@@ -508,8 +509,7 @@ export const translationsEs: TranslationOverrides = {
     deleteConfirm: (record) =>
       `¿Seguro que quiere eliminar este registro (${record.toLowerCase()})?`,
     edit: (record) => `Editar ${record.toLowerCase()}`,
-    empty:
-      'Ningún registro coincide con esta vista. Cambie los filtros o actualice la tabla.',
+    empty: 'No hay registros para mostrar.',
     emptyFilters: 'Ninguna fila coincide con estos filtros',
     emptyFiltersHint: 'Cambie los filtros o bórrelos.',
     emptyImageDescription:
@@ -538,6 +538,7 @@ export const translationsEs: TranslationOverrides = {
     settings: 'Configuración de la tabla',
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
+    sortPlace: ({ count, place }) => `Orden: ${place} de ${count}`,
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',
     stateTooLarge:

@@ -218,6 +218,25 @@ describe('useSetColumnSorting', () => {
     );
   });
 
+  it('asks for a silent save only when the caller does', () => {
+    const result = renderSetColumnSorting();
+
+    act(() => {
+      result.current({
+        columnKey: 'status',
+        direction: 'asc',
+        isSilent: true,
+      });
+    });
+
+    expect(mockPersistTableState).toHaveBeenLastCalledWith({
+      entries: [
+        { searchParamKey: 'sorting', searchParamValue: '{"status":"asc"}' },
+      ],
+      isSilent: true,
+    });
+  });
+
   it('clears the only sorted column in single mode', () => {
     const result = renderSetColumnSorting('single');
 

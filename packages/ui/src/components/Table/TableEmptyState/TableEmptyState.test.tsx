@@ -145,9 +145,7 @@ describe('TableEmptyState', () => {
 
     expect(screen.getByRole('heading').textContent).toBe('Order');
     expect(screen.getByTestId('no-data-icon')).not.toBeNull();
-    expect(
-      screen.getByText(/No records match the current view/),
-    ).not.toBeNull();
+    expect(screen.getByText(/There are no records to show/)).not.toBeNull();
   });
 
   it('reflects the meta store title in the heading', () => {
@@ -230,9 +228,7 @@ describe('TableEmptyState', () => {
     it('drops the no-data message, which would explain the wrong thing', () => {
       renderInTable(<TableEmptyState />);
 
-      expect(
-        screen.queryByText(/No records match the current view/),
-      ).toBeNull();
+      expect(screen.queryByText(/There are no records to show/)).toBeNull();
     });
 
     it('offers clearing the grouping instead of a retry that would be refused again', () => {

@@ -6,6 +6,7 @@ import {
   useGetPinnedColumnOffsets,
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { useSortSignRoom } from '#ui/components/Table/hooks/useSortSignRoom.hook';
 import { sumColumnWidths } from '#ui/components/Table/utils/sumColumnWidths.util';
 
 import type { TableHeaderBandProps } from './TableHeaderBand.types';
@@ -18,10 +19,11 @@ export const TableHeaderBand = <TData extends Record<string, unknown>>({
   label,
 }: TableHeaderBandProps<TData>) => {
   const columnSizing = useGetColumnSizing<TData>();
+  const { withRoom } = useSortSignRoom();
   const pinnedOffsets = useGetPinnedColumnOffsets();
   const isStatic = use(TablePresentationContext).layout === 'static';
 
-  const width = sumColumnWidths({ columns, columnSizing });
+  const width = sumColumnWidths({ columns: withRoom(columns), columnSizing });
 
   const pinnedStylex = resolveBandPinnedStyle({
     leading: pinnedOffsets[columns[0]?.key as 'actions'],

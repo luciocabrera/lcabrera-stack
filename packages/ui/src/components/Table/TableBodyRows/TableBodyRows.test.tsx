@@ -116,6 +116,11 @@ vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnPartition: useGetPinnedColumnPartitionMock,
 }));
 
+vi.mock(
+  '#ui/components/Table/contexts/TableConfig/columns/selectors/useGetColumnsSorting.hook',
+  () => ({ useGetColumnsSorting: () => [] }),
+);
+
 vi.mock('#ui/components/Table/TableBodyCell', () => ({
   get TableBodyCell() {
     return MockTableBodyCell;

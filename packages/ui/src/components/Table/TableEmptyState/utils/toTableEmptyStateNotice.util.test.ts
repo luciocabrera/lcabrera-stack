@@ -61,7 +61,7 @@ describe('toTableEmptyStateNotice', () => {
     });
 
     expect(notice.title).toBe('Order');
-    expect(notice.message).toMatch(/No records match the current view/);
+    expect(notice.message).toMatch(/There are no records to show/);
   });
 
   it('names the refused column in the heading and keeps the endpoint sentence', () => {
@@ -178,7 +178,7 @@ describe('toTableEmptyStateNotice', () => {
       translations: DEFAULT_TRANSLATIONS.table,
     });
 
-    expect(notice.message).not.toMatch(/No records match the current view/);
+    expect(notice.message).not.toMatch(/There are no records to show/);
     expect(notice.message).toBe('The request could not be completed.');
   });
 });
