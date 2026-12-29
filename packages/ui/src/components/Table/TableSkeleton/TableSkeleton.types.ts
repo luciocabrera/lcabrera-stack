@@ -9,4 +9,4 @@ export type TableSkeletonProps<TData extends Record<string, unknown>> = Pick<
   TableProps<TData, SkeletonResponse<TData>>,
   'actions' | 'features' | 'shouldFillHeight'
 > &
-  TableLayoutChoice;
+  TableLayoutChoice<TData>;

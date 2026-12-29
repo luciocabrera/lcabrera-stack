@@ -3,7 +3,6 @@ import type {
   ColumnSizingState,
   DataKey,
   PinnedColumnInfo,
-  TableColumn,
   TableGroupPeriod,
   TableGroupRowSummary,
   TableLayoutMode,
@@ -15,6 +14,7 @@ import type {
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
 import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.util';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
+import type { TableCardColumn } from '#ui/components/Table/utils/toCardColumns.util';
 
 import { TableRowActionsMenu } from '#ui/components/Table/TableRowActionsMenu';
 import { isTablePlaceholderRow } from '#ui/components/Table/utils/isTablePlaceholderRow.util';
@@ -31,7 +31,7 @@ type BuildTableBodyCellDescriptorArgs<TData extends Record<string, unknown>> = {
   readonly card?: TableCard;
   readonly carriedGroupKeys: ReadonlySet<string>;
   readonly cellCall?: TableCellCallBinding;
-  readonly col: TableColumn<TData>;
+  readonly col: TableCardColumn<TData>;
   readonly columnSizing: ColumnSizingState<TData>;
   readonly disclosure?: TableGroupDisclosureState;
   readonly groupingKeys: readonly string[];
@@ -166,7 +166,8 @@ export const buildTableBodyCellDescriptor = <
     };
   }
 
-  const value = Object.hasOwn(row, col.key) ? row[col.key] : '';
+  const valueKey = col.valueKey ?? col.key;
+  const value = Object.hasOwn(row, valueKey) ? row[valueKey] : '';
   const own = resolveOwnCellChildren({
     cellCall,
     col,

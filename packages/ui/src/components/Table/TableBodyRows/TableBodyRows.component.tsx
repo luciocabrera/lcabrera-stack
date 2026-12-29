@@ -19,10 +19,12 @@ import {
   useGetTableRowHeight,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { useWarnCardFields } from '#ui/components/Table/contexts/TableConfig/useWarnCardFields.hook';
 import { TableGridEntryContext } from '#ui/components/Table/contexts/TableFocus/TableGridEntryContext.context';
 import {
   useHasTableCards,
   useHasTableRowLines,
+  useTableCardFields,
   useTableGroupTree,
 } from '#ui/components/Table/hooks';
 import { createRenderTableBodyCell } from '#ui/components/Table/TableBody/utils/createRenderTableBodyCell.util';
@@ -31,10 +33,10 @@ import { TableRow } from '#ui/components/Table/TableRow';
 import { TableRowLines } from '#ui/components/Table/TableRowLines/TableRowLines.component';
 import { getTableGroupRowSummary } from '#ui/components/Table/utils';
 import { hasTableStructuralMarker } from '#ui/components/Table/utils/hasTableStructuralMarker.util';
+import { resolveCardCells } from '#ui/components/Table/utils/resolveCardCells.util';
 import { resolveCarriedGroupKeys } from '#ui/components/Table/utils/resolveCarriedGroupKeys.util';
 import { resolveDeclaredGroupingKeys } from '#ui/components/Table/utils/resolveDeclaredGroupingKeys.util';
 import { resolveBodyAriaRowIndex } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
-import { resolveTableCards } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import type { TableBodyRowsProps } from './TableBodyRows.types';
 
@@ -64,10 +66,19 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const hasRowLines = useHasTableRowLines();
   const drawnColumns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
   const entryColumnKey = drawnColumns[0]?.key;
-  const cards = hasCards
-    ? resolveTableCards({ columns: drawnColumns })
-    : undefined;
-  const cellCalls = resolveTableCellCalls({ columns: drawnColumns, renderers });
+  const cardFields = useTableCardFields(drawnColumns);
+  const { cards, columns: cellColumns } = resolveCardCells({
+    cardFields,
+    columns: drawnColumns,
+    hasCards,
+  });
+  const { cards: structuralCards } = resolveCardCells({
+    columns: drawnColumns,
+    hasCards,
+  });
+  const cellCalls = resolveTableCellCalls({ columns: cellColumns, renderers });
+
+  useWarnCardFields(drawnColumns);
 
   useWarnUnresolvedTableCellCalls(cellCalls);
 
@@ -88,6 +99,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
     locale,
     periods,
     pinnedOffsets,
+    structuralCards,
     tone,
     topRowHeight:
       hasRowLines || verticalAlign === 'top' ? rowHeight : undefined,
@@ -140,7 +152,9 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
               <TableRow {...rowProps} aria-rowindex={ariaRowIndex}>
                 {renderTableBodyPinnedGroup({
                   ...cellArgs,
-                  columns: drawnColumns,
+                  columns: cellArgs.hasStructuralMarker
+                    ? drawnColumns
+                    : cellColumns,
                   renderCell: renderBodyCell,
                 })}
               </TableRow>

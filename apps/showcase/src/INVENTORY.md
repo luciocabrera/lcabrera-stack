@@ -62,6 +62,7 @@ route by default and the external API only under the `VITE_API_URL` override.
 | `scheduleUntilAborted` | `ShowcasePage/VirtualSelectSection/scheduleUntilAborted.util.ts`           | Runs a callback after a delay unless the `AbortSignal` it is given aborts first, which clears the timer                  |
 | `fetchedPageState`     | `ShowcasePage/VirtualSelectSection/fetchedPageState.util.ts`               | The list state of the VirtualSelect demo once its fake fetch has loaded a number of items                                |
 | `readLoans`            | `ShowcasePage/TableCardsSection/PagedTables/readLoans.util.ts`             | One page of the 50 made-up loans behind the lists that load as they scroll                                               |
+| `readVisits`           | `ShowcasePage/TableCardsSection/CardFieldsTables/readVisits.util.ts`       | One page of the 30 made-up visits behind the cards with fields of their own                                              |
 | `toRepairActions`      | `ShowcasePage/TableCardsSection/RowActionsTables/toRepairActions.util.tsx` | What can be done with a repair in the row actions demo: one, two or three actions, one of them unavailable with a reason |
 
 ### Eval dashboard (`routes/evals/`)

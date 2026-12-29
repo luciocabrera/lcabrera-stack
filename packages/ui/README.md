@@ -482,12 +482,66 @@ under the label.
   fixed width wider than a card.
 - **Focus.** The Tab key follows the order of `columns`. Put the `'title'`
   columns first when they hold links or controls.
-- **On a route.** `TableRouteView` and `TableLayout` take `compactLayout` and
-  `compactBelow` with `layout='static'`, `features` and `shouldFillHeight`. Their
+- **On a route.** `TableRouteView` and `TableLayout` take `compactLayout`,
+  `compactBelow` and `cardFields` with `layout='static'`, `features` and `shouldFillHeight`. Their
   placeholder rows show as cards too. See
   [a list the server pages](#a-list-the-server-pages-as-cards).
 - The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
   without `layout='static'`.
+
+#### Cards with fields of their own
+
+Without more, a card has the columns of the table in their order. Set `cardFields`
+when a card needs another order, another label or content the table does not have.
+It is an array, like `columns`:
+
+```tsx
+const cardFields: readonly TableCardField<Delivery>[] = [
+  { columnKey: 'parcel', place: 'title' },
+  { columnKey: 'status', place: 'title' },
+  {
+    id: 'route',
+    label: 'Route',
+    render: ({ from, to }) => `${from} to ${to}`,
+  },
+  { columnKey: 'total', label: 'To pay' },
+  { cell: { kind: 'fullNotes' }, columnKey: 'notes', place: 'full' },
+];
+
+<Table
+  cardFields={cardFields}
+  columns={columns}
+  compactLayout='cards'
+  layout='static'
+  response={deliveries}
+  title='Deliveries'
+/>;
+```
+
+- **The array is the card**, in its order, and `compact` is not read. A column you
+  leave out is not in the card, and in development a warning names it. Set
+  `compact: 'hidden'` on that column to say that you mean it. The `actions` column
+  needs no entry and stays in the card.
+- **`place`** is `'title'`, `'field'` (the default) or `'full'`, as for `compact`.
+- **A field with a `columnKey`** shows that column. `label` changes its label in the
+  card only.
+- **Your own content** comes from `render`, or from `cell` and your `cellRenderers`
+  when the fields come from a loader. The wide table does not show it. A field
+  without a `columnKey` needs an `id` and a `label`, and its renderer gets an empty
+  `value`.
+- **Twice in the document.** Content of your own for a column stands beside the cell
+  of that column, and one of the two is always hidden. Give it no fixed `id`, and
+  no form control with the same `name` as the cell.
+- **A column that the reader hides** leaves the card too, with your content for it. A
+  field without a `columnKey` stays.
+- **Sorting, filters and row actions** work on the columns, as they do without
+  `cardFields`. The reader can sort by a column that the card leaves out. An action
+  is named after the column that heads the card.
+- **The Tab key** follows `columns`, not `cardFields`. A field of your own comes right
+  after the field before it. When several fields hold links or controls, put their
+  columns in the order of the card.
+- **Not with `renderLines`.** A table with such a column does not read `cardFields`,
+  and says so in development.
 
 #### A list the server pages, as cards
 

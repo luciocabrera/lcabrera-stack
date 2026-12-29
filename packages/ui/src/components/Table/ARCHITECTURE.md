@@ -141,6 +141,16 @@ it there, so neither prop is drilled and neither is written to a store.
   is what lets a reader sort the wide table and a card offers no more than the
   table does. It is hidden in the wide layout
   ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
+- `cardFields` travels through `TableCardFieldsContext`, and `useTableCardFields`
+  answers it only for a table with cards and without a `renderLines` column.
+  `toCardColumns` turns the fields into columns with a `compact`, so
+  `resolveTableCards` and `findCardLeadColumn` stay the one place that gives slots
+  and the lead. A field with content of its own becomes a card-only column with the
+  key `card:<index>:<name>`: `withCardOnlyColumns` puts its cell after the cell of
+  the field before it, `display: none` hides it in the wide layout, and the header,
+  the group rows and the total rows never see it. `resolveCardFieldOrder` gives the
+  flex `order`, and without `cardFields` no cell has one
+  ([ADR-210](../../../../../docs/decisions/ADR-210-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
   or false at every width, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under

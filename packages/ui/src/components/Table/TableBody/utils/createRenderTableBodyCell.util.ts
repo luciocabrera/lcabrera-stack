@@ -4,7 +4,6 @@ import type {
   DataKey,
   PinnedColumnInfo,
   TableCellToneColors,
-  TableColumn,
   TableGroupPeriod,
   TableGroupRowSummary,
   TableLayoutMode,
@@ -12,6 +11,7 @@ import type {
 import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupDisclosure';
 import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.util';
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
+import type { TableCardColumn } from '#ui/components/Table/utils/toCardColumns.util';
 
 import { buildTableBodyCellDescriptor } from './buildTableBodyCellDescriptor.util';
 import { renderFromDescriptor } from './renderFromDescriptor.util';
@@ -26,13 +26,15 @@ type CreateRenderTableBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly locale: string;
   readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
+  /** The cards of a group or total row, which does not follow the app's own fields. */
+  readonly structuralCards?: ReadonlyMap<string, TableCard>;
   readonly tone: (name: string) => TableCellToneColors;
   readonly topRowHeight?: number;
 };
 
 type RenderBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly carriedGroupKeys: ReadonlySet<string>;
-  readonly col: TableColumn<TData>;
+  readonly col: TableCardColumn<TData>;
   readonly disclosure?: TableGroupDisclosureState;
   readonly groupSummary?: TableGroupRowSummary;
   readonly hasStructuralMarker: boolean;
@@ -53,6 +55,7 @@ export const createRenderTableBodyCell =
     locale,
     periods,
     pinnedOffsets,
+    structuralCards,
     tone,
     topRowHeight,
   }: CreateRenderTableBodyCellArgs<TData>) =>
@@ -68,7 +71,9 @@ export const createRenderTableBodyCell =
     rowKey,
   }: RenderBodyCellArgs<TData>) => {
     const descriptor = buildTableBodyCellDescriptor({
-      card: cards?.get(String(col.key)),
+      card: (hasStructuralMarker ? structuralCards : cards)?.get(
+        String(col.key),
+      ),
       carriedGroupKeys,
       cellCall: { outcome: cellCalls.get(String(col.key)), tone },
       col,

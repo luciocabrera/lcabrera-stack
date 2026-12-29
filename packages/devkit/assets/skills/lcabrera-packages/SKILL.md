@@ -104,8 +104,9 @@ the options of `@lcabrera/ui` that meet it. The README of the installed version
 has the details and wins where the two differ.
 
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
-  the width, and `compact` on a column its place in the card. `TableRouteView`
-  takes these too, for a list the server pages: it loads the next page as the
+  the width, and `compact` on a column its place in the card. `cardFields` lists the
+  fields instead, when a card needs another order, another label or a component of
+  its own. `TableRouteView` takes these too, for a list the server pages: it loads the next page as the
   reader scrolls. The virtual layout has no cards.
 - **Row actions.** `rowActions` on a column with the key `actions`, which the
   table puts last: a function from the row to a list of actions, each with an

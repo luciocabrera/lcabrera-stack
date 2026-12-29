@@ -7,7 +7,7 @@ export type TableSuspenseBoundaryProps<
   TableProps<TData, TResponse>,
   'actions' | 'features' | 'shouldFillHeight'
 > &
-  TableLayoutChoice & {
+  TableLayoutChoice<TData> & {
     readonly children: (response: TResponse) => React.ReactNode;
     readonly dataPromise: Promise<TResponse>;
   };
