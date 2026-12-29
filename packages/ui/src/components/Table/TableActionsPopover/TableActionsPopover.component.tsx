@@ -17,6 +17,7 @@ export const TableActionsPopover = ({
   isDisabled = false,
   isEnabled = true,
   label,
+  triggerStylex,
 }: TableActionsPopoverProps) => {
   const containerRef = useTableContainerRef();
   const menuId = useId().replaceAll(':', '');
@@ -39,7 +40,9 @@ export const TableActionsPopover = ({
     <div {...stylex.props(styles.trigger, customStylex)}>
       <TableActionButton
         ariaLabel={ariaLabel}
+        customStylex={triggerStylex}
         isDisabled={isDisabled}
+        isExpanded={isMenuOpen}
         label={label}
         menuId={menuId}
         onClick={handleToggleMenu}
@@ -58,7 +61,8 @@ export const TableActionsPopover = ({
             : styles.menuHidden,
         )}
       >
-        {Boolean(isMenuOpen) && children({ closeMenu })}
+        {Boolean(isMenuOpen) &&
+          children({ closeMenu, isPlaced: menuPosition !== undefined })}
       </div>
     </div>
   );

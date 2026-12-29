@@ -33,6 +33,7 @@ export const handleToggleMenu = ({
   }
 
   setIsMenuOpen(true);
+  getTriggerElement()?.focus();
   menuElement.showPopover();
 
   let frameCount = 0;

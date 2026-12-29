@@ -6,6 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { ShowcaseSection } from '../ShowcaseSection';
+import { RowActionsTables } from './RowActionsTables';
 import { StockTable } from './StockTable';
 import {
   DELIVERIES,
@@ -58,6 +59,7 @@ export const TableCardsSection = () => {
         </div>
         <StockTable />
         <ViewTables />
+        <RowActionsTables />
       </div>
     </ShowcaseSection>
   );

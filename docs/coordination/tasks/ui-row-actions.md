@@ -7,10 +7,13 @@ branch: feat/2327-ui-row-actions
 area:
   - packages/ui/src/components/Table/TableRowActionsMenu/**
   - packages/ui/src/components/Table/TableActionsPopover/**
+  - packages/ui/src/components/Table/TableActionButton/**
+  - packages/ui/src/components/Table/TableBodyCell/TableBodyCellCard.stylex.ts
+  - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/RowActionsTables/**
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
-pr: (none)
+pr: #2330
 issue: #2327
 ---
 
@@ -20,6 +23,6 @@ Let an app declare the actions of a table row
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, in review
 - Blockers: none
 - Next:

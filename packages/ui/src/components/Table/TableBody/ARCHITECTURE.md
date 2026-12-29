@@ -168,9 +168,10 @@ Cell rendering is delegated to `TableBodyRows` using the
 
 - **Custom render**: If `column.render` is defined, passes children to `<TableBodyCell>`
 - **Default render**: Passes `value`, `dataType`, `format`, `label` as props
-- **CRUD actions render**: For the `actions` column with `crud` enabled,
-  wraps row actions in `TableRowActionsMenu` and appends any custom action
-  content from `column.render` after built-in CRUD menu items
+- **Row actions render**: For the `actions` column, `TableRowActionsMenu` shows
+  the row's visible actions: the built-in CRUD items, then those of
+  `column.rowActions`. One declared action is a button; otherwise they are in a
+  menu, with any content of `column.render` under them
 - Each cell receives `pinInfo` from the store's `pinnedColumnOffsets` slice
 - Width is resolved from `columnSizing[col.key]` or `col.minWidth`
 - `isLoadingState` is forwarded through the cell descriptor to each `<TableBodyCell>`

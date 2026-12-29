@@ -2,15 +2,26 @@
 
 import type { ReactNode } from 'react';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { createRoutesStub } from 'react-router';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import type { TableCrudRowActionsMenuProps } from './TableCrudRowActionsMenu.types';
 
 import { TableCrudRowActionsMenu } from './TableCrudRowActionsMenu.component';
 
 type MockTableActionsPopoverProps = {
   readonly ariaLabel: string;
-  readonly children: (args: { readonly closeMenu: () => void }) => ReactNode;
+  readonly children: (args: {
+    readonly closeMenu: () => void;
+    readonly isPlaced: boolean;
+  }) => ReactNode;
 };
 
 const { useGetTableTitleSingularMock } = vi.hoisted(() => ({
@@ -31,23 +42,42 @@ vi.mock('#ui/components/Table/TableActionsPopover', async (importOriginal) => ({
     children,
   }: MockTableActionsPopoverProps) => (
     <fieldset aria-label={ariaLabel}>
-      {children({ closeMenu: () => void 0 })}
+      {children({ closeMenu: () => void 0, isPlaced: true })}
     </fieldset>
   ),
 }));
 
-const DeletableRowMenu = () => (
-  <TableCrudRowActionsMenu
-    crud={{ delete: true, read: false, update: false }}
-    isLoadingState={false}
-    rowId='7'
-  />
-);
+type RenderMenuArgs = Partial<
+  Pick<TableCrudRowActionsMenuProps, 'crud' | 'rowActions'>
+> & { readonly onDeleted?: (form: FormData) => void };
 
-const renderMenu = () => {
-  const Stub = createRoutesStub([{ Component: DeletableRowMenu, path: '/' }]);
+const renderMenu = ({
+  crud = { delete: true, read: false, update: false },
+  onDeleted,
+  rowActions,
+}: RenderMenuArgs = {}) => {
+  const element = (
+    <TableCrudRowActionsMenu
+      crud={crud}
+      isLoadingState={false}
+      rowActions={rowActions}
+      rowId='7'
+      rowLabel='Oak'
+    />
+  );
+  const router = createMemoryRouter([
+    { element, path: '/' },
+    {
+      action: async ({ request }) => {
+        onDeleted?.(await request.formData());
 
-  return render(<Stub />);
+        return {};
+      },
+      path: '/_action/delete',
+    },
+  ]);
+
+  return render(<RouterProvider router={router} />);
 };
 
 afterEach(() => {
@@ -60,16 +90,60 @@ describe('TableCrudRowActionsMenu', () => {
     { name: 'Order', question: 'this order?', title: 'Order' },
     { name: 'Record', question: 'this record?', title: undefined },
   ])('asks before deleting a $name', ({ name, question, title }) => {
-    useGetTableTitleSingularMock.mockReturnValue(title);
+    useGetTableTitleSingularMock.mockReturnValueOnce(title);
     const confirm = vi.spyOn(globalThis, 'confirm').mockReturnValue(false);
     renderMenu();
 
-    expect(screen.getByRole('group', { name: 'Row actions' })).toBeDefined();
+    expect(
+      screen.getByRole('group', { name: 'Row actions: Oak' }),
+    ).toBeDefined();
 
     fireEvent.click(screen.getByRole('button', { name: `Delete ${name}` }));
 
     expect(confirm).toHaveBeenCalledWith(
       `Are you sure you want to delete ${question}`,
     );
+  });
+
+  it('sends the row to the delete route once it is confirmed', async () => {
+    const onDeleted = vi.fn<(form: FormData) => void>();
+    vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+    renderMenu({ onDeleted });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Record' }));
+
+    await waitFor(() => {
+      expect(onDeleted).toHaveBeenCalledOnce();
+    });
+    expect(
+      Object.fromEntries(onDeleted.mock.calls.flatMap(([form]) => [...form])),
+    ).toEqual({ id: '7', intent: 'delete' });
+  });
+
+  it('puts the declared actions between the record links and the delete', () => {
+    renderMenu({
+      crud: { delete: true, read: true, update: true },
+      rowActions: [{ id: 'print', label: 'Print', onSelect: vi.fn() }],
+    });
+
+    expect(
+      [...screen.getByRole('group').querySelectorAll('a, button')].map(
+        ({ textContent }) => textContent,
+      ),
+    ).toEqual(['View Record', 'Edit Record', 'Print', 'Delete Record']);
+    expect(
+      screen.getByRole('link', { name: 'Edit Record' }).getAttribute('href'),
+    ).toBe('/edit/7');
+  });
+
+  it('shows the one action left as a button when the table declares actions', () => {
+    renderMenu({ crud: { read: true }, rowActions: [] });
+
+    expect(screen.queryByRole('group')).toBeNull();
+    expect(
+      screen
+        .getByRole('link', { name: 'View Record: Oak' })
+        .getAttribute('href'),
+    ).toBe('/view/7');
   });
 });

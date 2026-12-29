@@ -653,6 +653,7 @@ export const DEFAULT_TRANSLATIONS = {
     retry: 'Retry',
     row: 'Row',
     rowActions: 'Row actions',
+    rowActionsFor: (row: string) => `Row actions: ${row}`,
     scrollArea: 'Table rows',
     settings: 'Table settings',
     sortBy: 'Sort by',

@@ -11,10 +11,31 @@ import {
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
+const LAST_ORDER = 9999;
+
 export const tableBodyCellCardStyles = stylex.create({
   actions: {
-    marginInlineStart: { default: null, [tableCards.narrow]: 'auto' },
-    order: { default: null, [tableCards.narrow]: 2 },
+    flexBasis: {
+      default: null,
+      [tableCards.narrow]: {
+        default: null,
+        ':has([data-row-action="single"])': '100%',
+      },
+    },
+    marginInlineStart: {
+      default: null,
+      [tableCards.narrow]: {
+        default: 'auto',
+        ':has([data-row-action="single"])': 0,
+      },
+    },
+    order: {
+      default: null,
+      [tableCards.narrow]: {
+        default: 2,
+        ':has([data-row-action="single"])': LAST_ORDER,
+      },
+    },
   },
   actionsWidth: (minWidth: number) => ({
     minWidth: {

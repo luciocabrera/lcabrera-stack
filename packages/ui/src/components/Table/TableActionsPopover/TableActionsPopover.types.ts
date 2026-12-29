@@ -22,8 +22,10 @@ export type TableActionsPopoverProps = {
   readonly isDisabled?: boolean;
   readonly isEnabled?: boolean;
   readonly label: ReactNode;
+  readonly triggerStylex?: StyleXStyles;
 };
 
 type TableActionsPopoverRenderProps = {
   readonly closeMenu: () => void;
+  readonly isPlaced: boolean;
 };

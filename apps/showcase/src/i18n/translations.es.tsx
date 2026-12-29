@@ -524,6 +524,7 @@ export const translationsEs: TranslationOverrides = {
     retry: 'Reintentar',
     row: 'Fila',
     rowActions: 'Acciones de la fila',
+    rowActionsFor: (row) => `Acciones de la fila: ${row}`,
     scrollArea: 'Filas de la tabla',
     settings: 'Configuración de la tabla',
     sortBy: 'Ordenar por',
