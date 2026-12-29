@@ -1,0 +1,26 @@
+---
+id: empty-values-last
+title: Sort empty values last in both directions
+owner: agent:claude
+status: active
+branch: feat/2359-empty-values-last
+area:
+  - packages/ui/src/components/Table/utils/compareRowsBySorting*
+  - packages/server/src/db/query-builder/**
+  - packages/server/src/table-page/**
+started: 2026-12-29
+updated: 2026-12-29
+plan: (none)
+pr: (none)
+issue: #2359
+---
+
+## What
+
+Sort empty values last in both directions
+
+## Status / next
+
+- Current step: just claimed
+- Blockers: none
+- Next:
