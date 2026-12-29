@@ -1,4 +1,5 @@
 import type { TableColumnsState } from '../Table.types';
+import type { SortSignFeatures } from './hasSortSign.util';
 
 import { getPinnedColumnOffsets } from './getPinnedColumnOffsets.util';
 import { withSortSignRoom } from './withSortSignRoom.util';
@@ -8,12 +9,12 @@ type WithSortSignOffsetsArgs<TData> = {
     TableColumnsState<TData>,
     'columnSizing' | 'pinnedColumnOffsets' | 'pinnedColumnPartition' | 'sorting'
   >;
-  readonly hasColumnMenu: boolean;
+  readonly features: SortSignFeatures;
 };
 
 export const withSortSignOffsets = <TData>({
   columnsState,
-  hasColumnMenu,
+  features,
 }: WithSortSignOffsetsArgs<TData>) => {
   const { columnSizing, pinnedColumnOffsets, pinnedColumnPartition, sorting } =
     columnsState;
@@ -32,7 +33,7 @@ export const withSortSignOffsets = <TData>({
     effectiveColumns: [...leftPinnedCols, ...rightPinnedCols].map((column) =>
       withSortSignRoom({
         column,
-        hasColumnMenu,
+        features,
         isSorted: sortedKeys.has(column.key),
       }),
     ),

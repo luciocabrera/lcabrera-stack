@@ -5,7 +5,9 @@
 A `Table` header shows how its column is sorted, and sorts from its label.
 
 - A sorted column has a sign after its label that points up or down. With the column menu on, every other sortable column has a neutral sign. `aria-sort` is unchanged, and the sign is hidden from a screen reader.
-- With the column menu on, the label of a sortable column is a button. The first press sorts ascending, and the next one turns the direction. A press always sorts by that column alone, also in `sortMode='multiple'`. The menu keeps its sort entries, and in `sortMode='multiple'` they still add a column.
+- With the column menu on, the label of a sortable column is a button. The first press sorts ascending, and the next one turns the direction. A press gives the same sort as the menu: in `sortMode='multiple'`, the default, it adds the column behind the ones already sorted, and in `sortMode='single'` it replaces the sort. The menu keeps its sort entries.
+- With two or more sorted columns, a number beside each sign shows the column's place in the sort. A screen reader gets it as the description of the button. The translations have a new key, `table.sortPlace`. An app that types its texts as the complete `Translations` has to add it.
+- `features={{ sortSign: false }}` leaves out the signs, the numbers and the room for them. It is on by default in every table, static and virtual.
 - A sort from the label shows no "Table updated" message. The error for a table state that is too large to save still shows.
 - With the column menu off there is no button and no neutral sign.
 

@@ -11,15 +11,14 @@ import { withSortSignOffsets } from '#ui/components/Table/utils/withSortSignOffs
 import { useColumnsStore } from '../useColumnsStore.hook';
 
 export const useGetPinnedColumnInfo = <TData>(columnKey: DataKey<TData>) => {
-  const { columnMenu } = use(TablePresentationContext).features;
+  const { features } = use(TablePresentationContext);
   const pinInfo = useColumnsStore<PinnedColumnInfo | undefined, TData>(
     (state) => state.pinnedColumnOffsets[columnKey],
   );
   const offset = useColumnsStore<number, TData>(
     (state) =>
-      withSortSignOffsets({ columnsState: state, hasColumnMenu: columnMenu })[
-        columnKey
-      ]?.offset ?? 0,
+      withSortSignOffsets({ columnsState: state, features })[columnKey]
+        ?.offset ?? 0,
   );
 
   return pinInfo && { ...pinInfo, offset };

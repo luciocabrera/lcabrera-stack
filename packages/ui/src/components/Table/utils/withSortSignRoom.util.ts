@@ -11,10 +11,10 @@ type WithSortSignRoomArgs<TData> = Omit<HasSortSignArgs<TData>, 'column'> & {
 
 export const withSortSignRoom = <TData>({
   column,
-  hasColumnMenu,
+  features,
   isSorted,
 }: WithSortSignRoomArgs<TData>) => {
-  if (!hasSortSign({ column, hasColumnMenu, isSorted })) return column;
+  if (!hasSortSign({ column, features, isSorted })) return column;
 
   const minWidth = resolveColumnMinWidth(column);
   const withRoom = minWidth + SORT_SIGN_ROOM;

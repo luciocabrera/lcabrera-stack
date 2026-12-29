@@ -1,26 +1,33 @@
 import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
+import { useGetColumnSortPlace } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
-import { SORT_SIGN_SIZE } from '#ui/components/Table/utils/sortSign.constants';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { NotificationContext } from '#ui/contexts/NotificationContext/NotificationContext.context';
+import { accessibility } from '#ui/design-system/tokens/commons.stylex';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableHeaderSignedLabelProps } from './TableHeaderSignedLabel.types';
 
 import { tableHeaderCellStyles } from '../../TableHeaderCell.stylex';
-import { SORT_SIGN_ICONS } from '../TableHeaderLabel.constants';
 import { tableHeaderLabelStyles } from '../TableHeaderLabel.stylex';
 import { TableHeaderSortButton } from '../TableHeaderSortButton/TableHeaderSortButton.component';
+import { TableHeaderSortSign } from '../TableHeaderSortSign/TableHeaderSortSign.component';
 import { getSignedLabelStyles } from '../utils/getSignedLabelStyles.util';
 
 export const TableHeaderSignedLabel = <TData,>({
   column,
+  hasSign,
+  isButton,
 }: TableHeaderSignedLabelProps<TData>) => {
-  const { features, layout } = use(TablePresentationContext);
+  const { layout } = use(TablePresentationContext);
+  const translations = useTranslations();
   const hasNotifications = use(NotificationContext) !== undefined;
   const { key, label, sortDirection } = column;
-  const SortSignIcon = SORT_SIGN_ICONS[sortDirection ?? 'none'];
+  const sortPlace = useGetColumnSortPlace<TData>(key);
+  const description =
+    hasSign && sortPlace ? translations.table.sortPlace(sortPlace) : undefined;
   const frameStylex = getSignedLabelStyles({ column, layout });
   const content = (
     <>
@@ -33,21 +40,32 @@ export const TableHeaderSignedLabel = <TData,>({
       >
         {label}
       </span>
-      <SortSignIcon
-        data-testid='table-header-sort-sign'
-        size={SORT_SIGN_SIZE}
-        {...stylex.props(tableHeaderLabelStyles.sign)}
-      />
+      {Boolean(hasSign) && (
+        <TableHeaderSortSign
+          place={sortPlace?.place}
+          sortDirection={sortDirection}
+        />
+      )}
     </>
   );
 
-  if (!features.columnMenu)
-    return <span {...stylex.props(frameStylex)}>{content}</span>;
+  if (!isButton)
+    return (
+      <span {...stylex.props(frameStylex)}>
+        {content}
+        {description !== undefined && (
+          <span {...stylex.props(accessibility.visuallyHidden)}>
+            {description}
+          </span>
+        )}
+      </span>
+    );
 
   const button = (
     <TableHeaderSortButton<TData>
       columnKey={key}
       customStylex={frameStylex}
+      description={description}
       sortDirection={sortDirection}
     >
       {content}

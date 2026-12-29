@@ -11,6 +11,7 @@ describe('resolveTablePresentation', () => {
         columnMenu: true,
         resize: true,
         settings: true,
+        sortSign: true,
         toolbar: true,
       },
       hasColumnLines: true,
@@ -32,6 +33,7 @@ describe('resolveTablePresentation', () => {
         columnMenu: false,
         resize: false,
         settings: false,
+        sortSign: true,
         toolbar: false,
       },
       hasColumnLines: true,
@@ -120,6 +122,7 @@ describe('resolveTablePresentation', () => {
       columnMenu: true,
       resize: false,
       settings: false,
+      sortSign: true,
       toolbar: true,
     });
     expect(
@@ -130,6 +133,7 @@ describe('resolveTablePresentation', () => {
       columnMenu: true,
       resize: false,
       settings: false,
+      sortSign: true,
       toolbar: true,
     });
   });

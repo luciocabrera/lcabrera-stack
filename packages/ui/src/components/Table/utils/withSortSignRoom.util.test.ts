@@ -6,7 +6,10 @@ import { withSortSignRoom } from './withSortSignRoom.util';
 
 type Row = { readonly name: string };
 
-const MENU_ON = { hasColumnMenu: true, isSorted: false } as const;
+const MENU_ON = {
+  features: { columnMenu: true, sortSign: true },
+  isSorted: false,
+} as const;
 
 describe('withSortSignRoom', () => {
   it('adds the sign to a declared minimum and to the default one', () => {

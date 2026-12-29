@@ -34,6 +34,11 @@ type PermissionLabelArgs = {
 
 type PinnedSide = 'left' | 'right';
 
+type SortPlaceArgs = {
+  readonly count: number;
+  readonly place: number;
+};
+
 type ToCountArgs = {
   readonly count: number;
   readonly limit?: number;
@@ -675,6 +680,8 @@ export const DEFAULT_TRANSLATIONS = {
     settings: 'Table settings',
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
+    sortPlace: ({ count, place }: SortPlaceArgs) =>
+      `Sort order: ${place} of ${count}`,
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',
     stateTooLarge:

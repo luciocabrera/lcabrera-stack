@@ -3,6 +3,7 @@ import { use } from 'react';
 
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { hasSortSign } from '#ui/components/Table/utils/hasSortSign.util';
+import { isHeaderSortable } from '#ui/components/Table/utils/isHeaderSortable.util';
 
 import type { TableHeaderLabelProps } from './TableHeaderLabel.types';
 
@@ -16,12 +17,17 @@ export const TableHeaderLabel = <TData,>({
   const { features } = use(TablePresentationContext);
   const hasSign = hasSortSign({
     column,
-    hasColumnMenu: features.columnMenu,
+    features,
     isSorted: column.sortDirection !== undefined,
   });
+  const isButton = features.columnMenu && isHeaderSortable(column);
 
-  return hasSign ? (
-    <TableHeaderSignedLabel<TData> column={column} />
+  return hasSign || isButton ? (
+    <TableHeaderSignedLabel<TData>
+      column={column}
+      hasSign={hasSign}
+      isButton={isButton}
+    />
   ) : (
     <span
       data-testid='table-header-label'

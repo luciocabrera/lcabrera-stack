@@ -6,7 +6,7 @@ import { withSortSignOffsets } from '#ui/components/Table/utils/withSortSignOffs
 import { useColumnsStore } from '../useColumnsStore.hook';
 
 export const useGetPinnedColumnOffsets = () => {
-  const { columnMenu } = use(TablePresentationContext).features;
+  const { features } = use(TablePresentationContext);
   const columnSizing = useColumnsStore((state) => state.columnSizing);
   const pinnedColumnOffsets = useColumnsStore(
     (state) => state.pinnedColumnOffsets,
@@ -23,6 +23,6 @@ export const useGetPinnedColumnOffsets = () => {
       pinnedColumnPartition,
       sorting,
     },
-    hasColumnMenu: columnMenu,
+    features,
   });
 };

@@ -8,5 +8,6 @@ export type TableHeaderSortButtonProps<TData> = {
   readonly children: ReactNode;
   readonly columnKey: DataKey<TData>;
   readonly customStylex?: StyleXStyles;
+  readonly description?: string;
   readonly sortDirection?: SortDirection;
 };

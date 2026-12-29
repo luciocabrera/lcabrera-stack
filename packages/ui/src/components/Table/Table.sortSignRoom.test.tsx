@@ -31,6 +31,7 @@ type RenderArgs = {
   readonly columnsState?: Partial<TableColumnsState<Entry>>;
   readonly isLoading?: boolean;
   readonly layoutChoice?: TableLayoutChoice;
+  readonly sortSign?: boolean;
 };
 
 const COLUMNS: readonly TableColumn<Entry>[] = [
@@ -50,6 +51,7 @@ const renderTable = ({
   columnsState,
   isLoading = false,
   layoutChoice = { layout: 'static' },
+  sortSign,
 }: RenderArgs = {}) =>
   render(
     <NotificationProvider>
@@ -61,7 +63,7 @@ const renderTable = ({
             <Table
               {...layoutChoice}
               columns={COLUMNS}
-              features={{ columnMenu }}
+              features={{ columnMenu, sortSign }}
               isLoading={isLoading}
               response={ROWS}
             />
@@ -130,6 +132,21 @@ describe('the room of the sort sign', () => {
       expect(styleOf(cellsOf('note')[0])).not.toMatch(/16px/u);
     },
   );
+
+  it('is nowhere with the sort sign off', () => {
+    renderTable({
+      columnsState: {
+        columnPinning: { left: ['id', 'name'], right: [] },
+        sorting: [{ columnKey: 'name', direction: 'asc' }],
+      },
+      sortSign: false,
+    });
+
+    expect(styleOf(headerOf('Name'))).toMatch(/left: 60px/u);
+    expect(styleOf(cellsOf('name')[0])).toMatch(/left: 60px/u);
+    expect(styleOf(headerOf('Amount'))).toMatch(/minWidth: 60px/u);
+    expect(styleOf(cellsOf('amount')[0])).not.toMatch(/16px/u);
+  });
 
   it('ends where the row becomes a card', () => {
     renderTable({ layoutChoice: { compactLayout: 'cards', layout: 'static' } });

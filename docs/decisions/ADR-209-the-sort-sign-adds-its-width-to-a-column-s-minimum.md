@@ -60,10 +60,14 @@ the cell instead of the label.
 With the column menu on, every sortable column has the room, sorted or not, so sorting
 never changes a width. With the menu off, only a sorted column has it.
 
-A press on a label sorts by that column alone, whatever `sortMode` says. With several
-sorted columns a reader who presses a label expects the rows in that column's order,
-and a column added as the last sort key often changes nothing they can see. The column
-menu is where a column is added to the sort in `sortMode='multiple'`.
+A press on a label gives the same sort as the column menu, so `sortMode` alone decides
+whether it adds a column or replaces the sort. With two or more sorted columns the
+number of the column's place is drawn inside the room of the sign, beside a narrower
+triangle, so a second sorted column changes no width.
+
+`features.sortSign` turns the signs, the numbers and the room off together. It is on by
+default in both layouts, unlike the other features, because it shows a state the table
+already has and offers no control.
 
 ## Consequences
 

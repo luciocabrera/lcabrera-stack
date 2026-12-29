@@ -16,10 +16,18 @@ area:
   - packages/ui/src/components/Table/contexts/TableConfig/ARCHITECTURE.md
   - packages/ui/src/components/Table/contexts/TableConfig/columns/actions/**
   - packages/ui/src/components/Table/contexts/TableConfig/columns/selectors/useGetPinnedColumn*
+  - packages/ui/src/components/Table/contexts/TableConfig/columns/selectors/useGetColumnSortPlace.hook.ts
+  - packages/ui/src/components/Table/contexts/TableConfig/columns/selectors/index.ts
   - packages/ui/src/components/Table/hooks/index.ts
   - packages/ui/src/components/Table/hooks/useSortSignRoom.hook.ts
   - packages/ui/src/components/Table/utils/getPinnedColumnOffsets.util.ts
   - packages/ui/src/components/Table/utils/hasSortSign.util*
+  - packages/ui/src/components/Table/utils/hasTableChrome.util*
+  - packages/ui/src/components/Table/utils/isHeaderSortable.util*
+  - packages/ui/src/components/Table/utils/resolveTablePresentation.util*
+  - packages/ui/src/contexts/TranslationsContext/TranslationsContext.constants.tsx
+  - packages/ui/src/PATTERNS.md
+  - apps/showcase/src/i18n/translations.es.tsx
   - packages/ui/src/components/Table/utils/resolveColumnWidth.util*
   - packages/ui/src/components/Table/utils/resolveStaticColumnWidths.util.ts
   - packages/ui/src/components/Table/utils/sortSign.constants.ts

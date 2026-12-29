@@ -434,6 +434,8 @@ export type TableFeatures = {
   readonly resize?: boolean;
   /** The settings button and the drawers it opens. */
   readonly settings?: boolean;
+  /** The sign that shows how a header's column is sorted, its number, and the room for them. On by default in both layouts. */
+  readonly sortSign?: boolean;
   /** The title bar. */
   readonly toolbar?: boolean;
 };
@@ -615,7 +617,7 @@ export type TableProps<
     readonly renderLinesFooter?: (row: TData) => ReactNode;
     /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
     readonly shouldFillHeight?: boolean;
-    /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key. A press on a header label replaces the sort in both. */
+    /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key. */
     readonly sortMode?: TableSortMode;
     /** Read only when the Table mounts its own providers. */
     readonly title?: string;

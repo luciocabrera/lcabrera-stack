@@ -91,28 +91,38 @@ it('the sort sign leaves the label the room the declared minimum gives it', asyn
   expect(room).toBeGreaterThanOrEqual(declaredRoom);
 });
 
-it('a label replaces the sort without a message and the menu still adds to it with one', async ({
+it('a label adds its column to the sort without a message, and the menu gives one', async ({
   page,
 }) => {
   await openOrders(page);
   const message = page.getByText('Table updated');
+  const placeOf = (label: string) =>
+    columnHeader(page, label).getByTestId('table-header-sort-place');
 
   await sortButton(page, 'Order Date').click();
   await expectSort(page, 'Order Date', 'ascending');
+  await expect(placeOf('Order Date')).toHaveCount(0);
+
   await sortButton(page, 'Quantity').click();
   await expectSort(page, 'Quantity', 'ascending');
-  await expectSort(page, 'Order Date', 'none');
+  await expectSort(page, 'Order Date', 'ascending');
+  await expect(placeOf('Order Date')).toHaveText('1');
+  await expect(placeOf('Quantity')).toHaveText('2');
+  await expect(sortButton(page, 'Quantity')).toHaveAccessibleDescription(
+    'Sort order: 2 of 2',
+  );
+
+  await sortButton(page, 'Order Date').click();
+  await expectSort(page, 'Order Date', 'descending');
+  await expect(placeOf('Order Date')).toHaveText('1');
+  await expect(placeOf('Quantity')).toHaveText('2');
   await expect(message).toHaveCount(0);
 
   await openColumnMenu(page, 'Order Date');
-  await clickMenuAction(page, 'Ascending');
-  await expectSort(page, 'Order Date', 'ascending');
-  await expectSort(page, 'Quantity', 'ascending');
-  await expect(message).not.toHaveCount(0);
-
-  await sortButton(page, 'Quantity').click();
-  await expectSort(page, 'Quantity', 'descending');
+  await clickMenuAction(page, 'Clear Sorting');
   await expectSort(page, 'Order Date', 'none');
+  await expect(placeOf('Quantity')).toHaveCount(0);
+  await expect(message).not.toHaveCount(0);
 });
 
 it('a header stands over its column when sortable columns are pinned', async ({
@@ -224,6 +234,7 @@ const LAYOUTS = [
 
       return tableOf(page, 'Deliveries');
     },
+    places: ['1', '2', '3'],
   },
   {
     labels: ['Order Date', 'Customer', 'Quantity'],
@@ -233,10 +244,11 @@ const LAYOUTS = [
 
       return grid(page);
     },
+    places: ['1', '2', '3'],
   },
 ] as const;
 
-for (const { labels, layout, open } of LAYOUTS) {
+for (const { labels, layout, open, places } of LAYOUTS) {
   it(`sorting by a label moves no column, cuts no label and keeps the header's height in a ${layout} table`, async ({
     page,
   }) => {
@@ -258,6 +270,10 @@ for (const { labels, layout, open } of LAYOUTS) {
         expect(await readHeaders(table)).toStrictEqual(before);
       }
     }
+
+    await expect(table.getByTestId('table-header-sort-place')).toHaveText(
+      places,
+    );
   });
 
   it(`every sortable header of a ${layout} table has a sign, sorted or not`, async ({

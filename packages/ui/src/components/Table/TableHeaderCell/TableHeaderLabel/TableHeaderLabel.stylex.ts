@@ -28,15 +28,39 @@ export const tableHeaderLabelStyles = stylex.create({
       ':hover': { default: 'none', '@media (hover: hover)': 'underline' },
     },
   },
+  digits: {
+    display: 'inline-block',
+  },
   frame: {
     flex: '1',
     alignItems: 'center',
     display: 'flex',
     minWidth: 0,
   },
+  narrowTriangle: {
+    flexShrink: 0,
+    height: 6,
+    width: 6,
+  },
+  numberedSign: {
+    alignItems: 'center',
+    display: 'inline-flex',
+    justifyContent: 'space-between',
+    width: 14,
+  },
+  place: {
+    fontSize: 11,
+    fontVariantNumeric: 'tabular-nums',
+    lineHeight: '10px',
+  },
   sign: {
     flexShrink: 0,
     marginInlineStart: 2,
+  },
+  stackedSign: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    letterSpacing: '-0.5px',
   },
   text: {
     maxWidth: 'max-content',

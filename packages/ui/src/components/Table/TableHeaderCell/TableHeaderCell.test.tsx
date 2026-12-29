@@ -19,6 +19,7 @@ const {
 }));
 
 vi.mock('../contexts/TableConfig/columns/selectors', () => ({
+  useGetColumnSortPlace: vi.fn(),
   useGetColumnWidth: useGetColumnWidthMock,
   useGetNormalizedColumn: useGetNormalizedColumnMock,
   useGetPinnedColumnInfo: useGetPinnedColumnInfoMock,

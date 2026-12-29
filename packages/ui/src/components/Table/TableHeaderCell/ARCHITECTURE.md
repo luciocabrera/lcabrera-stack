@@ -124,18 +124,24 @@ itself rather than offering an edit the table would refuse.
 ## Label
 
 `hasSortSign` decides whether a header shows a sort sign: on every sortable column
-while `features.columnMenu` is on, else on a sorted column only. The sign is
+while `features.columnMenu` is on, else on a sorted column only, and nowhere with
+`features.sortSign` off. The sign is
 decorative, because `aria-sort` already says it.
 
 With the menu on, the label is a button that calls the same `useSetColumnSorting`
 as the menu. It asks for `asc`, or for `desc` when the column is sorted ascending;
-clearing a sort stays in the menu. It passes `sortMode: 'single'`, so a press
-replaces the whole sort in every table, and only the menu adds a column to it. It
-also passes `isSilent`, because the header itself shows the result: no message says
+clearing a sort stays in the menu. It passes no `sortMode`, so a press gives the
+same sort as the matching entry of the menu. It passes `isSilent`, because the header itself shows the result: no message says
 that the table is updated, while the one for a state too large to save still does.
 That action needs a
 `NotificationProvider`, which a virtual `Table` renders without today, so
 `TableHeaderSignedLabel` brings one when there is none.
+
+With two or more sorted columns `TableHeaderSortSign` draws a narrower triangle and
+the column's place in the sort in the same room. From 10 on the number stands under
+the triangle, because two digits do not fit beside it. The sign is hidden from a
+screen reader, so the button gets the place as its description, from the `sortPlace`
+translation. Without a button the same text is visually hidden in the header.
 
 The label's width is protected by `withSortSignRoom`, which adds the sign to the
 column's minimum, and in a static table by the padding that

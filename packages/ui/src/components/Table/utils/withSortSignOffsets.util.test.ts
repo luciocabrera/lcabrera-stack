@@ -39,8 +39,11 @@ const nameOffset = (args: Parameters<typeof withSortSignOffsets<Row>>[0]) =>
 describe('withSortSignOffsets', () => {
   it('moves a pinned column by the sign of each sortable column before it', () => {
     expect(
-      [true, false].map((hasColumnMenu) =>
-        nameOffset({ columnsState: createState(), hasColumnMenu }),
+      [true, false].map((columnMenu) =>
+        nameOffset({
+          columnsState: createState(),
+          features: { columnMenu, sortSign: true },
+        }),
       ),
     ).toStrictEqual([140 + SORT_SIGN_ROOM, 140]);
   });
@@ -52,7 +55,7 @@ describe('withSortSignOffsets', () => {
           ...createState(),
           sorting: [{ columnKey: 'id', direction: 'asc' }],
         },
-        hasColumnMenu: false,
+        features: { columnMenu: false, sortSign: true },
       }),
     ).toBe(140 + SORT_SIGN_ROOM);
   });
@@ -61,7 +64,7 @@ describe('withSortSignOffsets', () => {
     expect(
       nameOffset({
         columnsState: createState({ id: 200 }),
-        hasColumnMenu: true,
+        features: { columnMenu: true, sortSign: true },
       }),
     ).toBe(280);
   });
@@ -70,7 +73,10 @@ describe('withSortSignOffsets', () => {
     const state = { ...createState(), pinnedColumnOffsets: {} };
 
     expect(
-      withSortSignOffsets<Row>({ columnsState: state, hasColumnMenu: true }),
+      withSortSignOffsets<Row>({
+        columnsState: state,
+        features: { columnMenu: true, sortSign: true },
+      }),
     ).toBe(state.pinnedColumnOffsets);
   });
 });

@@ -1,23 +1,22 @@
-import type { TableColumn } from '../Table.types';
+import type { TableFeatures } from '../Table.types';
+import type { HeaderSortColumn } from './isHeaderSortable.util';
 
-import { ACTIONS_COLUMN_KEY } from '../Table.constants';
-import { resolveColumnCapabilities } from './resolveColumnCapabilities.util';
+import { isHeaderSortable } from './isHeaderSortable.util';
 
 export type HasSortSignArgs<TData> = {
-  readonly column: Pick<
-    TableColumn<TData>,
-    'isHeaderHidden' | 'isSortable' | 'key'
-  >;
-  readonly hasColumnMenu: boolean;
+  readonly column: HeaderSortColumn<TData>;
+  readonly features: SortSignFeatures;
   readonly isSorted: boolean;
 };
 
+export type SortSignFeatures = Pick<
+  Required<TableFeatures>,
+  'columnMenu' | 'sortSign'
+>;
+
 export const hasSortSign = <TData>({
   column,
-  hasColumnMenu,
+  features: { columnMenu, sortSign },
   isSorted,
 }: HasSortSignArgs<TData>) =>
-  (hasColumnMenu || isSorted) &&
-  column.isHeaderHidden !== true &&
-  column.key !== ACTIONS_COLUMN_KEY &&
-  resolveColumnCapabilities(column).isSortable;
+  sortSign && (columnMenu || isSorted) && isHeaderSortable(column);

@@ -196,9 +196,9 @@ it there, so neither prop is drilled and neither is written to a store.
 
 `features` also governs the virtual layout. Each gate sits in the component it
 hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
-`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, and
+`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
 `resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch off, the own stack mounts no `FiltersDataProvider`,
+with every switch but `sortSign` off, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 
@@ -223,8 +223,7 @@ store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 `getNewSortingBasedOnColumnKey`, which in `'single'` returns the picked column
 alone and which `TableCardsSort` asks for per call when a column is picked (a
 clear drops only its own column in either mode, and a call without a column,
-which its empty choice makes, clears the whole sort in one write), as
-`TableHeaderSortButton` does for every press, and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
+which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write. `TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
 `columnsState.sorting`, or of an `initialSorting`, in single mode (`limitSortingToSortMode`), so the

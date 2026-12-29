@@ -530,6 +530,7 @@ export const translationsEs: TranslationOverrides = {
     settings: 'Configuración de la tabla',
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
+    sortPlace: ({ count, place }) => `Orden: ${place} de ${count}`,
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',
     stateTooLarge:

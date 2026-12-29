@@ -664,17 +664,22 @@ nearly as tall as the row, such as a button. The virtual layout ignores it.
 
 With the column menu on, a reader sorts by pressing a header's label, or from the
 column's menu. The first press sorts ascending and the next one turns the
-direction. A press always sorts by that column alone. A sign after the label shows the direction, and a neutral sign marks
-the other sortable columns. The virtual layout has the menu on; a static table
+direction. A sign after the label shows the direction, and a neutral sign marks
+the other sortable columns. With two or more sorted columns each sign has a number,
+the column's place in the sort. The virtual layout has the menu on; a static table
 needs `features={{ columnMenu: true }}`. The sign adds its width to the column's
 minimum, a declared `minWidth` included, but never past `maxWidth`. In a static
 table the cells of such a column ask for that width too, on the side away from
 their content, so sorting changes no width. A long label may still be cut, as in any
 static column; `shouldFitLabel` keeps it whole.
 
-A table sorts by several columns: sorting a second column from its menu adds it as
-the next sort key, and the first stays in charge. Set `sortMode='single'` and
-the column picked last replaces the sort there too, so only one header carries
+`features={{ sortSign: false }}` leaves out the signs, the numbers and the room for
+them, in either layout. A label still sorts when the column menu is on, and
+`aria-sort` stays.
+
+A table sorts by several columns: sorting a second column adds it as the next
+sort key, and the first stays in charge. Set `sortMode='single'` and
+the column picked last replaces the sort instead, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
 ```tsx
@@ -697,8 +702,8 @@ mode.
 
 Rows often arrive already ordered, newest first for example. Pass that order as
 `initialSorting` so the table says so: the header carries `aria-sort` and
-shows the direction, the column menu marks the matching direction, and the rows are sorted by it from the first
-render, server render included.
+shows the direction, the column menu marks the matching direction, and the rows
+are sorted by it from the first render, server render included.
 
 ```tsx
 <Table

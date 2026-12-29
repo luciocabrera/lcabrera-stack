@@ -44,7 +44,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   const sortDirection = column.sortDirection;
   const sizedColumn = withSortSignRoom({
     column,
-    hasColumnMenu: features.columnMenu,
+    features,
     isSorted: sortDirection !== undefined,
   });
   const effectiveMinWidth = resolveColumnMinWidth(sizedColumn);

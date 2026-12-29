@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { useId } from 'react';
 
 import { useSetColumnSorting } from '#ui/components/Table/contexts/TableConfig/columns/actions';
 
@@ -10,8 +11,10 @@ export const TableHeaderSortButton = <TData,>({
   children,
   columnKey,
   customStylex,
+  description,
   sortDirection,
 }: TableHeaderSortButtonProps<TData>) => {
+  const descriptionId = useId();
   const setSorting = useSetColumnSorting<TData>();
 
   const handleClick = () => {
@@ -19,17 +22,24 @@ export const TableHeaderSortButton = <TData,>({
       columnKey,
       direction: sortDirection === 'asc' ? 'desc' : 'asc',
       isSilent: true,
-      sortMode: 'single',
     });
   };
 
   return (
-    <button
-      onClick={handleClick}
-      type='button'
-      {...stylex.props(tableHeaderLabelStyles.button, customStylex)}
-    >
-      {children}
-    </button>
+    <>
+      <button
+        aria-describedby={description === undefined ? undefined : descriptionId}
+        onClick={handleClick}
+        type='button'
+        {...stylex.props(tableHeaderLabelStyles.button, customStylex)}
+      >
+        {children}
+      </button>
+      {description !== undefined && (
+        <span hidden id={descriptionId}>
+          {description}
+        </span>
+      )}
+    </>
   );
 };

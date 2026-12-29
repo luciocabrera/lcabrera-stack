@@ -8,13 +8,13 @@ import { hasSortSign } from '../utils/hasSortSign.util';
 import { withSortSignRoom } from '../utils/withSortSignRoom.util';
 
 export const useSortSignRoom = () => {
-  const { columnMenu } = use(TablePresentationContext).features;
+  const { features } = use(TablePresentationContext);
   const sorting = useGetColumnsSorting();
   const sortedKeys = new Set<string>(sorting.map(({ columnKey }) => columnKey));
 
   const toSignArgs = <TData>(column: TableColumn<TData>) => ({
     column,
-    hasColumnMenu: columnMenu,
+    features,
     isSorted: sortedKeys.has(column.key),
   });
 
