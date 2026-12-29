@@ -151,6 +151,13 @@ it there, so neither prop is drilled and neither is written to a store.
   measures the difference, and `toPinnedRightInset` adds it, through a CSS
   variable, to the offset of every other column pinned right. In the virtual layout
   widths are fixed, so the app gives the column a `width` there.
+- The browser does not know that a pinned column covers what scrolls under it.
+  `TableBase` runs `keepFocusClearOfPinned` when something in the table takes the
+  focus, in both layouts: when the control that takes the keyboard focus is under a pinned column,
+  it scrolls the rows sideways until it and its focus ring show. It measures the header cells with
+  `data-pin-side`, so it follows a resize and does nothing without a pinned column
+  or in a card. `scroll-padding` would also scroll the rows for a control inside the
+  pinned column.
 - A form around the table must not take the table's own controls for its fields, so
   `TableViewSwitch`, `TableCardsSort` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an

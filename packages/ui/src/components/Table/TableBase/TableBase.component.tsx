@@ -7,7 +7,9 @@ import {
   useTableGridFocus,
   useTableGroupTree,
 } from '#ui/components/Table/hooks';
+import { composeEventHandlers } from '#ui/components/Table/utils/composeEventHandlers.util';
 import { composeTableGridFocusProps } from '#ui/components/Table/utils/composeTableGridFocusProps.util';
+import { keepFocusClearOfPinned } from '#ui/components/Table/utils/keepFocusClearOfPinned.service';
 import { resolveTableSemantics } from '#ui/components/Table/utils/resolveTableSemantics.util';
 
 import type { TableBaseProps } from './TableBase.types';
@@ -50,6 +52,18 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
   });
   const { layout } = use(TablePresentationContext);
 
+  const semantics = resolveTableSemantics({
+    gridFocusProps: composeTableGridFocusProps({
+      grid: gridFocusProps,
+      tableProps: rest,
+    }),
+    hasFooter: footer !== undefined,
+    isLoading,
+    isTreeGrid,
+    layout,
+    totalRows: isTreeGrid ? rows.length : totalRows,
+  });
+
   useSyncTableGroupExpansion<TData>();
 
   return (
@@ -58,16 +72,10 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
       data-striped={isStriped}
       data-testid='table'
       {...rest}
-      {...resolveTableSemantics({
-        gridFocusProps: composeTableGridFocusProps({
-          grid: gridFocusProps,
-          tableProps: rest,
-        }),
-        hasFooter: footer !== undefined,
-        isLoading,
-        isTreeGrid,
-        layout,
-        totalRows: isTreeGrid ? rows.length : totalRows,
+      {...semantics}
+      onFocus={composeEventHandlers({
+        consumer: 'onFocus' in semantics ? semantics.onFocus : rest.onFocus,
+        grid: keepFocusClearOfPinned,
       })}
       {...stylex.props(
         tableStyles.base,
