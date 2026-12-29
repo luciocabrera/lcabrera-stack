@@ -14,8 +14,8 @@ type Column = Pick<
 
 type Example = {
   readonly column?: Column;
-  readonly filter: ColumnFilter | undefined;
-  readonly summary: string | undefined;
+  readonly filter: ColumnFilter;
+  readonly summary: string;
 };
 
 const STATUS: Column = {
@@ -87,15 +87,11 @@ const EXAMPLES: readonly Example[] = [
     summary: '€ 10.00 to € 20.00',
   },
   { filter: { type: 'boolean', value: false }, summary: 'False' },
+  { filter: { type: 'boolean', value: true }, summary: 'True' },
   {
     filter: { operator: 'isEmpty', type: 'empty' },
     summary: 'Is empty',
   },
-  {
-    filter: { operator: 'contains', type: 'text', value: '  ' },
-    summary: undefined,
-  },
-  { filter: undefined, summary: undefined },
 ];
 
 const readInSpanish = (filter: ColumnFilter) =>
@@ -116,6 +112,25 @@ describe('getFilterSummary', () => {
         translations: DEFAULT_TRANSLATIONS,
       }),
     ).toBe(summary);
+  });
+
+  it.each<{ readonly filter: ColumnFilter | undefined; readonly name: string }>(
+    [
+      {
+        filter: { operator: 'contains', type: 'text', value: '  ' },
+        name: 'a blank text',
+      },
+      { filter: undefined, name: 'no filter' },
+    ],
+  )('says nothing about $name', ({ filter }) => {
+    expect(
+      getFilterSummary({
+        column: {},
+        filter,
+        locale: 'en-US',
+        translations: DEFAULT_TRANSLATIONS,
+      }),
+    ).toBeUndefined();
   });
 
   it('writes dates and numbers for the locale it is given', () => {

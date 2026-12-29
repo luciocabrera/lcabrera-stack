@@ -24,7 +24,7 @@ const localStyles = stylex.create({
     alignItems: 'center',
     display: 'flex',
     justifyContent: 'space-between',
-    height: '34px',
+    minHeight: '34px',
   },
   filterToggle: {
     padding: 0,
@@ -61,11 +61,13 @@ const localStyles = stylex.create({
   },
   filterItemSummary: {
     overflow: 'hidden',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
     color: colors.textSecondary,
+    display: '-webkit-box',
     flexGrow: 1,
+    overflowWrap: 'anywhere',
     textAlign: 'left',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
     minWidth: 0,
   },
   invalidBadge: {

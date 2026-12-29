@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+
+import { styles } from '../FilterItem.stylex';
 import { FilterItemHeader } from './FilterItemHeader.component';
 
 const { state } = vi.hoisted(() => ({
@@ -60,6 +63,18 @@ const renderToggle = ({
   return screen.getAllByRole('button')[0];
 };
 
+const isCutOff = (toggle: HTMLElement | undefined) => {
+  const label = toggle?.children[1];
+
+  return (
+    label !== undefined &&
+    hasStylexStyle({
+      element: label,
+      style: styles.filterItemLabelBesideSummary,
+    })
+  );
+};
+
 afterEach(cleanup);
 
 describe('FilterItemHeader', () => {
@@ -80,5 +95,19 @@ describe('FilterItemHeader', () => {
     expect(renderToggle({ filter: INVALID })?.textContent).toBe(
       '▶Status ⚠️ Invalid',
     );
+  });
+
+  it('cuts the name off only where a condition stands beside it', () => {
+    const closed = renderToggle({ filter: VALID });
+
+    expect(isCutOff(closed)).toBe(true);
+    expect(closed?.children[1]?.getAttribute('title')).toBe('Status');
+    cleanup();
+
+    const open = renderToggle({ expanded: ['status'], filter: VALID });
+
+    expect(isCutOff(open)).toBe(false);
+    expect(open?.children).toHaveLength(2);
+    expect(open?.querySelector('[title]')).toBeNull();
   });
 });
