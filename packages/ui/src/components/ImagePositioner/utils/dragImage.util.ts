@@ -5,13 +5,6 @@ import type {
 
 import { getVisiblePart } from '#ui/components/PositionedImage/utils/getVisiblePart.util';
 
-export type FrameBox = {
-  readonly centerX: number;
-  readonly centerY: number;
-  readonly height: number;
-  readonly width: number;
-};
-
 export type Point = {
   readonly x: number;
   readonly y: number;
@@ -27,6 +20,13 @@ type DragImageArgs = {
   readonly position: ImagePosition;
   /** Where the same fingers are now. */
   readonly to: readonly Point[];
+};
+
+type FrameBox = {
+  readonly centerX: number;
+  readonly centerY: number;
+  readonly height: number;
+  readonly width: number;
 };
 
 type GetGripArgs = {

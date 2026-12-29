@@ -1,5 +1,5 @@
 /** How far an arrow key moves the image, as a fraction of the frame. */
-export const ARROW_STEP = 0.02;
+const ARROW_STEP = 0.02;
 
 /** Where each arrow key moves the image on the screen. */
 export const ARROW_MOVES: ReadonlyMap<
