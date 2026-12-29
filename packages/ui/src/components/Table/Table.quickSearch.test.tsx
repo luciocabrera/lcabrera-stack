@@ -32,7 +32,11 @@ import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
-import type { ColumnFiltersState, TableColumn } from './Table.types';
+import type {
+  ColumnFiltersState,
+  FilterOptionsTransport,
+  TableColumn,
+} from './Table.types';
 
 import { Table } from './Table.component';
 
@@ -97,7 +101,15 @@ const GuestsRoute = () => (
 
 const opened: { router?: ReturnType<typeof createBrowserRouter> } = {};
 
-const renderRoute = async (search = '') => {
+type RenderRouteArgs = {
+  readonly filterOptions?: { readonly transport: FilterOptionsTransport };
+  readonly search?: string;
+};
+
+const renderRoute = async ({
+  filterOptions,
+  search = '',
+}: RenderRouteArgs = {}) => {
   globalThis.history.pushState(null, '', '/start');
   globalThis.history.pushState(null, '', `/guests${search}`);
 
@@ -117,6 +129,7 @@ const renderRoute = async (search = '') => {
         columns: COLUMNS,
         defaultColumnVisibility: ['search'],
         fetchPage,
+        filterOptions,
         persistenceKey: 'guests',
         tableName: 'guests',
         title: { plural: 'Guests', singular: 'Guest' },
@@ -252,6 +265,21 @@ describe('the quick search of a route-loaded table', () => {
     expect(box().value).toBe('ana');
   });
 
+  it('searches a column whose values the loader offers as filter options', async () => {
+    const router = await renderRoute({
+      filterOptions: { transport: 'loader' },
+    });
+
+    type('bruno');
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({
+      search: contains('bruno'),
+    });
+    expect(shownCities()).toStrictEqual(['Vigo']);
+  });
+
   it('adds one history step for a search, however often it changes, and shows no saved message', async () => {
     const router = await renderRoute();
 
@@ -347,11 +375,11 @@ describe('the quick search of a route-loaded table', () => {
   });
 
   it('fills from the address and clears only its own filter with Escape', async () => {
-    const router = await renderRoute(
-      withFilters(
+    const router = await renderRoute({
+      search: withFilters(
         JSON.stringify({ city: ['ct', 'vigo'], search: ['ct', 'ana'] }),
       ),
-    );
+    });
 
     type('ana');
     await pauseTyping();
@@ -383,7 +411,9 @@ describe('the quick search before the first rows', () => {
   it('waits for them, with its text and without a clear button', async () => {
     const rows = holdNextRows(GUESTS.slice(0, 1));
 
-    const router = await renderRoute(withFilters('{"search":["ct","ana"]}'));
+    const router = await renderRoute({
+      search: withFilters('{"search":["ct","ana"]}'),
+    });
 
     expect(box().value).toBe('ana');
     expect(box().disabled).toBe(true);
@@ -423,7 +453,9 @@ describe('text typed while an earlier search still loads', () => {
 
 describe('the quick search beside the table settings', () => {
   it('empties when its filter is removed there, also after an earlier search was cleared', async () => {
-    const router = await renderRoute(withFilters('{"search":["ct","bruno"]}'));
+    const router = await renderRoute({
+      search: withFilters('{"search":["ct","bruno"]}'),
+    });
 
     expect(box().value).toBe('bruno');
     fireEvent.keyDown(box(), { key: 'Escape' });
@@ -442,7 +474,7 @@ describe('the quick search beside the table settings', () => {
   });
 
   it('says what a filter it cannot show does', async () => {
-    await renderRoute(withFilters('{"search":["nct","ana"]}'));
+    await renderRoute({ search: withFilters('{"search":["nct","ana"]}') });
 
     expect(box().value).toBe('');
     const summaryId = box().getAttribute('aria-describedby') ?? '';
@@ -454,7 +486,9 @@ describe('the quick search beside the table settings', () => {
   });
 
   it('is not undone by a draft made before the search', async () => {
-    const router = await renderRoute(withFilters('{"city":["ct","vigo"]}'));
+    const router = await renderRoute({
+      search: withFilters('{"city":["ct","vigo"]}'),
+    });
 
     await openFilters();
     fireEvent.click(
