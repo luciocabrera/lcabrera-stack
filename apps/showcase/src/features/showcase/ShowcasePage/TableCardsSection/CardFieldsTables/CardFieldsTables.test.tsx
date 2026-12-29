@@ -13,10 +13,25 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import type { Visit } from './CardFieldsTables.types';
+
 import { CardFieldsTables } from './CardFieldsTables.component';
-import { VISIT_COLUMNS } from './CardFieldsTables.constants';
+import { VISIT_CARD_FIELDS, VISIT_COLUMNS } from './CardFieldsTables.constants';
 
 const observer = createIntersectionObserverFake();
+
+const BLANK_VISIT: Visit = {
+  customer: '',
+  day: '',
+  end: '',
+  id: 1,
+  notes: '',
+  phone: '',
+  price: 0,
+  start: '',
+  status: '',
+  work: '',
+};
 
 const rowsOf = (list: string) => [
   ...within(screen.getByTestId(list))
@@ -53,7 +68,19 @@ describe('CardFieldsTables', () => {
           .map(({ textContent }) =>
             textContent.replace(/(?<label>.+)\k<label> column actions$/u, '$1'),
           ),
-      ).toStrictEqual(VISIT_COLUMNS.map(({ label }) => label));
+      ).toStrictEqual([
+        'Id',
+        'Day',
+        'Start',
+        'End',
+        'Customer',
+        'Phone',
+        'Work',
+        'Status',
+        'Price',
+        'Notes',
+        'Actions',
+      ]);
 
     expect(
       VISIT_COLUMNS.filter(({ isPrimaryKey }) => isPrimaryKey).map(
@@ -97,6 +124,38 @@ describe('CardFieldsTables', () => {
     render(<StatusBadge label={label} tone={tone} />);
 
     expect(shown?.className).toContain(screen.getByText(label).className);
+  });
+
+  it('names every column and every field once', () => {
+    expect(
+      VISIT_COLUMNS.filter(({ compact }) => compact === 'hidden').map(
+        ({ key }) => key,
+      ),
+    ).toStrictEqual(['id', 'start', 'end', 'phone']);
+    expect(
+      VISIT_CARD_FIELDS.map(({ columnKey, id, place }) => [
+        columnKey ?? id,
+        place,
+      ]),
+    ).toStrictEqual([
+      ['customer', 'title'],
+      ['status', 'title'],
+      ['work', undefined],
+      ['day', undefined],
+      ['time', undefined],
+      ['call', undefined],
+      ['price', undefined],
+      ['notes', 'full'],
+    ]);
+    expect(
+      VISIT_COLUMNS.flatMap(
+        ({ rowActions }) =>
+          rowActions?.({ ...BLANK_VISIT, id: 7 }).map(({ id, to }) => [
+            id,
+            to,
+          ]) ?? [],
+      ),
+    ).toStrictEqual([['open', '?visit=7']]);
   });
 
   it('shows whole headings where the values are short, and sorts by all but the notes', () => {

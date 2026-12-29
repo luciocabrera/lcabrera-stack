@@ -14,6 +14,8 @@ import {
 import { styles } from './CardFieldsTables.stylex';
 import { readVisits } from './readVisits.util';
 
+const PAGED_TITLE = 'All visits';
+
 export const CardFieldsTables = () => (
   <>
     <div data-testid='visits' {...stylex.props(styles.box)}>
@@ -41,7 +43,7 @@ export const CardFieldsTables = () => (
         layout='static'
         metaState={{
           loadMorePageSize: VISIT_PAGE_SIZE,
-          title: { plural: 'All visits', singular: 'Visit' },
+          title: { plural: PAGED_TITLE, singular: PAGED_TITLE },
         }}
         onLoadMore={({ limit, skip }) =>
           Promise.resolve(readVisits({ limit, skip }))
