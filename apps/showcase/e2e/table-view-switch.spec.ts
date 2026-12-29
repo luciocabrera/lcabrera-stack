@@ -132,9 +132,16 @@ for (const width of [320, 390]) {
 
         const { page: beyondPage } = await readOverflow(table);
         const bounds = await control.boundingBox();
+        const label = await boxOf(table)
+          .locator('..')
+          .getByText('View', { exact: true })
+          .boundingBox();
 
         expect(beyondPage).toBe(0);
-        expect(bounds?.x).toBeGreaterThanOrEqual(0);
+        expect(label?.x).toBeGreaterThanOrEqual(0);
+        expect((label?.x ?? width) + (label?.width ?? 0)).toBeLessThanOrEqual(
+          bounds?.x ?? 0,
+        );
         expect((bounds?.x ?? width) + (bounds?.width ?? 0)).toBeLessThanOrEqual(
           width,
         );

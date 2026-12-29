@@ -43,8 +43,10 @@ export const tableStaticContentStyles = stylex.create({
     boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
   },
   viewBar: {
+    gap: spacing.sm,
     paddingBlock: spacing.xs,
     paddingInline: spacing.sm,
+    alignItems: 'center',
     backgroundColor: colors.surfacePrimary,
     display: 'flex',
     justifyContent: 'flex-end',
