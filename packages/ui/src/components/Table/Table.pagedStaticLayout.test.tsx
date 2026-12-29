@@ -21,6 +21,7 @@ import {
 import type { Pagination } from '#ui/types/ui.types';
 
 import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext/TranslationsContext.constants';
+import { createIntersectionObserverFake } from '#ui/utils/tests/createIntersectionObserverFake.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import type { TableColumn } from './Table.types';
@@ -35,11 +36,6 @@ type LoadPage = (pagination: Pagination<Row>) => Promise<Page>;
 type Page = { readonly data: readonly Row[]; readonly total: number };
 
 type Row = { readonly id: number; readonly name: string };
-
-type Watch = {
-  readonly callback: (entries: readonly { isIntersecting: boolean }[]) => void;
-  readonly options: IntersectionObserverInit | undefined;
-};
 
 const TOTAL = 5;
 
@@ -81,34 +77,11 @@ const COLUMNS: readonly TableColumn<Row>[] = [
   { key: 'name', label: 'Name' },
 ];
 
-const watched = new Set<Watch>();
-
-class FakeIntersectionObserver {
-  readonly #watch: Watch;
-
-  constructor(
-    ...[callback, options]: readonly [
-      Watch['callback'],
-      IntersectionObserverInit?,
-    ]
-  ) {
-    this.#watch = { callback, options };
-  }
-
-  disconnect() {
-    watched.delete(this.#watch);
-  }
-
-  observe() {
-    watched.add(this.#watch);
-  }
-}
-
-const watchedRoots = () => [...watched].map(({ options }) => options?.root);
+const observer = createIntersectionObserverFake();
 
 const reachEnd = () =>
   act(async () => {
-    for (const { callback } of watched) callback([{ isIntersecting: true }]);
+    observer.trigger(true);
   });
 
 const renderList = async ({
@@ -157,8 +130,7 @@ const scrollArea = () => screen.getByTestId('table-scroll-container');
 const { table } = DEFAULT_TRANSLATIONS;
 
 beforeEach(() => {
-  watched.clear();
-  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+  observer.install();
 });
 
 afterEach(() => {
@@ -180,7 +152,7 @@ describe('Static table over a paged source', () => {
 
       await reachEnd();
       expect(rowCount()).toBe(TOTAL);
-      expect(watched.size).toBe(0);
+      expect(observer.watchedRoots()).toHaveLength(0);
       expect(onLoadMore.mock.calls.map(([{ skip }]) => skip)).toStrictEqual([
         2, 4,
       ]);
@@ -193,7 +165,7 @@ describe('Static table over a paged source', () => {
       shouldFillHeight: true,
     });
 
-    expect(watchedRoots()).toStrictEqual([scrollArea()]);
+    expect(observer.watchedRoots()).toStrictEqual([scrollArea()]);
     expect(scrollArea().contains(screen.getByTestId('table-page-end'))).toBe(
       true,
     );
@@ -202,7 +174,7 @@ describe('Static table over a paged source', () => {
   it('watches the page when it is as tall as its rows', async () => {
     await renderList({ onLoadMore: async (page) => readPage(page) });
 
-    expect(watchedRoots()).toStrictEqual([undefined]);
+    expect(observer.watchedRoots()).toStrictEqual([undefined]);
     expect(scrollArea().contains(screen.getByTestId('table-page-end'))).toBe(
       false,
     );
@@ -235,7 +207,7 @@ describe('Static table over a paged source', () => {
     await reachEnd();
 
     expect(screen.getByRole('status').textContent).toBe(table.loadMoreFailed);
-    expect(watched.size).toBe(0);
+    expect(observer.watchedRoots()).toHaveLength(0);
     expect(onLoadMore).toHaveBeenCalledOnce();
 
     fireEvent.click(screen.getByRole('button', { name: table.retry }));
@@ -244,7 +216,7 @@ describe('Static table over a paged source', () => {
       expect(rowCount()).toBe(4);
     });
     expect(screen.queryByRole('button', { name: table.retry })).toBeNull();
-    expect(watched.size).toBe(1);
+    expect(observer.watchedRoots()).toHaveLength(1);
   });
 
   it('keeps the failure on screen while the reader waits for the second try', async () => {
@@ -290,11 +262,11 @@ describe('Static table over a paged source', () => {
     scrollArea().scrollTo = scrollTo;
 
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    expect(watched.size).toBe(0);
+    expect(observer.watchedRoots()).toHaveLength(0);
     expect(scrollTo).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
-    expect(watched.size).toBe(1);
+    expect(observer.watchedRoots()).toHaveLength(1);
     expect(scrollTo).toHaveBeenCalledWith({
       behavior: 'auto',
       left: 0,
@@ -371,6 +343,6 @@ describe('Static table over a paged source', () => {
 
     expect(screen.queryByTestId('table-page-end')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
-    expect(watched.size).toBe(0);
+    expect(observer.watchedRoots()).toHaveLength(0);
   });
 });

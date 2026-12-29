@@ -12,35 +12,49 @@ type Watch = {
 };
 
 export const createIntersectionObserverFake = () => {
-  const watchRef: { current: undefined | Watch } = { current: undefined };
-  const disconnect = vi.fn();
-  const observe = vi.fn();
+  const latestRef: { current: undefined | Watch } = { current: undefined };
+  const watched = new Set<Watch>();
+  const disconnect = vi.fn<() => void>();
+  const observe = vi.fn<(target: Element) => void>();
 
   class FakeIntersectionObserver {
-    disconnect = disconnect;
-
-    observe = observe;
+    readonly #watch: Watch;
 
     constructor(
-      ...args: readonly [ObserverCallback, IntersectionObserverInit?]
+      ...[callback, options]: readonly [
+        ObserverCallback,
+        IntersectionObserverInit?,
+      ]
     ) {
-      const [callback, options] = args;
-      watchRef.current = { callback, options };
+      this.#watch = { callback, options };
+      latestRef.current = this.#watch;
+    }
+
+    disconnect() {
+      watched.delete(this.#watch);
+      disconnect();
+    }
+
+    observe(target: Element) {
+      watched.add(this.#watch);
+      observe(target);
     }
   }
 
   return {
     disconnect,
     install: () => {
-      watchRef.current = undefined;
+      latestRef.current = undefined;
+      watched.clear();
       vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
     },
     observe,
-    readOptions: () => watchRef.current?.options,
+    readOptions: () => latestRef.current?.options,
     trigger: (isIntersecting: boolean) => {
-      watchRef.current?.callback([
-        { isIntersecting } as IntersectionObserverEntry,
-      ]);
+      for (const { callback } of watched) {
+        callback([{ isIntersecting } as IntersectionObserverEntry]);
+      }
     },
+    watchedRoots: () => [...watched].map(({ options }) => options?.root),
   };
 };

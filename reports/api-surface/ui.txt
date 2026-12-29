@@ -997,5 +997,8 @@ createStaticFilterOptions [const] <TData>(options: readonly (StaticFilterOption 
 createLogger [const] ({ level, prefix }?: CreateLoggerArgs) => { debug: (...args: readonly unknown[]) => void; error: (...args: readonly unknown[]) => void; info: (...args: readonly unknown[]) => void; warn: (...args: readonly unknown[]) => void; }
 logger [const] { debug: (...args: readonly unknown[]) => void; error: (...args: readonly unknown[]) => void; info: (...args: readonly unknown[]) => void; warn: (...args: readonly unknown[]) => void; }
 
+## ./utils/tests/createIntersectionObserverFake.util
+createIntersectionObserverFake [const] () => { disconnect: Mock<() => void>; install: () => void; observe: Mock<(target: Element) => void>; readOptions: () => IntersectionObserverInit | undefined; trigger: (isIntersecting: boolean) => void; watchedRoots: () => (Element | Document | null | undefined)[]; }
+
 ## ./utils/tests/mockDialogElement.util
 mockDialogElement [const] (shouldSetOpenOnShow?: boolean) => { closeMock: Mock<() => void>; restore: () => void; showMock: Mock<() => void>; showModalMock: Mock<() => void>; }

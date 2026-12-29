@@ -509,6 +509,9 @@ height and scrolls inside itself, under its header.
 - While a page loads, a line under the rows says so, and a screen reader hears it.
   After a page that fails, the table stops asking and shows a "Retry" button. The
   texts are `table.loadingMore`, `table.loadMoreFailed` and `table.retry`.
+- jsdom has no `IntersectionObserver`. In a test, `install()` the fake from
+  `@lcabrera/ui/utils/tests/createIntersectionObserverFake.util` before you render,
+  and call `trigger(true)` inside `act` to reach the end of the list.
 - Until all rows are in, the table gives assistive technology their full number.
 - Every loaded row stays in the document. For a list people scroll through by the
   thousand, use the virtual layout.
