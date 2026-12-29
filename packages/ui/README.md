@@ -783,6 +783,11 @@ table the cells of such a column ask for that width too, on the side away from
 their content, so sorting changes no width. A long label may still be cut, as in any
 static column; `shouldFitLabel` keeps it whole.
 
+`maxWidth` stays a firm limit. In a column whose `maxWidth` is less than 16 pixels
+above its minimum width, the sign takes the missing room from the label, so the label
+is cut shorter than without a sign. Raise `maxWidth`, or turn the sign off for the
+table with `features={{ sortSign: false }}`.
+
 `features={{ sortSign: false }}` leaves out the signs, the numbers and the room for
 them, in either layout. A label still sorts when the column menu is on, and
 `aria-sort` stays.

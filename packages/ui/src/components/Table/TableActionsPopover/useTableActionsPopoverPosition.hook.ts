@@ -108,10 +108,7 @@ export const useTableActionsPopoverPosition = ({
     };
 
     document.addEventListener('focusin', followFocus);
-    document.addEventListener('scroll', reposition, {
-      capture: true,
-      passive: true,
-    });
+    document.addEventListener('scroll', reposition, { capture: true });
 
     return () => {
       document.removeEventListener('focusin', followFocus);

@@ -98,6 +98,7 @@ describe('useTableActionsPopoverPosition', () => {
     expect(readTop()).toBe(before - 60);
 
     cleanup();
+    expect(remove).toHaveBeenCalledWith('focusin', expect.any(Function));
     expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function), {
       capture: true,
     });

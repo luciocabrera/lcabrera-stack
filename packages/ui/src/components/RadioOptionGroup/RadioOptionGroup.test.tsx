@@ -239,6 +239,12 @@ describe('RadioOptionGroup', () => {
         stylex.props(styles.container, ...container).className,
       );
       expect(
+        screen
+          .getByRole('radio', { name: 'Option B' })
+          .className.split(' ')
+          .includes(stylex.props(styles.listRadio).className ?? ''),
+      ).toBe(layout === 'list');
+      expect(
         screen.getByRole('radio', { name: 'Option B' }).closest('label')
           ?.className,
       ).toBe(stylex.props(styles.option, ...option).className);

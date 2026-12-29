@@ -41,7 +41,11 @@ type OpenArgs = {
   readonly width?: number;
 };
 
-type Order = { readonly id: string; readonly name: string };
+type Order = {
+  readonly city: string;
+  readonly id: string;
+  readonly name: string;
+};
 
 const read = await createStylexDeclarationReader(
   import.meta.glob<string>(
@@ -63,9 +67,10 @@ const readHeader = await createStylexDeclarationReader(
 const COLUMNS: readonly TableColumn<Order>[] = [
   { compact: 'title', isPrimaryKey: true, key: 'id', label: 'Id' },
   { isSortable: true, key: 'name', label: 'Name' },
+  { key: 'city', label: 'City' },
 ];
 
-const ROWS: readonly Order[] = [{ id: 'a', name: 'Alpha' }];
+const ROWS: readonly Order[] = [{ city: 'Lugo', id: 'a', name: 'Alpha' }];
 
 const ALL = { columnMenu: true, settings: true, toolbar: true };
 
@@ -194,8 +199,11 @@ describe('the settings button of a table', () => {
 
   it('opens the full settings at once where only cards fit', async () => {
     open({ width: 479 });
+    const button = screen.getByRole('button', { name: 'Table settings' });
 
-    await press();
+    await act(async () => {
+      expect(fireEvent.click(button)).toBe(false);
+    });
 
     expect(await screen.findByRole('tab', { name: 'Sorting' })).toBeTruthy();
     expect(queryViews()).toBeNull();
@@ -229,8 +237,8 @@ describe('the settings button of a table', () => {
 
 describe('the room for the button in the corner of the header', () => {
   it.each([
-    { expected: ['', '2.75rem'], features: {} },
-    { expected: ['', ''], features: { toolbar: true } },
+    { expected: ['', '', '2.75rem'], features: {} },
+    { expected: ['', '', ''], features: { toolbar: true } },
   ])('is $expected with $features', ({ expected, features }) => {
     open({ features });
 
@@ -312,6 +320,12 @@ describe('what the settings menu shows', () => {
       await press();
 
       expect(signs().disabled).toBe(expected);
+      expect(
+        read({
+          element: signs().closest('label') as HTMLElement,
+          property: 'cursor',
+        }),
+      ).toBe(expected ? 'not-allowed' : 'pointer');
       expect(screen.queryByText('Cards have no headers') === null).toBe(
         !expected,
       );

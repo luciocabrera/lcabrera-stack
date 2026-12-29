@@ -24,7 +24,7 @@
     ".github/skills/store-pattern/SKILL.md": "4d617dbcd38ef2a71f92c3cf2ba3c6dc57439027972c0122e64efb97f3dbbded",
     ".github/skills/worktree-housekeeping/SKILL.md": "ba158be9c2b544224300d24763a3212b3aea7c9eded960cb5df10e45499947aa"
   },
-  "packageVersion": "0.17.16",
+  "packageVersion": "0.18.0",
   "tasks": {
     "branch:verify": "repo-verify-branch",
     "commit:verify": "repo-verify-commit",

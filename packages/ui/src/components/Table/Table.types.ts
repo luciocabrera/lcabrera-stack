@@ -286,6 +286,7 @@ export type TableColumn<TData> = {
   readonly isStatic?: boolean;
   readonly key: DataKey<TData>;
   readonly label: string;
+  /** The column never gets wider than this. With less than 16px above its minimum width the sort sign takes its room from the label; raise the maximum or set `features.sortSign` to `false`. */
   readonly maxWidth?: number;
   /** Set only on a derived measure whose label names its aggregate function. */
   readonly measure?: TableColumnMeasure;

@@ -31,7 +31,7 @@ import {
 export const TableHeaderCell = <TData extends Record<string, unknown>>({
   columnKey,
   customStylex,
-  hasCornerRoom = false,
+  hasCornerRoom,
   hasSettings = false,
   isLoadingState = false,
   ...rest
