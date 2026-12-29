@@ -107,11 +107,15 @@ export const getFilterSummary = <TData>({
       });
     }
     default: {
+      const text = filter.value.trim();
+      const isOption =
+        filter.operator === 'equals' || filter.operator === 'notEquals';
+
       return toCondition({
         label: textOperators[filter.operator],
         operator: filter.operator,
         rangeSeparator,
-        text: toOptionText(filter.value.trim()),
+        text: isOption ? toOptionText(text) : text,
       });
     }
   }

@@ -47,6 +47,16 @@ const EXAMPLES: readonly Example[] = [
   },
   {
     column: STATUS,
+    filter: { operator: 'equals', type: 'text', value: 'no-show' },
+    summary: 'Did not come',
+  },
+  {
+    column: STATUS,
+    filter: { operator: 'contains', type: 'text', value: 'no-show' },
+    summary: 'Contains no-show',
+  },
+  {
+    column: STATUS,
     filter: { type: 'select', value: 'cancelled' },
     summary: 'Cancelled',
   },
