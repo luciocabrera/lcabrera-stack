@@ -7,7 +7,7 @@ import { expect, test as it } from '@playwright/test';
 
 import { boxOf, openTableCards, tableOf } from './table-cards';
 
-const FIELDS = ['Work', 'Day', 'Time', 'Call', 'To pay', 'Notes'];
+const FIELDS = ['Work', 'Day', 'Time', 'Call', 'Price to pay', 'Notes'];
 
 const viewOf = (table: Locator) =>
   boxOf(table).locator('..').getByRole('combobox', { name: 'View' });
@@ -54,7 +54,12 @@ it('reaches a link of a card field with the Tab key, and then the actions', asyn
 
   const row = rowOf(tableOf(page, 'Visits'));
 
-  await row.getByRole('link', { name: '555-0101' }).focus();
+  const call = row.getByRole('link', { name: 'Call Robin de Vries, 555-0101' });
+
+  const box = await call.boundingBox();
+
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await call.focus();
   await page.keyboard.press('Tab');
   await expect(
     row.getByRole('link', { name: 'Open: Robin de Vries' }),
@@ -97,6 +102,27 @@ for (const width of [320, 390, 1440])
       'Work',
       'Day',
       'Time',
-      'To pay',
+      'Price to pay',
     ]);
   });
+
+it('has the values of a card in the page in the order it shows them', async ({
+  page,
+}) => {
+  await openTableCards({ page, width: 390 });
+
+  const row = rowOf(tableOf(page, 'Visits'));
+  const read = await row.getByRole('cell').evaluateAll((cells) =>
+    cells
+      .filter((cell) => cell.checkVisibility())
+      .map((cell) => {
+        const { left, top } = cell.getBoundingClientRect();
+
+        return { left, top };
+      }),
+  );
+
+  expect(read).toStrictEqual(
+    read.toSorted((one, other) => one.top - other.top || one.left - other.left),
+  );
+});

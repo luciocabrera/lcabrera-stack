@@ -47,7 +47,8 @@ fields an app asks for are in the document beside the cell of their column.
 
 **An own cell stands after the cell of the field before it.** The columns keep their
 order in the document, because the wide table needs it. `reading-flow` would make the
-Tab key follow the card, and not every browser has it.
+Tab key and a screen reader follow the card, but not every browser has it and StyleX
+does not accept the property.
 
 **The name of a row's actions comes from the column that heads the card.** When the
 head is no column, it comes from the column that would head the card without
@@ -61,6 +62,6 @@ line, and an own field would need a rule for which line it belongs to.
 - A list without `cardFields` has the same markup as before.
 - A component used as own content for a column may not set a fixed `id`, and a form
   control in it is submitted beside the one in the column's cell.
-- Focus follows the columns. An app with links in several fields has to order its
-  columns as the card shows them.
+- Focus and a screen reader follow the columns. An app has to order its columns as the
+  card shows them, or a listener hears a value before the name it belongs to.
 - Sorting and filters stay on columns. A field without a column cannot be sorted.

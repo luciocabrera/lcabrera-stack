@@ -5,6 +5,10 @@ export const styles = stylex.create({
   box: {
     marginTop: spacing.lg,
   },
+  call: {
+    minHeight: '44px',
+    width: 'fit-content',
+  },
   paged: {
     height: '28rem',
     maxWidth: '100%',

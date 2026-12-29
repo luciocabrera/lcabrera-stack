@@ -3,23 +3,26 @@ import type {
   TableColumn,
 } from '@lcabrera/ui/components/Table/Table.types';
 
+import { NavLink } from '@lcabrera/ui/components/NavLink';
 import { StatusBadge } from '@lcabrera/ui/components/StatusBadge';
 import { createEmptyColumnsState } from '@lcabrera/ui/components/Table/utils/createEmptyColumnsState.util';
 
 import type { Visit } from './CardFieldsTables.types';
 
+import { styles } from './CardFieldsTables.stylex';
 import { readVisits } from './readVisits.util';
 
 export const VISIT_PAGE_SIZE = 10;
 
 export const VISIT_COLUMNS: readonly TableColumn<Visit>[] = [
-  { compact: 'hidden', isPrimaryKey: true, key: 'id', label: 'Id' },
-  { dataType: 'date', key: 'day', label: 'Day' },
-  { compact: 'hidden', key: 'start', label: 'Start', shouldFitLabel: true },
-  { compact: 'hidden', key: 'end', label: 'End', shouldFitLabel: true },
+  {
+    compact: 'hidden',
+    isPrimaryKey: true,
+    isSortable: false,
+    key: 'id',
+    label: 'Id',
+  },
   { key: 'customer', label: 'Customer' },
-  { compact: 'hidden', key: 'phone', label: 'Phone', shouldFitLabel: true },
-  { key: 'work', label: 'Work' },
   {
     key: 'status',
     label: 'Status',
@@ -30,6 +33,11 @@ export const VISIT_COLUMNS: readonly TableColumn<Visit>[] = [
       />
     ),
   },
+  { key: 'work', label: 'Work' },
+  { dataType: 'date', key: 'day', label: 'Day' },
+  { compact: 'hidden', key: 'start', label: 'Start', shouldFitLabel: true },
+  { compact: 'hidden', key: 'end', label: 'End', shouldFitLabel: true },
+  { compact: 'hidden', key: 'phone', label: 'Phone', shouldFitLabel: true },
   { dataType: 'currency', key: 'price', label: 'Price', shouldFitLabel: true },
   { isSortable: false, key: 'notes', label: 'Notes', maxWidth: 120 },
   {
@@ -54,10 +62,20 @@ export const VISIT_CARD_FIELDS: readonly TableCardField<Visit>[] = [
   {
     id: 'call',
     label: 'Call',
-    render: ({ phone }) =>
-      phone === '' ? undefined : <a href={`tel:${phone}`}>{phone}</a>,
+    render: ({ customer, phone }) =>
+      phone === '' ? undefined : (
+        <NavLink
+          aria-label={`Call ${customer}, ${phone}`}
+          customStylex={styles.call}
+          size='sm'
+          to={`tel:${phone}`}
+          variant='outline'
+        >
+          {phone}
+        </NavLink>
+      ),
   },
-  { columnKey: 'price', label: 'To pay' },
+  { columnKey: 'price', label: 'Price to pay' },
   { columnKey: 'notes', place: 'full' },
 ];
 

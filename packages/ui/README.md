@@ -504,7 +504,7 @@ const cardFields: readonly TableCardField<Delivery>[] = [
     label: 'Route',
     render: ({ from, to }) => `${from} to ${to}`,
   },
-  { columnKey: 'total', label: 'To pay' },
+  { columnKey: 'total', label: 'Total to pay' },
   { cell: { kind: 'fullNotes' }, columnKey: 'notes', place: 'full' },
 ];
 
@@ -537,9 +537,31 @@ const cardFields: readonly TableCardField<Delivery>[] = [
 - **Sorting, filters and row actions** work on the columns, as they do without
   `cardFields`. The reader can sort by a column that the card leaves out. An action
   is named after the column that heads the card.
-- **The Tab key** follows `columns`, not `cardFields`. A field of your own comes right
-  after the field before it. When several fields hold links or controls, put their
-  columns in the order of the card.
+- **Order the columns as the card shows them.** A screen reader and the Tab key follow
+  `columns`, not `cardFields`. With the customer in the last column, a card shows the
+  name first and a listener hears it last. A field of your own comes right after the
+  field before it.
+- **Names.** The "Sort by" list has the labels of the columns. Keep the label of a
+  field close to them, such as "Price" and "Price to pay", or the reader looks for a
+  name that is not there.
+- **Links and buttons of your own** need the size of a finger. `NavLink` and `Button`
+  with `minHeight: '44px'` in `customStylex` have it, and a bare `<a>` does not. Name
+  the row in an `aria-label`, since a list of links shows them without the card:
+
+  ```tsx
+  render: ({ customer, phone }) => (
+    <NavLink
+      aria-label={`Call ${customer}, ${phone}`}
+      customStylex={styles.call}
+      size='sm'
+      to={`tel:${phone}`}
+      variant='outline'
+    >
+      {phone}
+    </NavLink>
+  );
+  ```
+
 - **Not with `renderLines`.** A table with such a column does not read `cardFields`,
   and says so in development.
 

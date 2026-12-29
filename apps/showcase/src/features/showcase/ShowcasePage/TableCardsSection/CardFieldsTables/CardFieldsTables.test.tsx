@@ -70,13 +70,13 @@ describe('CardFieldsTables', () => {
           ),
       ).toStrictEqual([
         'Id',
+        'Customer',
+        'Status',
+        'Work',
         'Day',
         'Start',
         'End',
-        'Customer',
         'Phone',
-        'Work',
-        'Status',
         'Price',
         'Notes',
         'Actions',
@@ -95,15 +95,19 @@ describe('CardFieldsTables', () => {
       const [first, , third] = rowsOf(list);
 
       expect(labelsOf(first)).toStrictEqual([
+        'Work',
         'Day',
         'Time',
         'Call',
-        'Work',
-        'To pay',
+        'Price to pay',
         'Notes',
       ]);
       expect(first?.textContent).toContain('Time9:00 to 9:45');
-      expect(first?.querySelector('a[href="tel:555-0101"]')).not.toBeNull();
+      expect(
+        within(screen.getByTestId(list))
+          .getAllByRole('link', { name: 'Call Robin de Vries, 555-0101' })[0]
+          ?.getAttribute('href'),
+      ).toBe('tel:555-0101');
       expect(third?.querySelector('a[href^="tel:"]')).toBeNull();
       expect(
         within(screen.getByTestId(list))
@@ -158,7 +162,7 @@ describe('CardFieldsTables', () => {
     ).toStrictEqual([['open', '?visit=7']]);
   });
 
-  it('shows whole headings where the values are short, and sorts by all but the notes', () => {
+  it('shows whole headings where the values are short, and sorts by all but the id and the notes', () => {
     expect(
       VISIT_COLUMNS.filter(({ shouldFitLabel }) => shouldFitLabel).map(
         ({ key }) => key,
@@ -168,7 +172,7 @@ describe('CardFieldsTables', () => {
       VISIT_COLUMNS.filter(({ isSortable }) => isSortable === false).map(
         ({ key }) => key,
       ),
-    ).toStrictEqual(['notes']);
+    ).toStrictEqual(['id', 'notes']);
   });
 
   it('has the sort list, a title and the view in the first table', () => {
