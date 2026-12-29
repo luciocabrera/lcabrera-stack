@@ -637,8 +637,8 @@ the other sortable columns. The virtual layout has the menu on; a static table
 needs `features={{ columnMenu: true }}`. The sign adds its width to the column's
 minimum, a declared `minWidth` included, but never past `maxWidth`. In a static
 table the cells of such a column ask for that width too, on the side away from
-their content, so sorting changes no width. When the container is too narrow for
-the columns a label may still be cut; `shouldFitLabel` keeps it whole.
+their content, so sorting changes no width. A long label may still be cut, as in any
+static column; `shouldFitLabel` keeps it whole.
 
 A table sorts by several columns: sorting a second column adds it as the next
 sort key, and the first stays in charge. Set `sortMode='single'` and

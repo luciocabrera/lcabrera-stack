@@ -66,7 +66,9 @@ never changes a width. With the menu off, only a sorted column has it.
   stood at its minimum.
 - A column whose `maxWidth` leaves no room keeps its width, and its label gives way.
 - A static table with the column menu on asks for one sign more for each sortable column.
-  In a container without that much room the browser squeezes the columns, and a label can
-  be cut sooner than without the sign. `shouldFitLabel` keeps such a label whole.
+  A table wider than its container scrolls and its labels keep their length. A table
+  that is stretched to fill its container keeps its width, so the signs use spare width
+  that the browser shared out before, and a label that was whole only because of it can
+  be cut. `shouldFitLabel` keeps such a label whole.
 - Code that reads `pinnedColumnOffsets` from the store directly gets offsets without
   the room. Read them through the two selectors.
