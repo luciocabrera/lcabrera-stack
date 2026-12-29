@@ -25,26 +25,30 @@ const toFieldColumn = <TData>({
   field,
   index,
 }: ToFieldColumnArgs<TData>): TableCardColumn<TData> | undefined => {
-  const { cell, columnKey, place = 'field', render } = field;
-  const column = columns.find(({ key }) => key === columnKey);
+  const { cell, place = 'field', render } = field;
+  const own = { cell, compact: place, isCardOnly: true, render };
+  const toKey = (name: string) =>
+    `card:${index}:${name}` as TableColumn<TData>['key'];
 
-  if (columnKey !== undefined && column === undefined) return;
+  if (field.id !== undefined)
+    return { ...own, key: toKey(field.id), label: field.label };
 
-  const label = field.label ?? column?.label ?? '';
+  const column = columns.find(({ key }) => key === field.columnKey);
 
-  if (column !== undefined && cell === undefined && render === undefined)
+  if (column === undefined) return;
+
+  const label = field.label ?? column.label;
+
+  if (cell === undefined && render === undefined)
     return { ...column, compact: place, label };
 
   return {
-    cell,
-    compact: place,
-    dataType: column?.dataType,
-    format: column?.format,
-    isCardOnly: true,
-    key: `card:${index}:${field.id ?? columnKey}` as TableColumn<TData>['key'],
+    ...own,
+    dataType: column.dataType,
+    format: column.format,
+    key: toKey(column.key),
     label,
-    render,
-    valueKey: columnKey,
+    valueKey: column.key,
   };
 };
 

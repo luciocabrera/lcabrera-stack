@@ -3,7 +3,6 @@ import { use, useEffect } from 'react';
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
 import { TableCellRenderingContext } from '#ui/components/Table/contexts/TableCellRendering/TableCellRenderingContext.context';
-import { useHasTableCards } from '#ui/components/Table/hooks/useHasTableCards.hook';
 import { describeCardFieldIssues } from '#ui/components/Table/utils/describeCardFieldIssues.util';
 
 import { TableCardFieldsContext } from './TableCardFieldsContext.context';
@@ -13,10 +12,9 @@ export const useWarnCardFields = <TData>(
 ) => {
   const { warnOnce } = use(TableCellRenderingContext);
   const cardFields = use(TableCardFieldsContext);
-  const hasCards = useHasTableCards();
 
   useEffect(() => {
-    if (!hasCards || cardFields === undefined || !import.meta.env.DEV) return;
+    if (cardFields === undefined || !import.meta.env.DEV) return;
 
     const issues = describeCardFieldIssues({
       cardFields,
@@ -24,5 +22,5 @@ export const useWarnCardFields = <TData>(
     });
 
     for (const message of issues) warnOnce?.(message);
-  }, [cardFields, columns, hasCards, warnOnce]);
+  }, [cardFields, columns, warnOnce]);
 };

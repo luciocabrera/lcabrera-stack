@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { StatusBadge } from '@lcabrera/ui/components/StatusBadge';
 import { createIntersectionObserverFake } from '@lcabrera/ui/utils/tests/createIntersectionObserverFake.util';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
@@ -85,11 +86,38 @@ describe('CardFieldsTables', () => {
     },
   );
 
-  it('marks a visit that is done', () => {
-    const [planned, , done] = rowsOf('visits');
+  it.each([
+    { label: 'Planned', tone: 'info' },
+    { label: 'Confirmed', tone: 'info' },
+    { label: 'Done', tone: 'success' },
+  ] as const)('gives $label the $tone badge', ({ label, tone }) => {
+    const [shown] = screen.getAllByText(label);
 
-    expect(planned?.textContent).toContain('Planned');
-    expect(done?.textContent).toContain('Done');
+    cleanup();
+    render(<StatusBadge label={label} tone={tone} />);
+
+    expect(shown?.className).toContain(screen.getByText(label).className);
+  });
+
+  it('shows whole headings where the values are short, and sorts by all but the notes', () => {
+    expect(
+      VISIT_COLUMNS.filter(({ shouldFitLabel }) => shouldFitLabel).map(
+        ({ key }) => key,
+      ),
+    ).toStrictEqual(['start', 'end', 'phone', 'price']);
+    expect(
+      VISIT_COLUMNS.filter(({ isSortable }) => isSortable === false).map(
+        ({ key }) => key,
+      ),
+    ).toStrictEqual(['notes']);
+  });
+
+  it('has the sort list, a title and the view in the first table', () => {
+    const visits = within(screen.getByTestId('visits'));
+
+    expect(visits.getByRole('combobox', { name: 'Sort by' })).toBeDefined();
+    expect(visits.getByRole('heading', { name: 'Visits' })).toBeDefined();
+    expect(visits.getByRole('combobox', { name: 'View' })).toBeDefined();
   });
 
   it('loads the other visits in pages of 10', async () => {
@@ -101,6 +129,11 @@ describe('CardFieldsTables', () => {
     });
 
     expect(rowsOf('visits-paged')).toHaveLength(20);
-    expect(screen.getAllByText('All visits').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'All visits' })).toBeDefined();
+    expect(observer.watchedRoots()).toContain(
+      within(screen.getByTestId('visits-paged')).getByTestId(
+        'table-scroll-container',
+      ),
+    );
   });
 });

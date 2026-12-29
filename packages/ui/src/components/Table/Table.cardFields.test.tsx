@@ -27,6 +27,7 @@ import type {
 } from './Table.types';
 
 import { Table } from './Table.component';
+import { TABLE_GROUP_ROW_FIELD } from './Table.constants';
 import { tableCards } from './TableBase/tableCards.stylex';
 import { TableLayout } from './TableLayout';
 import { createEmptyColumnsState } from './utils/createEmptyColumnsState.util';
@@ -41,6 +42,7 @@ type Loan = {
 type LoansArgs = {
   readonly cardFields?: readonly TableCardField<Loan>[];
   readonly columns?: readonly TableColumn<Loan>[];
+  readonly response?: readonly Loan[];
 };
 
 type PlaceArgs = { readonly condition?: string; readonly key: string };
@@ -109,14 +111,18 @@ const RENDERERS: readonly TableCellRenderer[] = [
   },
 ];
 
-const loans = ({ cardFields, columns = COLUMNS }: LoansArgs = {}) => (
+const loans = ({
+  cardFields,
+  columns = COLUMNS,
+  response = LOANS,
+}: LoansArgs = {}) => (
   <Table
     cardFields={cardFields}
     cellRenderers={RENDERERS}
     columns={columns}
     compactLayout='cards'
     layout='static'
-    response={LOANS}
+    response={response}
     title='Loans'
   />
 );
@@ -160,6 +166,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -227,21 +234,41 @@ describe('cardFields', () => {
     expect(narrowDisplay('actions')).not.toBe('none');
   });
 
-  it('does not change a table without them', () => {
-    render(loans());
+  it('does not read them on a table with lines, and says so', () => {
+    const columns = [...COLUMNS, LINES];
+
+    render(loans({ columns }));
     const plain = document.body.cloneNode(true);
     cleanup();
-    render(
-      loans({
-        cardFields: FIELDS,
-        columns: [...COLUMNS, LINES],
-      }),
-    );
+    render(loans({ cardFields: FIELDS, columns }));
 
-    expect(document.querySelector('[data-column-key^="card:"]')).toBeNull();
-    cleanup();
-    render(loans({ cardFields: undefined }));
     expect(document.body.isEqualNode(plain)).toBe(true);
+    expect(logger.warn).toHaveBeenCalledTimes(1);
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('cardFields is not read'),
+    );
+  });
+
+  it('leaves a group row as it is', () => {
+    const response = [
+      {
+        ...LOANS[0],
+        [TABLE_GROUP_ROW_FIELD]: {
+          aggregates: [],
+          count: 2,
+          isSubtotal: false,
+          path: [{ columnKey: 'book', label: 'Dune', value: 'Dune' }],
+        },
+      } as unknown as Loan,
+    ];
+
+    render(loans({ response }));
+    const plain = document.querySelector('tbody')?.cloneNode(true) ?? null;
+    cleanup();
+    render(loans({ cardFields: FIELDS, response }));
+
+    expect(plain).not.toBeNull();
+    expect(document.querySelector('tbody')?.isEqualNode(plain)).toBe(true);
   });
 
   it('warns once about a column the cards leave out', () => {
@@ -263,6 +290,13 @@ describe('cardFields', () => {
         title='Plain'
       />,
     );
+
+    expect(logger.warn).not.toHaveBeenCalled();
+  });
+
+  it('says nothing in a production build', () => {
+    vi.stubEnv('DEV', false);
+    render(loans({ cardFields: FIELDS.slice(0, 3) }));
 
     expect(logger.warn).not.toHaveBeenCalled();
   });

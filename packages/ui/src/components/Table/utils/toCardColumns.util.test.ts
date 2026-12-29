@@ -86,13 +86,10 @@ describe('toCardColumns', () => {
       {
         cell: undefined,
         compact: 'field',
-        dataType: undefined,
-        format: undefined,
         isCardOnly: true,
         key: 'card:1:both',
         label: 'Both',
         render: renderId,
-        valueKey: undefined,
       },
     ]);
   });

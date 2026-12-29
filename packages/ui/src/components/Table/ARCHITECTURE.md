@@ -142,7 +142,7 @@ it there, so neither prop is drilled and neither is written to a store.
   table does. It is hidden in the wide layout
   ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
 - `cardFields` travels through `TableCardFieldsContext`, and `useTableCardFields`
-  answers it only for a table with cards and without a `renderLines` column.
+  answers nothing for a table with a `renderLines` column.
   `toCardColumns` turns the fields into columns with a `compact`, so
   `resolveTableCards` and `findCardLeadColumn` stay the one place that gives slots
   and the lead. A field with content of its own becomes a card-only column with the

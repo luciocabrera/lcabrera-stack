@@ -91,13 +91,12 @@ for (const width of [320, 390, 1440])
 
     await expect(async () => {
       await rows.last().scrollIntoViewIfNeeded();
-      await expect(rows).toHaveCount(30, { timeout: 500 });
+      await expect(rows).toHaveCount(32, { timeout: 500 });
     }).toPass();
-    expect(await readLabels(rows.last())).toStrictEqual([
+    expect(await readLabels(rows.nth(2))).toStrictEqual([
       'Work',
       'Day',
       'Time',
       'To pay',
-      'Notes',
     ]);
   });

@@ -19,13 +19,13 @@ describe('readVisits', () => {
           work: 'Look at a violin',
         },
       ],
-      total: 30,
+      total: 32,
     });
   });
 
   it.each([
-    { ids: [29, 30], skip: 28 },
-    { ids: [], skip: 30 },
+    { ids: [31, 32], skip: 30 },
+    { ids: [], skip: 32 },
     { ids: [], skip: 40 },
   ])('stops at the last visit when $skip are skipped', ({ ids, skip }) => {
     expect(
