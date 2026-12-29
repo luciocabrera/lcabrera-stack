@@ -9,6 +9,7 @@ import type { TooltipContentProps } from './TooltipContent.types';
 
 import { TooltipContent } from './TooltipContent.component';
 import { ARROW_STYLES } from './TooltipContent.constants';
+import { overrides } from './TooltipContent.fixtures.stylex';
 import { styles } from './TooltipContent.stylex';
 
 afterEach(cleanup);
@@ -37,6 +38,15 @@ describe('TooltipContent', () => {
 
     expect(popover.getAttribute('popover')).toBe('manual');
     expect(popover.getAttribute('id')).toBe('tooltip-test');
+  });
+
+  it('applies the style of the caller last', () => {
+    const { popover } = renderContent({ customStylex: overrides.hidden });
+    const { className = '' } = stylex.props(overrides.hidden);
+
+    expect([...classesOf(popover.className)]).toEqual(
+      expect.arrayContaining([...classesOf(className)]),
+    );
   });
 
   it('renders the tooltip content', () => {

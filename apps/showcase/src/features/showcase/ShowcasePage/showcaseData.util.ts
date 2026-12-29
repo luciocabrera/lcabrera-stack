@@ -18,26 +18,34 @@ const mulberry32 = (seed: number) => {
     value = Math.trunc(value + 0x6d_2b_79_f5);
     let t = Math.imul(value ^ (value >>> 15), 1 | value);
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return Math.trunc(t ^ (t >>> 14)) / 4_294_967_296;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 };
 
 const rng = mulberry32(123_456_789);
 
-const COLUMNS: TableColumn<MockRow>[] = Array.from({ length: 20 }, (_, i) => ({
-  dataType: (['number', 'string', 'boolean', 'date', 'currency'] as const)[
-    i % 5
-  ],
-  key: `col${i + 1}`,
-  label: `Column ${i + 1}`,
-  minWidth: 120,
-}));
+const COLUMN_TYPES = [
+  'number',
+  'string',
+  'boolean',
+  'date',
+  'currency',
+] as const;
+
+const COLUMNS = Array.from({ length: 4 }, () => COLUMN_TYPES)
+  .flat()
+  .map((dataType, i) => ({
+    dataType,
+    key: `col${i + 1}`,
+    label: `Column ${i + 1}`,
+    minWidth: 120,
+  })) satisfies TableColumn<MockRow>[];
 
 const randomCurrency = () => (rng() * 10_000).toFixed(2);
 
 const randomDate = () => {
-  const start = new Date(2010, 0, 1).getTime();
-  const end = new Date(2030, 0, 1).getTime();
+  const start = Date.UTC(2010, 0, 1);
+  const end = Date.UTC(2030, 0, 1);
   return new Date(start + rng() * (end - start));
 };
 
@@ -49,18 +57,16 @@ const randomString = (length: number) => {
   ).join('');
 };
 
-// fallow-ignore-next-line complexity -- showcase-only data generator
-const generateCellValue = ({
-  colIdx,
-  dataType,
-  rowIdx,
-}: GenerateCellValueArgs) => {
-  if (dataType === 'boolean') return rng() > 0.5;
-  if (dataType === 'currency') return `$${randomCurrency()}`;
-  if (dataType === 'date') return randomDate().toISOString().slice(0, 10);
-  if (dataType === 'number') return rowIdx * colIdx;
-  return dataType === 'string' ? randomString(8) : '';
-};
+const CELL_GENERATORS = {
+  boolean: () => Boolean(Math.round(rng())),
+  currency: () => `$${randomCurrency()}`,
+  date: () => randomDate().toISOString().slice(0, 10),
+  number: ({ colIdx, rowIdx }: GenerateCellValueArgs) => rowIdx * colIdx,
+  string: () => randomString(8),
+} as const;
+
+const generateCellValue = (args: GenerateCellValueArgs) =>
+  CELL_GENERATORS[args.dataType](args);
 
 const tableData: MockRow[] = Array.from({ length: 10_000 }, (_, rowIdx) =>
   Object.fromEntries(

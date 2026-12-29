@@ -2,6 +2,8 @@ import type { StyleXStyles } from '@stylexjs/stylex';
 
 import { describe, expect, it, vi } from 'vite-plus/test';
 
+import { toPinnedRightInset } from '#ui/components/Table/utils/toPinnedRightInset.util';
+
 const {
   baseMock,
   pinnedLeftMock,
@@ -95,7 +97,7 @@ describe('getCellStyleProps', () => {
         false,
         false,
         false,
-        { offset: 24, type: 'right' },
+        { offset: toPinnedRightInset(24), type: 'right' },
         false,
         'shadowRight',
         undefined,

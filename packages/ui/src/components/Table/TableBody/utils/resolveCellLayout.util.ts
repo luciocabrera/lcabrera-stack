@@ -10,7 +10,7 @@ import { resolveStaticColumnWidths } from '#ui/components/Table/utils/resolveSta
 type ResolveCellLayoutArgs<TData> = {
   readonly col: Pick<
     TableColumn<TData>,
-    'align' | 'dataType' | 'maxWidth' | 'minWidth' | 'width'
+    'align' | 'dataType' | 'maxWidth' | 'minWidth' | 'rowActions' | 'width'
   >;
   readonly layout?: TableLayoutMode;
   readonly pinInfo?: PinnedColumnInfo;

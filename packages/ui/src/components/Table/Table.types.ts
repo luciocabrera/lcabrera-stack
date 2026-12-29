@@ -293,6 +293,10 @@ export type TableColumn<TData> = {
   readonly render?: (row: TData) => ReactNode;
   /** Static layout only: the column's value for each line of the row, drawn as `render` draws one value and in place of it. A row has as many lines as its longest list, a shorter list leaves empty cells, and the columns without it span the lines. Ignored on the `actions` column. */
   readonly renderLines?: (row: TData) => readonly ReactNode[];
+  /** Read on the `actions` column only: what can be done with the row. One visible action shows as a button, two or more in the row's menu, together with `crud`; nodes from `render` go under them in the menu. */
+  readonly rowActions?: (row: TData) => readonly TableRowAction[];
+  /** Read on the `actions` column only: the row's name in the accessible names of its actions. Unset, it is the text or number of the column that heads the card. */
+  readonly rowLabel?: (row: TData) => string;
   /** Static layout only: the column is at least as wide as its label, which is otherwise cut to the width its cells give. */
   readonly shouldFitLabel?: boolean;
   /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */
@@ -675,6 +679,18 @@ export type TableResponseError =
     }
   | { readonly kind: 'unexpected'; readonly message: string };
 
+export type TableRowAction = TableRowActionTarget & {
+  /** Why the action cannot be used on this row; set, it stays in reach, shows the reason and does nothing. */
+  readonly disabledReason?: string;
+  readonly icon?: ReactNode;
+  readonly id: string;
+  /** Marks an action that removes something. */
+  readonly isDanger?: boolean;
+  /** Leaves the action out for this row. */
+  readonly isHidden?: boolean;
+  readonly label: string;
+};
+
 export type TableRowsSource<TData> = {
   readonly dataErrorSelector?: never;
   readonly dataSelector?: never;
@@ -743,3 +759,15 @@ type TableColumnCapabilityShared = {
   readonly role: TableColumnAnalyticalRole;
   readonly typeName: string;
 };
+
+type TableRowActionTarget =
+  | {
+      /** Runs after the menu has closed and the focus is back on its button. */
+      readonly onSelect: () => void;
+      readonly to?: undefined;
+    }
+  | {
+      readonly onSelect?: undefined;
+      /** An address for a real link, relative to the route like any router link. */
+      readonly to: string;
+    };

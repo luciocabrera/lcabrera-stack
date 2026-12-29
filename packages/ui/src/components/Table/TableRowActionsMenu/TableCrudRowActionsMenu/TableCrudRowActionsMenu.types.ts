@@ -1,10 +1,15 @@
-import type { ReactNode } from 'react';
+import type {
+  TableCrudConfig,
+  TableRowAction,
+} from '#ui/components/Table/Table.types';
 
-import type { TableCrudConfig } from '#ui/components/Table/Table.types';
+import type { TableRowActionsContentProps } from '../TableRowActionsContent/TableRowActionsContent.types';
 
-export type TableCrudRowActionsMenuProps = {
+export type TableCrudRowActionsMenuProps = Omit<
+  TableRowActionsContentProps,
+  'actions' | 'isAlwaysMenu'
+> & {
   readonly crud: TableCrudConfig;
-  readonly customActions?: ReactNode;
-  readonly isLoadingState: boolean;
+  readonly rowActions?: readonly TableRowAction[];
   readonly rowId: string;
 };

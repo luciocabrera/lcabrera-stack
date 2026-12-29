@@ -6,7 +6,7 @@ import type { MenuPosition } from './TableActionsPopover.types';
 
 import { applyRepositionOutcome } from './utils/applyRepositionOutcome.util';
 import { closeTableActionsMenu } from './utils/closeTableActionsMenu.util';
-import { createViewportRect } from './utils/createViewportRect.util';
+import { getMenuBounds } from './utils/getMenuBounds.util';
 import { handlePopoverToggle } from './utils/handlePopoverToggle.util';
 import { handleToggleMenu } from './utils/handleToggleMenu.util';
 import { resolveOpenMenuReposition } from './utils/resolveOpenMenuReposition.util';
@@ -16,6 +16,12 @@ type UseTableActionsPopoverPositionArgs = {
   readonly isEnabled: boolean;
   readonly triggerId: string;
 };
+
+const readBounds = (containerElement: HTMLElement | null) =>
+  getMenuBounds({
+    containerElement,
+    viewport: { height: globalThis.innerHeight, width: globalThis.innerWidth },
+  });
 
 export const useTableActionsPopoverPosition = ({
   containerRef,
@@ -45,7 +51,7 @@ export const useTableActionsPopoverPosition = ({
           closeTableActionsMenu({ menuRef, setIsMenuOpen, setMenuPosition });
         },
         outcome: resolveOpenMenuReposition({
-          getContainerRect: () => containerElement.getBoundingClientRect(),
+          getContainerRect: () => readBounds(containerElement),
           menuElement,
           triggerElement,
         }),
@@ -88,12 +94,7 @@ export const useTableActionsPopoverPosition = ({
     handleToggleMenu: () => {
       handleToggleMenu({
         closeMenu,
-        getContainerRect: () =>
-          containerRef.current?.getBoundingClientRect() ??
-          createViewportRect({
-            height: globalThis.innerHeight,
-            width: globalThis.innerWidth,
-          }),
+        getContainerRect: () => readBounds(containerRef.current),
         getTriggerElement: () => document.getElementById(triggerId),
         menuElement: menuRef.current,
         setIsMenuOpen,

@@ -11,6 +11,7 @@ import {
 import { use } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 
+import { toPinnedRightInset } from '#ui/components/Table/utils/toPinnedRightInset.util';
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { GlobalSettingsContext } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.context';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
@@ -847,12 +848,13 @@ describe('Table static layout pinned offsets', () => {
         style: tableBodyCellStyles.staticLayout(FIXED_START_WIDTHS),
       }),
     ).toBe(true);
-    expect(inlineVar({ element: inner, name: '--x-right' })).toBe(
-      inlineVar({ element: outer, name: '--x-width' }),
-    );
-    expect(inlineVar({ element: headerOf('Team'), name: '--x-right' })).toBe(
+    expect(inlineVar({ element: outer, name: '--x-width' })).toBe(
       `${DEFAULT_MIN_COLUMN_WIDTH}px`,
     );
+    for (const element of [inner, headerOf('Team')])
+      expect(inlineVar({ element, name: '--x-right' })).toBe(
+        toPinnedRightInset(DEFAULT_MIN_COLUMN_WIDTH),
+      );
   });
 
   it('leaves an unpinned unsized column sized by its content', () => {

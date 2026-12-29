@@ -10,6 +10,7 @@ export const TooltipContent = ({
   anchorName,
   arrowOffset,
   children,
+  customStylex,
   id,
   isAriaHidden,
   isVisible,
@@ -27,6 +28,7 @@ export const TooltipContent = ({
         styles.tooltip(anchorName),
         styles[placement],
         isVisible ? styles.tooltipVisible : undefined,
+        customStylex,
       )}
     >
       <span

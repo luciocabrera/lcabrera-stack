@@ -671,6 +671,7 @@ export const DEFAULT_TRANSLATIONS = {
     retry: 'Retry',
     row: 'Row',
     rowActions: 'Row actions',
+    rowActionsFor: (row: string) => `Row actions: ${row}`,
     rowCount: (count: number) => (count === 1 ? '1 row' : `${count} rows`),
     scrollArea: 'Table rows',
     settings: 'Table settings',

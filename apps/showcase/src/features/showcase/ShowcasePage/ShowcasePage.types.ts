@@ -2,7 +2,7 @@ import type { TableColumnDataType } from '@lcabrera/ui/components/Table/Table.ty
 
 export type GenerateCellValueArgs = {
   readonly colIdx: number;
-  readonly dataType: TableColumnDataType | undefined;
+  readonly dataType: TableColumnDataType;
   readonly rowIdx: number;
 };
 

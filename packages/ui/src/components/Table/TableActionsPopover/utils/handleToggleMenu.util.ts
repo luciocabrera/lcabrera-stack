@@ -11,7 +11,7 @@ type HandleToggleMenuArgs = {
   readonly getTriggerElement: () => HTMLElement | null;
   readonly menuElement: HTMLDivElement | null;
   readonly setIsMenuOpen: (isMenuOpen: boolean) => void;
-  readonly setMenuPosition: (position: MenuPosition) => void;
+  readonly setMenuPosition: (position: MenuPosition | undefined) => void;
 };
 
 export const handleToggleMenu = ({
@@ -32,7 +32,9 @@ export const handleToggleMenu = ({
     return;
   }
 
+  setMenuPosition(undefined);
   setIsMenuOpen(true);
+  getTriggerElement()?.focus();
   menuElement.showPopover();
 
   let frameCount = 0;
