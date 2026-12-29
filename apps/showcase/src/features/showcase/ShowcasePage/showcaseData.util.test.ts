@@ -16,6 +16,20 @@ const loadRows = async () => {
   return response;
 };
 
+const readFirstDays = async (zone: string) => {
+  vi.stubEnv('TZ', zone);
+  vi.resetModules();
+  vi.useFakeTimers();
+  const { getTableDataPromise: load } = await import('./showcaseData.util');
+  const pending = load();
+  await vi.advanceTimersByTimeAsync(FAKE_API_DELAY_MS);
+  const { data } = await pending;
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+
+  return data.slice(0, 200).map(({ col4 }) => col4);
+};
+
 describe('the mock table data', () => {
   it('gives every declared column a value, so none falls through to the empty string', async () => {
     const { data, total } = await loadRows();
@@ -36,5 +50,11 @@ describe('the mock table data', () => {
     const kinds = new Set(Object.values(first).map((cell) => typeof cell));
 
     expect(kinds).toEqual(new Set(['boolean', 'number', 'string']));
+  });
+
+  it('is the same on a server and in a browser of another time zone', async () => {
+    expect(await readFirstDays('Pacific/Auckland')).toEqual(
+      await readFirstDays('UTC'),
+    );
   });
 });

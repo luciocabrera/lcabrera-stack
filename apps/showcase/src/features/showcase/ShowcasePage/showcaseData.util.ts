@@ -36,8 +36,8 @@ const COLUMNS: TableColumn<MockRow>[] = Array.from({ length: 20 }, (_, i) => ({
 const randomCurrency = () => (rng() * 10_000).toFixed(2);
 
 const randomDate = () => {
-  const start = new Date(2010, 0, 1).getTime();
-  const end = new Date(2030, 0, 1).getTime();
+  const start = Date.UTC(2010, 0, 1);
+  const end = Date.UTC(2030, 0, 1);
   return new Date(start + rng() * (end - start));
 };
 
@@ -49,18 +49,16 @@ const randomString = (length: number) => {
   ).join('');
 };
 
-// fallow-ignore-next-line complexity -- showcase-only data generator
-const generateCellValue = ({
-  colIdx,
-  dataType,
-  rowIdx,
-}: GenerateCellValueArgs) => {
-  if (dataType === 'boolean') return rng() > 0.5;
-  if (dataType === 'currency') return `$${randomCurrency()}`;
-  if (dataType === 'date') return randomDate().toISOString().slice(0, 10);
-  if (dataType === 'number') return rowIdx * colIdx;
-  return dataType === 'string' ? randomString(8) : '';
-};
+const CELL_GENERATORS = {
+  boolean: () => rng() > 0.5,
+  currency: () => `$${randomCurrency()}`,
+  date: () => randomDate().toISOString().slice(0, 10),
+  number: ({ colIdx, rowIdx }: GenerateCellValueArgs) => rowIdx * colIdx,
+  string: () => randomString(8),
+} as const;
+
+const generateCellValue = (args: GenerateCellValueArgs) =>
+  args.dataType === undefined ? '' : CELL_GENERATORS[args.dataType](args);
 
 const tableData: MockRow[] = Array.from({ length: 10_000 }, (_, rowIdx) =>
   Object.fromEntries(
