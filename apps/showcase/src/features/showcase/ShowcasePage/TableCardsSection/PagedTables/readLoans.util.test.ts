@@ -7,17 +7,17 @@ describe('readLoans', () => {
     expect(readLoans({ limit: 2, skip: 28 })).toStrictEqual({
       data: [
         {
-          borrower: 'Sam Okafor',
+          borrower: 'Reader 2',
           dueOn: '2027-01-01',
           id: 29,
-          shelf: 'History',
+          shelf: 'Shelf 1',
           title: 'Book 29',
         },
         {
-          borrower: 'Alex Moreau',
+          borrower: 'Reader 3',
           dueOn: '2027-01-02',
           id: 30,
-          shelf: 'Travel',
+          shelf: 'Shelf 2',
           title: 'Book 30',
         },
       ],

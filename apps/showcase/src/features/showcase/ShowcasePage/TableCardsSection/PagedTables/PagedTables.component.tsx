@@ -25,7 +25,7 @@ const renderLoans = (args: {
     layout='static'
     metaState={{
       loadMorePageSize: LOAN_PAGE_SIZE,
-      title: { plural: args.title, singular: 'loan' },
+      title: { plural: args.title, singular: args.title },
     }}
     onLoadMore={async ({ limit, skip }) => readLoans({ limit, skip })}
     shouldFillHeight={args.shouldFillHeight}

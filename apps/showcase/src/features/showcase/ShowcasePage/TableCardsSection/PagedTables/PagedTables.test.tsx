@@ -12,6 +12,7 @@ import {
 } from 'vite-plus/test';
 
 import { PagedTables } from './PagedTables.component';
+import { LOAN_COLUMNS_STATE } from './PagedTables.constants';
 
 type Watch = {
   readonly callback: (entries: readonly { isIntersecting: boolean }[]) => void;
@@ -92,6 +93,14 @@ describe('PagedTables', () => {
       undefined,
       box,
     ]);
+  });
+
+  it('tells one loan from another by its id', () => {
+    expect(
+      LOAN_COLUMNS_STATE.columns
+        .filter(({ isPrimaryKey }) => isPrimaryKey)
+        .map(({ key }) => key),
+    ).toStrictEqual(['id']);
   });
 
   it.each([
