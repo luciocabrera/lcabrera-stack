@@ -574,6 +574,77 @@ these. A field that you render in a cell does reach the form.
 - While the table settings are open, the form also submits some of their choices,
   such as `table-density`. Read the fields you expect by name.
 
+### Actions on a row
+
+Give the column with the key `actions` a `rowActions` function. It returns what a
+reader can do with a row, and the table draws it: a button for one action, the ⋮
+menu for two or more. The column is always the last one.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'reference', label: 'Reference' },
+  { dataType: 'currency', key: 'orderTotal', label: 'Order Total' },
+  {
+    key: 'actions',
+    label: 'Actions',
+    rowActions: ({ id, isPaid }) => [
+      { id: 'open', label: 'Open', to: `/orders/${id}` },
+      {
+        disabledReason: isPaid ? 'A paid order cannot be cancelled' : undefined,
+        id: 'cancel',
+        isDanger: true,
+        label: 'Cancel',
+        onSelect: () => cancelOrder(id),
+      },
+    ],
+    rowLabel: ({ reference }) => `Order ${reference}`,
+  },
+];
+```
+
+- **An action** has an `id`, a `label` and either `to` or `onSelect`. `icon`,
+  `isDanger`, `isHidden` and `disabledReason` are optional. An action with a
+  `disabledReason` stays in reach, shows the reason and does nothing.
+- **`rowLabel`** names the row in the accessible names, such as "Row actions: Order
+  1042". Without it the table takes the text or number of the column that heads the
+  card.
+- **With `crud`** its items are in the same menu.
+- **Width.** In the virtual layout give the column a `width` that fits a single
+  button. In the static layout it grows to fit.
+
+`rowActions` is a function, so it is lost in loader data, and `TableRouteView` has
+no prop for it. On a route, read the page with `useTableRoutePage` and add the
+column in the component:
+
+```tsx
+import { TableLayout } from '@lcabrera/ui';
+import { useTableRoutePage } from '@lcabrera/ui/hooks';
+
+export const Orders = () => {
+  const { columnsState, dataPromise, groupingState, metaState, onLoadMore } =
+    useTableRoutePage<Order, OrdersPage>();
+
+  return (
+    <TableLayout<Order, OrdersPage>
+      columnsState={{
+        ...columnsState,
+        columns: [...columnsState.columns, ACTIONS_COLUMN],
+      }}
+      dataErrorSelector={({ error }) => error}
+      dataPromise={dataPromise}
+      dataSelector={({ data }) => data}
+      dataTotalSelector={({ total }) => total}
+      groupingState={groupingState}
+      metaState={metaState}
+      onLoadMore={onLoadMore}
+    />
+  );
+};
+```
+
+Leave the `actions` column out of the loader's `columns`: the first one wins, and
+there it has no actions.
+
 ### Several lines in one row
 
 Give a column `renderLines` when a row holds a list in it, such as every field
