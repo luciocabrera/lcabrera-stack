@@ -6,11 +6,33 @@ status: active
 branch: feat/2332-ui-header-sort
 area:
   - packages/ui/src/components/Table/TableHeaderCell/**
+  - packages/ui/src/components/Table/Table.constants.ts
+  - packages/ui/src/components/Table/ARCHITECTURE.md
+  - packages/ui/src/components/Table/TableBody/utils/resolveSharedCellFields.util.ts
+  - packages/ui/src/components/Table/TableBodyRows/**
+  - packages/ui/src/components/Table/TableHeaderBand/TableHeaderBand.component.tsx
+  - packages/ui/src/components/Table/contexts/TableConfig/ARCHITECTURE.md
+  - packages/ui/src/components/Table/contexts/TableConfig/columns/selectors/useGetPinnedColumn*
+  - packages/ui/src/components/Table/hooks/index.ts
+  - packages/ui/src/components/Table/hooks/useSortSignRoom.hook.ts
+  - packages/ui/src/components/Table/utils/getPinnedColumnOffsets.util.ts
+  - packages/ui/src/components/Table/utils/hasSortSign.util*
+  - packages/ui/src/components/Table/utils/resolveColumnWidth.util*
+  - packages/ui/src/components/Table/utils/resolveStaticColumnWidths.util.ts
+  - packages/ui/src/components/Table/utils/sumColumnWidths.util.ts
+  - packages/ui/src/components/Table/utils/withSortSign*
+  - packages/ui/README.md
+  - packages/ui/src/INVENTORY.md
+  - packages/devkit/assets/skills/lcabrera-packages/SKILL.md
+  - .github/skills/lcabrera-packages/SKILL.md
+  - apps/showcase/e2e/header-sort.spec.ts
+  - docs/decisions/ADR-208-*
+  - .changeset/devkit-header-sort.md
   - .changeset/ui-header-sort.md
 started: 2026-12-29
 updated: 2026-12-29
 plan: (none)
-pr: (none)
+pr: #2334
 issue: #2332
 ---
 
@@ -20,6 +42,6 @@ Show the sort on a table header and sort from its label
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, waiting for review
 - Blockers: none
 - Next:

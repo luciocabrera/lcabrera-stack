@@ -1,15 +1,15 @@
 # TableHeaderCell Architecture
 
-Interactive column header cell with sorting, pinning, resizing, visibility,
-and per-column settings — all consolidated behind a single actions-menu
-trigger so narrow columns still show their label instead of being crowded out
-by inline icon buttons.
+Interactive column header cell. The label sorts, a handle resizes, and one
+actions-menu trigger holds sorting, pinning, visibility and per-column settings,
+so narrow columns still show their label instead of being crowded out by inline
+icon buttons.
 
 ## File Structure
 
 ```text
 TableHeaderCell/
-├── TableHeaderCell.component.tsx        → <th> rendering label + ResizeHandle + TableHeaderActionsMenu
+├── TableHeaderCell.component.tsx        → <th> rendering TableHeaderLabel + ResizeHandle + TableHeaderActionsMenu
 ├── TableHeaderCell.types.ts             → TableHeaderCellProps (columnKey, hasSettings)
 ├── TableHeaderCell.stylex.ts            → Pinned positioning, base cell layout, shimmer
 ├── TableHeaderCell.test.tsx             → Unit coverage for label/resize/menu wiring
@@ -20,6 +20,11 @@ TableHeaderCell/
 │   ├── ResizeHandle.types.ts            → ResizeHandleProps<TData>
 │   ├── ResizeHandle.stylex.ts           → Grab zone, ::before line, hover/focus/active states
 │   └── index.ts
+│
+├── TableHeaderLabel/
+│   ├── TableHeaderLabel.component.tsx   → The plain label, or the signed one
+│   ├── TableHeaderSignedLabel/          → Label + sort sign, in a button while the column menu is on
+│   └── TableHeaderSortButton/           → The button; owns useSetColumnSorting
 │
 ├── TableHeaderActionsMenu/
 │   ├── TableHeaderActionsMenu.component.tsx → Popover menu shell: gates sections, renders the separators between them, forwards closeMenu
@@ -89,6 +94,7 @@ graph LR
 
   THC["TableHeaderCell"]
 
+  THC --> Label["TableHeaderLabel"]
   THC --> RH["ResizeHandle"]
   THC --> Menu["TableHeaderActionsMenu"]
 ```
@@ -114,6 +120,24 @@ movable one, so a command the column does not offer is **un-rendered**, and the
 disabled branch is not reached from the header. What the delegate's own
 resolution buys is that a button somehow mounted outside that gate disables
 itself rather than offering an edit the table would refuse.
+
+## Label
+
+`hasSortSign` decides whether a header shows a sort sign: on every sortable column
+while `features.columnMenu` is on, else on a sorted column only. The sign is
+decorative, because `aria-sort` already says it.
+
+With the menu on, the label is a button that calls the same `useSetColumnSorting`
+as the menu, so both give the same sort. It asks for `asc`, or for `desc` when the
+column is sorted ascending; clearing a sort stays in the menu. That action needs a
+`NotificationProvider`, which a virtual `Table` renders without today, so
+`TableHeaderSignedLabel` brings one when there is none.
+
+The label's width is protected by `withSortSignRoom`, which adds the sign to the
+column's minimum
+([ADR-208](../../../../../../docs/decisions/ADR-208-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
+`ResizeHandle` gets that minimum as `minWidth`, so a drag stops where the column
+does.
 
 ## Actions Menu
 
@@ -209,7 +233,7 @@ trigger) when the column has no sortable/pinnable/settings affordance at all.
 onto the host element. The component triggers **no actions of its own** — if you
 find yourself reaching for a sizing action inside it, the behaviour belongs in
 the hook instead. It is **self-connected**: `TableHeaderCell` passes only
-`columnKey` + `columnLabel`, and `ResizeHandle` reads its own bounds
+`columnKey`, `columnLabel` and the minimum width, and `ResizeHandle` reads its own bounds
 (`useGetNormalizedColumn`) and width (`useGetColumnWidth`) from the store. This
 is what keeps the width subscription at the leaf — drilling `currentWidth` down
 would force the parent cell to subscribe to width coarsely and re-render the

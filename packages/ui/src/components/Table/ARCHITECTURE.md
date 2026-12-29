@@ -89,8 +89,13 @@ it there, so neither prop is drilled and neither is written to a store.
   is fixed at its stored size or its start width, the numbers
   `getPinnedColumnOffsets` computes the sticky offsets from, so the offsets
   match the widths the browser renders.
+- A header with a sort sign needs room for it, so `withSortSignRoom` raises the
+  column's minimum where the table is drawn, in both layouts. Read a pinned
+  column's offset through `useGetPinnedColumnInfo` or
+  `useGetPinnedColumnOffsets`: the store's own offsets do not have the room
+  ([ADR-208](../../../../../docs/decisions/ADR-208-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
 - A header cell renders the same row in both layouts: the label, truncated
-  with an ellipsis, then its controls. A static `<th>` stays a table cell, so
+  with an ellipsis, a sort sign when it has one, then its controls. A static `<th>` stays a table cell, so
   the row is an inner flex box, and the static label is kept out of the
   column's width: its cells size the column, down to the virtual layout's
   minimum width. A column that sets `shouldFitLabel` leaves its label in, so
@@ -165,7 +170,7 @@ it there, so neither prop is drilled and neither is written to a store.
 
 `features` also governs the virtual layout. Each gate sits in the component it
 hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
-`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu`, and
+`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, and
 `resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
 with every switch off, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,

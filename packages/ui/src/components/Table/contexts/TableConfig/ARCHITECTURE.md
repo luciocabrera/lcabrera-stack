@@ -56,8 +56,8 @@ TableConfig/
 │       ├── useGetColumnsSorting.hook.ts         → Sorting state array
 │       ├── useGetDeclaredColumn.hook.ts         → Single column as the consumer declared it, by key
 │       ├── useGetNormalizedColumn.hook.ts       → Single normalized column by key
-│       ├── useGetPinnedColumnInfo.hook.ts       → Single column's pinned-offset entry by key (granular)
-│       └── useGetPinnedColumnOffsets.hook.ts    → Pre-computed pinned offsets, whole map (derived)
+│       ├── useGetPinnedColumnInfo.hook.ts       → Single column's pinned-offset entry by key (granular), with the room of the sort signs
+│       └── useGetPinnedColumnOffsets.hook.ts    → Pinned offsets, whole map (derived), with the room of the sort signs
 │
 ├── meta/                                    → UI meta store, actions, selectors
 │   ├── useMetaStore.hook.ts                 → useSyncExternalStore + selector

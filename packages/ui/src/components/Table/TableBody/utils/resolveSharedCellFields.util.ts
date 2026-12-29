@@ -9,7 +9,7 @@ import type { TableCellPlace } from '#ui/components/Table/utils/resolveRowLines.
 import type { TableCard } from '#ui/components/Table/utils/resolveTableCards.util';
 
 import { resolveColumnMinWidth } from '#ui/components/Table/utils/resolveColumnMinWidth.util';
-import { resolveColumnStartWidth } from '#ui/components/Table/utils/resolveColumnStartWidth.util';
+import { resolveColumnWidth } from '#ui/components/Table/utils/resolveColumnWidth.util';
 
 import { resolveCellLayout } from './resolveCellLayout.util';
 
@@ -56,6 +56,6 @@ export const resolveSharedCellFields = <TData extends Record<string, unknown>>({
     rowIndex,
     rowKey,
     topRowHeight,
-    width: sized ?? resolveColumnStartWidth(col),
+    width: resolveColumnWidth({ column: col, sizedWidth: sized }),
   } as const;
 };

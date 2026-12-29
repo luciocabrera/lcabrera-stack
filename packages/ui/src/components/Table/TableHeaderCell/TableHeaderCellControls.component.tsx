@@ -10,6 +10,7 @@ import { TableHeaderActionsMenu } from './TableHeaderActionsMenu';
 export const TableHeaderCellControls = <TData,>({
   hasSettings,
   isResizable,
+  minWidth,
   ...menuProps
 }: TableHeaderCellControlsProps<TData>) => {
   const { features } = use(TablePresentationContext);
@@ -19,6 +20,7 @@ export const TableHeaderCellControls = <TData,>({
       <ResizeHandle
         columnKey={menuProps.columnKey}
         columnLabel={menuProps.columnLabel}
+        minWidth={minWidth}
       />
     ) : undefined;
   const actionsMenu = features.columnMenu ? (

@@ -1,0 +1,14 @@
+---
+'@lcabrera/ui': minor
+---
+
+A `Table` header shows how its column is sorted, and sorts from its label.
+
+- A sorted column has a sign after its label that points up or down. With the column menu on, every other sortable column has a neutral sign. `aria-sort` is unchanged, and the sign is hidden from a screen reader.
+- With the column menu on, the label of a sortable column is a button. The first press sorts ascending, and the next one turns the direction. In `sortMode='single'` a press on another column replaces the sort. In `sortMode='multiple'` it adds the column, as the menu does. The menu keeps its sort entries.
+- With the column menu off there is no button and no neutral sign.
+
+Two things to check when you upgrade:
+
+- A sortable header now has one more button, named by the column's label. A test that finds a header's buttons by position, or a button by the name of a column, may need a change.
+- The minimum width of a column with a sign is 16 pixels larger, also when the column sets `minWidth`, so the label at that width is as long as before. It never passes `maxWidth`. In the virtual layout, where a column starts at its minimum, the table gets wider.

@@ -116,9 +116,10 @@ has the details and wins where the two differ.
   a `SidePanel` for the details.
 - **Sorting.** A `Table` given all its rows sorts them in memory. A list the
   server pages sorts in its query, through `createTableRouteLoader` or your own
-  loader. `isSortable: false` marks a column the query cannot sort. A static
-  table needs `features={{ columnMenu: true }}` before a reader can sort it, as a
-  table and as cards.
+  loader. `isSortable: false` marks a column the query cannot sort. A reader
+  sorts from a header's label or its column menu. A static table needs
+  `features={{ columnMenu: true }}` before a reader can sort it, as a table and as
+  cards.
 - **Filters.** The table's own column filters. If the page keeps a filter form of
   its own, set `isFilterable: false` on the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a

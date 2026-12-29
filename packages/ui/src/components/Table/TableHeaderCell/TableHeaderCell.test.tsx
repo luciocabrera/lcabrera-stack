@@ -24,6 +24,10 @@ vi.mock('../contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnInfo: useGetPinnedColumnInfoMock,
 }));
 
+vi.mock('#ui/components/Table/contexts/TableConfig/columns/actions', () => ({
+  useSetColumnSorting: () => vi.fn(),
+}));
+
 vi.mock('./ResizeHandle', () => ({
   ResizeHandle: MockResizeHandle,
 }));
