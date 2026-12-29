@@ -17,6 +17,7 @@ export type TableRouteViewProps<
     | 'dataSelector'
     | 'dataTotalSelector'
     | 'features'
+    | 'quickFilters'
     | 'shouldFillHeight'
     | 'sortMode'
   > & {

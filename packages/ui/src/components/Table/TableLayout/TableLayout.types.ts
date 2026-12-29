@@ -27,6 +27,7 @@ export type TableLayoutProps<
     | 'cellPalette'
     | 'cellRenderers'
     | 'features'
+    | 'quickFilters'
     | 'shouldFillHeight'
     | 'sortMode'
   > &

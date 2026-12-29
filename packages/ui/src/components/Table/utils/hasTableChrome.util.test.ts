@@ -6,6 +6,7 @@ const NONE = {
   columnMenu: false,
   resize: false,
   settings: false,
+  sortSign: false,
   toolbar: false,
 };
 
@@ -14,7 +15,14 @@ describe('hasTableChrome', () => {
     expect(hasTableChrome(NONE)).toBe(false);
   });
 
-  it.each(Object.keys(NONE))('is true when only %s is on', (feature) => {
-    expect(hasTableChrome({ ...NONE, [feature]: true })).toBe(true);
+  it('is false when only the sort sign is on, which needs no provider', () => {
+    expect(hasTableChrome({ ...NONE, sortSign: true })).toBe(false);
   });
+
+  it.each(['columnMenu', 'resize', 'settings', 'toolbar'])(
+    'is true when only %s is on',
+    (feature) => {
+      expect(hasTableChrome({ ...NONE, [feature]: true })).toBe(true);
+    },
+  );
 });

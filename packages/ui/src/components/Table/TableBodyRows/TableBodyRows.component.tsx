@@ -24,6 +24,7 @@ import { TableGridEntryContext } from '#ui/components/Table/contexts/TableFocus/
 import {
   useHasTableCards,
   useHasTableRowLines,
+  useSortSignRoom,
   useTableCardFields,
   useTableGroupTree,
 } from '#ui/components/Table/hooks';
@@ -54,6 +55,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
   const columnSizing = useGetColumnSizing<TData>();
+  const { getSignedKeys, withRoom } = useSortSignRoom();
   const pinnedOffsets = useGetPinnedColumnOffsets();
   const appliedGroupingKeys = useGetTableGroupingKeys();
   const periods = useGetTableGroupingPeriods();
@@ -64,7 +66,11 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const { layout, verticalAlign } = use(TablePresentationContext);
   const hasCards = useHasTableCards();
   const hasRowLines = useHasTableRowLines();
-  const drawnColumns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
+  const drawnColumns = withRoom([
+    ...leftPinnedCols,
+    ...centerCols,
+    ...rightPinnedCols,
+  ]);
   const entryColumnKey = drawnColumns[0]?.key;
   const cardFields = useTableCardFields(drawnColumns);
   const { cards, columns: cellColumns } = resolveCardCells({
@@ -99,6 +105,7 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
     locale,
     periods,
     pinnedOffsets,
+    signedKeys: getSignedKeys(drawnColumns),
     structuralCards,
     tone,
     topRowHeight:

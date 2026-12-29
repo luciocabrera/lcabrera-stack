@@ -26,6 +26,7 @@ type CreateRenderTableBodyCellArgs<TData extends Record<string, unknown>> = {
   readonly locale: string;
   readonly periods?: Readonly<Record<string, TableGroupPeriod>>;
   readonly pinnedOffsets: Partial<Record<DataKey<TData>, PinnedColumnInfo>>;
+  readonly signedKeys?: ReadonlySet<string>;
   /** The cards of a group or total row, which does not follow the app's own fields. */
   readonly structuralCards?: ReadonlyMap<string, TableCard>;
   readonly tone: (name: string) => TableCellToneColors;
@@ -55,6 +56,7 @@ export const createRenderTableBodyCell =
     locale,
     periods,
     pinnedOffsets,
+    signedKeys,
     structuralCards,
     tone,
     topRowHeight,
@@ -81,6 +83,7 @@ export const createRenderTableBodyCell =
       disclosure,
       groupingKeys,
       groupSummary,
+      hasSortSign: signedKeys?.has(String(col.key)),
       hasStructuralMarker,
       isLoadingState,
       layout,

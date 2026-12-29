@@ -1,7 +1,7 @@
 import type {
   ColumnReference,
   QueryCursor,
-  QuerySort,
+  RowsReadSort,
 } from './query-builder.types.ts';
 
 import { QueryRefusedError } from '../../errors/query-refused.error.ts';
@@ -9,7 +9,7 @@ import { toColumnName } from './to-column-name.util.ts';
 
 type AssertKeysetCursorArgs = {
   readonly cursor: QueryCursor;
-  readonly sort?: readonly QuerySort<ColumnReference>[];
+  readonly sort?: readonly RowsReadSort<ColumnReference>[];
 };
 
 export const assertKeysetCursor = ({
@@ -40,7 +40,8 @@ export const assertKeysetCursor = ({
     });
   }
 
-  const lastColumn = sort.at(-1)?.column;
+  const lastSort = sort.at(-1);
+  const lastColumn = lastSort?.column;
 
   if (lastColumn !== cursor.uniqueColumn) {
     throw new QueryRefusedError({
@@ -48,6 +49,12 @@ export const assertKeysetCursor = ({
       message: `Keyset pagination requires the sort to end on the unique column "${cursor.uniqueColumn}", but it ends on "${lastColumn === undefined ? '' : toColumnName(lastColumn)}".`,
       reason: 'keyset-sort-not-unique',
     });
+  }
+
+  if (lastSort?.order !== undefined) {
+    throw new Error(
+      `The unique column "${cursor.uniqueColumn}" cannot take an \`order\`: two of its values could then count as equal, and a page would skip or repeat rows.`,
+    );
   }
 
   const lastValue = cursor.values.at(-1);

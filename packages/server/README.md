@@ -185,18 +185,18 @@ One table declared once, and the reads and request handlers bound to it. The
 handlers take a Web `Request` and return a `Response`, so they need no
 framework.
 
-| Import                           | What it does                                                                                                                                                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `create-table-page-reader.util`  | Schema, table, columns and primary key in → `selectPage`, `resolvePageRead` and the rest, a `pageLoader` and a grid `source`; every limit has a default, and `inTransaction({ tx })` binds them all to a caller's transaction |
-| `create-table-page-loader.util`  | A reader's `resolvePageRead` and `selectPage` → `({ request }) => Promise<Response>` with the page; in a transaction, use `reader.inTransaction({ tx }).pageLoader({ request })`                                              |
-| `parse-table-page-params.util`   | `limit`/`skip`/`cursor`/`filter`/`sort` search params → the params, or a refusal of the `filter`                                                                                                                              |
-| `create-row-delete-action.util`  | `({ request }) => Promise<Response>` that deletes the row a `{ intent: 'delete', id }` form names                                                                                                                             |
-| `create-table-loader-reads.util` | The first page's read for a table, from its sort, filters and grouping                                                                                                                                                        |
-| `create-group-detail-reads.util` | The reads for a page that opens one group's rows                                                                                                                                                                              |
-| `to-integer-row-id.util`         | A form value → a positive safe integer, or `undefined`                                                                                                                                                                        |
-| `to-refused-table-page.util`     | The empty page that carries a refusal message instead of rows                                                                                                                                                                 |
-| `to-keyset-cursor.util`          | A client cursor → `QueryCursor` when it matches the sort and ends on a unique column, else offset                                                                                                                             |
-| `table-page.types`               | `TablePage`, `TablePageRead`, `TablePageTarget` and the other shapes the factories share                                                                                                                                      |
+| Import                           | What it does                                                                                                                                                                                                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `create-table-page-reader.util`  | Schema, table, columns and primary key in → `selectPage`, `resolvePageRead` and the rest, a `pageLoader` and a grid `source`; every limit has a default, `inTransaction({ tx })` binds them all to a caller's transaction, and `withSortOrders()` sets how columns sort for one request |
+| `create-table-page-loader.util`  | A reader's `resolvePageRead` and `selectPage` → `({ request }) => Promise<Response>` with the page; in a transaction, use `reader.inTransaction({ tx }).pageLoader({ request })`                                                                                                        |
+| `parse-table-page-params.util`   | `limit`/`skip`/`cursor`/`filter`/`sort` search params → the params, or a refusal of the `filter`                                                                                                                                                                                        |
+| `create-row-delete-action.util`  | `({ request }) => Promise<Response>` that deletes the row a `{ intent: 'delete', id }` form names                                                                                                                                                                                       |
+| `create-table-loader-reads.util` | The first page's read for a table, from its sort, filters and grouping                                                                                                                                                                                                                  |
+| `create-group-detail-reads.util` | The reads for a page that opens one group's rows                                                                                                                                                                                                                                        |
+| `to-integer-row-id.util`         | A form value → a positive safe integer, or `undefined`                                                                                                                                                                                                                                  |
+| `to-refused-table-page.util`     | The empty page that carries a refusal message instead of rows                                                                                                                                                                                                                           |
+| `to-keyset-cursor.util`          | A client cursor → `QueryCursor` when it matches the sort and ends on a unique column, else offset                                                                                                                                                                                       |
+| `table-page.types`               | `TablePage`, `TablePageRead`, `TablePageTarget` and the other shapes the factories share                                                                                                                                                                                                |
 
 ### Credentials — `@lcabrera/server/crypto/*`, `/tokens/*`, `/tickets/*`
 
@@ -549,6 +549,89 @@ the same day selects:
   `periods`, for `buildReadQuery` and `selectGroupedRows`. Neither checks it, so
   pass zone names the reader has accepted: an offset such as `+01:00` reads with
   the opposite sign in `date_trunc`.
+
+### Sort a column by something other than its stored value
+
+A column can hold a code where the reader sees a word, and a list sorted by it
+should follow the words. A database can also sort `Á` after `Z`. Tell the page
+reader how to order such a column with `sortOrders`. The filter keeps the stored
+value, and the browser sends the same sort and the same cursor as before.
+
+```ts
+type Ticket = {
+  readonly id: number;
+  readonly status: 'blocked' | 'done' | 'open';
+  readonly title: string;
+};
+
+export const tickets = createTablePageReader<Ticket, 'id'>({
+  pagePath: '/tickets/page',
+  primaryKey: 'id',
+  sortOrders: {
+    status: { codes: ['open', 'blocked', 'done'] },
+    title: { collation: 'en-x-icu' },
+  },
+  target: {
+    allowedColumns: ['id', 'status', 'title'],
+    schema: 'app',
+    table: 'tickets',
+  },
+});
+```
+
+When the order depends on the language of the reader, set it per request.
+`withSortOrders` returns the same reader with those orders over its own, and it
+runs no query. Sort the codes by your own words, and use it on the first page and
+on the pages after it, or the list changes its order halfway:
+
+```ts
+type RouteArgs = { readonly request: Request };
+
+type FirstPageArgs = Parameters<typeof tickets.source.fetchPage>[0] & RouteArgs;
+
+const ticketsFor = (request: Request) => {
+  const { language, words } = readLanguage(request); // ← your own
+  const codes = Object.entries(words)
+    .toSorted(([, one], [, other]) => one.localeCompare(other, language))
+    .map(([code]) => code);
+
+  return tickets.withSortOrders({
+    status: { codes },
+    title: { collation: `${language}-x-icu` },
+  });
+};
+
+export const pageLoader = async ({ request }: RouteArgs) =>
+  ticketsFor(request).pageLoader({ request });
+
+export const source = {
+  ...tickets.source,
+  fetchPage: async ({ request, ...page }: FirstPageArgs) =>
+    ticketsFor(request).source.fetchPage(page),
+};
+```
+
+Inside a transaction, call `withSortOrders(…).inTransaction({ tx })`.
+
+- **A code that is not in the list comes after the listed ones, and an empty
+  value after those.** Such codes sort as equal, so the next sorted column
+  decides between them. Descending turns the order around, and empty values
+  come first.
+- **The codes reach Postgres as a parameter.** They are compared with the text of
+  the column, so an enum, a number or a boolean works too: write `'3'`, `'true'`.
+- **A collation is for a text column**, and has to exist in the database. `SELECT
+  collname FROM pg_collation` lists them; `en-x-icu` and the like come with a
+  Postgres that has ICU. A wrong name throws when the reader is made, and a
+  name the database lacks fails the read.
+- **The primary key cannot take one**, because it tells apart the rows that sort
+  the same.
+- **A plain index on the column does not help a computed order.** Postgres sorts
+  every row that passes the filter, which matters on a long list. For a fixed
+  collation, an index on the column with that same collation does help.
+- **Groups keep the order of the stored value.** Only rows take a sort order.
+
+A read you build yourself takes the same thing as `order` on an entry of `sort`,
+in `selectRows` and `buildReadQuery`. A `distinct` read refuses it.
 
 ### Serve a tenant's rows from a table under row-level security
 

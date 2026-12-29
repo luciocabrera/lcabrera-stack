@@ -89,8 +89,15 @@ it there, so neither prop is drilled and neither is written to a store.
   is fixed at its stored size or its start width, the numbers
   `getPinnedColumnOffsets` computes the sticky offsets from, so the offsets
   match the widths the browser renders.
+- A header with a sort sign needs room for it, so `withSortSignRoom` raises the
+  column's minimum where the table is drawn, in both layouts. A static column takes
+  its width from its cells, so `resolveCellSignRoomStyles` gives them the same room as
+  padding on the side away from their content. Read a pinned
+  column's offset through `useGetPinnedColumnInfo` or
+  `useGetPinnedColumnOffsets`: the store's own offsets do not have the room
+  ([ADR-210](../../../../../docs/decisions/ADR-210-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
 - A header cell renders the same row in both layouts: the label, truncated
-  with an ellipsis, then its controls. A static `<th>` stays a table cell, so
+  with an ellipsis, a sort sign when it has one, then its controls. A static `<th>` stays a table cell, so
   the row is an inner flex box, and the static label is kept out of the
   column's width: its cells size the column, down to the virtual layout's
   minimum width. A column that sets `shouldFitLabel` leaves its label in, so
@@ -150,7 +157,7 @@ it there, so neither prop is drilled and neither is written to a store.
   the field before it, `display: none` hides it in the wide layout, and the header,
   the group rows and the total rows never see it. `resolveCardFieldOrder` gives the
   flex `order`, and without `cardFields` no cell has one
-  ([ADR-210](../../../../../docs/decisions/ADR-210-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
+  ([ADR-211](../../../../../docs/decisions/ADR-211-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
   or false at every width, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under
@@ -175,8 +182,20 @@ it there, so neither prop is drilled and neither is written to a store.
   `data-pin-side`, so it follows a resize and does nothing without a pinned column
   or in a card. `scroll-padding` would also scroll the rows for a control inside the
   pinned column.
+- `TableQuickFilters` stands between the title bar and the rows in both layouts,
+  outside the scroll container, and renders nothing without `quickFilters`. It has
+  no state of its own beyond the text being typed: `useQuickSearch` reads and writes
+  the column's filter in the columns store. The address follows a write a moment
+  later, so a reload that was already under way can bring back an earlier value.
+  The hook remembers the values it wrote until the rows of the last one are there,
+  and keeps the typed text over those. Any other value comes from elsewhere, such as
+  the drawer or the Back button, and replaces the text.
+- An open settings drawer keeps its draft while a quick filter changes.
+  `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
+  its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
+  search.
 - A form around the table must not take the table's own controls for its fields, so
-  `TableViewSwitch`, `TableCardsSort` and `TableDrawersSection` each stand in
+  `TableViewSwitch`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an
   event through the component tree, so a drawer drawn elsewhere in the page needs
   it too. Cells are not in it.
@@ -199,9 +218,9 @@ it there, so neither prop is drilled and neither is written to a store.
 
 `features` also governs the virtual layout. Each gate sits in the component it
 hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
-`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu`, and
+`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
 `resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch off, the own stack mounts no `FiltersDataProvider`,
+with every switch but `sortSign` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 
@@ -301,6 +320,7 @@ Table/
 ├── SpacerRow/                     → Vertical virtual-scroll spacer <tr>
 ├── SpacerCell/                    → Horizontal virtual-scroll spacer <td>/<th>
 ├── TableTitle/                    → Title bar with icon + actions slot
+├── TableQuickFilters/             → Controls above the rows, each writing one column's filter
 ├── TableCheckDisplay/             → Boolean checkbox display
 ├── TableSkeleton/                 → Loading placeholder (reuses Table)
 ├── TableSuspenseBoundary/         → Suspense wrapper + skeleton fallback

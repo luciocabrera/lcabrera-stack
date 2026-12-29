@@ -36,6 +36,7 @@ type BuildTableBodyCellDescriptorArgs<TData extends Record<string, unknown>> = {
   readonly disclosure?: TableGroupDisclosureState;
   readonly groupingKeys: readonly string[];
   readonly groupSummary?: TableGroupRowSummary;
+  readonly hasSortSign?: boolean;
   readonly hasStructuralMarker: boolean;
   readonly isLoadingState: boolean;
   readonly layout?: TableLayoutMode;
@@ -69,6 +70,7 @@ type TableBodyCellDescriptorBase<TData extends Record<string, unknown>> = {
   readonly align?: NonNullable<TableBodyCellLayout['align']>;
   readonly card?: NonNullable<TableBodyCellLayout['card']>;
   readonly columnKey: TableBodyCellProps<TData>['columnKey'];
+  readonly hasSignRoom?: NonNullable<TableBodyCellLayout['hasSignRoom']>;
   readonly isFill?: NonNullable<TableBodyCellLayout['isFill']>;
   readonly isLoadingState: NonNullable<
     TableBodyCellProps<TData>['isLoadingState']
@@ -96,6 +98,7 @@ export const buildTableBodyCellDescriptor = <
   disclosure,
   groupingKeys,
   groupSummary,
+  hasSortSign,
   hasStructuralMarker,
   isLoadingState,
   layout,
@@ -112,6 +115,7 @@ export const buildTableBodyCellDescriptor = <
     card,
     col,
     columnSizing,
+    hasSortSign,
     isLoadingState,
     layout,
     pinnedOffsets,

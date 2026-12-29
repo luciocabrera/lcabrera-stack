@@ -12,7 +12,7 @@ type ResolveCellDataTypeAlignStylesArgs = {
   readonly isAlignedByDataType: boolean;
 };
 
-const CENTERED_DATA_TYPES: ReadonlySet<TableColumnDataType> = new Set([
+export const CENTERED_DATA_TYPES: ReadonlySet<TableColumnDataType> = new Set([
   'boolean',
   'date',
 ]);

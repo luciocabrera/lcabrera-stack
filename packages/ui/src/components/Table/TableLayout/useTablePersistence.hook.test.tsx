@@ -18,6 +18,7 @@ import type { TablePersistence } from '#ui/components/Table/contexts/TableConfig
 import { TablePersistenceContext } from '#ui/components/Table/contexts/TableConfig/TablePersistenceContext.context';
 import {
   PERSIST_COOKIE_ACTION,
+  PERSIST_COOKIE_REVALIDATE_FIELD,
   PERSIST_TABLE_STATE_FETCHER_KEY,
 } from '#ui/constants/globalSettings.constants';
 import { usePersistCookieAction } from '#ui/hooks/usePersistCookieAction.hook';
@@ -98,12 +99,15 @@ const HoldingTable = ({ slice }: HoldingTableProps) => (
 );
 
 const renderRoute = (element: ReactNode) => {
-  const answered = { count: 0 };
+  const answered = { count: 0, revalidate: [] as unknown[] };
   const router = createMemoryRouter([
     { element, path: '/' },
     {
-      action: () => {
+      action: async ({ request }) => {
+        const formData = await request.formData();
+
         answered.count += 1;
+        answered.revalidate.push(formData.get(PERSIST_COOKIE_REVALIDATE_FIELD));
         return redirect(`/?${ENTRY.searchParamKey}=${ENTRY.searchParamValue}`);
       },
       path: PERSIST_COOKIE_ACTION,
@@ -115,7 +119,13 @@ const renderRoute = (element: ReactNode) => {
   return { answered, router };
 };
 
-const SLICES = ['columnSizing', 'tableState', 'uiFlags'] as const;
+const SLICES = [
+  'columnSizing',
+  'tableSearch',
+  'tableSearchChange',
+  'tableState',
+  'uiFlags',
+] as const;
 
 describe('useTablePersistence', () => {
   it.each(SLICES)(
@@ -127,6 +137,23 @@ describe('useTablePersistence', () => {
 
       await waitFor(() => {
         expect(router.state.location.search).toBe('?sorting=applied');
+      });
+    },
+  );
+
+  it.each([
+    { field: 'true', slice: 'tableSearch' },
+    { field: 'true', slice: 'tableSearchChange' },
+    { field: null, slice: 'tableState' },
+  ] as const)(
+    'asks for the rows again after a $slice submission: $field',
+    async ({ field, slice }) => {
+      const { answered } = renderRoute(<HoldingTable slice={slice} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+      await waitFor(() => {
+        expect(answered.revalidate).toStrictEqual([field]);
       });
     },
   );

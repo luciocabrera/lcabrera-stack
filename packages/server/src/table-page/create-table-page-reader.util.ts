@@ -2,6 +2,7 @@ import type { QueryResultRow } from 'pg';
 
 import type { ExecutorOptions } from '../db/db.types.ts';
 import type { GroupKeyPeriod } from '../db/group-query-builder/group-query-builder.types.ts';
+import type { SortOrder } from '../db/query-builder/query-builder.types.ts';
 import type { ColumnSort } from '../sort/sort.types.ts';
 import type {
   TablePage,
@@ -17,6 +18,7 @@ import { resolveGroupRead } from '../db/olap/resolve-group-read.util.ts';
 import { resolveGroupRestriction } from '../db/olap/resolve-group-restriction.util.ts';
 import { toGroupKeyTruncations } from '../db/olap/to-group-key-truncations.util.ts';
 import { selectRows } from '../db/select-rows.util.ts';
+import { assertSortOrders } from './assert-sort-orders.util.ts';
 import { assertTimeZones } from './assert-time-zones.util.ts';
 import { createTableLoaderReads } from './create-table-loader-reads.util.ts';
 import { createTablePageLoader } from './create-table-page-loader.util.ts';
@@ -29,6 +31,7 @@ import {
   TABLE_SOURCE_CAPABILITIES,
 } from './table-page.constants.ts';
 import { toKeysetCursor } from './to-keyset-cursor.util.ts';
+import { toOrderedSort } from './to-ordered-sort.util.ts';
 
 export type CreateTablePageReaderArgs<
   TKey extends string = string,
@@ -52,6 +55,8 @@ export type CreateTablePageReaderArgs<
   readonly pagePath?: string;
   /** Unique, non-null column that breaks sort ties and anchors keyset pages. */
   readonly primaryKey: TKey;
+  /** How to sort a column whose stored value is not the order a reader expects: a list of its codes, or a collation. Every key must be in `target.allowedColumns`, and not the primary key. */
+  readonly sortOrders?: TableSortOrders<TColumn>;
   readonly target: TablePageTarget;
   /** The IANA zone a date filter on each column counts days in, and a period group on a `timestamptz` column truncates in. A column left out uses the session's for a filter and UTC for a group. Every key must be in `target.allowedColumns`. */
   readonly timeZones?: Readonly<Partial<Record<TColumn, string>>>;
@@ -67,6 +72,10 @@ export type TablePageGroupRestrictionArgs = Omit<
   'selectTruncations'
 >;
 
+export type TableSortOrders<TColumn extends string = string> = Readonly<
+  Partial<Record<TColumn, SortOrder>>
+>;
+
 const bindTablePageReads = <
   TRow extends QueryResultRow,
   TKey extends keyof TRow & string,
@@ -80,6 +89,7 @@ const bindTablePageReads = <
   maxSortRules,
   pagePath,
   primaryKey,
+  sortOrders,
   target,
   timeZones,
   tx,
@@ -152,7 +162,7 @@ const bindTablePageReads = <
         fields: projection,
         filters,
         limit: boundedLimit,
-        sort: boundedSort,
+        sort: toOrderedSort({ sort: boundedSort, sortOrders }),
         tx,
         types: DAY_TEXT_TYPES,
         ...(keysetCursor === undefined ? { offset } : { cursor: keysetCursor }),
@@ -242,6 +252,25 @@ const bindTablePageReads = <
   };
 };
 
+const bindTablePageReader = <
+  TRow extends QueryResultRow,
+  TKey extends keyof TRow & string,
+>(
+  args: CreateTablePageReaderArgs<TKey, keyof TRow & string>,
+) => {
+  assertSortOrders({
+    columns: args.target.allowedColumns,
+    primaryKey: args.primaryKey,
+    sortOrders: args.sortOrders ?? {},
+  });
+
+  return {
+    ...bindTablePageReads<TRow, TKey>(args),
+    inTransaction: ({ tx }: Required<ExecutorOptions>) =>
+      bindTablePageReads<TRow, TKey>({ ...args, tx }),
+  };
+};
+
 export const createTablePageReader = <
   TRow extends QueryResultRow,
   TKey extends keyof TRow & string,
@@ -254,9 +283,12 @@ export const createTablePageReader = <
   });
 
   return {
-    ...bindTablePageReads<TRow, TKey>(args),
-    inTransaction: ({ tx }: Required<ExecutorOptions>) =>
-      bindTablePageReads<TRow, TKey>({ ...args, tx }),
+    ...bindTablePageReader<TRow, TKey>(args),
+    withSortOrders: (sortOrders: TableSortOrders<keyof TRow & string>) =>
+      bindTablePageReader<TRow, TKey>({
+        ...args,
+        sortOrders: { ...args.sortOrders, ...sortOrders },
+      }),
   };
 };
 

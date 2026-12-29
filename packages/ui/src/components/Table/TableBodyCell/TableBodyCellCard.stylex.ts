@@ -131,6 +131,16 @@ export const tableBodyCellCardStyles = stylex.create({
       [tableCards.narrow]: 'none',
     },
   },
+  signRoom: (start: number, end: number) => ({
+    paddingInlineEnd: {
+      default: `calc(${tableDensityVars.bodyPaddingInline} + ${end}px)`,
+      [tableCards.narrow]: 0,
+    },
+    paddingInlineStart: {
+      default: `calc(${tableDensityVars.bodyPaddingInline} + ${start}px)`,
+      [tableCards.narrow]: 0,
+    },
+  }),
   title: {
     fontSize: {
       default: tableDensityVars.bodyFontSize,

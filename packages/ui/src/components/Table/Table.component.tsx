@@ -22,6 +22,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
     features,
     initialSorting,
     layout,
+    quickFilters,
     response,
     sortMode,
     title,
@@ -39,6 +40,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
         columns={columns}
         hasChrome={
           viewSwitchKey !== undefined ||
+          quickFilters !== undefined ||
           hasTableChrome(
             resolveTablePresentation({ features, layout }).features,
           )

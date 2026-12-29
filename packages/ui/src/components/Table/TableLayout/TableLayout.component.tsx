@@ -31,6 +31,7 @@ export const TableLayout = <
     features,
     groupingState,
     metaState,
+    quickFilters,
     shouldFillHeight,
     sortMode,
   } = props;
@@ -45,6 +46,7 @@ export const TableLayout = <
         dataPromise={props.dataPromise}
         features={features}
         {...layoutChoice}
+        quickFilters={quickFilters}
         shouldFillHeight={shouldFillHeight}
       >
         {(rows) => (
@@ -53,6 +55,7 @@ export const TableLayout = <
             columns={columns}
             features={features}
             {...layoutChoice}
+            quickFilters={quickFilters}
             response={rows}
             shouldFillHeight={shouldFillHeight}
             sortMode={sortMode}
@@ -65,6 +68,7 @@ export const TableLayout = <
         dataPromise={props.dataPromise}
         features={features}
         {...layoutChoice}
+        quickFilters={quickFilters}
         shouldFillHeight={shouldFillHeight}
       >
         {(response) => (
@@ -77,6 +81,7 @@ export const TableLayout = <
             dataSelector={props.dataSelector}
             dataTotalSelector={props.dataTotalSelector}
             onLoadMore={props.onLoadMore}
+            quickFilters={quickFilters}
             response={response}
             shouldFillHeight={shouldFillHeight}
             sortMode={sortMode}
