@@ -31,19 +31,29 @@ const readHiddenWidth = (page: Page) =>
             `:scope thead [data-pin-side="${CSS.escape(side)}"]`,
           ),
         ].map((header) => header.getBoundingClientRect());
-      const { outlineOffset, outlineWidth } = getComputedStyle(control);
-      const ring = Math.max(
-        0,
-        Number(outlineOffset.replace('px', '')) +
-          Number(outlineWidth.replace('px', '')),
-      );
+      const { outlineOffset, outlineStyle, outlineWidth } =
+        getComputedStyle(control);
+      const ring =
+        outlineStyle === 'none'
+          ? 0
+          : Math.max(
+              0,
+              Number(outlineOffset.replace('px', '')) +
+                Number(outlineWidth.replace('px', '')),
+            );
       const { left, right } = control.getBoundingClientRect();
 
       if (cell.matches('[data-pin-side]')) return 0;
 
+      const room = box.scrollWidth - box.clientWidth - box.scrollLeft;
+
       return Math.max(
-        ...edgesOf('left').map((edge) => edge.right - left + ring),
-        ...edgesOf('right').map((edge) => right - edge.left + ring),
+        ...edgesOf('left').map((edge) =>
+          Math.min(edge.right - left + ring, box.scrollLeft),
+        ),
+        ...edgesOf('right').map((edge) =>
+          Math.min(right - edge.left + ring, room),
+        ),
       );
     });
 

@@ -80,7 +80,7 @@ const open = ({
   for (const [name, [left = 0, right = 0]] of Object.entries(edges)) {
     const element = screen.getByText(name);
 
-    element.style.outlineWidth = '0px';
+    element.style.outlineStyle = 'none';
     place({ element, left, right });
   }
 
@@ -150,6 +150,7 @@ describe('keepFocusClearOfPinned', () => {
       const box = open();
       Object.assign(screen.getByText(name).style, {
         outlineOffset: offset,
+        outlineStyle: 'solid',
         outlineWidth: '2px',
       });
 

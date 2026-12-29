@@ -26,7 +26,10 @@ const readPinnedEdges = (container: HTMLElement) => {
 };
 
 const readRingWidth = (control: HTMLElement) => {
-  const { outlineOffset, outlineWidth } = getComputedStyle(control);
+  const { outlineOffset, outlineStyle, outlineWidth } =
+    getComputedStyle(control);
+
+  if (outlineStyle === 'none') return 0;
 
   return Math.max(
     0,
