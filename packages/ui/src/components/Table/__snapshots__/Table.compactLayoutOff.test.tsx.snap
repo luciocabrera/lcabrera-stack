@@ -35,7 +35,7 @@ exports[`a table with no compact layout > renders the same markup for no rows 1`
 </div>
 <h3 class="x1ghz6dp xeh7om0 x1z0eepb xhrsh9a">
 </h3>
-<p class="x1ghz6dp x19v20h4 xiqb2gg xp6hvsk x1qbr2yc">No records match the current view. Try adjusting your filters or refreshing the table.</p>
+<p class="x1ghz6dp x19v20h4 xiqb2gg xp6hvsk x1qbr2yc">There are no records to show.</p>
 </div>
 </div>
 </td>
