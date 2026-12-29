@@ -5,8 +5,8 @@ import type {
 
 import { assertSafeIdentifier } from './assert-safe-identifier.util.ts';
 import { buildOptionalNumericClauses } from './build-optional-numeric-clauses.util.ts';
-import { buildOrderByClause } from './build-order-by-clause.util.ts';
 import { buildProjectedColumn } from './build-projected-column.util.ts';
+import { buildSortClause } from './build-sort-clause.util.ts';
 import { buildWhereClause } from './build-where-clause.util.ts';
 import { quoteIdentifier } from './quote-identifier.util.ts';
 import { resolveColumnReference } from './resolve-column-reference.util.ts';
@@ -57,19 +57,25 @@ export const buildRowsRead = ({
     scope,
     sort,
   });
-  const orderByClause = buildOrderByClause({ allowedColumns, scope, sort });
+  const sortClause = buildSortClause({
+    allowedColumns,
+    distinct,
+    scope,
+    sort,
+    startParamIndex: whereClause.nextParamIndex,
+  });
   const paginationClause = buildOptionalNumericClauses({
     clauses: [
       { keyword: 'LIMIT', value: limit },
       { keyword: 'OFFSET', value: offset },
     ],
-    startParamIndex: whereClause.nextParamIndex,
+    startParamIndex: sortClause.nextParamIndex,
   });
 
   const text = [
     `SELECT ${distinct ? 'DISTINCT ' : ''}${quotedFields} FROM ${quotedFrom}`,
     whereClause.text,
-    orderByClause,
+    sortClause.text,
     paginationClause.text,
   ]
     .filter((part) => part.length > 0)
@@ -77,6 +83,10 @@ export const buildRowsRead = ({
 
   return {
     text,
-    values: [...whereClause.values, ...paginationClause.values],
+    values: [
+      ...whereClause.values,
+      ...sortClause.values,
+      ...paginationClause.values,
+    ],
   };
 };

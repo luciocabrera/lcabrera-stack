@@ -108,4 +108,13 @@ describe('assertKeysetCursor', () => {
       expect(refuse).toThrow(expect.objectContaining({ reason }));
     },
   );
+
+  it('refuses an order on the unique column, whose values could then tie', () => {
+    expect(() => {
+      assertKeysetCursor({
+        cursor: { uniqueColumn: 'code', values: ['b'] },
+        sort: [{ column: 'code', direction: 'asc', order: { codes: ['a'] } }],
+      });
+    }).toThrow(/The unique column "code" cannot take an `order`/);
+  });
 });

@@ -56,7 +56,11 @@ built as the old builder's shape, as it was before the entry point existed.
 | `build-keyset-branch.util.ts`               | One OR-branch: earlier sort columns pinned with `IS NOT DISTINCT FROM`, the column at that position advanced past the cursor                                                                                                           |
 | `build-keyset-clause.util.ts`               | Composes the branches into the seek predicate `buildWhereClause` ANDs in                                                                                                                                                               |
 | `build-returning-clause.util.ts`            | Shared `RETURNING` builder for the write builders: `''`, `RETURNING *` (the `['*']` wildcard), or a quoted column projection                                                                                                           |
-| `build-order-by-clause.util.ts`             | `QuerySort[]` → `ORDER BY ...`                                                                                                                                                                                                         |
+| `resolve-sort-entries.util.ts`              | A sort with its optional `order` → the expression of each column, the same expression for a compared value, and the lists of codes to bind (ADR-209)                                                                                   |
+| `to-sort-expression.util.ts`                | One operand and its order → the operand, its place in a list of codes, or its collation                                                                                                                                                |
+| `assert-collation-name.util.ts`             | Refuses text that is no collation name, before it is quoted as an identifier                                                                                                                                                           |
+| `build-sort-clause.util.ts`                 | The sort of a row read → `{ text, values }`; refuses an `order` on a `distinct` read                                                                                                                                                   |
+| `build-order-by-clause.util.ts`             | `QuerySort[]` → `ORDER BY ...`, for a sort without an `order`                                                                                                                                                                          |
 | `build-optional-numeric-clauses.util.ts`    | `LIMIT`/`OFFSET` fragment builder, skips `undefined` values without gapping `$n`                                                                                                                                                       |
 | `build-read-query.util.ts`                  | **The query entry point.** One `ReadQueryDescriptor` → a row, count or grouped read                                                                                                                                                    |
 | `build-rows-read.util.ts`                   | Private. Composes the clauses above into one `SELECT [DISTINCT]`                                                                                                                                                                       |
@@ -180,6 +184,11 @@ after the row that cursor describes — O(limit) rather than O(offset). The
 decision, the shape of the predicate and why it is not the compact
 `(a, b) > ($1, $2)` row comparison are
 [ADR-052](../../../../../docs/decisions/ADR-052-keyset-pagination-for-infinite-scroll.md).
+
+A sort entry with an `order` sorts by an expression, and the seek predicate has to
+compare by that same expression, on the column and on the cursor's value. Both take
+it from `resolveSortEntries`, so do not build either side on its own:
+[ADR-209](../../../../../docs/decisions/ADR-209-sort-a-paged-column-by-an-expression-applied-to-both-sides-of-the-cursor.md).
 
 Two things to know before reaching for it:
 

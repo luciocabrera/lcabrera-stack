@@ -146,7 +146,7 @@ translation. Without a button the same text is visually hidden in the header.
 The label's width is protected by `withSortSignRoom`, which adds the sign to the
 column's minimum, and in a static table by the padding that
 `resolveCellSignRoomStyles` gives the column's body cells
-([ADR-209](../../../../../../docs/decisions/ADR-209-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
+([ADR-210](../../../../../../docs/decisions/ADR-210-the-sort-sign-adds-its-width-to-a-column-s-minimum.md)).
 The button fills the height of the header cell without changing it. A `th` in the
 static layout has no height that a child can fill, so with the menu on it gets
 `staticFill`, a height of one pixel that the row overrules, and its content keeps a

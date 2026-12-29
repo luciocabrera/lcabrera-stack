@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-209 — The sort sign adds its width to a column's minimum
+# ADR-210 — The sort sign adds its width to a column's minimum
 
 **Status:** Accepted
 
