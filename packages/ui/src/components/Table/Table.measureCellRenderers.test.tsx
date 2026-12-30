@@ -128,15 +128,13 @@ const cellOf = ({
   readonly columnKey: string;
   readonly rowIndex?: number;
 }) => {
-  const row = screen.getAllByTestId('table-group-header-row')[rowIndex];
+  const cell = screen
+    .getAllByTestId('table-group-header-row')
+    [rowIndex]?.querySelector<HTMLElement>(
+      `[data-column-key="${CSS.escape(columnKey)}"]`,
+    );
 
-  if (row === undefined) throw new Error(`no group row ${String(rowIndex)}`);
-
-  const cell = within(row)
-    .getAllByRole('gridcell')
-    .find((node) => node.dataset.columnKey === columnKey);
-
-  if (cell === undefined) throw new Error(`no ${columnKey} cell`);
+  if (!cell) throw new Error(`no ${columnKey} in row ${String(rowIndex)}`);
 
   return cell;
 };
