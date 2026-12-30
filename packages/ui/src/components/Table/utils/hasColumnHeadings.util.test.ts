@@ -49,6 +49,15 @@ describe('hasColumnHeadings', () => {
     ).toBe(false);
   });
 
+  it('is off when an app puts a band over a column that is no measure', () => {
+    expect(
+      hasColumnHeadings({
+        columns: [{ ...KEY, headerGroupLabel: 'Progress' }, PAID],
+        measureHeadings: 'column',
+      }),
+    ).toBe(false);
+  });
+
   it('is off under a column axis, whose values are the headings', () => {
     expect(
       hasColumnHeadings({
