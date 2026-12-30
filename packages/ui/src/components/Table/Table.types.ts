@@ -320,6 +320,8 @@ export type TableColumn<TData> = {
   readonly headerGroupLabel?: string;
   /** Makes a text filter tell `María` from `maria`, in a `Table` that has all its rows. Off by default. */
   readonly isAccentSensitive?: boolean;
+  /** Set only by the table, in the static layout: the column grows with its cells, so a measure of it needs no room kept in advance. */
+  readonly isContentSized?: boolean;
   readonly isFilterable?: boolean;
   readonly isGroupable?: boolean;
   readonly isHeaderHidden?: boolean;

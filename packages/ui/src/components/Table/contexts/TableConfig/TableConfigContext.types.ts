@@ -3,6 +3,7 @@ import type {
   TableColumnsState,
   TableGroupExpansionState,
   TableGroupingState,
+  TableLayoutMode,
   TableMetaState,
   TableSortMode,
 } from '#ui/components/Table/Table.types';
@@ -24,6 +25,7 @@ export type TableConfigProviderProps<TData extends Record<string, unknown>> = {
   readonly groupingState?: Partial<TableGroupingState>;
   /** Seeds the columns store's first sort when `columnsState` carries none; never resynced. */
   readonly initialSorting?: Readonly<SortingState<TData>>;
+  readonly layout?: TableLayoutMode;
   readonly metaState?: Partial<TableMetaState>;
   readonly sortMode?: TableSortMode;
 };

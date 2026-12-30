@@ -1385,6 +1385,25 @@ Shares do not change. A group without its subtotal has no fold control, and it s
 in view in a table that starts folded. On `TableLayout` the setting is
 `metaState.hasSingleRowSubtotals`.
 
+#### How wide the columns of a grouped table are
+
+In the static layout a sum or count is as wide as its values and its heading, and
+never narrower than the `minWidth` of the column it measures. Raise that
+`minWidth` for wider sums. A group column stays in view while the table scrolls and
+does not grow with its text: it is 200px wide, or the number its column gives as
+`width`. In the virtual layout every column of a grouped table starts at 200px.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'state', label: 'State', width: 145 },
+  { dataType: 'currency', key: 'paid', label: 'Paid', minWidth: 90 },
+];
+```
+
+An app can set the 200px for all its tables when it is built, with
+`VITE_TABLE_AGGREGATE_MIN_WIDTH`; a sum in the static layout then starts from that
+width too, unless its column has a `minWidth`.
+
 ### Labels for a filter's options
 
 A column whose stored values are codes can give its select filter the words a
