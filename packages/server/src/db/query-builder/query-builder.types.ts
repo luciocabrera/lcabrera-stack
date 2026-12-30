@@ -131,6 +131,8 @@ export type QueryCursor = {
 export type QueryFilter<TColumn extends ColumnReference = string> =
   | {
       readonly column: TColumn;
+      /** Compares without accents on either side. Read only for `ilike` and `notIlike`; needs a UTF-8 database. */
+      readonly ignoreAccents?: boolean;
       readonly operator: BinaryOperator;
       readonly value: unknown;
     }

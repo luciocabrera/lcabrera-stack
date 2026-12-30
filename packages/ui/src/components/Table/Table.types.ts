@@ -314,6 +314,8 @@ export type TableColumn<TData> = {
   readonly grouping?: TableColumnGrouping;
   /** Band label; set only by `withAggregateColumns` on a derived measure. */
   readonly headerGroupLabel?: string;
+  /** Makes a text filter tell `María` from `maria`, in a `Table` that has all its rows. Off by default. */
+  readonly isAccentSensitive?: boolean;
   readonly isFilterable?: boolean;
   readonly isGroupable?: boolean;
   readonly isHeaderHidden?: boolean;

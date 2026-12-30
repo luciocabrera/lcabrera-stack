@@ -16,7 +16,7 @@ type DeriveLocalRowsArgs<TData extends Record<string, unknown>> = {
   readonly columnFilters: ColumnFiltersState<TData>;
   readonly columns: readonly Pick<
     TableColumn<TData>,
-    'emptyValues' | 'format' | 'key' | 'sortValue'
+    'emptyValues' | 'format' | 'isAccentSensitive' | 'key' | 'sortValue'
   >[];
   readonly locale: string;
   readonly rows: readonly TData[];
@@ -32,16 +32,19 @@ export const deriveLocalRows = <TData extends Record<string, unknown>>({
 }: DeriveLocalRowsArgs<TData>) => {
   const filters: readonly (readonly [string, ColumnFilter])[] =
     Object.entries(columnFilters);
-  const checks = filters.map(([columnKey, filter]) => ({
-    columnKey,
-    filter,
-    readDay: createDayReader(
-      columns.find(({ key }) => key === columnKey)?.format?.date?.timeZone,
-    ),
-  }));
+  const checks = filters.map(([columnKey, filter]) => {
+    const column = columns.find(({ key }) => key === columnKey);
+
+    return {
+      columnKey,
+      filter,
+      isAccentSensitive: column?.isAccentSensitive,
+      readDay: createDayReader(column?.format?.date?.timeZone),
+    };
+  });
   const kept = rows.filter((row) =>
-    checks.every(({ columnKey, filter, readDay }) =>
-      matchesColumnFilter({ filter, readDay, value: row[columnKey] }),
+    checks.every(({ columnKey, ...check }) =>
+      matchesColumnFilter({ ...check, value: row[columnKey] }),
     ),
   );
 
