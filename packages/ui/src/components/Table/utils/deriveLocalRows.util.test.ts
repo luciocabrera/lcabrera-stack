@@ -230,7 +230,12 @@ describe('deriveLocalRows', () => {
     });
   });
 
-  describe('orders blank and missing cells as Postgres does', () => {
+  describe('orders blank and missing cells', () => {
+    type OrderArgs = {
+      readonly direction: 'asc' | 'desc';
+      readonly emptyValues?: 'first' | 'last';
+    };
+
     const JSON_NULL: unknown = null;
     const cells: readonly Record<string, unknown>[] = [
       { value: 'b' },
@@ -239,21 +244,75 @@ describe('deriveLocalRows', () => {
       { value: 'a' },
       { value: undefined },
     ];
-    const order = (direction: 'asc' | 'desc') =>
+    const order = ({ direction, emptyValues }: OrderArgs) =>
       deriveLocalRows({
         columnFilters: {},
-        columns: [],
+        columns: [
+          { emptyValues: 'first', key: 'other' },
+          { emptyValues, key: 'value' },
+        ],
         locale: 'en-US',
         rows: cells,
         sorting: [{ columnKey: 'value', direction }],
       }).map((row) => row.value);
 
-    it('puts the empty string first and nulls last when ascending', () => {
-      expect(order('asc')).toStrictEqual(['', 'a', 'b', JSON_NULL, undefined]);
+    const namesByScore = (emptyValues?: 'first') =>
+      deriveLocalRows({
+        columnFilters: NO_FILTERS,
+        columns: [
+          {
+            emptyValues,
+            key: 'name',
+            sortValue: ({ name, score }) => (score === 2 ? undefined : name),
+          },
+        ],
+        locale: 'en-US',
+        rows,
+        sorting: [{ columnKey: 'name', direction: 'desc' }],
+      }).map(({ name }) => name);
+
+    it.each([{ emptyValues: undefined }, { emptyValues: 'last' }] as const)(
+      'puts the missing ones last in both directions with %o, and the empty string with the text',
+      (column) => {
+        expect(order({ direction: 'asc', ...column })).toStrictEqual([
+          '',
+          'a',
+          'b',
+          JSON_NULL,
+          undefined,
+        ]);
+        expect(order({ direction: 'desc', ...column })).toStrictEqual([
+          'b',
+          'a',
+          '',
+          JSON_NULL,
+          undefined,
+        ]);
+      },
+    );
+
+    it('puts the missing ones first in both directions where the column asks', () => {
+      const column = { emptyValues: 'first' } as const;
+
+      expect(order({ direction: 'asc', ...column })).toStrictEqual([
+        JSON_NULL,
+        undefined,
+        '',
+        'a',
+        'b',
+      ]);
+      expect(order({ direction: 'desc', ...column })).toStrictEqual([
+        JSON_NULL,
+        undefined,
+        'b',
+        'a',
+        '',
+      ]);
     });
 
-    it('puts nulls first when descending', () => {
-      expect(order('desc')).toStrictEqual([JSON_NULL, undefined, 'b', 'a', '']);
+    it('goes by the sort value of a column that has one', () => {
+      expect(namesByScore()).toStrictEqual(['Gamma', 'Alpha', 'Beta']);
+      expect(namesByScore('first')).toStrictEqual(['Beta', 'Gamma', 'Alpha']);
     });
   });
 });

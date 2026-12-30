@@ -119,6 +119,8 @@ export type MaxValueQueryDescriptor = {
   readonly table: string;
 };
 
+export type NullPlacement = 'first' | 'last';
+
 export type QueryCursor = {
   /** Must be the last `sort` entry, and a base-target column. */
   readonly uniqueColumn: string;
@@ -189,7 +191,11 @@ export type RowsReadQueryDescriptor = SelectQueryDescriptor & {
 
 /** A sort of a row read, with how to order its column when its stored value is not the order. */
 export type RowsReadSort<TColumn extends ColumnReference = string> =
-  QuerySort<TColumn> & { readonly order?: SortOrder };
+  QuerySort<TColumn> & {
+    /** Where NULL stands, in either direction. Left out, it is last ascending and first descending, the order a plain index gives. */
+    readonly nulls?: NullPlacement;
+    readonly order?: SortOrder;
+  };
 
 export type SelectQueryDescriptor = {
   /** Opt-in: every fields/filter/sort column must be a member. Omit only if no column is request-derived. Required once `joins` is non-empty. */
