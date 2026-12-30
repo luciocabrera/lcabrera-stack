@@ -175,16 +175,23 @@ const limitScrollTo = (initialMax: number) => {
   let max = initialMax;
   let top = container.scrollTop;
 
-  Object.defineProperty(container, 'scrollTop', {
-    configurable: true,
-    get: () => top,
-    set: (next: number) => {
-      top = Math.min(next, max);
+  Object.defineProperties(container, {
+    scrollHeight: {
+      configurable: true,
+      get: () => max,
+    },
+    scrollTop: {
+      configurable: true,
+      get: () => top,
+      set: (next: number) => {
+        top = Math.min(next, max);
+      },
     },
   });
 
   return async (nextMax: number) => {
     max = nextMax;
+    top = Math.min(top, max);
     await act(async () => {
       screen.getByRole('main').append(document.createElement('p'));
       await Promise.resolve();
@@ -211,6 +218,17 @@ const returnToShortList = async () => {
   expect(getContainer().scrollTop).toBe(300);
 
   return { growTo, router };
+};
+
+const returnToPlaceholders = async () => {
+  const router = await leaveListAt(200);
+  const growTo = limitScrollTo(300);
+
+  await go({ delta: -1, router, to: '/list' });
+
+  expect(getContainer().scrollTop).toBe(200);
+
+  return { growTo };
 };
 
 describe('AppShell scroll container', () => {
@@ -343,18 +361,25 @@ describe('AppShell scroll container', () => {
   });
 
   it('keeps an offset the placeholders reach when the rows replace them', async () => {
-    const router = await leaveListAt(200);
-    const growTo = limitScrollTo(300);
+    const { growTo } = await returnToPlaceholders();
 
-    await go({ delta: -1, router, to: '/list' });
-
-    expect(getContainer().scrollTop).toBe(200);
-
-    getContainer().scrollTop = 0;
+    await growTo(0);
     fireEvent.scroll(getContainer());
+
+    expect(getContainer().scrollTop).toBe(0);
+
     await growTo(1200);
 
     expect(getContainer().scrollTop).toBe(200);
+  });
+
+  it('leaves the page where code scrolls it once the offset is reached', async () => {
+    const { growTo } = await returnToPlaceholders();
+
+    scrollContainerTo(50);
+    await growTo(1200);
+
+    expect(getContainer().scrollTop).toBe(50);
   });
 
   it.each(['keyDown', 'pointerDown', 'touchStart', 'wheel'] as const)(
