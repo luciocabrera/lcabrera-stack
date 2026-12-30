@@ -46,6 +46,15 @@ export const tableBodyCellCardStyles = stylex.create({
   aside: {
     order: { default: null, [tableCards.narrow]: 1 },
   },
+  cardOnly: {
+    display: { default: 'none', [tableCards.narrow]: 'block' },
+  },
+  cardOnlyEmpty: {
+    display: 'none',
+  },
+  cardOnlyField: {
+    display: { default: 'none', [tableCards.narrow]: 'flex' },
+  },
   cell: (widths: TableStaticColumnWidths) => ({
     paddingInline: {
       default: tableDensityVars.bodyPaddingInline,

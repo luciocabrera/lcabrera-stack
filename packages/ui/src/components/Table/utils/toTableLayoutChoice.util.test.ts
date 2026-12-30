@@ -6,6 +6,7 @@ describe('toTableLayoutChoice', () => {
   it('keeps the cards of a static layout with their width', () => {
     expect(
       toTableLayoutChoice({
+        cardFields: [{ columnKey: 'name' }],
         compactBelow: '48rem',
         compactLayout: 'cards',
         layout: 'static',
@@ -13,6 +14,7 @@ describe('toTableLayoutChoice', () => {
         viewSwitchKey: 'orders',
       }),
     ).toStrictEqual({
+      cardFields: [{ columnKey: 'name' }],
       compactBelow: '48rem',
       compactLayout: 'cards',
       layout: 'static',
