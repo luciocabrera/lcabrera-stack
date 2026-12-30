@@ -6,6 +6,8 @@ import { withLocalizedLabel } from './withLocalizedLabel.util';
 
 type WithMeasureNameArgs<TData> = {
   readonly column: TableColumn<TData>;
+  /** The label of the measured column alone. */
+  readonly hasColumnHeading?: boolean;
   readonly locale: string;
   readonly translations: Pick<
     Translations,
@@ -16,6 +18,7 @@ type WithMeasureNameArgs<TData> = {
 /** Labels a measure with the column it measures, for a place that does not show the band above the header. */
 export const withMeasureName = <TData>({
   column,
+  hasColumnHeading = false,
   locale,
   translations,
 }: WithMeasureNameArgs<TData>) => {
@@ -25,6 +28,8 @@ export const withMeasureName = <TData>({
   if (measure === undefined || headerGroupLabel === undefined) {
     return withLocalizedLabel({ column, locale, translations });
   }
+
+  if (hasColumnHeading) return { ...column, label: headerGroupLabel };
 
   const name = grouping.aggregateOf({
     aggregate: aggregates[measure.fn],

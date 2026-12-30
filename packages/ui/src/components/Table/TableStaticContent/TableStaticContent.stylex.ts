@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { tablePinVars } from '#ui/components/Table/TableBase/tablePins.stylex';
-import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
+import { borderRadius } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const cardsBelow = stylex.create({
@@ -14,7 +14,7 @@ export const cardsBelow = stylex.create({
 
 export const cardsAlways = stylex.create({
   cards: { fontSize: '1000rem' },
-  table: { fontSize: 0 },
+  table: { fontSize: '1.875rem' },
 });
 
 export const tableStaticContentStyles = stylex.create({
@@ -40,23 +40,15 @@ export const tableStaticContentStyles = stylex.create({
     overflowY: 'auto',
     scrollPaddingTop: headerHeight,
   }),
+  box: {
+    containerName: tableCards.boxName,
+    containerType: 'inline-size',
+  },
   rounded: {
     borderRadius: borderRadius.lg,
   },
   tableFill: {
     boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
-  },
-  viewBar: {
-    gap: spacing.sm,
-    paddingBlock: spacing.xs,
-    paddingInline: spacing.sm,
-    alignItems: 'center',
-    backgroundColor: colors.surfacePrimary,
-    display: 'flex',
-    justifyContent: 'flex-end',
-    borderBottomColor: colors.borderSecondary,
-    borderBottomStyle: 'solid',
-    borderBottomWidth: '1px',
   },
   wrapper: {
     borderColor: colors.borderPrimary,

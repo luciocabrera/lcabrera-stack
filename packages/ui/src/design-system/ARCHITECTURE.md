@@ -170,6 +170,10 @@ Color categories:
 | **Disabled**            | `disabled`, `disabledText`                                                                                                                                                                           |
 | **Glass / gradient**    | `glassBackgroundColorPrimary/Secondary/Tertiary`, `glassBackdropFilterPrimary/Secondary`, `glassGradientBackground`, `glassGradientBackdrop`, `gradientLinearBackground`, `gradientRadialBackground` |
 
+`brandPrimaryText` and `brandPrimaryTextActive` are text in the brand colour on the page
+background, not text on a brand fill. The text on the `brandSecondary` fill is
+`brandSecondaryText`.
+
 Text on the pale `*Background` wash or on the page uses `*CardText`, never the
 white `*Text`. Which foreground belongs on the solid fill (the bare `error`,
 `info`, `success` or `warning` colour) is not measured here.
@@ -223,7 +227,7 @@ Reusable `stylex.create` rule sets shared across interactive components (Button,
 
 | Color          | Background       | Border           | Text                 | Hover effect        |
 | -------------- | ---------------- | ---------------- | -------------------- | ------------------- |
-| `primary`      | `brandPrimary`   | `brandPrimary`   | `brandPrimaryText`   | radial white ripple |
+| `primary`      | `brandSecondary` | `borderPrimary`  | `brandSecondaryText` | radial white ripple |
 | `secondary`    | `brandSecondary` | `brandSecondary` | `brandSecondaryText` | radial white ripple |
 | `ghost`        | transparent      | transparent      | `textPrimary`        | `hover` bg + ripple |
 | `outline`      | transparent      | `borderPrimary`  | `textPrimary`        | `hover` bg + ripple |

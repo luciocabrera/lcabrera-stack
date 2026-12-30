@@ -1,5 +1,7 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
 
+export type ImageFrameShape = 'arch' | 'rectangle' | 'round';
+
 export type ImagePosition = {
   /** The share of the largest part with the frame's proportions that fits in the image: 1 shows all of that part, 0.5 is a zoom of 2. */
   readonly size: number;
@@ -25,6 +27,8 @@ export type PositionedImageProps = {
   readonly isRound?: boolean;
   /** The image did not load. */
   readonly onError?: () => void;
+  /** The frame's outline: `'arch'` rounds the two upper corners by half the frame's width. Unset is `'rectangle'`, or `'round'` with `isRound`, which it wins over. */
+  readonly shape?: ImageFrameShape;
   readonly src: string;
   readonly value: ImagePosition;
 };

@@ -29,9 +29,8 @@ export const resolveGridFocusContext = <TData extends Record<string, unknown>>({
 }: ResolveGridFocusContextArgs<TData>) => {
   const { columns, pinnedColumnPartition } = columnsState;
   const { rowMeta, rows } = resolveTableGroupTree({
+    ...expansionState,
     data: dataState.data,
-    defaultFold: expansionState.defaultFold,
-    toggledGroupPaths: expansionState.toggledGroupPaths,
   });
 
   return {

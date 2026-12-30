@@ -45,7 +45,7 @@ const applyFilter = (value: string) => {
 
 const renderSubject = () => {
   const { rerender, result, unmount } = renderHook(() =>
-    useQuickSearch({ columnKey: 'name', onWrite }),
+    useQuickSearch({ columnKey: 'name', controlId: 'search', onWrite }),
   );
 
   return {

@@ -34,6 +34,7 @@ export const TableQuickSearch = ({
   const isPlaceholder = useGetTableHasPlaceholderRows();
   const { change, filter, search, text } = useQuickSearch({
     columnKey: column.key,
+    controlId: inputId,
     onWrite,
   });
   const summary =

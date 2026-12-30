@@ -80,10 +80,12 @@ const TOKENS = {
     dark: 'oklch(17% 0.015 230)',
     light: 'oklch(48% 0.05 266 / 0.16)',
   },
+  /** Text in the brand color on the page background, such as the open tab. Not text on a brand fill. */
   brandPrimaryText: {
     dark: 'oklch(100% 0 0)',
     light: 'lab(12 34.23 -54.75 / 0.76)',
   },
+  /** The pressed state of `brandPrimaryText`, also on the page background. */
   brandPrimaryTextActive: {
     dark: 'oklch(76.4% 0.185 122)',
     light: 'oklch(46% 0.11 122)',

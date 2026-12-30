@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { useResetTableSettings } from './useResetTableSettings.hook';
 
 const {
+  drawerChoicesStore,
   drawerColumnsStore,
   drawerDensityStore,
   drawerGroupingStore,
@@ -54,6 +55,9 @@ const {
   };
 
   return {
+    drawerChoicesStore: {
+      set: vi.fn(),
+    },
     drawerColumnsStore: {
       set: vi.fn(),
     },
@@ -95,6 +99,7 @@ vi.mock(
 
 vi.mock('../useTableDrawerContextValue.hook', () => ({
   useTableDrawerContextValue: () => ({
+    choicesStore: drawerChoicesStore,
     columnsStore: drawerColumnsStore,
     densityStore: drawerDensityStore,
     groupingStore: drawerGroupingStore,
@@ -177,6 +182,20 @@ describe('useResetTableSettings', () => {
     });
 
     expect(drawerGroupingStore.set).toHaveBeenCalledWith(grouping);
+  });
+
+  it('drops the staged view, sort signs and quick actions', () => {
+    const { result } = renderHook(() => useResetTableSettings());
+
+    act(() => {
+      result.current();
+    });
+
+    expect(drawerChoicesStore.set).toHaveBeenCalledWith({
+      areSortSignsShown: true,
+      quickActions: [],
+      view: 'adaptive',
+    });
   });
 
   it('drops the staged levels back to the ones the table holds', () => {

@@ -13,6 +13,7 @@ import type {
   TableGroupingMode,
   TableGroupKeyRefusalReason,
   TableGroupRow,
+  TableQuickAction,
   TableSettingsTabRole,
   TableTotalsPlacement,
   TableViewMode,
@@ -130,6 +131,8 @@ export const TABLE_SETTINGS_TAB_ROLE_BY_KEY: Readonly<
   sorting: 'sorting',
 };
 
+export const TABLE_PHONE_WIDTH_REM = 30;
+
 export const TABLE_GROUP_ROW_FIELD: keyof TableGroupRow = OLAP_GROUP_ROW_FIELD;
 
 export const MAX_TABLE_GROUP_KEYS = 4;
@@ -198,6 +201,11 @@ export const TABLE_SHAREABLE_AGGREGATE_FNS: readonly TableAggregateFn[] = [
 ];
 
 export const TABLE_SHARE_UNAVAILABLE_GLYPH = '—';
+
+export const TABLE_QUICK_ACTIONS = [
+  'view',
+  'sortSigns',
+] as const satisfies readonly TableQuickAction[];
 
 export const TABLE_VIEW_MODES = [
   'adaptive',

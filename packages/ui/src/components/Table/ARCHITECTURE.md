@@ -163,12 +163,38 @@ it there, so neither prop is drilled and neither is written to a store.
   flex `order`, and without `cardFields` no cell has one
   ([ADR-213](../../../../../docs/decisions/ADR-213-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
-  or false at every width, so the three views share one DOM. `useTableView` is the
+  at every width or only under 30rem, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under
   `viewSwitchKey`, or `viewMode`. The choice is in the global settings
-  (`tableDisplay.views`), and `TableViewSwitch` writes it through
-  `useSetGlobalTableView`
-  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
+  (`tableDisplay.views`)
+  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md),
+  [ADR-214](../../../../../docs/decisions/ADR-214-a-table-s-choices-live-in-its-settings-with-a-menu-on-request.md)).
+- A table has one settings button in the DOM. With a title bar it is in
+  `TableTitleActions`. Without one, `TableCornerBar` holds it above the scroll box:
+  a bar with no height over the header row, and a normal row beside `TableCardsSort`
+  in cards. The bar is a `table-cards` container of its own with the font size of
+  the scroll box, so both change at the same width and an open menu stays open.
+  `hasTableCorner` also gives the last header cell the room for it.
+- `TableActionsPopover` gives its button `popovertarget` and takes the press itself. `dialogLabel` makes the popover itself a `<dialog>`: one with `open` inside it would take Escape from the menu.
+  Without it the browser closes the menu on the press, as one outside, and the click
+  opens it again. An open menu follows its button on a scroll, and closes when the
+  button leaves the window or the focus goes elsewhere. The menu itself takes the focus
+  (`tabIndex={-1}`), so a press on a label in it does not count as elsewhere.
+- The view, the sort signs and the quick actions are staged in `choicesStore` of the
+  settings drawer. `TableChoicesFooter` saves what changed on Accept as one patch
+  (`toTableChoicesPatch`). It stands in for `TableSettingsDrawerFooter` only where the
+  table offers a choice, because saving needs a router and the settings do not. The
+  quick menu draws the same `TableViewOptions` and `TableSortSignsSwitch`, and saves at
+  once.
+- `resolveTablePresentation` says which quick actions a table can offer
+  (`offeredActions`) and which are on (`quickActions`). With none on, the button has no
+  menu and opens the settings.
+- The wrapper is the container `table-box`, which `tableCards.phone` reads to hide the
+  button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
+  the full settings at once.
+- The reader's choice for the sort signs is `tableDisplay.sortSigns`.
+  `TableGridContent` lays it over `features.sortSign`, so every part of the header
+  reads one answer, and `sortSignKey` says whether there is a choice to offer.
 - What can be done with a row is data: `rowActions` on the `actions` column. `crud`
   is turned into the same list by `toCrudRowActions`, so there is one menu and one
   way to draw an item. A table with `crud` and no `rowActions` keeps its menu for a
@@ -205,12 +231,16 @@ it there, so neither prop is drilled and neither is written to a store.
   empty value for a day with one part missing. A changed default does the same there,
   so the default is the day of the applied filter, which a missing part leaves alone.
   A list writes at once and needs no draft.
+- What a reader enters before the page hydrates is still in the control, but no event
+  told React about it. Each quick control reads itself once with the `useAdoptEarlyInput`
+  of `Form` and writes a difference like any other change. A date box therefore writes
+  its day only after that day changed, or its first effect would wipe the early one.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
   search.
 - A form around the table must not take the table's own controls for its fields, so
-  `TableViewSwitch`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
+  `TableSettingsMenu`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an
   event through the component tree, so a drawer drawn elsewhere in the page needs
   it too. Cells are not in it.
@@ -232,10 +262,10 @@ it there, so neither prop is drilled and neither is written to a store.
   instead, which an auto-height container would feed back into.
 
 `features` also governs the virtual layout. Each gate sits in the component it
-hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
-`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
-`resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch but `sortSign` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
+hides: `toolbar` gates `TableTitle`, `settings` gates the button in
+`TableSettingsMenu`, every tab but "Display", and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
+`resize` gates `ResizeHandle`. `details` gates the "Details" tab. `Table` passes `hasTableChrome` to `TableOwnStack`:
+with every switch but `sortSign` and `details` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 
@@ -878,6 +908,14 @@ announcement per column rather than a second header row in the sequence
 writes the source column's name into the label of each value and into the list
 to sort the cards by.
 
+`metaState.measureHeadings: 'column'` drops the function from what is drawn: the
+header has no band row, and the header cell, the card label and the list to sort
+by show the source column's label. `hasColumnHeadings` decides that for the table
+as a whole, from the painted columns, so a second measure of one column brings
+both rows back everywhere. It is not on under a column axis. The columns in the
+store keep `label` and `headerGroupLabel`, and `resolveHeaderNames` takes the
+accessible name and the name in the column's menu from them.
+
 **The store's derived column fields are only valid derived together.**
 `normalizedColumns`, `effectiveColumns`, `pinnedColumnPartition` and
 `pinnedColumnOffsets` all come out of one `deriveColumnViewState` call, and an
@@ -915,6 +953,15 @@ to treat the empty path as the root rather than as a malformed summary.
 `resolveGroupTreeNodes` reads it as the **root**: the grand total is a sibling
 of the top-level groups, not their parent — making it their ancestor would put
 the whole grid inside one collapsible subtree.
+
+**A subtotal with one group directly under it can be left out.** With
+`hasSingleRowSubtotals: false`, `useGetTableData` gives the rows without it, in
+both layouts, and the fold and focus actions build their tree from the same rows. A grouped read returns whole
+(ADR-059), so the loaded rows are enough to count its groups. The data store keeps every row, and
+shares read that store. The group then owns no row, so ADR-083 gives it no
+fold control, and `resolveGroupTreeNodes` hides a row only under a folded
+ancestor that has a row of its own: otherwise a table that starts folded would
+hide a group with nothing left to open it.
 
 **`path.length` is not a depth, and the rendering never treats it as one.** It
 coincides with depth only while every grouping set is a **prefix** of the key

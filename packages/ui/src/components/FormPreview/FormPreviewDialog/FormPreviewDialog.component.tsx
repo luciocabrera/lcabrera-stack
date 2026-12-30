@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { InfoBox } from '#ui/components/InfoBox';
 import { Modal } from '#ui/components/Modal';
@@ -26,6 +26,7 @@ export const FormPreviewDialog = <
   customStylex,
   errors = NONE,
   formData,
+  formRef,
   frameName = DEFAULT_FRAME_NAME,
   getPath,
   labels,
@@ -45,6 +46,19 @@ export const FormPreviewDialog = <
   const [language, setLanguage] = useState(languages[0]?.value);
   const [screen, setScreen] = useState(screens[0]?.value);
   const isValid = errors.length === 0;
+  const hasClosedOnErrors = useRef(false);
+
+  useEffect(
+    () => () => {
+      if (hasClosedOnErrors.current) formRef?.current?.showErrors();
+    },
+    [formRef],
+  );
+
+  const handleClose = () => {
+    hasClosedOnErrors.current = !isValid;
+    onClose();
+  };
 
   return (
     <Modal
@@ -55,13 +69,13 @@ export const FormPreviewDialog = <
           action={action}
           formData={formData}
           keepEditingLabel={texts.keepEditing}
-          onClose={onClose}
+          onClose={handleClose}
           saveChoices={isValid ? (saveChoices ?? [{ label: texts.save }]) : []}
           shouldCloseOnSave={shouldCloseOnSave}
         />
       }
       isOpen
-      onClose={onClose}
+      onClose={handleClose}
       title={texts.title}
     >
       {isValid ? (

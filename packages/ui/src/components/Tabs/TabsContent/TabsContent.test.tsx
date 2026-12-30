@@ -11,6 +11,7 @@ import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 import { TabsCompletePanelsContext } from '../contexts/TabsCompletePanelsContext/TabsCompletePanelsContext.context';
+import { TabsPanelEdgesContext } from '../contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { TABS_FIXTURE as tabs } from '../Tabs.fixtures';
 import { TabsContent } from './TabsContent.component';
@@ -24,6 +25,12 @@ type Heights = {
   readonly scrollHeight: number;
 };
 
+type RenderInPanelArgs = {
+  readonly hasPanelEdges?: boolean;
+  readonly isOuterFlush?: boolean;
+  readonly shouldFillHeight?: boolean;
+};
+
 type RenderScrollAreaArgs = {
   readonly hasSharedEdges?: boolean;
   readonly heights?: Heights;
@@ -34,6 +41,10 @@ const referenceStyles = stylex.create({
   closed: { display: 'none' },
   gutter: { scrollbarGutter: 'stable' },
   inset: { paddingInline: spacing.sm },
+  panelArea: { scrollbarGutter: 'stable both-edges', scrollbarWidth: 'thin' },
+  panelInset: {
+    paddingInline: `max(2px, calc(${spacing.sm} - (100cqi - 100%) / 2))`,
+  },
   ringRoom: {
     marginInline: `calc(-1 * ${spacing.xxs})`,
     paddingInline: spacing.xxs,
@@ -298,6 +309,101 @@ const Effectful = ({ onChange }: EffectfulProps) => {
 
   return 'Effectful';
 };
+
+const renderInPanel = ({
+  hasPanelEdges = true,
+  isOuterFlush = true,
+  shouldFillHeight = true,
+}: RenderInPanelArgs = {}) => {
+  const { container } = render(
+    <TabsPanelEdgesContext value={hasPanelEdges}>
+      <TabsContent
+        activeTab='outer'
+        shouldFillHeight={shouldFillHeight}
+        tabs={[
+          {
+            children: (
+              <TabsContent
+                activeTab='inner'
+                shouldFillHeight
+                tabs={[{ children: 'Inner', header: 'Inner', key: 'inner' }]}
+              />
+            ),
+            hasPadding: !isOuterFlush,
+            header: 'Outer',
+            key: 'outer',
+          },
+        ]}
+      />
+    </TabsPanelEdgesContext>,
+  );
+
+  return (id: string) => {
+    const element = container.querySelector(`#tabpanel-${id}`);
+    const area = element?.parentElement;
+
+    if (!element || !area) throw new Error(`The ${id} panel is not rendered.`);
+
+    return {
+      hasGutter: hasStylexStyle({
+        element: area,
+        style: referenceStyles.gutter,
+      }),
+      hasPanelInset: hasStylexStyle({
+        element,
+        style: referenceStyles.panelInset,
+      }),
+      isPanelArea: hasStylexStyle({
+        element: area,
+        style: referenceStyles.panelArea,
+      }),
+    };
+  };
+};
+
+const IN_PANEL = { hasGutter: false, hasPanelInset: true, isPanelArea: true };
+
+const ON_ITS_OWN = {
+  hasGutter: true,
+  hasPanelInset: false,
+  isPanelArea: false,
+};
+
+describe('TabsContent in a side panel', () => {
+  it('keeps the room of the scroll bar on both sides, as part of the inset', () => {
+    expect(renderInPanel({ isOuterFlush: false })('outer')).toEqual(IN_PANEL);
+  });
+
+  it('leaves the inset and the room of the bar to the tabs inside a tab without padding', () => {
+    const readPanel = renderInPanel();
+
+    expect(readPanel('outer')).toEqual({
+      hasGutter: false,
+      hasPanelInset: false,
+      isPanelArea: false,
+    });
+    expect(readPanel('inner')).toEqual(IN_PANEL);
+  });
+
+  it('ends at a tab with padding, whose own tabs are narrower than the panel', () => {
+    expect(renderInPanel({ isOuterFlush: false })('inner')).toEqual(ON_ITS_OWN);
+  });
+
+  it('changes nothing outside a side panel', () => {
+    const readPanel = renderInPanel({ hasPanelEdges: false });
+
+    expect(readPanel('inner')).toEqual(ON_ITS_OWN);
+  });
+
+  it('changes nothing without a scroll area', () => {
+    const readPanel = renderInPanel({
+      isOuterFlush: false,
+      shouldFillHeight: false,
+    });
+
+    expect(readPanel('outer')).toEqual({ ...ON_ITS_OWN, hasGutter: false });
+  });
+});
 
 describe('TabsContent under TabsCompletePanelsContext', () => {
   it.each([

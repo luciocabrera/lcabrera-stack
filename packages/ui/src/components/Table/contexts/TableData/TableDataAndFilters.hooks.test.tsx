@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { act, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { createMockStore } from '#ui/utils/tests/createMockStore.util';
 
@@ -19,6 +19,11 @@ import { useGetTableData } from './data/selectors/useGetTableData.hook';
 import { useDataStore } from './data/useDataStore.hook';
 import { useTableDataContextValue } from './data/useTableDataContextValue.hook';
 import { TableDataContext } from './TableDataContext.context';
+
+vi.mock(
+  '#ui/components/Table/contexts/TableConfig/expansion/selectors/useGetTableHasSingleRowSubtotals.hook',
+  () => ({ useGetTableHasSingleRowSubtotals: () => undefined }),
+);
 
 type WrapperProps = {
   readonly children: ReactNode;

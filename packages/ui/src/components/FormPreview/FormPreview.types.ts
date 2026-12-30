@@ -1,6 +1,7 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
+import type { FormHandle } from '#ui/components/Form/Form.types';
 import type { Translations } from '#ui/contexts/TranslationsContext/TranslationsContext.types';
 
 export type FormPreviewOption<TValue extends string = string> = {
@@ -28,6 +29,11 @@ export type FormPreviewProps<
   readonly errors?: readonly string[];
   /** The form's values when the preview opened; the dialog is open while this is set. File entries are not sent to the frame. */
   readonly formData: FormData | undefined;
+  /** The `ref` of the `Form` behind the preview. After the dialog closes with `errors`, that form shows its errors and focuses the first. */
+  readonly formRef?: RefObject<null | Pick<
+    FormHandle<Record<string, unknown>>,
+    'showErrors'
+  >>;
   /** The `name` of the frame the values are posted into. Defaults to `form-preview`. */
   readonly frameName?: string;
   readonly getPath: (args: FormPreviewPathArgs<TPage, TLanguage>) => string;
