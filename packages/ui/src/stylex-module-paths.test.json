@@ -175,6 +175,7 @@
   "src/components/Table/TableSettingsDrawer/DetailsSection/DetailsSection.stylex.ts",
   "src/components/Table/TableSettingsDrawer/DisplaySettingsSection/ColumnWidthsSection/ColumnWidthsSection.stylex.ts",
   "src/components/Table/TableSettingsDrawer/DisplaySettingsSection/DensitySection/DensitySection.stylex.ts",
+  "src/components/Table/TableSettingsDrawer/DisplaySettingsSection/TableChoicesSection/TableChoicesSection.stylex.ts",
   "src/components/Table/TableSettingsDrawer/FiltersSection/ActiveFiltersList/ActiveFiltersList.stylex.ts",
   "src/components/Table/TableSettingsDrawer/FiltersSection/ActiveFiltersList/FilterItem/FilterItem.stylex.ts",
   "src/components/Table/TableSettingsDrawer/FiltersSection/AddFilterSection/AddFilterSection.stylex.ts",

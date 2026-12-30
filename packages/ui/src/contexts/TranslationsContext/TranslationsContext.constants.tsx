@@ -756,6 +756,8 @@ export const DEFAULT_TRANSLATIONS = {
     persistenceKey: 'Persistence Key',
     pinColumn: 'Pin',
     prefetchEnabled: 'Prefetch Enabled',
+    quickActions: 'Quick actions',
+    quickActionsShow: 'Show quick actions in the gear',
     removeFilter: (column: string) => `Remove ${column} filter`,
     removeSort: (column: string) => `Remove ${column} sort`,
     resize: 'Resize table settings panel',

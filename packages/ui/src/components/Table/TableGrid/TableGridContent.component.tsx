@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
 import { GlobalSettingsContext } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.context';
+import { TableDefaultsContext } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.context';
 import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 
 import type { TableGridContentProps } from './TableGrid.types';
@@ -16,7 +17,8 @@ import { TablePresentationContext } from '../contexts/TableConfig/TablePresentat
 import { styles } from '../Table.stylex';
 import { TableContent } from '../TableContent';
 import { TableStaticContent } from '../TableStaticContent/TableStaticContent.component';
-import { resolveSortSignKey } from '../utils/resolveSortSignKey.util';
+import { isTableQuickActions } from '../utils/isTableQuickActions.util';
+import { resolveTableChoicesKey } from '../utils/resolveTableChoicesKey.util';
 import { resolveTablePresentation } from '../utils/resolveTablePresentation.util';
 import { splitTableProps } from '../utils/splitTableProps.util';
 
@@ -46,6 +48,7 @@ export const TableGridContent = <
     isStriped,
     layout,
     onLoadMore,
+    quickActions,
     quickFilters,
     renderLinesFooter,
     shouldFillHeight,
@@ -57,13 +60,18 @@ export const TableGridContent = <
     viewSwitchKey,
   } = own;
   const globalDisplay = useGlobalTableDisplay();
+  const appDefaults = use(TableDefaultsContext);
   const canSaveChoices = use(GlobalSettingsContext) !== undefined;
   const persistenceKey = useGetTablePersistenceKey();
-  const sortSignKey = resolveSortSignKey({
+  const choicesKey = resolveTableChoicesKey({
     canSaveChoices,
     persistenceKey,
     viewSwitchKey,
   });
+  const savedActions =
+    choicesKey === undefined
+      ? undefined
+      : globalDisplay.quickActions?.[choicesKey];
   const presentation = resolveTablePresentation({
     compactBelow,
     compactLayout,
@@ -71,13 +79,18 @@ export const TableGridContent = <
     hasColumnLines,
     isStriped,
     layout,
+    quickActions: {
+      defaults: quickActions ?? appDefaults.quickActions,
+      key: choicesKey,
+      saved: isTableQuickActions(savedActions) ? savedActions : undefined,
+    },
     quickFilters,
     sortMode,
     sortSign: {
       isHidden:
-        sortSignKey !== undefined &&
-        globalDisplay.sortSigns?.[sortSignKey] === 'hidden',
-      key: sortSignKey,
+        choicesKey !== undefined &&
+        globalDisplay.sortSigns?.[choicesKey] === 'hidden',
+      key: choicesKey,
     },
     titleLevel,
     verticalAlign,

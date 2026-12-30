@@ -6,7 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 
-import type { TableFeatures, TableViewMode } from '../../Table.types';
+import type {
+  TableFeatures,
+  TableQuickAction,
+  TableViewMode,
+} from '../../Table.types';
 
 const { toggleSettings } = vi.hoisted(() => ({ toggleSettings: vi.fn() }));
 
@@ -26,6 +30,7 @@ type OpenArgs = {
   readonly features?: TableFeatures;
   readonly isHidden?: boolean;
   readonly isPlaced?: boolean;
+  readonly quickActions?: readonly TableQuickAction[];
   readonly viewMode?: TableViewMode;
   readonly viewSwitchKey?: string;
 };
@@ -34,6 +39,7 @@ const open = ({
   features,
   isHidden = false,
   isPlaced = true,
+  quickActions = ['view', 'sortSigns'],
   viewMode,
   viewSwitchKey,
 }: OpenArgs) => {
@@ -42,6 +48,7 @@ const open = ({
     compactLayout: 'cards',
     features: { columnMenu: true, ...features },
     layout: 'static',
+    quickActions: { defaults: quickActions },
     sortSign: { isHidden, key: 'orders' },
     viewMode,
     viewSwitchKey,
@@ -86,14 +93,25 @@ describe('TableSettingsMenuPanel', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it('draws no line above the sort signs where they come first', () => {
-    open({});
+  it.each([
+    { lines: 2, quickActions: ['view', 'sortSigns'], shown: [3, 1] },
+    { lines: 1, quickActions: ['view'], shown: [3, 0] },
+    { lines: 1, quickActions: ['sortSigns'], shown: [0, 1] },
+  ] as const)(
+    'shows only $quickActions, each with a line under it',
+    ({ lines, quickActions, shown }) => {
+      open({ quickActions, viewSwitchKey: 'orders' });
 
-    expect(screen.queryByRole('separator')).toBeNull();
-  });
+      expect(screen.queryAllByRole('separator')).toHaveLength(lines);
+      expect([
+        screen.queryAllByRole('radio').length,
+        screen.queryAllByRole('checkbox').length,
+      ]).toStrictEqual(shown);
+    },
+  );
 
   it('closes itself and opens the full settings', () => {
-    const { closeMenu } = open({ features: { settings: true } });
+    const { closeMenu } = open({});
 
     fireEvent.click(screen.getByRole('button', { name: 'All settings' }));
 

@@ -9,6 +9,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vite-plus/test';
 
 import { ViewTables } from './ViewTables.component';
@@ -48,9 +49,15 @@ const renderTables = () => {
   render(<Stub />);
 };
 
-beforeEach(renderTables);
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
+  renderTables();
+});
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('ViewTables', () => {
   it('shows the repairs in both tables', () => {

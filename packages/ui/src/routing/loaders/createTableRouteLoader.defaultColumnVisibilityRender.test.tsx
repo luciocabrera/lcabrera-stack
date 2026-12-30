@@ -193,7 +193,6 @@ const savedVisibilityCookie = (hidden: readonly string[]) =>
 
 const openColumnSettings = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Table settings' }));
-  fireEvent.click(await screen.findByText('All settings'));
   fireEvent.click(await screen.findByRole('tab', { name: 'Columns' }));
   await screen.findByTitle('Key');
 };

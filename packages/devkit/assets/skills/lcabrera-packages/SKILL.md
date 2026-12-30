@@ -105,7 +105,8 @@ has the details and wins where the two differ.
 
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
   the width, and `compact` on a column its place in the card. `viewSwitchKey`
-  lets the reader pick table, cards or both from the settings button, and saves it.
+  lets the reader pick table, cards or both in the table's settings, and saves it.
+  `quickActions` puts that choice in a small menu on the settings button.
   Under 480 pixels of its own width the table always shows cards. `TableRouteView`
   takes these too, for a list the server pages: it loads the next page as the
   reader scrolls. The virtual layout has no cards. It suits a list of thousands of

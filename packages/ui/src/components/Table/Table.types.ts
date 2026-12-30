@@ -616,6 +616,8 @@ export type TableProps<
     readonly isLoading?: boolean;
     /** The alternating row background when the meta state holds no choice; on by default in both layouts. */
     readonly isStriped?: boolean;
+    /** What the settings button offers in a small menu, in place of opening the full settings at once. Goes before the app's `tableDefaults`; the reader's own choice goes first. */
+    readonly quickActions?: readonly TableQuickAction[];
     /** Controls above the rows, each writing the filter of its column. */
     readonly quickFilters?: readonly TableQuickFilter<TData>[];
     /** Static layout only: content under the lines of a row, as wide as the columns with `renderLines` when those stand next to each other. A row for which it returns nothing has no such line. */
@@ -653,6 +655,8 @@ export type TableQueryRefusalReason =
   | 'keyset-unique-column-joined'
   | 'keyset-unique-value-missing'
   | 'projected-alias-too-long';
+
+export type TableQuickAction = 'sortSigns' | 'view';
 
 /** One control of the bar above the rows, for the filter of one column. */
 export type TableQuickFilter<TData = Record<string, unknown>> = {

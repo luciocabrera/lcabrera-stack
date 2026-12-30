@@ -273,6 +273,10 @@ it('closes the menu when the focus leaves it', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(signs).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('button', { name: 'All settings' }),
+  ).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(signs).toHaveCount(0);
   await expect(page.locator(':focus')).toHaveCount(1);
 });
@@ -320,4 +324,32 @@ it('has the saved view in the first paint of the next visit, for that table only
   await next.goto(page.url());
   await expect(headersOf(tableOf(next, WIDE))).toHaveCount(0);
   await context.close();
+});
+
+it('opens the settings at once without quick actions, and picks the view there', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+
+  const table = tableOf(page, WIDE);
+  const all = page.getByRole('button', { name: 'All settings' });
+  const show = page.getByRole('checkbox', {
+    name: 'Show quick actions in the gear',
+  });
+  const accept = page.getByRole('button', { exact: true, name: 'Accept' });
+
+  await settingsOf(table).click();
+  await all.click();
+  await show.click();
+  await expect(show).not.toBeChecked();
+  await accept.click();
+  await expect(show).toHaveCount(0);
+
+  await settingsOf(table).click();
+  await expect(all).toHaveCount(0);
+  await optionOf({ table, view: 'Cards' }).click();
+  await expect(headersOf(table)).toHaveCount(6);
+  await accept.click();
+  await expect(headersOf(table)).toHaveCount(0);
+  await expect(settingsOf(table)).toBeFocused();
 });

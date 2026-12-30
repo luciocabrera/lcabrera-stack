@@ -1,12 +1,12 @@
-type ResolveSortSignKeyArgs = {
+type ResolveTableChoicesKeyArgs = {
   readonly canSaveChoices: boolean;
   readonly persistenceKey?: string;
   readonly viewSwitchKey?: string;
 };
 
-export const resolveSortSignKey = ({
+export const resolveTableChoicesKey = ({
   canSaveChoices,
   persistenceKey = '',
   viewSwitchKey = persistenceKey,
-}: ResolveSortSignKeyArgs) =>
+}: ResolveTableChoicesKeyArgs) =>
   canSaveChoices && viewSwitchKey !== '' ? viewSwitchKey : undefined;

@@ -57,7 +57,13 @@ export const TableSettingsDrawerBody = ({
       ]
     : [];
 
-  const tabs: TabItem[] = orderSettingsTabs({
+  const displayTab: TabItem = {
+    children: <DisplaySettingsSection isBusy={isBusy} />,
+    header: translations.tableSettings.displayTab,
+    key: 'display',
+  };
+
+  const allTabs: TabItem[] = orderSettingsTabs({
     order: resolveSettingsTabOrder(tabOrder),
     tabs: [
       {
@@ -82,13 +88,10 @@ export const TableSettingsDrawerBody = ({
       },
       ...groupingTabs,
       ...detailsTabs,
-      {
-        children: <DisplaySettingsSection isBusy={isBusy} />,
-        header: translations.tableSettings.displayTab,
-        key: 'display',
-      },
+      displayTab,
     ],
   });
+  const tabs = features.settings ? allTabs : [displayTab];
 
   return (
     <SidePanelBody>

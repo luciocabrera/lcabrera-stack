@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import type { TableDefaults } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.types';
 import type { TranslationOverrides } from '#ui/contexts/TranslationsContext';
 import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
 import type {
@@ -26,6 +27,8 @@ export type AppProvidersProps = {
   readonly locale?: string;
   /** Saves the theme a reader picks, in place of the persist-cookie action. `system` means they chose none. */
   readonly onThemeChange?: (preference: ThemePreference) => void;
+  /** How every table of the app starts. A prop on the table and the reader's own choice go first. */
+  readonly tableDefaults?: TableDefaults;
   readonly themeOverrides?: ThemeOverrides;
   /** Named themes a reader picks from. Takes the place of `defaultTheme`, `isThemeFixed`, `onThemeChange` and `themeOverrides`. */
   readonly themes?: AppThemes;

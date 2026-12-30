@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { ReactNode } from 'react';
+
 import {
   cleanup,
   fireEvent,
@@ -7,6 +9,7 @@ import {
   screen,
   within,
 } from '@testing-library/react';
+import { createRoutesStub } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { PersistCookieEntry } from '#ui/routing/actions/routing.types';
@@ -60,13 +63,19 @@ const ROWS: readonly Reading[] = Array.from({ length: 20 }, (_unused, id) => ({
 
 afterEach(cleanup);
 
+const renderInRouter = (content: ReactNode) => {
+  const Stub = createRoutesStub([{ Component: () => content, path: '/' }]);
+
+  return render(<Stub />);
+};
+
 const renderReadings = ({
   density,
   globalDisplay = {},
   metaState,
   persistence,
 }: RenderReadingsArgs) =>
-  render(
+  renderInRouter(
     <GlobalSettingsProvider
       initialSettings={{
         ...INITIAL_GLOBAL_SETTINGS,
@@ -313,7 +322,7 @@ describe('the settings drawer density choice', () => {
 
     const titleBar = () =>
       screen.getByRole('button', { name: 'Table settings' }).parentElement
-        ?.parentElement?.className;
+        ?.parentElement?.parentElement?.parentElement?.className;
     const before = titleBar();
 
     expect(screen.queryByRole('heading', { name: 'Readings' })).toBeNull();

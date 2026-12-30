@@ -206,7 +206,6 @@ const openStatusColumnFilter = async () => {
 
 const openTableFilters = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Table settings' }));
-  fireEvent.click(await screen.findByText('All settings'));
   fireEvent.click(await screen.findByRole('tab', { name: 'Filters' }));
 };
 

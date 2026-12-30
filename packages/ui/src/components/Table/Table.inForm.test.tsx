@@ -43,6 +43,7 @@ const open = () => {
         compactLayout='cards'
         features={{ columnMenu: true, settings: true, toolbar: true }}
         layout='static'
+        quickActions={['view']}
         response={ROWS}
         title='Lines'
         viewSwitchKey='lines'

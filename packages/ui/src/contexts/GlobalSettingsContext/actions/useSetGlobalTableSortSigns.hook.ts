@@ -1,3 +1,5 @@
+import { withTableChoice } from '#ui/utils/globalSettings/withTableChoice.util';
+
 import { useGlobalSettingsContextValue } from '../useGlobalSettingsContextValue.hook';
 import { useSetGlobalTableDisplayPreferences } from './useSetGlobalTableDisplayPreferences.hook';
 
@@ -12,14 +14,12 @@ export const useSetGlobalTableSortSigns = () => {
     useSetGlobalTableDisplayPreferences();
 
   return ({ isShown, key }: SetGlobalTableSortSignsArgs) => {
-    const others = Object.entries(
-      settingsStore.get().tableDisplay.sortSigns ?? {},
-    ).filter(([savedKey]) => savedKey !== key);
-
     setGlobalTableDisplayPreferences({
-      sortSigns: Object.fromEntries(
-        isShown ? others : [...others, [key, 'hidden'] as const],
-      ),
+      sortSigns: withTableChoice<'hidden'>({
+        choice: isShown ? undefined : 'hidden',
+        key,
+        saved: settingsStore.get().tableDisplay.sortSigns,
+      }),
     });
   };
 };

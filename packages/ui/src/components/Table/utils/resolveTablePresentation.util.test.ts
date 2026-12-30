@@ -18,6 +18,10 @@ describe('resolveTablePresentation', () => {
       hasColumnLines: true,
       isStriped: true,
       layout: 'virtual',
+      offeredActions: [],
+      quickActionDefaults: [],
+      quickActions: [],
+      quickActionsKey: undefined,
       quickFilters: [],
       sortMode: 'multiple',
       sortSignKey: undefined,
@@ -43,6 +47,10 @@ describe('resolveTablePresentation', () => {
       hasColumnLines: true,
       isStriped: true,
       layout: 'static',
+      offeredActions: [],
+      quickActionDefaults: [],
+      quickActions: [],
+      quickActionsKey: undefined,
       quickFilters: [],
       sortMode: 'multiple',
       sortSignKey: undefined,
@@ -64,6 +72,53 @@ describe('resolveTablePresentation', () => {
       ).toMatchObject({ hasColumnLines: false, isStriped: true });
     },
   );
+
+  it.each([
+    { expected: [], quickActions: undefined, what: 'none by default' },
+    {
+      expected: ['view', 'sortSigns'],
+      quickActions: { defaults: ['sortSigns', 'view'] },
+      what: 'the defaults, in one order',
+    },
+    {
+      expected: ['view'],
+      quickActions: { defaults: ['sortSigns'], saved: ['view'] },
+      what: 'what the reader picked before the defaults',
+    },
+    {
+      expected: [],
+      quickActions: { defaults: ['view'], saved: [] },
+      what: 'none where the reader turned them off',
+    },
+  ] as const)('has $what as quick actions', ({ expected, quickActions }) => {
+    expect(
+      resolveTablePresentation({
+        compactLayout: 'cards',
+        features: { columnMenu: true },
+        layout: 'static',
+        quickActions,
+        sortSign: { key: 'orders' },
+        viewSwitchKey: 'orders',
+      }),
+    ).toMatchObject({
+      offeredActions: ['view', 'sortSigns'],
+      quickActions: expected,
+    });
+  });
+
+  it('leaves out a quick action the table has no use for', () => {
+    expect(
+      resolveTablePresentation({
+        quickActions: { defaults: ['view', 'sortSigns'], key: 'orders' },
+        sortSign: { key: 'orders' },
+      }),
+    ).toMatchObject({
+      offeredActions: ['sortSigns'],
+      quickActionDefaults: ['view', 'sortSigns'],
+      quickActions: ['sortSigns'],
+      quickActionsKey: 'orders',
+    });
+  });
 
   it('keeps the width the caller names', () => {
     expect(resolveTablePresentation({ compactBelow: '64rem' })).toMatchObject({

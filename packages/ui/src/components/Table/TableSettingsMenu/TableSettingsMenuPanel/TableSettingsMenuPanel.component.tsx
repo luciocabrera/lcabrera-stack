@@ -2,16 +2,23 @@ import * as stylex from '@stylexjs/stylex';
 import { use, useEffect, useId, useRef } from 'react';
 
 import { Button } from '#ui/components/Button';
+import { Text } from '#ui/components/Text';
+import {
+  useSetGlobalTableSortSigns,
+  useSetGlobalTableView,
+} from '#ui/contexts/GlobalSettingsContext/actions';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableSettingsMenuPanelProps } from './TableSettingsMenuPanel.types';
 
 import { useToogleTableIsTableSettingsOpen } from '../../contexts/TableConfig/meta/actions';
 import { TablePresentationContext } from '../../contexts/TableConfig/TablePresentationContext.context';
+import { useTableView } from '../../hooks/useTableView.hook';
 import {
   TableActionsPopoverSeparator,
   tableActionsPopoverStyles,
 } from '../../TableActionsPopover';
+import { styles } from '../TableSettingsMenu.stylex';
 import { TableSortSignsSwitch } from '../TableSortSignsSwitch/TableSortSignsSwitch.component';
 import { TableViewOptions } from '../TableViewOptions/TableViewOptions.component';
 
@@ -20,11 +27,14 @@ export const TableSettingsMenuPanel = ({
   isPlaced,
 }: TableSettingsMenuPanelProps) => {
   const { table } = useTranslations();
-  const { features, sortSignKey, viewSwitchKey } = use(
+  const { features, quickActions, sortSignKey, viewMode, viewSwitchKey } = use(
     TablePresentationContext,
   );
   const panelRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
+  const view = useTableView();
+  const setView = useSetGlobalTableView();
+  const setSortSigns = useSetGlobalTableSortSigns();
   const toggleSettings = useToogleTableIsTableSettingsOpen();
 
   useEffect(() => {
@@ -45,31 +55,53 @@ export const TableSettingsMenuPanel = ({
       role='dialog'
       {...stylex.props(tableActionsPopoverStyles.menuActions)}
     >
-      {viewSwitchKey !== undefined && (
-        <TableViewOptions headingId={headingId} viewSwitchKey={viewSwitchKey} />
-      )}
-      {viewSwitchKey !== undefined && sortSignKey !== undefined && (
-        <TableActionsPopoverSeparator />
-      )}
-      {sortSignKey !== undefined && (
-        <TableSortSignsSwitch sortSignKey={sortSignKey} />
-      )}
-      {Boolean(features.settings) && (
+      {viewSwitchKey !== undefined && quickActions.includes('view') && (
         <>
-          <TableActionsPopoverSeparator />
-          <Button
-            customStylex={tableActionsPopoverStyles.menuItem}
-            onClick={() => {
-              closeMenu();
-              toggleSettings();
-            }}
-            size='mini'
-            variant='ghost'
+          <Text
+            as='div'
+            customStylex={styles.heading}
+            id={headingId}
+            size='sm'
+            weight='semibold'
           >
-            {table.allSettings}
-          </Button>
+            {table.viewMode}
+          </Text>
+          <TableViewOptions
+            headingId={headingId}
+            onChange={(picked) => {
+              setView({
+                key: viewSwitchKey,
+                view: picked === viewMode ? undefined : picked,
+              });
+            }}
+            view={view}
+          />
+          <TableActionsPopoverSeparator />
         </>
       )}
+      {sortSignKey !== undefined && quickActions.includes('sortSigns') && (
+        <>
+          <TableSortSignsSwitch
+            areShown={features.sortSign}
+            onChange={(isShown) => {
+              setSortSigns({ isShown, key: sortSignKey });
+            }}
+            view={view}
+          />
+          <TableActionsPopoverSeparator />
+        </>
+      )}
+      <Button
+        customStylex={tableActionsPopoverStyles.menuItem}
+        onClick={() => {
+          closeMenu();
+          toggleSettings();
+        }}
+        size='mini'
+        variant='ghost'
+      >
+        {table.allSettings}
+      </Button>
     </div>
   );
 };

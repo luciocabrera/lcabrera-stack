@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { resolveSortSignKey } from './resolveSortSignKey.util';
+import { resolveTableChoicesKey } from './resolveTableChoicesKey.util';
 
-describe('resolveSortSignKey', () => {
+describe('resolveTableChoicesKey', () => {
   it.each([
     { expected: 'v', persistenceKey: 'p', viewSwitchKey: 'v' },
     { expected: 'p', persistenceKey: 'p', viewSwitchKey: undefined },
@@ -16,7 +16,7 @@ describe('resolveSortSignKey', () => {
     'is $expected for $viewSwitchKey and $persistenceKey',
     ({ expected, persistenceKey, viewSwitchKey }) => {
       expect(
-        resolveSortSignKey({
+        resolveTableChoicesKey({
           canSaveChoices: true,
           persistenceKey,
           viewSwitchKey,
@@ -27,7 +27,7 @@ describe('resolveSortSignKey', () => {
 
   it('is nothing where a choice cannot be saved', () => {
     expect(
-      resolveSortSignKey({ canSaveChoices: false, viewSwitchKey: 'v' }),
+      resolveTableChoicesKey({ canSaveChoices: false, viewSwitchKey: 'v' }),
     ).toBeUndefined();
   });
 });

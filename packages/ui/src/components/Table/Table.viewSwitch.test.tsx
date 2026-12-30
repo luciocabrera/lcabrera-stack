@@ -19,6 +19,7 @@ import { createRoutesStub } from 'react-router';
 import {
   afterEach,
   beforeAll,
+  beforeEach,
   describe,
   expect,
   expectTypeOf,
@@ -90,6 +91,7 @@ const orders = ({ features, title = 'Orders', ...view }: OrdersArgs = {}) => (
     compactLayout='cards'
     features={features}
     layout='static'
+    quickActions={['view']}
     response={ROWS}
     title={title}
     {...view}
@@ -160,8 +162,13 @@ const pick = (value: TableViewMode) => {
 
 beforeAll(stubPopoverAndDialog);
 
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
+});
+
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   document.body.replaceChildren();
 });
 

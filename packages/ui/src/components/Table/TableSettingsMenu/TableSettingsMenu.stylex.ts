@@ -21,10 +21,10 @@ export const styles = stylex.create({
     paddingBlock: spacing.xs,
     paddingInline: spacing.sm,
   },
-  signsBox: {
+  lineBox: {
     margin: 0,
   },
-  signs: {
+  line: {
     borderRadius: borderRadius.sm,
     gap: spacing.sm,
     paddingBlock: spacing.xs,
@@ -38,9 +38,11 @@ export const styles = stylex.create({
     display: 'flex',
     minHeight: '2.75rem',
   },
-  signsDisabled: {
-    alignItems: 'flex-start',
+  lineDisabled: {
     backgroundColor: 'transparent',
     cursor: 'not-allowed',
+  },
+  lineWithReason: {
+    alignItems: 'flex-start',
   },
 });

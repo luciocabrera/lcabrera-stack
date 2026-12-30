@@ -589,6 +589,8 @@ export const translationsEs: TranslationOverrides = {
     persistenceKey: 'Clave de persistencia',
     pinColumn: 'Fijar',
     prefetchEnabled: 'Carga anticipada',
+    quickActions: 'Acciones rápidas',
+    quickActionsShow: 'Mostrar acciones rápidas en el engranaje',
     removeFilter: (column) => `Quitar el filtro ${column}`,
     removeSort: (column) => `Quitar el orden ${column}`,
     resize: 'Cambiar el tamaño del panel de la tabla',

@@ -530,15 +530,13 @@ one it starts in:
   does not fit. Under that width it shows cards too.
 - `'cards'` always shows cards.
 
-Set `viewSwitchKey` and the reader gets a settings button. It opens a small menu
-with the three views, the switch for the sort signs when the column menu is on, and
-"All settings" when `features.settings` is on. The button stands in the title bar when
-`features.toolbar` is on. Without a title bar it stands in the corner of the header row,
-and beside the "Sort by" list while cards show.
+Set `viewSwitchKey` and the reader can pick one of the three in the "Display" tab of the
+table's settings. The settings button stands in the title bar when `features.toolbar` is
+on. Without a title bar it stands in the corner of the header row, and beside the "Sort
+by" list while cards show. With `features.settings` off, "Display" is the only tab.
 
 The width that counts is the table's own, not the screen's. Under 30rem there is no
-view to pick, so the button is hidden there, or opens the full settings at once where
-the table has them.
+view to pick. The button is hidden there in a table with `features.settings` off.
 
 ```tsx
 <Table
@@ -567,8 +565,35 @@ the table has them.
   cell, a ticked box and the focus survive a change.
 - **Without the key** there is no view to pick, and a saved choice is not read.
 - **The texts** are `table.viewMode` for the heading, `table.viewModes` for the
-  names, `table.viewModeHints` for the line under each name, and
-  `table.allSettings` for the last line of the menu.
+  names and `table.viewModeHints` for the line under each name.
+
+#### Quick actions
+
+The settings button opens the settings at once. Turn on quick actions and it opens a small
+menu with those choices first, and "All settings" at the bottom:
+
+```tsx
+<Table
+  columns={columns}
+  compactLayout='cards'
+  layout='static'
+  quickActions={['view', 'sortSigns']}
+  response={orders}
+  viewSwitchKey='orders'
+/>
+```
+
+- **`'view'`** is the choice between adaptive, table and cards. It needs `viewSwitchKey`.
+- **`'sortSigns'`** is the switch for the sort signs in the headers. It needs the column menu.
+- **For every table of an app**, set `tableDefaults={{ quickActions: ['view'] }}` on
+  `AppProviders`. A table's own `quickActions` goes first, and `[]` turns them off there.
+- **The reader** turns them on or off, and picks which, in the "Display" tab. That choice
+  goes before both, for one table. It is saved in the global settings under the table's
+  `viewSwitchKey`, or its `persistenceKey`.
+- An action that the table has no use for is left out. With none left, the button opens
+  the settings.
+- **The texts** are `table.allSettings`, `tableSettings.quickActions` and
+  `tableSettings.quickActionsShow`.
 
 #### A table inside a form
 
@@ -793,7 +818,7 @@ them, in either layout. A label still sorts when the column menu is on, and
 `aria-sort` stays.
 
 A reader can turn the signs off for one table with "Sort signs in the headers" in the
-menu of the settings button. The choice is saved in the global settings under the table's
+"Display" tab of its settings. The choice is saved in the global settings under the table's
 `viewSwitchKey`, or its `persistenceKey`. It is offered with the column menu on, in a
 table that has one of the two names, and not where the app left the signs out. The texts
 are `table.sortSigns`, and `table.sortSignsInCards` for why it is off while cards show.

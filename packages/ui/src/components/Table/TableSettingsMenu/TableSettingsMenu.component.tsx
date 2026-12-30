@@ -24,7 +24,7 @@ import { isPhoneWide } from './utils/isPhoneWide.service';
 
 export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
   const { table } = useTranslations();
-  const { features, sortSignKey, viewSwitchKey } = use(
+  const { features, quickActions, viewSwitchKey } = use(
     TablePresentationContext,
   );
   const containerRef = useTableContainerRef();
@@ -46,8 +46,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
     variant: 'ghost',
   } as const;
 
-  if (viewSwitchKey === undefined && sortSignKey === undefined)
-    return <Button {...button} onClick={toggleSettings} />;
+  const hasMenu = quickActions.length > 0;
 
   const renderTrigger = ({
     isExpanded,
@@ -58,21 +57,22 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
   }: TableActionsTriggerProps) => (
     <Button
       {...button}
-      aria-expanded={isExpanded}
+      aria-expanded={hasMenu ? isExpanded : undefined}
       aria-haspopup='dialog'
       data-menu-id={menuId}
       id={triggerId}
       onClick={(event) => {
         const skipsMenu =
-          features.settings &&
-          (isSettingsOpen || (hasCards && isPhoneWide(containerRef.current)));
+          !hasMenu ||
+          isSettingsOpen ||
+          (hasCards && isPhoneWide(containerRef.current));
 
         if (skipsMenu) {
           event.preventDefault();
           toggleSettings();
         } else onClick(event);
       }}
-      popoverTarget={popoverTarget}
+      popoverTarget={hasMenu ? popoverTarget : undefined}
     />
   );
 

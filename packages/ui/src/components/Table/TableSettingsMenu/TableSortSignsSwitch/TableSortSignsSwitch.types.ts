@@ -1,3 +1,8 @@
+import type { TableViewMode } from '../../Table.types';
+
 export type TableSortSignsSwitchProps = {
-  readonly sortSignKey: string;
+  readonly areShown: boolean;
+  readonly isDisabled?: boolean;
+  readonly onChange: (areShown: boolean) => void;
+  readonly view: TableViewMode;
 };

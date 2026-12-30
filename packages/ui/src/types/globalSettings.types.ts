@@ -2,6 +2,7 @@ import type {
   TableDensity,
   TableGroupFold,
   TableGroupingMode,
+  TableQuickAction,
   TableSettingsTabRole,
   TableTotalsPlacement,
   TableViewMode,
@@ -52,6 +53,8 @@ export type GlobalSettingsState = {
 export type GlobalTableDisplayPreferences = {
   readonly density?: TableDensity;
   readonly headerDensity?: TableDensity;
+  /** Keyed like `sortSigns`; an empty list turns them off, and a table that follows the app is absent. */
+  readonly quickActions?: GlobalTableQuickActions;
   /** Keyed like `views`, or by a table's `persistenceKey`; a table that shows its sort signs is absent. */
   readonly sortSigns?: GlobalTableSortSigns;
   readonly titleDensity?: TableDensity;
@@ -65,6 +68,10 @@ export type GlobalTablePanelPreferences = {
 
 type GlobalNavigationGroupFolds = Readonly<
   Record<string, GlobalNavigationCollapsedPreference>
+>;
+
+type GlobalTableQuickActions = Readonly<
+  Record<string, readonly TableQuickAction[]>
 >;
 
 type GlobalTableSortSigns = Readonly<Record<string, 'hidden'>>;

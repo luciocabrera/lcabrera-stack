@@ -5,6 +5,7 @@ import type {
   TableCompactLayout,
   TableFeatures,
   TableLayoutMode,
+  TableQuickAction,
   TableSortMode,
   TableVerticalAlign,
   TableViewMode,
@@ -13,6 +14,11 @@ import type { DeclaredQuickFilter } from '../TableQuickFilters/TableQuickFilters
 
 export type TablePresentation = ReturnType<typeof resolveTablePresentation>;
 
+type ListOfferedActionsArgs = {
+  readonly sortSignKey?: string;
+  readonly viewSwitchKey?: string;
+};
+
 type ResolveTablePresentationArgs = {
   readonly compactBelow?: TableCompactBelow;
   readonly compactLayout?: TableCompactLayout;
@@ -20,6 +26,7 @@ type ResolveTablePresentationArgs = {
   readonly hasColumnLines?: boolean;
   readonly isStriped?: boolean;
   readonly layout?: TableLayoutMode;
+  readonly quickActions?: TableQuickActionsChoice;
   readonly quickFilters?: readonly DeclaredQuickFilter[];
   readonly sortMode?: TableSortMode;
   readonly sortSign?: TableSortSignChoice;
@@ -29,10 +36,24 @@ type ResolveTablePresentationArgs = {
   readonly viewSwitchKey?: string;
 };
 
+type TableQuickActionsChoice = {
+  readonly defaults?: readonly TableQuickAction[];
+  readonly key?: string;
+  readonly saved?: readonly TableQuickAction[];
+};
+
 type TableSortSignChoice = {
   readonly isHidden?: boolean;
   readonly key?: string;
 };
+
+const listOfferedActions = ({
+  sortSignKey,
+  viewSwitchKey,
+}: ListOfferedActionsArgs): readonly TableQuickAction[] => [
+  ...(viewSwitchKey === undefined ? [] : (['view'] as const)),
+  ...(sortSignKey === undefined ? [] : (['sortSigns'] as const)),
+];
 
 export const resolveTablePresentation = ({
   compactBelow = '40rem',
@@ -41,6 +62,7 @@ export const resolveTablePresentation = ({
   hasColumnLines = true,
   isStriped = true,
   layout = 'virtual',
+  quickActions = {},
   quickFilters = [],
   sortMode = 'multiple',
   sortSign = {},
@@ -49,10 +71,19 @@ export const resolveTablePresentation = ({
   viewMode = 'adaptive',
   viewSwitchKey,
 }: ResolveTablePresentationArgs) => {
+  const { defaults: quickActionDefaults = [] } = quickActions;
+  const { saved: pickedActions = quickActionDefaults } = quickActions;
   const isOnByDefault = layout === 'virtual';
   const hasColumnMenu = features.columnMenu ?? isOnByDefault;
   const hasSortSign = features.sortSign ?? true;
   const hasCards = layout === 'static' && compactLayout === 'cards';
+
+  const sortSignKey = hasColumnMenu && hasSortSign ? sortSign.key : undefined;
+  const ownViewSwitchKey = hasCards ? viewSwitchKey : undefined;
+  const offeredActions = listOfferedActions({
+    sortSignKey,
+    viewSwitchKey: ownViewSwitchKey,
+  });
 
   return {
     compactBelow,
@@ -68,12 +99,18 @@ export const resolveTablePresentation = ({
     hasColumnLines,
     isStriped,
     layout,
+    offeredActions,
+    quickActionDefaults,
+    quickActions: offeredActions.filter((action) =>
+      pickedActions.includes(action),
+    ),
+    quickActionsKey: quickActions.key,
     quickFilters,
     sortMode,
-    sortSignKey: hasColumnMenu && hasSortSign ? sortSign.key : undefined,
+    sortSignKey,
     titleLevel,
     verticalAlign: layout === 'static' ? verticalAlign : 'middle',
     viewMode,
-    viewSwitchKey: hasCards ? viewSwitchKey : undefined,
+    viewSwitchKey: ownViewSwitchKey,
   };
 };

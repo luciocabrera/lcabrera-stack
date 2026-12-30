@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * What the settings button of a table opens: the small menu, or the full settings at once.
+ * What the settings button of a table opens: the full settings at once, or the small menu once there are quick actions.
  * jsdom lays nothing out, so a test names the width of the table itself.
  */
 
@@ -31,7 +31,12 @@ import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDecla
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
-import type { TableColumn, TableFeatures, TableViewMode } from './Table.types';
+import type {
+  TableColumn,
+  TableFeatures,
+  TableQuickAction,
+  TableViewMode,
+} from './Table.types';
 
 import { Table } from './Table.component';
 
@@ -39,6 +44,7 @@ type OpenArgs = {
   readonly features?: TableFeatures;
   readonly hasCards?: boolean;
   readonly isHidden?: boolean;
+  readonly quickActions?: readonly TableQuickAction[];
   readonly view?: TableViewMode;
   readonly width?: number;
 };
@@ -84,6 +90,7 @@ const open = ({
   features = ALL,
   hasCards = true,
   isHidden = false,
+  quickActions = ['view', 'sortSigns'],
   view,
   width = 1200,
 }: OpenArgs = {}) => {
@@ -94,6 +101,7 @@ const open = ({
       compactLayout='cards'
       features={features}
       layout='static'
+      quickActions={quickActions}
       response={ROWS}
       viewMode={view}
       viewSwitchKey='orders'
@@ -103,6 +111,7 @@ const open = ({
       columns={COLUMNS}
       features={features}
       layout='static'
+      quickActions={quickActions}
       response={ROWS}
     />
   );
@@ -178,7 +187,9 @@ describe('the settings button of a table', () => {
     });
 
     expect(await screen.findByRole('tab', { name: 'Sorting' })).toBeTruthy();
-    expect(queryViews()).toBeNull();
+    expect(
+      screen.queryByRole('button', { hidden: true, name: 'All settings' }),
+    ).toBeNull();
   });
 
   it('closes the full settings while they are open', async () => {
@@ -208,7 +219,7 @@ describe('the settings button of a table', () => {
     });
 
     expect(await screen.findByRole('tab', { name: 'Sorting' })).toBeTruthy();
-    expect(queryViews()).toBeNull();
+    expect(screen.queryByRole('button', { name: 'All settings' })).toBeNull();
   });
 
   it('opens the full settings at once where there is nothing to pick', async () => {
@@ -219,15 +230,15 @@ describe('the settings button of a table', () => {
     expect(await screen.findByRole('tab', { name: 'Sorting' })).toBeTruthy();
   });
 
-  it('has no line for the full settings in a table without them', async () => {
+  it('ends with the way to the settings also in a table that has only the view to pick', async () => {
     open({ features: { columnMenu: true } });
 
     await press();
 
     expect(screen.getAllByRole('radio', { hidden: true })).toHaveLength(3);
     expect(
-      screen.queryByRole('button', { hidden: true, name: 'All settings' }),
-    ).toBeNull();
+      screen.getByRole('button', { hidden: true, name: 'All settings' }),
+    ).toBeTruthy();
   });
 
   it('is not there without a view to pick and without settings', () => {
@@ -292,9 +303,9 @@ describe('the sort signs in the settings menu', () => {
 describe('what the settings menu shows', () => {
   it.each([
     { features: ALL, hasCards: true, lines: 2 },
-    { features: { columnMenu: true, toolbar: true }, hasCards: true, lines: 1 },
+    { features: { columnMenu: true, toolbar: true }, hasCards: true, lines: 2 },
     { features: { settings: true, toolbar: true }, hasCards: true, lines: 1 },
-    { features: { toolbar: true }, hasCards: true, lines: 0 },
+    { features: { toolbar: true }, hasCards: true, lines: 1 },
   ])(
     'has $lines lines between its parts with $features',
     async ({ features, hasCards, lines }) => {

@@ -13,6 +13,7 @@ import type {
   TableGroupingMode,
   TableGroupKeyRefusalReason,
   TableGroupRow,
+  TableQuickAction,
   TableSettingsTabRole,
   TableTotalsPlacement,
   TableViewMode,
@@ -200,6 +201,11 @@ export const TABLE_SHAREABLE_AGGREGATE_FNS: readonly TableAggregateFn[] = [
 ];
 
 export const TABLE_SHARE_UNAVAILABLE_GLYPH = '—';
+
+export const TABLE_QUICK_ACTIONS = [
+  'view',
+  'sortSigns',
+] as const satisfies readonly TableQuickAction[];
 
 export const TABLE_VIEW_MODES = [
   'adaptive',
