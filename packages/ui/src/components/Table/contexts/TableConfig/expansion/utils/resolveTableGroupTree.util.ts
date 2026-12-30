@@ -28,7 +28,7 @@ export type TableGroupTreeRowMeta = {
 type ResolveTableGroupTreeArgs<TData> = {
   readonly data: readonly TData[];
   readonly defaultFold: TableGroupFold;
-  readonly hasSingleRowSubtotals?: boolean | undefined;
+  readonly hasSingleRowSubtotals?: boolean;
   readonly toggledGroupPaths: ReadonlySet<string>;
 };
 
