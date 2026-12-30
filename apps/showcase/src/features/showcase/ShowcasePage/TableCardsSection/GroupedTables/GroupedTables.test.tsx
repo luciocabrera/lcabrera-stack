@@ -48,9 +48,24 @@ describe.each([
     expect(
       rows.map((row) => textsOf(within(row).getAllByRole('cell'))),
     ).toStrictEqual([
-      ['WorkshopHarbour', 'Sum€ 4,408.00', 'Count3', 'Sum€ 500.00'],
-      ['WorkshopStation', 'Sum€ 12.50', 'Count1', 'Sum€ 12.50'],
-      ['WorkshopGrand total', 'Sum€ 4,420.50', 'Count4', 'Sum€ 512.50'],
+      [
+        'WorkshopHarbour',
+        'Sum of Paid€ 4,408.00',
+        'Count of Paid3',
+        'Sum of Deposit€ 500.00',
+      ],
+      [
+        'WorkshopStation',
+        'Sum of Paid€ 12.50',
+        'Count of Paid1',
+        'Sum of Deposit€ 12.50',
+      ],
+      [
+        'WorkshopGrand total',
+        'Sum of Paid€ 4,420.50',
+        'Count of Paid4',
+        'Sum of Deposit€ 512.50',
+      ],
     ]);
   });
 });
