@@ -10,7 +10,7 @@ area:
 started: 2026-12-30
 updated: 2026-12-30
 plan: (none)
-pr: (none)
+pr: #2407
 issue: #1903
 ---
 
@@ -20,6 +20,6 @@ Feature flag and slug helpers in utils
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built and tested, in review
 - Blockers: none
 - Next:

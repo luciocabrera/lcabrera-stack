@@ -39,6 +39,7 @@ export for each helper:
 | `csv`        | `CsvColumn`, `CsvValue`                                                                 | `@lcabrera/utils/csv/csv.types`                                |
 | `errors`     | `getErrorMessage`                                                                       | `@lcabrera/utils/errors/get-error-message.util`                |
 | `errors`     | `toError`                                                                               | `@lcabrera/utils/errors/to-error.util`                         |
+| `flags`      | `resolveFeatureFlag`                                                                    | `@lcabrera/utils/flags/resolve-feature-flag.util`              |
 | `formatters` | `formatCurrency`                                                                        | `@lcabrera/utils/formatters/format-currency.util`              |
 | `formatters` | `formatDate`                                                                            | `@lcabrera/utils/formatters/format-date.util`                  |
 | `formatters` | `formatNumber`                                                                          | `@lcabrera/utils/formatters/format-number.util`                |
@@ -72,6 +73,8 @@ export for each helper:
 | `objects`    | `dropNullishValues`                                                                     | `@lcabrera/utils/objects/drop-nullish-values.util`             |
 | `objects`    | `mergeObjects`                                                                          | `@lcabrera/utils/objects/merge-objects.util`                   |
 | `strings`    | `emptyToUndefined`                                                                      | `@lcabrera/utils/strings/empty-to-undefined.util`              |
+| `strings`    | `toSlug`                                                                                | `@lcabrera/utils/strings/to-slug.util`                         |
+| `strings`    | `toUniqueSlug`                                                                          | `@lcabrera/utils/strings/to-unique-slug.util`                  |
 
 ```ts
 import { getErrorMessage } from '@lcabrera/utils/errors/get-error-message.util';
@@ -161,6 +164,43 @@ toCsv({
   `shouldEscapeFormulas: true`, which puts an apostrophe before such text.
   Number cells are left alone. It is off by default because the apostrophe
   stays in the file, and a phone number such as `+31 6…` gets one too.
+
+## Slugs
+
+`toSlug` turns text into lower-case letters, digits and single hyphens. It takes
+the accents off a letter and keeps the letter. `toUniqueSlug` adds the first free
+`-2`, `-3`, … to a slug that is taken.
+
+```ts
+import { toSlug } from '@lcabrera/utils/strings/to-slug.util';
+import { toUniqueSlug } from '@lcabrera/utils/strings/to-unique-slug.util';
+
+const slug = toSlug({ fallback: 'post', text: 'Crème Brûlée & Co.' }); // 'creme-brulee-co'
+
+toUniqueSlug({ slug, takenSlugs: new Set(['creme-brulee-co']) }); // 'creme-brulee-co-2'
+```
+
+`fallback` is the answer for text that leaves nothing, such as an emoji. A letter
+that is not a plain letter with an accent, such as `ø`, `ß` or `ł`, counts as
+punctuation (`smørrebrød` becomes `sm-rrebr-d`), and so does every letter of
+another script. Between reading the taken slugs and saving, someone else can take
+the same one, so keep a unique constraint in the database.
+
+## Feature flags
+
+`resolveFeatureFlag` turns the text of an environment variable into a boolean.
+You pass the value; it reads nothing itself.
+
+```ts
+import { resolveFeatureFlag } from '@lcabrera/utils/flags/resolve-feature-flag.util';
+
+resolveFeatureFlag({ fallback: false, value: 'On' }); // true
+```
+
+`1`, `on`, `true`, `yes` and `enabled` are on; `0`, `off`, `false`, `no` and
+`disabled` are off. Case and surrounding spaces do not matter. A value that is
+unset, empty or any other word answers `fallback`, so a typing mistake leaves the
+feature as it is by default.
 
 ## Pages in several languages
 
