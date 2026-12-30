@@ -110,9 +110,9 @@ describe('useTableActionsPopoverPosition', () => {
     fireEvent.click(screen.getByText('Inside'));
     fireEvent.focusIn(screen.getByText('Inside'));
     fireEvent.focusIn(screen.getByText('Open'));
-    expect(screen.queryByText('Is open')).not.toBeNull();
+    expect(screen.getByText('Is open')).toBeDefined();
 
     fireEvent.focusIn(screen.getByText('Outside'));
-    expect(screen.queryByText('Is closed')).not.toBeNull();
+    expect(screen.getByText('Is closed')).toBeDefined();
   });
 });
