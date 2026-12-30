@@ -9,6 +9,7 @@ import type { TableGroupDisclosureState } from '#ui/components/Table/TableGroupD
 import { TableGroupAggregate } from '#ui/components/Table/TableGroupAggregate';
 import { TableGroupKeyCell } from '#ui/components/Table/TableGroupKeyCell';
 
+import { renderMeasureCellCall } from './renderMeasureCellCall.util';
 import { resolveGroupKeyDrawing } from './resolveGroupKeyDrawing.util';
 
 type ResolveGroupCellChildrenArgs<TData> = {
@@ -68,5 +69,18 @@ export const resolveGroupCellChildren = <TData,>({
     );
   }
 
-  return <TableGroupAggregate columnKey={columnKey} summary={summary} />;
+  return (
+    <TableGroupAggregate
+      columnKey={columnKey}
+      content={renderMeasureCellCall({
+        cellCall,
+        col,
+        columnKey,
+        locale,
+        row,
+        summary,
+      })}
+      summary={summary}
+    />
+  );
 };

@@ -16,48 +16,33 @@ describe('getHeaderLayoutStyles', () => {
   it('adds nothing for a plain virtual column', () => {
     expect(
       getHeaderLayoutStyles({ column: {}, layout: 'virtual' }),
-    ).toStrictEqual({ cell: [undefined], label: [] });
+    ).toStrictEqual([undefined]);
   });
 
-  it('aligns the cell and its label as the column says', () => {
+  it('aligns the cell as the column says', () => {
     expect(
-      getHeaderLayoutStyles({
-        column: { align: 'end' },
-
-        layout: 'virtual',
-      }),
-    ).toStrictEqual({
-      cell: [undefined, tableHeaderCellStyles.alignEnd],
-      label: [tableHeaderCellStyles.contentAlignEnd],
-    });
-    expect(
-      getHeaderLayoutStyles({
-        column: { align: 'center' },
-
-        layout: 'virtual',
-      }).label,
-    ).toStrictEqual([tableHeaderCellStyles.contentAlignCenter]);
-    expect(
-      getHeaderLayoutStyles({
-        column: { align: 'start' },
-
-        layout: 'virtual',
-      }),
-    ).toStrictEqual({
-      cell: [undefined, tableHeaderCellStyles.alignStart],
-      label: [undefined],
-    });
+      (['start', 'center', 'end'] as const).map((align) =>
+        getHeaderLayoutStyles({ column: { align }, layout: 'virtual' }),
+      ),
+    ).toStrictEqual([
+      [undefined, tableHeaderCellStyles.alignStart],
+      [undefined, tableHeaderCellStyles.alignCenter],
+      [undefined, tableHeaderCellStyles.alignEnd],
+    ]);
   });
 
   it('grows a virtual fill column only while it is unsized and unpinned', () => {
     const fill = { width: 'fill' } as const;
 
+    expect(getHeaderLayoutStyles({ column: fill, layout: 'virtual' })[0]).toBe(
+      tableHeaderCellStyles.fill,
+    );
     expect(
-      getHeaderLayoutStyles({ column: fill, layout: 'virtual' }).cell[0],
-    ).toBe(tableHeaderCellStyles.fill);
-    expect(
-      getHeaderLayoutStyles({ column: fill, layout: 'virtual', sizedWidth: 90 })
-        .cell[0],
+      getHeaderLayoutStyles({
+        column: fill,
+        layout: 'virtual',
+        sizedWidth: 90,
+      })[0],
     ).toBeUndefined();
     expect(
       getHeaderLayoutStyles({
@@ -65,7 +50,7 @@ describe('getHeaderLayoutStyles', () => {
 
         layout: 'virtual',
         pinInfo: PIN,
-      }).cell[0],
+      })[0],
     ).toBeUndefined();
   });
 
@@ -75,7 +60,7 @@ describe('getHeaderLayoutStyles', () => {
         column: { width: 'fill' },
 
         layout: 'static',
-      }).cell[0],
+      })[0],
     ).toStrictEqual(
       tableHeaderCellStyles.staticLayout({
         maxWidth: undefined,
@@ -91,7 +76,7 @@ describe('getHeaderLayoutStyles', () => {
         column: { width: 'fill' },
         layout: 'static',
         sizedWidth: 180,
-      }).cell[0],
+      })[0],
     ).toStrictEqual(
       tableHeaderCellStyles.staticLayout({
         maxWidth: undefined,
@@ -99,27 +84,5 @@ describe('getHeaderLayoutStyles', () => {
         width: 180,
       }),
     );
-  });
-
-  it('keeps a static header label out of the column width, after its alignment', () => {
-    expect(
-      getHeaderLayoutStyles({ column: {}, layout: 'static' }).label,
-    ).toStrictEqual([tableHeaderCellStyles.staticLabel]);
-    expect(
-      getHeaderLayoutStyles({ column: { align: 'end' }, layout: 'static' })
-        .label,
-    ).toStrictEqual([
-      tableHeaderCellStyles.contentAlignEnd,
-      tableHeaderCellStyles.staticLabel,
-    ]);
-  });
-
-  it('lets a static label widen a column that asks to fit it', () => {
-    expect(
-      getHeaderLayoutStyles({
-        column: { align: 'center', shouldFitLabel: true },
-        layout: 'static',
-      }).label,
-    ).toStrictEqual([tableHeaderCellStyles.contentAlignCenter]);
   });
 });

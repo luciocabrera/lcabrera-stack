@@ -157,6 +157,8 @@ export type TableCapabilityState = {
   readonly hasDefaultFilters?: boolean;
   readonly hasDefaultGrouping?: boolean;
   readonly hasDefaultSorting?: boolean;
+  /** The rows are in the route's `defaultSorting`: the address has no sort of the reader's. */
+  readonly isDefaultSortingActive?: boolean;
   readonly isGroupingEnabled?: boolean;
   /** Locks keys, mode and per-key granularity — not aggregates. */
   readonly isGroupingLocked?: boolean;
@@ -325,7 +327,7 @@ export type TableColumn<TData> = {
   readonly isStatic?: boolean;
   readonly key: DataKey<TData>;
   readonly label: string;
-  /** The column never gets wider than this. With less than 16px above its minimum width the sort sign takes its room from the label; raise the maximum or set `features.sortSign` to `false`. */
+  /** The column never gets wider than this. The sort sign takes its room from the label with less than 16px above the minimum width, and in the static layout possibly with any maximum; raise the maximum or set `features.sortSign` to `false`. */
   readonly maxWidth?: number;
   /** Set only on a derived measure whose label names its aggregate function. */
   readonly measure?: TableColumnMeasure;
@@ -721,7 +723,7 @@ export type TableQueryRefusalReason =
 
 /** One control of the bar above the rows, for the filter of one column. */
 export type TableQuickFilter<TData = Record<string, unknown>> = {
-  /** A text column, drawn as a search box labelled with the column's label; the column may be hidden. */
+  /** Text gets a search box, `static` filter options and yes/no a list, a date two dates; any other column gets nothing. The column may be hidden. */
   readonly columnKey: keyof TData & string;
   readonly placeholder?: string;
 };

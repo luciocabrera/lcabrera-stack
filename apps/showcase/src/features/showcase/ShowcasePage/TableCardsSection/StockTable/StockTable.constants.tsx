@@ -16,6 +16,7 @@ export const STOCK: readonly StockItem[] = [
   {
     changes: CHANGES,
     count: 0,
+    countedOn: '2026-10-05',
     hasPicture: false,
     isFragile: false,
     name: 'Lamp',
@@ -26,6 +27,7 @@ export const STOCK: readonly StockItem[] = [
   {
     changes: CHANGES,
     count: 12,
+    countedOn: '2026-11-16',
     hasPicture: true,
     isFragile: true,
     name: 'Vase',
@@ -36,6 +38,7 @@ export const STOCK: readonly StockItem[] = [
   {
     changes: CHANGES,
     count: 3,
+    countedOn: '2026-12-01',
     hasPicture: false,
     isFragile: false,
     name: 'Folding chair with a name that takes several lines of a card',

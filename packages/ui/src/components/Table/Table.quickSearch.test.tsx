@@ -11,7 +11,6 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { createBrowserRouter, RouterProvider } from 'react-router';
 import {
   afterEach,
   beforeAll,
@@ -27,12 +26,13 @@ import type { ColumnFilter } from '#ui/types/filterOperators.types';
 import { AppProviders } from '#ui/components/AppProviders';
 import { buttonStyles } from '#ui/components/Button/Button.stylex';
 import { linkItemStyles } from '#ui/components/NavLink/NavLink.stylex';
+import { NotificationCenter } from '#ui/components/NotificationCenter';
 import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
-import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
+import { goBackInRouter } from '#ui/utils/tests/goBackInRouter.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
-import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
+import { renderPersistedRoutes } from '#ui/utils/tests/renderPersistedRoutes.util';
 import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
@@ -120,7 +120,8 @@ const GuestsRoute = () => (
   />
 );
 
-const opened: { router?: ReturnType<typeof createBrowserRouter> } = {};
+const opened: { router?: Awaited<ReturnType<typeof renderPersistedRoutes>> } =
+  {};
 
 type RenderRouteArgs = {
   readonly filterOptions?: { readonly transport: FilterOptionsTransport };
@@ -136,10 +137,15 @@ const renderRoute = async ({
   globalThis.history.pushState(null, '', '/start');
   globalThis.history.pushState(null, '', `/guests${search}`);
 
-  const router = createBrowserRouter([
+  const router = await renderPersistedRoutes([
     { element: <p>Start</p>, path: '/start' },
     {
-      element: <AppProviders>{route}</AppProviders>,
+      element: (
+        <AppProviders>
+          {route}
+          <NotificationCenter />
+        </AppProviders>
+      ),
       loader: createTableRouteLoader<
         Guest,
         Awaited<ReturnType<typeof fetchPage>>
@@ -156,16 +162,9 @@ const renderRoute = async ({
       path: '/guests',
       shouldRevalidate: shouldRevalidatePersistCookieAction,
     },
-    { action: persistCookieAsSameOrigin, path: PERSIST_COOKIE_ACTION },
   ]);
 
   opened.router = router;
-
-  await act(async () => {
-    render(<RouterProvider router={router} />);
-    await Promise.resolve();
-  });
-  await settleRouter(router);
 
   return router;
 };
@@ -191,6 +190,8 @@ const shownCities = () =>
     .filter((cell) => cell.dataset.columnKey === 'city')
     .map((cell) => cell.textContent);
 
+const savedMessage = () => screen.queryByText('Table updated');
+
 const readFilters = (router: Awaited<ReturnType<typeof renderRoute>>) =>
   new URLSearchParams(router.state.location.search).get('filters');
 
@@ -211,18 +212,6 @@ const holdNextRows = (data: readonly Guest[]) => {
       resolve(undefined);
     },
   };
-};
-
-const goBack = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
-  const { location } = router.state;
-
-  await act(async () => {
-    await router.navigate(-1);
-  });
-  await waitFor(() => {
-    expect(router.state.location).not.toBe(location);
-  });
-  await settleRouter(router);
 };
 
 const openFilters = async () => {
@@ -333,15 +322,15 @@ describe('the quick search of a route-loaded table', () => {
     await settleRouter(router);
 
     expect(shownCities()).toStrictEqual(['Vigo']);
-    expect(screen.queryByText('Table updated')).toBeNull();
+    expect(savedMessage()).toBeNull();
 
-    await goBack(router);
+    await goBackInRouter(router);
 
     expect(router.state.location.pathname).toBe('/guests');
     expect(readFilters(router)).toBeNull();
     expect(box().value).toBe('');
 
-    await goBack(router);
+    await goBackInRouter(router);
 
     expect(router.state.location.pathname).toBe('/start');
   });
@@ -358,7 +347,7 @@ describe('the quick search of a route-loaded table', () => {
     await settleRouter(router);
     expect(readFilters(router)).toContain('ana');
 
-    await goBack(router);
+    await goBackInRouter(router);
 
     expect(readFilters(router)).toBeNull();
   });
@@ -372,7 +361,7 @@ describe('the quick search of a route-loaded table', () => {
     fireEvent.keyDown(box(), { key: 'Enter' });
     await settleRouter(router);
     expect(readFilters(router)).toContain('ana');
-    await goBack(router);
+    await goBackInRouter(router);
 
     expect(router.state.location.pathname).toBe('/guests');
     expect(readFilters(router)).toBeNull();
@@ -393,7 +382,7 @@ describe('the quick search of a route-loaded table', () => {
     expect(document.activeElement).toBe(box());
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
 
-    await goBack(router);
+    await goBackInRouter(router);
 
     expect(box().value).toBe('ana');
   });
@@ -509,8 +498,10 @@ describe('the quick search beside the table settings', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Remove Guest filter' }),
     );
+    expect(savedMessage()).toBeNull();
     await accept(router);
 
+    expect(savedMessage()).not.toBeNull();
     expect(box().value).toBe('');
     expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({});
   });
@@ -706,7 +697,7 @@ describe('a table whose search finds nothing', () => {
     },
   );
 
-  it('clears only the search, in one history step, and puts the focus in the box', async () => {
+  it('clears only the search, in one history step and with no saved message, and puts the focus in the box', async () => {
     const router = await renderRoute({
       search: withFilters('{"city":["ct","vigo"],"search":["ct","zzz"]}'),
     });
@@ -719,17 +710,18 @@ describe('a table whose search finds nothing', () => {
     await press('Clear search');
     await settleRouter(router);
 
+    expect(savedMessage()).toBeNull();
     expect(shownCities()).toStrictEqual(['Vigo', 'Vigo']);
     expect(readFilters(router)).toBe('{"city":["ct","vigo"]}');
     expect(box().value).toBe('');
     expect(document.activeElement).toBe(box());
 
-    await goBack(router);
+    await goBackInRouter(router);
 
     expect(box().value).toBe('zzz');
   });
 
-  it('clears the other filters and keeps the search', async () => {
+  it('clears the other filters with no saved message and keeps the search', async () => {
     const router = await renderRoute({
       search: withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
     });
@@ -743,6 +735,7 @@ describe('a table whose search finds nothing', () => {
     rows.arrive();
     await settleRouter(router);
 
+    expect(savedMessage()).toBeNull();
     expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
     expect(box().value).toBe('ana');
   });
@@ -777,7 +770,7 @@ describe('a table whose search finds nothing', () => {
     ]);
   });
 
-  it('moves the focus to a table that has no search box', async () => {
+  it('clears the filters with no saved message and moves the focus to a table that has no search box', async () => {
     const router = await renderRoute({
       route: (
         <TableRouteView<
@@ -792,6 +785,7 @@ describe('a table whose search finds nothing', () => {
     await press('Clear filters');
     await settleRouter(router);
 
+    expect(savedMessage()).toBeNull();
     expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
     expect(document.activeElement).toBe(table);
   });

@@ -184,12 +184,23 @@ it there, so neither prop is drilled and neither is written to a store.
   pinned column.
 - `TableQuickFilters` stands between the title bar and the rows in both layouts,
   outside the scroll container, and renders nothing without `quickFilters`. It has
-  no state of its own beyond the text being typed: `useQuickSearch` reads and writes
+  no filter state of its own beyond what is being typed: `useQuickDraft` reads and writes
   the column's filter in the columns store. The address follows a write a moment
   later, so a reload that was already under way can bring back an earlier value.
   The hook remembers the values it wrote until the rows of the last one are there,
   and keeps the typed text over those. Any other value comes from elsewhere, such as
-  the drawer or the Back button, and replaces the text.
+  the drawer or the Back button, and drops the text for good.
+- `getQuickControls` picks the control from the column. The search box and the dates
+  share `useQuickDraft`, with the two dates held as one text. A native date box
+  reports the years 0002, 0020 and 0202 while someone types 2026, and an empty value
+  while a part is missing, so the dates hold such a value back and drop it on leaving.
+  Firefox no longer reports the missing part once the box loses the focus, so the
+  draft remembers that it is held. No browser sends an event when the last part is
+  deleted, because the value was already empty, so a released key checks for that.
+  The box is uncontrolled, because Firefox empties all its parts when React writes an
+  empty value for a day with one part missing. A changed default does the same there,
+  so the default is the day of the applied filter, which a missing part leaves alone.
+  A list writes at once and needs no draft.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
@@ -246,7 +257,20 @@ store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 alone and which `TableCardsSort` asks for per call when a column is picked (a
 clear drops only its own column in either mode, and a call without a column,
 which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
-keep one key of the list they write. `TableLayout` passes the same prop to
+keep one key of the list they write.
+
+The same function holds the rule for a route's starting order. While
+`metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort
+replaces the sort instead of joining it. `replacesColumnKey` gives the column the
+place of another one, and `shouldKeepDefaultSorting` adds it behind the starting
+order, for a control that lists the sorted columns. The loader turns the flag on for
+a request with no `sorting` param, and every action that writes that param turns it
+off at once, when the write is accepted. `isDefaultSortingKept` is true for a settings
+write that leaves the starting order as it is, and `buildPersistencePayload` then
+leaves the `sorting` entry out
+([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
+
+`TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
 `columnsState.sorting`, or of an `initialSorting`, in single mode (`limitSortingToSortMode`), so the
 drawers, their resets and every write start from at most one key.
@@ -537,8 +561,13 @@ against the renderers merged by `kind` over the built-ins (`badge`, `delta`,
 structural group cell, `render`, the call, the `dataType` default. An
 unregistered kind, params the renderer's Standard Schema rejects, an
 asynchronous or throwing validator, and a loading placeholder row all draw the
-default — the call never throws on the render path. Group aggregates keep the
-plain default through `TableGroupAggregate`. A group key runs its column's call
+default — the call never throws on the render path. A sum, average, minimum or
+maximum takes `align` and `cell` from the column it measures
+(`resolveMeasureDrawing`), so `renderMeasureCellCall` runs that call on the
+measure, with the group row as `row`. A number arrives at the renderer as a
+number, because the database sends a sum as text. Where the call returns
+`undefined`, and for a count or a boolean aggregate, `TableGroupAggregate` draws
+the plain default. A group key runs its column's call
 on the key's value, with the group row as `row`, and `TableGroupKeyCell` draws
 what comes back; its tooltip and carried copy take the renderer's `toText`,
 else the text the drawing declares, else the column's static option label, else

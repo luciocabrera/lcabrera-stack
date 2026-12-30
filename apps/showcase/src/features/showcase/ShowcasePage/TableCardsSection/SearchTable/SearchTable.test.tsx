@@ -58,4 +58,52 @@ describe('SearchTable', () => {
       screen.queryByRole('button', { name: 'Include sold-out items' }),
     ).toBeNull();
   });
+
+  it('filters by status and by the day of the last count', () => {
+    const Stub = createRoutesStub([{ Component: SearchTable, path: '/' }]);
+
+    render(<Stub />);
+    searchFor('lamp');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Include sold-out items' }),
+    );
+    searchFor('');
+
+    const status = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: 'Status',
+    });
+    expect([...status.options].map(({ text }) => text)).toStrictEqual([
+      'All',
+      'In stock',
+      'Sold out',
+    ]);
+
+    const soldOut = within(status).getByRole<HTMLOptionElement>('option', {
+      name: 'Sold out',
+    });
+    fireEvent.change(status, { target: { value: soldOut.value } });
+    expect(readItems()).toStrictEqual(['Open Lamp']);
+    fireEvent.change(status, { target: { value: 'all' } });
+
+    const [from, to] = ['Counted from', 'Counted to'].map((label) =>
+      screen.getByLabelText(label),
+    );
+    const showItemsOf = ({ end, start }: Record<'end' | 'start', string>) => {
+      fireEvent.input(from as HTMLElement, { target: { value: start } });
+      fireEvent.input(to as HTMLElement, { target: { value: end } });
+      fireEvent.blur(to as HTMLElement);
+
+      return readItems();
+    };
+
+    expect(
+      showItemsOf({ end: '2026-10-05', start: '2026-10-05' }),
+    ).toStrictEqual(['Open Lamp']);
+    expect(
+      showItemsOf({ end: '2026-11-16', start: '2026-11-16' }),
+    ).toStrictEqual(['Open Vase']);
+    expect(
+      showItemsOf({ end: '2026-12-01', start: '2026-12-01' }),
+    ).toHaveLength(1);
+  });
 });

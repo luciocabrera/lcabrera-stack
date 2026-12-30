@@ -688,6 +688,8 @@ const columns: readonly TableColumn<Order>[] = [
 - **`rowLabel`** names the row in the accessible names, such as "Row actions: Order
   1042". Without it the table takes the text or number of the column that heads the
   card.
+- **The header** of the column is not shown, though a screen reader still reads it.
+  So the `label` of a single button has to say what it opens.
 - **With `crud`** its items are in the same menu.
 - **Width.** In the virtual layout give the column a `width` that fits a single
   button. In the static layout it grows to fit.
@@ -811,7 +813,7 @@ when some cells hold much more text than others, and all cells of a row start on
 the same line. A row of one line keeps its height, unless it holds something
 nearly as tall as the row, such as a button. The virtual layout ignores it.
 
-### A search box above the rows
+### Quick filters above the rows
 
 `quickFilters` puts controls above a table's rows, in both layouts and above
 cards. Each one is bound to a column and writes that column's filter, the same
@@ -819,11 +821,25 @@ filter the settings drawer shows, so nothing is filtered twice.
 
 ```tsx
 <TableRouteView
-  quickFilters={[{ columnKey: 'search', placeholder: 'Name or number' }]}
+  quickFilters={[
+    { columnKey: 'search', placeholder: 'Name or number' },
+    { columnKey: 'status' },
+    { columnKey: 'createdAt' },
+  ]}
 />
 ```
 
-A text column gets a search box, labelled with the column's `label`. It sets a
+The column decides which control it gets, labelled with the column's `label`:
+
+| Column                            | Control                             | Filter                                |
+| --------------------------------- | ----------------------------------- | ------------------------------------- |
+| text                              | search box                          | contains the text                     |
+| text with `static` filter options | list with "All" and the options     | equals the one option                 |
+| `boolean`                         | list with "All", "True" and "False" | the yes/no value                      |
+| `date`                            | two dates, from and to              | on or after, on or before, or between |
+
+A list filters at once. A date filters when typing pauses, on Enter or on leaving
+the box, and never on a half-typed year. The search box sets a
 "contains" filter when typing pauses, or at once on Enter. Escape or the clear
 button empties it.
 To search several fields with one box, give the rows a column that joins them,
@@ -833,12 +849,18 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
   so a reload and a shared link keep it. A search is one step in the history however
   often its text changes, so Back returns to the full list. Emptying the box is a
   step too, and Back brings the search back.
+  Each choice in a list and each date is a step of its own.
 - **A table given its rows** filters them in memory.
-- **A filter the box cannot show**, such as "Does not contain" from the settings
-  drawer, is written out under the box. Typing replaces it.
-- A column that is not text, that has `static` filter options, or that sets
-  `isFilterable: false` gets no control for now. The options a loader's
-  `filterOptions` adds are the column's own values, so that column keeps its box.
+- **A filter the control cannot show**, such as "Does not contain" from the settings
+  drawer, is written out under a box or the dates. A list shows it as its chosen
+  entry, and several values as the first one and a count: "Confirmed +1". A new
+  choice replaces it.
+- A number, an amount, or a column that sets `isFilterable: false` gets no control.
+  The options a loader's `filterOptions` adds are the column's own values, so that
+  column keeps its search box.
+- **The words** come from the translations: `filters.all`, `filters.true` and
+  `filters.false`, and `table.dateFrom` and `table.dateTo`, which take the
+  column's label.
 
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
@@ -877,15 +899,20 @@ static column; `shouldFitLabel` keeps it whole.
 
 `maxWidth` stays a firm limit. In a column whose `maxWidth` is less than 16 pixels
 above its minimum width, the sign takes the missing room from the label, so the label
-is cut shorter than without a sign. Raise `maxWidth`, or turn the sign off for the
-table with `features={{ sortSign: false }}`.
+is cut shorter than without a sign. In a static table that can happen with any
+`maxWidth`, also one far above the minimum, because the cells of such a column do not
+ask for the width of the sign. A numeric `width` above the minimum has the same effect
+in both layouts: the column does not grow for the sign. Set a larger `width` or `maxWidth`,
+or turn the sign off for the table with `features={{ sortSign: false }}`.
 
 `features={{ sortSign: false }}` leaves out the signs, the numbers and the room for
 them, in either layout. A label still sorts when the column menu is on, and
 `aria-sort` stays.
 
 A table sorts by several columns: sorting a second column adds it as the next
-sort key, and the first stays in charge. Set `sortMode='single'` and
+sort key, and the first stays in charge. A
+[starting order set with `defaultSorting`](#a-grid-on-a-postgres-table-by-name) gives way
+to the first column a reader picks. Set `sortMode='single'` and
 the column picked last replaces the sort instead, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
@@ -1126,6 +1153,18 @@ it would be from the URL. A sort in the URL overrides it. Clearing the sort in
 the grid writes `sorting={}` to the URL, so the rows go back to primary-key
 order and stay there until the `sorting` param is removed.
 
+`defaultSorting` is your choice, not the reader's, so it gives way. While it is in
+use, the first column a reader picks on a header, in the column menu or in that
+column's settings replaces it, and the next picks are added behind that one. A
+starting order with several columns gives way as a whole, unless the reader picks
+one of them: then only that column turns its direction and the others stay. In the
+table settings, where the sorted columns are listed, changing or adding one keeps
+the others. After any of these the whole sort is the reader's own, and so is a sort
+in the URL, also when it is the same as `defaultSorting`. Accepting settings
+without changing the sort leaves the starting order in use and the URL without a
+`sorting` param. The `initialSorting` of a `Table` is not a starting order in this
+sense: a picked column is added behind it.
+
 To open the grid with some columns out of view, pass `defaultColumnVisibility`,
 the keys of the columns to hide, for example `defaultColumnVisibility: ['id']`.
 Like `defaultSorting`, the keys are checked against the row type. It is used
@@ -1203,6 +1242,26 @@ row, not a data row. A renderer that returns `undefined` leaves the group's own
 label, and so does a key grouped by a period such as a month, which is not one
 stored value and is shown as described in
 [The label of a period group](#the-label-of-a-period-group).
+
+A sum, average, minimum or maximum is drawn by the renderer of the column it
+measures too, on group rows, subtotals and the grand total, and takes that
+column's `align`. There `value` is the measure and `row` is the group row. On a
+`number` or `currency` column the measure is a number, also where the column's own
+values reach the renderer as text, so accept both. A renderer that returns
+`undefined` leaves the plain value, and a count stays a plain number.
+
+A column that needs only a currency needs no renderer. Name it in `format`, and
+the cells and the measures both use it; without it they are in US dollars:
+
+```tsx
+const deposit: TableColumn<Order> = {
+  align: 'end',
+  dataType: 'currency',
+  format: { currency: { currency: 'EUR' } },
+  key: 'deposit',
+  label: 'Deposit',
+};
+```
 
 The cell's tooltip, and the copy a screen reader hears for a level repeated from
 the row above, need the key as a string. They take the first that is not blank:
@@ -4725,6 +4784,13 @@ as Safari, it listens for the press itself. Both the press and the release have
 to land outside the panel, so selecting text inside it and letting go over the
 backdrop leaves it open. The option is off by default, and a pinned panel
 ignores it.
+
+### A long side panel and the keyboard
+
+While the content of `SidePanelBody` is taller than its room, the body is a tab
+stop, so Page Down, the arrow keys, Home and End scroll it. It has the role
+`group` and the panel's name, so give the panel an `aria-labelledby` or an
+`aria-label`. A body that fits adds no tab stop.
 
 ### A side panel title at another heading level
 

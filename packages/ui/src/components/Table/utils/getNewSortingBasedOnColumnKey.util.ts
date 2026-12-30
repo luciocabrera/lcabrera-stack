@@ -5,6 +5,9 @@ import type { DataKey, SortingState, TableSortMode } from '../Table.types';
 type GetNewSortingBasedOnColumnKeyArgs<TData> = {
   readonly columnKey: DataKey<TData>;
   readonly existingSorting?: SortingState<TData>;
+  readonly isDefaultSortingActive?: boolean;
+  readonly replacesColumnKey?: DataKey<TData>;
+  readonly shouldKeepDefaultSorting?: boolean;
   readonly sorting?: SortDirection;
   readonly sortMode?: TableSortMode;
 };
@@ -12,6 +15,9 @@ type GetNewSortingBasedOnColumnKeyArgs<TData> = {
 export const getNewSortingBasedOnColumnKey = <TData>({
   columnKey,
   existingSorting = [],
+  isDefaultSortingActive = false,
+  replacesColumnKey,
+  shouldKeepDefaultSorting = false,
   sorting,
   sortMode = 'multiple',
 }: GetNewSortingBasedOnColumnKeyArgs<TData>) => {
@@ -19,19 +25,25 @@ export const getNewSortingBasedOnColumnKey = <TData>({
     return existingSorting.filter((s) => s.columnKey !== columnKey);
   }
 
+  const picked = { columnKey, direction: sorting };
+
   if (sortMode === 'single') {
-    return [{ columnKey, direction: sorting }];
+    return [picked];
   }
 
-  const hasExistingSort = existingSorting.some(
-    (s) => s.columnKey === columnKey,
-  );
+  const current = existingSorting.find((s) => s.columnKey === columnKey);
+  const replaced =
+    existingSorting.find((s) => s.columnKey === replacesColumnKey) ?? current;
 
-  if (hasExistingSort) {
-    return existingSorting.map((s) =>
-      s.columnKey === columnKey ? { columnKey, direction: sorting } : s,
-    );
+  if (replaced) {
+    return existingSorting.map((s) => {
+      if (s === replaced) return picked;
+
+      return s === current ? replaced : s;
+    });
   }
 
-  return [...existingSorting, { columnKey, direction: sorting }];
+  return isDefaultSortingActive && !shouldKeepDefaultSorting
+    ? [picked]
+    : [...existingSorting, picked];
 };

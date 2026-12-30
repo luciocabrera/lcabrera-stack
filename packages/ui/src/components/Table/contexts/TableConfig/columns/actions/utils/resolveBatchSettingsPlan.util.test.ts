@@ -180,4 +180,66 @@ describe('resolveBatchSettingsPlan', () => {
       filtersEntryOf(planFor({ columnsState: filtered }))?.searchParamValue,
     ).toBeUndefined();
   });
+
+  describe('with the starting order of a route in use', () => {
+    const startingOrder = {
+      ...columnsState,
+      sorting: [{ columnKey: 'name' as const, direction: 'desc' as const }],
+    };
+    const planWith = ({
+      isDefaultSortingActive = true,
+      sorting,
+    }: {
+      readonly isDefaultSortingActive?: boolean;
+      readonly sorting: (typeof settings)['sorting'];
+    }) => {
+      const plan = planFor({
+        columnsState: startingOrder,
+        metaState: {
+          ...metaState,
+          hasDefaultSorting: true,
+          isDefaultSortingActive,
+        },
+        settings: { ...settings, sorting },
+      });
+      const request = plan.persistRequest;
+      const entries = 'cookieEntries' in request ? request.entries : request;
+
+      return {
+        isEnded: plan.isDefaultSortingEnded,
+        sorting: entries
+          .filter((entry) => entry.searchParamKey === 'sorting')
+          .map((entry) => entry.searchParamValue),
+      };
+    };
+
+    it('writes no sort and keeps it when the drawer did not change the sort', () => {
+      expect(planWith({ sorting: startingOrder.sorting })).toStrictEqual({
+        isEnded: false,
+        sorting: [],
+      });
+    });
+
+    it('writes the whole list and ends it when the drawer changed or cleared the sort', () => {
+      expect(
+        planWith({ sorting: [{ columnKey: 'name', direction: 'asc' }] }),
+      ).toStrictEqual({ isEnded: true, sorting: ['{"name":"asc"}'] });
+      expect(planWith({ sorting: [] })).toStrictEqual({
+        isEnded: true,
+        sorting: ['{}'],
+      });
+    });
+
+    it("writes the reader's own sort again, also when it equals the starting order", () => {
+      expect(
+        planWith({
+          isDefaultSortingActive: false,
+          sorting: startingOrder.sorting,
+        }),
+      ).toStrictEqual({
+        isEnded: false,
+        sorting: ['{"name":"desc"}'],
+      });
+    });
+  });
 });

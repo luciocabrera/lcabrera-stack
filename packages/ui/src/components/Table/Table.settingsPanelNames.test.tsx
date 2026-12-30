@@ -22,6 +22,9 @@ const tabListNames = () =>
     .getAllByRole('tablist')
     .map((tabList) => tabList.getAttribute('aria-label'));
 
+const panelName = () =>
+  screen.getByTestId('side-panel').getAttribute('aria-label');
+
 const renderOrders = () =>
   render(
     <Table
@@ -38,21 +41,23 @@ const press = async (element: HTMLElement) => {
   });
 };
 
-describe('Table settings tab strips', () => {
-  it('names the tabs of the table settings drawer as settings tabs', async () => {
+describe('the names in the table settings panels', () => {
+  it('names the table settings drawer and its tabs', async () => {
     renderOrders();
     await press(screen.getByRole('button', { name: 'Table settings' }));
 
+    expect(panelName()).toBe('Table Settings');
     expect(tabListNames()).toStrictEqual(['Settings tabs']);
   });
 
-  it('names the tabs of the column settings drawer as settings tabs', async () => {
+  it('names the column settings drawer after its column, and its tabs', async () => {
     renderOrders();
     await press(
       screen.getByRole('button', { name: 'Reference column actions' }),
     );
     await press(screen.getByText('Manage Column'));
 
+    expect(panelName()).toBe('Reference');
     expect(tabListNames()).toStrictEqual(['Settings tabs']);
   });
 });

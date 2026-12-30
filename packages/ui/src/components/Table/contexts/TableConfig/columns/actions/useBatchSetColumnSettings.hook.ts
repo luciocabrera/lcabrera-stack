@@ -15,6 +15,7 @@ import type { BatchColumnSettingsUpdate } from './utils/resolveBatchColumnSettin
 import { usePersistTableStateAction } from './hooks/usePersistTableStateAction.hook';
 import {
   buildPersistencePayload,
+  isDefaultSortingKept,
   resolveBatchColumnSettingsUpdate,
 } from './utils';
 
@@ -30,17 +31,24 @@ export const useBatchSetColumnSettings = <TData>() => {
     const columnsState = columnsStore.get();
     const grouping = groupingStore.get();
     const metaState = metaStore.get();
+    const isDefaultSortingActive = metaState?.isDefaultSortingActive === true;
     const persistenceKey = metaState?.persistenceKey ?? '';
     const resolvedUpdate = resolveBatchColumnSettingsUpdate<TData>({
       aggregates: grouping.aggregates,
       columnsState,
       groupingKeys: grouping.keys,
+      ...(isDefaultSortingActive && { isDefaultSortingActive }),
       settings,
       sortMode,
       ...toColumnAxisDerivationArgs({
         columnAxis: grouping.columnAxis,
         data: dataStore.get().data,
       }),
+    });
+    const isDefaultKept = isDefaultSortingKept<TData>({
+      currentSorting: columnsState.sorting,
+      metaState,
+      nextSorting: resolvedUpdate.sorting,
     });
     const hasQueryChanged = getHasQueryChanged<TData>({
       columnsState,
@@ -60,6 +68,7 @@ export const useBatchSetColumnSettings = <TData>() => {
         ...(metaState?.hasDefaultSorting === true && {
           hasDefaultSorting: true,
         }),
+        ...(isDefaultKept && { isDefaultSortingKept: true }),
         persistenceKey,
         sorting: resolvedUpdate.sorting,
       }),
@@ -80,6 +89,9 @@ export const useBatchSetColumnSettings = <TData>() => {
       currentState: metaState,
       nextStatePatch,
     });
-    metaStore.set(nextStatePatch);
+    metaStore.set({
+      ...nextStatePatch,
+      ...(isDefaultSortingActive && { isDefaultSortingActive: isDefaultKept }),
+    });
   };
 };

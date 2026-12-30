@@ -1,5 +1,3 @@
-import type { StyleXStyles } from '@stylexjs/stylex';
-
 import type {
   DataKey,
   NormalizedColumnsState,
@@ -7,5 +5,4 @@ import type {
 
 export type TableHeaderLabelProps<TData> = {
   readonly column: NormalizedColumnsState<TData>[DataKey<TData>];
-  readonly customStylex?: StyleXStyles;
 };

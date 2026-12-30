@@ -11,6 +11,7 @@ import type { ColumnAxisEmittedAggregate } from './columnAxisEmitted.types';
 import { TABLE_AGGREGATE_LABELS } from '../Table.constants';
 import { resolveAggregateDataType } from '../TableGroupAggregate/utils/resolveAggregateDataType.util';
 import { resolveGroupedColumnWidthBand } from './resolveGroupedColumnWidthBand.util';
+import { resolveMeasureDrawing } from './resolveMeasureDrawing.util';
 import { toTableAggregateToken } from './tableAggregateToken.util';
 import { toAxisHeaderLabel } from './toAxisHeaderLabel.util';
 import { withExpandedColumnKeys } from './withExpandedColumnKeys.util';
@@ -75,6 +76,7 @@ export const expandAxisAggregateColumns = <TData>({
         : `${TABLE_AGGREGATE_LABELS[entry.fn]} · ${header}`,
       maxWidth,
       minWidth,
+      ...resolveMeasureDrawing({ fn: entry.fn, source }),
       ...(axisValue instanceof Date && {
         axisDate: axisValue,
         ...(axisDateFormat !== undefined && { axisDateFormat }),

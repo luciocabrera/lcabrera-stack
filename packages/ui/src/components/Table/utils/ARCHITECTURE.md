@@ -27,7 +27,7 @@ utils/
 ├── getNewColumnFiltersBasedOnColumnKey.util.ts   → Build next filter map for one column change
 ├── getNewColumnSizingBasedOnColumnKey.util.ts    → Build next sizing map for one column change
 ├── getNewPinningBasedOnColumnKey.util.ts         → Build next pinning state for one column change
-├── getNewSortingBasedOnColumnKey.util.ts         → Build next sorting array for one column change
+├── getNewSortingBasedOnColumnKey.util.ts         → Build next sorting array for one column change, starting order included
 ├── getNormalizedColumns.util.ts                  → Enrich columns with sort metadata
 ├── getPinnedColumnOffsets.util.ts                → Compute sticky offsets for pinned columns
 ├── getPinnedDerivedColumnsState.util.ts          → Build effective columns, groups, and pinned offsets
@@ -93,7 +93,7 @@ graph TD
 
 | Function                            | Input                                                                        | Output             | Purpose                                                                                                                            |
 | ----------------------------------- | ---------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| getNewSortingBasedOnColumnKey       | columnKey, sorting, existingSorting                                          | SortingState       | Update/remove one column sort while preserving order                                                                               |
+| getNewSortingBasedOnColumnKey       | columnKey, sorting, existingSorting                                          | SortingState       | Update/remove one column sort while preserving order, or replace the route's starting order                                        |
 | getNewColumnFiltersBasedOnColumnKey | columnKey, columnFilter, columnFiltersState                                  | ColumnFiltersState | Replace or remove one column filter entry without mutating state                                                                   |
 | getNewColumnSizingBasedOnColumnKey  | columnKey, columnSizing, columnSizesState                                    | ColumnSizingState  | Replace/remove one width entry for a column                                                                                        |
 | getNewPinningBasedOnColumnKey       | columnKey, columnPinning, existingPinning, staticKeys                        | ColumnPinningState | Pin/unpin one column while honoring static key constraints                                                                         |
