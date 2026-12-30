@@ -15,6 +15,7 @@ export const styles = stylex.create({
     display: { default: 'contents', [tableCards.narrow]: 'block' },
     flexBasis: 0,
     flexGrow: 1,
+    justifyContent: { default: 'inherit', [tableCards.narrow]: 'normal' },
     textAlign: { default: 'inherit', [tableCards.narrow]: 'start' },
   },
 });

@@ -129,6 +129,47 @@ describe('withAggregateColumns', () => {
     ]);
   });
 
+  it('draws a sum as its source does, and leaves a count to its own type', () => {
+    const cell = { kind: 'euros', params: {} };
+    const result = run({
+      aggregates: [
+        { columnKey: 'total_amount', fn: 'sum' },
+        { columnKey: 'total_amount', fn: 'count' },
+      ],
+      columns: withTotalAmount({ align: 'center', cell }),
+    });
+    const sum = columnAt({ key: 'total_amount:sum', result });
+    const count = columnAt({ key: 'total_amount:count', result });
+
+    expect(sum).toMatchObject({ align: 'center', cell });
+    expect(count).not.toHaveProperty('align');
+    expect(count).not.toHaveProperty('cell');
+  });
+
+  it('draws a sum under a column axis as its source does', () => {
+    const cell = { kind: 'euros', params: {} };
+    const result = run({
+      aggregates: [{ columnKey: 'total_amount', fn: 'sum' }],
+      columnAxis: {
+        emitted: [
+          {
+            alias: 'total_amount_sum_1',
+            axis: { value: 'Shipped' },
+            columnKey: 'total_amount',
+            fn: 'sum',
+          },
+        ],
+        key: 'order_id',
+      },
+      columns: withTotalAmount({ align: 'end', cell }),
+    });
+
+    expect(columnAt({ key: 'total_amount_sum_1', result })).toMatchObject({
+      align: 'end',
+      cell,
+    });
+  });
+
   it('inherits the source column format, and resolves the aggregate data type', () => {
     const result = run({
       aggregates: [
