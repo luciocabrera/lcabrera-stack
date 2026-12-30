@@ -27,6 +27,11 @@ const rowsOf = (list: string) =>
     .getByTestId('table-body')
     .querySelectorAll(':scope > tr');
 
+const settingsIn = (list: string) =>
+  within(screen.getByTestId(list)).queryAllByRole('button', {
+    name: 'Table settings',
+  });
+
 beforeEach(async () => {
   observer.install();
 
@@ -64,6 +69,11 @@ describe('PagedTables', () => {
     );
 
     expect(observer.watchedRoots()).toStrictEqual([undefined, box]);
+  });
+
+  it('offers the settings of the list in its own box only', () => {
+    expect(settingsIn('loans-box')).toHaveLength(1);
+    expect(settingsIn('loans-page')).toHaveLength(0);
   });
 
   it('tells one loan from another by its id', () => {
