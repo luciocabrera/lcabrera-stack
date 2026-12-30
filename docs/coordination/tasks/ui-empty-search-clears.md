@@ -2,7 +2,7 @@
 id: ui-empty-search-clears
 title: Let an empty search action stand in for Clear other filters
 owner: agent:claude
-status: active
+status: review
 branch: feat/2421-ui-empty-search-clears
 area:
   - packages/ui/src/components/Table/TableEmptyState/**
