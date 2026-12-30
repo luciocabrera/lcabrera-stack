@@ -1225,6 +1225,21 @@ export const Orders = () => (
 );
 ```
 
+`TableGroupDetailsView`, the dialog with the rows of one group, takes the same props as
+`TableRouteView`. Pass it the `cellRenderers` and the `cellPalette` of the grid, so a row
+shows the same cells in both:
+
+```tsx
+export const OrdersGroup = () => (
+  <TableGroupDetailsView<Order, OrdersPage>
+    cellPalette={PALETTE}
+    cellRenderers={[link]}
+    closePath='/orders'
+    fetchPage={fetchOrdersPage}
+  />
+);
+```
+
 A renderer whose `kind` matches a built-in one (`badge`, `delta`, `text`)
 replaces it. `params` takes any Standard Schema, so a Zod schema works.
 
