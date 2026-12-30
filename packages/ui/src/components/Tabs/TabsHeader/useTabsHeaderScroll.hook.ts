@@ -28,7 +28,7 @@ export const useTabsHeaderScroll = () => {
     let isCancelled = false;
 
     const measure = () => {
-      setHasWidth(viewport.clientWidth > 0);
+      setHasWidth(viewport.clientWidth !== 0);
 
       const hasStart = viewport.scrollLeft > OVERFLOW_EPSILON;
       const hasEnd =

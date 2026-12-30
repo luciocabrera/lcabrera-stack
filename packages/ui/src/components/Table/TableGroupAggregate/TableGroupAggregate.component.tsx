@@ -8,7 +8,7 @@ import {
 import { useGetTableLocale } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TABLE_GROUP_NO_AGGREGATE_GLYPH } from '#ui/components/Table/Table.constants';
 import { renderCellContent } from '#ui/components/Table/TableBodyCell/utils/renderCellContent.util';
-import { toTableAggregateToken } from '#ui/components/Table/utils/tableAggregateToken.util';
+import { findGroupAggregate } from '#ui/components/Table/utils/findGroupAggregate.util';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -20,13 +20,11 @@ import { resolveAggregateDataType } from './utils/resolveAggregateDataType.util'
 
 export const TableGroupAggregate = ({
   columnKey,
+  content,
   summary,
 }: TableGroupAggregateProps) => {
   const translations = useTranslations();
-  const aggregate = summary.aggregates.find(
-    (entry) =>
-      entry.alias === columnKey || toTableAggregateToken(entry) === columnKey,
-  );
+  const aggregate = findGroupAggregate({ columnKey, summary });
   const column = useGetNormalizedColumn<Record<string, unknown>>(columnKey);
   const hasColumnFilter = useGetHasColumnFilter(
     aggregate?.columnKey ?? columnKey,
@@ -47,23 +45,26 @@ export const TableGroupAggregate = ({
     );
   }
 
+  const drawn =
+    content === undefined
+      ? renderCellContent({
+          dataType:
+            column?.dataType ??
+            resolveAggregateDataType({
+              columnDataType: undefined,
+              fn: aggregate.fn,
+            }),
+          format: column?.format,
+          label: column?.label,
+          locale,
+          value: aggregate.value,
+        })
+      : content;
+
   return (
     <span {...stylex.props(tableGroupAggregateStyles.container)}>
       <span {...stylex.props(tableGroupAggregateStyles.measure)}>
-        <span {...stylex.props(tableGroupAggregateStyles.value)}>
-          {renderCellContent({
-            dataType:
-              column?.dataType ??
-              resolveAggregateDataType({
-                columnDataType: undefined,
-                fn: aggregate.fn,
-              }),
-            format: column?.format,
-            label: column?.label,
-            locale,
-            value: aggregate.value,
-          })}
-        </span>
+        <span {...stylex.props(tableGroupAggregateStyles.value)}>{drawn}</span>
         <TableGroupShare
           columnKey={aggregate.columnKey}
           fn={aggregate.fn}

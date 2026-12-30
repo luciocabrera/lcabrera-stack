@@ -725,7 +725,7 @@ export type TableQuickAction = 'sortSigns' | 'view';
 
 /** One control of the bar above the rows, for the filter of one column. */
 export type TableQuickFilter<TData = Record<string, unknown>> = {
-  /** A text column, drawn as a search box labelled with the column's label; the column may be hidden. */
+  /** Text gets a search box, `static` filter options and yes/no a list, a date two dates; any other column gets nothing. The column may be hidden. */
   readonly columnKey: keyof TData & string;
   readonly placeholder?: string;
 };

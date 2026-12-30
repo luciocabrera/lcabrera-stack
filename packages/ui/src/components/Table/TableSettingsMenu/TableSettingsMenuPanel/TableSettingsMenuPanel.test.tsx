@@ -28,6 +28,7 @@ import { TableSettingsMenuPanel } from './TableSettingsMenuPanel.component';
 
 type OpenArgs = {
   readonly features?: TableFeatures;
+  readonly hasCards?: boolean;
   readonly isHidden?: boolean;
   readonly isPlaced?: boolean;
   readonly quickActions?: readonly TableQuickAction[];
@@ -37,6 +38,7 @@ type OpenArgs = {
 
 const open = ({
   features,
+  hasCards = true,
   isHidden = false,
   isPlaced = true,
   quickActions = ['view', 'sortSigns'],
@@ -45,7 +47,7 @@ const open = ({
 }: OpenArgs) => {
   const closeMenu = vi.fn();
   const presentation = resolveTablePresentation({
-    compactLayout: 'cards',
+    compactLayout: hasCards ? 'cards' : 'none',
     features: { columnMenu: true, ...features },
     layout: 'static',
     quickActions: { defaults: quickActions },
@@ -107,6 +109,21 @@ describe('TableSettingsMenuPanel', () => {
         screen.queryAllByRole('radio').length,
         screen.queryAllByRole('checkbox').length,
       ]).toStrictEqual(shown);
+    },
+  );
+
+  it.each([
+    { hasCards: true, notes: 1 },
+    { hasCards: false, notes: 0 },
+  ])(
+    'has $notes notes about cards with hasCards $hasCards',
+    ({ hasCards, notes }) => {
+      open({ hasCards });
+
+      expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+      expect(screen.queryAllByText('Cards have no headers')).toHaveLength(
+        notes,
+      );
     },
   );
 

@@ -505,6 +505,8 @@ export const translationsEs: TranslationOverrides = {
       `Quita todas las medidas del grupo de columnas: ${reason}.`,
     columnActions: (c) => `Acciones de la columna ${c}`,
     create: (r) => `Crear ${r.toLowerCase()}`,
+    dateFrom: (column) => `${column} desde`,
+    dateTo: (column) => `${column} hasta`,
     delete: (record) => `Eliminar ${record.toLowerCase()}`,
     deleteConfirm: (record) =>
       `¿Seguro que quiere eliminar este registro (${record.toLowerCase()})?`,

@@ -6,7 +6,7 @@ import {
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useGetTableIsLoading } from '#ui/components/Table/contexts/TableData/data/selectors';
-import { getSearchColumns } from '#ui/components/Table/TableQuickFilters/getSearchColumns.util';
+import { getQuickControls } from '#ui/components/Table/TableQuickFilters/getQuickControls.util';
 
 import { splitActiveFilters } from './utils/splitActiveFilters.util';
 
@@ -21,8 +21,8 @@ export const useActiveFilters = () => {
 
   return splitActiveFilters({
     columnFilters: answered,
-    searchKeys: getSearchColumns({ columns, quickFilters }).map(
-      ({ column }) => column.key,
-    ),
+    searchKeys: getQuickControls({ columns, quickFilters })
+      .filter(({ control }) => control === 'search')
+      .map(({ column }) => column.key),
   });
 };

@@ -718,6 +718,8 @@ const columns: readonly TableColumn<Order>[] = [
 - **`rowLabel`** names the row in the accessible names, such as "Row actions: Order
   1042". Without it the table takes the text or number of the column that heads the
   card.
+- **The header** of the column is not shown, though a screen reader still reads it.
+  So the `label` of a single button has to say what it opens.
 - **With `crud`** its items are in the same menu.
 - **Width.** In the virtual layout give the column a `width` that fits a single
   button. In the static layout it grows to fit.
@@ -841,7 +843,7 @@ when some cells hold much more text than others, and all cells of a row start on
 the same line. A row of one line keeps its height, unless it holds something
 nearly as tall as the row, such as a button. The virtual layout ignores it.
 
-### A search box above the rows
+### Quick filters above the rows
 
 `quickFilters` puts controls above a table's rows, in both layouts and above
 cards. Each one is bound to a column and writes that column's filter, the same
@@ -849,11 +851,25 @@ filter the settings drawer shows, so nothing is filtered twice.
 
 ```tsx
 <TableRouteView
-  quickFilters={[{ columnKey: 'search', placeholder: 'Name or number' }]}
+  quickFilters={[
+    { columnKey: 'search', placeholder: 'Name or number' },
+    { columnKey: 'status' },
+    { columnKey: 'createdAt' },
+  ]}
 />
 ```
 
-A text column gets a search box, labelled with the column's `label`. It sets a
+The column decides which control it gets, labelled with the column's `label`:
+
+| Column                            | Control                             | Filter                                |
+| --------------------------------- | ----------------------------------- | ------------------------------------- |
+| text                              | search box                          | contains the text                     |
+| text with `static` filter options | list with "All" and the options     | equals the one option                 |
+| `boolean`                         | list with "All", "True" and "False" | the yes/no value                      |
+| `date`                            | two dates, from and to              | on or after, on or before, or between |
+
+A list filters at once. A date filters when typing pauses, on Enter or on leaving
+the box, and never on a half-typed year. The search box sets a
 "contains" filter when typing pauses, or at once on Enter. Escape or the clear
 button empties it.
 To search several fields with one box, give the rows a column that joins them,
@@ -863,12 +879,18 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
   so a reload and a shared link keep it. A search is one step in the history however
   often its text changes, so Back returns to the full list. Emptying the box is a
   step too, and Back brings the search back.
+  Each choice in a list and each date is a step of its own.
 - **A table given its rows** filters them in memory.
-- **A filter the box cannot show**, such as "Does not contain" from the settings
-  drawer, is written out under the box. Typing replaces it.
-- A column that is not text, that has `static` filter options, or that sets
-  `isFilterable: false` gets no control for now. The options a loader's
-  `filterOptions` adds are the column's own values, so that column keeps its box.
+- **A filter the control cannot show**, such as "Does not contain" from the settings
+  drawer, is written out under a box or the dates. A list shows it as its chosen
+  entry, and several values as the first one and a count: "Confirmed +1". A new
+  choice replaces it.
+- A number, an amount, or a column that sets `isFilterable: false` gets no control.
+  The options a loader's `filterOptions` adds are the column's own values, so that
+  column keeps its search box.
+- **The words** come from the translations: `filters.all`, `filters.true` and
+  `filters.false`, and `table.dateFrom` and `table.dateTo`, which take the
+  column's label.
 
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
@@ -1239,6 +1261,26 @@ row, not a data row. A renderer that returns `undefined` leaves the group's own
 label, and so does a key grouped by a period such as a month, which is not one
 stored value and is shown as described in
 [The label of a period group](#the-label-of-a-period-group).
+
+A sum, average, minimum or maximum is drawn by the renderer of the column it
+measures too, on group rows, subtotals and the grand total, and takes that
+column's `align`. There `value` is the measure and `row` is the group row. On a
+`number` or `currency` column the measure is a number, also where the column's own
+values reach the renderer as text, so accept both. A renderer that returns
+`undefined` leaves the plain value, and a count stays a plain number.
+
+A column that needs only a currency needs no renderer. Name it in `format`, and
+the cells and the measures both use it; without it they are in US dollars:
+
+```tsx
+const deposit: TableColumn<Order> = {
+  align: 'end',
+  dataType: 'currency',
+  format: { currency: { currency: 'EUR' } },
+  key: 'deposit',
+  label: 'Deposit',
+};
+```
 
 The cell's tooltip, and the copy a screen reader hears for a level repeated from
 the row above, need the key as a string. They take the first that is not blank:
