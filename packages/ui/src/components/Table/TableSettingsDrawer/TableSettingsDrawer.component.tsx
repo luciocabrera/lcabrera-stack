@@ -31,7 +31,9 @@ export const TableSettingsDrawer = () => {
   const isPinned = useGetTableIsTableSettingsPinned();
 
   const Footer =
-    offeredActions.length > 0 ? TableChoicesFooter : TableSettingsDrawerFooter;
+    offeredActions.length === 0
+      ? TableSettingsDrawerFooter
+      : TableChoicesFooter;
   const isBusy = isLoading || isLoadingMore;
   const cancelTableSettings = useCancelTableSettings({ isBusy });
   const panelWidth = useGetTableSettingsPanelWidth();

@@ -93,6 +93,7 @@ describe('scrollTabIntoView', () => {
   it.each([
     { expected: false, left: 20, name: 'back', right: 120 },
     { expected: false, left: 120, name: 'nowhere', right: 220 },
+    { expected: false, left: 300, name: 'nowhere', right: 376 },
     { expected: true, left: 450, name: 'forward', right: 550 },
   ])(
     'answers $expected after it scrolls $name',
@@ -106,6 +107,7 @@ describe('scrollTabIntoView', () => {
   );
 
   it.each([
+    { expected: false, scrollWidth: 499 },
     { expected: false, scrollWidth: 500 },
     { expected: true, scrollWidth: 501 },
   ])(

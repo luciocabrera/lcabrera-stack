@@ -12,30 +12,28 @@ import { useSetTableChoices } from '../../../TableDrawerContext/actions';
 import { useGetDraftQuickActions } from '../../../TableDrawerContext/selectors';
 import { styles } from '../TableChoicesSection.stylex';
 
-export const QuickActionsSection = ({
-  isBusy = false,
-}: QuickActionsSectionProps) => {
+export const QuickActionsSection = ({ isBusy }: QuickActionsSectionProps) => {
   const { table, tableSettings } = useTranslations();
-  const { offeredActions, quickActionsKey } = use(TablePresentationContext);
+  const { offeredActions } = use(TablePresentationContext);
   const quickActions = useGetDraftQuickActions();
   const setChoices = useSetTableChoices();
-  if (quickActionsKey === undefined || offeredActions.length === 0) return;
+  if (offeredActions.length === 0) return;
 
-  const areOn = quickActions.length > 0;
+  const areOff = quickActions.length === 0;
   const labels = { sortSigns: table.sortSigns, view: table.viewMode };
 
   return (
     <>
       <SidePanelSectionHeader title={tableSettings.quickActions} />
       <TableChoiceCheckbox
-        isChecked={areOn}
+        isChecked={!areOff}
         isDisabled={isBusy}
         label={tableSettings.quickActionsShow}
         onChange={(isOn) => {
           setChoices({ quickActions: isOn ? offeredActions : [] });
         }}
       />
-      {Boolean(areOn) && (
+      {!areOff && (
         <fieldset
           aria-label={tableSettings.quickActions}
           {...stylex.props(styles.nested)}

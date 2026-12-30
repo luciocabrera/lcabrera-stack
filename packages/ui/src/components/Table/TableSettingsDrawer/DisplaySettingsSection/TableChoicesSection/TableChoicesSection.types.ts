@@ -1,3 +1,3 @@
 export type TableChoicesSectionProps = {
-  readonly isBusy?: boolean;
+  readonly isBusy: boolean;
 };

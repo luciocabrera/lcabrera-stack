@@ -192,6 +192,29 @@ describe('the settings button of a table', () => {
     ).toBeNull();
   });
 
+  it('names its menu, and says whether it is open', async () => {
+    open();
+    const button = screen.getByRole('button', { name: 'Table settings' });
+    const target = button.getAttribute('popovertarget') ?? '';
+
+    expect(document.querySelector(`#${CSS.escape(target)}`)).not.toBeNull();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    await press();
+
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('offers no quick actions in a table that has none', async () => {
+    open({ hasCards: false });
+    await press();
+    await act(async () => {
+      fireEvent.click(await screen.findByRole('tab', { name: 'Display' }));
+    });
+
+    expect(screen.queryByText('Quick actions')).toBeNull();
+  });
+
   it('closes the full settings while they are open', async () => {
     open();
     await press();

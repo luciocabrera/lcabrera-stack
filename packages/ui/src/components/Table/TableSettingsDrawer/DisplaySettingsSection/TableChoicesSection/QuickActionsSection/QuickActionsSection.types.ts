@@ -1,3 +1,3 @@
 export type QuickActionsSectionProps = {
-  readonly isBusy?: boolean;
+  readonly isBusy: boolean;
 };

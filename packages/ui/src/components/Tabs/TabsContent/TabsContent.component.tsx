@@ -40,9 +40,7 @@ export const TabsContent = ({
             <div
               {...stylex.props(
                 styles.tabPanel,
-                hasPanelEdges &&
-                  tab.hasPadding !== false &&
-                  styles.tabPanelInPanel,
+                hasPanelEdges && styles.tabPanelInPanel,
                 tab.hasPadding === false && styles.tabPanelFlush,
                 activeTab !== tab.key && styles.tabPanelClosed,
               )}

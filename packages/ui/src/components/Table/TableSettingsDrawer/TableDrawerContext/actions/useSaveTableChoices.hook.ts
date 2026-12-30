@@ -23,6 +23,8 @@ export const useSaveTableChoices = () => {
       saved: settingsStore.get().tableDisplay,
     });
 
-    if (Object.keys(patch).length > 0) setTableDisplay(patch);
+    if (Object.keys(patch).length === 0) return;
+
+    setTableDisplay(patch);
   };
 };

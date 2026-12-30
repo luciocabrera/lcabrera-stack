@@ -22,7 +22,7 @@ export const TabsHeader = ({
 }: TabsHeaderProps) => {
   const tabRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
   const shownPlace = useRef<string>(undefined);
-  const isWaitingForArrow = useRef(false);
+  const isWaitingForArrow = useRef<boolean>(undefined);
   const activeIndex = tabs.findIndex((tab) => tab.key === activeTab);
   const {
     hasEndOverflow,
@@ -37,7 +37,7 @@ export const TabsHeader = ({
   };
 
   useEffect(() => {
-    if (activeIndex === -1 || activeTab === undefined) return;
+    if (activeTab === undefined) return;
 
     const place = `${String(activeIndex)} ${activeTab}`;
     const isNewPlace = shownPlace.current !== place;

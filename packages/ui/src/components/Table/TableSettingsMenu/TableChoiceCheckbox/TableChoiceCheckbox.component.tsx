@@ -10,7 +10,7 @@ import { styles } from '../TableSettingsMenu.stylex';
 
 export const TableChoiceCheckbox = ({
   isChecked,
-  isDisabled = false,
+  isDisabled,
   label,
   onChange,
   reason,

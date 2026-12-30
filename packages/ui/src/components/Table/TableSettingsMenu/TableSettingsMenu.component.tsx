@@ -46,7 +46,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
     variant: 'ghost',
   } as const;
 
-  const hasMenu = quickActions.length > 0;
+  const isPlain = quickActions.length === 0;
 
   const renderTrigger = ({
     isExpanded,
@@ -57,13 +57,13 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
   }: TableActionsTriggerProps) => (
     <Button
       {...button}
-      aria-expanded={hasMenu ? isExpanded : undefined}
+      aria-expanded={isPlain ? undefined : isExpanded}
       aria-haspopup='dialog'
       data-menu-id={menuId}
       id={triggerId}
       onClick={(event) => {
         const skipsMenu =
-          !hasMenu ||
+          isPlain ||
           isSettingsOpen ||
           (hasCards && isPhoneWide(containerRef.current));
 
@@ -72,7 +72,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
           toggleSettings();
         } else onClick(event);
       }}
-      popoverTarget={hasMenu ? popoverTarget : undefined}
+      popoverTarget={isPlain ? undefined : popoverTarget}
     />
   );
 

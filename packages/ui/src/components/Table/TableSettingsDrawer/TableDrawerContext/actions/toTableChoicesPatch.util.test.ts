@@ -62,6 +62,17 @@ describe('toTableChoicesPatch', () => {
     ).toStrictEqual(expected);
   });
 
+  it('forgets the hidden signs once they are shown again', () => {
+    expect(
+      toTableChoicesPatch({
+        current: { ...current, areSortSignsShown: false },
+        draft: current,
+        presentation,
+        saved: { sortSigns: { orders: 'hidden', visits: 'hidden' } },
+      }),
+    ).toStrictEqual({ sortSigns: { visits: 'hidden' } });
+  });
+
   it('forgets the quick actions that are the default again', () => {
     expect(
       toTableChoicesPatch({
