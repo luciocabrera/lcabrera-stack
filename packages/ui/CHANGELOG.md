@@ -1,5 +1,64 @@
 # @lcabrera/ui
 
+## 0.54.0
+
+### Minor Changes
+
+- df4aa89: A `Table` that holds all its rows ignores accents in a text filter, so a search for `maria` finds `María`. This changes which rows "contains", "starts with", "ends with" and "does not contain" show in existing tables. "Equals" and "does not equal" still compare the exact text. Set `isAccentSensitive` on a column to keep the old search there.
+- 7bd67b9: `FormPreview` takes the `ref` of the form behind it as `formRef`. After the preview closes with errors, the form shows its errors, opens the tab of the first one and focuses that field, as a failed submit does. The `ref` of a `Form` has `showErrors()` for the same without a preview.
+
+  The color tokens `brandPrimaryText` and `brandPrimaryTextActive` now say that they color text on the page background, not text on a brand fill.
+
+- dd22f0f: `TableGroupDetailsView` takes the props that `TableRouteView` takes, among them `cellRenderers`, `cellPalette`, `actions`, `features`, `quickFilters` and the card layout. Pass it the renderers of the grid, and a row shows the same cells in the grid and in the dialog of its group.
+- 476a706: The `initialSorting` of a `Table` gives way to the first column a reader picks, by the same rules as `defaultSorting` of `createTableRouteLoader`.
+
+  What an existing app sees, on a `Table` with `initialSorting` in `sortMode='multiple'`, the default:
+
+  - The first column picked on a header, in the column menu or in that column's settings is the only sort, and the next picks are added behind it. Before, it was added behind `initialSorting` and only broke its ties, so the rows often did not move.
+  - An `initialSorting` with several columns gives way as a whole. When the reader picks one of its own columns, only that column turns its direction and the others stay.
+  - In the table settings, where the sorted columns are listed, the starting order stays when a column is changed or added.
+  - A test that picks a column and expects the initial one to stay sorted needs the new order.
+
+  The first render is the same as before: the header shows the starting order with its sign and `aria-sort`. A `Table` without `initialSorting`, `sortMode='single'` and clearing the sort do not change.
+
+  There is no setting to keep the old behaviour. To have no starting order at all, leave `initialSorting` out and pass the rows already in the order you want. No header then shows how they are ordered.
+
+- add3c2f: A grouped `Table` can have one header row: `measureHeadings: 'column'` in the table's `meta` heads a sum or count with the label of its column alone, also on cards and in the "Sort by" list. The two rows stay while a column shows two measures or the table has a column axis. Unset, nothing changes.
+- e45f013: In a grouped static `Table`, a sum or count is as wide as its values and its heading instead of at least 200px, and never narrower than the `minWidth` of the column it measures; raise that `minWidth` for wider sums. A group column takes a number given as its `width`, where it was always 200px before. The heading of a sum or count is no longer cut there, also when its column sets `shouldFitLabel: false`. The virtual layout does not change.
+- b7719ed: `ImagePositioner` and `PositionedImage` take a `shape`: `'arch'` rounds the two upper corners by half the frame's width, next to `'round'` and `'rectangle'`. The previews and the focus outline follow it. `isRound` keeps working and is the same as `'round'`.
+- add3c2f: A grouped `Table` can leave out a subtotal with one group under it, which repeats that group's figures: `hasSingleRowSubtotals: false` in the table's `meta`, in both layouts and on cards. The grand total always stays and shares do not change. A table that starts folded now hides a row only under a folded group that has a row of its own. Unset, every subtotal shows.
+- b7872cc: The view and the sort signs of a `Table` are in the "Display" tab of its settings, and quick actions put them in a small menu.
+
+  - `viewSwitchKey` gives the reader the settings button instead of a "View" list. In a table without a title bar the button stands in the corner of the header row, not in a row of its own. With `features.settings` off, the settings hold only the "Display" tab.
+  - A reader can turn the sort signs in the headers off for one table. It is offered where the column menu is on and the table has a `viewSwitchKey`, or `features.settings` with a `persistenceKey`. The choice is saved in the global settings.
+  - `quickActions={['view', 'sortSigns']}` on a `Table` makes its settings button open a small menu with those choices and "All settings". `tableDefaults` on `AppProviders` does so for every table. A reader can turn them on or off for a table. They are off by default.
+  - Every menu of a `Table` now closes with a second press on its button, follows the button when the page scrolls, and closes when the focus leaves it.
+  - The content of every tab in the settings of a table or a column has the same space left and right, lines up with the buttons under it, and does not move when a scroll bar appears. In "Grouping" it touched the edge of the panel, and a long list pushed "Clear" and "Reset" out of view.
+  - A tab strip that scrolls no longer cuts the end off the tab you pick, under its arrow.
+  - `RadioOptionGroup` takes `layout='list'`, plain lines without a card around each option.
+
+  Four things to check when you upgrade:
+
+  - A table with `compactLayout='cards'` always shows cards under 30rem (480 pixels) of its own width, also with `viewMode='table'` or a saved "Table".
+  - The "Details" tab of the table settings is off. `features={{ details: true }}` turns it on.
+  - A test that picks a view has to open the settings, pick it in "Display" and press "Accept".
+  - The translations have seven new keys: `table.allSettings`, `table.sortSigns`, `table.sortSignsInCards`, `table.viewModeHints` with one text for each view, `tableSettings.quickActions`, `tableSettings.quickActionsShow` and `tableSettings.sortSigns`. An app that types its texts as the complete `Translations` has to add them.
+
+### Patch Changes
+
+- 512a610: On the cards of a grouped static table, each measure says which column it measures, such as "Sum of Paid" instead of "Sum", in the words of `grouping.aggregateOf` and `aggregates` of the translations. The "Sort by" list above the cards uses the same names. The table's header is unchanged.
+- 341ea4d: `Table`: what a reader enters in a quick filter before the page has hydrated is now applied. The text stayed in the box, but the rows were not filtered.
+
+  When a script fills both dates of a range in one go, as a browser test does, the second one is now applied too. Until now it was shown but did not filter.
+
+- a50a498: Placeholder text in text fields, number fields, text areas and filter inputs is easier to read. It now takes `textSecondary`, the color the placeholder of a select already has, and reaches 4.5:1 in the light and the dark theme. A theme that sets `textSecondary` sets the color of its placeholders too.
+- e45f013: Resizing a column of a static `Table` starts from the width it is drawn at. It started from the stored width, so a column that had grown with its content first jumped narrower. In a grouped table, the group columns stay pinned after a resize.
+- d48404d: A pinned settings panel stands beside the rows of a `Table` with `layout='static'`, as it does in the virtual layout. With `shouldFillHeight` it took the whole height and no row was left to see. Without `shouldFillHeight` it stood under the last row, and still does where the table is too narrow for both.
+- Updated dependencies [b520696]
+- Updated dependencies [df4aa89]
+  - @lcabrera/utils@0.10.0
+  - @lcabrera/api@0.7.4
+
 ## 0.53.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @lcabrera/utils
 
+## 0.10.0
+
+### Minor Changes
+
+- b520696: `toSlug` turns text into a slug and keeps the letters under their accents (`Crème Brûlée` becomes `creme-brulee`), and `toUniqueSlug` adds the first free number to a slug that is taken. `resolveFeatureFlag` turns the text of an environment variable into a boolean, with one list of words for on and off and a fallback for anything else.
+- df4aa89: `stripAccents`, from `@lcabrera/utils/strings/strip-accents.util`, takes the accents off the letters of a text: `María` becomes `Maria`. Letters such as "ø", "ß" and "ł" stay as they are.
+
 ## 0.9.0
 
 ### Minor Changes
