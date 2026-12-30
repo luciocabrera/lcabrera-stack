@@ -157,7 +157,7 @@ export type TableCapabilityState = {
   readonly hasDefaultFilters?: boolean;
   readonly hasDefaultGrouping?: boolean;
   readonly hasDefaultSorting?: boolean;
-  /** The rows are in the route's `defaultSorting`: the address has no sort of the reader's. */
+  /** The rows are in the starting order, a route's `defaultSorting` or a `Table`'s `initialSorting`: the reader has not sorted them yet. */
   readonly isDefaultSortingActive?: boolean;
   readonly isGroupingEnabled?: boolean;
   /** Locks keys, mode and per-key granularity — not aggregates. */
@@ -320,6 +320,8 @@ export type TableColumn<TData> = {
   readonly headerGroupLabel?: string;
   /** Makes a text filter tell `María` from `maria`, in a `Table` that has all its rows. Off by default. */
   readonly isAccentSensitive?: boolean;
+  /** Set only by the table, in the static layout: the column grows with its cells, so a measure of it needs no room kept in advance. */
+  readonly isContentSized?: boolean;
   readonly isFilterable?: boolean;
   readonly isGroupable?: boolean;
   readonly isHeaderHidden?: boolean;
@@ -685,7 +687,7 @@ export type TableProps<
     readonly hasColumnLines?: boolean;
     /** The header row's level when the meta state holds none; outranks the global default, then defaults to the density. */
     readonly headerDensity?: TableDensity;
-    /** Seeds the sort of the providers the Table mounts for itself, once, on mount: a later change never resets the reader's sort, a stack above keeps its own, and clearing returns the given order. */
+    /** The starting order of the providers the Table mounts for itself, read once, on mount: the first column the reader picks replaces it, a stack above keeps its own sort, and clearing returns the given order. */
     readonly initialSorting?: Readonly<SortingState<TData>>;
     /** Defaults to on in the virtual layout and off in the static one. */
     readonly isFlexWrapperEnabled?: boolean;
@@ -700,7 +702,7 @@ export type TableProps<
     readonly renderLinesFooter?: (row: TData) => ReactNode;
     /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
     readonly shouldFillHeight?: boolean;
-    /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key. */
+    /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key, or replaces a starting order. */
     readonly sortMode?: TableSortMode;
     /** Read only when the Table mounts its own providers. */
     readonly title?: string;
