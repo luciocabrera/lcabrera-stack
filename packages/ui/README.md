@@ -319,7 +319,9 @@ const columns = inferTableColumnsFromJson({ rows });
 When no `TableLayout` sits above it, a `Table` keeps its rows in memory,
 whether it was given an array or a response read through `dataSelector`. Sorting, filtering, resizing, pinning
 and scrolling all run on them in the browser, and the table writes nothing back
-to a URL or a cookie. Such a table mounts its own table providers, so it renders
+to a URL or a cookie. A text filter there ignores
+case and accents, so `maria` finds `María`; "equals" and "does not equal" compare
+the exact text. Set `isAccentSensitive` on a column to tell the two names apart. Such a table mounts its own table providers, so it renders
 the same inside another grid as on its own. When it shows any settings, menu,
 resize or title-bar chrome, it also adds the notification and global-settings
 providers if those are missing. Under `TableLayout`, the layout's providers and

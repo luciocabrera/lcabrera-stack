@@ -4,11 +4,14 @@ import type { TextFilter } from './filters.types.ts';
 export type ToTextQueryFiltersArgs = {
   readonly column: string;
   readonly filter: TextFilter;
+  /** Makes every operator but `equals` and `notEquals` compare without accents. */
+  readonly ignoreAccents?: boolean;
 };
 
 export const toTextQueryFilters = ({
   column,
   filter,
+  ignoreAccents = false,
 }: ToTextQueryFiltersArgs): readonly QueryFilter[] => {
   const { operator, value } = filter;
 
@@ -16,21 +19,25 @@ export const toTextQueryFilters = ({
     return [];
   }
 
+  const accents = ignoreAccents ? { ignoreAccents } : {};
+
   switch (operator) {
     case 'contains': {
-      return [{ column, operator: 'ilike', value: `%${value}%` }];
+      return [{ ...accents, column, operator: 'ilike', value: `%${value}%` }];
     }
     case 'endsWith': {
-      return [{ column, operator: 'ilike', value: `%${value}` }];
+      return [{ ...accents, column, operator: 'ilike', value: `%${value}` }];
     }
     case 'notContains': {
-      return [{ column, operator: 'notIlike', value: `%${value}%` }];
+      return [
+        { ...accents, column, operator: 'notIlike', value: `%${value}%` },
+      ];
     }
     case 'notEquals': {
       return [{ column, operator: 'neq', value }];
     }
     case 'startsWith': {
-      return [{ column, operator: 'ilike', value: `${value}%` }];
+      return [{ ...accents, column, operator: 'ilike', value: `${value}%` }];
     }
     default: {
       return [{ column, operator: 'eq', value }];
