@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
+import { useAdoptEarlyInput } from '#ui/components/Form/fields/useAdoptEarlyInput.hook';
+
 import type { DataKey } from '../Table.types';
 
 import { useSetColumnFilter } from '../contexts/TableConfig/columns/actions';
 import { useGetColumnFilter } from '../contexts/TableConfig/columns/selectors';
 import { useTableConfigContextValue } from '../contexts/TableConfig/useTableConfigContextValue.hook';
 import { useGetTableIsLoading } from '../contexts/TableData/data/selectors';
+import { getEarlyChange } from './getEarlyChange.util';
 
 const TYPING_PAUSE_MS = 300;
 
@@ -19,17 +22,21 @@ type QuickDraft = {
 
 type UseQuickDraftArgs = {
   readonly columnKey: DataKey<Record<string, unknown>>;
+  readonly controlId: string;
   readonly hasStepPerChange?: boolean;
   readonly onWrite: () => void;
   readonly read: (filter: ColumnFilter | undefined) => string;
+  readonly readEarly: (control: HTMLElement) => string | undefined;
   readonly toFilter: (text: string) => ColumnFilter | undefined;
 };
 
 export const useQuickDraft = ({
   columnKey,
+  controlId,
   hasStepPerChange = false,
   onWrite,
   read,
+  readEarly,
   toFilter,
 }: UseQuickDraftArgs) => {
   const { columnsStore } = useTableConfigContextValue();
@@ -38,6 +45,7 @@ export const useQuickDraft = ({
   const setColumnFilter = useSetColumnFilter<Record<string, unknown>>();
   const [draft, setDraft] = useState<QuickDraft>();
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastWrittenRef = useRef<string>(undefined);
   const applied = read(filter);
   const current = draft?.written.includes(applied) === true ? draft : undefined;
   const written = current?.written ?? [applied];
@@ -76,6 +84,7 @@ export const useQuickDraft = ({
     const latest = readLatest();
 
     setDraft({ text, written: [...written, value] });
+    lastWrittenRef.current = value;
 
     if (value === latest) return;
 
@@ -92,9 +101,24 @@ export const useQuickDraft = ({
     clearTimeout(timerRef.current);
     setDraft({ text, written });
     timerRef.current = setTimeout(() => {
-      if (written.includes(readLatest())) write(text);
+      const latest = readLatest();
+
+      if (lastWrittenRef.current === latest || written.includes(latest))
+        write(text);
     }, TYPING_PAUSE_MS);
   };
+
+  useAdoptEarlyInput({
+    adopt: (control) => {
+      const early = getEarlyChange({
+        early: readEarly(control),
+        shown: shownText,
+      });
+
+      if (early !== undefined) change(early);
+    },
+    fieldId: controlId,
+  });
 
   return { change, drop, filter, hold, isHeld, text: shownText, write };
 };
