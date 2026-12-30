@@ -2,6 +2,7 @@ import type { TableColumnsState } from '../Table.types';
 import type { SortSignFeatures } from './hasSortSign.util';
 
 import { getPinnedColumnOffsets } from './getPinnedColumnOffsets.util';
+import { toPartitionPinning } from './toPartitionPinning.util';
 import { withSortSignRoom } from './withSortSignRoom.util';
 
 type WithSortSignOffsetsArgs<TData> = {
@@ -25,10 +26,7 @@ export const withSortSignOffsets = <TData>({
   const sortedKeys = new Set(sorting.map(({ columnKey }) => columnKey));
 
   return getPinnedColumnOffsets<TData>({
-    columnPinning: {
-      left: leftPinnedCols.map(({ key }) => key),
-      right: rightPinnedCols.map(({ key }) => key),
-    },
+    columnPinning: toPartitionPinning(pinnedColumnPartition),
     columnSizing,
     effectiveColumns: [...leftPinnedCols, ...rightPinnedCols].map((column) =>
       withSortSignRoom({

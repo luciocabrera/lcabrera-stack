@@ -1,5 +1,10 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import { Table } from '../Table.component';
 
@@ -20,6 +25,7 @@ const renderTable = () =>
   );
 
 afterEach(() => {
+  cleanup();
   extraWidth.current = 0;
 });
 
@@ -33,4 +39,34 @@ describe('TableStaticContent', () => {
     expect(grown).toContain(':118px');
     expect(grown.length).toBeGreaterThan(plain.length);
   });
+
+  it.each([{ shouldFillHeight: false }, { shouldFillHeight: true }])(
+    'puts a pinned panel beside one box with the title and the rows, with shouldFillHeight $shouldFillHeight',
+    ({ shouldFillHeight }) => {
+      stubPopoverAndDialog();
+      render(
+        <Table<{ id: string }, readonly { id: string }[]>
+          columns={[{ key: 'id', label: 'Id' }]}
+          dataSelector={(response) => response}
+          features={{ settings: true, toolbar: true }}
+          layout='static'
+          response={[{ id: 'A-1' }]}
+          shouldFillHeight={shouldFillHeight}
+          title='Parts'
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Table settings' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Pin drawer' }));
+
+      const panel = screen.getByTestId('side-panel');
+      const box = panel.closest('[data-layout="static"]')?.firstElementChild;
+
+      expect(box?.contains(screen.getByTestId('table'))).toBe(true);
+      expect(
+        box?.contains(screen.getByRole('heading', { name: 'Parts' })),
+      ).toBe(true);
+      expect(box?.contains(panel)).toBe(false);
+    },
+  );
 });

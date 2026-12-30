@@ -10,12 +10,17 @@ import { writeColumnSizing } from './writeColumnSizing.util';
 type Row = { readonly id: string; readonly name: string };
 
 const createInitialColumnsState = () => ({
-  columnPinning: { left: ['id'], right: [] },
+  columnPinning: { left: [], right: [] },
   columnSizing: { id: 100 } as Record<string, number>,
   effectiveColumns: [
     { key: 'id', label: 'ID' },
     { key: 'name', label: 'Name' },
   ],
+  pinnedColumnPartition: {
+    centerCols: [{ key: 'name', label: 'Name' }],
+    leftPinnedCols: [{ key: 'id', label: 'ID' }],
+    rightPinnedCols: [],
+  },
 });
 
 const { mockColumnsStore, resetMocks, setColumnsState } =
@@ -61,10 +66,13 @@ describe('writeColumnSizing', () => {
     expect(mockColumnsStore.get().columnSizing.id).toBe(100);
   });
 
-  it('recomputes the pinned offsets that depend on the new width', () => {
+  it('keeps every column pinned that the table shows as pinned', () => {
     writeColumnSizing<Row>({ columnKey: 'id', columnsStore, width: 180 });
 
     expect(mockColumnsStore.set).toHaveBeenCalledTimes(1);
-    expect(mockColumnsStore.get()).toHaveProperty('pinnedColumnOffsets');
+    expect(mockColumnsStore.get()).toHaveProperty(
+      'pinnedColumnOffsets.id.side',
+      'left',
+    );
   });
 });
