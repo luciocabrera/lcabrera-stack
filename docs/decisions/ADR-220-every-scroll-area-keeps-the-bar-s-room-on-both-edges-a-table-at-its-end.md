@@ -34,8 +34,10 @@ therefore kept no room until the fields overflowed, and moved them once then.
 ## Decision
 
 - `design-system/tokens/scrollRoom.stylex.ts` holds the styles. An area that
-  scrolls up and down uses `bothEdges`. A table uses `endEdge`, only where it
-  scrolls itself; one that grows with the page has no room.
+  scrolls up and down uses `bothEdges`. Tables and other framed grids with their
+  own header, such as the agenda, use `endEdge`: room before their first column
+  would cut it loose from the frame. A table that grows with the page has no
+  room.
 - The box that scrolls holds the room, once. `SidePanelBody` takes
   `hasScrollRoom={false}` where its content scrolls itself, and `AppDotted`
   holds room only with `hasScrollRoom`, which `AppShell` sets.

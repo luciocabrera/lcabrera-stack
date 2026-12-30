@@ -73,7 +73,7 @@ export const AgendaGrid = ({
   return (
     <div
       {...groupProps}
-      {...stylex.props(agendaStyles.scroller, scrollRoom.bothEdges)}
+      {...stylex.props(agendaStyles.scroller, scrollRoom.endEdge)}
     >
       <table
         aria-label={label}
