@@ -164,7 +164,7 @@ StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
 StatusBadgeTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
 SystemThemeOption [type] { /** The key of the option `theme` and `isDarkMode` follow on a dark device. */ readonly dark: string; readonly label: ThemeLabel; /** The key of the option `theme` and `isDarkMode` follow on a light device. */ readonly light: string; /** Holds both cases, with `prefers-color-scheme: dark` in its values. */ readonly styles?: ThemeStyles; }
 Table [const] <TData extends Record<string, unknown>, TResponse>(props: TableProps<TData, TResponse>) => JSX.Element
-TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ closePath, fallbackTitle, fetchPage, }: TableGroupDetailsViewProps<TData, TResponse>) => JSX.Element
+TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ closePath, fallbackTitle, fetchPage, ...displayProps }: TableGroupDetailsViewProps<TData, TResponse>) => JSX.Element
 TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<string, unknown>>(props: TableLayoutProps<TData, TResponse>) => JSX.Element
 TablePageResponse [type] { readonly data: readonly TData[]; /** A refusal arrives as a successful response carrying data, not a rejected promise. */ readonly error?: TableResponseError; readonly hasMore?: boolean; readonly total?: number; }
 TableRouteView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>(props: TableRouteViewProps<TData, TResponse>) => JSX.Element
