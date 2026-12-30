@@ -425,10 +425,10 @@ Covers `packages/ui` only. Two sibling packages own what used to be listed here,
 
 ### `src/components/Tabs/TabsHeader/utils/` _(private delegates)_
 
-| Function            | Location                                                     | Description                                                                               |
-| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `getNewIndex`       | `components/Tabs/TabsHeader/utils/getNewIndex.util.ts`       | Resolves the target tab index for ArrowLeft/ArrowRight/Home/End navigation                |
-| `scrollTabIntoView` | `components/Tabs/TabsHeader/utils/scrollTabIntoView.util.ts` | Scrolls the tab strip the shortest distance that brings one tab fully inside its viewport |
+| Function            | Location                                                     | Description                                                                              |
+| ------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `getNewIndex`       | `components/Tabs/TabsHeader/utils/getNewIndex.util.ts`       | Resolves the target tab index for ArrowLeft/ArrowRight/Home/End navigation               |
+| `scrollTabIntoView` | `components/Tabs/TabsHeader/utils/scrollTabIntoView.util.ts` | Scrolls the tab strip just far enough to show one tab whole, with room for a start arrow |
 
 ### `src/components/LineChart/utils/` _(private delegates)_
 

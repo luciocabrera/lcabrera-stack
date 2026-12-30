@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { use } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -11,6 +12,8 @@ import {
   it,
   vi,
 } from 'vite-plus/test';
+
+import { TabsPanelEdgesContext } from '#ui/components/Tabs/contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 
 const {
   isGroupingEnabledRef,
@@ -44,7 +47,11 @@ vi.mock('#ui/components/SidePanel', () => ({
 
 vi.mock('#ui/components/Tabs', () => ({
   Tabs: ({ isBusy, onSelectTab, selectedTab, tabs }: MockTabsProps) => (
-    <div data-busy={String(isBusy)} data-selected-tab={selectedTab}>
+    <div
+      data-busy={String(isBusy)}
+      data-has-panel-edges={String(use(TabsPanelEdgesContext))}
+      data-selected-tab={selectedTab}
+    >
       <button
         onClick={() => {
           onSelectTab?.('sorting');
@@ -289,5 +296,13 @@ describe('TableSettingsDrawerBody', () => {
       flushTabs,
       'Only the grouping tab runs flush, so its nested tab strip lines up with the drawer strip; any other tab keeps the body inset.',
     ).toStrictEqual(['Grouping']);
+  });
+
+  it('lines the tabs up with the edges of the panel', () => {
+    const { container } = render(<TableSettingsDrawerBody />);
+
+    expect(
+      container.querySelector('[data-has-panel-edges="true"]'),
+    ).not.toBeNull();
   });
 });

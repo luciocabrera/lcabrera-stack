@@ -13,6 +13,7 @@ import { TablePresentationContext } from '#ui/components/Table/contexts/TableCon
 import { orderSettingsTabs } from '#ui/components/Table/utils/orderSettingsTabs.util';
 import { resolveSettingsTabOrder } from '#ui/components/Table/utils/resolveSettingsTabOrder.util';
 import { Tabs } from '#ui/components/Tabs';
+import { TabsPanelEdgesContext } from '#ui/components/Tabs/contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableSettingsDrawerBodyProps } from './TableSettingsDrawerBody.types';
@@ -96,13 +97,15 @@ export const TableSettingsDrawerBody = ({
   return (
     <SidePanelBody>
       <ColumnOrderSectionProvider>
-        <Tabs
-          isBusy={isBusy}
-          label={translations.common.settingsTabs}
-          onSelectTab={setSelectedTab}
-          selectedTab={selectedTab}
-          tabs={tabs}
-        />
+        <TabsPanelEdgesContext value={true}>
+          <Tabs
+            isBusy={isBusy}
+            label={translations.common.settingsTabs}
+            onSelectTab={setSelectedTab}
+            selectedTab={selectedTab}
+            tabs={tabs}
+          />
+        </TabsPanelEdgesContext>
       </ColumnOrderSectionProvider>
     </SidePanelBody>
   );

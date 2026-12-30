@@ -38,7 +38,9 @@ positioned ancestor, which for a `Tabs` instance is whatever happens to wrap it
 own content box. Comparing the two is off by the viewport's offset inside that
 ancestor, and the offset moves when the start chevron mounts. Client rects put
 both on one origin, so the arithmetic holds wherever the strip is rendered and
-without a `position` rule in another file being kept true.
+without a `position` rule in another file being kept true. Scrolling forward it
+adds 24 px, because the start chevron then mounts and takes 22 px of the
+viewport, which cut the end off the tab just shown (#2390).
 
 A scroll container clips on both axes — the y axis simply does not scroll — so
 the tab button's focus ring is drawn **inside** its own box

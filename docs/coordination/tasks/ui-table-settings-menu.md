@@ -12,6 +12,9 @@ area:
   - packages/ui/src/components/Table/TableContent/TableTitleActions/**
   - packages/ui/src/components/Table/TableSettingsDrawer/**
   - packages/ui/src/contexts/TableDefaultsContext/**
+  - packages/ui/src/components/Tabs/**
+  - packages/ui/src/components/Table/ColumnSettingsDrawer/ColumnSettingsDrawerBody/**
+  - apps/showcase/e2e/table-settings-edges.spec.ts
   - apps/showcase/e2e/table-cards.ts
   - apps/showcase/e2e/table-view-switch.spec.ts
 started: 2026-12-29

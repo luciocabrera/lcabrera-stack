@@ -1,0 +1,122 @@
+import type { Page } from '@playwright/test';
+
+import { expect, test as it } from '@playwright/test';
+
+import {
+  clickMenuAction,
+  openColumnMenu,
+  openGrid,
+  openSettings,
+  selectTab,
+  visiblePanel,
+} from './grid';
+
+it.describe.configure({ timeout: 180_000 });
+
+it.use({
+  launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+  viewport: { height: 640, width: 1280 },
+});
+
+const TABLE_TABS = ['General', 'Columns', 'Filters', 'Sorting', 'Display'];
+
+const GROUPING_TABS = ['Group Keys', 'Aggregates', 'Advanced'];
+
+const COLUMN_TABS = ['General', 'Pinning', 'Filter', 'Sorting', 'Details'];
+
+const readEdges = async (page: Page) => {
+  const button = await page
+    .getByRole('button', { exact: true, name: 'Accept' })
+    .boundingBox();
+  const other = await page
+    .getByRole('button', { exact: true, name: 'Cancel' })
+    .boundingBox();
+
+  if (button === null || other === null) {
+    throw new Error('the panel has no footer');
+  }
+
+  const footer = {
+    left: Math.min(button.x, other.x),
+    right: Math.max(button.x + button.width, other.x + other.width),
+  };
+
+  return visiblePanel(page)
+    .last()
+    .evaluate((panel, ends) => {
+      const boxes = [...panel.querySelectorAll('*')]
+        .map((element) => element.getBoundingClientRect())
+        .filter((box) => box.width > 0 && box.height > 0);
+
+      return {
+        left: Math.abs(Math.min(...boxes.map((box) => box.left)) - ends.left),
+        right: Math.abs(
+          Math.max(...boxes.map((box) => box.right)) - ends.right,
+        ),
+      };
+    }, footer);
+};
+
+const expectLinedUp = async (page: Page, tab: string) => {
+  await expect(async () => {
+    const { left, right } = await readEdges(page);
+
+    expect(left, `${tab}, left`).toBeLessThanOrEqual(1);
+    expect(right, `${tab}, right`).toBeLessThanOrEqual(1);
+  }).toPass({ timeout: 10_000 });
+};
+
+it('lines up every tab of the table settings with the buttons under it', async ({
+  page,
+}) => {
+  await openGrid(page);
+  await openSettings(page);
+
+  for (const tab of TABLE_TABS) {
+    await selectTab(page, tab);
+    await expectLinedUp(page, tab);
+  }
+
+  await selectTab(page, 'Grouping');
+
+  for (const tab of GROUPING_TABS) {
+    await selectTab(page, tab);
+    await expectLinedUp(page, tab);
+  }
+});
+
+it('lines up every tab of the column settings with the buttons under it', async ({
+  page,
+}) => {
+  await openGrid(page);
+  await openColumnMenu(page, 'Status');
+  await clickMenuAction(page, 'Manage Column');
+
+  for (const tab of COLUMN_TABS) {
+    await selectTab(page, tab);
+    await expectLinedUp(page, tab);
+  }
+});
+
+it('shows the whole tab it scrolls to, beside the arrow', async ({ page }) => {
+  await openGrid(page);
+  await openSettings(page);
+  await page
+    .getByRole('tab', { exact: true, name: 'Grouping' })
+    .dispatchEvent('click');
+
+  await expect(async () => {
+    const hidden = await page
+      .getByRole('tab', { exact: true, name: 'Grouping' })
+      .evaluate((tab) => {
+        const viewport = tab.closest('[role="tablist"]')?.parentElement;
+
+        return (
+          tab.getBoundingClientRect().right -
+          (viewport?.getBoundingClientRect().right ?? 0)
+        );
+      });
+
+    expect(hidden).toBeLessThanOrEqual(0);
+  }).toPass({ timeout: 10_000 });
+});

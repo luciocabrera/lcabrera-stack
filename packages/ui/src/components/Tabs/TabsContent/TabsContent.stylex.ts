@@ -7,6 +7,10 @@ export const styles = stylex.create({
   gutter: {
     scrollbarGutter: 'stable',
   },
+  panelEdges: {
+    scrollbarWidth: 'thin',
+    overflowX: 'hidden',
+  },
   sharedEdges: {
     marginInline: `calc(-1 * ${spacing.xxs})`,
     paddingInline: spacing.xxs,
@@ -33,5 +37,9 @@ export const styles = stylex.create({
   },
   tabPanelFlush: {
     paddingInline: 0,
+  },
+  tabPanelInPanel: {
+    paddingInlineEnd: `max(0px, calc(${spacing.sm} - (100cqi - 100%)))`,
+    paddingInlineStart: spacing.sm,
   },
 });

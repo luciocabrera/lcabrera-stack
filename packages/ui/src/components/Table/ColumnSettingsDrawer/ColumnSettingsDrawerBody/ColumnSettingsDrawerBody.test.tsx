@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { use } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -11,6 +12,8 @@ import {
   it,
   vi,
 } from 'vite-plus/test';
+
+import { TabsPanelEdgesContext } from '#ui/components/Tabs/contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 
 const {
   selectedTabMock,
@@ -62,6 +65,7 @@ vi.mock('#ui/components/Tabs', () => ({
   Tabs: ({ isBusy, onSelectTab, selectedTab, tabs }: MockTabsProps) => (
     <div
       data-busy={String(isBusy)}
+      data-has-panel-edges={String(use(TabsPanelEdgesContext))}
       data-selected-tab={selectedTab}
       data-testid='tabs'
     >
@@ -163,5 +167,13 @@ describe('ColumnSettingsDrawerBody', () => {
     render(<ColumnSettingsDrawerBody />);
 
     expect(screen.getByTestId('tabs').dataset.busy).toBe('true');
+  });
+
+  it('lines the tabs up with the edges of the panel', () => {
+    const { container } = render(<ColumnSettingsDrawerBody />);
+
+    expect(
+      container.querySelector('[data-has-panel-edges="true"]'),
+    ).not.toBeNull();
   });
 });

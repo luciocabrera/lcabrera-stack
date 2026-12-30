@@ -1,3 +1,5 @@
+const SCROLL_BUTTON_ROOM = 24;
+
 type ScrollTabIntoViewArgs = {
   readonly tab: HTMLElement | null | undefined;
   readonly viewport: HTMLElement | null | undefined;
@@ -15,6 +17,7 @@ export const scrollTabIntoView = ({ tab, viewport }: ScrollTabIntoViewArgs) => {
   }
 
   if (tabBox.right > viewportBox.right) {
-    viewport.scrollLeft += tabBox.right - viewportBox.right;
+    viewport.scrollLeft +=
+      tabBox.right - viewportBox.right + SCROLL_BUTTON_ROOM;
   }
 };

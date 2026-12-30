@@ -313,6 +313,19 @@ a toolbar in dual-variant mode.
 | `ColumnOrderSection`     | Columns  | Drag-drop reorder, pin toggle, visibility toggle, conflict and grouping-prompt modals. See [ColumnOrderSection/ARCHITECTURE.md](ColumnOrderSection/ARCHITECTURE.md).                                                                                                             |
 | `DisplaySettingsSection` | Display  | Column-width presets, row density and header density; each density group leads with a default option that clears the table's own level                                                                                                                                           |
 
+### The edges of a tab
+
+The content of every tab, sub-tabs included, has `spacing.sm` on both sides, as
+the panel's footer has, so it ends where Accept and Cancel end.
+`TableSettingsDrawerBody` provides `TabsPanelEdgesContext` around its `Tabs`, and
+`TabsContent` then takes the width of the scroll bar out of the padding at the
+end: `100cqi` is the width of `SidePanelBody`, `100%` the width beside the bar.
+The bar is `thin`, which fits in that padding, so no gutter is reserved and the
+content keeps its width with and without a bar. An overlay bar takes no width
+and changes nothing. The context goes on to the tabs inside a tab without
+padding, and ends at a tab with padding, whose own tabs are narrower than the
+panel. `ColumnSettingsDrawerBody` does the same.
+
 ### A filter the table cannot change
 
 The Filters tab shows **two** lists, and the split is which store they come out

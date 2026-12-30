@@ -39,12 +39,12 @@ describe('scrollTabIntoView', () => {
     expect(viewport.scrollLeft).toBe(120);
   });
 
-  it('scrolls forward just far enough to end a tab at the edge', () => {
+  it('scrolls forward far enough to show a tab beside the arrow that then appears', () => {
     const viewport = viewportAt({ left: 100, right: 400, scrollLeft: 0 });
 
     scrollTabIntoView({ tab: tabAt({ left: 450, right: 550 }), viewport });
 
-    expect(viewport.scrollLeft).toBe(150);
+    expect(viewport.scrollLeft).toBe(174);
   });
 
   it('reads both boxes from one origin, so a page offset moves neither', () => {

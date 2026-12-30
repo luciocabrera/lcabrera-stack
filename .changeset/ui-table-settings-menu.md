@@ -8,6 +8,8 @@ The view and the sort signs of a `Table` are in the "Display" tab of its setting
 - A reader can turn the sort signs in the headers off for one table. It is offered where the column menu is on and the table has a `viewSwitchKey` or a `persistenceKey`. The choice is saved in the global settings.
 - `quickActions={['view', 'sortSigns']}` on a `Table` makes its settings button open a small menu with those choices and "All settings". `tableDefaults` on `AppProviders` does so for every table. A reader can turn them on or off for a table. They are off by default.
 - Every menu of a `Table` now closes with a second press on its button, follows the button when the page scrolls, and closes when the focus leaves it.
+- The content of every tab in the settings of a table or a column has the same space left and right and lines up with the buttons under it. In "Grouping" it touched the edge of the panel.
+- A tab strip that scrolls no longer cuts the end off the tab you pick, under its arrow.
 - `RadioOptionGroup` takes `layout='list'`, plain lines without a card around each option.
 
 Four things to check when you upgrade:
