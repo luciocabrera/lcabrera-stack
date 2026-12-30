@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import type {
   ColumnSizingState,
+  SortingState,
   TableColumn,
 } from '#ui/components/Table/Table.types';
 
@@ -24,6 +25,7 @@ import { TableDataProvider } from '#ui/components/Table/contexts/TableData/Table
 import type { TableConfigProviderProps } from './TableConfigContext.types';
 
 import { useGetTableGroupingKeys } from './grouping/selectors';
+import { useMetaStore } from './meta/useMetaStore.hook';
 import { TableConfigProvider } from './TableConfigContext.provider';
 import { useTableConfigContextValue } from './useTableConfigContextValue.hook';
 
@@ -64,6 +66,12 @@ const NAME_COLUMN: TableColumn<TestRow> = { key: 'name', label: 'Name' };
 const CITY_COLUMN: TableColumn<TestRow> = { key: 'city', label: 'City' };
 const DEFAULT_COLUMNS_STATE = { columns: [ID_COLUMN] };
 const GROUPING_ORDER_STATUS = { keys: ['order_status'] };
+const ID_SORTING: SortingState<TestRow> = [
+  { columnKey: 'id', direction: 'desc' },
+];
+const NAME_SORTING: SortingState<TestRow> = [
+  { columnKey: 'name', direction: 'asc' },
+];
 const META_STATE = { persistenceKey: 'orders' };
 
 const Probe = () => {
@@ -82,6 +90,9 @@ const Probe = () => {
   const data = useGetTableData<TestRow>();
   const drawersSyncNonce = useGetTableDrawersSyncNonce();
   const isTableSettingsOpen = useGetTableIsTableSettingsOpen();
+  const isDefaultSortingActive = useMetaStore(
+    (state) => state.isDefaultSortingActive,
+  );
 
   const handleRegroup = () => {
     groupingStore.set({ keys: ['priority'] });
@@ -146,6 +157,9 @@ const Probe = () => {
         {sorting
           .map((entry) => `${String(entry.columnKey)}:${entry.direction ?? ''}`)
           .join(',')}
+      </output>
+      <output data-testid='starting-order'>
+        {String(isDefaultSortingActive)}
       </output>
       <output data-testid='nonce'>{String(drawersSyncNonce)}</output>
       <output data-testid='settings-open'>{String(isTableSettingsOpen)}</output>
@@ -273,6 +287,25 @@ describe('TableConfigProvider', () => {
 
     expect(readProbe('sorting')).toBe('id:desc');
     expect(readProbe('id-sort-dir')).toBe('desc');
+  });
+
+  it.each([
+    ['true', 'only an initial sorting', ID_SORTING, undefined],
+    ['undefined', 'an empty initial sorting', [], undefined],
+    ['undefined', 'a sort in the columns state', ID_SORTING, NAME_SORTING],
+    ['undefined', 'a cleared sort in the columns state', ID_SORTING, []],
+  ])('has %s as the starting-order flag for %s', (...row) => {
+    const [flag, , initialSorting, sorting] = row;
+
+    render(
+      <Harness
+        columnsState={{ columns: [ID_COLUMN, NAME_COLUMN], sorting }}
+        initialSorting={initialSorting}
+        revalidation={1}
+      />,
+    );
+
+    expect(readProbe('starting-order')).toBe(flag);
   });
 
   it('keeps the columns state’s sort over the initial sorting from the first render', () => {
