@@ -7,7 +7,7 @@ import {
   useSyncColumnsSizing,
 } from '#ui/components/Table/contexts/TableConfig/columns/actions';
 
-import { resolveResizeStartWidth } from './utils/resolveResizeStartWidth.util';
+import { useColumnWidthsMeasure } from './useColumnWidthsMeasure.hook';
 import { startColumnResizeSession } from './utils/startColumnResizeSession.service';
 
 type UseColumnDragSessionArgs<TData> = {
@@ -28,6 +28,7 @@ export const useColumnDragSession = <TData>({
   const [isResizing, setIsResizing] = useState(false);
   const setColumnSizingWithoutSync = useSetColumnSizingWithoutSync<TData>();
   const syncColumnsSizing = useSyncColumnsSizing();
+  const measureWidths = useColumnWidthsMeasure<TData>();
   const endDragSessionRef = useRef<(() => void) | undefined>(undefined);
 
   const onMouseDown = (event: React.MouseEvent<HTMLElement>) => {
@@ -36,21 +37,22 @@ export const useColumnDragSession = <TData>({
 
     endDragSessionRef.current?.();
 
+    const heldWidths =
+      isContentSized === true ? measureWidths(event.currentTarget) : undefined;
+
     endDragSessionRef.current = startColumnResizeSession<TData>({
       clientX: event.clientX,
       columnKey,
-      currentWidth: resolveResizeStartWidth({
-        currentWidth,
-        handle: event.currentTarget,
-        isContentSized,
-      }),
+      currentWidth: heldWidths?.[columnKey] ?? currentWidth,
       maxWidth,
       minWidth,
       onGestureEnd: () => setIsResizing(false),
       onSessionEnd: () => {
         endDragSessionRef.current = undefined;
       },
-      setColumnWidth: setColumnSizingWithoutSync,
+      setColumnWidth: (args) => {
+        setColumnSizingWithoutSync({ ...args, heldWidths });
+      },
       syncColumnWidth: syncColumnsSizing,
     });
 

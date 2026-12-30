@@ -106,6 +106,9 @@ export const tableHeaderCellStyles = stylex.create({
   cornerRoom: {
     paddingInlineEnd: '2.75rem',
   },
+  cornerHandleRoom: {
+    paddingInlineEnd: '3.25rem',
+  },
   row: {
     flex: '1',
     alignItems: 'center',

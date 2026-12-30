@@ -1,11 +1,12 @@
 import type { DataKey } from '#ui/components/Table/Table.types';
 
 import { useSetColumnSizing } from '#ui/components/Table/contexts/TableConfig/columns/actions';
+import { useResetColumnSizing } from '#ui/components/Table/contexts/TableConfig/columns/actions/useResetColumnSizing.hook';
 import { resolveColumnWidthBounds } from '#ui/components/Table/utils';
 
 import { useColumnDragSession } from './useColumnDragSession.hook';
+import { useColumnWidthsMeasure } from './useColumnWidthsMeasure.hook';
 import { resolveKeyboardResizeAction } from './utils/resolveKeyboardResizeAction.util';
-import { resolveResizeStartWidth } from './utils/resolveResizeStartWidth.util';
 
 type UseColumnResizeArgs<TData> = {
   readonly columnKey: DataKey<TData>;
@@ -23,6 +24,8 @@ export const useColumnResize = <TData>({
   minWidth,
 }: UseColumnResizeArgs<TData>) => {
   const setColumnSizing = useSetColumnSizing<TData>();
+  const resetColumnSizing = useResetColumnSizing<TData>();
+  const measureWidths = useColumnWidthsMeasure<TData>();
   const { isResizing, onMouseDown } = useColumnDragSession<TData>({
     columnKey,
     currentWidth,
@@ -34,19 +37,30 @@ export const useColumnResize = <TData>({
   const bounds = resolveColumnWidthBounds({ maxWidth, minWidth });
   const width = currentWidth ?? bounds.minWidth;
 
-  const onDoubleClick = (event: React.MouseEvent<HTMLElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
+  const reset = (handle: HTMLElement) => {
+    if (isContentSized === true) {
+      resetColumnSizing({
+        columnKey,
+        measureWidths: () => measureWidths(handle),
+      });
+
+      return;
+    }
+
     setColumnSizing({ columnKey, width: undefined });
   };
 
+  const onDoubleClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    reset(event.currentTarget);
+  };
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const heldWidths =
+      isContentSized === true ? measureWidths(event.currentTarget) : undefined;
     const action = resolveKeyboardResizeAction({
-      currentWidth: resolveResizeStartWidth({
-        currentWidth: width,
-        handle: event.currentTarget,
-        isContentSized,
-      }),
+      currentWidth: heldWidths?.[columnKey] ?? width,
       isShiftPressed: event.shiftKey,
       key: event.key,
       maxWidth: bounds.maxWidth,
@@ -59,10 +73,14 @@ export const useColumnResize = <TData>({
 
     event.preventDefault();
     event.stopPropagation();
-    setColumnSizing({
-      columnKey,
-      width: action.type === 'reset' ? undefined : action.width,
-    });
+
+    if (action.type === 'reset') {
+      reset(event.currentTarget);
+
+      return;
+    }
+
+    setColumnSizing({ columnKey, heldWidths, width: action.width });
   };
 
   return { bounds, isResizing, onDoubleClick, onKeyDown, onMouseDown, width };

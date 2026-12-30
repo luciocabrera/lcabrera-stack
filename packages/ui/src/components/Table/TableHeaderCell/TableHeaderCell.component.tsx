@@ -29,6 +29,7 @@ import {
   getShadowStyle,
   resolveAriaSort,
 } from './utils';
+import { resolveHandlePlace } from './utils/resolveHandlePlace.util';
 import { resolveHeaderNames } from './utils/resolveHeaderNames.util';
 
 export const TableHeaderCell = <TData extends Record<string, unknown>>({
@@ -37,6 +38,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   hasColumnHeading,
   hasCornerRoom,
   hasSettings = false,
+  isLastColumn = false,
   isLoadingState = false,
   ...rest
 }: TableHeaderCellProps<TData>) => {
@@ -96,6 +98,10 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
         cellLayoutStylex,
         isStaticFill && tableHeaderCellStyles.staticFill,
         hasCornerRoom && tableHeaderCellStyles.cornerRoom,
+        hasCornerRoom &&
+          features.resize &&
+          isResizable &&
+          tableHeaderCellStyles.cornerHandleRoom,
         customStylex,
       )}
     >
@@ -118,6 +124,11 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
           <TableHeaderCellControls<TData>
             columnKey={columnKey}
             columnLabel={controlsLabel}
+            handlePlace={resolveHandlePlace({
+              hasCornerRoom,
+              isLastColumn,
+              layout,
+            })}
             hasSettings={hasSettings}
             isResizable={Boolean(isResizable)}
             isSortable={isSortable}

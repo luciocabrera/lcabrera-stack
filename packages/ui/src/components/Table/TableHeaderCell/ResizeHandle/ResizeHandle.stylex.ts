@@ -30,6 +30,18 @@ export const resizeHandleStyles = stylex.create({
       width: 2,
     },
   },
+  corner: {
+    right: '2.75rem',
+    '::before': {
+      left: 6,
+    },
+  },
+  end: {
+    right: 0,
+    '::before': {
+      left: 6,
+    },
+  },
   resizeHandleActive: {
     '--resize-handle-line-color': colors.borderPrimary,
   },

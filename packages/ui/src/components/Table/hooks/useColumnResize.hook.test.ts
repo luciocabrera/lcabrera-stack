@@ -5,15 +5,31 @@ import type React from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-const { mockOnMouseDown, mockSetColumnSizing, mockUseColumnDragSession } =
-  vi.hoisted(() => ({
-    mockOnMouseDown: vi.fn(),
-    mockSetColumnSizing: vi.fn(),
-    mockUseColumnDragSession: vi.fn(),
-  }));
+const {
+  mockMeasureWidths,
+  mockOnMouseDown,
+  mockResetColumnSizing,
+  mockSetColumnSizing,
+  mockUseColumnDragSession,
+} = vi.hoisted(() => ({
+  mockMeasureWidths: vi.fn(),
+  mockOnMouseDown: vi.fn(),
+  mockResetColumnSizing: vi.fn(),
+  mockSetColumnSizing: vi.fn(),
+  mockUseColumnDragSession: vi.fn(),
+}));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/actions', () => ({
   useSetColumnSizing: () => mockSetColumnSizing,
+}));
+
+vi.mock(
+  '#ui/components/Table/contexts/TableConfig/columns/actions/useResetColumnSizing.hook',
+  () => ({ useResetColumnSizing: () => mockResetColumnSizing }),
+);
+
+vi.mock('./useColumnWidthsMeasure.hook', () => ({
+  useColumnWidthsMeasure: () => mockMeasureWidths,
 }));
 
 vi.mock('./useColumnDragSession.hook', () => ({
@@ -43,7 +59,10 @@ const createMouseEvent = () =>
     stopPropagation: vi.fn(),
   }) as unknown as React.MouseEvent<HTMLElement>;
 
-const renderResize = (args?: { readonly currentWidth?: number }) =>
+const renderResize = (args?: {
+  readonly currentWidth?: number;
+  readonly isContentSized?: boolean;
+}) =>
   renderHook(() =>
     useColumnResize<Row>({
       columnKey: 'name',
@@ -185,5 +204,36 @@ describe('useColumnResize', () => {
     expect(mockSetColumnSizing).not.toHaveBeenCalled();
     expect(preventDefault).not.toHaveBeenCalled();
     expect(stopPropagation).not.toHaveBeenCalled();
+  });
+
+  it('holds every drawn width when a key resizes a column of a static table', () => {
+    const heldWidths = { day: 90, name: 200 };
+    mockMeasureWidths.mockReturnValue(heldWidths);
+    const { result } = renderResize({ isContentSized: true });
+
+    act(() => {
+      result.current.onKeyDown(createKeyEvent({ key: 'ArrowRight' }));
+    });
+
+    expect(mockSetColumnSizing).toHaveBeenLastCalledWith({
+      columnKey: 'name',
+      heldWidths,
+      width: 208,
+    });
+  });
+
+  it('measures the first widths when a column of a static table is reset', () => {
+    mockSetColumnSizing.mockClear();
+    const { result } = renderResize({ isContentSized: true });
+
+    act(() => {
+      result.current.onDoubleClick(createMouseEvent());
+    });
+
+    expect(mockResetColumnSizing).toHaveBeenLastCalledWith({
+      columnKey: 'name',
+      measureWidths: expect.any(Function),
+    });
+    expect(mockSetColumnSizing).not.toHaveBeenCalled();
   });
 });

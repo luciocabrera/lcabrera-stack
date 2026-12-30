@@ -8,6 +8,7 @@ import { ResizeHandle } from './ResizeHandle';
 import { TableHeaderActionsMenu } from './TableHeaderActionsMenu';
 
 export const TableHeaderCellControls = <TData,>({
+  handlePlace,
   hasSettings,
   isResizable,
   minWidth,
@@ -21,6 +22,7 @@ export const TableHeaderCellControls = <TData,>({
         columnKey={menuProps.columnKey}
         columnLabel={menuProps.columnLabel}
         minWidth={minWidth}
+        place={handlePlace}
       />
     ) : undefined;
   const actionsMenu = features.columnMenu ? (

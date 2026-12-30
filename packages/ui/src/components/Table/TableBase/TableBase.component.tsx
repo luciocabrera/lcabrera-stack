@@ -15,6 +15,7 @@ import { resolveTableSemantics } from '#ui/components/Table/utils/resolveTableSe
 
 import type { TableBaseProps } from './TableBase.types';
 
+import { useHasHeldColumns } from '../contexts/TableConfig/columns/selectors';
 import {
   useGetTableDensity,
   useGetTableHasColumnLines,
@@ -55,6 +56,7 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
     hasRows: rows[0] !== undefined,
   });
   const { layout } = use(TablePresentationContext);
+  const hasHeld = useHasHeldColumns();
 
   const composedFocusProps = composeTableGridFocusProps({
     grid: gridFocusProps,
@@ -90,6 +92,7 @@ export const TableBase = <TData extends Record<string, unknown>, TResponse>({
         hasColumnLines ? tableStyles.lines.shown : tableStyles.lines.hidden,
         hasCards && tableStyles.cards.table,
         hasCards && hasColumnLines && tableStyles.cards.lines,
+        layout === 'static' && hasHeld && tableStyles.heldColumns,
         !isBordered && tableStyles.variants.borderless,
         customStylex,
       )}

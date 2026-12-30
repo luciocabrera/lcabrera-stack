@@ -24,6 +24,14 @@ vi.mock('#ui/components/Table/contexts/TableConfig/columns/actions', () => ({
   useSyncColumnsSizing: () => syncColumnsSizingMock,
 }));
 
+const { measureWidthsMock } = vi.hoisted(() => ({
+  measureWidthsMock: vi.fn(),
+}));
+
+vi.mock('./useColumnWidthsMeasure.hook', () => ({
+  useColumnWidthsMeasure: () => measureWidthsMock,
+}));
+
 import { useColumnDragSession } from './useColumnDragSession.hook';
 
 type CreateMouseDownEventArgs = {
@@ -240,6 +248,29 @@ describe('useColumnDragSession', () => {
     expect(setColumnSizingWithoutSyncMock).toHaveBeenCalledWith({
       columnKey: 'name',
       width: 150,
+    });
+  });
+
+  it('starts from the drawn width in a static table and holds the other columns', () => {
+    const heldWidths = { day: 90, name: 240 };
+    measureWidthsMock.mockReturnValue(heldWidths);
+    const { result } = renderHook(() =>
+      useColumnDragSession<Row>({
+        columnKey: 'name',
+        currentWidth: 200,
+        isContentSized: true,
+      }),
+    );
+
+    act(() => {
+      result.current.onMouseDown(createMouseDownEvent({ clientX: 10 }));
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50 }));
+    });
+
+    expect(setColumnSizingWithoutSyncMock).toHaveBeenLastCalledWith({
+      columnKey: 'name',
+      heldWidths,
+      width: 280,
     });
   });
 });

@@ -47,6 +47,10 @@ const {
   useTableGroupTreeMock: vi.fn(),
 }));
 
+vi.mock('../contexts/TableConfig/columns/selectors', () => ({
+  useHasHeldColumns: () => false,
+}));
+
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableDensity: useGetTableDensityMock,
   useGetTableHasColumnLines: useGetTableHasColumnLinesMock,

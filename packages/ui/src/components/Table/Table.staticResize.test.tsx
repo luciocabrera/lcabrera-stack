@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 
 import type {
@@ -46,9 +52,9 @@ const renderParcels = async (layout: TableLayoutMode) => {
 const widthOf = (handle: HTMLElement) => handle.getAttribute('aria-valuenow');
 
 beforeEach(() => {
-  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(
-    DRAWN_WIDTH,
-  );
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    width: DRAWN_WIDTH,
+  } as DOMRect);
 });
 
 afterEach(() => {
@@ -83,5 +89,38 @@ it.each([
     fireEvent.keyDown(handle, { key: 'ArrowRight' });
 
     expect(widthOf(handle)).toBe(width);
+  },
+);
+
+it.each([
+  { layout: 'static', tabIndex: 0 },
+  { layout: 'virtual', tabIndex: -1 },
+] as const)(
+  'the handle has tab index $tabIndex in the $layout layout',
+  async ({ layout, tabIndex }) => {
+    const handle = await renderParcels(layout);
+
+    expect(handle.tabIndex).toBe(tabIndex);
+  },
+);
+
+it.each(['static', 'virtual'] as const)(
+  'a double click and Enter bring back the first width in the %s layout',
+  async (layout) => {
+    const handle = await renderParcels(layout);
+    const firstWidth = widthOf(handle);
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(widthOf(handle)).not.toBe(firstWidth);
+    fireEvent.doubleClick(handle);
+    await waitFor(() => {
+      expect(widthOf(handle)).toBe(firstWidth);
+    });
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    fireEvent.keyDown(handle, { key: 'Enter' });
+    await waitFor(() => {
+      expect(widthOf(handle)).toBe(firstWidth);
+    });
   },
 );

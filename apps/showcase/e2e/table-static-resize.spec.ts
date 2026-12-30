@@ -1,0 +1,151 @@
+/**
+ * What only a browser can say about resizing a static table: the browser shares its room between the columns, so the width on screen is not the stored one.
+ */
+import type { Locator, Page } from '@playwright/test';
+
+import { expect, test as it } from '@playwright/test';
+
+import { boxOf, openTableCards, settingsOf, tableOf } from './table-cards';
+
+type DragArgs = {
+  readonly by: number;
+  readonly handle: Locator;
+  readonly page: Page;
+};
+
+const TABLES = ['Borrowers', 'Borrowers with a wide name'] as const;
+
+const readWidths = (table: Locator) =>
+  table
+    .getByRole('columnheader')
+    .evaluateAll((cells) =>
+      cells.map((cell) => cell.getBoundingClientRect().width),
+    );
+
+const readOverflow = (table: Locator) =>
+  boxOf(table).evaluate(
+    ({ clientWidth, scrollWidth }) => scrollWidth - clientWidth,
+  );
+
+const handleOf = (table: Locator, name: string) =>
+  table.getByRole('separator', { name: `Resize ${name} column` });
+
+const centreOf = async (handle: Locator) => {
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
+
+  if (box === null) throw new Error('The handle is not on screen.');
+
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+const drag = async ({ by, handle, page }: DragArgs) => {
+  const start = await centreOf(handle);
+
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + by, start.y, { steps: 4 });
+  await expect
+    .poll(async () => {
+      const box = await handle.boundingBox();
+
+      return Math.round((box?.x ?? 0) + (box?.width ?? 0) / 2 - start.x);
+    })
+    .toBe(by);
+  await page.mouse.up();
+};
+
+const expectWidths = async (table: Locator, expected: readonly number[]) => {
+  await expect
+    .poll(async () => {
+      const widths = await readWidths(table);
+
+      return widths.every(
+        (width, index) => Math.abs(width - (expected[index] ?? 0)) < 0.5,
+      );
+    })
+    .toBe(true);
+};
+
+for (const name of TABLES) {
+  it(`moves the end of a column with the pointer in ${name}`, async ({
+    page,
+  }) => {
+    await openTableCards({ page });
+    const table = tableOf(page, name);
+    const [person = 0, email = 0, ...rest] = await readWidths(table);
+    const handle = handleOf(table, 'Email');
+
+    expect(await readOverflow(table)).toBe(0);
+    const box = await boxOf(table).boundingBox();
+
+    await drag({ by: 1, handle, page });
+    await expectWidths(table, [person, email + 1, ...rest]);
+    await drag({ by: 40, handle, page });
+    await expectWidths(table, [person, email + 41, ...rest]);
+    expect(await readOverflow(table)).toBeGreaterThanOrEqual(40);
+
+    const boxAfter = await boxOf(table).boundingBox();
+    expect(boxAfter?.height).toBe(box?.height);
+
+    await handle.dblclick();
+    await expectWidths(table, [person, email, ...rest]);
+    expect(await readOverflow(table)).toBe(0);
+  });
+}
+
+it('grabs the handle of the last column beside the settings button', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  const table = tableOf(page, 'Borrowers with a wide name');
+  const handle = handleOf(table, 'Joined');
+  const widths = await readWidths(table);
+  const point = await centreOf(handle);
+  const button = await settingsOf(table).boundingBox();
+
+  expect(point.x).toBeLessThan(button?.x ?? 0);
+  await drag({ by: 30, handle, page });
+  await expectWidths(
+    table,
+    widths.map((width, index) =>
+      index === widths.length - 1 ? width + 30 : width,
+    ),
+  );
+});
+
+it('reaches a handle with the Tab key and resizes with the arrows', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  const table = tableOf(page, 'Borrowers');
+  const handle = handleOf(table, 'Email');
+  const [person = 0, email = 0, ...rest] = await readWidths(table);
+
+  await table.getByRole('button', { name: /^Email/u }).focus();
+  await page.keyboard.press('Tab');
+  await expect(handle).toBeFocused();
+
+  await page.keyboard.press('ArrowRight');
+  await expectWidths(table, [person, email + 8, ...rest]);
+  await page.keyboard.press('Enter');
+  await expectWidths(table, [person, email, ...rest]);
+});
+
+it('offers no pin and no hide on a fixed column that can be resized', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  const table = tableOf(page, 'Borrowers with a wide name');
+
+  await expect(handleOf(table, 'Name')).toBeVisible();
+  await table
+    .getByRole('columnheader', { name: /^Name/u })
+    .getByRole('button')
+    .last()
+    .click();
+  await expect(
+    page.getByRole('button', { name: /ascending/iu }).last(),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /pin|hide/iu })).toHaveCount(0);
+});

@@ -19,9 +19,11 @@ export const ResizeHandle = <TData,>({
   columnKey,
   columnLabel,
   minWidth,
+  place = 'between',
 }: ResizeHandleProps<TData>) => {
   const translations = useTranslations();
   const { layout } = use(TablePresentationContext);
+  const isStatic = layout === 'static';
   const column = useGetNormalizedColumn<TData>(columnKey);
   const storedWidth = useGetColumnWidth<TData>(columnKey);
   const { maxWidth } = column;
@@ -35,7 +37,7 @@ export const ResizeHandle = <TData,>({
     useColumnResize<TData>({
       columnKey,
       currentWidth,
-      isContentSized: layout === 'static',
+      isContentSized: isStatic,
       maxWidth,
       minWidth: effectiveMinWidth,
     });
@@ -46,15 +48,16 @@ export const ResizeHandle = <TData,>({
       aria-orientation='vertical'
       aria-valuemax={bounds.maxWidth}
       aria-valuemin={bounds.minWidth}
-      aria-valuenow={width}
-      aria-valuetext={translations.common.pixels(width)}
+      aria-valuenow={Math.round(width)}
+      aria-valuetext={translations.common.pixels(Math.round(width))}
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
       onMouseDown={onMouseDown}
       role='separator'
-      tabIndex={-1}
+      tabIndex={isStatic ? 0 : -1}
       {...stylex.props(
         resizeHandleStyles.resizeHandle,
+        place !== 'between' && resizeHandleStyles[place],
         isResizing && resizeHandleStyles.resizeHandleActive,
       )}
     />
