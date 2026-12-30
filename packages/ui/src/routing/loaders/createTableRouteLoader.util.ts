@@ -1,4 +1,4 @@
-import type { LoaderFunctionArgs } from 'react-router';
+import type { LoaderFunctionArgs, RouterContextProvider } from 'react-router';
 
 import type { SortingState, TableColumn } from '#ui/components/Table';
 import type {
@@ -58,6 +58,7 @@ type CreateTableRouteLoaderArgs<
   readonly meta?: Partial<TableMetaState>;
   readonly persistenceKey: string;
   readonly resolveLockedFilters?: (args: {
+    readonly context: Readonly<RouterContextProvider>;
     readonly request: Request;
   }) =>
     | Promise<TableLockedFilters | undefined>
@@ -108,7 +109,7 @@ export const createTableRouteLoader = <
   const groupDetailsPath = meta.groupDetailsPath;
   const declaredLockedFilters = meta.lockedFilters;
 
-  return async ({ request }: LoaderFunctionArgs) => {
+  return async ({ context, request }: LoaderFunctionArgs) => {
     const {
       columnOrder,
       columnPinning,
@@ -148,6 +149,7 @@ export const createTableRouteLoader = <
     };
 
     const dataPromise = fetchPage({
+      context,
       effectiveSorting,
       filters,
       grouping: groupingState,
@@ -163,7 +165,9 @@ export const createTableRouteLoader = <
             ? resolveGroupingCapabilities()
             : NO_GROUPING_CAPABILITIES,
         ),
-        startInjectedResolver(() => resolveLockedFilters?.({ request })),
+        startInjectedResolver(() =>
+          resolveLockedFilters?.({ context, request }),
+        ),
       ]);
 
     return {
