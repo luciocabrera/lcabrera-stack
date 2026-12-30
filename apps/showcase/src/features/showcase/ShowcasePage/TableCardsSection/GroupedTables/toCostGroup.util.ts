@@ -25,7 +25,10 @@ export const toCostGroup = ({
     ],
     count,
     isSubtotal: isSubtotal ?? workshop === undefined,
-    path: Object.entries({ state, workshop }).flatMap(([columnKey, label]) =>
+    path: [
+      { columnKey: 'workshop', label: workshop },
+      { columnKey: 'state', label: state },
+    ].flatMap(({ columnKey, label }) =>
       label === undefined ? [] : [{ columnKey, label, value: label }],
     ),
   },
