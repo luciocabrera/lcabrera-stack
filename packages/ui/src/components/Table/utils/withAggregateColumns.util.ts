@@ -12,6 +12,7 @@ import { TABLE_AGGREGATE_LABELS } from '../Table.constants';
 import { resolveAggregateDataType } from '../TableGroupAggregate/utils/resolveAggregateDataType.util';
 import { expandAxisAggregateColumns } from './expandAxisAggregateColumns.util';
 import { resolveGroupedColumnWidthBand } from './resolveGroupedColumnWidthBand.util';
+import { resolveMeasureDrawing } from './resolveMeasureDrawing.util';
 import { toTableAggregateToken } from './tableAggregateToken.util';
 import { withExpandedColumnKeys } from './withExpandedColumnKeys.util';
 
@@ -80,6 +81,7 @@ export const withAggregateColumns = <TData>({
       maxWidth,
       measure: { fn: aggregate.fn },
       minWidth,
+      ...resolveMeasureDrawing({ fn: aggregate.fn, source }),
       ...(source.format !== undefined && { format: source.format }),
       ...(source.isResizable !== undefined && {
         isResizable: source.isResizable,

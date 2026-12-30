@@ -1183,6 +1183,26 @@ label, and so does a key grouped by a period such as a month, which is not one
 stored value and is shown as described in
 [The label of a period group](#the-label-of-a-period-group).
 
+A sum, average, minimum or maximum is drawn by the renderer of the column it
+measures too, on group rows, subtotals and the grand total, and takes that
+column's `align`. There `value` is the measure and `row` is the group row. On a
+`number` or `currency` column the measure is a number, also where the column's own
+values reach the renderer as text, so accept both. A renderer that returns
+`undefined` leaves the plain value, and a count stays a plain number.
+
+A column that needs only a currency needs no renderer. Name it in `format`, and
+the cells and the measures both use it; without it they are in US dollars:
+
+```tsx
+const deposit: TableColumn<Order> = {
+  align: 'end',
+  dataType: 'currency',
+  format: { currency: { currency: 'EUR' } },
+  key: 'deposit',
+  label: 'Deposit',
+};
+```
+
 The cell's tooltip, and the copy a screen reader hears for a level repeated from
 the row above, need the key as a string. They take the first that is not blank:
 
