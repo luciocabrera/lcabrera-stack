@@ -37,6 +37,28 @@ describe('deriveLocalRows', () => {
     ).toStrictEqual(['Gamma', 'Alpha', 'Beta']);
   });
 
+  it.each([
+    { expected: ['María', 'Maria'], isAccentSensitive: undefined },
+    { expected: ['Maria'], isAccentSensitive: true },
+  ])(
+    'finds $expected for "maria" when accents count: $isAccentSensitive',
+    ({ expected, isAccentSensitive }) => {
+      const columnFilters = {
+        name: { operator: 'contains', type: 'text', value: 'maria' },
+      } as ColumnFiltersState<Row>;
+
+      const derived = deriveLocalRows({
+        columnFilters,
+        columns: [{ isAccentSensitive, key: 'name' }],
+        locale: 'en-US',
+        rows: toRows(['María', 'Maria', 'Ana']),
+        sorting: [],
+      });
+
+      expect(namesOf(derived)).toStrictEqual(expected);
+    },
+  );
+
   it('returns a new array every time, never the rows it was given', () => {
     expect(
       deriveLocalRows({

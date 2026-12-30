@@ -4,7 +4,10 @@ import { parseColumnFilters } from '@lcabrera/api/filters/parse-column-filters.u
 import { safeJsonParse } from '@lcabrera/utils/json/safe-json-parse.util';
 import { parsePositiveInteger } from '@lcabrera/utils/numbers/parse-positive-integer.util';
 
-import type { ColumnFilterMapper } from '../filters/filters.types.ts';
+import type {
+  ColumnFilterMapper,
+  IgnoreAccents,
+} from '../filters/filters.types.ts';
 import type { ColumnSort } from '../sort/sort.types.ts';
 import type { TablePageParamsResolution } from './table-page.types.ts';
 
@@ -21,6 +24,8 @@ export type ParseTablePageParamsArgs = {
   readonly filterMappers?: Readonly<
     Partial<Record<string, ColumnFilterMapper>>
   >;
+  /** Text filters that compare without accents: on every column, or on the ones named. Defaults to none. */
+  readonly ignoreAccents?: IgnoreAccents;
   /** Columns a client may send a sort for that are not data columns. */
   readonly ignoredSortColumns?: readonly string[];
   readonly params: URLSearchParams;
@@ -41,6 +46,7 @@ export const parseTablePageParams = ({
   defaultLimit,
   fallbackSort,
   filterMappers,
+  ignoreAccents,
   ignoredSortColumns,
   params,
   timeZones,
@@ -65,6 +71,7 @@ export const parseTablePageParams = ({
       filters: toQueryFilters({
         filterMappers,
         filters: filter.filters,
+        ignoreAccents,
         timeZones,
       }),
       limit: parsePositiveInteger({
