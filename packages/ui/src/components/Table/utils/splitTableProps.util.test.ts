@@ -38,6 +38,7 @@ const OWN_KEYS = [
   'isStriped',
   'layout',
   'onLoadMore',
+  'quickActions',
   'quickFilters',
   'renderLinesFooter',
   'response',

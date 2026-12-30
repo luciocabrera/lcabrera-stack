@@ -24,47 +24,17 @@ const {
   tabOrderRef: { current: undefined as readonly string[] | undefined },
 }));
 
-type MockTabsProps = {
-  readonly isBusy?: boolean;
-  readonly onSelectTab?: (tabKey: string) => void;
-  readonly selectedTab?: string;
-  readonly tabs: readonly {
-    readonly children: ReactNode;
-    readonly hasPadding?: boolean;
-    readonly header: string;
-    readonly key: string;
-  }[];
-};
-
 vi.mock('#ui/components/SidePanel', () => ({
   SidePanelBody: ({ children }: { readonly children: ReactNode }) => (
     <div>{children}</div>
   ),
 }));
 
-vi.mock('#ui/components/Tabs', () => ({
-  Tabs: ({ isBusy, onSelectTab, selectedTab, tabs }: MockTabsProps) => (
-    <div data-busy={String(isBusy)} data-selected-tab={selectedTab}>
-      <button
-        onClick={() => {
-          onSelectTab?.('sorting');
-        }}
-        type='button'
-      >
-        Select sorting tab
-      </button>
-      {tabs.map((tab) => (
-        <section
-          data-has-padding={String(tab.hasPadding !== false)}
-          key={tab.key}
-        >
-          <h2>{tab.header}</h2>
-          {tab.children}
-        </section>
-      ))}
-    </div>
-  ),
-}));
+vi.mock('#ui/components/Tabs', async () => {
+  const { MockTabs } = await import('#ui/utils/tests/createMockTabs.util');
+
+  return { Tabs: MockTabs };
+});
 
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/actions', () => ({
   useSetTableSettingsSelectedTab: () => setSelectedTabMock,
@@ -115,6 +85,8 @@ vi.mock('../SortingSection', () => ({
   SortingSection: () => <div>Sorting section</div>,
 }));
 
+import { TablePresentationContext } from '../../contexts/TableConfig/TablePresentationContext.context';
+import { resolveTablePresentation } from '../../utils/resolveTablePresentation.util';
 import { TableSettingsDrawerBody } from './TableSettingsDrawerBody.component';
 
 afterEach(() => {
@@ -139,9 +111,27 @@ describe('TableSettingsDrawerBody', () => {
       'Sorting',
     );
     expect(screen.getByText('Columns').textContent).toBe('Columns');
-    expect(screen.getByText('Details').textContent).toBe('Details');
     expect(screen.getByText('Display').textContent).toBe('Display');
     expect(screen.getByText('Display section')).not.toBeNull();
+  });
+
+  it('has a Details tab only where the app asks for one', () => {
+    tabOrderRef.current = ['details', 'general'];
+    render(<TableSettingsDrawerBody />);
+
+    expect(screen.queryByText('Details')).toBeNull();
+
+    cleanup();
+    render(
+      <TablePresentationContext
+        value={resolveTablePresentation({ features: { details: true } })}
+      >
+        <TableSettingsDrawerBody />
+      </TablePresentationContext>,
+    );
+
+    expect(screen.getAllByRole('heading')[0]?.textContent).toBe('Details');
+    expect(screen.getByText('Details section')).not.toBeNull();
   });
 
   it('paints no top-level Advanced tab, which the Grouping tab now holds', () => {
@@ -184,14 +174,13 @@ describe('TableSettingsDrawerBody', () => {
       'Filters',
       'Sorting',
       'Grouping',
-      'Details',
       'Display',
     ]);
   });
 
   it('appends the Display tab to an order stored before it existed', () => {
     isGroupingEnabledRef.current = true;
-    tabOrderRef.current = ['details', 'grouping', 'general'];
+    tabOrderRef.current = ['grouping', 'general'];
 
     render(<TableSettingsDrawerBody />);
 
@@ -200,7 +189,6 @@ describe('TableSettingsDrawerBody', () => {
       .map((heading) => heading.textContent);
 
     expect(headers).toEqual([
-      'Details',
       'Grouping',
       'General',
       'Columns',
@@ -224,7 +212,6 @@ describe('TableSettingsDrawerBody', () => {
       'General',
       'Columns',
       'Filters',
-      'Details',
       'Display',
     ]);
   });
@@ -272,5 +259,13 @@ describe('TableSettingsDrawerBody', () => {
       flushTabs,
       'Only the grouping tab runs flush, so its nested tab strip lines up with the drawer strip; any other tab keeps the body inset.',
     ).toStrictEqual(['Grouping']);
+  });
+
+  it('lines the tabs up with the edges of the panel', () => {
+    const { container } = render(<TableSettingsDrawerBody />);
+
+    expect(
+      container.querySelector('[data-has-panel-edges="true"]'),
+    ).not.toBeNull();
   });
 });

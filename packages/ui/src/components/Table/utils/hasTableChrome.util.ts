@@ -1,6 +1,7 @@
 import type { TableFeatures } from '../Table.types';
 
 const CHROME_FREE_FEATURES: ReadonlySet<string> = new Set<keyof TableFeatures>([
+  'details',
   'sortSign',
 ]);
 
