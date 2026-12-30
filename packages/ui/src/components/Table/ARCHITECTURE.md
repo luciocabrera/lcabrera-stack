@@ -187,6 +187,8 @@ it there, so neither prop is drilled and neither is written to a store.
   Firefox no longer reports the missing part once the box loses the focus, so the
   draft remembers that it is held. No browser sends an event when the last part is
   deleted, because the value was already empty, so a released key checks for that.
+  The box is uncontrolled, because Firefox empties all its parts when React writes an
+  empty value for a day with one part missing.
   A list writes at once and needs no draft.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns

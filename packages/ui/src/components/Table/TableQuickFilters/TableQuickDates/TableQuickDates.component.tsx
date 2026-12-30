@@ -1,10 +1,6 @@
-import type { InputEvent, KeyboardEvent } from 'react';
-
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
-import { TextInput } from '#ui/components/TextInput';
-import { PASSWORD_MANAGER_IGNORE_PROPS } from '#ui/constants/autofill.constants';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type {
@@ -15,10 +11,10 @@ import type {
 import { useGetTableLocale } from '../../contexts/TableConfig/meta/selectors';
 import { useGetTableHasPlaceholderRows } from '../../contexts/TableData/data/selectors';
 import { getFilterSummary } from '../../filters/utils/getFilterSummary.util';
-import { quickControlStyles } from '../quickControl.stylex';
 import { TableQuickField } from '../TableQuickField/TableQuickField.component';
 import { useQuickDraft } from '../useQuickDraft.hook';
 import { styles } from './TableQuickDates.stylex';
+import { TableQuickDay } from './TableQuickDay/TableQuickDay.component';
 import {
   areDatesWhole,
   parseDatesText,
@@ -26,8 +22,6 @@ import {
   toDatesFilter,
   toDatesText,
 } from './utils/quickDates.util';
-
-const DELETE_KEYS = new Set(['Backspace', 'Delete']);
 
 export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
   const summaryId = useId();
@@ -60,14 +54,6 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
     else write(text);
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'Enter') return;
-
-    event.preventDefault();
-
-    if (isHeld !== true) write(text);
-  };
-
   const parts = [
     { label: translations.table.dateFrom(column.label), part: 'from' },
     { label: translations.table.dateTo(column.label), part: 'to' },
@@ -82,26 +68,16 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
       <div {...stylex.props(styles.dates)}>
         {parts.map(({ label, part }) => (
           <div key={part} {...stylex.props(styles.part)}>
-            <TextInput
-              aria-describedby={summary === undefined ? undefined : summaryId}
-              autoComplete='off'
-              customStylex={quickControlStyles.control}
-              disabled={isPlaceholder}
+            <TableQuickDay
+              day={dates[part]}
+              descriptionId={summary === undefined ? undefined : summaryId}
+              isDisabled={isPlaceholder}
+              isHeld={isHeld === true}
               label={label}
-              onBlur={settle}
-              onInput={({ currentTarget }: InputEvent<HTMLInputElement>) => {
-                take({ input: currentTarget, part });
+              onSettle={settle}
+              onTake={(input) => {
+                take({ input, part });
               }}
-              onKeyDown={handleKeyDown}
-              onKeyUp={({
-                currentTarget,
-                key,
-              }: KeyboardEvent<HTMLInputElement>) => {
-                if (DELETE_KEYS.has(key)) take({ input: currentTarget, part });
-              }}
-              type='date'
-              value={dates[part]}
-              {...PASSWORD_MANAGER_IGNORE_PROPS}
             />
           </div>
         ))}
