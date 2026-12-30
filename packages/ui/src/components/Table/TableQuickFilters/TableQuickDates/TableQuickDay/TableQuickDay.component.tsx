@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { TextInput } from '#ui/components/TextInput';
 import { PASSWORD_MANAGER_IGNORE_PROPS } from '#ui/constants/autofill.constants';
@@ -11,6 +11,7 @@ import { syncDayInput } from './syncDayInput.service';
 const DELETE_KEYS = new Set(['Backspace', 'Delete']);
 
 export const TableQuickDay = ({
+  appliedDay,
   day,
   descriptionId,
   isDisabled,
@@ -20,7 +21,6 @@ export const TableQuickDay = ({
   onTake,
 }: TableQuickDayProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [firstDay] = useState(day);
 
   useEffect(() => {
     if (!isHeld) syncDayInput({ day, input: inputRef.current });
@@ -31,7 +31,7 @@ export const TableQuickDay = ({
       aria-describedby={descriptionId}
       autoComplete='off'
       customStylex={quickControlStyles.control}
-      defaultValue={firstDay}
+      defaultValue={appliedDay}
       disabled={isDisabled}
       label={label}
       onBlur={onSettle}

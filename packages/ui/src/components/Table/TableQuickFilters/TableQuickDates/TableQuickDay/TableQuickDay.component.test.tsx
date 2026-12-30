@@ -14,6 +14,7 @@ type ShownDay = {
 
 const toDay = ({ day, isHeld }: ShownDay) => (
   <TableQuickDay
+    appliedDay='2026-05-01'
     day={day}
     descriptionId={undefined}
     isDisabled={false}

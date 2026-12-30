@@ -188,7 +188,8 @@ it there, so neither prop is drilled and neither is written to a store.
   draft remembers that it is held. No browser sends an event when the last part is
   deleted, because the value was already empty, so a released key checks for that.
   The box is uncontrolled, because Firefox empties all its parts when React writes an
-  empty value for a day with one part missing.
+  empty value for a day with one part missing. A changed default does the same there,
+  so the default is the day of the applied filter, which a missing part leaves alone.
   A list writes at once and needs no draft.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns

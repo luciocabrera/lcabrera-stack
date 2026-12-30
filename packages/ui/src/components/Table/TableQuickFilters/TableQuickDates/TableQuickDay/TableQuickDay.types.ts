@@ -1,4 +1,5 @@
 export type TableQuickDayProps = {
+  readonly appliedDay: string;
   readonly day: string;
   readonly descriptionId: string | undefined;
   readonly isDisabled: boolean;

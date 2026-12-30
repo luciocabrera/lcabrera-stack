@@ -35,9 +35,11 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
     read: readDatesText,
     toFilter: toDatesFilter,
   });
+  const appliedText = readDatesText(filter);
+  const appliedDates = parseDatesText(appliedText);
   const dates = parseDatesText(text);
   const summary =
-    readDatesText(filter) === ''
+    appliedText === ''
       ? getFilterSummary({ column, filter, locale, translations })
       : undefined;
 
@@ -69,6 +71,7 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
         {parts.map(({ label, part }) => (
           <div key={part} {...stylex.props(styles.part)}>
             <TableQuickDay
+              appliedDay={appliedDates[part]}
               day={dates[part]}
               descriptionId={summary === undefined ? undefined : summaryId}
               isDisabled={isPlaceholder}
