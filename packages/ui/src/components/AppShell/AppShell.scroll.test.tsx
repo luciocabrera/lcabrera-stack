@@ -335,10 +335,26 @@ describe('AppShell scroll container', () => {
 
     expect(getContainer().scrollTop).toBe(900);
 
+    fireEvent.wheel(getContainer());
     scrollContainerTo(100);
     await growTo(1500);
 
     expect(getContainer().scrollTop).toBe(100);
+  });
+
+  it('keeps an offset the placeholders reach when the rows replace them', async () => {
+    const router = await leaveListAt(200);
+    const growTo = limitScrollTo(300);
+
+    await go({ delta: -1, router, to: '/list' });
+
+    expect(getContainer().scrollTop).toBe(200);
+
+    getContainer().scrollTop = 0;
+    fireEvent.scroll(getContainer());
+    await growTo(1200);
+
+    expect(getContainer().scrollTop).toBe(200);
   });
 
   it.each(['keyDown', 'pointerDown', 'touchStart', 'wheel'] as const)(

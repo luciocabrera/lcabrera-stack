@@ -1955,8 +1955,9 @@ position itself, keyed by each history entry:
 - Back and forward return to the position that history entry had. A list that
   loads its rows page by page starts again with its first page, so the shell
   moves down with it as the pages load, until it is back at that position. It
-  stops as soon as the reader scrolls, presses a key or touches the page. A
-  modifier alone or a shortcut such as Alt and an arrow does not count. This
+  keeps that position when rows replace their placeholders. It stops as soon as
+  the reader scrolls, presses a key or touches the page, or when your code
+  scrolls the page once it is there. A modifier alone or a shortcut such as Alt and an arrow does not count. This
   needs the end of the list near the end of the page: with more than a screen
   of content under it, the next page does not load by itself. A table that
   scrolls in its own box is not covered.
