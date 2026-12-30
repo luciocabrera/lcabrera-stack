@@ -40,6 +40,7 @@ export const ResizeHandle = <TData,>({
       isContentSized: isStatic,
       maxWidth,
       minWidth: effectiveMinWidth,
+      shouldFitHeading: isStatic && column.minWidth === undefined,
     });
 
   return (

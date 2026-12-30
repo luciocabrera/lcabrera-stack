@@ -32,6 +32,8 @@ hooks/
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
 │   ├── measureColumnWidths.util.ts      → Drawn width of every column, from its header cells (+ .test)
+│   ├── measureHeadingWidth.util.ts      → Width a header cell needs to show its heading in full (+ .test)
+│   ├── resolveResizeMinWidth.util.ts    → Where a resize stops: the declared minimum, or the heading (+ .test)
 │   ├── resolveKeyboardResizeAction.util.ts → Key → step/jump/reset/ignore policy (+ .test)
 │   ├── resolveResizeWidth.util.ts       → Pointer delta → clamped column width (+ .test)
 │   └── startColumnResizeSession.service.ts → Opens a drag session: listeners, RAF, body styles (+ .test)
@@ -108,8 +110,10 @@ and `resolveKeyboardResizeAction` maps a keypress to a step/jump/reset/ignore.
 
 In the static layout a column grows with its content, so it can be drawn wider
 than its stored width. There a drag and an arrow key start from the measured width
-of the header cell (`measureColumnWidths`), and every other column is held at its own: from the stored one, a pull to the
-right would first make the column narrower.
+of the header cell (`measureColumnWidths`): from the stored one, a pull to the
+right would first make the column narrower. Every other column is held at its own
+width. A column that declares no minimum stops at its heading
+(`resolveResizeMinWidth`).
 
 ### useColumnDragSession
 

@@ -26,8 +26,8 @@ export const BORROWERS: readonly Borrower[] = [
 export const SHARED_COLUMNS: readonly TableColumn<Borrower>[] = [
   { key: 'name', label: 'Name', minWidth: 132 },
   { key: 'email', label: 'Email', minWidth: 166 },
-  { dataType: 'number', key: 'loans', label: 'Loans', minWidth: 90 },
-  { key: 'joined', label: 'Joined', minWidth: 120 },
+  { dataType: 'number', key: 'loans', label: 'Loans', shouldFitLabel: true },
+  { key: 'joined', label: 'Joined' },
 ];
 
 export const FILL_COLUMNS: readonly TableColumn<Borrower>[] =

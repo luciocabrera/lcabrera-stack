@@ -156,7 +156,8 @@ minimum height because Firefox shrinks the row without it. The focus ring is dra
 inside the button, where the edge of the cell cannot cut it.
 
 `ResizeHandle` gets that minimum as `minWidth`, so a drag stops where the column
-does.
+does. In a static table a column without a `minWidth` of its own stops at its heading
+before that.
 
 `resolveHandlePlace` says where the handle sits: across the border (`between`),
 inside the end of the last column of a static table (`end`), where a handle across

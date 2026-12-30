@@ -7,6 +7,7 @@ import { resolveColumnWidthBounds } from '#ui/components/Table/utils';
 import { useColumnDragSession } from './useColumnDragSession.hook';
 import { useColumnWidthsMeasure } from './useColumnWidthsMeasure.hook';
 import { resolveKeyboardResizeAction } from './utils/resolveKeyboardResizeAction.util';
+import { resolveResizeMinWidth } from './utils/resolveResizeMinWidth.util';
 
 type UseColumnResizeArgs<TData> = {
   readonly columnKey: DataKey<TData>;
@@ -14,6 +15,7 @@ type UseColumnResizeArgs<TData> = {
   readonly isContentSized?: boolean;
   readonly maxWidth?: number;
   readonly minWidth?: number;
+  readonly shouldFitHeading?: boolean;
 };
 
 export const useColumnResize = <TData>({
@@ -22,6 +24,7 @@ export const useColumnResize = <TData>({
   isContentSized,
   maxWidth,
   minWidth,
+  shouldFitHeading,
 }: UseColumnResizeArgs<TData>) => {
   const setColumnSizing = useSetColumnSizing<TData>();
   const resetColumnSizing = useResetColumnSizing<TData>();
@@ -32,6 +35,7 @@ export const useColumnResize = <TData>({
     isContentSized,
     maxWidth,
     minWidth,
+    shouldFitHeading,
   });
 
   const bounds = resolveColumnWidthBounds({ maxWidth, minWidth });
@@ -64,7 +68,13 @@ export const useColumnResize = <TData>({
       isShiftPressed: event.shiftKey,
       key: event.key,
       maxWidth: bounds.maxWidth,
-      minWidth: bounds.minWidth,
+      minWidth: resolveResizeMinWidth({
+        drawnWidth: heldWidths?.[columnKey],
+        handle: event.currentTarget,
+        maxWidth: bounds.maxWidth,
+        minWidth: bounds.minWidth,
+        shouldFitHeading,
+      }),
     });
 
     if (action.type === 'ignore') {

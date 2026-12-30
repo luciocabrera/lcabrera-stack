@@ -382,6 +382,9 @@ The first pull holds every column at the width it has on screen, so only the pul
 one changes. A `width: 'fill'` column then no longer follows the window until the
 widths are reset. The box scrolls sideways when the columns need more room.
 
+A column without a `minWidth` stops where its heading, with the sort sign and the menu
+button, would be cut off. A `minWidth` of your own wins, also when it is smaller.
+
 An `isStatic` column has no handle unless it says `isResizable: true`. It still cannot be
 pinned, hidden or moved.
 

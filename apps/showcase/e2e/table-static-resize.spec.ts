@@ -55,6 +55,17 @@ const drag = async ({ by, handle, page }: DragArgs) => {
   await page.mouse.up();
 };
 
+type ReadFitArgs = {
+  readonly column: string;
+  readonly table: Locator;
+};
+
+const readFit = ({ column, table }: ReadFitArgs) =>
+  table
+    .getByRole('columnheader', { name: column })
+    .getByTestId('table-header-label')
+    .evaluate(({ clientWidth, scrollWidth }) => scrollWidth - clientWidth);
+
 const waitForSave = (page: Page) =>
   page.waitForResponse(
     (response) =>
@@ -204,3 +215,30 @@ it('has the widths after a reload in the first page the server sends, until they
   await openTableCards({ page });
   await expectWidths(table, first);
 });
+
+for (const name of TABLES) {
+  it(`stops a column without a minimum of its own at its heading, in ${name}`, async ({
+    page,
+  }) => {
+    await openTableCards({ page });
+    const table = tableOf(page, name);
+
+    for (const column of ['Loans', 'Joined']) {
+      const handle = handleOf(table, column);
+      const start = await centreOf(handle);
+
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(start.x - 400, start.y, { steps: 4 });
+      await page.mouse.up();
+
+      expect(await readFit({ column, table })).toBeLessThanOrEqual(0);
+      const dragged = await readWidths(table);
+
+      await handle.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Home');
+      await expectWidths(table, dragged);
+    }
+  });
+}

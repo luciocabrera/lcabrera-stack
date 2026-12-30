@@ -61,6 +61,11 @@ handle reset one column; "Reset Column Widths" in the column menu resets all of 
 **With `resize` on, a static table always keeps the room of its sideways scroll
 bar.** Otherwise the page below would jump during the pull that makes it appear.
 
+**A column that declares no `minWidth` stops at its heading.** When a resize starts,
+an unseen copy of the heading, its sort sign and its buttons is measured. A column
+that is drawn narrower than that already stops at its drawn width, so a pull never
+starts with a jump. A declared `minWidth` always wins.
+
 **`isResizable: true` on an `isStatic` column gives it a handle.** Unset, a static
 column has none. It never gets pin, hide or move.
 
@@ -77,4 +82,6 @@ When it is full, the table changed longest ago is dropped first.
 - A column that is added later has no stored width, and takes the spare room.
 - Two keys can have the same hash. Two columns of one table would then share a width:
   about one table of ten columns in 37,000.
+- A handle announces the declared or default minimum, not the heading's, because the
+  heading is only measured when a resize starts.
 - In the static layout every handle is a tab stop. The virtual layout keeps its one.

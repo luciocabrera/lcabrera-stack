@@ -68,6 +68,7 @@ describe('ResizeHandle', () => {
       isContentSized: false,
       maxWidth: 400,
       minWidth: 80,
+      shouldFitHeading: false,
     });
 
     const splitter = getSplitter();
@@ -90,6 +91,7 @@ describe('ResizeHandle', () => {
       isContentSized: false,
       maxWidth: 40,
       minWidth: 40,
+      shouldFitHeading: false,
     });
   });
 
