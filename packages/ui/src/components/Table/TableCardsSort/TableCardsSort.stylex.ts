@@ -15,6 +15,7 @@ export const styles = stylex.create({
   clear: {
     borderRadius: borderRadius.full,
     flexShrink: 0,
+    visibility: { default: null, ':disabled': 'hidden' },
     height: CONTROL_SIZE,
     width: CONTROL_SIZE,
   },
@@ -47,8 +48,5 @@ export const styles = stylex.create({
     borderBottomColor: colors.borderSecondary,
     borderBottomStyle: 'solid',
     borderBottomWidth: '1px',
-  },
-  unused: {
-    visibility: 'hidden',
   },
 });

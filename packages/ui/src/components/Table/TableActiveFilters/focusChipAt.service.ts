@@ -5,9 +5,10 @@ type FocusChipAtArgs = {
 
 export const focusChipAt = ({ line, place }: FocusChipAtArgs) => {
   const chips = [
-    ...(line?.querySelectorAll<HTMLElement>('button[data-chip]') ?? []),
-  ].filter((button) => getComputedStyle(button).visibility !== 'hidden');
-  const chip = chips[Math.min(place, chips.length - 1)];
+    ...(line?.querySelectorAll<HTMLElement>('button[data-chip]:not([inert])') ??
+      []),
+  ];
+  const chip = chips[place] ?? chips.at(-1);
 
   chip?.focus();
 

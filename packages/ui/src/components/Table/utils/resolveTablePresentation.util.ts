@@ -52,7 +52,7 @@ export const resolveTablePresentation = ({
   return {
     activeFilterChips:
       activeFilterChips ??
-      (quickFilters.length > 0 ? 'hidden-in-bar' : undefined),
+      (quickFilters.length === 0 ? undefined : 'hidden-in-bar'),
     compactBelow,
     compactLayout: hasCards ? compactLayout : 'none',
     emptySearch,

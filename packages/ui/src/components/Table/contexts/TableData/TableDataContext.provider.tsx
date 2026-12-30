@@ -35,7 +35,7 @@ export const TableDataProvider = <TData extends Record<string, unknown>>({
         ...(isLoading !== undefined && { isLoading }),
         ...(isLoadingMore !== undefined && { isLoadingMore }),
         ...(totalRows !== undefined && { totalRows }),
-        ...(unfilteredRows !== undefined && { unfilteredRows }),
+        unfilteredRows,
       }),
       store: dataStore,
     });

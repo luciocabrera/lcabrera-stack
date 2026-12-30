@@ -58,6 +58,20 @@ describe('DEFAULT_TRANSLATIONS', () => {
     ]);
   });
 
+  it('counts the filters and the rows of the line above a table', () => {
+    expect([1, 2].map((count) => table.moreFilters(count))).toStrictEqual([
+      '1 more filter',
+      '2 more filters',
+    ]);
+    expect(
+      [1, 3].map((total) => table.shownRows({ shown: 1, total })),
+    ).toStrictEqual(['1 of 1 row', '1 of 3 rows']);
+    expect(table.shownRowsShort({ shown: 1, total: 3 })).toBe('1 of 3');
+    expect(
+      [0, 2].map((others) => table.sortedBy({ column: 'Price', others })),
+    ).toStrictEqual(['Sorted by Price', 'Sorted by Price +2']);
+  });
+
   it('names a tick box of the roles screen by its column, then its row', () => {
     expect(
       rolesScreen.permission({ action: 'Read', resource: 'Invoices' }),

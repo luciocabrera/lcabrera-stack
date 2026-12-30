@@ -14,6 +14,7 @@ import { AppProviders } from '#ui/components/AppProviders';
 import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
 import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { renderPersistedRoutes } from '#ui/utils/tests/renderPersistedRoutes.util';
 import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
@@ -32,6 +33,7 @@ import type {
 } from './Table.types';
 
 import { Table } from './Table.component';
+import { styles } from './TableActiveFilters/TableActiveFilters.stylex';
 
 type Boat = {
   readonly day: string;
@@ -66,6 +68,24 @@ const line = () => screen.queryByTestId('table-active-filters');
 const chipTexts = () =>
   [...(line()?.querySelectorAll('[data-chip]') ?? [])].map(
     ({ textContent }) => textContent,
+  );
+
+const hasRoom = () =>
+  hasStylexStyle({
+    element: screen.getByRole('button', { name: 'Clear filters' })
+      .parentElement as HTMLElement,
+    style: styles.roomForChips,
+  });
+
+const setLineWidth = (width: number) => {
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(width);
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(90);
+};
+
+const hiddenChips = () =>
+  [...(line()?.querySelectorAll('[data-chip]') ?? [])].map((chip) =>
+    chip.hasAttribute('inert'),
   );
 
 const press = async (name: string) => {
@@ -170,6 +190,7 @@ describe('the line above the rows of a table given its rows', () => {
     expect(ariaSort('Seats')).toBe('descending');
     expect(ariaSort('Day')).not.toBe('ascending');
     expect(firstBoat()).toContain('Bea');
+    expect(focused()).toBe(screen.getByRole('searchbox', { name: 'Name' }));
   });
 
   it('leaves no trace of a removed sort, so the same one works again', async () => {
@@ -191,15 +212,30 @@ describe('the line above the rows of a table given its rows', () => {
     const list = screen.getByRole<HTMLSelectElement>('combobox', {
       name: 'Sort by',
     });
+    const clear = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'Clear sorting',
+    });
+    expect(clear.disabled).toBe(true);
     fireEvent.change(list, { target: { value: 'seats' } });
     expect(list.value).toBe('seats');
+    expect(clear.disabled).toBe(false);
 
     await press('Clear sorting');
     expect(list.value).toBe('');
+    expect(clear.disabled).toBe(true);
     expect(focused()).toBe(list);
 
     fireEvent.change(list, { target: { value: 'seats' } });
     expect(list.value).toBe('seats');
+  });
+
+  it('follows the width of the cards only with a list to sort them by', () => {
+    renderRows({ compactLayout: 'cards' });
+    expect(line()?.parentElement?.parentElement?.className).not.toBe('');
+    cleanup();
+
+    renderRows({ compactLayout: 'cards', features: {} });
+    expect(line()?.parentElement?.parentElement?.className).toBe('');
   });
 
   it('says when the first date is after the last one', () => {
@@ -239,13 +275,17 @@ describe('the line above the rows of a route', () => {
   const lastRequest = () => fetchPage.mock.lastCall?.[0];
 
   const renderRoute = async ({
+    activeFilterChips,
     filters = {},
     hasDefaultSort = false,
+    hasSettings = true,
     lockedFilters,
     sorting,
   }: {
+    readonly activeFilterChips?: 'none';
     readonly filters?: Partial<ColumnFiltersState<Boat>>;
     readonly hasDefaultSort?: boolean;
+    readonly hasSettings?: boolean;
     readonly lockedFilters?: TableLockedFilters;
     readonly sorting?: SortingState<Boat>;
   }) => {
@@ -262,7 +302,8 @@ describe('the line above the rows of a route', () => {
         element: (
           <AppProviders>
             <TableRouteView<Boat, Fleet>
-              features={{ columnMenu: true, settings: true }}
+              activeFilterChips={activeFilterChips}
+              features={{ columnMenu: true, settings: hasSettings }}
               layout='static'
               quickFilters={SEARCH}
             />
@@ -372,19 +413,88 @@ describe('the line above the rows of a route', () => {
     expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
   });
 
-  it('opens the filters of the settings from the count of the rest', async () => {
-    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200);
-    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(200);
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(90);
-    const { pressAndLoad } = await renderRoute({ filters: FILTERS });
+  it('moves to the next filter when one beside a sort is removed', async () => {
+    const { pressAndLoad } = await renderRoute({
+      filters: FILTERS,
+      sorting: [{ columnKey: 'seats', direction: 'asc' }],
+    });
+    const [sort, seats = '', day] = chipTexts();
+    expect(sort).toBe('Sorted by Seats');
 
-    await pressAndLoad('2 more filters');
+    await pressAndLoad(`Remove ${seats}`);
+    expect(focused()?.getAttribute('aria-label')).toBe(`Remove ${day}`);
 
+    await pressAndLoad('Clear sorting: Sorted by Seats');
+    expect(focused()?.getAttribute('aria-label')).toBe(`Remove ${day}`);
+  });
+
+  it('names neither filters nor the sort when told to name none', async () => {
+    await renderRoute({
+      activeFilterChips: 'none',
+      filters: FILTERS,
+      sorting: [{ columnKey: 'seats', direction: 'asc' }],
+    });
+
+    expect(chipTexts()).toStrictEqual([]);
     expect(
-      screen
-        .getByRole('tab', { name: 'Filters' })
-        .getAttribute('aria-selected'),
-    ).toBe('true');
-    vi.restoreAllMocks();
+      screen.getByRole('button', { name: 'Clear filters' }),
+    ).not.toBeNull();
+  });
+
+  it('gives the place of its clear button to the chips on a narrow line only beside the settings', async () => {
+    await renderRoute({ filters: FILTERS });
+    expect(hasRoom()).toBe(true);
+    cleanup();
+
+    await renderRoute({ filters: { name: FILTERS.name } });
+    expect(hasRoom()).toBe(false);
+    cleanup();
+
+    await renderRoute({ filters: FILTERS, hasSettings: false });
+    expect(hasRoom()).toBe(false);
+  });
+
+  describe('that is too short for its chips', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('opens the filters of the settings from the count of the rest', async () => {
+      setLineWidth(200);
+      const { pressAndLoad } = await renderRoute({ filters: FILTERS });
+      expect(hiddenChips()).toStrictEqual([true, true]);
+      expect(
+        screen.getByRole('button', { name: '2 more filters' }).textContent,
+      ).toBe('+2');
+
+      await pressAndLoad('2 more filters');
+
+      expect(
+        screen
+          .getByRole('tab', { name: 'Filters' })
+          .getAttribute('aria-selected'),
+      ).toBe('true');
+      expect(document.querySelectorAll('dialog[open]')).toHaveLength(1);
+    });
+
+    it('keeps the first chip, and names the rest without the settings', async () => {
+      setLineWidth(360);
+      await renderRoute({ filters: FILTERS, hasSettings: false });
+      const [, day = ''] = chipTexts();
+
+      expect(hiddenChips()).toStrictEqual([false, true]);
+      expect(
+        within(line() as HTMLElement)
+          .getByText('+1')
+          .getAttribute('title'),
+      ).toBe(day);
+    });
+
+    it('counts nothing when every chip fits', async () => {
+      await renderRoute({ filters: FILTERS, hasSettings: false });
+
+      expect(hiddenChips()).toStrictEqual([false, false]);
+      expect(screen.queryByText(/^\+/)).toBeNull();
+    });
   });
 });

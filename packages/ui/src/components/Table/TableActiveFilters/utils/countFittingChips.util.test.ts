@@ -18,6 +18,12 @@ describe('countFittingChips', () => {
     ).toBe(shown);
   });
 
+  it('shows a first chip that is wider than the room, cut', () => {
+    expect(
+      countFittingChips({ ...SIZES, available: 200, widths: [300, 100] }),
+    ).toBe(1);
+  });
+
   it('counts none without chips', () => {
     expect(countFittingChips({ ...SIZES, available: 0, widths: [] })).toBe(0);
   });

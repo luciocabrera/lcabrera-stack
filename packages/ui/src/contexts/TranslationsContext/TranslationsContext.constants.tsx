@@ -708,7 +708,7 @@ export const DEFAULT_TRANSLATIONS = {
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
     sortedBy: ({ column, others }: SortedByArgs) =>
-      `Sorted by ${column}${others > 0 ? ` +${others}` : ''}`,
+      `Sorted by ${column}${others === 0 ? '' : ` +${others}`}`,
     sortPlace: ({ count, place }: SortPlaceArgs) =>
       `Sort order: ${place} of ${count}`,
     stateSaved: 'This table state has been updated successfully.',

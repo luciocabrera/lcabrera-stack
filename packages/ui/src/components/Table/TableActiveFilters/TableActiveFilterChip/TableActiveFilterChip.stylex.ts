@@ -30,18 +30,15 @@ export const styles = stylex.create({
     outlineOffset: { default: null, ':focus-visible': '2px' },
     outlineStyle: { default: 'none', ':focus-visible': 'solid' },
     outlineWidth: { default: null, ':focus-visible': '2px' },
+    position: { default: null, ':is([inert])': 'absolute' },
+    visibility: { default: null, ':is([inert])': 'hidden' },
     whiteSpace: 'nowrap',
     height: { default: '2rem', '@media (pointer: coarse)': '2.75rem' },
-    maxWidth: '100%',
+    maxWidth: { default: '100%', ':is([inert])': 'none' },
   },
   cross: {
     display: 'inline-flex',
     flexShrink: 0,
-  },
-  hidden: {
-    position: 'absolute',
-    visibility: 'hidden',
-    maxWidth: 'none',
   },
   required: {
     borderColor: colors.borderPrimary,

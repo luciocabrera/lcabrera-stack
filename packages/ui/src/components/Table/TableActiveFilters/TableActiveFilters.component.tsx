@@ -35,15 +35,18 @@ export const TableActiveFilters = () => {
   const clearColumnFilters = useClearColumnFilters<Record<string, unknown>>();
   const setDrawersOpenState = useSetTableDrawersOpenState();
   const setSettingsTab = useSetTableSettingsSelectedTab();
+  const [sortLabel, ...otherSortLabels] = labels;
   const sortText =
-    activeFilterChips === 'none' || labels.length === 0
+    activeFilterChips === 'none' || sortLabel === undefined
       ? undefined
-      : table.sortedBy({ column: labels[0] ?? '', others: labels.length - 1 });
+      : table.sortedBy({ column: sortLabel, others: otherSortLabels.length });
   const fitting = useFittingChips({
     lineRef,
-    names: [sortText, ...chips.map(({ text }) => text)].join('|'),
+    names: String([sortText, ...chips.map(({ text }) => text)]),
   });
-  const hiddenCount = Math.max(0, chips.length - fitting);
+  const hiddenTexts = chips.slice(fitting).map(({ text }) => text);
+  const hiddenCount = hiddenTexts.length;
+  const hasChips = chips[0] !== undefined;
 
   const focusAfterRemoving = (place: number) => {
     requestAnimationFrame(() => {
@@ -105,7 +108,7 @@ export const TableActiveFilters = () => {
             />
           ))}
         </div>
-        {hiddenCount > 0 &&
+        {hiddenCount !== 0 &&
           (features.settings ? (
             <Button
               aria-label={table.moreFilters(hiddenCount)}
@@ -117,21 +120,14 @@ export const TableActiveFilters = () => {
               {`+${hiddenCount}`}
             </Button>
           ) : (
-            <span
-              title={chips
-                .slice(fitting)
-                .map(({ text }) => text)
-                .join(', ')}
-            >
-              {`+${hiddenCount}`}
-            </span>
+            <span title={hiddenTexts.join(', ')}>{`+${hiddenCount}`}</span>
           ))}
-        {activeKeys.length > 0 && (
+        {activeKeys[0] !== undefined && (
           <span
             data-fixed
             {...stylex.props(
               styles.action,
-              features.settings && chips.length > 0 && styles.roomForChips,
+              features.settings && hasChips && styles.roomForChips,
             )}
           >
             <Button

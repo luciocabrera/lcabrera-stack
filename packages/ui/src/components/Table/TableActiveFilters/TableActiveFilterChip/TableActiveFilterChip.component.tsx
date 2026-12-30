@@ -19,13 +19,12 @@ export const TableActiveFilterChip = ({
     styles.chip,
     onRemove === undefined && styles.required,
     kind === 'sort' && styles.sort,
-    isHidden && styles.hidden,
   );
   const label = <span {...stylex.props(styles.text)}>{text}</span>;
 
   if (onRemove === undefined)
     return (
-      <span data-chip={kind} title={text} {...chipStyles}>
+      <span data-chip={kind} inert={isHidden} title={text} {...chipStyles}>
         {label}
       </span>
     );
@@ -36,6 +35,7 @@ export const TableActiveFilterChip = ({
         kind === 'sort' ? `${table.clearSort}: ${text}` : common.remove(text)
       }
       data-chip={kind}
+      inert={isHidden}
       onClick={onRemove}
       title={text}
       type='button'

@@ -32,7 +32,7 @@ export const useFittingChips = ({ lineRef, names }: UseFittingChipsArgs) => {
 
       const taken = fixed
         .map(({ offsetWidth }) => offsetWidth)
-        .filter((width) => width > 0)
+        .filter((width) => width !== 0)
         .reduce((sum, width) => sum + width + GAP, 0);
       const widths = [
         ...line.querySelectorAll<HTMLElement>('[data-chip="filter"]'),

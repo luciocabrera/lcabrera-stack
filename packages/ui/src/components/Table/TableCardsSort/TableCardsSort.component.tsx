@@ -112,8 +112,9 @@ export const TableCardsSort = () => {
         </Button>
         <Button
           aria-label={table.clearSort}
-          customStylex={[styles.clear, labels.length === 0 && styles.unused]}
+          customStylex={styles.clear}
           icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
+          isDisabled={labels.length === 0}
           isIconOnly
           onClick={handleClear}
         />

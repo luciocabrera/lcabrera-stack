@@ -25,6 +25,9 @@ describe('hasReversedDates', () => {
     expect(
       hasReversedDates({ operator: 'onOrAfter', type: 'date', value: JUNE }),
     ).toBe(false);
+    expect(
+      hasReversedDates({ operator: 'onOrBefore', type: 'date', value: JUNE }),
+    ).toBe(false);
     expect(hasReversedDates(undefined)).toBe(false);
   });
 });
