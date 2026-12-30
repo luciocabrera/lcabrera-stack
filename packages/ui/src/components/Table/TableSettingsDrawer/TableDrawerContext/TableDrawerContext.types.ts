@@ -2,9 +2,17 @@ import type {
   TableColumnsState,
   TableDensityPatch,
   TableGroupingState,
+  TableQuickAction,
   TableTotalsPlacement,
+  TableViewMode,
 } from '#ui/components/Table/Table.types';
 import type { TStore } from '#ui/hooks/useStore.hook';
+
+export type TableDrawerChoicesState = {
+  readonly areSortSignsShown: boolean;
+  readonly quickActions: readonly TableQuickAction[];
+  readonly view: TableViewMode;
+};
 
 export type TableDrawerColumnsState<TData> = Pick<
   TableColumnsState<TData>,
@@ -17,6 +25,7 @@ export type TableDrawerColumnsState<TData> = Pick<
 >;
 
 export type TableDrawerContextValue<TData = Record<string, unknown>> = {
+  readonly choicesStore: TStore<TableDrawerChoicesState>;
   readonly columnsStore: TStore<TableDrawerColumnsState<TData>>;
   readonly densityStore: TStore<TableDrawerDensityState>;
   readonly groupingStore: TStore<TableGroupingState>;

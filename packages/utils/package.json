@@ -46,6 +46,7 @@
     "./csv/to-csv.util": "./src/csv/to-csv.util.ts",
     "./errors/get-error-message.util": "./src/errors/get-error-message.util.ts",
     "./errors/to-error.util": "./src/errors/to-error.util.ts",
+    "./flags/resolve-feature-flag.util": "./src/flags/resolve-feature-flag.util.ts",
     "./formatters/format-currency.util": "./src/formatters/format-currency.util.ts",
     "./formatters/format-date.util": "./src/formatters/format-date.util.ts",
     "./formatters/format-number.util": "./src/formatters/format-number.util.ts",
@@ -79,7 +80,9 @@
     "./objects/drop-nullish-values.util": "./src/objects/drop-nullish-values.util.ts",
     "./objects/merge-objects.util": "./src/objects/merge-objects.util.ts",
     "./strings/empty-to-undefined.util": "./src/strings/empty-to-undefined.util.ts",
-    "./strings/strip-accents.util": "./src/strings/strip-accents.util.ts"
+    "./strings/strip-accents.util": "./src/strings/strip-accents.util.ts",
+    "./strings/to-slug.util": "./src/strings/to-slug.util.ts",
+    "./strings/to-unique-slug.util": "./src/strings/to-unique-slug.util.ts"
   },
   "publishConfig": {
     "exports": {
@@ -150,6 +153,10 @@
       "./errors/to-error.util": {
         "types": "./dist/errors/to-error.util.d.mts",
         "default": "./dist/errors/to-error.util.mjs"
+      },
+      "./flags/resolve-feature-flag.util": {
+        "types": "./dist/flags/resolve-feature-flag.util.d.mts",
+        "default": "./dist/flags/resolve-feature-flag.util.mjs"
       },
       "./formatters/format-currency.util": {
         "types": "./dist/formatters/format-currency.util.d.mts",
@@ -286,6 +293,14 @@
       "./strings/strip-accents.util": {
         "types": "./dist/strings/strip-accents.util.d.mts",
         "default": "./dist/strings/strip-accents.util.mjs"
+      },
+      "./strings/to-slug.util": {
+        "types": "./dist/strings/to-slug.util.d.mts",
+        "default": "./dist/strings/to-slug.util.mjs"
+      },
+      "./strings/to-unique-slug.util": {
+        "types": "./dist/strings/to-unique-slug.util.d.mts",
+        "default": "./dist/strings/to-unique-slug.util.mjs"
       }
     },
     "access": "public"

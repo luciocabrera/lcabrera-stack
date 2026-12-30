@@ -6,12 +6,14 @@ import { rebaseColumnFilters } from '#ui/components/Table/utils/rebaseColumnFilt
 import { useStore } from '#ui/hooks';
 
 import type {
+  TableDrawerChoicesState,
   TableDrawerColumnsState,
   TableDrawerDensityState,
   TableDrawerProviderProps,
   TableDrawerTotalsPlacementState,
 } from './TableDrawerContext.types';
 
+import { useGetTableChoices } from '../../hooks/useGetTableChoices.hook';
 import { TableDrawerContext } from './TableDrawerContext.context';
 
 export const TableDrawerProvider = ({ children }: TableDrawerProviderProps) => {
@@ -42,6 +44,7 @@ export const TableDrawerProvider = ({ children }: TableDrawerProviderProps) => {
     columnVisibility,
     sorting,
   });
+  const choicesStore = useStore<TableDrawerChoicesState>(useGetTableChoices());
   const groupingStore = useStore<TableGroupingState>(grouping);
   const { density, headerDensity, titleDensity } = metaStore.get();
   const densityStore = useStore<TableDrawerDensityState>({
@@ -65,6 +68,7 @@ export const TableDrawerProvider = ({ children }: TableDrawerProviderProps) => {
   return (
     <TableDrawerContext
       value={{
+        choicesStore,
         columnsStore,
         densityStore,
         groupingStore,

@@ -16,6 +16,7 @@ import { MAX_TABLE_GROUP_KEYS } from '#ui/components/Table/Table.constants';
 import { createMockStore } from '#ui/utils/tests/createMockStore.util';
 
 import type {
+  TableDrawerChoicesState,
   TableDrawerContextValue,
   TableDrawerDensityState,
   TableDrawerTotalsPlacementState,
@@ -76,7 +77,14 @@ const densityStore = createMockStore<TableDrawerDensityState>({
   density: 'compact',
 });
 
+const choicesStore = createMockStore<TableDrawerChoicesState>({
+  areSortSignsShown: true,
+  quickActions: [],
+  view: 'adaptive',
+});
+
 const contextValue: TableDrawerContextValue = {
+  choicesStore: choicesStore as never,
   columnsStore: columnsStore as never,
   densityStore: densityStore as never,
   groupingStore: groupingStore as never,

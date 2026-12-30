@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { use } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
@@ -81,12 +82,17 @@ vi.mock('#ui/contexts/NotificationContext', () => ({
   ),
 }));
 
+import { TableDefaultsContext } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.context';
 import { useLocale } from '#ui/hooks/useLocale.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { AppProviders } from './AppProviders.component';
 
 const AcceptLabel = () => <p>{useTranslations().common.accept}</p>;
+
+const TableDefaultsText = () => (
+  <p>{JSON.stringify(use(TableDefaultsContext))}</p>
+);
 
 const LocaleName = () => <p>{useLocale()}</p>;
 
@@ -144,6 +150,27 @@ afterEach(() => {
 });
 
 describe('AppProviders', () => {
+  it.each([
+    {
+      expected: '{"quickActions":["view"]}',
+      tableDefaults: { quickActions: ['view'] },
+    },
+    { expected: '{}', tableDefaults: undefined },
+  ] as const)(
+    'gives every table $expected to start from',
+    async ({ expected, tableDefaults }) => {
+      renderInRoute({
+        element: (
+          <AppProviders tableDefaults={tableDefaults}>
+            <TableDefaultsText />
+          </AppProviders>
+        ),
+      });
+
+      expect(await screen.findByText(expected)).toBeTruthy();
+    },
+  );
+
   it('forwards a fixed theme to the ThemeProvider', async () => {
     renderInRoute({
       element: (

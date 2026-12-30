@@ -286,7 +286,6 @@ describe('TableSettingsDrawer', () => {
         'Columns',
         'Filters',
         'Sorting',
-        'Details',
         'Display',
       ]),
     );

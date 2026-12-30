@@ -7,11 +7,19 @@ import type {
   TableEmptySearch,
   TableFeatures,
   TableLayoutMode,
+  TableQuickAction,
   TableSortMode,
   TableVerticalAlign,
   TableViewMode,
 } from '../Table.types';
 import type { DeclaredQuickFilter } from '../TableQuickFilters/TableQuickFilters.types';
+
+export type TablePresentation = ReturnType<typeof resolveTablePresentation>;
+
+type ListOfferedActionsArgs = {
+  readonly sortSignKey?: string;
+  readonly viewSwitchKey?: string;
+};
 
 type ResolveTablePresentationArgs = {
   readonly activeFilterChips?: TableActiveFilterChips;
@@ -22,13 +30,34 @@ type ResolveTablePresentationArgs = {
   readonly hasColumnLines?: boolean;
   readonly isStriped?: boolean;
   readonly layout?: TableLayoutMode;
+  readonly quickActions?: TableQuickActionsChoice;
   readonly quickFilters?: readonly DeclaredQuickFilter[];
   readonly sortMode?: TableSortMode;
+  readonly sortSign?: TableSortSignChoice;
   readonly titleLevel?: TitleLevel;
   readonly verticalAlign?: TableVerticalAlign;
   readonly viewMode?: TableViewMode;
   readonly viewSwitchKey?: string;
 };
+
+type TableQuickActionsChoice = {
+  readonly defaults?: readonly TableQuickAction[];
+  readonly key?: string;
+  readonly saved?: readonly TableQuickAction[];
+};
+
+type TableSortSignChoice = {
+  readonly isHidden?: boolean;
+  readonly key?: string;
+};
+
+const listOfferedActions = ({
+  sortSignKey,
+  viewSwitchKey,
+}: ListOfferedActionsArgs): readonly TableQuickAction[] => [
+  ...(viewSwitchKey === undefined ? [] : (['view'] as const)),
+  ...(sortSignKey === undefined ? [] : (['sortSigns'] as const)),
+];
 
 export const resolveTablePresentation = ({
   activeFilterChips,
@@ -39,15 +68,31 @@ export const resolveTablePresentation = ({
   hasColumnLines = true,
   isStriped = true,
   layout = 'virtual',
+  quickActions = {},
   quickFilters = [],
   sortMode = 'multiple',
+  sortSign = {},
   titleLevel = 2,
   verticalAlign = 'middle',
   viewMode = 'adaptive',
   viewSwitchKey,
 }: ResolveTablePresentationArgs) => {
+  const {
+    defaults: quickActionDefaults = [],
+    saved: savedActions = quickActionDefaults,
+  } = quickActions;
+  const pickedActions = new Set(savedActions);
   const isOnByDefault = layout === 'virtual';
+  const hasColumnMenu = features.columnMenu ?? isOnByDefault;
+  const hasSortSign = features.sortSign ?? true;
   const hasCards = layout === 'static' && compactLayout === 'cards';
+
+  const sortSignKey = hasColumnMenu && hasSortSign ? sortSign.key : undefined;
+  const ownViewSwitchKey = hasCards ? viewSwitchKey : undefined;
+  const offeredActions = listOfferedActions({
+    sortSignKey,
+    viewSwitchKey: ownViewSwitchKey,
+  });
 
   return {
     activeFilterChips:
@@ -57,20 +102,26 @@ export const resolveTablePresentation = ({
     compactLayout: hasCards ? compactLayout : 'none',
     emptySearch,
     features: {
-      columnMenu: features.columnMenu ?? isOnByDefault,
+      columnMenu: hasColumnMenu,
+      details: features.details ?? false,
       resize: features.resize ?? isOnByDefault,
       settings: features.settings ?? isOnByDefault,
-      sortSign: features.sortSign ?? true,
+      sortSign: hasSortSign && sortSign.isHidden !== true,
       toolbar: features.toolbar ?? isOnByDefault,
     },
     hasColumnLines,
     isStriped,
     layout,
+    offeredActions,
+    quickActionDefaults,
+    quickActions: offeredActions.filter((action) => pickedActions.has(action)),
+    quickActionsKey: quickActions.key,
     quickFilters,
     sortMode,
+    sortSignKey,
     titleLevel,
     verticalAlign: layout === 'static' ? verticalAlign : 'middle',
     viewMode,
-    viewSwitchKey: hasCards ? viewSwitchKey : undefined,
+    viewSwitchKey: ownViewSwitchKey,
   };
 };

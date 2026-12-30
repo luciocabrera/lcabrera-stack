@@ -62,6 +62,7 @@ its own gate, not a shared value.
 - `./csv/to-csv.util` — CSV text from columns and rows, with the separator, line end and number format as options
 - `./errors/get-error-message.util` — narrow a caught `unknown` to its message
 - `./errors/to-error.util` — normalise an `unknown` throw into a real `Error`
+- `./flags/resolve-feature-flag.util` — a boolean from the text of a flag, with a fallback
 - `./formatters/format-currency.util` — locale/currency-aware money formatting
 - `./formatters/format-date.util` — preset-based date formatting
 - `./formatters/format-number.util` — locale-aware number formatting
@@ -96,3 +97,5 @@ its own gate, not a shared value.
 - `./objects/merge-objects.util`
 - `./strings/empty-to-undefined.util` — map an empty string to `undefined`
 - `./strings/strip-accents.util` — take the accents off the letters of a text
+- `./strings/to-slug.util` — text as lower-case ASCII letters, digits and single hyphens
+- `./strings/to-unique-slug.util` — a slug with the first free number when it is taken
