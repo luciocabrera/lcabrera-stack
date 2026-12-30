@@ -16,6 +16,7 @@ import { orderSettingsTabs } from '#ui/components/Table/utils/orderSettingsTabs.
 import { resolveColumnCapabilities } from '#ui/components/Table/utils/resolveColumnCapabilities.util';
 import { resolveSettingsTabOrder } from '#ui/components/Table/utils/resolveSettingsTabOrder.util';
 import { Tabs } from '#ui/components/Tabs';
+import { TabsPanelEdgesContext } from '#ui/components/Tabs/contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { DetailsSection } from '../DetailsSection';
@@ -85,13 +86,15 @@ export const ColumnSettingsDrawerBody = <
 
   return (
     <SidePanelBody>
-      <Tabs
-        isBusy={isBusy}
-        label={translations.common.settingsTabs}
-        onSelectTab={setSelectedTab}
-        selectedTab={selectedTab}
-        tabs={tabs}
-      />
+      <TabsPanelEdgesContext value={true}>
+        <Tabs
+          isBusy={isBusy}
+          label={translations.common.settingsTabs}
+          onSelectTab={setSelectedTab}
+          selectedTab={selectedTab}
+          tabs={tabs}
+        />
+      </TabsPanelEdgesContext>
     </SidePanelBody>
   );
 };

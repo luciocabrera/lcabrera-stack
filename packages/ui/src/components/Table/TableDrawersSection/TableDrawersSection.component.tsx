@@ -19,9 +19,9 @@ export const TableDrawersSection = () => {
   const isTableSettingsOpen = useGetTableIsTableSettingsOpen();
   const columnKey = useGetTableColumnSelectedKey();
   const drawersSyncNonce = useGetTableDrawersSyncNonce();
-  const { features } = use(TablePresentationContext);
+  const { features, viewSwitchKey } = use(TablePresentationContext);
 
-  if (!features.settings) return;
+  if (viewSwitchKey === undefined && !features.settings) return;
 
   if (isColumnSettingsOpen && columnKey)
     return (

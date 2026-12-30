@@ -38,6 +38,7 @@ export const drawerSectionStyles = stylex.create({
     gap: spacing.sm,
     alignItems: 'center',
     display: 'flex',
+    flexShrink: 0,
     justifyContent: 'space-between',
     height: 28,
   },

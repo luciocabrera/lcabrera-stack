@@ -159,12 +159,38 @@ it there, so neither prop is drilled and neither is written to a store.
   flex `order`, and without `cardFields` no cell has one
   ([ADR-213](../../../../../docs/decisions/ADR-213-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
-  or false at every width, so the three views share one DOM. `useTableView` is the
+  at every width or only under 30rem, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under
   `viewSwitchKey`, or `viewMode`. The choice is in the global settings
-  (`tableDisplay.views`), and `TableViewSwitch` writes it through
-  `useSetGlobalTableView`
-  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
+  (`tableDisplay.views`)
+  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md),
+  [ADR-214](../../../../../docs/decisions/ADR-214-a-table-s-choices-live-in-its-settings-with-a-menu-on-request.md)).
+- A table has one settings button in the DOM. With a title bar it is in
+  `TableTitleActions`. Without one, `TableCornerBar` holds it above the scroll box:
+  a bar with no height over the header row, and a normal row beside `TableCardsSort`
+  in cards. The bar is a `table-cards` container of its own with the font size of
+  the scroll box, so both change at the same width and an open menu stays open.
+  `hasTableCorner` also gives the last header cell the room for it.
+- `TableActionsPopover` gives its button `popovertarget` and takes the press itself. `dialogLabel` makes the popover itself a `<dialog>`: one with `open` inside it would take Escape from the menu.
+  Without it the browser closes the menu on the press, as one outside, and the click
+  opens it again. An open menu follows its button on a scroll, and closes when the
+  button leaves the window or the focus goes elsewhere. The menu itself takes the focus
+  (`tabIndex={-1}`), so a press on a label in it does not count as elsewhere.
+- The view, the sort signs and the quick actions are staged in `choicesStore` of the
+  settings drawer. `TableChoicesFooter` saves what changed on Accept as one patch
+  (`toTableChoicesPatch`). It stands in for `TableSettingsDrawerFooter` only where the
+  table offers a choice, because saving needs a router and the settings do not. The
+  quick menu draws the same `TableViewOptions` and `TableSortSignsSwitch`, and saves at
+  once.
+- `resolveTablePresentation` says which quick actions a table can offer
+  (`offeredActions`) and which are on (`quickActions`). With none on, the button has no
+  menu and opens the settings.
+- The wrapper is the container `table-box`, which `tableCards.phone` reads to hide the
+  button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
+  the full settings at once.
+- The reader's choice for the sort signs is `tableDisplay.sortSigns`.
+  `TableGridContent` lays it over `features.sortSign`, so every part of the header
+  reads one answer, and `sortSignKey` says whether there is a choice to offer.
 - What can be done with a row is data: `rowActions` on the `actions` column. `crud`
   is turned into the same list by `toCrudRowActions`, so there is one menu and one
   way to draw an item. A table with `crud` and no `rowActions` keeps its menu for a
@@ -210,7 +236,7 @@ it there, so neither prop is drilled and neither is written to a store.
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
   search.
 - A form around the table must not take the table's own controls for its fields, so
-  `TableViewSwitch`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
+  `TableSettingsMenu`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an
   event through the component tree, so a drawer drawn elsewhere in the page needs
   it too. Cells are not in it.
@@ -232,10 +258,10 @@ it there, so neither prop is drilled and neither is written to a store.
   instead, which an auto-height container would feed back into.
 
 `features` also governs the virtual layout. Each gate sits in the component it
-hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
-`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
-`resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch but `sortSign` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
+hides: `toolbar` gates `TableTitle`, `settings` gates the button in
+`TableSettingsMenu`, every tab but "Display", and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
+`resize` gates `ResizeHandle`. `details` gates the "Details" tab. `Table` passes `hasTableChrome` to `TableOwnStack`:
+with every switch but `sortSign` and `details` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 

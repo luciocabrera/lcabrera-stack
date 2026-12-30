@@ -9,7 +9,7 @@ import { getTableActionsPopoverPosition } from './getTableActionsPopoverPosition
 
 type ComputeMenuPositionArgs = {
   readonly containerRect: BoundsRect;
-  readonly menuElement: HTMLDivElement;
+  readonly menuElement: HTMLElement;
   readonly triggerElement: HTMLElement;
 };
 

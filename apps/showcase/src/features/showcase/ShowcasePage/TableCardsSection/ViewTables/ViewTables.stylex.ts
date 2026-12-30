@@ -7,6 +7,6 @@ export const styles = stylex.create({
   },
   narrow: {
     maxWidth: '100%',
-    width: '24rem',
+    width: '31rem',
   },
 });

@@ -10,6 +10,6 @@ export type RadioOptionCardProps<TValue extends string> = Pick<
   readonly id: string;
   readonly isChosen: boolean;
   readonly isDisabled: boolean;
-  readonly layout: 'column' | 'grid';
+  readonly layout: 'column' | 'grid' | 'list';
   readonly option: RadioOption<TValue>;
 };
