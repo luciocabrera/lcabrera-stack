@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { PositionedImageFrameProps } from './PositionedImageFrame.types';
 
+import { getFrameShapeStyle } from '../utils/getFrameShapeStyle.util';
 import { getVisiblePart } from '../utils/getVisiblePart.util';
 import { styles } from './PositionedImageFrame.stylex';
 
@@ -14,6 +15,7 @@ export const PositionedImageFrame = ({
   imageProps,
   imageSize,
   isRound = false,
+  shape,
   value,
 }: PositionedImageFrameProps) => {
   const part =
@@ -23,7 +25,7 @@ export const PositionedImageFrame = ({
     <span
       {...stylex.props(
         styles.frame(aspectRatio),
-        isRound && styles.round,
+        getFrameShapeStyle({ aspectRatio, isRound, shape }),
         customStylex,
       )}
     >

@@ -67,6 +67,7 @@ Form/
 │       │   ├── useSetSavedFormValues.hook.ts → The values a save left, as values and baseline; keeps what was edited since it was sent
 │       │   ├── useSetIsFormSubmitting.hook.ts → Writes metaStore's isSubmitting
 │       │   ├── useSetFormValues.hook.ts → The handle's setValues: the given values, keeping the baseline; drops their errors
+│       │   ├── useShowFormErrors.hook.ts → The handle's showErrors: validateFields over the present errors, then asks for the focus; pinned in `FormPreview.formErrors.test.tsx`
 │       │   ├── useSetFieldValue.hook.ts  → Writes one field's value into fieldsStore, drops that field's error, and calls `onValuesChange` when the value changed (+ .test; the callback is pinned in `Form.onValuesChange.test.tsx`)
 │       │   ├── useReadFormConfirmation.hook.ts → Calls `toConfirmation` with the values as they are now
 │       │   ├── useSubmitForm.hook.ts     → Pre-submit gate (no args): reads metaStore (hasSubmit + mode + leafFields) + fieldsStore; refuses every submit when hasSubmit is false, else dirty-check + validateFields
@@ -273,7 +274,7 @@ button's accessible name is the label and the badge's text.
 
 A host puts values into a mounted form through `ref`, not through a prop
 (ADR-176). `Form` renders the private `FormHandle` inside `FormProvider`, around
-`FormBody`, and it binds the handle to two actions:
+`FormBody`, and it binds the handle to three actions:
 
 - `useSetFormValues`: merges the given values over the current ones, drops those
   fields' errors and keeps `initialValues`, so the dirty check compares against
@@ -284,6 +285,11 @@ A host puts values into a mounted form through `ref`, not through a prop
 
 Both clear `isErrorFocusPending`, as an edit does, and neither calls
 `onValuesChange`.
+
+- `useShowFormErrors`: validates every leaf field, keeps an error the server gave for a
+  field that passes, and sets `isErrorFocusPending`, so the first invalid field opens its
+  tab or group and takes the focus. It has no dirty check and submits nothing.
+  `FormPreview` calls it through `formRef` once its dialog has closed with errors.
 
 ### State Ownership Rule
 

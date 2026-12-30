@@ -27,7 +27,4 @@ export const styles = stylex.create({
   image: {
     pointerEvents: 'none',
   },
-  round: {
-    borderRadius: '50%',
-  },
 });
