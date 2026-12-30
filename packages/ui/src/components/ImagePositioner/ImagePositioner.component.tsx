@@ -36,6 +36,7 @@ export const ImagePositioner = ({
   onChange,
   onError,
   previewWidths = [],
+  shape,
   src,
   value,
 }: ImagePositionerProps) => {
@@ -83,6 +84,7 @@ export const ImagePositioner = ({
         minSize={minSize}
         onMove={handleMove}
         part={part}
+        shape={shape}
         value={shown}
       />
       <Text
@@ -128,6 +130,7 @@ export const ImagePositioner = ({
               imageSize={imageSize}
               isRound={isRound}
               key={width}
+              shape={shape}
               value={shown}
             />
           ))}

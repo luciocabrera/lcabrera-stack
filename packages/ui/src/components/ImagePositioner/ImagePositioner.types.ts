@@ -1,6 +1,9 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
 
-import type { ImagePosition } from '#ui/components/PositionedImage';
+import type {
+  ImageFrameShape,
+  ImagePosition,
+} from '#ui/components/PositionedImage';
 
 export type ImagePositionerProps = {
   /** Read with the element that takes the focus, after the hint. */
@@ -28,6 +31,8 @@ export type ImagePositionerProps = {
   readonly onError?: () => void;
   /** Widths in CSS pixels, each drawn as a small copy of the result. */
   readonly previewWidths?: readonly number[];
+  /** The frame's outline: `'arch'` rounds the two upper corners by half the frame's width. Unset is `'rectangle'`, or `'round'` with `isRound`, which it wins over. */
+  readonly shape?: ImageFrameShape;
   /** The whole image. A new one keeps `value`. */
   readonly src: string;
   readonly value: ImagePosition;
