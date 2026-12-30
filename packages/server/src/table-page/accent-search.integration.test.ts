@@ -85,7 +85,7 @@ describe.runIf(DATABASE_URL)('a search that ignores accents', () => {
   beforeAll(async () => {
     await getPool().query(
       `INSERT INTO app.people (name, city)
-       SELECT name, 'Bogotá' FROM unnest($1::text[]) WITH ORDINALITY AS n (name, place)
+       SELECT name, CASE name WHEN 'José' THEN 'Cali' ELSE 'Bogotá' END FROM unnest($1::text[]) WITH ORDINALITY AS n (name, place)
        ORDER BY place`,
       [NAMES],
     );
@@ -130,29 +130,28 @@ describe.runIf(DATABASE_URL)('a search that ignores accents', () => {
     );
   });
 
-  it('filters the rows of a grouped page the same way', async () => {
-    const page = await toPeople(true).selectPage({
-      filters: [
-        {
-          column: 'name',
-          ignoreAccents: true,
-          operator: 'ilike',
-          value: '%jose%',
+  it.each([
+    { cities: ['Bogotá', 'Cali'], ignoreAccents: true },
+    { cities: ['Bogotá'], ignoreAccents: false },
+  ])(
+    'groups the rows it finds with ignoreAccents $ignoreAccents',
+    async ({ cities, ignoreAccents }) => {
+      const response = await toPeople(ignoreAccents).source.fetchPage({
+        effectiveSorting: [{ columnKey: 'city', direction: 'asc' }],
+        filters: {
+          name: { operator: 'contains', type: 'text', value: 'jose' },
         },
-      ],
-      grouping: {
-        aggregates: [{ columnKey: 'id', fn: 'count' }],
-        keys: ['city'],
-        mode: 'flat',
-        periods: {},
-      },
-      includeTotal: false,
-      limit: 10,
-      offset: 0,
-      sort: [],
-    });
+        grouping: {
+          aggregates: [{ columnKey: 'id', fn: 'count' }],
+          keys: ['city'],
+          mode: 'flat',
+          periods: {},
+        },
+      });
+      const text = JSON.stringify(response.data);
 
-    expect(JSON.stringify(page.data)).toContain('Bogotá');
-    expect(page.data).toHaveLength(1);
-  });
+      expect(response.data).toHaveLength(cities.length);
+      expect(cities.filter((city) => !text.includes(city))).toStrictEqual([]);
+    },
+  );
 });
