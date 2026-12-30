@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { Heatmap } from '#ui/components/Heatmap/Heatmap.component';
@@ -75,6 +75,9 @@ describe('chart translations', () => {
 
     openChartSettingsByName('«Settings for 7»');
 
+    expect(screen.getByTestId('side-panel').getAttribute('aria-label')).toBe(
+      '«Settings for 7»',
+    );
     expect(listUnmarkedTexts(baseElement)).toStrictEqual([]);
   });
 });
