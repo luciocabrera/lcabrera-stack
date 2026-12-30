@@ -1,10 +1,10 @@
-import type { TableColumn } from '../Table.types';
+import type { TableCardColumn } from './toCardColumns.util';
 
 import { ACTIONS_COLUMN_KEY } from '../Table.constants';
 import { isLineColumn } from './isLineColumn.util';
 
 type FindCardLeadColumnArgs<TData> = {
-  readonly columns: readonly TableColumn<TData>[];
+  readonly columns: readonly TableCardColumn<TData>[];
 };
 
 export const findCardLeadColumn = <TData>({
