@@ -5,6 +5,7 @@ import {
   useGetTableRowHeight,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { useTableGroupTree } from '#ui/components/Table/hooks';
+import { useIsTableEmpty } from '#ui/components/Table/hooks/useIsTableEmpty.hook';
 import { SpacerRow } from '#ui/components/Table/SpacerRow';
 import { TableBodyRows } from '#ui/components/Table/TableBodyRows';
 import { TableEmptyState } from '#ui/components/Table/TableEmptyState';
@@ -28,7 +29,10 @@ export const TableBody = ({ tableContainerRef }: TableBodyProps) => {
   const { rows } = useTableGroupTree();
 
   const isLoadingState = isLoading || isLoadingMore;
-  const isEmpty = totalLoadedRows === 0 && !isLoadingState;
+  const isEmpty = useIsTableEmpty({
+    hasNoRows: totalLoadedRows === 0,
+    isLoading: isLoadingState,
+  });
 
   const { bottomSpacerHeight, endIndex, offsetY, startIndex, totalHeight } =
     useVirtualization({

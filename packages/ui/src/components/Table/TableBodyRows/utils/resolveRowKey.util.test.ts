@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import type { TableColumn } from '#ui/components/Table/Table.types';
 
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
+import { generatePlaceholderData } from '#ui/components/Table/TableBody/utils';
 
 import { resolveRowKey } from './resolveRowKey.util';
 
@@ -52,6 +53,17 @@ const UNRESOLVABLE_VALUE = undefined as unknown as Row['order_id'];
 const LONE_SURROGATE = '\u{D800}';
 
 describe('resolveRowKey', () => {
+  it('gives the placeholder rows of a table with a primary key a key each', () => {
+    const keys = generatePlaceholderData<Row>({
+      columns: singleKeyColumns,
+      rowCount: 2,
+    }).map((row, index) =>
+      resolveRowKey<Row>({ columns: singleKeyColumns, index, row }),
+    );
+
+    expect(keys).toStrictEqual(['idx:0', 'idx:1']);
+  });
+
   it('derives the key from a single primary-key column', () => {
     const result = resolveRowKey<Row>({
       columns: singleKeyColumns,

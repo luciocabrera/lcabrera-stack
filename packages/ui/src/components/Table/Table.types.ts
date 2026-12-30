@@ -440,6 +440,19 @@ export type TableDensityStep = {
   readonly rowHeight: number;
 };
 
+export type TableEmptySearch = {
+  /** In this order; the first one is the main button. */
+  readonly actions?: readonly TableEmptySearchAction[];
+  /** The sentence under the heading; defaults to a hint to check the spelling. */
+  readonly message?: string;
+};
+
+export type TableEmptySearchAction = TableRowActionTarget & {
+  readonly icon?: ReactNode;
+  readonly id: string;
+  readonly label: string;
+};
+
 export type TableFeatures = {
   readonly columnMenu?: boolean;
   readonly resize?: boolean;
@@ -609,6 +622,8 @@ export type TableProps<
     readonly columns: readonly TableColumn<TData>[];
     /** The level when the meta state holds none; outranks the global default. */
     readonly density?: TableDensity;
+    /** What the table offers when a search of `quickFilters` finds nothing, beside "Clear search". */
+    readonly emptySearch?: TableEmptySearch;
     /** Each one unset is on in the virtual layout and off in the static one. */
     readonly features?: TableFeatures;
     /** One row spanning every column, in `<tfoot>`. */
@@ -775,7 +790,7 @@ type TableColumnCapabilityShared = {
 
 type TableRowActionTarget =
   | {
-      /** Runs after the menu has closed and the focus is back on its button. */
+      /** In a menu, runs after it has closed and the focus is back on its button. */
       readonly onSelect: () => void;
       readonly to?: undefined;
     }
