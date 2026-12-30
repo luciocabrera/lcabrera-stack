@@ -11,7 +11,7 @@ type ToSortTextArgs = {
 export const toSortText = ({ columnSql, direction, nulls }: ToSortTextArgs) => {
   const text = `${columnSql} ${direction === 'desc' ? 'DESC' : 'ASC'}`;
 
-  return nulls === toDefaultNullPlacement(direction)
-    ? text
-    : `${text} NULLS ${nulls === 'first' ? 'FIRST' : 'LAST'}`;
+  if (nulls === toDefaultNullPlacement(direction)) return text;
+
+  return `${text} NULLS ${nulls === 'first' ? 'FIRST' : 'LAST'}`;
 };

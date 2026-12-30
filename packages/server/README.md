@@ -642,7 +642,8 @@ have no date yet, come first, and an empty title comes last.
 
 - **On a big table, leave a `NOT NULL` column out.** It has no empty values, so
   placing them only costs the index. Name the columns that can be empty in
-  `columns` and set no `others`. The primary key is always left out.
+  `columns` and set no `others`. The primary key is always left out, and
+  naming it in `columns` throws.
 - **Empty is NULL.** An empty text sorts as a text.
 - **The order of groups** in a grouped read does not change.
 - **In a descriptor**, an entry of `sort` takes the same as `nulls: 'last'`.

@@ -43,7 +43,7 @@ export type CreateTablePageReaderArgs<
 > = {
   /** Page size of the first page and of a request that names no `limit`. Defaults to 50. */
   readonly defaultLimit?: number;
-  /** Where rows with no value in the sorted column stand, in either direction. Left out, they are last ascending and first descending. `last` keeps a descending sort off a plain index: see the README. Every key of `columns` must be in `target.allowedColumns`. */
+  /** Where rows with no value in the sorted column stand, in either direction. Left out, they are last ascending and first descending. `last` keeps a descending sort off a plain index: see the README. Every key of `columns` must be in `target.allowedColumns` and not the primary key. */
   readonly emptyValues?: TableEmptyValues<TColumn>;
   /** Order a request that sends no usable sort gets. Defaults to `primaryKey` ascending. */
   readonly fallbackSort?: readonly ColumnSort[];
@@ -301,6 +301,7 @@ export const createTablePageReader = <
   assertEmptyValues({
     columns: args.target.allowedColumns,
     emptyColumns: Object.keys(args.emptyValues?.columns ?? {}),
+    primaryKey: args.primaryKey,
   });
   assertFilterMappers({
     columns: args.target.allowedColumns,

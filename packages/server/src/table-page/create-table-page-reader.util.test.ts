@@ -1050,4 +1050,16 @@ describe('a reader that places empty values', () => {
       'emptyValues names the column "sent_on", which is not one of the allowed columns.',
     );
   });
+
+  it('refuses the primary key when the reader is made', () => {
+    expect(() =>
+      createTablePageReader<{ readonly id: number }, 'id'>({
+        emptyValues: { columns: { id: 'first' } },
+        primaryKey: 'id',
+        target: TARGET,
+      }),
+    ).toThrow(
+      'emptyValues names the primary key "id", which has no empty values to place.',
+    );
+  });
 });
