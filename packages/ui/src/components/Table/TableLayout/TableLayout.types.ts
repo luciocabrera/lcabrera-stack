@@ -32,7 +32,7 @@ export type TableLayoutProps<
     | 'shouldFillHeight'
     | 'sortMode'
   > &
-  TableLayoutChoice & {
+  TableLayoutChoice<TData> & {
     readonly columnsState: TableColumnsStateInput<TData>;
     readonly groupingState?: Partial<TableGroupingState>;
     readonly metaState: Partial<TableMetaState>;

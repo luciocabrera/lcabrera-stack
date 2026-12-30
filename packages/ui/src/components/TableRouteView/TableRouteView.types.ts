@@ -7,7 +7,7 @@ import type { TablePageResponse } from '#ui/types/ui.types';
 export type TableRouteViewProps<
   TData extends Record<string, unknown>,
   TResponse extends TablePageResponse<TData>,
-> = TableLayoutChoice &
+> = TableLayoutChoice<TData> &
   Pick<
     TableLayoutProps<TData, TResponse>,
     | 'actions'
