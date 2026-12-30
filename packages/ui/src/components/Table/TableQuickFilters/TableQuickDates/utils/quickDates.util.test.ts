@@ -49,6 +49,10 @@ describe('quick dates', () => {
     { filter: date({ operator: 'after', value: MAY }), kind: 'after a day' },
     { filter: date({ operator: 'before', value: MAY }), kind: 'before a day' },
     {
+      filter: date({ operator: 'between', value: MAY }),
+      kind: 'a range without its end',
+    },
+    {
       filter: date({ operator: 'onOrAfter', value: `${MAY}T10:00` }),
       kind: 'a time',
     },

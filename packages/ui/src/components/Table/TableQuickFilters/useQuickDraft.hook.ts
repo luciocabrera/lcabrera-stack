@@ -63,7 +63,6 @@ export const useQuickDraft = ({
   };
 
   const drop = () => {
-    clearTimeout(timerRef.current);
     setDraft(undefined);
   };
 

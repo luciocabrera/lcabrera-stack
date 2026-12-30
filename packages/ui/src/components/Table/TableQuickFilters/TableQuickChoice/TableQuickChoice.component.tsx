@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react';
 import { useId, useState } from 'react';
 
 import { Select } from '#ui/components/Select';
+import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableQuickChoiceProps } from './TableQuickChoice.types';
@@ -25,7 +26,7 @@ export const TableQuickChoice = ({ column }: TableQuickChoiceProps) => {
   const setColumnFilter = useSetColumnFilter<Record<string, unknown>>();
   const [hasWritten, setHasWritten] = useState(false);
   const summary = getFilterSummary({ column, filter, locale, translations });
-  const { isHeld, options, selected, toFilter } = getQuickChoices({
+  const { held, options, selected, toFilter } = getQuickChoices({
     column,
     filter,
     summary,
@@ -44,12 +45,12 @@ export const TableQuickChoice = ({ column }: TableQuickChoiceProps) => {
   return (
     <TableQuickField
       hasWritten={hasWritten}
-      isSummaryHidden
-      summary={isHeld ? summary : undefined}
+      summary={held}
       summaryId={summaryId}
+      summaryStylex={accessibility.visuallyHidden}
     >
       <Select
-        aria-describedby={isHeld ? summaryId : undefined}
+        aria-describedby={held === undefined ? undefined : summaryId}
         customStylex={quickControlStyles.control}
         disabled={isPlaceholder}
         label={column.label}

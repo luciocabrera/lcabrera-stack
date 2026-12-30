@@ -1,7 +1,7 @@
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 const DAY = /^[1-9]\d{3}-\d{2}-\d{2}$/;
-const SEPARATOR = '/';
+const PARTS = /^(.*)\/(.*)$/;
 
 type QuickDates = {
   readonly from: string;
@@ -11,10 +11,10 @@ type QuickDates = {
 const isDayOrEmpty = (day: string) => day === '' || DAY.test(day);
 
 export const toDatesText = ({ from, to }: QuickDates) =>
-  from === '' && to === '' ? '' : `${from}${SEPARATOR}${to}`;
+  from === '' && to === '' ? '' : `${from}/${to}`;
 
 export const parseDatesText = (text: string) => {
-  const [from = '', to = ''] = text.split(SEPARATOR);
+  const [, from = '', to = ''] = PARTS.exec(text) ?? [];
 
   return { from, to };
 };
@@ -23,13 +23,13 @@ export const areDatesWhole = ({ from, to }: QuickDates) =>
   isDayOrEmpty(from) && isDayOrEmpty(to);
 
 const readDates = (filter: ColumnFilter | undefined) => {
-  if (filter?.type !== 'date') return { from: '', to: '' };
+  if (filter?.type !== 'date') return;
 
-  const { operator, value, value2 = '' } = filter;
+  const { operator, value, value2 } = filter;
 
   switch (operator) {
     case 'between': {
-      return { from: value, to: value2 };
+      return value2 === undefined ? undefined : { from: value, to: value2 };
     }
     case 'equals': {
       return { from: value, to: value };
@@ -41,7 +41,7 @@ const readDates = (filter: ColumnFilter | undefined) => {
       return { from: '', to: value };
     }
     default: {
-      return { from: '', to: '' };
+      return;
     }
   }
 };
@@ -49,7 +49,7 @@ const readDates = (filter: ColumnFilter | undefined) => {
 export const readDatesText = (filter: ColumnFilter | undefined) => {
   const dates = readDates(filter);
 
-  return areDatesWhole(dates) ? toDatesText(dates) : '';
+  return dates !== undefined && areDatesWhole(dates) ? toDatesText(dates) : '';
 };
 
 export const toDatesFilter = (text: string): ColumnFilter | undefined => {

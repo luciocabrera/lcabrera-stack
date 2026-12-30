@@ -64,8 +64,8 @@ export const TableQuickDates = ({ column }: TableQuickDatesProps) => {
 
   return (
     <TableQuickField
+      customStylex={styles.field}
       hasWritten={hasWritten}
-      isWide
       summary={summary}
       summaryId={summaryId}
     >

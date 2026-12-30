@@ -14,11 +14,11 @@ import { styles } from './TableQuickField.stylex';
 
 export const TableQuickField = ({
   children,
+  customStylex,
   hasWritten,
-  isSummaryHidden = false,
-  isWide = false,
   summary,
   summaryId,
+  summaryStylex,
 }: TableQuickFieldProps) => {
   const { table } = useTranslations();
   const isLoading = useGetTableIsLoading();
@@ -27,13 +27,11 @@ export const TableQuickField = ({
     hasWritten && !isLoading ? table.rowCount(totalRows) : '';
 
   return (
-    <div {...stylex.props(styles.field, isWide && styles.wide)}>
+    <div {...stylex.props(styles.field, customStylex)}>
       {children}
       {summary !== undefined && (
         <Text
-          customStylex={
-            isSummaryHidden ? accessibility.visuallyHidden : undefined
-          }
+          customStylex={summaryStylex}
           id={summaryId}
           size='sm'
           tone='secondary'

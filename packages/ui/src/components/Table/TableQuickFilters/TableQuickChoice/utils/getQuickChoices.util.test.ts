@@ -20,7 +20,7 @@ type ReadArgs = {
 };
 
 const read = ({ column = STATUS, filter }: ReadArgs) => {
-  const { isHeld, options, selected, toFilter } = getQuickChoices({
+  const { held, options, selected, toFilter } = getQuickChoices({
     column,
     filter,
     summary: filter && 'the summary',
@@ -29,7 +29,7 @@ const read = ({ column = STATUS, filter }: ReadArgs) => {
 
   return {
     chosen: options.find(({ value }) => value === selected)?.label,
-    isHeld,
+    held,
     labels: options.map(({ label }) => label),
     pick: (label: string) =>
       toFilter(options.find((option) => option.label === label)?.value ?? ''),
@@ -38,11 +38,11 @@ const read = ({ column = STATUS, filter }: ReadArgs) => {
 
 describe('getQuickChoices', () => {
   it('lists the options by their labels after "All"', () => {
-    const { chosen, isHeld, labels, pick } = read({});
+    const { chosen, held, labels, pick } = read({});
 
     expect(labels).toStrictEqual(['All', 'Confirmed', 'No-show', 'all']);
     expect(chosen).toBe('All');
-    expect(isHeld).toBe(false);
+    expect(held).toBeUndefined();
     expect(pick('All')).toBeUndefined();
     expect(pick('No-show')).toStrictEqual({
       operator: 'equals',
@@ -64,7 +64,7 @@ describe('getQuickChoices', () => {
   ])('shows the one value of $filter', ({ filter }) => {
     expect(read({ filter })).toMatchObject({
       chosen: 'No-show',
-      isHeld: false,
+      held: undefined,
     });
   });
 
@@ -73,7 +73,7 @@ describe('getQuickChoices', () => {
       read({ filter: { type: 'multiSelect', values: ['c', 'n', 'all'] } }),
     ).toMatchObject({
       chosen: 'Confirmed +2',
-      isHeld: true,
+      held: 'the summary',
       labels: ['Confirmed +2', 'All', 'Confirmed', 'No-show', 'all'],
     });
   });
@@ -86,7 +86,7 @@ describe('getQuickChoices', () => {
   ] as const)('writes out $filter, which it cannot hold', ({ filter }) => {
     expect(read({ filter })).toMatchObject({
       chosen: 'the summary',
-      isHeld: true,
+      held: 'the summary',
     });
   });
 
@@ -100,6 +100,31 @@ describe('getQuickChoices', () => {
     expect(chosen).toBe('False');
     expect(pick('True')).toStrictEqual({ type: 'boolean', value: true });
     expect(pick('False')).toStrictEqual({ type: 'boolean', value: false });
+  });
+
+  it.each([
+    { chosen: 'All', filter: undefined },
+    { chosen: 'True', filter: { type: 'boolean', value: true } as const },
+  ])('shows $chosen for $filter on a yes/no column', ({ chosen, filter }) => {
+    expect(read({ column: { dataType: 'boolean' }, filter })).toMatchObject({
+      chosen,
+      held: undefined,
+    });
+  });
+
+  it('shows "All" without a filter, also when an option is an empty text', () => {
+    const column = {
+      filterOptionsDescriptor: {
+        kind: 'static',
+        labels: { '': 'Unset' },
+        values: ['', 'c'],
+      },
+    } as const;
+
+    expect(read({ column }).chosen).toBe('All');
+    expect(
+      read({ column, filter: { type: 'select', values: [''] } }).chosen,
+    ).toBe('Unset');
   });
 
   it('has nothing to list without options', () => {

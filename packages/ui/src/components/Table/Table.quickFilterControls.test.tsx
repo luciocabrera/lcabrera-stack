@@ -7,9 +7,7 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
 } from '@testing-library/react';
-import { createBrowserRouter, RouterProvider } from 'react-router';
 import {
   afterEach,
   beforeAll,
@@ -22,10 +20,10 @@ import {
 
 import { AppProviders } from '#ui/components/AppProviders';
 import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
-import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
-import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
+import { goBackInRouter } from '#ui/utils/tests/goBackInRouter.util';
+import { renderPersistedRoutes } from '#ui/utils/tests/renderPersistedRoutes.util';
 import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
@@ -125,6 +123,12 @@ const pause = async () => {
   });
 };
 
+const renderRowsFromMay10 = () => {
+  renderRows();
+  setDay({ part: 'from', value: '2026-05-10' });
+  fireEvent.blur(day('from'));
+};
+
 const setBadInput = (isBad: boolean) => {
   Object.defineProperty(day('from'), 'validity', {
     configurable: true,
@@ -175,6 +179,8 @@ describe('the dates of the quick filters', () => {
     setDay({ part: 'to', value: '2026-05-31' });
     await pause();
     expect(shownKeys()).toStrictEqual(['2']);
+    expect(day('from').hasAttribute('aria-describedby')).toBe(false);
+    expect(screen.queryByText(/2026.* to /)).toBeNull();
 
     setDay({ part: 'from', value: '' });
     await pause();
@@ -186,9 +192,7 @@ describe('the dates of the quick filters', () => {
   });
 
   it('writes nothing for a half-typed year and puts the day back on leaving', async () => {
-    renderRows();
-    setDay({ part: 'from', value: '2026-05-10' });
-    fireEvent.blur(day('from'));
+    renderRowsFromMay10();
     expect(shownKeys()).toStrictEqual(['2', '3']);
 
     setDay({ part: 'from', value: '0202-05-10' });
@@ -204,9 +208,7 @@ describe('the dates of the quick filters', () => {
   });
 
   it('keeps the filter while a part of the day is missing', async () => {
-    renderRows();
-    setDay({ part: 'from', value: '2026-05-10' });
-    fireEvent.blur(day('from'));
+    renderRowsFromMay10();
 
     setBadInput(true);
     setDay({ part: 'from', value: '' });
@@ -236,7 +238,8 @@ describe('the dates of the quick filters', () => {
 });
 
 describe('the quick filters of a route-loaded table', () => {
-  const opened: { router?: ReturnType<typeof createBrowserRouter> } = {};
+  const opened: { router?: Awaited<ReturnType<typeof renderPersistedRoutes>> } =
+    {};
   const fetchPage = vi.fn(
     async ({ filters }: { readonly filters: ColumnFiltersState<Task> }) => ({
       data: [...TASKS],
@@ -255,7 +258,7 @@ describe('the quick filters of a route-loaded table', () => {
 
     globalThis.history.pushState(null, '', `/tasks${search}`);
 
-    const router = createBrowserRouter([
+    const router = await renderPersistedRoutes([
       {
         element: (
           <AppProviders>
@@ -279,29 +282,11 @@ describe('the quick filters of a route-loaded table', () => {
         path: '/tasks',
         shouldRevalidate: shouldRevalidatePersistCookieAction,
       },
-      { action: persistCookieAsSameOrigin, path: PERSIST_COOKIE_ACTION },
     ]);
 
     opened.router = router;
-    await act(async () => {
-      render(<RouterProvider router={router} />);
-      await Promise.resolve();
-    });
-    await settleRouter(router);
 
     return router;
-  };
-
-  const goBack = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
-    const { location } = router.state;
-
-    await act(async () => {
-      await router.navigate(-1);
-    });
-    await waitFor(() => {
-      expect(router.state.location).not.toBe(location);
-    });
-    await settleRouter(router);
   };
 
   beforeEach(() => {
@@ -325,10 +310,10 @@ describe('the quick filters of a route-loaded table', () => {
     });
     expect(screen.queryByText('Table updated')).toBeNull();
 
-    await goBack(router);
+    await goBackInRouter(router);
     expect(chosen('Status')).toBe('Open');
 
-    await goBack(router);
+    await goBackInRouter(router);
     expect(chosen('Status')).toBe('All');
   });
 
@@ -350,7 +335,7 @@ describe('the quick filters of a route-loaded table', () => {
       },
     });
 
-    await goBack(router);
+    await goBackInRouter(router);
     expect(day('from').value).toBe('2026-05-01');
     expect(day('to').value).toBe('');
   });

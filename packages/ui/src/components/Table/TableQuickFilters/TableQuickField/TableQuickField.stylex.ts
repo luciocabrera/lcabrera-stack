@@ -12,5 +12,4 @@ export const styles = stylex.create({
     maxWidth: '28rem',
     minWidth: 0,
   },
-  wide: { flexBasis: '20rem' },
 });

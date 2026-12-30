@@ -73,31 +73,30 @@ export const getQuickChoices = ({
           value,
         }));
 
-  const [first = '', ...others] = readValues(filter);
-  const hasSeveral = others[0] !== undefined;
-  const position = hasSeveral
-    ? -1
-    : choices.findIndex(({ value }) => value === first);
-  const isHeld = position === -1 && summary !== undefined;
-  const chosen = position === -1 ? ALL : String(position);
+  const applied = readValues(filter);
+  const [first, second] = applied;
+  const position =
+    second === undefined
+      ? choices.findIndex(({ value }) => value === first)
+      : -1;
+  const chosen = choices[position] === undefined ? ALL : String(position);
+  const held = chosen === ALL ? summary : undefined;
+  const heldLabel =
+    second === undefined
+      ? held
+      : [
+          ...applied.slice(0, 1).map((value) => toLabel(value)),
+          `+${applied.length - 1}`,
+        ].join(' ');
 
   return {
-    isHeld,
+    held,
     options: [
-      ...(isHeld
-        ? [
-            {
-              label: hasSeveral
-                ? `${toLabel(first)} +${others.length}`
-                : summary,
-              value: HELD,
-            },
-          ]
-        : []),
+      ...(heldLabel === undefined ? [] : [{ label: heldLabel, value: HELD }]),
       { label: translations.all, value: ALL },
       ...choices.map(({ label }, index) => ({ label, value: String(index) })),
     ],
-    selected: isHeld ? HELD : chosen,
+    selected: heldLabel === undefined ? chosen : HELD,
     toFilter: (option: string) => choices[Number(option)]?.filter,
   };
 };
