@@ -9,6 +9,7 @@ type BoxArgs = {
 
 type ViewportArgs = BoxArgs & {
   readonly scrollLeft: number;
+  readonly scrollWidth?: number;
 };
 
 const boxOf = ({ left, right }: BoxArgs) => ({ left, right }) as DOMRect;
@@ -16,10 +17,17 @@ const boxOf = ({ left, right }: BoxArgs) => ({ left, right }) as DOMRect;
 const tabAt = ({ left, right }: BoxArgs) =>
   ({ getBoundingClientRect: () => boxOf({ left, right }) }) as HTMLElement;
 
-const viewportAt = ({ left, right, scrollLeft }: ViewportArgs) =>
+const viewportAt = ({
+  left,
+  right,
+  scrollLeft,
+  scrollWidth = 1000,
+}: ViewportArgs) =>
   ({
+    clientWidth: right - left,
     getBoundingClientRect: () => boxOf({ left, right }),
     scrollLeft,
+    scrollWidth,
   }) as HTMLElement;
 
 describe('scrollTabIntoView', () => {
@@ -47,6 +55,21 @@ describe('scrollTabIntoView', () => {
     expect(viewport.scrollLeft).toBe(174);
   });
 
+  it.each([
+    { expected: 74, right: 400 },
+    { expected: 51, right: 377 },
+    { expected: 50, right: 376 },
+  ])(
+    'keeps the arrow off a tab that ends at $right of 400',
+    ({ expected, right }) => {
+      const viewport = viewportAt({ left: 100, right: 400, scrollLeft: 50 });
+
+      scrollTabIntoView({ tab: tabAt({ left: 300, right }), viewport });
+
+      expect(viewport.scrollLeft).toBe(expected);
+    },
+  );
+
   it('reads both boxes from one origin, so a page offset moves neither', () => {
     const viewport = viewportAt({ left: 640, right: 940, scrollLeft: 80 });
 
@@ -65,5 +88,45 @@ describe('scrollTabIntoView', () => {
     });
 
     expect(viewport.scrollLeft).toBe(40);
+  });
+
+  it.each([
+    { expected: false, left: 20, name: 'back', right: 120 },
+    { expected: false, left: 120, name: 'nowhere', right: 220 },
+    { expected: true, left: 450, name: 'forward', right: 550 },
+  ])(
+    'answers $expected after it scrolls $name',
+    ({ expected, left, right }) => {
+      const viewport = viewportAt({ left: 100, right: 400, scrollLeft: 200 });
+
+      expect(scrollTabIntoView({ tab: tabAt({ left, right }), viewport })).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each([
+    { expected: false, scrollWidth: 500 },
+    { expected: true, scrollWidth: 501 },
+  ])(
+    'answers $expected for a tab at the edge of a strip of $scrollWidth, scrolled to 500',
+    ({ expected, scrollWidth }) => {
+      const viewport = viewportAt({
+        left: 100,
+        right: 400,
+        scrollLeft: 200,
+        scrollWidth,
+      });
+
+      expect(
+        scrollTabIntoView({ tab: tabAt({ left: 300, right: 400 }), viewport }),
+      ).toBe(expected);
+    },
+  );
+
+  it('answers false without a tab', () => {
+    const viewport = viewportAt({ left: 0, right: 300, scrollLeft: 40 });
+
+    expect(scrollTabIntoView({ tab: undefined, viewport })).toBe(false);
   });
 });

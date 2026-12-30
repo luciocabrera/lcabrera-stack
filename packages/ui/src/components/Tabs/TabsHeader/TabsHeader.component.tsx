@@ -21,6 +21,8 @@ export const TabsHeader = ({
   tabs,
 }: TabsHeaderProps) => {
   const tabRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  const shownPlace = useRef<string>(undefined);
+  const isWaitingForArrow = useRef(false);
   const activeIndex = tabs.findIndex((tab) => tab.key === activeTab);
   const {
     hasEndOverflow,
@@ -35,13 +37,22 @@ export const TabsHeader = ({
   };
 
   useEffect(() => {
-    if (activeIndex === -1) return;
+    if (activeIndex === -1 || activeTab === undefined) return;
 
-    scrollTabIntoView({
-      tab: activeTab === undefined ? undefined : tabRefs.current.get(activeTab),
+    const place = `${String(activeIndex)} ${activeTab}`;
+    const isNewPlace = shownPlace.current !== place;
+    const hasArrowArrived = hasStartOverflow && isWaitingForArrow.current;
+
+    if (!isNewPlace && !hasArrowArrived) return;
+
+    const hasScrolledForward = scrollTabIntoView({
+      tab: tabRefs.current.get(activeTab),
       viewport: viewportRef.current,
     });
-  }, [activeIndex, activeTab, viewportRef]);
+
+    shownPlace.current = place;
+    isWaitingForArrow.current = hasScrolledForward && !hasStartOverflow;
+  }, [activeIndex, activeTab, hasStartOverflow, viewportRef]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (isBusy || tabs.length === 0) return;

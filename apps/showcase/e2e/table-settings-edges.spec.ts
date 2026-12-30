@@ -98,25 +98,37 @@ it('lines up every tab of the column settings with the buttons under it', async 
   }
 });
 
+const readHiddenEnd = (page: Page, name = 'Grouping') =>
+  page.getByRole('tab', { exact: true, name }).evaluate((tab) => {
+    const viewport = tab.closest('[role="tablist"]')?.parentElement;
+
+    return (
+      tab.getBoundingClientRect().right -
+      (viewport?.getBoundingClientRect().right ?? 0)
+    );
+  });
+
 it('shows the whole tab it scrolls to, beside the arrow', async ({ page }) => {
   await openGrid(page);
   await openSettings(page);
-  await page
-    .getByRole('tab', { exact: true, name: 'Grouping' })
-    .dispatchEvent('click');
+  await selectTab(page, 'Grouping');
+  await expect.poll(() => readHiddenEnd(page)).toBeLessThanOrEqual(0);
 
-  await expect(async () => {
-    const hidden = await page
-      .getByRole('tab', { exact: true, name: 'Grouping' })
-      .evaluate((tab) => {
-        const viewport = tab.closest('[role="tablist"]')?.parentElement;
+  await selectTab(page, 'General');
+  await page.keyboard.press('End');
+  await expect
+    .poll(() => readHiddenEnd(page, 'Display'))
+    .toBeLessThanOrEqual(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(
+    page.getByRole('tab', { exact: true, name: 'Grouping' }),
+  ).toBeFocused();
+  await expect.poll(() => readHiddenEnd(page)).toBeLessThanOrEqual(0);
 
-        return (
-          tab.getBoundingClientRect().right -
-          (viewport?.getBoundingClientRect().right ?? 0)
-        );
-      });
-
-    expect(hidden).toBeLessThanOrEqual(0);
-  }).toPass({ timeout: 10_000 });
+  await selectTab(page, 'General');
+  for (const name of ['Columns', 'Filters', 'Sorting', 'Grouping']) {
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('tab', { exact: true, name })).toBeFocused();
+  }
+  await expect.poll(() => readHiddenEnd(page)).toBeLessThanOrEqual(0);
 });
