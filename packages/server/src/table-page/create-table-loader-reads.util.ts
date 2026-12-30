@@ -1,6 +1,7 @@
 import type {
   ColumnFilter,
   ColumnFilterMapper,
+  IgnoreAccents,
 } from '../filters/filters.types.ts';
 import type {
   TableGroupingCapabilities,
@@ -20,6 +21,8 @@ export type CreateTableLoaderReadsArgs<
   readonly filterMappers?: Readonly<
     Partial<Record<string, ColumnFilterMapper>>
   >;
+  /** Text filters that compare without accents: on every column, or on the ones named. Defaults to none. */
+  readonly ignoreAccents?: IgnoreAccents;
   /** Size of the first page the table opens on. */
   readonly limit: number;
   readonly reader: {
@@ -51,6 +54,7 @@ export const createTableLoaderReads = <
   TGrouping extends TablePageGrouping = TablePageGrouping,
 >({
   filterMappers,
+  ignoreAccents,
   limit,
   reader,
   timeZones,
@@ -62,7 +66,12 @@ export const createTableLoaderReads = <
     totalsPlacement,
   }: TableLoaderPageArgs<TGrouping>) =>
     reader.selectPage({
-      filters: toQueryFilters({ filterMappers, filters, timeZones }),
+      filters: toQueryFilters({
+        filterMappers,
+        filters,
+        ignoreAccents,
+        timeZones,
+      }),
       ...(grouping !== undefined && { grouping }),
       includeTotal: true,
       limit,

@@ -1,5 +1,7 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vite-plus/test';
 
+import type { CreateTablePageReaderArgs } from './create-table-page-reader.util.ts';
+
 import { deleteRows } from '../db/delete-rows.util.ts';
 import { getColumnGroupingCapabilities } from '../db/get-column-grouping-capabilities.util.ts';
 import { getRowsCount } from '../db/get-rows-count.util.ts';
@@ -1001,6 +1003,62 @@ describe('a reader with a filter mapper for a column', () => {
       }),
     ).toThrow(
       'filterMappers names the column "phone", which is not one of the allowed columns.',
+    );
+  });
+});
+
+describe('a reader that ignores accents', () => {
+  type Named = {
+    readonly id: number;
+    readonly name: string;
+    readonly status: string;
+  };
+
+  const toReader = (
+    ignoreAccents: CreateTablePageReaderArgs<
+      'id',
+      keyof Named
+    >['ignoreAccents'],
+  ) =>
+    createTablePageReader<Named, 'id'>({
+      ignoreAccents,
+      primaryKey: 'id',
+      target: TARGET,
+    });
+  const typed = {
+    name: { operator: 'contains', type: 'text', value: 'josé' },
+    status: { operator: 'contains', type: 'text', value: 'é' },
+  } as const;
+  const plainName = { column: 'name', operator: 'ilike', value: '%josé%' };
+  const plainStatus = { column: 'status', operator: 'ilike', value: '%é%' };
+  const freeName = { ...plainName, ignoreAccents: true };
+  const freeStatus = { ...plainStatus, ignoreAccents: true };
+
+  it.each([
+    { expected: [plainName, plainStatus], ignoreAccents: undefined },
+    { expected: [freeName, freeStatus], ignoreAccents: true },
+    { expected: [freeName, plainStatus], ignoreAccents: ['name'] },
+  ] as const)(
+    'marks the filters of a requested page for $ignoreAccents',
+    async ({ expected, ignoreAccents }) => {
+      const resolved = await toReader(ignoreAccents).resolvePageRead(
+        paramsFor({ filter: JSON.stringify(typed) }),
+      );
+
+      expect(resolved.kind === 'read' && resolved.read.filters).toStrictEqual(
+        expected,
+      );
+    },
+  );
+
+  it('refuses a column outside the allowed ones when the reader is made', () => {
+    expect(() =>
+      createTablePageReader<
+        { readonly id: number; readonly phone: string },
+        'id'
+      >({ ignoreAccents: ['phone'], primaryKey: 'id', target: TARGET }),
+    ).toThrow(
+      'ignoreAccents names the column "phone", which is not one of the allowed columns.',
     );
   });
 });
