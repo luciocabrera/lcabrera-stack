@@ -38,7 +38,13 @@ positioned ancestor, which for a `Tabs` instance is whatever happens to wrap it
 own content box. Comparing the two is off by the viewport's offset inside that
 ancestor, and the offset moves when the start chevron mounts. Client rects put
 both on one origin, so the arithmetic holds wherever the strip is rendered and
-without a `position` rule in another file being kept true.
+without a `position` rule in another file being kept true. Scrolling forward it
+leaves 24 px free, because the start chevron then mounts and takes 22 px of the
+viewport, which cut the end off the tab just shown. The last tab has no such
+room to its right, so the strip shows the tab once more when that chevron has
+mounted. It does so only after its own scroll, never after the reader's (#2390). A strip
+in a dialog has no width when it mounts, so it shows the chosen tab when it gets
+one, each time it is opened.
 
 A scroll container clips on both axes — the y axis simply does not scroll — so
 the tab button's focus ring is drawn **inside** its own box

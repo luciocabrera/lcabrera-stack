@@ -112,4 +112,60 @@ describe('TableActionsPopover', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Column actions' }));
     expect(handleToggleMenu).toHaveBeenCalledTimes(1);
   });
+
+  it('takes the press on its button from the browser, which knows the button by the menu', () => {
+    mockUseTableActionsPopoverPosition.mockReturnValue({
+      closeMenu: vi.fn(),
+      handlePopoverToggle: vi.fn(),
+      handleToggleMenu: vi.fn(),
+      isMenuOpen: false,
+      menuPosition: undefined,
+      menuRef: { current: undefined },
+    });
+    render(
+      <TableActionsPopover ariaLabel='Menu' label='Menu'>
+        {() => null}
+      </TableActionsPopover>,
+    );
+    const button = screen.getByRole('button', { name: 'Menu' });
+
+    expect(fireEvent.click(button)).toBe(false);
+    expect(button.getAttribute('popovertarget')).toBe(button.dataset.menuId);
+    expect(document.getElementById(button.dataset.menuId ?? '')?.tabIndex).toBe(
+      -1,
+    );
+  });
+
+  it.each([
+    { dialogLabel: undefined, label: null, tag: 'DIV' },
+    { dialogLabel: 'Settings', label: 'Settings', tag: 'DIALOG' },
+  ])(
+    'is a $tag named $label, which the popover opens and not `open`',
+    ({ dialogLabel, label, tag }) => {
+      mockUseTableActionsPopoverPosition.mockReturnValue({
+        closeMenu: vi.fn(),
+        handlePopoverToggle: vi.fn(),
+        handleToggleMenu: vi.fn(),
+        isMenuOpen: true,
+        menuPosition: { left: 0, top: 0 },
+        menuRef: { current: undefined },
+      });
+
+      render(
+        <TableActionsPopover
+          ariaLabel='Column actions'
+          dialogLabel={dialogLabel}
+          label='Column actions'
+        >
+          {() => <span>Menu content</span>}
+        </TableActionsPopover>,
+      );
+      const menu = screen.getByText('Menu content').parentElement;
+
+      expect(menu?.tagName).toBe(tag);
+      expect(menu?.getAttribute('aria-label')).toBe(label);
+      expect(menu?.getAttribute('popover')).toBe('auto');
+      expect(menu?.hasAttribute('open')).toBe(false);
+    },
+  );
 });

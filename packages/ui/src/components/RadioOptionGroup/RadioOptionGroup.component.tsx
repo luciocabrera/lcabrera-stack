@@ -21,7 +21,11 @@ export const RadioOptionGroup = <TValue extends string>({
     <div
       {...ariaProps}
       role='radiogroup'
-      {...stylex.props(styles.container, layout === 'grid' && styles.grid)}
+      {...stylex.props(
+        styles.container,
+        layout === 'grid' && styles.grid,
+        layout === 'list' && styles.list,
+      )}
     >
       {options.map((option, index) => (
         <RadioOptionCard
