@@ -1,5 +1,22 @@
 # @lcabrera/devkit
 
+## 0.18.1
+
+### Patch Changes
+
+- eee4508: The `lcabrera-packages` skill names `cardFields`, the option of `@lcabrera/ui` that gives a list's cards fields, an order and content of their own.
+- 824d5ec: The `lcabrera-packages` skill says where rows with no value stand in a sort, and how to change it with `emptyValues`.
+- 2a44604: The `lcabrera-packages` skill tells how to sort a column by something other than its stored value: `sortValue` on a column of a table that has all its rows, `sortOrders` for a list the server pages.
+
+- A repository this release creates declares each of these from the version released with it, so it cannot resolve an older one:
+
+  - `@lcabrera/api` `>=0.7.3 <1.0.0` (was `>=0.7.2 <1.0.0`) in the application manifest
+  - `@lcabrera/server` `>=0.31.0 <1.0.0` (was `>=0.30.0 <1.0.0`) in the application manifest
+  - `@lcabrera/ui` `>=0.53.0 <1.0.0` (was `>=0.52.0 <1.0.0`) in the application manifest
+  - `@lcabrera/utils` `>=0.9.0 <1.0.0` (was `>=0.8.1 <1.0.0`) in the application manifest
+
+  Until this release is a day old, these versions are younger than pnpm's minimum release age and no older version satisfies the floor, so an install takes them anyway and appends each to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, which `devkit create` commits with the lockfile. Leave the delay on for that install: lifting it also lets young third-party versions into the lockfile, and a frozen install at the default age refuses that lockfile for a day.
+
 ## 0.18.0
 
 ### Minor Changes
