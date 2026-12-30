@@ -112,7 +112,7 @@ it there, so neither prop is drilled and neither is written to a store.
 - A header cell stays `position: sticky` in the static layout, so a pinned
   column's header pins with its body cells. A header band spans its columns
   with `colSpan` and is sized by the table, not by summed widths.
-- The wrapper of `TableStaticContent` is a row: the frame, with the heading, the
+- `TableStaticFrame` draws the wrapper as a row: the frame, with the heading, the
   scroll box and the page end in it, and beside it a pinned settings panel. The
   frame has the border and is what the cards are measured by, so a pinned panel can
   turn a table into cards. With `shouldFillHeight` both have the height of the

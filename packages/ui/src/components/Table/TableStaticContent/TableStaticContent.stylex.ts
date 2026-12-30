@@ -62,6 +62,12 @@ export const tableStaticContentStyles = stylex.create({
   rounded: {
     borderRadius: borderRadius.lg,
   },
+  roundedRing: {
+    borderRadius: {
+      default: 0,
+      ':has(> * > [role="region"]:focus-visible)': borderRadius.lg,
+    },
+  },
   tableFill: {
     boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
   },
