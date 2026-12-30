@@ -15,6 +15,7 @@ import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContex
 import { useHasTableCards } from '../hooks';
 import { useActionsExtraWidth } from '../hooks/useActionsExtraWidth.hook';
 import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
+import { useTableScrollRestoration } from '../hooks/useTableScrollRestoration.hook';
 import { useTableView } from '../hooks/useTableView.hook';
 import { TableBase } from '../TableBase';
 import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
@@ -68,6 +69,11 @@ export const TableStaticContent = <
     />
   );
 
+  useTableScrollRestoration({
+    containerRef,
+    isEnabled: shouldFillHeight,
+    isResetAfterLoad: onLoadMore !== undefined,
+  });
   useSyncColumnAxisColumns();
 
   return (

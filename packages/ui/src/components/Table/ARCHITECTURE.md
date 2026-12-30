@@ -129,6 +129,12 @@ it there, so neither prop is drilled and neither is written to a store.
   the old query, and after an error until the reader retries. `TableLayout` drops its
   full height for a static table that does not fill its parent
   ([ADR-208](../../../../../docs/decisions/ADR-208-page-a-static-table-by-whatever-scrolls-around-it.md)).
+- With `shouldFillHeight`, `TableStaticContent` calls `useTableScrollRestoration`, as
+  `useTableContentRuntime` does for the virtual layout. It returns the scroll area to
+  its position on back and forward, and calls `useScrollResetAfterLoad` with the
+  `startAtTop` that ends a restore. The virtual layout also passes the restored
+  position down to `useRestorableVirtualization`, so its rows are drawn in the same commit
+  ([ADR-215](../../../../../docs/decisions/ADR-215-a-table-keeps-the-positions-of-its-own-box-in-memory-by-router.md)).
 - `compactLayout='cards'` resolves into `TablePresentationContext`, always
   `'none'` in the virtual layout, and `useHasTableCards` reads it. The rows are
   in the document once: `TableStaticContent` makes its scroll box the size
@@ -355,7 +361,7 @@ Table/
 ├── ColumnSettingsDrawer/          → Per-column settings panel
 ├── TableSettingsDrawer/           → Table-wide settings panel (filters, sort, columns)
 ├── filters/                       → Filter input components (boolean, text, number, date, select)
-├── hooks/                         → useColumnResize, useColumnDragSession, useInfiniteScroll, useScrollResetAfterLoad
+├── hooks/                         → useColumnResize, useColumnDragSession, useInfiniteScroll, useScrollResetAfterLoad, useTableScrollRestoration
 ├── utils/                         → Column processing + persistence utilities
 └── docs/                          → Supplementary architecture docs
 ```

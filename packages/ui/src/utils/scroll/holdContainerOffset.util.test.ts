@@ -6,11 +6,16 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { holdContainerOffset } from './holdContainerOffset.util';
 
 type HoldArgs = {
+  readonly isPointerOwn?: boolean;
   readonly scrollHeight?: number;
   readonly startTop?: number;
 };
 
-const hold = ({ scrollHeight = 0, startTop = 0 }: HoldArgs = {}) => {
+const hold = ({
+  isPointerOwn = false,
+  scrollHeight = 0,
+  startTop = 0,
+}: HoldArgs = {}) => {
   const container = document.createElement('div');
   const list = document.createElement('div');
   const onRelease = vi.fn<() => void>();
@@ -20,7 +25,12 @@ const hold = ({ scrollHeight = 0, startTop = 0 }: HoldArgs = {}) => {
   Object.defineProperty(container, 'scrollHeight', { value: scrollHeight });
   container.scrollTop = startTop;
 
-  const stop = holdContainerOffset({ container, onRelease, top: 900 });
+  const stop = holdContainerOffset({
+    container,
+    onRelease,
+    ...(isPointerOwn && { pointerTarget: container }),
+    top: 900,
+  });
 
   const addRow = async () => {
     list.append(document.createElement('p'));
@@ -129,6 +139,19 @@ describe('holdContainerOffset', () => {
     await addRow();
 
     expect(container.scrollTop).toBe(0);
+  });
+
+  it('goes on after a pointer elsewhere when the pointer counts in the container only', () => {
+    const { container, onRelease } = hold({ isPointerOwn: true });
+
+    fireEvent.wheel(document.body);
+    fireEvent.pointerDown(document.body);
+
+    expect(onRelease).not.toHaveBeenCalled();
+
+    fireEvent.wheel(container);
+
+    expect(onRelease).toHaveBeenCalledOnce();
   });
 
   it('goes on after a key that does not scroll', async () => {

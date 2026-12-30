@@ -95,8 +95,8 @@ vi.mock('#ui/components/Table/hooks', () => ({
   useTableGroupTree: useTableGroupTreeMock,
 }));
 
-vi.mock('#ui/hooks', () => ({
-  useVirtualization: useVirtualizationMock,
+vi.mock('#ui/hooks/useRestorableVirtualization.hook', () => ({
+  useRestorableVirtualization: useVirtualizationMock,
 }));
 
 vi.mock('../contexts/TableData/data/selectors', () => ({
