@@ -12,7 +12,9 @@ import { useGetColumnFilter } from '../../contexts/TableConfig/columns/selectors
 import { useGetTableLocale } from '../../contexts/TableConfig/meta/selectors';
 import { useGetTableHasPlaceholderRows } from '../../contexts/TableData/data/selectors';
 import { getFilterSummary } from '../../filters/utils/getFilterSummary.util';
+import { getEarlyChange } from '../getEarlyChange.util';
 import { quickControlStyles } from '../quickControl.stylex';
+import { readControlValue } from '../readControlValue.util';
 import { TableQuickField } from '../TableQuickField/TableQuickField.component';
 import { getQuickChoices } from './utils/getQuickChoices.util';
 
@@ -46,9 +48,12 @@ export const TableQuickChoice = ({
 
   useAdoptEarlyInput({
     adopt: (control) => {
-      const { value } = control as HTMLSelectElement;
+      const early = getEarlyChange({
+        early: readControlValue(control),
+        shown: selected,
+      });
 
-      if (value !== selected) choose(value);
+      if (early !== undefined) choose(early);
     },
     fieldId: selectId,
   });

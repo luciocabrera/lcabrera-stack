@@ -2,14 +2,12 @@ import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import type { DataKey } from '../../Table.types';
 
+import { readControlValue } from '../readControlValue.util';
 import { useQuickDraft } from '../useQuickDraft.hook';
 import { readSearchText } from './readSearchText.util';
 
 const toSearchFilter = (value: string): ColumnFilter | undefined =>
   value === '' ? undefined : { operator: 'contains', type: 'text', value };
-
-const readEarlyText = (control: HTMLElement) =>
-  (control as HTMLInputElement).value;
 
 type UseQuickSearchArgs = {
   readonly columnKey: DataKey<Record<string, unknown>>;
@@ -27,7 +25,7 @@ export const useQuickSearch = ({
     controlId,
     onWrite,
     read: readSearchText,
-    readEarly: readEarlyText,
+    readEarly: readControlValue,
     toFilter: toSearchFilter,
   });
 
