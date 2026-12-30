@@ -157,6 +157,7 @@ describe.each(['virtual', 'static'] as const)(
     });
 
     it.each([
+      { pick: press, place: 'a header' },
       { pick: pickFromMenu, place: 'the column menu' },
       { pick: pickFromSettings, place: 'the column’s own settings' },
     ])('gives way as a whole to a pick in $place', async ({ pick }) => {
