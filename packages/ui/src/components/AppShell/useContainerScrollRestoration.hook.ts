@@ -9,7 +9,6 @@ import {
 
 import { decodeHashTargetId } from './utils/decodeHashTargetId.util';
 import { holdContainerOffset } from './utils/holdContainerOffset.util';
-import { isAtOffset } from './utils/isAtOffset.util';
 import { planContainerScroll } from './utils/planContainerScroll.util';
 
 export const useContainerScrollRestoration = () => {
@@ -67,8 +66,6 @@ export const useContainerScrollRestoration = () => {
         const { top } = plan;
 
         container.scrollTop = top;
-
-        if (isAtOffset({ container, top })) break;
 
         stopHoldingRef.current = holdContainerOffset({
           container,
