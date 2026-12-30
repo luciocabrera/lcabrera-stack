@@ -12,7 +12,6 @@ import type { WorkshopCost } from './GroupedTables.types';
 import { toCostGroup } from './toCostGroup.util';
 
 const COST_COLUMNS: readonly TableColumn<WorkshopCost>[] = [
-  { isPrimaryKey: true, key: 'id', label: 'Id' },
   { key: 'workshop', label: 'Workshop' },
   {
     align: 'end',
