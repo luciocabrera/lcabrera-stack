@@ -182,70 +182,40 @@ describe('getNewSortingBasedOnColumnKey', () => {
 
   it.each<
     Pick<PickArgs, 'columnKey' | 'replacesColumnKey'> & {
-      readonly expected: SortingState<Row>;
-      readonly title: string;
+      readonly expected: string;
     }
   >([
     {
       columnKey: 'name',
-      expected: [
-        { columnKey: 'name', direction: 'asc' },
-        { columnKey: 'age', direction: 'desc' },
-      ],
+      expected: 'name asc, age desc',
       replacesColumnKey: 'id',
-      title: 'puts a new column in the place of the replaced one',
     },
-    {
-      columnKey: 'age',
-      expected: [
-        { columnKey: 'age', direction: 'asc' },
-        { columnKey: 'id', direction: 'desc' },
-      ],
-      replacesColumnKey: 'id',
-      title: 'changes places with a sorted column in front of it',
-    },
-    {
-      columnKey: 'id',
-      expected: [
-        { columnKey: 'age', direction: 'desc' },
-        { columnKey: 'id', direction: 'asc' },
-      ],
-      replacesColumnKey: 'age',
-      title: 'changes places with a sorted column behind it',
-    },
-    {
-      columnKey: 'id',
-      expected: [
-        { columnKey: 'id', direction: 'asc' },
-        { columnKey: 'age', direction: 'desc' },
-      ],
-      replacesColumnKey: 'id',
-      title: 'only turns a column that replaces itself',
-    },
+    { columnKey: 'age', expected: 'age asc, id desc', replacesColumnKey: 'id' },
+    { columnKey: 'id', expected: 'age desc, id asc', replacesColumnKey: 'age' },
+    { columnKey: 'id', expected: 'id asc, age desc', replacesColumnKey: 'id' },
     {
       columnKey: 'name',
-      expected: [
-        { columnKey: 'id', direction: 'desc' },
-        { columnKey: 'age', direction: 'desc' },
-        { columnKey: 'name', direction: 'asc' },
-      ],
+      expected: 'id desc, age desc, name asc',
       replacesColumnKey: 'actions',
-      title: 'adds the column behind when the replaced one is not sorted',
     },
   ])(
-    'replacesColumnKey: $title',
+    'puts $columnKey in the place of $replacesColumnKey: $expected',
     ({ columnKey, expected, replacesColumnKey }) => {
+      const result = getNewSortingBasedOnColumnKey<Row>({
+        columnKey,
+        existingSorting: [
+          { columnKey: 'id', direction: 'desc' },
+          { columnKey: 'age', direction: 'desc' },
+        ],
+        replacesColumnKey,
+        sorting: 'asc',
+      });
+
       expect(
-        getNewSortingBasedOnColumnKey<Row>({
-          columnKey,
-          existingSorting: [
-            { columnKey: 'id', direction: 'desc' },
-            { columnKey: 'age', direction: 'desc' },
-          ],
-          replacesColumnKey,
-          sorting: 'asc',
-        }),
-      ).toStrictEqual(expected);
+        result
+          .map((entry) => `${entry.columnKey} ${entry.direction}`)
+          .join(', '),
+      ).toBe(expected);
     },
   );
 });
