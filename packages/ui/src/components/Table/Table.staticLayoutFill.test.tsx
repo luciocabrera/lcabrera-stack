@@ -31,12 +31,12 @@ const SHARED = { columns: COLUMNS, response: ROWS } as const;
 
 const scrollArea = () => screen.getByTestId('table-scroll-container');
 
-const frame = () => {
-  const { parentElement } = scrollArea();
+const staticLayout = () => {
+  const layout = scrollArea().closest<HTMLElement>('[data-layout="static"]');
 
-  if (parentElement === null) throw new Error('the scroll area has no frame');
+  if (layout === null) throw new Error('the scroll area has no layout');
 
-  return parentElement;
+  return layout;
 };
 
 const headerHeightOf = (element: HTMLElement) =>
@@ -81,7 +81,7 @@ describe('Table static layout that fills its parent', () => {
     );
 
     expect(
-      hasStylexStyle({ element: frame(), style: styles.wrapperFill }),
+      hasStylexStyle({ element: staticLayout(), style: styles.wrapperFill }),
     ).toBe(true);
     expect(
       hasStylexStyle({
@@ -184,6 +184,40 @@ describe('Table static layout that fills its parent', () => {
   });
 });
 
+describe('the frame of a static table beside a pinned panel', () => {
+  it.each([
+    {
+      frame: styles.frameFill,
+      other: styles.frameAuto,
+      shouldFillHeight: true,
+    },
+    {
+      frame: styles.frameAuto,
+      other: styles.frameFill,
+      shouldFillHeight: false,
+    },
+  ])(
+    'has its own width rule with shouldFillHeight $shouldFillHeight',
+    ({ frame, other, shouldFillHeight }) => {
+      render(
+        <Table
+          {...SHARED}
+          layout='static'
+          shouldFillHeight={shouldFillHeight}
+          title='Entries'
+        />,
+      );
+
+      const element = staticLayout().firstElementChild;
+
+      if (element === null) throw new Error('the layout has no frame');
+
+      expect(hasStylexStyle({ element, style: frame })).toBe(true);
+      expect(hasStylexStyle({ element, style: other })).toBe(false);
+    },
+  );
+});
+
 describe('Table without shouldFillHeight', () => {
   it('adds no Tab stop, no region and no scroll area to a static table', async () => {
     stubHeaderHeight();
@@ -194,7 +228,7 @@ describe('Table without shouldFillHeight', () => {
     expect(scrollArea().hasAttribute('tabindex')).toBe(false);
     expect(headerHeightOf(scrollArea())).toBe('');
     expect(
-      hasStylexStyle({ element: frame(), style: styles.wrapperFill }),
+      hasStylexStyle({ element: staticLayout(), style: styles.wrapperFill }),
     ).toBe(false);
     expect(
       hasStylexStyle({

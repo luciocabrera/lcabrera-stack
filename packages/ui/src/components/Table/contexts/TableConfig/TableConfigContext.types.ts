@@ -26,7 +26,7 @@ export type TableConfigProviderProps<TData extends Record<string, unknown>> = {
   readonly groupingState?: Partial<TableGroupingState>;
   /** Seeds the columns store's first widths when `columnsState` carries none; never resynced. */
   readonly initialColumnSizing?: ColumnSizingState<TData>;
-  /** Seeds the columns store's first sort when `columnsState` carries none; never resynced. */
+  /** The starting order when `columnsState` carries no sort: read once, and it gives way to the reader's first pick. */
   readonly initialSorting?: Readonly<SortingState<TData>>;
   readonly layout?: TableLayoutMode;
   readonly metaState?: Partial<TableMetaState>;

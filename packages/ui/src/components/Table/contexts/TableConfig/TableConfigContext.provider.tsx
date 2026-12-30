@@ -42,7 +42,12 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
   const seededSorting =
     columnsState?.sorting ??
     (initialSorting === undefined ? undefined : [...initialSorting]);
-  const normalizedMetaState = getInitialMetaState({ ...metaState });
+  const isStartingInInitialSorting =
+    columnsState?.sorting === undefined && Boolean(initialSorting?.length);
+  const normalizedMetaState = getInitialMetaState({
+    ...(isStartingInInitialSorting && { isDefaultSortingActive: true }),
+    ...metaState,
+  });
   const normalizedGroupingState = getInitialGroupingState({
     ...groupingState,
   });

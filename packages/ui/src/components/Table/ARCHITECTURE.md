@@ -56,8 +56,12 @@ hands it to the provider's `initialSorting`, which seeds the columns store's
 first state only when `columnsState` carries no sorting, limited by the
 `sortMode` the stack also passes. No resync reads it, so a later value never
 resets the reader's sort, and a cleared sort is an empty one, which leaves the
-rows in their given order. A `Table` that reads a stack above it never reads the
-prop; that stack's sort governs.
+rows in their given order. While that seed is the sort, the provider also starts
+`metaStore` with `isDefaultSortingActive` on, so the reader's first pick
+replaces it. The meta resync lays the incoming snapshot over the store, and the
+own stack's snapshot does not name the flag, so a re-render never turns it back
+on. A `Table` that reads a stack above it never reads the prop; that stack's
+sort governs.
 
 ## Static layout
 
@@ -120,13 +124,19 @@ it there, so neither prop is drilled and neither is written to a store.
 - A header cell stays `position: sticky` in the static layout, so a pinned
   column's header pins with its body cells. A header band spans its columns
   with `colSpan` and is sized by the table, not by summed widths.
+- `TableStaticFrame` draws the wrapper as a row: the frame, with the heading, the
+  scroll box and the page end in it, and beside it a pinned settings panel. The
+  frame has the border and is what the cards are measured by, so a pinned panel can
+  turn a table into cards. With `shouldFillHeight` both have the height of the
+  parent, and the frame gives up its width to the panel, as in the virtual layout.
+  Without it the row wraps, so in a narrow place the panel stands under the rows.
 - `shouldFillHeight` is read by the static layout only. `TableStaticContent`
   then gives its frame the parent's height and makes the box around the table
   the scroll container on both axes, so the sticky header sticks to it. That box
   becomes a named `region` with `tabIndex={0}`, through `getScrollRegionProps`,
   and its `scroll-padding-top` is the header height `useTableHeaderHeight`
   measures, so a focused cell clears the header. The footer stays in the flow
-  and scrolls with the rows. The focus ring sits on the frame, because the
+  and scrolls with the rows. The focus ring sits on the wrapper, because the
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
@@ -193,7 +203,7 @@ it there, so neither prop is drilled and neither is written to a store.
 - `resolveTablePresentation` says which quick actions a table can offer
   (`offeredActions`) and which are on (`quickActions`). With none on, the button has no
   menu and opens the settings.
-- The wrapper is the container `table-box`, which `tableCards.phone` reads to hide the
+- The frame is the container `table-box`, which `tableCards.phone` reads to hide the
   button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
   the full settings at once.
 - The reader's choice for the sort signs is `tableDisplay.sortSigns`.
@@ -297,15 +307,16 @@ clear drops only its own column in either mode, and a call without a column,
 which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write.
 
-The same function holds the rule for a route's starting order. While
+The same function holds the rule for a starting order. While
 `metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort
 replaces the sort instead of joining it. `replacesColumnKey` gives the column the
 place of another one, and `shouldKeepDefaultSorting` adds it behind the starting
 order, for a control that lists the sorted columns. The loader turns the flag on for
-a request with no `sorting` param, and every action that writes that param turns it
-off at once, when the write is accepted. `isDefaultSortingKept` is true for a settings
-write that leaves the starting order as it is, and `buildPersistencePayload` then
-leaves the `sorting` entry out
+a request with no `sorting` param, and `TableConfigProvider` for an `initialSorting`
+it uses. Every action that changes the sort turns it off at once, when the write is
+accepted. `isDefaultSortingKept` is true for a settings write that leaves the
+starting order as it is, and `buildPersistencePayload` then leaves the `sorting`
+entry out
 ([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
 
 `TableLayout` passes the same prop to

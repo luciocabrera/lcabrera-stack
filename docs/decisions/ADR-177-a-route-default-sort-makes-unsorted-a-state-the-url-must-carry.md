@@ -10,6 +10,7 @@ governs:
 - **Date:** 2026-12-24
 - **Issue:** #1993, a default sort for `createTableRouteLoader`
 - **Amended:** 2026-12-29, [#2358](https://github.com/luciocabrera/lcabrera-stack/issues/2358), decisions 4 and 5
+- **Amended:** 2026-12-30, [#2408](https://github.com/luciocabrera/lcabrera-stack/issues/2408), decisions 4 and 5 also cover `initialSorting`
 - **Follows:** [ADR-085](./ADR-085-a-preset-makes-ungrouped-a-real-state.md), which made the same decision for grouping
 
 ## Context
@@ -81,6 +82,11 @@ the sorted columns as a list keeps the others, because the reader sees them ther
 The table settings write their whole list, and the sort action takes
 `replacesColumnKey` and `shouldKeepDefaultSorting` for the same purpose.
 
+The `initialSorting` of a `Table` that mounts its own providers is a starting order
+in the same sense and follows this decision. Added behind it, a picked column would
+have the same lack of effect, and one application would answer the same press in two
+ways.
+
 **5. The loader says whether the default is in use, as
 `TableMetaState.isDefaultSortingActive`.** `hasDefaultSorting` says only that one
 exists. The client could compare the sort with the default instead, but a reader
@@ -89,6 +95,14 @@ only for an absent param. An action that writes the param turns it off without
 waiting for the loader, so that a second pick is added to the first. A settings
 write that leaves the default unchanged sends no `sorting` entry, so the default
 stays in use.
+
+For `initialSorting` there is no loader, so `TableConfigProvider` turns the same flag
+on in the first meta state, when `columnsState` carries no sort and `initialSorting`
+is not empty. It does not set `hasDefaultSorting`. That flag says how a cleared sort
+is written to the address, and this table writes none. A cleared sort still returns
+the rows to the order they were given in, not to `initialSorting`. There is no
+setting for the earlier behaviour: a table that should have no starting order leaves
+`initialSorting` out and passes its rows in the order it wants.
 
 ## Consequences
 

@@ -6,23 +6,20 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import type { TableStaticContentProps } from './TableStaticContent.types';
 
 import { useSyncColumnAxisColumns } from '../contexts/TableConfig/grouping/actions';
-import {
-  useGetTableIsRounded,
-  useGetTableTitlePlural,
-} from '../contexts/TableConfig/meta/selectors';
+import { useGetTableTitlePlural } from '../contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
 import { useActionsExtraWidth } from '../hooks/useActionsExtraWidth.hook';
 import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
 import { TableBase } from '../TableBase';
 import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
-import { TableDrawersSection } from '../TableDrawersSection';
 import { TableHeader } from '../TableHeader';
 import { TablePageEnd } from '../TablePageEnd/TablePageEnd.component';
 import { TableStaticBody } from '../TableStaticBody/TableStaticBody.component';
 import { getScrollRegionProps } from './getScrollRegionProps.util';
 import { TableCornerBar } from './TableCornerBar/TableCornerBar.component';
 import { tableStaticContentStyles as styles } from './TableStaticContent.stylex';
+import { TableStaticFrame } from './TableStaticFrame/TableStaticFrame.component';
 import { TableStaticHeading } from './TableStaticHeading/TableStaticHeading.component';
 import { useCardsLayout } from './useCardsLayout.hook';
 
@@ -40,7 +37,6 @@ export const TableStaticContent = <
   shouldFillHeight = false,
   tableProps,
 }: TableStaticContentProps<TData, TResponse>) => {
-  const isRounded = useGetTableIsRounded();
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { cardsStylex, hasCards, hasCorner, hasSortAbove } = useCardsLayout();
@@ -66,15 +62,10 @@ export const TableStaticContent = <
 
   return (
     <TableWrapperContext value={{ containerRef, wrapperRef }}>
-      <div
-        data-layout='static'
-        ref={wrapperRef}
-        {...stylex.props(
-          styles.wrapper,
-          hasCards && styles.box,
-          isRounded && styles.rounded,
-          shouldFillHeight && styles.wrapperFill,
-        )}
+      <TableStaticFrame
+        hasCards={hasCards}
+        shouldFillHeight={shouldFillHeight}
+        wrapperRef={wrapperRef}
       >
         <TableStaticHeading actions={actions} icon={icon} />
         {Boolean(hasCorner) && (
@@ -114,8 +105,7 @@ export const TableStaticContent = <
           {Boolean(shouldFillHeight) && pageEnd}
         </div>
         {!shouldFillHeight && pageEnd}
-        <TableDrawersSection />
-      </div>
+      </TableStaticFrame>
     </TableWrapperContext>
   );
 };
