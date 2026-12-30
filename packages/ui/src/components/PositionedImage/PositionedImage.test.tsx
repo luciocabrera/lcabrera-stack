@@ -8,7 +8,7 @@ import { stubImageSize } from '#ui/utils/tests/stubImageSize.util';
 
 import type { PositionedImageProps } from './PositionedImage.types';
 
-import { styles } from './frameShape.stylex';
+import { frameShapeStyles } from './frameShape.stylex';
 import { PositionedImage } from './PositionedImage.component';
 
 const PROPS = {
@@ -62,7 +62,7 @@ describe('PositionedImage', () => {
   });
 
   it('keeps square corners unless it is asked for a circle', () => {
-    const round = stylex.props(styles.round).className ?? '';
+    const round = stylex.props(frameShapeStyles.round).className ?? '';
     const { rerender } = render(<PositionedImage {...PROPS} />);
 
     expect(getPicture().parentElement?.classList.contains(round)).toBe(false);

@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { describe, expect, it } from 'vite-plus/test';
 
-import { styles } from '../frameShape.stylex';
+import { frameShapeStyles } from '../frameShape.stylex';
 import { getFrameShapeStyle } from './getFrameShapeStyle.util';
 
 const UNSET = { aspectRatio: 0.75, isRound: false, shape: undefined } as const;
@@ -14,7 +14,9 @@ describe('getFrameShapeStyle', () => {
   it.each([{ isRound: true }, { shape: 'round' }] as const)(
     'draws a circle for %j',
     (args) => {
-      expect(getFrameShapeStyle({ ...UNSET, ...args })).toBe(styles.round);
+      expect(getFrameShapeStyle({ ...UNSET, ...args })).toBe(
+        frameShapeStyles.round,
+      );
     },
   );
 

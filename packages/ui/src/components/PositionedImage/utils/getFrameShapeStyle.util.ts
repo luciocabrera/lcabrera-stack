@@ -1,6 +1,6 @@
 import type { ImageFrameShape } from '../PositionedImage.types';
 
-import { styles } from '../frameShape.stylex';
+import { frameShapeStyles } from '../frameShape.stylex';
 
 type GetFrameShapeStyleArgs = {
   readonly aspectRatio: number;
@@ -16,13 +16,13 @@ export const getFrameShapeStyle = ({
 }: GetFrameShapeStyleArgs) => {
   switch (shape) {
     case 'arch': {
-      return styles.arch(`50% ${aspectRatio * 50}%`);
+      return frameShapeStyles.arch(`50% ${aspectRatio * 50}%`);
     }
     case 'rectangle': {
       return;
     }
     case 'round': {
-      return styles.round;
+      return frameShapeStyles.round;
     }
   }
 };
