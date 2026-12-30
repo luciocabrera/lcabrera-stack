@@ -221,6 +221,7 @@ describe.each(['virtual', 'static'] as const)(
         'Placed On ascending',
         'Reference ascending',
       ]);
+      expect(references()).toBe('Delta Gamma Beta Alpha');
     });
 
     it('stays in front of a column added in the table settings', async () => {
@@ -270,7 +271,7 @@ describe.each(['virtual', 'static'] as const)(
 );
 
 describe('the initial sorting of a table', () => {
-  it('gives way to the column picked in Sort by above the cards', async () => {
+  it('is replaced by Sort by above the cards, which replaces any sort', async () => {
     render(
       <Table
         columns={COLUMNS}

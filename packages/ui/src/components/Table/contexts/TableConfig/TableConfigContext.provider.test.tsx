@@ -290,12 +290,32 @@ describe('TableConfigProvider', () => {
   });
 
   it.each([
-    ['true', 'only an initial sorting', ID_SORTING, undefined],
-    ['undefined', 'an empty initial sorting', [], undefined],
-    ['undefined', 'a sort in the columns state', ID_SORTING, NAME_SORTING],
-    ['undefined', 'a cleared sort in the columns state', ID_SORTING, []],
-  ])('has %s as the starting-order flag for %s', (...row) => {
-    const [flag, , initialSorting, sorting] = row;
+    {
+      flag: 'true',
+      initialSorting: ID_SORTING,
+      sorting: undefined,
+      state: 'only an initial sorting',
+    },
+    {
+      flag: 'undefined',
+      initialSorting: [],
+      sorting: undefined,
+      state: 'an empty initial sorting',
+    },
+    {
+      flag: 'undefined',
+      initialSorting: ID_SORTING,
+      sorting: NAME_SORTING,
+      state: 'a sort in the columns state',
+    },
+    {
+      flag: 'undefined',
+      initialSorting: ID_SORTING,
+      sorting: [],
+      state: 'a cleared sort in the columns state',
+    },
+  ])('has $flag as the starting-order flag for $state', (row) => {
+    const { flag, initialSorting, sorting } = row;
 
     render(
       <Harness

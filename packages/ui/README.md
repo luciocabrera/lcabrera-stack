@@ -955,9 +955,9 @@ clearing the sort returns the rows to the order they were given in, not to the
 initial sort.
 
 `initialSorting` is your choice, not the reader's, so it gives way. The first
-column a reader picks on a header, in the column menu, in that column's settings
-or in "Sort by" above the cards replaces it, and the next picks are added behind
-that one. A starting order with several columns gives way as a whole, unless the
+column a reader picks on a header, in the column menu or in that column's settings
+replaces it, and the next picks are added behind that one. "Sort by" above the
+cards replaces any sort, so also this one. A starting order with several columns gives way as a whole, unless the
 reader picks one of them on a header, in the menu or in its settings: then only
 that column turns its direction and the others stay. In the table settings, where
 the sorted columns are listed, changing or adding one keeps the others. If you
