@@ -175,12 +175,14 @@ describe('CardFieldsTables', () => {
     ).toStrictEqual(['id', 'notes']);
   });
 
-  it('has the sort list, a title and the view in the first table', () => {
+  it('has the sort list, a title and the settings in the first table', () => {
     const visits = within(screen.getByTestId('visits'));
 
     expect(visits.getByRole('combobox', { name: 'Sort by' })).toBeDefined();
     expect(visits.getByRole('heading', { name: 'Visits' })).toBeDefined();
-    expect(visits.getByRole('combobox', { name: 'View' })).toBeDefined();
+    expect(
+      visits.getByRole('button', { name: 'Table settings' }),
+    ).toBeDefined();
   });
 
   it('loads the other visits in pages of 10', async () => {

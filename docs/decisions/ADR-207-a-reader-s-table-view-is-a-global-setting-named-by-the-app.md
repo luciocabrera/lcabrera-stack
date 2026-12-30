@@ -55,6 +55,8 @@ release.
 
 **The control is a native select.** Three named choices fit one, and it works on a
 phone and with a keyboard without code of its own.
+[ADR-214](ADR-214-a-table-s-choices-live-in-its-settings-with-a-menu-on-request.md) moved it into the
+settings, and made `'table'` show cards under 30rem.
 
 ## Consequences
 

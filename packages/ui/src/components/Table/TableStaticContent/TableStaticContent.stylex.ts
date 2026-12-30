@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { tablePinVars } from '#ui/components/Table/TableBase/tablePins.stylex';
-import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
+import { borderRadius } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const cardsBelow = stylex.create({
@@ -14,7 +14,7 @@ export const cardsBelow = stylex.create({
 
 export const cardsAlways = stylex.create({
   cards: { fontSize: '1000rem' },
-  table: { fontSize: 0 },
+  table: { fontSize: '1.875rem' },
 });
 
 export const tableStaticContentStyles = stylex.create({
@@ -40,43 +40,54 @@ export const tableStaticContentStyles = stylex.create({
     overflowY: 'auto',
     scrollPaddingTop: headerHeight,
   }),
-  rounded: {
-    borderRadius: borderRadius.lg,
+  box: {
+    containerName: tableCards.boxName,
+    containerType: 'inline-size',
   },
-  tableFill: {
-    boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
-  },
-  viewBar: {
-    gap: spacing.sm,
-    paddingBlock: spacing.xs,
-    paddingInline: spacing.sm,
-    alignItems: 'center',
-    backgroundColor: colors.surfacePrimary,
-    display: 'flex',
-    justifyContent: 'flex-end',
-    borderBottomColor: colors.borderSecondary,
-    borderBottomStyle: 'solid',
-    borderBottomWidth: '1px',
-  },
-  wrapper: {
+  frame: {
     borderColor: colors.borderPrimary,
     borderStyle: 'solid',
     borderWidth: '1px',
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
+    minWidth: 0,
+  },
+  frameAuto: {
+    flex: '1 1 20rem',
+  },
+  frameFill: {
+    flex: '1',
+  },
+  rounded: {
+    borderRadius: borderRadius.lg,
+  },
+  roundedRing: {
+    borderRadius: {
+      default: 0,
+      ':has(> * > [role="region"]:focus-visible)': borderRadius.lg,
+    },
+  },
+  tableFill: {
+    boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
+  },
+  wrapper: {
+    overflow: 'hidden',
+    display: 'flex',
     position: 'relative',
     minWidth: 0,
     width: '100%',
   },
+  wrapperAuto: {
+    flexWrap: 'wrap',
+  },
   wrapperFill: {
     flex: '1',
-    boxSizing: 'border-box',
     outlineColor: colors.borderFocus,
     outlineOffset: '-1px',
     outlineStyle: {
       default: 'none',
-      ':has(> [role="region"]:focus-visible)': 'solid',
+      ':has(> * > [role="region"]:focus-visible)': 'solid',
     },
     outlineWidth: '2px',
     height: '100%',

@@ -65,6 +65,7 @@ describe('ResizeHandle', () => {
     expect(mockUseColumnResize).toHaveBeenCalledWith({
       columnKey: 'name',
       currentWidth: 120,
+      isContentSized: false,
       maxWidth: 400,
       minWidth: 80,
     });
@@ -86,6 +87,7 @@ describe('ResizeHandle', () => {
     expect(mockUseColumnResize).toHaveBeenCalledWith({
       columnKey: 'name',
       currentWidth: 40,
+      isContentSized: false,
       maxWidth: 40,
       minWidth: 40,
     });

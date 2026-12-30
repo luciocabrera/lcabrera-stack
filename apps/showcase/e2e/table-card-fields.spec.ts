@@ -5,12 +5,9 @@ import type { Locator } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
-import { boxOf, openTableCards, tableOf } from './table-cards';
+import { boxOf, openTableCards, pickInSettings, tableOf } from './table-cards';
 
 const FIELDS = ['Work', 'Day', 'Time', 'Call', 'Price to pay', 'Notes'];
-
-const viewOf = (table: Locator) =>
-  boxOf(table).locator('..').getByRole('combobox', { name: 'View' });
 
 const rowOf = (table: Locator) => table.locator('tbody [role="row"]').first();
 
@@ -36,14 +33,14 @@ it('has the fields of the app in the cards and its columns in the table', async 
   await expect(table.getByRole('columnheader')).toHaveCount(11);
   await expect(time).toBeHidden();
 
-  await viewOf(table).selectOption('cards');
+  await pickInSettings({ table, view: 'Cards' });
   await expect(time).toBeVisible();
   expect(await readLabels(rowOf(table))).toStrictEqual(FIELDS);
   await expect(
     rowOf(table).getByRole('cell', { name: 'Time 9:00 to 9:45' }),
   ).toBeVisible();
 
-  await viewOf(table).selectOption('table');
+  await pickInSettings({ table, view: 'Table' });
   await expect(time).toBeHidden();
 });
 

@@ -606,12 +606,17 @@ one it starts in:
 
 - `'adaptive'`, the default, shows cards while the table is narrower than
   `compactBelow` and a table from there on.
-- `'table'` always shows a table. In a narrow box it scrolls sideways.
+- `'table'` shows a table from 30rem (480 pixels) on, and scrolls it sideways where it
+  does not fit. Under that width it shows cards too.
 - `'cards'` always shows cards.
 
-Set `viewSwitchKey` and the reader gets a list with the three, labelled "View". It
-stands in the title bar when `features.toolbar` is on, and otherwise in a row of its own
-above the table.
+Set `viewSwitchKey` and the reader can pick one of the three in the "Display" tab of the
+table's settings. The settings button stands in the title bar when `features.toolbar` is
+on. Without a title bar it stands in the corner of the header row, and beside the "Sort
+by" list while cards show. With `features.settings` off, "Display" is the only tab.
+
+The width that counts is the table's own, not the screen's. Under 30rem there is no
+view to pick. The button is hidden there in a table with `features.settings` off.
 
 ```tsx
 <Table
@@ -632,21 +637,48 @@ above the table.
   the saved view and the first paint is right. Your root loader has to return
   `globalSettings`, as it does for the other settings. Only a choice that differs
   from `viewMode` is stored, and a stored value the package does not know counts
-  as none. The list posts to a route, so it needs a React Router app.
+  as none. A choice posts to a route, so it needs a React Router app.
 - **Without `AppProviders`** a table that is given its rows in `response` keeps the
   choice only until it leaves the page. It shares it with no other table and writes
   no cookie. A table in `TableLayout` needs `AppProviders` around it.
 - **What stays.** The rows are the same elements in every view, so text typed in a
   cell, a ticked box and the focus survive a change.
-- **Without the key** there is no list, and a saved choice is not read.
-- **The texts** are `table.viewMode` for the label and `table.viewModes` for the
-  names. Keep the names short nouns, such as "Adaptive", "Table" and "Cards": they
-  stand beside the title, and on a phone there is little room for them.
+- **Without the key** there is no view to pick, and a saved choice is not read.
+- **The texts** are `table.viewMode` for the heading, `table.viewModes` for the
+  names and `table.viewModeHints` for the line under each name.
+
+#### Quick actions
+
+The settings button opens the settings at once. Turn on quick actions and it opens a small
+menu with those choices first, and "All settings" at the bottom:
+
+```tsx
+<Table
+  columns={columns}
+  compactLayout='cards'
+  layout='static'
+  quickActions={['view', 'sortSigns']}
+  response={orders}
+  viewSwitchKey='orders'
+/>
+```
+
+- **`'view'`** is the choice between adaptive, table and cards. It needs `viewSwitchKey`.
+- **`'sortSigns'`** is the switch for the sort signs in the headers. It needs the column menu, and a `viewSwitchKey` or `features.settings` with a `persistenceKey`.
+- **For every table of an app**, set `tableDefaults={{ quickActions: ['view'] }}` on
+  `AppProviders`. A table's own `quickActions` goes first, and `[]` turns them off there.
+- **The reader** turns them on or off, and picks which, in the "Display" tab. That choice
+  goes before both, for one table. It is saved in the global settings under the table's
+  `viewSwitchKey`, or its `persistenceKey`.
+- An action that the table has no use for is left out. With none left, the button opens
+  the settings.
+- **The texts** are `table.allSettings`, `tableSettings.quickActions` and
+  `tableSettings.quickActionsShow`.
 
 #### A table inside a form
 
 Changing a control the table draws itself does not call the `onChange` or `onInput`
-prop of a form around it. That covers the view list, the "Sort by" list above the
+prop of a form around it. That covers the settings menu, the "Sort by" list above the
 cards and the settings drawers, so a page that counts edits there does not count
 these. A field that you render in a cell does reach the form.
 
@@ -909,10 +941,17 @@ or turn the sign off for the table with `features={{ sortSign: false }}`.
 them, in either layout. A label still sorts when the column menu is on, and
 `aria-sort` stays.
 
+A reader can turn the signs off for one table with "Sort signs in the headers" in the
+"Display" tab of its settings. The choice is saved in the global settings under the table's
+`viewSwitchKey`, or its `persistenceKey`. It is offered with the column menu on, in a
+table that has one of the two names, and not where the app left the signs out. The texts
+are `table.sortSigns`, and `table.sortSignsInCards` for why it is off while cards show.
+
 A table sorts by several columns: sorting a second column adds it as the next
-sort key, and the first stays in charge. A
-[starting order set with `defaultSorting`](#a-grid-on-a-postgres-table-by-name) gives way
-to the first column a reader picks. Set `sortMode='single'` and
+sort key, and the first stays in charge. A starting order, set with
+[`initialSorting`](#starting-with-a-sort-selected) or with
+[`defaultSorting`](#a-grid-on-a-postgres-table-by-name), gives way to the first
+column a reader picks. Set `sortMode='single'` and
 the column picked last replaces the sort instead, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
@@ -951,7 +990,20 @@ Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
 the first key applies. The prop is read once, when the table mounts its own
 providers. Changing it later does not reset a sort the reader picked, and
 clearing the sort returns the rows to the order they were given in, not to the
-initial sort. Under `TableLayout` the prop is not read: the layout's
+initial sort.
+
+`initialSorting` is your choice, not the reader's, so it gives way. The first
+column a reader picks on a header, in the column menu or in that column's settings
+replaces it, and the next picks are added behind that one. "Sort by" above the
+cards replaces any sort, so also this one. A starting order with several columns gives way as a whole, unless the
+reader picks one of them on a header, in the menu or in its settings: then only
+that column turns its direction and the others stay. In the table settings, where
+the sorted columns are listed, changing or adding one keeps the others. If you
+want no starting order at all, leave `initialSorting` out and pass the rows
+already in the order you want. The first pick then sorts alone, but no header
+shows how the rows are ordered.
+
+Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
@@ -1162,8 +1214,8 @@ table settings, where the sorted columns are listed, changing or adding one keep
 the others. After any of these the whole sort is the reader's own, and so is a sort
 in the URL, also when it is the same as `defaultSorting`. Accepting settings
 without changing the sort leaves the starting order in use and the URL without a
-`sorting` param. The `initialSorting` of a `Table` is not a starting order in this
-sense: a picked column is added behind it.
+`sorting` param. The [`initialSorting`](#starting-with-a-sort-selected) of a `Table`
+gives way by the same rules.
 
 To open the grid with some columns out of view, pass `defaultColumnVisibility`,
 the keys of the columns to hide, for example `defaultColumnVisibility: ['id']`.
@@ -1346,6 +1398,25 @@ A subtotal with two or more groups under it stays, and so does the grand total.
 Shares do not change. A group without its subtotal has no fold control, and it stays
 in view in a table that starts folded. On `TableLayout` the setting is
 `metaState.hasSingleRowSubtotals`.
+
+#### How wide the columns of a grouped table are
+
+In the static layout a sum or count is as wide as its values and its heading, and
+never narrower than the `minWidth` of the column it measures. Raise that
+`minWidth` for wider sums. A group column stays in view while the table scrolls and
+does not grow with its text: it is 200px wide, or the number its column gives as
+`width`. In the virtual layout every column of a grouped table starts at 200px.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'state', label: 'State', width: 145 },
+  { dataType: 'currency', key: 'paid', label: 'Paid', minWidth: 90 },
+];
+```
+
+An app can set the 200px for all its tables when it is built, with
+`VITE_TABLE_AGGREGATE_MIN_WIDTH`; a sum in the static layout then starts from that
+width too, unless its column has a `minWidth`.
 
 ### Labels for a filter's options
 

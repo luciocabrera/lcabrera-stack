@@ -313,6 +313,27 @@ a toolbar in dual-variant mode.
 | `ColumnOrderSection`     | Columns  | Drag-drop reorder, pin toggle, visibility toggle, conflict and grouping-prompt modals. See [ColumnOrderSection/ARCHITECTURE.md](ColumnOrderSection/ARCHITECTURE.md).                                                                                                             |
 | `DisplaySettingsSection` | Display  | Column-width presets, row density and header density; each density group leads with a default option that clears the table's own level                                                                                                                                           |
 
+### The edges of a tab
+
+The content of every tab, sub-tabs included, has the same space on both sides,
+and keeps its place and width when a scroll bar appears.
+`TableSettingsDrawerBody` provides `TabsPanelEdgesContext` around its `Tabs`, and
+`TabsContent` then reserves the bar's room on both edges
+(`scrollbarGutter: stable both-edges`) and takes that room out of the padding:
+`100cqi` is the width of `SidePanelBody`, `100%` the width between the two
+gutters, so half the difference is one bar. The total is `spacing.sm`, as in the
+panel's footer, so the content ends where Accept and Cancel end. The panel asks
+for a `thin` bar, which fits in `spacing.sm`; a browser that draws one of 15px
+gives 17px on each side, still equal. An overlay bar takes no room and changes
+nothing.
+
+The context goes on to the tabs inside a tab without padding, which then hold the
+room instead of the tab around them. It ends at a tab with padding, whose own
+tabs are narrower than the panel. `ColumnSettingsDrawerBody` does the same.
+
+`Tabs` may be shorter than its content (`minHeight: 0`), so in Grouping the open
+sub-tab scrolls and the toolbar under it stays in view.
+
 ### A filter the table cannot change
 
 The Filters tab shows **two** lists, and the split is which store they come out
