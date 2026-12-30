@@ -19,6 +19,7 @@ import {
 import { styles } from './ImagePositioner.stylex';
 import { ImagePositionerFrame } from './ImagePositionerFrame/ImagePositionerFrame.component';
 import { ImagePositionerZoom } from './ImagePositionerZoom/ImagePositionerZoom.component';
+import { isSamePosition } from './utils/isSamePosition.util';
 import { toImagePosition } from './utils/toImagePosition.util';
 
 export const ImagePositioner = ({
@@ -47,6 +48,14 @@ export const ImagePositioner = ({
     getVisiblePart({ aspectRatio, imageSize, minSize, position: value });
   const shown = part ?? value;
 
+  const start =
+    imageSize &&
+    getVisiblePart({ aspectRatio, imageSize, minSize, position: initialValue });
+  const isAtStart =
+    !isLocked &&
+    start !== undefined &&
+    isSamePosition({ first: shown, second: start });
+
   const handleMove = (position: ImagePosition) => {
     if (imageSize === undefined) return;
 
@@ -55,6 +64,10 @@ export const ImagePositioner = ({
         getVisiblePart({ aspectRatio, imageSize, minSize, position }),
       ),
     );
+  };
+
+  const handleCenter = () => {
+    if (!isAtStart) handleMove(initialValue);
   };
 
   return (
@@ -90,13 +103,13 @@ export const ImagePositioner = ({
         size={shown.size}
       />
       <Button
-        customStylex={styles.button}
+        aria-disabled={isAtStart || undefined}
+        customStylex={[styles.button, isAtStart && styles.buttonAtStart]}
         isDisabled={isLocked}
-        onClick={() => {
-          handleMove(initialValue);
-        }}
+        labelStylex={isAtStart && styles.buttonLabelAtStart}
+        onClick={handleCenter}
         type='button'
-        variant='secondary'
+        variant='outline'
       >
         {imagePositioner.center}
       </Button>

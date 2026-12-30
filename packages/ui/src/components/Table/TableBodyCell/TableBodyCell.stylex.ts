@@ -47,7 +47,7 @@ export const tableBodyCellStyles = stylex.create({
     width: widths.width ?? null,
   }),
   base: (minWidth?: number | string, width?: number | string) => ({
-    [statusBadgeVars.neutralEdge]: 'currentColor',
+    [statusBadgeVars.edge]: 'currentColor',
     [statusBadgeVars.paddingBlock]: '2px',
     paddingInline: tableDensityVars.bodyPaddingInline,
     alignItems: 'center',

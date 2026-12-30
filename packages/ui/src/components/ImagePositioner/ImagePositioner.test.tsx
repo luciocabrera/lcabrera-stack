@@ -21,6 +21,7 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import { buttonStyles } from '#ui/components/Button/Button.stylex';
 import { Form } from '#ui/components/Form';
 import { Text } from '#ui/components/Text';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
@@ -84,6 +85,9 @@ const renderLoaded = (props: Overrides = {}) => {
 
 const getSlider = (name: string) =>
   screen.getByRole<HTMLInputElement>('slider', { name });
+
+const getCenterButton = () =>
+  screen.getByRole<HTMLButtonElement>('button', { name: 'Center again' });
 
 const getHorizontal = () => getSlider('Position from left to right');
 
@@ -409,6 +413,74 @@ describe('ImagePositioner', () => {
       x: 0.6,
       y: 0.3,
     });
+  });
+
+  it.each([
+    { initialValue: START, name: 'the initial value', value: START },
+    {
+      initialValue: { size: 0.5, x: 0, y: 0.5 },
+      name: 'an initial value outside the image',
+      value: { size: 0.5, x: 0.25, y: 0.5 },
+    },
+    {
+      initialValue: { size: 0.5, x: 1 / 3, y: 0.5 },
+      name: 'an initial value with more decimals',
+      value: { size: 0.5, x: 0.3333, y: 0.5 },
+    },
+  ])('has nothing to centre at $name', ({ initialValue, value }) => {
+    renderLoaded({ initialValue, value });
+
+    const button = getCenterButton();
+
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+
+    fireEvent.click(button);
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: 'a move', slider: 'Position from left to right', value: '100' },
+    { name: 'a zoom', slider: 'Zoom', value: '2.5' },
+  ])('can centre again after $name', ({ slider, value }) => {
+    renderLoaded({ initialValue: START });
+    fireEvent.change(getSlider(slider), { target: { value } });
+
+    expect(getCenterButton().hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('is only disabled, and not faded twice, at the initial value of a disabled field', () => {
+    renderLoaded({ initialValue: START, isDisabled: true });
+
+    const button = getCenterButton();
+
+    expect(button.disabled).toBe(true);
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('draws the button lighter than the Submit of a form', () => {
+    renderLoaded();
+
+    expect(
+      hasStyle({
+        element: getCenterButton(),
+        style: buttonStyles.variant.outline,
+      }),
+    ).toBe(true);
+  });
+
+  it('keeps the focus on the button that centred the image', () => {
+    renderLoaded({ initialValue: START, value: { size: 0.4, x: 0.6, y: 0.3 } });
+
+    const button = getCenterButton();
+
+    button.focus();
+    fireEvent.click(button);
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(START);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.disabled).toBe(false);
+    expect(document.activeElement).toBe(button);
   });
 
   it('draws a preview for each width', () => {

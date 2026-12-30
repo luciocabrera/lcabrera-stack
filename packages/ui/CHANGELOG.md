@@ -1,5 +1,60 @@
 # @lcabrera/ui
 
+## 0.52.0
+
+### Minor Changes
+
+- b42cd4e: A collapsed filter in the table settings drawer shows its condition beside the column's name, such as "Status: Cancelled" or "Price: Greater than € 100.00". Options of a static list are written with their labels, and days and amounts the way the column's cells write them. A long condition takes a second line. One that needs more is cut off on screen, and a tooltip always has the full text, and a screen reader reads all of it. Open filters and filters that are not valid look the same as before.
+
+  A cell of a `number` or `currency` column whose value is `NaN` is now empty. It showed the text "NaN" before. The `formatted` text a cell renderer receives is empty too, so a badge on such a value has no text.
+
+- e5bc145: A `Table` header shows how its column is sorted, and sorts from its label.
+
+  - A sorted column has a sign after its label that points up or down. With the column menu on, every other sortable column has a neutral sign. `aria-sort` is unchanged, and the sign is hidden from a screen reader.
+  - With the column menu on, the label of a sortable column is a button. The first press sorts ascending, and the next one turns the direction. A press gives the same sort as the menu: in `sortMode='multiple'`, the default, it adds the column behind the ones already sorted, and in `sortMode='single'` it replaces the sort. The menu keeps its sort entries.
+  - With two or more sorted columns, a number beside each sign shows the column's place in the sort. A screen reader gets it as the description of the button. The translations have a new key, `table.sortPlace`. An app that types its texts as the complete `Translations` has to add it.
+  - `features={{ sortSign: false }}` leaves out the signs, the numbers and the room for them. It is on by default in every table, static and virtual.
+  - A sort from the label shows no "Table updated" message. The error for a table state that is too large to save still shows.
+  - With the column menu off there is no button and no neutral sign.
+
+  Three things to check when you upgrade:
+
+  - A sortable header now has one more button, named by the column's label. A test that finds a header's buttons by position, or a button by the name of a column, may need a change.
+  - The minimum width of a column with a sign is 16 pixels larger, also when the column sets `minWidth`, so the label at that width is as long as before. It never passes `maxWidth`: in a column whose `maxWidth` is less than 16 pixels above its minimum width, the sign takes the missing room from the label, which is then cut shorter than before. Raise `maxWidth`, or set `features={{ sortSign: false }}`. In the virtual layout, where a column starts at its minimum, the table gets wider.
+  - In the static layout the cells of a column with a sign have 16 pixels more inline padding, on the side away from their content, so the sign does not take its room from the label. The text in the cells keeps its distance to its edge, and cards are unchanged. A table that is stretched to fill its container has less spare width to share, so a label that was whole only because of it can be cut. `shouldFitLabel` keeps a label whole.
+
+- a71b8f6: `ImagePositioner` moves and zooms an image inside a frame, round or of any proportions, by drag, two fingers, the arrow keys and a slider. It gives back `{ x, y, size }`, as fractions of the image, for a server to cut by. `PositionedImage` draws that part of the image. An app that types its texts as the complete `Translations` has to add the `imagePositioner` section.
+- 85dd682: A table that loads its rows from the server page by page can now show them as cards. `TableRouteView` takes `layout`, `compactLayout`, `compactBelow`, `viewMode`, `viewSwitchKey`, `features` and `shouldFillHeight`, and `TableLayout` takes `shouldFillHeight`. A static table with an `onLoadMore` now loads its next page when the end of its rows comes near, in the page's own scroll or, with `shouldFillHeight`, in the table's. After a page that fails it stops and shows a "Retry" button. While a page loads it shows the new translation `table.loadingMore`. A static table with rows left to load now sets `aria-rowcount`, also without an `onLoadMore`. An app that types its texts as the complete `Translations` has to add the key.
+
+  A `TableLayout` with `layout='static'` and no `shouldFillHeight` is now as tall as its rows. In a parent with a fixed height it was cut off at that height before.
+
+  Tests in jsdom can import `createIntersectionObserverFake` from `@lcabrera/ui/utils/tests/createIntersectionObserverFake.util` to reach the end of a paged list by hand: `install()` it, then `trigger(true)`.
+
+- d919ca2: A table can have a search box above its rows. `Table`, `TableLayout` and `TableRouteView` take `quickFilters`, a list of `{ columnKey, placeholder }`. Each text column in it gets a box labelled with the column's name, in the table and as cards. The box sets a "contains" filter on that column when typing pauses, so the settings drawer and the address show it too. The column may be hidden, and it may have the filter options that a loader's `filterOptions` adds. A search is one step in the browser history however often its text changes, and it shows no "Table updated" message. The new translations are `table.quickFilters` and `table.rowCount`. An app that types its texts as the complete `Translations` has to add them.
+
+  A settings drawer that stays open now follows a filter changed outside it, for every column whose filter was not edited in the drawer.
+
+  A page of rows that arrives after the filter or the sort has changed is now dropped. Before, it could replace the new rows with old ones.
+
+  A change to a table made while the rows of an earlier change still load, such as a filter right after a sort, no longer drops the earlier one from the address.
+
+- 8459787: An app can declare what can be done with a row of a `Table`: `rowActions` on the `actions` column answers a list of actions, each with a label and a handler or an address, and optionally an icon, a reason why it is unavailable, `isDanger` and `isHidden`. One visible action shows as a button, two or more in the ⋮ menu, together with the items of `crud`. On a card, the menu is in the title row and a single button is under the fields. In the static layout the column grows to fit the button; in the virtual layout, give it a `width`.
+
+  The ⋮ button of each row is now named after its row, as `Row actions: <row>`, from the column that heads the card or from `rowLabel`. A test that looks for the exact name `Row actions` needs the new name. The translations have a new key, `table.rowActionsFor`.
+
+  Opening a row menu moves the focus to its first item, the arrow keys move between the items, and closing it gives the focus back to its button.
+
+  A table menu, of a column or of a row, now opens upwards when the window has no room below it, and a short table no longer pushes it over its own button.
+
+  `Tooltip` takes `customStylex` for its box, and on a touch screen the items of a column menu are 44px high.
+
+- fa639a0: A `Tag` is as wide as its label. Before, tags in a flex row grew to fill it, so a row of read-only labels had uneven widths. `Tag` also takes `customStylex`, applied after its own styles: pass `flexGrow: 1` where you want the old growing tags. The chips in a `VirtualSelect` still share its width.
+
+### Patch Changes
+
+- 8cd15a0: A control in a `Table` that takes the keyboard focus is no longer hidden under a pinned column. The rows scroll sideways until it and its focus ring show, in the static and the virtual layout. Header and body cells of a pinned column carry `data-pin-side`, with `left` or `right`.
+- 8e12935: The README has a section on `rowActions` and `rowLabel`, with the way to use them on a route whose columns come from a loader.
+
 ## 0.51.0
 
 ### Minor Changes

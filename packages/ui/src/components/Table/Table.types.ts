@@ -269,6 +269,8 @@ export type TableColumn<TData> = {
   /** The column's place in a card of `compactLayout='cards'`: `'title'` heads it, any further `'title'` sits at the end of the same row, on a column with `renderLines` it heads each line instead, `'field'` shows the label beside the value, `'full'` gives the value the card's whole width under the fields and `'hidden'` leaves the column out. Defaults to `'field'`; row actions are in the title row unless `'full'` or `'hidden'`. */
   readonly compact?: TableColumnCompact;
   readonly dataType?: TableColumnDataType;
+  /** Read by a table that sorts its rows in memory: where rows with no value in the column stand, in either direction. Defaults to `'last'`. */
+  readonly emptyValues?: 'first' | 'last';
   /** Never a function: columns must cross the loader serialization boundary. */
   readonly filterOptionsDescriptor?: FilterOptionsDescriptor;
   readonly format?: TableColumnFormat;
@@ -300,6 +302,8 @@ export type TableColumn<TData> = {
   readonly rowLabel?: (row: TData) => string;
   /** Static layout only: the column is at least as wide as its label, which is otherwise cut to the width its cells give. */
   readonly shouldFitLabel?: boolean;
+  /** Read by a table that sorts its rows in memory: the value to sort the column by, in place of the one under `key`. The filter keeps reading `key`. Ignored on a list the server sorts. */
+  readonly sortValue?: (row: TData) => TableColumnSortValue;
   /** A number is the starting width in pixels; `'fill'` takes the width the other columns leave. */
   readonly width?: 'fill' | number;
 };
@@ -351,6 +355,14 @@ export type TableColumnMeasure = {
   readonly axisHeader?: string;
   readonly fn: TableAggregateFn;
 };
+
+export type TableColumnSortValue =
+  | boolean
+  | Date
+  | null
+  | number
+  | string
+  | undefined;
 
 export type TableColumnsState<TData = Record<string, unknown>> = {
   /** Emitted aliases from the last column-axis paint. */
@@ -428,6 +440,19 @@ export type TableDensityStep = {
   /** A `spacing` token name. */
   readonly paddingInline: TableDensitySpacing;
   readonly rowHeight: number;
+};
+
+export type TableEmptySearch = {
+  /** In this order; the first one is the main button. */
+  readonly actions?: readonly TableEmptySearchAction[];
+  /** The sentence under the heading; defaults to a hint to check the spelling. */
+  readonly message?: string;
+};
+
+export type TableEmptySearchAction = TableRowActionTarget & {
+  readonly icon?: ReactNode;
+  readonly id: string;
+  readonly label: string;
 };
 
 export type TableFeatures = {
@@ -599,6 +624,8 @@ export type TableProps<
     readonly columns: readonly TableColumn<TData>[];
     /** The level when the meta state holds none; outranks the global default. */
     readonly density?: TableDensity;
+    /** What the table offers when a search of `quickFilters` finds nothing, beside "Clear search". */
+    readonly emptySearch?: TableEmptySearch;
     /** Each one unset is on in the virtual layout and off in the static one. */
     readonly features?: TableFeatures;
     /** One row spanning every column, in `<tfoot>`. */
@@ -765,7 +792,7 @@ type TableColumnCapabilityShared = {
 
 type TableRowActionTarget =
   | {
-      /** Runs after the menu has closed and the focus is back on its button. */
+      /** In a menu, runs after it has closed and the focus is back on its button. */
       readonly onSelect: () => void;
       readonly to?: undefined;
     }

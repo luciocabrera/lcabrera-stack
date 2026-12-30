@@ -28,6 +28,7 @@ export const TableLayout = <
     cellPalette,
     cellRenderers,
     columnsState,
+    emptySearch,
     features,
     groupingState,
     metaState,
@@ -53,6 +54,7 @@ export const TableLayout = <
           <Table<TData, TResponse>
             actions={actions}
             columns={columns}
+            emptySearch={emptySearch}
             features={features}
             {...layoutChoice}
             quickFilters={quickFilters}
@@ -75,6 +77,7 @@ export const TableLayout = <
           <Table<TData, TResponse>
             actions={actions}
             columns={columns}
+            emptySearch={emptySearch}
             features={features}
             {...layoutChoice}
             dataErrorSelector={props.dataErrorSelector}

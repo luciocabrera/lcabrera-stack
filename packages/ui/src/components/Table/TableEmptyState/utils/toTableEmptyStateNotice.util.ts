@@ -3,19 +3,37 @@ import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type ToTableEmptyStateNoticeArgs = {
   readonly columnName: string | undefined;
+  readonly emptySearchMessage: string | undefined;
   readonly error: TableResponseError | undefined;
+  readonly hasFilters: boolean;
+  readonly searchText: string;
   readonly titleSingular: string | undefined;
   readonly translations: Translations['table'];
 };
 
 export const toTableEmptyStateNotice = ({
   columnName,
+  emptySearchMessage,
   error,
+  hasFilters,
+  searchText,
   titleSingular,
   translations,
 }: ToTableEmptyStateNoticeArgs) => {
-  if (error === undefined)
-    return { message: translations.empty, title: titleSingular };
+  if (error === undefined) {
+    if (searchText !== '')
+      return {
+        message: emptySearchMessage ?? translations.emptySearchHint,
+        title: translations.emptySearch(searchText),
+      };
+
+    return hasFilters
+      ? {
+          message: translations.emptyFiltersHint,
+          title: translations.emptyFilters,
+        }
+      : { message: translations.empty, title: titleSingular };
+  }
 
   if (error.kind === 'grouping-refused')
     return {

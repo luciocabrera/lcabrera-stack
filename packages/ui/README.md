@@ -366,8 +366,8 @@ cells are narrower than its label, such as a column of tick boxes, and the
 column is at least as wide as the label.
 
 A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
-default row height, and its `neutral` tone has an edge in the colour of its text,
-because its fill is close to the row's. Neither needs a prop.
+default row height, and it has an edge in the colour of its text, because its fill
+can match the row's. Neither needs a prop.
 
 ### A static table in a box of fixed height
 
@@ -763,6 +763,25 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
 
+**When a search finds nothing**, the table names the search and offers "Clear
+search". `emptySearch` adds your own sentence and actions, for example to search
+in more rows than the list shows:
+
+```tsx
+<TableRouteView
+  emptySearch={{
+    actions: [{ id: 'all', label: 'Search all dates', onSelect: showAllDates }],
+    message: 'This list shows this week only.',
+  }}
+  quickFilters={[{ columnKey: 'search' }]}
+/>
+```
+
+An action has `onSelect` or `to`. On a route the search is in the address, so a `to`
+that should keep it has to carry the `filters` parameter along. Your actions come first and the first one is the
+main button. "Clear search" leaves the other filters on; with some on, "Clear
+other filters" stands beside it. "Retry" shows only after a load that failed.
+
 ### Sorting by one column at a time
 
 With the column menu on, a reader sorts by pressing a header's label, or from the
@@ -829,10 +848,38 @@ initial sort. Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
-A cell that is `null` or `undefined` counts as missing: it sorts after every
-value in an ascending sort and before them in a descending one. An empty string
+A cell that is `null` or `undefined` counts as missing, and its row comes last in
+both directions. To have those rows first, for example drafts with no date yet,
+set `emptyValues: 'first'` on the column. This is for a `Table` that has all its
+rows; a list the server pages places them with `emptyValues` of
+`createTablePageReader` in `@lcabrera/server`. An empty string
 is not missing; it is text, and sorts before any other text. Give a row
 `undefined`, not `''`, for a value that should sort as missing.
+
+### Sorting a column by another value
+
+A `Table` that has all its rows sorts and filters a column by the value under its
+`key`. Where that value is a code and the cell shows a word, set `sortValue` to
+sort by the word. The filter keeps reading the code, so a select filter whose
+options are the codes still works.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'reference', label: 'Reference' },
+  {
+    key: 'status',
+    label: 'Status',
+    render: ({ status }) => STATUS_LABELS[status],
+    sortValue: ({ status }) => STATUS_LABELS[status],
+  },
+];
+```
+
+It answers a text, a number, a date or a boolean, and `undefined` for a missing
+value. Text sorts in the table's language. To sort by a fixed order instead of the
+alphabet, answer the position: `STATUS_ORDER.indexOf(status)`. A list the server
+pages ignores `sortValue`: it is sorted by its query, where `sortOrders` of
+`createTablePageReader` in `@lcabrera/server` does the same.
 
 ### Stripes and lines
 
@@ -4391,6 +4438,7 @@ const Cover = () => {
 - **Limits.** `minSize` sets the largest zoom, 1/3 (a zoom of 3) when left out.
   With 1 there is no zoom, for an image with no pixels to spare.
 - **The button to centre again** goes to `initialValue`, or to the middle.
+  While the image is there already, it is disabled and keeps the focus.
 - **Previews.** `previewWidths={[120, 64]}` draws the result at those widths.
 - **In a form,** render it in a `custom` field: give it `fieldId` as `id`,
   `describedBy` as `aria-describedby`, the field's own label as `label`, and

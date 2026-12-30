@@ -82,15 +82,16 @@ mappers can honour them.
 
 ## Files
 
-| File                                    | Role                                                                                                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filters.types.ts`                      | Re-exports the discriminated filter shapes `@lcabrera/api` declares: `BooleanFilter`, `DateFilter`, `NumberFilter`, `SelectFilter`, `TextFilter`, `ColumnFilter` |
-| `to-query-filters.util.ts`              | **Entry point.** `Record<column, ColumnFilter>` → flat `QueryFilter[]`; dispatches each column to its per-type mapper                                            |
-| `to-date-query-filters.util.ts`         | Date filter → `gte`/`lt` bounds on the starts of calendar days, in the column's zone or the session's; `between` with no upper bound is one day                  |
-| `to-number-query-filters.util.ts`       | Number/currency filter → comparison ops; `between` → `gte` + `lte`; a drafting (undefined) value → nothing                                                       |
-| `to-text-query-filters.util.ts`         | Text filter → `ilike` patterns (`contains`/`startsWith`/`endsWith`), `notIlike` (`notContains`), `eq`/`neq`                                                      |
-| `to-select-query-filters.util.ts`       | Select/multi-select → `in`/`eq`/`neq`; a multi-value `notEquals` expands to an AND of `neq` (NOT IN)                                                             |
-| `resolve-filter-options-source.util.ts` | **Entry point.** A filter-options request + the caller's source registry → the source's `allowedColumns` and the column's `ColumnType`, or a refusal             |
+| File                                    | Role                                                                                                                                                                                            |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `filters.types.ts`                      | Re-exports the discriminated filter shapes `@lcabrera/api` declares: `BooleanFilter`, `DateFilter`, `NumberFilter`, `SelectFilter`, `TextFilter`, `ColumnFilter`; declares `ColumnFilterMapper` |
+| `to-query-filters.util.ts`              | **Entry point.** `Record<column, ColumnFilter>` → flat `QueryFilter[]`; dispatches each column to its per-type mapper                                                                           |
+| `map-column-filters.util.ts`            | Runs the caller's mapper of each column on its filter before `toQueryFilters` dispatches it, so every read that takes table filters maps them the same way                                      |
+| `to-date-query-filters.util.ts`         | Date filter → `gte`/`lt` bounds on the starts of calendar days, in the column's zone or the session's; `between` with no upper bound is one day                                                 |
+| `to-number-query-filters.util.ts`       | Number/currency filter → comparison ops; `between` → `gte` + `lte`; a drafting (undefined) value → nothing                                                                                      |
+| `to-text-query-filters.util.ts`         | Text filter → `ilike` patterns (`contains`/`startsWith`/`endsWith`), `notIlike` (`notContains`), `eq`/`neq`                                                                                     |
+| `to-select-query-filters.util.ts`       | Select/multi-select → `in`/`eq`/`neq`; a multi-value `notEquals` expands to an AND of `neq` (NOT IN)                                                                                            |
+| `resolve-filter-options-source.util.ts` | **Entry point.** A filter-options request + the caller's source registry → the source's `allowedColumns` and the column's `ColumnType`, or a refusal                                            |
 
 ## Contract notes
 

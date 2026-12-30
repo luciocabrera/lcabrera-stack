@@ -7,6 +7,12 @@ export const styles = stylex.create({
     minHeight: '2.75rem',
     width: 'fit-content',
   },
+  buttonAtStart: {
+    cursor: 'not-allowed',
+  },
+  buttonLabelAtStart: {
+    opacity: 0.6,
+  },
   preview: (width: number) => ({
     inlineSize: `${width}px`,
   }),

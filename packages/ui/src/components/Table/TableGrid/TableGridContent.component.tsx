@@ -34,6 +34,7 @@ export const TableGridContent = <
     dataSelector,
     dataTotalSelector,
     density,
+    emptySearch,
     features,
     footer,
     hasColumnLines,
@@ -56,6 +57,7 @@ export const TableGridContent = <
   const presentation = resolveTablePresentation({
     compactBelow,
     compactLayout,
+    emptySearch,
     features,
     hasColumnLines,
     isStriped,
