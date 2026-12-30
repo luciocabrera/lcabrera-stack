@@ -54,7 +54,6 @@ export const TOTALS_GROUPING = {
 export const STATE_GROUPING = {
   aggregates: TOTALS_GROUPING.aggregates,
   keys: ['workshop', 'state'],
-  mode: 'rollup',
 } as const;
 
 const centsParams = z.object({});

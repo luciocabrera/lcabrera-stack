@@ -45,6 +45,10 @@ describe('omitSingleRowSubtotals', () => {
     expect(omitFrom(['a/x/1', 'a/x', 'a', ''])).toStrictEqual(['a/x/1', '']);
   });
 
+  it('keeps a grand total that is the only row', () => {
+    expect(omitFrom([''])).toStrictEqual(['']);
+  });
+
   it('keeps a subtotal whose groups are not in the rows', () => {
     expect(omitFrom(['a', 'b'])).toStrictEqual(['a', 'b']);
   });
