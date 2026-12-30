@@ -35,6 +35,8 @@ export for each helper:
 | `comparison` | `areArraysEqual`                                                                        | `@lcabrera/utils/comparison/are-arrays-equal.util`             |
 | `comparison` | `areEqualByJson`                                                                        | `@lcabrera/utils/comparison/are-equal-by-json.util`            |
 | `comparison` | `isShallowEqual`                                                                        | `@lcabrera/utils/comparison/is-shallow-equal.util`             |
+| `csv`        | `toCsv`                                                                                 | `@lcabrera/utils/csv/to-csv.util`                              |
+| `csv`        | `CsvColumn`, `CsvValue`                                                                 | `@lcabrera/utils/csv/csv.types`                                |
 | `errors`     | `getErrorMessage`                                                                       | `@lcabrera/utils/errors/get-error-message.util`                |
 | `errors`     | `toError`                                                                               | `@lcabrera/utils/errors/to-error.util`                         |
 | `formatters` | `formatCurrency`                                                                        | `@lcabrera/utils/formatters/format-currency.util`              |
@@ -120,6 +122,45 @@ linePath({
 
 The package is published as compiled ESM (`.mjs` + `.d.mts`) with source maps, mirroring
 the source tree one file per module.
+
+## A CSV file for a spreadsheet
+
+`toCsv` turns columns and rows into CSV text. A field that holds the separator,
+a quote or a line break is quoted, as RFC 4180 describes. The separator is a
+comma and lines end with CRLF unless you say otherwise.
+
+A spreadsheet in a locale with a decimal comma, such as Spanish or Dutch,
+expects `;` between fields and `1234,50` for a number:
+
+```ts
+import { toCsv } from '@lcabrera/utils/csv/to-csv.util';
+
+const numbers = new Intl.NumberFormat('es-ES', {
+  minimumFractionDigits: 2,
+  useGrouping: false,
+});
+
+toCsv({
+  columns: [
+    { getValue: (sale) => sale.client, header: 'Cliente' },
+    { getValue: (sale) => sale.amount, header: 'Importe' },
+  ],
+  formatNumber: (value) => numbers.format(value),
+  rows: [{ amount: 1234.5, client: 'Ana' }],
+  separator: ';',
+}); // 'Cliente;Importe\r\nAna;1234,50'
+```
+
+- `getValue` answers text, a number, a boolean, `null` or `undefined`. The last
+  two become an empty field. Format a date to text yourself.
+- Some spreadsheets read the file as UTF-8 only when it starts with a byte-order
+  mark. `toCsv` leaves it out, so add it where you send the file:
+  `` `\u{FEFF}${toCsv(…)}` ``.
+- A spreadsheet runs a cell that starts with `=`, `+`, `-` or `@` as a formula.
+  When the rows hold text that other people typed, pass
+  `shouldEscapeFormulas: true`, which puts an apostrophe before such text.
+  Number cells are left alone. It is off by default because the apostrophe
+  stays in the file, and a phone number such as `+31 6…` gets one too.
 
 ## Pages in several languages
 

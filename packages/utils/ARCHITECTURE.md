@@ -58,6 +58,8 @@ its own gate, not a shared value.
 - `./comparison/are-arrays-equal.util` — ordered strict array equality
 - `./comparison/are-equal-by-json.util` — deep structural equality via JSON
 - `./comparison/is-shallow-equal.util` — one-level key/value equality
+- `./csv/csv.types` — the column and value types of the CSV writer
+- `./csv/to-csv.util` — CSV text from columns and rows, with the separator, line end and number format as options
 - `./errors/get-error-message.util` — narrow a caught `unknown` to its message
 - `./errors/to-error.util` — normalise an `unknown` throw into a real `Error`
 - `./formatters/format-currency.util` — locale/currency-aware money formatting
