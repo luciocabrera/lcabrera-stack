@@ -22,6 +22,7 @@ type BuildPersistencePayloadArgs<TData> = {
   readonly columnVisibility?: ColumnVisibilityState<TData>;
   readonly hasDefaultFilters?: boolean;
   readonly hasDefaultSorting?: boolean;
+  readonly isDefaultSortingKept?: boolean;
   readonly persistenceKey: string;
   readonly sorting: SortingState<TData>;
 };
@@ -34,6 +35,7 @@ export const buildPersistencePayload = <TData>({
   columnVisibility,
   hasDefaultFilters = false,
   hasDefaultSorting = false,
+  isDefaultSortingKept = false,
   persistenceKey,
   sorting,
 }: BuildPersistencePayloadArgs<TData>) => {
@@ -44,13 +46,17 @@ export const buildPersistencePayload = <TData>({
         ? serializeExplicitFiltersToURL(columnFilters)
         : serializeFiltersToURL(columnFilters),
     },
-    {
-      searchParamKey: 'sorting',
-      searchParamValue: serializeSortingToURL<TData>({
-        keepWhenEmpty: hasDefaultSorting,
-        sorting,
-      }),
-    },
+    ...(isDefaultSortingKept
+      ? []
+      : [
+          {
+            searchParamKey: 'sorting',
+            searchParamValue: serializeSortingToURL<TData>({
+              keepWhenEmpty: hasDefaultSorting,
+              sorting,
+            }),
+          },
+        ]),
     {
       persistenceKey,
       slice: 'columnSizing',

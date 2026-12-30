@@ -1,6 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { SORT_SIGN_SIZE } from '#ui/components/Table/utils/sortSign.constants';
+import {
+  SORT_SIGN_GAP,
+  SORT_SIGN_SIZE,
+} from '#ui/components/Table/utils/sortSign.constants';
 
 import type { TableHeaderSortSignProps } from './TableHeaderSortSign.types';
 
@@ -21,7 +24,7 @@ export const TableHeaderSortSign = ({
       <SortSignIcon
         data-testid='table-header-sort-sign'
         size={SORT_SIGN_SIZE}
-        {...stylex.props(tableHeaderLabelStyles.sign)}
+        {...stylex.props(tableHeaderLabelStyles.sign(SORT_SIGN_GAP))}
       />
     );
 
@@ -30,8 +33,8 @@ export const TableHeaderSortSign = ({
       aria-hidden='true'
       data-testid='table-header-sort-sign'
       {...stylex.props(
-        tableHeaderLabelStyles.sign,
-        tableHeaderLabelStyles.numberedSign,
+        tableHeaderLabelStyles.sign(SORT_SIGN_GAP),
+        tableHeaderLabelStyles.numberedSign(SORT_SIGN_SIZE),
         place > 9 && tableHeaderLabelStyles.stackedSign,
       )}
     >

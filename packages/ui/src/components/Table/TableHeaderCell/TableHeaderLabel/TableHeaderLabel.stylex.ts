@@ -42,21 +42,21 @@ export const tableHeaderLabelStyles = stylex.create({
     height: 6,
     width: 6,
   },
-  numberedSign: {
+  numberedSign: (width: number) => ({
     alignItems: 'center',
     display: 'inline-flex',
     justifyContent: 'space-between',
-    width: 14,
-  },
+    width,
+  }),
   place: {
     fontSize: 11,
     fontVariantNumeric: 'tabular-nums',
     lineHeight: '10px',
   },
-  sign: {
+  sign: (gap: number) => ({
     flexShrink: 0,
-    marginInlineStart: 2,
-  },
+    marginInlineStart: gap,
+  }),
   stackedSign: {
     flexDirection: 'column',
     justifyContent: 'center',

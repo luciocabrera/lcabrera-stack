@@ -26,6 +26,7 @@ describe('getPinningActionContext', () => {
       columnVisibility: undefined,
       drawersSyncNonce: 0,
       hasDefaultSorting: false,
+      isDefaultSortingActive: false,
       persistenceKey: '',
       staticKeys: undefined,
     });

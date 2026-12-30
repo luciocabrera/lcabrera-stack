@@ -9,6 +9,7 @@ governs:
 
 - **Date:** 2026-12-24
 - **Issue:** #1993, a default sort for `createTableRouteLoader`
+- **Amended:** 2026-12-29, [#2358](https://github.com/luciocabrera/lcabrera-stack/issues/2358), decisions 4 and 5
 - **Follows:** [ADR-085](./ADR-085-a-preset-makes-ungrouped-a-real-state.md), which made the same decision for grouping
 
 ## Context
@@ -71,6 +72,24 @@ flag after the route's `meta` and the UI-flags cookie have been spread, so
 neither can claim a default the route did not declare. This is the same
 guarantee `hasDefaultGrouping` has.
 
+**4. The default gives way to the reader's first pick.** A default sort is the
+route's choice. Kept in front, it would leave a picked column to break ties only,
+so the rows would often not move. `getNewSortingBasedOnColumnKey` holds the rule
+for every action: while the default is in use, a picked column replaces it as a
+whole, and one of its own columns only turns its direction. A control that shows
+the sorted columns as a list keeps the others, because the reader sees them there.
+The table settings write their whole list, and the sort action takes
+`replacesColumnKey` and `shouldKeepDefaultSorting` for the same purpose.
+
+**5. The loader says whether the default is in use, as
+`TableMetaState.isDefaultSortingActive`.** `hasDefaultSorting` says only that one
+exists. The client could compare the sort with the default instead, but a reader
+can pick the same sort, and the address then holds it as their own. The flag is on
+only for an absent param. An action that writes the param turns it off without
+waiting for the loader, so that a second pick is added to the first. A settings
+write that leaves the default unchanged sends no `sorting` entry, so the default
+stays in use.
+
 ## Consequences
 
 "Unsorted" becomes a state such a URL can express, at the cost of one more
@@ -82,11 +101,14 @@ A shared link carries the cleared state. A group-details link copies the
 declares a default, its rows open in key order rather than in its default
 order.
 
-A batch write from the settings drawer always carries the sort it holds. On a
-route with a default, applying an unrelated setting while the default is in
-effect writes the default into the URL explicitly. The rows do not change, but
-the URL is longer than it was, and from then on the link names its sort
+A batch write from the settings drawer carries the sort it holds, except while
+the default is in use and unchanged. Before decision 5 it wrote the default into
+the URL with any unrelated setting, and that link named its sort from then on
 instead of inheriting the route's default.
+
+A regroup writes a sort only when it drops an entry, and it drops entries for
+columns the route does not declare. The loader has dropped those from a default
+already, so a regroup never writes the default into the URL.
 
 The same collision returns for any later route default whose state lives in a
 channel where an empty write deletes the value. A route default for column
