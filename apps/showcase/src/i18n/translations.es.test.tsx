@@ -68,6 +68,14 @@ describe('translationsEs', () => {
     expect(
       [0, 2].map((others) => table?.sortedBy?.({ column: 'Precio', others })),
     ).toStrictEqual(['Ordenado por Precio', 'Ordenado por Precio +2']);
+    expect(
+      [0, 2].map((others) =>
+        table?.backToStartingSort?.({ column: 'Precio', others }),
+      ),
+    ).toStrictEqual([
+      'Volver al orden inicial: Precio',
+      'Volver al orden inicial: Precio +2',
+    ]);
   });
 
   it('counts one row in the singular', () => {

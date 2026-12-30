@@ -3,8 +3,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import type { SortingState } from '#ui/components/Table/Table.types';
-
 import { useResetTableSettings } from './useResetTableSettings.hook';
 
 const {
@@ -14,7 +12,6 @@ const {
   drawerGroupingStore,
   setTableColumnsState,
   setTableGrouping,
-  startingSorting,
   tableColumnsState,
   tableColumnsStore,
   tableGroupingStore,
@@ -76,7 +73,6 @@ const {
     setTableGrouping: (next: typeof grouping) => {
       grouping = next;
     },
-    startingSorting: { current: [] as SortingState },
     tableColumnsState: () => state,
     tableColumnsStore: {
       get: vi.fn(() => state),
@@ -89,10 +85,6 @@ const {
     },
   };
 });
-
-vi.mock('#ui/components/Table/hooks/useStartingSorting.hook', () => ({
-  useStartingSorting: () => startingSorting.current,
-}));
 
 vi.mock(
   '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook',
@@ -152,23 +144,6 @@ describe('useResetTableSettings', () => {
       columnVisibility: { id: true, status: true },
       sorting: [{ column: 'id', direction: 'asc' }],
     });
-  });
-
-  it('goes back to the starting order of a list that has one', () => {
-    startingSorting.current = [{ columnKey: 'day', direction: 'desc' }];
-    setTableColumnsState({ sorting: [{ columnKey: 'id', direction: 'asc' }] });
-
-    const { result } = renderHook(() => useResetTableSettings());
-    act(() => {
-      result.current();
-    });
-
-    expect(drawerColumnsStore.set).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        sorting: [{ columnKey: 'day', direction: 'desc' }],
-      }),
-    );
-    startingSorting.current = [];
   });
 
   it('applies safe empty defaults when table config state is missing', () => {

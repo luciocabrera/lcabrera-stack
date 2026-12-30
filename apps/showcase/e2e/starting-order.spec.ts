@@ -14,7 +14,7 @@ import {
   selectTab,
 } from './grid';
 import { waitForHydration } from './hydration';
-import { addColumn } from './settings';
+import { addColumn, clickToolbar } from './settings';
 
 const BY_OVERALL = ['epic', 'code-smell-checker', 'linter-checker'];
 
@@ -118,4 +118,64 @@ it('the table settings keep the starting order in front of an added column', asy
   await expect
     .poll(() => readSorting(page))
     .toBe('{"overall":"desc","clarity":"asc"}');
+});
+
+it('the sort chip goes back to the starting order, also from no sort', async ({
+  page,
+}) => {
+  await openScores(page);
+  const line = page.getByTestId('table-active-filters');
+  await expect(line.locator('[data-chip]')).toHaveCount(0);
+
+  await pressHeader(page, 'Clarity');
+  await expectOrder(page, { rows: BY_CLARITY, sorting: '{"clarity":"asc"}' });
+  const readTop = () =>
+    page
+      .locator('table tbody')
+      .evaluate((body) => body.getBoundingClientRect().top);
+  const top = await readTop();
+  await line
+    .getByRole('button', {
+      name: 'Sorted by Clarity. Back to the starting order: Overall',
+    })
+    .click();
+  await expectOrder(page, { rows: BY_OVERALL });
+  await expect(line.locator('[data-chip]')).toHaveCount(0);
+  expect(await readTop()).toBe(top);
+
+  await openColumnMenu(page, 'Overall');
+  await clickMenuAction(page, 'Clear Sorting');
+  await expect.poll(() => readSorting(page)).toBe('{}');
+  await line.getByRole('button', { name: /^Not sorted\. / }).click();
+  await expectOrder(page, { rows: BY_OVERALL });
+});
+
+it('Reset Sorting goes back to the starting order once accepted', async ({
+  page,
+}) => {
+  await openScores(page);
+  await pressHeader(page, 'Clarity');
+  await expectOrder(page, { rows: BY_CLARITY, sorting: '{"clarity":"asc"}' });
+
+  await openSettings(page);
+  await selectTab(page, 'Sorting');
+  await clickToolbar(page, 'Reset Sorting');
+  await expect(
+    page.getByRole('button', { name: 'Sort Overall descending' }),
+  ).toBeVisible();
+  await expectOrder(page, { rows: BY_CLARITY, sorting: '{"clarity":"asc"}' });
+
+  await acceptSettings(page);
+  await expectOrder(page, { rows: BY_OVERALL });
+});
+
+it('the direction a column already has keeps the sort', async ({ page }) => {
+  await openScores(page);
+  await openColumnMenu(page, 'Overall');
+  await clickMenuAction(page, 'Descending');
+  await expectOrder(page, { rows: BY_OVERALL });
+  await expect(columnHeader(page, 'Overall')).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
 });

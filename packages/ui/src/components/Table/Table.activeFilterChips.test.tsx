@@ -481,6 +481,32 @@ describe('the line above the rows of a route', () => {
     expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
   });
 
+  it('goes back with Reset All Settings, and leaves the sort alone with Cancel', async () => {
+    const { pressAndLoad } = await renderRoute({
+      hasDefaultSort: true,
+      hasToolbar: true,
+      sorting: [{ columnKey: 'seats', direction: 'asc' }],
+    });
+    const resetAll = async () => {
+      await pressAndLoad('Table settings');
+      fireEvent.click(screen.getByRole('tab', { name: 'General' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Reset All Settings' }),
+      );
+    };
+
+    await resetAll();
+    await pressAndLoad('Cancel');
+    await pressAndLoad('Table settings');
+    await pressAndLoad('Accept');
+    expect(sortParam()).toBe('{"seats":"asc"}');
+
+    await resetAll();
+    await pressAndLoad('Accept');
+    expect(sortParam()).toBeNull();
+    expect(chipTexts()).toStrictEqual([]);
+  });
+
   it('moves to the next filter when one beside a sort is removed', async () => {
     const { pressAndLoad } = await renderRoute({
       filters: FILTERS,

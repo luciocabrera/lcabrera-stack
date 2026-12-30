@@ -236,8 +236,11 @@ it there, so neither prop is drilled and neither is written to a store.
   chrome providers, so a plain table must not mount it. The filters come from the
   columns store and the required ones from the locked filters of the meta store.
   `useReaderSort` decides whether the sort is the reader's: it is not while
-  `isDefaultSortingActive` is set or the sort equals `initialSorting`. The `×` of
-  `TableCardsSort` uses the same hook.
+  `isDefaultSortingActive` is set or the sort equals the starting order, which
+  `useStartingSorting` takes from the route (`metaState.startingSorting`) or from
+  `initialSorting`. On a list with a starting order the chip and the button of
+  `TableCardsSort` show a round arrow and bring that order back, also from an
+  unsorted list, where the chip says "Not sorted". Without one they keep the `×`.
 - All chips are in the document, and `useFittingChips` hides the ones that do not fit
   with `visibility`, so that it can still measure them. The line has a fixed height, so
   neither a chip nor a resize moves the rows.
@@ -313,6 +316,12 @@ off at once, when the write is accepted. `isDefaultSortingKept` is true for a se
 write that leaves the starting order as it is, and `buildPersistencePayload` then
 leaves the `sorting` entry out
 ([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
+
+"Reset Sorting" and "Reset All Settings" put the starting order in the draft of the
+table settings. Accept compares: a sort that equals the starting order takes the
+`sorting` param out of the address and turns the flag on again. Cancel only reads the
+applied settings back, so it does not go through those two
+([ADR-218](../../../../../docs/decisions/ADR-218-the-loader-sends-the-starting-order-so-a-reader-can-go-back-to-it.md)).
 
 `TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
