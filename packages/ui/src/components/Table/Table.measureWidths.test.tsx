@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type {
@@ -55,7 +55,7 @@ const renderReport = async ({ layout = 'static' }: RenderArgs) => {
         <TableLayout<Row, readonly Row[]>
           columnsState={createEmptyColumnsState({ columns: COLUMNS })}
           dataPromise={rows}
-          features={{ sortSign: false }}
+          features={{ resize: true, sortSign: false }}
           groupingState={{ aggregates: SUMS, keys }}
           layout={layout}
           metaState={{ persistenceKey: 'measure-widths' }}
@@ -78,6 +78,21 @@ describe('the widths of a grouped table', () => {
     await renderReport({});
 
     expect(minWidthsOf()).toStrictEqual(['200px', '145px', '60px', '90px']);
+  });
+
+  it('leave the group columns pinned when a reader resizes a sum', async () => {
+    await renderReport({});
+    const pinSides = () =>
+      screen
+        .getAllByRole('columnheader')
+        .map((header) => header.dataset['pinSide']);
+
+    fireEvent.keyDown(
+      screen.getByRole('separator', { name: 'Resize Sum of Paid column' }),
+      { key: 'ArrowRight' },
+    );
+
+    expect(pinSides()).toStrictEqual(['left', 'left', undefined, undefined]);
   });
 
   it('keep room for the values where columns do not grow with them', async () => {

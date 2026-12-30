@@ -42,6 +42,8 @@ offsets of pinned columns, the resize handle and the width presets.
   a `minWidth` on their columns.
 - The collapsed band ADR-113 fixed does not come back: the declared `maxWidth` is
   still not read, so there is always room to drag.
+- A column is often drawn wider than its stored width, so a resize in this layout
+  starts from the measured width of the header cell.
 - A long heading makes its column wide, and the table can still scroll sideways.
 
 ## Alternatives considered
