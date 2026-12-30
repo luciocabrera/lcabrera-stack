@@ -1095,6 +1095,25 @@ setting — page sizes, the fallback order, the grouped-row ceiling — has a
 default, and passing `fetchPage` and `tableName` instead of `source` still
 works for a page that does not come from one table.
 
+The loader calls `fetchPage` and `resolveLockedFilters` with the route's
+`context` beside the `request`, so a source reads what your middleware set, such
+as the signed-in user, without parsing the request again:
+
+```ts
+export const loader = createTableRouteLoader<Order, OrdersPage>({
+  appId: 'my-app',
+  columns: COLUMNS,
+  fetchPage: ({ context, effectiveSorting, filters }) =>
+    readOrders({ effectiveSorting, filters, user: context.get(userContext) }),
+  persistenceKey: 'orders',
+  tableName: 'orders',
+  title: { plural: 'Orders', singular: 'Order' },
+});
+```
+
+`userContext` is your own `createContext()` from `react-router`, and
+`readOrders` your own read.
+
 The loader always sends the reader a sort, at least the primary key, so the
 reader's fallback order never applies on this path. To open the grid in another
 order, pass `defaultSorting`, for example

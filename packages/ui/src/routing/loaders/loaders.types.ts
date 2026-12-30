@@ -1,3 +1,5 @@
+import type { RouterContextProvider } from 'react-router';
+
 import type { ColumnFiltersState, SortingState } from '#ui/components/Table';
 import type {
   TableColumnGroupingCapability,
@@ -45,6 +47,7 @@ export type TableRouteSource<
 };
 
 type TableRouteFetchPageArgs<TData extends Record<string, unknown>> = {
+  readonly context: Readonly<RouterContextProvider>;
   readonly effectiveSorting: SortingState<TData>;
   readonly filters: ColumnFiltersState<TData>;
   readonly grouping: TableGroupingState;

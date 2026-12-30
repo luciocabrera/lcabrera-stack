@@ -490,6 +490,7 @@ describe('createTableRouteLoader', () => {
         );
 
       expect(keysOf(ungrouped)).toEqual([
+        'context',
         'effectiveSorting',
         'filters',
         'grouping',
