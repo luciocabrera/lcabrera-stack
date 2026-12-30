@@ -23,7 +23,8 @@ export const useToggleTableGroupExpansion = <
   } = useGroupFoldStores<TData>();
 
   return (path: readonly TableGroupKeyValue[]) => {
-    const { defaultFold, toggledGroupPaths } = expansionStore.get();
+    const { defaultFold, hasSingleRowSubtotals, toggledGroupPaths } =
+      expansionStore.get();
     const groupPathKey = resolveGroupPathKey(path);
 
     const nextCollapsed = toggleCollapsedGroupPath({
@@ -42,6 +43,7 @@ export const useToggleTableGroupExpansion = <
       const { rows } = resolveTableGroupTree({
         data: dataStore.get().data,
         defaultFold,
+        hasSingleRowSubtotals,
         toggledGroupPaths: nextCollapsed,
       });
       applyGroupFoldFocus({

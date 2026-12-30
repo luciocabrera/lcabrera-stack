@@ -10,6 +10,7 @@ import type { GroupTreeNode } from './resolveGroupTreeNodes.util';
 
 import { collectFoldableGroupPaths } from './collectFoldableGroupPaths.util';
 import { isGroupCollapsed } from './isGroupCollapsed.util';
+import { omitSingleRowSubtotals } from './omitSingleRowSubtotals.util';
 import { resolveGroupLevelDisclosures } from './resolveGroupLevelDisclosures.util';
 import { resolveGroupTreeNodes } from './resolveGroupTreeNodes.util';
 
@@ -27,6 +28,7 @@ export type TableGroupTreeRowMeta = {
 type ResolveTableGroupTreeArgs<TData> = {
   readonly data: readonly TData[];
   readonly defaultFold: TableGroupFold;
+  readonly hasSingleRowSubtotals?: boolean;
   readonly toggledGroupPaths: ReadonlySet<string>;
 };
 
@@ -50,10 +52,16 @@ const countSiblings = (parentKeys: readonly string[]) => {
 };
 
 export const resolveTableGroupTree = <TData extends Record<string, unknown>>({
-  data,
+  data: loadedRows,
   defaultFold,
+  hasSingleRowSubtotals,
   toggledGroupPaths,
 }: ResolveTableGroupTreeArgs<TData>) => {
+  const data =
+    hasSingleRowSubtotals === false
+      ? omitSingleRowSubtotals(loadedRows)
+      : loadedRows;
+
   if (data.every((row) => getTableGroupRowSummary(row) === undefined)) {
     return {
       foldableGroupPaths: NO_FOLDABLE_GROUP_PATHS,

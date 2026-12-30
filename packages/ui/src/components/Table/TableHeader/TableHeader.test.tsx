@@ -27,6 +27,10 @@ vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnPartition: useGetPinnedColumnPartitionMock,
 }));
 
+vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
+  useGetTableMeasureHeadings: vi.fn(),
+}));
+
 vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
   useGetTableIsLoading: useGetTableIsLoadingMock,
   useGetTableIsLoadingMore: useGetTableIsLoadingMoreMock,
