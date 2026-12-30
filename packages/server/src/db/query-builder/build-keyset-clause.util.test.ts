@@ -78,6 +78,21 @@ describe('buildKeysetClause', () => {
     );
   });
 
+  it('goes on to the empty rows of a descending sort that has them last', () => {
+    const result = buildKeysetClause({
+      cursor: { uniqueColumn: 'order_id', values: ['2026-01-04', 4821] },
+      sort: [
+        { column: 'delivery_date', direction: 'desc', nulls: 'last' },
+        { column: 'order_id', direction: 'desc' },
+      ],
+    });
+
+    expect(result.text).toBe(
+      '((("delivery_date" < $1 OR "delivery_date" IS NULL)) OR ' +
+        '("delivery_date" IS NOT DISTINCT FROM $1 AND "order_id" < $2))',
+    );
+  });
+
   it('binds exactly one value per placeholder it emits', () => {
     const result = buildKeysetClause({
       cursor: { uniqueColumn: 'order_id', values: NULL_LEADING_CURSOR },

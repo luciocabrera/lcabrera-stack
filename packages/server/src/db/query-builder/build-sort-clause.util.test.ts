@@ -33,6 +33,20 @@ describe('buildSortClause', () => {
     });
   });
 
+  it('says where NULL stands for a column that asks', () => {
+    expect(
+      buildSortClause({
+        sort: [
+          { column: 'sent', direction: 'desc', nulls: 'last' },
+          { column: 'name', direction: 'asc', nulls: 'first' },
+          { column: 'id', direction: 'desc' },
+        ],
+      }).text,
+    ).toBe(
+      'ORDER BY "sent" DESC NULLS LAST, "name" ASC NULLS FIRST, "id" DESC',
+    );
+  });
+
   it('refuses an order on a distinct read, and only that', () => {
     expect(() => buildSortClause({ distinct: true, sort: BY_STATUS })).toThrow(
       /A distinct read cannot take a sort with an `order`/,

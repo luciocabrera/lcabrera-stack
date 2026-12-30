@@ -10,11 +10,19 @@ import type {
 import type { OlapGroupReadResolution } from '../db/olap/olap.types.ts';
 import type { toGroupRow } from '../db/olap/to-group-row.util.ts';
 import type {
+  NullPlacement,
   QueryFilter,
   QuerySort,
 } from '../db/query-builder/query-builder.types.ts';
 import type { SerializableDbError } from '../errors/errors.types.ts';
 import type { ColumnSort } from '../sort/sort.types.ts';
+
+export type TableEmptyValues<TColumn extends string = string> = {
+  /** The place for one column, over `others`. */
+  readonly columns?: Readonly<Partial<Record<TColumn, NullPlacement>>>;
+  /** The place for every column `columns` does not name. Left out, NULL is last ascending and first descending. */
+  readonly others?: NullPlacement;
+};
 
 export type TableGroupingCapabilities = Readonly<
   Record<string, ColumnGroupingCapability>
