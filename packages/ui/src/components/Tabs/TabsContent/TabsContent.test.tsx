@@ -257,11 +257,13 @@ describe('TabsContent scroll bar gutter', () => {
 });
 
 describe('TabsContent scroll bar', () => {
-  it('is thin where the panels keep its room inside, and as wide as the browser draws it where they share the edges of the strip', () => {
-    const { hasThinBar } = renderScrollArea({
+  it('is thin where the panels keep its room inside, and as wide as the browser draws it where they share the edges of the strip', async () => {
+    const { hasThinBar, reservesGutter } = renderScrollArea({
       hasSharedEdges: true,
       heights: OVERFLOWS,
     });
+
+    await waitFor(() => expect(reservesGutter('outer')).toBe(true));
 
     expect([hasThinBar('outer'), hasThinBar('inner')]).toEqual([false, true]);
   });

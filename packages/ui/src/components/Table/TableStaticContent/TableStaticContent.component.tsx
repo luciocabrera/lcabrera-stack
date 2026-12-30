@@ -93,8 +93,10 @@ export const TableStaticContent = <
             actionsExtraWidth !== 0 &&
               styles.actionsExtraWidth(actionsExtraWidth),
             cardsStylex,
-            shouldFillHeight && styles.containerFill(headerHeight),
-            shouldFillHeight && scrollRoom.endEdge,
+            shouldFillHeight && [
+              styles.containerFill(headerHeight),
+              scrollRoom.endEdge,
+            ],
           )}
         >
           {Boolean(hasSortAbove) && <TableCardsSort />}

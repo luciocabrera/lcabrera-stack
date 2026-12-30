@@ -60,13 +60,17 @@ const renderRegion = ({
 };
 
 describe('useScrollBarWidth', () => {
-  it('knows no width while the content fits', async () => {
-    const { changeTo, result } = renderRegion({ layout: FITS });
+  it.each([200, 300])(
+    'knows no width while content %j high fits',
+    async (scrollHeight) => {
+      const layout = { ...FITS, scrollHeight };
+      const { changeTo, result } = renderRegion({ layout });
 
-    await changeTo(FITS);
+      await changeTo(layout);
 
-    expect(result.current).toBeUndefined();
-  });
+      expect(result.current).toBeUndefined();
+    },
+  );
 
   it('gives the width of the bar once the content overflows', async () => {
     const { result } = renderRegion({ layout: OVERFLOWS });

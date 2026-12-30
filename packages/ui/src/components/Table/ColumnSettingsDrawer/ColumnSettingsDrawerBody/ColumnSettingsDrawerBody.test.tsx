@@ -27,8 +27,16 @@ const {
 }));
 
 vi.mock('#ui/components/SidePanel', () => ({
-  SidePanelBody: ({ children }: { readonly children: ReactNode }) => (
-    <div>{children}</div>
+  SidePanelBody: ({
+    children,
+    hasScrollRoom,
+  }: {
+    readonly children: ReactNode;
+    readonly hasScrollRoom?: boolean;
+  }) => (
+    <div data-room={String(hasScrollRoom)} data-testid='panel-body'>
+      {children}
+    </div>
   ),
 }));
 
@@ -105,6 +113,12 @@ beforeEach(() => {
 });
 
 describe('ColumnSettingsDrawerBody', () => {
+  it("leaves the scroll bar's room to its tabs", () => {
+    render(<ColumnSettingsDrawerBody />);
+
+    expect(screen.getByTestId('panel-body').dataset.room).toBe('false');
+  });
+
   it('includes all conditional tabs for filterable, sortable, non-static columns', () => {
     render(<ColumnSettingsDrawerBody />);
 
