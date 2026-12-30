@@ -37,9 +37,9 @@ describe('resolveMeasureWidths', () => {
     ).toBe(90);
   });
 
-  it('never ends below its least width', () => {
+  it('keeps room to be resized when its least width is above the band', () => {
     expect(
       resolveMeasureWidths({ isContentSized: true, minWidth: 700 }).maxWidth,
-    ).toBe(700);
+    ).toBe(1100);
   });
 });

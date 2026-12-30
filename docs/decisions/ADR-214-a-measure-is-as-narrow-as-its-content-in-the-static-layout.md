@@ -24,7 +24,8 @@ as narrow as their content the same table needs 882.
 
 **In the static layout a measure starts from the `minWidth` of the column it
 measures**, else from `VITE_TABLE_AGGREGATE_MIN_WIDTH`, else from the table-wide
-minimum of 60, and its heading is not cut. Its maximum stays the band's.
+minimum of 60, and its heading is not cut. Its maximum is the band's; a column
+that starts above the band's minimum gets as much more, so it can still be resized.
 
 **A group column keeps the band's minimum unless its column gives a number as
 `width`.** It is pinned, and a pinned column has a fixed width that the offsets of

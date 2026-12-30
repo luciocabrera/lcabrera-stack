@@ -19,14 +19,17 @@ export const writeColumnSizing = <TData>({
   columnsStore,
   width,
 }: WriteColumnSizingArgs<TData>) => {
-  const columnsState = columnsStore.get();
+  const {
+    columnSizing: columnSizingState,
+    effectiveColumns,
+    pinnedColumnPartition,
+  } = columnsStore.get();
   const { columnSizing, pinnedColumnOffsets } =
     resolveColumnSizingUpdate<TData>({
       columnKey,
-      columnPinning:
-        columnsState && toPartitionPinning(columnsState.pinnedColumnPartition),
-      columnSizingState: columnsState?.columnSizing,
-      effectiveColumns: columnsState?.effectiveColumns ?? [],
+      columnPinning: toPartitionPinning(pinnedColumnPartition),
+      columnSizingState,
+      effectiveColumns,
       width,
     });
 

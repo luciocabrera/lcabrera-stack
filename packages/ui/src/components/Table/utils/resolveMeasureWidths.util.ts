@@ -3,6 +3,7 @@ import type { TableColumn } from '../Table.types';
 import { DEFAULT_MIN_COLUMN_WIDTH } from '../Table.constants';
 import { resolveDeclaredWidth } from './resolveDeclaredWidth.util';
 import { resolveGroupedColumnWidthBand } from './resolveGroupedColumnWidthBand.util';
+import { resolveMaxWidthWithRoom } from './resolveMaxWidthWithRoom.util';
 
 /** The widths of a sum or count: the grouped band, or, in a column that grows with its cells, from the least width of the column it measures. */
 export const resolveMeasureWidths = <TData>({
@@ -22,7 +23,7 @@ export const resolveMeasureWidths = <TData>({
 
   return {
     isContentSized,
-    maxWidth: Math.max(band.maxWidth, leastWidth),
+    maxWidth: resolveMaxWidthWithRoom({ band, minWidth: leastWidth }),
     minWidth: leastWidth,
     shouldFitLabel: true,
   };

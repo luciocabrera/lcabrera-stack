@@ -2,6 +2,7 @@ import type { TableColumn } from '../Table.types';
 
 import { resolveDeclaredGroupingKeys } from './resolveDeclaredGroupingKeys.util';
 import { resolveGroupedColumnWidthBand } from './resolveGroupedColumnWidthBand.util';
+import { resolveMaxWidthWithRoom } from './resolveMaxWidthWithRoom.util';
 import { resolveMeasureWidths } from './resolveMeasureWidths.util';
 
 type WithGroupedColumnWidthsArgs<TData> = {
@@ -31,7 +32,7 @@ export const withGroupedColumnWidths = <TData>({
 
     return {
       ...column,
-      maxWidth: Math.max(band.maxWidth, minWidth),
+      maxWidth: resolveMaxWidthWithRoom({ band, minWidth }),
       minWidth,
     };
   });

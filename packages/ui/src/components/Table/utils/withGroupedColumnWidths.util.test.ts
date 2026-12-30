@@ -96,7 +96,7 @@ describe('withGroupedColumnWidths', () => {
   it.each([
     { expected: [200, 600], width: undefined },
     { expected: [200, 600], width: 'fill' },
-    { expected: [700, 700], width: 700 },
+    { expected: [700, 1100], width: 700 },
   ] as const)(
     'sizes a group of width $width to $expected',
     ({ expected, width }) => {
