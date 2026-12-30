@@ -400,6 +400,10 @@ describe('TabsHeader when the tabs do not fit', () => {
   it('shows the tab again once the arrow has taken its room, and only once', async () => {
     const { position } = await renderStrip({ tabLeft: 1000 });
 
+    expect(position.current).toBe(184);
+
+    await scrollStrip({ position, to: 184 });
+
     expect(screen.getByTestId('tabs-scroll-start')).not.toBeNull();
     expect(position.current).toBe(184 + 184);
 
@@ -473,6 +477,45 @@ describe('TabsHeader when the tabs do not fit', () => {
     const position = await rerenderScrolledAway([...tabs, LEADING_TAB]);
 
     expect(position.current).toBe(300);
+  });
+
+  it('shows the chosen tab each time a hidden strip gets its width', async () => {
+    const callbacks: (() => void)[] = [];
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          callbacks.push(callback);
+        }
+
+        disconnect() {}
+
+        observe() {}
+      },
+    );
+    const resize = (clientWidth: number) => {
+      const position = stubViewport({
+        clientWidth,
+        scrollWidth: clientWidth * 3,
+        tabLeft: 1000,
+      });
+
+      act(() => {
+        for (const callback of callbacks) callback();
+      });
+
+      return position.current;
+    };
+
+    stubViewport({ clientWidth: 0, scrollWidth: 0 });
+    await renderHeader();
+
+    expect(resize(0)).toBe(0);
+    expect(resize(200)).toBe(184);
+    expect(resize(0)).toBe(0);
+    expect(resize(200)).toBe(184);
+    vi.unstubAllGlobals();
   });
 
   it('re-measures the overflow when the observed strip resizes', async () => {

@@ -27,9 +27,10 @@ export const TableSortSignsSwitch = ({
     <TableChoiceCheckbox
       isChecked={areShown}
       isDisabled={isDisabled || isInCards}
+      isReasonHidden={!isInCards}
       label={table.sortSigns}
       onChange={onChange}
-      reason={isInCards ? table.sortSignsInCards : undefined}
+      reason={hasCards ? table.sortSignsInCards : undefined}
     />
   );
 };

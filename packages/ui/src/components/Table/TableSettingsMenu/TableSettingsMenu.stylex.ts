@@ -43,6 +43,10 @@ export const styles = stylex.create({
     cursor: 'not-allowed',
   },
   lineWithReason: {
+    paddingBlock: spacing.xxs,
     alignItems: 'flex-start',
+  },
+  reasonHidden: {
+    visibility: 'hidden',
   },
 });

@@ -4,6 +4,7 @@
  * jsdom lays nothing out, so a test names the width of the table itself.
  */
 
+import * as stylex from '@stylexjs/stylex';
 import {
   act,
   cleanup,
@@ -71,6 +72,8 @@ const readHeader = await createStylexDeclarationReader(
     { eager: true, import: 'default', query: '?raw' },
   ),
 );
+
+const referenceStyles = stylex.create({ hidden: { visibility: 'hidden' } });
 
 const COLUMNS: readonly TableColumn<Order>[] = [
   { compact: 'title', isPrimaryKey: true, key: 'id', label: 'Id' },
@@ -368,9 +371,12 @@ describe('what the settings menu shows', () => {
           style: textStyles.tone.tertiary,
         }),
       ).toBe(expected);
-      expect(screen.queryByText('Cards have no headers') === null).toBe(
-        !expected,
-      );
+      expect(
+        hasStylexStyle({
+          element: screen.getByText('Cards have no headers'),
+          style: referenceStyles.hidden,
+        }),
+      ).toBe(!expected);
       expect(signs().hasAttribute('aria-describedby')).toBe(expected);
     },
   );

@@ -11,9 +11,11 @@ import { styles } from '../TableSettingsMenu.stylex';
 export const TableChoiceCheckbox = ({
   isChecked,
   isDisabled,
+  isReasonHidden,
   label,
   onChange,
   reason,
+  ref,
 }: TableChoiceCheckboxProps) => {
   const labelId = useId();
   const reasonId = useId();
@@ -27,7 +29,9 @@ export const TableChoiceCheckbox = ({
       )}
     >
       <Checkbox
-        aria-describedby={reason === undefined ? undefined : reasonId}
+        aria-describedby={
+          reason === undefined || isReasonHidden ? undefined : reasonId
+        }
         aria-labelledby={labelId}
         customStylex={styles.lineBox}
         isChecked={isChecked}
@@ -35,6 +39,7 @@ export const TableChoiceCheckbox = ({
         onChange={({ target }) => {
           onChange(target.checked);
         }}
+        ref={ref}
       />
       <span>
         <Text
@@ -48,7 +53,13 @@ export const TableChoiceCheckbox = ({
         {reason !== undefined && (
           <>
             <br />
-            <Text as='span' id={reasonId} size='sm' tone='secondary'>
+            <Text
+              as='span'
+              customStylex={isReasonHidden && styles.reasonHidden}
+              id={reasonId}
+              size='sm'
+              tone='secondary'
+            >
               {reason}
             </Text>
           </>

@@ -27,6 +27,7 @@ export const TabsHeader = ({
   const {
     hasEndOverflow,
     hasStartOverflow,
+    hasWidth,
     listRef,
     scrollByDirection,
     viewportRef,
@@ -37,7 +38,8 @@ export const TabsHeader = ({
   };
 
   useEffect(() => {
-    if (activeTab === undefined) return;
+    if (!hasWidth) shownPlace.current = undefined;
+    if (!hasWidth || activeTab === undefined) return;
 
     const place = `${String(activeIndex)} ${activeTab}`;
     const isNewPlace = shownPlace.current !== place;
@@ -52,7 +54,7 @@ export const TabsHeader = ({
 
     shownPlace.current = place;
     isWaitingForArrow.current = hasScrolledForward && !hasStartOverflow;
-  }, [activeIndex, activeTab, hasStartOverflow, viewportRef]);
+  }, [activeIndex, activeTab, hasStartOverflow, hasWidth, viewportRef]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (isBusy || tabs.length === 0) return;

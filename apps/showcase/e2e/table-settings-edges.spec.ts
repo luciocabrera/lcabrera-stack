@@ -174,3 +174,18 @@ it('shows the whole tab it scrolls to, beside the arrow', async ({ page }) => {
   }
   await expect.poll(() => readHiddenEnd(page)).toBeLessThan(1);
 });
+
+it('opens on the last tab with that tab in view', async ({ page }) => {
+  await openGrid(page);
+  await openSettings(page);
+  await selectTab(page, 'Display');
+  await page.getByRole('button', { exact: true, name: 'Cancel' }).click();
+  await expect(page.getByRole('tab', { name: 'Display' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Table settings' }).click();
+
+  await expect(
+    page.getByRole('tab', { exact: true, name: 'Display' }),
+  ).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => readHiddenEnd(page, 'Display')).toBeLessThan(1);
+});

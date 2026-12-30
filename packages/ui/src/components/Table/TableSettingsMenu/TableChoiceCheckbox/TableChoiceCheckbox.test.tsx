@@ -10,6 +10,7 @@ import { TableChoiceCheckbox } from './TableChoiceCheckbox.component';
 
 const referenceStyles = stylex.create({
   center: { alignItems: 'center' },
+  hidden: { visibility: 'hidden' },
   top: { alignItems: 'flex-start' },
 });
 
@@ -56,5 +57,28 @@ describe('TableChoiceCheckbox', () => {
 
     expect(screen.getByText('Cards have no headers.').id).toBe(described);
     expect({ isAtTop, isCentred }).toEqual({ isAtTop: true, isCentred: false });
+  });
+
+  it('keeps the room of a hidden reason without saying it', () => {
+    render(
+      <TableChoiceCheckbox
+        isChecked
+        isDisabled={false}
+        isReasonHidden
+        label='Sort signs'
+        onChange={vi.fn()}
+        reason='Cards have no headers.'
+      />,
+    );
+
+    expect(
+      hasStylexStyle({
+        element: screen.getByText('Cards have no headers.'),
+        style: referenceStyles.hidden,
+      }),
+    ).toBe(true);
+    expect(screen.getByRole('checkbox').hasAttribute('aria-describedby')).toBe(
+      false,
+    );
   });
 });

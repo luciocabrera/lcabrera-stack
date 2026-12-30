@@ -17,6 +17,7 @@ export const useTabsHeaderScroll = () => {
   const listRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState<TabsHeaderOverflow>(NO_OVERFLOW);
+  const [hasWidth, setHasWidth] = useState(false);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -27,6 +28,8 @@ export const useTabsHeaderScroll = () => {
     let isCancelled = false;
 
     const measure = () => {
+      setHasWidth(viewport.clientWidth > 0);
+
       const hasStart = viewport.scrollLeft > OVERFLOW_EPSILON;
       const hasEnd =
         viewport.scrollLeft + viewport.clientWidth <
@@ -86,6 +89,7 @@ export const useTabsHeaderScroll = () => {
   return {
     hasEndOverflow: overflow.hasEnd,
     hasStartOverflow: overflow.hasStart,
+    hasWidth,
     listRef,
     scrollByDirection,
     viewportRef,

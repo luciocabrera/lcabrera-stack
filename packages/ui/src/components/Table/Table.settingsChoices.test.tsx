@@ -293,6 +293,9 @@ describe('the quick actions of a table', () => {
     await openDisplay();
     await click(box(SHOW));
     await click(actionBox(SIGNS));
+
+    expect(document.activeElement).not.toBe(box(SHOW));
+
     await press('Accept');
 
     await waitFor(() => {
@@ -314,6 +317,7 @@ describe('the quick actions of a table', () => {
     await click(actionBox('View'));
 
     expect(box(SHOW).checked).toBe(false);
+    expect(document.activeElement).toBe(box(SHOW));
 
     await press('Accept');
     await waitFor(() => {

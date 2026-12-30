@@ -42,7 +42,9 @@ without a `position` rule in another file being kept true. Scrolling forward it
 leaves 24 px free, because the start chevron then mounts and takes 22 px of the
 viewport, which cut the end off the tab just shown. The last tab has no such
 room to its right, so the strip shows the tab once more when that chevron has
-mounted. It does so only after its own scroll, never after the reader's (#2390).
+mounted. It does so only after its own scroll, never after the reader's (#2390). A strip
+in a dialog has no width when it mounts, so it shows the chosen tab when it gets
+one, each time it is opened.
 
 A scroll container clips on both axes — the y axis simply does not scroll — so
 the tab button's focus ring is drawn **inside** its own box
