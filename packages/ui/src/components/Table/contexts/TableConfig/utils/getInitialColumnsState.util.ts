@@ -24,7 +24,7 @@ type GetInitialTableStateArgs<TData extends Record<string, unknown>> = Partial<
   readonly columnAxisEmitted?: readonly ColumnAxisEmittedAggregate[];
   readonly crud?: TableCrudConfig;
   readonly groupingKeys?: readonly string[];
-  readonly layout?: TableLayoutMode | undefined;
+  readonly layout?: TableLayoutMode;
 };
 
 export const getInitialColumnsState = <TData extends Record<string, unknown>>({

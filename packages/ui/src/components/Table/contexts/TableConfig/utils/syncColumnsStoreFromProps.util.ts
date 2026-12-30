@@ -18,7 +18,7 @@ type SyncColumnsStoreFromPropsArgs<TData extends Record<string, unknown>> = {
   readonly columnsState?: Partial<TableColumnsState<TData>>;
   readonly columnsStore: TStore<TableColumnsState<TData>>;
   readonly groupingStore: Pick<TStore<TableGroupingState>, 'get'>;
-  readonly layout?: TableLayoutMode | undefined;
+  readonly layout?: TableLayoutMode;
   readonly metaStore: Pick<TStore<TableMetaState>, 'get'>;
   readonly sortMode?: TableSortMode;
 };
