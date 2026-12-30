@@ -840,6 +840,25 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
 
+**When a search finds nothing**, the table names the search and offers "Clear
+search". `emptySearch` adds your own sentence and actions, for example to search
+in more rows than the list shows:
+
+```tsx
+<TableRouteView
+  emptySearch={{
+    actions: [{ id: 'all', label: 'Search all dates', onSelect: showAllDates }],
+    message: 'This list shows this week only.',
+  }}
+  quickFilters={[{ columnKey: 'search' }]}
+/>
+```
+
+An action has `onSelect` or `to`. On a route the search is in the address, so a `to`
+that should keep it has to carry the `filters` parameter along. Your actions come first and the first one is the
+main button. "Clear search" leaves the other filters on; with some on, "Clear
+other filters" stands beside it. "Retry" shows only after a load that failed.
+
 ### Sorting by one column at a time
 
 With the column menu on, a reader sorts by pressing a header's label, or from the
@@ -4474,6 +4493,7 @@ const Cover = () => {
 - **Limits.** `minSize` sets the largest zoom, 1/3 (a zoom of 3) when left out.
   With 1 there is no zoom, for an image with no pixels to spare.
 - **The button to centre again** goes to `initialValue`, or to the middle.
+  While the image is there already, it is disabled and keeps the focus.
 - **Previews.** `previewWidths={[120, 64]}` draws the result at those widths.
 - **In a form,** render it in a `custom` field: give it `fieldId` as `id`,
   `describedBy` as `aria-describedby`, the field's own label as `label`, and

@@ -16,6 +16,7 @@ export type TableRouteViewProps<
     | 'dataErrorSelector'
     | 'dataSelector'
     | 'dataTotalSelector'
+    | 'emptySearch'
     | 'features'
     | 'quickFilters'
     | 'shouldFillHeight'

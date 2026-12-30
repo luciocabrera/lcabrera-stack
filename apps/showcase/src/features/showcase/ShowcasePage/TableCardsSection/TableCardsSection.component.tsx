@@ -9,6 +9,7 @@ import { ShowcaseSection } from '../ShowcaseSection';
 import { CardFieldsTables } from './CardFieldsTables';
 import { PagedTables } from './PagedTables';
 import { RowActionsTables } from './RowActionsTables';
+import { SearchTable } from './SearchTable';
 import { StockTable } from './StockTable';
 import {
   DELIVERIES,
@@ -60,6 +61,7 @@ export const TableCardsSection = () => {
           {renderDeliveries('Deliveries in a narrow box')}
         </div>
         <StockTable />
+        <SearchTable />
         <ViewTables />
         <RowActionsTables />
         <CardFieldsTables />

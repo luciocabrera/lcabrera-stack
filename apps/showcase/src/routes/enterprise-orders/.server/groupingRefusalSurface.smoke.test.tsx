@@ -159,9 +159,7 @@ describe.skipIf(!IS_SMOKE_ENABLED)(
         screen.getByRole('button', { name: 'Clear grouping' }),
       ).not.toBeNull();
 
-      expect(
-        screen.queryByText(/No records match the current view/),
-      ).toBeNull();
+      expect(screen.queryByText(/There are no records to show/)).toBeNull();
     });
 
     it('renders groups rather than a refusal for a column the catalogue allows', async () => {
@@ -177,9 +175,7 @@ describe.skipIf(!IS_SMOKE_ENABLED)(
       expect(
         screen.queryByRole('button', { name: 'Clear grouping' }),
       ).toBeNull();
-      expect(
-        screen.queryByText(/No records match the current view/),
-      ).toBeNull();
+      expect(screen.queryByText(/There are no records to show/)).toBeNull();
     });
 
     it('refuses a legal-per-column combination on its row bound, naming the widest key', async () => {

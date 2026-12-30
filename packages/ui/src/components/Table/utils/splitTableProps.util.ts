@@ -28,6 +28,7 @@ const OWN_TABLE_PROP_KEYS = {
   dataSelector: true,
   dataTotalSelector: true,
   density: true,
+  emptySearch: true,
   features: true,
   footer: true,
   hasColumnLines: true,

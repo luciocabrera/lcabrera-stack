@@ -77,10 +77,11 @@ When `totalLoadedRows === 0` **and** the table is not loading
 (`!isLoading && !isLoadingMore`), `TableBody` renders a single
 `TableEmptyState` row inside a non-grid `tbody` (`styles.bodyEmpty` uses
 `display: table-row-group` so the empty cell can size naturally and its sticky
-content can center). During loading with zero rows the skeleton path still
-renders — the empty state never flashes before data resolves. `TableBody`
-passes the empty state no props: `TableEmptyState` reads its own title from
-`useGetTableTitleSingular` and holds a fixed default message.
+content can center). During a first load with zero rows the skeleton path still
+renders, so the empty state never flashes before data resolves. After an empty
+answer it stays until the next one arrives (`useIsTableEmpty`). `TableBody`
+passes the empty state no props: `TableEmptyState` reads the filters, the title
+and the outcome of the read for itself.
 
 ## File Structure
 
