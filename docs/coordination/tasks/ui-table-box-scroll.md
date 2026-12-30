@@ -24,7 +24,7 @@ area:
   - docs/decisions/ADR-215*
   - .changeset/ui-table-box-scroll.md
 started: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 plan: (none)
 pr: #2412
 issue: #2375

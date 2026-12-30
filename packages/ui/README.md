@@ -432,6 +432,8 @@ without `AppShell`.
   reload starts at the top.
 - It needs a React Router router around the table. Without one the table starts at the
   top.
+- The position is a number of pixels. A static table that comes back with another width,
+  as cards instead of rows for example, shows other rows there.
 - The sideways position is not kept.
 
 ### A static table as cards on a narrow screen

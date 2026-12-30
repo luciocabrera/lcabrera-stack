@@ -89,6 +89,9 @@ history entry.
   at the top.
 - A child route that opens over the table is an entry of its own. Back from it returns
   the table to where it was before the child opened.
+- The position is an offset in pixels, not a row. Where the width differs on the next
+  visit and changes the height of the rows, as between rows and cards, the same offset
+  shows other rows.
 - The sideways position is not kept.
 - `UNSAFE_NavigationContext` and `UNSAFE_LocationContext` are outside React Router's
   semver promise, as is the context ADR-186 reads. The public hooks throw outside a
