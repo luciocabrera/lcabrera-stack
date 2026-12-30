@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 
-import type { ReactNode } from 'react';
-
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   afterEach,
@@ -26,19 +24,12 @@ const {
   useGetTableIsLoadingMoreMock: vi.fn(() => false),
 }));
 
-vi.mock('#ui/components/SidePanel', () => ({
-  SidePanelBody: ({
-    children,
-    hasScrollRoom,
-  }: {
-    readonly children: ReactNode;
-    readonly hasScrollRoom?: boolean;
-  }) => (
-    <div data-room={String(hasScrollRoom)} data-testid='panel-body'>
-      {children}
-    </div>
-  ),
-}));
+vi.mock('#ui/components/SidePanel', async () => {
+  const { MockSidePanelBody } =
+    await import('#ui/utils/tests/createMockSidePanelBody.util');
+
+  return { SidePanelBody: MockSidePanelBody };
+});
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
   useGetNormalizedColumn: useGetNormalizedColumnMock,

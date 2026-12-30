@@ -24,19 +24,12 @@ const {
   tabOrderRef: { current: undefined as readonly string[] | undefined },
 }));
 
-vi.mock('#ui/components/SidePanel', () => ({
-  SidePanelBody: ({
-    children,
-    hasScrollRoom,
-  }: {
-    readonly children: ReactNode;
-    readonly hasScrollRoom?: boolean;
-  }) => (
-    <div data-room={String(hasScrollRoom)} data-testid='panel-body'>
-      {children}
-    </div>
-  ),
-}));
+vi.mock('#ui/components/SidePanel', async () => {
+  const { MockSidePanelBody } =
+    await import('#ui/utils/tests/createMockSidePanelBody.util');
+
+  return { SidePanelBody: MockSidePanelBody };
+});
 
 vi.mock('#ui/components/Tabs', async () => {
   const { MockTabs } = await import('#ui/utils/tests/createMockTabs.util');
