@@ -156,3 +156,6 @@ mergeObjects [const] <T extends object>({ baseValue, overrideValue }: MergeObjec
 
 ## ./strings/empty-to-undefined.util
 emptyToUndefined [const] (value: string) => string | undefined
+
+## ./strings/strip-accents.util
+stripAccents [const] (value: string) => string
