@@ -17,6 +17,8 @@ export const TabsContent = ({
 }: TabsContentProps) => {
   const hasSharedEdges = use(TabsSharedEdgesContext) && shouldFillHeight;
   const hasPanelEdges = use(TabsPanelEdgesContext) && shouldFillHeight;
+  const isActiveFlush =
+    tabs.find((tab) => tab.key === activeTab)?.hasPadding === false;
   const ref = useRef<HTMLDivElement>(null);
   const hasOverflowed = useHasOverflowed({ ref });
   const hasGutter =
@@ -28,7 +30,7 @@ export const TabsContent = ({
       {...stylex.props(
         shouldFillHeight && styles.tabContent,
         hasSharedEdges && styles.sharedEdges,
-        hasPanelEdges && styles.panelEdges,
+        hasPanelEdges && !isActiveFlush && styles.panelEdges,
         hasGutter && styles.gutter,
       )}
     >

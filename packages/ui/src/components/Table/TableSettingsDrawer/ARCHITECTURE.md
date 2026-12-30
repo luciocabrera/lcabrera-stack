@@ -315,16 +315,24 @@ a toolbar in dual-variant mode.
 
 ### The edges of a tab
 
-The content of every tab, sub-tabs included, has `spacing.sm` on both sides, as
-the panel's footer has, so it ends where Accept and Cancel end.
+The content of every tab, sub-tabs included, has the same space on both sides,
+and keeps its place and width when a scroll bar appears.
 `TableSettingsDrawerBody` provides `TabsPanelEdgesContext` around its `Tabs`, and
-`TabsContent` then takes the width of the scroll bar out of the padding at the
-end: `100cqi` is the width of `SidePanelBody`, `100%` the width beside the bar.
-The bar is `thin`, which fits in that padding, so no gutter is reserved and the
-content keeps its width with and without a bar. An overlay bar takes no width
-and changes nothing. The context goes on to the tabs inside a tab without
-padding, and ends at a tab with padding, whose own tabs are narrower than the
-panel. `ColumnSettingsDrawerBody` does the same.
+`TabsContent` then reserves the bar's room on both edges
+(`scrollbarGutter: stable both-edges`) and takes that room out of the padding:
+`100cqi` is the width of `SidePanelBody`, `100%` the width between the two
+gutters, so half the difference is one bar. The total is `spacing.sm`, as in the
+panel's footer, so the content ends where Accept and Cancel end. The panel asks
+for a `thin` bar, which fits in `spacing.sm`; a browser that draws one of 15px
+gives 17px on each side, still equal. An overlay bar takes no room and changes
+nothing.
+
+The context goes on to the tabs inside a tab without padding, which then hold the
+room instead of the tab around them. It ends at a tab with padding, whose own
+tabs are narrower than the panel. `ColumnSettingsDrawerBody` does the same.
+
+`Tabs` may be shorter than its content (`minHeight: 0`), so in Grouping the open
+sub-tab scrolls and the toolbar under it stays in view.
 
 ### A filter the table cannot change
 

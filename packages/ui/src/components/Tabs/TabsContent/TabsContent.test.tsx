@@ -41,10 +41,9 @@ const referenceStyles = stylex.create({
   closed: { display: 'none' },
   gutter: { scrollbarGutter: 'stable' },
   inset: { paddingInline: spacing.sm },
-  panelArea: { scrollbarWidth: 'thin' },
+  panelArea: { scrollbarGutter: 'stable both-edges', scrollbarWidth: 'thin' },
   panelInset: {
-    paddingInlineEnd: `max(0px, calc(${spacing.sm} - (100cqi - 100%)))`,
-    paddingInlineStart: spacing.sm,
+    paddingInline: `max(2px, calc(${spacing.sm} - (100cqi - 100%) / 2))`,
   },
   ringRoom: {
     marginInline: `calc(-1 * ${spacing.xxs})`,
@@ -371,14 +370,18 @@ const ON_ITS_OWN = {
 };
 
 describe('TabsContent in a side panel', () => {
-  it('takes the scroll bar out of the inset and reserves no gutter', () => {
+  it('keeps the room of the scroll bar on both sides, as part of the inset', () => {
     expect(renderInPanel({ isOuterFlush: false })('outer')).toEqual(IN_PANEL);
   });
 
-  it('leaves the inset to the tabs inside a tab without padding', () => {
+  it('leaves the inset and the room of the bar to the tabs inside a tab without padding', () => {
     const readPanel = renderInPanel();
 
-    expect(readPanel('outer')).toEqual({ ...IN_PANEL, hasPanelInset: false });
+    expect(readPanel('outer')).toEqual({
+      hasGutter: false,
+      hasPanelInset: false,
+      isPanelArea: false,
+    });
     expect(readPanel('inner')).toEqual(IN_PANEL);
   });
 

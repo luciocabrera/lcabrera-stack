@@ -108,6 +108,50 @@ const readHiddenEnd = (page: Page, name = 'Grouping') =>
     );
   });
 
+const readContent = (page: Page) =>
+  visiblePanel(page)
+    .last()
+    .evaluate((panel) => {
+      const { paddingLeft, paddingRight } = getComputedStyle(panel);
+      const { left, right } = panel.getBoundingClientRect();
+      const area = panel.parentElement;
+
+      return {
+        hasBar: (area?.scrollHeight ?? 0) > (area?.clientHeight ?? 0),
+        left: left + Number(paddingLeft.replace('px', '')),
+        right: right - Number(paddingRight.replace('px', '')),
+      };
+    });
+
+for (const bar of ['thin', 'auto']) {
+  it(`keeps the content in place when a scroll bar appears, ${bar}`, async ({
+    page,
+  }) => {
+    await openGrid(page);
+    await page.addStyleTag({
+      content: `* { scrollbar-width: ${bar} !important; }`,
+    });
+    await openSettings(page);
+    await selectTab(page, 'Grouping');
+
+    for (const tab of GROUPING_TABS) {
+      await selectTab(page, tab);
+      await page.setViewportSize({ height: 1000, width: 1280 });
+      await expect
+        .poll(() => readContent(page))
+        .toMatchObject({ hasBar: false });
+      const without = await readContent(page);
+
+      await page.setViewportSize({ height: 320, width: 1280 });
+      await expect
+        .poll(() => readContent(page))
+        .toMatchObject({ hasBar: true });
+
+      expect(await readContent(page)).toEqual({ ...without, hasBar: true });
+    }
+  });
+}
+
 it('shows the whole tab it scrolls to, beside the arrow', async ({ page }) => {
   await openGrid(page);
   await openSettings(page);
