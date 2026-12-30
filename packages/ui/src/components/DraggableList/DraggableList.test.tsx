@@ -163,6 +163,12 @@ describe('DraggableList', () => {
     render(<DraggableList items={named} onOrderChange={onOrderChange} />);
     expect(screen.getByRole('status').textContent).toBe('');
 
+    expect(
+      screen
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-disabled')),
+    ).toEqual(['true', 'false', 'false', 'false', 'false', 'true']);
+
     const up = screen.getByRole('button', { name: 'Move Item b up' });
     up.focus();
     fireEvent.click(up);

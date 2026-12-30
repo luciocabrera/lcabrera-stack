@@ -1,15 +1,28 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import type { DraggableItem } from '../DraggableList.types';
 
 import { DraggableListItem } from './DraggableListItem.component';
+import { styles } from './DraggableListItem.stylex';
+import { styles as buttonStyles } from './DraggableListMoveButton/DraggableListMoveButton.stylex';
 
 afterEach(cleanup);
 
+type HasStyleArgs = {
+  readonly element: Element;
+  readonly style: stylex.StyleXStyles;
+};
+
 const item: DraggableItem = { content: <span>Row</span>, id: 'row-1' };
+
+const hasStyle = ({ element, style }: HasStyleArgs) =>
+  (stylex.props(style).className ?? '')
+    .split(' ')
+    .every((name) => element.classList.contains(name));
 
 const renderItem = (
   overrides: Partial<Parameters<typeof DraggableListItem>[0]> = {},
@@ -135,5 +148,38 @@ describe('DraggableListItem', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Move City up' }));
 
     expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { isExpected: true, label: 'City' },
+    { isExpected: false, label: undefined },
+  ])(
+    'makes room for the move buttons is $isExpected with the label $label',
+    ({ isExpected, label }) => {
+      renderItem({ item: { ...item, label } });
+
+      expect(
+        hasStyle({
+          element: screen.getByRole('listitem'),
+          style: styles.itemWithMoveButtons,
+        }),
+      ).toBe(isExpected);
+    },
+  );
+
+  it('draws an arrow each way, and dims the one that cannot be used', () => {
+    renderItem({ canMoveUp: false, item: { ...item, label: 'City' } });
+
+    const [up, down] = screen.getAllByRole('button');
+    const isDimmed = [up, down].map((element) =>
+      hasStyle({
+        element: element as HTMLElement,
+        style: buttonStyles.buttonAtEdge,
+      }),
+    );
+
+    expect(up?.querySelector('path')?.getAttribute('d')).toBe('M12 19V5');
+    expect(down?.querySelector('path')?.getAttribute('d')).toBe('M12 5v14');
+    expect(isDimmed).toStrictEqual([true, false]);
   });
 });

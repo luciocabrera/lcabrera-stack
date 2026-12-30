@@ -6,7 +6,7 @@ export type SwitchListItemProps = {
   readonly switches: readonly SwitchListItemSwitch[];
 };
 
-export type SwitchListItemSwitch = {
+type SwitchListItemSwitch = {
   readonly isChecked: boolean;
   readonly label: string;
   readonly onChange: (isChecked: boolean) => void;

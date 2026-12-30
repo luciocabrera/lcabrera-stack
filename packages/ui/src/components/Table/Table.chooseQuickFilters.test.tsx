@@ -37,6 +37,7 @@ import { Table } from './Table.component';
 type OpenArgs = {
   readonly canChooseInApp?: boolean;
   readonly canChooseQuickFilters?: boolean;
+  readonly columns?: readonly TableColumn<Visit>[];
   readonly quickFilters?: readonly TableQuickFilter<Visit>[];
   readonly saved?: GlobalTableDisplayPreferences['quickFilters'];
 };
@@ -65,6 +66,7 @@ const onPersist = vi.fn<(cookie: string) => void>();
 const open = ({
   canChooseInApp,
   canChooseQuickFilters,
+  columns = COLUMNS,
   quickFilters = [{ columnKey: 'guest' }, { columnKey: 'paid' }],
   saved,
 }: OpenArgs = {}) => {
@@ -78,7 +80,7 @@ const open = ({
       <TableDefaultsContext value={{ canChooseQuickFilters: canChooseInApp }}>
         <Table
           canChooseQuickFilters={canChooseQuickFilters}
-          columns={COLUMNS}
+          columns={columns}
           compactLayout='cards'
           features={{ settings: true, toolbar: true }}
           layout='static'
@@ -233,6 +235,14 @@ describe('choosing the filters in the bar', () => {
 
   it('offers no choice in a table without a bar', async () => {
     open({ quickFilters: [] });
+    await openFilters();
+
+    expect(screen.queryByText(/Filters in the Bar/)).toBeNull();
+  });
+
+  it('offers no choice when the search box is all there is', async () => {
+    open({ columns: COLUMNS.slice(0, 2) });
+    expect(readBar()).toStrictEqual(['Guest']);
     await openFilters();
 
     expect(screen.queryByText(/Filters in the Bar/)).toBeNull();
