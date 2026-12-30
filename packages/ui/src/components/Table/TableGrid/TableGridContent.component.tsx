@@ -10,6 +10,7 @@ import type { TableGridContentProps } from './TableGrid.types';
 import { TableCellRenderingProvider, TableDataProvider } from '../contexts';
 import { useGetTablePersistenceKey } from '../contexts/TableConfig/meta/selectors';
 import { useGlobalTableDisplay } from '../contexts/TableConfig/meta/useGlobalTableDisplay.hook';
+import { TableCardFieldsContext } from '../contexts/TableConfig/TableCardFieldsContext.context';
 import { TableDensityContext } from '../contexts/TableConfig/TableDensityContext.context';
 import { TableLinesFooterContext } from '../contexts/TableConfig/TableLinesFooterContext.context';
 import { TableOwnStackContext } from '../contexts/TableConfig/TableOwnStackContext.context';
@@ -32,6 +33,7 @@ export const TableGridContent = <
   const { own, tableProps } = splitTableProps(props);
   const {
     actions,
+    cardFields,
     cellPalette,
     cellRenderers,
     compactBelow,
@@ -40,6 +42,7 @@ export const TableGridContent = <
     dataSelector,
     dataTotalSelector,
     density,
+    emptySearch,
     features,
     footer,
     hasColumnLines,
@@ -75,6 +78,7 @@ export const TableGridContent = <
   const presentation = resolveTablePresentation({
     compactBelow,
     compactLayout,
+    emptySearch,
     features,
     hasColumnLines,
     isStriped,
@@ -129,10 +133,15 @@ export const TableGridContent = <
                   context={TableLinesFooterContext}
                   value={renderLinesFooter}
                 >
-                  <TableStaticContent<TData, TResponse>
-                    {...contentProps}
-                    shouldFillHeight={shouldFillHeight}
-                  />
+                  <ProvideStoreContext
+                    context={TableCardFieldsContext}
+                    value={cardFields}
+                  >
+                    <TableStaticContent<TData, TResponse>
+                      {...contentProps}
+                      shouldFillHeight={shouldFillHeight}
+                    />
+                  </ProvideStoreContext>
                 </ProvideStoreContext>
               ) : (
                 <TableContent<TData, TResponse> {...contentProps} />

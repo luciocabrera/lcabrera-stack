@@ -10,10 +10,14 @@ import type { ColumnFilter } from '#ui/types/filterOperators.types';
 import { compareRowsBySorting } from './compareRowsBySorting.util';
 import { createDayReader } from './createDayReader.util';
 import { matchesColumnFilter } from './matchesColumnFilter.util';
+import { toSortRow } from './toSortRow.util';
 
 type DeriveLocalRowsArgs<TData extends Record<string, unknown>> = {
   readonly columnFilters: ColumnFiltersState<TData>;
-  readonly columns: readonly Pick<TableColumn<TData>, 'format' | 'key'>[];
+  readonly columns: readonly Pick<
+    TableColumn<TData>,
+    'emptyValues' | 'format' | 'key' | 'sortValue'
+  >[];
   readonly locale: string;
   readonly rows: readonly TData[];
   readonly sorting: SortingState<TData>;
@@ -43,7 +47,29 @@ export const deriveLocalRows = <TData extends Record<string, unknown>>({
 
   const { compare } = getCollator({ locale, options: { numeric: true } });
 
-  return kept.toSorted((left, right) =>
-    compareRowsBySorting({ compareText: compare, left, right, sorting }),
+  const sortedColumns = columns.filter(({ key }) =>
+    sorting.some(({ columnKey }) => columnKey === key),
   );
+
+  const emptyFirst = new Set<string>(
+    sortedColumns
+      .filter(({ emptyValues }) => emptyValues === 'first')
+      .map(({ key }) => key),
+  );
+
+  return kept
+    .map((row) => ({
+      row,
+      sortRow: toSortRow({ columns: sortedColumns, row }),
+    }))
+    .toSorted((left, right) =>
+      compareRowsBySorting({
+        compareText: compare,
+        emptyFirst,
+        left: left.sortRow,
+        right: right.sortRow,
+        sorting,
+      }),
+    )
+    .map(({ row }) => row);
 };

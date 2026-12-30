@@ -3,6 +3,7 @@ import type { TitleLevel } from '#ui/components/Title/Title.types';
 import type {
   TableCompactBelow,
   TableCompactLayout,
+  TableEmptySearch,
   TableFeatures,
   TableLayoutMode,
   TableQuickAction,
@@ -22,6 +23,7 @@ type ListOfferedActionsArgs = {
 type ResolveTablePresentationArgs = {
   readonly compactBelow?: TableCompactBelow;
   readonly compactLayout?: TableCompactLayout;
+  readonly emptySearch?: TableEmptySearch;
   readonly features?: TableFeatures;
   readonly hasColumnLines?: boolean;
   readonly isStriped?: boolean;
@@ -58,6 +60,7 @@ const listOfferedActions = ({
 export const resolveTablePresentation = ({
   compactBelow = '40rem',
   compactLayout = 'none',
+  emptySearch = {},
   features = {},
   hasColumnLines = true,
   isStriped = true,
@@ -88,6 +91,7 @@ export const resolveTablePresentation = ({
   return {
     compactBelow,
     compactLayout: hasCards ? compactLayout : 'none',
+    emptySearch,
     features: {
       columnMenu: hasColumnMenu,
       details: features.details ?? false,

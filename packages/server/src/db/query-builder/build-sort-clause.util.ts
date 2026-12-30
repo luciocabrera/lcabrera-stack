@@ -5,6 +5,7 @@ import type {
 } from './query-builder.types.ts';
 
 import { resolveSortEntries } from './resolve-sort-entries.util.ts';
+import { toSortText } from './to-sort-text.util.ts';
 
 type BuildSortClauseArgs = {
   readonly allowedColumns?: readonly string[];
@@ -33,9 +34,8 @@ export const buildSortClause = ({
     sort,
     startParamIndex,
   });
-  const clauses = entries.map(
-    ({ columnSql, direction }) =>
-      `${columnSql} ${direction === 'desc' ? 'DESC' : 'ASC'}`,
+  const clauses = entries.map(({ columnSql, direction, nulls }) =>
+    toSortText({ columnSql, direction, nulls }),
   );
 
   return {

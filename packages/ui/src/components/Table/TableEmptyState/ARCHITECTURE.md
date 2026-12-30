@@ -20,33 +20,37 @@ recovery follow from it.
 - Size and pin the content to the scroll container's visible body area (below).
 - Compose the heading and sentence from the read's outcome — delegated to
   `TableEmptyStateMessage`.
-- Offer exactly one recovery, chosen by that outcome — delegated to
+- Offer the recovery that outcome allows — delegated to
   `TableEmptyStateAction`.
 
-Nothing here is a prop: there is no `TableProps.emptyState` override, so the
-title is store-driven and both branches read what they need for themselves.
+The one thing an app sets is `TableProps.emptySearch`, the sentence and the
+actions for a search that finds nothing. It arrives through
+`TablePresentationContext`; every heading stays the table's.
 
 ## State Ownership Rule
 
-| Delegate                             | Selectors read                                                               | Actions dispatched      |
-| ------------------------------------ | ---------------------------------------------------------------------------- | ----------------------- |
-| `TableEmptyState` (shell)            | `useGetPinnedColumnPartition`, `useTableContainerRef`                        | —                       |
-| `TableEmptyStateMessage`             | `useGetTableDataError`, `useGetTableTitleSingular`, `useGetNormalizedColumn` | —                       |
-| `TableEmptyStateAction` (shell)      | `useGetTableDataError`, `useGetTableGroupingKeys`                            | —                       |
-| `TableEmptyStateRetryButton`         | —                                                                            | `useRevalidator()`      |
-| `TableEmptyStateClearGroupingButton` | —                                                                            | `useClearTableGrouping` |
+| Delegate                             | Selectors read                                                                                                               | Actions dispatched      |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `TableEmptyState` (shell)            | `useGetPinnedColumnPartition`, `useTableContainerRef`                                                                        | —                       |
+| `TableEmptyStateMessage`             | `useGetTableDataError`, `useGetTableTitleSingular`, `useGetNormalizedColumn`, `useActiveFilters`; `TablePresentationContext` | —                       |
+| `TableEmptyStateAction` (shell)      | `useGetTableDataError`, `useGetTableGroupingKeys`, `useActiveFilters`                                                        | —                       |
+| `TableEmptyStateFilterActions`       | `useActiveFilters`                                                                                                           | `useClearColumnFilters` |
+| `TableEmptyStateRetryButton`         | —                                                                                                                            | `useRevalidator()`      |
+| `TableEmptyStateClearGroupingButton` | —                                                                                                                            | `useClearTableGrouping` |
 
 ## Design Decision — What the body says, and who writes it
 
 `toTableEmptyStateNotice` maps the read's outcome to `{ message, title }`:
 
-| Outcome                                     | Heading                            | Sentence           |
-| ------------------------------------------- | ---------------------------------- | ------------------ |
-| no error                                    | the table's singular title         | the filters nudge  |
-| `grouping-refused` + `column-not-groupable` | `Grouping by <column> was refused` | the endpoint's own |
-| `grouping-refused` + any other reason       | `This grouping was refused`        | the endpoint's own |
-| `db-canceled`                               | `This query took too long`         | the endpoint's own |
-| `db-failed` / `unexpected`                  | `This table could not be loaded`   | the endpoint's own |
+| Outcome                                     | Heading                            | Sentence                                   |
+| ------------------------------------------- | ---------------------------------- | ------------------------------------------ |
+| no error, a quick search is on              | `No results for “<search>”`        | the app's, or a hint to check the spelling |
+| no error, only other filters are on         | `No rows match these filters`      | change or clear them                       |
+| no error, no filter                         | the table's singular title         | there are no records to show               |
+| `grouping-refused` + `column-not-groupable` | `Grouping by <column> was refused` | the endpoint's own                         |
+| `grouping-refused` + any other reason       | `This grouping was refused`        | the endpoint's own                         |
+| `db-canceled`                               | `This query took too long`         | the endpoint's own                         |
+| `db-failed` / `unexpected`                  | `This table could not be loaded`   | the endpoint's own                         |
 
 **The heading is the table's, the sentence is the endpoint's**, and neither can
 be written by the other. Only the endpoint knows why it refused, and it has
@@ -81,21 +85,36 @@ refused.
 
 ## Design Decision — Which recovery is offered
 
-**Retry** for an empty result: it can turn into rows the moment the data does,
-and revalidation re-runs the loader with the filters and sorting already in the
-URL. **Clear grouping** for a grouping refusal: the refusal is a property of the
+**A way out of the filters** for an empty result: the read worked and its answer
+was no rows, so repeating it cannot help. `TableEmptyStateFilterActions` offers the
+app's `emptySearch.actions`, then "Clear search", which leaves the other filters,
+then "Clear other filters", which leaves the search. With no filter on there is nothing to
+clear and no button. Pressing one takes the button away with the empty body, so the
+focus moves to the search box, or to the `<table>` when there is none. A virtual table then
+passes it on to its first cell.
+
+**Retry** for a read that failed: revalidation re-runs the loader with the filters
+and sorting already in the URL. **Clear grouping** for a grouping refusal: the refusal is a property of the
 request, so revalidating sends the same keys and is refused again. That write
 goes through `useClearTableGrouping`, taking the persist-then-navigate path every
 grouping change takes (ADR-061) rather than resetting a store the next loader
 would overwrite.
 
-The choice is made by rendering **one of two delegates**, not by branching inside
-one, and that is load-bearing: the grouping write path reaches
+The choice is made by rendering **one of three delegates**, not by branching inside
+one, and that is load-bearing: the write paths of the grouping and the filters reach
 `usePersistTableStateAction`, which requires a `NotificationProvider`. A single
 component calling it unconditionally would make every empty table require one.
 
 The offer is also guarded on the applied keys — a refusal with nothing grouped
 has nothing to clear, so it keeps Retry.
+
+## Design Decision — What shows while the next answer loads
+
+The body stays, dimmed and `aria-busy`, until the next rows arrive, so the table does
+not collapse and grow again between two empty answers. `useIsTableEmpty` keeps it,
+and only when an answer was empty before: a table that is loading for the first time
+makes no claim about its rows. `useActiveFilters` keeps naming the filters that
+answer was for, not the ones the reader has just changed.
 
 ## Design Decision — Centering Across Horizontal Overflow
 
@@ -128,11 +147,14 @@ TableEmptyState/
 ├── TableEmptyStateAction/
 │   ├── TableEmptyStateAction.component.tsx                → picks the one recovery
 │   ├── TableEmptyStateClearGroupingButton/…               → useClearTableGrouping
+│   ├── TableEmptyStateFilterActions/…                     → the app's actions, useClearColumnFilters, focus
 │   └── TableEmptyStateRetryButton/…                       → useRevalidator
 ├── TableEmptyStateMessage/
 │   ├── TableEmptyStateMessage.component.tsx → heading + sentence, self-connected
 │   └── TableEmptyStateMessage.stylex.ts     → title/message typography
+├── useActiveFilters.hook.ts            → the quick searches and the other filters that are on
 ├── utils/
+│   ├── splitActiveFilters.util.ts      → tells the two apart
 │   └── toTableEmptyStateNotice.util.ts → the pure outcome → { message, title } map
 └── index.ts                            → Barrel export
 ```
@@ -157,6 +179,7 @@ flowchart TD
   ACT --> ERR
   ACT --> KEYS[useGetTableGroupingKeys]
   ACT --> RETRY[TableEmptyStateRetryButton] --> RR[react-router useRevalidator]
+  ACT --> FILTERS[TableEmptyStateFilterActions] --> CCF[useClearColumnFilters]
   ACT --> CLEAR[TableEmptyStateClearGroupingButton] --> CTG[useClearTableGrouping]
 ```
 

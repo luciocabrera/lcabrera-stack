@@ -148,13 +148,23 @@ it there, so neither prop is drilled and neither is written to a store.
   is what lets a reader sort the wide table and a card offers no more than the
   table does. It is hidden in the wide layout
   ([ADR-199](../../../../../docs/decisions/ADR-199-show-static-rows-as-cards-with-one-dom-and-a-container-query.md)).
+- `cardFields` travels through `TableCardFieldsContext`, and `useTableCardFields`
+  answers nothing for a table with a `renderLines` column.
+  `toCardColumns` turns the fields into columns with a `compact`, so
+  `resolveTableCards` and `findCardLeadColumn` stay the one place that gives slots
+  and the lead. A field with content of its own becomes a card-only column with the
+  key `card:<index>:<name>`: `withCardOnlyColumns` puts its cell after the cell of
+  the field before it, `display: none` hides it in the wide layout, and the header,
+  the group rows and the total rows never see it. `resolveCardFieldOrder` gives the
+  flex `order`, and without `cardFields` no cell has one
+  ([ADR-213](../../../../../docs/decisions/ADR-213-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
   at every width or only under 30rem, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under
   `viewSwitchKey`, or `viewMode`. The choice is in the global settings
   (`tableDisplay.views`)
   ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md),
-  [ADR-212](../../../../../docs/decisions/ADR-212-a-table-s-choices-live-in-its-settings-with-a-menu-on-request.md)).
+  [ADR-214](../../../../../docs/decisions/ADR-214-a-table-s-choices-live-in-its-settings-with-a-menu-on-request.md)).
 - A table has one settings button in the DOM. With a title bar it is in
   `TableTitleActions`. Without one, `TableCornerBar` holds it above the scroll box:
   a bar with no height over the header row, and a normal row beside `TableCardsSort`

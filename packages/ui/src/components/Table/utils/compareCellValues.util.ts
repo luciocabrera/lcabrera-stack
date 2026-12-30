@@ -1,3 +1,4 @@
+import { isMissingCellValue } from './isMissingCellValue.util';
 import { toComparableCellValue } from './toComparableCellValue.util';
 
 type CompareCellValuesArgs = {
@@ -11,8 +12,8 @@ export const compareCellValues = ({
   left,
   right,
 }: CompareCellValuesArgs) => {
-  const isLeftMissing = (left ?? undefined) === undefined;
-  const isRightMissing = (right ?? undefined) === undefined;
+  const isLeftMissing = isMissingCellValue(left);
+  const isRightMissing = isMissingCellValue(right);
 
   if (isLeftMissing || isRightMissing) {
     return Number(isLeftMissing) - Number(isRightMissing);

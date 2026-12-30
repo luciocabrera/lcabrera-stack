@@ -104,13 +104,15 @@ the options of `@lcabrera/ui` that meet it. The README of the installed version
 has the details and wins where the two differ.
 
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
-  the width, and `compact` on a column its place in the card. `viewSwitchKey`
-  lets the reader pick table, cards or both in the table's settings, and saves it.
-  `quickActions` puts that choice in a small menu on the settings button.
-  Under 480 pixels of its own width the table always shows cards. `TableRouteView`
-  takes these too, for a list the server pages: it loads the next page as the
-  reader scrolls. The virtual layout has no cards. It suits a list of thousands of
-  rows, because the static layout keeps every loaded row in the document.
+  the width, and `compact` on a column its place in the card. `cardFields` lists
+  the fields instead, when a card needs another order, another label or a component
+  of its own. `viewSwitchKey` lets the reader pick table, cards or both in the
+  table's settings, and saves it. `quickActions` puts that choice in a small menu
+  on the settings button. Under 480 pixels of its own width the table always shows
+  cards. `TableRouteView` takes these too, for a list the server pages: it loads
+  the next page as the reader scrolls. The virtual layout has no cards. It suits a
+  list of thousands of rows, because the static layout keeps every loaded row in
+  the document.
 - **Row actions.** `rowActions` on a column with the key `actions`, which the
   table puts last: a function from the row to a list of actions, each with an
   `id`, a `label` and an `onSelect` or a `to`, and optionally an `icon`,
@@ -130,11 +132,14 @@ has the details and wins where the two differ.
 - **Long values.** A `render` or a `cell` renderer that shows the short form, and
   a `SidePanel` for the details. On `TableRouteView` use `cell` with
   `cellRenderers`, because `render` is a function too.
-- **Sorting.** A `Table` given all its rows sorts them in memory. A list the
-  server pages sorts in its query, through `createTableRouteLoader` or your own
-  loader. `isSortable: false` marks a column the query cannot sort. A reader
-  sorts from a header's label or its column menu, and with `sortMode='multiple'`,
-  the default, each further column is added to the sort. A static table needs
+- **Sorting.** A `Table` given all its rows sorts them in memory, by the value
+  under the column's `key` or by the column's `sortValue`, for example the word a
+  code is shown as. A list the server pages sorts in its query, through
+  `createTableRouteLoader` or your own loader, and `sortOrders` of
+  `createTablePageReader` sorts a column there by a list of codes or a collation.
+  `isSortable: false` marks a column the query cannot sort. A reader sorts from a
+  header's label or its column menu, and with `sortMode='multiple'`, the default,
+  each further column is added to the sort. A static table needs
   `features={{ columnMenu: true }}` before a reader can sort it, as a table and as
   cards.
 - **Filters.** The table's own column filters. A static table needs
@@ -144,10 +149,13 @@ has the details and wins where the two differ.
   `features`. If the page keeps a filter form of its own, set `isFilterable: false`
   on the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a
-  missing value. The table shows nothing for it and sorts it as missing, while an
-  empty string sorts as text. A `boolean` column of the wide table shows an unticked
-  box for it, the same as for `false`: where the two must differ, draw the cell
-  yourself. `dataType` aligns a column, and `align` overrides it.
+  missing value; an empty string sorts as text. The table shows nothing for a missing
+  value. A `Table` given all its rows sorts it last in both directions, or first with
+  `emptyValues: 'first'` on the column. A list the server pages does that only with
+  `emptyValues` of `createTablePageReader`, whose README names the index it needs.
+  A `boolean` column of the wide table shows an unticked box for it, the same as for
+  `false`: where the two must differ, draw the cell yourself. `dataType` aligns a
+  column, and `align` overrides it.
 
 When the installed version cannot meet a point, look for it in a newer version,
 then ask for it as described under "Asking for a change".

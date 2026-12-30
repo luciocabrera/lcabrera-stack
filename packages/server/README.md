@@ -160,14 +160,14 @@ The contract a table filter UI speaks, and the mappers that translate it into
 `QueryFilter[]`. Table-agnostic — any table's filter state maps through
 `toQueryFilters`.
 
-| Import                         | What it does                                                        |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `filters.types`                | `ColumnFilter` and its members, re-exported from `@lcabrera/api`    |
-| `to-query-filters.util`        | Dispatches a `Record<column, ColumnFilter>` to the per-type mappers |
-| `to-date-query-filters.util`   | Date filter → `gte`/`lt` bounds on the starts of calendar days      |
-| `to-number-query-filters.util` | Number/currency filter → comparison operators                       |
-| `to-text-query-filters.util`   | Text filter → `ilike`/`notIlike` patterns and `eq`/`neq`            |
-| `to-select-query-filters.util` | Select/multi-select → `in`/`eq`/`neq`                               |
+| Import                         | What it does                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------ |
+| `filters.types`                | `ColumnFilter` and its members, re-exported from `@lcabrera/api`, and `ColumnFilterMapper` |
+| `to-query-filters.util`        | Dispatches a `Record<column, ColumnFilter>` to the per-type mappers                        |
+| `to-date-query-filters.util`   | Date filter → `gte`/`lt` bounds on the starts of calendar days                             |
+| `to-number-query-filters.util` | Number/currency filter → comparison operators                                              |
+| `to-text-query-filters.util`   | Text filter → `ilike`/`notIlike` patterns and `eq`/`neq`                                   |
+| `to-select-query-filters.util` | Select/multi-select → `in`/`eq`/`neq`                                                      |
 
 ### Request sort — `@lcabrera/server/sort/*`
 
@@ -598,6 +598,56 @@ export const contacts = createTablePageReader<Contact, 'id'>({
 - **A page that opens one group's rows** needs the same map: pass it to
   `createGroupDetailReads`. The value of the group itself is not mapped.
 
+### Put empty values last
+
+A row with no value in the sorted column comes last when ascending and first when
+descending, as Postgres does. `emptyValues` places those rows the same way in
+both directions:
+
+```ts
+type Post = {
+  readonly id: number;
+  readonly publishedOn: null | string;
+  readonly title: null | string;
+};
+
+export const posts = createTablePageReader<Post, 'id'>({
+  emptyValues: { columns: { publishedOn: 'first' }, others: 'last' },
+  pagePath: '/posts/page',
+  primaryKey: 'id',
+  target: {
+    allowedColumns: ['id', 'publishedOn', 'title'],
+    schema: 'app',
+    table: 'posts',
+  },
+});
+```
+
+`others` is for every column that `columns` does not name. Here the drafts, which
+have no date yet, come first, and an empty title comes last.
+
+- **It is off unless you set it, because of its cost on a big table.** Postgres
+  cannot use a plain index for a descending sort with empty values last, not even
+  on a `NOT NULL` column. It then reads the whole table for every page. An
+  ascending sort with them last keeps using the plain index.
+- **Add an index in that order** for a column people sort from high to low in a
+  big table. Keep the plain index for the ascending sort:
+
+  ```sql
+  CREATE INDEX ON app.posts ("publishedOn" DESC NULLS LAST);
+  ```
+
+  For a column that is `first`, the ascending sort is the one that needs an index:
+  `("publishedOn" ASC NULLS FIRST)`.
+
+- **On a big table, leave a `NOT NULL` column out.** It has no empty values, so
+  placing them only costs the index. Name the columns that can be empty in
+  `columns` and set no `others`. The primary key is always left out, and
+  naming it in `columns` throws.
+- **Empty is NULL.** An empty text sorts as a text.
+- **The order of groups** in a grouped read does not change.
+- **In a descriptor**, an entry of `sort` takes the same as `nulls: 'last'`.
+
 ### Sort a column by something other than its stored value
 
 A column can hold a code where the reader sees a word, and a list sorted by it
@@ -661,10 +711,10 @@ export const source = {
 
 Inside a transaction, call `withSortOrders(…).inTransaction({ tx })`.
 
-- **A code that is not in the list comes after the listed ones, and an empty
-  value after those.** Such codes sort as equal, so the next sorted column
-  decides between them. Descending turns the order around, and empty values
-  come first.
+- **A code that is not in the list comes after the listed ones, and NULL after
+  those.** An empty text is a code like any other, not NULL. Unlisted codes sort
+  as equal, so the next sorted column decides between them. Descending turns the
+  order around, and NULL comes first.
 - **The codes reach Postgres as a parameter.** They are compared with the text of
   the column, so an enum, a number or a boolean works too: write `'3'`, `'true'`.
 - **A collation is for a text column**, and has to exist in the database. `SELECT

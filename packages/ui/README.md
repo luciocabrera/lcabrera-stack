@@ -366,8 +366,8 @@ cells are narrower than its label, such as a column of tick boxes, and the
 column is at least as wide as the label.
 
 A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
-default row height, and its `neutral` tone has an edge in the colour of its text,
-because its fill is close to the row's. Neither needs a prop.
+default row height, and it has an edge in the colour of its text, because its fill
+can match the row's. Neither needs a prop.
 
 ### A static table in a box of fixed height
 
@@ -482,12 +482,90 @@ under the label.
   fixed width wider than a card.
 - **Focus.** The Tab key follows the order of `columns`. Put the `'title'`
   columns first when they hold links or controls.
-- **On a route.** `TableRouteView` and `TableLayout` take `compactLayout` and
-  `compactBelow` with `layout='static'`, `features` and `shouldFillHeight`. Their
+- **On a route.** `TableRouteView` and `TableLayout` take `compactLayout`,
+  `compactBelow` and `cardFields` with `layout='static'`, `features` and `shouldFillHeight`. Their
   placeholder rows show as cards too. See
   [a list the server pages](#a-list-the-server-pages-as-cards).
 - The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
   without `layout='static'`.
+
+#### Cards with fields of their own
+
+Without more, a card has the columns of the table in their order. Set `cardFields`
+when a card needs another order, another label or content the table does not have.
+It is an array, like `columns`:
+
+```tsx
+const cardFields: readonly TableCardField<Delivery>[] = [
+  { columnKey: 'parcel', place: 'title' },
+  { columnKey: 'status', place: 'title' },
+  {
+    id: 'route',
+    label: 'Route',
+    render: ({ from, to }) => `${from} to ${to}`,
+  },
+  { columnKey: 'total', label: 'Total to pay' },
+  { cell: { kind: 'fullNotes' }, columnKey: 'notes', place: 'full' },
+];
+
+<Table
+  cardFields={cardFields}
+  columns={columns}
+  compactLayout='cards'
+  layout='static'
+  response={deliveries}
+  title='Deliveries'
+/>;
+```
+
+- **The array is the card**, in its order, and `compact` is not read. A column you
+  leave out is not in the card, and in development a warning names it. Set
+  `compact: 'hidden'` on that column to say that you mean it. The `actions` column
+  needs no entry and stays in the card.
+- **`place`** is `'title'`, `'field'` (the default) or `'full'`, as for `compact`.
+- **A field with a `columnKey`** shows that column. `label` changes its label in the
+  card only.
+- **Your own content** comes from `render`, or from `cell` and your `cellRenderers`
+  when the fields come from a loader. The wide table does not show it. A field
+  without a `columnKey` needs an `id` and a `label`, and its renderer gets an empty
+  `value`.
+- **Twice in the document.** Content of your own for a column stands beside the cell
+  of that column, and one of the two is always hidden. Give it no fixed `id`, and
+  no form control with the same `name` as the cell.
+- **A column that the reader hides** leaves the card too, with your content for it. A
+  field without a `columnKey` stays.
+- **Sorting, filters and row actions** work on the columns, as they do without
+  `cardFields`. The reader can sort by a column that the card leaves out. The measures
+  of a grouped table stay in the card, after your fields. An action
+  is named after the column that heads the card.
+- **Order the columns as the card shows them.** A screen reader and the Tab key follow
+  `columns`, not `cardFields`. With the customer in the last column, a card shows the
+  name first and a listener hears it last. A reader who moves columns in the
+  table settings changes that order, and not the order the card shows. A field of your own comes right after the
+  field before it.
+- **Names.** The "Sort by" list has the labels of the columns. Keep the label of a
+  field close to them, such as "Price" and "Price to pay", or the reader looks for a
+  name that is not there.
+- **Links and buttons of your own** need the size of a finger. `NavLink` and `Button`
+  with `minHeight: '44px'` in `customStylex` have it, and a bare `<a>` does not. Name
+  the row in an `aria-label`, since a list of links shows them without the card:
+
+  ```tsx
+  render: ({ customer, phone }) => (
+    <NavLink
+      aria-label={`Call ${customer}, ${phone}`}
+      customStylex={styles.call}
+      size='sm'
+      to={`tel:${phone}`}
+      variant='outline'
+    >
+      {phone}
+    </NavLink>
+  );
+  ```
+
+- **Not with `renderLines`.** A table with such a column does not read `cardFields`,
+  and says so in development.
 
 #### A list the server pages, as cards
 
@@ -795,6 +873,25 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
 
+**When a search finds nothing**, the table names the search and offers "Clear
+search". `emptySearch` adds your own sentence and actions, for example to search
+in more rows than the list shows:
+
+```tsx
+<TableRouteView
+  emptySearch={{
+    actions: [{ id: 'all', label: 'Search all dates', onSelect: showAllDates }],
+    message: 'This list shows this week only.',
+  }}
+  quickFilters={[{ columnKey: 'search' }]}
+/>
+```
+
+An action has `onSelect` or `to`. On a route the search is in the address, so a `to`
+that should keep it has to carry the `filters` parameter along. Your actions come first and the first one is the
+main button. "Clear search" leaves the other filters on; with some on, "Clear
+other filters" stands beside it. "Retry" shows only after a load that failed.
+
 ### Sorting by one column at a time
 
 With the column menu on, a reader sorts by pressing a header's label, or from the
@@ -867,10 +964,38 @@ initial sort. Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
-A cell that is `null` or `undefined` counts as missing: it sorts after every
-value in an ascending sort and before them in a descending one. An empty string
+A cell that is `null` or `undefined` counts as missing, and its row comes last in
+both directions. To have those rows first, for example drafts with no date yet,
+set `emptyValues: 'first'` on the column. This is for a `Table` that has all its
+rows; a list the server pages places them with `emptyValues` of
+`createTablePageReader` in `@lcabrera/server`. An empty string
 is not missing; it is text, and sorts before any other text. Give a row
 `undefined`, not `''`, for a value that should sort as missing.
+
+### Sorting a column by another value
+
+A `Table` that has all its rows sorts and filters a column by the value under its
+`key`. Where that value is a code and the cell shows a word, set `sortValue` to
+sort by the word. The filter keeps reading the code, so a select filter whose
+options are the codes still works.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'reference', label: 'Reference' },
+  {
+    key: 'status',
+    label: 'Status',
+    render: ({ status }) => STATUS_LABELS[status],
+    sortValue: ({ status }) => STATUS_LABELS[status],
+  },
+];
+```
+
+It answers a text, a number, a date or a boolean, and `undefined` for a missing
+value. Text sorts in the table's language. To sort by a fixed order instead of the
+alphabet, answer the position: `STATUS_ORDER.indexOf(status)`. A list the server
+pages ignores `sortValue`: it is sorted by its query, where `sortOrders` of
+`createTablePageReader` in `@lcabrera/server` does the same.
 
 ### Stripes and lines
 
@@ -1943,7 +2068,14 @@ position itself, keyed by each history entry:
 
 - A link or `navigate` to another pathname starts the page at the top, or at
   the element its `#hash` names. That holds for a `replace` navigation too.
-- Back and forward return to the position that history entry had.
+- Back and forward return to the position that history entry had. A list that
+  loads its rows page by page starts again with its first page, so the shell
+  moves down with it as the pages load, until it is back at that position. It
+  stops as soon as the reader scrolls, presses a key or touches the page. A
+  modifier alone or a shortcut such as Alt and an arrow does not count. This
+  needs the end of the list near the end of the page: with more than a screen
+  of content under it, the next page does not load by itself. A table that
+  scrolls in its own box is not covered.
 - A navigation that changes only the search string of the current pathname,
   such as a filter written to the URL, keeps the position.
 - A navigation with `preventScrollReset`, on a `<Link>`, a `<Form>` or
@@ -4410,6 +4542,7 @@ const Cover = () => {
 - **Limits.** `minSize` sets the largest zoom, 1/3 (a zoom of 3) when left out.
   With 1 there is no zoom, for an image with no pixels to spare.
 - **The button to centre again** goes to `initialValue`, or to the middle.
+  While the image is there already, it is disabled and keeps the focus.
 - **Previews.** `previewWidths={[120, 64]}` draws the result at those widths.
 - **In a form,** render it in a `custom` field: give it `fieldId` as `id`,
   `describedBy` as `aria-describedby`, the field's own label as `label`, and

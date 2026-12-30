@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-212 — A table's choices live in its settings, with a menu on request
+# ADR-214 — A table's choices live in its settings, with a menu on request
 
 **Status:** Accepted
 

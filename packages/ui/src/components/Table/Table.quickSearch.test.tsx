@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import type { ReactNode } from 'react';
+
 import {
   act,
   cleanup,
@@ -23,10 +25,13 @@ import {
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import { AppProviders } from '#ui/components/AppProviders';
+import { buttonStyles } from '#ui/components/Button/Button.stylex';
+import { linkItemStyles } from '#ui/components/NavLink/NavLink.stylex';
 import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
 import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
@@ -91,8 +96,24 @@ const fetchPage = vi.fn(
   },
 );
 
+const searchAllDates = vi.fn();
+
+const EMPTY_SEARCH = {
+  actions: [
+    {
+      icon: <svg data-testid='dates-icon' />,
+      id: 'dates',
+      label: 'Search all dates',
+      onSelect: searchAllDates,
+    },
+    { id: 'add', label: 'Add a guest', to: '/start' },
+  ],
+  message: 'This list shows this week only.',
+};
+
 const GuestsRoute = () => (
   <TableRouteView<Guest, { readonly data: readonly Guest[]; total: number }>
+    emptySearch={EMPTY_SEARCH}
     features={{ settings: true, toolbar: true }}
     layout='static'
     quickFilters={QUICK_FILTERS}
@@ -103,11 +124,13 @@ const opened: { router?: ReturnType<typeof createBrowserRouter> } = {};
 
 type RenderRouteArgs = {
   readonly filterOptions?: { readonly transport: FilterOptionsTransport };
+  readonly route?: ReactNode;
   readonly search?: string;
 };
 
 const renderRoute = async ({
   filterOptions,
+  route = <GuestsRoute />,
   search = '',
 }: RenderRouteArgs = {}) => {
   globalThis.history.pushState(null, '', '/start');
@@ -116,11 +139,7 @@ const renderRoute = async ({
   const router = createBrowserRouter([
     { element: <p>Start</p>, path: '/start' },
     {
-      element: (
-        <AppProviders>
-          <GuestsRoute />
-        </AppProviders>
-      ),
+      element: <AppProviders>{route}</AppProviders>,
       loader: createTableRouteLoader<
         Guest,
         Awaited<ReturnType<typeof fetchPage>>
@@ -221,6 +240,28 @@ const accept = async (router: Awaited<ReturnType<typeof renderRoute>>) => {
   await settleRouter(router);
 };
 
+const emptyControls = (heading: string) => [
+  ...(screen
+    .getByRole('heading', { name: heading })
+    .closest('td')
+    ?.querySelectorAll<HTMLElement>(':scope a, :scope button') ?? []),
+];
+
+const emptyActions = (heading: string) =>
+  emptyControls(heading).map((control) => control.textContent);
+
+const press = async (name: string) => {
+  const control = emptyControls(
+    screen.getByRole('heading', { level: 3 }).textContent,
+  ).find(({ textContent }) => textContent === name);
+
+  await act(async () => {
+    control?.focus();
+    control?.click();
+    await Promise.resolve();
+  });
+};
+
 const renderRows = (filters?: readonly { readonly columnKey: 'city' }[]) =>
   render(
     <Table<Guest, unknown>
@@ -238,6 +279,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   fetchPage.mockClear();
+  searchAllDates.mockClear();
 });
 
 afterEach(() => {
@@ -583,5 +625,190 @@ describe('the quick search of a table given rows', () => {
         key: 'Enter',
       }),
     ).toBe(false);
+  });
+});
+
+describe('a table whose search finds nothing', () => {
+  it("names the search and offers the app's actions before its own", async () => {
+    await renderRoute({ search: withFilters('{"search":["ct","zzz"]}') });
+
+    expect(screen.getByText('This list shows this week only.')).not.toBeNull();
+    expect(emptyActions('No results for “zzz”')).toStrictEqual([
+      'Search all dates',
+      'Add a guest',
+      'Clear search',
+    ]);
+    expect(
+      screen.getByRole('link', { name: 'Add a guest' }).getAttribute('href'),
+    ).toBe('/start');
+    expect(
+      within(
+        screen.getByRole('button', { name: 'Search all dates' }),
+      ).getByTestId('dates-icon'),
+    ).not.toBeNull();
+
+    await press('Search all dates');
+
+    expect(searchAllDates).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes only the first action the main one', async () => {
+    await renderRoute({ search: withFilters('{"search":["ct","zzz"]}') });
+
+    const first = screen.getByRole('button', { name: 'Search all dates' });
+    const second = screen.getByRole('link', { name: 'Add a guest' });
+
+    expect(
+      hasStylexStyle({ element: first, style: buttonStyles.variant.primary }),
+    ).toBe(true);
+    expect(
+      hasStylexStyle({
+        element: second,
+        style: linkItemStyles.variant.outline,
+      }),
+    ).toBe(true);
+  });
+
+  it('names the next search when that finds nothing either', async () => {
+    const router = await renderRoute({
+      search: withFilters('{"search":["ct","zzz"]}'),
+    });
+
+    type('yyy');
+    await pauseTyping();
+    await settleRouter(router);
+
+    expect(emptyActions('No results for “yyy”')).toContain('Clear search');
+  });
+
+  it.each([
+    { expected: 'searchbox', focused: 'Search all dates' },
+    { expected: 'button', focused: 'Table settings' },
+  ])(
+    'leaves the focus on a $expected when rows replace the message and $focused had it',
+    async ({ expected, focused }) => {
+      const router = await renderRoute({
+        search: withFilters('{"search":["ct","zzz"]}'),
+      });
+
+      screen.getByRole('button', { name: focused }).focus();
+      await act(async () => {
+        await router.navigate('/guests');
+      });
+      await settleRouter(router);
+
+      expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
+      expect(document.activeElement).toBe(
+        expected === 'searchbox'
+          ? box()
+          : screen.getByRole('button', { name: focused }),
+      );
+    },
+  );
+
+  it('clears only the search, in one history step, and puts the focus in the box', async () => {
+    const router = await renderRoute({
+      search: withFilters('{"city":["ct","vigo"],"search":["ct","zzz"]}'),
+    });
+
+    expect(emptyActions('No results for “zzz”').slice(-2)).toStrictEqual([
+      'Clear search',
+      'Clear other filters',
+    ]);
+
+    await press('Clear search');
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Vigo', 'Vigo']);
+    expect(readFilters(router)).toBe('{"city":["ct","vigo"]}');
+    expect(box().value).toBe('');
+    expect(document.activeElement).toBe(box());
+
+    await goBack(router);
+
+    expect(box().value).toBe('zzz');
+  });
+
+  it('clears the other filters and keeps the search', async () => {
+    const router = await renderRoute({
+      search: withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
+    });
+
+    const rows = holdNextRows(GUESTS.slice(0, 2));
+
+    await press('Clear other filters');
+
+    expect(document.activeElement).toBe(box());
+
+    rows.arrive();
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
+    expect(box().value).toBe('ana');
+  });
+
+  it('keeps the message in place until the next answer arrives', async () => {
+    const router = await renderRoute({
+      search: withFilters('{"search":["ct","zzz"]}'),
+    });
+    const rows = holdNextRows(GUESTS.slice(0, 1));
+
+    await press('Clear search');
+
+    expect(document.activeElement).toBe(box());
+    expect(box().value).toBe('');
+    expect(
+      screen.getByRole('heading', { name: 'No results for “zzz”' }),
+    ).not.toBeNull();
+
+    await press('Clear search');
+    rows.arrive();
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Lugo']);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers to clear the filters when only filters are on', async () => {
+    await renderRoute({ search: withFilters('{"city":["ct","nowhere"]}') });
+
+    expect(emptyActions('No rows match these filters')).toStrictEqual([
+      'Clear filters',
+    ]);
+  });
+
+  it('moves the focus to a table that has no search box', async () => {
+    const router = await renderRoute({
+      route: (
+        <TableRouteView<
+          Guest,
+          { readonly data: readonly Guest[] }
+        > layout='static' />
+      ),
+      search: withFilters('{"city":["ct","nowhere"]}'),
+    });
+    const table = screen.getByRole('table', { name: 'Guests' });
+
+    await press('Clear filters');
+    await settleRouter(router);
+
+    expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
+    expect(document.activeElement).toBe(table);
+  });
+
+  it('clears the search of a table given its rows', async () => {
+    renderRows([{ columnKey: 'city' }]);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'City' }), {
+      target: { value: 'zzz' },
+    });
+    await pauseTyping();
+
+    expect(emptyActions('No results for “zzz”')).toStrictEqual([
+      'Clear search',
+    ]);
+
+    await press('Clear search');
+
+    expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
   });
 });

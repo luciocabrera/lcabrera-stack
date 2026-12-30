@@ -1,8 +1,11 @@
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
 import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import { useGetTableTitleSingular } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useGetTableDataError } from '#ui/components/Table/contexts/TableData/data/selectors';
+import { useActiveFilters } from '#ui/components/Table/TableEmptyState/useActiveFilters.hook';
 import { toTableEmptyStateNotice } from '#ui/components/Table/TableEmptyState/utils/toTableEmptyStateNotice.util';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -12,6 +15,8 @@ export const TableEmptyStateMessage = () => {
   const translations = useTranslations();
   const error = useGetTableDataError();
   const titleSingular = useGetTableTitleSingular();
+  const { emptySearch } = use(TablePresentationContext);
+  const { hasFilters, searchText } = useActiveFilters();
 
   const refusedColumnKey =
     error?.kind === 'grouping-refused' ? error.column : undefined;
@@ -21,7 +26,10 @@ export const TableEmptyStateMessage = () => {
 
   const { message, title } = toTableEmptyStateNotice({
     columnName: refusedColumn?.label ?? refusedColumnKey,
+    emptySearchMessage: emptySearch.message,
     error,
+    hasFilters,
+    searchText,
     titleSingular,
     translations: translations.table,
   });

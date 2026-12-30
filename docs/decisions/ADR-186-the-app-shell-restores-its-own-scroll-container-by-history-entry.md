@@ -95,8 +95,13 @@ are not persisted, so a reload starts at the top.
   disagree on screen.
 - The map gains one entry per history entry visited in the session and is never
   pruned, which is also what `ScrollRestoration` does.
-- Restoring an offset into content that is still loading clamps to its current
-  height, the same limit `ScrollRestoration` has.
+- An offset that lies beyond content still loading is set again each time
+  elements are added, until it is reached. A list that loads by pages is then at
+  its end each time, so it loads the next page without knowing about the shell.
+  The first key, pointer, touch or wheel event ends it, except a modifier
+  alone or a shortcut, which would save a position halfway, and until then the saved
+  offset is not overwritten by the clamped one. With more than a screen of
+  content below the list, its end is out of view and the pages do not load.
 
 ## References
 

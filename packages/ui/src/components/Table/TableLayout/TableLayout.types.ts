@@ -26,12 +26,13 @@ export type TableLayoutProps<
     | 'actions'
     | 'cellPalette'
     | 'cellRenderers'
+    | 'emptySearch'
     | 'features'
     | 'quickFilters'
     | 'shouldFillHeight'
     | 'sortMode'
   > &
-  TableLayoutChoice & {
+  TableLayoutChoice<TData> & {
     readonly columnsState: TableColumnsStateInput<TData>;
     readonly groupingState?: Partial<TableGroupingState>;
     readonly metaState: Partial<TableMetaState>;
