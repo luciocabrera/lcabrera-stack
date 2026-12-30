@@ -96,5 +96,6 @@ its own gate, not a shared value.
 - `./objects/drop-nullish-values.util` — omit null/undefined entries from a record
 - `./objects/merge-objects.util`
 - `./strings/empty-to-undefined.util` — map an empty string to `undefined`
+- `./strings/strip-accents.util` — take the accents off the letters of a text
 - `./strings/to-slug.util` — text as lower-case ASCII letters, digits and single hyphens
 - `./strings/to-unique-slug.util` — a slug with the first free number when it is taken

@@ -7,6 +7,7 @@ import type {
 
 import { appendComparisonClause } from './append-comparison-clause.util.ts';
 import { resolveColumnReference } from './resolve-column-reference.util.ts';
+import { toFilterComparison } from './to-filter-comparison.util.ts';
 
 type AppendFilterClauseArgs = {
   readonly accumulator: ClauseAccumulator;
@@ -23,10 +24,12 @@ export const appendFilterClause = ({
 }: AppendFilterClauseArgs) =>
   appendComparisonClause({
     accumulator,
-    comparison: filter,
-    term: resolveColumnReference({
-      allowedColumns,
-      reference: filter.column,
-      scope,
-    }).sql,
+    ...toFilterComparison({
+      filter,
+      term: resolveColumnReference({
+        allowedColumns,
+        reference: filter.column,
+        scope,
+      }).sql,
+    }),
   });

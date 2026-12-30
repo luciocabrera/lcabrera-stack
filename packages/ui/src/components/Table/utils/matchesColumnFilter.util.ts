@@ -12,12 +12,14 @@ import { toCellText } from './toCellText.util';
 
 type MatchesColumnFilterArgs = {
   readonly filter: ColumnFilter;
+  readonly isAccentSensitive?: boolean;
   readonly readDay: ReturnType<typeof createDayReader>;
   readonly value: unknown;
 };
 
 export const matchesColumnFilter = ({
   filter,
+  isAccentSensitive,
   readDay,
   value,
 }: MatchesColumnFilterArgs) => {
@@ -39,7 +41,7 @@ export const matchesColumnFilter = ({
       return matchesNumberFilter({ filter, value });
     }
     case 'text': {
-      return matchesTextFilter({ filter, value });
+      return matchesTextFilter({ filter, isAccentSensitive, value });
     }
     default: {
       return matchesSelectFilter({ filter, value });

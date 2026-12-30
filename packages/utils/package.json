@@ -80,6 +80,7 @@
     "./objects/drop-nullish-values.util": "./src/objects/drop-nullish-values.util.ts",
     "./objects/merge-objects.util": "./src/objects/merge-objects.util.ts",
     "./strings/empty-to-undefined.util": "./src/strings/empty-to-undefined.util.ts",
+    "./strings/strip-accents.util": "./src/strings/strip-accents.util.ts",
     "./strings/to-slug.util": "./src/strings/to-slug.util.ts",
     "./strings/to-unique-slug.util": "./src/strings/to-unique-slug.util.ts"
   },
@@ -288,6 +289,10 @@
       "./strings/empty-to-undefined.util": {
         "types": "./dist/strings/empty-to-undefined.util.d.mts",
         "default": "./dist/strings/empty-to-undefined.util.mjs"
+      },
+      "./strings/strip-accents.util": {
+        "types": "./dist/strings/strip-accents.util.d.mts",
+        "default": "./dist/strings/strip-accents.util.mjs"
       },
       "./strings/to-slug.util": {
         "types": "./dist/strings/to-slug.util.d.mts",

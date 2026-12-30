@@ -73,6 +73,7 @@ export for each helper:
 | `objects`    | `dropNullishValues`                                                                     | `@lcabrera/utils/objects/drop-nullish-values.util`             |
 | `objects`    | `mergeObjects`                                                                          | `@lcabrera/utils/objects/merge-objects.util`                   |
 | `strings`    | `emptyToUndefined`                                                                      | `@lcabrera/utils/strings/empty-to-undefined.util`              |
+| `strings`    | `stripAccents`                                                                          | `@lcabrera/utils/strings/strip-accents.util`                   |
 | `strings`    | `toSlug`                                                                                | `@lcabrera/utils/strings/to-slug.util`                         |
 | `strings`    | `toUniqueSlug`                                                                          | `@lcabrera/utils/strings/to-unique-slug.util`                  |
 
@@ -164,6 +165,20 @@ toCsv({
   `shouldEscapeFormulas: true`, which puts an apostrophe before such text.
   Number cells are left alone. It is off by default because the apostrophe
   stays in the file, and a phone number such as `+31 6…` gets one too.
+
+## Comparing text without accents
+
+`stripAccents` takes the accents off the letters of a text. The result is in
+Unicode's split form (NFD), so a text with nothing to take off can still come back
+as a different string: `stripAccents('한') === '한'` is false, although both look
+the same. Compare two results with each other, never a result with the original
+text.
+
+```ts
+import { stripAccents } from '@lcabrera/utils/strings/strip-accents.util';
+
+stripAccents('María') === stripAccents('Maria'); // true
+```
 
 ## Slugs
 
