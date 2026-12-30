@@ -62,8 +62,8 @@ export const useRestorableVirtualization = ({
     const container = containerRef.current;
 
     const updateHeight = () => {
-      const measured = container?.offsetHeight ?? 0;
-      if (measured > 0) {
+      const measured = container?.offsetHeight;
+      if (measured) {
         setContainerHeight(measured);
       }
     };
