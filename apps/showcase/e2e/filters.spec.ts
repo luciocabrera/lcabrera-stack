@@ -262,7 +262,10 @@ it('a prefix no generated order number uses shows the empty notice', async ({
   await draftOrderPrefix(page, 'ZZZ');
   await apply(page, 0);
   await expect(
-    page.getByText(/No records match the current view/),
+    page.getByRole('heading', { name: 'No rows match these filters' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Clear filters' }),
   ).toBeVisible();
 });
 

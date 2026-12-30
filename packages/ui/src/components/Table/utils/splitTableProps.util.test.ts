@@ -25,6 +25,7 @@ const OWN_KEYS = [
   'dataSelector',
   'dataTotalSelector',
   'density',
+  'emptySearch',
   'features',
   'footer',
   'hasColumnLines',

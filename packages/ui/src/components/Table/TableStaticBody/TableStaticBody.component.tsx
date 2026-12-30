@@ -5,6 +5,7 @@ import {
   useHasTableRowLines,
   useTableGroupTree,
 } from '#ui/components/Table/hooks';
+import { useIsTableEmpty } from '#ui/components/Table/hooks/useIsTableEmpty.hook';
 import { TableBodyRows } from '#ui/components/Table/TableBodyRows';
 import { TableStaticEmptyState } from '#ui/components/Table/TableEmptyState/TableStaticEmptyState.component';
 
@@ -17,7 +18,7 @@ export const TableStaticBody = () => {
   const isLoadingState = useGetTableIsLoading();
   const { rows } = useTableGroupTree();
   const hasNoRows = rows.length === 0;
-  const isEmpty = !isLoadingState && hasNoRows;
+  const isEmpty = useIsTableEmpty({ hasNoRows, isLoading: isLoadingState });
   const bodyProps = { endIndex: rows.length, isLoadingState, startIndex: 0 };
 
   if (hasRowLines && !hasNoRows) return <TableBodyRows {...bodyProps} />;

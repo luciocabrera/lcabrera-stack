@@ -59,6 +59,12 @@ describe('translationsEs', () => {
     ]);
   });
 
+  it('names the search that found nothing', () => {
+    expect(table?.emptySearch?.('lámpara')).toBe(
+      'Sin resultados para «lámpara»',
+    );
+  });
+
   it('marks a column that already has a filter', () => {
     expect(filters?.columnFiltered?.('Precio')).toBe('Precio ⚠️ (con filtro)');
   });

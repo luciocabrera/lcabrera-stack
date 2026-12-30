@@ -505,9 +505,27 @@ describe('Table from a plain array or a promise', () => {
 
     expect(screen.queryAllByRole('gridcell')).toStrictEqual([]);
     expect(
-      screen.getByText(/No records match the current view/),
+      screen.getByRole('heading', { name: 'No rows match these filters' }),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Clear filters' }),
     ).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  });
+
+  it('moves the focus into the grid when the filters are cleared and there is no search box', async () => {
+    render(<Table columns={ORDER_COLUMNS} response={ORDERS} />);
+    await filterReference('Delta');
+    const clear = screen.getByRole('button', { name: 'Clear filters' });
+
+    clear.focus();
+    fireEvent.click(clear);
+    await settle();
+
+    const grid = screen.getByRole('grid');
+
+    expect(columnValues('reference')).toStrictEqual(['Beta', 'Alpha', 'Gamma']);
+    expect(grid.contains(document.activeElement)).toBe(true);
   });
 });
 

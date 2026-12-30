@@ -645,7 +645,10 @@ export const DEFAULT_TRANSLATIONS = {
     cannotHide: (reason: string) => `Cannot hide this column: ${reason}.`,
     cannotPin: (reason: string) => `Cannot pin this column: ${reason}.`,
     checked: 'Checked',
+    clearFilters: 'Clear filters',
     clearGrouping: 'Clear grouping',
+    clearOtherFilters: 'Clear other filters',
+    clearSearch: 'Clear search',
     clearsWholeBand: (reason: string) =>
       `Clears every measure in the band: ${reason}.`,
     columnActions: (column: string) => `${column} column actions`,
@@ -654,11 +657,14 @@ export const DEFAULT_TRANSLATIONS = {
     deleteConfirm: (record: string) =>
       `Are you sure you want to delete this ${record.toLowerCase()}?`,
     edit: (record: string) => `Edit ${record}`,
-    empty:
-      'No records match the current view. Try adjusting your filters or refreshing the table.',
+    empty: 'There are no records to show.',
+    emptyFilters: 'No rows match these filters',
+    emptyFiltersHint: 'Change the filters, or clear them.',
     emptyImageDescription:
       'An empty table sheet with a magnifying glass, indicating that no records matched.',
     emptyImageTitle: 'No data found',
+    emptySearch: (search: string) => `No results for “${search}”`,
+    emptySearchHint: 'Check the spelling, or clear the search.',
     filterLoadFailed: 'Failed to load filter data',
     groupedByColumn:
       'Already grouped by this column — use Remove This Group to drop it.',
