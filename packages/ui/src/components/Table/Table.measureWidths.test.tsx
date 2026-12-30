@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type {
@@ -88,7 +94,9 @@ describe('the widths of a grouped table', () => {
         .map((header) => header.dataset['pinSide']);
 
     fireEvent.keyDown(
-      screen.getByRole('separator', { name: 'Resize Sum of Paid column' }),
+      within(screen.getByRole('columnheader', { name: 'Paid Sum' })).getByRole(
+        'separator',
+      ),
       { key: 'ArrowRight' },
     );
 
