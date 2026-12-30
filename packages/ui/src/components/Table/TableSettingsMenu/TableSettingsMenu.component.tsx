@@ -85,6 +85,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
           hasCards && !features.settings && styles.nothingOnPhone,
           customStylex,
         ]}
+        dialogLabel={table.settings}
         label={table.settings}
         renderTrigger={renderTrigger}
       >

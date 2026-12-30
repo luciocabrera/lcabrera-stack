@@ -16,6 +16,7 @@ export const TableActionsPopover = ({
   ariaLabel,
   children,
   customStylex,
+  dialogLabel,
   isDisabled = false,
   isEnabled = true,
   label,
@@ -50,6 +51,26 @@ export const TableActionsPopover = ({
     triggerId,
   };
 
+  const menuProps = {
+    children:
+      isMenuOpen &&
+      children({ closeMenu, isPlaced: menuPosition !== undefined }),
+    id: menuId,
+    onToggle: handlePopoverToggle,
+    popover: 'auto',
+    ref: (element: HTMLElement | null) => {
+      menuRef.current = element;
+    },
+    tabIndex: -1,
+    ...stylex.props(
+      surfaceStyles.glassPanel,
+      styles.menu,
+      menuPosition
+        ? styles.menuPosition(menuPosition.left, menuPosition.top)
+        : styles.menuHidden,
+    ),
+  } as const;
+
   return (
     <div {...stylex.props(styles.trigger, customStylex)}>
       {renderTrigger === undefined ? (
@@ -63,23 +84,11 @@ export const TableActionsPopover = ({
       ) : (
         renderTrigger(triggerProps)
       )}
-      <div
-        id={menuId}
-        onToggle={handlePopoverToggle}
-        popover='auto'
-        ref={menuRef}
-        tabIndex={-1}
-        {...stylex.props(
-          surfaceStyles.glassPanel,
-          styles.menu,
-          menuPosition
-            ? styles.menuPosition(menuPosition.left, menuPosition.top)
-            : styles.menuHidden,
-        )}
-      >
-        {Boolean(isMenuOpen) &&
-          children({ closeMenu, isPlaced: menuPosition !== undefined })}
-      </div>
+      {dialogLabel === undefined ? (
+        <div {...menuProps} />
+      ) : (
+        <dialog {...menuProps} aria-label={dialogLabel} />
+      )}
     </div>
   );
 };

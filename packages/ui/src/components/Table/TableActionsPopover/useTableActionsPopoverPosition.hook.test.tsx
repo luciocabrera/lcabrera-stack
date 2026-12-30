@@ -42,11 +42,11 @@ const Harness = () => {
       <button id='trigger' type='button'>
         Open
       </button>
-      <div ref={menuRef}>
+      <section ref={menuRef}>
         <button onClick={handlePopoverToggle} type='button'>
           Inside
         </button>
-      </div>
+      </section>
       <button type='button'>Outside</button>
       <output>{menuPosition?.top}</output>
       <p>{isMenuOpen ? 'Is open' : 'Is closed'}</p>

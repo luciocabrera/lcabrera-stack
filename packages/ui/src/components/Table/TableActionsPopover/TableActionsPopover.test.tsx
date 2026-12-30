@@ -135,4 +135,37 @@ describe('TableActionsPopover', () => {
       -1,
     );
   });
+
+  it.each([
+    { dialogLabel: undefined, label: null, tag: 'DIV' },
+    { dialogLabel: 'Settings', label: 'Settings', tag: 'DIALOG' },
+  ])(
+    'is a $tag named $label, which the popover opens and not `open`',
+    ({ dialogLabel, label, tag }) => {
+      mockUseTableActionsPopoverPosition.mockReturnValue({
+        closeMenu: vi.fn(),
+        handlePopoverToggle: vi.fn(),
+        handleToggleMenu: vi.fn(),
+        isMenuOpen: true,
+        menuPosition: { left: 0, top: 0 },
+        menuRef: { current: undefined },
+      });
+
+      render(
+        <TableActionsPopover
+          ariaLabel='Column actions'
+          dialogLabel={dialogLabel}
+          label='Column actions'
+        >
+          {() => <span>Menu content</span>}
+        </TableActionsPopover>,
+      );
+      const menu = screen.getByText('Menu content').parentElement;
+
+      expect(menu?.tagName).toBe(tag);
+      expect(menu?.getAttribute('aria-label')).toBe(label);
+      expect(menu?.getAttribute('popover')).toBe('auto');
+      expect(menu?.hasAttribute('open')).toBe(false);
+    },
+  );
 });

@@ -19,6 +19,8 @@ export type TableActionsPopoverProps = {
   readonly ariaLabel: string;
   readonly children: (renderProps: TableActionsPopoverRenderProps) => ReactNode;
   readonly customStylex?: StyleXStyles;
+  /** Names the menu and makes it a dialog, for content that is more than a list of buttons. */
+  readonly dialogLabel?: string;
   readonly isDisabled?: boolean;
   readonly isEnabled?: boolean;
   readonly label: ReactNode;

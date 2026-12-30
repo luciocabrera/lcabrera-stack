@@ -29,7 +29,7 @@ export const useTableActionsPopoverPosition = ({
   triggerId,
 }: UseTableActionsPopoverPositionArgs) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition>();
 
   const closeMenu = () => {

@@ -5,7 +5,7 @@ import { getIsPopoverOpen } from './getIsPopoverOpen.util';
 
 type ResolveOpenMenuRepositionArgs = {
   readonly getContainerRect: () => BoundsRect;
-  readonly menuElement: HTMLDivElement;
+  readonly menuElement: HTMLElement;
   readonly triggerElement: HTMLElement | null;
 };
 

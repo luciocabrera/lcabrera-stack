@@ -30,7 +30,7 @@ export const TableSettingsMenuPanel = ({
   const { features, quickActions, sortSignKey, viewMode, viewSwitchKey } = use(
     TablePresentationContext,
   );
-  const panelRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const view = useTableView();
   const setView = useSetGlobalTableView();
@@ -49,11 +49,9 @@ export const TableSettingsMenuPanel = ({
   }, [isPlaced]);
 
   return (
-    <dialog
-      aria-label={table.settings}
-      open
+    <div
       ref={panelRef}
-      {...stylex.props(tableActionsPopoverStyles.menuActions, styles.panel)}
+      {...stylex.props(tableActionsPopoverStyles.menuActions)}
     >
       {viewSwitchKey !== undefined && quickActions.includes('view') && (
         <>
@@ -102,6 +100,6 @@ export const TableSettingsMenuPanel = ({
       >
         {table.allSettings}
       </Button>
-    </dialog>
+    </div>
   );
 };
