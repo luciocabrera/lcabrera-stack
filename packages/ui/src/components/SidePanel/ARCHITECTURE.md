@@ -378,7 +378,8 @@ the header and footer. So while `useIsOverflowing` says its content is taller
 than its box, `SidePanelBody` is a tab stop: `tabIndex={0}` and `role='group'`,
 with the panel's name from `SidePanelNameContext`. Both delegates provide that
 name, the pinned one with its default label. A panel without a name leaves the
-group without one.
+group without one, so the table's and the charts' settings drawers pass their
+header's title as `aria-label`.
 
 `Modal` uses `useHasOverflowed`, which stays `true` and watches the box only. A
 modal's body grows with its content; the panel's body has a fixed height, so

@@ -5,6 +5,7 @@ import { ChartSettingsDrawerFooter } from '../ChartSettingsDrawerFooter/ChartSet
 import { ChartSettingsDrawerHeader } from '../ChartSettingsDrawerHeader/ChartSettingsDrawerHeader.component';
 import { useCancelChartSettings } from '../contexts/actions';
 import {
+  useGetChartSettingsLabel,
   useGetIsChartSettingsOpen,
   useGetIsChartSettingsPinned,
 } from '../contexts/selectors';
@@ -13,11 +14,13 @@ export const ChartSettingsDrawer = () => {
   const cancelChartSettings = useCancelChartSettings();
   const isOpen = useGetIsChartSettingsOpen();
   const isPinned = useGetIsChartSettingsPinned();
+  const label = useGetChartSettingsLabel();
 
   if (!isOpen) return;
 
   return (
     <SidePanel
+      aria-label={label}
       isOpen
       isPinned={isPinned}
       onClose={cancelChartSettings}

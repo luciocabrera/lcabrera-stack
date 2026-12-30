@@ -6,6 +6,9 @@ status: review
 branch: chore/2373-side-panel-body-keyboard
 area:
   - packages/ui/src/components/SidePanel/**
+  - packages/ui/src/components/ChartSettings/ChartSettingsDrawer/**
+  - packages/ui/src/components/Table/ColumnSettingsDrawer/ColumnSettingsDrawer.*
+  - packages/ui/src/components/Table/TableSettingsDrawer/TableSettingsDrawer.*
   - packages/ui/src/hooks/useIsOverflowing*
   - packages/ui/src/INVENTORY.md
   - packages/ui/README.md

@@ -1,10 +1,12 @@
 import { SidePanel } from '#ui/components/SidePanel';
+import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
 import {
   useResetTableSettingsPanelWidth,
   useSetTableSettingsPanelWidth,
   useSyncTableSettingsPanelWidth,
 } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import {
+  useGetTableColumnSelectedKey,
   useGetTableIsColumnSettingsPinned,
   useGetTableSettingsPanelWidth,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
@@ -25,6 +27,8 @@ export const ColumnSettingsDrawer = () => {
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isPinned = useGetTableIsColumnSettingsPinned();
+  const columnKey = useGetTableColumnSelectedKey<Record<string, unknown>>();
+  const column = useGetNormalizedColumn<Record<string, unknown>>(columnKey);
   const isBusy = isLoading || isLoadingMore;
   const cancelColumnSettings = useCancelColumnSettings({ isBusy });
   const wrapperRef = useTableWrapperRef();
@@ -35,6 +39,7 @@ export const ColumnSettingsDrawer = () => {
 
   return (
     <SidePanel
+      aria-label={column.label}
       isOpen={true}
       isPinned={isPinned}
       isResizable
