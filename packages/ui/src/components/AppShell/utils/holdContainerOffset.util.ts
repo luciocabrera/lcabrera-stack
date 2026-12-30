@@ -1,4 +1,5 @@
 import { canKeyScroll } from './canKeyScroll.util';
+import { canReachOffset } from './canReachOffset.util';
 import { isAtOffset } from './isAtOffset.util';
 
 type HoldContainerOffsetArgs = {
@@ -10,13 +11,14 @@ type HoldContainerOffsetArgs = {
 /** What a reader does before they scroll or act; a scroll event also fires for the browser's own clamping. */
 const READER_EVENTS = ['keydown', 'pointerdown', 'touchstart', 'wheel'];
 
-/** Sets the offset again each time the content changes, until it is reached or the reader acts. Gives back a function that stops it. */
+/** Sets the offset again each time the content changes, also after it was reached, because rows that replace placeholders can take it away. Ends when the reader acts, or when something else scrolls the container off an offset it had reached. Gives back a function that stops it. */
 export const holdContainerOffset = ({
   container,
   onRelease,
   top,
 }: HoldContainerOffsetArgs) => {
   const readerActs = new AbortController();
+  let hasReached = isAtOffset({ container, top });
 
   const stop = () => {
     observer.disconnect();
@@ -37,10 +39,23 @@ export const holdContainerOffset = ({
   const observer = new MutationObserver(() => {
     container.scrollTop = top;
 
-    if (isAtOffset({ container, top })) release();
+    hasReached ||= isAtOffset({ container, top });
   });
 
+  const handleScroll = () => {
+    if (isAtOffset({ container, top })) {
+      hasReached = true;
+      return;
+    }
+
+    if (hasReached && canReachOffset({ container, top })) release();
+  };
+
   observer.observe(container, { childList: true, subtree: true });
+
+  container.addEventListener('scroll', handleScroll, {
+    signal: readerActs.signal,
+  });
 
   for (const type of READER_EVENTS) {
     globalThis.addEventListener(type, handleReaderEvent, {
