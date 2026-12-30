@@ -27,6 +27,7 @@ export const TableGridContent = <
   const { own, tableProps } = splitTableProps(props);
   const {
     actions,
+    activeFilterChips,
     cardFields,
     cellPalette,
     cellRenderers,
@@ -57,6 +58,7 @@ export const TableGridContent = <
   } = own;
   const globalDisplay = useGlobalTableDisplay();
   const presentation = resolveTablePresentation({
+    activeFilterChips,
     compactBelow,
     compactLayout,
     emptySearch,

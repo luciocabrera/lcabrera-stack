@@ -4,6 +4,8 @@ import { use } from 'react';
 import type { TableStaticHeadingProps } from './TableStaticHeading.types';
 
 import { TablePresentationContext } from '../../contexts/TableConfig/TablePresentationContext.context';
+import { useTableCardsContainer } from '../../hooks/useTableCardsContainer.hook';
+import { TableActiveFilters } from '../../TableActiveFilters/TableActiveFilters.component';
 import { TableTitleActions } from '../../TableContent/TableTitleActions/TableTitleActions.component';
 import { TableQuickFilters } from '../../TableQuickFilters/TableQuickFilters.component';
 import { TableTitle } from '../../TableTitle';
@@ -14,7 +16,10 @@ export const TableStaticHeading = ({
   actions,
   icon,
 }: TableStaticHeadingProps) => {
-  const { features, viewSwitchKey } = use(TablePresentationContext);
+  const { activeFilterChips, features, viewSwitchKey } = use(
+    TablePresentationContext,
+  );
+  const cardsContainer = useTableCardsContainer();
   const viewSwitch =
     viewSwitchKey === undefined ? undefined : (
       <TableViewSwitch viewSwitchKey={viewSwitchKey} />
@@ -35,6 +40,11 @@ export const TableStaticHeading = ({
         <div {...stylex.props(styles.viewBar)}>{viewSwitch}</div>
       )}
       <TableQuickFilters />
+      {activeFilterChips !== undefined && (
+        <div {...stylex.props(features.columnMenu && cardsContainer)}>
+          <TableActiveFilters />
+        </div>
+      )}
     </>
   );
 };

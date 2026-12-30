@@ -1,6 +1,7 @@
 import type { TitleLevel } from '#ui/components/Title/Title.types';
 
 import type {
+  TableActiveFilterChips,
   TableCompactBelow,
   TableCompactLayout,
   TableEmptySearch,
@@ -13,6 +14,7 @@ import type {
 import type { DeclaredQuickFilter } from '../TableQuickFilters/TableQuickFilters.types';
 
 type ResolveTablePresentationArgs = {
+  readonly activeFilterChips?: TableActiveFilterChips;
   readonly compactBelow?: TableCompactBelow;
   readonly compactLayout?: TableCompactLayout;
   readonly emptySearch?: TableEmptySearch;
@@ -29,6 +31,7 @@ type ResolveTablePresentationArgs = {
 };
 
 export const resolveTablePresentation = ({
+  activeFilterChips,
   compactBelow = '40rem',
   compactLayout = 'none',
   emptySearch = {},
@@ -47,6 +50,9 @@ export const resolveTablePresentation = ({
   const hasCards = layout === 'static' && compactLayout === 'cards';
 
   return {
+    activeFilterChips:
+      activeFilterChips ??
+      (quickFilters.length === 0 ? undefined : 'hidden-in-bar'),
     compactBelow,
     compactLayout: hasCards ? compactLayout : 'none',
     emptySearch,

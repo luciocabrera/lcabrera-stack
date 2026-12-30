@@ -402,7 +402,7 @@ describe('the quick search of a route-loaded table', () => {
     expect(box().hasAttribute('aria-describedby')).toBe(false);
     expect(box().closest('search')?.querySelectorAll('[id]')).toHaveLength(1);
 
-    expect(screen.getByText('1 row').tagName).toBe('OUTPUT');
+    expect(announced()).toBe('1 row');
   });
 
   it('fills from the address and clears only its own filter with Escape', async () => {
@@ -433,7 +433,7 @@ describe('the quick search of a route-loaded table', () => {
     await settleRouter(router);
 
     expect(readFilters(router)).toBeNull();
-    expect(screen.getByText('3 rows').tagName).toBe('OUTPUT');
+    expect(screen.getByText('3 rows', { selector: 'output' })).not.toBeNull();
     expect(shownCities()).toHaveLength(3);
   });
 });
