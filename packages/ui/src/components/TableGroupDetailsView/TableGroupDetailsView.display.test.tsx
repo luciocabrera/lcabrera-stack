@@ -101,7 +101,7 @@ const renderDetails = async ({
 
   render(<Stub initialEntries={['/group?group=token']} />);
 
-  const dialog = within(await screen.findByRole('dialog'));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Group' }));
 
   await dialog.findAllByText(/held/u);
 
