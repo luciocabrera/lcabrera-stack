@@ -97,8 +97,7 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
                 currentTarget,
                 key,
               }: KeyboardEvent<HTMLInputElement>) => {
-                if (DELETE_KEYS.has(key) && currentTarget.value === '')
-                  take({ input: currentTarget, part });
+                if (DELETE_KEYS.has(key)) take({ input: currentTarget, part });
               }}
               type='date'
               value={dates[part]}
