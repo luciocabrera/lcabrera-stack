@@ -3,13 +3,18 @@
 import type { ReactNode } from 'react';
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { useGetTableData } from './data/selectors/useGetTableData.hook';
 import { useGetTableHasMore } from './data/selectors/useGetTableHasMore.hook';
 import { useGetTableTotalLoadedRows } from './data/selectors/useGetTableTotalLoadedRows.hook';
 import { useTableDataContextValue } from './data/useTableDataContextValue.hook';
 import { TableDataProvider } from './TableDataContext.provider';
+
+vi.mock(
+  '#ui/components/Table/contexts/TableConfig/expansion/selectors/useGetTableHasSingleRowSubtotals.hook',
+  () => ({ useGetTableHasSingleRowSubtotals: () => undefined }),
+);
 
 type TestRow = {
   readonly id: number;

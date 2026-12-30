@@ -169,7 +169,6 @@ vi.mock(
   () => ({
     useGetTableCanDrillGroups: () => false,
     useGetTableDefaultGroupFold: () => 'expanded',
-    useGetTableHasSingleRowSubtotals: () => undefined,
     useGetTableToggledGroupPaths: useGetTableToggledGroupPathsMock,
   }),
 );

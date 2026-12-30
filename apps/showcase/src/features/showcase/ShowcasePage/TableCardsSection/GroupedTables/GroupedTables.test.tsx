@@ -28,55 +28,12 @@ afterEach(cleanup);
 describe.each([
   { testId: 'costs-table', title: 'Costs by workshop' },
   { testId: 'costs-cards', title: 'Costs by workshop in a narrow box' },
-])('GroupedTables, $testId', ({ testId, title }) => {
-  it('shows its title over a table of that name', () => {
-    const box = within(screen.getByTestId(testId));
-
-    expect(box.getByRole('table', { name: title })).toBeDefined();
-    expect(box.getByRole('heading', { name: title })).toBeDefined();
-  });
-
-  it('names the column each measure adds up', () => {
-    expect(
-      within(screen.getByTestId(testId))
-        .getAllByRole('columnheader')
-        .map(
-          (header) => header.getAttribute('aria-label') ?? header.textContent,
-        ),
-    ).toStrictEqual(['Workshop', 'Paid Sum', 'Paid Count', 'Deposit Sum']);
-  });
-
-  it('writes the sums in euros and the count as a number', () => {
-    expect(rowsOf(testId)).toStrictEqual([
-      [
-        'WorkshopHarbour',
-        'Sum of Paid€ 4,408.00',
-        'Count of Paid3',
-        'Sum of Deposit€ 500.00',
-      ],
-      [
-        'WorkshopStation',
-        'Sum of Paid€ 12.50',
-        'Count of Paid1',
-        'Sum of Deposit€ 12.50',
-      ],
-      [
-        'WorkshopGrand total',
-        'Sum of Paid€ 4,420.50',
-        'Count of Paid4',
-        'Sum of Deposit€ 512.50',
-      ],
-    ]);
-  });
-});
-
-describe.each([
   {
     testId: 'costs-one-heading',
     title: 'Costs by workshop with one heading each',
   },
   { testId: 'costs-by-state', title: 'Costs by workshop and state' },
-])('GroupedTables, $testId', ({ testId, title }) => {
+])('GroupedTables, the title of $testId', ({ testId, title }) => {
   it('shows its title over a table of that name', () => {
     const box = within(screen.getByTestId(testId));
 
@@ -84,6 +41,44 @@ describe.each([
     expect(box.getByRole('heading', { name: title })).toBeDefined();
   });
 });
+
+describe.each([{ testId: 'costs-table' }, { testId: 'costs-cards' }])(
+  'GroupedTables, $testId',
+  ({ testId }) => {
+    it('names the column each measure adds up', () => {
+      expect(
+        within(screen.getByTestId(testId))
+          .getAllByRole('columnheader')
+          .map(
+            (header) => header.getAttribute('aria-label') ?? header.textContent,
+          ),
+      ).toStrictEqual(['Workshop', 'Paid Sum', 'Paid Count', 'Deposit Sum']);
+    });
+
+    it('writes the sums in euros and the count as a number', () => {
+      expect(rowsOf(testId)).toStrictEqual([
+        [
+          'WorkshopHarbour',
+          'Sum of Paid€ 4,408.00',
+          'Count of Paid3',
+          'Sum of Deposit€ 500.00',
+        ],
+        [
+          'WorkshopStation',
+          'Sum of Paid€ 12.50',
+          'Count of Paid1',
+          'Sum of Deposit€ 12.50',
+        ],
+        [
+          'WorkshopGrand total',
+          'Sum of Paid€ 4,420.50',
+          'Count of Paid4',
+          'Sum of Deposit€ 512.50',
+        ],
+      ]);
+    });
+  },
+);
 
 describe('GroupedTables, costs-one-heading', () => {
   it('heads each sum with the name of its column alone', () => {

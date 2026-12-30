@@ -5,10 +5,8 @@ import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type { TableMetaState } from '#ui/components/Table/Table.types';
 
-import {
-  useGetTableDefaultGroupFold,
-  useGetTableHasSingleRowSubtotals,
-} from './expansion/selectors';
+import { useGetTableDefaultGroupFold } from './expansion/selectors';
+import { useGetTableHasSingleRowSubtotals } from './expansion/selectors/useGetTableHasSingleRowSubtotals.hook';
 import { TableConfigProvider } from './TableConfigContext.provider';
 
 const Settings = () => (
