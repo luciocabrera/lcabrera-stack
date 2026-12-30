@@ -3,14 +3,17 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-const { allowLeaveMock, getCancelToMock, goBackMock } = vi.hoisted(() => ({
-  allowLeaveMock: vi.fn(),
-  getCancelToMock: vi.fn<() => string | undefined>(),
-  goBackMock: vi.fn(),
-}));
+const { allowLeaveMock, getCancelToMock, getShouldAskMock, goBackMock } =
+  vi.hoisted(() => ({
+    allowLeaveMock: vi.fn(),
+    getCancelToMock: vi.fn<() => string | undefined>(),
+    getShouldAskMock: vi.fn<() => boolean>(),
+    goBackMock: vi.fn(),
+  }));
 
 vi.mock('#ui/components/Form/contexts/FormContext/selectors', () => ({
   useGetFormCancelTo: getCancelToMock,
+  useGetShouldFormAskBeforeLeaving: getShouldAskMock,
 }));
 
 vi.mock('#ui/components/Form/contexts/FormContext/actions', () => ({
@@ -27,6 +30,7 @@ describe('useFormDiscardConfirm', () => {
   beforeEach(() => {
     goBackMock.mockReset();
     getCancelToMock.mockReturnValue('/orders');
+    getShouldAskMock.mockReturnValue(true);
   });
 
   it('opens the confirm dialog when cancelling a dirty form (no navigation)', () => {
@@ -49,6 +53,19 @@ describe('useFormDiscardConfirm', () => {
 
     expect(result.current.isConfirmDiscardOpen).toBe(false);
     expect(goBackMock).toHaveBeenCalledExactlyOnceWith('/orders');
+  });
+
+  it('navigates back from a dirty form that is told not to ask', () => {
+    getShouldAskMock.mockReturnValue(false);
+    const { result } = renderHook(() => useFormDiscardConfirm());
+
+    act(() => {
+      result.current.handleCancelClick(true);
+    });
+
+    expect(result.current.isConfirmDiscardOpen).toBe(false);
+    expect(goBackMock).toHaveBeenCalledExactlyOnceWith('/orders');
+    expect(allowLeaveMock).not.toHaveBeenCalled();
   });
 
   it('closes the dialog and navigates back on accept', () => {
