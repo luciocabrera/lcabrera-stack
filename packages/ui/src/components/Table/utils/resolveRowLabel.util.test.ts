@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import type { TableColumn } from '../Table.types';
+import type { TableCardField, TableColumn } from '../Table.types';
 
 import { resolveRowLabel } from './resolveRowLabel.util';
 
 type Case = {
+  readonly cardFields?: readonly TableCardField<Row>[];
   readonly columns: readonly TableColumn<Row>[];
   readonly expected: string;
   readonly name: string;
@@ -59,7 +60,28 @@ describe('resolveRowLabel', () => {
       name: 'the name the app gives',
       row: { id: 3, name: 'Oak' },
     },
-  ])('answers $name', ({ columns, expected, row }) => {
-    expect(resolveRowLabel({ columns, row })).toBe(expected);
+    {
+      cardFields: [{ columnKey: 'name', place: 'title' }],
+      columns: [NAME, PLACE],
+      expected: 'Oak',
+      name: 'the field the app puts at the head of the card',
+      row: { name: 'Oak', place: 'Shed' },
+    },
+    {
+      cardFields: [{ columnKey: 'name', render: () => 'Big oak' }],
+      columns: [NAME, PLACE],
+      expected: 'Oak',
+      name: 'the value under a head with content of its own',
+      row: { name: 'Oak', place: 'Shed' },
+    },
+    {
+      cardFields: [{ id: 'both', label: 'Both', render: () => 'Oak, Shed' }],
+      columns: [NAME, PLACE],
+      expected: 'Shed',
+      name: 'the column that would head the card when the head is no column',
+      row: { name: 'Oak', place: 'Shed' },
+    },
+  ])('answers $name', ({ cardFields, columns, expected, row }) => {
+    expect(resolveRowLabel({ cardFields, columns, row })).toBe(expected);
   });
 });

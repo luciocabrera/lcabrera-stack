@@ -6,6 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 
 import { ShowcaseSection } from '../ShowcaseSection';
+import { CardFieldsTables } from './CardFieldsTables';
 import { GroupedTables } from './GroupedTables';
 import { PagedTables } from './PagedTables';
 import { RowActionsTables } from './RowActionsTables';
@@ -64,6 +65,7 @@ export const TableCardsSection = () => {
         <SearchTable />
         <ViewTables />
         <RowActionsTables />
+        <CardFieldsTables />
         <PagedTables />
         <GroupedTables />
       </div>
