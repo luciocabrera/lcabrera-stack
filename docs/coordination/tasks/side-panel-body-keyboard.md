@@ -8,6 +8,8 @@ area:
   - packages/ui/src/components/SidePanel/**
   - packages/ui/src/components/ChartSettings/ChartSettingsDrawer/**
   - packages/ui/src/components/Table/ColumnSettingsDrawer/ColumnSettingsDrawer.*
+  - packages/ui/src/components/ChartSettings/ChartSettings.translations.test.tsx
+  - packages/ui/src/components/Table/Table.settings*.test.tsx
   - packages/ui/src/components/Table/TableSettingsDrawer/TableSettingsDrawer.*
   - packages/ui/src/hooks/useIsOverflowing*
   - packages/ui/src/INVENTORY.md

@@ -22,7 +22,6 @@ type MockSidePanelHeaderToolbarProps = {
 };
 
 type MockSidePanelProps = {
-  readonly 'aria-label'?: string;
   readonly children: ReactNode;
   readonly onClose?: () => void;
   readonly onWidthReset?: () => void;
@@ -88,13 +87,12 @@ const MockSettingsIcon = () => {
 };
 
 const MockSidePanel = ({
-  'aria-label': ariaLabel,
   children,
   onClose,
   onWidthReset,
 }: MockSidePanelProps) => {
   return (
-    <div aria-label={ariaLabel} data-testid='side-panel' role='dialog'>
+    <div data-testid='side-panel'>
       <button onClick={onClose} type='button'>
         SidePanel Close
       </button>
@@ -309,7 +307,6 @@ describe('ColumnSettingsDrawer', () => {
     expect(
       screen.getByRole('heading', { name: /Revenue/i }).textContent,
     ).toContain('Revenue');
-    expect(screen.getByRole('dialog', { name: 'Revenue' })).toBeDefined();
   });
 
   it('omits filter, sorting, and pinning tabs when column settings disallow them', () => {

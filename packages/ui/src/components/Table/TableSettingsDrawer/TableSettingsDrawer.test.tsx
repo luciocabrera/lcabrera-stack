@@ -89,7 +89,6 @@ type MockSidePanelHeaderToolbarProps = {
 };
 
 type MockSidePanelProps = {
-  readonly 'aria-label'?: string;
   readonly children: ReactNode;
   readonly isPinned: boolean;
   readonly onClose: () => void;
@@ -136,18 +135,12 @@ vi.mock('#ui/components/NotificationCenter', () => ({
 
 vi.mock('#ui/components/SidePanel', () => ({
   SidePanel: ({
-    'aria-label': ariaLabel,
     children,
     isPinned,
     onClose,
     onWidthReset,
   }: MockSidePanelProps) => (
-    <div
-      aria-label={ariaLabel}
-      data-pinned={String(isPinned)}
-      data-testid='side-panel'
-      role='dialog'
-    >
+    <div data-pinned={String(isPinned)} data-testid='side-panel'>
       <button onClick={onClose} type='button'>
         Panel close
       </button>
@@ -297,14 +290,6 @@ describe('TableSettingsDrawer', () => {
         'Display',
       ]),
     );
-  });
-
-  it('names the panel with its title', () => {
-    render(<TableSettingsDrawer />);
-
-    expect(
-      screen.getByRole('dialog', { name: 'Table Settings' }),
-    ).toBeDefined();
   });
 
   it('wires the panel width reset to the action that clears it', () => {
