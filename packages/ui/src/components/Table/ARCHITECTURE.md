@@ -201,6 +201,10 @@ it there, so neither prop is drilled and neither is written to a store.
   empty value for a day with one part missing. A changed default does the same there,
   so the default is the day of the applied filter, which a missing part leaves alone.
   A list writes at once and needs no draft.
+- What a reader enters before the page hydrates is still in the control, but no event
+  told React about it. Each quick control reads itself once with the `useAdoptEarlyInput`
+  of `Form` and writes a difference like any other change. A date box therefore writes
+  its day only after that day changed, or its first effect would wipe the early one.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
