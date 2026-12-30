@@ -117,6 +117,15 @@ describe('useFittingChips', () => {
     expect(watched?.disconnect).toHaveBeenCalledOnce();
   });
 
+  it('hides nothing where the browser cannot watch a size', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+
+    expect(
+      renderFitting({ line: createLine({ fixed: [], width: 100 }) }).result
+        .current,
+    ).toBe(Number.POSITIVE_INFINITY);
+  });
+
   it('watches nothing without names or without a line', () => {
     renderFitting({ line: createLine({ fixed: [], width: 300 }), names: '' });
     renderFitting({ line: null });
