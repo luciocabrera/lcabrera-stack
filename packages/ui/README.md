@@ -866,8 +866,8 @@ drawn.
 **A line under the bar** says how many rows are shown and names what else is on: a
 chip per active filter the bar has no control for, and one for a sort the reader
 chose. Pressing a chip removes it. "Clear filters" removes every filter, those of
-the bar too, and leaves the sort. A filter set with the loader's `requiredFilters`
-has a chip that cannot be removed. `activeFilterChips` changes what the line names:
+the bar too, and leaves the sort. A filter the loader declares as locked, with
+`resolveLockedFilters` or `meta.lockedFilters`, has a chip that cannot be removed. `activeFilterChips` changes what the line names:
 
 | `activeFilterChips` | The line                                               |
 | ------------------- | ------------------------------------------------------ |

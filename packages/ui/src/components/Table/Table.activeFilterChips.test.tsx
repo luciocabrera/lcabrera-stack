@@ -27,6 +27,7 @@ import type {
   ColumnFiltersState,
   SortingState,
   TableColumn,
+  TableLockedFilters,
   TableProps,
 } from './Table.types';
 
@@ -240,10 +241,12 @@ describe('the line above the rows of a route', () => {
   const renderRoute = async ({
     filters = {},
     hasDefaultSort = false,
+    lockedFilters,
     sorting,
   }: {
     readonly filters?: Partial<ColumnFiltersState<Boat>>;
     readonly hasDefaultSort?: boolean;
+    readonly lockedFilters?: TableLockedFilters;
     readonly sorting?: SortingState<Boat>;
   }) => {
     const search = new URLSearchParams({
@@ -273,6 +276,7 @@ describe('the line above the rows of a route', () => {
           }),
           fetchPage,
           persistenceKey: 'boats',
+          resolveLockedFilters: () => lockedFilters,
           tableName: 'boats',
           title: { plural: 'Boats', singular: 'Boat' },
         }),
@@ -323,6 +327,22 @@ describe('the line above the rows of a route', () => {
     expect(lastRequest()?.filters).toStrictEqual({});
     expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
     expect(focused()).toBe(screen.getByRole('searchbox', { name: 'Name' }));
+  });
+
+  it('names a locked filter without a way to remove it', async () => {
+    const { pressAndLoad } = await renderRoute({
+      filters: { seats: FILTERS.seats },
+      lockedFilters: {
+        entries: [{ columnKey: 'harbour', label: 'Harbour', value: 'North' }],
+      },
+    });
+    expect(chipTexts()).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /Harbour/ })).toBeNull();
+
+    await pressAndLoad('Clear filters');
+
+    expect(chipTexts()).toStrictEqual(['Harbour: North']);
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
   });
 
   it('brings the default sort of the route back', async () => {
