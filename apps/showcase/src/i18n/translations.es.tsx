@@ -497,7 +497,10 @@ export const translationsEs: TranslationOverrides = {
     cannotHide: (reason) => `No se puede ocultar esta columna: ${reason}.`,
     cannotPin: (reason) => `No se puede fijar esta columna: ${reason}.`,
     checked: 'Marcado',
+    clearFilters: 'Borrar los filtros',
     clearGrouping: 'Quitar la agrupación',
+    clearOtherFilters: 'Borrar los otros filtros',
+    clearSearch: 'Borrar la búsqueda',
     clearsWholeBand: (reason) =>
       `Quita todas las medidas del grupo de columnas: ${reason}.`,
     columnActions: (c) => `Acciones de la columna ${c}`,
@@ -506,11 +509,14 @@ export const translationsEs: TranslationOverrides = {
     deleteConfirm: (record) =>
       `¿Seguro que quiere eliminar este registro (${record.toLowerCase()})?`,
     edit: (record) => `Editar ${record.toLowerCase()}`,
-    empty:
-      'Ningún registro coincide con esta vista. Cambie los filtros o actualice la tabla.',
+    empty: 'No hay registros para mostrar.',
+    emptyFilters: 'Ninguna fila coincide con estos filtros',
+    emptyFiltersHint: 'Cambie los filtros o bórrelos.',
     emptyImageDescription:
       'Una tabla vacía con una lupa: ningún registro coincide.',
     emptyImageTitle: 'No hay datos',
+    emptySearch: (search) => `Sin resultados para «${search}»`,
+    emptySearchHint: 'Revise la ortografía o borre la búsqueda.',
     filterLoadFailed: 'No se pudieron cargar los datos del filtro',
     groupedByColumn:
       'Ya está agrupado por esta columna. Use Quitar esta agrupación para quitarla.',

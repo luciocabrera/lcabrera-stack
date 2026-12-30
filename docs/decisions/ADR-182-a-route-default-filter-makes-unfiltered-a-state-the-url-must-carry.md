@@ -77,7 +77,7 @@ set.** `serializeExplicitFiltersToURL` writes the same encoding as
 `serializeFiltersToURL` without its early return, so no filters is `{}`.
 `buildPersistencePayload` (the column settings and table settings batch writes,
 through `useBatchSetColumnSettings` and `resolveBatchSettingsPlan`) and
-`resolveColumnFilterUpdate` (through `useSetColumnFilter`) take
+`useCommitColumnFilters` (through `useSetColumnFilter`) take
 `hasDefaultFilters` and write through it when it is set. A route without a
 default calls `serializeFiltersToURL` as before and writes the same URLs.
 

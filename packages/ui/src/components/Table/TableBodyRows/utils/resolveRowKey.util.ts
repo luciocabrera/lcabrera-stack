@@ -2,6 +2,7 @@ import type { TableColumn } from '#ui/components/Table/Table.types';
 
 import { resolveGroupPathKey } from '#ui/components/Table/contexts/TableConfig/grouping/utils/resolveGroupPathKey.util';
 import { getTableGroupRowSummary } from '#ui/components/Table/utils/getTableGroupRowSummary.util';
+import { isTablePlaceholderRow } from '#ui/components/Table/utils/isTablePlaceholderRow.util';
 import { resolvePrimaryKeyColumnKeys } from '#ui/components/Table/utils/resolvePrimaryKeyColumnKeys.util';
 
 type ResolveRowKeyArgs<TData extends Record<string, unknown>> = {
@@ -29,6 +30,8 @@ export const resolveRowKey = <TData extends Record<string, unknown>>({
   if (groupSummary !== undefined) {
     return `${GROUP_KEY_PREFIX}${resolveGroupPathKey(groupSummary.path)}`;
   }
+
+  if (isTablePlaceholderRow(row)) return indexKey;
 
   const primaryKeyKeys = resolvePrimaryKeyColumnKeys({ columns });
 

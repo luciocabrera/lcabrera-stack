@@ -14,6 +14,7 @@ import {
 
 const {
   clearGroupingMock,
+  NO_COLUMN_FILTERS,
   revalidateMock,
   useClearTableGroupingMock,
   useElementSizeMock,
@@ -26,6 +27,7 @@ const {
   useTableContainerRefMock,
 } = vi.hoisted(() => ({
   clearGroupingMock: vi.fn(),
+  NO_COLUMN_FILTERS: {},
   revalidateMock: vi.fn(),
   useClearTableGroupingMock: vi.fn(),
   useElementSizeMock: vi.fn(),
@@ -53,8 +55,14 @@ vi.mock('#ui/components/Icons', () => ({
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
+  useGetColumnFilters: () => NO_COLUMN_FILTERS,
+  useGetColumns: () => [],
   useGetNormalizedColumn: useGetNormalizedColumnMock,
   useGetPinnedColumnPartition: useGetPinnedColumnPartitionMock,
+}));
+
+vi.mock('#ui/components/Table/contexts/TableConfig/columns/actions', () => ({
+  useClearColumnFilters: () => vi.fn(),
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/grouping/actions', () => ({
@@ -71,10 +79,12 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
 
 vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
   useGetTableDataError: useGetTableDataErrorMock,
+  useGetTableIsLoading: () => false,
 }));
 
 vi.mock('#ui/components/Table/contexts/TableWrapper', () => ({
   useTableContainerRef: useTableContainerRefMock,
+  useTableWrapperRef: () => ({ current: null }),
 }));
 
 vi.mock('#ui/hooks', () => ({
@@ -88,6 +98,8 @@ import { TableEmptyState } from './TableEmptyState.component';
 
 const REFUSAL_MESSAGE =
   'Column "total_amount" is not a legal group key: too-many-distinct.';
+
+const LOAD_FAILURE = { kind: 'db-failed', message: 'The read failed.' };
 
 const ROUTE_PERSISTENCE = {
   columnSizing: vi.fn(),
@@ -133,9 +145,7 @@ describe('TableEmptyState', () => {
 
     expect(screen.getByRole('heading').textContent).toBe('Order');
     expect(screen.getByTestId('no-data-icon')).not.toBeNull();
-    expect(
-      screen.getByText(/No records match the current view/),
-    ).not.toBeNull();
+    expect(screen.getByText(/There are no records to show/)).not.toBeNull();
   });
 
   it('reflects the meta store title in the heading', () => {
@@ -163,7 +173,14 @@ describe('TableEmptyState', () => {
     );
   });
 
-  it('revalidates the route when Retry is clicked', () => {
+  it('offers no button when nothing failed and nothing is filtered', () => {
+    renderInTable(<TableEmptyState />);
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('revalidates the route when Retry is clicked after a failed load', () => {
+    useGetTableDataErrorMock.mockReturnValue(LOAD_FAILURE);
     renderInTable(<TableEmptyState />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
@@ -172,6 +189,7 @@ describe('TableEmptyState', () => {
   });
 
   it('offers no Retry when no route-level layout supplied the rows', () => {
+    useGetTableDataErrorMock.mockReturnValue(LOAD_FAILURE);
     render(
       <table>
         <tbody>
@@ -210,9 +228,7 @@ describe('TableEmptyState', () => {
     it('drops the no-data message, which would explain the wrong thing', () => {
       renderInTable(<TableEmptyState />);
 
-      expect(
-        screen.queryByText(/No records match the current view/),
-      ).toBeNull();
+      expect(screen.queryByText(/There are no records to show/)).toBeNull();
     });
 
     it('offers clearing the grouping instead of a retry that would be refused again', () => {
@@ -304,6 +320,7 @@ describe('TableEmptyState', () => {
       kind: 'db-canceled',
       message: 'The query was cancelled.',
     });
+    useGetTableGroupingKeysMock.mockReturnValue(['total_amount']);
 
     renderInTable(<TableEmptyState />);
 
