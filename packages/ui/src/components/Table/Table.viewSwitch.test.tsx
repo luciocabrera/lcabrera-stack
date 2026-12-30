@@ -18,6 +18,8 @@ import {
 import { createRoutesStub } from 'react-router';
 import {
   afterEach,
+  beforeAll,
+  beforeEach,
   describe,
   expect,
   expectTypeOf,
@@ -28,8 +30,10 @@ import {
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
+import { createPersistCookieRoute } from '#ui/utils/tests/createPersistCookieRoute.util';
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type {
   TableColumn,
@@ -88,6 +92,7 @@ const orders = ({ features, title = 'Orders', ...view }: OrdersArgs = {}) => (
     compactLayout='cards'
     features={features}
     layout='static'
+    quickActions={['view']}
     response={ROWS}
     title={title}
     {...view}
@@ -104,24 +109,7 @@ const stub = ({ children, onPersist, views }: StubArgs) => {
   );
   const Stub = createRoutesStub([
     { Component: () => content, path: '/' },
-    {
-      action: async ({ request }) => {
-        const form = await request.formData();
-        const entries = form.get('entries');
-
-        if (typeof entries !== 'string')
-          throw new TypeError('Nothing is saved.');
-
-        const [entry] = JSON.parse(entries) as [
-          { readonly key: string; readonly value: string },
-        ];
-
-        onPersist?.(`${entry.key}=${encodeURIComponent(entry.value)}`);
-
-        return new Response(undefined, { status: 204 });
-      },
-      path: '/_action/persist-cookie',
-    },
+    createPersistCookieRoute({ onPersist }),
   ]);
 
   return <Stub />;
@@ -135,16 +123,36 @@ const sizeOf = (title: string) => {
   return read({ element, property: 'font-size' });
 };
 
-const switches = () => screen.queryAllByRole<HTMLSelectElement>('combobox');
+const buttons = () =>
+  screen.queryAllByRole('button', { name: 'Table settings' });
+
+const option = (value: TableViewMode) => {
+  const radio = screen
+    .getAllByRole<HTMLInputElement>('radio', { hidden: true })
+    .find((candidate) => candidate.value === value);
+
+  if (radio === undefined) throw new Error(`No view ${value}`);
+
+  return radio;
+};
+
+const openMenu = (index = 0) => {
+  fireEvent.click(buttons()[index] as HTMLElement);
+};
 
 const pick = (value: TableViewMode) => {
-  fireEvent.change(screen.getByRole('combobox', { name: 'View' }), {
-    target: { value },
-  });
+  fireEvent.click(option(value));
 };
+
+beforeAll(stubPopoverAndDialog);
+
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200);
+});
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   document.body.replaceChildren();
 });
 
@@ -153,12 +161,12 @@ describe('the view of a table with cards', () => {
     { size: '3rem', viewMode: undefined },
     { size: '3rem', viewMode: 'adaptive' },
     { size: '1000rem', viewMode: 'cards' },
-    { size: '0', viewMode: 'table' },
+    { size: '1.875rem', viewMode: 'table' },
   ] as const)('is $viewMode with no control', ({ size, viewMode }) => {
     render(orders({ viewMode }));
 
     expect(sizeOf('Orders')).toBe(size);
-    expect(switches()).toHaveLength(0);
+    expect(buttons()).toHaveLength(0);
   });
 
   it('ignores a saved choice when the reader has no control', () => {
@@ -173,7 +181,8 @@ describe('the view of a table with cards', () => {
     );
 
     expect(sizeOf('Orders')).toBe('3rem');
-    expect(switches()[0]?.value).toBe('adaptive');
+    openMenu();
+    expect(option('adaptive').checked).toBe(true);
   });
 
   it('is refused in the virtual layout', () => {
@@ -191,16 +200,14 @@ describe('the control for the view', () => {
     (features) => {
       render(stub({ children: orders({ features, viewSwitchKey: 'orders' }) }));
 
-      const [control] = switches();
-
-      expect(switches()).toHaveLength(1);
-      expect(control?.value).toBe('adaptive');
-      expect(control?.labels[0]?.textContent).toBe('View');
+      expect(buttons()).toHaveLength(1);
+      openMenu();
+      expect(option('adaptive').checked).toBe(true);
       expect(
-        within(control as HTMLElement)
-          .getAllByRole('option')
-          .map(({ textContent }) => textContent),
-      ).toStrictEqual(['Adaptive', 'Table', 'Cards']);
+        within(screen.getByRole('radiogroup', { hidden: true, name: 'View' }))
+          .getAllByRole<HTMLInputElement>('radio', { hidden: true })
+          .map(({ value }) => value),
+      ).toStrictEqual(['adaptive', 'table', 'cards']);
     },
   );
 
@@ -215,11 +222,11 @@ describe('the control for the view', () => {
         ),
       }),
     );
-    const [visits] = switches();
 
-    fireEvent.change(visits as HTMLElement, { target: { value: 'table' } });
+    openMenu();
+    pick('table');
 
-    expect(sizeOf('Visits')).toBe('0');
+    expect(sizeOf('Visits')).toBe('1.875rem');
     expect(sizeOf('Invoices')).toBe('3rem');
   });
 
@@ -232,6 +239,7 @@ describe('the control for the view', () => {
     ]);
     render(<Stub />);
 
+    openMenu();
     pick('cards');
     await act(async () => {
       await new Promise((resolve) => {
@@ -251,11 +259,11 @@ describe('the control for the view', () => {
     const box = screen.getByRole<HTMLInputElement>('checkbox', {
       name: 'Done Beta',
     });
-    const control = screen.getByRole('combobox', { name: 'View' });
+    const [button] = buttons();
 
     fireEvent.change(note, { target: { value: 'typed' } });
     fireEvent.click(box);
-    control.focus();
+    openMenu();
 
     for (const view of ['cards', 'table', 'adaptive'] as const) {
       pick(view);
@@ -263,7 +271,7 @@ describe('the control for the view', () => {
       expect(screen.getByRole('textbox', { name: 'Note Beta' })).toBe(note);
       expect(note.value).toBe('typed');
       expect(box.isConnected && box.checked).toBe(true);
-      expect(document.activeElement).toBe(control);
+      expect(buttons()[0]).toBe(button);
     }
   });
 
@@ -281,6 +289,7 @@ describe('the control for the view', () => {
         fallback: INITIAL_GLOBAL_SETTINGS,
       }).tableDisplay.views;
 
+    openMenu();
     pick('table');
     await waitFor(() => {
       expect(readSaved()).toStrictEqual({ orders: 'table' });
@@ -301,7 +310,7 @@ describe('the control for the view', () => {
       }),
     );
 
-    expect(switches()[0]?.value).toBe('table');
-    expect(sizeOf('Orders')).toBe('0');
+    expect(buttons()).toHaveLength(1);
+    expect(sizeOf('Orders')).toBe('1.875rem');
   });
 });

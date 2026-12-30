@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-214 — The line above a table names what its bar does not show
+# ADR-217 — The line above a table names what its bar does not show
 
 **Status:** Accepted
 

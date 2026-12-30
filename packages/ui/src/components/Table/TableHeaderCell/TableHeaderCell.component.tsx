@@ -35,11 +35,15 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   columnKey,
   customStylex,
   hasColumnHeading,
+  hasCornerRoom,
   hasSettings = false,
   isLoadingState = false,
   ...rest
 }: TableHeaderCellProps<TData>) => {
-  const column = useGetNormalizedColumn<TData>(columnKey);
+  const normalized = useGetNormalizedColumn<TData>(columnKey);
+  const column = hasCornerRoom
+    ? { ...normalized, shouldFitLabel: true }
+    : normalized;
   const width = useGetColumnWidth<TData>(columnKey);
   const pinInfo = useGetPinnedColumnInfo<TData>(columnKey);
   const { features, layout } = use(TablePresentationContext);
@@ -91,6 +95,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
         shadowStylex,
         cellLayoutStylex,
         isStaticFill && tableHeaderCellStyles.staticFill,
+        hasCornerRoom && tableHeaderCellStyles.cornerRoom,
         customStylex,
       )}
     >

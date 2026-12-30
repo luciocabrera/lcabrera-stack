@@ -268,6 +268,60 @@ const renderHeader = async () => {
   await act(async () => {});
 };
 
+type RenderStripArgs = {
+  readonly scrollLeft?: number;
+  readonly tabLeft?: number;
+};
+
+type ScrollStripArgs = {
+  readonly position: { current: number };
+  readonly to: number;
+};
+
+const headerWith = (activeTab: string) => (
+  <TabsHeader
+    activeTab={activeTab}
+    isBusy={false}
+    label='Settings tabs'
+    onSelectTab={vi.fn()}
+    tabs={tabs}
+  />
+);
+
+const renderStrip = async ({ scrollLeft = 0, tabLeft }: RenderStripArgs) => {
+  const position = stubViewport({
+    clientWidth: 200,
+    scrollLeft,
+    scrollWidth: 600,
+    ...(tabLeft !== undefined && { tabLeft }),
+  });
+  const { rerender } = render(headerWith('a'));
+
+  await act(async () => {});
+
+  return {
+    pick: (activeTab: string) => {
+      rerender(headerWith(activeTab));
+    },
+    position,
+  };
+};
+
+const scrollStrip = async ({ position, to }: ScrollStripArgs) => {
+  const viewport = screen.getByRole('tablist').parentElement;
+
+  if (!viewport) throw new Error('The strip has no viewport.');
+
+  position.current = to;
+  fireEvent.scroll(viewport);
+
+  await act(async () => {
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+  });
+};
+
 const rerenderScrolledAway = async (nextTabs: TabsHeaderProps['tabs']) => {
   const position = stubViewport({
     clientWidth: 200,
@@ -343,6 +397,49 @@ describe('TabsHeader when the tabs do not fit', () => {
     expect(position.current).toBe(0);
   });
 
+  it('shows the tab again once the arrow has taken its room, and only once', async () => {
+    const { position } = await renderStrip({ tabLeft: 1000 });
+
+    expect(position.current).toBe(184);
+
+    await scrollStrip({ position, to: 184 });
+
+    expect(screen.getByTestId('tabs-scroll-start')).not.toBeNull();
+    expect(position.current).toBe(184 + 184);
+
+    await scrollStrip({ position, to: 0 });
+    await scrollStrip({ position, to: 50 });
+
+    expect(position.current).toBe(50);
+  });
+
+  it('leaves a strip scrolled by hand where the reader puts it', async () => {
+    const { position } = await renderStrip({});
+
+    await scrollStrip({ position, to: 50 });
+
+    expect(screen.getByTestId('tabs-scroll-start')).not.toBeNull();
+    expect(position.current).toBe(50);
+  });
+
+  it('waits for no arrow that is there already', async () => {
+    const { pick } = await renderStrip({ scrollLeft: 100 });
+    const position = stubViewport({
+      clientWidth: 200,
+      scrollLeft: 100,
+      scrollWidth: 600,
+      tabLeft: 1000,
+    });
+
+    pick('b');
+    expect(position.current).toBe(284);
+
+    await scrollStrip({ position, to: 0 });
+    await scrollStrip({ position, to: 50 });
+
+    expect(position.current).toBe(50);
+  });
+
   it('moves the strip by most of a viewport in the direction clicked', async () => {
     const position = stubViewport({
       clientWidth: 200,
@@ -380,6 +477,45 @@ describe('TabsHeader when the tabs do not fit', () => {
     const position = await rerenderScrolledAway([...tabs, LEADING_TAB]);
 
     expect(position.current).toBe(300);
+  });
+
+  it('shows the chosen tab each time a hidden strip gets its width', async () => {
+    const callbacks: (() => void)[] = [];
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          callbacks.push(callback);
+        }
+
+        disconnect() {}
+
+        observe() {}
+      },
+    );
+    const resize = (clientWidth: number) => {
+      const position = stubViewport({
+        clientWidth,
+        scrollWidth: clientWidth * 3,
+        tabLeft: 1000,
+      });
+
+      act(() => {
+        for (const callback of callbacks) callback();
+      });
+
+      return position.current;
+    };
+
+    stubViewport({ clientWidth: 0, scrollWidth: 0 });
+    await renderHeader();
+
+    expect(resize(0)).toBe(0);
+    expect(resize(200)).toBe(184);
+    expect(resize(0)).toBe(0);
+    expect(resize(200)).toBe(184);
+    vi.unstubAllGlobals();
   });
 
   it('re-measures the overflow when the observed strip resizes', async () => {

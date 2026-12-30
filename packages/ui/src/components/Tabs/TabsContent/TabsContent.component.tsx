@@ -5,6 +5,7 @@ import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
 
 import type { TabsContentProps } from './TabsContent.types';
 
+import { TabsPanelEdgesContext } from '../contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { styles } from './TabsContent.stylex';
 import { TabsPanelActivity } from './TabsPanelActivity/TabsPanelActivity.component';
@@ -15,9 +16,13 @@ export const TabsContent = ({
   tabs,
 }: TabsContentProps) => {
   const hasSharedEdges = use(TabsSharedEdgesContext) && shouldFillHeight;
+  const hasPanelEdges = use(TabsPanelEdgesContext) && shouldFillHeight;
+  const isActiveFlush =
+    tabs.find((tab) => tab.key === activeTab)?.hasPadding === false;
   const ref = useRef<HTMLDivElement>(null);
   const hasOverflowed = useHasOverflowed({ ref });
-  const hasGutter = shouldFillHeight && (!hasSharedEdges || hasOverflowed);
+  const hasGutter =
+    shouldFillHeight && !hasPanelEdges && (!hasSharedEdges || hasOverflowed);
 
   return (
     <div
@@ -25,6 +30,7 @@ export const TabsContent = ({
       {...stylex.props(
         shouldFillHeight && styles.tabContent,
         hasSharedEdges && styles.sharedEdges,
+        hasPanelEdges && !isActiveFlush && styles.panelEdges,
         hasGutter && styles.gutter,
       )}
     >
@@ -34,6 +40,7 @@ export const TabsContent = ({
             <div
               {...stylex.props(
                 styles.tabPanel,
+                hasPanelEdges && styles.tabPanelInPanel,
                 tab.hasPadding === false && styles.tabPanelFlush,
                 activeTab !== tab.key && styles.tabPanelClosed,
               )}
@@ -43,7 +50,11 @@ export const TabsContent = ({
               role='tabpanel'
               tabIndex={0}
             >
-              {tab.children}
+              <TabsPanelEdgesContext
+                value={hasPanelEdges && tab.hasPadding === false}
+              >
+                {tab.children}
+              </TabsPanelEdgesContext>
             </div>
           </TabsPanelActivity>
         ))}

@@ -196,7 +196,6 @@
   "src/components/Table/TableSpanningCell/TableSpanningCell.stylex.ts",
   "src/components/Table/TableStaticBody/TableStaticBody.stylex.ts",
   "src/components/Table/TableStaticContent/TableStaticContent.stylex.ts",
-  "src/components/Table/TableViewSwitch/TableViewSwitch.stylex.ts",
   "src/components/Table/filters/BooleanFilterInput/BooleanFilterInput.stylex.ts",
   "src/components/Table/filters/DateFilterInput/DateFilterInput.stylex.ts",
   "src/components/Table/filters/FilterInputs/FilterInputs.stylex.ts",
@@ -251,5 +250,8 @@
   "src/components/Table/TableActiveFilters/TableActiveFilterChip/TableActiveFilterChip.stylex.ts",
   "src/components/Table/TableActiveFilters/TableActiveFilters.stylex.ts",
   "src/components/Table/TableActiveFilters/TableShownRows/TableShownRows.stylex.ts",
-  "src/components/Table/TableActiveFilters/activeFiltersLine.stylex.ts"
+  "src/components/Table/TableActiveFilters/activeFiltersLine.stylex.ts",
+  "src/components/Table/TableSettingsDrawer/DisplaySettingsSection/TableChoicesSection/TableChoicesSection.stylex.ts",
+  "src/components/Table/TableSettingsMenu/TableSettingsMenu.stylex.ts",
+  "src/components/Table/TableStaticContent/TableCornerBar/TableCornerBar.stylex.ts"
 ]

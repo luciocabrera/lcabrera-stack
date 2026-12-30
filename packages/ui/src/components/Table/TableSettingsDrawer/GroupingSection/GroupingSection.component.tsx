@@ -28,7 +28,6 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
     ? [
         {
           children: <AdvancedSettingsSection isBusy={isBusy} />,
-          hasPadding: false,
           header: translations.grouping.advancedTab,
           key: GROUPING_SUBTAB_KEYS.advanced,
         },
@@ -38,13 +37,11 @@ export const GroupingSection = ({ isBusy = false }: GroupingSectionProps) => {
   const tabs: TabItem[] = [
     {
       children: <GroupKeysSubsection isBusy={isBusy} />,
-      hasPadding: false,
       header: translations.grouping.keysTab,
       key: GROUPING_SUBTAB_KEYS.keys,
     },
     {
       children: <AggregatesSubsection isBusy={isBusy} />,
-      hasPadding: false,
       header: translations.grouping.aggregatesTab,
       key: GROUPING_SUBTAB_KEYS.aggregates,
     },

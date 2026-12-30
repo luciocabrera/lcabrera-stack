@@ -493,6 +493,7 @@ export const translationsEs: TranslationOverrides = {
   sortDirections: { asc: 'asc.', desc: 'desc.' },
   table: {
     actions: 'Acciones',
+    allSettings: 'Toda la configuración',
     cannotGroup: (reason) => `No se puede agrupar por esta columna: ${reason}.`,
     cannotHide: (reason) => `No se puede ocultar esta columna: ${reason}.`,
     cannotPin: (reason) => `No se puede fijar esta columna: ${reason}.`,
@@ -543,13 +544,17 @@ export const translationsEs: TranslationOverrides = {
     scrollArea: 'Filas de la tabla',
     settings: 'Configuración de la tabla',
     shownRows: ({ shown, total }) =>
-      `${shown} de ${total === 1 ? '1 fila' : `${total} filas`}`,
+      total === 1 ? `${shown} de 1 fila` : `${shown} de ${total} filas`,
     shownRowsShort: ({ shown, total }) => `${shown} de ${total}`,
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
     sortedBy: ({ column, others }) =>
-      `Ordenado por ${column}${others === 0 ? '' : ` +${others}`}`,
+      others === 0
+        ? `Ordenado por ${column}`
+        : `Ordenado por ${column} +${others}`,
     sortPlace: ({ count, place }) => `Orden: ${place} de ${count}`,
+    sortSigns: 'Signos de orden en los encabezados',
+    sortSignsInCards: 'Las tarjetas no tienen encabezados',
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',
     stateTooLarge:
@@ -558,6 +563,13 @@ export const translationsEs: TranslationOverrides = {
     timedOut: 'La consulta tardó demasiado',
     unchecked: 'Sin marcar',
     view: (record) => `Ver ${record.toLowerCase()}`,
+    viewMode: 'Vista',
+    viewModeHints: {
+      adaptive: 'Tabla si cabe, tarjetas si no',
+      cards: 'También cuando sobra espacio',
+      table: 'Aunque haya que desplazarse hacia los lados',
+    },
+    viewModes: { adaptive: 'Adaptable', cards: 'Tarjetas', table: 'Tabla' },
     wholeBand: (reason) => `Se aplica a todo el grupo de columnas: ${reason}.`,
   },
   tableSettings: {
@@ -606,6 +618,8 @@ export const translationsEs: TranslationOverrides = {
     persistenceKey: 'Clave de persistencia',
     pinColumn: 'Fijar',
     prefetchEnabled: 'Carga anticipada',
+    quickActions: 'Acciones rápidas',
+    quickActionsShow: 'Mostrar acciones rápidas en el engranaje',
     removeFilter: (column) => `Quitar el filtro ${column}`,
     removeSort: (column) => `Quitar el orden ${column}`,
     resize: 'Cambiar el tamaño del panel de la tabla',
@@ -620,6 +634,7 @@ export const translationsEs: TranslationOverrides = {
     sortingReset: 'Restablecer el orden',
     sortingTab: 'Orden',
     sortOrder: (count) => `Criterios de orden ${toCount({ count })}`,
+    sortSigns: 'Signos de orden',
     striped: 'Con franjas',
     tableName: 'Nombre de la tabla',
     threshold: 'Umbral',

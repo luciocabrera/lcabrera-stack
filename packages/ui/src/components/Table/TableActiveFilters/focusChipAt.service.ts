@@ -10,7 +10,9 @@ export const focusChipAt = ({ line, place }: FocusChipAtArgs) => {
   ];
   const chip = chips[place] ?? chips.at(-1);
 
-  chip?.focus();
+  if (chip === undefined) return false;
 
-  return chip !== undefined && chip.ownerDocument.activeElement === chip;
+  chip.focus();
+
+  return chip.ownerDocument.activeElement === chip;
 };

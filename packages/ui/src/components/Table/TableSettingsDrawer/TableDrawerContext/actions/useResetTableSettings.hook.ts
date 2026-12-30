@@ -1,4 +1,5 @@
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
+import { useGetTableChoices } from '#ui/components/Table/hooks/useGetTableChoices.hook';
 import { useStartingSorting } from '#ui/components/Table/hooks/useStartingSorting.hook';
 
 import { useTableDrawerContextValue } from '../useTableDrawerContextValue.hook';
@@ -7,7 +8,9 @@ import { buildBatchTableSettingsUpdate } from './buildBatchTableSettingsUpdate.u
 export const useResetTableSettings = () => {
   const { columnsStore, groupingStore, metaStore } =
     useTableConfigContextValue();
+  const choices = useGetTableChoices();
   const {
+    choicesStore: choicesDrawerStore,
     columnsStore: columnsDrawerStore,
     densityStore: densityDrawerStore,
     groupingStore: groupingDrawerStore,
@@ -22,6 +25,7 @@ export const useResetTableSettings = () => {
       ...buildBatchTableSettingsUpdate(columnsState),
       ...(startingSorting.length > 0 && { sorting: startingSorting }),
     });
+    choicesDrawerStore.set(choices);
     groupingDrawerStore.set(groupingStore.get());
     densityDrawerStore.set({ density, headerDensity, titleDensity });
   };

@@ -1,10 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
+import { GlobalSettingsContext } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.context';
+import { TableDefaultsContext } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.context';
 import { ProvideStoreContext } from '#ui/hooks/utils/provideStoreContext.util';
 
 import type { TableGridContentProps } from './TableGrid.types';
 
 import { TableCellRenderingProvider, TableDataProvider } from '../contexts';
+import { useGetTablePersistenceKey } from '../contexts/TableConfig/meta/selectors';
 import { useGlobalTableDisplay } from '../contexts/TableConfig/meta/useGlobalTableDisplay.hook';
 import { TableCardFieldsContext } from '../contexts/TableConfig/TableCardFieldsContext.context';
 import { TableDensityContext } from '../contexts/TableConfig/TableDensityContext.context';
@@ -14,6 +18,8 @@ import { TablePresentationContext } from '../contexts/TableConfig/TablePresentat
 import { styles } from '../Table.stylex';
 import { TableContent } from '../TableContent';
 import { TableStaticContent } from '../TableStaticContent/TableStaticContent.component';
+import { isTableQuickActions } from '../utils/isTableQuickActions.util';
+import { resolveTableChoicesKey } from '../utils/resolveTableChoicesKey.util';
 import { resolveTablePresentation } from '../utils/resolveTablePresentation.util';
 import { splitTableProps } from '../utils/splitTableProps.util';
 
@@ -46,6 +52,7 @@ export const TableGridContent = <
     isStriped,
     layout,
     onLoadMore,
+    quickActions,
     quickFilters,
     renderLinesFooter,
     shouldFillHeight,
@@ -57,6 +64,18 @@ export const TableGridContent = <
     viewSwitchKey,
   } = own;
   const globalDisplay = useGlobalTableDisplay();
+  const appDefaults = use(TableDefaultsContext);
+  const canSaveChoices = use(GlobalSettingsContext) !== undefined;
+  const persistenceKey = useGetTablePersistenceKey();
+  const choicesKey = resolveTableChoicesKey({
+    canSaveChoices,
+    persistenceKey,
+    viewSwitchKey,
+  });
+  const savedActions =
+    choicesKey === undefined
+      ? undefined
+      : globalDisplay.quickActions?.[choicesKey];
   const presentation = resolveTablePresentation({
     activeFilterChips,
     compactBelow,
@@ -66,8 +85,19 @@ export const TableGridContent = <
     hasColumnLines,
     isStriped,
     layout,
+    quickActions: {
+      defaults: quickActions ?? appDefaults.quickActions,
+      key: choicesKey,
+      saved: isTableQuickActions(savedActions) ? savedActions : undefined,
+    },
     quickFilters,
     sortMode,
+    sortSign: {
+      isHidden:
+        choicesKey !== undefined &&
+        globalDisplay.sortSigns?.[choicesKey] === 'hidden',
+      key: choicesKey,
+    },
     titleLevel,
     verticalAlign,
     viewMode,

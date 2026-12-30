@@ -1,5 +1,5 @@
 import type { StyleXStyles } from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 
 export type TableActionButtonProps = {
   readonly ariaLabel: string;
@@ -8,6 +8,7 @@ export type TableActionButtonProps = {
   readonly isExpanded?: boolean;
   readonly label: ReactNode;
   readonly menuId: string;
-  readonly onClick?: () => void;
+  readonly onClick?: MouseEventHandler<HTMLButtonElement>;
+  readonly popoverTarget?: string;
   readonly triggerId?: string;
 };

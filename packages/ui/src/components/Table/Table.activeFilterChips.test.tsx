@@ -608,6 +608,20 @@ describe('the line above the rows of a route', () => {
       ).toBe(day);
     });
 
+    it('shows a chip again once the clear button leaves room for it', async () => {
+      setLineWidth(200);
+      const { pressAndLoad } = await renderRoute({
+        filters: { name: FILTERS.name },
+        lockedFilters: {
+          entries: [{ columnKey: 'harbour', label: 'Harbour', value: 'North' }],
+        },
+      });
+      expect(hiddenChips()).toStrictEqual([true]);
+
+      await pressAndLoad('Clear filters');
+      expect(hiddenChips()).toStrictEqual([false]);
+    });
+
     it('counts nothing when every chip fits', async () => {
       await renderRoute({ filters: FILTERS, hasSettings: false });
 

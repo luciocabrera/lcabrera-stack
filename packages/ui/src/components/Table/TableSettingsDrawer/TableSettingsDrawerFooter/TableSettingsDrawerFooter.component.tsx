@@ -13,6 +13,7 @@ import { useGetColumnFilters } from '../TableDrawerContext/selectors';
 
 export const TableSettingsDrawerFooter = ({
   isBusy = false,
+  onAccept,
 }: TableSettingsDrawerFooterProps) => {
   const translations = useTranslations();
   const batchSetTableDrawerSettings = useBatchSetTableDrawerSettings();
@@ -39,6 +40,7 @@ export const TableSettingsDrawerFooter = ({
     }
 
     batchSetTableDrawerSettings();
+    onAccept?.();
     closeTableSettingsIfUnpinned();
   };
 

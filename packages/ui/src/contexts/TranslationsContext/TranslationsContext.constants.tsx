@@ -651,6 +651,7 @@ export const DEFAULT_TRANSLATIONS = {
   },
   table: {
     actions: 'Actions',
+    allSettings: 'All settings',
     backToStartingSort: ({ column, others }: SortedByArgs) =>
       `Back to the starting order: ${column}${others === 0 ? '' : ` +${others}`}`,
     cannotGroup: (reason: string) => `Cannot group by this column: ${reason}.`,
@@ -706,14 +707,16 @@ export const DEFAULT_TRANSLATIONS = {
     scrollArea: 'Table rows',
     settings: 'Table settings',
     shownRows: ({ shown, total }: ShownRowsArgs) =>
-      `${shown} of ${total === 1 ? '1 row' : `${total} rows`}`,
+      total === 1 ? `${shown} of 1 row` : `${shown} of ${total} rows`,
     shownRowsShort: ({ shown, total }: ShownRowsArgs) => `${shown} of ${total}`,
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
     sortedBy: ({ column, others }: SortedByArgs) =>
-      `Sorted by ${column}${others === 0 ? '' : ` +${others}`}`,
+      others === 0 ? `Sorted by ${column}` : `Sorted by ${column} +${others}`,
     sortPlace: ({ count, place }: SortPlaceArgs) =>
       `Sort order: ${place} of ${count}`,
+    sortSigns: 'Sort signs in the headers',
+    sortSignsInCards: 'Cards have no headers',
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',
     stateTooLarge:
@@ -723,6 +726,11 @@ export const DEFAULT_TRANSLATIONS = {
     unchecked: 'Unchecked',
     view: (record: string) => `View ${record}`,
     viewMode: 'View',
+    viewModeHints: {
+      adaptive: 'A table if it fits, cards if not',
+      cards: 'Also when there is plenty of room',
+      table: 'Even if you have to scroll sideways',
+    },
     viewModes: { adaptive: 'Adaptive', cards: 'Cards', table: 'Table' },
     wholeBand: (reason: string) => `Applies to the whole band: ${reason}.`,
   },
@@ -778,6 +786,8 @@ export const DEFAULT_TRANSLATIONS = {
     persistenceKey: 'Persistence Key',
     pinColumn: 'Pin',
     prefetchEnabled: 'Prefetch Enabled',
+    quickActions: 'Quick actions',
+    quickActionsShow: 'Show quick actions in the gear',
     removeFilter: (column: string) => `Remove ${column} filter`,
     removeSort: (column: string) => `Remove ${column} sort`,
     resize: 'Resize table settings panel',
@@ -797,6 +807,7 @@ export const DEFAULT_TRANSLATIONS = {
     sortingReset: 'Reset Sorting',
     sortingTab: 'Sorting',
     sortOrder: (count: number) => `Sort Order ${toCount({ count })}`,
+    sortSigns: 'Sort signs',
     striped: 'Striped',
     tableName: 'Table Name',
     threshold: 'Threshold',
