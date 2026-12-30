@@ -46,7 +46,10 @@ const readSorting = (page: Page) =>
 
 const expectOrder = async (
   page: Page,
-  { rows, sorting }: { readonly rows: string[]; readonly sorting?: string },
+  {
+    rows,
+    sorting,
+  }: { readonly rows: readonly string[]; readonly sorting?: string },
 ) => {
   await expect.poll(() => readSorting(page)).toBe(sorting);
   await expect
@@ -114,5 +117,5 @@ it('the table settings keep the starting order in front of an added column', asy
   await acceptSettings(page);
   await expect
     .poll(() => readSorting(page))
-    .toMatch(/^\{"overall":"desc","clarity":"(?:asc|desc)"\}$/u);
+    .toBe('{"overall":"desc","clarity":"asc"}');
 });

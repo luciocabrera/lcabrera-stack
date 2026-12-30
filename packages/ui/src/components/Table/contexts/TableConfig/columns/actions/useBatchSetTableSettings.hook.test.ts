@@ -448,17 +448,34 @@ describe('useBatchSetTableSettings', () => {
   });
 
   it.each([
-    { direction: 'asc', isPersisted: true, isWritten: false },
-    { direction: 'desc', isPersisted: true, isWritten: true },
-    { direction: 'desc', isPersisted: false, isWritten: false },
+    { direction: 'asc', isPersisted: true, isPinned: true, writes: [] },
+    {
+      direction: 'asc',
+      isPersisted: true,
+      isPinned: false,
+      writes: [{ isTableSettingsOpen: false }],
+    },
+    {
+      direction: 'desc',
+      isPersisted: true,
+      isPinned: true,
+      writes: [{ isDefaultSortingActive: false }],
+    },
+    {
+      direction: 'desc',
+      isPersisted: true,
+      isPinned: false,
+      writes: [{ isDefaultSortingActive: false, isTableSettingsOpen: false }],
+    },
+    { direction: 'desc', isPersisted: false, isPinned: false, writes: [] },
   ] as const)(
-    'ends the starting order only for a sort that changed and was saved: $direction, $isPersisted',
-    ({ direction, isPersisted, isWritten }) => {
+    'ends the starting order only for a sort that changed and was saved, in one write: $direction, saved $isPersisted, pinned $isPinned',
+    ({ direction, isPersisted, isPinned, writes }) => {
       const sorting: SortingState<Row> = [{ columnKey: 'name', direction }];
       const meta = {
         hasDefaultSorting: true,
         isDefaultSortingActive: true,
-        isTableSettingsPinned: true,
+        isTableSettingsPinned: isPinned,
         persistenceKey: 'orders-table',
       };
 
@@ -480,9 +497,7 @@ describe('useBatchSetTableSettings', () => {
         });
       });
 
-      expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual(
-        isWritten ? [{ isDefaultSortingActive: false }] : [],
-      );
+      expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual(writes);
     },
   );
 });

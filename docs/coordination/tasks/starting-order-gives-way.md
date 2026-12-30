@@ -2,7 +2,7 @@
 id: starting-order-gives-way
 title: Let a list's starting order give way to the first pick
 owner: agent:claude
-status: active
+status: review
 branch: feat/2358-starting-order-gives-way
 area:
   - packages/ui/src/components/Table/contexts/TableConfig/columns/actions/**
@@ -14,7 +14,7 @@ area:
   - apps/showcase/src/routes/skill-scores/**
   - apps/showcase/e2e/starting-order.spec.ts
 started: 2026-12-29
-updated: 2026-12-29
+updated: 2026-12-30
 plan: (none)
 pr: #2366
 issue: #2358
@@ -30,4 +30,4 @@ reader picks. The sort action also takes `replacesColumnKey` and
 
 - Current step: built, waiting for the independent check
 - Blockers: none
-- Next: the review point on `Table.quickSearch.test.tsx`, after #2355 is merged
+- Next: merge once the checks and the review pass

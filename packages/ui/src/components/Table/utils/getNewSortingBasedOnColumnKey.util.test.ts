@@ -1,23 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 
+import type { SortingState } from '#ui/components/Table/Table.types';
+
 import { getNewSortingBasedOnColumnKey } from './getNewSortingBasedOnColumnKey.util';
 
-type Row = { age: number; id: string; name: string };
+type PickArgs = Parameters<typeof getNewSortingBasedOnColumnKey<Row>>[0];
 
-const replace = (
-  args: Pick<
-    Parameters<typeof getNewSortingBasedOnColumnKey<Row>>[0],
-    'columnKey' | 'replacesColumnKey'
-  >,
-) =>
-  getNewSortingBasedOnColumnKey<Row>({
-    existingSorting: [
-      { columnKey: 'id', direction: 'desc' },
-      { columnKey: 'age', direction: 'desc' },
-    ],
-    sorting: 'asc',
-    ...args,
-  });
+type Row = { age: number; id: string; name: string };
 
 describe('getNewSortingBasedOnColumnKey', () => {
   it('adds a new sort entry when column has no existing sort', () => {
@@ -127,106 +116,136 @@ describe('getNewSortingBasedOnColumnKey', () => {
     expect(result).toStrictEqual([]);
   });
 
-  describe('with the starting order in use', () => {
-    const existingSorting = [
-      { columnKey: 'id', direction: 'desc' },
-      { columnKey: 'age', direction: 'asc' },
-    ] as const;
-    const pick = (
-      args: Partial<Parameters<typeof getNewSortingBasedOnColumnKey<Row>>[0]>,
-    ) =>
+  it.each<{
+    readonly expected: SortingState<Row>;
+    readonly pick: Partial<PickArgs>;
+    readonly title: string;
+  }>([
+    {
+      expected: [{ columnKey: 'name', direction: 'asc' }],
+      pick: {},
+      title: 'gives way as a whole to another column',
+    },
+    {
+      expected: [
+        { columnKey: 'id', direction: 'desc' },
+        { columnKey: 'age', direction: 'asc' },
+        { columnKey: 'name', direction: 'asc' },
+      ],
+      pick: { shouldKeepDefaultSorting: true },
+      title: 'stays when the caller asks to keep it',
+    },
+    {
+      expected: [
+        { columnKey: 'id', direction: 'desc' },
+        { columnKey: 'age', direction: 'desc' },
+      ],
+      pick: { columnKey: 'age', sorting: 'desc' },
+      title: 'turns only the column picked among its own',
+    },
+    {
+      expected: [
+        { columnKey: 'name', direction: 'asc' },
+        { columnKey: 'age', direction: 'asc' },
+      ],
+      pick: { replacesColumnKey: 'id' },
+      title: 'keeps the others when a column takes the place of one',
+    },
+    {
+      expected: [{ columnKey: 'age', direction: 'asc' }],
+      pick: { columnKey: 'id', sorting: undefined },
+      title: 'keeps the others when a column is cleared',
+    },
+    {
+      expected: [{ columnKey: 'name', direction: 'asc' }],
+      pick: {
+        replacesColumnKey: 'id',
+        shouldKeepDefaultSorting: true,
+        sortMode: 'single',
+      },
+      title: "is replaced in sortMode 'single' whatever else is asked",
+    },
+  ])('with the starting order in use: $title', ({ expected, pick }) => {
+    expect(
       getNewSortingBasedOnColumnKey<Row>({
         columnKey: 'name',
-        existingSorting: [...existingSorting],
+        existingSorting: [
+          { columnKey: 'id', direction: 'desc' },
+          { columnKey: 'age', direction: 'asc' },
+        ],
         isDefaultSortingActive: true,
         sorting: 'asc',
-        ...args,
-      });
+        ...pick,
+      }),
+    ).toStrictEqual(expected);
+  });
 
-    it('gives way as a whole to another column', () => {
-      expect(pick({})).toStrictEqual([{ columnKey: 'name', direction: 'asc' }]);
-    });
-
-    it('stays when the caller asks to keep it', () => {
-      expect(pick({ shouldKeepDefaultSorting: true })).toStrictEqual([
-        ...existingSorting,
+  it.each<
+    Pick<PickArgs, 'columnKey' | 'replacesColumnKey'> & {
+      readonly expected: SortingState<Row>;
+      readonly title: string;
+    }
+  >([
+    {
+      columnKey: 'name',
+      expected: [
         { columnKey: 'name', direction: 'asc' },
-      ]);
-    });
-
-    it('turns only the column picked among its own', () => {
-      expect(pick({ columnKey: 'age', sorting: 'desc' })).toStrictEqual([
+        { columnKey: 'age', direction: 'desc' },
+      ],
+      replacesColumnKey: 'id',
+      title: 'puts a new column in the place of the replaced one',
+    },
+    {
+      columnKey: 'age',
+      expected: [
+        { columnKey: 'age', direction: 'asc' },
+        { columnKey: 'id', direction: 'desc' },
+      ],
+      replacesColumnKey: 'id',
+      title: 'changes places with a sorted column in front of it',
+    },
+    {
+      columnKey: 'id',
+      expected: [
+        { columnKey: 'age', direction: 'desc' },
+        { columnKey: 'id', direction: 'asc' },
+      ],
+      replacesColumnKey: 'age',
+      title: 'changes places with a sorted column behind it',
+    },
+    {
+      columnKey: 'id',
+      expected: [
+        { columnKey: 'id', direction: 'asc' },
+        { columnKey: 'age', direction: 'desc' },
+      ],
+      replacesColumnKey: 'id',
+      title: 'only turns a column that replaces itself',
+    },
+    {
+      columnKey: 'name',
+      expected: [
         { columnKey: 'id', direction: 'desc' },
         { columnKey: 'age', direction: 'desc' },
-      ]);
-    });
-
-    it('keeps the others when a column takes the place of one', () => {
-      expect(pick({ replacesColumnKey: 'id' })).toStrictEqual([
         { columnKey: 'name', direction: 'asc' },
-        { columnKey: 'age', direction: 'asc' },
-      ]);
-    });
-
-    it('keeps the others when a column is cleared', () => {
-      expect(pick({ columnKey: 'id', sorting: undefined })).toStrictEqual([
-        { columnKey: 'age', direction: 'asc' },
-      ]);
-    });
-
-    it("is replaced in sortMode 'single' whatever else is asked", () => {
+      ],
+      replacesColumnKey: 'actions',
+      title: 'adds the column behind when the replaced one is not sorted',
+    },
+  ])(
+    'replacesColumnKey: $title',
+    ({ columnKey, expected, replacesColumnKey }) => {
       expect(
-        pick({
-          replacesColumnKey: 'id',
-          shouldKeepDefaultSorting: true,
-          sortMode: 'single',
+        getNewSortingBasedOnColumnKey<Row>({
+          columnKey,
+          existingSorting: [
+            { columnKey: 'id', direction: 'desc' },
+            { columnKey: 'age', direction: 'desc' },
+          ],
+          replacesColumnKey,
+          sorting: 'asc',
         }),
-      ).toStrictEqual([{ columnKey: 'name', direction: 'asc' }]);
-    });
-  });
-
-  describe('replacesColumnKey', () => {
-    it('puts a new column in the place of the replaced one', () => {
-      expect(
-        replace({ columnKey: 'name', replacesColumnKey: 'id' }),
-      ).toStrictEqual([
-        { columnKey: 'name', direction: 'asc' },
-        { columnKey: 'age', direction: 'desc' },
-      ]);
-    });
-
-    it('changes the places of two sorted columns, the replaced one with its direction', () => {
-      expect(
-        replace({ columnKey: 'age', replacesColumnKey: 'id' }),
-      ).toStrictEqual([
-        { columnKey: 'age', direction: 'asc' },
-        { columnKey: 'id', direction: 'desc' },
-      ]);
-      expect(
-        replace({ columnKey: 'id', replacesColumnKey: 'age' }),
-      ).toStrictEqual([
-        { columnKey: 'age', direction: 'desc' },
-        { columnKey: 'id', direction: 'asc' },
-      ]);
-    });
-
-    it('only turns the direction of a column that replaces itself', () => {
-      expect(
-        replace({ columnKey: 'id', replacesColumnKey: 'id' }),
-      ).toStrictEqual([
-        { columnKey: 'id', direction: 'asc' },
-        { columnKey: 'age', direction: 'desc' },
-      ]);
-    });
-
-    it('adds the column behind the others when the replaced one is not sorted', () => {
-      expect(
-        replace({ columnKey: 'name', replacesColumnKey: 'actions' }),
-      ).toStrictEqual([
-        { columnKey: 'id', direction: 'desc' },
-        { columnKey: 'age', direction: 'desc' },
-        { columnKey: 'name', direction: 'asc' },
-      ]);
-    });
-  });
+      ).toStrictEqual(expected);
+    },
+  );
 });

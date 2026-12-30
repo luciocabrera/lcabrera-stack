@@ -27,6 +27,7 @@ import type { ColumnFilter } from '#ui/types/filterOperators.types';
 import { AppProviders } from '#ui/components/AppProviders';
 import { buttonStyles } from '#ui/components/Button/Button.stylex';
 import { linkItemStyles } from '#ui/components/NavLink/NavLink.stylex';
+import { NotificationCenter } from '#ui/components/NotificationCenter';
 import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
 import { PERSIST_COOKIE_ACTION } from '#ui/constants/globalSettings.constants';
 import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
@@ -139,7 +140,12 @@ const renderRoute = async ({
   const router = createBrowserRouter([
     { element: <p>Start</p>, path: '/start' },
     {
-      element: <AppProviders>{route}</AppProviders>,
+      element: (
+        <AppProviders>
+          {route}
+          <NotificationCenter />
+        </AppProviders>
+      ),
       loader: createTableRouteLoader<
         Guest,
         Awaited<ReturnType<typeof fetchPage>>
@@ -190,6 +196,8 @@ const shownCities = () =>
     .getAllByRole('cell')
     .filter((cell) => cell.dataset.columnKey === 'city')
     .map((cell) => cell.textContent);
+
+const savedMessage = () => screen.queryByText('Table updated');
 
 const readFilters = (router: Awaited<ReturnType<typeof renderRoute>>) =>
   new URLSearchParams(router.state.location.search).get('filters');
@@ -333,7 +341,7 @@ describe('the quick search of a route-loaded table', () => {
     await settleRouter(router);
 
     expect(shownCities()).toStrictEqual(['Vigo']);
-    expect(screen.queryByText('Table updated')).toBeNull();
+    expect(savedMessage()).toBeNull();
 
     await goBack(router);
 
@@ -509,8 +517,10 @@ describe('the quick search beside the table settings', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Remove Guest filter' }),
     );
+    expect(savedMessage()).toBeNull();
     await accept(router);
 
+    expect(savedMessage()).not.toBeNull();
     expect(box().value).toBe('');
     expect(fetchPage.mock.calls.at(-1)?.[0].filters).toStrictEqual({});
   });
@@ -706,7 +716,7 @@ describe('a table whose search finds nothing', () => {
     },
   );
 
-  it('clears only the search, in one history step, and puts the focus in the box', async () => {
+  it('clears only the search, in one history step and with no saved message, and puts the focus in the box', async () => {
     const router = await renderRoute({
       search: withFilters('{"city":["ct","vigo"],"search":["ct","zzz"]}'),
     });
@@ -719,6 +729,7 @@ describe('a table whose search finds nothing', () => {
     await press('Clear search');
     await settleRouter(router);
 
+    expect(savedMessage()).toBeNull();
     expect(shownCities()).toStrictEqual(['Vigo', 'Vigo']);
     expect(readFilters(router)).toBe('{"city":["ct","vigo"]}');
     expect(box().value).toBe('');
@@ -729,7 +740,7 @@ describe('a table whose search finds nothing', () => {
     expect(box().value).toBe('zzz');
   });
 
-  it('clears the other filters and keeps the search', async () => {
+  it('clears the other filters with no saved message and keeps the search', async () => {
     const router = await renderRoute({
       search: withFilters('{"city":["ct","nowhere"],"search":["ct","ana"]}'),
     });
@@ -743,6 +754,7 @@ describe('a table whose search finds nothing', () => {
     rows.arrive();
     await settleRouter(router);
 
+    expect(savedMessage()).toBeNull();
     expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
     expect(box().value).toBe('ana');
   });
@@ -777,7 +789,7 @@ describe('a table whose search finds nothing', () => {
     ]);
   });
 
-  it('moves the focus to a table that has no search box', async () => {
+  it('clears the filters with no saved message and moves the focus to a table that has no search box', async () => {
     const router = await renderRoute({
       route: (
         <TableRouteView<
@@ -792,6 +804,7 @@ describe('a table whose search finds nothing', () => {
     await press('Clear filters');
     await settleRouter(router);
 
+    expect(savedMessage()).toBeNull();
     expect(shownCities()).toStrictEqual(['Lugo', 'Vigo', 'Vigo']);
     expect(document.activeElement).toBe(table);
   });
