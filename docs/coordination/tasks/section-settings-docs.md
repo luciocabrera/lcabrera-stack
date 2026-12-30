@@ -2,7 +2,7 @@
 id: section-settings-docs
 title: docs(ui): say where a section's settings go
 owner: agent:claude
-status: active
+status: review
 branch: docs/2083-section-settings
 area:
   - packages/ui/README.md
@@ -10,7 +10,7 @@ area:
 started: 2026-12-30
 updated: 2026-12-30
 plan: (none)
-pr: (none)
+pr: #2417
 issue: #2083
 ---
 
@@ -20,6 +20,6 @@ docs(ui): say where a section's settings go
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: written and checked, in review
 - Blockers: none
-- Next:
+- Next: merge

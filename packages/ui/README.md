@@ -1225,21 +1225,6 @@ export const Orders = () => (
 );
 ```
 
-`TableGroupDetailsView`, the dialog with the rows of one group, takes the same props as
-`TableRouteView`. Pass it the `cellRenderers` and the `cellPalette` of the grid, so a row
-shows the same cells in both:
-
-```tsx
-export const OrdersGroup = () => (
-  <TableGroupDetailsView<Order, OrdersPage>
-    cellPalette={PALETTE}
-    cellRenderers={[link]}
-    closePath='/orders'
-    fetchPage={fetchOrdersPage}
-  />
-);
-```
-
 A renderer whose `kind` matches a built-in one (`badge`, `delta`, `text`)
 replaces it. `params` takes any Standard Schema, so a Zod schema works.
 
@@ -1248,6 +1233,22 @@ What `render` returns goes into the cell as it is, and in the virtual layout
 returns side by side becomes its own flex item, and the space between two of
 them is dropped, so `<a>…</a> <small>…</small>` draws the two with no gap.
 Return one `<span>` around the parts and the space stays.
+
+`TableGroupDetailsView`, the dialog with the rows of one group, takes the same props as
+`TableRouteView`. Pass it the `cellRenderers` and the `cellPalette` of the grid, so a row
+shows the same cells in both. Here `link` is the renderer above:
+
+```tsx
+import { TableGroupDetailsView } from '@lcabrera/ui';
+
+export const OrdersGroup = () => (
+  <TableGroupDetailsView<Order, OrdersPage>
+    cellRenderers={[link]}
+    closePath='/orders'
+    fetchPage={fetchOrdersPage}
+  />
+);
+```
 
 A grouped table draws a group key through the same renderer, so a column whose
 renderer turns a stored code into a label shows the label on its group rows
@@ -1629,7 +1630,7 @@ form.current?.showErrors();
   dirty afterwards, and the fields you leave out get their empty value.
   `reset()` with nothing goes back to the starting point. Both clear every error.
 - `showErrors()` checks the fields as a submit does, also when nothing changed, and
-  sends nothing. The first field with an error takes the focus, and the tab or the
+  sends nothing. A field that passes keeps an error the server gave it. The first field with an error takes the focus, and the tab or the
   group it is in opens.
 - None of them calls `onValuesChange`. Call the handle from an event or an effect:
   it is empty during the server render.
@@ -2088,6 +2089,28 @@ comes from the `root` route when that route's loader returns it, and otherwise
 from the loader of the route they are rendered in. That is also where all three
 come from when no route has the id `root`, as in a data router that names its
 routes itself.
+
+The root loader wins, so **change a setting there, not in the loader of a nested
+layout**. `getRootLoaderData` always returns `globalSettings` and `language`, and a
+layout that returns its own is ignored, without a warning. Until 0.34.0 the layout's
+values were the ones used, so an app that changed them there has to move that code.
+For example, a menu that starts small for a reader who has not chosen its size:
+
+```ts
+// app/root.loader.ts
+export const loader = ({ request }: LoaderFunctionArgs) => {
+  const data = getRootLoaderData({ appId: 'my-app', request });
+  const { navigation } = data.globalSettings;
+
+  return {
+    ...data,
+    globalSettings: {
+      ...data.globalSettings,
+      navigation: { ...navigation, size: navigation.size ?? 'small' },
+    },
+  };
+};
+```
 
 ```ts
 // app/root.loader.ts
