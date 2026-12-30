@@ -1,6 +1,9 @@
+import type { NullPlacement, QuerySort } from './query-builder.types.ts';
+
 type BuildKeysetComparisonArgs = {
-  readonly direction: 'asc' | 'desc';
+  readonly direction: QuerySort['direction'];
   readonly isNullValue: boolean;
+  readonly nulls: NullPlacement;
   readonly placeholder: string;
   readonly quotedColumn: string;
 };
@@ -8,16 +11,17 @@ type BuildKeysetComparisonArgs = {
 export const buildKeysetComparison = ({
   direction,
   isNullValue,
+  nulls,
   placeholder,
   quotedColumn,
 }: BuildKeysetComparisonArgs) => {
-  if (direction === 'desc') {
-    return isNullValue
-      ? `${quotedColumn} IS NOT NULL`
-      : `${quotedColumn} < ${placeholder}`;
+  if (isNullValue) {
+    return nulls === 'first' ? `${quotedColumn} IS NOT NULL` : undefined;
   }
 
-  return isNullValue
-    ? undefined
-    : `(${quotedColumn} > ${placeholder} OR ${quotedColumn} IS NULL)`;
+  const comparison = `${quotedColumn} ${direction === 'desc' ? '<' : '>'} ${placeholder}`;
+
+  return nulls === 'first'
+    ? comparison
+    : `(${comparison} OR ${quotedColumn} IS NULL)`;
 };

@@ -169,6 +169,50 @@ const expectTopAfter = async (args: FollowLinkArgs) => {
   expect(getContainer().scrollTop).toBe(0);
 };
 
+/** jsdom has no layout, so this gives the container the clamping of a browser. */
+const limitScrollTo = (initialMax: number) => {
+  const container = getContainer();
+  let max = initialMax;
+  let top = container.scrollTop;
+
+  Object.defineProperty(container, 'scrollTop', {
+    configurable: true,
+    get: () => top,
+    set: (next: number) => {
+      top = Math.min(next, max);
+    },
+  });
+
+  return async (nextMax: number) => {
+    max = nextMax;
+    await act(async () => {
+      screen.getByRole('main').append(document.createElement('p'));
+      await Promise.resolve();
+    });
+  };
+};
+
+const leaveListAt = async (top: number) => {
+  const router = await mountShell();
+
+  scrollContainerTo(top);
+  await followLink({ link: 'Open detail', to: '/detail' });
+
+  return router;
+};
+
+const returnToShortList = async () => {
+  const router = await leaveListAt(900);
+  const growTo = limitScrollTo(300);
+
+  await go({ delta: -1, router, to: '/list' });
+  fireEvent.scroll(getContainer());
+
+  expect(getContainer().scrollTop).toBe(300);
+
+  return { growTo, router };
+};
+
 describe('AppShell scroll container', () => {
   afterEach(() => {
     cleanup();
@@ -278,5 +322,73 @@ describe('AppShell scroll container', () => {
     expect(getContainer().scrollTop).toBe(200);
 
     await expectTopAfter({ link: 'Open detail', to: '/detail' });
+  });
+
+  it('follows a list that loads its pages again until the offset is reached', async () => {
+    const { growTo } = await returnToShortList();
+
+    await growTo(600);
+
+    expect(getContainer().scrollTop).toBe(600);
+
+    await growTo(1200);
+
+    expect(getContainer().scrollTop).toBe(900);
+
+    scrollContainerTo(100);
+    await growTo(1500);
+
+    expect(getContainer().scrollTop).toBe(100);
+  });
+
+  it.each(['keyDown', 'pointerDown', 'touchStart', 'wheel'] as const)(
+    'leaves the list where it is after the reader acts with %s',
+    async (event) => {
+      const { growTo, router } = await returnToShortList();
+
+      fireEvent[event](getContainer());
+      await growTo(1200);
+
+      expect(getContainer().scrollTop).toBe(300);
+
+      await followLink({ link: 'Open detail', to: '/detail' });
+      await go({ delta: -1, router, to: '/list' });
+
+      expect(getContainer().scrollTop).toBe(300);
+    },
+  );
+
+  it('keeps the saved offset for a later return while the list is still short', async () => {
+    const { growTo, router } = await returnToShortList();
+
+    await go({ delta: 1, router, to: '/detail' });
+    await growTo(1200);
+
+    expect(getContainer().scrollTop).toBe(0);
+
+    await go({ delta: -1, router, to: '/list' });
+
+    expect(getContainer().scrollTop).toBe(900);
+  });
+
+  it('goes on following when the page loads its data again', async () => {
+    const { growTo, router } = await returnToShortList();
+
+    await act(async () => {
+      await router.revalidate();
+    });
+    await growTo(1200);
+
+    expect(getContainer().scrollTop).toBe(900);
+  });
+
+  it('stops following when the shell goes away', async () => {
+    await returnToShortList();
+    const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
+
+    cleanup();
+
+    expect(disconnect).toHaveBeenCalled();
+    disconnect.mockRestore();
   });
 });
