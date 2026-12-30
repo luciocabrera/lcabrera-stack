@@ -20,6 +20,6 @@ const FLAG_WORDS: ReadonlyMap<string, boolean> = new Map([
 
 export const resolveFeatureFlag = ({
   fallback,
-  value = '',
+  value,
 }: ResolveFeatureFlagArgs) =>
-  FLAG_WORDS.get(value.trim().toLowerCase()) ?? fallback;
+  FLAG_WORDS.get(String(value).trim().toLowerCase()) ?? fallback;
