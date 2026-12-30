@@ -1,7 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { use, useRef } from 'react';
 
-import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
+import { useScrollBarWidth } from '#ui/hooks/useScrollBarWidth.hook';
 
 import type { TabsContentProps } from './TabsContent.types';
 
@@ -20,9 +21,11 @@ export const TabsContent = ({
   const isActiveFlush =
     tabs.find((tab) => tab.key === activeTab)?.hasPadding === false;
   const ref = useRef<HTMLDivElement>(null);
-  const hasOverflowed = useHasOverflowed({ ref });
-  const hasGutter =
-    shouldFillHeight && !hasPanelEdges && (!hasSharedEdges || hasOverflowed);
+  const barWidth = useScrollBarWidth({ isEnabled: hasSharedEdges, ref });
+  const hasRoom =
+    shouldFillHeight &&
+    !(hasPanelEdges && isActiveFlush) &&
+    (!hasSharedEdges || barWidth !== undefined);
 
   return (
     <div
@@ -31,7 +34,9 @@ export const TabsContent = ({
         shouldFillHeight && styles.tabContent,
         hasSharedEdges && styles.sharedEdges,
         hasPanelEdges && !isActiveFlush && styles.panelEdges,
-        hasGutter && styles.gutter,
+        hasRoom && !hasSharedEdges && styles.ownEdges,
+        hasRoom && scrollRoom.bothEdges,
+        barWidth !== undefined && styles.room(barWidth),
       )}
     >
       <TabsSharedEdgesContext value={false}>

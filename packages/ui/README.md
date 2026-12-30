@@ -1629,14 +1629,16 @@ form when the action's result says it was sent.
 the content of the element around the form starts, and a focused field's ring
 reaches `spacing.xxs` past that edge. Give that element at least that much
 inline padding. Until the fields scroll, they end where the last button ends.
-Once they have scrolled, the list keeps a scroll bar's width free at its end
-edge, so the bar does not resize them when it comes and goes. In a `Modal`,
+The scroll bar changes neither their place nor their width: once they overflow,
+the list keeps a bar's width free on both sides, outside that edge, in the
+inline padding of the element around the form. Give that element `spacing.xxs`
+plus a bar's width, 1.25rem in all, where the form has a fixed height. In a `Modal`,
 keep the body's padding and turn off only its scrollbar gutter through
 `bodyStylex`. A tab group in the root, alone or beside other nodes, does not
 inset its fields either: its strip, its fields and the first button start on
 the same edge, so keep the body's padding for it too. When the tab group is the
-only node, its panels scroll below the strip in a host with a fixed height, and they keep a scroll bar's width free
-at their end edge once their content overflows, as the list does.
+only node, its panels scroll below the strip in a host with a fixed height, and
+keep the bar's width free in the same way.
 
 **The buttons stay in view.** In Chromium-based browsers the footer sticks to
 the bottom edge of the nearest element that scrolls: the page, the `AppShell`
@@ -3978,9 +3980,8 @@ The buttons of a `Form` follow the same rule while it is sent.
 ### Tabs as tall as their content
 
 `Tabs` fills the height of its parent, and a panel that is taller scrolls inside
-it. That scroll area keeps a scroll bar's width free at its end edge only, so the
-bar does not resize the panel and the panel starts where the tab strip starts. On
-a page that scrolls by itself, set `shouldFillHeight` to `false`:
+it. That scroll area keeps a scroll bar's width free on both sides, so the bar
+neither resizes the panel nor puts it off centre. On a page that scrolls by itself, set `shouldFillHeight` to `false`:
 
 ```tsx
 import { Tabs } from '@lcabrera/ui';

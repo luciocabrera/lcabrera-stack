@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableStaticContentProps } from './TableStaticContent.types';
@@ -93,6 +94,7 @@ export const TableStaticContent = <
               styles.actionsExtraWidth(actionsExtraWidth),
             cardsStylex,
             shouldFillHeight && styles.containerFill(headerHeight),
+            shouldFillHeight && scrollRoom.endEdge,
           )}
         >
           {Boolean(hasSortAbove) && <TableCardsSort />}

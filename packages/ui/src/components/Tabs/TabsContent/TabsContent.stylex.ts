@@ -4,14 +4,15 @@ import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
-  gutter: {
-    scrollbarGutter: 'stable',
+  ownEdges: {
+    scrollbarWidth: 'thin',
   },
   panelEdges: {
-    scrollbarGutter: 'stable both-edges',
-    scrollbarWidth: 'thin',
     overflowX: 'hidden',
   },
+  room: (barWidth: number) => ({
+    marginInline: `calc(-1 * (${spacing.xxs} + ${barWidth}px))`,
+  }),
   sharedEdges: {
     marginInline: `calc(-1 * ${spacing.xxs})`,
     paddingInline: spacing.xxs,

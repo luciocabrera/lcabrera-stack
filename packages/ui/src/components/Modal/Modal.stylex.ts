@@ -13,12 +13,11 @@ export const modalStyles = stylex.create({
   // body height and can run its own scroll region (see Form/FormBody) instead
   // of scrolling here — which is what pushes a form's footer out of view.
   // `overflowY` stays for plain content that does not manage its own height;
-  // `scrollbarGutter: stable both-edges` holds that bar's space open either
+  // `scrollRoom.bothEdges`, composed in Modal.component.tsx, holds that bar's space open either
   // way, so content never reflows the moment it grows past the height cap —
   // `both-edges` rather than the default single edge because an inset applied
   // to one side only reads as off-centre content.
   body: {
-    scrollbarGutter: 'stable both-edges',
     padding: spacing.lg,
     flex: '1 1 auto',
     gap: spacing.md,

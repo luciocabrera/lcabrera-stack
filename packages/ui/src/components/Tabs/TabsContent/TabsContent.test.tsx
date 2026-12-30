@@ -39,9 +39,9 @@ type RenderScrollAreaArgs = {
 
 const referenceStyles = stylex.create({
   closed: { display: 'none' },
-  gutter: { scrollbarGutter: 'stable' },
+  gutter: { scrollbarGutter: 'stable both-edges' },
   inset: { paddingInline: spacing.sm },
-  panelArea: { scrollbarGutter: 'stable both-edges', scrollbarWidth: 'thin' },
+  panelArea: { overflowX: 'hidden' },
   panelInset: {
     paddingInline: `max(2px, calc(${spacing.sm} - (100cqi - 100%) / 2))`,
   },
@@ -49,6 +49,7 @@ const referenceStyles = stylex.create({
     marginInline: `calc(-1 * ${spacing.xxs})`,
     paddingInline: spacing.xxs,
   },
+  thinBar: { scrollbarWidth: 'thin' },
 });
 
 const FITS: Heights = { clientHeight: 300, scrollHeight: 300 };
@@ -101,12 +102,14 @@ const renderScrollArea = ({
 
     return area;
   };
+  const hasThinBar = (id: string) =>
+    hasStylexStyle({ element: areaOf(id), style: referenceStyles.thinBar });
   const borrowsRingRoom = (id: string) =>
     hasStylexStyle({ element: areaOf(id), style: referenceStyles.ringRoom });
   const reservesGutter = (id: string) =>
     hasStylexStyle({ element: areaOf(id), style: referenceStyles.gutter });
 
-  return { borrowsRingRoom, observer, reservesGutter };
+  return { borrowsRingRoom, hasThinBar, observer, reservesGutter };
 };
 
 const toClassNames = (element: Element | null) =>
@@ -253,7 +256,33 @@ describe('TabsContent scroll bar gutter', () => {
   });
 });
 
+describe('TabsContent scroll bar', () => {
+  it('is thin where the panels keep its room inside, and as wide as the browser draws it where they share the edges of the strip', () => {
+    const { hasThinBar } = renderScrollArea({
+      hasSharedEdges: true,
+      heights: OVERFLOWS,
+    });
+
+    expect([hasThinBar('outer'), hasThinBar('inner')]).toEqual([false, true]);
+  });
+
+  it('is left alone without a scroll area', () => {
+    expect(
+      renderScrollArea({ shouldFillHeight: false }).hasThinBar('outer'),
+    ).toBe(false);
+  });
+});
+
 describe('TabsContent shared edges', () => {
+  it('moves its edges out by the width of the bar once it has overflowed', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(415);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(400);
+    renderScrollArea({ hasSharedEdges: true, heights: OVERFLOWS });
+    const area = document.querySelector('#tabpanel-outer')?.parentElement;
+
+    await waitFor(() => expect(area?.getAttribute('style')).toContain('15px'));
+  });
+
   it('borrows room for a focus ring past the strip edges, where the panels share them', () => {
     const { borrowsRingRoom } = renderScrollArea({ hasSharedEdges: true });
 
@@ -361,7 +390,7 @@ const renderInPanel = ({
   };
 };
 
-const IN_PANEL = { hasGutter: false, hasPanelInset: true, isPanelArea: true };
+const IN_PANEL = { hasGutter: true, hasPanelInset: true, isPanelArea: true };
 
 const ON_ITS_OWN = {
   hasGutter: true,

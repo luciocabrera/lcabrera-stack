@@ -9,6 +9,7 @@ import type { FieldNode } from '#ui/components/Form/Form.types';
 import { FormProvider } from '#ui/components/Form/contexts';
 import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { compileStylexRules } from '#ui/utils/tests/compileStylexRules.util';
 import { readStylexDeclaration } from '#ui/utils/tests/readStylexDeclaration.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
@@ -78,7 +79,17 @@ const SOURCES = import.meta.glob<string>('./FormFieldsList.stylex.ts', {
   query: '?raw',
 });
 
+const ROOM_SOURCES = import.meta.glob<string>(
+  '/src/design-system/tokens/scrollRoom.stylex.ts',
+  { eager: true, import: 'default', query: '?raw' },
+);
+
 const rules = await compileStylexRules([
+  {
+    path: 'design-system/tokens/scrollRoom.stylex.ts',
+    source:
+      ROOM_SOURCES['/src/design-system/tokens/scrollRoom.stylex.ts'] ?? '',
+  },
   {
     path: 'components/Form/FormFields/FormFieldsList/FormFieldsList.stylex.ts',
     source: SOURCES['./FormFieldsList.stylex.ts'] ?? '',
@@ -171,16 +182,24 @@ describe('FormFieldsList', () => {
     ).toBeUndefined();
   });
 
-  it('reserves the scroll bar gutter on the inline end edge once the fields overflow', async () => {
+  it('keeps the room of the bar on both edges, outside the host content edge, once the fields overflow', async () => {
     stubLayout({ clientHeight: 300, scrollHeight: 600 });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(415);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(400);
     const { container } = renderList(NESTED_FIELDS);
-    const [root = container] = findByStyle({ container, style: styles.scroll });
+    const [root = container as HTMLElement] = findByStyle({
+      container,
+      style: styles.scroll,
+    });
 
     await waitFor(() =>
       expect(
         readDeclaration({ element: root, property: 'scrollbar-gutter' }),
-      ).toBe('stable'),
+      ).toBe('stable both-edges'),
     );
+    expect(
+      [...root.style].map((name) => root.style.getPropertyValue(name)),
+    ).toEqual([`calc(-1 * (${spacing.xxs} + 15px))`]);
   });
 
   it('reserves the gutter on the root list only, and never on a lone tab node', async () => {
@@ -194,7 +213,10 @@ describe('FormFieldsList', () => {
 
     await waitFor(() =>
       expect(
-        findByStyle({ container: nested.container, style: styles.gutter }),
+        findByStyle({
+          container: nested.container,
+          style: scrollRoom.bothEdges,
+        }),
       ).toHaveLength(1),
     );
     observer.resize();
@@ -205,7 +227,7 @@ describe('FormFieldsList', () => {
     });
 
     expect(
-      findByStyle({ container: nested.container, style: styles.gutter }),
+      findByStyle({ container: nested.container, style: scrollRoom.bothEdges }),
     ).toEqual([root]);
     expect(
       readDeclaration({ element: tabbedRoot, property: 'scrollbar-gutter' }),

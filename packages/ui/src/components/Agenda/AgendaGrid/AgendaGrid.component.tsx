@@ -10,6 +10,7 @@ import { AgendaGroupContext } from '#ui/components/Agenda/AgendaGroupContext/Age
 import { AgendaSlotRow } from '#ui/components/Agenda/AgendaSlotRow/AgendaSlotRow.component';
 import { useAgendaGroupTracking } from '#ui/components/Agenda/hooks/useAgendaGroupTracking.hook';
 import { useAgendaRovingFocus } from '#ui/components/Agenda/hooks/useAgendaRovingFocus.hook';
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 
 import type { AgendaGridProps } from './AgendaGrid.types';
 
@@ -70,7 +71,10 @@ export const AgendaGrid = ({
   };
 
   return (
-    <div {...groupProps} {...stylex.props(agendaStyles.scroller)}>
+    <div
+      {...groupProps}
+      {...stylex.props(agendaStyles.scroller, scrollRoom.bothEdges)}
+    >
       <table
         aria-label={label}
         {...gridProps}
