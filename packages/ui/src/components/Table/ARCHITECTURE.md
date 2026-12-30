@@ -873,6 +873,14 @@ announcement per column rather than a second header row in the sequence
 writes the source column's name into the label of each value and into the list
 to sort the cards by.
 
+`metaState.measureHeadings: 'column'` drops the function from what is drawn: the
+header has no band row, and the header cell, the card label and the list to sort
+by show the source column's label. `hasColumnHeadings` decides that for the table
+as a whole, from the painted columns, so a second measure of one column brings
+both rows back everywhere. It is not on under a column axis. The columns in the
+store keep `label` and `headerGroupLabel`, and `resolveHeaderNames` takes the
+accessible name and the name in the column's menu from them.
+
 **The store's derived column fields are only valid derived together.**
 `normalizedColumns`, `effectiveColumns`, `pinnedColumnPartition` and
 `pinnedColumnOffsets` all come out of one `deriveColumnViewState` call, and an

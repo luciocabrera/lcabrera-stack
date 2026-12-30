@@ -42,6 +42,14 @@ export const COST_GROUPING = {
   keys: ['workshop'],
 } as const;
 
+export const TOTALS_GROUPING = {
+  aggregates: [
+    { columnKey: 'paidCents', fn: 'sum' },
+    { columnKey: 'deposit', fn: 'sum' },
+  ],
+  keys: ['workshop'],
+} as const;
+
 const centsParams = z.object({});
 
 const CENTS: TableCellRenderer<z.infer<typeof centsParams>> = {

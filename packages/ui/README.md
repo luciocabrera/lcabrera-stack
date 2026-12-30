@@ -1293,6 +1293,25 @@ palettes name takes the prop's colours, and a tone only the loader names keeps
 the loader's. A tone neither names falls back to the built-in tones, then to
 `neutral`.
 
+#### One heading for each sum
+
+A sum or count has two headings: its function, and the label of its column in a
+row above. In a report where every column has one measure, `meta` can ask for the
+column's label alone, in one row:
+
+```tsx
+export const loader = createTableRouteLoader<Order, OrdersPage>({
+  // …
+  meta: { measureHeadings: 'column' },
+});
+```
+
+The labels on the cards and in the "Sort by" list follow. A screen reader still
+says "Sum of Deposit", and the grouping tab of the table settings still names the
+function of each column. While a column shows two measures, such as a sum and an
+average, or the table has a column axis, the two rows stay. On `TableLayout` the
+setting is `metaState.measureHeadings`.
+
 ### Labels for a filter's options
 
 A column whose stored values are codes can give its select filter the words a

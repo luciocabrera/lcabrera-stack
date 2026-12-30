@@ -276,6 +276,8 @@ export type TableChromeState = {
   readonly isTableSettingsOpen: boolean;
   readonly isTableSettingsPinned: boolean;
   readonly loadMorePageSize: number;
+  /** `'column'` heads a sum or count with the label of its column alone, in one header row, while every measured column has one measure; unset is `'function'`, the function under the column's label. */
+  readonly measureHeadings?: TableMeasureHeadings;
   readonly overscan: number;
   readonly persistenceKey: string;
   readonly placeholderRowCount: number;
@@ -621,6 +623,8 @@ export type TableLockedFilters = {
   readonly entries: readonly TableLockedFilter[];
   readonly refusal?: string;
 };
+
+export type TableMeasureHeadings = 'column' | 'function';
 
 export type TableMetadataValue = boolean | number | string;
 

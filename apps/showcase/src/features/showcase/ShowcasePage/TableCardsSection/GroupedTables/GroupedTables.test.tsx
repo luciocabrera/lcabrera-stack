@@ -69,3 +69,20 @@ describe.each([
     ]);
   });
 });
+
+describe('GroupedTables, costs-one-heading', () => {
+  it('heads each sum with the name of its column alone', () => {
+    const box = within(
+      screen.getByRole('table', {
+        name: 'Costs by workshop with one heading each',
+      }),
+    );
+
+    expect(textsOf(box.getAllByTestId('table-header-label'))).toStrictEqual([
+      'Workshop',
+      'Paid',
+      'Deposit',
+    ]);
+    expect(box.queryAllByTestId('table-header-band')).toHaveLength(0);
+  });
+});

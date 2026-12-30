@@ -10,6 +10,7 @@ import {
   accessibility,
   skeleton,
 } from '#ui/design-system/tokens/commons.stylex';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableHeaderCellProps } from './TableHeaderCell.types';
 
@@ -18,6 +19,7 @@ import {
   useGetNormalizedColumn,
   useGetPinnedColumnInfo,
 } from '../contexts/TableConfig/columns/selectors';
+import { useGetTableLocale } from '../contexts/TableConfig/meta/selectors';
 import { tableHeaderCellStyles } from './TableHeaderCell.stylex';
 import { TableHeaderCellControls } from './TableHeaderCellControls.component';
 import { TableHeaderLabel } from './TableHeaderLabel';
@@ -27,10 +29,12 @@ import {
   getShadowStyle,
   resolveAriaSort,
 } from './utils';
+import { resolveHeaderNames } from './utils/resolveHeaderNames.util';
 
 export const TableHeaderCell = <TData extends Record<string, unknown>>({
   columnKey,
   customStylex,
+  hasColumnHeading = false,
   hasSettings = false,
   isLoadingState = false,
   ...rest
@@ -40,7 +44,15 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   const pinInfo = useGetPinnedColumnInfo<TData>(columnKey);
   const { features, layout } = use(TablePresentationContext);
 
-  const { isHeaderHidden, label } = column;
+  const { isHeaderHidden } = column;
+  const locale = useGetTableLocale();
+  const translations = useTranslations();
+  const { ariaLabel, controlsLabel, label } = resolveHeaderNames({
+    column,
+    hasColumnHeading,
+    locale,
+    translations,
+  });
   const sortDirection = column.sortDirection;
   const sizedColumn = withSortSignRoom({
     column,
@@ -68,11 +80,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   return (
     <th
       {...rest}
-      aria-label={
-        column.headerGroupLabel === undefined
-          ? undefined
-          : `${column.headerGroupLabel} ${label}`
-      }
+      aria-label={ariaLabel}
       aria-sort={resolveAriaSort({ isSortable, sortDirection })}
       data-pin-side={pinInfo?.side}
       role='columnheader'
@@ -101,10 +109,10 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
             isStaticFill && tableHeaderCellStyles.staticFillRow,
           )}
         >
-          <TableHeaderLabel<TData> column={column} />
+          <TableHeaderLabel<TData> column={{ ...column, label }} />
           <TableHeaderCellControls<TData>
             columnKey={columnKey}
-            columnLabel={label}
+            columnLabel={controlsLabel}
             hasSettings={hasSettings}
             isResizable={Boolean(isResizable)}
             isSortable={isSortable}

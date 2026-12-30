@@ -23,6 +23,6 @@ feat(ui): show only the column's name above a sum when each column has one
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built on top of #2395, which merges first
 - Blockers: none
 - Next:
