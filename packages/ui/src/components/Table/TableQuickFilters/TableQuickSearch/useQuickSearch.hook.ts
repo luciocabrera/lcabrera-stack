@@ -8,12 +8,18 @@ import { readSearchText } from './readSearchText.util';
 const toSearchFilter = (value: string): ColumnFilter | undefined =>
   value === '' ? undefined : { operator: 'contains', type: 'text', value };
 
-export const useQuickSearch = (columnKey: DataKey<Record<string, unknown>>) => {
-  const { change, filter, hasWritten, text, write } = useQuickDraft({
+type UseQuickSearchArgs = {
+  readonly columnKey: DataKey<Record<string, unknown>>;
+  readonly onWrite: () => void;
+};
+
+export const useQuickSearch = ({ columnKey, onWrite }: UseQuickSearchArgs) => {
+  const { change, filter, text, write } = useQuickDraft({
     columnKey,
+    onWrite,
     read: readSearchText,
     toFilter: toSearchFilter,
   });
 
-  return { change, filter, hasSearched: hasWritten, search: write, text };
+  return { change, filter, search: write, text };
 };

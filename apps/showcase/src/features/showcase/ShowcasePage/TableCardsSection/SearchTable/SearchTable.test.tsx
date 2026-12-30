@@ -86,8 +86,8 @@ describe('SearchTable', () => {
       screen.getByLabelText(label),
     );
     const showItemsOf = ({ end, start }: Record<'end' | 'start', string>) => {
-      fireEvent.change(from as HTMLElement, { target: { value: start } });
-      fireEvent.change(to as HTMLElement, { target: { value: end } });
+      fireEvent.input(from as HTMLElement, { target: { value: start } });
+      fireEvent.input(to as HTMLElement, { target: { value: end } });
       fireEvent.blur(to as HTMLElement);
 
       return readItems();

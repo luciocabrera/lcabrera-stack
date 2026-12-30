@@ -1,4 +1,4 @@
-import type { ChangeEvent, FocusEvent, KeyboardEvent } from 'react';
+import type { InputEvent, KeyboardEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
@@ -24,28 +24,26 @@ import {
   toDatesText,
 } from './utils/quickDates.util';
 
-export const TableQuickDates = ({ column }: TableQuickDatesProps) => {
+export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
   const summaryId = useId();
   const translations = useTranslations();
   const locale = useGetTableLocale();
   const isPlaceholder = useGetTableHasPlaceholderRows();
-  const { change, drop, filter, hasWritten, hold, text, write } = useQuickDraft(
-    {
-      columnKey: column.key,
-      hasStepPerChange: true,
-      read: readDatesText,
-      toFilter: toDatesFilter,
-    },
-  );
+  const { change, drop, filter, hold, isHeld, text, write } = useQuickDraft({
+    columnKey: column.key,
+    hasStepPerChange: true,
+    onWrite,
+    read: readDatesText,
+    toFilter: toDatesFilter,
+  });
   const dates = parseDatesText(text);
-  const isWhole = areDatesWhole(dates);
   const summary =
     readDatesText(filter) === ''
       ? getFilterSummary({ column, filter, locale, translations })
       : undefined;
 
-  const handleBlur = ({ target }: FocusEvent<HTMLInputElement>) => {
-    if (!isWhole || target.validity.badInput) drop();
+  const settle = () => {
+    if (isHeld === true) drop();
     else write(text);
   };
 
@@ -54,7 +52,7 @@ export const TableQuickDates = ({ column }: TableQuickDatesProps) => {
 
     event.preventDefault();
 
-    if (isWhole && !event.currentTarget.validity.badInput) write(text);
+    if (isHeld !== true) write(text);
   };
 
   const parts = [
@@ -65,7 +63,6 @@ export const TableQuickDates = ({ column }: TableQuickDatesProps) => {
   return (
     <TableQuickField
       customStylex={styles.field}
-      hasWritten={hasWritten}
       summary={summary}
       summaryId={summaryId}
     >
@@ -78,11 +75,11 @@ export const TableQuickDates = ({ column }: TableQuickDatesProps) => {
               customStylex={quickControlStyles.control}
               disabled={isPlaceholder}
               label={label}
-              onBlur={handleBlur}
-              onChange={({ target }: ChangeEvent<HTMLInputElement>) => {
-                const next = { ...dates, [part]: target.value };
+              onBlur={settle}
+              onInput={({ currentTarget }: InputEvent<HTMLInputElement>) => {
+                const next = { ...dates, [part]: currentTarget.value };
                 const isTyping =
-                  target.validity.badInput || !areDatesWhole(next);
+                  currentTarget.validity.badInput || !areDatesWhole(next);
                 const send = isTyping ? hold : change;
 
                 send(toDatesText(next));

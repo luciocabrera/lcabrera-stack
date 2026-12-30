@@ -33,6 +33,7 @@ const read = ({ column = STATUS, filter }: ReadArgs) => {
     labels: options.map(({ label }) => label),
     pick: (label: string) =>
       toFilter(options.find((option) => option.label === label)?.value ?? ''),
+    selected,
   };
 };
 
@@ -75,6 +76,7 @@ describe('getQuickChoices', () => {
       chosen: 'Confirmed +2',
       held: 'the summary',
       labels: ['Confirmed +2', 'All', 'Confirmed', 'No-show', 'all'],
+      selected: 'held',
     });
   });
 

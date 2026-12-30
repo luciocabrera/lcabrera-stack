@@ -112,7 +112,7 @@ const setDay = ({
   readonly part: 'from' | 'to';
   readonly value: string;
 }) => {
-  fireEvent.change(day(part), { target: { value } });
+  fireEvent.input(day(part), { target: { value } });
 };
 
 const pause = async () => {
@@ -164,6 +164,9 @@ describe('the lists of the quick filters', () => {
 
     expect(shownKeys()).toStrictEqual(['2', '3']);
     expect(screen.getByText('2 rows').tagName).toBe('OUTPUT');
+
+    pick({ name: 'Status', option: 'Open' });
+    expect(screen.getAllByText('1 row')).toHaveLength(1);
   });
 });
 
@@ -191,34 +194,40 @@ describe('the dates of the quick filters', () => {
     expect(shownKeys()).toStrictEqual(['1', '2', '3']);
   });
 
-  it('writes nothing for a half-typed year and puts the day back on leaving', async () => {
+  it.each([
+    { isBad: false, kind: 'a half-typed year', value: '0202-05-10' },
+    { isBad: true, kind: 'a day with a part missing', value: '' },
+  ])(
+    'keeps the filter for $kind and puts the day back on leaving',
+    async ({ isBad, value }) => {
+      renderRowsFromMay10();
+      expect(shownKeys()).toStrictEqual(['2', '3']);
+
+      setBadInput(isBad);
+      setDay({ part: 'from', value });
+      await pause();
+      fireEvent.keyDown(day('from'), { key: 'Enter' });
+      expect(shownKeys()).toStrictEqual(['2', '3']);
+      expect(day('from').value).toBe(value);
+
+      setBadInput(false);
+      fireEvent.blur(day('from'));
+      expect(shownKeys()).toStrictEqual(['2', '3']);
+      expect(day('from').value).toBe('2026-05-10');
+    },
+  );
+
+  it('removes the filter once the last part of a day is deleted', async () => {
     renderRowsFromMay10();
-    expect(shownKeys()).toStrictEqual(['2', '3']);
-
-    setDay({ part: 'from', value: '0202-05-10' });
-    await pause();
-    expect(shownKeys()).toStrictEqual(['2', '3']);
-    expect(day('from').value).toBe('0202-05-10');
-
-    fireEvent.keyDown(day('from'), { key: 'Enter' });
-    expect(shownKeys()).toStrictEqual(['2', '3']);
-
-    fireEvent.blur(day('from'));
-    expect(day('from').value).toBe('2026-05-10');
-  });
-
-  it('keeps the filter while a part of the day is missing', async () => {
-    renderRowsFromMay10();
-
     setBadInput(true);
     setDay({ part: 'from', value: '' });
+    setBadInput(false);
+    fireEvent.input(day('from'));
     await pause();
-    fireEvent.keyDown(day('from'), { key: 'Enter' });
-    expect(shownKeys()).toStrictEqual(['2', '3']);
 
+    expect(shownKeys()).toStrictEqual(['1', '2', '3']);
     fireEvent.blur(day('from'));
-    expect(shownKeys()).toStrictEqual(['2', '3']);
-    expect(day('from').value).toBe('2026-05-10');
+    expect(day('from').value).toBe('');
   });
 
   it('takes Enter at once without submitting, and leaves other keys alone', () => {

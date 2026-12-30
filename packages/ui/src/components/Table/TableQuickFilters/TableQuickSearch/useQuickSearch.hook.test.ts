@@ -14,7 +14,8 @@ import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 import { useQuickSearch } from './useQuickSearch.hook';
 
-const { setColumnFilter, table } = vi.hoisted(() => ({
+const { onWrite, setColumnFilter, table } = vi.hoisted(() => ({
+  onWrite: vi.fn(),
   setColumnFilter: vi.fn(),
   table: {
     filter: undefined as ColumnFilter | undefined,
@@ -44,7 +45,7 @@ const applyFilter = (value: string) => {
 
 const renderSubject = () => {
   const { rerender, result, unmount } = renderHook(() =>
-    useQuickSearch('name'),
+    useQuickSearch({ columnKey: 'name', onWrite }),
   );
 
   return {
@@ -71,6 +72,7 @@ const endPause = () => {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  onWrite.mockReset();
   setColumnFilter.mockReset();
   setColumnFilter.mockImplementation(
     ({ filter }: { readonly filter?: ColumnFilter }) => {
@@ -159,7 +161,7 @@ describe('useQuickSearch', () => {
     });
 
     expect(setColumnFilter).not.toHaveBeenCalled();
-    expect(subject.result.current.hasSearched).toBe(false);
+    expect(onWrite).not.toHaveBeenCalled();
   });
 
   it('drops the typed text when the filter changes elsewhere during the pause', () => {

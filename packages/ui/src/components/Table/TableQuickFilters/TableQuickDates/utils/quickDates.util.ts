@@ -1,7 +1,7 @@
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
 const DAY = /^[1-9]\d{3}-\d{2}-\d{2}$/;
-const PARTS = /^(.*)\/(.*)$/;
+const PARTS = /(.*)\/(.*)/;
 
 type QuickDates = {
   readonly from: string;

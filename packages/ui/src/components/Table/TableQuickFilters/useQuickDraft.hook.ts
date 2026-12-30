@@ -12,6 +12,7 @@ import { useGetTableIsLoading } from '../contexts/TableData/data/selectors';
 const TYPING_PAUSE_MS = 300;
 
 type QuickDraft = {
+  readonly isHeld?: boolean;
   readonly text: string;
   readonly written: readonly string[];
 };
@@ -19,6 +20,7 @@ type QuickDraft = {
 type UseQuickDraftArgs = {
   readonly columnKey: DataKey<Record<string, unknown>>;
   readonly hasStepPerChange?: boolean;
+  readonly onWrite: () => void;
   readonly read: (filter: ColumnFilter | undefined) => string;
   readonly toFilter: (text: string) => ColumnFilter | undefined;
 };
@@ -26,6 +28,7 @@ type UseQuickDraftArgs = {
 export const useQuickDraft = ({
   columnKey,
   hasStepPerChange = false,
+  onWrite,
   read,
   toFilter,
 }: UseQuickDraftArgs) => {
@@ -34,18 +37,18 @@ export const useQuickDraft = ({
   const isLoading = useGetTableIsLoading();
   const setColumnFilter = useSetColumnFilter<Record<string, unknown>>();
   const [draft, setDraft] = useState<QuickDraft>();
-  const [hasWritten, setHasWritten] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const applied = read(filter);
   const current = draft?.written.includes(applied) === true ? draft : undefined;
   const written = current?.written ?? [applied];
 
+  const isHeld = current?.isHeld;
   const shownText = current?.text ?? applied;
 
   if (draft !== undefined && current === undefined) {
     setDraft(undefined);
   } else if (!isLoading && written.length !== 1) {
-    setDraft({ text: shownText, written: [applied] });
+    setDraft({ isHeld, text: shownText, written: [applied] });
   }
 
   useEffect(
@@ -59,7 +62,7 @@ export const useQuickDraft = ({
 
   const hold = (text: string) => {
     clearTimeout(timerRef.current);
-    setDraft({ text, written });
+    setDraft({ isHeld: true, text, written });
   };
 
   const drop = () => {
@@ -76,7 +79,7 @@ export const useQuickDraft = ({
 
     if (value === latest) return;
 
-    setHasWritten(true);
+    onWrite();
     setColumnFilter({
       columnKey,
       filter: toFilter(value),
@@ -86,11 +89,12 @@ export const useQuickDraft = ({
   };
 
   const change = (text: string) => {
-    hold(text);
+    clearTimeout(timerRef.current);
+    setDraft({ text, written });
     timerRef.current = setTimeout(() => {
       if (written.includes(readLatest())) write(text);
     }, TYPING_PAUSE_MS);
   };
 
-  return { change, drop, filter, hasWritten, hold, text: shownText, write };
+  return { change, drop, filter, hold, isHeld, text: shownText, write };
 };

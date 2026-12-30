@@ -23,6 +23,7 @@ import { useQuickSearch } from './useQuickSearch.hook';
 
 export const TableQuickSearch = ({
   column,
+  onWrite,
   placeholder,
 }: TableQuickSearchProps) => {
   const inputId = useId();
@@ -31,9 +32,10 @@ export const TableQuickSearch = ({
   const translations = useTranslations();
   const locale = useGetTableLocale();
   const isPlaceholder = useGetTableHasPlaceholderRows();
-  const { change, filter, hasSearched, search, text } = useQuickSearch(
-    column.key,
-  );
+  const { change, filter, search, text } = useQuickSearch({
+    columnKey: column.key,
+    onWrite,
+  });
   const summary =
     readSearchText(filter) === ''
       ? getFilterSummary({ column, filter, locale, translations })
@@ -62,11 +64,7 @@ export const TableQuickSearch = ({
   };
 
   return (
-    <TableQuickField
-      hasWritten={hasSearched}
-      summary={summary}
-      summaryId={summaryId}
-    >
+    <TableQuickField summary={summary} summaryId={summaryId}>
       <LabelledControl controlId={inputId} label={column.label}>
         <div {...stylex.props(styles.box)}>
           <TextInput
