@@ -664,7 +664,7 @@ menu with those choices first, and "All settings" at the bottom:
 ```
 
 - **`'view'`** is the choice between adaptive, table and cards. It needs `viewSwitchKey`.
-- **`'sortSigns'`** is the switch for the sort signs in the headers. It needs the column menu.
+- **`'sortSigns'`** is the switch for the sort signs in the headers. It needs the column menu, and a `viewSwitchKey` or `features.settings` with a `persistenceKey`.
 - **For every table of an app**, set `tableDefaults={{ quickActions: ['view'] }}` on
   `AppProviders`. A table's own `quickActions` goes first, and `[]` turns them off there.
 - **The reader** turns them on or off, and picks which, in the "Display" tab. That choice
