@@ -8,6 +8,7 @@ SidePanel/
 ├── SidePanel.component.tsx           → Root selector: isPinned ? PinnedSidePanel : DialogSidePanel
 ├── SidePanel.types.ts               → SidePanelProps + variant types
 ├── SidePanel.stylex.ts               → All root styles (local variants)
+├── SidePanelName.context.ts          → The panel's accessible name, for SidePanelBody
 ├── SidePanel.constants.ts            → The resize band: min width, max viewport ratio, keyboard steps
 ├── hooks/useSidePanelResize.hook.ts  → Pointer + keyboard resize gesture, and the band it stays inside
 ├── hooks/useSidePanelHostWidth.hook.ts → The panel's painted width, for a panel with no width of its own
@@ -113,6 +114,10 @@ graph LR
   SidePanelTitle.stylex --> base.stylex
   SidePanelTitle.stylex --> colors.stylex
 
+  DialogSidePanel --> SidePanelName.context
+  PinnedSidePanel --> SidePanelName.context
+  SidePanelBody --> SidePanelName.context
+  SidePanelBody --> useIsOverflowing
   SidePanelBody --> SidePanelBody.stylex
   SidePanelBody.stylex --> colors.stylex
 
@@ -365,6 +370,21 @@ Used heavily in Table settings drawers:
   states
 - `ColumnSettingsDrawer` — FilterSection, PinningSection, GeneralSection, SortingSection
 - `TableSettingsDrawer` — SortingSection, GeneralSettingsSection, AddSortSection, ActiveSortList, ColumnOrderSection
+
+## Keyboard access to a long body
+
+The keys that scroll act on the focused element, and the body is a sibling of
+the header and footer. So while `useIsOverflowing` says its content is taller
+than its box, `SidePanelBody` is a tab stop: `tabIndex={0}` and `role='group'`,
+with the panel's name from `SidePanelNameContext`. Both delegates provide that
+name, the pinned one with its default label. A panel without a name leaves the
+group without one, so the table's and the charts' settings drawers pass their
+header's title as `aria-label`.
+
+`Modal` uses `useHasOverflowed`, which stays `true` and watches the box only. A
+modal's body grows with its content; the panel's body has a fixed height, so
+here the content is watched too. The tab stop goes away when the content fits
+again, but not while the body has the focus, which would be lost with it.
 
 ## The panel resizes, and the width belongs to whoever opened it
 

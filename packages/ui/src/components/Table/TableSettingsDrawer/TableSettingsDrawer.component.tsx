@@ -34,6 +34,7 @@ export const TableSettingsDrawer = () => {
 
   return (
     <SidePanel
+      aria-label={translations.tableSettings.title}
       isOpen={true}
       isPinned={isPinned}
       isResizable
