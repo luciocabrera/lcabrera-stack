@@ -2120,7 +2120,8 @@ The root loader wins, so **change a setting there, not in the loader of a nested
 layout**. `getRootLoaderData` always returns `globalSettings` and `language`, and a
 layout that returns its own is ignored, without a warning. Until 0.34.0 the layout's
 values were the ones used, so an app that changed them there has to move that code.
-For example, a menu that starts small for a reader who has not chosen its size:
+In the root loader the change applies to every route of the app, also outside the
+section it was written for: there is no setting for one section only. For example, a menu that starts small for a reader who has not chosen its size:
 
 ```ts
 // app/root.loader.ts
