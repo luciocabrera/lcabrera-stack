@@ -92,6 +92,19 @@ const renderRows = (props: Partial<TableProps<Boat, readonly Boat[]>> = {}) =>
 
 const firstBoat = () => screen.getAllByRole('row')[1]?.textContent;
 
+const ariaSort = (label: string) =>
+  screen
+    .getByRole('button', { name: `${label} column actions` })
+    .closest('th')
+    ?.getAttribute('aria-sort');
+
+const sortAscending = (label: string) => {
+  fireEvent.click(
+    screen.getByRole('button', { name: `${label} column actions` }),
+  );
+  fireEvent.click(screen.getByText('Ascending'));
+};
+
 const focused = () => globalThis.document.activeElement;
 
 beforeAll(() => {
@@ -148,13 +161,28 @@ describe('the line above the rows of a table given its rows', () => {
     expect(chipTexts()).toStrictEqual([]);
     expect(firstBoat()).toContain('Bea');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Day column actions' }));
-    fireEvent.click(screen.getByText('Ascending'));
+    sortAscending('Day');
     expect(chipTexts()).toStrictEqual(['Sorted by Seats +1']);
 
     await press('Clear sorting: Sorted by Seats +1');
     expect(chipTexts()).toStrictEqual([]);
+    expect(ariaSort('Seats')).toBe('descending');
+    expect(ariaSort('Day')).not.toBe('ascending');
     expect(firstBoat()).toContain('Bea');
+  });
+
+  it('leaves no trace of a removed sort, so the same one works again', async () => {
+    renderRows();
+    const unsorted = ariaSort('Name');
+
+    sortAscending('Name');
+    expect(ariaSort('Name')).toBe('ascending');
+    await press('Clear sorting: Sorted by Name');
+    expect(ariaSort('Name')).toBe(unsorted);
+
+    sortAscending('Name');
+    expect(ariaSort('Name')).toBe('ascending');
+    expect(chipTexts()).toStrictEqual(['Sorted by Name']);
   });
 
   it('clears the sort of the cards beside their list of columns', async () => {
@@ -168,6 +196,9 @@ describe('the line above the rows of a table given its rows', () => {
     await press('Clear sorting');
     expect(list.value).toBe('');
     expect(focused()).toBe(list);
+
+    fireEvent.change(list, { target: { value: 'seats' } });
+    expect(list.value).toBe('seats');
   });
 
   it('says when the first date is after the last one', () => {
@@ -228,7 +259,7 @@ describe('the line above the rows of a route', () => {
         element: (
           <AppProviders>
             <TableRouteView<Boat, Fleet>
-              features={{ settings: true }}
+              features={{ columnMenu: true, settings: true }}
               layout='static'
               quickFilters={SEARCH}
             />
@@ -314,6 +345,11 @@ describe('the line above the rows of a route', () => {
       direction: 'desc',
     });
     expect(chipTexts()).toStrictEqual([]);
+    expect(ariaSort('Day')).toBe('descending');
+    expect(ariaSort('Seats')).not.toBe('ascending');
+
+    sortAscending('Seats');
+    expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
   });
 
   it('opens the filters of the settings from the count of the rest', async () => {
