@@ -12,3 +12,4 @@ export { useGetFormMode } from './useGetFormMode.hook';
 export { useGetFormSubmission } from './useGetFormSubmission.hook';
 export { useGetFormSubmitLabel } from './useGetFormSubmitLabel.hook';
 export { useGetIsFormDirty } from './useGetIsFormDirty.hook';
+export { useGetShouldFormAskBeforeLeaving } from './useGetShouldFormAskBeforeLeaving.hook';

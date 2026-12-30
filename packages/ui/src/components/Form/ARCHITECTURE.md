@@ -85,7 +85,8 @@ Form/
 │       │   ├── useGetFormMode.hook.ts        → useMetaStore((s) => s.mode)
 │       │   ├── useGetFormSubmission.hook.ts  → useMetaStore((s) => s.submission)
 │       │   ├── useGetFormSubmitLabel.hook.ts → useMetaStore((s) => s.submitLabel)
-│       │   └── useGetIsFormDirty.hook.ts     → useFieldsStore((s) => isFormDirty(...))
+│       │   ├── useGetIsFormDirty.hook.ts     → useFieldsStore((s) => isFormDirty(...))
+│       │   └── useGetShouldFormAskBeforeLeaving.hook.ts → useMetaStore((s) => s.shouldAskBeforeLeaving)
 │       └── utils/
 │           ├── getInitialFieldsState.util.ts   → initialValues/leafFields/serverErrors → first fieldsStore snapshot (+ .test)
 │           └── getInitialFormMetaState.util.ts → Form props → first metaStore snapshot, resolves label/submission defaults (+ .test)
@@ -566,7 +567,7 @@ discard dialog exist only when `cancelTo` is set. What Cancel does is built into
 
 ```mermaid
 graph TD
-  A["User clicks Cancel"] --> B{"isDirty?"}
+  A["User clicks Cancel"] --> B{"isDirty and shouldAskBeforeLeaving?"}
   B -->|"no"| C["goBack(cancelTo) immediately"]
   B -->|"yes"| D["Open ConfirmDialog: 'Discard changes?'"]
   D -->|"Keep Editing"| E["Close dialog, stay on the form"]

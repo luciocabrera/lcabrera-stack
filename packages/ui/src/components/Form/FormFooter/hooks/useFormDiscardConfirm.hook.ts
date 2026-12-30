@@ -1,12 +1,16 @@
 import { useState } from 'react';
 
-import { useGetFormCancelTo } from '#ui/components/Form/contexts/FormContext/selectors';
+import {
+  useGetFormCancelTo,
+  useGetShouldFormAskBeforeLeaving,
+} from '#ui/components/Form/contexts/FormContext/selectors';
 import { useBackNavigate } from '#ui/hooks';
 
 import { useAllowEveryFormLeave } from './useAllowEveryFormLeave.hook';
 
 export const useFormDiscardConfirm = () => {
   const cancelTo = useGetFormCancelTo();
+  const shouldAsk = useGetShouldFormAskBeforeLeaving();
   const goBack = useBackNavigate();
   const allowEveryLeave = useAllowEveryFormLeave();
   const [isConfirmDiscardOpen, setIsConfirmDiscardOpen] = useState(false);
@@ -18,7 +22,7 @@ export const useFormDiscardConfirm = () => {
   };
 
   const handleCancelClick = (isDirty: boolean) => {
-    if (isDirty) {
+    if (isDirty && shouldAsk) {
       setIsConfirmDiscardOpen(true);
       return;
     }
