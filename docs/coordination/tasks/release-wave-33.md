@@ -2,7 +2,7 @@
 id: release-wave-33
 title: Version the queued changesets (wave 33)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2398-release-wave-33
 area:
   - .changeset/**
@@ -16,7 +16,7 @@ area:
 started: 2026-12-30
 updated: 2026-12-30
 plan: (none)
-pr: (none)
+pr: #2399
 issue: #2398
 ---
 
@@ -26,6 +26,6 @@ Version the queued changesets (wave 33)
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: versions written and checked, waiting for review
 - Blockers: none
 - Next:

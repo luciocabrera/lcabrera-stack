@@ -1,5 +1,58 @@
 # @lcabrera/ui
 
+## 0.53.0
+
+### Minor Changes
+
+- eee4508: An app can list the fields of a table's cards with `cardFields`, beside `compactLayout='cards'`, on `Table`, `TableLayout` and `TableRouteView`. Each entry names a column with `columnKey`, or is a field of the app's own with an `id` and a `label`. `place` puts it on the title line, in the fields or over the full width, `label` changes the label in the card only, and `render` or `cell` gives it content that the wide table does not show. The array is the whole card, in its order: a column left out of it is not in the card, and in development a warning names it. The `actions` column needs no entry. Sorting, filters and row actions work as before, and a list without `cardFields` does not change. A table with a `renderLines` column does not read `cardFields`.
+- ac2d726: A table whose search finds nothing names the search and offers "Clear search". `Table`, `TableLayout` and `TableRouteView` take `emptySearch`, with a `message` and a list of `actions` of your own, such as one that searches in more rows. With other filters on, "Clear other filters" stands beside it, and a table that is empty because of its filters alone offers "Clear filters". The message stays in place until the next answer arrives. The focus moves to the search box when the buttons go away, or to the table when it has no search box.
+
+  "Retry" now shows only after a load that failed. Before, it also showed under an empty result, where it loaded the same empty answer.
+
+  The new translations are `table.clearFilters`, `table.clearOtherFilters`, `table.clearSearch`, `table.emptyFilters`, `table.emptyFiltersHint`, `table.emptySearch` and `table.emptySearchHint`. An app that types its texts as the complete `Translations` has to add them.
+
+  The placeholder rows of a table with a primary key no longer share one React key while the table loads.
+
+- 824d5ec: A `Table` that has all its rows now sorts rows with no value (`null` or `undefined`) last in both directions. Before, a descending sort put them first.
+
+  What to check in an existing app: a table that is meant to open on the empty ones, such as drafts with no date, needs `emptyValues: 'first'` on that column, which puts them first in both directions. A test that reads the order of a descending sort may need the new order. Lists the server pages do not change: see `emptyValues` in `@lcabrera/server`.
+
+- 0ae500a: A sum, average, minimum or maximum of a grouped `Table` is drawn as its column draws a value: through the column's `cell` renderer, with the column's `align`. The renderer gets the measure as `value`, a number on a `number` or `currency` column, and the group row as `row`; returning `undefined` keeps the plain value. A count stays a plain number. On a static table with `compactLayout='cards'`, measures of numbers now line up at the end of their column in the table view.
+- a65682e: `quickFilters` of `Table`, `TableLayout` and `TableRouteView` draws more than a search box. A text column with `static` filter options and a yes/no column get a list that filters on one value at once. A date column gets a from and a to date. A list shows several values set in the table settings as the first one and a count, such as "Confirmed +1", and any other filter it cannot hold by its summary.
+
+  A column of these kinds that was already in `quickFilters` drew nothing until now, and gets its control with this version.
+
+  A search box no longer brings back an old text when Back returns to a filter it had shown before.
+
+  The new translations are `table.dateFrom` and `table.dateTo`. An app that types its texts as the complete `Translations` has to add them.
+
+- 2a44604: A column of a `Table` that sorts its rows in memory can say which value it sorts by: `sortValue` answers it from the row, for example the word shown for a code. The column's filter keeps reading the value under `key`. A list the server pages ignores it.
+- 42acd66: The order set with `defaultSorting` in `createTableRouteLoader` gives way to the first column a reader picks.
+
+  - Before, a picked column was added behind the starting order and only broke its ties, so the rows often did not move. Now a pick on a header, in the column menu or in that column's settings gives a sort by that column alone, and in `sortMode='multiple'` the next picks are added behind it.
+  - A starting order with several columns gives way as a whole. When the reader picks one of its own columns, only that column turns its direction and the others stay.
+  - In the table settings, where the sorted columns are listed, the starting order stays when a column is changed or added.
+  - A sort in the URL is always the reader's own, also when it is the same as `defaultSorting`.
+  - Accepting the settings without changing the sort no longer writes the starting order into the URL.
+  - `metaState` from the loader has a new optional flag, `isDefaultSortingActive`.
+  - A table without `defaultSorting` is unchanged, and so is clearing the sort.
+
+  The docs of `maxWidth` now say that in a static table the sort sign can take its room from the label with any `maxWidth`.
+
+- 45df3fe: `createTableRouteLoader` passes the route's `context` to `fetchPage` and `resolveLockedFilters`, beside the `request`. A source can read what your middleware set, such as the signed-in user, without parsing the request again. A source that reads only `request` needs no change. If your own code calls a `TableRouteSource`'s `fetchPage` directly, for example in a test, it now has to pass a `context` too.
+
+### Patch Changes
+
+- 16dc51f: After Back or Forward, `AppShell` returns to the saved position also in a list that loads its rows page by page. It moves down as the pages load again, and stops as soon as the reader scrolls or does something else. Before, the page stayed at the end of the first rows, far above the row the reader came from.
+- 2e67370: Back returns to a row of the first page in WebKit when the loader is slow. `AppShell` keeps the restored position while rows replace their placeholders, until the reader acts or your code scrolls the page.
+- 4c28a7a: `Form`: Cancel no longer asks "Discard changes?" when the form has `shouldAskBeforeLeaving={false}`. It leaves at once, like a link or the back button. If another form on the page does ask and has edits, the question about that form still comes.
+- 30afac6: The button of `ImagePositioner` that centres the image again is an outline button, so it no longer looks as strong as a form's Submit. It is disabled while the image already is at `initialValue`, and keeps the keyboard focus when a press centres the image.
+- c8aecb0: The keyboard can scroll a long `SidePanelBody`. While its content is taller than its room, the body is a tab stop with the role `group`, the panel's name and a focus ring. A body that fits adds no tab stop. The settings panels of the table, its columns and the charts now have their title as accessible name.
+- a89b00c: A `StatusBadge` in a table cell has a thin edge in the colour of its text, in every tone. Before, only `neutral` had one, so a badge whose colour matched a striped row lost its shape.
+- Updated dependencies [3b3ba66]
+  - @lcabrera/utils@0.9.0
+  - @lcabrera/api@0.7.3
+
 ## 0.52.0
 
 ### Minor Changes
