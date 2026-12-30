@@ -1744,6 +1744,9 @@ the default, must be ticked: until then the form is not sent and the field shows
 message, so it suits a consent. Its label carries the `*`. A `toggle` that is off is an
 answer, so `required` does nothing on it.
 
+**A placeholder** takes the color token `textSecondary`, in a field and in a filter
+input, so a theme that sets the token colors it too.
+
 **A field that is off** takes `disabled: true` in its definition, for a setting that
 people may see but not change here. It keeps its value and its label, and its text,
 border and fill are muted, so it does not look like one to press. Say why in its

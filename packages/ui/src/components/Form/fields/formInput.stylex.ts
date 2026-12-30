@@ -61,6 +61,10 @@ export const formInputStyles = stylex.create({
     outlineOffset: '-2px',
     height: '2.25rem',
     width: '100%',
+    '::placeholder': {
+      color: colors.textSecondary,
+      opacity: 1,
+    },
   },
   invalid: {
     borderColor: colors.errorCardText,
