@@ -261,7 +261,20 @@ store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 alone and which `TableCardsSort` asks for per call when a column is picked (a
 clear drops only its own column in either mode, and a call without a column,
 which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
-keep one key of the list they write. `TableLayout` passes the same prop to
+keep one key of the list they write.
+
+The same function holds the rule for a route's starting order. While
+`metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort
+replaces the sort instead of joining it. `replacesColumnKey` gives the column the
+place of another one, and `shouldKeepDefaultSorting` adds it behind the starting
+order, for a control that lists the sorted columns. The loader turns the flag on for
+a request with no `sorting` param, and every action that writes that param turns it
+off at once, when the write is accepted. `isDefaultSortingKept` is true for a settings
+write that leaves the starting order as it is, and `buildPersistencePayload` then
+leaves the `sorting` entry out
+([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
+
+`TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
 `columnsState.sorting`, or of an `initialSorting`, in single mode (`limitSortingToSortMode`), so the
 drawers, their resets and every write start from at most one key.

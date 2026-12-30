@@ -35,12 +35,22 @@ describe('skill-scores loader', () => {
     expect(Object.keys(columnsState.cellPalette ?? {})).toEqual(['caution']);
   });
 
+  it('opens with the highest overall score first', async () => {
+    const { columnsState, dataPromise } = await invokeLoader();
+    const { data } = await dataPromise;
+
+    expect(columnsState.sorting).toStrictEqual([
+      { columnKey: 'overall', direction: 'desc' },
+    ]);
+    expect(data[0]?.skill).toBe('epic');
+  });
+
   it('returns the rows sorted the way the URL asks', async () => {
     const { dataPromise } = await invokeLoader(
-      `?sorting=${encodeURIComponent(JSON.stringify({ overall: 'desc' }))}`,
+      `?sorting=${encodeURIComponent(JSON.stringify({ clarity: 'asc' }))}`,
     );
     const { data } = await dataPromise;
 
-    expect(data[0]?.skill).toBe('epic');
+    expect(data[0]?.skill).toBe('unslop');
   });
 });

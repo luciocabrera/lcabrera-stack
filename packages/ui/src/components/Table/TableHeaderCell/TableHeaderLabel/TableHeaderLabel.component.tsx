@@ -7,14 +7,13 @@ import { isHeaderSortable } from '#ui/components/Table/utils/isHeaderSortable.ut
 
 import type { TableHeaderLabelProps } from './TableHeaderLabel.types';
 
-import { tableHeaderCellStyles } from '../TableHeaderCell.stylex';
 import { TableHeaderSignedLabel } from './TableHeaderSignedLabel/TableHeaderSignedLabel.component';
+import { getPlainLabelStyles } from './utils/getPlainLabelStyles.util';
 
 export const TableHeaderLabel = <TData,>({
   column,
-  customStylex,
 }: TableHeaderLabelProps<TData>) => {
-  const { features } = use(TablePresentationContext);
+  const { features, layout } = use(TablePresentationContext);
   const hasSign = hasSortSign({
     column,
     features,
@@ -31,7 +30,7 @@ export const TableHeaderLabel = <TData,>({
   ) : (
     <span
       data-testid='table-header-label'
-      {...stylex.props(tableHeaderCellStyles.content, customStylex)}
+      {...stylex.props(getPlainLabelStyles({ column, layout }))}
     >
       {column.label}
     </span>

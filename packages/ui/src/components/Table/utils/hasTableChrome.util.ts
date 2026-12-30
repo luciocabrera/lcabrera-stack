@@ -1,8 +1,10 @@
 import type { TableFeatures } from '../Table.types';
 
-export const hasTableChrome = ({
-  columnMenu,
-  resize,
-  settings,
-  toolbar,
-}: Required<TableFeatures>) => columnMenu || resize || settings || toolbar;
+const CHROME_FREE_FEATURES: ReadonlySet<string> = new Set<keyof TableFeatures>([
+  'sortSign',
+]);
+
+export const hasTableChrome = (features: Required<TableFeatures>) =>
+  Object.entries(features).some(
+    ([name, isOn]) => isOn && !CHROME_FREE_FEATURES.has(name),
+  );

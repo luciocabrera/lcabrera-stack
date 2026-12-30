@@ -31,6 +31,7 @@ const {
   setColumnsState,
   setDrawersSyncNonce,
   setHasDefaultSorting,
+  setIsDefaultSortingActive,
   setIsMetaAbsent,
 } = vi.hoisted(() => {
   let columnsState: Record<string, unknown> = {
@@ -47,6 +48,7 @@ const {
 
   let drawersSyncNonce = 0;
   let hasDefaultSorting = false;
+  let isDefaultSortingActive: boolean | undefined;
   let isMetaAbsent = false;
   let aggregates: readonly unknown[] = [];
   let groupingKeys: readonly string[] = [];
@@ -58,12 +60,20 @@ const {
         : {
             drawersSyncNonce,
             hasDefaultSorting,
+            isDefaultSortingActive,
             persistenceKey: 'orders-table',
           },
     ),
-    set: vi.fn((value: { readonly drawersSyncNonce?: number }) => {
-      drawersSyncNonce = value.drawersSyncNonce ?? drawersSyncNonce;
-    }),
+    set: vi.fn(
+      (value: {
+        readonly drawersSyncNonce?: number;
+        readonly isDefaultSortingActive?: boolean;
+      }) => {
+        drawersSyncNonce = value.drawersSyncNonce ?? drawersSyncNonce;
+        isDefaultSortingActive =
+          value.isDefaultSortingActive ?? isDefaultSortingActive;
+      },
+    ),
   };
 
   const mockGroupingStore = {
@@ -103,6 +113,9 @@ const {
     setHasDefaultSorting: (hasDefault: boolean) => {
       hasDefaultSorting = hasDefault;
     },
+    setIsDefaultSortingActive: (isActive?: boolean) => {
+      isDefaultSortingActive = isActive;
+    },
     setIsMetaAbsent: (isAbsent: boolean) => {
       isMetaAbsent = isAbsent;
     },
@@ -137,6 +150,21 @@ const renderSetColumnSorting = (sortMode?: TableSortMode) =>
       ),
   }).result;
 
+const setSorting = (
+  args: Parameters<ReturnType<typeof useSetColumnSorting<Row>>>[0],
+) => {
+  const result = renderSetColumnSorting();
+
+  act(() => {
+    result.current(args);
+  });
+
+  return {
+    isDefaultSortingActive: mockMetaStore.get()?.isDefaultSortingActive,
+    sorting: mockColumnsStore.get().sorting,
+  };
+};
+
 describe('useSetColumnSorting', () => {
   beforeEach(() => {
     setColumnsState({
@@ -152,6 +180,7 @@ describe('useSetColumnSorting', () => {
     setAggregates({ keys: [], nextAggregates: [] });
     setDrawersSyncNonce(0);
     setHasDefaultSorting(false);
+    setIsDefaultSortingActive();
     setIsMetaAbsent(false);
     mockPersistTableState.mockReset();
     mockPersistTableState.mockReturnValue(true);
@@ -322,6 +351,105 @@ describe('useSetColumnSorting', () => {
     expect(mockPersistTableState).toHaveBeenLastCalledWith({
       searchParamKey: 'sorting',
       searchParamValue: undefined,
+    });
+  });
+
+  describe('with the starting order in use', () => {
+    const STARTING_ORDER = [
+      { columnKey: 'priority', direction: 'desc' },
+      { columnKey: 'status', direction: 'asc' },
+    ] as const;
+
+    beforeEach(() => {
+      setColumnsState({
+        columnOrder: ['priority', 'status', 'total_amount'],
+        columnPinning: { left: [], right: [] },
+        columns: [
+          { key: 'priority', label: 'Priority' },
+          { key: 'status', label: 'Status' },
+          { dataType: 'number', key: 'total_amount', label: 'Total Amount' },
+        ],
+        sorting: [...STARTING_ORDER],
+      });
+      setHasDefaultSorting(true);
+      setIsDefaultSortingActive(true);
+    });
+
+    it('replaces it with the first pick and adds the next one behind it', () => {
+      expect(
+        setSorting({ columnKey: 'total_amount', direction: 'asc' }),
+      ).toStrictEqual({
+        isDefaultSortingActive: false,
+        sorting: [{ columnKey: 'total_amount', direction: 'asc' }],
+      });
+      expect(
+        setSorting({ columnKey: 'status', direction: 'desc' }).sorting,
+      ).toStrictEqual([
+        { columnKey: 'total_amount', direction: 'asc' },
+        { columnKey: 'status', direction: 'desc' },
+      ]);
+    });
+
+    it('adds behind it when the caller asks to keep it, and the list is then the pick', () => {
+      expect(
+        setSorting({
+          columnKey: 'total_amount',
+          direction: 'asc',
+          shouldKeepDefaultSorting: true,
+        }),
+      ).toStrictEqual({
+        isDefaultSortingActive: false,
+        sorting: [
+          ...STARTING_ORDER,
+          { columnKey: 'total_amount', direction: 'asc' },
+        ],
+      });
+    });
+
+    it('puts a column in the place replacesColumnKey names and keeps the others', () => {
+      expect(
+        setSorting({
+          columnKey: 'total_amount',
+          direction: 'asc',
+          replacesColumnKey: 'priority',
+        }),
+      ).toStrictEqual({
+        isDefaultSortingActive: false,
+        sorting: [
+          { columnKey: 'total_amount', direction: 'asc' },
+          { columnKey: 'status', direction: 'asc' },
+        ],
+      });
+    });
+
+    it('changes the places of two of its columns', () => {
+      expect(
+        setSorting({
+          columnKey: 'status',
+          direction: 'asc',
+          replacesColumnKey: 'priority',
+        }).sorting,
+      ).toStrictEqual([
+        { columnKey: 'status', direction: 'asc' },
+        { columnKey: 'priority', direction: 'desc' },
+      ]);
+    });
+
+    it('stays in use when the sort is refused or does not change', () => {
+      const untouched = {
+        isDefaultSortingActive: true,
+        sorting: [...STARTING_ORDER],
+      };
+
+      expect(
+        setSorting({ columnKey: 'status', direction: 'asc' }),
+      ).toStrictEqual(untouched);
+
+      mockPersistTableState.mockReturnValue(false);
+      expect(
+        setSorting({ columnKey: 'total_amount', direction: 'asc' }),
+      ).toStrictEqual(untouched);
+      expect(mockPersistTableState).toHaveBeenCalledTimes(1);
     });
   });
 });

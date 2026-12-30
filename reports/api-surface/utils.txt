@@ -46,6 +46,13 @@ areEqualByJson [const] <T>({ left, right }: AreEqualByJsonArgs<T>) => boolean
 ## ./comparison/is-shallow-equal.util
 isShallowEqual [const] <T extends Record<string, unknown>>({ objA, objB }: IsShallowEqualArgs<T>) => boolean
 
+## ./csv/csv.types
+CsvColumn [type] { /** Reads the column's value from a row. Format a date yourself. */ readonly getValue: (row: TRow) => CsvValue; /** The text of the column in the first line. */ readonly header: string; }
+CsvValue [type] boolean | null | number | string | undefined
+
+## ./csv/to-csv.util
+toCsv [const] <TRow>({ columns, formatNumber, lineEnd, rows, separator, shouldEscapeFormulas }: ToCsvArgs<TRow>) => string
+
 ## ./errors/get-error-message.util
 getErrorMessage [const] ({ error, fallback }: GetErrorMessageArgs) => string
 

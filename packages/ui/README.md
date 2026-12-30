@@ -897,15 +897,20 @@ static column; `shouldFitLabel` keeps it whole.
 
 `maxWidth` stays a firm limit. In a column whose `maxWidth` is less than 16 pixels
 above its minimum width, the sign takes the missing room from the label, so the label
-is cut shorter than without a sign. Raise `maxWidth`, or turn the sign off for the
-table with `features={{ sortSign: false }}`.
+is cut shorter than without a sign. In a static table that can happen with any
+`maxWidth`, also one far above the minimum, because the cells of such a column do not
+ask for the width of the sign. A numeric `width` above the minimum has the same effect
+in both layouts: the column does not grow for the sign. Set a larger `width` or `maxWidth`,
+or turn the sign off for the table with `features={{ sortSign: false }}`.
 
 `features={{ sortSign: false }}` leaves out the signs, the numbers and the room for
 them, in either layout. A label still sorts when the column menu is on, and
 `aria-sort` stays.
 
 A table sorts by several columns: sorting a second column adds it as the next
-sort key, and the first stays in charge. Set `sortMode='single'` and
+sort key, and the first stays in charge. A
+[starting order set with `defaultSorting`](#a-grid-on-a-postgres-table-by-name) gives way
+to the first column a reader picks. Set `sortMode='single'` and
 the column picked last replaces the sort instead, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
@@ -1145,6 +1150,18 @@ tiebreak, and an entry naming a column that is not in `columns` is dropped, as
 it would be from the URL. A sort in the URL overrides it. Clearing the sort in
 the grid writes `sorting={}` to the URL, so the rows go back to primary-key
 order and stay there until the `sorting` param is removed.
+
+`defaultSorting` is your choice, not the reader's, so it gives way. While it is in
+use, the first column a reader picks on a header, in the column menu or in that
+column's settings replaces it, and the next picks are added behind that one. A
+starting order with several columns gives way as a whole, unless the reader picks
+one of them: then only that column turns its direction and the others stay. In the
+table settings, where the sorted columns are listed, changing or adding one keeps
+the others. After any of these the whole sort is the reader's own, and so is a sort
+in the URL, also when it is the same as `defaultSorting`. Accepting settings
+without changing the sort leaves the starting order in use and the URL without a
+`sorting` param. The `initialSorting` of a `Table` is not a starting order in this
+sense: a picked column is added behind it.
 
 To open the grid with some columns out of view, pass `defaultColumnVisibility`,
 the keys of the columns to hide, for example `defaultColumnVisibility: ['id']`.

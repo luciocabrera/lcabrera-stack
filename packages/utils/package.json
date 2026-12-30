@@ -1,6 +1,6 @@
 {
   "name": "@lcabrera/utils",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "private": false,
   "description": "Pure, framework-agnostic TypeScript utilities — no side effects, no dependencies, browser or server.",
   "keywords": [
@@ -42,6 +42,8 @@
     "./comparison/are-arrays-equal.util": "./src/comparison/are-arrays-equal.util.ts",
     "./comparison/are-equal-by-json.util": "./src/comparison/are-equal-by-json.util.ts",
     "./comparison/is-shallow-equal.util": "./src/comparison/is-shallow-equal.util.ts",
+    "./csv/csv.types": "./src/csv/csv.types.ts",
+    "./csv/to-csv.util": "./src/csv/to-csv.util.ts",
     "./errors/get-error-message.util": "./src/errors/get-error-message.util.ts",
     "./errors/to-error.util": "./src/errors/to-error.util.ts",
     "./formatters/format-currency.util": "./src/formatters/format-currency.util.ts",
@@ -131,6 +133,14 @@
       "./comparison/is-shallow-equal.util": {
         "types": "./dist/comparison/is-shallow-equal.util.d.mts",
         "default": "./dist/comparison/is-shallow-equal.util.mjs"
+      },
+      "./csv/csv.types": {
+        "types": "./dist/csv/csv.types.d.mts",
+        "default": "./dist/csv/csv.types.mjs"
+      },
+      "./csv/to-csv.util": {
+        "types": "./dist/csv/to-csv.util.d.mts",
+        "default": "./dist/csv/to-csv.util.mjs"
       },
       "./errors/get-error-message.util": {
         "types": "./dist/errors/get-error-message.util.d.mts",
