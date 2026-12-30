@@ -527,8 +527,13 @@ against the renderers merged by `kind` over the built-ins (`badge`, `delta`,
 structural group cell, `render`, the call, the `dataType` default. An
 unregistered kind, params the renderer's Standard Schema rejects, an
 asynchronous or throwing validator, and a loading placeholder row all draw the
-default — the call never throws on the render path. Group aggregates keep the
-plain default through `TableGroupAggregate`. A group key runs its column's call
+default — the call never throws on the render path. A sum, average, minimum or
+maximum takes `align` and `cell` from the column it measures
+(`resolveMeasureDrawing`), so `renderMeasureCellCall` runs that call on the
+measure, with the group row as `row`. A number arrives at the renderer as a
+number, because the database sends a sum as text. Where the call returns
+`undefined`, and for a count or a boolean aggregate, `TableGroupAggregate` draws
+the plain default. A group key runs its column's call
 on the key's value, with the group row as `row`, and `TableGroupKeyCell` draws
 what comes back; its tooltip and carried copy take the renderer's `toText`,
 else the text the drawing declares, else the column's static option label, else
