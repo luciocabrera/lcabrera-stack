@@ -25,8 +25,13 @@ export const useSetTableGroupLevelExpanded = <
   } = useGroupFoldStores<TData>();
 
   return ({ columnKey, isExpanded }: SetTableGroupLevelExpandedArgs) => {
-    const { defaultFold, toggledGroupPaths } = expansionStore.get();
-    const treeArgs = { data: dataStore.get().data, defaultFold };
+    const { defaultFold, hasSingleRowSubtotals, toggledGroupPaths } =
+      expansionStore.get();
+    const treeArgs = {
+      data: dataStore.get().data,
+      defaultFold,
+      hasSingleRowSubtotals,
+    };
     const { rowMeta, rows } = resolveTableGroupTree({
       ...treeArgs,
       toggledGroupPaths,

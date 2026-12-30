@@ -48,6 +48,17 @@ describe('withMeasureName', () => {
     expect(labelOf({ ...MEASURE, headerGroupLabel: undefined })).toBe('Suma');
   });
 
+  it('is the label of the measured column alone where that is enough', () => {
+    expect(
+      withMeasureName({
+        column: MEASURE,
+        hasColumnHeading: true,
+        locale: 'es-ES',
+        translations: SPANISH,
+      }).label,
+    ).toBe('Pagado');
+  });
+
   it('leaves the label of a declared column', () => {
     expect(
       labelOf({ headerGroupLabel: 'Pagado', key: 'paid', label: 'Paid' }),

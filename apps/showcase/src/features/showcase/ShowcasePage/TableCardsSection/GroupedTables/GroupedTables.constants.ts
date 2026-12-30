@@ -13,6 +13,7 @@ import { toCostGroup } from './toCostGroup.util';
 
 const COST_COLUMNS: readonly TableColumn<WorkshopCost>[] = [
   { key: 'workshop', label: 'Workshop' },
+  { key: 'state', label: 'State' },
   {
     align: 'end',
     cell: { kind: 'cents', params: {} },
@@ -42,6 +43,19 @@ export const COST_GROUPING = {
   keys: ['workshop'],
 } as const;
 
+export const TOTALS_GROUPING = {
+  aggregates: [
+    { columnKey: 'paidCents', fn: 'sum' },
+    { columnKey: 'deposit', fn: 'sum' },
+  ],
+  keys: ['workshop'],
+} as const;
+
+export const STATE_GROUPING = {
+  aggregates: TOTALS_GROUPING.aggregates,
+  keys: ['workshop', 'state'],
+} as const;
+
 const centsParams = z.object({});
 
 const CENTS: TableCellRenderer<z.infer<typeof centsParams>> = {
@@ -65,6 +79,45 @@ export const COSTS = Promise.resolve([
   toCostGroup({
     count: 1,
     deposit: '12.5',
+    paidCents: '1250',
+    workshop: 'Station',
+  }),
+  toCostGroup({ count: 4, deposit: '512.5', paidCents: '442050' }),
+]);
+
+export const STATE_COSTS = Promise.resolve([
+  toCostGroup({
+    count: 2,
+    deposit: '500',
+    paidCents: '400800',
+    state: 'Repaired',
+    workshop: 'Harbour',
+  }),
+  toCostGroup({
+    count: 1,
+    deposit: '0',
+    paidCents: '40000',
+    state: 'Waiting for parts',
+    workshop: 'Harbour',
+  }),
+  toCostGroup({
+    count: 3,
+    deposit: '500',
+    isSubtotal: true,
+    paidCents: '440800',
+    workshop: 'Harbour',
+  }),
+  toCostGroup({
+    count: 1,
+    deposit: '12.5',
+    paidCents: '1250',
+    state: 'Repaired',
+    workshop: 'Station',
+  }),
+  toCostGroup({
+    count: 1,
+    deposit: '12.5',
+    isSubtotal: true,
     paidCents: '1250',
     workshop: 'Station',
   }),
