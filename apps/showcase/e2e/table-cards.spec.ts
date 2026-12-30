@@ -42,7 +42,7 @@ const readFocus = (page: Page) =>
 
 const resize = ({ box, width }: ResizeArgs) =>
   box.evaluate((element, target) => {
-    const frame = element.parentElement;
+    const frame = element.closest<HTMLElement>('[data-layout="static"]');
 
     if (frame === null) throw new Error('The table has no frame.');
 

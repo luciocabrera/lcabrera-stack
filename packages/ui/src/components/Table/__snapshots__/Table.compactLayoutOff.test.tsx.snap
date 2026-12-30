@@ -1,7 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`a table with no compact layout > renders the same markup for no rows 1`] = `
-"<div data-layout="static" class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf x1n2onr6 xeuugli xh8yej3">
+"<div data-layout="static" class="xb3r6kr x78zum5 x1n2onr6 xeuugli xh8yej3 x1a02dak">
+<div class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf xeuugli x1ol2t1i">
 <div data-testid="table-scroll-container" class="xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
 <table data-striped="true" data-testid="table" role="table" class="x1rea2x4 x13ncem3 x1vathgz x1gukg7c x11r6d5e xdt5ytf xeuugli xh8yej3 x8y04co x8imtto x1lt06fx x88cvj0 x1f8ni5 xcfv6zd xax3uh2" style="--x---x144is3o:var(--xcf1u3c);--x---x12o3om4:var(--x1q8kam1);--x---x1281lsz:var(--x1aubgty);--x---x1litysn:var(--xcf1u3c);--x---xla27ga:var(--x1q8kam1)">
 <thead data-testid="table-header" class="x1ee2qf8 x1usd8yt xphfyxy x7wzq59 x1ah107m xu96u03 x3m8u43 x13vifvy xh8yej3">
@@ -48,11 +49,13 @@ exports[`a table with no compact layout > renders the same markup for no rows 1`
 </tfoot>
 </table>
 </div>
+</div>
 </div>"
 `;
 
 exports[`a table with no compact layout > renders the same markup for rows 1`] = `
-"<div data-layout="static" class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf x1n2onr6 xeuugli xh8yej3">
+"<div data-layout="static" class="xb3r6kr x78zum5 x1n2onr6 xeuugli xh8yej3 x1a02dak">
+<div class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf xeuugli x1ol2t1i">
 <div data-testid="table-scroll-container" class="xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
 <table data-striped="true" data-testid="table" role="table" class="x1rea2x4 x13ncem3 x1vathgz x1gukg7c x11r6d5e xdt5ytf xeuugli xh8yej3 x8y04co x8imtto x1lt06fx x88cvj0 x1f8ni5 xcfv6zd xax3uh2" style="--x---x144is3o:var(--xcf1u3c);--x---x12o3om4:var(--x1q8kam1);--x---x1281lsz:var(--x1aubgty);--x---x1litysn:var(--xcf1u3c);--x---xla27ga:var(--x1q8kam1)">
 <thead data-testid="table-header" class="x1ee2qf8 x1usd8yt xphfyxy x7wzq59 x1ah107m xu96u03 x3m8u43 x13vifvy xh8yej3">
@@ -127,12 +130,14 @@ exports[`a table with no compact layout > renders the same markup for rows 1`] =
 </tr>
 </tfoot>
 </table>
+</div>
 </div>
 </div>"
 `;
 
 exports[`a table with no compact layout > renders the same markup for rows on their way 1`] = `
-"<div data-layout="static" class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf x1n2onr6 xeuugli xh8yej3">
+"<div data-layout="static" class="xb3r6kr x78zum5 x1n2onr6 xeuugli xh8yej3 x1a02dak">
+<div class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf xeuugli x1ol2t1i">
 <div data-testid="table-scroll-container" class="xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
 <table data-striped="true" data-testid="table" role="table" class="x1rea2x4 x13ncem3 x1vathgz x1gukg7c x11r6d5e xdt5ytf xeuugli xh8yej3 x8y04co x8imtto x1lt06fx x88cvj0 x1f8ni5 xcfv6zd xax3uh2" style="--x---x144is3o:var(--xcf1u3c);--x---x12o3om4:var(--x1q8kam1);--x---x1281lsz:var(--x1aubgty);--x---x1litysn:var(--xcf1u3c);--x---xla27ga:var(--x1q8kam1)">
 <thead data-testid="table-header" class="x1ee2qf8 x1usd8yt xphfyxy x7wzq59 x1ah107m xu96u03 x3m8u43 x13vifvy xh8yej3">
@@ -255,6 +260,7 @@ exports[`a table with no compact layout > renders the same markup for rows on th
 </tr>
 </tfoot>
 </table>
+</div>
 </div>
 </div>"
 `;
