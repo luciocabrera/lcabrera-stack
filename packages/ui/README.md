@@ -1243,6 +1243,12 @@ import { TableGroupDetailsView } from '@lcabrera/ui';
 
 export const OrdersGroup = () => (
   <TableGroupDetailsView<Order, OrdersPage>
+    cellPalette={{
+      held: {
+        dark: { background: '#5a3a00', text: '#fff4d6' },
+        light: { background: '#ffe9b3', text: '#3d2700' },
+      },
+    }}
     cellRenderers={[link]}
     closePath='/orders'
     fetchPage={fetchOrdersPage}
@@ -1630,8 +1636,8 @@ form.current?.showErrors();
   dirty afterwards, and the fields you leave out get their empty value.
   `reset()` with nothing goes back to the starting point. Both clear every error.
 - `showErrors()` checks the fields as a submit does, also when nothing changed, and
-  sends nothing. A field that passes keeps an error the server gave it. The first field with an error takes the focus, and the tab or the
-  group it is in opens.
+  sends nothing. A field that passes keeps an error the server gave it. The first
+  field with an error takes the focus, and the tab or the group it is in opens.
 - None of them calls `onValuesChange`. Call the handle from an event or an effect:
   it is empty during the server render.
 
@@ -2090,6 +2096,26 @@ from the loader of the route they are rendered in. That is also where all three
 come from when no route has the id `root`, as in a data router that names its
 routes itself.
 
+```ts
+// app/root.loader.ts
+import { getRootLoaderData } from '@lcabrera/ui/routing/shared/getRootLoaderData.util';
+
+export const loader = ({ request }: LoaderFunctionArgs) =>
+  getRootLoaderData({ appId: 'my-app', request });
+```
+
+```tsx
+import { RootComponent } from '@lcabrera/ui';
+
+export const Root = () => (
+  <RootComponent
+    appId='my-app'
+    defaultTheme='dark'
+    getNavigationItems={getNavigationItems}
+  />
+);
+```
+
 The root loader wins, so **change a setting there, not in the loader of a nested
 layout**. `getRootLoaderData` always returns `globalSettings` and `language`, and a
 layout that returns its own is ignored, without a warning. Until 0.34.0 the layout's
@@ -2110,26 +2136,6 @@ export const loader = ({ request }: LoaderFunctionArgs) => {
     },
   };
 };
-```
-
-```ts
-// app/root.loader.ts
-import { getRootLoaderData } from '@lcabrera/ui/routing/shared/getRootLoaderData.util';
-
-export const loader = ({ request }: LoaderFunctionArgs) =>
-  getRootLoaderData({ appId: 'my-app', request });
-```
-
-```tsx
-import { RootComponent } from '@lcabrera/ui';
-
-export const Root = () => (
-  <RootComponent
-    appId='my-app'
-    defaultTheme='dark'
-    getNavigationItems={getNavigationItems}
-  />
-);
 ```
 
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
