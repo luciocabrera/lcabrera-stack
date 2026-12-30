@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import type { ReactNode } from 'react';
 import type { ActionFunction } from 'react-router';
 
 import {
@@ -29,6 +30,8 @@ import type { FieldNode, FormHandle, FormProps } from './Form.types';
 import { Form } from './Form.component';
 
 type RenderFormArgs = Partial<FormProps<Values>> & {
+  readonly after?: ReactNode;
+  readonly before?: ReactNode;
   readonly onSave?: ActionFunction;
 };
 
@@ -54,6 +57,8 @@ const Back = () => {
 };
 
 const renderForm = ({
+  after,
+  before,
   onSave = () => redirect('/saved'),
   ...props
 }: RenderFormArgs = {}) => {
@@ -66,6 +71,7 @@ const renderForm = ({
             <Link to='/away'>Away</Link>
             <Link to='/edit?tab=2'>Second tab</Link>
             <Back />
+            {before}
             <Form<Values>
               cancelTo='/list'
               fields={FIELDS}
@@ -74,6 +80,7 @@ const renderForm = ({
               submitLabel='Save'
               {...props}
             />
+            {after}
           </>
         ),
         path: '/edit',
@@ -225,6 +232,50 @@ describe('Form with unsaved changes', () => {
 
       press('Away');
       await (isAsked ? findOpenDialog() : screen.findByText('Away page'));
+    },
+  );
+
+  it('leaves at once on Cancel when it is told not to ask', async () => {
+    renderForm({ shouldAskBeforeLeaving: false });
+    type('Grace');
+    press('Cancel');
+
+    expect(await screen.findByText('List page')).toBeDefined();
+  });
+
+  it.each([{ place: 'before' }, { place: 'after' }] as const)(
+    'asks once on its Cancel about a form $place it that does ask',
+    async ({ place }) => {
+      renderForm({
+        [place]: (
+          <Form<{ readonly note: string }>
+            fields={[{ accessor: 'note', label: 'Note', type: 'text' }]}
+            mode='create'
+            shouldAskBeforeLeaving
+            submitLabel='Send'
+          />
+        ),
+        shouldAskBeforeLeaving: false,
+      });
+      fireEvent.change(screen.getByLabelText('Name'), {
+        target: { value: 'Grace' },
+      });
+      fireEvent.change(screen.getByLabelText('Note'), {
+        target: { value: 'Call back' },
+      });
+
+      press('Cancel');
+      await pressInOpenDialog('Keep Editing');
+
+      expect(document.querySelector('dialog[open]')).toBeNull();
+      expect(screen.getByLabelText<HTMLInputElement>('Note').value).toBe(
+        'Call back',
+      );
+
+      press('Cancel');
+      await pressInOpenDialog('Discard Changes');
+
+      expect(await screen.findByText('List page')).toBeDefined();
     },
   );
 
