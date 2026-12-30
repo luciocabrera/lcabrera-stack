@@ -5,11 +5,14 @@ import type {
 
 type GetInitialExpansionStateArgs = {
   readonly defaultFold?: TableGroupFold;
+  readonly hasSingleRowSubtotals?: boolean;
 };
 
 export const getInitialExpansionState = ({
   defaultFold = 'expanded',
+  ...settings
 }: GetInitialExpansionStateArgs = {}): TableGroupExpansionState => ({
+  ...settings,
   defaultFold,
   toggledGroupPaths: new Set<string>(),
 });

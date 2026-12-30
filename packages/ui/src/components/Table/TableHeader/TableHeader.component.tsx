@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
 import { useGetPinnedColumnPartition } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
+import { useGetTableMeasureHeadings } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import {
   useGetTableIsLoading,
@@ -11,6 +12,7 @@ import {
   useHasTableCards,
   useHasTableRowLines,
 } from '#ui/components/Table/hooks';
+import { hasColumnHeadings } from '#ui/components/Table/utils/hasColumnHeadings.util';
 import { hasTableCorner } from '#ui/components/Table/utils/hasTableCorner.util';
 import { HEADER_ARIA_ROW_INDEX } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
 
@@ -41,7 +43,13 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
   const headerCols = partitions.flat();
   const hasCorner = hasTableCorner(use(TablePresentationContext));
   const lastKey = headerCols.at(-1)?.key;
-  const isShowsBands = partitions.some((partition) =>
+  const measureHeadings = useGetTableMeasureHeadings();
+  const hasColumnHeading = hasColumnHeadings({
+    columns: headerCols,
+    measureHeadings,
+  });
+  const bandPartitions = hasColumnHeading ? [] : partitions;
+  const isShowsBands = bandPartitions.some((partition) =>
     hasHeaderBands(partition),
   );
 
@@ -57,7 +65,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
     >
       {isShowsBands && (
         <TableRow aria-hidden='true' isHeader isStriped={false}>
-          {partitions.flatMap((partition) =>
+          {bandPartitions.flatMap((partition) =>
             resolveHeaderBands({ columns: partition }).map((band) => (
               <TableHeaderBand
                 columns={band.columns}
@@ -75,6 +83,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
         {headerCols.map((col) => (
           <TableHeaderCell
             columnKey={col.key}
+            hasColumnHeading={hasColumnHeading}
             hasCornerRoom={hasCorner && col.key === lastKey}
             hasSettings={hasHeaderSettings(col)}
             isLoadingState={isLoadingState}

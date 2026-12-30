@@ -1333,6 +1333,43 @@ palettes name takes the prop's colours, and a tone only the loader names keeps
 the loader's. A tone neither names falls back to the built-in tones, then to
 `neutral`.
 
+#### One heading for each sum
+
+A sum or count has two headings: its function, and the label of its column in a
+row above. In a report where every column has one measure, `meta` can ask for the
+column's label alone, in one row:
+
+```tsx
+export const loader = createTableRouteLoader<Order, OrdersPage>({
+  // …
+  meta: { measureHeadings: 'column' },
+});
+```
+
+The labels on the cards and in the "Sort by" list follow. A screen reader still
+says "Sum of Deposit", and the grouping tab of the table settings still names the
+function of each column. While a column shows two measures, such as a sum and an
+average, or the table has a column axis, the two rows stay. On `TableLayout` the
+setting is `metaState.measureHeadings`.
+
+#### Leave out a subtotal that repeats its only group
+
+With two or more keys in `rollup` mode, every group ends in a subtotal. One with a
+single group under it shows the figures of that group again. `meta` can leave
+those out:
+
+```tsx
+export const loader = createTableRouteLoader<Order, OrdersPage>({
+  // …
+  meta: { hasSingleRowSubtotals: false },
+});
+```
+
+A subtotal with two or more groups under it stays, and so does the grand total.
+Shares do not change. A group without its subtotal has no fold control, and it stays
+in view in a table that starts folded. On `TableLayout` the setting is
+`metaState.hasSingleRowSubtotals`.
+
 ### Labels for a filter's options
 
 A column whose stored values are codes can give its select filter the words a
