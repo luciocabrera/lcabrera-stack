@@ -869,7 +869,9 @@ source column's name stated once above it by a decorative band row
 (`TableHeaderBand`). The band is `aria-hidden`, so the name reaches the
 accessibility tree through each measure header's own `aria-label` instead — one
 announcement per column rather than a second header row in the sequence
-`aria-rowindex` counts through.
+`aria-rowindex` counts through. A card has no band either, so `withMeasureName`
+writes the source column's name into the label of each value and into the list
+to sort the cards by.
 
 **The store's derived column fields are only valid derived together.**
 `normalizedColumns`, `effectiveColumns`, `pinnedColumnPartition` and
