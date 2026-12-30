@@ -703,12 +703,12 @@ export const DEFAULT_TRANSLATIONS = {
     scrollArea: 'Table rows',
     settings: 'Table settings',
     shownRows: ({ shown, total }: ShownRowsArgs) =>
-      `${shown} of ${total === 1 ? '1 row' : `${total} rows`}`,
+      total === 1 ? `${shown} of 1 row` : `${shown} of ${total} rows`,
     shownRowsShort: ({ shown, total }: ShownRowsArgs) => `${shown} of ${total}`,
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
     sortedBy: ({ column, others }: SortedByArgs) =>
-      `Sorted by ${column}${others === 0 ? '' : ` +${others}`}`,
+      others === 0 ? `Sorted by ${column}` : `Sorted by ${column} +${others}`,
     sortPlace: ({ count, place }: SortPlaceArgs) =>
       `Sort order: ${place} of ${count}`,
     stateSaved: 'This table state has been updated successfully.',

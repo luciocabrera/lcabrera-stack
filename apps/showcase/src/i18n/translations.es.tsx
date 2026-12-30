@@ -543,12 +543,14 @@ export const translationsEs: TranslationOverrides = {
     scrollArea: 'Filas de la tabla',
     settings: 'Configuración de la tabla',
     shownRows: ({ shown, total }) =>
-      `${shown} de ${total === 1 ? '1 fila' : `${total} filas`}`,
+      total === 1 ? `${shown} de 1 fila` : `${shown} de ${total} filas`,
     shownRowsShort: ({ shown, total }) => `${shown} de ${total}`,
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
     sortedBy: ({ column, others }) =>
-      `Ordenado por ${column}${others === 0 ? '' : ` +${others}`}`,
+      others === 0
+        ? `Ordenado por ${column}`
+        : `Ordenado por ${column} +${others}`,
     sortPlace: ({ count, place }) => `Orden: ${place} de ${count}`,
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',

@@ -459,7 +459,7 @@ export type TableDataState<TData> = {
   readonly isLoadingMore: boolean;
   readonly totalLoadedRows: number;
   readonly totalRows: number;
-  readonly unfilteredRows?: number | undefined;
+  readonly unfilteredRows?: number;
 };
 
 export type TableDensity = 'comfortable' | 'compact' | 'dense' | 'spacious';
