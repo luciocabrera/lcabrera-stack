@@ -78,7 +78,10 @@ describe('SearchTable', () => {
       'Sold out',
     ]);
 
-    fireEvent.change(status, { target: { value: '1' } });
+    const soldOut = within(status).getByRole<HTMLOptionElement>('option', {
+      name: 'Sold out',
+    });
+    fireEvent.change(status, { target: { value: soldOut.value } });
     expect(readItems()).toStrictEqual(['Open Lamp']);
     fireEvent.change(status, { target: { value: 'all' } });
 

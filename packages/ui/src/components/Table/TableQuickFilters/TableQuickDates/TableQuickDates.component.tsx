@@ -15,13 +15,11 @@ import { TableQuickField } from '../TableQuickField/TableQuickField.component';
 import { useQuickDraft } from '../useQuickDraft.hook';
 import { styles } from './TableQuickDates.stylex';
 import { TableQuickDay } from './TableQuickDay/TableQuickDay.component';
-import {
-  areDatesWhole,
-  parseDatesText,
-  readDatesText,
-  toDatesFilter,
-  toDatesText,
-} from './utils/quickDates.util';
+import { areDatesWhole } from './utils/areDatesWhole.util';
+import { parseDatesText } from './utils/parseDatesText.util';
+import { readDatesText } from './utils/readDatesText.util';
+import { toDatesFilter } from './utils/toDatesFilter.util';
+import { toDatesText } from './utils/toDatesText.util';
 
 export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
   const summaryId = useId();

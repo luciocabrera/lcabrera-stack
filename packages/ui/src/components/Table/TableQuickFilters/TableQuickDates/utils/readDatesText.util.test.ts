@@ -2,13 +2,8 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import type { ColumnFilter, DateFilter } from '#ui/types/filterOperators.types';
 
-import {
-  areDatesWhole,
-  parseDatesText,
-  readDatesText,
-  toDatesFilter,
-  toDatesText,
-} from './quickDates.util';
+import { readDatesText } from './readDatesText.util';
+import { toDatesFilter } from './toDatesFilter.util';
 
 const MAY = '2026-05-01';
 const JUNE = '2026-06-30';
@@ -18,7 +13,7 @@ const date = (filter: Omit<DateFilter, 'type'>): ColumnFilter => ({
   type: 'date',
 });
 
-describe('quick dates', () => {
+describe('readDatesText', () => {
   it.each([
     {
       filter: date({ operator: 'between', value: MAY, value2: JUNE }),
@@ -36,7 +31,6 @@ describe('quick dates', () => {
   ])('reads and writes "$text" the same way', ({ filter, text }) => {
     expect(readDatesText(filter)).toBe(text);
     expect(toDatesFilter(text)).toStrictEqual(filter);
-    expect(toDatesText(parseDatesText(text))).toBe(text);
   });
 
   it('shows one day as both ends', () => {
@@ -62,15 +56,5 @@ describe('quick dates', () => {
     },
   ])('holds nothing for $kind', ({ filter }) => {
     expect(readDatesText(filter)).toBe('');
-  });
-
-  it.each([
-    { from: '0202-05-01', isWhole: false, to: '' },
-    { from: '', isWhole: false, to: '0002-05-01' },
-    { from: '12026-05-01', isWhole: false, to: '' },
-    { from: MAY, isWhole: true, to: JUNE },
-    { from: '', isWhole: true, to: '' },
-  ])('takes "$from" to "$to" as whole: $isWhole', ({ from, isWhole, to }) => {
-    expect(areDatesWhole({ from, to })).toBe(isWhole);
   });
 });
