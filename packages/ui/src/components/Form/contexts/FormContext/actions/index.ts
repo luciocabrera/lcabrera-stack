@@ -7,4 +7,5 @@ export { useSetFieldValue } from './useSetFieldValue.hook';
 export { useSetFormValues } from './useSetFormValues.hook';
 export { useSetIsFormSubmitting } from './useSetIsFormSubmitting.hook';
 export { useSetSavedFormValues } from './useSetSavedFormValues.hook';
+export { useShowFormErrors } from './useShowFormErrors.hook';
 export { useSubmitForm } from './useSubmitForm.hook';

@@ -1604,6 +1604,7 @@ const form = useRef<FormHandle<NoteValues>>(null);
 
 form.current?.setValues(savedCopy);
 form.current?.reset(theirs);
+form.current?.showErrors();
 ```
 
 - `setValues(values)` changes the fields you pass and clears their errors. The
@@ -1612,7 +1613,10 @@ form.current?.reset(theirs);
 - `reset(values)` makes the values the new starting point: the form is not
   dirty afterwards, and the fields you leave out get their empty value.
   `reset()` with nothing goes back to the starting point. Both clear every error.
-- Neither calls `onValuesChange`. Call the handle from an event or an effect:
+- `showErrors()` checks the fields as a submit does, also when nothing changed, and
+  sends nothing. The first field with an error takes the focus, and the tab or the
+  group it is in opens.
+- None of them calls `onValuesChange`. Call the handle from an event or an effect:
   it is empty during the server render.
 
 **After a save that redirects back to the same page**, a form in `edit` mode shows
@@ -3064,7 +3068,10 @@ scrolling element.
 `gradientOpacitySecondary` is how strongly the gradient decorates the primary
 button over its `brandSecondary` fill; at `'0'` the button is plain
 `brandSecondary` with `brandSecondaryText` on it. Pass at most
-one theme per token group in a list; the last one wins. Setting a
+one theme per token group in a list; the last one wins. `brandPrimaryText` is
+text in the brand colour on the page background, such as the open tab or the tick of a
+`Checkbox`, and not text on a brand fill: set to white on a light page, the open tab
+disappears. Setting a
 brand colour does not recompute its hover, active or text tokens, so name those
 too when the brand colour changes. `borderFocus` is the colour of the focus ring on
 buttons, inputs, selects, switches and navigation. Tabs, breadcrumbs, inline links,
@@ -4966,7 +4973,10 @@ What the dialog does:
   the dialog is narrower than that.
 - While `errors` has any entry, the dialog lists them in a warning `InfoBox`
   instead of the frame, posts nothing, and offers only keep editing.
-  `renderErrors` replaces the box.
+  `renderErrors` replaces the box. Pass the form's `ref` as `formRef`, and after
+  the dialog closes with errors the form shows its own errors, opens the tab of the
+  first one and focuses it. It needs the `Form` of this package. An error that
+  only your `validate` knows does not reach a field.
 - The footer has the save choices and then a keep-editing action, which calls
   `onClose`, as outlined buttons of one width aligned to the end, or stacked at
   the full width of a narrow dialog. Each choice submits the values with its `overrides` set on top,
