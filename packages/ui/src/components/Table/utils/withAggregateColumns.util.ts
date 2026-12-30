@@ -11,8 +11,8 @@ import type { ColumnAxisEmittedAggregate } from './columnAxisEmitted.types';
 import { TABLE_AGGREGATE_LABELS } from '../Table.constants';
 import { resolveAggregateDataType } from '../TableGroupAggregate/utils/resolveAggregateDataType.util';
 import { expandAxisAggregateColumns } from './expandAxisAggregateColumns.util';
-import { resolveGroupedColumnWidthBand } from './resolveGroupedColumnWidthBand.util';
 import { resolveMeasureDrawing } from './resolveMeasureDrawing.util';
+import { resolveMeasureWidths } from './resolveMeasureWidths.util';
 import { toTableAggregateToken } from './tableAggregateToken.util';
 import { withExpandedColumnKeys } from './withExpandedColumnKeys.util';
 
@@ -55,7 +55,6 @@ export const withAggregateColumns = <TData>({
 
   if (aggregates.length === 0) return unchanged;
 
-  const { maxWidth, minWidth } = resolveGroupedColumnWidthBand();
   const groupKeys = new Set(groupingKeys);
   const sources = new Map(
     columns.map((column) => [String(column.key), column] as const),
@@ -78,9 +77,8 @@ export const withAggregateColumns = <TData>({
       isSortable: true,
       key: toTableAggregateToken(aggregate) as DataKey<TData>,
       label: TABLE_AGGREGATE_LABELS[aggregate.fn],
-      maxWidth,
       measure: { fn: aggregate.fn },
-      minWidth,
+      ...resolveMeasureWidths(source),
       ...resolveMeasureDrawing({ fn: aggregate.fn, source }),
       ...(source.format !== undefined && { format: source.format }),
       ...(source.isResizable !== undefined && {

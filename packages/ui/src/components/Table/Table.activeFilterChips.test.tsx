@@ -183,14 +183,18 @@ describe('the line above the rows of a table given its rows', () => {
     expect(firstBoat()).toContain('Bea');
 
     sortAscending('Day');
-    expect(chipTexts()).toStrictEqual(['Sorted by Seats +1']);
+    expect(chipTexts()).toStrictEqual(['Sorted by Day']);
 
-    await press('Clear sorting: Sorted by Seats +1');
+    await press('Clear sorting: Sorted by Day');
     expect(chipTexts()).toStrictEqual([]);
     expect(ariaSort('Seats')).toBe('descending');
     expect(ariaSort('Day')).not.toBe('ascending');
     expect(firstBoat()).toContain('Bea');
     expect(focused()).toBe(screen.getByRole('searchbox', { name: 'Name' }));
+
+    sortAscending('Name');
+    expect(chipTexts()).toStrictEqual(['Sorted by Name']);
+    expect(ariaSort('Seats')).not.toBe('descending');
   });
 
   it('leaves no trace of a removed sort, so the same one works again', async () => {

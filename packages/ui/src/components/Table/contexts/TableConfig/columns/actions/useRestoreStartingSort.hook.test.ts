@@ -48,7 +48,15 @@ vi.mock('./hooks/usePersistTableStateAction.hook', () => ({
   usePersistTableStateAction: () => persist,
 }));
 
-const restore = (meta: Partial<typeof META_STATE> = {}) => {
+type RestoreArgs = {
+  readonly meta?: Partial<typeof META_STATE>;
+  readonly startingSort?: readonly [] | typeof STARTING_SORT;
+};
+
+const restore = ({
+  meta = {},
+  startingSort = STARTING_SORT,
+}: RestoreArgs = {}) => {
   const columnsStore = createMockStore(COLUMNS_STATE);
   const metaStore = createMockStore({ ...META_STATE, ...meta });
   const dataStore = createMockStore({ data: [], isLoading: false });
@@ -61,7 +69,7 @@ const restore = (meta: Partial<typeof META_STATE> = {}) => {
 
   const { result } = renderHook(() => useRestoreStartingSort(), {
     wrapper: ({ children }) =>
-      createElement(InitialSortingContext, { value: STARTING_SORT }, children),
+      createElement(InitialSortingContext, { value: startingSort }, children),
   });
   act(() => {
     result.current();
@@ -97,11 +105,19 @@ describe('useRestoreStartingSort', () => {
     });
   });
 
-  it('claims no default sort for a table without one', () => {
-    expect(
-      restore({ hasDefaultSorting: false }).meta.isDefaultSortingActive,
-    ).toBe(false);
-  });
+  it.each([
+    { expected: true, hasDefaultSorting: false, startingSort: STARTING_SORT },
+    { expected: true, hasDefaultSorting: true, startingSort: [] as const },
+    { expected: false, hasDefaultSorting: false, startingSort: [] as const },
+  ])(
+    'marks the sort as the default one: $expected, with a loader default: $hasDefaultSorting, and the start $startingSort',
+    ({ expected, hasDefaultSorting, startingSort }) => {
+      expect(
+        restore({ meta: { hasDefaultSorting }, startingSort }).meta
+          .isDefaultSortingActive,
+      ).toBe(expected);
+    },
+  );
 
   it('changes nothing when the sort could not be saved', () => {
     persist.mockReturnValue(false);

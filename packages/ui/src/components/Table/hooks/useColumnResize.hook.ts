@@ -5,10 +5,12 @@ import { resolveColumnWidthBounds } from '#ui/components/Table/utils';
 
 import { useColumnDragSession } from './useColumnDragSession.hook';
 import { resolveKeyboardResizeAction } from './utils/resolveKeyboardResizeAction.util';
+import { resolveResizeStartWidth } from './utils/resolveResizeStartWidth.util';
 
 type UseColumnResizeArgs<TData> = {
   readonly columnKey: DataKey<TData>;
   readonly currentWidth: number | undefined;
+  readonly isContentSized?: boolean;
   readonly maxWidth?: number;
   readonly minWidth?: number;
 };
@@ -16,6 +18,7 @@ type UseColumnResizeArgs<TData> = {
 export const useColumnResize = <TData>({
   columnKey,
   currentWidth,
+  isContentSized,
   maxWidth,
   minWidth,
 }: UseColumnResizeArgs<TData>) => {
@@ -23,6 +26,7 @@ export const useColumnResize = <TData>({
   const { isResizing, onMouseDown } = useColumnDragSession<TData>({
     columnKey,
     currentWidth,
+    isContentSized,
     maxWidth,
     minWidth,
   });
@@ -38,7 +42,11 @@ export const useColumnResize = <TData>({
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const action = resolveKeyboardResizeAction({
-      currentWidth: width,
+      currentWidth: resolveResizeStartWidth({
+        currentWidth: width,
+        handle: event.currentTarget,
+        isContentSized,
+      }),
       isShiftPressed: event.shiftKey,
       key: event.key,
       maxWidth: bounds.maxWidth,

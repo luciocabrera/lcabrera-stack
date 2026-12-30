@@ -35,13 +35,19 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
   columnsState,
   groupingState,
   initialSorting,
+  layout,
   metaState,
   sortMode,
 }: TableConfigProviderProps<TData>) => {
   const seededSorting =
     columnsState?.sorting ??
     (initialSorting === undefined ? undefined : [...initialSorting]);
-  const normalizedMetaState = getInitialMetaState({ ...metaState });
+  const isStartingInInitialSorting =
+    columnsState?.sorting === undefined && Boolean(initialSorting?.length);
+  const normalizedMetaState = getInitialMetaState({
+    ...(isStartingInInitialSorting && { isDefaultSortingActive: true }),
+    ...metaState,
+  });
   const normalizedGroupingState = getInitialGroupingState({
     ...groupingState,
   });
@@ -56,6 +62,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
     aggregates: normalizedGroupingState.aggregates,
     crud: metaState?.crud,
     groupingKeys: normalizedGroupingState.keys,
+    layout,
     ...(normalizedGroupingState.columnAxis !== undefined && {
       columnAxis: normalizedGroupingState.columnAxis,
     }),
@@ -77,6 +84,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
       columnsState,
       columnsStore,
       groupingStore,
+      layout,
       metaStore,
       sortMode,
     });
@@ -104,6 +112,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
       columnsState,
       columnsStore,
       groupingStore,
+      layout,
       metaStore,
       sortMode,
     });
@@ -112,6 +121,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
     columnsState,
     columnsStore,
     groupingStore,
+    layout,
     metaStore,
     sortMode,
   ]);

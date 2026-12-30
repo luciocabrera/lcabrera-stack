@@ -55,7 +55,9 @@ export const useRestoreStartingSort = () => {
     columnsStore.set({ ...viewState, sorting });
     metaStore.set({
       drawersSyncNonce: drawersSyncNonce + 1,
-      ...(hasDefaultSorting && { isDefaultSortingActive: true }),
+      ...((hasDefaultSorting || sorting.length > 0) && {
+        isDefaultSortingActive: true,
+      }),
     });
   };
 };

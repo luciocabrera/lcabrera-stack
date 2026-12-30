@@ -969,7 +969,7 @@ describe('Table with an initial sort', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Switch' }));
     await settle();
 
-    expect(ariaSortOf('Placed On')).toBe('descending');
+    expect(ariaSortOf('Placed On')).toBe('none');
     expect(ariaSortOf('Reference')).toBe('ascending');
     expect(ariaSortOf('Order Total')).toBe('none');
   });
