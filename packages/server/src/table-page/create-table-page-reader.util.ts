@@ -3,7 +3,10 @@ import type { QueryResultRow } from 'pg';
 import type { ExecutorOptions } from '../db/db.types.ts';
 import type { GroupKeyPeriod } from '../db/group-query-builder/group-query-builder.types.ts';
 import type { SortOrder } from '../db/query-builder/query-builder.types.ts';
-import type { ColumnFilterMapper } from '../filters/filters.types.ts';
+import type {
+  ColumnFilterMapper,
+  IgnoreAccents,
+} from '../filters/filters.types.ts';
 import type { ColumnSort } from '../sort/sort.types.ts';
 import type {
   TableEmptyValues,
@@ -22,6 +25,7 @@ import { toGroupKeyTruncations } from '../db/olap/to-group-key-truncations.util.
 import { selectRows } from '../db/select-rows.util.ts';
 import { assertEmptyValues } from './assert-empty-values.util.ts';
 import { assertFilterMappers } from './assert-filter-mappers.util.ts';
+import { assertIgnoreAccents } from './assert-ignore-accents.util.ts';
 import { assertSortOrders } from './assert-sort-orders.util.ts';
 import { assertTimeZones } from './assert-time-zones.util.ts';
 import { createTableLoaderReads } from './create-table-loader-reads.util.ts';
@@ -53,6 +57,8 @@ export type CreateTablePageReaderArgs<
   readonly filterMappers?: TableFilterMappers<TColumn>;
   /** Row ceiling of a grouped read, which is never paginated. Defaults to 5000. */
   readonly groupMaxRows?: number;
+  /** Makes text filters find a value with or without its accents: on every column, or on the ones named. Off by default, because a plain trigram index does not serve it: see the README. Every name must be in `target.allowedColumns`. */
+  readonly ignoreAccents?: IgnoreAccents<TColumn>;
   /** Sort keys that name no data column; dropped from every read this reader resolves. */
   readonly ignoredSortColumns?: readonly string[];
   /** Largest page a request can ask for; smaller pages pass through. Defaults to 1000. */
@@ -98,6 +104,7 @@ const bindTablePageReads = <
   fields,
   filterMappers,
   groupMaxRows = TABLE_PAGE_DEFAULT_GROUP_MAX_ROWS,
+  ignoreAccents,
   ignoredSortColumns,
   maxLimit = TABLE_PAGE_DEFAULT_MAX_LIMIT,
   maxSortRules,
@@ -231,6 +238,7 @@ const bindTablePageReads = <
         { columnKey: primaryKey, direction: 'asc' },
       ],
       filterMappers,
+      ignoreAccents,
       ignoredSortColumns,
       params,
       timeZones,
@@ -261,6 +269,7 @@ const bindTablePageReads = <
     source: {
       ...createTableLoaderReads({
         filterMappers,
+        ignoreAccents,
         limit: defaultLimit,
         reader: { selectGroupingCapabilities, selectPage },
         timeZones,
@@ -306,6 +315,10 @@ export const createTablePageReader = <
   assertFilterMappers({
     columns: args.target.allowedColumns,
     filterMappers: args.filterMappers ?? {},
+  });
+  assertIgnoreAccents({
+    columns: args.target.allowedColumns,
+    ignoreAccents: args.ignoreAccents ?? false,
   });
   assertTimeZones({
     columns: args.target.allowedColumns,

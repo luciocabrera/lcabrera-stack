@@ -141,7 +141,9 @@ has the details and wins where the two differ.
   `features={{ settings: true, toolbar: true }}` before a reader can reach them, as a
   table and as cards. For a search box above the rows, bind `quickFilters` to a text
   column, which may be hidden, instead of building a form; it needs none of those
-  `features`. If the page keeps a filter form of its own, set `isFilterable: false`
+  `features`. A `Table` given all its rows ignores accents in a text filter; a list
+  the server pages does so with `ignoreAccents` of `createTablePageReader`, whose
+  README names the index a big table needs. If the page keeps a filter form of its own, set `isFilterable: false`
   on the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a
   missing value; an empty string sorts as text. The table shows nothing for a missing

@@ -76,7 +76,8 @@
     "./numbers/round-to-cents.util": "./src/numbers/round-to-cents.util.ts",
     "./objects/drop-nullish-values.util": "./src/objects/drop-nullish-values.util.ts",
     "./objects/merge-objects.util": "./src/objects/merge-objects.util.ts",
-    "./strings/empty-to-undefined.util": "./src/strings/empty-to-undefined.util.ts"
+    "./strings/empty-to-undefined.util": "./src/strings/empty-to-undefined.util.ts",
+    "./strings/strip-accents.util": "./src/strings/strip-accents.util.ts"
   },
   "publishConfig": {
     "exports": {
@@ -271,6 +272,10 @@
       "./strings/empty-to-undefined.util": {
         "types": "./dist/strings/empty-to-undefined.util.d.mts",
         "default": "./dist/strings/empty-to-undefined.util.mjs"
+      },
+      "./strings/strip-accents.util": {
+        "types": "./dist/strings/strip-accents.util.d.mts",
+        "default": "./dist/strings/strip-accents.util.mjs"
       }
     },
     "access": "public"

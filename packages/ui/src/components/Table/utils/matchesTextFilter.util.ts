@@ -1,3 +1,5 @@
+import { stripAccents } from '@lcabrera/utils/strings/strip-accents.util';
+
 import type { TextFilter } from '#ui/types/filterOperators.types';
 
 import { toCellText } from './toCellText.util';
@@ -14,8 +16,8 @@ export const matchesTextFilter = ({ filter, value }: MatchesTextFilterArgs) => {
   if ((value ?? undefined) === undefined) return false;
 
   const text = toCellText(value);
-  const folded = text.toLowerCase();
-  const foldedNeedle = needle.toLowerCase();
+  const folded = stripAccents(text.toLowerCase());
+  const foldedNeedle = stripAccents(needle.toLowerCase());
 
   switch (operator) {
     case 'contains': {

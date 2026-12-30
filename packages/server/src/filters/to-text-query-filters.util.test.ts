@@ -63,3 +63,39 @@ it('drops empty values', () => {
     }),
   ).toStrictEqual([]);
 });
+
+it.each([
+  { operator: 'contains', queryOperator: 'ilike', value: '%José%' },
+  { operator: 'endsWith', queryOperator: 'ilike', value: '%José' },
+  { operator: 'notContains', queryOperator: 'notIlike', value: '%José%' },
+  { operator: 'startsWith', queryOperator: 'ilike', value: 'José%' },
+] as const)(
+  'marks $operator to ignore accents',
+  ({ operator, queryOperator, value }) => {
+    expect(
+      toTextQueryFilters({
+        column: 'name',
+        filter: { operator, type: 'text', value: 'José' },
+        ignoreAccents: true,
+      }),
+    ).toStrictEqual([
+      { column: 'name', ignoreAccents: true, operator: queryOperator, value },
+    ]);
+  },
+);
+
+it.each([
+  { operator: 'equals', query: 'eq' },
+  { operator: 'notEquals', query: 'neq' },
+] as const)(
+  'keeps $operator exact when accents are ignored',
+  ({ operator, query }) => {
+    expect(
+      toTextQueryFilters({
+        column: 'name',
+        filter: { operator, type: 'text', value: 'José' },
+        ignoreAccents: true,
+      }),
+    ).toStrictEqual([{ column: 'name', operator: query, value: 'José' }]);
+  },
+);

@@ -59,6 +59,39 @@ describe('matchesTextFilter', () => {
     },
   );
 
+  it.each([
+    { isExpected: true, needle: 'maria', operator: 'contains' },
+    { isExpected: true, needle: 'MARÍA', operator: 'contains' },
+    {
+      isExpected: true,
+      needle: 'maría'.normalize('NFD'),
+      operator: 'contains',
+    },
+    { isExpected: false, needle: 'maria', operator: 'notContains' },
+    { isExpected: true, needle: 'mari', operator: 'startsWith' },
+    { isExpected: true, needle: 'pena', operator: 'endsWith' },
+    { isExpected: false, needle: 'Maria Pena', operator: 'equals' },
+    { isExpected: true, needle: 'Maria Pena', operator: 'notEquals' },
+  ] as const)(
+    'reads María Peña for $operator $needle',
+    ({ isExpected, needle, operator }) => {
+      const filter = { operator, type: 'text', value: needle } as const;
+
+      expect(matchesTextFilter({ filter, value: 'María Peña' })).toBe(
+        isExpected,
+      );
+    },
+  );
+
+  it('finds a value without accents by a filter with them', () => {
+    expect(
+      matchesTextFilter({
+        filter: { operator: 'contains', type: 'text', value: 'maría' },
+        value: 'Maria',
+      }),
+    ).toBe(true);
+  });
+
   it('reads a non-string value through its text', () => {
     expect(
       matchesTextFilter({

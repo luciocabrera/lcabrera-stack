@@ -70,6 +70,7 @@ export for each helper:
 | `objects`    | `dropNullishValues`                                                                     | `@lcabrera/utils/objects/drop-nullish-values.util`             |
 | `objects`    | `mergeObjects`                                                                          | `@lcabrera/utils/objects/merge-objects.util`                   |
 | `strings`    | `emptyToUndefined`                                                                      | `@lcabrera/utils/strings/empty-to-undefined.util`              |
+| `strings`    | `stripAccents`                                                                          | `@lcabrera/utils/strings/strip-accents.util`                   |
 
 ```ts
 import { getErrorMessage } from '@lcabrera/utils/errors/get-error-message.util';
