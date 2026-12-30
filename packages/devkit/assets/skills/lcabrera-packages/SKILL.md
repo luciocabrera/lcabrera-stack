@@ -106,10 +106,13 @@ has the details and wins where the two differ.
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
   the width, and `compact` on a column its place in the card. `cardFields` lists
   the fields instead, when a card needs another order, another label or a component
-  of its own. `TableRouteView` takes these too, for a list the server pages: it
-  loads the next page as the reader scrolls. The virtual layout has no cards. It
-  suits a list of thousands of rows, because the static layout keeps every loaded
-  row in the document.
+  of its own. `viewSwitchKey` lets the reader pick table, cards or both in the
+  table's settings, and saves it. `quickActions` puts that choice in a small menu
+  on the settings button. Under 480 pixels of its own width the table always shows
+  cards. `TableRouteView` takes these too, for a list the server pages: it loads
+  the next page as the reader scrolls. The virtual layout has no cards. It suits a
+  list of thousands of rows, because the static layout keeps every loaded row in
+  the document.
 - **Row actions.** `rowActions` on a column with the key `actions`, which the
   table puts last: a function from the row to a list of actions, each with an
   `id`, a `label` and an `onSelect` or a `to`, and optionally an `icon`,

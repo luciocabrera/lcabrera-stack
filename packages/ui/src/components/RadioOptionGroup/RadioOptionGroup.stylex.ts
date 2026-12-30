@@ -38,6 +38,27 @@ const localStyles = stylex.create({
   // Layout only — the card surface arrives from `surfaceStyles.interactiveCard`
   // in the export below, so these cards read as the same object as the
   // draggable rows in the settings drawer.
+  list: {
+    gap: 0,
+  },
+  listOption: {
+    borderColor: 'transparent',
+    paddingBlock: spacing.xs,
+    paddingInline: spacing.sm,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.backgroundSecondary,
+    },
+    boxShadow: 'none',
+    minHeight: '2.75rem',
+  },
+  listRadio: {
+    borderColor: colors.textSecondary,
+  },
+  listRadioChecked: {
+    borderColor: colors.brandPrimaryCardText,
+    backgroundColor: colors.brandPrimaryCardText,
+  },
   option: {
     padding: spacing.md,
     gap: spacing.sm,

@@ -3,7 +3,7 @@ import type { MenuPosition } from '../TableActionsPopover.types';
 import { getIsPopoverOpen } from './getIsPopoverOpen.util';
 
 type HandlePopoverToggleArgs = {
-  readonly menuElement: HTMLDivElement | null;
+  readonly menuElement: HTMLElement | null;
   readonly setIsMenuOpen: (isMenuOpen: boolean) => void;
   readonly setMenuPosition: (position: MenuPosition | undefined) => void;
 };

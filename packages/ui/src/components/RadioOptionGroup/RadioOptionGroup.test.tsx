@@ -221,6 +221,7 @@ describe('RadioOptionGroup', () => {
       layout: 'grid',
       option: [styles.gridOption],
     },
+    { container: [styles.list], layout: 'list', option: [styles.listOption] },
   ] as const)(
     'lays the options out for the layout $layout',
     ({ container, layout, option }) => {
@@ -238,11 +239,42 @@ describe('RadioOptionGroup', () => {
         stylex.props(styles.container, ...container).className,
       );
       expect(
+        screen
+          .getByRole('radio', { name: 'Option B' })
+          .className.split(' ')
+          .includes(stylex.props(styles.listRadio).className ?? ''),
+      ).toBe(layout === 'list');
+      expect(
         screen.getByRole('radio', { name: 'Option B' }).closest('label')
           ?.className,
       ).toBe(stylex.props(styles.option, ...option).className);
     },
   );
+
+  it('draws a clearer ring in a plain list', () => {
+    render(
+      <RadioOptionGroup
+        layout='list'
+        name='group'
+        onChange={vi.fn()}
+        options={[...options]}
+        value='a'
+      />,
+    );
+    const [chosen, other] = screen.getAllByRole('radio');
+
+    expect(chosen?.className).toBe(
+      stylex.props(
+        styles.radio,
+        styles.listRadio,
+        styles.radioChecked,
+        styles.listRadioChecked,
+      ).className,
+    );
+    expect(other?.className).toBe(
+      stylex.props(styles.radio, styles.listRadio).className,
+    );
+  });
 
   it('makes the circle and its margins as high as one line of the label', () => {
     render(
