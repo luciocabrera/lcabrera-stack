@@ -1,5 +1,5 @@
 type ToSlugArgs = {
-  /** The answer when the text holds no letter or digit a slug can keep. */
+  /** The answer when the text holds no letter or digit a slug can keep. Returned as it is, so pass a slug. */
   readonly fallback: string;
   readonly text: string;
 };

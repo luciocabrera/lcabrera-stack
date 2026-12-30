@@ -1,7 +1,7 @@
 type ResolveFeatureFlagArgs = {
   /** The answer for a value that is unset, empty or none of the known words. */
   readonly fallback: boolean;
-  /** `1`, `on`, `true`, `yes` and `enabled` are on; `0`, `off`, `false`, `no` and `disabled` are off. Case and surrounding spaces do not matter. */
+  /** Case and surrounding spaces do not matter. */
   readonly value: string | undefined;
 };
 

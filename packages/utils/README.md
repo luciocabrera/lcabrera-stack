@@ -195,7 +195,8 @@ const slug = toSlug({ fallback: 'post', text: 'Crème Brûlée & Co.' }); // 'cr
 toUniqueSlug({ slug, takenSlugs: new Set(['creme-brulee-co']) }); // 'creme-brulee-co-2'
 ```
 
-`fallback` is the answer for text that leaves nothing, such as an emoji. A letter
+`fallback` is the answer for text that leaves nothing, such as an emoji. It is
+returned as it is, so pass a slug. A letter
 that is not a plain letter with an accent, such as `ø`, `ß` or `ł`, counts as
 punctuation (`smørrebrød` becomes `sm-rrebr-d`), and so does every letter of
 another script. Between reading the taken slugs and saving, someone else can take
