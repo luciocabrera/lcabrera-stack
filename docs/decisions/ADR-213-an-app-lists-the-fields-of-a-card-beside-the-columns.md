@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-211 — An app lists the fields of a card beside the columns
+# ADR-213 — An app lists the fields of a card beside the columns
 
 **Status:** Accepted
 

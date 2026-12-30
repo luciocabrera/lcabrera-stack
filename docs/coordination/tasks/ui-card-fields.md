@@ -9,7 +9,7 @@ area:
   - packages/ui/src/components/TableRouteView/TableRouteView.types.ts
   - packages/ui/README.md
   - packages/devkit/assets/skills/lcabrera-packages/SKILL.md
-  - docs/decisions/ADR-211-*
+  - docs/decisions/ADR-213-*
   - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/**
   - apps/showcase/e2e/table-card-fields.spec.ts
 started: 2026-12-29

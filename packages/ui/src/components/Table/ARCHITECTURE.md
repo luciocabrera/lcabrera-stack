@@ -157,7 +157,7 @@ it there, so neither prop is drilled and neither is written to a store.
   the field before it, `display: none` hides it in the wide layout, and the header,
   the group rows and the total rows never see it. `resolveCardFieldOrder` gives the
   flex `order`, and without `cardFields` no cell has one
-  ([ADR-211](../../../../../docs/decisions/ADR-211-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
+  ([ADR-213](../../../../../docs/decisions/ADR-213-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
   or false at every width, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under
