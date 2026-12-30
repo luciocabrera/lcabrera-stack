@@ -2,7 +2,7 @@
 id: ui-card-measure-labels
 title: fix(ui): name each sum on the cards of a grouped table
 owner: agent:claude
-status: active
+status: review
 branch: chore/2386-ui-card-measure-labels
 area:
   - apps/showcase/e2e/table-measures.spec.ts
@@ -23,6 +23,6 @@ fix(ui): name each sum on the cards of a grouped table
 
 ## Status / next
 
-- Current step: built on top of #2388, which merges first
+- Current step: ready to merge
 - Blockers: none
 - Next:
