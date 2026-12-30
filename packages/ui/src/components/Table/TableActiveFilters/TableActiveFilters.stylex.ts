@@ -36,7 +36,7 @@ export const styles = stylex.create({
     borderBottomColor: colors.borderSecondary,
     borderBottomStyle: 'solid',
     borderBottomWidth: '1px',
-    height: { default: '3rem', '@media (pointer: coarse)': '3.5rem' },
+    height: { default: '3rem', [touchText.coarsePointer]: '3.5rem' },
   },
   roomForChips: {
     display: { [activeFiltersLine.narrow]: 'none', default: null },

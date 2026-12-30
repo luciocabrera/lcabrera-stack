@@ -6,6 +6,7 @@ import {
   typography,
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
 export const styles = stylex.create({
   chip: {
@@ -33,7 +34,7 @@ export const styles = stylex.create({
     position: { default: null, ':is([inert])': 'absolute' },
     visibility: { default: null, ':is([inert])': 'hidden' },
     whiteSpace: 'nowrap',
-    height: { default: '2rem', '@media (pointer: coarse)': '2.75rem' },
+    height: { default: '2rem', [touchText.coarsePointer]: '2.75rem' },
     maxWidth: { default: '100%', ':is([inert])': 'none' },
   },
   cross: {
