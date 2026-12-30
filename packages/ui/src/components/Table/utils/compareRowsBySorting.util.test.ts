@@ -13,6 +13,8 @@ const alpha: Row = { group: 'a', score: 2 };
 const beta: Row = { group: 'a', score: 1 };
 const gamma: Row = { group: 'b', score: 1 };
 
+const NONE: ReadonlySet<string> = new Set();
+
 describe('compareRowsBySorting', () => {
   it('orders by the first sort that tells two rows apart', () => {
     const sorting: SortingState<Row> = [
@@ -21,10 +23,22 @@ describe('compareRowsBySorting', () => {
     ];
 
     expect(
-      compareRowsBySorting({ compareText, left: alpha, right: beta, sorting }),
+      compareRowsBySorting({
+        compareText,
+        emptyFirst: NONE,
+        left: alpha,
+        right: beta,
+        sorting,
+      }),
     ).toBeGreaterThan(0);
     expect(
-      compareRowsBySorting({ compareText, left: beta, right: gamma, sorting }),
+      compareRowsBySorting({
+        compareText,
+        emptyFirst: NONE,
+        left: beta,
+        right: gamma,
+        sorting,
+      }),
     ).toBeLessThan(0);
   });
 
@@ -34,7 +48,13 @@ describe('compareRowsBySorting', () => {
     ];
 
     expect(
-      compareRowsBySorting({ compareText, left: alpha, right: beta, sorting }),
+      compareRowsBySorting({
+        compareText,
+        emptyFirst: NONE,
+        left: alpha,
+        right: beta,
+        sorting,
+      }),
     ).toBeLessThan(0);
   });
 
@@ -42,11 +62,18 @@ describe('compareRowsBySorting', () => {
     const sorting: SortingState<Row> = [{ columnKey: 'score' }];
 
     expect(
-      compareRowsBySorting({ compareText, left: alpha, right: beta, sorting }),
+      compareRowsBySorting({
+        compareText,
+        emptyFirst: NONE,
+        left: alpha,
+        right: beta,
+        sorting,
+      }),
     ).toBe(0);
     expect(
       compareRowsBySorting({
         compareText,
+        emptyFirst: NONE,
         left: beta,
         right: gamma,
         sorting: [],

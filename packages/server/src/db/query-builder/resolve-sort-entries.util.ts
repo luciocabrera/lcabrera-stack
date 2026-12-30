@@ -1,10 +1,12 @@
 import type {
   ColumnReference,
+  NullPlacement,
   ReadScope,
   RowsReadSort,
 } from './query-builder.types.ts';
 
 import { resolveColumnReference } from './resolve-column-reference.util.ts';
+import { toDefaultNullPlacement } from './to-default-null-placement.util.ts';
 import { toSortExpression } from './to-sort-expression.util.ts';
 
 type ResolvedSortEntries = {
@@ -22,6 +24,7 @@ type ResolveSortEntriesArgs = {
 type SortEntry = {
   readonly columnSql: string;
   readonly direction: 'asc' | 'desc';
+  readonly nulls: NullPlacement;
   readonly toValueSql: (placeholder: string) => string;
 };
 
@@ -32,7 +35,7 @@ export const resolveSortEntries = ({
   startParamIndex,
 }: ResolveSortEntriesArgs) =>
   sort.reduce<ResolvedSortEntries>(
-    ({ entries, values }, { column, direction, order }) => {
+    ({ entries, values }, { column, direction, nulls, order }) => {
       const codesPlaceholder = `$${startParamIndex + values.length}`;
       const { sql } = resolveColumnReference({
         allowedColumns,
@@ -50,6 +53,7 @@ export const resolveSortEntries = ({
               order,
             }),
             direction,
+            nulls: nulls ?? toDefaultNullPlacement(direction),
             toValueSql: (operand) =>
               order?.codes === undefined
                 ? operand

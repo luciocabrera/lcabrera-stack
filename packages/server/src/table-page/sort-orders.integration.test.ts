@@ -7,6 +7,7 @@
 import { beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import type { TableSortOrders } from './create-table-page-reader.util.ts';
+import type { TableEmptyValues } from './table-page.types.ts';
 
 import { getPool } from '../db/get-pool.util.ts';
 import { withTransaction } from '../db/with-transaction.util.ts';
@@ -41,18 +42,25 @@ CREATE TABLE app.visits (
 );
 RESET ROLE;`;
 
-const visits = createTablePageReader<Visit, 'id'>({
-  primaryKey: 'id',
-  target: {
-    allowedColumns: ['id', 'level', 'name', 'stage', 'status'],
-    schema: 'app',
-    table: 'visits',
-  },
-});
+const TARGET = {
+  allowedColumns: ['id', 'level', 'name', 'stage', 'status'],
+  schema: 'app',
+  table: 'visits',
+};
+
+const toVisits = (emptyValues?: TableEmptyValues<keyof Visit>) =>
+  createTablePageReader<Visit, 'id'>({
+    emptyValues,
+    primaryKey: 'id',
+    target: TARGET,
+  });
+
+const visits = toVisits();
 
 type ReadArgs = {
   readonly column: keyof Visit;
   readonly direction: 'asc' | 'desc';
+  readonly emptyValues?: TableEmptyValues<keyof Visit>;
   readonly sortOrders: TableSortOrders<keyof Visit>;
 };
 
@@ -60,23 +68,26 @@ const readPage = async ({
   column,
   cursor,
   direction,
+  emptyValues,
   limit,
   sortOrders,
 }: ReadArgs & {
   readonly cursor?: readonly unknown[];
   readonly limit: number;
 }) => {
-  const { data } = await visits.withSortOrders(sortOrders).selectPage({
-    cursor,
-    filters: [{ column: 'id', operator: 'gt', value: 0 }],
-    includeTotal: false,
-    limit,
-    offset: 0,
-    sort: [
-      { column, direction },
-      { column: 'id', direction: 'asc' },
-    ],
-  });
+  const { data } = await toVisits(emptyValues)
+    .withSortOrders(sortOrders)
+    .selectPage({
+      cursor,
+      filters: [{ column: 'id', operator: 'gt', value: 0 }],
+      includeTotal: false,
+      limit,
+      offset: 0,
+      sort: [
+        { column, direction },
+        { column: 'id', direction: 'asc' },
+      ],
+    });
 
   return data as readonly Visit[];
 };
@@ -225,6 +236,37 @@ describe.runIf(DATABASE_URL)('a page sorted by its own order', () => {
       );
     },
   );
+
+  describe.each([
+    { emptyValues: { others: 'last' }, end: 'last' },
+    { emptyValues: { others: 'first' }, end: 'first' },
+  ] as const)('with empty values $end', ({ emptyValues, end }) => {
+    it.each([
+      { column: 'level', sortOrders: {} },
+      { column: 'name', sortOrders: { name: { collation: 'es-x-icu' } } },
+      { column: 'status', sortOrders: BY_CODE },
+    ] as const)(
+      'puts them there in both directions, page by page too: $column',
+      async (args) => {
+        const readEmpty = async (direction: 'asc' | 'desc') => {
+          const read = { ...args, direction, emptyValues };
+          const rows = await readWhole(read);
+
+          await expect(readByPage(read)).resolves.toStrictEqual(rows);
+
+          return rows.map((row) => row[args.column] === null);
+        };
+        const isLast = end === 'last';
+        const expected = [
+          ...Array.from({ length: isLast ? 6 : 2 }, () => !isLast),
+          ...Array.from({ length: isLast ? 2 : 6 }, () => isLast),
+        ];
+
+        await expect(readEmpty('asc')).resolves.toStrictEqual(expected);
+        await expect(readEmpty('desc')).resolves.toStrictEqual(expected);
+      },
+    );
+  });
 
   it('keeps the order inside a transaction', async () => {
     const { data } = await withTransaction({

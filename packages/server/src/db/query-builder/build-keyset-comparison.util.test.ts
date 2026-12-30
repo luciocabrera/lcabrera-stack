@@ -8,6 +8,7 @@ describe('buildKeysetComparison', () => {
       buildKeysetComparison({
         direction: 'asc',
         isNullValue: false,
+        nulls: 'last',
         placeholder: '$1',
         quotedColumn: '"order_date"',
       }),
@@ -19,6 +20,7 @@ describe('buildKeysetComparison', () => {
       buildKeysetComparison({
         direction: 'asc',
         isNullValue: true,
+        nulls: 'last',
         placeholder: '$1',
         quotedColumn: '"order_date"',
       }),
@@ -30,6 +32,7 @@ describe('buildKeysetComparison', () => {
       buildKeysetComparison({
         direction: 'desc',
         isNullValue: false,
+        nulls: 'first',
         placeholder: '$2',
         quotedColumn: '"order_date"',
       }),
@@ -41,9 +44,48 @@ describe('buildKeysetComparison', () => {
       buildKeysetComparison({
         direction: 'desc',
         isNullValue: true,
+        nulls: 'first',
         placeholder: '$2',
         quotedColumn: '"order_date"',
       }),
     ).toBe('"order_date" IS NOT NULL');
   });
+
+  it.each([
+    {
+      direction: 'desc',
+      expected: '("a" < $1 OR "a" IS NULL)',
+      isNullValue: false,
+      nulls: 'last',
+    },
+    {
+      direction: 'desc',
+      expected: undefined,
+      isNullValue: true,
+      nulls: 'last',
+    },
+    {
+      direction: 'asc',
+      expected: '"a" > $1',
+      isNullValue: false,
+      nulls: 'first',
+    },
+    {
+      direction: 'asc',
+      expected: '"a" IS NOT NULL',
+      isNullValue: true,
+      nulls: 'first',
+    },
+  ] as const)(
+    'follows the chosen place of NULL: $direction, nulls $nulls, null cursor $isNullValue',
+    ({ expected, ...entry }) => {
+      expect(
+        buildKeysetComparison({
+          ...entry,
+          placeholder: '$1',
+          quotedColumn: '"a"',
+        }),
+      ).toBe(expected);
+    },
+  );
 });

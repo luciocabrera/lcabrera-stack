@@ -44,10 +44,11 @@ export const buildKeysetClause = ({
     startParamIndex: startParamIndex + sort.length,
   });
   const entries: readonly KeysetSortEntry[] = resolved.entries.map(
-    ({ columnSql, direction, toValueSql }, index) => ({
+    ({ columnSql, direction, nulls, toValueSql }, index) => ({
       direction,
       isNullValue:
         cursor.values[index] === null || cursor.values[index] === undefined,
+      nulls,
       placeholder: toValueSql(`$${startParamIndex + index}`),
       quotedColumn: columnSql,
     }),
