@@ -63,8 +63,15 @@ export const useBatchSetTableSettings = <TData = Record<string, unknown>>() => {
       persistUiFlags(plan.separateUiFlags);
     }
 
-    if (plan.closesSettings || plan.hasDensityChanged) {
-      metaStore.set(plan.nextStatePatch);
+    if (
+      plan.isDefaultSortingEnded ||
+      plan.closesSettings ||
+      plan.hasDensityChanged
+    ) {
+      metaStore.set({
+        ...plan.nextStatePatch,
+        ...(plan.isDefaultSortingEnded && { isDefaultSortingActive: false }),
+      });
     }
   };
 };

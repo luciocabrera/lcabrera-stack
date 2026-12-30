@@ -121,6 +121,7 @@ export const createTableRouteLoader = <
       metaUiFlags,
       settingsTabOrder,
       sorting,
+      standaloneSortParam,
       totalsPlacement,
     } = readTableLoaderStateFromRequest<TData>({
       appId,
@@ -200,6 +201,8 @@ export const createTableRouteLoader = <
           defaultGrouping !== undefined && capabilityMeta.isGroupingEnabled,
         hasDefaultSorting: defaultSorting !== undefined,
         isColumnLayoutTransient,
+        isDefaultSortingActive:
+          defaultSorting !== undefined && standaloneSortParam === null,
         isUrlStateNested,
         lockedFilters,
         preferredGroupingMode: groupingPreferences.mode,

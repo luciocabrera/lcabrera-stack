@@ -30,4 +30,10 @@ describe('hasTableChrome', () => {
       expect(hasTableChrome({ ...NONE, [feature]: true })).toBe(true);
     },
   );
+
+  it('counts a feature it does not know', () => {
+    const features = { ...NONE, export: true };
+
+    expect(hasTableChrome(features)).toBe(true);
+  });
 });

@@ -21,6 +21,7 @@ export const loader = createTableRouteLoader<
   appId: APP_ID,
   cellPalette: CELL_PALETTE,
   columns: COLUMNS,
+  defaultSorting: [{ columnKey: 'overall', direction: 'desc' }],
   fetchPage: ({ effectiveSorting }) =>
     Promise.resolve({
       data: sortSkillScoreRows({

@@ -35,6 +35,7 @@ type ResolveBatchColumnSettingsUpdateArgs<TData> = {
   readonly columnAxisEmitted?: readonly ColumnAxisEmittedAggregate[];
   readonly columnsState?: Partial<TableColumnsState<TData>>;
   readonly groupingKeys: readonly string[];
+  readonly isDefaultSortingActive?: boolean;
   readonly settings: BatchColumnSettingsUpdate<TData>;
   readonly sortMode?: TableSortMode;
 };
@@ -45,6 +46,7 @@ export const resolveBatchColumnSettingsUpdate = <TData>({
   columnAxisEmitted,
   columnsState,
   groupingKeys,
+  isDefaultSortingActive,
   settings,
   sortMode,
 }: ResolveBatchColumnSettingsUpdateArgs<TData>) => {
@@ -56,6 +58,7 @@ export const resolveBatchColumnSettingsUpdate = <TData>({
   const newSorting = getNewSortingBasedOnColumnKey<TData>({
     columnKey,
     existingSorting: columnsState?.sorting,
+    isDefaultSortingActive,
     sorting,
     sortMode,
   });

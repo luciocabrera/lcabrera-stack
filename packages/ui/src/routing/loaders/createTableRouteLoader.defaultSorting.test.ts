@@ -73,6 +73,12 @@ const load = async ({
   };
 };
 
+const isActive = async (args: Parameters<typeof load>[0]) => {
+  const { result } = await load(args);
+
+  return result.metaState.isDefaultSortingActive;
+};
+
 describe('createTableRouteLoader defaultSorting', () => {
   it('reads a request with no sort in the default order, the primary key appended', async () => {
     const { effectiveSorting, result } = await load({
@@ -161,6 +167,26 @@ describe('createTableRouteLoader defaultSorting', () => {
     const { result } = await load({ defaultSorting: DEFAULT_SORTING });
 
     expect(result.metaState.hasDefaultSorting).toBe(true);
+  });
+
+  it('tells the client the default is in use only for a request with no sort of its own', async () => {
+    expect(await isActive({ defaultSorting: DEFAULT_SORTING })).toBe(true);
+    expect(
+      await isActive({
+        defaultSorting: DEFAULT_SORTING,
+        url: sortingUrl(DEFAULT_SORTING),
+      }),
+    ).toBe(false);
+    expect(
+      await isActive({
+        defaultSorting: DEFAULT_SORTING,
+        url: `http://localhost/rows?sorting=${encodeURIComponent('{}')}`,
+      }),
+    ).toBe(false);
+    expect(await isActive({})).toBe(false);
+    expect(await isActive({ meta: { isDefaultSortingActive: true } })).toBe(
+      false,
+    );
   });
 
   it('reports no default where the route declared none', async () => {

@@ -290,4 +290,37 @@ describe('resolveColumnSortingUpdate', () => {
       result.kind === 'updated' && result.persistenceEntry.searchParamValue,
     ).toBeUndefined();
   });
+
+  it('writes the picked column alone while the starting order is in use', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        hasDefaultSorting: true,
+        isDefaultSortingActive: true,
+        sort: { columnKey: 'total_amount', direction: 'asc' },
+      }),
+    ).toMatchObject({
+      kind: 'updated',
+      persistenceEntry: { searchParamValue: '{"total_amount":"asc"}' },
+      sorting: [{ columnKey: 'total_amount', direction: 'asc' }],
+    });
+  });
+
+  it('reports a change of places as a change when the direction is the same', () => {
+    expect(
+      resolveColumnSortingUpdate<Row>({
+        ...baseArgs(),
+        existingSorting: LONGER_SORT,
+        replacesColumnKey: 'status',
+        sort: { columnKey: 'priority', direction: 'desc' },
+      }),
+    ).toMatchObject({
+      kind: 'updated',
+      sorting: [
+        { columnKey: 'priority', direction: 'desc' },
+        { columnKey: 'status', direction: 'asc' },
+      ],
+    });
+  });
 });

@@ -497,4 +497,32 @@ describe('useBatchSetColumnSettings', () => {
       expect.not.objectContaining({ hasDefaultFilters: expect.anything() }),
     );
   });
+
+  it.each([
+    { isPersisted: true, written: [{ isDefaultSortingActive: false }] },
+    { isPersisted: false, written: [] },
+  ])(
+    'ends the starting order for a new sort only when it was saved: $isPersisted',
+    ({ isPersisted, written }) => {
+      mockMetaStore.set.mockClear();
+      mockPersistTableState.mockReturnValue(isPersisted);
+      mockMetaStore.get.mockReturnValueOnce({
+        hasDefaultSorting: true,
+        isDefaultSortingActive: true,
+        persistenceKey: 'orders-table',
+      });
+
+      const { result } = renderHook(() =>
+        useBatchSetColumnSettings<{ readonly name: string }>(),
+      );
+
+      act(() => {
+        result.current({ columnKey: 'name', sorting: 'desc' });
+      });
+
+      expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual(
+        written.map((patch) => expect.objectContaining(patch)),
+      );
+    },
+  );
 });

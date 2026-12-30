@@ -62,7 +62,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   const isStaticFill = features.columnMenu && layout === 'static';
   const pinnedStylex = getPinnedStyle(pinInfo);
   const shadowStylex = getShadowStyle(pinInfo);
-  const layoutStylex = getHeaderLayoutStyles({
+  const cellLayoutStylex = getHeaderLayoutStyles({
     column: sizedColumn,
     layout,
     pinInfo,
@@ -85,7 +85,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
         tableHeaderCellStyles.base(effectiveMinWidth, currentWidth),
         pinnedStylex,
         shadowStylex,
-        layoutStylex.cell,
+        cellLayoutStylex,
         isStaticFill && tableHeaderCellStyles.staticFill,
         hasCornerRoom && tableHeaderCellStyles.cornerRoom,
         customStylex,
@@ -106,10 +106,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
             isStaticFill && tableHeaderCellStyles.staticFillRow,
           )}
         >
-          <TableHeaderLabel<TData>
-            column={column}
-            customStylex={layoutStylex.label}
-          />
+          <TableHeaderLabel<TData> column={column} />
           <TableHeaderCellControls<TData>
             columnKey={columnKey}
             columnLabel={label}
