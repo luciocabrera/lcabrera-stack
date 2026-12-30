@@ -6,6 +6,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import type { PinnedSidePanelProps } from './PinnedSidePanel.types';
 
 import { sidePanelStyles } from '../SidePanel.stylex';
+import { SidePanelNameContext } from '../SidePanelName.context';
 import { resolveSidePanelSurfaceStyles } from '../utils';
 
 export const PinnedSidePanel = ({
@@ -33,7 +34,14 @@ export const PinnedSidePanel = ({
       {...props}
       {...panelStyles}
     >
-      <div {...stylex.props(sidePanelStyles.content)}>{children}</div>
+      <SidePanelNameContext
+        value={{
+          'aria-label': props['aria-label'] ?? translations.sidePanel.label,
+          'aria-labelledby': props['aria-labelledby'],
+        }}
+      >
+        <div {...stylex.props(sidePanelStyles.content)}>{children}</div>
+      </SidePanelNameContext>
       {resizeHandle}
     </aside>
   );

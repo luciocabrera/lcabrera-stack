@@ -1133,6 +1133,25 @@ setting — page sizes, the fallback order, the grouped-row ceiling — has a
 default, and passing `fetchPage` and `tableName` instead of `source` still
 works for a page that does not come from one table.
 
+The loader calls `fetchPage` and `resolveLockedFilters` with the route's
+`context` beside the `request`, so a source reads what your middleware set, such
+as the signed-in user, without parsing the request again:
+
+```ts
+export const loader = createTableRouteLoader<Order, OrdersPage>({
+  appId: 'my-app',
+  columns: COLUMNS,
+  fetchPage: ({ context, effectiveSorting, filters }) =>
+    readOrders({ effectiveSorting, filters, user: context.get(userContext) }),
+  persistenceKey: 'orders',
+  tableName: 'orders',
+  title: { plural: 'Orders', singular: 'Order' },
+});
+```
+
+`userContext` is your own `createContext()` from `react-router`, and
+`readOrders` your own read.
+
 The loader always sends the reader a sort, at least the primary key, so the
 reader's fallback order never applies on this path. To open the grid in another
 order, pass `defaultSorting`, for example
@@ -2071,8 +2090,9 @@ position itself, keyed by each history entry:
 - Back and forward return to the position that history entry had. A list that
   loads its rows page by page starts again with its first page, so the shell
   moves down with it as the pages load, until it is back at that position. It
-  stops as soon as the reader scrolls, presses a key or touches the page. A
-  modifier alone or a shortcut such as Alt and an arrow does not count. This
+  keeps that position when rows replace their placeholders. It stops as soon as
+  the reader scrolls, presses a key or touches the page, or when your code
+  scrolls the page once it is there. A modifier alone or a shortcut such as Alt and an arrow does not count. This
   needs the end of the list near the end of the page: with more than a screen
   of content under it, the next page does not load by itself. A table that
   scrolls in its own box is not covered.
@@ -4741,6 +4761,13 @@ as Safari, it listens for the press itself. Both the press and the release have
 to land outside the panel, so selecting text inside it and letting go over the
 backdrop leaves it open. The option is off by default, and a pinned panel
 ignores it.
+
+### A long side panel and the keyboard
+
+While the content of `SidePanelBody` is taller than its room, the body is a tab
+stop, so Page Down, the arrow keys, Home and End scroll it. It has the role
+`group` and the panel's name, so give the panel an `aria-labelledby` or an
+`aria-label`. A body that fits adds no tab stop.
 
 ### A side panel title at another heading level
 

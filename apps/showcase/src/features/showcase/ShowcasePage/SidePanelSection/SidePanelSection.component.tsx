@@ -21,7 +21,7 @@ import {
 } from '@lcabrera/ui/components/SidePanel';
 import { ICON_SIZE_MD } from '@lcabrera/ui/design-system/constants';
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { styles as pageStyles } from '../ShowcasePage.stylex';
 import { ShowcaseSection } from '../ShowcaseSection';
@@ -29,6 +29,7 @@ import { ShowcaseSubsection } from '../ShowcaseSubsection';
 import { styles } from './SidePanelSection.stylex';
 
 export const SidePanelSection = () => {
+  const informationTitleId = useId();
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(false);
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
 
@@ -95,13 +96,16 @@ export const SidePanelSection = () => {
       </SidePanel>
 
       <SidePanel
+        aria-labelledby={informationTitleId}
         isOpen={isRightPanelOpen}
         onClose={handleCloseRight}
         position='right'
         size='lg'
       >
         <SidePanelHeader>
-          <SidePanelTitle icon={<InfoIcon />}>Information</SidePanelTitle>
+          <SidePanelTitle icon={<InfoIcon />} id={informationTitleId}>
+            Information
+          </SidePanelTitle>
         </SidePanelHeader>
         <SidePanelBody>
           <Card elevation='sm'>
