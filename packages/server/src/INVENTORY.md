@@ -77,7 +77,7 @@ shapes. A read may join along a declared foreign key (ADR-143).
 
 plus the shared `query-builder.types.ts` types. Every other file in that
 folder (`assertSafeIdentifier`, `assertColumnAllowed`, `assertKeysetCursor`,
-`appendFilterClause`, `appendComparisonClause`, `buildWhereClause`,
+`appendFilterClause`, `toFilterComparison`, `toAccentFreeSql`, `appendComparisonClause`, `buildWhereClause`,
 `buildKeysetClause`, `buildKeysetBranch`, `buildKeysetComparison`,
 `resolveSortEntries`, `toSortExpression`, `toSortText`, `toDefaultNullPlacement`, `assertCollationName`, `buildSortClause`,
 `buildReturningClause`, `buildOrderByClause`, `buildOptionalNumericClauses`,
