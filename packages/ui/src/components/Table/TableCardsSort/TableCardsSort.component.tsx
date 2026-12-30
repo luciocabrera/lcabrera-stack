@@ -17,16 +17,22 @@ import {
 import { useSetColumnSorting } from '../contexts/TableConfig/columns/actions';
 import { useGetPinnedColumnPartition } from '../contexts/TableConfig/columns/selectors';
 import { useGetColumnsSorting } from '../contexts/TableConfig/columns/selectors/useGetColumnsSorting.hook';
-import { useGetTableDensity } from '../contexts/TableConfig/meta/selectors';
+import {
+  useGetTableDensity,
+  useGetTableLocale,
+} from '../contexts/TableConfig/meta/selectors';
 import { useReaderSort } from '../hooks/useReaderSort.hook';
 import { TABLE_DENSITY_SCALE } from '../Table.constants';
 import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
+import { withMeasureName } from '../utils/withMeasureName.util';
 import { styles } from './TableCardsSort.stylex';
 import { toCardsSortOptions } from './utils/toCardsSortOptions.util';
 
 export const TableCardsSort = () => {
   const listRef = useRef<HTMLSelectElement>(null);
-  const { commands, common, table } = useTranslations();
+  const translations = useTranslations();
+  const { commands, common, table } = translations;
+  const locale = useGetTableLocale();
   const { paddingInline } = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
@@ -34,7 +40,9 @@ export const TableCardsSort = () => {
   const { labels, restore } = useReaderSort();
   const setSorting = useSetColumnSorting<Record<string, unknown>>();
   const options = toCardsSortOptions({
-    columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols],
+    columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols].map(
+      (column) => withMeasureName({ column, locale, translations }),
+    ),
     noneLabel: common.none,
   });
 

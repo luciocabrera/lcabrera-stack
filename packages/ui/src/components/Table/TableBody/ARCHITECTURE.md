@@ -214,3 +214,10 @@ both set `justifyContent: 'inherit'` rather than a value of their own. Hardcodin
 `flex-end` in either would move the type decision into a component that does not
 own the column, and would align the measures while leaving the em dash and the
 blanked cells behind.
+
+With `compactLayout='cards'` there is one more element in between: the `value`
+of `TableBodyCardContent` wraps the content of every cell. `inherit` reads the
+parent element, also one with `display: contents`, so `value` has to pass
+`justifyContent: 'inherit'` on. Without it the measures stand at the start of
+their columns while the table is wide. In a card `value` says `normal` instead:
+a card's values all start at the same edge, whatever their type.
