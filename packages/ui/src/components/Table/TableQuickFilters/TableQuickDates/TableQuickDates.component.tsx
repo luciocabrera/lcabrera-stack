@@ -7,7 +7,10 @@ import { TextInput } from '#ui/components/TextInput';
 import { PASSWORD_MANAGER_IGNORE_PROPS } from '#ui/constants/autofill.constants';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
-import type { TableQuickDatesProps } from './TableQuickDates.types';
+import type {
+  TableQuickDatesProps,
+  TakeDateArgs,
+} from './TableQuickDates.types';
 
 import { useGetTableLocale } from '../../contexts/TableConfig/meta/selectors';
 import { useGetTableHasPlaceholderRows } from '../../contexts/TableData/data/selectors';
@@ -23,6 +26,8 @@ import {
   toDatesFilter,
   toDatesText,
 } from './utils/quickDates.util';
+
+const DELETE_KEYS = new Set(['Backspace', 'Delete']);
 
 export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
   const summaryId = useId();
@@ -41,6 +46,14 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
     readDatesText(filter) === ''
       ? getFilterSummary({ column, filter, locale, translations })
       : undefined;
+
+  const take = ({ input, part }: TakeDateArgs) => {
+    const next = { ...dates, [part]: input.value };
+    const isTyping = input.validity.badInput || !areDatesWhole(next);
+    const send = isTyping ? hold : change;
+
+    send(toDatesText(next));
+  };
 
   const settle = () => {
     if (isHeld === true) drop();
@@ -77,14 +90,16 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
               label={label}
               onBlur={settle}
               onInput={({ currentTarget }: InputEvent<HTMLInputElement>) => {
-                const next = { ...dates, [part]: currentTarget.value };
-                const isTyping =
-                  currentTarget.validity.badInput || !areDatesWhole(next);
-                const send = isTyping ? hold : change;
-
-                send(toDatesText(next));
+                take({ input: currentTarget, part });
               }}
               onKeyDown={handleKeyDown}
+              onKeyUp={({
+                currentTarget,
+                key,
+              }: KeyboardEvent<HTMLInputElement>) => {
+                if (DELETE_KEYS.has(key) && currentTarget.value === '')
+                  take({ input: currentTarget, part });
+              }}
               type='date'
               value={dates[part]}
               {...PASSWORD_MANAGER_IGNORE_PROPS}

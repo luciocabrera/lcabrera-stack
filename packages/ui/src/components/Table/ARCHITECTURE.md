@@ -184,9 +184,9 @@ it there, so neither prop is drilled and neither is written to a store.
   share `useQuickDraft`, with the two dates held as one text. A native date box
   reports the years 0002, 0020 and 0202 while someone types 2026, and an empty value
   while a part is missing, so the dates hold such a value back and drop it on leaving.
-  Firefox no longer reports the missing part when the box loses the focus, and React
-  sends no change event from one empty value to another. So the dates listen to
-  `input`, and the draft remembers that it is held.
+  Firefox no longer reports the missing part once the box loses the focus, so the
+  draft remembers that it is held. No browser sends an event when the last part is
+  deleted, because the value was already empty, so a released key checks for that.
   A list writes at once and needs no draft.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns

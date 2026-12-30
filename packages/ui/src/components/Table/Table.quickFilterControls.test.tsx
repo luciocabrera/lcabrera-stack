@@ -217,18 +217,43 @@ describe('the dates of the quick filters', () => {
     },
   );
 
-  it('removes the filter once the last part of a day is deleted', async () => {
-    renderRowsFromMay10();
-    setBadInput(true);
-    setDay({ part: 'from', value: '' });
-    setBadInput(false);
-    fireEvent.input(day('from'));
-    await pause();
+  it.each(['Backspace', 'Delete'])(
+    'removes the filter once %s takes the last part of a day',
+    async (key) => {
+      renderRowsFromMay10();
+      setBadInput(true);
+      setDay({ part: 'from', value: '' });
+      fireEvent.keyUp(day('from'), { key });
+      await pause();
+      expect(shownKeys()).toStrictEqual(['2', '3']);
 
-    expect(shownKeys()).toStrictEqual(['1', '2', '3']);
-    fireEvent.blur(day('from'));
-    expect(day('from').value).toBe('');
-  });
+      setBadInput(false);
+      fireEvent.keyUp(day('from'), { key });
+      await pause();
+      expect(shownKeys()).toStrictEqual(['1', '2', '3']);
+
+      fireEvent.blur(day('from'));
+      expect(day('from').value).toBe('');
+    },
+  );
+
+  it.each([
+    { key: 'Tab', value: '' },
+    { key: 'Backspace', value: '0202-05-10' },
+  ])(
+    'puts the day back after $key leaves "$value" in the box',
+    async ({ key, value }) => {
+      renderRowsFromMay10();
+      setBadInput(value === '');
+      setDay({ part: 'from', value });
+      setBadInput(false);
+      fireEvent.keyUp(day('from'), { key });
+      await pause();
+      fireEvent.blur(day('from'));
+
+      expect(day('from').value).toBe('2026-05-10');
+    },
+  );
 
   it('takes Enter at once without submitting, and leaves other keys alone', () => {
     renderRows();
