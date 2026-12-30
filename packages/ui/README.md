@@ -319,7 +319,9 @@ const columns = inferTableColumnsFromJson({ rows });
 When no `TableLayout` sits above it, a `Table` keeps its rows in memory,
 whether it was given an array or a response read through `dataSelector`. Sorting, filtering, resizing, pinning
 and scrolling all run on them in the browser, and the table writes nothing back
-to a URL or a cookie. Such a table mounts its own table providers, so it renders
+to a URL or a cookie. A text filter there ignores
+case and accents, so `maria` finds `María`; "equals" and "does not equal" compare
+the exact text. Set `isAccentSensitive` on a column to tell the two names apart. Such a table mounts its own table providers, so it renders
 the same inside another grid as on its own. When it shows any settings, menu,
 resize or title-bar chrome, it also adds the notification and global-settings
 providers if those are missing. Under `TableLayout`, the layout's providers and
@@ -1292,6 +1294,43 @@ both are given, the two are merged tone by tone, and the prop wins: a tone both
 palettes name takes the prop's colours, and a tone only the loader names keeps
 the loader's. A tone neither names falls back to the built-in tones, then to
 `neutral`.
+
+#### One heading for each sum
+
+A sum or count has two headings: its function, and the label of its column in a
+row above. In a report where every column has one measure, `meta` can ask for the
+column's label alone, in one row:
+
+```tsx
+export const loader = createTableRouteLoader<Order, OrdersPage>({
+  // …
+  meta: { measureHeadings: 'column' },
+});
+```
+
+The labels on the cards and in the "Sort by" list follow. A screen reader still
+says "Sum of Deposit", and the grouping tab of the table settings still names the
+function of each column. While a column shows two measures, such as a sum and an
+average, or the table has a column axis, the two rows stay. On `TableLayout` the
+setting is `metaState.measureHeadings`.
+
+#### Leave out a subtotal that repeats its only group
+
+With two or more keys in `rollup` mode, every group ends in a subtotal. One with a
+single group under it shows the figures of that group again. `meta` can leave
+those out:
+
+```tsx
+export const loader = createTableRouteLoader<Order, OrdersPage>({
+  // …
+  meta: { hasSingleRowSubtotals: false },
+});
+```
+
+A subtotal with two or more groups under it stays, and so does the grand total.
+Shares do not change. A group without its subtotal has no fold control, and it stays
+in view in a table that starts folded. On `TableLayout` the setting is
+`metaState.hasSingleRowSubtotals`.
 
 ### Labels for a filter's options
 

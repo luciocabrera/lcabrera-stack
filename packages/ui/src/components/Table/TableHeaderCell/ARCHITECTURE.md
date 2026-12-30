@@ -44,7 +44,8 @@ TableHeaderCell/
 └── utils/
     ├── getPinnedStyle.util.ts           → Returns left/right pinned StyleX
     ├── getShadowStyle.util.ts           → Returns shadow separator StyleX
-    └── resolveAriaSort.util.ts          → Sort state → aria-sort, or nothing on an unsortable column
+    ├── resolveAriaSort.util.ts          → Sort state → aria-sort, or nothing on an unsortable column
+    └── resolveHeaderNames.util.ts       → What the cell shows, and the names its controls and a screen reader give it
 ```
 
 ## Grid semantics

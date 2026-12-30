@@ -95,3 +95,4 @@ its own gate, not a shared value.
 - `./objects/drop-nullish-values.util` — omit null/undefined entries from a record
 - `./objects/merge-objects.util`
 - `./strings/empty-to-undefined.util` — map an empty string to `undefined`
+- `./strings/strip-accents.util` — take the accents off the letters of a text

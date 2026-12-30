@@ -201,6 +201,10 @@ it there, so neither prop is drilled and neither is written to a store.
   empty value for a day with one part missing. A changed default does the same there,
   so the default is the day of the applied filter, which a missing part leaves alone.
   A list writes at once and needs no draft.
+- What a reader enters before the page hydrates is still in the control, but no event
+  told React about it. Each quick control reads itself once with the `useAdoptEarlyInput`
+  of `Form` and writes a difference like any other change. A date box therefore writes
+  its day only after that day changed, or its first effect would wipe the early one.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
@@ -873,6 +877,14 @@ announcement per column rather than a second header row in the sequence
 writes the source column's name into the label of each value and into the list
 to sort the cards by.
 
+`metaState.measureHeadings: 'column'` drops the function from what is drawn: the
+header has no band row, and the header cell, the card label and the list to sort
+by show the source column's label. `hasColumnHeadings` decides that for the table
+as a whole, from the painted columns, so a second measure of one column brings
+both rows back everywhere. It is not on under a column axis. The columns in the
+store keep `label` and `headerGroupLabel`, and `resolveHeaderNames` takes the
+accessible name and the name in the column's menu from them.
+
 **The store's derived column fields are only valid derived together.**
 `normalizedColumns`, `effectiveColumns`, `pinnedColumnPartition` and
 `pinnedColumnOffsets` all come out of one `deriveColumnViewState` call, and an
@@ -910,6 +922,15 @@ to treat the empty path as the root rather than as a malformed summary.
 `resolveGroupTreeNodes` reads it as the **root**: the grand total is a sibling
 of the top-level groups, not their parent — making it their ancestor would put
 the whole grid inside one collapsible subtree.
+
+**A subtotal with one group directly under it can be left out.** With
+`hasSingleRowSubtotals: false`, `useGetTableData` gives the rows without it, in
+both layouts, and the fold and focus actions build their tree from the same rows. A grouped read returns whole
+(ADR-059), so the loaded rows are enough to count its groups. The data store keeps every row, and
+shares read that store. The group then owns no row, so ADR-083 gives it no
+fold control, and `resolveGroupTreeNodes` hides a row only under a folded
+ancestor that has a row of its own: otherwise a table that starts folded would
+hide a group with nothing left to open it.
 
 **`path.length` is not a depth, and the rendering never treats it as one.** It
 coincides with depth only while every grouping set is a **prefix** of the key

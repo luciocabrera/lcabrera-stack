@@ -129,6 +129,34 @@ describe('fetchPage', () => {
     ]);
   });
 
+  it('ignores accents where the reader does', async () => {
+    resolveGroupRead.mockResolvedValueOnce({
+      kind: 'refused',
+      message: 'A subtotal has no rows of its own.',
+      reason: 'subtotal',
+    });
+
+    await createGroupDetailReads({
+      columns: COLUMNS,
+      ignoreAccents: ['name'],
+      limit: 50,
+      reader: { resolveGroupRead, resolveGroupRestriction, selectPage },
+    }).fetchPage({
+      effectiveSorting: [],
+      filters: { name: { operator: 'contains', type: 'text', value: 'José' } },
+      request,
+    });
+
+    expect(resolveGroupRead.mock.lastCall?.[0].filters).toStrictEqual([
+      {
+        column: 'name',
+        ignoreAccents: true,
+        operator: 'ilike',
+        value: '%José%',
+      },
+    ]);
+  });
+
   it('refuses a time zone the runtime does not know at creation', () => {
     expect(() =>
       createGroupDetailReads({

@@ -14,6 +14,7 @@ export type TableHeaderCellControlsProps<TData> =
 export type TableHeaderCellProps<TData> = ComponentPropsWithoutRef<'th'> & {
   readonly columnKey: DataKey<TData>;
   readonly customStylex?: StyleXStyles;
+  readonly hasColumnHeading?: boolean;
   readonly hasSettings?: boolean;
   readonly isLoadingState?: boolean;
 };

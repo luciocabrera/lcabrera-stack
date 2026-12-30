@@ -160,14 +160,14 @@ The contract a table filter UI speaks, and the mappers that translate it into
 `QueryFilter[]`. Table-agnostic — any table's filter state maps through
 `toQueryFilters`.
 
-| Import                         | What it does                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `filters.types`                | `ColumnFilter` and its members, re-exported from `@lcabrera/api`, and `ColumnFilterMapper` |
-| `to-query-filters.util`        | Dispatches a `Record<column, ColumnFilter>` to the per-type mappers                        |
-| `to-date-query-filters.util`   | Date filter → `gte`/`lt` bounds on the starts of calendar days                             |
-| `to-number-query-filters.util` | Number/currency filter → comparison operators                                              |
-| `to-text-query-filters.util`   | Text filter → `ilike`/`notIlike` patterns and `eq`/`neq`                                   |
-| `to-select-query-filters.util` | Select/multi-select → `in`/`eq`/`neq`                                                      |
+| Import                         | What it does                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `filters.types`                | `ColumnFilter` and its members, re-exported from `@lcabrera/api`, `ColumnFilterMapper` and `IgnoreAccents` |
+| `to-query-filters.util`        | Dispatches a `Record<column, ColumnFilter>` to the per-type mappers                                        |
+| `to-date-query-filters.util`   | Date filter → `gte`/`lt` bounds on the starts of calendar days                                             |
+| `to-number-query-filters.util` | Number/currency filter → comparison operators                                                              |
+| `to-text-query-filters.util`   | Text filter → `ilike`/`notIlike` patterns and `eq`/`neq`                                                   |
+| `to-select-query-filters.util` | Select/multi-select → `in`/`eq`/`neq`                                                                      |
 
 ### Request sort — `@lcabrera/server/sort/*`
 
@@ -597,6 +597,73 @@ export const contacts = createTablePageReader<Contact, 'id'>({
   not mapped. `toQueryFilters` takes the same `filterMappers`.
 - **A page that opens one group's rows** needs the same map: pass it to
   `createGroupDetailReads`. The value of the group itself is not mapped.
+
+### Find a text with or without its accents
+
+A text filter ignores upper and lower case but not accents, so `maria` does not
+find `María`. Set `ignoreAccents` and it does, and `maría` finds `Maria` too:
+
+```ts
+type Person = {
+  readonly city: string;
+  readonly id: number;
+  readonly name: string;
+};
+
+export const people = createTablePageReader<Person, 'id'>({
+  ignoreAccents: true,
+  pagePath: '/people/page',
+  primaryKey: 'id',
+  target: {
+    allowedColumns: ['city', 'id', 'name'],
+    schema: 'app',
+    table: 'people',
+  },
+});
+```
+
+`true` is for every column. Name the columns to do it for some, as in
+`ignoreAccents: ['name']`.
+
+- **It is what a `Table` that holds all its rows does by itself.** Set it here too
+  when an app has both kinds of list, so they find the same rows.
+- **"Contains", "starts with", "ends with" and "does not contain" ignore accents.**
+  "Equals" and "does not equal" compare the exact text.
+- **It needs no extension**, but the database has to be UTF-8, as `normalize`
+  requires.
+- **It is off unless you set it, because of its cost on a big table.** Postgres
+  works out the text without accents for every row it reads, which takes several
+  times as long as the plain search. A list of a few thousand rows does not
+  notice. A trigram index on the plain column does not serve this search.
+- **On a big table, add a trigram index on the same expression.** Only the index
+  needs an extension, `pg_trgm`:
+
+  ```sql
+  CREATE EXTENSION IF NOT EXISTS pg_trgm;
+  CREATE INDEX ON app.people USING gin (
+    (regexp_replace(normalize("name", NFD), '[\u0300-\u036f]', '', 'g')) gin_trgm_ops
+  );
+  ```
+
+- **Without that extension, store the text without accents** in a column that
+  Postgres keeps up to date:
+
+  ```sql
+  ALTER TABLE app.people ADD COLUMN name_plain text GENERATED ALWAYS AS (
+    regexp_replace(normalize("name", NFD), '[\u0300-\u036f]', '', 'g')
+  ) STORED;
+  ```
+
+  Bind the search to `name_plain`, leave it out of `ignoreAccents`, and take the
+  accents off what is typed with `stripAccents` of
+  `@lcabrera/utils/strings/strip-accents.util` in `filterMappers`.
+
+- **"ø", "ß" and "ł" are letters of their own**, not a letter with an accent, so
+  `lodz` does not find `Łódź`.
+- **A page that opens one group's rows** needs the same value: pass it to
+  `createGroupDetailReads`. `toQueryFilters` takes it too.
+- **In a descriptor**, a filter with `ilike` or `notIlike` takes
+  `ignoreAccents: true`.
 
 ### Put empty values last
 
