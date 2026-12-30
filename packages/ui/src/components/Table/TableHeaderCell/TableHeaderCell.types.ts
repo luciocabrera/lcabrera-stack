@@ -14,6 +14,9 @@ export type TableHeaderCellControlsProps<TData> =
 export type TableHeaderCellProps<TData> = ComponentPropsWithoutRef<'th'> & {
   readonly columnKey: DataKey<TData>;
   readonly customStylex?: StyleXStyles;
+  readonly hasColumnHeading?: boolean;
+  /** Keeps room at its end for the settings button in the corner, and its label whole. */
+  readonly hasCornerRoom?: boolean;
   readonly hasSettings?: boolean;
   readonly isLoadingState?: boolean;
 };

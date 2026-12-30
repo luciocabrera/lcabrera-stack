@@ -144,6 +144,7 @@ export { PageHeader } from './components/PageHeader/PageHeader.component';
 export type { PageHeaderProps } from './components/PageHeader/PageHeader.types';
 export { PositionedImage } from './components/PositionedImage/PositionedImage.component';
 export type {
+  ImageFrameShape,
   ImagePosition,
   PositionedImageProps,
 } from './components/PositionedImage/PositionedImage.types';

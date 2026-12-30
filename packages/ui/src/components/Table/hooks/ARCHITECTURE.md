@@ -36,6 +36,7 @@ hooks/
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
 │   ├── resolveKeyboardResizeAction.util.ts → Key → step/jump/reset/ignore policy (+ .test)
+│   ├── resolveResizeStartWidth.util.ts  → Drawn width in the static layout, else the given one (+ .test)
 │   ├── resolveResizeWidth.util.ts       → Pointer delta → clamped column width (+ .test)
 │   └── startColumnResizeSession.service.ts → Opens a drag session: listeners, RAF, body styles (+ .test)
 └── index.ts                             → Barrel export
@@ -108,6 +109,11 @@ through `useSetColumnSizing`, which persists on its own.
 The pure computations live in `utils/`: `createResizeStartData` resolves the
 drag origin and effective bounds, `resolveResizeWidth` clamps the dragged width,
 and `resolveKeyboardResizeAction` maps a keypress to a step/jump/reset/ignore.
+
+In the static layout a column grows with its content, so it can be drawn wider
+than its stored width. There a drag and an arrow key start from the measured width
+of the header cell (`resolveResizeStartWidth`): from the stored one, a pull to the
+right would first make the column narrower.
 
 ### useColumnDragSession
 

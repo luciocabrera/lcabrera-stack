@@ -13,7 +13,8 @@ export type RadioOptionGroupProps<TValue extends string = string> = Pick<
 > & {
   /** Draws every option as switched off, and keeps it from being chosen. */
   readonly isDisabled?: boolean;
-  readonly layout?: 'column' | 'grid';
+  /** `'list'` draws the options as plain lines, without a card around each. */
+  readonly layout?: 'column' | 'grid' | 'list';
   readonly name: string;
   readonly onChange: (value: TValue) => void;
   readonly options: readonly RadioOption<TValue>[];

@@ -11,5 +11,6 @@ export const styles = stylex.create({
   },
   fillHeight: {
     height: '100%',
+    minHeight: 0,
   },
 });

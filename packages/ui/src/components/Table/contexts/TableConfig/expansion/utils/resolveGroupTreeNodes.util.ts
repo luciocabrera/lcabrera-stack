@@ -17,6 +17,7 @@ export type GroupTreeNode = {
 
 type GetHasCollapsedAncestorArgs = {
   readonly defaultFold: TableGroupFold;
+  readonly ownKeys: ReadonlySet<string>;
   readonly path: readonly TableGroupKeyValue[];
   readonly toggledGroupPaths: ReadonlySet<string>;
 };
@@ -40,16 +41,18 @@ const resolveGroupLevel = (path: readonly TableGroupKeyValue[]) =>
 
 const getHasCollapsedAncestor = ({
   defaultFold,
+  ownKeys,
   path,
   toggledGroupPaths,
 }: GetHasCollapsedAncestorArgs) =>
-  path.slice(0, -1).some((_unused, index) =>
-    isGroupCollapsed({
-      defaultFold,
-      pathKey: resolveGroupPathKey(path.slice(0, index + 1)),
-      toggledGroupPaths,
-    }),
-  );
+  path.slice(0, -1).some((_unused, index) => {
+    const pathKey = resolveGroupPathKey(path.slice(0, index + 1));
+
+    return (
+      ownKeys.has(pathKey) &&
+      isGroupCollapsed({ defaultFold, pathKey, toggledGroupPaths })
+    );
+  });
 
 export const resolveGroupTreeNodes = ({
   defaultFold,
@@ -57,6 +60,9 @@ export const resolveGroupTreeNodes = ({
   toggledGroupPaths,
 }: ResolveGroupTreeNodesArgs): readonly GroupTreeNode[] => {
   const nodes: GroupTreeNode[] = [];
+  const ownKeys = new Set(
+    summaries.map((summary) => resolveGroupPathKey(summary?.path ?? [])),
+  );
   let openGroup: OpenGroup | undefined;
 
   for (const summary of summaries) {
@@ -75,6 +81,7 @@ export const resolveGroupTreeNodes = ({
     const pathKey = resolveGroupPathKey(path);
     const isVisible = !getHasCollapsedAncestor({
       defaultFold,
+      ownKeys,
       path,
       toggledGroupPaths,
     });

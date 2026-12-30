@@ -9,7 +9,7 @@ type HandleToggleMenuArgs = {
   readonly closeMenu: () => void;
   readonly getContainerRect: () => BoundsRect;
   readonly getTriggerElement: () => HTMLElement | null;
-  readonly menuElement: HTMLDivElement | null;
+  readonly menuElement: HTMLElement | null;
   readonly setIsMenuOpen: (isMenuOpen: boolean) => void;
   readonly setMenuPosition: (position: MenuPosition | undefined) => void;
 };

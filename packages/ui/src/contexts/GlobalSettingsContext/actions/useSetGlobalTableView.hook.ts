@@ -1,5 +1,7 @@
 import type { TableViewMode } from '#ui/components/Table/Table.types';
 
+import { withTableChoice } from '#ui/utils/globalSettings/withTableChoice.util';
+
 import { useGlobalSettingsContextValue } from '../useGlobalSettingsContextValue.hook';
 import { useSetGlobalTableDisplayPreferences } from './useSetGlobalTableDisplayPreferences.hook';
 
@@ -14,14 +16,12 @@ export const useSetGlobalTableView = () => {
     useSetGlobalTableDisplayPreferences();
 
   return ({ key, view }: SetGlobalTableViewArgs) => {
-    const others = Object.entries(
-      settingsStore.get().tableDisplay.views ?? {},
-    ).filter(([savedKey]) => savedKey !== key);
-
     setGlobalTableDisplayPreferences({
-      views: Object.fromEntries(
-        view === undefined ? others : [...others, [key, view]],
-      ),
+      views: withTableChoice({
+        choice: view,
+        key,
+        saved: settingsStore.get().tableDisplay.views,
+      }),
     });
   };
 };

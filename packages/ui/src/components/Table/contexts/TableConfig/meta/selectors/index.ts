@@ -27,6 +27,7 @@ export { useGetTableIsTableSettingsPinned } from './useGetTableIsTableSettingsPi
 export { useGetTableLoadMorePageSize } from './useGetTableLoadMorePageSize.hook';
 export { useGetTableLocale } from './useGetTableLocale.hook';
 export { useGetTableLockedFilters } from './useGetTableLockedFilters.hook';
+export { useGetTableMeasureHeadings } from './useGetTableMeasureHeadings.hook';
 export { useGetTableOverscan } from './useGetTableOverscan.hook';
 export { useGetTablePersistenceKey } from './useGetTablePersistenceKey.hook';
 export { useGetTablePlaceholderRowCount } from './useGetTablePlaceholderRowCount.hook';

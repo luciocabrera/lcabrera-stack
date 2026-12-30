@@ -21,6 +21,7 @@ export const TableGroupDetailsView = <
   closePath,
   fallbackTitle,
   fetchPage,
+  ...displayProps
 }: TableGroupDetailsViewProps<TData, TResponse>) => {
   const { grouping } = useTranslations();
   const { metaState } = useLoaderData<TableRouteLoaderData<TData, TResponse>>();
@@ -54,6 +55,7 @@ export const TableGroupDetailsView = <
       }
     >
       <TableRouteView<TData, TResponse>
+        {...displayProps}
         fetchPage={(query) => fetchPage({ ...query, group })}
       />
     </Modal>

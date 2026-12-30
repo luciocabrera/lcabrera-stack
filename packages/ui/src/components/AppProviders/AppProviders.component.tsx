@@ -1,8 +1,11 @@
 import { useLoaderData, useRouteLoaderData } from 'react-router';
 
+import type { TableDefaults } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.types';
+
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { LanguageContext } from '#ui/contexts/LanguageContext';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
+import { TableDefaultsContext } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.context';
 import { NamedThemeProvider, ThemeProvider } from '#ui/contexts/ThemeContext';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
 import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
@@ -13,6 +16,8 @@ import type {
   AppProvidersProps,
 } from './AppProviders.types';
 
+const NO_TABLE_DEFAULTS: TableDefaults = {};
+
 export const AppProviders = ({
   appId,
   children,
@@ -20,6 +25,7 @@ export const AppProviders = ({
   isThemeFixed,
   locale,
   onThemeChange,
+  tableDefaults = NO_TABLE_DEFAULTS,
   themeOverrides,
   themes,
   translations,
@@ -36,7 +42,9 @@ export const AppProviders = ({
     <GlobalSettingsProvider appId={appId} initialSettings={globalSettings}>
       <LanguageContext value={{ appId, language }}>
         <TranslationsProvider locale={locale} translations={translations}>
-          <NotificationProvider>{children}</NotificationProvider>
+          <TableDefaultsContext value={tableDefaults}>
+            <NotificationProvider>{children}</NotificationProvider>
+          </TableDefaultsContext>
         </TranslationsProvider>
       </LanguageContext>
     </GlobalSettingsProvider>

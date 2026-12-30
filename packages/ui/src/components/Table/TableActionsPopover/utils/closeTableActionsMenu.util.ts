@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import type { MenuPosition } from '../TableActionsPopover.types';
 
 type CloseTableActionsMenuArgs = {
-  readonly menuRef: RefObject<HTMLDivElement | null>;
+  readonly menuRef: RefObject<HTMLElement | null>;
   readonly setIsMenuOpen: (isMenuOpen: boolean) => void;
   readonly setMenuPosition: (position: MenuPosition | undefined) => void;
 };

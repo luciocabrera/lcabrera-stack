@@ -1,3 +1,5 @@
+import type { MouseEvent } from 'react';
+
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
@@ -14,9 +16,11 @@ export const TableActionsPopover = ({
   ariaLabel,
   children,
   customStylex,
+  dialogLabel,
   isDisabled = false,
   isEnabled = true,
   label,
+  renderTrigger,
   triggerStylex,
 }: TableActionsPopoverProps) => {
   const containerRef = useTableContainerRef();
@@ -36,34 +40,55 @@ export const TableActionsPopover = ({
     triggerId,
   });
 
+  const triggerProps = {
+    isExpanded: isMenuOpen,
+    menuId,
+    onClick: (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      handleToggleMenu();
+    },
+    popoverTarget: menuId,
+    triggerId,
+  };
+
+  const menuProps = {
+    children:
+      isMenuOpen &&
+      children({ closeMenu, isPlaced: menuPosition !== undefined }),
+    id: menuId,
+    onToggle: handlePopoverToggle,
+    popover: 'auto',
+    ref: (element: HTMLElement | null) => {
+      menuRef.current = element;
+    },
+    tabIndex: -1,
+    ...stylex.props(
+      surfaceStyles.glassPanel,
+      styles.menu,
+      menuPosition
+        ? styles.menuPosition(menuPosition.left, menuPosition.top)
+        : styles.menuHidden,
+    ),
+  } as const;
+
   return (
     <div {...stylex.props(styles.trigger, customStylex)}>
-      <TableActionButton
-        ariaLabel={ariaLabel}
-        customStylex={triggerStylex}
-        isDisabled={isDisabled}
-        isExpanded={isMenuOpen}
-        label={label}
-        menuId={menuId}
-        onClick={handleToggleMenu}
-        triggerId={triggerId}
-      />
-      <div
-        id={menuId}
-        onToggle={handlePopoverToggle}
-        popover='auto'
-        ref={menuRef}
-        {...stylex.props(
-          surfaceStyles.glassPanel,
-          styles.menu,
-          menuPosition
-            ? styles.menuPosition(menuPosition.left, menuPosition.top)
-            : styles.menuHidden,
-        )}
-      >
-        {Boolean(isMenuOpen) &&
-          children({ closeMenu, isPlaced: menuPosition !== undefined })}
-      </div>
+      {renderTrigger === undefined ? (
+        <TableActionButton
+          {...triggerProps}
+          ariaLabel={ariaLabel}
+          customStylex={triggerStylex}
+          isDisabled={isDisabled}
+          label={label}
+        />
+      ) : (
+        renderTrigger(triggerProps)
+      )}
+      {dialogLabel === undefined ? (
+        <div {...menuProps} />
+      ) : (
+        <dialog {...menuProps} aria-label={dialogLabel} />
+      )}
     </div>
   );
 };

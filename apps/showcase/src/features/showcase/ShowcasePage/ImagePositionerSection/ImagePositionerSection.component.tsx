@@ -23,6 +23,8 @@ export const ImagePositionerSection = () => {
     y: 0.4,
   });
 
+  const [portrait, setPortrait] = useState(FACE);
+
   return (
     <ShowcaseSection title='Image Positioner'>
       <div {...stylex.props(styles.row)}>
@@ -38,6 +40,15 @@ export const ImagePositionerSection = () => {
           onChange={setCover}
           src={PORTRAIT_SRC}
           value={cover}
+        />
+        <ImagePositioner
+          aspectRatio={3 / 4}
+          label='Arched portrait'
+          onChange={setPortrait}
+          previewWidths={[120, 64]}
+          shape='arch'
+          src={PORTRAIT_SRC}
+          value={portrait}
         />
         <ImagePositioner
           label='Missing image'

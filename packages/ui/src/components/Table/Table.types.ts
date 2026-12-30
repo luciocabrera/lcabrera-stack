@@ -157,7 +157,7 @@ export type TableCapabilityState = {
   readonly hasDefaultFilters?: boolean;
   readonly hasDefaultGrouping?: boolean;
   readonly hasDefaultSorting?: boolean;
-  /** The rows are in the route's `defaultSorting`: the address has no sort of the reader's. */
+  /** The rows are in the starting order, a route's `defaultSorting` or a `Table`'s `initialSorting`: the reader has not sorted them yet. */
   readonly isDefaultSortingActive?: boolean;
   readonly isGroupingEnabled?: boolean;
   /** Locks keys, mode and per-key granularity — not aggregates. */
@@ -262,6 +262,8 @@ export type TableChromeState = {
   readonly drawersSyncNonce?: number;
   /** Unset falls back to the `Table`'s `hasColumnLines` prop, then to on. */
   readonly hasColumnLines?: boolean;
+  /** Unset is on; `false` leaves out a subtotal with one group under it, which repeats that group's figures. The grand total always stays. */
+  readonly hasSingleRowSubtotals?: boolean;
   /** Unset falls back to the `Table`'s `headerDensity` prop, then to the global default, then to the density. */
   readonly headerDensity?: TableDensity;
   readonly initialPageSize: number;
@@ -276,6 +278,8 @@ export type TableChromeState = {
   readonly isTableSettingsOpen: boolean;
   readonly isTableSettingsPinned: boolean;
   readonly loadMorePageSize: number;
+  /** `'column'` heads a sum or count with the label of its column alone, in one header row, while every measured column has one measure; unset is `'function'`, the function under the column's label. */
+  readonly measureHeadings?: TableMeasureHeadings;
   readonly overscan: number;
   readonly persistenceKey: string;
   readonly placeholderRowCount: number;
@@ -316,6 +320,8 @@ export type TableColumn<TData> = {
   readonly headerGroupLabel?: string;
   /** Makes a text filter tell `María` from `maria`, in a `Table` that has all its rows. Off by default. */
   readonly isAccentSensitive?: boolean;
+  /** Set only by the table, in the static layout: the column grows with its cells, so a measure of it needs no room kept in advance. */
+  readonly isContentSized?: boolean;
   readonly isFilterable?: boolean;
   readonly isGroupable?: boolean;
   readonly isHeaderHidden?: boolean;
@@ -496,10 +502,12 @@ export type TableEmptySearchAction = TableRowActionTarget & {
 
 export type TableFeatures = {
   readonly columnMenu?: boolean;
+  /** The "Details" tab of the settings: technical facts about the table. Off by default in both layouts. */
+  readonly details?: boolean;
   readonly resize?: boolean;
-  /** The settings button and the drawers it opens. */
+  /** The full settings: the drawers, and the way to them from the settings button. */
   readonly settings?: boolean;
-  /** The sign that shows how a header's column is sorted, its number, and the room for them. On by default in both layouts. */
+  /** The sign that shows how a header's column is sorted, its number, and the room for them. On by default in both layouts; the reader can turn it off where the table has a settings button. */
   readonly sortSign?: boolean;
   /** The title bar. */
   readonly toolbar?: boolean;
@@ -529,6 +537,7 @@ export type TableGroupAggregateValue = {
 
 export type TableGroupExpansionState = {
   readonly defaultFold: TableGroupFold;
+  readonly hasSingleRowSubtotals?: boolean;
   /** The groups folded the other way from `defaultFold`, and only those; path keys, never row indexes. */
   readonly toggledGroupPaths: ReadonlySet<string>;
 };
@@ -624,6 +633,8 @@ export type TableLockedFilters = {
   readonly refusal?: string;
 };
 
+export type TableMeasureHeadings = 'column' | 'function';
+
 export type TableMetadataValue = boolean | number | string;
 
 export type TableMetaState = TableCapabilityState & TableChromeState;
@@ -676,20 +687,22 @@ export type TableProps<
     readonly hasColumnLines?: boolean;
     /** The header row's level when the meta state holds none; outranks the global default, then defaults to the density. */
     readonly headerDensity?: TableDensity;
-    /** Seeds the sort of the providers the Table mounts for itself, once, on mount: a later change never resets the reader's sort, a stack above keeps its own, and clearing returns the given order. */
+    /** The starting order of the providers the Table mounts for itself, read once, on mount: the first column the reader picks replaces it, a stack above keeps its own sort, and clearing returns the given order. */
     readonly initialSorting?: Readonly<SortingState<TData>>;
     /** Defaults to on in the virtual layout and off in the static one. */
     readonly isFlexWrapperEnabled?: boolean;
     readonly isLoading?: boolean;
     /** The alternating row background when the meta state holds no choice; on by default in both layouts. */
     readonly isStriped?: boolean;
+    /** What the settings button offers in a small menu, in place of opening the full settings at once. Goes before the app's `tableDefaults`; the reader's own choice goes first. */
+    readonly quickActions?: readonly TableQuickAction[];
     /** Controls above the rows, each writing the filter of its column. */
     readonly quickFilters?: readonly TableQuickFilter<TData>[];
     /** Static layout only: content under the lines of a row, as wide as the columns with `renderLines` when those stand next to each other. A row for which it returns nothing has no such line. */
     readonly renderLinesFooter?: (row: TData) => ReactNode;
     /** Static layout only, and off by default: takes the parent's height and scrolls inside it, the header in view and the scroll area a Tab stop. The virtual layout always scrolls inside itself. */
     readonly shouldFillHeight?: boolean;
-    /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key. */
+    /** `'single'` sorts by one column at a time, so picking a column replaces the sort; defaults to `'multiple'`, where a pick adds a sort key, or replaces a starting order. */
     readonly sortMode?: TableSortMode;
     /** Read only when the Table mounts its own providers. */
     readonly title?: string;
@@ -720,6 +733,8 @@ export type TableQueryRefusalReason =
   | 'keyset-unique-column-joined'
   | 'keyset-unique-value-missing'
   | 'projected-alias-too-long';
+
+export type TableQuickAction = 'sortSigns' | 'view';
 
 /** One control of the bar above the rows, for the filter of one column. */
 export type TableQuickFilter<TData = Record<string, unknown>> = {

@@ -56,8 +56,12 @@ hands it to the provider's `initialSorting`, which seeds the columns store's
 first state only when `columnsState` carries no sorting, limited by the
 `sortMode` the stack also passes. No resync reads it, so a later value never
 resets the reader's sort, and a cleared sort is an empty one, which leaves the
-rows in their given order. A `Table` that reads a stack above it never reads the
-prop; that stack's sort governs.
+rows in their given order. While that seed is the sort, the provider also starts
+`metaStore` with `isDefaultSortingActive` on, so the reader's first pick
+replaces it. The meta resync lays the incoming snapshot over the store, and the
+own stack's snapshot does not name the flag, so a re-render never turns it back
+on. A `Table` that reads a stack above it never reads the prop; that stack's
+sort governs.
 
 ## Static layout
 
@@ -112,13 +116,19 @@ it there, so neither prop is drilled and neither is written to a store.
 - A header cell stays `position: sticky` in the static layout, so a pinned
   column's header pins with its body cells. A header band spans its columns
   with `colSpan` and is sized by the table, not by summed widths.
+- `TableStaticFrame` draws the wrapper as a row: the frame, with the heading, the
+  scroll box and the page end in it, and beside it a pinned settings panel. The
+  frame has the border and is what the cards are measured by, so a pinned panel can
+  turn a table into cards. With `shouldFillHeight` both have the height of the
+  parent, and the frame gives up its width to the panel, as in the virtual layout.
+  Without it the row wraps, so in a narrow place the panel stands under the rows.
 - `shouldFillHeight` is read by the static layout only. `TableStaticContent`
   then gives its frame the parent's height and makes the box around the table
   the scroll container on both axes, so the sticky header sticks to it. That box
   becomes a named `region` with `tabIndex={0}`, through `getScrollRegionProps`,
   and its `scroll-padding-top` is the header height `useTableHeaderHeight`
   measures, so a focused cell clears the header. The footer stays in the flow
-  and scrolls with the rows. The focus ring sits on the frame, because the
+  and scrolls with the rows. The focus ring sits on the wrapper, because the
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
@@ -165,12 +175,38 @@ it there, so neither prop is drilled and neither is written to a store.
   flex `order`, and without `cardFields` no cell has one
   ([ADR-213](../../../../../docs/decisions/ADR-213-an-app-lists-the-fields-of-a-card-beside-the-columns.md)).
 - `viewMode` decides that same font size. `cardsAlways` makes the condition true
-  or false at every width, so the three views share one DOM. `useTableView` is the
+  at every width or only under 30rem, so the three views share one DOM. `useTableView` is the
   one place that says which view shows: the reader's saved choice under
   `viewSwitchKey`, or `viewMode`. The choice is in the global settings
-  (`tableDisplay.views`), and `TableViewSwitch` writes it through
-  `useSetGlobalTableView`
-  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md)).
+  (`tableDisplay.views`)
+  ([ADR-207](../../../../../docs/decisions/ADR-207-a-reader-s-table-view-is-a-global-setting-named-by-the-app.md),
+  [ADR-214](../../../../../docs/decisions/ADR-214-a-table-s-choices-live-in-its-settings-with-a-menu-on-request.md)).
+- A table has one settings button in the DOM. With a title bar it is in
+  `TableTitleActions`. Without one, `TableCornerBar` holds it above the scroll box:
+  a bar with no height over the header row, and a normal row beside `TableCardsSort`
+  in cards. The bar is a `table-cards` container of its own with the font size of
+  the scroll box, so both change at the same width and an open menu stays open.
+  `hasTableCorner` also gives the last header cell the room for it.
+- `TableActionsPopover` gives its button `popovertarget` and takes the press itself. `dialogLabel` makes the popover itself a `<dialog>`: one with `open` inside it would take Escape from the menu.
+  Without it the browser closes the menu on the press, as one outside, and the click
+  opens it again. An open menu follows its button on a scroll, and closes when the
+  button leaves the window or the focus goes elsewhere. The menu itself takes the focus
+  (`tabIndex={-1}`), so a press on a label in it does not count as elsewhere.
+- The view, the sort signs and the quick actions are staged in `choicesStore` of the
+  settings drawer. `TableChoicesFooter` saves what changed on Accept as one patch
+  (`toTableChoicesPatch`). It stands in for `TableSettingsDrawerFooter` only where the
+  table offers a choice, because saving needs a router and the settings do not. The
+  quick menu draws the same `TableViewOptions` and `TableSortSignsSwitch`, and saves at
+  once.
+- `resolveTablePresentation` says which quick actions a table can offer
+  (`offeredActions`) and which are on (`quickActions`). With none on, the button has no
+  menu and opens the settings.
+- The frame is the container `table-box`, which `tableCards.phone` reads to hide the
+  button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
+  the full settings at once.
+- The reader's choice for the sort signs is `tableDisplay.sortSigns`.
+  `TableGridContent` lays it over `features.sortSign`, so every part of the header
+  reads one answer, and `sortSignKey` says whether there is a choice to offer.
 - What can be done with a row is data: `rowActions` on the `actions` column. `crud`
   is turned into the same list by `toCrudRowActions`, so there is one menu and one
   way to draw an item. A table with `crud` and no `rowActions` keeps its menu for a
@@ -207,12 +243,16 @@ it there, so neither prop is drilled and neither is written to a store.
   empty value for a day with one part missing. A changed default does the same there,
   so the default is the day of the applied filter, which a missing part leaves alone.
   A list writes at once and needs no draft.
+- What a reader enters before the page hydrates is still in the control, but no event
+  told React about it. Each quick control reads itself once with the `useAdoptEarlyInput`
+  of `Form` and writes a difference like any other change. A date box therefore writes
+  its day only after that day changed, or its first effect would wipe the early one.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
   search.
 - A form around the table must not take the table's own controls for its fields, so
-  `TableViewSwitch`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
+  `TableSettingsMenu`, `TableCardsSort`, `TableQuickFilters` and `TableDrawersSection` each stand in
   `TableOwnControls`, which stops their change and input events. React sends an
   event through the component tree, so a drawer drawn elsewhere in the page needs
   it too. Cells are not in it.
@@ -234,10 +274,10 @@ it there, so neither prop is drilled and neither is written to a store.
   instead, which an auto-height container would feed back into.
 
 `features` also governs the virtual layout. Each gate sits in the component it
-hides: `toolbar` gates `TableTitle`, `settings` gates the gear in
-`TableTitleActions`, `TableDrawersSection` and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
-`resize` gates `ResizeHandle`. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch but `sortSign` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
+hides: `toolbar` gates `TableTitle`, `settings` gates the button in
+`TableSettingsMenu`, every tab but "Display", and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
+`resize` gates `ResizeHandle`. `details` gates the "Details" tab. `Table` passes `hasTableChrome` to `TableOwnStack`:
+with every switch but `sortSign` and `details` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 
@@ -265,15 +305,16 @@ clear drops only its own column in either mode, and a call without a column,
 which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write.
 
-The same function holds the rule for a route's starting order. While
+The same function holds the rule for a starting order. While
 `metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort
 replaces the sort instead of joining it. `replacesColumnKey` gives the column the
 place of another one, and `shouldKeepDefaultSorting` adds it behind the starting
 order, for a control that lists the sorted columns. The loader turns the flag on for
-a request with no `sorting` param, and every action that writes that param turns it
-off at once, when the write is accepted. `isDefaultSortingKept` is true for a settings
-write that leaves the starting order as it is, and `buildPersistencePayload` then
-leaves the `sorting` entry out
+a request with no `sorting` param, and `TableConfigProvider` for an `initialSorting`
+it uses. Every action that changes the sort turns it off at once, when the write is
+accepted. `isDefaultSortingKept` is true for a settings write that leaves the
+starting order as it is, and `buildPersistencePayload` then leaves the `sorting`
+entry out
 ([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
 
 `TableLayout` passes the same prop to
@@ -690,7 +731,8 @@ entry in that list so a column's measures stay contiguous
 ([ADR-099](../../../../../docs/decisions/ADR-099-the-staged-aggregate-list-orders-the-measure-columns.md)).
 `withGroupedColumnWidths` then gives every column the band the build declares, in
 place of the widths the consumer declared for the ungrouped field
-([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md)).
+([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md));
+in the static layout a sum starts from a smaller width instead (see below).
 `withGroupedColumnLayout` runs last and hoists each group key to the head of the
 order and of the left pin, in key order, forcing it visible
 ([ADR-080](../../../../../docs/decisions/ADR-080-a-group-key-renders-in-its-own-column.md)).
@@ -865,7 +907,15 @@ flooring a measure at 200 and then clamping it back under a source `maxWidth` of
 180 left `minWidth === maxWidth`, so the splitter rendered, took the pointer and
 moved nothing
 ([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md)).
-A measure carries no width of its own for that reason: there is one place a
+
+**In the static layout a sum or count is as narrow as its values and heading.**
+`getInitialColumnsState` marks every column `isContentSized` there, and
+`resolveMeasureWidths` then starts a measure from the `minWidth` of the column it
+measures, else the build's minimum, else the table-wide 60, with
+`shouldFitLabel` on. A group column is pinned at a fixed width and does not grow,
+so it keeps the band's minimum unless its column gives a number as `width`
+([ADR-216](../../../../../docs/decisions/ADR-216-a-measure-is-as-narrow-as-its-content-in-the-static-layout.md)).
+In the virtual layout a measure carries no width of its own: there is one place a
 grouped column's width is decided, and it is not the declared column.
 
 A measure column's key is the aggregate's token — `total_amount:avg` — which
@@ -878,6 +928,14 @@ announcement per column rather than a second header row in the sequence
 `aria-rowindex` counts through. A card has no band either, so `withMeasureName`
 writes the source column's name into the label of each value and into the list
 to sort the cards by.
+
+`metaState.measureHeadings: 'column'` drops the function from what is drawn: the
+header has no band row, and the header cell, the card label and the list to sort
+by show the source column's label. `hasColumnHeadings` decides that for the table
+as a whole, from the painted columns, so a second measure of one column brings
+both rows back everywhere. It is not on under a column axis. The columns in the
+store keep `label` and `headerGroupLabel`, and `resolveHeaderNames` takes the
+accessible name and the name in the column's menu from them.
 
 **The store's derived column fields are only valid derived together.**
 `normalizedColumns`, `effectiveColumns`, `pinnedColumnPartition` and
@@ -916,6 +974,15 @@ to treat the empty path as the root rather than as a malformed summary.
 `resolveGroupTreeNodes` reads it as the **root**: the grand total is a sibling
 of the top-level groups, not their parent — making it their ancestor would put
 the whole grid inside one collapsible subtree.
+
+**A subtotal with one group directly under it can be left out.** With
+`hasSingleRowSubtotals: false`, `useGetTableData` gives the rows without it, in
+both layouts, and the fold and focus actions build their tree from the same rows. A grouped read returns whole
+(ADR-059), so the loaded rows are enough to count its groups. The data store keeps every row, and
+shares read that store. The group then owns no row, so ADR-083 gives it no
+fold control, and `resolveGroupTreeNodes` hides a row only under a folded
+ancestor that has a row of its own: otherwise a table that starts folded would
+hide a group with nothing left to open it.
 
 **`path.length` is not a depth, and the rendering never treats it as one.** It
 coincides with depth only while every grouping set is a **prefix** of the key

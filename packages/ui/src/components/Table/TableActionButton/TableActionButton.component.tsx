@@ -11,6 +11,7 @@ export const TableActionButton = ({
   label,
   menuId,
   onClick,
+  popoverTarget,
   triggerId,
 }: TableActionButtonProps) => {
   return (
@@ -23,6 +24,7 @@ export const TableActionButton = ({
       id={triggerId}
       isDisabled={isDisabled}
       onClick={onClick}
+      popoverTarget={popoverTarget}
       size='embedded'
       variant='ghost'
     >
