@@ -112,13 +112,19 @@ it there, so neither prop is drilled and neither is written to a store.
 - A header cell stays `position: sticky` in the static layout, so a pinned
   column's header pins with its body cells. A header band spans its columns
   with `colSpan` and is sized by the table, not by summed widths.
+- The wrapper of `TableStaticContent` is a row: the frame, with the heading, the
+  scroll box and the page end in it, and beside it a pinned settings panel. The
+  frame has the border and is what the cards are measured by, so a pinned panel can
+  turn a table into cards. With `shouldFillHeight` both have the height of the
+  parent, and the frame gives up its width to the panel, as in the virtual layout.
+  Without it the row wraps, so in a narrow place the panel stands under the rows.
 - `shouldFillHeight` is read by the static layout only. `TableStaticContent`
   then gives its frame the parent's height and makes the box around the table
   the scroll container on both axes, so the sticky header sticks to it. That box
   becomes a named `region` with `tabIndex={0}`, through `getScrollRegionProps`,
   and its `scroll-padding-top` is the header height `useTableHeaderHeight`
   measures, so a focused cell clears the header. The footer stays in the flow
-  and scrolls with the rows. The focus ring sits on the frame, because the
+  and scrolls with the rows. The focus ring sits on the wrapper, because the
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
@@ -185,7 +191,7 @@ it there, so neither prop is drilled and neither is written to a store.
 - `resolveTablePresentation` says which quick actions a table can offer
   (`offeredActions`) and which are on (`quickActions`). With none on, the button has no
   menu and opens the settings.
-- The wrapper is the container `table-box`, which `tableCards.phone` reads to hide the
+- The frame is the container `table-box`, which `tableCards.phone` reads to hide the
   button under 30rem. `isPhoneWide` asks the same when the button is pressed, to go to
   the full settings at once.
 - The reader's choice for the sort signs is `tableDisplay.sortSigns`.

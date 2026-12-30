@@ -31,12 +31,12 @@ const SHARED = { columns: COLUMNS, response: ROWS } as const;
 
 const scrollArea = () => screen.getByTestId('table-scroll-container');
 
-const frame = () => {
-  const { parentElement } = scrollArea();
+const staticLayout = () => {
+  const layout = scrollArea().closest<HTMLElement>('[data-layout="static"]');
 
-  if (parentElement === null) throw new Error('the scroll area has no frame');
+  if (layout === null) throw new Error('the scroll area has no layout');
 
-  return parentElement;
+  return layout;
 };
 
 const headerHeightOf = (element: HTMLElement) =>
@@ -81,7 +81,7 @@ describe('Table static layout that fills its parent', () => {
     );
 
     expect(
-      hasStylexStyle({ element: frame(), style: styles.wrapperFill }),
+      hasStylexStyle({ element: staticLayout(), style: styles.wrapperFill }),
     ).toBe(true);
     expect(
       hasStylexStyle({
@@ -194,7 +194,7 @@ describe('Table without shouldFillHeight', () => {
     expect(scrollArea().hasAttribute('tabindex')).toBe(false);
     expect(headerHeightOf(scrollArea())).toBe('');
     expect(
-      hasStylexStyle({ element: frame(), style: styles.wrapperFill }),
+      hasStylexStyle({ element: staticLayout(), style: styles.wrapperFill }),
     ).toBe(false);
     expect(
       hasStylexStyle({

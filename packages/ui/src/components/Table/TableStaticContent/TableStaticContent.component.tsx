@@ -69,47 +69,58 @@ export const TableStaticContent = <
         ref={wrapperRef}
         {...stylex.props(
           styles.wrapper,
-          hasCards && styles.box,
           isRounded && styles.rounded,
-          shouldFillHeight && styles.wrapperFill,
+          shouldFillHeight ? styles.wrapperFill : styles.wrapperAuto,
         )}
       >
-        <TableStaticHeading actions={actions} icon={icon} />
-        {Boolean(hasCorner) && (
-          <TableCornerBar
-            customStylex={cardsStylex}
-            headerHeight={headerHeight}
-          />
-        )}
         <div
-          data-testid='table-scroll-container'
-          ref={containerRef}
-          {...(shouldFillHeight &&
-            getScrollRegionProps({
-              fallbackLabel: table.scrollArea,
-              tableProps,
-              title,
-            }))}
           {...stylex.props(
-            styles.container,
-            actionsExtraWidth !== 0 &&
-              styles.actionsExtraWidth(actionsExtraWidth),
-            cardsStylex,
-            shouldFillHeight && styles.containerFill(headerHeight),
+            styles.frame,
+            hasCards && styles.box,
+            isRounded && styles.rounded,
+            shouldFillHeight ? styles.frameFill : styles.frameAuto,
           )}
         >
-          {Boolean(hasSortAbove) && <TableCardsSort />}
-          <TableBase
-            {...tableProps}
-            customStylex={[shouldFillHeight && styles.tableFill, customStylex]}
-            footer={footer}
+          <TableStaticHeading actions={actions} icon={icon} />
+          {Boolean(hasCorner) && (
+            <TableCornerBar
+              customStylex={cardsStylex}
+              headerHeight={headerHeight}
+            />
+          )}
+          <div
+            data-testid='table-scroll-container'
+            ref={containerRef}
+            {...(shouldFillHeight &&
+              getScrollRegionProps({
+                fallbackLabel: table.scrollArea,
+                tableProps,
+                title,
+              }))}
+            {...stylex.props(
+              styles.container,
+              actionsExtraWidth !== 0 &&
+                styles.actionsExtraWidth(actionsExtraWidth),
+              cardsStylex,
+              shouldFillHeight && styles.containerFill(headerHeight),
+            )}
           >
-            <TableHeader />
-            <TableStaticBody />
-          </TableBase>
-          {Boolean(shouldFillHeight) && pageEnd}
+            {Boolean(hasSortAbove) && <TableCardsSort />}
+            <TableBase
+              {...tableProps}
+              customStylex={[
+                shouldFillHeight && styles.tableFill,
+                customStylex,
+              ]}
+              footer={footer}
+            >
+              <TableHeader />
+              <TableStaticBody />
+            </TableBase>
+            {Boolean(shouldFillHeight) && pageEnd}
+          </div>
+          {!shouldFillHeight && pageEnd}
         </div>
-        {!shouldFillHeight && pageEnd}
         <TableDrawersSection />
       </div>
     </TableWrapperContext>

@@ -14,6 +14,7 @@ import { readLoans } from './readLoans.util';
 const renderLoans = (args: {
   readonly shouldFillHeight: boolean;
   readonly title: string;
+  readonly viewSwitchKey?: string;
 }) => (
   <TableLayout<Loan, LoanPage>
     columnsState={LOAN_COLUMNS_STATE}
@@ -31,6 +32,7 @@ const renderLoans = (args: {
       Promise.resolve(readLoans({ limit, skip }))
     }
     shouldFillHeight={args.shouldFillHeight}
+    viewSwitchKey={args.viewSwitchKey}
   />
 );
 
@@ -40,7 +42,11 @@ export const PagedTables = () => (
       {renderLoans({ shouldFillHeight: false, title: 'Loans' })}
     </div>
     <div data-testid='loans-box' {...stylex.props(styles.list, styles.fill)}>
-      {renderLoans({ shouldFillHeight: true, title: 'Loans in a box' })}
+      {renderLoans({
+        shouldFillHeight: true,
+        title: 'Loans in a box',
+        viewSwitchKey: 'loans-box',
+      })}
     </div>
   </>
 );

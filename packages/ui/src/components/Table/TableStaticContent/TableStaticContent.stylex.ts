@@ -44,6 +44,21 @@ export const tableStaticContentStyles = stylex.create({
     containerName: tableCards.boxName,
     containerType: 'inline-size',
   },
+  frame: {
+    borderColor: colors.borderPrimary,
+    borderStyle: 'solid',
+    borderWidth: '1px',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+    minWidth: 0,
+  },
+  frameAuto: {
+    flex: '1 1 20rem',
+  },
+  frameFill: {
+    flex: '1',
+  },
   rounded: {
     borderRadius: borderRadius.lg,
   },
@@ -51,24 +66,22 @@ export const tableStaticContentStyles = stylex.create({
     boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
   },
   wrapper: {
-    borderColor: colors.borderPrimary,
-    borderStyle: 'solid',
-    borderWidth: '1px',
     overflow: 'hidden',
     display: 'flex',
-    flexDirection: 'column',
     position: 'relative',
     minWidth: 0,
     width: '100%',
   },
+  wrapperAuto: {
+    flexWrap: 'wrap',
+  },
   wrapperFill: {
     flex: '1',
-    boxSizing: 'border-box',
     outlineColor: colors.borderFocus,
     outlineOffset: '-1px',
     outlineStyle: {
       default: 'none',
-      ':has(> [role="region"]:focus-visible)': 'solid',
+      ':has(> * > [role="region"]:focus-visible)': 'solid',
     },
     outlineWidth: '2px',
     height: '100%',
