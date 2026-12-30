@@ -704,6 +704,7 @@ export const DEFAULT_TRANSLATIONS = {
     settings: 'Table settings',
     shownRows: ({ shown, total }: ShownRowsArgs) =>
       `${shown} of ${total === 1 ? '1 row' : `${total} rows`}`,
+    shownRowsShort: ({ shown, total }: ShownRowsArgs) => `${shown} of ${total}`,
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
     sortedBy: ({ column, others }: SortedByArgs) =>

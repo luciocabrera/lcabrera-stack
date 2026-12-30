@@ -14,7 +14,7 @@ export const TableActiveFilterChip = ({
   onRemove,
   text,
 }: TableActiveFilterChipProps) => {
-  const { common } = useTranslations();
+  const { common, table } = useTranslations();
   const chipStyles = stylex.props(
     styles.chip,
     onRemove === undefined && styles.required,
@@ -32,7 +32,9 @@ export const TableActiveFilterChip = ({
 
   return (
     <button
-      aria-label={common.remove(text)}
+      aria-label={
+        kind === 'sort' ? `${table.clearSort}: ${text}` : common.remove(text)
+      }
       data-chip={kind}
       onClick={onRemove}
       title={text}

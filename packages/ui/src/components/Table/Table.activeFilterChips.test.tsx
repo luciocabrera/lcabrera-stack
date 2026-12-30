@@ -104,7 +104,7 @@ afterEach(cleanup);
 describe('the line above the rows of a table given its rows', () => {
   it('counts the shown rows against all of them', () => {
     renderRows();
-    expect(line()?.textContent).toBe('3 of 3 rows');
+    expect(screen.getByText('3 of 3 rows')).not.toBeNull();
 
     const box = screen.getByRole('searchbox', { name: 'Name' });
     fireEvent.change(box, { target: { value: 'cleo' } });
@@ -126,7 +126,7 @@ describe('the line above the rows of a table given its rows', () => {
       features: {},
       quickFilters: undefined,
     });
-    expect(line()?.textContent).toBe('3 of 3 rows');
+    expect(screen.getByText('3 of 3 rows')).not.toBeNull();
   });
 
   it('names a filter of the bar only when told to name all', async () => {
@@ -152,7 +152,7 @@ describe('the line above the rows of a table given its rows', () => {
     fireEvent.click(screen.getByText('Ascending'));
     expect(chipTexts()).toStrictEqual(['Sorted by Seats +1']);
 
-    await press('Remove Sorted by Seats +1');
+    await press('Clear sorting: Sorted by Seats +1');
     expect(chipTexts()).toStrictEqual([]);
     expect(firstBoat()).toContain('Bea');
   });
@@ -167,6 +167,7 @@ describe('the line above the rows of a table given its rows', () => {
 
     await press('Clear sorting');
     expect(list.value).toBe('');
+    expect(focused()).toBe(list);
   });
 
   it('says when the first date is after the last one', () => {
@@ -179,8 +180,15 @@ describe('the line above the rows of a table given its rows', () => {
     fireEvent.blur(to);
 
     expect(
-      screen.getByText('The first day is later than the last one.'),
+      screen.getByText('The first day is later than the last one.', {
+        selector: 'p',
+      }),
     ).not.toBeNull();
+    expect(from.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      document.getElementById(to.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toBe('The first day is later than the last one.');
   });
 });
 
@@ -296,7 +304,7 @@ describe('the line above the rows of a route', () => {
     });
     expect(chipTexts()).toStrictEqual(['Sorted by Seats +1']);
 
-    await pressAndLoad('Remove Sorted by Seats +1');
+    await pressAndLoad('Clear sorting: Sorted by Seats +1');
 
     expect(
       new URLSearchParams(globalThis.location.search).get('sorting'),

@@ -51,6 +51,6 @@ for a number that is only read.
 ## Consequences
 
 - A table that already had `quickFilters` is one line taller.
-- An app has five more texts to translate.
+- An app has six more texts to translate.
 - Clearing every sort in the column menu leaves a table with a default order unsorted,
   as before, and that state has no chip.

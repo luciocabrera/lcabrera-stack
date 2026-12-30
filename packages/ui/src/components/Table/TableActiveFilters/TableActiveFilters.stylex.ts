@@ -3,12 +3,14 @@ import * as stylex from '@stylexjs/stylex';
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
 import { typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
-const NARROW_LINE = '@container active-filters (width < 30rem)';
+import { activeFiltersLine } from './activeFiltersLine.stylex';
 
 export const styles = stylex.create({
   action: {
     flexShrink: 0,
+    minHeight: { default: null, [touchText.coarsePointer]: '2.75rem' },
     width: 'auto',
   },
   chips: {
@@ -26,7 +28,7 @@ export const styles = stylex.create({
     backgroundColor: colors.surfacePrimary,
     boxSizing: 'border-box',
     color: colors.textPrimary,
-    containerName: 'active-filters',
+    containerName: activeFiltersLine.containerName,
     containerType: 'inline-size',
     display: 'flex',
     flexShrink: 0,
@@ -37,7 +39,7 @@ export const styles = stylex.create({
     height: { default: '3rem', '@media (pointer: coarse)': '3.5rem' },
   },
   roomForChips: {
-    display: { [NARROW_LINE]: 'none', default: null },
+    display: { [activeFiltersLine.narrow]: 'none', default: null },
   },
   sortBox: {
     display: { default: 'inline-flex', [tableCards.narrow]: 'none' },

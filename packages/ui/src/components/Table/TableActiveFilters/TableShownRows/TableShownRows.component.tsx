@@ -17,11 +17,21 @@ export const TableShownRows = () => {
 
   if (isPlaceholder) return;
 
+  if (unfilteredRows === undefined)
+    return (
+      <span data-fixed {...stylex.props(styles.count)}>
+        {table.rowCount(totalRows)}
+      </span>
+    );
+
+  const counts = { shown: totalRows, total: unfilteredRows };
+
   return (
     <span data-fixed {...stylex.props(styles.count)}>
-      {unfilteredRows === undefined
-        ? table.rowCount(totalRows)
-        : table.shownRows({ shown: totalRows, total: unfilteredRows })}
+      <span {...stylex.props(styles.long)}>{table.shownRows(counts)}</span>
+      <span {...stylex.props(styles.short)}>
+        {table.shownRowsShort(counts)}
+      </span>
     </span>
   );
 };

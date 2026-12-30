@@ -24,6 +24,7 @@ describe('splitActiveFilters', () => {
     ).toStrictEqual({
       filterKeys: ['city'],
       hasFilters: true,
+      hasReversedRange: false,
       hasSearch: true,
       searchKeys: ['name', 'code'],
       searchText: 'ana, 12',
@@ -41,6 +42,7 @@ describe('splitActiveFilters', () => {
     ).toStrictEqual({
       filterKeys: ['name'],
       hasFilters: true,
+      hasReversedRange: false,
       hasSearch: false,
       searchKeys: [],
       searchText: '',
@@ -53,6 +55,7 @@ describe('splitActiveFilters', () => {
     ).toStrictEqual({
       filterKeys: [],
       hasFilters: false,
+      hasReversedRange: false,
       hasSearch: false,
       searchKeys: [],
       searchText: '',

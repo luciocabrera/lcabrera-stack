@@ -882,9 +882,9 @@ has a chip that cannot be removed. `activeFilterChips` changes what the line nam
 - Removing the sort chip brings back the order the table started with: the
   loader's `defaultSorting` or the `initialSorting` of a `Table`. That order has no
   chip. Above cards a × beside "Sort by" does this instead of a chip.
-- "6 of 14 rows" needs all the rows, so a table that loads them in pages shows the
+- On a narrow line "6 of 14 rows" is "6 of 14". It needs all the rows, so a table that loads them in pages shows the
   number that match: "6 rows".
-- The words are `table.sortedBy`, `table.shownRows`, `table.moreFilters`,
+- The words are `table.sortedBy`, `table.shownRows`, `table.shownRowsShort`, `table.moreFilters`,
   `table.clearSort` and, for a range whose first day is later than its last,
   `table.datesReversed`.
 

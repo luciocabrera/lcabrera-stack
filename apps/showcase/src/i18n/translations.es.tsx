@@ -544,6 +544,7 @@ export const translationsEs: TranslationOverrides = {
     settings: 'Configuración de la tabla',
     shownRows: ({ shown, total }) =>
       `${shown} de ${total === 1 ? '1 fila' : `${total} filas`}`,
+    shownRowsShort: ({ shown, total }) => `${shown} de ${total}`,
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
     sortedBy: ({ column, others }) =>

@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
+import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type {
@@ -11,6 +12,7 @@ import type {
 import { useGetTableLocale } from '../../contexts/TableConfig/meta/selectors';
 import { useGetTableHasPlaceholderRows } from '../../contexts/TableData/data/selectors';
 import { getFilterSummary } from '../../filters/utils/getFilterSummary.util';
+import { hasReversedDates } from '../../filters/utils/hasReversedDates.util';
 import { TableQuickField } from '../TableQuickField/TableQuickField.component';
 import { useQuickDraft } from '../useQuickDraft.hook';
 import { styles } from './TableQuickDates.stylex';
@@ -40,11 +42,8 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
     appliedText === ''
       ? getFilterSummary({ column, filter, locale, translations })
       : undefined;
-  const isReversed =
-    appliedDates.from !== '' &&
-    appliedDates.to !== '' &&
-    appliedDates.from > appliedDates.to;
-  const note = isReversed ? translations.table.datesReversed : summary;
+  const isReversed = hasReversedDates(filter);
+  const isDescribed = isReversed || summary !== undefined;
 
   const take = ({ input, part }: TakeDateArgs) => {
     const next = { ...dates, [part]: input.value };
@@ -67,7 +66,7 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
   return (
     <TableQuickField
       customStylex={styles.field}
-      summary={note}
+      summary={summary}
       summaryId={summaryId}
     >
       <div {...stylex.props(styles.dates)}>
@@ -76,9 +75,10 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
             <TableQuickDay
               appliedDay={appliedDates[part]}
               day={dates[part]}
-              descriptionId={note === undefined ? undefined : summaryId}
+              descriptionId={isDescribed ? summaryId : undefined}
               isDisabled={isPlaceholder}
               isHeld={isHeld === true}
+              isInvalid={isReversed}
               label={label}
               onSettle={settle}
               onTake={(input) => {
@@ -88,6 +88,11 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
           </div>
         ))}
       </div>
+      {isReversed && (
+        <span id={summaryId} {...stylex.props(accessibility.visuallyHidden)}>
+          {translations.table.datesReversed}
+        </span>
+      )}
     </TableQuickField>
   );
 };

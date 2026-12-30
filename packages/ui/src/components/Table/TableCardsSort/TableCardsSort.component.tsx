@@ -1,6 +1,7 @@
 import type { ChangeEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
+import { useRef } from 'react';
 
 import { Button } from '#ui/components/Button';
 import { MenuCloseIcon } from '#ui/components/Icons';
@@ -24,6 +25,7 @@ import { styles } from './TableCardsSort.stylex';
 import { toCardsSortOptions } from './utils/toCardsSortOptions.util';
 
 export const TableCardsSort = () => {
+  const listRef = useRef<HTMLSelectElement>(null);
   const { commands, common, table } = useTranslations();
   const { paddingInline } = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const { centerCols, leftPinnedCols, rightPinnedCols } =
@@ -69,6 +71,11 @@ export const TableCardsSort = () => {
     });
   };
 
+  const handleClear = () => {
+    restore();
+    listRef.current?.focus();
+  };
+
   return (
     <TableOwnControls>
       <div
@@ -77,9 +84,11 @@ export const TableCardsSort = () => {
       >
         <div {...stylex.props(styles.column)}>
           <Select
+            customStylex={styles.list}
             label={table.sortBy}
             onChange={handleColumnChange}
             options={options}
+            ref={listRef}
             value={sort?.columnKey ?? ''}
           />
         </div>
@@ -91,14 +100,14 @@ export const TableCardsSort = () => {
           onClick={handleDirectionClick}
           orientation='horizontal'
         >
-          {directionText}
+          <span {...stylex.props(styles.directionText)}>{directionText}</span>
         </Button>
         <Button
           aria-label={table.clearSort}
           customStylex={[styles.clear, labels.length === 0 && styles.unused]}
           icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
           isIconOnly
-          onClick={restore}
+          onClick={handleClear}
         />
       </div>
     </TableOwnControls>

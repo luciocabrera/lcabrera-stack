@@ -249,5 +249,6 @@
   "src/components/Table/TableQuickFilters/TableQuickField/TableQuickField.stylex.ts",
   "src/components/Table/TableActiveFilters/TableActiveFilterChip/TableActiveFilterChip.stylex.ts",
   "src/components/Table/TableActiveFilters/TableActiveFilters.stylex.ts",
-  "src/components/Table/TableActiveFilters/TableShownRows/TableShownRows.stylex.ts"
+  "src/components/Table/TableActiveFilters/TableShownRows/TableShownRows.stylex.ts",
+  "src/components/Table/TableActiveFilters/activeFiltersLine.stylex.ts"
 ]

@@ -6,6 +6,6 @@ A table with `quickFilters` gets a line under the bar. It says how many rows are
 
 `activeFilterChips` on `Table`, `TableLayout` and `TableRouteView` sets what the line names: `'hidden-in-bar'`, `'all'` or `'none'`. A table without `quickFilters` shows the line only when it is set.
 
-Two dates in the bar whose first day is later than the last one say so.
+Two dates in the bar whose first day is later than the last one are marked, and the empty table says why it is empty.
 
-The new translations are `table.clearSort`, `table.datesReversed`, `table.moreFilters`, `table.shownRows` and `table.sortedBy`. An app that types its texts as the complete `Translations` has to add them.
+The new translations are `table.clearSort`, `table.datesReversed`, `table.moreFilters`, `table.shownRows`, `table.shownRowsShort` and `table.sortedBy`. An app that types its texts as the complete `Translations` has to add them.
