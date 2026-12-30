@@ -3,14 +3,7 @@
 import type React from 'react';
 
 import { act, cleanup, renderHook } from '@testing-library/react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 const { setColumnSizingWithoutSyncMock, syncColumnsSizingMock } = vi.hoisted(
   () => ({
@@ -31,6 +24,8 @@ const { measureWidthsMock } = vi.hoisted(() => ({
 vi.mock('./useColumnWidthsMeasure.hook', () => ({
   useColumnWidthsMeasure: () => measureWidthsMock,
 }));
+
+import { setUpSyncFrames } from '#ui/utils/tests/setUpSyncFrames.util';
 
 import { useColumnDragSession } from './useColumnDragSession.hook';
 
@@ -64,19 +59,12 @@ const renderBoundedSession = () =>
   );
 
 describe('useColumnDragSession', () => {
-  beforeEach(() => {
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      callback(0);
-      return 1;
-    });
-  });
+  setUpSyncFrames();
 
   afterEach(() => {
     cleanup();
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
-    vi.unstubAllGlobals();
   });
 
   it('starts resizing on mouse down and writes clamped widths on mouse move', () => {

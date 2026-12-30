@@ -253,7 +253,7 @@ trigger) when the column has no sortable/pinnable/settings affordance at all.
 ### Resize
 
 In a static table with `resize` on, the menu also has **Reset Column Widths**
-(`ResetColumnWidthsButton`), disabled until a column has a stored width.
+(`WidthActions`, around `ResetColumnWidthsButton`), disabled until a column has a stored width.
 
 **`useColumnResize` is the single owner of resize interaction and store wiring.**
 `ResizeHandle` calls it once and spreads what it returns (`onMouseDown`,

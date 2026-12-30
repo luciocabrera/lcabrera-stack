@@ -3,7 +3,6 @@ import { use } from 'react';
 
 import { useGetTableIsGroupingEnabled } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
-import { ResetColumnWidthsButton } from '#ui/components/Table/ResetColumnWidthsButton/ResetColumnWidthsButton.component';
 import {
   TableActionsPopover,
   TableActionsPopoverSeparator,
@@ -18,6 +17,7 @@ import { ManageColumnAction } from './ManageColumnAction/ManageColumnAction.comp
 import { PinAndHideActions } from './PinAndHideActions/PinAndHideActions.component';
 import { SortActions } from './SortActions/SortActions.component';
 import { tableHeaderActionsMenuStyles } from './TableHeaderActionsMenu.stylex';
+import { WidthActions } from './WidthActions/WidthActions.component';
 
 export const TableHeaderActionsMenu = <TData,>({
   columnKey,
@@ -84,13 +84,10 @@ export const TableHeaderActionsMenu = <TData,>({
             </>
           )}
           {hasWidths && (
-            <>
-              {hasSectionAboveWidths && <TableActionsPopoverSeparator />}
-              <ResetColumnWidthsButton
-                customStylex={tableActionsPopoverStyles.menuItem}
-                onReset={closeMenu}
-              />
-            </>
+            <WidthActions
+              hasSeparator={hasSectionAboveWidths}
+              onClose={closeMenu}
+            />
           )}
           {hasManage && (
             <>
