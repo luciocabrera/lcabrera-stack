@@ -255,6 +255,15 @@ describe('the dates of the quick filters', () => {
     },
   );
 
+  it('does not filter on a day that is being changed before the pause ends', async () => {
+    renderRows();
+    setDay({ part: 'from', value: '2026-06-01' });
+    setDay({ part: 'from', value: '0002-06-01' });
+    await pause();
+
+    expect(shownKeys()).toHaveLength(3);
+  });
+
   it('takes Enter at once without submitting, and leaves other keys alone', () => {
     renderRows();
     setDay({ part: 'from', value: '2026-06-01' });
