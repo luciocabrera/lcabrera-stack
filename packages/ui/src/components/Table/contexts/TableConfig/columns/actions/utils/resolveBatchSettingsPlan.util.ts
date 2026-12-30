@@ -74,9 +74,9 @@ export const resolveBatchSettingsPlan = <TData>({
     metaState,
     nextSorting: resolvedUpdate.sorting,
   });
+  const [firstStartingSort] = startingSorting;
   const isStartRestored =
-    !isDefaultKept &&
-    startingSorting.length > 0 &&
+    firstStartingSort !== undefined &&
     hasSameSorting({ left: startingSorting, right: resolvedUpdate.sorting });
   const hasPlacementChanged =
     totalsPlacement !== (currentGrouping.totalsPlacement ?? 'last');
