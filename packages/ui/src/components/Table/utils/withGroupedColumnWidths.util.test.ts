@@ -74,4 +74,44 @@ describe('withGroupedColumnWidths', () => {
   it('changes nothing when every applied key is undeclared', () => {
     expect(run({ groupingKeys: ['country'] })).toBe(columns);
   });
+
+  it('gives a group the width its app declares and a sum its own least width, in columns that grow with their cells', () => {
+    const grown = columns.map((column) => ({
+      ...column,
+      isContentSized: true,
+      width: 145,
+    }));
+
+    expect(
+      run({ columns: grown }).map((column) => [
+        column.minWidth,
+        column.maxWidth,
+      ]),
+    ).toStrictEqual([
+      [145, DEFAULT_MAX_AGGREGATE_COLUMN_WIDTH],
+      [130, DEFAULT_MAX_AGGREGATE_COLUMN_WIDTH],
+    ]);
+  });
+
+  it.each([
+    { expected: [200, 600], width: undefined },
+    { expected: [200, 600], width: 'fill' },
+    { expected: [700, 1100], width: 700 },
+  ] as const)(
+    'sizes a group of width $width to $expected',
+    ({ expected, width }) => {
+      const [region] = run({
+        columns: [
+          {
+            isContentSized: true,
+            key: 'region',
+            label: 'Region',
+            ...(width !== undefined && { width }),
+          },
+        ],
+      });
+
+      expect([region?.minWidth, region?.maxWidth]).toStrictEqual(expected);
+    },
+  );
 });

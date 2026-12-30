@@ -56,8 +56,12 @@ hands it to the provider's `initialSorting`, which seeds the columns store's
 first state only when `columnsState` carries no sorting, limited by the
 `sortMode` the stack also passes. No resync reads it, so a later value never
 resets the reader's sort, and a cleared sort is an empty one, which leaves the
-rows in their given order. A `Table` that reads a stack above it never reads the
-prop; that stack's sort governs.
+rows in their given order. While that seed is the sort, the provider also starts
+`metaStore` with `isDefaultSortingActive` on, so the reader's first pick
+replaces it. The meta resync lays the incoming snapshot over the store, and the
+own stack's snapshot does not name the flag, so a re-render never turns it back
+on. A `Table` that reads a stack above it never reads the prop; that stack's
+sort governs.
 
 ## Static layout
 
@@ -295,15 +299,16 @@ clear drops only its own column in either mode, and a call without a column,
 which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write.
 
-The same function holds the rule for a route's starting order. While
+The same function holds the rule for a starting order. While
 `metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort
 replaces the sort instead of joining it. `replacesColumnKey` gives the column the
 place of another one, and `shouldKeepDefaultSorting` adds it behind the starting
 order, for a control that lists the sorted columns. The loader turns the flag on for
-a request with no `sorting` param, and every action that writes that param turns it
-off at once, when the write is accepted. `isDefaultSortingKept` is true for a settings
-write that leaves the starting order as it is, and `buildPersistencePayload` then
-leaves the `sorting` entry out
+a request with no `sorting` param, and `TableConfigProvider` for an `initialSorting`
+it uses. Every action that changes the sort turns it off at once, when the write is
+accepted. `isDefaultSortingKept` is true for a settings write that leaves the
+starting order as it is, and `buildPersistencePayload` then leaves the `sorting`
+entry out
 ([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
 
 `TableLayout` passes the same prop to
@@ -720,7 +725,8 @@ entry in that list so a column's measures stay contiguous
 ([ADR-099](../../../../../docs/decisions/ADR-099-the-staged-aggregate-list-orders-the-measure-columns.md)).
 `withGroupedColumnWidths` then gives every column the band the build declares, in
 place of the widths the consumer declared for the ungrouped field
-([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md)).
+([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md));
+in the static layout a sum starts from a smaller width instead (see below).
 `withGroupedColumnLayout` runs last and hoists each group key to the head of the
 order and of the left pin, in key order, forcing it visible
 ([ADR-080](../../../../../docs/decisions/ADR-080-a-group-key-renders-in-its-own-column.md)).
@@ -895,7 +901,15 @@ flooring a measure at 200 and then clamping it back under a source `maxWidth` of
 180 left `minWidth === maxWidth`, so the splitter rendered, took the pointer and
 moved nothing
 ([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md)).
-A measure carries no width of its own for that reason: there is one place a
+
+**In the static layout a sum or count is as narrow as its values and heading.**
+`getInitialColumnsState` marks every column `isContentSized` there, and
+`resolveMeasureWidths` then starts a measure from the `minWidth` of the column it
+measures, else the build's minimum, else the table-wide 60, with
+`shouldFitLabel` on. A group column is pinned at a fixed width and does not grow,
+so it keeps the band's minimum unless its column gives a number as `width`
+([ADR-216](../../../../../docs/decisions/ADR-216-a-measure-is-as-narrow-as-its-content-in-the-static-layout.md)).
+In the virtual layout a measure carries no width of its own: there is one place a
 grouped column's width is decided, and it is not the declared column.
 
 A measure column's key is the aggregate's token — `total_amount:avg` — which

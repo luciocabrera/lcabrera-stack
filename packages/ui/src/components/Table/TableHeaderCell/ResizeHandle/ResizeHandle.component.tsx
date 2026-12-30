@@ -1,9 +1,11 @@
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
 import {
   useGetColumnWidth,
   useGetNormalizedColumn,
 } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import { useColumnResize } from '#ui/components/Table/hooks';
 import { resolveColumnMinWidth } from '#ui/components/Table/utils/resolveColumnMinWidth.util';
 import { resolveColumnWidth } from '#ui/components/Table/utils/resolveColumnWidth.util';
@@ -19,6 +21,7 @@ export const ResizeHandle = <TData,>({
   minWidth,
 }: ResizeHandleProps<TData>) => {
   const translations = useTranslations();
+  const { layout } = use(TablePresentationContext);
   const column = useGetNormalizedColumn<TData>(columnKey);
   const storedWidth = useGetColumnWidth<TData>(columnKey);
   const { maxWidth } = column;
@@ -32,6 +35,7 @@ export const ResizeHandle = <TData,>({
     useColumnResize<TData>({
       columnKey,
       currentWidth,
+      isContentSized: layout === 'static',
       maxWidth,
       minWidth: effectiveMinWidth,
     });

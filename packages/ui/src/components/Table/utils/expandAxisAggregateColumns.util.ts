@@ -10,8 +10,8 @@ import type { ColumnAxisEmittedAggregate } from './columnAxisEmitted.types';
 
 import { TABLE_AGGREGATE_LABELS } from '../Table.constants';
 import { resolveAggregateDataType } from '../TableGroupAggregate/utils/resolveAggregateDataType.util';
-import { resolveGroupedColumnWidthBand } from './resolveGroupedColumnWidthBand.util';
 import { resolveMeasureDrawing } from './resolveMeasureDrawing.util';
+import { resolveMeasureWidths } from './resolveMeasureWidths.util';
 import { toTableAggregateToken } from './tableAggregateToken.util';
 import { toAxisHeaderLabel } from './toAxisHeaderLabel.util';
 import { withExpandedColumnKeys } from './withExpandedColumnKeys.util';
@@ -43,7 +43,6 @@ export const expandAxisAggregateColumns = <TData>({
     columns.map((column) => [String(column.key), column] as const),
   );
   const axisDateFormat = sources.get(axisKey)?.format?.date;
-  const { maxWidth, minWidth } = resolveGroupedColumnWidthBand();
   const uniqueMeasures = new Set(
     emitted.map((entry) => toTableAggregateToken(entry)),
   );
@@ -74,8 +73,7 @@ export const expandAxisAggregateColumns = <TData>({
       label: isSingleMeasure
         ? header
         : `${TABLE_AGGREGATE_LABELS[entry.fn]} · ${header}`,
-      maxWidth,
-      minWidth,
+      ...resolveMeasureWidths(source),
       ...resolveMeasureDrawing({ fn: entry.fn, source }),
       ...(axisValue instanceof Date && {
         axisDate: axisValue,

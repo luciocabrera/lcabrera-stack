@@ -7,11 +7,13 @@ import {
   useSyncColumnsSizing,
 } from '#ui/components/Table/contexts/TableConfig/columns/actions';
 
+import { resolveResizeStartWidth } from './utils/resolveResizeStartWidth.util';
 import { startColumnResizeSession } from './utils/startColumnResizeSession.service';
 
 type UseColumnDragSessionArgs<TData> = {
   readonly columnKey: DataKey<TData>;
   readonly currentWidth: number | undefined;
+  readonly isContentSized?: boolean;
   readonly maxWidth?: number;
   readonly minWidth?: number;
 };
@@ -19,6 +21,7 @@ type UseColumnDragSessionArgs<TData> = {
 export const useColumnDragSession = <TData>({
   columnKey,
   currentWidth,
+  isContentSized,
   maxWidth,
   minWidth,
 }: UseColumnDragSessionArgs<TData>) => {
@@ -36,7 +39,11 @@ export const useColumnDragSession = <TData>({
     endDragSessionRef.current = startColumnResizeSession<TData>({
       clientX: event.clientX,
       columnKey,
-      currentWidth,
+      currentWidth: resolveResizeStartWidth({
+        currentWidth,
+        handle: event.currentTarget,
+        isContentSized,
+      }),
       maxWidth,
       minWidth,
       onGestureEnd: () => setIsResizing(false),
