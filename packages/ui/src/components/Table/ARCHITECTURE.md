@@ -56,8 +56,12 @@ hands it to the provider's `initialSorting`, which seeds the columns store's
 first state only when `columnsState` carries no sorting, limited by the
 `sortMode` the stack also passes. No resync reads it, so a later value never
 resets the reader's sort, and a cleared sort is an empty one, which leaves the
-rows in their given order. A `Table` that reads a stack above it never reads the
-prop; that stack's sort governs.
+rows in their given order. While that seed is the sort, the provider also starts
+`metaStore` with `isDefaultSortingActive` on, so the reader's first pick
+replaces it. The meta resync lays the incoming snapshot over the store, and the
+own stack's snapshot does not name the flag, so a re-render never turns it back
+on. A `Table` that reads a stack above it never reads the prop; that stack's
+sort governs.
 
 ## Static layout
 
@@ -289,15 +293,16 @@ clear drops only its own column in either mode, and a call without a column,
 which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
 keep one key of the list they write.
 
-The same function holds the rule for a route's starting order. While
+The same function holds the rule for a starting order. While
 `metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort
 replaces the sort instead of joining it. `replacesColumnKey` gives the column the
 place of another one, and `shouldKeepDefaultSorting` adds it behind the starting
 order, for a control that lists the sorted columns. The loader turns the flag on for
-a request with no `sorting` param, and every action that writes that param turns it
-off at once, when the write is accepted. `isDefaultSortingKept` is true for a settings
-write that leaves the starting order as it is, and `buildPersistencePayload` then
-leaves the `sorting` entry out
+a request with no `sorting` param, and `TableConfigProvider` for an `initialSorting`
+it uses. Every action that changes the sort turns it off at once, when the write is
+accepted. `isDefaultSortingKept` is true for a settings write that leaves the
+starting order as it is, and `buildPersistencePayload` then leaves the `sorting`
+entry out
 ([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
 
 `TableLayout` passes the same prop to

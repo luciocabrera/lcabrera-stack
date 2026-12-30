@@ -948,9 +948,10 @@ table that has one of the two names, and not where the app left the signs out. T
 are `table.sortSigns`, and `table.sortSignsInCards` for why it is off while cards show.
 
 A table sorts by several columns: sorting a second column adds it as the next
-sort key, and the first stays in charge. A
-[starting order set with `defaultSorting`](#a-grid-on-a-postgres-table-by-name) gives way
-to the first column a reader picks. Set `sortMode='single'` and
+sort key, and the first stays in charge. A starting order, set with
+[`initialSorting`](#starting-with-a-sort-selected) or with
+[`defaultSorting`](#a-grid-on-a-postgres-table-by-name), gives way to the first
+column a reader picks. Set `sortMode='single'` and
 the column picked last replaces the sort instead, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
@@ -989,7 +990,20 @@ Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
 the first key applies. The prop is read once, when the table mounts its own
 providers. Changing it later does not reset a sort the reader picked, and
 clearing the sort returns the rows to the order they were given in, not to the
-initial sort. Under `TableLayout` the prop is not read: the layout's
+initial sort.
+
+`initialSorting` is your choice, not the reader's, so it gives way. The first
+column a reader picks on a header, in the column menu or in that column's settings
+replaces it, and the next picks are added behind that one. "Sort by" above the
+cards replaces any sort, so also this one. A starting order with several columns gives way as a whole, unless the
+reader picks one of them on a header, in the menu or in its settings: then only
+that column turns its direction and the others stay. In the table settings, where
+the sorted columns are listed, changing or adding one keeps the others. If you
+want no starting order at all, leave `initialSorting` out and pass the rows
+already in the order you want. The first pick then sorts alone, but no header
+shows how the rows are ordered.
+
+Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
@@ -1200,8 +1214,8 @@ table settings, where the sorted columns are listed, changing or adding one keep
 the others. After any of these the whole sort is the reader's own, and so is a sort
 in the URL, also when it is the same as `defaultSorting`. Accepting settings
 without changing the sort leaves the starting order in use and the URL without a
-`sorting` param. The `initialSorting` of a `Table` is not a starting order in this
-sense: a picked column is added behind it.
+`sorting` param. The [`initialSorting`](#starting-with-a-sort-selected) of a `Table`
+gives way by the same rules.
 
 To open the grid with some columns out of view, pass `defaultColumnVisibility`,
 the keys of the columns to hide, for example `defaultColumnVisibility: ['id']`.
