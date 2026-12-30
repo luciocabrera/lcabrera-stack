@@ -721,7 +721,7 @@ TableColumnsStateInput [type] Omit< TableColumnsState<TData>, | 'columnAxisEmitt
 TableCompactBelow [type] '40rem' | '48rem' | '56rem' | '64rem'
 TableCompactLayout [type] 'cards' | 'none'
 TableCrudConfig [type] { readonly create?: boolean; readonly delete?: boolean; readonly read?: boolean; readonly update?: boolean; }
-TableDataState [type] { readonly data: readonly TData[]; readonly error: TableResponseError | undefined; readonly hasMore: boolean; readonly isLoading: boolean; readonly isLoadingMore: boolean; readonly totalLoadedRows: number; readonly totalRows: number; readonly unfilteredRows?: number; }
+TableDataState [type] { readonly data: readonly TData[]; readonly error: TableResponseError | undefined; readonly hasMore: boolean; readonly isLoading: boolean; readonly isLoadingMore: boolean; readonly totalLoadedRows: number; readonly totalRows: number; readonly unfilteredRows?: number | undefined; }
 TableDensity [type] 'comfortable' | 'compact' | 'dense' | 'spacious'
 TableDensityDefaults [type] Pick< TableChromeState, 'density' | 'headerDensity' | 'titleDensity' >
 TableDensityFontSize [type] 'fontSizeMd' | 'fontSizeSm' | 'fontSizeXs'
