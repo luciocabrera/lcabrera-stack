@@ -126,6 +126,30 @@ const setupDefaultMocks = () => {
   useGetTableRowHeightMock.mockReturnValue(44);
 };
 
+const setupNoRows = () => {
+  setupDefaultMocks();
+  useGetTableTotalLoadedRowsMock.mockReturnValue(0);
+  useVirtualizationMock.mockReturnValue({
+    bottomSpacerHeight: 0,
+    endIndex: 0,
+    offsetY: 0,
+    startIndex: 0,
+    totalHeight: 0,
+  });
+};
+
+const renderBody = () => {
+  const tableContainerRef = {
+    current: document.createElement('div'),
+  } as RefObject<HTMLDivElement | null>;
+
+  render(
+    <table>
+      <TableBody tableContainerRef={tableContainerRef} />
+    </table>,
+  );
+};
+
 describe('TableBody', () => {
   afterEach(cleanup);
 
@@ -139,15 +163,7 @@ describe('TableBody', () => {
       totalHeight: 500,
     });
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     const bodyRows = screen.getByTestId('table-body-rows');
     expect(bodyRows.dataset.startIndex).toBe('0');
@@ -166,15 +182,7 @@ describe('TableBody', () => {
       totalHeight: 132,
     });
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     const bodyRows = screen.getByTestId('table-body-rows');
     expect(bodyRows.dataset.isLoading).toBe('true');
@@ -191,15 +199,7 @@ describe('TableBody', () => {
       totalHeight: 800,
     });
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     const spacers = screen.getAllByTestId('spacer-row');
     expect(spacers).toHaveLength(2);
@@ -223,15 +223,7 @@ describe('TableBody', () => {
       totalHeight: 308,
     });
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     expect(useVirtualizationMock).toHaveBeenCalledWith(
       expect.objectContaining({ totalItems: 7 }),
@@ -239,51 +231,19 @@ describe('TableBody', () => {
   });
 
   it('renders the empty state when there are no rows and not loading', () => {
-    setupDefaultMocks();
-    useGetTableTotalLoadedRowsMock.mockReturnValue(0);
-    useVirtualizationMock.mockReturnValue({
-      bottomSpacerHeight: 0,
-      endIndex: 0,
-      offsetY: 0,
-      startIndex: 0,
-      totalHeight: 0,
-    });
+    setupNoRows();
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     expect(screen.getByTestId('table-empty-state')).not.toBeNull();
     expect(screen.queryByTestId('table-body-rows')).toBeNull();
   });
 
   it('does not render the empty state while loading with no rows', () => {
-    setupDefaultMocks();
-    useGetTableTotalLoadedRowsMock.mockReturnValue(0);
+    setupNoRows();
     useGetTableIsLoadingMock.mockReturnValue(true);
-    useVirtualizationMock.mockReturnValue({
-      bottomSpacerHeight: 0,
-      endIndex: 0,
-      offsetY: 0,
-      startIndex: 0,
-      totalHeight: 0,
-    });
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     expect(screen.queryByTestId('table-empty-state')).toBeNull();
     expect(screen.getByTestId('table-body-rows')).not.toBeNull();
@@ -291,15 +251,7 @@ describe('TableBody', () => {
   it('declares role=rowgroup on the populated body, whose display: grid removed it', () => {
     setupDefaultMocks();
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     expect(screen.getByTestId('table-body').getAttribute('role')).toBe(
       'rowgroup',
@@ -307,25 +259,9 @@ describe('TableBody', () => {
   });
 
   it('leaves the empty body its implicit rowgroup instead of restating it', () => {
-    setupDefaultMocks();
-    useGetTableTotalLoadedRowsMock.mockReturnValue(0);
-    useVirtualizationMock.mockReturnValue({
-      bottomSpacerHeight: 0,
-      endIndex: 0,
-      offsetY: 0,
-      startIndex: 0,
-      totalHeight: 0,
-    });
+    setupNoRows();
 
-    const tableContainerRef = {
-      current: document.createElement('div'),
-    } as RefObject<HTMLDivElement | null>;
-
-    render(
-      <table>
-        <TableBody tableContainerRef={tableContainerRef} />
-      </table>,
-    );
+    renderBody();
 
     expect(screen.getByTestId('table-empty-state')).not.toBeNull();
     expect(screen.getByTestId('table-body').getAttribute('role')).toBeNull();

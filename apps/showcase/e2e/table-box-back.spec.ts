@@ -9,6 +9,14 @@ import { openTableCards } from './table-cards';
 const topOf = (box: Locator) =>
   box.evaluate((element) => Math.round(element.scrollTop));
 
+const leaveAndReturn = async (link: Locator) => {
+  const page = link.page();
+
+  await link.click();
+  await page.waitForURL('**/swatches');
+  await page.goBack();
+};
+
 for (const width of [1280, 390]) {
   it(`returns a table in its own box to a row of the third page on back at ${String(width)} px`, async ({
     page,
@@ -30,9 +38,9 @@ for (const width of [1280, 390]) {
 
     expect(top).toBeGreaterThan(0);
 
-    await page.getByRole('main').locator('a[href="/swatches"]').first().click();
-    await page.waitForURL('**/swatches');
-    await page.goBack();
+    await leaveAndReturn(
+      page.getByRole('main').locator('a[href="/swatches"]').first(),
+    );
 
     await expect.poll(() => topOf(box)).toBe(top);
     await expect(row).toBeAttached();
@@ -51,8 +59,6 @@ it('returns a virtual table to its position on back', async ({ page }) => {
   });
   await expect.poll(() => topOf(box)).toBe(50);
 
-  await page.locator('a[href="/swatches"]').first().click();
-  await page.waitForURL('**/swatches');
-  await page.goBack();
+  await leaveAndReturn(page.locator('a[href="/swatches"]').first());
   await expect.poll(() => topOf(box)).toBe(50);
 });

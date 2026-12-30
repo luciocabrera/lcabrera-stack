@@ -315,6 +315,37 @@ const leaveAt = async ({ list, top }: LeaveAtArgs) => {
   return router;
 };
 
+const leaveAndReturn = async (router: Router) => {
+  await go({ router, to: '/entry' });
+  await go({ router, to: -1 });
+};
+
+const changeFilter = async (router: Router) => {
+  press('Filter');
+  await waitFor(() => {
+    expect(router.state.location.search).toBe('?status=open');
+  });
+  await settleRouter(router);
+};
+
+const returnToPlaceholders = async (layout: Layout) => {
+  const router = await leaveAt({
+    list: <PagedTable layout={layout} />,
+    top: 150,
+  });
+  const pending = Promise.withResolvers<Page>();
+
+  loadFirstPage.mockReturnValue(pending.promise);
+  await go({ router, to: -1 });
+
+  return async () => {
+    await act(async () => {
+      pending.resolve(readFirstPage());
+    });
+    await screen.findByText('Entry 5');
+  };
+};
+
 const leaveThirdPageAt = async ({ layout, top }: LeaveThirdPageAtArgs) => {
   const router = await openList(<PagedTable layout={layout} />);
 
@@ -383,22 +414,13 @@ describe.each(LAYOUTS)(
     });
 
     it('comes back under the placeholders and stays when the rows replace them', async () => {
-      const router = await leaveAt({
-        list: <PagedTable layout={layout} />,
-        top: 150,
-      });
-      const pending = Promise.withResolvers<Page>();
+      const showRows = await returnToPlaceholders(layout);
 
-      loadFirstPage.mockReturnValue(pending.promise);
-      await go({ router, to: -1 });
       expect(screen.queryByText('Entry 5')).toBeNull();
       expect(box().scrollTop).toBe(150);
 
-      await act(async () => {
-        pending.resolve(readFirstPage());
-      });
+      await showRows();
 
-      expect(await screen.findByText('Entry 5')).toBeDefined();
       expect(box().scrollTop).toBe(150);
     });
 
@@ -408,11 +430,7 @@ describe.each(LAYOUTS)(
       );
 
       await scrollBoxTo({ top: 150 });
-      press('Filter');
-      await waitFor(() => {
-        expect(router.state.location.search).toBe('?status=open');
-      });
-      await settleRouter(router);
+      await changeFilter(router);
       expect(box().scrollTop).toBe(0);
 
       await scrollBoxTo({ top: 60 });
@@ -464,8 +482,7 @@ describe.each(LAYOUTS)(
       await loadNextPage();
       expect(box().scrollTop).toBe(0);
 
-      await go({ router, to: '/entry' });
-      await go({ router, to: -1 });
+      await leaveAndReturn(router);
       expect(box().scrollTop).toBe(0);
     });
 
@@ -486,8 +503,7 @@ describe.each(LAYOUTS)(
       await go({ router, to: '?status=open' });
       expect(box().scrollTop).toBe(150);
 
-      await go({ router, to: '/entry' });
-      await go({ router, to: -1 });
+      await leaveAndReturn(router);
       expect(box().scrollTop).toBe(150);
     });
 
@@ -520,21 +536,12 @@ describe.each(LAYOUTS)(
     });
 
     it('is where the reader scrolls while the placeholders show', async () => {
-      const router = await leaveAt({
-        list: <PagedTable layout={layout} />,
-        top: 150,
-      });
-      const pending = Promise.withResolvers<Page>();
+      const showRows = await returnToPlaceholders(layout);
 
-      loadFirstPage.mockReturnValue(pending.promise);
-      await go({ router, to: -1 });
       fireEvent.wheel(box());
       await scrollBoxTo({ top: 230 });
-      await act(async () => {
-        pending.resolve(readFirstPage());
-      });
+      await showRows();
 
-      expect(await screen.findByText('Entry 5')).toBeDefined();
       expect(box().scrollTop).toBe(230);
     });
 
@@ -567,13 +574,11 @@ describe.each(LAYOUTS)(
       );
 
       await scrollBoxTo({ index: 1, top: 150 });
-      await go({ router, to: '/entry' });
-      await go({ router, to: -1 });
+      await leaveAndReturn(router);
       expect(boxes().map(({ scrollTop }) => scrollTop)).toEqual([0, 150]);
 
       await scrollBoxTo({ index: 0, top: 40 });
-      await go({ router, to: '/entry' });
-      await go({ router, to: -1 });
+      await leaveAndReturn(router);
       expect(boxes().map(({ scrollTop }) => scrollTop)).toEqual([40, 150]);
     });
   },
@@ -586,15 +591,10 @@ describe('The position of a table in its own box', () => {
     );
 
     await scrollBoxTo({ top: 150 });
-    press('Filter');
-    await waitFor(() => {
-      expect(router.state.location.search).toBe('?status=open');
-    });
-    await settleRouter(router);
+    await changeFilter(router);
     expect(box().scrollTop).toBe(150);
 
-    await go({ router, to: '/entry' });
-    await go({ router, to: -1 });
+    await leaveAndReturn(router);
     expect(box().scrollTop).toBe(150);
   });
 
@@ -612,8 +612,7 @@ describe('The position of a table in its own box', () => {
     press('Finish');
     expect(box().scrollTop).toBe(150);
 
-    await go({ router, to: '/entry' });
-    await go({ router, to: -1 });
+    await leaveAndReturn(router);
     expect(box().scrollTop).toBe(0);
   });
 
@@ -640,8 +639,7 @@ describe('The position of a table in its own box', () => {
 
     press('Toggle');
     await scrollBoxTo({ top: 300 });
-    await go({ router, to: '/entry' });
-    await go({ router, to: -1 });
+    await leaveAndReturn(router);
     press('Toggle');
     expect(box().scrollTop).toBe(300);
 
