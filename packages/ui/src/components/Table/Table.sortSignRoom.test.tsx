@@ -30,7 +30,7 @@ type RenderArgs = {
   readonly columnMenu?: boolean;
   readonly columnsState?: Partial<TableColumnsState<Entry>>;
   readonly isLoading?: boolean;
-  readonly layoutChoice?: TableLayoutChoice;
+  readonly layoutChoice?: TableLayoutChoice<Entry>;
   readonly sortSign?: boolean;
 };
 

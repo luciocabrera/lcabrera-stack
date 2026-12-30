@@ -1,22 +1,28 @@
-import type { TableColumn } from '../Table.types';
+import type { TableCardColumn } from './toCardColumns.util';
 
 import { ACTIONS_COLUMN_KEY } from '../Table.constants';
 import { findCardLeadColumn } from './findCardLeadColumn.util';
 import { isLineColumn } from './isLineColumn.util';
+import { resolveCardFieldOrder } from './resolveCardFieldOrder.util';
 
 export type TableCard = {
+  readonly isCardOnly?: boolean;
   readonly isLead: boolean;
   readonly label: string;
+  /** Set only when the app gives the fields of the card. */
+  readonly order?: number;
   readonly slot: TableCardSlot;
 };
 
 type ResolveSlotArgs<TData> = {
-  readonly column: TableColumn<TData>;
+  readonly column: TableCardColumn<TData>;
   readonly isLead: boolean;
 };
 
 type ResolveTableCardsArgs<TData> = {
-  readonly columns: readonly TableColumn<TData>[];
+  readonly columns: readonly TableCardColumn<TData>[];
+  /** The order of `columns` is the order of the card. */
+  readonly isOrdered?: boolean;
 };
 
 type TableCardSlot =
@@ -45,16 +51,28 @@ const resolveSlot = <TData>({
 
 export const resolveTableCards = <TData>({
   columns,
+  isOrdered = false,
 }: ResolveTableCardsArgs<TData>): ReadonlyMap<string, TableCard> => {
   const lead = findCardLeadColumn({ columns });
 
   return new Map(
-    columns.map((column) => {
+    columns.map((column, index) => {
       const isLead = column === lead;
+      const card = {
+        isLead,
+        label: column.label,
+        slot: resolveSlot({ column, isLead }),
+      };
 
       return [
         column.key,
-        { isLead, label: column.label, slot: resolveSlot({ column, isLead }) },
+        isOrdered
+          ? {
+              ...card,
+              isCardOnly: column.isCardOnly,
+              order: resolveCardFieldOrder({ ...card, index }),
+            }
+          : card,
       ];
     }),
   );

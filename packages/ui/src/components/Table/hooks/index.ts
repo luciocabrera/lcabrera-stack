@@ -5,6 +5,7 @@ export { useInfiniteScroll } from './useInfiniteScroll.hook';
 export { useScrollResetAfterLoad } from './useScrollResetAfterLoad.hook';
 export { useSortSignRoom } from './useSortSignRoom.hook';
 export { useSyncTableGroupExpansion } from './useSyncTableGroupExpansion.hook';
+export { useTableCardFields } from './useTableCardFields.hook';
 export { useTableCellFocus } from './useTableCellFocus.hook';
 export { useTableColumnLayoutLock } from './useTableColumnLayoutLock.hook';
 export { useTableGridFocus } from './useTableGridFocus.hook';
