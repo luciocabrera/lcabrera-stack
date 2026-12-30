@@ -653,6 +653,8 @@ export const DEFAULT_TRANSLATIONS = {
       `Clears every measure in the band: ${reason}.`,
     columnActions: (column: string) => `${column} column actions`,
     create: (record: string) => `Create ${record}`,
+    dateFrom: (column: string) => `${column} from`,
+    dateTo: (column: string) => `${column} to`,
     delete: (record: string) => `Delete ${record}`,
     deleteConfirm: (record: string) =>
       `Are you sure you want to delete this ${record.toLowerCase()}?`,

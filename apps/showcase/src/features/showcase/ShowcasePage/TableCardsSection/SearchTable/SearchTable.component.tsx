@@ -1,9 +1,33 @@
+import type { TableColumn } from '@lcabrera/ui/components/Table/Table.types';
+
 import { Table } from '@lcabrera/ui/components/Table';
 import { useState } from 'react';
+
+import type { StockItem } from '../StockTable/StockTable.types';
 
 import { STOCK, STOCK_COLUMNS } from '../StockTable/StockTable.constants';
 
 const INCLUDE_SOLD_OUT = 'Include sold-out items';
+const SEARCH_COLUMNS: readonly TableColumn<StockItem>[] = [
+  ...STOCK_COLUMNS.map((column) =>
+    column.key === 'status'
+      ? {
+          ...column,
+          filterOptionsDescriptor: {
+            kind: 'static' as const,
+            values: ['In stock', 'Sold out'],
+          },
+        }
+      : column,
+  ),
+  { dataType: 'date', key: 'countedOn', label: 'Counted' },
+];
+const QUICK_FILTERS = [
+  { columnKey: 'name', placeholder: 'Lamp, vase' },
+  { columnKey: 'status' },
+  { columnKey: 'countedOn' },
+  { columnKey: 'isFragile' },
+] as const;
 const IN_STOCK = STOCK.filter(({ count }) => count !== 0);
 
 export const SearchTable = () => {
@@ -19,7 +43,7 @@ export const SearchTable = () => {
 
   return (
     <Table
-      columns={STOCK_COLUMNS}
+      columns={SEARCH_COLUMNS}
       compactLayout='cards'
       emptySearch={
         hasSoldOut
@@ -30,7 +54,7 @@ export const SearchTable = () => {
             }
       }
       layout='static'
-      quickFilters={[{ columnKey: 'name', placeholder: 'Lamp, vase' }]}
+      quickFilters={QUICK_FILTERS}
       response={hasSoldOut ? STOCK : IN_STOCK}
       title='Items to search'
     />

@@ -184,12 +184,23 @@ it there, so neither prop is drilled and neither is written to a store.
   pinned column.
 - `TableQuickFilters` stands between the title bar and the rows in both layouts,
   outside the scroll container, and renders nothing without `quickFilters`. It has
-  no state of its own beyond the text being typed: `useQuickSearch` reads and writes
+  no filter state of its own beyond what is being typed: `useQuickDraft` reads and writes
   the column's filter in the columns store. The address follows a write a moment
   later, so a reload that was already under way can bring back an earlier value.
   The hook remembers the values it wrote until the rows of the last one are there,
   and keeps the typed text over those. Any other value comes from elsewhere, such as
-  the drawer or the Back button, and replaces the text.
+  the drawer or the Back button, and drops the text for good.
+- `getQuickControls` picks the control from the column. The search box and the dates
+  share `useQuickDraft`, with the two dates held as one text. A native date box
+  reports the years 0002, 0020 and 0202 while someone types 2026, and an empty value
+  while a part is missing, so the dates hold such a value back and drop it on leaving.
+  Firefox no longer reports the missing part once the box loses the focus, so the
+  draft remembers that it is held. No browser sends an event when the last part is
+  deleted, because the value was already empty, so a released key checks for that.
+  The box is uncontrolled, because Firefox empties all its parts when React writes an
+  empty value for a day with one part missing. A changed default does the same there,
+  so the default is the day of the applied filter, which a missing part leaves alone.
+  A list writes at once and needs no draft.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the

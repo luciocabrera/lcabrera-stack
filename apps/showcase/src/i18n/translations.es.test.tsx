@@ -51,6 +51,11 @@ describe('translationsEs', () => {
     expect(JSON.stringify(translationsEs)).not.toContain('""');
   });
 
+  it('names both ends of a date filter', () => {
+    expect(table?.dateFrom?.('Fecha')).toBe('Fecha desde');
+    expect(table?.dateTo?.('Fecha')).toBe('Fecha hasta');
+  });
+
   it('counts one row in the singular', () => {
     expect([0, 1, 2].map((count) => table?.rowCount?.(count))).toStrictEqual([
       '0 filas',
