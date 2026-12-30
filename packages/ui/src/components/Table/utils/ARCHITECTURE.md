@@ -170,9 +170,9 @@ graph TD
 flags on `TableColumn` are optional, and an omitted one is not a missing value —
 reading `column.isSortable` directly re-derives a default at the point of use,
 which is what the hand-spelled predicates it replaced each did, in spellings that
-did not agree with one another. It also folds `isStatic` into `isResizable`,
-because a static column is locked against every user modification, resizing
-included. `deriveToggleCommandState` takes its availability argument from it
+did not agree with one another. It also takes the default of
+`isResizable` from `isStatic`: a static column does not resize unless it declares
+`isResizable` itself, because its width says nothing about its place or its data. `deriveToggleCommandState` takes its availability argument from it
 (`commands/ARCHITECTURE.md`).
 
 **Grouping is the one capability with a second gate, and it composes rather than

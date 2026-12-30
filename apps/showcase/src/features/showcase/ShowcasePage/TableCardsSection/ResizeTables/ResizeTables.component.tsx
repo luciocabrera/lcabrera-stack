@@ -15,6 +15,7 @@ export const ResizeTables = () => (
     <div {...stylex.props(styles.box)}>
       <Table
         columns={SHARED_COLUMNS}
+        columnWidthsKey='borrowers'
         features={FEATURES}
         layout='static'
         response={BORROWERS}
@@ -24,6 +25,7 @@ export const ResizeTables = () => (
     <div {...stylex.props(styles.box)}>
       <Table
         columns={FILL_COLUMNS}
+        columnWidthsKey='borrowers-wide-name'
         compactLayout='cards'
         features={FEATURES}
         layout='static'

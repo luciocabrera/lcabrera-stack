@@ -21,6 +21,7 @@ const OWN_TABLE_PROP_KEYS = {
   cellPalette: true,
   cellRenderers: true,
   columns: true,
+  columnWidthsKey: true,
   compactBelow: true,
   compactLayout: true,
   customStylex: true,

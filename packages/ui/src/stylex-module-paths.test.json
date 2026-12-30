@@ -133,6 +133,7 @@
   "src/components/Table/TableBase/tableCardBox.stylex.ts",
   "src/components/Table/TableBase/tableCards.stylex.ts",
   "src/components/Table/TableBase/tableDensity.stylex.ts",
+  "src/components/Table/TableBase/tableFiller.stylex.ts",
   "src/components/Table/TableBase/tableLines.stylex.ts",
   "src/components/Table/TableBase/tablePins.stylex.ts",
   "src/components/Table/TableBody/TableBody.stylex.ts",

@@ -191,6 +191,7 @@ export const DEFAULT_TRANSLATIONS = {
     pinLeft: 'Pin Left',
     pinRight: 'Pin Right',
     removeGroupKey: 'Remove This Group',
+    resetColumnWidths: 'Reset Column Widths',
     sortAscending: 'Ascending',
     sortDescending: 'Descending',
   },

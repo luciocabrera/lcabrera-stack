@@ -371,6 +371,37 @@ A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
 default row height, and it has an edge in the colour of its text, because its fill
 can match the row's. Neither needs a prop.
 
+#### Resizing the columns of a static table
+
+`features={{ resize: true }}` gives every column a handle, for the mouse and for the
+keyboard: Tab reaches it, the arrow keys change the width by 8px and with Shift by
+40px, and Enter or a double click brings the first width back. "Reset Column Widths" in the
+column menu does that for all columns.
+
+The first pull holds every column at the width it has on screen, so only the pulled
+one changes. A `width: 'fill'` column then no longer follows the window until the
+widths are reset. The box scrolls sideways when the columns need more room.
+
+An `isStatic` column has no handle unless it says `isResizable: true`. It still cannot be
+pinned, hidden or moved.
+
+Give the table a `columnWidthsKey` to keep the widths after a reload:
+
+```tsx
+<Table
+  columns={columns}
+  columnWidthsKey='orders'
+  features={{ columnMenu: true, resize: true }}
+  layout='static'
+  response={orders}
+/>
+```
+
+They are in one cookie for all tables. When it is full, after about twenty resized
+tables of ten columns, the table changed longest ago is dropped. This needs
+`AppProviders`, `getRootLoaderData` in the root loader and the route of the
+persist-cookie action.
+
 ### A static table in a box of fixed height
 
 Set `shouldFillHeight` and a static table takes the height of its parent. The

@@ -14,6 +14,7 @@ the column actions; it now sits in `contexts/TableConfig/columns/actions/hooks/`
 ```
 hooks/
 ├── useColumnResize.hook.ts              → Single entry point for resizing a column: every handler + width/bounds
+├── useColumnWidthsMeasure.hook.ts      → Reads the drawn widths from the header row of a handle
 ├── useColumnDragSession.hook.ts         → Private to useColumnResize: pointer state around a drag session
 ├── useInfiniteScroll.hook.ts            → Sentinel intersection detection (wraps shared useInfiniteScrollObserver)
 ├── useScrollResetAfterLoad.hook.ts      → Self-connected scroll-to-origin after full (non-load-more) loads
@@ -30,8 +31,8 @@ hooks/
 │   ├── isKeyboardEntry.util.ts          → Is this focus the keyboard arriving on the entry cell (+ .test)
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
+│   ├── measureColumnWidths.util.ts      → Drawn width of every column, from its header cells (+ .test)
 │   ├── resolveKeyboardResizeAction.util.ts → Key → step/jump/reset/ignore policy (+ .test)
-│   ├── resolveResizeStartWidth.util.ts  → Drawn width in the static layout, else the given one (+ .test)
 │   ├── resolveResizeWidth.util.ts       → Pointer delta → clamped column width (+ .test)
 │   └── startColumnResizeSession.service.ts → Opens a drag session: listeners, RAF, body styles (+ .test)
 └── index.ts                             → Barrel export
@@ -107,7 +108,7 @@ and `resolveKeyboardResizeAction` maps a keypress to a step/jump/reset/ignore.
 
 In the static layout a column grows with its content, so it can be drawn wider
 than its stored width. There a drag and an arrow key start from the measured width
-of the header cell (`resolveResizeStartWidth`): from the stored one, a pull to the
+of the header cell (`measureColumnWidths`), and every other column is held at its own: from the stored one, a pull to the
 right would first make the column narrower.
 
 ### useColumnDragSession

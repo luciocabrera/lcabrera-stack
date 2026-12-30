@@ -1,5 +1,6 @@
 import type { RouterContextProvider } from 'react-router';
 
+import type { GlobalSettingsState } from '#ui/types/globalSettings.types';
 import type { AppThemes } from '#ui/types/theme.types';
 
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
@@ -7,6 +8,7 @@ import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
 import { getLanguageFromCookie } from '#ui/utils/language/getLanguageFromCookie.util';
 import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
 import { getRequestCspNonce } from '#ui/utils/security';
+import { getTableWidthsFromCookie } from '#ui/utils/tableWidths/getTableWidthsFromCookie.util';
 import { getThemeFromCookie } from '#ui/utils/theme';
 import { getThemeKeyFromCookie } from '#ui/utils/theme/getThemeKeyFromCookie.util';
 
@@ -41,14 +43,20 @@ const readSharedData = ({
   request,
 }: RootLoaderArgs) => {
   const cookieHeader = readCookieHeader(request);
+  const tableWidths = getTableWidthsFromCookie({ appId, cookieHeader });
 
-  return {
-    cspNonce: getRequestCspNonce({ context, request }),
-    globalSettings: getGlobalSettingsFromCookie({
+  const globalSettings: GlobalSettingsState = {
+    ...getGlobalSettingsFromCookie({
       appId,
       cookieString: cookieHeader,
       fallback: INITIAL_GLOBAL_SETTINGS,
     }),
+    ...(tableWidths !== undefined && { tableWidths }),
+  };
+
+  return {
+    cspNonce: getRequestCspNonce({ context, request }),
+    globalSettings,
     language:
       getLanguageFromCookie({ appId, cookieHeader, languages }) ??
       defaultLanguage,

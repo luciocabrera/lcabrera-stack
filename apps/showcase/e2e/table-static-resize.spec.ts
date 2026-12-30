@@ -55,6 +55,13 @@ const drag = async ({ by, handle, page }: DragArgs) => {
   await page.mouse.up();
 };
 
+const waitForSave = (page: Page) =>
+  page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().includes('persist-cookie'),
+  );
+
 const expectWidths = async (table: Locator, expected: readonly number[]) => {
   await expect
     .poll(async () => {
@@ -122,7 +129,11 @@ it('reaches a handle with the Tab key and resizes with the arrows', async ({
   const handle = handleOf(table, 'Email');
   const [person = 0, email = 0, ...rest] = await readWidths(table);
 
-  await table.getByRole('button', { name: /^Email/u }).focus();
+  await table
+    .getByRole('columnheader', { name: /^Email/u })
+    .getByRole('button')
+    .first()
+    .focus();
   await page.keyboard.press('Tab');
   await expect(handle).toBeFocused();
 
@@ -148,4 +159,48 @@ it('offers no pin and no hide on a fixed column that can be resized', async ({
     page.getByRole('button', { name: /ascending/iu }).last(),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: /pin|hide/iu })).toHaveCount(0);
+});
+
+it('has the widths after a reload in the first page the server sends, until they are reset', async ({
+  browser,
+  page,
+}) => {
+  await openTableCards({ page });
+  const table = tableOf(page, 'Borrowers');
+  const first = await readWidths(table);
+  const resized = first.map((width, index) =>
+    index === 1 ? width + 40 : width,
+  );
+  const saved = waitForSave(page);
+
+  await drag({ by: 40, handle: handleOf(table, 'Email'), page });
+  await saved;
+
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+    viewport: page.viewportSize(),
+  });
+  const plainPage = await context.newPage();
+  await plainPage.goto(page.url());
+  await expectWidths(tableOf(plainPage, 'Borrowers'), resized);
+  await context.close();
+
+  await openTableCards({ page });
+  await expectWidths(table, resized);
+
+  const cleared = waitForSave(page);
+  await table
+    .getByRole('columnheader', { name: /^Loans/u })
+    .getByRole('button')
+    .last()
+    .press('Enter');
+  await page
+    .getByRole('button', { name: 'Reset Column Widths' })
+    .press('Enter');
+  await cleared;
+  await expectWidths(table, first);
+
+  await openTableCards({ page });
+  await expectWidths(table, first);
 });

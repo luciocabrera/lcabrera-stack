@@ -18,6 +18,7 @@ const OWN_KEYS = [
   'cardFields',
   'cellPalette',
   'cellRenderers',
+  'columnWidthsKey',
   'columns',
   'compactBelow',
   'compactLayout',
