@@ -2,7 +2,7 @@
 id: release-wave-34
 title: Version the queued changesets (wave 34)
 owner: agent:claude
-status: active
+status: review
 branch: chore/2418-release-wave-34
 area:
   - .changeset/**
@@ -14,9 +14,9 @@ area:
   - scripts/lib/shipped-floors.mjs
   - scripts/lib/release-version.test.mjs
 started: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 plan: (none)
-pr: (none)
+pr: #2419
 issue: #2418
 ---
 
@@ -26,6 +26,6 @@ Version the queued changesets (wave 34)
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: waiting for the checks of the pull request
 - Blockers: none
 - Next:
