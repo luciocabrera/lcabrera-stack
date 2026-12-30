@@ -318,6 +318,8 @@ export type TableColumn<TData> = {
   readonly grouping?: TableColumnGrouping;
   /** Band label; set only by `withAggregateColumns` on a derived measure. */
   readonly headerGroupLabel?: string;
+  /** Set only by the table, in the static layout: the column grows with its cells, so a measure of it needs no room kept in advance. */
+  readonly isContentSized?: boolean;
   readonly isFilterable?: boolean;
   readonly isGroupable?: boolean;
   readonly isHeaderHidden?: boolean;

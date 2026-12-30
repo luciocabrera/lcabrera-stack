@@ -2,6 +2,7 @@ import type { TableColumn } from '../Table.types';
 
 import { resolveDeclaredGroupingKeys } from './resolveDeclaredGroupingKeys.util';
 import { resolveGroupedColumnWidthBand } from './resolveGroupedColumnWidthBand.util';
+import { resolveMeasureWidths } from './resolveMeasureWidths.util';
 
 type WithGroupedColumnWidthsArgs<TData> = {
   readonly columns: readonly TableColumn<TData>[];
@@ -16,7 +17,22 @@ export const withGroupedColumnWidths = <TData>({
 
   if (keys.length === 0) return columns;
 
-  const { maxWidth, minWidth } = resolveGroupedColumnWidthBand();
+  const band = resolveGroupedColumnWidthBand();
+  const groupKeys = new Set<string>(keys);
 
-  return columns.map((column) => ({ ...column, maxWidth, minWidth }));
+  return columns.map((column) => {
+    if (column.isContentSized !== true) return { ...column, ...band };
+
+    if (!groupKeys.has(column.key))
+      return { ...column, ...resolveMeasureWidths(column) };
+
+    const minWidth =
+      typeof column.width === 'number' ? column.width : band.minWidth;
+
+    return {
+      ...column,
+      maxWidth: Math.max(band.maxWidth, minWidth),
+      minWidth,
+    };
+  });
 };

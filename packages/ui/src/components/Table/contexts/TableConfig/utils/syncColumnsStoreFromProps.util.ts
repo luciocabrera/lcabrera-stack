@@ -1,6 +1,7 @@
 import type {
   TableColumnsState,
   TableGroupingState,
+  TableLayoutMode,
   TableMetaState,
   TableSortMode,
 } from '#ui/components/Table/Table.types';
@@ -17,6 +18,7 @@ type SyncColumnsStoreFromPropsArgs<TData extends Record<string, unknown>> = {
   readonly columnsState?: Partial<TableColumnsState<TData>>;
   readonly columnsStore: TStore<TableColumnsState<TData>>;
   readonly groupingStore: Pick<TStore<TableGroupingState>, 'get'>;
+  readonly layout?: TableLayoutMode | undefined;
   readonly metaStore: Pick<TStore<TableMetaState>, 'get'>;
   readonly sortMode?: TableSortMode;
 };
@@ -28,6 +30,7 @@ export const syncColumnsStoreFromProps = <
   columnsState,
   columnsStore,
   groupingStore,
+  layout,
   metaStore,
   sortMode,
 }: SyncColumnsStoreFromPropsArgs<TData>) => {
@@ -59,6 +62,7 @@ export const syncColumnsStoreFromProps = <
     aggregates: grouping.aggregates,
     crud: meta.crud,
     groupingKeys: grouping.keys,
+    layout,
     ...(grouping.columnAxis !== undefined && {
       columnAxis: grouping.columnAxis,
     }),

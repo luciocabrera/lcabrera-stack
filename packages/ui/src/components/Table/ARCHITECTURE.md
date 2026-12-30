@@ -685,7 +685,8 @@ entry in that list so a column's measures stay contiguous
 ([ADR-099](../../../../../docs/decisions/ADR-099-the-staged-aggregate-list-orders-the-measure-columns.md)).
 `withGroupedColumnWidths` then gives every column the band the build declares, in
 place of the widths the consumer declared for the ungrouped field
-([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md)).
+([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md));
+in the static layout a sum starts from a smaller width instead (see below).
 `withGroupedColumnLayout` runs last and hoists each group key to the head of the
 order and of the left pin, in key order, forcing it visible
 ([ADR-080](../../../../../docs/decisions/ADR-080-a-group-key-renders-in-its-own-column.md)).
@@ -860,7 +861,15 @@ flooring a measure at 200 and then clamping it back under a source `maxWidth` of
 180 left `minWidth === maxWidth`, so the splitter rendered, took the pointer and
 moved nothing
 ([ADR-113](../../../../../docs/decisions/ADR-113-a-grouped-grids-column-widths-come-from-the-build.md)).
-A measure carries no width of its own for that reason: there is one place a
+
+**In the static layout a sum or count is as narrow as its values and heading.**
+`getInitialColumnsState` marks every column `isContentSized` there, and
+`resolveMeasureWidths` then starts a measure from the `minWidth` of the column it
+measures, else the build's minimum, else the table-wide 60, with
+`shouldFitLabel` on. A group column is pinned at a fixed width and does not grow,
+so it keeps the band's minimum unless its column gives a number as `width`
+([ADR-214](../../../../../docs/decisions/ADR-214-a-measure-is-as-narrow-as-its-content-in-the-static-layout.md)).
+In the virtual layout a measure carries no width of its own: there is one place a
 grouped column's width is decided, and it is not the declared column.
 
 A measure column's key is the aggregate's token — `total_amount:avg` — which
