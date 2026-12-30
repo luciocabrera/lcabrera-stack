@@ -5,6 +5,7 @@ import { ColorSwatch } from '#ui/components/ColorSwatch';
 import type { RadioOptionCardProps } from './RadioOptionCard.types';
 
 import { styles } from '../RadioOptionGroup.stylex';
+import { RadioOptionText } from './RadioOptionText/RadioOptionText.component';
 
 export const RadioOptionCard = <TValue extends string>({
   id,
@@ -49,28 +50,12 @@ export const RadioOptionCard = <TValue extends string>({
         value={option.value}
       />
       {option.swatch !== undefined && <ColorSwatch color={option.swatch} />}
-      <span {...stylex.props(styles.text)}>
-        <span
-          id={labelId}
-          {...stylex.props(styles.label, isDisabled && styles.textDisabled)}
-        >
-          {option.label}
-        </span>
-        {Boolean(option.description) && (
-          <>
-            <br />
-            <span
-              id={descriptionId}
-              {...stylex.props(
-                styles.description,
-                isDisabled && styles.textDisabled,
-              )}
-            >
-              {option.description}
-            </span>
-          </>
-        )}
-      </span>
+      <RadioOptionText
+        descriptionId={descriptionId}
+        isDisabled={isDisabled}
+        labelId={labelId}
+        option={option}
+      />
     </label>
   );
 };

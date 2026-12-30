@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { use, useRef } from 'react';
+import { useRef } from 'react';
 
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -10,27 +10,20 @@ import {
   useGetTableIsRounded,
   useGetTableTitlePlural,
 } from '../contexts/TableConfig/meta/selectors';
-import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
-import { useHasTableCards } from '../hooks';
 import { useActionsExtraWidth } from '../hooks/useActionsExtraWidth.hook';
 import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
-import { useTableView } from '../hooks/useTableView.hook';
 import { TableBase } from '../TableBase';
 import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
 import { TableDrawersSection } from '../TableDrawersSection';
 import { TableHeader } from '../TableHeader';
 import { TablePageEnd } from '../TablePageEnd/TablePageEnd.component';
 import { TableStaticBody } from '../TableStaticBody/TableStaticBody.component';
-import { hasTableCorner } from '../utils/hasTableCorner.util';
 import { getScrollRegionProps } from './getScrollRegionProps.util';
 import { TableCornerBar } from './TableCornerBar/TableCornerBar.component';
-import {
-  cardsAlways,
-  cardsBelow,
-  tableStaticContentStyles as styles,
-} from './TableStaticContent.stylex';
+import { tableStaticContentStyles as styles } from './TableStaticContent.stylex';
 import { TableStaticHeading } from './TableStaticHeading/TableStaticHeading.component';
+import { useCardsLayout } from './useCardsLayout.hook';
 
 export const TableStaticContent = <
   TData extends Record<string, unknown>,
@@ -46,19 +39,10 @@ export const TableStaticContent = <
   shouldFillHeight = false,
   tableProps,
 }: TableStaticContentProps<TData, TResponse>) => {
-  const presentation = use(TablePresentationContext);
-  const { compactBelow, features } = presentation;
-  const view = useTableView();
   const isRounded = useGetTableIsRounded();
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const hasCards = useHasTableCards();
-  const cardsSort = features.columnMenu ? <TableCardsSort /> : undefined;
-  const cardsStylex = hasCards && [
-    styles.cards,
-    view === 'adaptive' ? cardsBelow[compactBelow] : cardsAlways[view],
-  ];
-  const hasCorner = hasTableCorner(presentation);
+  const { cardsStylex, hasCards, hasCorner, hasSortAbove } = useCardsLayout();
   const title = useGetTableTitlePlural();
   const { table } = useTranslations();
   const actionsExtraWidth = useActionsExtraWidth({ containerRef });
@@ -91,13 +75,11 @@ export const TableStaticContent = <
         )}
       >
         <TableStaticHeading actions={actions} icon={icon} />
-        {hasCorner && (
+        {Boolean(hasCorner) && (
           <TableCornerBar
             customStylex={cardsStylex}
             headerHeight={headerHeight}
-          >
-            {cardsSort}
-          </TableCornerBar>
+          />
         )}
         <div
           data-testid='table-scroll-container'
@@ -116,7 +98,7 @@ export const TableStaticContent = <
             shouldFillHeight && styles.containerFill(headerHeight),
           )}
         >
-          {hasCards && !hasCorner && cardsSort}
+          {Boolean(hasSortAbove) && <TableCardsSort />}
           <TableBase
             {...tableProps}
             customStylex={[shouldFillHeight && styles.tableFill, customStylex]}

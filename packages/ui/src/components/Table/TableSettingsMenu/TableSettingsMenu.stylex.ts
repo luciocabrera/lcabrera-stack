@@ -9,6 +9,16 @@ export const styles = stylex.create({
   menu: {
     width: 'auto',
   },
+  // The resets are the `<dialog>` user-agent defaults.
+  panel: {
+    margin: 0,
+    padding: 0,
+    borderStyle: 'none',
+    backgroundColor: 'transparent',
+    color: 'inherit',
+    height: 'auto',
+    width: 'auto',
+  },
   nothingOnPhone: {
     display: { default: 'flex', [tableCards.phone]: 'none' },
   },

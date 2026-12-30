@@ -21,6 +21,7 @@ export const QuickActionsSection = ({ isBusy }: QuickActionsSectionProps) => {
   if (offeredActions.length === 0) return;
 
   const areOff = quickActions.length === 0;
+  const pickedActions = new Set(quickActions);
   const labels = { sortSigns: table.sortSigns, view: table.viewMode };
 
   return (
@@ -42,15 +43,13 @@ export const QuickActionsSection = ({ isBusy }: QuickActionsSectionProps) => {
         >
           {offeredActions.map((action) => (
             <TableChoiceCheckbox
-              isChecked={quickActions.includes(action)}
+              isChecked={pickedActions.has(action)}
               isDisabled={isBusy}
               key={action}
               label={labels[action]}
               onChange={(isPicked) => {
                 const picked = offeredActions.filter((offered) =>
-                  offered === action
-                    ? isPicked
-                    : quickActions.includes(offered),
+                  offered === action ? isPicked : pickedActions.has(offered),
                 );
 
                 if (picked.length === 0) switchRef.current?.focus();

@@ -76,6 +76,7 @@ export const resolveTablePresentation = ({
 }: ResolveTablePresentationArgs) => {
   const { defaults: quickActionDefaults = [] } = quickActions;
   const { saved: pickedActions = quickActionDefaults } = quickActions;
+  const pickedActionSet = new Set(pickedActions);
   const isOnByDefault = layout === 'virtual';
   const hasColumnMenu = features.columnMenu ?? isOnByDefault;
   const hasSortSign = features.sortSign ?? true;
@@ -106,7 +107,7 @@ export const resolveTablePresentation = ({
     offeredActions,
     quickActionDefaults,
     quickActions: offeredActions.filter((action) =>
-      pickedActions.includes(action),
+      pickedActionSet.has(action),
     ),
     quickActionsKey: quickActions.key,
     quickFilters,

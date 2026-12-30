@@ -11,6 +11,11 @@ type HasSameActionsArgs = {
   readonly right: readonly TableQuickAction[];
 };
 
+type PickActionsArgs = {
+  readonly offered: readonly TableQuickAction[];
+  readonly picked: readonly TableQuickAction[];
+};
+
 type ToTableChoicesPatchArgs = {
   readonly current: TableDrawerChoicesState;
   readonly draft: TableDrawerChoicesState;
@@ -26,9 +31,20 @@ type ToTableChoicesPatchArgs = {
   readonly saved: GlobalTableDisplayPreferences;
 };
 
-const hasSameActions = ({ left, right }: HasSameActionsArgs) =>
-  left.length === right.length &&
-  left.every((action) => right.includes(action));
+const hasSameActions = ({ left, right }: HasSameActionsArgs) => {
+  const rightActions = new Set(right);
+
+  return (
+    left.length === right.length &&
+    left.every((action) => rightActions.has(action))
+  );
+};
+
+const pickActions = ({ offered, picked }: PickActionsArgs) => {
+  const pickedActions = new Set(picked);
+
+  return offered.filter((action) => pickedActions.has(action));
+};
 
 export const toTableChoicesPatch = ({
   current,
@@ -67,9 +83,10 @@ export const toTableChoicesPatch = ({
       quickActions: withTableChoice({
         choice: hasSameActions({
           left: draft.quickActions,
-          right: offeredActions.filter((action) =>
-            quickActionDefaults.includes(action),
-          ),
+          right: pickActions({
+            offered: offeredActions,
+            picked: quickActionDefaults,
+          }),
         })
           ? undefined
           : draft.quickActions,
