@@ -2,7 +2,7 @@
 id: form-tab-focus
 title: fix(ui): focus a preview error in its tab
 owner: agent:claude
-status: active
+status: review
 branch: fix/1905-form-tab-focus
 area:
   - packages/ui/src/components/FormPreview/**
@@ -11,7 +11,7 @@ area:
 started: 2026-12-30
 updated: 2026-12-30
 plan: (none)
-pr: (none)
+pr: #2415
 issue: #1905
 ---
 
@@ -21,6 +21,6 @@ fix(ui): focus a preview error in its tab
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built and tested, in review
 - Blockers: none
-- Next:
+- Next: merge
