@@ -244,6 +244,7 @@
   "src/components/ImagePositioner/ImagePositionerZoom/ImagePositionerZoom.stylex.ts",
   "src/components/ImagePositioner/ImagePositioner.stylex.ts",
   "src/components/PositionedImage/PositionedImageFrame/PositionedImageFrame.stylex.ts",
+  "src/components/PositionedImage/frameShape.stylex.ts",
   "src/components/Table/TableQuickFilters/quickControl.stylex.ts",
   "src/components/Table/TableQuickFilters/TableQuickDates/TableQuickDates.stylex.ts",
   "src/components/Table/TableQuickFilters/TableQuickField/TableQuickField.stylex.ts"
