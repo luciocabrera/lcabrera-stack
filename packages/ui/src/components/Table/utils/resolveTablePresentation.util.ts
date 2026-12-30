@@ -102,8 +102,11 @@ export const resolveTablePresentation = ({
   const sortSignKey = hasColumnMenu && hasSortSign ? sortSign.key : undefined;
   const ownViewSwitchKey = hasCards ? viewSwitchKey : undefined;
   const hasSettings = features.settings ?? isOnByDefault;
+  const [firstQuickFilter] = quickFilters;
   const quickFiltersKey =
-    canChoose && hasSettings && quickFilters.length > 0 ? choiceKey : undefined;
+    canChoose && hasSettings && firstQuickFilter !== undefined
+      ? choiceKey
+      : undefined;
   const offeredActions = listOfferedActions({
     sortSignKey,
     viewSwitchKey: ownViewSwitchKey,

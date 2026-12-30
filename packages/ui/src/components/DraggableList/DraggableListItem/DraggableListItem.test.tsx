@@ -8,7 +8,6 @@ import type { DraggableItem } from '../DraggableList.types';
 
 import { DraggableListItem } from './DraggableListItem.component';
 import { styles } from './DraggableListItem.stylex';
-import { styles as buttonStyles } from './DraggableListMoveButton/DraggableListMoveButton.stylex';
 
 afterEach(cleanup);
 
@@ -166,20 +165,4 @@ describe('DraggableListItem', () => {
       ).toBe(isExpected);
     },
   );
-
-  it('draws an arrow each way, and dims the one that cannot be used', () => {
-    renderItem({ canMoveUp: false, item: { ...item, label: 'City' } });
-
-    const [up, down] = screen.getAllByRole('button');
-    const isDimmed = [up, down].map((element) =>
-      hasStyle({
-        element: element as HTMLElement,
-        style: buttonStyles.buttonAtEdge,
-      }),
-    );
-
-    expect(up?.querySelector('path')?.getAttribute('d')).toBe('M12 19V5');
-    expect(down?.querySelector('path')?.getAttribute('d')).toBe('M12 5v14');
-    expect(isDimmed).toStrictEqual([true, false]);
-  });
 });

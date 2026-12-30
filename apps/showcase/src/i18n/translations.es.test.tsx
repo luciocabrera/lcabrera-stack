@@ -229,4 +229,18 @@ describe('translationsEs', () => {
       '¿Seguro que quiere eliminar este registro (pedido)?',
     ]);
   });
+
+  it('names the buttons that move a row of a list, and its new place', () => {
+    expect([
+      common?.moveUp?.('Precio'),
+      common?.moveDown?.('Precio'),
+      common?.movedTo?.({ count: 5, name: 'Precio', position: 2 }),
+    ]).toEqual(['Subir Precio', 'Bajar Precio', 'Precio, 2 de 5']);
+  });
+
+  it('counts the filters in the bar', () => {
+    expect(tableSettings?.filterBar?.({ count: 2, limit: 4 })).toBe(
+      'Filtros en la barra (2/4)',
+    );
+  });
 });
