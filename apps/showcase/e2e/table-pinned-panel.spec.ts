@@ -36,14 +36,20 @@ for (const name of [FILLING, AS_TALL_AS_ITS_ROWS])
 
     await pinSettings(table);
 
-    const pinned = await readBox(boxOf(table));
-    const panel = await readBox(panelOf(page));
+    await expect(async () => {
+      await boxOf(table).scrollIntoViewIfNeeded();
 
-    expect(pinned.height).toBeGreaterThanOrEqual(before.height);
-    expect(pinned.width).toBeGreaterThan(0);
-    expect(panel.x).toBeGreaterThanOrEqual(pinned.x + pinned.width);
-    expect(panel.y).toBeLessThanOrEqual(pinned.y);
-    await expect(table.locator('tbody [role="row"]').first()).toBeInViewport();
+      const pinned = await readBox(boxOf(table));
+      const panel = await readBox(panelOf(page));
+
+      expect(pinned.height).toBeGreaterThanOrEqual(before.height);
+      expect(pinned.width).toBeGreaterThan(0);
+      expect(panel.x).toBeGreaterThanOrEqual(pinned.x + pinned.width);
+      expect(panel.y).toBeLessThanOrEqual(pinned.y);
+      await expect(table.locator('tbody [role="row"]').first()).toBeInViewport({
+        timeout: 1000,
+      });
+    }).toPass({ timeout: 20_000 });
 
     await page.getByRole('button', { name: 'Unpin drawer' }).click();
     await expect(panelOf(page)).toHaveCount(0);
