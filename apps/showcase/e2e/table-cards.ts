@@ -44,3 +44,13 @@ export const pick = async ({ table, view }: PickArgs) => {
   await table.page().keyboard.press('Escape');
   await expect(optionOf({ table, view })).toHaveCount(0);
 };
+
+export const pickInSettings = async ({ table, view }: PickArgs) => {
+  await settingsOf(table).click();
+  await optionOf({ table, view }).click();
+  await table
+    .page()
+    .getByRole('button', { exact: true, name: 'Accept' })
+    .click();
+  await expect(optionOf({ table, view })).toHaveCount(0);
+};

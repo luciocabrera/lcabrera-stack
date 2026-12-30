@@ -15,6 +15,10 @@ const BACK = Array.from({ length: 6 }, () => 'Shift+Tab');
 
 const FORWARD = Array.from({ length: 6 }, () => 'Tab');
 
+const HIDDEN_WIDTH = 20;
+
+type ScrollArgs = { readonly box: Locator; readonly field: Locator };
+
 const readHiddenWidthOf = (locator: Locator) =>
   locator.evaluate((control) => {
     const cell = control.closest('td, th');
@@ -92,6 +96,28 @@ const openPinnedRepairs = async (page: Page) => {
   return { box, table };
 };
 
+const readScrollLeft = (box: Locator) =>
+  box.evaluate(({ scrollLeft }) => scrollLeft);
+
+const scrollPartlyUnderPin = async ({ box, field }: ScrollArgs) => {
+  const fieldBox = await field.boundingBox();
+  const pinBox = await box
+    .locator('thead [data-pin-side="right"]')
+    .boundingBox();
+
+  if (fieldBox === null || pinBox === null)
+    throw new Error('The field or the pinned column is not drawn.');
+
+  await box.evaluate(
+    (element, distance) => {
+      element.scrollLeft += distance;
+    },
+    Math.round(fieldBox.x + fieldBox.width - pinBox.x - HIDDEN_WIDTH),
+  );
+
+  return readScrollLeft(box);
+};
+
 it('keeps every control that takes the focus beside the pinned columns', async ({
   page,
 }) => {
@@ -112,9 +138,7 @@ it('does not move the rows under the mouse', async ({ page }) => {
   const { box, table } = await openPinnedRepairs(page);
   const field = table.getByRole('textbox', { name: 'Note for Oak chair' });
 
-  await box.evaluate((element) => {
-    element.scrollLeft = 128;
-  });
+  const start = await scrollPartlyUnderPin({ box, field });
 
   const place = await field.evaluate((element) => {
     const { left, top } = element.getBoundingClientRect();
@@ -128,10 +152,10 @@ it('does not move the rows under the mouse', async ({ page }) => {
   await page.mouse.down();
   await expect(field).toBeFocused();
   await waitForFrames(page);
-  expect(await box.evaluate(({ scrollLeft }) => scrollLeft)).toBe(128);
+  expect(await readScrollLeft(box)).toBe(start);
   await page.mouse.up();
   await waitForFrames(page);
-  expect(await box.evaluate(({ scrollLeft }) => scrollLeft)).toBe(128);
+  expect(await readScrollLeft(box)).toBe(start);
 });
 
 it('keeps the focused cell beside a pinned column in a virtual table', async ({
