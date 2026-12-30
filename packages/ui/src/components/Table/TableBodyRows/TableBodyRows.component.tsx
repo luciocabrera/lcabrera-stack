@@ -38,6 +38,8 @@ import { resolveCardCells } from '#ui/components/Table/utils/resolveCardCells.ut
 import { resolveCarriedGroupKeys } from '#ui/components/Table/utils/resolveCarriedGroupKeys.util';
 import { resolveDeclaredGroupingKeys } from '#ui/components/Table/utils/resolveDeclaredGroupingKeys.util';
 import { resolveBodyAriaRowIndex } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
+import { withMeasureName } from '#ui/components/Table/utils/withMeasureName.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableBodyRowsProps } from './TableBodyRows.types';
 
@@ -62,15 +64,19 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const { renderers, tone } = useTableCellRendering();
   const isStriped = useGetTableIsStriped();
   const locale = useGetTableLocale();
+  const translations = useTranslations();
   const rowHeight = useGetTableRowHeight();
   const { layout, verticalAlign } = use(TablePresentationContext);
   const hasCards = useHasTableCards();
   const hasRowLines = useHasTableRowLines();
-  const drawnColumns = withRoom([
+  const paintedColumns = withRoom([
     ...leftPinnedCols,
     ...centerCols,
     ...rightPinnedCols,
   ]);
+  const drawnColumns = paintedColumns.map((column) =>
+    withMeasureName({ column, locale, translations }),
+  );
   const entryColumnKey = drawnColumns[0]?.key;
   const cardFields = useTableCardFields(drawnColumns);
   const { cards, columns: cellColumns } = resolveCardCells({
