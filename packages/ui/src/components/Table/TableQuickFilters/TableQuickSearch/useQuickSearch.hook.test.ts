@@ -175,6 +175,20 @@ describe('useQuickSearch', () => {
     expect(subject.read()).toBe('bruno');
   });
 
+  it('does not bring a dropped text back when the filter returns to the earlier one', () => {
+    applyFilter('ana');
+    const subject = renderSubject();
+
+    subject.act(({ change }) => {
+      change('anabel');
+    });
+    applyFilter('bruno');
+    expect(subject.read()).toBe('bruno');
+
+    applyFilter('ana');
+    expect(subject.read()).toBe('ana');
+  });
+
   it('sends nothing after the box is gone', () => {
     const subject = renderSubject();
 

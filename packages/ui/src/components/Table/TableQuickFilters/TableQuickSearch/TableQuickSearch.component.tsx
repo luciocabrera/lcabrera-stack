@@ -6,22 +6,17 @@ import { useId, useRef } from 'react';
 import { Button } from '#ui/components/Button';
 import { LabelledControl } from '#ui/components/Form/fields/LabelledControl/LabelledControl.component';
 import { MenuCloseIcon } from '#ui/components/Icons';
-import { Text } from '#ui/components/Text';
 import { TextInput } from '#ui/components/TextInput';
 import { PASSWORD_MANAGER_IGNORE_PROPS } from '#ui/constants/autofill.constants';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
-import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableQuickSearchProps } from './TableQuickSearch.types';
 
 import { useGetTableLocale } from '../../contexts/TableConfig/meta/selectors';
-import {
-  useGetTableHasPlaceholderRows,
-  useGetTableIsLoading,
-  useGetTableTotalRows,
-} from '../../contexts/TableData/data/selectors';
+import { useGetTableHasPlaceholderRows } from '../../contexts/TableData/data/selectors';
 import { getFilterSummary } from '../../filters/utils/getFilterSummary.util';
+import { TableQuickField } from '../TableQuickField/TableQuickField.component';
 import { readSearchText } from './readSearchText.util';
 import { styles } from './TableQuickSearch.stylex';
 import { useQuickSearch } from './useQuickSearch.hook';
@@ -35,9 +30,7 @@ export const TableQuickSearch = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const translations = useTranslations();
   const locale = useGetTableLocale();
-  const isLoading = useGetTableIsLoading();
   const isPlaceholder = useGetTableHasPlaceholderRows();
-  const totalRows = useGetTableTotalRows();
   const { change, filter, hasSearched, search, text } = useQuickSearch(
     column.key,
   );
@@ -45,9 +38,6 @@ export const TableQuickSearch = ({
     readSearchText(filter) === ''
       ? getFilterSummary({ column, filter, locale, translations })
       : undefined;
-
-  const announcement =
-    hasSearched && !isLoading ? translations.table.rowCount(totalRows) : '';
 
   const handleChange = ({ target }: ChangeEvent<HTMLInputElement>) => {
     change(target.value);
@@ -72,7 +62,11 @@ export const TableQuickSearch = ({
   };
 
   return (
-    <div {...stylex.props(styles.field)}>
+    <TableQuickField
+      hasWritten={hasSearched}
+      summary={summary}
+      summaryId={summaryId}
+    >
       <LabelledControl controlId={inputId} label={column.label}>
         <div {...stylex.props(styles.box)}>
           <TextInput
@@ -102,14 +96,6 @@ export const TableQuickSearch = ({
           )}
         </div>
       </LabelledControl>
-      {summary !== undefined && (
-        <Text id={summaryId} size='sm' tone='secondary'>
-          {summary}
-        </Text>
-      )}
-      <output {...stylex.props(accessibility.visuallyHidden)}>
-        {announcement}
-      </output>
-    </div>
+    </TableQuickField>
   );
 };

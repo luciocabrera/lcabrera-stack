@@ -6,6 +6,7 @@ status: active
 branch: chore/2377-ui-quick-filter-controls
 area:
   - packages/ui/src/components/Table/TableQuickFilters/**
+  - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/**
 started: 2026-12-30
 updated: 2026-12-30
 plan: (none)

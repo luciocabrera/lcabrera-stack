@@ -18,15 +18,6 @@ export const styles = stylex.create({
     right: { default: spacing.xs, [touchText.coarsePointer]: 0 },
     top: '50%',
   },
-  field: {
-    gap: spacing.xs,
-    display: 'flex',
-    flexBasis: '14rem',
-    flexDirection: 'column',
-    flexGrow: 1,
-    maxWidth: '28rem',
-    minWidth: 0,
-  },
   input: {
     minHeight: { default: null, [touchText.coarsePointer]: TOUCH_TARGET },
     paddingRight: {
