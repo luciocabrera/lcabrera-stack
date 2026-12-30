@@ -31,15 +31,13 @@ export const TableActiveFilters = () => {
   const { activeFilterChips, features } = use(TablePresentationContext);
   const { paddingInline } = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const { activeKeys, chips } = useActiveFilterChips();
-  const { labels, restore } = useReaderSort();
+  const { isStartingSort, restore, restoreText, returnsToStart, ...sort } =
+    useReaderSort();
   const clearColumnFilters = useClearColumnFilters<Record<string, unknown>>();
   const setDrawersOpenState = useSetTableDrawersOpenState();
   const setSettingsTab = useSetTableSettingsSelectedTab();
-  const [sortLabel, ...otherSortLabels] = labels;
   const sortText =
-    activeFilterChips === 'none' || sortLabel === undefined
-      ? undefined
-      : table.sortedBy({ column: sortLabel, others: otherSortLabels.length });
+    activeFilterChips === 'none' || isStartingSort ? undefined : sort.sortText;
   const fitting = useFittingChips({
     lineRef,
     names: String([sortText, ...chips.map(({ text }) => text)]),
@@ -86,6 +84,12 @@ export const TableActiveFilters = () => {
                 restore();
                 focusAfterRemoving(0);
               }}
+              removeText={
+                returnsToStart
+                  ? `${sortText}. ${restoreText}`
+                  : `${restoreText}: ${sortText}`
+              }
+              returnsToStart={returnsToStart}
               text={sortText}
             />
           </span>

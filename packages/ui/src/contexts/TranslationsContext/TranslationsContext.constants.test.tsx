@@ -70,6 +70,14 @@ describe('DEFAULT_TRANSLATIONS', () => {
     expect(
       [0, 2].map((others) => table.sortedBy({ column: 'Price', others })),
     ).toStrictEqual(['Sorted by Price', 'Sorted by Price +2']);
+    expect(
+      [0, 2].map((others) =>
+        table.backToStartingSort({ column: 'Price', others }),
+      ),
+    ).toStrictEqual([
+      'Back to the starting order: Price',
+      'Back to the starting order: Price +2',
+    ]);
   });
 
   it('names a tick box of the roles screen by its column, then its row', () => {

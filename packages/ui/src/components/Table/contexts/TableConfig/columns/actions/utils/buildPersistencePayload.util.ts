@@ -23,6 +23,7 @@ type BuildPersistencePayloadArgs<TData> = {
   readonly hasDefaultFilters?: boolean;
   readonly hasDefaultSorting?: boolean;
   readonly isDefaultSortingKept?: boolean;
+  readonly isStartingSortingRestored?: boolean;
   readonly persistenceKey: string;
   readonly sorting: SortingState<TData>;
 };
@@ -36,6 +37,7 @@ export const buildPersistencePayload = <TData>({
   hasDefaultFilters = false,
   hasDefaultSorting = false,
   isDefaultSortingKept = false,
+  isStartingSortingRestored = false,
   persistenceKey,
   sorting,
 }: BuildPersistencePayloadArgs<TData>) => {
@@ -51,10 +53,12 @@ export const buildPersistencePayload = <TData>({
       : [
           {
             searchParamKey: 'sorting',
-            searchParamValue: serializeSortingToURL<TData>({
-              keepWhenEmpty: hasDefaultSorting,
-              sorting,
-            }),
+            searchParamValue: isStartingSortingRestored
+              ? undefined
+              : serializeSortingToURL<TData>({
+                  keepWhenEmpty: hasDefaultSorting,
+                  sorting,
+                }),
           },
         ]),
     {

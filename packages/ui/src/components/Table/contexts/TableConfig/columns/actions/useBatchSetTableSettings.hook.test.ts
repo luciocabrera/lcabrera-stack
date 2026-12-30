@@ -57,6 +57,7 @@ const {
   mockPersistTableState,
   mockPersistUiFlags,
   mockResolveBatchTableSettingsUpdate,
+  startingSorting,
 } = vi.hoisted(() => {
   return {
     mockBuildPersistencePayload: vi.fn(() => [
@@ -140,8 +141,13 @@ const {
       },
       sorting: [{ columnKey: 'name', direction: 'asc' }],
     })),
+    startingSorting: { current: [] as SortingState<Row> },
   };
 });
+
+vi.mock('#ui/components/Table/hooks/useStartingSorting.hook', () => ({
+  useStartingSorting: () => startingSorting.current,
+}));
 
 vi.mock(
   '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook',
@@ -500,4 +506,35 @@ describe('useBatchSetTableSettings', () => {
       expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual(writes);
     },
   );
+
+  it('puts the starting order back in use when the accepted sort is that order', () => {
+    const sorting: SortingState<Row> = [
+      { columnKey: 'age', direction: 'desc' },
+    ];
+    startingSorting.current = sorting;
+    mockMetaStore.set.mockClear();
+    mockMetaStore.get.mockReturnValue({
+      isTableSettingsPinned: true,
+      persistenceKey: 'orders-table',
+    });
+    mockPersistTableState.mockReturnValue(true);
+    mockResolveBatchTableSettingsUpdate.mockReturnValueOnce({
+      ...UNPINNED_EMPTY_SETTINGS,
+      sorting,
+    } as unknown as ReturnType<typeof mockResolveBatchTableSettingsUpdate>);
+
+    const { result } = renderHook(() => useBatchSetTableSettings<Row>());
+    act(() => {
+      result.current({
+        grouping: NO_GROUPING,
+        settings: { ...UNPINNED_EMPTY_SETTINGS, sorting },
+        totalsPlacement: 'last',
+      });
+    });
+    startingSorting.current = [];
+
+    expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual([
+      { isDefaultSortingActive: true },
+    ]);
+  });
 });

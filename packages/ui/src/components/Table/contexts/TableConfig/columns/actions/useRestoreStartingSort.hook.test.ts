@@ -4,6 +4,8 @@ import { act, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import type { SortingState } from '#ui/components/Table/Table.types';
+
 import { InitialSortingContext } from '#ui/components/Table/contexts/TableConfig/InitialSortingContext.context';
 import { createMockStore } from '#ui/utils/tests/createMockStore.util';
 
@@ -48,7 +50,12 @@ vi.mock('./hooks/usePersistTableStateAction.hook', () => ({
   usePersistTableStateAction: () => persist,
 }));
 
-const restore = (meta: Partial<typeof META_STATE> = {}) => {
+const restore = ({
+  startingSort = STARTING_SORT,
+  ...meta
+}: Partial<typeof META_STATE> & {
+  readonly startingSort?: Readonly<SortingState<Record<string, unknown>>>;
+} = {}) => {
   const columnsStore = createMockStore(COLUMNS_STATE);
   const metaStore = createMockStore({ ...META_STATE, ...meta });
   const dataStore = createMockStore({ data: [], isLoading: false });
@@ -61,7 +68,7 @@ const restore = (meta: Partial<typeof META_STATE> = {}) => {
 
   const { result } = renderHook(() => useRestoreStartingSort(), {
     wrapper: ({ children }) =>
-      createElement(InitialSortingContext, { value: STARTING_SORT }, children),
+      createElement(InitialSortingContext, { value: startingSort }, children),
   });
   act(() => {
     result.current();
@@ -97,11 +104,19 @@ describe('useRestoreStartingSort', () => {
     });
   });
 
-  it('claims no default sort for a table without one', () => {
-    expect(
-      restore({ hasDefaultSorting: false }).meta.isDefaultSortingActive,
-    ).toBe(false);
-  });
+  it.each([
+    { hasDefaultSorting: false, isActive: true, startingSort: STARTING_SORT },
+    { hasDefaultSorting: true, isActive: true, startingSort: [] },
+    { hasDefaultSorting: false, isActive: false, startingSort: [] },
+  ])(
+    'puts a starting order in use: $isActive, with a default $hasDefaultSorting',
+    ({ hasDefaultSorting, isActive, startingSort }) => {
+      expect(
+        restore({ hasDefaultSorting, startingSort }).meta
+          .isDefaultSortingActive,
+      ).toBe(isActive);
+    },
+  );
 
   it('changes nothing when the sort could not be saved', () => {
     persist.mockReturnValue(false);

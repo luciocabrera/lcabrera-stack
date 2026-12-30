@@ -55,6 +55,7 @@ import { PlusIcon } from './PlusIcon';
 import { PriceTagIcon } from './PriceTagIcon';
 import { ReceiptIcon } from './ReceiptIcon';
 import { RefreshIcon } from './RefreshIcon';
+import { RestoreIcon } from './RestoreIcon';
 import { SettingsIcon } from './SettingsIcon';
 import { SortAscIcon } from './SortAscIcon';
 import { SortClearIcon } from './SortClearIcon';
@@ -104,6 +105,7 @@ const iconComponents = [
   { Component: PinOffIcon, defaultSize: 24, name: 'PinOffIcon' },
   { Component: PinRightIcon, defaultSize: 24, name: 'PinRightIcon' },
   { Component: RefreshIcon, defaultSize: 16, name: 'RefreshIcon' },
+  { Component: RestoreIcon, defaultSize: 24, name: 'RestoreIcon' },
   { Component: SettingsIcon, defaultSize: 24, name: 'SettingsIcon' },
   { Component: SortAscIcon, defaultSize: 12, name: 'SortAscIcon' },
   { Component: SortClearIcon, defaultSize: 12, name: 'SortClearIcon' },
