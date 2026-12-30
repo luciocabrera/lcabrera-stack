@@ -148,6 +148,7 @@ vi.mock('#ui/components/Table/TableGroupAggregate', () => ({
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
   useGetTableIsStriped: () => true,
   useGetTableLocale: () => 'en-US',
+  useGetTableMeasureHeadings: vi.fn(),
   useGetTableRowHeight: () => 32,
 }));
 

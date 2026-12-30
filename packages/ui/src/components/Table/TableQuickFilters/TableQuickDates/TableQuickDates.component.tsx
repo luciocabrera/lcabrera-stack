@@ -20,19 +20,23 @@ import { TableQuickDay } from './TableQuickDay/TableQuickDay.component';
 import { areDatesWhole } from './utils/areDatesWhole.util';
 import { parseDatesText } from './utils/parseDatesText.util';
 import { readDatesText } from './utils/readDatesText.util';
+import { readEarlyDates } from './utils/readEarlyDates.util';
 import { toDatesFilter } from './utils/toDatesFilter.util';
 import { toDatesText } from './utils/toDatesText.util';
 
 export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
+  const datesId = useId();
   const summaryId = useId();
   const translations = useTranslations();
   const locale = useGetTableLocale();
   const isPlaceholder = useGetTableHasPlaceholderRows();
   const { change, drop, filter, hold, isHeld, text, write } = useQuickDraft({
     columnKey: column.key,
+    controlId: datesId,
     hasStepPerChange: true,
     onWrite,
     read: readDatesText,
+    readEarly: readEarlyDates,
     toFilter: toDatesFilter,
   });
   const appliedText = readDatesText(filter);
@@ -69,7 +73,7 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
       summary={summary}
       summaryId={summaryId}
     >
-      <div {...stylex.props(styles.dates)}>
+      <div id={datesId} {...stylex.props(styles.dates)}>
         {parts.map(({ label, part }) => (
           <div key={part} {...stylex.props(styles.part)}>
             <TableQuickDay

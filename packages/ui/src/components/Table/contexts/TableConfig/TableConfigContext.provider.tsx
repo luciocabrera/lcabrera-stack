@@ -27,6 +27,7 @@ import {
   getInitialMetaState,
 } from './utils';
 import { syncColumnsStoreFromProps } from './utils/syncColumnsStoreFromProps.util';
+import { toExpansionSettings } from './utils/toExpansionSettings.util';
 
 export const TableConfigProvider = <TData extends Record<string, unknown>>({
   children,
@@ -67,11 +68,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
   const metaStore = useStore<TableMetaState>(normalizedMetaState);
   const groupingStore = useStore<TableGroupingState>(normalizedGroupingState);
   const expansionStore = useStore<TableGroupExpansionState>(
-    getInitialExpansionState({
-      ...(metaState?.defaultGroupFold !== undefined && {
-        defaultFold: metaState.defaultGroupFold,
-      }),
-    }),
+    getInitialExpansionState(toExpansionSettings(metaState)),
   );
 
   const resyncColumns = useEffectEvent(() => {
@@ -120,9 +117,8 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
   ]);
 
   useEffect(() => {
-    if (metaState?.defaultGroupFold === undefined) return;
     syncStoreFromProps({
-      next: { defaultFold: metaState.defaultGroupFold },
+      next: toExpansionSettings(metaState),
       store: expansionStore,
     });
   }, [expansionStore, metaState]);

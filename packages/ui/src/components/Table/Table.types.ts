@@ -265,6 +265,8 @@ export type TableChromeState = {
   readonly drawersSyncNonce?: number;
   /** Unset falls back to the `Table`'s `hasColumnLines` prop, then to on. */
   readonly hasColumnLines?: boolean;
+  /** Unset is on; `false` leaves out a subtotal with one group under it, which repeats that group's figures. The grand total always stays. */
+  readonly hasSingleRowSubtotals?: boolean;
   /** Unset falls back to the `Table`'s `headerDensity` prop, then to the global default, then to the density. */
   readonly headerDensity?: TableDensity;
   readonly initialPageSize: number;
@@ -279,6 +281,8 @@ export type TableChromeState = {
   readonly isTableSettingsOpen: boolean;
   readonly isTableSettingsPinned: boolean;
   readonly loadMorePageSize: number;
+  /** `'column'` heads a sum or count with the label of its column alone, in one header row, while every measured column has one measure; unset is `'function'`, the function under the column's label. */
+  readonly measureHeadings?: TableMeasureHeadings;
   readonly overscan: number;
   readonly persistenceKey: string;
   readonly placeholderRowCount: number;
@@ -533,6 +537,7 @@ export type TableGroupAggregateValue = {
 
 export type TableGroupExpansionState = {
   readonly defaultFold: TableGroupFold;
+  readonly hasSingleRowSubtotals?: boolean;
   /** The groups folded the other way from `defaultFold`, and only those; path keys, never row indexes. */
   readonly toggledGroupPaths: ReadonlySet<string>;
 };
@@ -627,6 +632,8 @@ export type TableLockedFilters = {
   readonly entries: readonly TableLockedFilter[];
   readonly refusal?: string;
 };
+
+export type TableMeasureHeadings = 'column' | 'function';
 
 export type TableMetadataValue = boolean | number | string;
 
