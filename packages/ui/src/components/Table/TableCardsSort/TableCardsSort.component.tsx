@@ -3,7 +3,9 @@ import type { ChangeEvent } from 'react';
 import * as stylex from '@stylexjs/stylex';
 
 import { Button } from '#ui/components/Button';
+import { MenuCloseIcon } from '#ui/components/Icons';
 import { Select } from '#ui/components/Select';
+import { ICON_SIZE_MD } from '#ui/design-system/constants';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -15,6 +17,7 @@ import { useSetColumnSorting } from '../contexts/TableConfig/columns/actions';
 import { useGetPinnedColumnPartition } from '../contexts/TableConfig/columns/selectors';
 import { useGetColumnsSorting } from '../contexts/TableConfig/columns/selectors/useGetColumnsSorting.hook';
 import { useGetTableDensity } from '../contexts/TableConfig/meta/selectors';
+import { useReaderSort } from '../hooks/useReaderSort.hook';
 import { TABLE_DENSITY_SCALE } from '../Table.constants';
 import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
 import { styles } from './TableCardsSort.stylex';
@@ -26,6 +29,7 @@ export const TableCardsSort = () => {
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
   const [sort] = useGetColumnsSorting();
+  const { labels, restore } = useReaderSort();
   const setSorting = useSetColumnSorting<Record<string, unknown>>();
   const options = toCardsSortOptions({
     columns: [...leftPinnedCols, ...centerCols, ...rightPinnedCols],
@@ -89,6 +93,13 @@ export const TableCardsSort = () => {
         >
           {directionText}
         </Button>
+        <Button
+          aria-label={table.clearSort}
+          customStylex={[styles.clear, labels.length === 0 && styles.unused]}
+          icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
+          isIconOnly
+          onClick={restore}
+        />
       </div>
     </TableOwnControls>
   );

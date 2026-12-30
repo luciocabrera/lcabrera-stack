@@ -10,7 +10,7 @@ area:
 started: 2026-12-30
 updated: 2026-12-30
 plan: (none)
-pr: (none)
+pr: #2403
 issue: #2401
 ---
 
@@ -20,6 +20,6 @@ Name the active filters and the sort above the rows
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built, being checked in browsers
 - Blockers: none
-- Next:
+- Next: gates, usability test, review

@@ -11,6 +11,7 @@ export type TableRouteViewProps<
   Pick<
     TableLayoutProps<TData, TResponse>,
     | 'actions'
+    | 'activeFilterChips'
     | 'cellPalette'
     | 'cellRenderers'
     | 'dataErrorSelector'

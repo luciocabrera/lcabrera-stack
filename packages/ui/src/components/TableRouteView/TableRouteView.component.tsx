@@ -14,6 +14,7 @@ export const TableRouteView = <
 ) => {
   const {
     actions,
+    activeFilterChips,
     cellPalette,
     cellRenderers,
     dataErrorSelector = (response) => response.error,
@@ -33,6 +34,7 @@ export const TableRouteView = <
     <TableLayout<TData, TResponse>
       {...toTableLayoutChoice(props)}
       actions={actions}
+      activeFilterChips={activeFilterChips}
       cellPalette={cellPalette}
       cellRenderers={cellRenderers}
       columnsState={columnsState}

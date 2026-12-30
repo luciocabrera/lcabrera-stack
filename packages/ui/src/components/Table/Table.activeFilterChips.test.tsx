@@ -1,0 +1,326 @@
+// @vitest-environment jsdom
+
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
+
+import { AppProviders } from '#ui/components/AppProviders';
+import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.component';
+import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
+import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
+import { renderPersistedRoutes } from '#ui/utils/tests/renderPersistedRoutes.util';
+import { settleRouter } from '#ui/utils/tests/settleRouter.util';
+import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
+import {
+  serializeFiltersToURL,
+  serializeSortingToURL,
+} from '#ui/utils/urlState';
+
+import type {
+  ColumnFiltersState,
+  SortingState,
+  TableColumn,
+  TableProps,
+} from './Table.types';
+
+import { Table } from './Table.component';
+
+type Boat = {
+  readonly day: string;
+  readonly id: number;
+  readonly name: string;
+  readonly seats: number;
+};
+
+type Fleet = {
+  readonly data: Boat[];
+  readonly filters: ColumnFiltersState<Boat>;
+  readonly total: number;
+};
+
+const BOATS: readonly Boat[] = [
+  { day: '2026-05-01', id: 1, name: 'Ada', seats: 4 },
+  { day: '2026-05-10', id: 2, name: 'Bea', seats: 8 },
+  { day: '2026-06-01', id: 3, name: 'Cleo', seats: 6 },
+];
+
+const COLUMNS: TableColumn<Boat>[] = [
+  { dataType: 'number', isPrimaryKey: true, key: 'id', label: 'Key' },
+  { dataType: 'string', key: 'name', label: 'Name' },
+  { dataType: 'number', key: 'seats', label: 'Seats' },
+  { dataType: 'date', key: 'day', label: 'Day' },
+];
+
+const SEARCH = [{ columnKey: 'name' }] as const;
+
+const line = () => screen.queryByTestId('table-active-filters');
+
+const chipTexts = () =>
+  [...(line()?.querySelectorAll('[data-chip]') ?? [])].map(
+    ({ textContent }) => textContent,
+  );
+
+const press = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name }));
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+  });
+};
+
+const renderRows = (props: Partial<TableProps<Boat, readonly Boat[]>> = {}) =>
+  render(
+    <Table<Boat, readonly Boat[]>
+      {...({
+        columns: COLUMNS,
+        features: { columnMenu: true },
+        layout: 'static',
+        quickFilters: SEARCH,
+        response: BOATS,
+        ...props,
+      } as TableProps<Boat, readonly Boat[]>)}
+    />,
+  );
+
+const firstBoat = () => screen.getAllByRole('row')[1]?.textContent;
+
+const focused = () => globalThis.document.activeElement;
+
+beforeAll(() => {
+  stubPopoverAndDialog();
+  stubResizeObserver();
+});
+
+afterEach(cleanup);
+
+describe('the line above the rows of a table given its rows', () => {
+  it('counts the shown rows against all of them', () => {
+    renderRows();
+    expect(line()?.textContent).toBe('3 of 3 rows');
+
+    const box = screen.getByRole('searchbox', { name: 'Name' });
+    fireEvent.change(box, { target: { value: 'cleo' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+
+    expect(
+      within(line() as HTMLElement).getByText('1 of 3 rows'),
+    ).not.toBeNull();
+    expect(chipTexts()).toStrictEqual([]);
+  });
+
+  it('is not there without quick filters, until the app asks for it', () => {
+    renderRows({ quickFilters: undefined });
+    expect(line()).toBeNull();
+    cleanup();
+
+    renderRows({
+      activeFilterChips: 'none',
+      features: {},
+      quickFilters: undefined,
+    });
+    expect(line()?.textContent).toBe('3 of 3 rows');
+  });
+
+  it('names a filter of the bar only when told to name all', async () => {
+    renderRows({ activeFilterChips: 'all' });
+    const box = screen.getByRole('searchbox', { name: 'Name' });
+    fireEvent.change(box, { target: { value: 'cleo' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(chipTexts()).toStrictEqual(['Name: Contains cleo']);
+
+    await press('Remove Name: Contains cleo');
+    expect(chipTexts()).toStrictEqual([]);
+    expect(focused()).toBe(box);
+  });
+
+  it('names a sort of the reader and brings the first order back', async () => {
+    renderRows({
+      initialSorting: [{ columnKey: 'seats', direction: 'desc' }],
+    });
+    expect(chipTexts()).toStrictEqual([]);
+    expect(firstBoat()).toContain('Bea');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Day column actions' }));
+    fireEvent.click(screen.getByText('Ascending'));
+    expect(chipTexts()).toStrictEqual(['Sorted by Seats +1']);
+
+    await press('Remove Sorted by Seats +1');
+    expect(chipTexts()).toStrictEqual([]);
+    expect(firstBoat()).toContain('Bea');
+  });
+
+  it('clears the sort of the cards beside their list of columns', async () => {
+    renderRows({ compactLayout: 'cards' });
+    const list = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: 'Sort by',
+    });
+    fireEvent.change(list, { target: { value: 'seats' } });
+    expect(list.value).toBe('seats');
+
+    await press('Clear sorting');
+    expect(list.value).toBe('');
+  });
+
+  it('says when the first date is after the last one', () => {
+    renderRows({ quickFilters: [{ columnKey: 'day' }] });
+    const from = screen.getByLabelText('Day from');
+    const to = screen.getByLabelText('Day to');
+    fireEvent.input(from, { target: { value: '2026-06-01' } });
+    fireEvent.blur(from);
+    fireEvent.input(to, { target: { value: '2026-05-01' } });
+    fireEvent.blur(to);
+
+    expect(
+      screen.getByText('The first day is later than the last one.'),
+    ).not.toBeNull();
+  });
+});
+
+describe('the line above the rows of a route', () => {
+  const fetchPage = vi.fn(
+    async (request: {
+      readonly effectiveSorting: SortingState<Boat>;
+      readonly filters: ColumnFiltersState<Boat>;
+    }): Promise<Fleet> => ({
+      data: [...BOATS],
+      filters: request.filters,
+      total: BOATS.length,
+    }),
+  );
+
+  const lastRequest = () => fetchPage.mock.lastCall?.[0];
+
+  const renderRoute = async ({
+    filters = {},
+    hasDefaultSort = false,
+    sorting,
+  }: {
+    readonly filters?: Partial<ColumnFiltersState<Boat>>;
+    readonly hasDefaultSort?: boolean;
+    readonly sorting?: SortingState<Boat>;
+  }) => {
+    const search = new URLSearchParams({
+      filters: serializeFiltersToURL(filters as ColumnFiltersState<Boat>) ?? '',
+      ...(sorting !== undefined && {
+        sorting: serializeSortingToURL({ sorting }) ?? '',
+      }),
+    });
+    globalThis.history.pushState(null, '', `/boats?${search}`);
+
+    const router = await renderPersistedRoutes([
+      {
+        element: (
+          <AppProviders>
+            <TableRouteView<Boat, Fleet>
+              features={{ settings: true }}
+              layout='static'
+              quickFilters={SEARCH}
+            />
+          </AppProviders>
+        ),
+        loader: createTableRouteLoader<Boat, Fleet>({
+          appId: 'test-app',
+          columns: COLUMNS,
+          ...(hasDefaultSort && {
+            defaultSorting: [{ columnKey: 'day', direction: 'desc' }] as const,
+          }),
+          fetchPage,
+          persistenceKey: 'boats',
+          tableName: 'boats',
+          title: { plural: 'Boats', singular: 'Boat' },
+        }),
+        path: '/boats',
+        shouldRevalidate: shouldRevalidatePersistCookieAction,
+      },
+    ]);
+
+    return {
+      pressAndLoad: async (name: string) => {
+        await press(name);
+        await settleRouter(router);
+      },
+    };
+  };
+
+  const FILTERS: Partial<ColumnFiltersState<Boat>> = {
+    day: { operator: 'onOrAfter', type: 'date', value: '2026-05-01' },
+    name: { operator: 'contains', type: 'text', value: 'a' },
+    seats: { operator: 'greaterThan', type: 'number', value: 2 },
+  };
+
+  it('names what the bar does not show, and removes one at a time', async () => {
+    const { pressAndLoad } = await renderRoute({ filters: FILTERS });
+    const [seats = '', day = ''] = chipTexts();
+
+    expect(chipTexts()).toHaveLength(2);
+    expect(seats).toMatch(/^Seats: /);
+    expect(day).toMatch(/^Day: /);
+    expect(within(line() as HTMLElement).getByText('3 rows')).not.toBeNull();
+
+    await pressAndLoad(`Remove ${seats}`);
+    expect(lastRequest()?.filters).toStrictEqual({
+      day: FILTERS.day,
+      name: FILTERS.name,
+    });
+    expect(focused()?.getAttribute('aria-label')).toBe(`Remove ${day}`);
+  });
+
+  it('clears every filter, also those of the bar, and keeps the sort', async () => {
+    const { pressAndLoad } = await renderRoute({
+      filters: FILTERS,
+      sorting: [{ columnKey: 'seats', direction: 'asc' }],
+    });
+
+    await pressAndLoad('Clear filters');
+
+    expect(lastRequest()?.filters).toStrictEqual({});
+    expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
+    expect(focused()).toBe(screen.getByRole('searchbox', { name: 'Name' }));
+  });
+
+  it('brings the default sort of the route back', async () => {
+    const { pressAndLoad } = await renderRoute({
+      hasDefaultSort: true,
+      sorting: [
+        { columnKey: 'seats', direction: 'asc' },
+        { columnKey: 'name', direction: 'desc' },
+      ],
+    });
+    expect(chipTexts()).toStrictEqual(['Sorted by Seats +1']);
+
+    await pressAndLoad('Remove Sorted by Seats +1');
+
+    expect(
+      new URLSearchParams(globalThis.location.search).get('sorting'),
+    ).toBeNull();
+    expect(lastRequest()?.effectiveSorting[0]).toMatchObject({
+      columnKey: 'day',
+      direction: 'desc',
+    });
+    expect(chipTexts()).toStrictEqual([]);
+  });
+
+  it('opens the filters of the settings from the count of the rest', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(90);
+    const { pressAndLoad } = await renderRoute({ filters: FILTERS });
+
+    await pressAndLoad('2 more filters');
+
+    expect(
+      screen
+        .getByRole('tab', { name: 'Filters' })
+        .getAttribute('aria-selected'),
+    ).toBe('true');
+    vi.restoreAllMocks();
+  });
+});

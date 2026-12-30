@@ -1,10 +1,16 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
-import { spacing } from '#ui/design-system/tokens/base.stylex';
+import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 export const styles = stylex.create({
+  clear: {
+    borderRadius: borderRadius.full,
+    flexShrink: 0,
+    height: '2.25rem',
+    width: '2.25rem',
+  },
   column: {
     flex: '1',
     minWidth: 0,
@@ -26,5 +32,8 @@ export const styles = stylex.create({
     borderBottomColor: colors.borderSecondary,
     borderBottomStyle: 'solid',
     borderBottomWidth: '1px',
+  },
+  unused: {
+    visibility: 'hidden',
   },
 });

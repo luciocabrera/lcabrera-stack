@@ -23,6 +23,7 @@ export const TableDataProvider = <TData extends Record<string, unknown>>({
   const initialDataState = getInitialDataState<TData>(dataState ?? {});
   const dataStore = useStore<TableDataState<TData>>(initialDataState);
   const { data, error, isLoading, isLoadingMore, totalRows } = dataState ?? {};
+  const unfilteredRows = dataState?.unfilteredRows;
   const syncedRowsStore = useStore<SyncedRowsState>({ rows: data });
 
   useLayoutEffect(() => {
@@ -34,6 +35,7 @@ export const TableDataProvider = <TData extends Record<string, unknown>>({
         ...(isLoading !== undefined && { isLoading }),
         ...(isLoadingMore !== undefined && { isLoadingMore }),
         ...(totalRows !== undefined && { totalRows }),
+        ...(unfilteredRows !== undefined && { unfilteredRows }),
       }),
       store: dataStore,
     });
@@ -45,6 +47,7 @@ export const TableDataProvider = <TData extends Record<string, unknown>>({
     isLoadingMore,
     syncedRowsStore,
     totalRows,
+    unfilteredRows,
   ]);
 
   const value: TableDataContextValue<TData> = { dataStore };

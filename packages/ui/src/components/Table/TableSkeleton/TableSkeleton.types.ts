@@ -7,6 +7,10 @@ export type SkeletonResponse<TData extends Record<string, unknown>> = {
 
 export type TableSkeletonProps<TData extends Record<string, unknown>> = Pick<
   TableProps<TData, SkeletonResponse<TData>>,
-  'actions' | 'features' | 'quickFilters' | 'shouldFillHeight'
+  | 'actions'
+  | 'activeFilterChips'
+  | 'features'
+  | 'quickFilters'
+  | 'shouldFillHeight'
 > &
   TableLayoutChoice<TData>;

@@ -12,10 +12,9 @@ import {
 } from '../contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
-import { useHasTableCards } from '../hooks';
 import { useActionsExtraWidth } from '../hooks/useActionsExtraWidth.hook';
+import { useTableCardsContainer } from '../hooks/useTableCardsContainer.hook';
 import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
-import { useTableView } from '../hooks/useTableView.hook';
 import { TableBase } from '../TableBase';
 import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
 import { TableDrawersSection } from '../TableDrawersSection';
@@ -23,11 +22,7 @@ import { TableHeader } from '../TableHeader';
 import { TablePageEnd } from '../TablePageEnd/TablePageEnd.component';
 import { TableStaticBody } from '../TableStaticBody/TableStaticBody.component';
 import { getScrollRegionProps } from './getScrollRegionProps.util';
-import {
-  cardsAlways,
-  cardsBelow,
-  tableStaticContentStyles as styles,
-} from './TableStaticContent.stylex';
+import { tableStaticContentStyles as styles } from './TableStaticContent.stylex';
 import { TableStaticHeading } from './TableStaticHeading/TableStaticHeading.component';
 
 export const TableStaticContent = <
@@ -44,12 +39,11 @@ export const TableStaticContent = <
   shouldFillHeight = false,
   tableProps,
 }: TableStaticContentProps<TData, TResponse>) => {
-  const { compactBelow, features } = use(TablePresentationContext);
-  const view = useTableView();
+  const { features } = use(TablePresentationContext);
   const isRounded = useGetTableIsRounded();
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const hasCards = useHasTableCards();
+  const cardsContainer = useTableCardsContainer();
   const cardsSort = features.columnMenu ? <TableCardsSort /> : undefined;
   const title = useGetTableTitlePlural();
   const { table } = useTranslations();
@@ -95,16 +89,11 @@ export const TableStaticContent = <
             styles.container,
             actionsExtraWidth !== 0 &&
               styles.actionsExtraWidth(actionsExtraWidth),
-            hasCards && [
-              styles.cards,
-              view === 'adaptive'
-                ? cardsBelow[compactBelow]
-                : cardsAlways[view],
-            ],
+            cardsContainer,
             shouldFillHeight && styles.containerFill(headerHeight),
           )}
         >
-          {hasCards && cardsSort}
+          {cardsContainer !== undefined && cardsSort}
           <TableBase
             {...tableProps}
             customStylex={[shouldFillHeight && styles.tableFill, customStylex]}

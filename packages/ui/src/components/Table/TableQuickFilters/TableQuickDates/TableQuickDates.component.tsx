@@ -40,6 +40,11 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
     appliedText === ''
       ? getFilterSummary({ column, filter, locale, translations })
       : undefined;
+  const isReversed =
+    appliedDates.from !== '' &&
+    appliedDates.to !== '' &&
+    appliedDates.from > appliedDates.to;
+  const note = isReversed ? translations.table.datesReversed : summary;
 
   const take = ({ input, part }: TakeDateArgs) => {
     const next = { ...dates, [part]: input.value };
@@ -62,7 +67,7 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
   return (
     <TableQuickField
       customStylex={styles.field}
-      summary={summary}
+      summary={note}
       summaryId={summaryId}
     >
       <div {...stylex.props(styles.dates)}>
@@ -71,7 +76,7 @@ export const TableQuickDates = ({ column, onWrite }: TableQuickDatesProps) => {
             <TableQuickDay
               appliedDay={appliedDates[part]}
               day={dates[part]}
-              descriptionId={summary === undefined ? undefined : summaryId}
+              descriptionId={note === undefined ? undefined : summaryId}
               isDisabled={isPlaceholder}
               isHeld={isHeld === true}
               label={label}
