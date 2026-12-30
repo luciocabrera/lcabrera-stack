@@ -40,7 +40,6 @@ export const COST_GROUPING = {
     { columnKey: 'deposit', fn: 'sum' },
   ],
   keys: ['workshop'],
-  mode: 'rollup',
 } as const;
 
 const centsParams = z.object({});
