@@ -10,6 +10,7 @@ import { useSetColumnFilter } from '../contexts/TableConfig/columns/actions';
 import { useGetColumnFilter } from '../contexts/TableConfig/columns/selectors';
 import { useTableConfigContextValue } from '../contexts/TableConfig/useTableConfigContextValue.hook';
 import { useGetTableIsLoading } from '../contexts/TableData/data/selectors';
+import { getEarlyChange } from './getEarlyChange.util';
 
 const TYPING_PAUSE_MS = 300;
 
@@ -109,9 +110,12 @@ export const useQuickDraft = ({
 
   useAdoptEarlyInput({
     adopt: (control) => {
-      const early = readEarly(control);
+      const early = getEarlyChange({
+        early: readEarly(control),
+        shown: shownText,
+      });
 
-      if (early !== undefined && early !== shownText) change(early);
+      if (early !== undefined) change(early);
     },
     fieldId: controlId,
   });

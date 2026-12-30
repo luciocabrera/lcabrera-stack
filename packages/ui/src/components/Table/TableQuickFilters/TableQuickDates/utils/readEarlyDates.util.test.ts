@@ -36,6 +36,10 @@ describe('readEarlyDates', () => {
     expect(readEarlyDates(createDates({ from, to }))).toBe(text);
   });
 
+  it('reads two open ends where there are no boxes', () => {
+    expect(readEarlyDates(document.createElement('div'))).toBe('');
+  });
+
   it('reads nothing while a date is half typed', () => {
     expect(
       readEarlyDates(createDates({ from: '0202-05-01', to: '' })),

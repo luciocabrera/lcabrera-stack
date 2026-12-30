@@ -11,6 +11,7 @@ import { hydrateRouteMarkup } from '#ui/utils/tests/hydrateRouteMarkup.util';
 import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
 import { persistCookieAsSameOrigin } from '#ui/utils/tests/persistCookieAsSameOrigin.util';
 import { queryStaticRoute } from '#ui/utils/tests/queryStaticRoute.util';
+import { readShownKeys } from '#ui/utils/tests/readShownKeys.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
@@ -76,12 +77,6 @@ const pause = async () => {
     });
   });
 };
-
-const shownKeys = () =>
-  screen
-    .queryAllByRole('cell')
-    .filter((cell) => cell.dataset.columnKey === 'id')
-    .map((cell) => cell.textContent);
 
 const serveRows = async (enterEarly: () => void) => {
   const tree = (
@@ -211,7 +206,18 @@ describe('quick filters used before the page hydrates', () => {
   ])('applies $kind', async ({ enterEarly, keys }) => {
     await serveRows(enterEarly);
 
-    expect(shownKeys()).toStrictEqual(keys);
+    expect(readShownKeys()).toStrictEqual(keys);
+  });
+
+  it('keeps a year that is still half typed', async () => {
+    await serveRows(() => {
+      enter({ label: 'Day from', value: '0202-05-10' });
+    });
+
+    expect(screen.getByLabelText<HTMLInputElement>('Day from').value).toBe(
+      '0202-05-10',
+    );
+    expect(readShownKeys()).toHaveLength(BOOKS.length);
   });
 
   it('keeps an early date in its box', async () => {
@@ -227,7 +233,7 @@ describe('quick filters used before the page hydrates', () => {
   it('applies nothing when nothing was entered', async () => {
     await serveRows(vi.fn());
 
-    expect(shownKeys()).toStrictEqual(['1', '2', '3']);
+    expect(readShownKeys()).toStrictEqual(['1', '2', '3']);
     expect(screen.queryByRole('status')?.textContent ?? '').toBe('');
   });
 

@@ -23,6 +23,7 @@ import { TableRouteView } from '#ui/components/TableRouteView/TableRouteView.com
 import { shouldRevalidatePersistCookieAction } from '#ui/routing/actions/shouldRevalidatePersistCookieAction.util';
 import { createTableRouteLoader } from '#ui/routing/loaders/createTableRouteLoader.util';
 import { goBackInRouter } from '#ui/utils/tests/goBackInRouter.util';
+import { readShownKeys } from '#ui/utils/tests/readShownKeys.util';
 import { renderPersistedRoutes } from '#ui/utils/tests/renderPersistedRoutes.util';
 import { settleRouter } from '#ui/utils/tests/settleRouter.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
@@ -76,12 +77,6 @@ const renderRows = () =>
       response={TASKS}
     />,
   );
-
-const shownKeys = () =>
-  screen
-    .queryAllByRole('cell')
-    .filter((cell) => cell.dataset.columnKey === 'id')
-    .map((cell) => cell.textContent);
 
 const list = (name: string) =>
   screen.getByRole<HTMLSelectElement>('combobox', { name });
@@ -149,11 +144,11 @@ describe('the lists of the quick filters', () => {
     expect(chosen('Status')).toBe('All');
 
     pick({ name: 'Status', option: 'Closed' });
-    expect(shownKeys()).toStrictEqual(['3']);
+    expect(readShownKeys()).toStrictEqual(['3']);
     expect(chosen('Status')).toBe('Closed');
 
     pick({ name: 'Status', option: 'All' });
-    expect(shownKeys()).toStrictEqual(['1', '2', '3']);
+    expect(readShownKeys()).toStrictEqual(['1', '2', '3']);
   });
 
   it('filters a yes/no column and says how many rows are left', () => {
@@ -162,7 +157,7 @@ describe('the lists of the quick filters', () => {
 
     pick({ name: 'Done', option: 'False' });
 
-    expect(shownKeys()).toStrictEqual(['2', '3']);
+    expect(readShownKeys()).toStrictEqual(['2', '3']);
     expect(screen.getByText('2 rows').tagName).toBe('OUTPUT');
 
     pick({ name: 'Status', option: 'Open' });
@@ -175,23 +170,23 @@ describe('the dates of the quick filters', () => {
     renderRows();
 
     setDay({ part: 'from', value: '2026-05-10' });
-    expect(shownKeys()).toHaveLength(3);
+    expect(readShownKeys()).toHaveLength(3);
     await pause();
-    expect(shownKeys()).toStrictEqual(['2', '3']);
+    expect(readShownKeys()).toStrictEqual(['2', '3']);
 
     setDay({ part: 'to', value: '2026-05-31' });
     await pause();
-    expect(shownKeys()).toStrictEqual(['2']);
+    expect(readShownKeys()).toStrictEqual(['2']);
     expect(day('from').hasAttribute('aria-describedby')).toBe(false);
     expect(screen.queryByText(/2026.* to /)).toBeNull();
 
     setDay({ part: 'from', value: '' });
     await pause();
-    expect(shownKeys()).toStrictEqual(['1', '2']);
+    expect(readShownKeys()).toStrictEqual(['1', '2']);
 
     setDay({ part: 'to', value: '' });
     await pause();
-    expect(shownKeys()).toStrictEqual(['1', '2', '3']);
+    expect(readShownKeys()).toStrictEqual(['1', '2', '3']);
   });
 
   it('filters on both days when a script fills them in one go', async () => {
@@ -208,7 +203,7 @@ describe('the dates of the quick filters', () => {
     });
     await pause();
 
-    expect(shownKeys()).toStrictEqual(['2']);
+    expect(readShownKeys()).toStrictEqual(['2']);
   });
 
   it.each([
@@ -218,18 +213,18 @@ describe('the dates of the quick filters', () => {
     'keeps the filter for $kind and puts the day back on leaving',
     async ({ isBad, value }) => {
       renderRowsFromMay10();
-      expect(shownKeys()).toStrictEqual(['2', '3']);
+      expect(readShownKeys()).toStrictEqual(['2', '3']);
 
       setBadInput(isBad);
       setDay({ part: 'from', value });
       await pause();
       fireEvent.keyDown(day('from'), { key: 'Enter' });
-      expect(shownKeys()).toStrictEqual(['2', '3']);
+      expect(readShownKeys()).toStrictEqual(['2', '3']);
       expect(day('from').value).toBe(value);
 
       setBadInput(false);
       fireEvent.blur(day('from'));
-      expect(shownKeys()).toStrictEqual(['2', '3']);
+      expect(readShownKeys()).toStrictEqual(['2', '3']);
       expect(day('from').value).toBe('2026-05-10');
     },
   );
@@ -242,12 +237,12 @@ describe('the dates of the quick filters', () => {
       setDay({ part: 'from', value: '' });
       fireEvent.keyUp(day('from'), { key });
       await pause();
-      expect(shownKeys()).toStrictEqual(['2', '3']);
+      expect(readShownKeys()).toStrictEqual(['2', '3']);
 
       setBadInput(false);
       fireEvent.keyUp(day('from'), { key });
       await pause();
-      expect(shownKeys()).toStrictEqual(['1', '2', '3']);
+      expect(readShownKeys()).toStrictEqual(['1', '2', '3']);
 
       fireEvent.blur(day('from'));
       expect(day('from').value).toBe('');
@@ -278,7 +273,7 @@ describe('the dates of the quick filters', () => {
     setDay({ part: 'from', value: '0002-06-01' });
     await pause();
 
-    expect(shownKeys()).toHaveLength(3);
+    expect(readShownKeys()).toHaveLength(3);
   });
 
   it('takes Enter at once without submitting, and leaves other keys alone', () => {
@@ -288,12 +283,12 @@ describe('the dates of the quick filters', () => {
     const tab = createEvent.keyDown(day('from'), { key: 'Tab' });
     fireEvent(day('from'), tab);
     expect(tab.defaultPrevented).toBe(false);
-    expect(shownKeys()).toHaveLength(3);
+    expect(readShownKeys()).toHaveLength(3);
 
     const enter = createEvent.keyDown(day('from'), { key: 'Enter' });
     fireEvent(day('from'), enter);
     expect(enter.defaultPrevented).toBe(true);
-    expect(shownKeys()).toStrictEqual(['3']);
+    expect(readShownKeys()).toStrictEqual(['3']);
   });
 });
 
