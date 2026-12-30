@@ -15,7 +15,7 @@ area:
 started: 2026-12-30
 updated: 2026-12-30
 plan: (none)
-pr: (none)
+pr: #2376
 issue: #2373
 ---
 
@@ -25,6 +25,6 @@ Let the keyboard scroll a long SidePanel body
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: in review
 - Blockers: none
 - Next:

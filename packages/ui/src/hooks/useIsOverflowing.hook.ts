@@ -11,10 +11,8 @@ type WatchOverflowArgs = {
   readonly onMeasure: (isOverflowing: boolean) => void;
 };
 
-/** Watches the children too: a box of a fixed height keeps its size when its content grows. */
 const watchOverflow = ({ element, onMeasure }: WatchOverflowArgs) => {
   const measure = () => {
-    // Without its tab stop, an element that has the focus would lose it.
     if (document.activeElement === element) return;
 
     onMeasure(element.scrollHeight > element.clientHeight);
