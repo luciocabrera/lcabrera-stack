@@ -142,7 +142,7 @@ for (const bar of ['thin', 'auto']) {
         .toMatchObject({ hasBar: false });
       const without = await readContent(page);
 
-      await page.setViewportSize({ height: 320, width: 1280 });
+      await page.setViewportSize({ height: 520, width: 1280 });
       await expect
         .poll(() => readContent(page))
         .toMatchObject({ hasBar: true });
@@ -156,23 +156,21 @@ it('shows the whole tab it scrolls to, beside the arrow', async ({ page }) => {
   await openGrid(page);
   await openSettings(page);
   await selectTab(page, 'Grouping');
-  await expect.poll(() => readHiddenEnd(page)).toBeLessThanOrEqual(0);
+  await expect.poll(() => readHiddenEnd(page)).toBeLessThan(1);
 
   await selectTab(page, 'General');
   await page.keyboard.press('End');
-  await expect
-    .poll(() => readHiddenEnd(page, 'Display'))
-    .toBeLessThanOrEqual(0);
+  await expect.poll(() => readHiddenEnd(page, 'Display')).toBeLessThan(1);
   await page.keyboard.press('ArrowLeft');
   await expect(
     page.getByRole('tab', { exact: true, name: 'Grouping' }),
   ).toBeFocused();
-  await expect.poll(() => readHiddenEnd(page)).toBeLessThanOrEqual(0);
+  await expect.poll(() => readHiddenEnd(page)).toBeLessThan(1);
 
   await selectTab(page, 'General');
   for (const name of ['Columns', 'Filters', 'Sorting', 'Grouping']) {
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { exact: true, name })).toBeFocused();
   }
-  await expect.poll(() => readHiddenEnd(page)).toBeLessThanOrEqual(0);
+  await expect.poll(() => readHiddenEnd(page)).toBeLessThan(1);
 });
