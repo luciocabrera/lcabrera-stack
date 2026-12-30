@@ -16,7 +16,7 @@ type DeriveLocalRowsArgs<TData extends Record<string, unknown>> = {
   readonly columnFilters: ColumnFiltersState<TData>;
   readonly columns: readonly Pick<
     TableColumn<TData>,
-    'format' | 'key' | 'sortValue'
+    'emptyValues' | 'format' | 'key' | 'sortValue'
   >[];
   readonly locale: string;
   readonly rows: readonly TData[];
@@ -51,6 +51,12 @@ export const deriveLocalRows = <TData extends Record<string, unknown>>({
     sorting.some(({ columnKey }) => columnKey === key),
   );
 
+  const emptyFirst = new Set<string>(
+    sortedColumns
+      .filter(({ emptyValues }) => emptyValues === 'first')
+      .map(({ key }) => key),
+  );
+
   return kept
     .map((row) => ({
       row,
@@ -59,6 +65,7 @@ export const deriveLocalRows = <TData extends Record<string, unknown>>({
     .toSorted((left, right) =>
       compareRowsBySorting({
         compareText: compare,
+        emptyFirst,
         left: left.sortRow,
         right: right.sortRow,
         sorting,

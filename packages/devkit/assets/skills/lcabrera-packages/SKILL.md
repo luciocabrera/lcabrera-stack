@@ -104,10 +104,12 @@ the options of `@lcabrera/ui` that meet it. The README of the installed version
 has the details and wins where the two differ.
 
 - **Cards.** `layout='static'` with `compactLayout='cards'`. `compactBelow` sets
-  the width, and `compact` on a column its place in the card. `TableRouteView`
-  takes these too, for a list the server pages: it loads the next page as the
-  reader scrolls. The virtual layout has no cards. It suits a list of thousands of
-  rows, because the static layout keeps every loaded row in the document.
+  the width, and `compact` on a column its place in the card. `cardFields` lists
+  the fields instead, when a card needs another order, another label or a component
+  of its own. `TableRouteView` takes these too, for a list the server pages: it
+  loads the next page as the reader scrolls. The virtual layout has no cards. It
+  suits a list of thousands of rows, because the static layout keeps every loaded
+  row in the document.
 - **Row actions.** `rowActions` on a column with the key `actions`, which the
   table puts last: a function from the row to a list of actions, each with an
   `id`, a `label` and an `onSelect` or a `to`, and optionally an `icon`,
@@ -144,10 +146,13 @@ has the details and wins where the two differ.
   `features`. If the page keeps a filter form of its own, set `isFilterable: false`
   on the columns that form covers.
 - **Empty values and alignment.** Give the row `null` or `undefined` for a
-  missing value. The table shows nothing for it and sorts it as missing, while an
-  empty string sorts as text. A `boolean` column of the wide table shows an unticked
-  box for it, the same as for `false`: where the two must differ, draw the cell
-  yourself. `dataType` aligns a column, and `align` overrides it.
+  missing value; an empty string sorts as text. The table shows nothing for a missing
+  value. A `Table` given all its rows sorts it last in both directions, or first with
+  `emptyValues: 'first'` on the column. A list the server pages does that only with
+  `emptyValues` of `createTablePageReader`, whose README names the index it needs.
+  A `boolean` column of the wide table shows an unticked box for it, the same as for
+  `false`: where the two must differ, draw the cell yourself. `dataType` aligns a
+  column, and `align` overrides it.
 
 When the installed version cannot meet a point, look for it in a newer version,
 then ask for it as described under "Asking for a change".

@@ -482,12 +482,90 @@ under the label.
   fixed width wider than a card.
 - **Focus.** The Tab key follows the order of `columns`. Put the `'title'`
   columns first when they hold links or controls.
-- **On a route.** `TableRouteView` and `TableLayout` take `compactLayout` and
-  `compactBelow` with `layout='static'`, `features` and `shouldFillHeight`. Their
+- **On a route.** `TableRouteView` and `TableLayout` take `compactLayout`,
+  `compactBelow` and `cardFields` with `layout='static'`, `features` and `shouldFillHeight`. Their
   placeholder rows show as cards too. See
   [a list the server pages](#a-list-the-server-pages-as-cards).
 - The virtual layout has no cards: TypeScript refuses `compactLayout='cards'`
   without `layout='static'`.
+
+#### Cards with fields of their own
+
+Without more, a card has the columns of the table in their order. Set `cardFields`
+when a card needs another order, another label or content the table does not have.
+It is an array, like `columns`:
+
+```tsx
+const cardFields: readonly TableCardField<Delivery>[] = [
+  { columnKey: 'parcel', place: 'title' },
+  { columnKey: 'status', place: 'title' },
+  {
+    id: 'route',
+    label: 'Route',
+    render: ({ from, to }) => `${from} to ${to}`,
+  },
+  { columnKey: 'total', label: 'Total to pay' },
+  { cell: { kind: 'fullNotes' }, columnKey: 'notes', place: 'full' },
+];
+
+<Table
+  cardFields={cardFields}
+  columns={columns}
+  compactLayout='cards'
+  layout='static'
+  response={deliveries}
+  title='Deliveries'
+/>;
+```
+
+- **The array is the card**, in its order, and `compact` is not read. A column you
+  leave out is not in the card, and in development a warning names it. Set
+  `compact: 'hidden'` on that column to say that you mean it. The `actions` column
+  needs no entry and stays in the card.
+- **`place`** is `'title'`, `'field'` (the default) or `'full'`, as for `compact`.
+- **A field with a `columnKey`** shows that column. `label` changes its label in the
+  card only.
+- **Your own content** comes from `render`, or from `cell` and your `cellRenderers`
+  when the fields come from a loader. The wide table does not show it. A field
+  without a `columnKey` needs an `id` and a `label`, and its renderer gets an empty
+  `value`.
+- **Twice in the document.** Content of your own for a column stands beside the cell
+  of that column, and one of the two is always hidden. Give it no fixed `id`, and
+  no form control with the same `name` as the cell.
+- **A column that the reader hides** leaves the card too, with your content for it. A
+  field without a `columnKey` stays.
+- **Sorting, filters and row actions** work on the columns, as they do without
+  `cardFields`. The reader can sort by a column that the card leaves out. The measures
+  of a grouped table stay in the card, after your fields. An action
+  is named after the column that heads the card.
+- **Order the columns as the card shows them.** A screen reader and the Tab key follow
+  `columns`, not `cardFields`. With the customer in the last column, a card shows the
+  name first and a listener hears it last. A reader who moves columns in the
+  table settings changes that order, and not the order the card shows. A field of your own comes right after the
+  field before it.
+- **Names.** The "Sort by" list has the labels of the columns. Keep the label of a
+  field close to them, such as "Price" and "Price to pay", or the reader looks for a
+  name that is not there.
+- **Links and buttons of your own** need the size of a finger. `NavLink` and `Button`
+  with `minHeight: '44px'` in `customStylex` have it, and a bare `<a>` does not. Name
+  the row in an `aria-label`, since a list of links shows them without the card:
+
+  ```tsx
+  render: ({ customer, phone }) => (
+    <NavLink
+      aria-label={`Call ${customer}, ${phone}`}
+      customStylex={styles.call}
+      size='sm'
+      to={`tel:${phone}`}
+      variant='outline'
+    >
+      {phone}
+    </NavLink>
+  );
+  ```
+
+- **Not with `renderLines`.** A table with such a column does not read `cardFields`,
+  and says so in development.
 
 #### A list the server pages, as cards
 
@@ -853,8 +931,11 @@ initial sort. Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
-A cell that is `null` or `undefined` counts as missing: it sorts after every
-value in an ascending sort and before them in a descending one. An empty string
+A cell that is `null` or `undefined` counts as missing, and its row comes last in
+both directions. To have those rows first, for example drafts with no date yet,
+set `emptyValues: 'first'` on the column. This is for a `Table` that has all its
+rows; a list the server pages places them with `emptyValues` of
+`createTablePageReader` in `@lcabrera/server`. An empty string
 is not missing; it is text, and sorts before any other text. Give a row
 `undefined`, not `''`, for a value that should sort as missing.
 
@@ -1966,7 +2047,14 @@ position itself, keyed by each history entry:
 
 - A link or `navigate` to another pathname starts the page at the top, or at
   the element its `#hash` names. That holds for a `replace` navigation too.
-- Back and forward return to the position that history entry had.
+- Back and forward return to the position that history entry had. A list that
+  loads its rows page by page starts again with its first page, so the shell
+  moves down with it as the pages load, until it is back at that position. It
+  stops as soon as the reader scrolls, presses a key or touches the page. A
+  modifier alone or a shortcut such as Alt and an arrow does not count. This
+  needs the end of the list near the end of the page: with more than a screen
+  of content under it, the next page does not load by itself. A table that
+  scrolls in its own box is not covered.
 - A navigation that changes only the search string of the current pathname,
   such as a filter written to the URL, keeps the position.
 - A navigation with `preventScrollReset`, on a `<Link>`, a `<Form>` or

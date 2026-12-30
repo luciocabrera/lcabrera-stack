@@ -1,6 +1,6 @@
 import type { UIEvent } from 'react';
 
-import { use, useLayoutEffect, useRef } from 'react';
+import { use, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   UNSAFE_DataRouterStateContext,
   useLocation,
@@ -8,6 +8,8 @@ import {
 } from 'react-router';
 
 import { decodeHashTargetId } from './utils/decodeHashTargetId.util';
+import { holdContainerOffset } from './utils/holdContainerOffset.util';
+import { isAtOffset } from './utils/isAtOffset.util';
 import { planContainerScroll } from './utils/planContainerScroll.util';
 
 export const useContainerScrollRestoration = () => {
@@ -18,6 +20,14 @@ export const useContainerScrollRestoration = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const savedOffsetsRef = useRef(new Map<string, number>());
   const previousLocationRef = useRef(location);
+  const stopHoldingRef = useRef<(() => void) | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      stopHoldingRef.current?.();
+    },
+    [],
+  );
 
   useLayoutEffect(() => {
     const previous = previousLocationRef.current;
@@ -27,6 +37,9 @@ export const useContainerScrollRestoration = () => {
     previousLocationRef.current = location;
 
     if (!container) return;
+
+    stopHoldingRef.current?.();
+    stopHoldingRef.current = undefined;
 
     const targetId = decodeHashTargetId(location.hash);
     const target =
@@ -51,7 +64,20 @@ export const useContainerScrollRestoration = () => {
         break;
       }
       case 'restore': {
-        container.scrollTop = plan.top;
+        const { top } = plan;
+
+        container.scrollTop = top;
+
+        if (isAtOffset({ container, top })) break;
+
+        stopHoldingRef.current = holdContainerOffset({
+          container,
+          onRelease: () => {
+            stopHoldingRef.current = undefined;
+            savedOffsets.set(location.key, container.scrollTop);
+          },
+          top,
+        });
         break;
       }
       case 'top': {
@@ -60,10 +86,14 @@ export const useContainerScrollRestoration = () => {
       }
     }
 
+    if (stopHoldingRef.current) return;
+
     savedOffsets.set(location.key, container.scrollTop);
   }, [isScrollResetPrevented, location, navigationType]);
 
   const handleScroll = (event: UIEvent<HTMLDivElement>) => {
+    if (stopHoldingRef.current) return;
+
     savedOffsetsRef.current.set(location.key, event.currentTarget.scrollTop);
   };
 

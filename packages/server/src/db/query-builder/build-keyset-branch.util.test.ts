@@ -7,6 +7,7 @@ import { buildKeysetBranch } from './build-keyset-branch.util.ts';
 const ORDER_DATE_DESC: KeysetSortEntry = {
   direction: 'desc',
   isNullValue: false,
+  nulls: 'first',
   placeholder: '$1',
   quotedColumn: '"order_date"',
 };
@@ -14,6 +15,7 @@ const ORDER_DATE_DESC: KeysetSortEntry = {
 const DELIVERY_DATE_ASC_NULL: KeysetSortEntry = {
   direction: 'asc',
   isNullValue: true,
+  nulls: 'last',
   placeholder: '$1',
   quotedColumn: '"delivery_date"',
 };
@@ -21,6 +23,7 @@ const DELIVERY_DATE_ASC_NULL: KeysetSortEntry = {
 const ORDER_ID_ASC: KeysetSortEntry = {
   direction: 'asc',
   isNullValue: false,
+  nulls: 'last',
   placeholder: '$2',
   quotedColumn: '"order_id"',
 };

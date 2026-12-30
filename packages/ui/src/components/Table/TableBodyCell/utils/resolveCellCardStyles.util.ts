@@ -28,6 +28,14 @@ const LINE_SLOTS: ReadonlySet<TableCard['slot']> = new Set([
   'title',
 ]);
 
+const resolveCardOnlyStyle = (slot: TableCard['slot']) => {
+  if (slot === 'hidden') return tableBodyCellCardStyles.cardOnlyEmpty;
+
+  return slot === 'field'
+    ? tableBodyCellCardStyles.cardOnlyField
+    : tableBodyCellCardStyles.cardOnly;
+};
+
 export const resolveCellCardStyles = ({
   card,
   pinInfo,
@@ -43,5 +51,7 @@ export const resolveCellCardStyles = ({
       tableBodyCellCardStyles.actionsWidth(staticWidths.minWidth),
     card.isLead && tableBodyCellCardStyles.lead,
     (card.isLead || LINE_SLOTS.has(card.slot)) && tableBodyCellCardStyles.line,
+    card.order !== undefined && tableBodyCellCardStyles.order(card.order),
+    card.isCardOnly && resolveCardOnlyStyle(card.slot),
   ];
 };
