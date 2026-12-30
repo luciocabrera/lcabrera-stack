@@ -1,7 +1,6 @@
-import type { ChangeEvent } from 'react';
-
 import { useId } from 'react';
 
+import { useAdoptEarlyInput } from '#ui/components/Form/fields/useAdoptEarlyInput.hook';
 import { Select } from '#ui/components/Select';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
@@ -21,6 +20,7 @@ export const TableQuickChoice = ({
   column,
   onWrite,
 }: TableQuickChoiceProps) => {
+  const selectId = useId();
   const summaryId = useId();
   const translations = useTranslations();
   const locale = useGetTableLocale();
@@ -35,14 +35,23 @@ export const TableQuickChoice = ({
     translations: translations.filters,
   });
 
-  const handleChange = ({ target }: ChangeEvent<HTMLSelectElement>) => {
+  const choose = (option: string) => {
     onWrite();
     setColumnFilter({
       columnKey: column.key,
-      filter: toFilter(target.value),
+      filter: toFilter(option),
       searchStep: 'add',
     });
   };
+
+  useAdoptEarlyInput({
+    adopt: (control) => {
+      const { value } = control as HTMLSelectElement;
+
+      if (value !== selected) choose(value);
+    },
+    fieldId: selectId,
+  });
 
   return (
     <TableQuickField
@@ -54,8 +63,11 @@ export const TableQuickChoice = ({
         aria-describedby={held === undefined ? undefined : summaryId}
         customStylex={quickControlStyles.control}
         disabled={isPlaceholder}
+        id={selectId}
         label={column.label}
-        onChange={handleChange}
+        onChange={({ target }) => {
+          choose(target.value);
+        }}
         options={options}
         value={selected}
       />

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { ColumnFilter } from '#ui/types/filterOperators.types';
 
+import { useAdoptEarlyInput } from '#ui/components/Form/fields/useAdoptEarlyInput.hook';
+
 import type { DataKey } from '../Table.types';
 
 import { useSetColumnFilter } from '../contexts/TableConfig/columns/actions';
@@ -19,17 +21,21 @@ type QuickDraft = {
 
 type UseQuickDraftArgs = {
   readonly columnKey: DataKey<Record<string, unknown>>;
+  readonly controlId: string;
   readonly hasStepPerChange?: boolean;
   readonly onWrite: () => void;
   readonly read: (filter: ColumnFilter | undefined) => string;
+  readonly readEarly: (control: HTMLElement) => string | undefined;
   readonly toFilter: (text: string) => ColumnFilter | undefined;
 };
 
 export const useQuickDraft = ({
   columnKey,
+  controlId,
   hasStepPerChange = false,
   onWrite,
   read,
+  readEarly,
   toFilter,
 }: UseQuickDraftArgs) => {
   const { columnsStore } = useTableConfigContextValue();
@@ -95,6 +101,15 @@ export const useQuickDraft = ({
       if (written.includes(readLatest())) write(text);
     }, TYPING_PAUSE_MS);
   };
+
+  useAdoptEarlyInput({
+    adopt: (control) => {
+      const early = readEarly(control);
+
+      if (early !== undefined && early !== shownText) change(early);
+    },
+    fieldId: controlId,
+  });
 
   return { change, drop, filter, hold, isHeld, text: shownText, write };
 };
