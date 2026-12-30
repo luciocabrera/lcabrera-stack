@@ -95,3 +95,18 @@ it('reads only the time zones named on the map itself', () => {
     { column: 'constructor', operator: 'gte', value: '2026-12-27' },
   ]);
 });
+
+it('ignores accents on the text filters of the columns named', () => {
+  const filters = {
+    city: { operator: 'contains', type: 'text', value: 'é' },
+    name: { operator: 'contains', type: 'text', value: 'é' },
+  } as const;
+  const city = { column: 'city', operator: 'ilike', value: '%é%' };
+  const name = { column: 'name', operator: 'ilike', value: '%é%' };
+
+  expect(toQueryFilters({ filters, ignoreAccents: ['name'] })).toStrictEqual([
+    city,
+    { ...name, ignoreAccents: true },
+  ]);
+  expect(toQueryFilters({ filters })).toStrictEqual([city, name]);
+});

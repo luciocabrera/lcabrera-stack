@@ -55,6 +55,26 @@ describe('appendFilterClause', () => {
     });
   });
 
+  it('compares without accents when the filter ignores them', () => {
+    const result = appendFilterClause({
+      accumulator: { clauses: [], paramIndex: 1, values: [] },
+      filter: {
+        column: 'title',
+        ignoreAccents: true,
+        operator: 'ilike',
+        value: '%Peña%',
+      },
+    });
+
+    expect(result).toEqual({
+      clauses: [
+        String.raw`regexp_replace(normalize("title", NFD), '[\u0300-\u036f]', '', 'g') ILIKE $1`,
+      ],
+      paramIndex: 2,
+      values: ['%Pena%'],
+    });
+  });
+
   it('continues incrementing from an existing accumulator', () => {
     const result = appendFilterClause({
       accumulator: {
