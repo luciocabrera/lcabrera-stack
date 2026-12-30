@@ -80,7 +80,8 @@ it there, so neither prop is drilled and neither is written to a store.
   minimum there, as a table row's `height` always is, so a taller cell grows its
   row: the static layout's row height is always `auto`.
 - `useTableGroupTree` returns `toStaticGroupTree` in the static layout: every row
-  as given and no row metadata. A tree of group rows therefore renders flat,
+  as given, less the subtotals `hasSingleRowSubtotals` leaves out, and no row
+  metadata. A tree of group rows therefore renders flat,
   with no `aria-level`, no disclosure and nothing that folds.
 - A column's `width` is unset unless it is declared or resized, so a static
   column sizes to its content; `'fill'` is `100%`, which in an auto table layout
@@ -918,6 +919,15 @@ to treat the empty path as the root rather than as a malformed summary.
 `resolveGroupTreeNodes` reads it as the **root**: the grand total is a sibling
 of the top-level groups, not their parent — making it their ancestor would put
 the whole grid inside one collapsible subtree.
+
+**A subtotal with one group directly under it can be left out.** With
+`hasSingleRowSubtotals: false`, `omitSingleRowSubtotals` takes it from the rows
+before the tree is built, in both layouts. A grouped read returns whole
+(ADR-059), so the loaded rows are enough to count its groups. The data store keeps every row, and
+shares read that store. The group then owns no row, so ADR-083 gives it no
+fold control, and `resolveGroupTreeNodes` hides a row only under a folded
+ancestor that has a row of its own: otherwise a table that starts folded would
+hide a group with nothing left to open it.
 
 **`path.length` is not a depth, and the rendering never treats it as one.** It
 coincides with depth only while every grouping set is a **prefix** of the key

@@ -262,6 +262,8 @@ export type TableChromeState = {
   readonly drawersSyncNonce?: number;
   /** Unset falls back to the `Table`'s `hasColumnLines` prop, then to on. */
   readonly hasColumnLines?: boolean;
+  /** Unset is on; `false` leaves out a subtotal with one group under it, which repeats that group's figures. The grand total always stays. */
+  readonly hasSingleRowSubtotals?: boolean;
   /** Unset falls back to the `Table`'s `headerDensity` prop, then to the global default, then to the density. */
   readonly headerDensity?: TableDensity;
   readonly initialPageSize: number;
@@ -529,6 +531,7 @@ export type TableGroupAggregateValue = {
 
 export type TableGroupExpansionState = {
   readonly defaultFold: TableGroupFold;
+  readonly hasSingleRowSubtotals?: boolean;
   /** The groups folded the other way from `defaultFold`, and only those; path keys, never row indexes. */
   readonly toggledGroupPaths: ReadonlySet<string>;
 };

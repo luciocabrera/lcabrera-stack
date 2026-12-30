@@ -14,6 +14,23 @@ describe('toCostGroup', () => {
     });
   });
 
+  it('names the state under the workshop', () => {
+    expect(
+      toCostGroup({ ...amounts, state: 'Open', workshop: 'Harbour' }).tableGroup
+        .path,
+    ).toStrictEqual([
+      { columnKey: 'workshop', label: 'Harbour', value: 'Harbour' },
+      { columnKey: 'state', label: 'Open', value: 'Open' },
+    ]);
+  });
+
+  it('makes a workshop over its states a subtotal when told so', () => {
+    expect(
+      toCostGroup({ ...amounts, isSubtotal: true, workshop: 'Harbour' })
+        .tableGroup.isSubtotal,
+    ).toBe(true);
+  });
+
   it('makes the row without a workshop the grand total', () => {
     expect(toCostGroup(amounts).tableGroup).toStrictEqual({
       aggregates: [

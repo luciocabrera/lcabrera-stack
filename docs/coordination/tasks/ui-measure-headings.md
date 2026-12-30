@@ -9,6 +9,7 @@ area:
   - packages/ui/src/INVENTORY.md
   - packages/ui/README.md
   - .changeset/ui-measure-headings.md
+  - .changeset/ui-single-row-subtotals.md
   - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/**
 started: 2026-12-30
 updated: 2026-12-30
@@ -23,6 +24,6 @@ feat(ui): show only the column's name above a sum when each column has one
 
 ## Status / next
 
-- Current step: built on top of #2395, which merges first
+- Current step: built on top of #2395, which merges first; also builds #2391
 - Blockers: none
 - Next:

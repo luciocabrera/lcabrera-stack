@@ -5,7 +5,7 @@ import { withMeasureName } from '#ui/components/Table/utils/withMeasureName.util
 
 type ResolveHeaderNamesArgs<TData> = {
   readonly column: TableColumn<TData>;
-  readonly hasColumnHeading: boolean;
+  readonly hasColumnHeading: boolean | undefined;
   readonly locale: string;
   readonly translations: Pick<
     Translations,
@@ -26,7 +26,7 @@ export const resolveHeaderNames = <TData>({
     return { ariaLabel: undefined, controlsLabel: label, label };
   }
 
-  if (!hasColumnHeading) {
+  if (hasColumnHeading !== true) {
     return {
       ariaLabel: `${headerGroupLabel} ${label}`,
       controlsLabel: label,

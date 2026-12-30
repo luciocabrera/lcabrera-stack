@@ -34,7 +34,7 @@ import { resolveHeaderNames } from './utils/resolveHeaderNames.util';
 export const TableHeaderCell = <TData extends Record<string, unknown>>({
   columnKey,
   customStylex,
-  hasColumnHeading = false,
+  hasColumnHeading,
   hasSettings = false,
   isLoadingState = false,
   ...rest

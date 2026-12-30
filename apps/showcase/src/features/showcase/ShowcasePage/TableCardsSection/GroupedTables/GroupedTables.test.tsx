@@ -9,6 +9,11 @@ import { GroupedTables } from './GroupedTables.component';
 const textsOf = (elements: readonly HTMLElement[]) =>
   elements.map(({ textContent }) => textContent.replaceAll(/\s/gu, ' '));
 
+const rowsOf = (testId: string) =>
+  within(screen.getByTestId(testId))
+    .getAllByTestId('table-group-header-row')
+    .map((row) => textsOf(within(row).getAllByRole('cell')));
+
 beforeEach(async () => {
   const Stub = createRoutesStub([{ Component: GroupedTables, path: '/' }]);
 
@@ -41,13 +46,7 @@ describe.each([
   });
 
   it('writes the sums in euros and the count as a number', () => {
-    const rows = within(screen.getByTestId(testId)).getAllByTestId(
-      'table-group-header-row',
-    );
-
-    expect(
-      rows.map((row) => textsOf(within(row).getAllByRole('cell'))),
-    ).toStrictEqual([
+    expect(rowsOf(testId)).toStrictEqual([
       [
         'WorkshopHarbour',
         'Sum of Paid€ 4,408.00',
@@ -72,11 +71,7 @@ describe.each([
 
 describe('GroupedTables, costs-one-heading', () => {
   it('heads each sum with the name of its column alone', () => {
-    const box = within(
-      screen.getByRole('table', {
-        name: 'Costs by workshop with one heading each',
-      }),
-    );
+    const box = within(screen.getByTestId('costs-one-heading'));
 
     expect(textsOf(box.getAllByTestId('table-header-label'))).toStrictEqual([
       'Workshop',
@@ -84,5 +79,33 @@ describe('GroupedTables, costs-one-heading', () => {
       'Deposit',
     ]);
     expect(box.queryAllByTestId('table-header-band')).toHaveLength(0);
+    expect(
+      box.getByRole('columnheader', { name: 'Sum of Deposit' }),
+    ).toBeDefined();
+  });
+
+  it('shows the sums of each workshop', () => {
+    expect(rowsOf('costs-one-heading')).toStrictEqual([
+      ['WorkshopHarbour', 'Paid€ 4,408.00', 'Deposit€ 500.00'],
+      ['WorkshopStation', 'Paid€ 12.50', 'Deposit€ 12.50'],
+      ['WorkshopGrand total', 'Paid€ 4,420.50', 'Deposit€ 512.50'],
+    ]);
+  });
+});
+
+describe('GroupedTables, costs-by-state', () => {
+  it('leaves out the subtotal of a workshop with one state', () => {
+    expect(rowsOf('costs-by-state')).toStrictEqual([
+      ['WorkshopHarbour', 'StateRepaired', 'Paid€ 4,008.00', 'Deposit€ 500.00'],
+      [
+        'WorkshopHarbour',
+        'StateWaiting for parts',
+        'Paid€ 400.00',
+        'Deposit€ 0.00',
+      ],
+      ['WorkshopHarbour total', 'State', 'Paid€ 4,408.00', 'Deposit€ 500.00'],
+      ['WorkshopStation', 'StateRepaired', 'Paid€ 12.50', 'Deposit€ 12.50'],
+      ['WorkshopGrand total', 'State', 'Paid€ 4,420.50', 'Deposit€ 512.50'],
+    ]);
   });
 });
