@@ -51,6 +51,21 @@ describe('toCardColumns', () => {
     ]);
   });
 
+  it('keeps the measures of a grouped table, which an app cannot name', () => {
+    const total: TableColumn<Row> = {
+      key: 'notes',
+      label: 'Count of notes',
+      measure: { fn: 'count' },
+    };
+
+    expect(
+      toCardColumns({
+        cardFields: [{ columnKey: 'name' }],
+        columns: [NAME, total],
+      }),
+    ).toStrictEqual([{ ...NAME, compact: 'field' }, total]);
+  });
+
   it('gives a column with content of its own a cell beside the column', () => {
     const cell = { kind: 'full' };
     const [own, ...rest] = toCardColumns({

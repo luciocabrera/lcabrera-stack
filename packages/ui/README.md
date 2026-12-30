@@ -535,7 +535,8 @@ const cardFields: readonly TableCardField<Delivery>[] = [
 - **A column that the reader hides** leaves the card too, with your content for it. A
   field without a `columnKey` stays.
 - **Sorting, filters and row actions** work on the columns, as they do without
-  `cardFields`. The reader can sort by a column that the card leaves out. An action
+  `cardFields`. The reader can sort by a column that the card leaves out. The measures
+  of a grouped table stay in the card, after your fields. An action
   is named after the column that heads the card.
 - **Order the columns as the card shows them.** A screen reader and the Tab key follow
   `columns`, not `cardFields`. With the customer in the last column, a card shows the

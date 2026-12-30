@@ -66,7 +66,7 @@ export const toCardColumns = <TData>({
     ...columns
       .filter(({ key }) => !placed.has(key))
       .map((column) =>
-        column.key === ACTIONS_COLUMN_KEY
+        column.key === ACTIONS_COLUMN_KEY || column.measure !== undefined
           ? column
           : ({ ...column, compact: 'hidden' } as const),
       ),

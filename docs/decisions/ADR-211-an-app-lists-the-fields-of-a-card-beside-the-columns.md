@@ -36,7 +36,8 @@ value the table shortens, or two values as one field.
 column that is not named is left out, as with an array of columns, and a warning in
 development names it, because leaving one out by accident is easy. The `actions`
 column is the exception: it stays, since a card without its actions is a loss nobody
-sees in the wide table.
+sees in the wide table. So do the measures of a grouped table: the table makes those
+columns itself, so an app has no key to name them by. They come after the fields.
 
 **A field that only names a column is the same cell in another slot.** The one set of
 rows of ADR-199 stays.
