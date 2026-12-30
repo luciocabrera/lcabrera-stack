@@ -24,62 +24,83 @@ describe('matchesTextFilter', () => {
   });
 
   it.each([
-    { isExpected: true, needle: 'LPH', operator: 'contains' },
-    { isExpected: false, needle: 'xyz', operator: 'contains' },
-    { isExpected: false, needle: 'lph', operator: 'notContains' },
-    { isExpected: true, needle: 'al', operator: 'startsWith' },
-    { isExpected: false, needle: 'ph', operator: 'startsWith' },
-    { isExpected: true, needle: 'HA', operator: 'endsWith' },
-    { isExpected: false, needle: 'al', operator: 'endsWith' },
-  ] as const)(
-    'folds case for $operator $needle',
-    ({ isExpected, needle, operator }) => {
-      expect(
-        matchesTextFilter({
-          filter: { operator, type: 'text', value: needle },
-          value: 'Alpha',
-        }),
-      ).toBe(isExpected);
+    { isExpected: true, needle: 'LPH', operator: 'contains', value: 'Alpha' },
+    { isExpected: false, needle: 'xyz', operator: 'contains', value: 'Alpha' },
+    {
+      isExpected: false,
+      needle: 'lph',
+      operator: 'notContains',
+      value: 'Alpha',
     },
-  );
-
-  it.each([
-    { isExpected: true, needle: 'Alpha', operator: 'equals' },
-    { isExpected: false, needle: 'alpha', operator: 'equals' },
-    { isExpected: true, needle: 'alpha', operator: 'notEquals' },
-  ] as const)(
-    'compares $operator $needle exactly',
-    ({ isExpected, needle, operator }) => {
-      expect(
-        matchesTextFilter({
-          filter: { operator, type: 'text', value: needle },
-          value: 'Alpha',
-        }),
-      ).toBe(isExpected);
+    { isExpected: true, needle: 'al', operator: 'startsWith', value: 'Alpha' },
+    { isExpected: false, needle: 'ph', operator: 'startsWith', value: 'Alpha' },
+    { isExpected: true, needle: 'HA', operator: 'endsWith', value: 'Alpha' },
+    { isExpected: false, needle: 'al', operator: 'endsWith', value: 'Alpha' },
+    { isExpected: true, needle: 'Alpha', operator: 'equals', value: 'Alpha' },
+    { isExpected: false, needle: 'alpha', operator: 'equals', value: 'Alpha' },
+    {
+      isExpected: true,
+      needle: 'alpha',
+      operator: 'notEquals',
+      value: 'Alpha',
     },
-  );
-
-  it.each([
-    { isExpected: true, needle: 'maria', operator: 'contains' },
-    { isExpected: true, needle: 'MARÍA', operator: 'contains' },
+    {
+      isExpected: true,
+      needle: 'maria',
+      operator: 'contains',
+      value: 'María Peña',
+    },
+    {
+      isExpected: true,
+      needle: 'MARÍA',
+      operator: 'contains',
+      value: 'María Peña',
+    },
     {
       isExpected: true,
       needle: 'maría'.normalize('NFD'),
       operator: 'contains',
+      value: 'María Peña',
     },
-    { isExpected: false, needle: 'maria', operator: 'notContains' },
-    { isExpected: true, needle: 'mari', operator: 'startsWith' },
-    { isExpected: true, needle: 'pena', operator: 'endsWith' },
-    { isExpected: false, needle: 'Maria Pena', operator: 'equals' },
-    { isExpected: true, needle: 'Maria Pena', operator: 'notEquals' },
+    {
+      isExpected: false,
+      needle: 'maria',
+      operator: 'notContains',
+      value: 'María Peña',
+    },
+    {
+      isExpected: true,
+      needle: 'mari',
+      operator: 'startsWith',
+      value: 'María Peña',
+    },
+    {
+      isExpected: true,
+      needle: 'pena',
+      operator: 'endsWith',
+      value: 'María Peña',
+    },
+    {
+      isExpected: false,
+      needle: 'Maria Pena',
+      operator: 'equals',
+      value: 'María Peña',
+    },
+    {
+      isExpected: true,
+      needle: 'Maria Pena',
+      operator: 'notEquals',
+      value: 'María Peña',
+    },
   ] as const)(
-    'reads María Peña for $operator $needle',
-    ({ isExpected, needle, operator }) => {
-      const filter = { operator, type: 'text', value: needle } as const;
-
-      expect(matchesTextFilter({ filter, value: 'María Peña' })).toBe(
-        isExpected,
-      );
+    'folds case and accents for a pattern and compares the rest exactly: $value $operator $needle',
+    ({ isExpected, needle, operator, value }) => {
+      expect(
+        matchesTextFilter({
+          filter: { operator, type: 'text', value: needle },
+          value,
+        }),
+      ).toBe(isExpected);
     },
   );
 

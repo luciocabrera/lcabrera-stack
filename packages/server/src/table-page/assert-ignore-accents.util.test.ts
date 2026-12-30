@@ -4,11 +4,14 @@ import { assertIgnoreAccents } from './assert-ignore-accents.util.ts';
 
 const columns = ['id', 'name'];
 
-it.each([true, false, [], ['name']])('accepts %o', (ignoreAccents) => {
-  expect(() => {
-    assertIgnoreAccents({ columns, ignoreAccents });
-  }).not.toThrow();
-});
+it.each([undefined, true, false, [], ['name']])(
+  'accepts %o',
+  (ignoreAccents) => {
+    expect(() => {
+      assertIgnoreAccents({ columns, ignoreAccents });
+    }).not.toThrow();
+  },
+);
 
 it('refuses a column outside the allowed ones, naming it', () => {
   expect(() => {

@@ -318,7 +318,7 @@ export const createTablePageReader = <
   });
   assertIgnoreAccents({
     columns: args.target.allowedColumns,
-    ignoreAccents: args.ignoreAccents ?? false,
+    ignoreAccents: args.ignoreAccents,
   });
   assertTimeZones({
     columns: args.target.allowedColumns,
