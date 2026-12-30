@@ -98,8 +98,14 @@ const plantTallPanel = (openPanel: Locator) =>
   });
 
 it('keeps the scroll position when an empty part of a tall tab is pressed', async ({
+  browserName,
   page,
 }) => {
+  it.skip(
+    browserName !== 'chromium',
+    'Only Chromium pins the footer of a form (ADR-171), and the jump came from there.',
+  );
+
   const form = await openOrderForm(page);
   const panel = form.getByRole('tabpanel');
   await plantTallPanel(panel);
