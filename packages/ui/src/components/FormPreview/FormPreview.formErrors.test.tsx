@@ -79,6 +79,9 @@ const Editor = ({
         onClose={() => setFormData(undefined)}
         pages={PAGES}
       />
+      <button onClick={() => setFormData(undefined)} type='button'>
+        Take the preview away
+      </button>
     </>
   );
 };
@@ -158,4 +161,13 @@ it('leaves the form alone when a preview without errors closes', () => {
 
   expect(isTabOpen('More')).toBe(true);
   expect(document.querySelector('[aria-invalid]')).toBeNull();
+});
+
+it('leaves the form alone when the page takes a preview with errors away', () => {
+  renderEditor();
+  openPreviewFromSecondTab();
+  click('Take the preview away');
+
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(isTabOpen('More')).toBe(true);
 });
