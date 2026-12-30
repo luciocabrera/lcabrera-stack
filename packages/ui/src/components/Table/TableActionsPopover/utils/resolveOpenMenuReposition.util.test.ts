@@ -64,6 +64,25 @@ describe('resolveOpenMenuReposition', () => {
     expect(outcome).toEqual({ kind: 'close' });
   });
 
+  it.each([
+    { kind: 'close', y: -41 },
+    { kind: 'reposition', y: -40 },
+    { kind: 'reposition', y: 600 },
+    { kind: 'close', y: 601 },
+  ])('answers $kind with a button of 40 high at $y', ({ kind, y }) => {
+    const triggerElement = document.createElement('button');
+    triggerElement.getBoundingClientRect = () => new DOMRect(0, y, 40, 40);
+    document.body.append(triggerElement);
+
+    expect(
+      resolveOpenMenuReposition({
+        getContainerRect: () => CONTAINER_RECT,
+        menuElement: createMenuElement(true),
+        triggerElement,
+      }).kind,
+    ).toBe(kind);
+  });
+
   it('repositions with computed coordinates when open and connected', () => {
     const menuElement = createMenuElement(true);
     const triggerElement = document.createElement('button');

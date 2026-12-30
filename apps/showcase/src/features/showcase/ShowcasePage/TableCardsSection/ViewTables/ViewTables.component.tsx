@@ -8,6 +8,8 @@ import {
 } from './ViewTables.constants';
 import { styles } from './ViewTables.stylex';
 
+const QUICK_ACTIONS = ['view', 'sortSigns'] as const;
+
 export const ViewTables = () => (
   <>
     <div {...stylex.props(styles.box)}>
@@ -16,6 +18,7 @@ export const ViewTables = () => (
         compactLayout='cards'
         features={{ columnMenu: true, toolbar: true }}
         layout='static'
+        quickActions={QUICK_ACTIONS}
         response={REPAIRS}
         title='Repairs'
         viewSwitchKey='repairs'
@@ -26,6 +29,7 @@ export const ViewTables = () => (
         columns={REPAIR_COLUMNS}
         compactLayout='cards'
         layout='static'
+        quickActions={QUICK_ACTIONS}
         response={REPAIRS}
         title='Repairs in a narrow box'
         viewSwitchKey='repairs-narrow'

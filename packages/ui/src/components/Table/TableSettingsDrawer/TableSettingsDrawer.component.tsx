@@ -1,3 +1,5 @@
+import { use } from 'react';
+
 import { SidePanel } from '#ui/components/SidePanel';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -10,21 +12,28 @@ import {
   useGetTableIsTableSettingsPinned,
   useGetTableSettingsPanelWidth,
 } from '../contexts/TableConfig/meta/selectors';
+import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
 } from '../contexts/TableData/data/selectors';
 import { useCancelTableSettings } from './hooks/useCancelTableSettings.hook';
+import { TableChoicesFooter } from './TableChoicesFooter/TableChoicesFooter.component';
 import { TableSettingsDrawerBody } from './TableSettingsDrawerBody/TableSettingsDrawerBody.component';
 import { TableSettingsDrawerFooter } from './TableSettingsDrawerFooter/TableSettingsDrawerFooter.component';
 import { TableSettingsDrawerHeader } from './TableSettingsDrawerHeader/TableSettingsDrawerHeader.component';
 
 export const TableSettingsDrawer = () => {
   const translations = useTranslations();
+  const { offeredActions } = use(TablePresentationContext);
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isPinned = useGetTableIsTableSettingsPinned();
 
+  const Footer =
+    offeredActions.length === 0
+      ? TableSettingsDrawerFooter
+      : TableChoicesFooter;
   const isBusy = isLoading || isLoadingMore;
   const cancelTableSettings = useCancelTableSettings({ isBusy });
   const panelWidth = useGetTableSettingsPanelWidth();
@@ -49,7 +58,7 @@ export const TableSettingsDrawer = () => {
     >
       <TableSettingsDrawerHeader isBusy={isBusy} />
       <TableSettingsDrawerBody isBusy={isBusy} />
-      <TableSettingsDrawerFooter isBusy={isBusy} />
+      <Footer isBusy={isBusy} />
     </SidePanel>
   );
 };

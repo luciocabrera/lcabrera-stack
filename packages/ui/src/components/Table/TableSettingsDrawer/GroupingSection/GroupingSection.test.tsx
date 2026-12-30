@@ -718,7 +718,7 @@ describe('GroupingSection staging', () => {
 });
 
 describe('GroupingSection sub-tabs', () => {
-  it('drops the inset on every sub-tab panel, so the grouping tab runs flush', () => {
+  it('insets every sub-tab panel, as the other tabs of the drawer are', () => {
     stores.metaStore.set({ isGroupingEnabled: true });
 
     renderDrawer();
@@ -734,8 +734,12 @@ describe('GroupingSection sub-tabs', () => {
 
     expect(
       insetPanels,
-      'A sub-tab panel carries its own inset, so the grouping tab no longer runs flush to the drawer body.',
-    ).toStrictEqual([]);
+      'A sub-tab panel has no inset, so its content touches the edge of the drawer.',
+    ).toStrictEqual([
+      'tabpanel-grouping-keys',
+      'tabpanel-grouping-aggregates',
+      'tabpanel-grouping-advanced',
+    ]);
   });
 
   it('insets its footer toolbar itself, since the drawer tab around it runs flush', () => {

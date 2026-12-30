@@ -274,11 +274,12 @@ grouping paints two sub-tabs rather than an empty third. Totals position still
 renders only under `rollup`: `flat` emits no subtotal and no grand total, so
 there would be nothing to position.
 
-**The Grouping tab and its sub-tabs all run flush; the footer insets itself.**
-The drawer's Grouping `TabItem` and each nested one set `hasPadding: false`, so
-the nested tab strip lines up with the drawer's own strip. The footer toolbar
-sits outside every nested panel, so nothing inset it once the drawer tab went
-flush. `GroupingSection` wraps it in `styles.footer`, which restores the same
+**The Grouping tab runs flush; its sub-tabs and the footer inset themselves.**
+The drawer's Grouping `TabItem` sets `hasPadding: false`, so the nested tab
+strip lines up with the drawer's own strip. Each sub-tab keeps the padding a tab
+has by default, so its content starts where every other tab's does. The footer
+toolbar sits outside every nested panel, so nothing inset it once the drawer tab
+went flush. `GroupingSection` wraps it in `styles.footer`, which restores the same
 `spacing.sm` the footer carries in the other drawer tabs.
 
 **Clear and reset sit at the scope they act on.** `GroupingSectionToolbar`'s

@@ -4,6 +4,7 @@ import { hasTableChrome } from './hasTableChrome.util';
 
 const NONE = {
   columnMenu: false,
+  details: false,
   resize: false,
   settings: false,
   sortSign: false,
@@ -17,6 +18,10 @@ describe('hasTableChrome', () => {
 
   it('is false when only the sort sign is on, which needs no provider', () => {
     expect(hasTableChrome({ ...NONE, sortSign: true })).toBe(false);
+  });
+
+  it('is false when only the details tab is on, which needs the settings', () => {
+    expect(hasTableChrome({ ...NONE, details: true })).toBe(false);
   });
 
   it.each(['columnMenu', 'resize', 'settings', 'toolbar'])(
