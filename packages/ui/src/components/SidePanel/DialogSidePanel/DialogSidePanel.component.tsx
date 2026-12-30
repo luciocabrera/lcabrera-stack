@@ -7,6 +7,7 @@ import type { DialogSidePanelProps } from './DialogSidePanel.types';
 
 import { useSidePanelLightDismiss } from '../hooks/useSidePanelLightDismiss.hook';
 import { sidePanelStyles } from '../SidePanel.stylex';
+import { SidePanelNameContext } from '../SidePanelName.context';
 import { resolveSidePanelSurfaceStyles } from '../utils';
 
 export const DialogSidePanel = ({
@@ -77,7 +78,14 @@ export const DialogSidePanel = ({
       {...(isLightDismiss && { closedby: 'any' })}
       {...panelStyles}
     >
-      <div {...stylex.props(sidePanelStyles.content)}>{children}</div>
+      <SidePanelNameContext
+        value={{
+          'aria-label': props['aria-label'],
+          'aria-labelledby': props['aria-labelledby'],
+        }}
+      >
+        <div {...stylex.props(sidePanelStyles.content)}>{children}</div>
+      </SidePanelNameContext>
       {resizeHandle}
     </dialog>
   );

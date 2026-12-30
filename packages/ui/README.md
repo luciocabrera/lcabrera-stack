@@ -4616,6 +4616,13 @@ to land outside the panel, so selecting text inside it and letting go over the
 backdrop leaves it open. The option is off by default, and a pinned panel
 ignores it.
 
+### A long side panel and the keyboard
+
+While the content of `SidePanelBody` is taller than its room, the body is a tab
+stop, so Page Down, the arrow keys, Home and End scroll it. It has the role
+`group` and the panel's name, so give the panel an `aria-labelledby` or an
+`aria-label`. A body that fits adds no tab stop.
+
 ### A side panel title at another heading level
 
 `SidePanelTitle` renders an `h2`. Pass `level`, from 1 to 6, for another
