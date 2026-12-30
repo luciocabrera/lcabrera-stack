@@ -108,4 +108,35 @@ describe('ImagePositionerSection', () => {
 
     expect(cover.getAttribute('style')).not.toBe(before);
   });
+
+  it('moves the arched portrait and keeps its small copies with it', () => {
+    const container = renderSection();
+
+    loadImages(container);
+
+    const group = screen.getByRole('group', { name: 'Arched portrait' });
+    const readPlaces = () =>
+      [...group.querySelectorAll('img')].map((image) =>
+        image.getAttribute('style'),
+      );
+    const before = readPlaces();
+
+    expect(new Set(before).size).toBe(1);
+    expect(before).toHaveLength(3);
+    expect(
+      [...group.querySelectorAll('img')].map((image) =>
+        image.parentElement?.getAttribute('style')?.includes('50% 37.5%'),
+      ),
+    ).toStrictEqual([true, true, true]);
+
+    fireEvent.keyDown(
+      within(group).getByRole('slider', {
+        name: 'Position from left to right',
+      }),
+      { key: 'ArrowRight' },
+    );
+
+    expect(readPlaces()).not.toStrictEqual(before);
+    expect(new Set(readPlaces()).size).toBe(1);
+  });
 });
