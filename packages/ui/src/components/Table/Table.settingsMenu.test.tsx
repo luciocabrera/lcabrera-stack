@@ -31,6 +31,7 @@ import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/Glob
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
+import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
 import type {
   TableColumn,
@@ -157,14 +158,7 @@ const signs = () =>
 beforeAll(stubPopoverAndDialog);
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      readonly disconnect = () => undefined;
-      readonly observe = () => undefined;
-      readonly unobserve = () => undefined;
-    },
-  );
+  stubResizeObserver();
 });
 
 afterEach(() => {

@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { use } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -12,8 +11,6 @@ import {
   it,
   vi,
 } from 'vite-plus/test';
-
-import { TabsPanelEdgesContext } from '#ui/components/Tabs/contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 
 const {
   selectedTabMock,
@@ -28,13 +25,6 @@ const {
   useGetTableIsLoadingMock: vi.fn(() => false),
   useGetTableIsLoadingMoreMock: vi.fn(() => false),
 }));
-
-type MockTabsProps = {
-  readonly isBusy?: boolean;
-  readonly onSelectTab?: (tabKey: string) => void;
-  readonly selectedTab?: string;
-  readonly tabs: readonly { readonly header: string }[];
-};
 
 vi.mock('#ui/components/SidePanel', () => ({
   SidePanelBody: ({ children }: { readonly children: ReactNode }) => (
@@ -61,26 +51,11 @@ vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
   useGetTableIsLoadingMore: () => useGetTableIsLoadingMoreMock(),
 }));
 
-vi.mock('#ui/components/Tabs', () => ({
-  Tabs: ({ isBusy, onSelectTab, selectedTab, tabs }: MockTabsProps) => (
-    <div
-      data-busy={String(isBusy)}
-      data-has-panel-edges={String(use(TabsPanelEdgesContext))}
-      data-selected-tab={selectedTab}
-      data-testid='tabs'
-    >
-      <button
-        onClick={() => {
-          onSelectTab?.('sorting');
-        }}
-        type='button'
-      >
-        Select sorting tab
-      </button>
-      {tabs.map((tab) => tab.header).join('|')}
-    </div>
-  ),
-}));
+vi.mock('#ui/components/Tabs', async () => {
+  const { MockTabs } = await import('#ui/utils/tests/createMockTabs.util');
+
+  return { Tabs: MockTabs };
+});
 
 vi.mock('../DetailsSection', () => ({
   DetailsSection: () => <div>Details section</div>,
@@ -103,6 +78,9 @@ vi.mock('../SortingSection', () => ({
 }));
 
 import { ColumnSettingsDrawerBody } from './ColumnSettingsDrawerBody.component';
+
+const readTabs = () =>
+  screen.getAllByRole('heading').map(({ textContent }) => textContent);
 
 afterEach(() => {
   cleanup();
@@ -130,9 +108,13 @@ describe('ColumnSettingsDrawerBody', () => {
   it('includes all conditional tabs for filterable, sortable, non-static columns', () => {
     render(<ColumnSettingsDrawerBody />);
 
-    expect(screen.getByTestId('tabs').textContent).toContain(
-      'General|Pinning|Filter|Sorting|Details',
-    );
+    expect(readTabs()).toStrictEqual([
+      'General',
+      'Pinning',
+      'Filter',
+      'Sorting',
+      'Details',
+    ]);
   });
 
   it('omits filter, sorting, and pinning tabs when column settings disallow them', () => {
@@ -146,8 +128,7 @@ describe('ColumnSettingsDrawerBody', () => {
 
     render(<ColumnSettingsDrawerBody />);
 
-    expect(screen.getByTestId('tabs').textContent).toContain('General|Details');
-    expect(screen.getByTestId('tabs').textContent).not.toContain('Filter');
+    expect(readTabs()).toStrictEqual(['General', 'Details']);
   });
 
   it('restores and persists the selected column settings tab', () => {

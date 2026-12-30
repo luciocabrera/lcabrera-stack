@@ -30,6 +30,7 @@ import {
 import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
+import { createPersistCookieRoute } from '#ui/utils/tests/createPersistCookieRoute.util';
 import { createStylexDeclarationReader } from '#ui/utils/tests/createStylexDeclarationReader.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
@@ -108,24 +109,7 @@ const stub = ({ children, onPersist, views }: StubArgs) => {
   );
   const Stub = createRoutesStub([
     { Component: () => content, path: '/' },
-    {
-      action: async ({ request }) => {
-        const form = await request.formData();
-        const entries = form.get('entries');
-
-        if (typeof entries !== 'string')
-          throw new TypeError('Nothing is saved.');
-
-        const [entry] = JSON.parse(entries) as [
-          { readonly key: string; readonly value: string },
-        ];
-
-        onPersist?.(`${entry.key}=${encodeURIComponent(entry.value)}`);
-
-        return new Response(undefined, { status: 204 });
-      },
-      path: '/_action/persist-cookie',
-    },
+    createPersistCookieRoute({ onPersist }),
   ]);
 
   return <Stub />;

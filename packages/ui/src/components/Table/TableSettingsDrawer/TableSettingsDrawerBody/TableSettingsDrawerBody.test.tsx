@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { use } from 'react';
 import {
   afterEach,
   beforeEach,
@@ -12,8 +11,6 @@ import {
   it,
   vi,
 } from 'vite-plus/test';
-
-import { TabsPanelEdgesContext } from '#ui/components/Tabs/contexts/TabsPanelEdgesContext/TabsPanelEdgesContext.context';
 
 const {
   isGroupingEnabledRef,
@@ -27,51 +24,17 @@ const {
   tabOrderRef: { current: undefined as readonly string[] | undefined },
 }));
 
-type MockTabsProps = {
-  readonly isBusy?: boolean;
-  readonly onSelectTab?: (tabKey: string) => void;
-  readonly selectedTab?: string;
-  readonly tabs: readonly {
-    readonly children: ReactNode;
-    readonly hasPadding?: boolean;
-    readonly header: string;
-    readonly key: string;
-  }[];
-};
-
 vi.mock('#ui/components/SidePanel', () => ({
   SidePanelBody: ({ children }: { readonly children: ReactNode }) => (
     <div>{children}</div>
   ),
 }));
 
-vi.mock('#ui/components/Tabs', () => ({
-  Tabs: ({ isBusy, onSelectTab, selectedTab, tabs }: MockTabsProps) => (
-    <div
-      data-busy={String(isBusy)}
-      data-has-panel-edges={String(use(TabsPanelEdgesContext))}
-      data-selected-tab={selectedTab}
-    >
-      <button
-        onClick={() => {
-          onSelectTab?.('sorting');
-        }}
-        type='button'
-      >
-        Select sorting tab
-      </button>
-      {tabs.map((tab) => (
-        <section
-          data-has-padding={String(tab.hasPadding !== false)}
-          key={tab.key}
-        >
-          <h2>{tab.header}</h2>
-          {tab.children}
-        </section>
-      ))}
-    </div>
-  ),
-}));
+vi.mock('#ui/components/Tabs', async () => {
+  const { MockTabs } = await import('#ui/utils/tests/createMockTabs.util');
+
+  return { Tabs: MockTabs };
+});
 
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/actions', () => ({
   useSetTableSettingsSelectedTab: () => setSelectedTabMock,
