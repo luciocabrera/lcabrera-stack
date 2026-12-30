@@ -86,6 +86,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
           customStylex,
         ]}
         dialogLabel={table.settings}
+        isEnabled={!isPlain}
         label={table.settings}
         renderTrigger={renderTrigger}
       >

@@ -785,6 +785,7 @@ export const DEFAULT_TRANSLATIONS = {
     sortingReset: 'Reset Sorting',
     sortingTab: 'Sorting',
     sortOrder: (count: number) => `Sort Order ${toCount({ count })}`,
+    sortSigns: 'Sort signs',
     striped: 'Striped',
     tableName: 'Table Name',
     threshold: 'Threshold',

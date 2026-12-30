@@ -17,4 +17,4 @@ Four things to check when you upgrade:
 - A table with `compactLayout='cards'` always shows cards under 30rem (480 pixels) of its own width, also with `viewMode='table'` or a saved "Table".
 - The "Details" tab of the table settings is off. `features={{ details: true }}` turns it on.
 - A test that picks a view has to open the settings, pick it in "Display" and press "Accept".
-- The translations have six new keys: `table.allSettings`, `table.sortSigns`, `table.sortSignsInCards`, `table.viewModeHints` with one text for each view, `tableSettings.quickActions` and `tableSettings.quickActionsShow`. An app that types its texts as the complete `Translations` has to add them.
+- The translations have seven new keys: `table.allSettings`, `table.sortSigns`, `table.sortSignsInCards`, `table.viewModeHints` with one text for each view, `tableSettings.quickActions`, `tableSettings.quickActionsShow` and `tableSettings.sortSigns`. An app that types its texts as the complete `Translations` has to add them.

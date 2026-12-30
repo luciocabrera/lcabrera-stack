@@ -27,7 +27,7 @@ export const TableChoicesSection = ({ isBusy }: TableChoicesSectionProps) => {
       {viewSwitchKey !== undefined && <TableViewSection isBusy={isBusy} />}
       {sortSignKey !== undefined && (
         <>
-          <SidePanelSectionHeader title={tableSettings.densityHeaders} />
+          <SidePanelSectionHeader title={tableSettings.sortSigns} />
           <TableSortSignsSwitch
             areShown={areSortSignsShown}
             isDisabled={isBusy}

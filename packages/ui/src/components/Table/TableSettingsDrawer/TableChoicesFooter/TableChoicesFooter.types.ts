@@ -1,3 +1,3 @@
 export type TableChoicesFooterProps = {
-  readonly isBusy?: boolean;
+  readonly isBusy: boolean;
 };

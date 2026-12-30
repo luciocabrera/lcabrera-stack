@@ -206,6 +206,21 @@ describe('the view and the sort signs in the settings', () => {
     expect(box(SIGNS).checked).toBe(false);
   });
 
+  it('have a title each, and none that is there twice', async () => {
+    await open();
+    await openDisplay();
+
+    const titles = [
+      ...screen.getAllByRole('heading').map(({ textContent }) => textContent),
+      ...[...document.querySelectorAll('legend')].map(
+        ({ textContent }) => textContent,
+      ),
+    ];
+
+    expect(titles).toContain('Sort signs');
+    expect(new Set(titles).size).toBe(titles.length);
+  });
+
   it('stay as they were on Cancel', async () => {
     await open();
     await openDisplay();

@@ -202,6 +202,30 @@ describe('the settings button of a table', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it.each([
+    { quickActions: ['view'], watched: 1 },
+    { quickActions: [], watched: 0 },
+  ] as const)(
+    'watches the place of $watched menus with $quickActions',
+    ({ quickActions, watched }) => {
+      const observed: Element[] = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          readonly disconnect = vi.fn();
+          readonly observe = (element: Element) => {
+            observed.push(element);
+          };
+        },
+      );
+      open({ quickActions });
+
+      expect(
+        observed.filter((element) => element.matches('dialog[popover]')),
+      ).toHaveLength(watched);
+    },
+  );
+
   it('offers no quick actions in a table that has none', async () => {
     open({ hasCards: false });
     await press();

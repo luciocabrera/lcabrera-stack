@@ -1,3 +1,3 @@
 export type TableViewSectionProps = {
-  readonly isBusy?: boolean;
+  readonly isBusy: boolean;
 };

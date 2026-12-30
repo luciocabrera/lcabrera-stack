@@ -74,9 +74,11 @@ export const resolveTablePresentation = ({
   viewMode = 'adaptive',
   viewSwitchKey,
 }: ResolveTablePresentationArgs) => {
-  const { defaults: quickActionDefaults = [] } = quickActions;
-  const { saved: pickedActions = quickActionDefaults } = quickActions;
-  const pickedActionSet = new Set(pickedActions);
+  const {
+    defaults: quickActionDefaults = [],
+    saved: savedActions = quickActionDefaults,
+  } = quickActions;
+  const pickedActions = new Set(savedActions);
   const isOnByDefault = layout === 'virtual';
   const hasColumnMenu = features.columnMenu ?? isOnByDefault;
   const hasSortSign = features.sortSign ?? true;
@@ -106,9 +108,7 @@ export const resolveTablePresentation = ({
     layout,
     offeredActions,
     quickActionDefaults,
-    quickActions: offeredActions.filter((action) =>
-      pickedActionSet.has(action),
-    ),
+    quickActions: offeredActions.filter((action) => pickedActions.has(action)),
     quickActionsKey: quickActions.key,
     quickFilters,
     sortMode,
