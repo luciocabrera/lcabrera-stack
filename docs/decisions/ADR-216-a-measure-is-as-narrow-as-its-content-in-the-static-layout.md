@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-214 — A measure is as narrow as its content in the static layout
+# ADR-216 — A measure is as narrow as its content in the static layout
 
 **Status:** Accepted
 

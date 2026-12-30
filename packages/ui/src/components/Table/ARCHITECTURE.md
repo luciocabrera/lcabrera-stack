@@ -897,7 +897,7 @@ moved nothing
 measures, else the build's minimum, else the table-wide 60, with
 `shouldFitLabel` on. A group column is pinned at a fixed width and does not grow,
 so it keeps the band's minimum unless its column gives a number as `width`
-([ADR-214](../../../../../docs/decisions/ADR-214-a-measure-is-as-narrow-as-its-content-in-the-static-layout.md)).
+([ADR-216](../../../../../docs/decisions/ADR-216-a-measure-is-as-narrow-as-its-content-in-the-static-layout.md)).
 In the virtual layout a measure carries no width of its own: there is one place a
 grouped column's width is decided, and it is not the declared column.
 
