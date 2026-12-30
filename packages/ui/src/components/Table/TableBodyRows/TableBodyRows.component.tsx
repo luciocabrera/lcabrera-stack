@@ -74,11 +74,9 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
     ...centerCols,
     ...rightPinnedCols,
   ]);
-  const drawnColumns = hasCards
-    ? paintedColumns.map((column) =>
-        withMeasureName({ column, locale, translations }),
-      )
-    : paintedColumns;
+  const drawnColumns = paintedColumns.map((column) =>
+    withMeasureName({ column, locale, translations }),
+  );
   const entryColumnKey = drawnColumns[0]?.key;
   const cardFields = useTableCardFields(drawnColumns);
   const { cards, columns: cellColumns } = resolveCardCells({
