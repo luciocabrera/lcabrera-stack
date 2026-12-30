@@ -27,7 +27,4 @@ export const styles = stylex.create({
     top,
     width,
   }),
-  round: {
-    borderRadius: '50%',
-  },
 });

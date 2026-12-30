@@ -1,4 +1,5 @@
 import type {
+  ImageFrameShape,
   ImagePosition,
   ImageSize,
 } from '#ui/components/PositionedImage/PositionedImage.types';
@@ -19,5 +20,6 @@ export type ImagePositionerFrameProps = Pick<
   readonly onMove: (position: ImagePosition) => void;
   /** What the frame shows. Left out until the image has loaded. */
   readonly part: undefined | VisiblePart;
+  readonly shape: ImageFrameShape | undefined;
   readonly value: ImagePosition;
 };

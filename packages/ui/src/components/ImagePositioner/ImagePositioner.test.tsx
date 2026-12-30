@@ -23,6 +23,7 @@ import {
 
 import { buttonStyles } from '#ui/components/Button/Button.stylex';
 import { Form } from '#ui/components/Form';
+import { styles as shapeStyles } from '#ui/components/PositionedImage/frameShape.stylex';
 import { Text } from '#ui/components/Text';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 import { stubImageSize } from '#ui/utils/tests/stubImageSize.util';
@@ -496,7 +497,7 @@ describe('ImagePositioner', () => {
     expect(screen.queryByRole('img', { name: 'Preview' })).toBeNull();
     expect(container.querySelector('input[type="hidden"]')).toBeNull();
     expect(
-      hasStyle({ element: frame.parentElement, style: styles.round }),
+      hasStyle({ element: frame.parentElement, style: shapeStyles.round }),
     ).toBe(false);
   });
 
@@ -504,7 +505,7 @@ describe('ImagePositioner', () => {
     const { frame } = renderLoaded({ isRound: true });
 
     expect(
-      hasStyle({ element: frame.parentElement, style: styles.round }),
+      hasStyle({ element: frame.parentElement, style: shapeStyles.round }),
     ).toBe(true);
   });
 

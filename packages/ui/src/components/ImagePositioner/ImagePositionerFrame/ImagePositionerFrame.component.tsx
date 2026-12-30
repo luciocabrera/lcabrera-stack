@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
 import { PositionedImageFrame } from '#ui/components/PositionedImage/PositionedImageFrame/PositionedImageFrame.component';
+import { getFrameShapeStyle } from '#ui/components/PositionedImage/utils/getFrameShapeStyle.util';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -26,6 +27,7 @@ export const ImagePositionerFrame = ({
   minSize,
   onMove,
   part,
+  shape,
   value,
 }: ImagePositionerFrameProps) => {
   const { imagePositioner } = useTranslations();
@@ -75,7 +77,12 @@ export const ImagePositionerFrame = ({
   };
 
   return (
-    <div {...stylex.props(styles.frame, isRound && styles.round)}>
+    <div
+      {...stylex.props(
+        styles.frame,
+        getFrameShapeStyle({ aspectRatio, isRound, shape }),
+      )}
+    >
       <label
         {...dragProps}
         htmlFor={sliderId}
@@ -89,6 +96,7 @@ export const ImagePositionerFrame = ({
           imageProps={imageProps}
           imageSize={imageSize}
           isRound={isRound}
+          shape={shape}
           value={value}
         />
       </label>

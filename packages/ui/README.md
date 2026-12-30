@@ -4584,6 +4584,10 @@ const Cover = () => {
   With 1 there is no zoom, for an image with no pixels to spare.
 - **The button to centre again** goes to `initialValue`, or to the middle.
   While the image is there already, it is disabled and keeps the focus.
+- **The shape.** `shape='arch'` rounds the two upper corners by half the frame's
+  width, `'round'` draws a circle, or an ellipse when the frame is not square, and
+  `'rectangle'` is the default. `isRound` is the same as `'round'`. The previews and
+  the focus outline follow it. Give `PositionedImage` the same `shape`.
 - **Previews.** `previewWidths={[120, 64]}` draws the result at those widths.
 - **In a form,** render it in a `custom` field: give it `fieldId` as `id`,
   `describedBy` as `aria-describedby`, the field's own label as `label`, and

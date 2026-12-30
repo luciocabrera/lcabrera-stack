@@ -8,8 +8,8 @@ import { stubImageSize } from '#ui/utils/tests/stubImageSize.util';
 
 import type { PositionedImageProps } from './PositionedImage.types';
 
+import { styles } from './frameShape.stylex';
 import { PositionedImage } from './PositionedImage.component';
-import { styles } from './PositionedImageFrame/PositionedImageFrame.stylex';
 
 const PROPS = {
   alt: 'Robin Vos',
