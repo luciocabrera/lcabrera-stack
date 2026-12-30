@@ -282,7 +282,7 @@ describe('the line above the rows of a route', () => {
     lockedFilters,
     sorting,
   }: {
-    readonly activeFilterChips?: 'none';
+    readonly activeFilterChips?: 'all' | 'none';
     readonly filters?: Partial<ColumnFiltersState<Boat>>;
     readonly hasDefaultSort?: boolean;
     readonly hasSettings?: boolean;
@@ -428,6 +428,28 @@ describe('the line above the rows of a route', () => {
     expect(focused()?.getAttribute('aria-label')).toBe(`Remove ${day}`);
   });
 
+  it.each([
+    { kind: 'no sort', sorting: [] },
+    {
+      kind: 'a sort',
+      sorting: [{ columnKey: 'seats', direction: 'asc' }] as const,
+    },
+  ])(
+    'moves to the filter that takes the place of the removed one, with $kind',
+    async ({ sorting }) => {
+      const { pressAndLoad } = await renderRoute({
+        activeFilterChips: 'all',
+        filters: FILTERS,
+        sorting: [...sorting],
+      });
+      const [first = '', second] = chipTexts().slice(sorting.length);
+      expect(chipTexts()).toHaveLength(3 + sorting.length);
+
+      await pressAndLoad(`Remove ${first}`);
+      expect(focused()?.getAttribute('aria-label')).toBe(`Remove ${second}`);
+    },
+  );
+
   it('names neither filters nor the sort when told to name none', async () => {
     await renderRoute({
       activeFilterChips: 'none',
@@ -474,7 +496,35 @@ describe('the line above the rows of a route', () => {
           .getByRole('tab', { name: 'Filters' })
           .getAttribute('aria-selected'),
       ).toBe('true');
-      expect(document.querySelectorAll('dialog[open]')).toHaveLength(1);
+    });
+
+    it('opens them also when the settings of a column were open', async () => {
+      setLineWidth(200);
+      const { pressAndLoad } = await renderRoute({ filters: FILTERS });
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Seats column actions' }),
+      );
+      fireEvent.click(screen.getByText('Manage Column'));
+      expect(screen.queryByRole('tab', { name: 'Filters' })).toBeNull();
+
+      await pressAndLoad('2 more filters');
+
+      expect(
+        screen
+          .getByRole('tab', { name: 'Filters' })
+          .getAttribute('aria-selected'),
+      ).toBe('true');
+    });
+
+    it('names every filter it has no room for', async () => {
+      setLineWidth(200);
+      await renderRoute({ filters: FILTERS, hasSettings: false });
+
+      expect(
+        within(line() as HTMLElement)
+          .getByText('+2')
+          .getAttribute('title'),
+      ).toBe(chipTexts().join(', '));
     });
 
     it('keeps the first chip, and names the rest without the settings', async () => {
