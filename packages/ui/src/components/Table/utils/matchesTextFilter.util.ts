@@ -6,18 +6,25 @@ import { toCellText } from './toCellText.util';
 
 type MatchesTextFilterArgs = {
   readonly filter: TextFilter;
+  readonly isAccentSensitive?: boolean;
   readonly value: unknown;
 };
 
-export const matchesTextFilter = ({ filter, value }: MatchesTextFilterArgs) => {
+export const matchesTextFilter = ({
+  filter,
+  isAccentSensitive = false,
+  value,
+}: MatchesTextFilterArgs) => {
   const { operator, value: needle } = filter;
 
   if (needle === '') return true;
   if ((value ?? undefined) === undefined) return false;
 
   const text = toCellText(value);
-  const folded = stripAccents(text.toLowerCase());
-  const foldedNeedle = stripAccents(needle.toLowerCase());
+  const toFolded = (part: string) =>
+    (isAccentSensitive ? part : stripAccents(part)).toLowerCase();
+  const folded = toFolded(text);
+  const foldedNeedle = toFolded(needle);
 
   switch (operator) {
     case 'contains': {

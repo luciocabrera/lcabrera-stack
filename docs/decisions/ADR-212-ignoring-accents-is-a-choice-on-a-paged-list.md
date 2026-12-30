@@ -26,7 +26,8 @@ which an app may have today, does not serve the expression. The figures are in
 
 ## Decision
 
-- A `Table` that filters in memory ignores accents, always.
+- A `Table` that filters in memory ignores accents. A column keeps them with
+  `isAccentSensitive`.
 - `createTablePageReader` does so with `ignoreAccents`, for every column or for the
   ones named. It is off by default, and the SQL of a reader without it is unchanged.
 - Only the pattern operators ignore accents. "Equals" stays exact.

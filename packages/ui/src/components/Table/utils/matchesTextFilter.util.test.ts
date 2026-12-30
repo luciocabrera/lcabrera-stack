@@ -104,6 +104,22 @@ describe('matchesTextFilter', () => {
     },
   );
 
+  it.each([
+    { isExpected: false, needle: 'maria' },
+    { isExpected: true, needle: 'MARÍA' },
+  ])(
+    'tells accents apart when the column asks for it: $needle',
+    ({ isExpected, needle }) => {
+      expect(
+        matchesTextFilter({
+          filter: { operator: 'contains', type: 'text', value: needle },
+          isAccentSensitive: true,
+          value: 'María',
+        }),
+      ).toBe(isExpected);
+    },
+  );
+
   it('finds a value without accents by a filter with them', () => {
     expect(
       matchesTextFilter({
