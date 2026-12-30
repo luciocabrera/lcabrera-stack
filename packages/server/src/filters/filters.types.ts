@@ -20,3 +20,8 @@ export type {
   SelectFilter,
   TextFilter,
 } from '@lcabrera/api/filters/filters.types';
+
+/** All columns, none, or the ones named. */
+export type IgnoreAccents<TColumn extends string = string> =
+  | boolean
+  | readonly TColumn[];
