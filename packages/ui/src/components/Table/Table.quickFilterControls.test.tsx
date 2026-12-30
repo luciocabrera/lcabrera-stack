@@ -194,6 +194,23 @@ describe('the dates of the quick filters', () => {
     expect(shownKeys()).toStrictEqual(['1', '2', '3']);
   });
 
+  it('filters on both days when a script fills them in one go', async () => {
+    renderRows();
+
+    act(() => {
+      day('from').focus();
+      setDay({ part: 'from', value: '2026-05-10' });
+    });
+    act(() => {
+      day('to').focus();
+      day('to').value = '2026-05-31';
+      day('to').dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await pause();
+
+    expect(shownKeys()).toStrictEqual(['2']);
+  });
+
   it.each([
     { isBad: false, kind: 'a half-typed year', value: '0202-05-10' },
     { isBad: true, kind: 'a day with a part missing', value: '' },

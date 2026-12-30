@@ -44,6 +44,7 @@ export const useQuickDraft = ({
   const setColumnFilter = useSetColumnFilter<Record<string, unknown>>();
   const [draft, setDraft] = useState<QuickDraft>();
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lastWrittenRef = useRef<string>(undefined);
   const applied = read(filter);
   const current = draft?.written.includes(applied) === true ? draft : undefined;
   const written = current?.written ?? [applied];
@@ -82,6 +83,7 @@ export const useQuickDraft = ({
     const latest = readLatest();
 
     setDraft({ text, written: [...written, value] });
+    lastWrittenRef.current = value;
 
     if (value === latest) return;
 
@@ -98,7 +100,10 @@ export const useQuickDraft = ({
     clearTimeout(timerRef.current);
     setDraft({ text, written });
     timerRef.current = setTimeout(() => {
-      if (written.includes(readLatest())) write(text);
+      const latest = readLatest();
+
+      if (lastWrittenRef.current === latest || written.includes(latest))
+        write(text);
     }, TYPING_PAUSE_MS);
   };
 
