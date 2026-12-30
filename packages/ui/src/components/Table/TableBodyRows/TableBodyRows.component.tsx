@@ -16,6 +16,7 @@ import {
 import {
   useGetTableIsStriped,
   useGetTableLocale,
+  useGetTableMeasureHeadings,
   useGetTableRowHeight,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
@@ -33,11 +34,14 @@ import { renderTableBodyPinnedGroup } from '#ui/components/Table/TableBody/utils
 import { TableRow } from '#ui/components/Table/TableRow';
 import { TableRowLines } from '#ui/components/Table/TableRowLines/TableRowLines.component';
 import { getTableGroupRowSummary } from '#ui/components/Table/utils';
+import { hasColumnHeadings } from '#ui/components/Table/utils/hasColumnHeadings.util';
 import { hasTableStructuralMarker } from '#ui/components/Table/utils/hasTableStructuralMarker.util';
 import { resolveCardCells } from '#ui/components/Table/utils/resolveCardCells.util';
 import { resolveCarriedGroupKeys } from '#ui/components/Table/utils/resolveCarriedGroupKeys.util';
 import { resolveDeclaredGroupingKeys } from '#ui/components/Table/utils/resolveDeclaredGroupingKeys.util';
 import { resolveBodyAriaRowIndex } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
+import { withMeasureName } from '#ui/components/Table/utils/withMeasureName.util';
+import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableBodyRowsProps } from './TableBodyRows.types';
 
@@ -62,15 +66,24 @@ export const TableBodyRows = <TData extends Record<string, unknown>>({
   const { renderers, tone } = useTableCellRendering();
   const isStriped = useGetTableIsStriped();
   const locale = useGetTableLocale();
+  const measureHeadings = useGetTableMeasureHeadings();
+  const translations = useTranslations();
   const rowHeight = useGetTableRowHeight();
   const { layout, verticalAlign } = use(TablePresentationContext);
   const hasCards = useHasTableCards();
   const hasRowLines = useHasTableRowLines();
-  const drawnColumns = withRoom([
+  const paintedColumns = withRoom([
     ...leftPinnedCols,
     ...centerCols,
     ...rightPinnedCols,
   ]);
+  const hasColumnHeading = hasColumnHeadings({
+    columns: paintedColumns,
+    measureHeadings,
+  });
+  const drawnColumns = paintedColumns.map((column) =>
+    withMeasureName({ column, hasColumnHeading, locale, translations }),
+  );
   const entryColumnKey = drawnColumns[0]?.key;
   const cardFields = useTableCardFields(drawnColumns);
   const { cards, columns: cellColumns } = resolveCardCells({

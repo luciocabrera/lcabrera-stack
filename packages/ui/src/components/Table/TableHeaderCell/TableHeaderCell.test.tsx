@@ -25,6 +25,10 @@ vi.mock('../contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnInfo: useGetPinnedColumnInfoMock,
 }));
 
+vi.mock('../contexts/TableConfig/meta/selectors', () => ({
+  useGetTableLocale: () => 'en-US',
+}));
+
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/actions', () => ({
   useSetColumnSorting: () => vi.fn(),
 }));

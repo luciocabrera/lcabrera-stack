@@ -16,7 +16,7 @@ const groupRow = {
 describe('toStaticGroupTree', () => {
   it('returns every row as given, with no row metadata to fold by', () => {
     const rows = [groupRow, { id: 1 }, { id: 2 }];
-    const tree = toStaticGroupTree(rows);
+    const tree = toStaticGroupTree({ data: rows });
 
     expect(tree.rows).toBe(rows);
     expect(tree.rowMeta).toBeUndefined();
@@ -24,7 +24,9 @@ describe('toStaticGroupTree', () => {
   });
 
   it('still reports whether the rows carry a group', () => {
-    expect(toStaticGroupTree([groupRow, { id: 1 }]).isTreeGrid).toBe(true);
-    expect(toStaticGroupTree([{ id: 1 }]).isTreeGrid).toBe(false);
+    expect(toStaticGroupTree({ data: [groupRow, { id: 1 }] }).isTreeGrid).toBe(
+      true,
+    );
+    expect(toStaticGroupTree({ data: [{ id: 1 }] }).isTreeGrid).toBe(false);
   });
 });

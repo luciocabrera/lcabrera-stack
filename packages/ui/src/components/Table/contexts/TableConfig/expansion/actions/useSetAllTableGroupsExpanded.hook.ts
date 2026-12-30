@@ -20,8 +20,13 @@ export const useSetAllTableGroupsExpanded = <
   } = useGroupFoldStores<TData>();
 
   return (isExpanded: boolean) => {
-    const { defaultFold, toggledGroupPaths } = expansionStore.get();
-    const treeArgs = { data: dataStore.get().data, defaultFold };
+    const { defaultFold, hasSingleRowSubtotals, toggledGroupPaths } =
+      expansionStore.get();
+    const treeArgs = {
+      data: dataStore.get().data,
+      defaultFold,
+      hasSingleRowSubtotals,
+    };
     const { foldableGroupPaths, rows } = resolveTableGroupTree({
       ...treeArgs,
       toggledGroupPaths,

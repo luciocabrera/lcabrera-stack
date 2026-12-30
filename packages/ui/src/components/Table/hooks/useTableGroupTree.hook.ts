@@ -2,6 +2,7 @@ import { use } from 'react';
 
 import {
   useGetTableDefaultGroupFold,
+  useGetTableHasSingleRowSubtotals,
   useGetTableToggledGroupPaths,
 } from '#ui/components/Table/contexts/TableConfig/expansion/selectors';
 import { resolveTableGroupTree } from '#ui/components/Table/contexts/TableConfig/expansion/utils';
@@ -15,10 +16,16 @@ export const useTableGroupTree = <
 >() => {
   const data = useGetTableData<TData>();
   const defaultFold = useGetTableDefaultGroupFold();
+  const hasSingleRowSubtotals = useGetTableHasSingleRowSubtotals();
   const toggledGroupPaths = useGetTableToggledGroupPaths();
   const { layout } = use(TablePresentationContext);
 
   return layout === 'static'
-    ? toStaticGroupTree(data)
-    : resolveTableGroupTree({ data, defaultFold, toggledGroupPaths });
+    ? toStaticGroupTree({ data, hasSingleRowSubtotals })
+    : resolveTableGroupTree({
+        data,
+        defaultFold,
+        hasSingleRowSubtotals,
+        toggledGroupPaths,
+      });
 };

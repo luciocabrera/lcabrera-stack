@@ -9,6 +9,11 @@ import { GroupedTables } from './GroupedTables.component';
 const textsOf = (elements: readonly HTMLElement[]) =>
   elements.map(({ textContent }) => textContent.replaceAll(/\s/gu, ' '));
 
+const rowsOf = (testId: string) =>
+  within(screen.getByTestId(testId))
+    .getAllByTestId('table-group-header-row')
+    .map((row) => textsOf(within(row).getAllByRole('cell')));
+
 beforeEach(async () => {
   const Stub = createRoutesStub([{ Component: GroupedTables, path: '/' }]);
 
@@ -41,16 +46,66 @@ describe.each([
   });
 
   it('writes the sums in euros and the count as a number', () => {
-    const rows = within(screen.getByTestId(testId)).getAllByTestId(
-      'table-group-header-row',
-    );
+    expect(rowsOf(testId)).toStrictEqual([
+      [
+        'WorkshopHarbour',
+        'Sum of Paid€ 4,408.00',
+        'Count of Paid3',
+        'Sum of Deposit€ 500.00',
+      ],
+      [
+        'WorkshopStation',
+        'Sum of Paid€ 12.50',
+        'Count of Paid1',
+        'Sum of Deposit€ 12.50',
+      ],
+      [
+        'WorkshopGrand total',
+        'Sum of Paid€ 4,420.50',
+        'Count of Paid4',
+        'Sum of Deposit€ 512.50',
+      ],
+    ]);
+  });
+});
 
+describe('GroupedTables, costs-one-heading', () => {
+  it('heads each sum with the name of its column alone', () => {
+    const box = within(screen.getByTestId('costs-one-heading'));
+
+    expect(textsOf(box.getAllByTestId('table-header-label'))).toStrictEqual([
+      'Workshop',
+      'Paid',
+      'Deposit',
+    ]);
+    expect(box.queryAllByTestId('table-header-band')).toHaveLength(0);
     expect(
-      rows.map((row) => textsOf(within(row).getAllByRole('cell'))),
-    ).toStrictEqual([
-      ['WorkshopHarbour', 'Sum€ 4,408.00', 'Count3', 'Sum€ 500.00'],
-      ['WorkshopStation', 'Sum€ 12.50', 'Count1', 'Sum€ 12.50'],
-      ['WorkshopGrand total', 'Sum€ 4,420.50', 'Count4', 'Sum€ 512.50'],
+      box.getByRole('columnheader', { name: 'Sum of Deposit' }),
+    ).toBeDefined();
+  });
+
+  it('shows the sums of each workshop', () => {
+    expect(rowsOf('costs-one-heading')).toStrictEqual([
+      ['WorkshopHarbour', 'Paid€ 4,408.00', 'Deposit€ 500.00'],
+      ['WorkshopStation', 'Paid€ 12.50', 'Deposit€ 12.50'],
+      ['WorkshopGrand total', 'Paid€ 4,420.50', 'Deposit€ 512.50'],
+    ]);
+  });
+});
+
+describe('GroupedTables, costs-by-state', () => {
+  it('leaves out the subtotal of a workshop with one state', () => {
+    expect(rowsOf('costs-by-state')).toStrictEqual([
+      ['WorkshopHarbour', 'StateRepaired', 'Paid€ 4,008.00', 'Deposit€ 500.00'],
+      [
+        'WorkshopHarbour',
+        'StateWaiting for parts',
+        'Paid€ 400.00',
+        'Deposit€ 0.00',
+      ],
+      ['WorkshopHarbour total', 'State', 'Paid€ 4,408.00', 'Deposit€ 500.00'],
+      ['WorkshopStation', 'StateRepaired', 'Paid€ 12.50', 'Deposit€ 12.50'],
+      ['WorkshopGrand total', 'State', 'Paid€ 4,420.50', 'Deposit€ 512.50'],
     ]);
   });
 });

@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { useGetPinnedColumnPartition } from '#ui/components/Table/contexts/TableConfig/columns/selectors';
+import { useGetTableMeasureHeadings } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
@@ -9,6 +10,7 @@ import {
   useHasTableCards,
   useHasTableRowLines,
 } from '#ui/components/Table/hooks';
+import { hasColumnHeadings } from '#ui/components/Table/utils/hasColumnHeadings.util';
 import { HEADER_ARIA_ROW_INDEX } from '#ui/components/Table/utils/resolveGridRowIndexing.util';
 
 import type { TableHeaderProps } from './TableHeader.types';
@@ -35,7 +37,13 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
   const isLoadingState = isLoading || isLoadingMore;
 
   const partitions = [leftPinnedCols, centerCols, rightPinnedCols];
-  const isShowsBands = partitions.some((partition) =>
+  const measureHeadings = useGetTableMeasureHeadings();
+  const hasColumnHeading = hasColumnHeadings({
+    columns: partitions.flat(),
+    measureHeadings,
+  });
+  const bandPartitions = hasColumnHeading ? [] : partitions;
+  const isShowsBands = bandPartitions.some((partition) =>
     hasHeaderBands(partition),
   );
 
@@ -51,7 +59,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
     >
       {isShowsBands && (
         <TableRow aria-hidden='true' isHeader isStriped={false}>
-          {partitions.flatMap((partition) =>
+          {bandPartitions.flatMap((partition) =>
             resolveHeaderBands({ columns: partition }).map((band) => (
               <TableHeaderBand
                 columns={band.columns}
@@ -69,6 +77,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
         {leftPinnedCols.map((col) => (
           <TableHeaderCell
             columnKey={col.key}
+            hasColumnHeading={hasColumnHeading}
             hasSettings={hasHeaderSettings(col)}
             isLoadingState={isLoadingState}
             key={col.key}
@@ -77,6 +86,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
         {centerCols.map((col) => (
           <TableHeaderCell
             columnKey={col.key}
+            hasColumnHeading={hasColumnHeading}
             hasSettings={hasHeaderSettings(col)}
             isLoadingState={isLoadingState}
             key={col.key}
@@ -85,6 +95,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
         {rightPinnedCols.map((col) => (
           <TableHeaderCell
             columnKey={col.key}
+            hasColumnHeading={hasColumnHeading}
             hasSettings={hasHeaderSettings(col)}
             isLoadingState={isLoadingState}
             key={col.key}
