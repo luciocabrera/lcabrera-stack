@@ -28,6 +28,7 @@ export const TablePanelSettingsTab = () => {
   const items: DraggableItem[] = draft.settingsTabOrder.map((role) => ({
     content: tabLabels[role],
     id: role,
+    label: tabLabels[role],
   }));
 
   return (

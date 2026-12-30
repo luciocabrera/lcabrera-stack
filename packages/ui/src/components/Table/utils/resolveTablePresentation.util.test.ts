@@ -25,6 +25,8 @@ describe('resolveTablePresentation', () => {
       quickActions: [],
       quickActionsKey: undefined,
       quickFilters: [],
+      quickFiltersKey: undefined,
+      savedQuickFilters: undefined,
       sortMode: 'multiple',
       sortSignKey: undefined,
       titleLevel: 2,
@@ -56,6 +58,8 @@ describe('resolveTablePresentation', () => {
       quickActions: [],
       quickActionsKey: undefined,
       quickFilters: [],
+      quickFiltersKey: undefined,
+      savedQuickFilters: undefined,
       sortMode: 'multiple',
       sortSignKey: undefined,
       titleLevel: 2,
@@ -235,5 +239,38 @@ describe('resolveTablePresentation', () => {
     expect(
       resolveTablePresentation({ activeFilterChips: 'all' }).activeFilterChips,
     ).toBe('all');
+  });
+
+  it.each([
+    {
+      args: {},
+      expected: { quickFiltersKey: 'orders', savedQuickFilters: ['city'] },
+      what: 'takes the filters the reader picked for the bar',
+    },
+    {
+      args: { layout: 'static' },
+      expected: { quickFiltersKey: undefined, savedQuickFilters: undefined },
+      what: 'takes none of them in a table without its settings',
+    },
+    {
+      args: { quickFilters: [] },
+      expected: { quickFiltersKey: undefined, savedQuickFilters: undefined },
+      what: 'takes none of them in a table without a bar',
+    },
+    {
+      args: {
+        quickFilterChoice: { canChoose: false, key: 'orders', saved: ['city'] },
+      },
+      expected: { quickFiltersKey: undefined, savedQuickFilters: undefined },
+      what: 'takes none of them where the reader may not choose',
+    },
+  ] as const)('$what', ({ args, expected }) => {
+    expect(
+      resolveTablePresentation({
+        quickFilterChoice: { key: 'orders', saved: ['city'] },
+        quickFilters: [{ columnKey: 'status' }],
+        ...args,
+      }),
+    ).toMatchObject(expected);
   });
 });

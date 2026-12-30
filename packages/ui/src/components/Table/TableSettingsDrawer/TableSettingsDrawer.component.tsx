@@ -25,13 +25,13 @@ import { TableSettingsDrawerHeader } from './TableSettingsDrawerHeader/TableSett
 
 export const TableSettingsDrawer = () => {
   const translations = useTranslations();
-  const { offeredActions } = use(TablePresentationContext);
+  const { offeredActions, quickFiltersKey } = use(TablePresentationContext);
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isPinned = useGetTableIsTableSettingsPinned();
 
   const Footer =
-    offeredActions.length === 0
+    quickFiltersKey === undefined && offeredActions.length === 0
       ? TableSettingsDrawerFooter
       : TableChoicesFooter;
   const isBusy = isLoading || isLoadingMore;

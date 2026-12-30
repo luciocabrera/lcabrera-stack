@@ -2,10 +2,11 @@ import { useRef, useState } from 'react';
 
 import type {
   DraggableItem,
+  DraggableMove,
   UseDraggableListProps,
 } from '../DraggableList.types';
 
-import { countFragmentedGroups } from '../utils';
+import { moveItem, reorderItems } from '../utils';
 
 export const useDraggableList = ({
   initialItems,
@@ -13,6 +14,7 @@ export const useDraggableList = ({
 }: UseDraggableListProps) => {
   const [items, setItems] = useState<DraggableItem[]>([...initialItems]);
   const [prevInitialItems, setPrevInitialItems] = useState(initialItems);
+  const [movedItemId, setMovedItemId] = useState<string>();
   const dragItemId = useRef<string | undefined>(undefined);
   const dragOverItemId = useRef<string | undefined>(undefined);
 
@@ -20,6 +22,13 @@ export const useDraggableList = ({
     setPrevInitialItems(initialItems);
     setItems([...initialItems]);
   }
+
+  const commitOrder = (reordered: DraggableItem[] | undefined) => {
+    if (reordered === undefined) return;
+
+    setItems(reordered);
+    onOrderChange?.(reordered);
+  };
 
   const handleDragStart = (id: string) => {
     dragItemId.current = id;
@@ -32,46 +41,15 @@ export const useDraggableList = ({
   const handleDragEnd = () => {
     const fromId = dragItemId.current;
     const toId = dragOverItemId.current;
-    const fromIndex = items.findIndex((item) => item.id === fromId);
-    const toIndex = items.findIndex((item) => item.id === toId);
-    const updatedItems = [...items];
-
-    const [movedItem] = updatedItems.splice(fromIndex, 1);
-
-    if (!fromId || !toId || fromId === toId) {
-      dragItemId.current = undefined;
-      dragOverItemId.current = undefined;
-      return;
-    }
-
-    if (fromIndex === -1 || toIndex === -1) {
-      dragItemId.current = undefined;
-      dragOverItemId.current = undefined;
-      return;
-    }
-
-    if (!movedItem) {
-      dragItemId.current = undefined;
-      dragOverItemId.current = undefined;
-      return;
-    }
-
-    updatedItems.splice(toIndex, 0, movedItem);
-
-    if (countFragmentedGroups(updatedItems) > countFragmentedGroups(items)) {
-      dragItemId.current = undefined;
-      dragOverItemId.current = undefined;
-      return;
-    }
-
-    setItems(updatedItems);
-
-    if (onOrderChange) {
-      onOrderChange(updatedItems);
-    }
 
     dragItemId.current = undefined;
     dragOverItemId.current = undefined;
+    commitOrder(reorderItems({ fromId, items, toId }));
+  };
+
+  const handleMove = ({ direction, id }: DraggableMove) => {
+    setMovedItemId(id);
+    commitOrder(moveItem({ direction, id, items }));
   };
 
   return {
@@ -79,6 +57,8 @@ export const useDraggableList = ({
     handleDragEnd,
     handleDragEnter,
     handleDragStart,
+    handleMove,
     items,
+    movedItemId,
   };
 };

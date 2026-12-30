@@ -31,6 +31,7 @@ type ResolveTablePresentationArgs = {
   readonly isStriped?: boolean;
   readonly layout?: TableLayoutMode;
   readonly quickActions?: TableQuickActionsChoice;
+  readonly quickFilterChoice?: TableQuickFilterChoice;
   readonly quickFilters?: readonly DeclaredQuickFilter[];
   readonly sortMode?: TableSortMode;
   readonly sortSign?: TableSortSignChoice;
@@ -44,6 +45,12 @@ type TableQuickActionsChoice = {
   readonly defaults?: readonly TableQuickAction[];
   readonly key?: string;
   readonly saved?: readonly TableQuickAction[];
+};
+
+type TableQuickFilterChoice = {
+  readonly canChoose?: boolean;
+  readonly key?: string;
+  readonly saved?: readonly string[];
 };
 
 type TableSortSignChoice = {
@@ -69,6 +76,11 @@ export const resolveTablePresentation = ({
   isStriped = true,
   layout = 'virtual',
   quickActions = {},
+  quickFilterChoice: {
+    canChoose = true,
+    key: choiceKey,
+    saved: savedFilters,
+  } = {},
   quickFilters = [],
   sortMode = 'multiple',
   sortSign = {},
@@ -89,6 +101,9 @@ export const resolveTablePresentation = ({
 
   const sortSignKey = hasColumnMenu && hasSortSign ? sortSign.key : undefined;
   const ownViewSwitchKey = hasCards ? viewSwitchKey : undefined;
+  const hasSettings = features.settings ?? isOnByDefault;
+  const quickFiltersKey =
+    canChoose && hasSettings && quickFilters.length > 0 ? choiceKey : undefined;
   const offeredActions = listOfferedActions({
     sortSignKey,
     viewSwitchKey: ownViewSwitchKey,
@@ -105,7 +120,7 @@ export const resolveTablePresentation = ({
       columnMenu: hasColumnMenu,
       details: features.details ?? false,
       resize: features.resize ?? isOnByDefault,
-      settings: features.settings ?? isOnByDefault,
+      settings: hasSettings,
       sortSign: hasSortSign && sortSign.isHidden !== true,
       toolbar: features.toolbar ?? isOnByDefault,
     },
@@ -117,6 +132,8 @@ export const resolveTablePresentation = ({
     quickActions: offeredActions.filter((action) => pickedActions.has(action)),
     quickActionsKey: quickActions.key,
     quickFilters,
+    quickFiltersKey,
+    savedQuickFilters: quickFiltersKey === undefined ? undefined : savedFilters,
     sortMode,
     sortSignKey,
     titleLevel,

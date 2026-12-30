@@ -14,6 +14,7 @@ describe('toGlobalTableDisplayPreferences', () => {
       density: 'comfortable',
       headerDensity: 'dense',
       quickActions: undefined,
+      quickFilters: undefined,
       sortSigns: undefined,
       titleDensity: 'spacious',
       views: undefined,
@@ -31,6 +32,7 @@ describe('toGlobalTableDisplayPreferences', () => {
       density: undefined,
       headerDensity: undefined,
       quickActions: undefined,
+      quickFilters: undefined,
       sortSigns: undefined,
       titleDensity: undefined,
       views: undefined,
@@ -62,5 +64,13 @@ describe('toGlobalTableDisplayPreferences', () => {
 
   it('reads nothing from a value that is not an object', () => {
     expect(toGlobalTableDisplayPreferences('compact')).toBeUndefined();
+  });
+
+  it('keeps the filters a reader put in the bar of a table', () => {
+    expect(
+      toGlobalTableDisplayPreferences({
+        quickFilters: { orders: ['status'], visits: [1] },
+      })?.quickFilters,
+    ).toStrictEqual({ orders: ['status'] });
   });
 });

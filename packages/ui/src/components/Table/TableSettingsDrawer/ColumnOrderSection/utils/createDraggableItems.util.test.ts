@@ -40,11 +40,13 @@ describe('createDraggableItems', () => {
         content: 'content:Name',
         id: 'name',
         isDraggable: false,
+        label: 'Name',
       },
       {
         content: 'content:ID',
         id: 'id',
         isDraggable: true,
+        label: 'ID',
       },
     ]);
   });

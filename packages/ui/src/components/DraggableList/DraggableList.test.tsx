@@ -151,4 +151,34 @@ describe('DraggableList', () => {
     expect(screen.getByText('Item Y')).not.toBeNull();
     expect(screen.queryByText('Item A')).toBeNull();
   });
+
+  it('moves an item with its button, keeps the focus and says the new place', () => {
+    const onOrderChange = vi.fn();
+    const named = ['a', 'b', 'c'].map((id) => ({
+      content: id,
+      id,
+      label: `Item ${id}`,
+    }));
+
+    render(<DraggableList items={named} onOrderChange={onOrderChange} />);
+    expect(screen.getByRole('status').textContent).toBe('');
+
+    const up = screen.getByRole('button', { name: 'Move Item b up' });
+    up.focus();
+    fireEvent.click(up);
+
+    expect(onOrderChange.mock.lastCall?.[0]).toEqual([
+      named[1],
+      named[0],
+      named[2],
+    ]);
+    expect(document.activeElement).toBe(up);
+    expect(up.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('status').textContent).toBe('Item b, 1 of 3');
+    expect(
+      screen
+        .getByRole('button', { name: 'Move Item c down' })
+        .getAttribute('aria-disabled'),
+    ).toBe('true');
+  });
 });

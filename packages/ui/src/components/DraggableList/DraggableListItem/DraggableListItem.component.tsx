@@ -3,15 +3,19 @@ import * as stylex from '@stylexjs/stylex';
 import type { DraggableListItemProps } from './DraggableListItem.types';
 
 import { busyStyles, styles } from './DraggableListItem.stylex';
+import { DraggableListMoveButton } from './DraggableListMoveButton/DraggableListMoveButton.component';
 import { handleDragOver } from './utils';
 
 export const DraggableListItem = ({
+  canMoveDown,
+  canMoveUp,
   dragItemId,
   isBusy,
   item,
   onDragEnd,
   onDragEnter,
   onDragStart,
+  onMove,
 }: DraggableListItemProps) => {
   const isDragging = dragItemId.current === item.id;
 
@@ -36,6 +40,7 @@ export const DraggableListItem = ({
         isDragging && styles.itemDragging,
         isDragOver && styles.itemDragOver,
         !canDrag && styles.itemNotDraggable,
+        item.label !== undefined && styles.itemWithMoveButtons,
       )}
       draggable={isDragEnabled}
       onDragEnd={isDragEnabled ? onDragEnd : undefined}
@@ -58,6 +63,30 @@ export const DraggableListItem = ({
         </span>
       )}
       <div {...stylex.props(styles.content)}>{item.content}</div>
+      {item.label !== undefined && (
+        <span {...stylex.props(styles.moveButtons)}>
+          {canDrag && (
+            <>
+              <DraggableListMoveButton
+                canMove={canMoveUp}
+                direction='up'
+                isBusy={isBusy}
+                itemId={item.id}
+                label={item.label}
+                onMove={onMove}
+              />
+              <DraggableListMoveButton
+                canMove={canMoveDown}
+                direction='down'
+                isBusy={isBusy}
+                itemId={item.id}
+                label={item.label}
+                onMove={onMove}
+              />
+            </>
+          )}
+        </span>
+      )}
     </li>
   );
 };

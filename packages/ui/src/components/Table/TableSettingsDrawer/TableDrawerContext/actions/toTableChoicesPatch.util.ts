@@ -16,9 +16,11 @@ type PickActionsArgs = {
   readonly picked: readonly TableQuickAction[];
 };
 
+type TableChoices = Omit<TableDrawerChoicesState, 'quickFilters'>;
+
 type ToTableChoicesPatchArgs = {
-  readonly current: TableDrawerChoicesState;
-  readonly draft: TableDrawerChoicesState;
+  readonly current: TableChoices;
+  readonly draft: TableChoices;
   readonly presentation: Pick<
     TablePresentation,
     | 'offeredActions'

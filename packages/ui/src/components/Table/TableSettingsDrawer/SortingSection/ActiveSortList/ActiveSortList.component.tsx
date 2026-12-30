@@ -98,6 +98,7 @@ export const ActiveSortList = ({ isBusy = false }: ActiveSortListProps) => {
     ),
     groupId: isMeasure(item.columnKey) ? 'measure' : 'column',
     id: item.columnKey,
+    label: item.label,
   }));
 
   return (

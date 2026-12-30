@@ -80,6 +80,7 @@ const densityStore = createMockStore<TableDrawerDensityState>({
 const choicesStore = createMockStore<TableDrawerChoicesState>({
   areSortSignsShown: true,
   quickActions: [],
+  quickFilters: [],
   view: 'adaptive',
 });
 

@@ -51,6 +51,7 @@ export const ActiveGroupKeyList = ({
       />
     ),
     id: item.columnKey,
+    label: item.label,
   }));
 
   return (

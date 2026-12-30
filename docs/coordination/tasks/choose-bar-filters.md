@@ -21,6 +21,6 @@ feat(ui): let a reader choose the filters in the bar of a table
 
 ## Status / next
 
-- Current step: building on the branch of #2379
+- Current step: built and checked locally
 - Blockers: #2403 and #2379 merge first
-- Next: the shared list, then the choice itself
+- Next: full checks and the pull request, once #2379 is on main

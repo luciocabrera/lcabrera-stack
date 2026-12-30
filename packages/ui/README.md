@@ -897,6 +897,34 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
 
+**The reader can choose what is in the bar**, and in what order, in the tab
+"Filters" of the table settings. The bar changes after Accept, and "Reset Filter Bar"
+goes back to your list, which stays the starting point.
+
+```tsx
+<TableRouteView
+  quickFilters={[
+    { columnKey: 'search' },
+    { columnKey: 'status', isAlwaysShown: true },
+    { columnKey: 'createdAt' },
+  ]}
+/>
+```
+
+- The first search box always stays, in first place. `isAlwaysShown` keeps another
+  filter in the bar as well, after the search box.
+- Every column that gets a control can be added, also one that `quickFilters` does not
+  name.
+- A filter that leaves the bar while it is on keeps filtering and gets a chip.
+- `canChooseQuickFilters={false}` keeps the bar as you declare it. For every table of
+  an app, set `tableDefaults={{ canChooseQuickFilters: false }}` on `AppProviders`; the
+  table's own prop goes first.
+- The choice is saved in the global settings under the table's `viewSwitchKey`, or its
+  `persistenceKey`. Without either, without `AppProviders`, or with the settings off,
+  the reader has no choice.
+- The words are `tableSettings.filterBar`, `tableSettings.filterBarHint` and
+  `tableSettings.filterBarReset`.
+
 **A line under the bar** says how many rows are shown and names what else is on: a
 chip per active filter the bar has no control for, and one for a sort the reader
 chose. Pressing a chip removes it. "Clear filters" removes every filter, those of
