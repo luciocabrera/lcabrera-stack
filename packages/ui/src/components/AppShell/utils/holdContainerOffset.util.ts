@@ -1,3 +1,4 @@
+import { canKeyScroll } from './canKeyScroll.util';
 import { isAtOffset } from './isAtOffset.util';
 
 type HoldContainerOffsetArgs = {
@@ -27,6 +28,12 @@ export const holdContainerOffset = ({
     onRelease();
   };
 
+  const handleReaderEvent = (event: Event) => {
+    if (event instanceof KeyboardEvent && !canKeyScroll(event)) return;
+
+    release();
+  };
+
   const observer = new MutationObserver(() => {
     container.scrollTop = top;
 
@@ -36,7 +43,7 @@ export const holdContainerOffset = ({
   observer.observe(container, { childList: true, subtree: true });
 
   for (const type of READER_EVENTS) {
-    globalThis.addEventListener(type, release, {
+    globalThis.addEventListener(type, handleReaderEvent, {
       capture: true,
       signal: readerActs.signal,
     });

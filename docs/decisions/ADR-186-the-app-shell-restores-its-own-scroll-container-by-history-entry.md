@@ -98,7 +98,8 @@ are not persisted, so a reload starts at the top.
 - An offset that lies beyond content still loading is set again each time
   elements are added, until it is reached. A list that loads by pages is then at
   its end each time, so it loads the next page without knowing about the shell.
-  The first key, pointer, touch or wheel event ends it, and until then the saved
+  The first key, pointer, touch or wheel event ends it, except a modifier
+  alone or a shortcut, which would save a position halfway, and until then the saved
   offset is not overwritten by the clamped one. With more than a screen of
   content below the list, its end is out of view and the pages do not load.
 

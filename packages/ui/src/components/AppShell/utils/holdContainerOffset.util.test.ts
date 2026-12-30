@@ -61,6 +61,16 @@ describe('holdContainerOffset', () => {
     expect(container.scrollTop).toBe(0);
   });
 
+  it('goes on after a key that does not scroll', async () => {
+    const { addRow, container } = hold();
+
+    fireEvent.keyDown(container, { key: 'Alt' });
+    fireEvent.keyDown(container, { altKey: true, key: 'ArrowRight' });
+    await addRow();
+
+    expect(container.scrollTop).toBe(900);
+  });
+
   it('stops without a release', async () => {
     const { addRow, container, onRelease, stop } = hold();
 
