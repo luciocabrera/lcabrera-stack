@@ -21,9 +21,15 @@ export const TableQuickDay = ({
   onTake,
 }: TableQuickDayProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const shownRef = useRef({ day, isHeld });
 
   useEffect(() => {
-    if (!isHeld) syncDayInput({ day, input: inputRef.current });
+    const { current: shown } = shownRef;
+    shownRef.current = { day, isHeld };
+
+    if (isHeld || (shown.day === day && !shown.isHeld)) return;
+
+    syncDayInput({ day, input: inputRef.current });
   }, [day, isHeld]);
 
   return (
