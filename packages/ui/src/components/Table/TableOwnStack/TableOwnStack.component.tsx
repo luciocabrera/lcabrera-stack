@@ -14,6 +14,7 @@ export const TableOwnStack = <TData extends Record<string, unknown>>({
   columns,
   hasChrome,
   initialSorting,
+  layout,
   sortMode,
   title,
 }: TableOwnStackProps<TData>) => {
@@ -25,6 +26,7 @@ export const TableOwnStack = <TData extends Record<string, unknown>>({
       <TableConfigProvider<TData>
         columnsState={{ columns: [...columns] }}
         initialSorting={initialSorting}
+        layout={layout}
         metaState={toOwnStackMetaState({
           singular: translations.table.row,
           title,

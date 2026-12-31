@@ -11,7 +11,7 @@ export type TableOwnStackChromeProvidersProps<
 
 export type TableOwnStackProps<TData extends Record<string, unknown>> = Pick<
   TableProps<TData, readonly TData[]>,
-  'initialSorting' | 'sortMode' | 'title'
+  'initialSorting' | 'layout' | 'sortMode' | 'title'
 > &
   TableOwnStackChromeProvidersProps<TData> & {
     readonly hasChrome: boolean;

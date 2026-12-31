@@ -48,6 +48,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
           )
         }
         initialSorting={initialSorting}
+        layout={layout}
         sortMode={sortMode}
         title={title}
       >

@@ -49,12 +49,10 @@ export const useRestoreStartingSort = () => {
     });
 
     dataStore.set({ isLoading: true });
-    const [firstSort] = sorting;
-
     columnsStore.set({ ...viewState, sorting });
     metaStore.set({
       drawersSyncNonce: drawersSyncNonce + 1,
-      ...((hasDefaultSorting || firstSort !== undefined) && {
+      ...((hasDefaultSorting || sorting.length > 0) && {
         isDefaultSortingActive: true,
       }),
     });

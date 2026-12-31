@@ -31,6 +31,7 @@ const renderLoans = (args: {
       Promise.resolve(readLoans({ limit, skip }))
     }
     shouldFillHeight={args.shouldFillHeight}
+    viewSwitchKey={args.shouldFillHeight ? args.title : undefined}
   />
 );
 
