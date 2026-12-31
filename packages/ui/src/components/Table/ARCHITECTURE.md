@@ -321,10 +321,14 @@ static layout. `className` and `style` are replaced by the table's own styles;
 `'multiple'`. Every action that writes a sort reads it there rather than from a
 store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 `getNewSortingBasedOnColumnKey`, which in `'single'` returns the picked column
-alone and which `TableCardsSort` asks for per call when a column is picked (a
-clear drops only its own column in either mode, and a call without a column,
-which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
-keep one key of the list they write.
+alone (a clear drops only its own column in either mode, and a call without a
+column clears the whole sort in one write), and the table drawer's
+`useSetColumnsSortings` and `useSortByColumnOrder` keep one key of the list they
+write. `TableCardsSort` draws one line per sorted column. A pick passes
+`replacesColumnKey`, so the line keeps its place, and a new line passes
+`shouldKeepDefaultSorting`, so it joins the starting order instead of replacing it.
+In `'single'` it draws one line. Every write from there is silent, because the message would cover the first
+card on a phone.
 
 The same function holds the rule for a starting order. While
 `metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort

@@ -35,4 +35,39 @@ describe('toCardsSortOptions', () => {
       }),
     ).toStrictEqual([{ label: 'None', value: '' }]);
   });
+
+  it('adds a column the table is sorted by when it is hidden or offers no sort', () => {
+    expect(
+      toCardsSortOptions<Row>({
+        columns: [
+          { key: 'name', label: 'Name' },
+          { isSortable: false, key: 'note', label: 'Note' },
+        ],
+        hiddenColumns: [{ key: 'amount', label: 'Amount' }],
+        noneLabel: 'None',
+        sorting: [
+          { columnKey: 'amount', direction: 'asc' },
+          { columnKey: 'note', direction: 'asc' },
+        ],
+      }),
+    ).toStrictEqual([
+      { label: 'None', value: '' },
+      { label: 'Name', value: 'name' },
+      { label: 'Note', value: 'note' },
+      { label: 'Amount', value: 'amount' },
+    ]);
+  });
+
+  it('leaves out a hidden column the table is not sorted by', () => {
+    expect(
+      toCardsSortOptions<Row>({
+        columns: [{ key: 'name', label: 'Name' }],
+        hiddenColumns: [{ key: 'amount', label: 'Amount' }],
+        noneLabel: 'None',
+      }),
+    ).toStrictEqual([
+      { label: 'None', value: '' },
+      { label: 'Name', value: 'name' },
+    ]);
+  });
 });
