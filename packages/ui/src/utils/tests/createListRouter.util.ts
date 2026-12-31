@@ -42,20 +42,20 @@ export const createListRouter = ({
   const write = () => {
     saved.version += 1;
   };
-  const loadList = vi.fn(async (): Promise<unknown> => saved.version);
-  const loadRow = vi.fn(async (): Promise<unknown> => saved.version);
-  const saveRow = vi.fn(async (): Promise<unknown> => {
+  const loadList = vi.fn((): unknown => saved.version);
+  const loadRow = vi.fn((): unknown => saved.version);
+  const saveRow = vi.fn((): unknown => {
     write();
 
     return redirect('/shop/1/orders/view/5');
   });
-  const deleteRow = vi.fn(async (): Promise<unknown> => {
+  const deleteRow = vi.fn((): unknown => {
     write();
 
     return { ok: true };
   });
   const saveSetting = vi.fn(
-    async (): Promise<unknown> => new Response(undefined, { status: 204 }),
+    (): unknown => new Response(undefined, { status: 204 }),
   );
 
   const frameworkStrategy: DataStrategyFunction = async (args) => {
