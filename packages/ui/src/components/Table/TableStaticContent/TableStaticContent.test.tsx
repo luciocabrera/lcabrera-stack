@@ -137,6 +137,25 @@ describe('TableStaticContent', () => {
     },
   );
 
+  it('asks no box around it for its width in a table without cards', () => {
+    render(
+      <Table<{ id: string }, readonly { id: string }[]>
+        columns={[{ key: 'id', label: 'Id' }]}
+        dataSelector={(response) => response}
+        features={{ resize: true }}
+        layout='static'
+        response={[{ id: 'A-1' }]}
+      />,
+    );
+
+    expect(
+      hasStylexStyle({
+        element: screen.getByTestId('table-scroll-container'),
+        style: resizableFrom['40rem'],
+      }),
+    ).toBe(false);
+  });
+
   it.each([{ shouldFillHeight: false }, { shouldFillHeight: true }])(
     'puts a pinned panel beside one box with the title and the rows, with shouldFillHeight $shouldFillHeight',
     ({ shouldFillHeight }) => {
