@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
 
 import { AppDotted } from '#ui/components/AppDotted';
 import { Modal } from '#ui/components/Modal';
@@ -11,7 +18,16 @@ import { mockDialogElement } from '#ui/utils/tests/mockDialogElement.util';
 
 import { scrollRoom } from './scrollRoom.stylex';
 
-afterEach(cleanup);
+const dialogMock: { restore: () => void } = { restore: () => {} };
+
+beforeEach(() => {
+  dialogMock.restore = mockDialogElement().restore;
+});
+
+afterEach(() => {
+  cleanup();
+  dialogMock.restore();
+});
 
 const countAreas = (container: ParentNode) =>
   [...container.querySelectorAll('*')].filter((element) =>
@@ -48,7 +64,6 @@ describe('scrollRoom', () => {
   });
 
   it('is on the body of a dialog alone, not on the surface around it', () => {
-    const { restore } = mockDialogElement();
     const { container } = render(
       <Modal isOpen onClose={vi.fn()} title='Details'>
         Text
@@ -56,8 +71,6 @@ describe('scrollRoom', () => {
     );
 
     expect(countAreas(container)).toBe(1);
-    cleanup();
-    restore();
   });
 
   it.each([true, false])(

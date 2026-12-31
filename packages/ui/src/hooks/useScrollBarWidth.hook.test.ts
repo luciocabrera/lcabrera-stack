@@ -46,8 +46,10 @@ const renderRegion = ({
     }),
   );
 
-  const { result } = renderHook(() =>
-    useScrollBarWidth({ isEnabled, ref: { current: element } }),
+  const { rerender, result } = renderHook(
+    (props: { readonly isEnabled: boolean }) =>
+      useScrollBarWidth({ ...props, ref: { current: element } }),
+    { initialProps: { isEnabled } },
   );
 
   const changeTo = async (next: Layout) => {
@@ -56,7 +58,7 @@ const renderRegion = ({
     observer.resize();
   };
 
-  return { changeTo, observer, result };
+  return { changeTo, observer, rerender, result };
 };
 
 describe('useScrollBarWidth', () => {
@@ -97,6 +99,15 @@ describe('useScrollBarWidth', () => {
     });
 
     await waitFor(() => expect(result.current).toBe(0));
+  });
+
+  it('forgets the width once it is turned off', async () => {
+    const { rerender, result } = renderRegion({ layout: OVERFLOWS });
+    await waitFor(() => expect(result.current).toBe(15));
+
+    rerender({ isEnabled: false });
+
+    expect(result.current).toBeUndefined();
   });
 
   it('measures nothing while it is off', async () => {

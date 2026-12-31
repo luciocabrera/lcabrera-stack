@@ -36,5 +36,5 @@ export const useScrollBarWidth = ({
 
   useResizeObserver({ getTarget, onMeasure });
 
-  return barWidth;
+  return isEnabled ? barWidth : undefined;
 };
