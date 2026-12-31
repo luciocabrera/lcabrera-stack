@@ -247,6 +247,10 @@
   "src/components/Table/TableQuickFilters/quickControl.stylex.ts",
   "src/components/Table/TableQuickFilters/TableQuickDates/TableQuickDates.stylex.ts",
   "src/components/Table/TableQuickFilters/TableQuickField/TableQuickField.stylex.ts",
+  "src/components/Table/TableActiveFilters/TableActiveFilterChip/TableActiveFilterChip.stylex.ts",
+  "src/components/Table/TableActiveFilters/TableActiveFilters.stylex.ts",
+  "src/components/Table/TableActiveFilters/TableShownRows/TableShownRows.stylex.ts",
+  "src/components/Table/TableActiveFilters/activeFiltersLine.stylex.ts",
   "src/components/Table/TableSettingsDrawer/DisplaySettingsSection/TableChoicesSection/TableChoicesSection.stylex.ts",
   "src/components/Table/TableSettingsMenu/TableSettingsMenu.stylex.ts",
   "src/components/Table/TableStaticContent/TableCornerBar/TableCornerBar.stylex.ts"

@@ -8,6 +8,7 @@ export const getInitialDataState = <TData>({
   isLoading = true,
   isLoadingMore = false,
   totalRows = 0,
+  unfilteredRows,
 }: GetInitialDataStateArgs<TData>) => {
   const totalLoadedRows = data.length;
   return {
@@ -18,5 +19,6 @@ export const getInitialDataState = <TData>({
     isLoadingMore,
     totalLoadedRows,
     totalRows,
+    unfilteredRows,
   };
 };

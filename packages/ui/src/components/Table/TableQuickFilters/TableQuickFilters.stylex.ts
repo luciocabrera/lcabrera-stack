@@ -12,9 +12,6 @@ export const styles = stylex.create({
     display: 'flex',
     flexShrink: 0,
     flexWrap: 'wrap',
-    borderBottomColor: colors.borderSecondary,
-    borderBottomStyle: 'solid',
-    borderBottomWidth: '1px',
   },
   inset: (paddingInline: string) => ({ paddingInline }),
 });

@@ -1,8 +1,11 @@
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
 import type { TableContentProps } from './TableContent.types';
 
+import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
+import { TableActiveFilters } from '../TableActiveFilters/TableActiveFilters.component';
 import { TableBase } from '../TableBase';
 import { TableBody } from '../TableBody';
 import { TableDrawersSection } from '../TableDrawersSection';
@@ -23,6 +26,7 @@ export const TableContent = <TData extends Record<string, unknown>, TResponse>({
   onLoadMore,
   tableProps,
 }: TableContentProps<TData, TResponse>) => {
+  const { activeFilterChips } = use(TablePresentationContext);
   const { containerRef, isLoading, isRounded, sentinelRef, wrapperRef } =
     useTableContentRuntime<TData, TResponse>({
       dataSelector,
@@ -43,6 +47,7 @@ export const TableContent = <TData extends Record<string, unknown>, TResponse>({
             icon={icon}
           />
           <TableQuickFilters />
+          {activeFilterChips !== undefined && <TableActiveFilters />}
           <div
             data-scroll-locked={String(isLoading)}
             ref={containerRef}

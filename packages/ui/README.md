@@ -897,6 +897,31 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
 
+**A line under the bar** says how many rows are shown and names what else is on: a
+chip per active filter the bar has no control for, and one for a sort the reader
+chose. Pressing a chip removes it. "Clear filters" removes every filter, those of
+the bar too, and leaves the sort. A filter the loader declares as locked, with
+`resolveLockedFilters` or `meta.lockedFilters`, has a chip that cannot be removed. `activeFilterChips` changes what the line names:
+
+| `activeFilterChips` | The line                                               |
+| ------------------- | ------------------------------------------------------ |
+| not set             | with `quickFilters` as `'hidden-in-bar'`, else no line |
+| `'hidden-in-bar'`   | the filters the bar has no control for, and the sort   |
+| `'all'`             | every active filter, and the sort                      |
+| `'none'`            | the number of rows, and "Clear filters" when one is on |
+
+- The line keeps its height with and without chips, so the rows do not move. Chips
+  that do not fit are counted: "+2" opens the filters in the table settings. With
+  `features={{ settings: false }}` it only shows the count.
+- Removing the sort chip brings back the order the table started with: the
+  loader's `defaultSorting` or the `initialSorting` of a `Table`. That order has no
+  chip. Above cards a × beside "Sort by" does this instead of a chip.
+- On a narrow line "6 of 14 rows" is "6 of 14". It needs all the rows, so a table that loads them in pages shows the
+  number that match: "6 rows".
+- The words are `table.sortedBy`, `table.shownRows`, `table.shownRowsShort`, `table.moreFilters`,
+  `table.clearSort` and, for a range whose first day is later than its last,
+  `table.datesReversed`.
+
 **When a search finds nothing**, the table names the search and offers "Clear
 search". `emptySearch` adds your own sentence and actions, for example to search
 in more rows than the list shows:

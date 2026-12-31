@@ -5,7 +5,11 @@ export type TableSuspenseBoundaryProps<
   TResponse = TData[],
 > = Pick<
   TableProps<TData, TResponse>,
-  'actions' | 'features' | 'quickFilters' | 'shouldFillHeight'
+  | 'actions'
+  | 'activeFilterChips'
+  | 'features'
+  | 'quickFilters'
+  | 'shouldFillHeight'
 > &
   TableLayoutChoice<TData> & {
     readonly children: (response: TResponse) => React.ReactNode;

@@ -8,18 +8,23 @@ import type { StockItem } from '../StockTable/StockTable.types';
 import { STOCK, STOCK_COLUMNS } from '../StockTable/StockTable.constants';
 
 const INCLUDE_SOLD_OUT = 'Include sold-out items';
+const SEARCH_SETTINGS: Readonly<
+  Partial<Record<string, Partial<TableColumn<StockItem>>>>
+> = {
+  shelf: { dataType: 'string' },
+  status: {
+    filterOptionsDescriptor: {
+      kind: 'static',
+      values: ['In stock', 'Sold out'],
+    },
+  },
+  supplier: { dataType: 'string' },
+};
 const SEARCH_COLUMNS: readonly TableColumn<StockItem>[] = [
-  ...STOCK_COLUMNS.map((column) =>
-    column.key === 'status'
-      ? {
-          ...column,
-          filterOptionsDescriptor: {
-            kind: 'static' as const,
-            values: ['In stock', 'Sold out'],
-          },
-        }
-      : column,
-  ),
+  ...STOCK_COLUMNS.map((column) => ({
+    ...column,
+    ...SEARCH_SETTINGS[column.key],
+  })),
   { dataType: 'date', key: 'countedOn', label: 'Counted' },
 ];
 const QUICK_FILTERS = [
@@ -28,6 +33,7 @@ const QUICK_FILTERS = [
   { columnKey: 'countedOn' },
   { columnKey: 'isFragile' },
 ] as const;
+const FEATURES = { columnMenu: true, settings: true } as const;
 const IN_STOCK = STOCK.filter(({ count }) => count !== 0);
 
 export const SearchTable = () => {
@@ -53,6 +59,7 @@ export const SearchTable = () => {
               message: 'This list shows the items in stock.',
             }
       }
+      features={FEATURES}
       layout='static'
       quickFilters={QUICK_FILTERS}
       response={hasSoldOut ? STOCK : IN_STOCK}

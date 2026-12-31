@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import type { TableColumn } from '#ui/components/Table/Table.types';
@@ -51,6 +57,7 @@ const renderGrouped = async (choice: typeof CARDS | typeof NO_CARDS) => {
         <TableLayout<Row, readonly Row[]>
           columnsState={createEmptyColumnsState({ columns: COLUMNS })}
           {...choice}
+          activeFilterChips='all'
           dataPromise={dataPromise}
           features={{ columnMenu: true }}
           groupingState={{ aggregates: AGGREGATES, keys: ['status'] }}
@@ -108,5 +115,21 @@ describe('the measures of a grouped table as cards', () => {
       'Sum',
       'Sum',
     ]);
+  });
+
+  it('are in the chip of a sort by a sum', async () => {
+    await renderGrouped(CARDS);
+    const list = screen.getByLabelText<HTMLSelectElement>('Sort by');
+    const { value } =
+      [...list.options].find(({ text }) => text === 'Sum of Due') ?? {};
+    await act(async () => {
+      fireEvent.change(list, { target: { value } });
+    });
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Clear sorting: Sorted by Sum of Due',
+      }),
+    ).not.toBeNull();
   });
 });
