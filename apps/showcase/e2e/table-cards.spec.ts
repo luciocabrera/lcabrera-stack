@@ -468,3 +468,26 @@ for (const width of [390, 1440]) {
     ]);
   });
 }
+
+it('has no bar over the cards when the settings button and the sort are not there', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  const table = tableOf(page, 'Repairs in a narrow box');
+  const frame = boxOf(table).locator('..');
+  const bar = frame.getByTestId('table-corner-bar');
+
+  await expect(bar.getByRole('button')).toBeVisible();
+
+  await page.setViewportSize({ height: 900, width: 390 });
+  await expect(bar.getByRole('button')).toHaveCount(0);
+  await expect(bar).toBeHidden();
+  await expect(async () => {
+    const box = await boxOf(table).boundingBox();
+    const outside = await frame.boundingBox();
+
+    expect(
+      (box?.y ?? Number.POSITIVE_INFINITY) - (outside?.y ?? 0),
+    ).toBeLessThan(2);
+  }).toPass({ timeout: 10_000 });
+});

@@ -186,6 +186,7 @@ it there, so neither prop is drilled and neither is written to a store.
   a bar with no height over the header row, and a normal row beside `TableCardsSort`
   in cards. The bar is a `table-cards` container of its own with the font size of
   the scroll box, so both change at the same width and an open menu stays open.
+  Under `phone` it is hidden while its button is hidden and its sort slot is empty.
   `hasTableCorner` also gives the last header cell the room for it.
 - `TableActionsPopover` gives its button `popovertarget` and takes the press itself. `dialogLabel` makes the popover itself a `<dialog>`: one with `open` inside it would take Escape from the menu.
   Without it the browser closes the menu on the press, as one outside, and the click
