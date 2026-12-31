@@ -32,13 +32,18 @@ export const TableActiveFilters = () => {
   const { activeFilterChips, features } = use(TablePresentationContext);
   const { paddingInline } = TABLE_DENSITY_SCALE[useGetTableDensity()];
   const { activeKeys, chips } = useActiveFilterChips();
-  const { isStartingSort, restore, restoreText, returnsToStart, ...sort } =
-    useReaderSort();
+  const {
+    isStartingSort,
+    restore,
+    restoreText,
+    returnsToStart,
+    sortText: readerSortText,
+  } = useReaderSort();
   const clearColumnFilters = useClearColumnFilters<Record<string, unknown>>();
   const setDrawersOpenState = useSetTableDrawersOpenState();
   const setSettingsTab = useSetTableSettingsSelectedTab();
   const sortText =
-    activeFilterChips === 'none' || isStartingSort ? undefined : sort.sortText;
+    activeFilterChips === 'none' || isStartingSort ? undefined : readerSortText;
   const fitting = useFittingChips({
     lineRef,
     names: String(

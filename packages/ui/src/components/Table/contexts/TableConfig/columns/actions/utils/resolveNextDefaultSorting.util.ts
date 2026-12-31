@@ -9,7 +9,8 @@ export const resolveNextDefaultSorting = ({
   isStartRestored,
   wasActive,
 }: ResolveNextDefaultSortingArgs) => {
+  if (isDefaultKept) return;
   if (isStartRestored) return true;
 
-  return wasActive && !isDefaultKept ? false : undefined;
+  return wasActive ? false : undefined;
 };

@@ -173,7 +173,7 @@ export type TableCapabilityState = {
   /** Endpoint that answers a next-page query; used when the route view is given no `fetchPage`. */
   readonly pagePath?: string;
   readonly schemaName?: string;
-  /** The order the route's `defaultSorting` opens the table in, the way back for a reader who sorted it. */
+  /** The order the route's `defaultSorting` opens the table in. */
   readonly startingSorting?: SortingState<Record<string, unknown>>;
   readonly tableName?: string;
   readonly title?: TableTitle;
