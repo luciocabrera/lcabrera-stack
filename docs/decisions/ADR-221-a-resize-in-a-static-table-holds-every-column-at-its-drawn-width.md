@@ -57,6 +57,9 @@ When the columns need more room than there is, the box scrolls sideways.
 measured, and painted only after that. When no other column was resized, nothing
 stays stored and the columns share the table again. A double click and Enter on the
 handle reset one column; "Reset Column Widths" in the column menu resets all of them.
+`useResetColumnSizing` reads the stored widths and drops the result on purpose: the
+handle is then drawn again after every change of a width, so the effect that measures
+also runs when the column itself had no stored width.
 
 **The last column gives the room of the settings button back as far as the button
 stands beside it.** The stored widths and the width of the box say how far that is, so

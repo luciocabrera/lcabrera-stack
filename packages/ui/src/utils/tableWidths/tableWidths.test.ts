@@ -68,6 +68,22 @@ describe('saved table widths', () => {
     expect(parseTableWidths(serializeTableWidths(saved))).toStrictEqual(saved);
   });
 
+  it('leaves out a column whose width could not be measured', () => {
+    const saved = withTableWidths({
+      saved: [],
+      tableKey: 'orders',
+      widths: { day: 80, name: Number.NaN },
+    });
+
+    expect(
+      readTableWidths({
+        columnKeys: ['name', 'day'],
+        saved,
+        tableKey: 'orders',
+      }),
+    ).toStrictEqual({ day: 80 });
+  });
+
   it('takes a table without widths out and leaves the others', () => {
     const saved = saveTables(2);
 

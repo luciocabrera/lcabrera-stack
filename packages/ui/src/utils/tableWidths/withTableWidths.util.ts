@@ -39,7 +39,9 @@ export const withTableWidths = ({
 }: WithTableWidthsArgs): SavedTableWidths => {
   const tableHash = toShortHash({ length: TABLE_HASH_LENGTH, text: tableKey });
   const others = saved.filter((entry) => !entry.startsWith(tableHash));
-  const columns = Object.entries(widths).map((entry) => toColumn(entry));
+  const columns = Object.entries(widths)
+    .filter(([, width]) => Number.isFinite(width))
+    .map((entry) => toColumn(entry));
 
   return columns.length === 0
     ? others

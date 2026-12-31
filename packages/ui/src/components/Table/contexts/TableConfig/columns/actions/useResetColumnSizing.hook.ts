@@ -21,7 +21,6 @@ type ResetColumnSizingArgs<TData> = {
 export const useResetColumnSizing = <TData>() => {
   const { columnsStore } = useTableConfigContextValue<TData>();
   const persistColumnSizing = usePersistColumnSizingAction<TData>();
-  // Draws the handle again after every change of a width, so the effect below also runs when its own column had none.
   useGetColumnSizing<TData>();
 
   const finishResetRef = useRef<(() => void) | undefined>(undefined);
