@@ -128,6 +128,26 @@ tab order and give them arrow keys that no reader has learned here. A stop on th
 `<tbody>` was the other; it needs no entry cell, but a `rowgroup` is nothing a reader
 can operate, and before hydration focus would rest on it.
 
+_Amended 2026-12-31 (#1751)._ The rule covers what an app renders in a cell too.
+`holdCellControls` watches the `<tbody>` and gives every control in a cell
+`tabIndex={-1}`, because the package cannot reach an app's own `<Link>` through
+props and rows mount while the reader scrolls. The keyboard path is Enter and
+Escape:
+
+- **Enter** on a cell with one link opens it. With any other control, or with more
+  than one, it moves focus to the first. **F2** always moves focus in, so a lone link
+  can be opened in a new tab. A lone button is not pressed from the cell: it may
+  delete the row, and Enter on a link only navigates.
+- While focus is inside a cell, its controls get their own `tabIndex` back, so Tab
+  goes through them and then leaves the grid. A field with parts of its own, such as a
+  date, keeps its own Tab behaviour.
+- **Escape** goes back to the cell, unless it has an open list or menu to close first.
+
+Focusing the only control instead of its cell was the alternative. The cell would then
+not be announced with its column, and a cell with two controls would need this path
+anyway. The controls of a menu or dialog in a cell are left alone. In the server's
+HTML, before hydration, the controls are still stops.
+
 **Focus is held as data in the store — a row key plus a column key — and applied
 to the DOM node that currently represents it**, never read back from
 `document.activeElement` as the source of truth. This is what lets focus outlive

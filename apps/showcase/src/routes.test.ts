@@ -57,6 +57,7 @@ describe('routes', () => {
 
   it('registers the list and the page its items grow into', () => {
     expect(registeredPaths).toContain('loans');
+    expect(registeredPaths).toContain('spare-parts');
     expect(registeredPaths).toContain('swatches');
     expect(answeringFile('/swatches/cobalt')).toBe(
       'routes/swatches/swatch-detail/root.ts',

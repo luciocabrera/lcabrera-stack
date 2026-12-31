@@ -376,7 +376,7 @@ describe('Table static layout keyboard order', () => {
     }
   });
 
-  it('puts the first cell ahead of the link in the virtual layout', () => {
+  it('makes the first cell the only Tab stop of the rows in the virtual layout', () => {
     render(<Table columns={LINKED_COLUMNS} response={FEW_ROWS} />);
 
     const body = screen.getByTestId('table-body');
@@ -385,7 +385,6 @@ describe('Table static layout keyboard order', () => {
     expect(stops).not.toContain(screen.getByTestId('table'));
     expect(stops.filter((stop) => body.contains(stop))).toStrictEqual([
       screen.getAllByRole('gridcell')[0],
-      ...screen.getAllByRole('link'),
     ]);
   });
 });
