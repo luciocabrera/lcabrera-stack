@@ -36,7 +36,9 @@ export const action = async ({ context, request }: ActionFunctionArgs) => {
     });
     await insertOrder({ values });
 
-    return redirect(`${ENTERPRISE_ORDERS_PATH}/view/${orderId}`);
+    const { search } = new URL(request.url);
+
+    return redirect(`${ENTERPRISE_ORDERS_PATH}/view/${orderId}${search}`);
   } catch (error) {
     return {
       errors: {

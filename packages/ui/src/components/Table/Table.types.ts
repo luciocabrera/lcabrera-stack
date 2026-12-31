@@ -449,6 +449,8 @@ export type TableCompactLayout = 'cards' | 'none';
 export type TableCrudConfig = {
   readonly create?: boolean;
   readonly delete?: boolean;
+  /** The view, edit and create routes are children of the list's route and open over it: their links keep the search string and the scroll position. */
+  readonly isNested?: boolean;
   readonly read?: boolean;
   readonly update?: boolean;
 };
@@ -784,6 +786,8 @@ export type TableRowAction = TableRowActionTarget & {
   /** Leaves the action out for this row. */
   readonly isHidden?: boolean;
   readonly label: string;
+  /** With `to`: leaves the page's scroll position as it is, for a route that opens over the list. */
+  readonly preventScrollReset?: boolean;
 };
 
 export type TableRowsSource<TData> = {

@@ -14,6 +14,7 @@ const summarize = (crud: TableCrudConfig) =>
     onDelete,
     record: 'Order',
     rowId: '7',
+    search: '?sorting=a',
     translations: DEFAULT_TRANSLATIONS.table,
   }).map((action) => ({ ...action, icon: undefined }));
 
@@ -29,6 +30,17 @@ describe('toCrudRowActions', () => {
         label: 'Delete Order',
         onSelect: onDelete,
       },
+    ]);
+  });
+
+  it('keeps the search string and the scroll position for nested routes', () => {
+    expect(
+      summarize({ isNested: true, read: true, update: true })
+        .slice(0, 2)
+        .map(({ preventScrollReset, to }) => ({ preventScrollReset, to })),
+    ).toEqual([
+      { preventScrollReset: true, to: 'view/7?sorting=a' },
+      { preventScrollReset: true, to: 'edit/7?sorting=a' },
     ]);
   });
 

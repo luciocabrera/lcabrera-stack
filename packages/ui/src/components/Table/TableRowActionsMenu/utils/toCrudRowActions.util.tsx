@@ -5,6 +5,7 @@ import type {
 import type { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import { EraserIcon, EyeIcon, FileTextIcon } from '#ui/components/Icons';
+import { toNestedLink } from '#ui/components/Table/utils/toNestedLink.util';
 
 type ToCrudRowActionsArgs = {
   readonly crud: TableCrudConfig;
@@ -12,6 +13,7 @@ type ToCrudRowActionsArgs = {
   readonly record: string;
   readonly rowActions?: readonly TableRowAction[];
   readonly rowId: string;
+  readonly search: string;
   readonly translations: Pick<
     ReturnType<typeof useTranslations>['table'],
     'delete' | 'edit' | 'view'
@@ -24,6 +26,7 @@ export const toCrudRowActions = ({
   record,
   rowActions = [],
   rowId,
+  search,
   translations,
 }: ToCrudRowActionsArgs): readonly TableRowAction[] => [
   {
@@ -31,14 +34,22 @@ export const toCrudRowActions = ({
     id: 'crud-read',
     isHidden: crud.read !== true,
     label: translations.view(record),
-    to: `view/${rowId}`,
+    ...toNestedLink({
+      isNested: crud.isNested,
+      search,
+      to: `view/${rowId}`,
+    }),
   },
   {
     icon: <FileTextIcon size={16} />,
     id: 'crud-update',
     isHidden: crud.update !== true,
     label: translations.edit(record),
-    to: `edit/${rowId}`,
+    ...toNestedLink({
+      isNested: crud.isNested,
+      search,
+      to: `edit/${rowId}`,
+    }),
   },
   ...rowActions,
   {

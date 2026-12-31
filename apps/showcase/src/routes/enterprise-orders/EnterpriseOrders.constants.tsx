@@ -25,6 +25,7 @@ export const DELETE_ACTION_PATH = '/_action/enterprise-orders/delete';
 export const CRUD: TableCrudConfig = {
   create: true,
   delete: true,
+  isNested: true,
   read: true,
   update: true,
 };

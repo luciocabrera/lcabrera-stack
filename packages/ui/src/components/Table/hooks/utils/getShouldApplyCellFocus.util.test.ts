@@ -51,6 +51,18 @@ describe('getShouldApplyCellFocus', () => {
     );
   });
 
+  it('refuses while an open menu of the cell holds focus', () => {
+    const { cell } = buildGrid();
+    const menu = document.createElement('div');
+    const item = document.createElement('button');
+
+    menu.setAttribute('popover', 'auto');
+    menu.append(item);
+    cell.append(menu);
+
+    expect(getShouldApplyCellFocus({ activeElement: item, cell })).toBe(false);
+  });
+
   it('refuses when focus has moved somewhere else on the page', () => {
     const { cell } = buildGrid();
     const outside = document.createElement('button');

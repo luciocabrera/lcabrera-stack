@@ -723,6 +723,9 @@ const columns: readonly TableColumn<Order>[] = [
 - **The header** of the column is not shown, though a screen reader still reads it.
   So the `label` of a single button has to say what it opens.
 - **With `crud`** its items are in the same menu.
+- **`preventScrollReset`** leaves the page's scroll position as it is. Set it on an
+  action with `to` whose route opens
+  [over the list](#a-list-that-stays-in-place-behind-a-panel).
 - **Width.** In the virtual layout give the column a `width` that fits a single
   button. In the static layout it grows to fit.
 
@@ -758,6 +761,73 @@ export const Orders = () => {
 
 Leave the `actions` column out of the loader's `columns`: the first one wins, and
 there it has no actions.
+
+### A list that stays in place behind a panel
+
+A row can open in a panel over its list, when the panel is a child route of the list:
+
+```ts
+// app/routes.ts
+route('orders', 'routes/orders/root.ts', [
+  route('new', 'routes/orders/new/root.ts'),
+  route('view/:orderId', 'routes/orders/view/root.ts'),
+  route('edit/:orderId', 'routes/orders/edit/root.ts'),
+]),
+```
+
+In framework mode React Router runs the list's loader again on every navigation. The
+answer holds the first page, so the list jumps to its top when a panel opens and again
+when it closes. Export this `shouldRevalidate` from the list's route and the list keeps
+its rows and its position:
+
+```ts
+// app/routes/orders/root.ts
+import { createListShouldRevalidate } from '@lcabrera/ui/routing/shared/createListShouldRevalidate.service';
+
+export const shouldRevalidate = createListShouldRevalidate();
+```
+
+It replaces `shouldRevalidatePersistCookieAction` on that route. Call it once for each
+route and do not share the result between routes.
+
+The list still loads:
+
+- after a form or a fetcher submission, such as a save or a delete, also when the action
+  redirects and when the reader closes the panel before the save is done;
+- on `revalidate()`;
+- when the search string changes, so on another filter, sort or grouping;
+- when a param of the list's own path changes, or its address is opened again;
+- when the reader comes from another page or opens a panel's address directly.
+
+The search string holds the filters and the sort, so the panel's address has to carry it.
+Set `isNested` in the `crud` of the loader's `meta`, and the view, edit and create links
+keep the search string and the scroll position of the page:
+
+```ts
+meta: { crud: { create: true, isNested: true, read: true, update: true } },
+```
+
+Do the same where your own code leaves the panel. Closing it:
+
+```tsx
+const navigate = useNavigate();
+const { search } = useLocation();
+
+const handleClose = () =>
+  navigate({ pathname: '/orders', search }, { preventScrollReset: true });
+```
+
+And in an action that redirects to another panel:
+
+```ts
+return redirect(`/orders/view/${id}${new URL(request.url).search}`);
+```
+
+`preventScrollReset` matters where the page scrolls and not the table, as with a static
+table without `shouldFillHeight`. Without it the page goes to its top.
+
+The dialog of `TableGroupDetailsView` keeps its group in the search string, so the list
+behind it loads again when it opens and closes.
 
 ### Several lines in one row
 

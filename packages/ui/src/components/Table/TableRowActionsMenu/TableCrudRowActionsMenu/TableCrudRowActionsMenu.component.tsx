@@ -1,4 +1,4 @@
-import { useFetcher } from 'react-router';
+import { useFetcher, useLocation } from 'react-router';
 
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -20,6 +20,7 @@ export const TableCrudRowActionsMenu = ({
   const { table } = useTranslations();
   const deleteActionPath = useGetTableDeleteActionPath();
   const fetcher = useFetcher();
+  const { search } = useLocation();
   const record = useGetTableTitleSingular() ?? table.record;
 
   const handleDelete = () => {
@@ -41,6 +42,7 @@ export const TableCrudRowActionsMenu = ({
         record,
         rowActions,
         rowId,
+        search,
         translations: table,
       })}
       isAlwaysMenu={rowActions === undefined}

@@ -1,6 +1,6 @@
 import { Form } from '@lcabrera/ui/components/Form';
 import { Modal } from '@lcabrera/ui/components/Modal';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import type { EnterpriseOrderValues } from '../config';
 import type { OrderFormModalProps } from './OrderFormModal.types';
@@ -18,9 +18,13 @@ export const OrderFormModal = ({
   title,
 }: OrderFormModalProps) => {
   const navigate = useNavigate();
+  const { search } = useLocation();
 
   const handleClose = () => {
-    void navigate(ENTERPRISE_ORDERS_PATH);
+    void navigate(
+      { pathname: ENTERPRISE_ORDERS_PATH, search },
+      { preventScrollReset: true },
+    );
   };
 
   const fields =
@@ -37,7 +41,7 @@ export const OrderFormModal = ({
       title={title}
     >
       <Form<EnterpriseOrderValues>
-        cancelTo={ENTERPRISE_ORDERS_PATH}
+        cancelTo={`${ENTERPRISE_ORDERS_PATH}${search}`}
         fields={fields}
         initialValues={initialValues}
         method='post'

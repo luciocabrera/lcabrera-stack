@@ -29,6 +29,7 @@ export const TableTitleActions = ({ actions }: TableTitleActionsProps) => {
       {Boolean(crud?.create) && (
         <TableCreateLink
           isBusy={isBusy}
+          isNested={crud?.isNested}
           title={resolvedTitleSingular}
           to='new'
         />

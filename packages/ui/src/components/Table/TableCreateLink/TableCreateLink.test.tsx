@@ -44,4 +44,24 @@ describe('TableCreateLink', () => {
     const link = screen.getByRole('link', { name: 'Create Projects' });
     expect(link.getAttribute('aria-disabled')).toBe('true');
   });
+
+  it('keeps the search string when the route opens over the list', () => {
+    const router = createMemoryRouter(
+      [
+        {
+          element: <TableCreateLink isNested title='Projects' to='new' />,
+          path: '/projects',
+        },
+      ],
+      { initialEntries: ['/projects?sorting=a'] },
+    );
+
+    render(<RouterProvider router={router} />);
+
+    expect(
+      screen
+        .getByRole('link', { name: 'Create Projects' })
+        .getAttribute('href'),
+    ).toBe('/projects/new?sorting=a');
+  });
 });

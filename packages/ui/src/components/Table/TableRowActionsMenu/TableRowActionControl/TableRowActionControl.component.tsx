@@ -17,7 +17,8 @@ export const TableRowActionControl = ({
   size,
   variant,
 }: TableRowActionControlProps) => {
-  const { disabledReason, isDanger, label, onSelect, to } = action;
+  const { disabledReason, isDanger, label, onSelect, preventScrollReset, to } =
+    action;
   const isUnavailable = disabledReason !== undefined;
   const shared = {
     'aria-label': ariaLabel,
@@ -37,7 +38,13 @@ export const TableRowActionControl = ({
 
   if (to !== undefined && !isUnavailable && !isLoadingState) {
     return (
-      <NavLink {...shared} isActive={false} onClick={onActivate} to={to} />
+      <NavLink
+        {...shared}
+        isActive={false}
+        onClick={onActivate}
+        preventScrollReset={preventScrollReset}
+        to={to}
+      />
     );
   }
 

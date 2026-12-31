@@ -18,21 +18,25 @@ vi.mock('../.server/enterpriseOrders.service', () => ({
   insertOrder: vi.fn(async () => ({ order_id: 8 })),
 }));
 
-const buildRequest = (fields: Record<string, string>) =>
-  new Request('http://localhost/enterprise-orders/new', {
+type RunArgs = {
+  readonly context?: RouterContextProvider;
+  readonly fields: Record<string, string>;
+  readonly search?: string;
+};
+
+const buildRequest = ({
+  fields,
+  search = '',
+}: Pick<RunArgs, 'fields' | 'search'>) =>
+  new Request(`http://localhost/enterprise-orders/new${search}`, {
     body: new URLSearchParams(fields),
     method: 'POST',
   });
 
-type RunArgs = {
-  readonly context?: RouterContextProvider;
-  readonly fields: Record<string, string>;
-};
-
-const run = ({ context = buildSignedInContext(), fields }: RunArgs) =>
+const run = ({ context = buildSignedInContext(), fields, search }: RunArgs) =>
   action({
     context,
-    request: buildRequest(fields),
+    request: buildRequest({ fields, search }),
   } as unknown as ActionFunctionArgs);
 
 it('assigns the id, derives totals and redirects to the new order view', async () => {
@@ -49,6 +53,17 @@ it('assigns the id, derives totals and redirects to the new order view', async (
   expect(values?.order_number).toBe('ORD-00000008');
   expect(values?.total_amount).toBe(199.4);
   expect(values?.last_modified_by).toBe('demo@example.com');
+});
+
+it('keeps the search string of the list in the redirect', async () => {
+  const result = await run({
+    fields: buildValidOrderFormFields(),
+    search: '?sorting=a',
+  });
+
+  expect((result as Response).headers.get('Location')).toBe(
+    '/enterprise-orders/view/8?sorting=a',
+  );
 });
 
 it('records the system as the author when nobody is signed in', async () => {

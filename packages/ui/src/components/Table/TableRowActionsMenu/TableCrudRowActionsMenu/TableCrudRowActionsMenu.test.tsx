@@ -50,10 +50,14 @@ vi.mock('#ui/components/Table/TableActionsPopover', async (importOriginal) => ({
 
 type RenderMenuArgs = Partial<
   Pick<TableCrudRowActionsMenuProps, 'crud' | 'rowActions'>
-> & { readonly onDeleted?: (form: FormData) => void };
+> & {
+  readonly entry?: string;
+  readonly onDeleted?: (form: FormData) => void;
+};
 
 const renderMenu = ({
   crud = { delete: true, read: false, update: false },
+  entry = '/',
   onDeleted,
   rowActions,
 }: RenderMenuArgs = {}) => {
@@ -66,19 +70,24 @@ const renderMenu = ({
       rowLabel='Oak'
     />
   );
-  const router = createMemoryRouter([
-    { element, path: '/' },
-    {
-      action: async ({ request }) => {
-        onDeleted?.(await request.formData());
+  const router = createMemoryRouter(
+    [
+      { children: [{ path: 'view/:id' }], element, path: '/' },
+      {
+        action: async ({ request }) => {
+          onDeleted?.(await request.formData());
 
-        return {};
+          return {};
+        },
+        path: '/_action/delete',
       },
-      path: '/_action/delete',
-    },
-  ]);
+    ],
+    { initialEntries: [entry] },
+  );
 
-  return render(<RouterProvider router={router} />);
+  render(<RouterProvider router={router} />);
+
+  return router;
 };
 
 afterEach(() => {
@@ -131,6 +140,28 @@ describe('TableCrudRowActionsMenu', () => {
     expect(confirm).not.toHaveBeenCalled();
     deletePath.current = '/_action/delete';
   });
+
+  it.each([
+    {
+      crud: { isNested: true, read: true },
+      isKept: true,
+      search: '?sorting=a',
+    },
+    { crud: { read: true }, isKept: false, search: '' },
+  ])(
+    'opens a row with the search string and the scroll position kept: $isKept',
+    async ({ crud, isKept, search }) => {
+      const router = renderMenu({ crud, entry: '/?sorting=a' });
+
+      fireEvent.click(screen.getByRole('link', { name: 'View Record' }));
+
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe('/view/7');
+      });
+      expect(router.state.location.search).toBe(search);
+      expect(router.state.preventScrollReset).toBe(isKept);
+    },
+  );
 
   it('puts the declared actions between the record links and the delete', () => {
     renderMenu({
