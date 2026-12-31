@@ -64,6 +64,13 @@ it('the header sorts a column up, down, and clear', async ({ page }) => {
   await clickMenuAction(page, 'Ascending');
   await expect(columnHeader(page, 'Order Date')).toHaveAttribute(
     'aria-sort',
+    'ascending',
+  );
+
+  await openColumnMenu(page, 'Order Date');
+  await clickMenuAction(page, 'Clear Sorting');
+  await expect(columnHeader(page, 'Order Date')).toHaveAttribute(
+    'aria-sort',
     'none',
   );
   await expectFirstOrder(page, ascending.orderNumber);

@@ -4,9 +4,6 @@ import { formFooterVars } from '#ui/components/Form/FormBody/formFooter.stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 
 export const styles = stylex.create({
-  gutter: {
-    scrollbarGutter: 'stable',
-  },
   region: {
     flex: '1 1 auto',
     animationFillMode: {
@@ -30,6 +27,9 @@ export const styles = stylex.create({
     },
     minHeight: 0,
   },
+  room: (barWidth: number) => ({
+    marginInline: `calc(-1 * (${spacing.xxs} + ${barWidth}px))`,
+  }),
   scroll: {
     marginInline: `calc(-1 * ${spacing.xxs})`,
     paddingInline: spacing.xxs,

@@ -10,6 +10,7 @@ export const SkillScores = () => {
 
   return (
     <TableLayout<SkillScoreRow, SkillScoresResponse>
+      activeFilterChips='hidden-in-bar'
       columnsState={columnsState}
       dataPromise={dataPromise}
       dataSelector={(response) => response.data}

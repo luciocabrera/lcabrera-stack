@@ -144,6 +144,7 @@
   "src/components/Table/TableCellBadge/TableCellBadge.stylex.ts",
   "src/components/Table/TableCellText/TableCellText.stylex.ts",
   "src/components/Table/TableContent/TableContent.stylex.ts",
+  "src/components/Table/TableDrawersSection/unmeasuredPanel.stylex.ts",
   "src/components/Table/TableEmptyState/TableEmptyState.stylex.ts",
   "src/components/Table/TableEmptyState/TableEmptyStateAction/TableEmptyStateFilterActions/TableEmptyStateFilterActions.stylex.ts",
   "src/components/Table/TableEmptyState/TableEmptyStateMessage/TableEmptyStateMessage.stylex.ts",
@@ -254,5 +255,5 @@
   "src/components/Table/TableSettingsDrawer/DisplaySettingsSection/TableChoicesSection/TableChoicesSection.stylex.ts",
   "src/components/Table/TableSettingsMenu/TableSettingsMenu.stylex.ts",
   "src/components/Table/TableStaticContent/TableCornerBar/TableCornerBar.stylex.ts",
-  "src/components/Table/TableDrawersSection/unmeasuredPanel.stylex.ts"
+  "src/design-system/tokens/scrollRoom.stylex.ts"
 ]

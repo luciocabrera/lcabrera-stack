@@ -74,7 +74,7 @@ const waitForFrames = (page: Page) =>
   );
 
 const openPinnedRepairs = async (page: Page) => {
-  await openTableCards({ page, width: 560 });
+  await openTableCards({ page, width: 580 });
 
   const table = tableOf(page, 'Repairs');
   const box = boxOf(table);

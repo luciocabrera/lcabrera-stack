@@ -85,7 +85,7 @@ export const ColumnSettingsDrawerBody = <
   });
 
   return (
-    <SidePanelBody>
+    <SidePanelBody hasScrollRoom={false}>
       <TabsPanelEdgesContext value={true}>
         <Tabs
           isBusy={isBusy}

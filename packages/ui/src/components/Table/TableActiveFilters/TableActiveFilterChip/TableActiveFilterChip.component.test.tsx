@@ -15,6 +15,8 @@ const renderChip = (props: Partial<TableActiveFilterChipProps>) => {
   return screen.getByTitle('Seats: 4');
 };
 
+const signOf = (chip: Element) => chip.querySelector('path')?.getAttribute('d');
+
 afterEach(cleanup);
 
 describe('TableActiveFilterChip', () => {
@@ -48,4 +50,24 @@ describe('TableActiveFilterChip', () => {
       ).toBe(true);
     },
   );
+
+  it('names and signs a chip that goes back, not one that removes', () => {
+    const removing = renderChip({ onRemove: vi.fn() });
+    expect(removing.getAttribute('aria-label')).toBe('Remove Seats: 4');
+    const cross = signOf(removing);
+    cleanup();
+
+    render(
+      <TableActiveFilterChip
+        kind='sort'
+        onRemove={vi.fn()}
+        removeText='Sorted by Seats. Back'
+        returnsToStart
+        text='Sorted by Seats'
+      />,
+    );
+    const back = screen.getByTitle('Sorted by Seats. Back');
+    expect(back.getAttribute('aria-label')).toBe('Sorted by Seats. Back');
+    expect(signOf(back)).not.toBe(cross);
+  });
 });

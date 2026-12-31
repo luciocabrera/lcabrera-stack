@@ -22,7 +22,7 @@ afterEach(() => {
 const tabsLayout = stylex.create({
   endSpace: { paddingBlockEnd: spacing.md },
   fill: { height: '100%' },
-  gutter: { scrollbarGutter: 'stable' },
+  gutter: { scrollbarGutter: 'stable both-edges' },
   inset: { paddingInline: spacing.sm },
   ringRoom: {
     marginInline: `calc(-1 * ${spacing.xxs})`,
