@@ -1,7 +1,6 @@
 import type { ActionFunctionArgs } from 'react-router';
 
 import { getErrorMessage } from '@lcabrera/utils/errors/get-error-message.util';
-import { redirect } from 'react-router';
 
 import { SYSTEM_ACTOR } from '@/auth/auth.constants';
 import { authContext } from '@/auth/authContext';
@@ -11,11 +10,11 @@ import {
   insertOrder,
 } from '../.server/enterpriseOrders.service';
 import {
-  ENTERPRISE_ORDERS_PATH,
   parseOrderFormData,
   toOrderFieldErrors,
   toOrderInsertValues,
 } from '../config';
+import { redirectToOrder } from '../utils/redirectToOrder.util';
 
 export const action = async ({ context, request }: ActionFunctionArgs) => {
   const formData = await request.formData();
@@ -36,9 +35,7 @@ export const action = async ({ context, request }: ActionFunctionArgs) => {
     });
     await insertOrder({ values });
 
-    const { search } = new URL(request.url);
-
-    return redirect(`${ENTERPRISE_ORDERS_PATH}/view/${orderId}${search}`);
+    return redirectToOrder({ orderId, request });
   } catch (error) {
     return {
       errors: {
