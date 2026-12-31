@@ -127,7 +127,7 @@ it there, so neither prop is drilled and neither is written to a store.
   pin through the `useGetTableIs…SettingsPinned` selectors or `isPanelPinned`, never
   from the saved flag alone. Until the first measurement `unmeasuredPanelStyles` lets
   a panel that does not fit wrap away from the rows
-  ([ADR-217](../../../../../docs/decisions/ADR-217-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md)).
+  ([ADR-221](../../../../../docs/decisions/ADR-221-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md)).
 - `shouldFillHeight` is read by the static layout only. `TableStaticContent`
   then gives its frame the parent's height and makes the box around the table
   the scroll container on both axes, so the sticky header sticks to it. That box

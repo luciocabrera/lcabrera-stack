@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-217 — Pin a settings panel only in a table with room for its rows
+# ADR-221 — Pin a settings panel only in a table with room for its rows
 
 **Status:** Accepted
 

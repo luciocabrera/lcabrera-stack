@@ -7,7 +7,7 @@ governs:
 
 **Status:** Accepted
 
-**Amended by:** [ADR-217](./ADR-217-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md) — a pinned panel leaves the rows a width of their own, so its ceiling is no longer the viewport alone.
+**Amended by:** [ADR-221](./ADR-221-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md) — a pinned panel leaves the rows a width of their own, so its ceiling is no longer the viewport alone.
 
 ## Context
 
