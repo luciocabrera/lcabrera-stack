@@ -144,6 +144,12 @@ for (const { name, search } of [
     await page.goBack();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await readTop(page)).toBe(top);
+
+    await page.locator('a[href="/swatches"]').first().click();
+    await page.waitForURL('**/swatches');
+    await page.goBack();
+    await expect.poll(() => readTop(page)).toBe(top);
+    await expect(rowOf(page, orderNumber)).toBeInViewport();
   });
 }
 
