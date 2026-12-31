@@ -128,5 +128,15 @@
     "file": "packages/ui/src/components/Agenda/Agenda.stylex.ts",
     "lines": 1,
     "rule": "@stylexjs/valid-styles"
+  },
+  {
+    "analyzer": "fallow",
+    "case": "FP-0014",
+    "contentHash": "c11a9c648a7c3f3d3f1de9f1bc5e843044db79720236dadfc9247f60b452d3b9",
+    "evidence": "docs/agents/adjudications/FP-0014.json",
+    "expires": "2027-06-30",
+    "file": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+    "lines": 1,
+    "rule": "security-sink"
   }
 ]

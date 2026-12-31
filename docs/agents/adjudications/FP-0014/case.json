@@ -1,0 +1,109 @@
+{
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "dd50c0fed5a4eb266ab75c80d50300a58b19ac0d",
+    "case_id": "FP-0014",
+    "content_hash": "c11a9c648a7c3f3d3f1de9f1bc5e843044db79720236dadfc9247f60b452d3b9",
+    "created_at": "2026-12-31T09:07:21.327Z",
+    "file": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+    "finding_id": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts:13:tainted-sink",
+    "head_sha": "1bfdba5b5b63367e40a4ef3dca37fd765014460c",
+    "pr": null,
+    "rule": "security-sink"
+  },
+  "code": {
+    "content_hash": "c11a9c648a7c3f3d3f1de9f1bc5e843044db79720236dadfc9247f60b452d3b9",
+    "context": "    3  import { ENTERPRISE_ORDERS_PATH } from '../config';\n    4  \n    5  type RedirectToOrderArgs = {\n    6    readonly orderId: number;\n    7    readonly request: Request;\n    8  };\n    9  \n   10  export const redirectToOrder = ({ orderId, request }: RedirectToOrderArgs) => {\n   11    const { search } = new URL(request.url);\n   12  \n   13    return redirect(`${ENTERPRISE_ORDERS_PATH}/view/${orderId}${search}`);\n   14  };\n   15  ",
+    "context_end": 15,
+    "context_start": 3,
+    "end": 13,
+    "start": 13
+  },
+  "completion": null,
+  "explain": "Tainted Sink Candidates\nsecurity/tainted-sink\n\nSyntactic security sink candidates require verification\n\nWhy it matters\nCovers all `fallow security` tainted-sink categories. Findings are unverified candidates that link known input sources to matched sinks with CWE metadata; they do not prove attacker control, missing sanitization, or exploitability.\n\nExample\nA non-literal request field reaches a sink such as `security/sql-injection` or `security/dangerous-html`. The finding is an unverified candidate that needs trace review.\n\nHow to fix\nTrace the source, sink, sanitization, and runtime context. Fix confirmed vulnerabilities with parameterization, escaping, validation, or safer APIs, and suppress reviewed false positives with a reason.\n\nDocs: https://fallow.tools/docs/rules/tainted-sink/\n",
+  "finding": [
+    {
+      "finding_id": "da260f84a3dc2261",
+      "stable_finding_id": "sec1:66748e54d7c8c682",
+      "kind": "tainted-sink",
+      "category": "react-router-open-redirect",
+      "cwe": 601,
+      "path": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+      "line": 13,
+      "col": 9,
+      "evidence": "Non-literal target passed to React Router redirect(). Candidate for verification: confirm the redirect target is a relative path or allowlisted host, not attacker-controlled.",
+      "severity": "medium",
+      "trace": [
+        {
+          "path": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+          "line": 13,
+          "col": 9,
+          "role": "sink"
+        }
+      ],
+      "actions": [
+        {
+          "type": "suppress-file",
+          "auto_fixable": false,
+          "description": "Suppress with a file-level comment at the top of the file",
+          "comment": "// fallow-ignore-file security-sink"
+        }
+      ],
+      "reachability": {
+        "reachable_from_entry": true,
+        "reachable_from_untrusted_source": true,
+        "taint_confidence": "module-level",
+        "untrusted_source_hop_count": 0,
+        "untrusted_source_trace": [
+          {
+            "path": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+            "line": 1,
+            "col": 0,
+            "role": "module-source"
+          },
+          {
+            "path": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+            "line": 13,
+            "col": 9,
+            "role": "sink"
+          }
+        ],
+        "blast_radius": 9,
+        "crosses_boundary": false
+      },
+      "candidate": {
+        "sink": {
+          "path": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+          "line": 13,
+          "col": 9,
+          "category": "react-router-open-redirect",
+          "cwe": 601,
+          "callee": "redirect",
+          "url_shape": "dynamic-origin"
+        },
+        "boundary": {
+          "client_server": false,
+          "cross_module": false
+        }
+      },
+      "taint_flow": {
+        "source": {
+          "path": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+          "line": 1,
+          "col": 0
+        },
+        "sink": {
+          "path": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+          "line": 13,
+          "col": 9
+        },
+        "path": {
+          "intra_module": true,
+          "cross_module_hops": 0
+        }
+      }
+    }
+  ],
+  "schema_version": 1,
+  "trace": null
+}

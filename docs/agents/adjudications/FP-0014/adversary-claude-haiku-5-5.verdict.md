@@ -1,0 +1,11 @@
+FALSE_POSITIVE
+
+Evidence:
+
+- The flagged line is `redirect(\`${ENTERPRISE_ORDERS_PATH}/view/${orderId}${search}\`)`in`redirectToOrder.util.ts:13`. The target always starts with the constant `ENTERPRISE_ORDERS_PATH`, which `enterpriseOrders.constants.ts:20`defines as the literal`'/enterprise-orders'`. The result is always a same-origin, root-relative path. An attacker cannot make it start with `//` or a scheme, so the open-redirect pattern (CWE-601) does not apply.
+- `orderId` is typed `number`. Its callers pass it from `parseOrderIdParam(params.orderId)` in `edit-order.action.ts:26` and from `getNextOrderId()` in `new-order.action.ts:29`. Only digits or NaN can reach the path segment.
+- `search` comes from `new URL(request.url).search`. It can only be an empty string or start with `?`. It sits after `/view/<id>`, so it cannot change the host or scheme. The WHATWG URL parser strips raw CR/LF/tab and percent-encodes spaces, so it cannot inject headers into `Location`. The fragment is excluded from `.search`.
+- The existing test `redirectToOrder.util.test.ts` checks both the no-search and with-search cases and asserts the exact `Location` value (`/enterprise-orders/view/7` and `/enterprise-orders/view/7?sort=order_date`). That matches the analysis.
+- The analyzer's own evidence asks whether the target is "a relative path or allowlisted host". It is a fixed relative path, so the question is answered.
+
+Check: I searched `apps/showcase` by path and read every flagged-file caller and test. Attacks tried: (1) the prefix is attacker-controlled, which fails because `ENTERPRISE_ORDERS_PATH` is a literal constant and only `search` and `orderId` vary; (2) protocol-relative or absolute URL via `orderId`, which fails because `orderId` is a number and the path is prefixed; (3) protocol-relative or absolute URL via `search`, which fails because `search` is appended after a fixed `/enterprise-orders/view/` segment; (4) header injection through `search` (CRLF), which fails because the URL parser strips raw CR/LF; (5) `params.orderId` or `request.url` reaching the sink as a non-number, which fails because `orderId` is typed `number` at the sink and the callers pass parsed or generated IDs.

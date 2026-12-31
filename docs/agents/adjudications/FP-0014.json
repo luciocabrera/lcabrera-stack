@@ -1,0 +1,52 @@
+{
+  "builder_model": "claude-opus-5-6",
+  "case": {
+    "analyzer": "fallow",
+    "base_sha": "dd50c0fed5a4eb266ab75c80d50300a58b19ac0d",
+    "case_id": "FP-0014",
+    "content_hash": "c11a9c648a7c3f3d3f1de9f1bc5e843044db79720236dadfc9247f60b452d3b9",
+    "created_at": "2026-12-31T09:07:21.327Z",
+    "file": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts",
+    "finding_id": "apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts:13:tainted-sink",
+    "head_sha": "1bfdba5b5b63367e40a4ef3dca37fd765014460c",
+    "pr": null,
+    "rule": "security-sink"
+  },
+  "outcome": "dismissed",
+  "schema_version": 1,
+  "verifiers": [
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.0429272,
+      "duration_ms": 7930,
+      "evidence": "Evidence:\n- The sink is `redirect(`${ENTERPRISE_ORDERS_PATH}/view/${orderId}${search}`)` at `redirectToOrder.util.ts:13`.\n- `ENTERPRISE_ORDERS_PATH` is the literal `'/enterprise-orders'`, defined in `enterpriseOrders.constants.ts:20`. The target therefore always starts with a fixed single-slash path, so it is always a same-origin relative path.\n- `orderId` is typed `number`.\n- `search` comes from `new URL(request.url).search`. That value is either empty or begins with `?`, so it can only extend the query string. It can't change the host or scheme, or turn the path into `//host`.\n- The only callers are `edit-order.action.ts:49` and `new-order.action.ts:38`. Both pass the request and an order id.\n- The analyzer's own trace is `module-level` taint confidence with a `dynamic-origin` URL shape. The rule's explanation says these findings are unverified candidates. The evidence line asks to confirm the target is a relative path, and it is.\n\nCheck: For the rule to be real, an attacker would need to control the start of the redirect target. That would need a caller passing a non-constant prefix, or `ENTERPRISE_ORDERS_PATH` being built from input. I searched `apps/showcase/src` for `redirectToOrder(` and found only the two action callers and the test. I searched `apps/showcase/src/routes/enterprise-orders` for `ENTERPRISE_ORDERS_PATH =` and found only the constant literal in `config/enterpriseOrders.constants.ts`. Neither route is there.",
+      "model": "claude-sonnet-5-5",
+      "role": "judge",
+      "tokens_in": 1252,
+      "tokens_out": 1040,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "fc963e47d146100f8dd3473964afe490bba25a24464ae441e3d316827ac07196",
+      "cost_usd": 0.39733700000000005,
+      "duration_ms": 25325,
+      "evidence": "Evidence: The flagged call is `redirect(`${ENTERPRISE_ORDERS_PATH}/view/${orderId}${search}`)` at `apps/showcase/src/routes/enterprise-orders/utils/redirectToOrder.util.ts:13`. The rule (CWE-601, `react-router-open-redirect`) protects against an attacker choosing the host of the redirect target; the analyzer itself labels this an unverified syntactic candidate with only module-level taint confidence.\n- `ENTERPRISE_ORDERS_PATH` is the string literal `'/enterprise-orders'` in `apps/showcase/src/routes/enterprise-orders/config/enterpriseOrders.constants.ts:20`, re-exported unchanged through `config/index.ts`. Every target therefore starts with the fixed prefix `/enterprise-orders/view/`: a single leading slash and a literal first segment, so it can never be absolute or protocol-relative (`//host`).\n- `orderId` is typed `number` and both callers supply a real number. `edit-order/edit-order.action.ts:26` gets it from `parseOrderIdParam`, which does `Number(value)` and throws a 400 unless it is a positive safe integer. `new-order/new-order.action.ts:29` gets it from `getNextOrderId()` (`.server/enterpriseOrders.service.ts:86`), which is the database maximum plus one.\n- The only request-controlled part is `search`, taken from `new URL(request.url).search`. The URL parser returns either an empty string or a string beginning with `?`, and it is appended after the fixed path, so it can change only the query string of a same-origin path, not the origin or path.\n- `utils/redirectToOrder.util.test.ts` asserts the `Location` header is `/enterprise-orders/view/7` and `/enterprise-orders/view/7?sort=order_date`.\n\nCheck: The finding would be real if a caller passed a non-numeric `orderId`, if `ENTERPRISE_ORDERS_PATH` were empty, dynamic or env/request-derived, or if the request-derived part were placed at the start of the target. I searched the whole tree for `redirectToOrder` and `ENTERPRISE_ORDERS_PATH` and read `apps/showcase/src/routes/enterprise-orders/edit-order/edit-order.action.ts`, `new-order/new-order.action.ts`, `utils/parseOrderIdParam.util.ts`, `.server/enterpriseOrders.service.ts`, `config/enterpriseOrders.constants.ts` and `config/index.ts`. There are only those two callers, both with validated or server-generated numeric IDs, and the prefix is a constant literal, so no such caller, input or configuration is there.",
+      "model": "claude-fable-5-2",
+      "role": "judge",
+      "tokens_in": 1256,
+      "tokens_out": 2335,
+      "verdict": "FALSE_POSITIVE"
+    },
+    {
+      "agent_prompt_hash": "9a9a65579f29104a02de0db5d921b7a5431b0592a9ee7437c5c5a76ea23d3f38",
+      "cost_usd": 0.0034211600000000003,
+      "duration_ms": 9912,
+      "evidence": "Evidence:\n- The flagged line is `redirect(\\`${ENTERPRISE_ORDERS_PATH}/view/${orderId}${search}\\`)` in `redirectToOrder.util.ts:13`. The target always starts with the constant `ENTERPRISE_ORDERS_PATH`, which `enterpriseOrders.constants.ts:20` defines as the literal `'/enterprise-orders'`. The result is always a same-origin, root-relative path. An attacker cannot make it start with `//` or a scheme, so the open-redirect pattern (CWE-601) does not apply.\n- `orderId` is typed `number`. Its callers pass it from `parseOrderIdParam(params.orderId)` in `edit-order.action.ts:26` and from `getNextOrderId()` in `new-order.action.ts:29`. Only digits or NaN can reach the path segment.\n- `search` comes from `new URL(request.url).search`. It can only be an empty string or start with `?`. It sits after `/view/<id>`, so it cannot change the host or scheme. The WHATWG URL parser strips raw CR/LF/tab and percent-encodes spaces, so it cannot inject headers into `Location`. The fragment is excluded from `.search`.\n- The existing test `redirectToOrder.util.test.ts` checks both the no-search and with-search cases and asserts the exact `Location` value (`/enterprise-orders/view/7` and `/enterprise-orders/view/7?sort=order_date`). That matches the analysis.\n- The analyzer's own evidence asks whether the target is \"a relative path or allowlisted host\". It is a fixed relative path, so the question is answered.\n\nCheck: I searched `apps/showcase` by path and read every flagged-file caller and test. Attacks tried: (1) the prefix is attacker-controlled, which fails because `ENTERPRISE_ORDERS_PATH` is a literal constant and only `search` and `orderId` vary; (2) protocol-relative or absolute URL via `orderId`, which fails because `orderId` is a number and the path is prefixed; (3) protocol-relative or absolute URL via `search`, which fails because `search` is appended after a fixed `/enterprise-orders/view/` segment; (4) header injection through `search` (CRLF), which fails because the URL parser strips raw CR/LF; (5) `params.orderId` or `request.url` reaching the sink as a non-number, which fails because `orderId` is typed `number` at the sink and the callers pass parsed or generated IDs.",
+      "model": "claude-haiku-5-5",
+      "role": "adversary",
+      "tokens_in": 1254,
+      "tokens_out": 2132,
+      "verdict": "FALSE_POSITIVE"
+    }
+  ]
+}
