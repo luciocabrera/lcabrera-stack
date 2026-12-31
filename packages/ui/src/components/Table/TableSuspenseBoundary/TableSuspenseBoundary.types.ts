@@ -7,6 +7,7 @@ export type TableSuspenseBoundaryProps<
   TableProps<TData, TResponse>,
   | 'actions'
   | 'activeFilterChips'
+  | 'canChooseQuickFilters'
   | 'features'
   | 'quickFilters'
   | 'shouldFillHeight'

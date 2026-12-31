@@ -5,7 +5,6 @@ import { drawerSectionStyles } from '#ui/design-system/tokens/drawerSection.styl
 
 const localStyles = stylex.create({
   container: {
-    flex: '1',
     gap: spacing.md,
     display: 'flex',
     flexDirection: 'column',

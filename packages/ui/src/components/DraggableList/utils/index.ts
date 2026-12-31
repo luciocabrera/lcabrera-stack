@@ -1,1 +1,2 @@
-export { countFragmentedGroups } from './countFragmentedGroups.util';
+export { moveItem } from './moveItem.util';
+export { reorderItems } from './reorderItems.util';

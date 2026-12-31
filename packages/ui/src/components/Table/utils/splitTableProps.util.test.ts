@@ -17,6 +17,7 @@ const OWN_KEYS = [
   'actions',
   'activeFilterChips',
   'cardFields',
+  'canChooseQuickFilters',
   'cellPalette',
   'cellRenderers',
   'columnWidthsKey',

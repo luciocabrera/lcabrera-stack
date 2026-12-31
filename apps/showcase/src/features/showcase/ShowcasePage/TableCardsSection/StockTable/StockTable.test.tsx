@@ -11,6 +11,7 @@ import { createRoutesStub } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
 import { StockTable } from './StockTable.component';
+import { STOCK_COLUMNS } from './StockTable.constants';
 
 const FOLDING_CHAIR =
   'Folding chair with a name that takes several lines of a card';
@@ -134,5 +135,13 @@ describe('StockTable', () => {
 
     fireEvent.change(select, { target: { value: 'wide' } });
     expect(containerClass()).toBe(picked);
+  });
+
+  it('offers no filter on the column that holds only buttons', () => {
+    expect(
+      STOCK_COLUMNS.filter(({ isFilterable }) => isFilterable === false).map(
+        ({ key }) => key,
+      ),
+    ).toStrictEqual(['changes']);
   });
 });

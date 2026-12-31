@@ -12,21 +12,18 @@ import {
 } from '../contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { getFilterSummary } from '../filters/utils/getFilterSummary.util';
-import { getQuickControls } from '../TableQuickFilters/getQuickControls.util';
+import { useQuickFilterBar } from '../hooks/useQuickFilterBar.hook';
 
 export const useActiveFilterChips = () => {
   const translations = useTranslations();
-  const { activeFilterChips, quickFilters } = use(TablePresentationContext);
+  const { activeFilterChips } = use(TablePresentationContext);
+  const { controls } = useQuickFilterBar();
   const columns = useGetColumns<Record<string, unknown>>();
   const columnFilters = useGetColumnFilters<Record<string, unknown>>();
   const locale = useGetTableLocale();
   const required = useGetTableLockedFilters()?.entries ?? [];
   const keysInBar = new Set<string>(
-    activeFilterChips === 'all'
-      ? []
-      : getQuickControls({ columns, quickFilters }).map(
-          ({ column }) => column.key,
-        ),
+    activeFilterChips === 'all' ? [] : controls.map(({ column }) => column.key),
   );
   const active = columns.flatMap((column) => {
     const summary = getFilterSummary({

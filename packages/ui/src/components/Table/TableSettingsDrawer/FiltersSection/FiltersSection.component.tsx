@@ -9,6 +9,7 @@ import type { FiltersSectionProps } from './FiltersSection.types';
 
 import { ActiveFiltersList } from './ActiveFiltersList';
 import { AddFilterSection } from './AddFilterSection';
+import { FilterBarSection } from './FilterBarSection/FilterBarSection.component';
 import { FiltersSectionToolbar } from './FiltersSectionToolbar';
 import { LockedFiltersList } from './LockedFiltersList';
 
@@ -24,6 +25,7 @@ export const FiltersSection = ({ isBusy = false }: FiltersSectionProps) => {
       <SidePanelSectionOverlay isOpen={isAddFilterOpen}>
         <LockedFiltersList />
         <ActiveFiltersList isBusy={isBusy} />
+        <FilterBarSection isBusy={isBusy} />
         <FiltersSectionToolbar isBusy={isBusy} />
       </SidePanelSectionOverlay>
     </SidePanelSectionMain>

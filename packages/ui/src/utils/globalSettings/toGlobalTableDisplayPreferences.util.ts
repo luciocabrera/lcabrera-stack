@@ -3,6 +3,7 @@ import { isObject } from '@lcabrera/utils/guards/is-object.util';
 import { isTableDensity } from '#ui/components/Table/utils/isTableDensity.util';
 
 import { toGlobalTableQuickActions } from './toGlobalTableQuickActions.util';
+import { toGlobalTableQuickFilters } from './toGlobalTableQuickFilters.util';
 import { toGlobalTableSortSigns } from './toGlobalTableSortSigns.util';
 import { toGlobalTableViews } from './toGlobalTableViews.util';
 
@@ -20,6 +21,7 @@ export const toGlobalTableDisplayPreferences = (value: unknown) => {
     : undefined;
 
   const quickActions = toGlobalTableQuickActions(value.quickActions);
+  const quickFilters = toGlobalTableQuickFilters(value.quickFilters);
   const sortSigns = toGlobalTableSortSigns(value.sortSigns);
   const views = toGlobalTableViews(value.views);
 
@@ -27,6 +29,7 @@ export const toGlobalTableDisplayPreferences = (value: unknown) => {
     density,
     headerDensity,
     quickActions,
+    quickFilters,
     sortSigns,
     titleDensity,
     views,
