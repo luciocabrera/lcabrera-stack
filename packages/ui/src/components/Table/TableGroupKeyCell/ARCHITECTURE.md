@@ -16,6 +16,7 @@ TableGroupKeyCell/
 ├── TableGroupKeyCell.types.ts
 ├── TableGroupKeyCell.stylex.ts
 ├── TableGroupKeyCellView/                 → The markup both paths share
+├── TableGroupRowCount/                    → The number of rows the group covers, after its name
 ├── TableGroupKeyDrawnCell/                → A key the column's cell renderer drew (ADR-180)
 ├── TableGroupKeyDrawnContent/             → That drawing and the subtotal wording, on one line
 ├── utils/resolveGroupKeyCellText.util.ts  → Pure: what this column holds for this row, if anything
@@ -74,6 +75,14 @@ it would read as several totals rather than one.
 it belongs to no column on its own — and leaving it unplaced would render a row
 of aggregates with nothing anywhere saying what they total. The outermost key is
 the column its total is across.
+
+## The number of rows
+
+`TableGroupRowCount` prints `summary.count` after the name, only in the cell of the
+row's innermost level: the number counts the rows of the whole path, so beside an outer
+key it would be read as that key's total. A subtotal and the grand total have theirs. It
+stands outside the text that is cut and outside the link, so a long name is cut before
+the number is. With a `count` among the grouping's aggregates it is left out.
 
 ## A period key is a calendar value
 

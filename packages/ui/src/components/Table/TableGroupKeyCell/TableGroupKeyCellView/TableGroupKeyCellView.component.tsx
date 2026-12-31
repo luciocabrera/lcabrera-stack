@@ -7,6 +7,7 @@ import type { TableGroupKeyCellViewProps } from './TableGroupKeyCellView.types';
 
 import { tableGroupKeyCellStyles } from '../TableGroupKeyCell.stylex';
 import { TableGroupKeyLink } from '../TableGroupKeyLink';
+import { TableGroupRowCount } from '../TableGroupRowCount/TableGroupRowCount.component';
 import { resolveGroupKeyCellDisclosure } from '../utils/resolveGroupKeyCellDisclosure.util';
 
 export const TableGroupKeyCellView = ({
@@ -57,6 +58,7 @@ export const TableGroupKeyCellView = ({
           content
         )}
       </span>
+      {Boolean(isInnermost) && <TableGroupRowCount count={summary.count} />}
     </span>
   );
 };

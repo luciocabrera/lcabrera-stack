@@ -13,6 +13,7 @@ import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { TableHeader } from '#ui/components/Table/TableHeader';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { readTextWithoutRowCount } from '#ui/utils/tests/readTextWithoutRowCount.util';
 import { renderGroupedTableRoute } from '#ui/utils/tests/renderGroupedTableRoute.util';
 
 type TestRow = Record<string, unknown>;
@@ -160,7 +161,7 @@ describe('a column carrying several measures', () => {
 
     const groupRow = screen.getByTestId('table-group-header-row');
     const cells = [...groupRow.querySelectorAll('[role="gridcell"]')].map(
-      (cell) => cell.textContent,
+      (cell) => readTextWithoutRowCount(cell),
     );
 
     expect(cells).toStrictEqual(['Business', '2,503', '17']);

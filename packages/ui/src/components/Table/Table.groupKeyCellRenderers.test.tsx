@@ -30,6 +30,7 @@ import type {
 import { AppProviders } from '#ui/components/AppProviders';
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { createEmptyColumnsState } from '#ui/components/Table/utils/createEmptyColumnsState.util';
+import { readTextWithoutRowCount } from '#ui/utils/tests/readTextWithoutRowCount.util';
 import { renderGroupedTableRoute } from '#ui/utils/tests/renderGroupedTableRoute.util';
 
 import { TableLayout } from './TableLayout';
@@ -237,9 +238,10 @@ describe('a group row draws its key through the column cell renderer', () => {
     await renderGrid({ groupingState: { keys: ['status'] }, rows: FLAT_ROWS });
 
     expect(
-      [0, 1, 2].map(
-        (index) =>
-          keyCellOf({ columnKey: 'status', rowIndex: index }).textContent,
+      [0, 1, 2].map((index) =>
+        readTextWithoutRowCount(
+          keyCellOf({ columnKey: 'status', rowIndex: index }),
+        ),
       ),
     ).toStrictEqual(['Confirmed', 'No show', 'Cancelled']);
     expect(
@@ -254,7 +256,7 @@ describe('a group row draws its key through the column cell renderer', () => {
 
     const cell = keyCellOf({ columnKey: 'status', rowIndex: 3 });
 
-    expect(cell.textContent).toBe('(empty)');
+    expect(readTextWithoutRowCount(cell)).toBe('(empty)');
     expect(within(cell).queryByTestId('status-pill')).toBeNull();
   });
 
@@ -266,7 +268,7 @@ describe('a group row draws its key through the column cell renderer', () => {
     expect(within(cell).getByTestId('status-pill').textContent).toBe(
       'Confirmed',
     );
-    expect(cell.textContent).toBe('Confirmed total');
+    expect(readTextWithoutRowCount(cell)).toBe('Confirmed total');
     expect(titleOf(cell)).toBe('Confirmed total');
   });
 
@@ -286,11 +288,11 @@ describe('a group row draws its key through the column cell renderer', () => {
 
     const cell = keyCellOf({ columnKey: 'status', rowIndex: 0 });
 
-    expect(cell.textContent).toBe('Confirmed');
+    expect(readTextWithoutRowCount(cell)).toBe('Confirmed');
     expect(titleOf(cell)).toBe('Confirmed');
-    expect(keyCellOf({ columnKey: 'region', rowIndex: 0 }).textContent).toBe(
-      'North total',
-    );
+    expect(
+      readTextWithoutRowCount(keyCellOf({ columnKey: 'region', rowIndex: 0 })),
+    ).toBe('North total');
   });
 
   it('draws the renderer at an outer level of a leaf row', async () => {
@@ -303,9 +305,9 @@ describe('a group row draws its key through the column cell renderer', () => {
 
     expect(within(cell).getByTestId('status-pill').textContent).toBe('No show');
     expect(titleOf(cell)).toBe('No show');
-    expect(keyCellOf({ columnKey: 'region', rowIndex: 2 }).textContent).toBe(
-      'North',
-    );
+    expect(
+      readTextWithoutRowCount(keyCellOf({ columnKey: 'region', rowIndex: 2 })),
+    ).toBe('North');
   });
 
   it('carries a repeated level as readable text, not markup', async () => {
@@ -363,9 +365,9 @@ describe('a group row draws its key through the column cell renderer', () => {
     });
 
     expect(bodyRows()).toHaveLength(3);
-    expect(keyCellOf({ columnKey: 'status', rowIndex: 0 }).textContent).toBe(
-      'Confirmed',
-    );
+    expect(
+      readTextWithoutRowCount(keyCellOf({ columnKey: 'status', rowIndex: 0 })),
+    ).toBe('Confirmed');
   });
 
   it('keeps the period label of a key bucketed by a period', async () => {
@@ -396,9 +398,11 @@ describe('a group row draws its key through the column cell renderer', () => {
       ],
     });
 
-    expect(keyCellOf({ columnKey: 'booked_on', rowIndex: 0 }).textContent).toBe(
-      'March 2026',
-    );
+    expect(
+      readTextWithoutRowCount(
+        keyCellOf({ columnKey: 'booked_on', rowIndex: 0 }),
+      ),
+    ).toBe('March 2026');
   });
 
   it('prints the stored value on a column with no renderer', async () => {
@@ -410,12 +414,12 @@ describe('a group row draws its key through the column cell renderer', () => {
       ),
     });
 
-    expect(keyCellOf({ columnKey: 'status', rowIndex: 0 }).textContent).toBe(
-      'confirmed total',
-    );
-    expect(keyCellOf({ columnKey: 'region', rowIndex: 1 }).textContent).toBe(
-      'North',
-    );
+    expect(
+      readTextWithoutRowCount(keyCellOf({ columnKey: 'status', rowIndex: 0 })),
+    ).toBe('confirmed total');
+    expect(
+      readTextWithoutRowCount(keyCellOf({ columnKey: 'region', rowIndex: 1 })),
+    ).toBe('North');
     expect(titleOf(keyCellOf({ columnKey: 'region', rowIndex: 1 }))).toBe(
       'North',
     );
@@ -530,7 +534,9 @@ const renderDayGrid = (
   });
 
 const columnTextOf = (columnKey: string) =>
-  [0, 1].map((rowIndex) => keyCellOf({ columnKey, rowIndex }).textContent);
+  [0, 1].map((rowIndex) =>
+    readTextWithoutRowCount(keyCellOf({ columnKey, rowIndex })),
+  );
 
 describe('a group key bucketed by a period', () => {
   beforeEach(() => {
@@ -576,7 +582,9 @@ describe('a group key bucketed by a period', () => {
     });
 
     expect(
-      keyCellOf({ columnKey: 'constructor', rowIndex: 0 }).textContent,
+      readTextWithoutRowCount(
+        keyCellOf({ columnKey: 'constructor', rowIndex: 0 }),
+      ),
     ).toBe('2026-12');
   });
 

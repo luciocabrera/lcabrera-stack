@@ -10,6 +10,7 @@ import type {
 
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { readTextWithoutRowCount } from '#ui/utils/tests/readTextWithoutRowCount.util';
 import { setUpMicrotaskFrames } from '#ui/utils/tests/setUpMicrotaskFrames.util';
 
 type TestRow = Record<string, unknown>;
@@ -78,7 +79,7 @@ const chevronIn = (args: CellArgs) =>
 const drawnLabels = () =>
   getRows().map((row) =>
     [...row.querySelectorAll('[data-testid="table-group-key-cell"]')]
-      .map((cell) => cell.textContent?.trim() ?? '')
+      .map((cell) => readTextWithoutRowCount(cell)?.trim() ?? '')
       .join(' | '),
   );
 
