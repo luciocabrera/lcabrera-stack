@@ -26,6 +26,11 @@ type HoldNextWriteArgs = {
 
 type ListRouter = Awaited<ReturnType<typeof setUp>>;
 
+type RedirectToListArgs = {
+  readonly list: ListRouter;
+  readonly load: PromiseWithResolvers<Response>;
+};
+
 type SetUpArgs = {
   readonly entries: readonly string[];
   readonly isKept?: boolean;
@@ -138,6 +143,14 @@ const startSave = async (list: ListRouter) => {
   await vi.waitFor(() => {
     expect(list.saveRow).toHaveBeenCalledOnce();
   });
+};
+
+const redirectToList = async ({ list, load }: RedirectToListArgs) => {
+  load.resolve(redirect(LIST));
+  await vi.waitFor(() => {
+    expect(list.router.state.location.pathname).toBe(LIST);
+  });
+  await list.settle();
 };
 
 const saveWithEndlessLoad = async (list: ListRouter) => {
@@ -373,27 +386,17 @@ describe('createListShouldRevalidate', () => {
     },
   );
 
-  it('shows a save that is dropped during the load after an earlier one', async () => {
+  it.each([
+    { name: 'during the load after an earlier one', visits: [] },
+    {
+      name: 'at an address where an earlier load was cut off',
+      visits: ['/home', EDIT],
+    },
+  ])('shows a save that is dropped $name', async ({ visits }) => {
     const list = await setUp({ entries: [EDIT] });
 
     await saveWithEndlessLoad(list);
-
-    const finishWrite = list.holdNextWrite({ action: list.saveRow });
-
-    await startSave(list);
-    await list.router.navigate(LIST);
-    await finishWrite();
-    await list.openAndClosePanel();
-
-    expect(list.readList()).toBe(2);
-  });
-
-  it('shows a save that is dropped at an address where an earlier load was cut off', async () => {
-    const list = await setUp({ entries: [EDIT] });
-
-    await saveWithEndlessLoad(list);
-    await list.router.navigate('/home');
-    await list.router.navigate(EDIT);
+    for (const visit of visits) await list.router.navigate(visit);
 
     const finishWrite = list.holdNextWrite({ action: list.saveRow });
 
@@ -416,11 +419,7 @@ describe('createListShouldRevalidate', () => {
     list.loadRow.mockImplementationOnce(() => load.promise);
     await startSave(list);
     void list.router.fetch('row', 'list', VIEW);
-    load.resolve(redirect(LIST));
-    await vi.waitFor(() => {
-      expect(list.router.state.location.pathname).toBe(LIST);
-    });
-    await list.settle();
+    await redirectToList({ list, load });
     await finishWrite();
     await vi.waitFor(() => {
       expect(list.router.state.errors).toBeTruthy();
@@ -460,11 +459,7 @@ describe('createListShouldRevalidate', () => {
       expect(list.loadRow).toHaveBeenCalledTimes(2);
     });
     await startSave(list);
-    load.resolve(redirect(LIST));
-    await vi.waitFor(() => {
-      expect(list.router.state.location.pathname).toBe(LIST);
-    });
-    await list.settle();
+    await redirectToList({ list, load });
     await finishWrite();
     await list.openAndClosePanel();
 

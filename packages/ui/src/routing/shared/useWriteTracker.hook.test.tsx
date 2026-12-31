@@ -7,6 +7,8 @@ import { renderToString } from 'react-dom/server';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
+
 import { useWriteTracker } from './useWriteTracker.hook';
 import { startWriteTracker } from './writeTracker.service';
 
@@ -21,13 +23,8 @@ const Page = () => {
 const createRouter = () =>
   createMemoryRouter([{ element: <Page />, path: '/' }]);
 
-const hydrate = (page: ReactElement) => {
-  const container = document.createElement('div');
-
-  document.body.append(container);
-  container.innerHTML = renderToString(page);
-  render(page, { container, hydrate: true });
-};
+const hydrate = (tree: ReactElement) =>
+  render(tree, { container: renderServerMarkup(tree), hydrate: true });
 
 describe('useWriteTracker', () => {
   beforeEach(() => {
