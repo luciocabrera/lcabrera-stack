@@ -1,9 +1,14 @@
+/**
+ * The line of chips is drawn anew when the limit for cards changes: Chromium keeps the answer of a container query while its container keeps its size.
+ */
+
 import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
 import type { TableStaticHeadingProps } from './TableStaticHeading.types';
 
 import { TablePresentationContext } from '../../contexts/TableConfig/TablePresentationContext.context';
+import { useTableView } from '../../hooks/useTableView.hook';
 import { TableActiveFilters } from '../../TableActiveFilters/TableActiveFilters.component';
 import { TableTitleActions } from '../../TableContent/TableTitleActions/TableTitleActions.component';
 import { TableQuickFilters } from '../../TableQuickFilters/TableQuickFilters.component';
@@ -14,7 +19,10 @@ export const TableStaticHeading = ({
   actions,
   icon,
 }: TableStaticHeadingProps) => {
-  const { activeFilterChips, features } = use(TablePresentationContext);
+  const { activeFilterChips, compactBelow, features } = use(
+    TablePresentationContext,
+  );
+  const view = useTableView();
   const { cardsStylex } = useCardsLayout();
 
   return (
@@ -25,7 +33,10 @@ export const TableStaticHeading = ({
       />
       <TableQuickFilters />
       {activeFilterChips !== undefined && (
-        <div {...stylex.props(features.columnMenu && cardsStylex)}>
+        <div
+          key={`${view} ${compactBelow}`}
+          {...stylex.props(features.columnMenu && cardsStylex)}
+        >
           <TableActiveFilters />
         </div>
       )}

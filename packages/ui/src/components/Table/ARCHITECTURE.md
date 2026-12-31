@@ -274,7 +274,8 @@ it there, so neither prop is drilled and neither is written to a store.
 - The line of a static table stands outside the scroll container, which is the
   container the cards are measured against. `TableStaticHeading` gives it a container of the same
   name and font size (`useCardsLayout`), so the sort chip goes at the width where
-  the cards and their `×` come.
+  the cards and their `×` come. A new font size alone does not make Chromium ask that
+  container again, so its `key` follows the view and `compactBelow`.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
