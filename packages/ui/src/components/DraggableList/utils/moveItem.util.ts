@@ -13,8 +13,11 @@ export const moveItem = ({ direction, id, items }: MoveItemArgs) => {
       ? items.slice(0, index).toReversed()
       : items.slice(index + 1);
 
-  return passed
-    .filter(({ isDraggable }) => isDraggable !== false)
-    .map(({ id: toId }) => reorderItems({ fromId: id, items, toId }))
-    .find((reordered) => reordered !== undefined);
+  const target = passed.find(
+    ({ id: toId, isDraggable }) =>
+      isDraggable !== false &&
+      reorderItems({ fromId: id, items, toId }) !== undefined,
+  );
+
+  return reorderItems({ fromId: id, items, toId: target?.id });
 };

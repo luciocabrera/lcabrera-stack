@@ -7,6 +7,7 @@ import type {
 import { getQuickControls } from './getQuickControls.util';
 
 type ResolveQuickFilterBarArgs<TData> = {
+  readonly canChoose: boolean;
   readonly columns: readonly TableColumn<TData>[];
   readonly quickFilters: readonly DeclaredQuickFilter[];
   readonly saved?: readonly string[];
@@ -35,6 +36,7 @@ const toChoices = ({
 };
 
 export const resolveQuickFilterBar = <TData>({
+  canChoose,
   columns,
   quickFilters,
   saved,
@@ -63,7 +65,7 @@ export const resolveQuickFilterBar = <TData>({
     shown: quickFilters.map(({ columnKey }) => columnKey),
   });
 
-  if (saved === undefined)
+  if (!canChoose)
     return {
       choices: defaultChoices,
       controls,
@@ -71,7 +73,8 @@ export const resolveQuickFilterBar = <TData>({
       fixedKeys: [...fixedKeys],
     };
 
-  const choices = toChoices({ offered, shown: saved });
+  const choices =
+    saved === undefined ? defaultChoices : toChoices({ offered, shown: saved });
   const barKeys = [
     ...fixedKeys,
     ...choices

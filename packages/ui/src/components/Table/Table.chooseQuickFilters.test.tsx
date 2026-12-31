@@ -229,4 +229,19 @@ describe('choosing the filters in the bar', () => {
 
     expect(screen.queryByText(/Filters in the Bar/)).toBeNull();
   });
+
+  it.each([
+    { bar: ['Guest', 'Paid'], canChooseQuickFilters: true },
+    { bar: ['Paid', 'Guest'], canChooseQuickFilters: false },
+  ])(
+    'starts with $bar when choosing is $canChooseQuickFilters',
+    ({ bar, canChooseQuickFilters }) => {
+      open({
+        canChooseQuickFilters,
+        quickFilters: [{ columnKey: 'paid' }, { columnKey: 'guest' }],
+      });
+
+      expect(readBar()).toStrictEqual(bar);
+    },
+  );
 });
