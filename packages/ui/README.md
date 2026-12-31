@@ -833,7 +833,12 @@ keep the search string and the scroll position of the page:
 meta: { crud: { create: true, isNested: true, read: true, update: true } },
 ```
 
-Do the same where your own code leaves the panel. Closing it:
+Do not set `isNested` when a row opens on a full page of its own. That page would then
+start at the scroll position of the list and not at its top.
+
+The package cannot see your own close handler and redirects, so they must keep the search
+string too. Without it the list loads again and loses its filters and its sort. Closing the
+panel:
 
 ```tsx
 const navigate = useNavigate();
