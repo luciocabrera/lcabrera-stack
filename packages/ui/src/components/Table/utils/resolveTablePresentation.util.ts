@@ -4,6 +4,7 @@ import type {
   TableActiveFilterChips,
   TableCompactBelow,
   TableCompactLayout,
+  TableEmptyNotice,
   TableEmptySearch,
   TableFeatures,
   TableLayoutMode,
@@ -25,6 +26,7 @@ type ResolveTablePresentationArgs = {
   readonly activeFilterChips?: TableActiveFilterChips;
   readonly compactBelow?: TableCompactBelow;
   readonly compactLayout?: TableCompactLayout;
+  readonly emptyNotice?: TableEmptyNotice;
   readonly emptySearch?: TableEmptySearch;
   readonly features?: TableFeatures;
   readonly hasColumnLines?: boolean;
@@ -63,6 +65,7 @@ export const resolveTablePresentation = ({
   activeFilterChips,
   compactBelow = '40rem',
   compactLayout = 'none',
+  emptyNotice = {},
   emptySearch = {},
   features = {},
   hasColumnLines = true,
@@ -100,6 +103,7 @@ export const resolveTablePresentation = ({
       (quickFilters.length === 0 ? undefined : 'hidden-in-bar'),
     compactBelow,
     compactLayout: hasCards ? compactLayout : 'none',
+    emptyNotice,
     emptySearch,
     features: {
       columnMenu: hasColumnMenu,

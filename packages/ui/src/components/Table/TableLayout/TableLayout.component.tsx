@@ -29,6 +29,7 @@ export const TableLayout = <
     cellPalette,
     cellRenderers,
     columnsState,
+    emptyNotice,
     emptySearch,
     features,
     groupingState,
@@ -57,6 +58,7 @@ export const TableLayout = <
             actions={actions}
             activeFilterChips={activeFilterChips}
             columns={columns}
+            emptyNotice={emptyNotice}
             emptySearch={emptySearch}
             features={features}
             {...layoutChoice}
@@ -82,6 +84,7 @@ export const TableLayout = <
             actions={actions}
             activeFilterChips={activeFilterChips}
             columns={columns}
+            emptyNotice={emptyNotice}
             emptySearch={emptySearch}
             features={features}
             {...layoutChoice}

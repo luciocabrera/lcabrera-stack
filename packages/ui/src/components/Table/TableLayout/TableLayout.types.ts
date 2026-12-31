@@ -27,6 +27,7 @@ export type TableLayoutProps<
     | 'activeFilterChips'
     | 'cellPalette'
     | 'cellRenderers'
+    | 'emptyNotice'
     | 'emptySearch'
     | 'features'
     | 'quickFilters'
