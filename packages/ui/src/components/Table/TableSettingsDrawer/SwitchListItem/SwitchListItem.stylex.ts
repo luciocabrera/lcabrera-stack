@@ -1,6 +1,6 @@
 import { drawerSectionStyles } from '#ui/design-system/tokens/drawerSection.stylex';
 
 export const styles = {
-  columnItem: drawerSectionStyles.itemRow,
-  columnLabel: drawerSectionStyles.itemLabel,
+  item: drawerSectionStyles.itemRow,
+  label: drawerSectionStyles.itemLabel,
 };

@@ -1,3 +1,4 @@
+export { ArrowDownIcon } from './ArrowDownIcon';
 export { ArrowUpIcon } from './ArrowUpIcon';
 export { BarChartIcon } from './BarChartIcon';
 

@@ -231,6 +231,11 @@ it there, so neither prop is drilled and neither is written to a store.
   `data-pin-side`, so it follows a resize and does nothing without a pinned column
   or in a card. `scroll-padding` would also scroll the rows for a control inside the
   pinned column.
+- What is in the bar is one answer, `resolveQuickFilterBar`, read through
+  `useQuickFilterBar` by the bar, the chips and the empty state. `quickFilters` is only
+  the app's part of it. The reader's part is `tableDisplay.quickFilters`, a choice like
+  the sort signs: drafted in `choicesStore`, and saved on Accept by
+  `toQuickFiltersPatch`. `quickFiltersKey` says whether there is a choice to offer.
 - `TableQuickFilters` stands between the title bar and the rows in both layouts,
   outside the scroll container, and renders nothing without `quickFilters`. It has
   no filter state of its own beyond what is being typed: `useQuickDraft` reads and writes

@@ -8,12 +8,10 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
 } from '@testing-library/react';
-import { createRoutesStub } from 'react-router';
 import {
   afterEach,
   beforeAll,
@@ -26,11 +24,9 @@ import {
 
 import type { GlobalTableDisplayPreferences } from '#ui/types/globalSettings.types';
 
-import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
-import { TableDefaultsContext } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.context';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
-import { createPersistCookieRoute } from '#ui/utils/tests/createPersistCookieRoute.util';
+import { renderWithSavedSettings } from '#ui/utils/tests/renderWithSavedSettings.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
@@ -73,29 +69,22 @@ const open = async ({
   width = 1200,
 }: OpenArgs = {}) => {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
-  const content = (
-    <GlobalSettingsProvider
-      initialSettings={{ ...INITIAL_GLOBAL_SETTINGS, tableDisplay: saved }}
-    >
-      <TableDefaultsContext value={{ quickActions: appActions }}>
-        <Table
-          columns={COLUMNS}
-          compactLayout='cards'
-          features={features}
-          layout='static'
-          quickActions={quickActions}
-          response={ROWS}
-          viewSwitchKey={viewSwitchKey}
-        />
-      </TableDefaultsContext>
-    </GlobalSettingsProvider>
-  );
-  const Stub = createRoutesStub([
-    { Component: () => content, path: '/' },
-    createPersistCookieRoute({ onPersist }),
-  ]);
-
-  render(<Stub />);
+  renderWithSavedSettings({
+    content: (
+      <Table
+        columns={COLUMNS}
+        compactLayout='cards'
+        features={features}
+        layout='static'
+        quickActions={quickActions}
+        response={ROWS}
+        viewSwitchKey={viewSwitchKey}
+      />
+    ),
+    onPersist,
+    tableDefaults: { quickActions: appActions },
+    tableDisplay: saved,
+  });
 };
 
 const click = async (element: HTMLElement) => {

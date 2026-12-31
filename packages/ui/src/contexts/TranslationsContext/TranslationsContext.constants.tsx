@@ -218,6 +218,17 @@ export const DEFAULT_TRANSLATIONS = {
     close: 'Close',
     confirm: 'Confirm',
     dismissNotification: 'Dismiss notification',
+    moveDown: (name: string) => `Move ${name} down`,
+    movedTo: ({
+      count,
+      name,
+      position,
+    }: {
+      readonly count: number;
+      readonly name: string;
+      readonly position: number;
+    }) => `${name}, ${position} of ${count}`,
+    moveUp: (name: string) => `Move ${name} up`,
     no: 'No',
     none: 'None',
     pixels: (count: number) => `${count} pixels`,
@@ -777,6 +788,10 @@ export const DEFAULT_TRANSLATIONS = {
     details: 'Table Details',
     detailsTab: 'Details',
     displayTab: 'Display',
+    filterBar: (args: ToCountArgs) => `Filters in the Bar ${toCount(args)}`,
+    filterBarHint:
+      'Choose the filters above the rows, and their order. A filter that is off can still be set in this tab.',
+    filterBarReset: 'Reset Filter Bar',
     filtersClear: 'Clear Filters',
     filtersCollapseAll: 'Collapse All Filters',
     filtersEmpty: 'No filters applied. Add a filter above to start filtering.',

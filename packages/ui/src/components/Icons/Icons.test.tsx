@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import * as iconBarrel from '#ui/components/Icons';
 import * as publicApi from '#ui/public-api';
 
+import { ArrowDownIcon } from './ArrowDownIcon';
 import { ArrowUpIcon } from './ArrowUpIcon';
 import { BarChartIcon } from './BarChartIcon';
 import { CalendarIcon } from './CalendarIcon';
@@ -69,6 +70,7 @@ import { WalkInIcon } from './WalkInIcon';
 import { WarningIcon } from './WarningIcon';
 
 const iconComponents = [
+  { Component: ArrowDownIcon, defaultSize: 24, name: 'ArrowDownIcon' },
   { Component: ArrowUpIcon, defaultSize: 24, name: 'ArrowUpIcon' },
   { Component: BarChartIcon, defaultSize: 24, name: 'BarChartIcon' },
   { Component: CheckIcon, defaultSize: 10, name: 'CheckIcon' },

@@ -53,6 +53,7 @@ export const createDraggableItems = <TContent>({
       }),
       id: col.key,
       isDraggable: !isStatic && !isGrouped,
+      label: col.label,
     };
   });
 };
