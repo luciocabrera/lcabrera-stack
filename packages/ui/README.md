@@ -423,8 +423,9 @@ without `AppShell`.
 - A list that loads by pages starts again with its first page. The table moves down as
   the pages load, until it is back at the row. It stops as soon as the reader scrolls
   or touches the table, or presses a key.
-- A changed filter or sort starts at the top. Back from there returns to the position
-  the list had before.
+- A changed filter or sort starts at the top in the virtual layout and in a static table
+  with `onLoadMore`. A static table that has all its rows stays where it is. Back
+  returns to the position the list had before.
 - Two tables on one page each keep their own position. Equal tables are told apart by
   their order on the page. If they can mount in another order on the next visit, give
   each `TableLayout` its own `persistenceKey` in `metaState`.
