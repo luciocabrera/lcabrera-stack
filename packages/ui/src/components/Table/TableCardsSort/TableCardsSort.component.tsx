@@ -1,131 +1,136 @@
-import type { ChangeEvent } from 'react';
-
 import * as stylex from '@stylexjs/stylex';
-import { useRef } from 'react';
+import { use, useRef } from 'react';
 
 import { Button } from '#ui/components/Button';
-import { MenuCloseIcon, RestoreIcon } from '#ui/components/Icons';
-import { Select } from '#ui/components/Select';
-import { ICON_SIZE_MD } from '#ui/design-system/constants';
+import { PlusIcon } from '#ui/components/Icons';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
-import {
-  SORT_ASCENDING_COMMAND,
-  SORT_DESCENDING_COMMAND,
-} from '../commands/sorting/sortingCommands';
+import type { RemoveLineArgs } from './TableCardsSort.types';
+
 import { useSetColumnSorting } from '../contexts/TableConfig/columns/actions';
-import { useGetPinnedColumnPartition } from '../contexts/TableConfig/columns/selectors';
+import {
+  useGetColumns,
+  useGetPinnedColumnPartition,
+} from '../contexts/TableConfig/columns/selectors';
 import { useGetColumnsSorting } from '../contexts/TableConfig/columns/selectors/useGetColumnsSorting.hook';
 import {
   useGetTableDensity,
   useGetTableLocale,
   useGetTableMeasureHeadings,
 } from '../contexts/TableConfig/meta/selectors';
+import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { useReaderSort } from '../hooks/useReaderSort.hook';
 import { TABLE_DENSITY_SCALE } from '../Table.constants';
 import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
 import { hasColumnHeadings } from '../utils/hasColumnHeadings.util';
 import { withMeasureName } from '../utils/withMeasureName.util';
 import { styles } from './TableCardsSort.stylex';
+import { TableCardsSortLine } from './TableCardsSortLine/TableCardsSortLine.component';
+import { useFocusSortLine } from './useFocusSortLine.hook';
+import { toCardsSortLines } from './utils/toCardsSortLines.util';
 import { toCardsSortOptions } from './utils/toCardsSortOptions.util';
 
 export const TableCardsSort = () => {
-  const listRef = useRef<HTMLSelectElement>(null);
   const translations = useTranslations();
-  const { commands, common, table } = translations;
+  const { common, table } = translations;
   const locale = useGetTableLocale();
   const measureHeadings = useGetTableMeasureHeadings();
   const { paddingInline } = TABLE_DENSITY_SCALE[useGetTableDensity()];
+  const { sortMode } = use(TablePresentationContext);
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
-  const [sort] = useGetColumnsSorting();
+  const allColumns = useGetColumns();
+  const sorting = useGetColumnsSorting();
+  const setSorting = useSetColumnSorting<Record<string, unknown>>();
   const { isStartingSort, restore, restoreText, returnsToStart } =
     useReaderSort();
-  const RestoreSign = returnsToStart ? RestoreIcon : MenuCloseIcon;
-  const setSorting = useSetColumnSorting<Record<string, unknown>>();
+  const ref = useRef<HTMLDivElement>(null);
+  const focusAfterChange = useFocusSortLine({ count: sorting.length, ref });
+
   const columns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
+  const shownKeys = new Set(columns.map(({ key }) => key));
   const hasColumnHeading = hasColumnHeadings({ columns, measureHeadings });
   const options = toCardsSortOptions({
     columns: columns.map((column) =>
       withMeasureName({ column, hasColumnHeading, locale, translations }),
     ),
+    hiddenColumns: allColumns.filter(({ key }) => !shownKeys.has(key)),
     noneLabel: common.none,
+    sorting,
   });
 
   if (options.length === 1) return;
 
-  const isDescending = sort?.direction === 'desc';
-  const { icon: DirectionIcon } = isDescending
-    ? SORT_DESCENDING_COMMAND
-    : SORT_ASCENDING_COMMAND;
-  const directionText = isDescending
-    ? commands.sortDescending
-    : commands.sortAscending;
+  const { lines, nextColumnKey } = toCardsSortLines({
+    options,
+    sorting,
+    sortMode,
+  });
 
-  const handleColumnChange = ({ target }: ChangeEvent<HTMLSelectElement>) => {
-    if (target.value === '') {
-      setSorting({});
+  const isRestoring = returnsToStart || lines.length === 1;
 
-      return;
-    }
+  const handleAdd = () => {
+    if (nextColumnKey === undefined) return;
 
+    focusAfterChange('last');
     setSorting({
-      columnKey: target.value,
+      columnKey: nextColumnKey,
       direction: 'asc',
-      sortMode: 'single',
+      isSilent: true,
+      shouldKeepDefaultSorting: true,
     });
   };
 
-  const handleDirectionClick = () => {
-    if (sort === undefined) return;
+  const removeLine = ({ columnKey, place }: RemoveLineArgs) => {
+    if (place !== 1) focusAfterChange('add');
 
-    setSorting({
-      columnKey: sort.columnKey,
-      direction: isDescending ? 'asc' : 'desc',
-    });
+    setSorting({ columnKey, direction: undefined, isSilent: true });
   };
 
-  const handleClear = () => {
-    restore();
-    listRef.current?.focus();
+  const clearFirstLine = (columnKey: string) => {
+    if (isRestoring) restore();
+    else removeLine({ columnKey, place: 1 });
+
+    ref.current?.querySelector('select')?.focus();
   };
 
   return (
     <TableOwnControls>
       <div
         data-testid='table-cards-sort'
+        ref={ref}
         {...stylex.props(styles.sort, styles.inset(spacing[paddingInline]))}
       >
-        <div {...stylex.props(styles.column)}>
-          <Select
-            customStylex={styles.list}
-            label={table.sortBy}
-            onChange={handleColumnChange}
-            options={options}
-            ref={listRef}
-            value={sort?.columnKey ?? ''}
+        {lines.map(({ place, ...line }) => (
+          <TableCardsSortLine
+            {...line}
+            canClear={place !== 1 || !isStartingSort}
+            isFirst={place === 1}
+            key={place}
+            onClear={() => {
+              if (place === 1) clearFirstLine(line.columnKey);
+              else removeLine({ columnKey: line.columnKey, place });
+            }}
+            onPickNone={() => {
+              removeLine({ columnKey: line.columnKey, place });
+            }}
+            restoreText={place === 1 && isRestoring ? restoreText : ''}
+            returnsToStart={place === 1 && returnsToStart}
           />
-        </div>
-        <Button
-          aria-label={table.sortDirection(directionText)}
-          customStylex={styles.direction}
-          icon={<DirectionIcon size={16} />}
-          isDisabled={sort === undefined}
-          onClick={handleDirectionClick}
-          orientation='horizontal'
-        >
-          <span {...stylex.props(styles.directionText)}>{directionText}</span>
-        </Button>
-        <Button
-          aria-label={restoreText}
-          customStylex={styles.clear}
-          icon={<RestoreSign size={ICON_SIZE_MD} />}
-          isDisabled={isStartingSort}
-          isIconOnly
-          onClick={handleClear}
-          title={restoreText}
-        />
+        ))}
+        {nextColumnKey !== undefined && (
+          <Button
+            customStylex={styles.add}
+            data-sort-add
+            icon={<PlusIcon size={16} />}
+            onClick={handleAdd}
+            orientation='horizontal'
+            variant='ghost'
+          >
+            {table.addSort}
+          </Button>
+        )}
       </div>
     </TableOwnControls>
   );

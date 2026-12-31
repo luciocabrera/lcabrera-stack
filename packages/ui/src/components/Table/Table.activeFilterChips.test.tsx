@@ -252,6 +252,10 @@ describe('the line above the rows of a table given its rows', () => {
     expect(back.disabled).toBe(true);
 
     fireEvent.change(list, { target: { value: '' } });
+    expect(chipTexts()).toStrictEqual(['Sorted by Name']);
+    expect(back.disabled).toBe(false);
+
+    fireEvent.change(list, { target: { value: '' } });
     expect(chipTexts()).toStrictEqual(['Not sorted']);
     expect(back.disabled).toBe(false);
 

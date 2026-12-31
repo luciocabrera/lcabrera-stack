@@ -78,6 +78,13 @@ describe('translationsEs', () => {
     ]);
   });
 
+  it('names the column of each sort above the cards', () => {
+    expect(table?.removeSort?.('Fecha')).toBe('Quitar el orden por Fecha');
+    expect(
+      table?.sortDirectionOf?.({ column: 'Fecha', direction: 'Descendente' }),
+    ).toBe('Dirección del orden de Fecha: Descendente');
+  });
+
   it('counts one row in the singular', () => {
     expect([0, 1, 2].map((count) => table?.rowCount?.(count))).toStrictEqual([
       '0 filas',
