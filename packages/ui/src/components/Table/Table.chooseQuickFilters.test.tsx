@@ -5,11 +5,9 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
 } from '@testing-library/react';
-import { createRoutesStub } from 'react-router';
 import {
   afterEach,
   beforeAll,
@@ -22,11 +20,9 @@ import {
 
 import type { GlobalTableDisplayPreferences } from '#ui/types/globalSettings.types';
 
-import { GlobalSettingsProvider } from '#ui/contexts/GlobalSettingsContext';
 import { INITIAL_GLOBAL_SETTINGS } from '#ui/contexts/GlobalSettingsContext/GlobalSettingsContext.constants';
-import { TableDefaultsContext } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.context';
 import { getGlobalSettingsFromCookie } from '#ui/utils/globalSettings';
-import { createPersistCookieRoute } from '#ui/utils/tests/createPersistCookieRoute.util';
+import { renderWithSavedSettings } from '#ui/utils/tests/renderWithSavedSettings.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
@@ -70,33 +66,23 @@ const open = ({
   quickFilters = [{ columnKey: 'guest' }, { columnKey: 'paid' }],
   saved,
 }: OpenArgs = {}) => {
-  const content = (
-    <GlobalSettingsProvider
-      initialSettings={{
-        ...INITIAL_GLOBAL_SETTINGS,
-        tableDisplay: { quickFilters: saved },
-      }}
-    >
-      <TableDefaultsContext value={{ canChooseQuickFilters: canChooseInApp }}>
-        <Table
-          canChooseQuickFilters={canChooseQuickFilters}
-          columns={columns}
-          compactLayout='cards'
-          features={{ settings: true, toolbar: true }}
-          layout='static'
-          quickFilters={quickFilters}
-          response={ROWS}
-          viewSwitchKey='visits'
-        />
-      </TableDefaultsContext>
-    </GlobalSettingsProvider>
-  );
-  const Stub = createRoutesStub([
-    { Component: () => content, path: '/' },
-    createPersistCookieRoute({ onPersist }),
-  ]);
-
-  render(<Stub />);
+  renderWithSavedSettings({
+    content: (
+      <Table
+        canChooseQuickFilters={canChooseQuickFilters}
+        columns={columns}
+        compactLayout='cards'
+        features={{ settings: true, toolbar: true }}
+        layout='static'
+        quickFilters={quickFilters}
+        response={ROWS}
+        viewSwitchKey='visits'
+      />
+    ),
+    onPersist,
+    tableDefaults: { canChooseQuickFilters: canChooseInApp },
+    tableDisplay: { quickFilters: saved },
+  });
 };
 
 const click = async (element: HTMLElement) => {
@@ -135,16 +121,12 @@ const readSaved = () =>
 
 beforeAll(stubPopoverAndDialog);
 
-beforeEach(() => {
-  onPersist.mockReset();
-  stubResizeObserver();
-});
+beforeEach(stubResizeObserver);
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
+  vi.clearAllMocks();
   vi.unstubAllGlobals();
-  document.body.replaceChildren();
 });
 
 describe('choosing the filters in the bar', () => {

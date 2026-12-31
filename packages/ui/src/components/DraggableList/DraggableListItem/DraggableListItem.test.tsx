@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import type { DraggableItem } from '../DraggableList.types';
 
@@ -11,17 +12,7 @@ import { styles } from './DraggableListItem.stylex';
 
 afterEach(cleanup);
 
-type HasStyleArgs = {
-  readonly element: Element;
-  readonly style: stylex.StyleXStyles;
-};
-
 const item: DraggableItem = { content: <span>Row</span>, id: 'row-1' };
-
-const hasStyle = ({ element, style }: HasStyleArgs) =>
-  (stylex.props(style).className ?? '')
-    .split(' ')
-    .every((name) => element.classList.contains(name));
 
 const renderItem = (
   overrides: Partial<Parameters<typeof DraggableListItem>[0]> = {},
@@ -158,7 +149,7 @@ describe('DraggableListItem', () => {
       renderItem({ item: { ...item, label } });
 
       expect(
-        hasStyle({
+        hasStylexStyle({
           element: screen.getByRole('listitem'),
           style: styles.itemWithMoveButtons,
         }),

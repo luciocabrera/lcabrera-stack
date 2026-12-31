@@ -1,17 +1,14 @@
 // @vitest-environment jsdom
 
-import * as stylex from '@stylexjs/stylex';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import { DraggableListMoveButton } from './DraggableListMoveButton.component';
 import { styles } from './DraggableListMoveButton.stylex';
 
 afterEach(cleanup);
-
-const atEdgeClasses = (stylex.props(styles.buttonAtEdge).className ?? '').split(
-  ' ',
-);
 
 describe('DraggableListMoveButton', () => {
   it.each([
@@ -35,7 +32,7 @@ describe('DraggableListMoveButton', () => {
 
       expect(button.querySelector('path')?.getAttribute('d')).toBe(arrow);
       expect(
-        atEdgeClasses.every((name) => button.classList.contains(name)),
+        hasStylexStyle({ element: button, style: styles.buttonAtEdge }),
       ).toBe(!canMove);
     },
   );
