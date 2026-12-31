@@ -166,6 +166,38 @@ describe('a settings panel in a table with no room to pin it', () => {
     },
   );
 
+  it.each(LAYOUTS)(
+    'keeps a choice that is not accepted when the panel loses its room, and drops it on close: $layout, shouldFillHeight $shouldFillHeight',
+    async (args) => {
+      const choice = () => {
+        const [, show] = screen.getAllByRole<HTMLInputElement>('switch');
+
+        return show;
+      };
+      const openColumns = async () => {
+        await openPanel('table');
+        await press(screen.getByRole('tab', { name: 'Columns' }));
+      };
+      renderTable(args);
+      await openColumns();
+      await press(screen.getByRole('button', { name: 'Pin drawer' }));
+      expect(choice()?.checked).toBe(true);
+      await act(async () => {
+        choice()?.click();
+      });
+      expect(choice()?.checked).toBe(false);
+
+      resizeTo(NARROW);
+      expect(panelTag()).toBe('DIALOG');
+      expect(choice()?.checked).toBe(false);
+
+      resizeTo(WIDE);
+      await press(screen.getByRole('button', { name: 'Close drawer' }));
+      await openColumns();
+      expect(choice()?.checked).toBe(true);
+    },
+  );
+
   it.each(PANELS)(
     'closes on Accept: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
     async ({ opened, ...args }) => {
