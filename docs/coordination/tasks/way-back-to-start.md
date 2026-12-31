@@ -13,7 +13,7 @@ area:
   - packages/ui/src/components/Table/ColumnSettingsDrawer/SortingSection/**
   - packages/ui/src/components/Icons/RestoreIcon/**
 started: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 plan: (none)
 pr: (none)
 issue: #2379
@@ -25,6 +25,6 @@ feat(ui): let a reader go back to the starting order of a list
 
 ## Status / next
 
-- Current step: built on the branch of #2403, checks running
-- Blockers: #2403 merges first
-- Next: take main in, open the pull request
+- Current step: pull request
+- Blockers: #2429 and #2434 merge first
+- Next: take main in and merge
