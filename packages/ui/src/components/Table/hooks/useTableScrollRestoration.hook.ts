@@ -11,7 +11,7 @@ import { useGetTablePersistenceKey } from '../contexts/TableConfig/meta/selector
 import { useGetTableIsLoading } from '../contexts/TableData/data/selectors';
 import { useRouterEntry } from './useRouterEntry.hook';
 import { useScrollResetAfterLoad } from './useScrollResetAfterLoad.hook';
-import { getTableScrollMemory } from './utils/getTableScrollMemory.util';
+import { getTableScrollMemory } from './utils/getTableScrollMemory.service';
 import { startTableScrollSession } from './utils/startTableScrollSession.service';
 
 type UseTableScrollRestorationArgs = {

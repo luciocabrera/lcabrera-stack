@@ -1,5 +1,9 @@
 import type { Location } from 'react-router';
 
+import type { TableEntryArgs } from './toOffsetKey.util';
+
+import { toOffsetKey } from './toOffsetKey.util';
+
 type ClaimTableArgs = {
   readonly box: HTMLElement;
   readonly signature: string;
@@ -14,14 +18,6 @@ type TableClaim = {
   readonly ordinal: number;
   readonly signatureId: number;
 };
-
-type TableEntryArgs = {
-  readonly location: Location;
-  readonly table: string;
-};
-
-const toOffsetKey = ({ location, table }: TableEntryArgs) =>
-  `${location.key}/${table}`;
 
 export const createTableScrollMemory = () => {
   const boxes = new Map<HTMLElement, TableClaim>();

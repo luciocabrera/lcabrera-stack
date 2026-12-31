@@ -30,7 +30,8 @@ hooks/
 ├── utils/
 │   ├── createResizeStartData.util.ts    → Drag-start snapshot: origin + effective width/bounds (+ .test)
 │   ├── createTableScrollMemory.util.ts  → One router's saved positions, by history entry and table (+ .test)
-│   ├── getTableScrollMemory.util.ts     → The memory of a router, by its navigator
+│   ├── toOffsetKey.util.ts              → The key of a table's position: history entry + table name (+ .test)
+│   ├── getTableScrollMemory.service.ts  → The memory of a router, by its navigator (+ .test)
 │   ├── startTableScrollSession.service.ts → Restores, holds and saves one box's position on one history entry
 │   ├── isKeyboardEntry.util.ts          → Is this focus the keyboard arriving on the entry cell (+ .test)
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)

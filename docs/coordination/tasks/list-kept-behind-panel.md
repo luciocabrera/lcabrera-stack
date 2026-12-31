@@ -10,6 +10,9 @@ area:
   - packages/ui/src/components/Table/TableCreateLink/**
   - packages/ui/src/components/Table/utils/toNestedLink*
   - packages/ui/src/components/Table/hooks/utils/getShouldApplyCellFocus*
+  - packages/ui/src/components/Table/hooks/utils/*TableScrollMemory*
+  - packages/ui/src/components/Table/hooks/utils/toOffsetKey*
+  - packages/ui/src/components/Table/hooks/useTableScrollRestoration.hook.ts
   - apps/showcase/src/routes/enterprise-orders/**
   - apps/showcase/e2e/**
 started: 2026-12-31
@@ -25,6 +28,6 @@ keep a list in place while a row's panel opens and closes
 
 ## Status / next
 
-- Current step: built and checked locally; waiting for #2412 to merge
+- Current step: built, merged with main; in review
 - Blockers: none
-- Next: merge main after #2412 and check Back after closing a panel
+- Next: CI and review
