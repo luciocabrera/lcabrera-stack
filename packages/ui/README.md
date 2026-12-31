@@ -820,11 +820,35 @@ route and do not share the result between routes.
 The list still loads:
 
 - after a form or a fetcher submission, such as a save or a delete, also when the action
-  redirects and when the reader closes the panel before the save is done;
+  redirects or fails;
 - on `revalidate()`;
 - when the search string changes, so on another filter, sort or grouping;
 - when a param of the list's own path changes, or its address is opened again;
 - when the reader comes from another page or opens a panel's address directly.
+
+A reader can close the panel, go back or open another row while a save is still running.
+React Router then drops the save's answer, and nothing tells the page when the server has
+written. From then on the list loads on every navigation, as it does without this function,
+until the page itself is loaded again. The new data shows at the first navigation after the
+write, and the list no longer keeps its position. The same happens when a panel opens or
+closes during a fetcher submission or a `revalidate()`, because the function cannot tell
+those apart from a save. It does not happen when the save is done and only the load after
+it is cut off.
+
+The function cannot see a save that is dropped in one of these ways, and the list then
+shows the old data until its next load: the navigation that drops it also changes the
+search string or opens the same address again, the same fetcher submits again, or a second
+save is sent and dropped while the load after the first is still running.
+
+A list with params in its own path names them. Without that, a change of such a param looks
+like a dropped save, and the list loads on every navigation from then on:
+
+```ts
+// The list is at /shops/:shopId/orders
+export const shouldRevalidate = createListShouldRevalidate({
+  listParams: ['shopId'],
+});
+```
 
 The search string holds the filters and the sort, so the panel's address has to carry it.
 Set `isNested` in the `crud` of the loader's `meta`, and the view, edit and create links

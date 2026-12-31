@@ -4,6 +4,7 @@ import { expect, test as it } from '@playwright/test';
 
 import { bodyCells, openGrid, scrollContainer, scrollToEnd } from './grid';
 import { waitForHydration } from './hydration';
+import { readCustomerName, withLockedOrder, writeCustomerName } from './oracle';
 import { fillRequiredFields } from './order-form';
 
 const LIST = '/enterprise-orders';
@@ -190,3 +191,64 @@ it('shows an added, an edited and a deleted row in the list behind the panel', a
   await expect(rowOf(page, added)).toHaveCount(0);
   await expect(newest).toHaveText(before ?? '');
 });
+
+for (const { leave, name } of [
+  {
+    leave: (page: Page) =>
+      page
+        .getByRole('dialog')
+        .first()
+        .getByRole('button', { exact: true, name: 'Close' })
+        .click(),
+    name: 'closed',
+  },
+  { leave: (page: Page) => page.goBack(), name: 'left with Back' },
+]) {
+  it(`shows a save that ends after its panel is ${name}, at the next panel`, async ({
+    page,
+  }) => {
+    await openOrders(page);
+
+    const orderNumber = await findRowInView(page);
+    const nameBefore = (await readCustomerName(orderNumber)) ?? '';
+    const nameAfter = `Saved late, ${name}`;
+
+    try {
+      await withLockedOrder(orderNumber, async () => {
+        await chooseRowAction(page, orderNumber, 'Edit Order');
+
+        const panel = page.getByRole('dialog').first();
+
+        await panel.getByRole('tab', { exact: true, name: 'Customer' }).click();
+        await panel.locator('[name="customer_name"]').fill(nameAfter);
+
+        const save = page.waitForRequest(
+          (request) => request.method() === 'POST',
+        );
+
+        await panel.getByRole('button', { name: 'Save Changes' }).click();
+        await save;
+        await leave(page);
+        await page
+          .getByRole('dialog', { name: 'Discard changes?' })
+          .getByRole('button', { name: 'Discard Changes' })
+          .click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await expect(rowOf(page, orderNumber)).toContainText(nameBefore);
+
+        await chooseRowAction(page, orderNumber, 'View Order');
+        await closePanel(page);
+        await expect(rowOf(page, orderNumber)).toContainText(nameBefore);
+      });
+      await expect.poll(() => readCustomerName(orderNumber)).toBe(nameAfter);
+
+      await chooseRowAction(page, orderNumber, 'View Order');
+      await expect(
+        page.getByRole('dialog', { name: orderNumber }),
+      ).toBeVisible();
+      await expect(rowOf(page, orderNumber)).toContainText(nameAfter);
+    } finally {
+      await writeCustomerName(orderNumber, nameBefore);
+    }
+  });
+}

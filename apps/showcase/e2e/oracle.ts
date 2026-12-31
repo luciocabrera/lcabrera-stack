@@ -145,6 +145,42 @@ type OrderDaysRow = {
   readonly shippedDate: string;
 };
 
+export const readCustomerName = (orderNumber: string) =>
+  withClient(async (client) => {
+    const result = await client.query<{ readonly name: string }>(
+      'SELECT customer_name AS name FROM enterprise_orders WHERE order_number = $1',
+      [orderNumber],
+    );
+
+    return result.rows[0]?.name;
+  });
+
+export const writeCustomerName = (orderNumber: string, name: string) =>
+  withClient((client) =>
+    client.query(
+      'UPDATE enterprise_orders SET customer_name = $2 WHERE order_number = $1',
+      [orderNumber, name],
+    ),
+  );
+
+export const withLockedOrder = <T>(
+  orderNumber: string,
+  run: () => Promise<T>,
+) =>
+  withClient(async (client) => {
+    await client.query('BEGIN');
+    await client.query(
+      'SELECT 1 FROM enterprise_orders WHERE order_number = $1 FOR UPDATE',
+      [orderNumber],
+    );
+
+    try {
+      return await run();
+    } finally {
+      await client.query('ROLLBACK');
+    }
+  });
+
 export const readOrderDays = (orderId: number) =>
   withClient(async (client) => {
     const result = await client.query<OrderDaysRow>(
