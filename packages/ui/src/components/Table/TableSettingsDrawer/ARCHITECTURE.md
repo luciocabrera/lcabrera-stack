@@ -45,7 +45,7 @@ TableSettingsDrawer/
 │   │   ├── useResetColumnOrderAndVisibility → Reset order + visibility from table
 │   │   ├── useResetFilters                → Reset filters from table
 │   │   ├── useResetGrouping               → Reset grouping from table
-│   │   ├── useResetSorting                → Reset sorting from table
+│   │   ├── useResetSorting                → Starting order, or sorting from table
 │   │   ├── useResetTableSettings          → Re-seed both drafts from the table
 │   │   ├── useAddColumnAggregate          → Stage one more aggregate for a column
 │   │   ├── useRemoveColumnAggregate       → Un-stage one of a column's aggregates, or all

@@ -495,6 +495,10 @@ export const translationsEs: TranslationOverrides = {
   table: {
     actions: 'Acciones',
     allSettings: 'Toda la configuración',
+    backToStartingSort: ({ column, others }) =>
+      others === 0
+        ? `Volver al orden inicial: ${column}`
+        : `Volver al orden inicial: ${column} +${others}`,
     cannotGroup: (reason) => `No se puede agrupar por esta columna: ${reason}.`,
     cannotHide: (reason) => `No se puede ocultar esta columna: ${reason}.`,
     cannotPin: (reason) => `No se puede fijar esta columna: ${reason}.`,
@@ -534,6 +538,7 @@ export const translationsEs: TranslationOverrides = {
     measureScope: 'estas funciones son las medidas de la columna que esta mide',
     moreFilters: (count) =>
       count === 1 ? '1 filtro más' : `${count} filtros más`,
+    notSorted: 'Sin ordenar',
     quickFilters: 'Filtros rápidos',
     record: 'Registro',
     resizeColumn: (column) => `Cambiar el ancho de ${column}`,

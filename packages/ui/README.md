@@ -974,13 +974,15 @@ the bar too, and leaves the sort. A filter the loader declares as locked, with
 - The line keeps its height with and without chips, so the rows do not move. Chips
   that do not fit are counted: "+2" opens the filters in the table settings. With
   `features={{ settings: false }}` it only shows the count.
-- Removing the sort chip brings back the order the table started with: the
-  loader's `defaultSorting` or the `initialSorting` of a `Table`. That order has no
-  chip. Above cards a × beside "Sort by" does this instead of a chip.
+- Pressing the sort chip brings back the order the table started with: the
+  loader's `defaultSorting` or the `initialSorting` of a `Table`. The chip then has a
+  round arrow, and says "Not sorted" after the reader cleared the sort. The starting
+  order itself has no chip. On a table without a starting order the chip has a × and
+  clears the sort. Above cards a round button beside "Sort by" does the same.
 - On a narrow line "6 of 14 rows" is "6 of 14". It needs all the rows, so a table that loads them in pages shows the
   number that match: "6 rows".
 - The words are `table.sortedBy`, `table.shownRows`, `table.shownRowsShort`, `table.moreFilters`,
-  `table.clearSort` and, for a range whose first day is later than its last,
+  `table.clearSort`, `table.notSorted`, `table.backToStartingSort` and, for a range whose first day is later than its last,
   `table.datesReversed`.
 
 **When a search finds nothing**, the table names the search and offers "Clear
@@ -1079,7 +1081,8 @@ Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
 the first key applies. The prop is read once, when the table mounts its own
 providers. Changing it later does not reset a sort the reader picked, and
 clearing the sort returns the rows to the order they were given in, not to the
-initial sort.
+initial sort. The sort chip above the rows and "Reset Sorting" in the table settings
+bring the initial sort back.
 
 `initialSorting` is your choice, not the reader's, so it gives way. The first
 column a reader picks on a header, in the column menu or in that column's settings
@@ -1292,7 +1295,9 @@ when the URL has no `sorting` param, the primary key is still appended as the
 tiebreak, and an entry naming a column that is not in `columns` is dropped, as
 it would be from the URL. A sort in the URL overrides it. Clearing the sort in
 the grid writes `sorting={}` to the URL, so the rows go back to primary-key
-order and stay there until the `sorting` param is removed.
+order and stay there until the reader goes back to the starting order. The sort chip
+above the rows does that, and so does "Reset Sorting" or "Reset All Settings" in the
+table settings, after Accept. The URL then has no `sorting` param.
 
 `defaultSorting` is your choice, not the reader's, so it gives way. While it is in
 use, the first column a reader picks on a header, in the column menu or in that
@@ -1301,8 +1306,8 @@ starting order with several columns gives way as a whole, unless the reader pick
 one of them: then only that column turns its direction and the others stay. In the
 table settings, where the sorted columns are listed, changing or adding one keeps
 the others. After any of these the whole sort is the reader's own, and so is a sort
-in the URL, also when it is the same as `defaultSorting`. Accepting settings
-without changing the sort leaves the starting order in use and the URL without a
+in the URL, also when it is the same as `defaultSorting`. Accepting table settings
+whose sort is the starting order puts that order in use, and the URL has no
 `sorting` param. The [`initialSorting`](#starting-with-a-sort-selected) of a `Table`
 gives way by the same rules.
 
