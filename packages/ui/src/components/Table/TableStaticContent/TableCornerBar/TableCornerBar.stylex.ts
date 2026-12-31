@@ -42,6 +42,16 @@ export const styles = stylex.create({
     top: 0,
     width: { default: '2.75rem', [tableCards.phone]: 'auto' },
   }),
+  onlySortOnPhone: {
+    display: {
+      default: 'block',
+      [tableCards.narrow]: 'flex',
+      [tableCards.phone]: {
+        default: 'flex',
+        ':has(> :first-child:empty)': 'none',
+      },
+    },
+  },
   sort: {
     flex: '1',
     minWidth: 0,

@@ -18,21 +18,23 @@ export const SidePanelHeaderToolbar = ({
 
   return (
     <>
-      <Button
-        aria-label={pinButtonTitle}
-        icon={
-          isPinned ? (
-            <PinIcon size={ICON_SIZE_MD} />
-          ) : (
-            <PinOffIcon size={ICON_SIZE_MD} />
-          )
-        }
-        isBusy={isBusy}
-        onClick={onTogglePin}
-        size='mini'
-        title={pinButtonTitle}
-        variant='ghost'
-      />
+      {onTogglePin !== undefined && (
+        <Button
+          aria-label={pinButtonTitle}
+          icon={
+            isPinned ? (
+              <PinIcon size={ICON_SIZE_MD} />
+            ) : (
+              <PinOffIcon size={ICON_SIZE_MD} />
+            )
+          }
+          isBusy={isBusy}
+          onClick={onTogglePin}
+          size='mini'
+          title={pinButtonTitle}
+          variant='ghost'
+        />
+      )}
       <Button
         aria-label={translations.sidePanel.close}
         icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
