@@ -18,6 +18,7 @@ import { TABLE_DENSITY_SCALE } from '../Table.constants';
 import { focusSearchOrTable } from '../TableEmptyState/TableEmptyStateAction/TableEmptyStateFilterActions/focusSearchOrTable.service';
 import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
 import { focusChipAt } from './focusChipAt.service';
+import { focusGridSettings } from './focusGridSettings.service';
 import { TableActiveFilterChip } from './TableActiveFilterChip/TableActiveFilterChip.component';
 import { styles } from './TableActiveFilters.stylex';
 import { TableShownRows } from './TableShownRows/TableShownRows.component';
@@ -50,16 +51,19 @@ export const TableActiveFilters = () => {
   const hiddenCount = hiddenTexts.length;
   const hasChips = chips[0] !== undefined;
 
+  const focusOutsideLine = () => {
+    if (!focusGridSettings(wrapperRef.current)) focusSearchOrTable(wrapperRef);
+  };
+
   const focusAfterRemoving = (place: number) => {
     requestAnimationFrame(() => {
-      if (!focusChipAt({ line: lineRef.current, place }))
-        focusSearchOrTable(wrapperRef);
+      if (!focusChipAt({ line: lineRef.current, place })) focusOutsideLine();
     });
   };
 
   const handleClear = () => {
     clearColumnFilters(activeKeys);
-    focusSearchOrTable(wrapperRef);
+    focusOutsideLine();
   };
 
   const handleMore = () => {

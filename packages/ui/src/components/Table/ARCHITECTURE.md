@@ -251,6 +251,10 @@ it there, so neither prop is drilled and neither is written to a store.
   `initialSorting`. On a list with a starting order the chip and the button of
   `TableCardsSort` show a round arrow and bring that order back, also from an
   unsorted list, where the chip says "Not sorted". Without one they keep the `×`.
+- A pressed chip gives the focus to the chip that takes its place, else to the search
+  box. A grid with neither gives it to its settings button (`focusGridSettings`): the
+  grid itself would hand it to a cell, which moves away with its row when the order
+  changes.
 - All chips are in the document, and `useFittingChips` hides the ones that do not fit
   with `visibility`, so that it can still measure them. The line has a fixed height, so
   neither a chip nor a resize moves the rows.

@@ -15,6 +15,7 @@ import {
 } from './grid';
 import { waitForHydration } from './hydration';
 import { addColumn, clickToolbar } from './settings';
+import { boxOf, openTableCards, tableOf } from './table-cards';
 
 const BY_OVERALL = ['epic', 'code-smell-checker', 'linter-checker'];
 
@@ -142,6 +143,7 @@ it('the sort chip goes back to the starting order, also from no sort', async ({
   await expectOrder(page, { rows: BY_OVERALL });
   await expect(line.locator('[data-chip]')).toHaveCount(0);
   expect(await readTop()).toBe(top);
+  await expect(page.locator('button[data-table-settings]')).toBeFocused();
 
   await openColumnMenu(page, 'Overall');
   await clickMenuAction(page, 'Clear Sorting');
@@ -178,4 +180,27 @@ it('the direction a column already has keeps the sort', async ({ page }) => {
     'aria-sort',
     'descending',
   );
+});
+
+it('the button beside Sort by brings the starting order of the cards back', async ({
+  page,
+}) => {
+  await openTableCards({ page, width: 390 });
+  const table = tableOf(page, 'Repairs');
+  const own = boxOf(table).locator('..');
+  const list = own.getByRole('combobox', { name: 'Sort by' });
+  const back = own.getByRole('button', {
+    name: 'Back to the starting order: Promised on',
+  });
+  const firstCard = table.locator('tbody tr').first();
+
+  await expect(list).toHaveValue('promisedOn');
+  await expect(back).toBeHidden();
+  await list.selectOption({ label: 'Customer' });
+  await expect(firstCard).toContainText('Sailcloth');
+
+  await back.click();
+  await expect(firstCard).toContainText('Oak chair');
+  await expect(list).toBeFocused();
+  await expect(back).toBeHidden();
 });
