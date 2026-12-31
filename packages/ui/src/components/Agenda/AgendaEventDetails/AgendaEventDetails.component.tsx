@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 
 import { agendaStyles } from '#ui/components/Agenda/Agenda.stylex';
 import { isOperableElement } from '#ui/components/Agenda/utils/isOperableElement.util';
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { useClickOutside } from '#ui/hooks/useClickOutside.hook';
 import { isFocusInOtherDialog } from '#ui/utils/isFocusInOtherDialog.util';
 
@@ -83,7 +84,7 @@ export const AgendaEventDetails = ({
       popover='manual'
       ref={ref}
       tabIndex={-1}
-      {...stylex.props(agendaStyles.details)}
+      {...stylex.props(agendaStyles.details, scrollRoom.bothEdges)}
     >
       {children}
     </dialog>

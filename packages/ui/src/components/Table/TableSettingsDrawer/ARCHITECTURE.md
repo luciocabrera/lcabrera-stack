@@ -319,7 +319,7 @@ The content of every tab, sub-tabs included, has the same space on both sides,
 and keeps its place and width when a scroll bar appears.
 `TableSettingsDrawerBody` provides `TabsPanelEdgesContext` around its `Tabs`, and
 `TabsContent` then reserves the bar's room on both edges
-(`scrollbarGutter: stable both-edges`) and takes that room out of the padding:
+(`scrollRoom.bothEdges`; its `SidePanelBody` has `hasScrollRoom={false}`) and takes that room out of the padding:
 `100cqi` is the width of `SidePanelBody`, `100%` the width between the two
 gutters, so half the difference is one bar. The total is `spacing.sm`, as in the
 panel's footer, so the content ends where Accept and Cancel end. The panel asks

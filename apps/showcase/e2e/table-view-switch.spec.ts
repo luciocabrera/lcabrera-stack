@@ -35,7 +35,7 @@ const waitForSave = (page: Page) =>
 it('keeps a table in a narrow box and scrolls it there, not the page', async ({
   page,
 }) => {
-  await openTableCards({ page, width: 560 });
+  await openTableCards({ page, width: 580 });
 
   const table = tableOf(page, WIDE);
 

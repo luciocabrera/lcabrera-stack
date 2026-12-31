@@ -11,6 +11,7 @@ export const styles = stylex.create({
     overflow: 'hidden',
     backgroundColor: colors.surfacePrimary,
     boxSizing: 'border-box',
+    containerType: 'inline-size',
     display: 'flex',
     flexDirection: 'column',
     position: 'relative',
@@ -42,6 +43,7 @@ export const styles = stylex.create({
   virtualContainer: (height: string) => ({
     overscrollBehavior: 'contain',
     position: 'relative',
+    scrollbarWidth: 'thin',
     height,
     overflowX: 'hidden',
     overflowY: 'auto',
@@ -50,6 +52,7 @@ export const styles = stylex.create({
     flex: '1',
     overscrollBehavior: 'contain',
     position: 'relative',
+    scrollbarWidth: 'thin',
     overflowX: 'hidden',
     overflowY: 'auto',
   },

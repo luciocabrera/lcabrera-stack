@@ -45,7 +45,7 @@ export const AppShell = () => {
       </a>
       <div {...stylex.props(styles.layout)}>
         <AppNavigation />
-        <AppDotted onScroll={handleScroll} ref={containerRef}>
+        <AppDotted hasScrollRoom onScroll={handleScroll} ref={containerRef}>
           {beforeContent}
           <main
             id={mainId}
