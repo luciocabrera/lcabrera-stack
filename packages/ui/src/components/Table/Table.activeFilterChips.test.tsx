@@ -126,6 +126,9 @@ const sortAscending = (label: string) => {
   fireEvent.click(screen.getByText('Ascending'));
 };
 
+const sortParam = () =>
+  new URLSearchParams(globalThis.location.search).get('sorting');
+
 const focused = () => globalThis.document.activeElement;
 
 beforeAll(() => {
@@ -185,7 +188,7 @@ describe('the line above the rows of a table given its rows', () => {
     sortAscending('Day');
     expect(chipTexts()).toStrictEqual(['Sorted by Day']);
 
-    await press('Clear sorting: Sorted by Day');
+    await press('Sorted by Day. Back to the starting order: Seats');
     expect(chipTexts()).toStrictEqual([]);
     expect(ariaSort('Seats')).toBe('descending');
     expect(ariaSort('Day')).not.toBe('ascending');
@@ -231,6 +234,30 @@ describe('the line above the rows of a table given its rows', () => {
 
     fireEvent.change(list, { target: { value: 'seats' } });
     expect(list.value).toBe('seats');
+  });
+
+  it('goes back to the first order from the cards', async () => {
+    renderRows({
+      compactLayout: 'cards',
+      initialSorting: [
+        { columnKey: 'seats', direction: 'desc' },
+        { columnKey: 'name', direction: 'asc' },
+      ],
+    });
+    const list = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: 'Sort by',
+    });
+    const name = 'Back to the starting order: Seats +1';
+    const back = screen.getByRole<HTMLButtonElement>('button', { name });
+    expect(back.disabled).toBe(true);
+
+    fireEvent.change(list, { target: { value: '' } });
+    expect(chipTexts()).toStrictEqual(['Not sorted']);
+    expect(back.disabled).toBe(false);
+
+    await press(name);
+    expect(list.value).toBe('seats');
+    expect(back.disabled).toBe(true);
   });
 
   it('follows the width of the cards only with a list to sort them by', () => {
@@ -283,6 +310,7 @@ describe('the line above the rows of a route', () => {
     filters = {},
     hasDefaultSort = false,
     hasSettings = true,
+    hasToolbar = false,
     lockedFilters,
     sorting,
   }: {
@@ -290,6 +318,7 @@ describe('the line above the rows of a route', () => {
     readonly filters?: Partial<ColumnFiltersState<Boat>>;
     readonly hasDefaultSort?: boolean;
     readonly hasSettings?: boolean;
+    readonly hasToolbar?: boolean;
     readonly lockedFilters?: TableLockedFilters;
     readonly sorting?: SortingState<Boat>;
   }) => {
@@ -307,7 +336,11 @@ describe('the line above the rows of a route', () => {
           <AppProviders>
             <TableRouteView<Boat, Fleet>
               activeFilterChips={activeFilterChips}
-              features={{ columnMenu: true, settings: hasSettings }}
+              features={{
+                columnMenu: true,
+                settings: hasSettings,
+                toolbar: hasToolbar,
+              }}
               layout='static'
               quickFilters={SEARCH}
             />
@@ -335,6 +368,7 @@ describe('the line above the rows of a route', () => {
         await press(name);
         await settleRouter(router);
       },
+      settle: () => settleRouter(router),
     };
   };
 
@@ -400,11 +434,9 @@ describe('the line above the rows of a route', () => {
     });
     expect(chipTexts()).toStrictEqual(['Sorted by Seats +1']);
 
-    await pressAndLoad('Clear sorting: Sorted by Seats +1');
+    await pressAndLoad('Sorted by Seats +1. Back to the starting order: Day');
 
-    expect(
-      new URLSearchParams(globalThis.location.search).get('sorting'),
-    ).toBeNull();
+    expect(sortParam()).toBeNull();
     expect(lastRequest()?.effectiveSorting[0]).toMatchObject({
       columnKey: 'day',
       direction: 'desc',
@@ -415,6 +447,68 @@ describe('the line above the rows of a route', () => {
 
     sortAscending('Seats');
     expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
+  });
+
+  it('goes back from a cleared sort, and from Reset Sorting once accepted', async () => {
+    const { pressAndLoad, settle } = await renderRoute({
+      hasDefaultSort: true,
+      hasToolbar: true,
+      sorting: [{ columnKey: 'seats', direction: 'asc' }],
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Seats column actions' }),
+    );
+    fireEvent.click(screen.getByText('Clear Sorting'));
+    await vi.waitFor(() => {
+      expect(sortParam()).toBe('{}');
+    });
+    expect(chipTexts()).toStrictEqual(['Not sorted']);
+
+    await pressAndLoad('Not sorted. Back to the starting order: Day');
+    expect(sortParam()).toBeNull();
+    expect(ariaSort('Day')).toBe('descending');
+
+    sortAscending('Seats');
+    await settle();
+    await pressAndLoad('Table settings');
+    fireEvent.click(screen.getByRole('tab', { name: 'Sorting' }));
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Reset Sorting' })[0] as Element,
+    );
+    expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
+    await pressAndLoad('Accept');
+
+    expect(sortParam()).toBeNull();
+    expect(chipTexts()).toStrictEqual([]);
+    expect(ariaSort('Day')).toBe('descending');
+    sortAscending('Seats');
+    expect(chipTexts()).toStrictEqual(['Sorted by Seats']);
+  });
+
+  it('goes back with Reset All Settings, and leaves the sort alone with Cancel', async () => {
+    const { pressAndLoad } = await renderRoute({
+      hasDefaultSort: true,
+      hasToolbar: true,
+      sorting: [{ columnKey: 'seats', direction: 'asc' }],
+    });
+    const resetAll = async () => {
+      await pressAndLoad('Table settings');
+      fireEvent.click(screen.getByRole('tab', { name: 'General' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Reset All Settings' }),
+      );
+    };
+
+    await resetAll();
+    await pressAndLoad('Cancel');
+    await pressAndLoad('Table settings');
+    await pressAndLoad('Accept');
+    expect(sortParam()).toBe('{"seats":"asc"}');
+
+    await resetAll();
+    await pressAndLoad('Accept');
+    expect(sortParam()).toBeNull();
+    expect(chipTexts()).toStrictEqual([]);
   });
 
   it('moves to the next filter when one beside a sort is removed', async () => {

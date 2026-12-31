@@ -1,18 +1,19 @@
-import type { SortingState } from '#ui/components/Table/Table.types';
-
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
+import { useStartingSorting } from '#ui/components/Table/hooks/useStartingSorting.hook';
 
 import { useTableDrawerContextValue } from '../useTableDrawerContextValue.hook';
 
 export const useResetSorting = () => {
   const { columnsStore } = useTableConfigContextValue();
   const { columnsStore: columnsDrawerStore } = useTableDrawerContextValue();
+  const startingSorting = useStartingSorting();
 
   return () => {
-    const columnsState = columnsStore.get();
-
     columnsDrawerStore.set({
-      sorting: columnsState?.sorting ?? ([] as SortingState),
+      sorting:
+        startingSorting.length === 0
+          ? (columnsStore.get()?.sorting ?? [])
+          : startingSorting,
     });
   };
 };

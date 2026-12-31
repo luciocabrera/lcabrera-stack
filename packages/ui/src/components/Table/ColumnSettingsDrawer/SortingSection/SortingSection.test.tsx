@@ -68,18 +68,26 @@ describe('SortingSection', () => {
     expect(mockSetColumnSorting).not.toHaveBeenCalled();
   });
 
-  it('applies ascending from the draft state and toggles it back off', () => {
-    const { rerender } = render(<SortingSection />);
+  it.each([
+    { direction: 'asc', label: 'Ascending' },
+    { direction: 'desc', label: 'Descending' },
+  ] as const)(
+    'keeps $direction when it is chosen again',
+    ({ direction, label }) => {
+      mockSetColumnSorting.mockClear();
+      const { rerender } = render(<SortingSection />);
 
-    fireEvent.click(getToggle('Ascending'));
-    expect(mockSetColumnSorting).toHaveBeenCalledWith('asc');
+      fireEvent.click(getToggle(label));
+      sortDirectionRef.current = direction;
+      rerender(<SortingSection />);
+      fireEvent.click(getToggle(label));
 
-    sortDirectionRef.current = 'asc';
-    rerender(<SortingSection />);
-
-    fireEvent.click(getToggle('Ascending'));
-    expect(mockSetColumnSorting).toHaveBeenCalledWith(undefined);
-  });
+      expect(mockSetColumnSorting.mock.calls).toStrictEqual([
+        [direction],
+        [direction],
+      ]);
+    },
+  );
 
   it('applies descending independently of the ascending draft state', () => {
     sortDirectionRef.current = 'asc';

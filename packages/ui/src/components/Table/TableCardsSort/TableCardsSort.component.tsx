@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 
 import { Button } from '#ui/components/Button';
-import { MenuCloseIcon } from '#ui/components/Icons';
+import { MenuCloseIcon, RestoreIcon } from '#ui/components/Icons';
 import { Select } from '#ui/components/Select';
 import { ICON_SIZE_MD } from '#ui/design-system/constants';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
@@ -40,7 +40,9 @@ export const TableCardsSort = () => {
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
   const [sort] = useGetColumnsSorting();
-  const { labels, restore } = useReaderSort();
+  const { isStartingSort, restore, restoreText, returnsToStart } =
+    useReaderSort();
+  const RestoreSign = returnsToStart ? RestoreIcon : MenuCloseIcon;
   const setSorting = useSetColumnSorting<Record<string, unknown>>();
   const columns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
   const hasColumnHeading = hasColumnHeadings({ columns, measureHeadings });
@@ -116,12 +118,13 @@ export const TableCardsSort = () => {
           <span {...stylex.props(styles.directionText)}>{directionText}</span>
         </Button>
         <Button
-          aria-label={table.clearSort}
+          aria-label={restoreText}
           customStylex={styles.clear}
-          icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
-          isDisabled={labels.length === 0}
+          icon={<RestoreSign size={ICON_SIZE_MD} />}
+          isDisabled={isStartingSort}
           isIconOnly
           onClick={handleClear}
+          title={restoreText}
         />
       </div>
     </TableOwnControls>

@@ -61,7 +61,7 @@ describe('SortAscendingButton', () => {
     expect(mockOnClose).toHaveBeenCalled();
   });
 
-  it('toggles ascending off when it is already the active direction', () => {
+  it('keeps ascending and closes the menu when it is already the active direction', () => {
     render(
       <SortAscendingButton
         columnKey='name'
@@ -72,10 +72,8 @@ describe('SortAscendingButton', () => {
 
     fireEvent.click(getButton());
 
-    expect(mockSetSorting).toHaveBeenCalledWith({
-      columnKey: 'name',
-      direction: undefined,
-    });
+    expect(mockSetSorting).not.toHaveBeenCalled();
+    expect(mockOnClose).toHaveBeenCalledOnce();
   });
 
   it('marks itself pressed only while ascending is applied', () => {
