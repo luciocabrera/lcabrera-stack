@@ -280,6 +280,25 @@ describe('a settings panel in a table with no room to pin it', () => {
     expect(document.activeElement).toBe(button('Reference column actions'));
   });
 
+  it('does not go back to the first column when a pinned panel takes another', async () => {
+    await renderPinned({
+      layout: 'static',
+      opened: 'column',
+      shouldFillHeight: false,
+    });
+    stubElementBoxes((element) =>
+      element.matches('[aria-label="Status column actions"]'),
+    );
+
+    await press(screen.getByRole('button', { name: 'Status column actions' }));
+    await press(screen.getByText('Manage Column'));
+
+    expect(
+      screen.getByRole('complementary', { name: 'Status' }),
+    ).not.toBeNull();
+    expect(document.activeElement).not.toBe(button('Reference column actions'));
+  });
+
   it('gives the focus to the close button when the pin button goes', async () => {
     stubElementBoxes((element) => !element.closest('dialog, aside'));
     renderTable({ layout: 'static', shouldFillHeight: false });
