@@ -15,6 +15,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import { useState } from 'react';
 import { createRoutesStub } from 'react-router';
 import {
   afterEach,
@@ -36,7 +37,9 @@ import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import type {
+  TableActiveFilterChips,
   TableColumn,
+  TableCompactBelow,
   TableFeatures,
   TableProps,
   TableViewMode,
@@ -47,6 +50,8 @@ import { Table } from './Table.component';
 type Order = { readonly id: string; readonly name: string };
 
 type OrdersArgs = {
+  readonly activeFilterChips?: TableActiveFilterChips;
+  readonly compactBelow?: TableCompactBelow;
   readonly features?: TableFeatures;
   readonly title?: string;
   readonly viewMode?: TableViewMode;
@@ -98,6 +103,40 @@ const orders = ({ features, title = 'Orders', ...view }: OrdersArgs = {}) => (
     {...view}
   />
 );
+
+const OrdersWithChips = () => {
+  const [compactBelow, setCompactBelow] = useState<TableCompactBelow>('48rem');
+  const [title, setTitle] = useState('Orders');
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setTitle('Repairs');
+        }}
+        type='button'
+      >
+        Draw again
+      </button>
+      <button
+        onClick={() => {
+          setCompactBelow('64rem');
+        }}
+        type='button'
+      >
+        Cards sooner
+      </button>
+      {orders({
+        activeFilterChips: 'all',
+        compactBelow,
+        title,
+        viewSwitchKey: 'orders',
+      })}
+    </>
+  );
+};
+
+const chipLine = () => screen.getByTestId('table-active-filters');
 
 const stub = ({ children, onPersist, views }: StubArgs) => {
   const content = (
@@ -273,6 +312,24 @@ describe('the control for the view', () => {
       expect(box.isConnected && box.checked).toBe(true);
       expect(buttons()[0]).toBe(button);
     }
+  });
+
+  it('draws the line of chips anew when the width under which cards show changes, and only then', () => {
+    render(stub({ children: <OrdersWithChips /> }));
+    const first = chipLine();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Draw again' }));
+    openMenu();
+    expect(chipLine()).toBe(first);
+
+    pick('table');
+    const second = chipLine();
+    expect(second).not.toBe(first);
+
+    pick('adaptive');
+    const third = chipLine();
+    fireEvent.click(screen.getByRole('button', { name: 'Cards sooner' }));
+    expect(chipLine()).not.toBe(third);
   });
 
   it('saves a choice, and forgets it when the reader goes back to the view of the table', async () => {

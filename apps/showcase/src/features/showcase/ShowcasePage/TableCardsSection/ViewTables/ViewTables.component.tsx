@@ -15,6 +15,7 @@ export const ViewTables = () => (
   <>
     <div {...stylex.props(styles.box)}>
       <Table
+        activeFilterChips='all'
         columns={CHECKLIST_COLUMNS}
         compactLayout='cards'
         features={{ columnMenu: true, toolbar: true }}
