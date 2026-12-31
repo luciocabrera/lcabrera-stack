@@ -186,5 +186,16 @@ describe('DraggableList', () => {
         .getByRole('button', { name: 'Move Item c down' })
         .getAttribute('aria-disabled'),
     ).toBe('true');
+
+    const [first, second] = screen.getAllByRole('listitem');
+
+    if (!first || !second) throw new Error('Expected 3 list items');
+
+    fireEvent.dragStart(first);
+    fireEvent.dragEnter(second);
+    fireEvent.dragEnd(first);
+
+    expect(onOrderChange.mock.lastCall?.[0]).toEqual(named);
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 });

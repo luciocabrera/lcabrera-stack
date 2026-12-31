@@ -21,7 +21,10 @@ const toChoices = ({
   offered,
   shown,
 }: ToChoicesArgs): readonly QuickFilterChoice[] => {
-  const shownKeys = new Set(shown).intersection(new Set(offered));
+  const offeredKeys = new Set(offered);
+  const shownKeys = new Set(
+    shown.filter((columnKey) => offeredKeys.has(columnKey)),
+  );
 
   return [
     ...[...shownKeys].map((columnKey) => ({ columnKey, isShown: true })),

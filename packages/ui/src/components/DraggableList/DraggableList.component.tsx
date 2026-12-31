@@ -23,13 +23,11 @@ export const DraggableList = ({
     handleDragStart,
     handleMove,
     items,
-    movedItemId,
+    moved,
   } = useDraggableList({
     initialItems,
     onOrderChange,
   });
-  const movedIndex = items.findIndex((item) => item.id === movedItemId);
-  const movedLabel = items[movedIndex]?.label;
 
   return (
     <>
@@ -54,12 +52,8 @@ export const DraggableList = ({
         ))}
       </ul>
       <output {...stylex.props(accessibility.visuallyHidden)}>
-        {movedLabel !== undefined &&
-          common.movedTo({
-            count: items.length,
-            name: movedLabel,
-            position: movedIndex + 1,
-          })}
+        {moved?.name !== undefined &&
+          common.movedTo({ ...moved, name: moved.name })}
       </output>
     </>
   );

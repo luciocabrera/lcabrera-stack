@@ -98,4 +98,23 @@ describe('resolveQuickFilterBar', () => {
       controls: ['GuestAny name', 'City'],
     });
   });
+
+  it('keeps the chosen order when more is named than there is to choose', () => {
+    expect(
+      read({ saved: ['gone', 'day', 'price', 'city', 'guest', 'paid'] }),
+    ).toMatchObject({
+      choices: [shown('day'), shown('city'), shown('paid')],
+      controls: ['GuestAny name', 'Day', 'City', 'Paid'],
+    });
+  });
+
+  it('lists a bar that declares every column in its declared order', () => {
+    expect(
+      read({
+        quickFilters: ['guest', 'day', 'city', 'paid'].map((columnKey) => ({
+          columnKey,
+        })),
+      }).defaultChoices,
+    ).toStrictEqual([shown('day'), shown('city'), shown('paid')]);
+  });
 });

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type {
   DraggableItem,
   DraggableMove,
+  DraggableMoved,
   UseDraggableListProps,
 } from '../DraggableList.types';
 
@@ -14,7 +15,7 @@ export const useDraggableList = ({
 }: UseDraggableListProps) => {
   const [items, setItems] = useState<DraggableItem[]>([...initialItems]);
   const [prevInitialItems, setPrevInitialItems] = useState(initialItems);
-  const [movedItemId, setMovedItemId] = useState<string>();
+  const [moved, setMoved] = useState<DraggableMoved>();
   const dragItemId = useRef<string | undefined>(undefined);
   const dragOverItemId = useRef<string | undefined>(undefined);
 
@@ -44,12 +45,23 @@ export const useDraggableList = ({
 
     dragItemId.current = undefined;
     dragOverItemId.current = undefined;
+    setMoved(undefined);
     commitOrder(reorderItems({ fromId, items, toId }));
   };
 
   const handleMove = ({ direction, id }: DraggableMove) => {
-    setMovedItemId(id);
-    commitOrder(moveItem({ direction, id, items }));
+    const reordered = moveItem({ direction, id, items });
+
+    if (reordered === undefined) return;
+
+    const index = reordered.findIndex((item) => item.id === id);
+
+    setMoved({
+      count: reordered.length,
+      name: reordered[index]?.label,
+      position: index + 1,
+    });
+    commitOrder(reordered);
   };
 
   return {
@@ -59,6 +71,6 @@ export const useDraggableList = ({
     handleDragStart,
     handleMove,
     items,
-    movedItemId,
+    moved,
   };
 };

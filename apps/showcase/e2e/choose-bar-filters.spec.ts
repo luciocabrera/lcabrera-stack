@@ -36,6 +36,6 @@ it('keeps the filters a reader chose for the bar, picked with the keyboard', asy
   await expect
     .poll(async () => JSON.stringify(await page.context().cookies()))
     .toContain('quickFilters');
-  await page.reload();
+  await openTableCards({ page });
   await expect(labels).toHaveText(chosen);
 });

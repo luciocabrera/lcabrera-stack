@@ -21,6 +21,12 @@ export type DraggableMove = {
   readonly id: string;
 };
 
+export type DraggableMoved = {
+  readonly count: number;
+  readonly name: string | undefined;
+  readonly position: number;
+};
+
 export type MoveDirection = 'down' | 'up';
 
 export type UseDraggableListProps = {
