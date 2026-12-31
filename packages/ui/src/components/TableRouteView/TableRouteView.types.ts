@@ -16,6 +16,7 @@ export type TableRouteDisplayProps<
   | 'dataErrorSelector'
   | 'dataSelector'
   | 'dataTotalSelector'
+  | 'emptyNotice'
   | 'emptySearch'
   | 'features'
   | 'quickFilters'

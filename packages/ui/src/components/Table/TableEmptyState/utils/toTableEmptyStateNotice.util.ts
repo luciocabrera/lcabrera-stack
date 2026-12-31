@@ -1,8 +1,12 @@
-import type { TableResponseError } from '#ui/components/Table/Table.types';
+import type {
+  TableEmptyNotice,
+  TableResponseError,
+} from '#ui/components/Table/Table.types';
 import type { Translations } from '#ui/contexts/TranslationsContext';
 
 type ToTableEmptyStateNoticeArgs = {
   readonly columnName: string | undefined;
+  readonly emptyNotice: TableEmptyNotice;
   readonly emptySearchMessage: string | undefined;
   readonly error: TableResponseError | undefined;
   readonly hasFilters: boolean;
@@ -14,6 +18,7 @@ type ToTableEmptyStateNoticeArgs = {
 
 export const toTableEmptyStateNotice = ({
   columnName,
+  emptyNotice,
   emptySearchMessage,
   error,
   hasFilters,
@@ -40,7 +45,10 @@ export const toTableEmptyStateNotice = ({
           message: translations.emptyFiltersHint,
           title: translations.emptyFilters,
         }
-      : { message: translations.empty, title: titleSingular };
+      : {
+          message: emptyNotice.message ?? translations.empty,
+          title: emptyNotice.title ?? titleSingular,
+        };
   }
 
   if (error.kind === 'grouping-refused')

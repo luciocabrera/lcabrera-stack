@@ -949,6 +949,30 @@ the bar too, and leaves the sort. A filter the loader declares as locked, with
   `table.clearSort` and, for a range whose first day is later than its last,
   `table.datesReversed`.
 
+**When your app filters the rows itself**, the table cannot know why it got none.
+Keep the table on the page and tell it with `emptyNotice`, so its header and a pinned
+settings panel stay where they are:
+
+```tsx
+<Table
+  columns={columns}
+  emptyNotice={{
+    actions: [
+      { id: 'clear', label: 'Clear the search', onSelect: clearSearch },
+    ],
+    message: 'Check the spelling, or clear the search.',
+    title: `No results for “${search}”`,
+  }}
+  response={visibleRows}
+/>
+```
+
+It shows only when the table has no rows, no failed load and no active filter of its
+own; otherwise the table's own text and buttons stay. Each part is optional, and what
+you leave out is the text of an empty table. The first action is the main button. Leave
+`emptyNotice` out while your own filters are off, or an empty list is called a search
+without results.
+
 **When a search finds nothing**, the table names the search and offers "Clear
 search". `emptySearch` adds your own sentence and actions, for example to search
 in more rows than the list shows:
@@ -969,7 +993,7 @@ main button. "Clear search" leaves the other filters on; with some on, "Clear
 other filters" stands beside it. When an action of yours removes some of those
 filters, name their columns in its `clears`, for example `clears: ['createdAt']`. "Clear
 other filters" is then left out while your actions name every other filter that is on.
-`clears` only describes the action: its `onSelect` or `to` still removes the filters. "Retry" shows only after a load that failed.
+The searched column needs no entry: "Clear search" is always there. `clears` only describes the action: its `onSelect` or `to` still removes the filters. "Retry" shows only after a load that failed.
 
 ### Sorting by one column at a time
 
