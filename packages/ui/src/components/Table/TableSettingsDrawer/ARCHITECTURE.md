@@ -291,8 +291,11 @@ See [TableDrawerContext/ARCHITECTURE.md](TableDrawerContext/ARCHITECTURE.md) for
 - **Panel width**: `settingsPanelWidth` is owned by `TableConfig.metaStore`, written
   per frame while the splitter is dragged and persisted once the gesture ends. A
   pinned panel is drawn no wider than `pinnedPanelRoom`
-- **Cancel**: `hooks/useCancelTableSettings` (shared by the panel close, the
-  header toolbar close, and the footer Cancel button) calls
+- **Close**: `hooks/useCloseTableSettings` (the header toolbar close and the
+  panel's own `onClose`) drops the draft and closes, pinned or not. The pin stays
+  saved. A pinned panel is no dialog, so the hook moves the focus to the settings
+  button
+- **Cancel**: `hooks/useCancelTableSettings` (the footer Cancel button) calls
   `useResetTableSettings()` to read current table state back into the drawer
   store, then `hooks/useCloseTableSettingsIfUnpinned` closes only when
   unpinned; the whole flow no-ops while busy. It re-seeds the grouping draft

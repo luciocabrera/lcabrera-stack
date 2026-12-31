@@ -20,7 +20,7 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 import { ColumnSettingsDrawerBody } from './ColumnSettingsDrawerBody/ColumnSettingsDrawerBody.component';
 import { ColumnSettingsDrawerFooter } from './ColumnSettingsDrawerFooter/ColumnSettingsDrawerFooter.component';
 import { ColumnSettingsDrawerHeader } from './ColumnSettingsDrawerHeader/ColumnSettingsDrawerHeader.component';
-import { useCancelColumnSettings } from './hooks/useCancelColumnSettings.hook';
+import { useCloseColumnSettings } from './hooks/useCloseColumnSettings.hook';
 
 export const ColumnSettingsDrawer = () => {
   const translations = useTranslations();
@@ -30,7 +30,10 @@ export const ColumnSettingsDrawer = () => {
   const columnKey = useGetTableColumnSelectedKey<Record<string, unknown>>();
   const column = useGetNormalizedColumn<Record<string, unknown>>(columnKey);
   const isBusy = isLoading || isLoadingMore;
-  const cancelColumnSettings = useCancelColumnSettings({ isBusy });
+  const closeColumnSettings = useCloseColumnSettings({
+    columnLabel: column.label,
+    isBusy,
+  });
   const wrapperRef = useTableWrapperRef();
   const panelWidth = useGetTableSettingsPanelWidth({ isPinned });
   const resetPanelWidth = useResetTableSettingsPanelWidth();
@@ -43,7 +46,7 @@ export const ColumnSettingsDrawer = () => {
       isOpen={true}
       isPinned={isPinned}
       isResizable
-      onClose={cancelColumnSettings}
+      onClose={closeColumnSettings}
       onWidthChange={setPanelWidth}
       onWidthCommit={syncPanelWidth}
       onWidthReset={resetPanelWidth}

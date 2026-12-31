@@ -17,7 +17,7 @@ import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
 } from '../../contexts/TableData/data/selectors';
-import { useCancelColumnSettings } from '../hooks/useCancelColumnSettings.hook';
+import { useCloseColumnSettings } from '../hooks/useCloseColumnSettings.hook';
 
 export const ColumnSettingsDrawerHeader = <
   TData extends Record<string, unknown>,
@@ -28,8 +28,11 @@ export const ColumnSettingsDrawerHeader = <
   const isPinned = useGetTableIsColumnSettingsPinned();
   const columnKey = useGetTableColumnSelectedKey<TData>();
   const isBusy = isLoading || isLoadingMore;
-  const cancelColumnSettings = useCancelColumnSettings({ isBusy });
   const column = useGetNormalizedColumn<TData>(columnKey);
+  const closeColumnSettings = useCloseColumnSettings({
+    columnLabel: column.label,
+    isBusy,
+  });
 
   const setIsPinned = useSetTableIsColumnSettingsPinned();
 
@@ -47,7 +50,7 @@ export const ColumnSettingsDrawerHeader = <
         <SidePanelHeaderToolbar
           isBusy={isBusy}
           isPinned={isPinned}
-          onClose={cancelColumnSettings}
+          onClose={closeColumnSettings}
           {...(hasPinnedPanelRoom && { onTogglePin: handleTogglePin })}
         />
       }

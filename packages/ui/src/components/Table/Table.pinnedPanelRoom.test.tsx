@@ -143,6 +143,30 @@ describe('a settings panel in a table with no room to pin it', () => {
   );
 
   it.each(PANELS)(
+    'closes a pinned panel with its close button, and keeps the pin: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
+    async ({ opened, ...args }) => {
+      renderTable(args);
+      await openPanel(opened);
+      await press(screen.getByRole('button', { name: 'Pin drawer' }));
+      await press(screen.getByRole('button', { name: 'Cancel' }));
+      expect(panelTag()).toBe('ASIDE');
+
+      screen.getByRole('button', { name: 'Close drawer' }).focus();
+      await press(screen.getByRole('button', { name: 'Close drawer' }));
+
+      expect(screen.queryByTestId('side-panel')).toBeNull();
+      expect(document.activeElement).toBe(
+        button(
+          opened === 'table' ? 'Table settings' : 'Reference column actions',
+        ),
+      );
+
+      await openPanel(opened);
+      expect(panelTag()).toBe('ASIDE');
+    },
+  );
+
+  it.each(PANELS)(
     'closes on Accept: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
     async ({ opened, ...args }) => {
       renderTable(args);

@@ -84,6 +84,10 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
   useGetTableIsTableSettingsPinned: () => isTableSettingsPinnedMock(),
 }));
 
+vi.mock('#ui/components/Table/contexts/TableWrapper', () => ({
+  useTableWrapperRef: () => ({ current: null }),
+}));
+
 vi.mock('../TableDrawerContext/actions', () => ({
   useResetTableSettings: () => resetTableDrawerSettingsMock,
 }));
@@ -137,7 +141,7 @@ describe('TableSettingsDrawerHeader', () => {
     expect(setTableIsTableSettingsOpenMock).toHaveBeenCalledWith(false);
   });
 
-  it('cancels drawer changes and keeps open when pinned on toolbar close', () => {
+  it('cancels drawer changes and closes when pinned on toolbar close', () => {
     isTableSettingsPinnedMock.mockReturnValue(true);
 
     render(<TableSettingsDrawerHeader />);
@@ -145,7 +149,8 @@ describe('TableSettingsDrawerHeader', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
 
     expect(resetTableDrawerSettingsMock).toHaveBeenCalledTimes(1);
-    expect(setTableIsTableSettingsOpenMock).not.toHaveBeenCalled();
+    expect(setTableIsTableSettingsOpenMock).toHaveBeenCalledWith(false);
+    expect(setTableIsTableSettingsPinnedMock).not.toHaveBeenCalled();
   });
 
   it('ignores pin toggling and closing while busy', () => {

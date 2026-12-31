@@ -14,13 +14,13 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableSettingsDrawerHeaderProps } from './TableSettingsDrawerHeader.types';
 
-import { useCancelTableSettings } from '../hooks/useCancelTableSettings.hook';
+import { useCloseTableSettings } from '../hooks/useCloseTableSettings.hook';
 
 export const TableSettingsDrawerHeader = ({
   isBusy = false,
 }: TableSettingsDrawerHeaderProps) => {
   const translations = useTranslations();
-  const cancelTableSettings = useCancelTableSettings({ isBusy });
+  const closeTableSettings = useCloseTableSettings({ isBusy });
   const hasPinnedPanelRoom = useGetTableHasPinnedPanelRoom();
   const isPinned = useGetTableIsTableSettingsPinned();
   const setTableIsTableSettingsPinned = useSetTableIsTableSettingsPinned();
@@ -39,7 +39,7 @@ export const TableSettingsDrawerHeader = ({
         <SidePanelHeaderToolbar
           isBusy={isBusy}
           isPinned={isPinned}
-          onClose={cancelTableSettings}
+          onClose={closeTableSettings}
           {...(hasPinnedPanelRoom && { onTogglePin: handleTogglePin })}
         />
       }

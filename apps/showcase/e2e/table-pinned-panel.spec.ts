@@ -99,11 +99,14 @@ const tableSettingsOf = (table: Locator) =>
     .getByRole('button', { name: 'Table settings' });
 
 const openSettingsOf = async (table: Locator) => {
+  const close = table.page().getByRole('button', { name: 'Close drawer' });
+
   await expect(async () => {
-    await tableSettingsOf(table).click({ timeout: 2000 });
-    await expect(
-      table.page().getByRole('button', { name: 'Close drawer' }),
-    ).toBeVisible({ timeout: 2000 });
+    if (!(await close.isVisible())) {
+      await tableSettingsOf(table).click({ timeout: 2000 });
+    }
+
+    await expect(close).toBeVisible({ timeout: 2000 });
   }).toPass();
 };
 
@@ -194,6 +197,46 @@ it('treats the settings of a column as it treats those of the table', async ({
   ).toBeVisible();
   await expect(pinOf(page)).toHaveCount(0);
   await closePanel(page);
+});
+
+const buttonOf = (page: Page, name: string) =>
+  page.getByRole('button', { exact: true, name });
+
+it('closes the pinned settings of a table, and opens them pinned again', async ({
+  page,
+}) => {
+  const table = await openGrid(page);
+  await openSettingsOf(table);
+  await page.getByRole('button', { name: 'Pin drawer' }).click();
+  await page.getByRole('button', { exact: true, name: 'Cancel' }).click();
+  await expect(panelOf(page)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Close drawer' }).click();
+  await expect(panelOf(page)).toHaveCount(0);
+  await expect(buttonOf(page, 'Table settings')).toBeFocused();
+
+  await openSettingsOf(table);
+  await expect(panelOf(page)).toBeVisible();
+});
+
+it('closes the pinned settings of a column, and opens them pinned again', async ({
+  page,
+}) => {
+  const panel = page.getByRole('complementary', { exact: true, name: COLUMN });
+  await openGrid(page);
+  await openColumnMenu(page, COLUMN);
+  await clickMenuAction(page, 'Manage Column');
+  await page.getByRole('button', { name: 'Pin drawer' }).click();
+  await page.getByRole('button', { exact: true, name: 'Cancel' }).click();
+  await expect(panel).toBeVisible();
+
+  await page.getByRole('button', { name: 'Close drawer' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(buttonOf(page, `${COLUMN} column actions`)).toBeFocused();
+
+  await openColumnMenu(page, COLUMN);
+  await clickMenuAction(page, 'Manage Column');
+  await expect(panel).toBeVisible();
 });
 
 it('keeps a width of rows beside a panel dragged as wide as it goes', async ({

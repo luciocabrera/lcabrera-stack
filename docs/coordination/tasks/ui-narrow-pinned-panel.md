@@ -10,10 +10,9 @@ area:
   - packages/ui/src/components/Table/TableStaticContent/TableStaticFrame/**
   - packages/ui/src/components/Table/TableStaticContent/TableStaticContent.stylex.ts
   - packages/ui/src/components/Table/TableContent/TableContent.component.tsx
-  - packages/ui/src/components/Table/TableSettingsDrawer/TableSettingsDrawer.component.tsx
-  - packages/ui/src/components/Table/TableSettingsDrawer/TableSettingsDrawerHeader/**
-  - packages/ui/src/components/Table/ColumnSettingsDrawer/ColumnSettingsDrawer.component.tsx
-  - packages/ui/src/components/Table/ColumnSettingsDrawer/ColumnSettingsDrawerHeader/**
+  - packages/ui/src/components/Table/TableSettingsDrawer/**
+  - packages/ui/src/components/Table/ColumnSettingsDrawer/**
+  - packages/ui/src/components/Table/utils/focusButtonNamed.service*
   - packages/ui/src/components/Table/contexts/TableConfig/meta/selectors/**
   - packages/ui/src/components/Table/contexts/TableConfig/columns/actions/utils/resolveSettingsStatePatch.util*
   - packages/ui/src/components/Table/utils/*PanelRoom.util*
@@ -31,7 +30,8 @@ issue: #2430
 
 ## What
 
-keep rows in reach when a panel is pinned in a narrow table
+keep rows in reach when a panel is pinned in a narrow table, and let "Close
+drawer" close a pinned panel (#2435)
 
 ## Status / next
 

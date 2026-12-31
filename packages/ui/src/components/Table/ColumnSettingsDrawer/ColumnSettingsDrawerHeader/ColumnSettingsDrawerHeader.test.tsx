@@ -97,6 +97,10 @@ vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
   useGetTableIsLoadingMore: () => useGetTableIsLoadingMoreMock(),
 }));
 
+vi.mock('#ui/components/Table/contexts/TableWrapper', () => ({
+  useTableWrapperRef: () => ({ current: null }),
+}));
+
 vi.mock('../ColumnDrawerContext/actions', () => ({
   useResetAllColumnDrawerSettings: () => resetAllColumnDrawerSettingsMock,
 }));
@@ -156,14 +160,15 @@ describe('ColumnSettingsDrawerHeader', () => {
     expect(resetAllColumnDrawerSettingsMock).toHaveBeenCalledWith(true);
   });
 
-  it('cancels drawer changes without closing when pinned on toolbar close', () => {
+  it('cancels drawer changes and closes when pinned on toolbar close', () => {
     isColumnSettingsPinnedMock.mockReturnValue(true);
 
     render(<ColumnSettingsDrawerHeader />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
 
-    expect(resetAllColumnDrawerSettingsMock).toHaveBeenCalledWith(false);
+    expect(resetAllColumnDrawerSettingsMock).toHaveBeenCalledWith(true);
+    expect(setIsColumnSettingsPinnedMock).not.toHaveBeenCalled();
   });
 
   it('ignores pin toggling and closing while busy', () => {
