@@ -63,6 +63,12 @@ describe('enterprise-orders loader', () => {
     expect(structuredClone(result.metaState)).toStrictEqual(result.metaState);
   });
 
+  it('tells the table that a row opens over the list', async () => {
+    const { metaState } = await invokeLoader();
+
+    expect(metaState.crud?.isNested).toBe(true);
+  });
+
   it('bakes distinct descriptors with loader transport onto filterable string columns', async () => {
     const { columnsState } = await invokeLoader();
     const { columns } = columnsState;

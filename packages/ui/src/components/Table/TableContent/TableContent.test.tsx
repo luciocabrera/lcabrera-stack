@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 
 import { cleanup, render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import {
   afterEach,
   beforeEach,
@@ -216,6 +217,26 @@ describe('TableContent', () => {
         .getByRole('button', { name: 'Table settings' })
         .getAttribute('aria-disabled'),
     ).toBe('true');
+  });
+
+  it.each([
+    { href: '/orders/new?sorting=a', isNested: true },
+    { href: '/orders/new', isNested: false },
+  ])('links to $href when isNested is $isNested', ({ href, isNested }) => {
+    useGetTableCrudMock.mockReturnValueOnce({ create: true, isNested });
+
+    render(
+      <RouterProvider
+        router={createMemoryRouter(
+          [{ element: <TableContent />, path: '/orders' }],
+          { initialEntries: ['/orders?sorting=a'] },
+        )}
+      />,
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'Create Order' }).getAttribute('href'),
+    ).toBe(href);
   });
 
   it('renders square corners by default', () => {

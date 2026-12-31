@@ -4,8 +4,8 @@ import { ThemeProvider } from '@lcabrera/ui/contexts/ThemeContext';
 import { mockDialogElement } from '@lcabrera/ui/utils/tests/mockDialogElement.util';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createContext, use } from 'react';
-import { createRoutesStub, useLocation } from 'react-router';
-import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
+import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
 
 import type { EnterpriseOrderValues } from '../config';
 
@@ -38,20 +38,25 @@ type RenderModalArgs = {
 };
 
 const renderModal = ({ node, search = '' }: RenderModalArgs) => {
-  const Stub = createRoutesStub([
-    {
-      action: vi.fn(),
-      Component: ModalRoute,
-      path: '/enterprise-orders/new',
-    },
-    { Component: ListRoute, path: '/enterprise-orders' },
-  ]);
+  const router = createMemoryRouter(
+    [
+      {
+        action: () => ({}),
+        Component: ModalRoute,
+        path: '/enterprise-orders/new',
+      },
+      { Component: ListRoute, path: '/enterprise-orders' },
+    ],
+    { initialEntries: [`/enterprise-orders/new${search}`] },
+  );
 
-  return render(
+  render(
     <ModalUnderTestContext value={node}>
-      <Stub initialEntries={[`/enterprise-orders/new${search}`]} />
+      <RouterProvider router={router} />
     </ModalUnderTestContext>,
   );
+
+  return router;
 };
 
 it('renders the create Form inside the modal with its tabs and submit action', () => {
@@ -96,13 +101,31 @@ it('renders read-only values and no submit action in view mode', () => {
   expect(screen.queryAllByRole('textbox', { hidden: true })).toHaveLength(0);
 });
 
-it('returns to the list with its search string when it closes', async () => {
-  renderModal({
+it('returns to the list with its search string and its scroll position when it closes', async () => {
+  const router = renderModal({
     node: <OrderFormModal mode='view' title='An order' />,
     search: '?sorting=a',
   });
 
   fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Close' }));
+
+  expect(await screen.findByText('List?sorting=a')).toBeDefined();
+  expect(router.state.preventScrollReset).toBe(true);
+});
+
+it('cancels to the list with its search string when there is no page to go back to', async () => {
+  renderModal({
+    node: (
+      <OrderFormModal
+        mode='create'
+        submitLabel='Create Order'
+        title='New Order'
+      />
+    ),
+    search: '?sorting=a',
+  });
+
+  fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Cancel' }));
 
   expect(await screen.findByText('List?sorting=a')).toBeDefined();
 });

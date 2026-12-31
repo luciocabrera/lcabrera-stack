@@ -11,9 +11,7 @@ export const getShouldApplyCellFocus = ({
     return true;
   }
 
-  const menu = activeElement.closest('[popover]');
-
-  if (menu !== null && cell.contains(menu)) return false;
+  if (cell.contains(activeElement.closest('[popover]'))) return false;
 
   return (
     cell.closest('[role="grid"],[role="treegrid"]')?.contains(activeElement) ??
