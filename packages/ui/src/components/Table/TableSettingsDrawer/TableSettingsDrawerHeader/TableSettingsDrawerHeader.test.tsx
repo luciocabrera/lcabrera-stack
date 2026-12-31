@@ -80,6 +80,7 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/actions', () => ({
 }));
 
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
+  useGetTableHasPinnedPanelRoom: () => true,
   useGetTableIsTableSettingsPinned: () => isTableSettingsPinnedMock(),
 }));
 

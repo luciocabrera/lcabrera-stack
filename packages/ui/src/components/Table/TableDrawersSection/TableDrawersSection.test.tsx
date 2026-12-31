@@ -93,6 +93,10 @@ vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableIsTableSettingsOpen: useGetTableIsTableSettingsOpenMock,
 }));
 
+vi.mock('./useMeasurePinnedPanelRoom.hook', () => ({
+  useMeasurePinnedPanelRoom: vi.fn(),
+}));
+
 afterEach(() => {
   cleanup();
 });

@@ -80,6 +80,7 @@ vi.mock('../contexts/TableConfig/columns/selectors', () => ({
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableCrud: useGetTableCrudMock,
   useGetTableDeleteActionPath: useGetTableDeleteActionPathMock,
+  useGetTableIsPinnedPanelUnmeasured: () => false,
   useGetTableIsRounded: useGetTableIsRoundedMock,
   useGetTableIsTableSettingsOpen: () => false,
   useGetTableThreshold: useGetTableThresholdMock,

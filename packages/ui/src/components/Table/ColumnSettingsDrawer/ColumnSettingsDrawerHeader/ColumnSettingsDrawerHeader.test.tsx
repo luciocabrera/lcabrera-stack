@@ -88,6 +88,7 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/actions', () => ({
 
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
   useGetTableColumnSelectedKey: () => 'revenue',
+  useGetTableHasPinnedPanelRoom: () => true,
   useGetTableIsColumnSettingsPinned: () => isColumnSettingsPinnedMock(),
 }));
 

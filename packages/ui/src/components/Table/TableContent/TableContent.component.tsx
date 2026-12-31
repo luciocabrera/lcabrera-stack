@@ -2,10 +2,12 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { TableContentProps } from './TableContent.types';
 
+import { useGetTableIsPinnedPanelUnmeasured } from '../contexts/TableConfig/meta/selectors';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
 import { TableBase } from '../TableBase';
 import { TableBody } from '../TableBody';
 import { TableDrawersSection } from '../TableDrawersSection';
+import { unmeasuredPanelStyles } from '../TableDrawersSection/unmeasuredPanel.stylex';
 import { TableHeader } from '../TableHeader';
 import { TableQuickFilters } from '../TableQuickFilters/TableQuickFilters.component';
 import { TableTitle } from '../TableTitle';
@@ -29,14 +31,25 @@ export const TableContent = <TData extends Record<string, unknown>, TResponse>({
       dataTotalSelector,
       onLoadMore,
     });
+  const isPanelUnmeasured = useGetTableIsPinnedPanelUnmeasured();
   const wrapperContextValue = { containerRef, wrapperRef };
 
   return (
     <TableWrapperContext value={wrapperContextValue}>
-      <div ref={wrapperRef} {...stylex.props(styles.wrapper)}>
+      <div
+        ref={wrapperRef}
+        {...stylex.props(
+          styles.wrapper,
+          isPanelUnmeasured && unmeasuredPanelStyles.wrapper,
+        )}
+      >
         <div
           data-rounded={String(isRounded)}
-          {...stylex.props(styles.outerContainer, isRounded && styles.rounded)}
+          {...stylex.props(
+            styles.outerContainer,
+            isRounded && styles.rounded,
+            isPanelUnmeasured && unmeasuredPanelStyles.frame,
+          )}
         >
           <TableTitle
             actions={<TableTitleActions actions={actions} />}

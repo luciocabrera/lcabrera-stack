@@ -13,6 +13,7 @@ import {
 } from '../contexts/TableConfig/meta/selectors';
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
+import { useMeasurePinnedPanelRoom } from './useMeasurePinnedPanelRoom.hook';
 
 export const TableDrawersSection = () => {
   const isColumnSettingsOpen = useGetTableIsColumnSettingsOpen();
@@ -20,6 +21,8 @@ export const TableDrawersSection = () => {
   const columnKey = useGetTableColumnSelectedKey();
   const drawersSyncNonce = useGetTableDrawersSyncNonce();
   const { features, viewSwitchKey } = use(TablePresentationContext);
+
+  useMeasurePinnedPanelRoom();
 
   if (viewSwitchKey === undefined && !features.settings) return;
 

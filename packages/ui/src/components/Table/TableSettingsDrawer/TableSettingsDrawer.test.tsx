@@ -212,6 +212,7 @@ vi.mock('../contexts/TableConfig/meta/actions', () => ({
 }));
 
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
+  useGetTableHasPinnedPanelRoom: () => true,
   useGetTableIsGroupingEnabled: () => false,
   useGetTableIsTableSettingsPinned: () => isTableSettingsPinnedMock(),
   useGetTableSettingsPanelWidth: () => panelWidthMock(),

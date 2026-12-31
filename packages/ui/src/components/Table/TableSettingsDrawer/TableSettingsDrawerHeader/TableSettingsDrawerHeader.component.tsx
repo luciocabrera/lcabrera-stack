@@ -5,7 +5,10 @@ import {
   SidePanelTitle,
 } from '#ui/components/SidePanel';
 import { useSetTableIsTableSettingsPinned } from '#ui/components/Table/contexts/TableConfig/meta/actions';
-import { useGetTableIsTableSettingsPinned } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import {
+  useGetTableHasPinnedPanelRoom,
+  useGetTableIsTableSettingsPinned,
+} from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_LG } from '#ui/design-system/constants';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -18,6 +21,7 @@ export const TableSettingsDrawerHeader = ({
 }: TableSettingsDrawerHeaderProps) => {
   const translations = useTranslations();
   const cancelTableSettings = useCancelTableSettings({ isBusy });
+  const hasPinnedPanelRoom = useGetTableHasPinnedPanelRoom();
   const isPinned = useGetTableIsTableSettingsPinned();
   const setTableIsTableSettingsPinned = useSetTableIsTableSettingsPinned();
 
@@ -36,7 +40,7 @@ export const TableSettingsDrawerHeader = ({
           isBusy={isBusy}
           isPinned={isPinned}
           onClose={cancelTableSettings}
-          onTogglePin={handleTogglePin}
+          {...(hasPinnedPanelRoom && { onTogglePin: handleTogglePin })}
         />
       }
     >

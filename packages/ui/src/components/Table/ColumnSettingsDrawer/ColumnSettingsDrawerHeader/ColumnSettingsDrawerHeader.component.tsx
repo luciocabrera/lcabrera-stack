@@ -8,6 +8,7 @@ import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfi
 import { useSetTableIsColumnSettingsPinned } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import {
   useGetTableColumnSelectedKey,
+  useGetTableHasPinnedPanelRoom,
   useGetTableIsColumnSettingsPinned,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_LG } from '#ui/design-system/constants';
@@ -23,6 +24,7 @@ export const ColumnSettingsDrawerHeader = <
 >() => {
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
+  const hasPinnedPanelRoom = useGetTableHasPinnedPanelRoom();
   const isPinned = useGetTableIsColumnSettingsPinned();
   const columnKey = useGetTableColumnSelectedKey<TData>();
   const isBusy = isLoading || isLoadingMore;
@@ -46,7 +48,7 @@ export const ColumnSettingsDrawerHeader = <
           isBusy={isBusy}
           isPinned={isPinned}
           onClose={cancelColumnSettings}
-          onTogglePin={handleTogglePin}
+          {...(hasPinnedPanelRoom && { onTogglePin: handleTogglePin })}
         />
       }
     >

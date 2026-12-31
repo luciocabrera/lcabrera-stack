@@ -32,7 +32,7 @@ export const ColumnSettingsDrawer = () => {
   const isBusy = isLoading || isLoadingMore;
   const cancelColumnSettings = useCancelColumnSettings({ isBusy });
   const wrapperRef = useTableWrapperRef();
-  const panelWidth = useGetTableSettingsPanelWidth();
+  const panelWidth = useGetTableSettingsPanelWidth({ isPinned });
   const resetPanelWidth = useResetTableSettingsPanelWidth();
   const setPanelWidth = useSetTableSettingsPanelWidth();
   const syncPanelWidth = useSyncTableSettingsPanelWidth();

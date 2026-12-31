@@ -1,6 +1,7 @@
 import type { TableMetaState } from '#ui/components/Table/Table.types';
 
 import { getIsTableSettingsOpen } from './getIsTableSettingsOpen.util';
+import { isPanelPinned } from './isPanelPinned.util';
 
 type GetColumnSettingsNextStatePatchArgs = {
   readonly metaState?: Partial<TableMetaState>;
@@ -9,7 +10,12 @@ type GetColumnSettingsNextStatePatchArgs = {
 export const getColumnSettingsNextStatePatch = ({
   metaState,
 }: GetColumnSettingsNextStatePatchArgs) => {
-  if (metaState?.isColumnSettingsPinned ?? false) {
+  if (
+    isPanelPinned({
+      isPinSaved: metaState?.isColumnSettingsPinned,
+      room: metaState?.pinnedPanelRoom,
+    })
+  ) {
     return {
       isColumnSettingsOpen: true,
     };

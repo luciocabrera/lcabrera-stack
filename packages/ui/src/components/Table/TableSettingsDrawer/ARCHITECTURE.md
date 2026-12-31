@@ -289,7 +289,8 @@ See [TableDrawerContext/ARCHITECTURE.md](TableDrawerContext/ARCHITECTURE.md) for
   [ADR-115](../../../../../../docs/decisions/ADR-115-the-settings-panel-separates-what-the-table-asks-from-how-the-panel-is-shaped.md)
   moved it out of the table)
 - **Panel width**: `settingsPanelWidth` is owned by `TableConfig.metaStore`, written
-  per frame while the splitter is dragged and persisted once the gesture ends
+  per frame while the splitter is dragged and persisted once the gesture ends. A
+  pinned panel is drawn no wider than `pinnedPanelRoom`
 - **Cancel**: `hooks/useCancelTableSettings` (shared by the panel close, the
   header toolbar close, and the footer Cancel button) calls
   `useResetTableSettings()` to read current table state back into the drawer

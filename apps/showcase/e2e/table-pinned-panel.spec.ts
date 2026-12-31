@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, test as it } from '@playwright/test';
 
+import { clickMenuAction, openColumnMenu, openGrid, reloadGrid } from './grid';
 import { boxOf, openTableCards, settingsOf, tableOf } from './table-cards';
 
 const FILLING = 'Loans in a box';
@@ -63,21 +64,221 @@ for (const name of [FILLING, AS_TALL_AS_ITS_ROWS])
       .toStrictEqual({ height: before.height, width: before.width });
   });
 
-it('puts a pinned panel under the rows of a table that is too narrow for both', async ({
+const COLUMN = 'Order #';
+
+const ROWS_WIDTH = 320;
+
+const PHONE = { height: 900, width: 390 };
+
+const HOME_TABLES = [FILLING, AS_TALL_AS_ITS_ROWS].map((name) => ({
+  name,
+  open: async (page: Page) => {
+    await openTableCards({ page });
+
+    return tableOf(page, name);
+  },
+}));
+
+const TABLES = [
+  ...HOME_TABLES,
+  { name: 'a virtual table', open: async (page: Page) => openGrid(page) },
+];
+
+const dialogOf = (page: Page) =>
+  page.getByRole('dialog', { exact: true, name: 'Table Settings' });
+
+const tableSettingsOf = (table: Locator) =>
+  table
+    .page()
+    .locator('div')
+    .filter({ has: table })
+    .filter({
+      has: table.page().getByRole('button', { name: 'Table settings' }),
+    })
+    .last()
+    .getByRole('button', { name: 'Table settings' });
+
+const openSettingsOf = async (table: Locator) => {
+  await expect(async () => {
+    await tableSettingsOf(table).click({ timeout: 2000 });
+    await expect(
+      table.page().getByRole('button', { name: 'Close drawer' }),
+    ).toBeVisible({ timeout: 2000 });
+  }).toPass();
+};
+
+const leaveOneRow = (table: Locator) =>
+  table
+    .locator('tbody [role="row"]')
+    .evaluateAll((rows: readonly HTMLElement[]) => {
+      for (const row of rows.slice(1)) row.style.display = 'none';
+    });
+
+const pinOf = (page: Page) =>
+  page.getByRole('button', { name: /^(?:Pin|Unpin) drawer$/u });
+
+const closePanel = async (page: Page) => {
+  const close = page.getByRole('button', { name: 'Close drawer' });
+
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await close.click();
+  await expect(close).toHaveCount(0);
+};
+
+const expectRowsBeside = async (table: Locator) => {
+  await expect(async () => {
+    const rows = await readBox(boxOf(table));
+    const panel = await readBox(panelOf(table.page()));
+
+    expect(rows.width).toBeGreaterThanOrEqual(ROWS_WIDTH - 2);
+    expect(panel.x).toBeGreaterThanOrEqual(rows.x + rows.width);
+  }).toPass({ timeout: 20_000 });
+};
+
+for (const { name, open } of TABLES) {
+  it(`offers no pin on a phone and closes the panel of ${name}`, async ({
+    page,
+  }) => {
+    const table = await open(page);
+    await page.setViewportSize(PHONE);
+    await openSettingsOf(table);
+
+    await expect(dialogOf(page)).toBeVisible();
+    await expect(pinOf(page)).toHaveCount(0);
+    await closePanel(page);
+    await expect(table).toBeVisible();
+  });
+
+  it(`takes a pin of ${name} up again only while it is wide`, async ({
+    page,
+  }) => {
+    const table = await open(page);
+    await openSettingsOf(table);
+    await page.getByRole('button', { name: 'Pin drawer' }).click();
+    await expectRowsBeside(table);
+
+    await page.setViewportSize(PHONE);
+    await expect(dialogOf(page)).toBeVisible();
+    await closePanel(page);
+    await expect(panelOf(page)).toHaveCount(0);
+
+    await page.setViewportSize({ height: 900, width: 1440 });
+    await openSettingsOf(table);
+    await expectRowsBeside(table);
+  });
+
+  it(`follows the width of ${name} and not of the window`, async ({ page }) => {
+    const table = await open(page);
+    await page.setViewportSize({ height: 900, width: 900 });
+    await openSettingsOf(table);
+
+    await expect(dialogOf(page)).toBeVisible();
+    await expect(pinOf(page)).toHaveCount(0);
+  });
+}
+
+it('treats the settings of a column as it treats those of the table', async ({
+  page,
+}) => {
+  await openGrid(page);
+  await openColumnMenu(page, COLUMN);
+  await clickMenuAction(page, 'Manage Column');
+  await page.getByRole('button', { name: 'Pin drawer' }).click();
+  await expect(
+    page.getByRole('complementary', { exact: true, name: COLUMN }),
+  ).toBeVisible();
+
+  await page.setViewportSize(PHONE);
+  await expect(
+    page.getByRole('dialog', { exact: true, name: COLUMN }),
+  ).toBeVisible();
+  await expect(pinOf(page)).toHaveCount(0);
+  await closePanel(page);
+});
+
+it('keeps a width of rows beside a panel dragged as wide as it goes', async ({
+  page,
+}) => {
+  const table = await openGrid(page);
+  await page.setViewportSize({ height: 900, width: 1300 });
+  await openSettingsOf(table);
+  await page.getByRole('button', { name: 'Pin drawer' }).click();
+  await page
+    .getByRole('separator', { name: 'Resize table settings panel' })
+    .press('End');
+
+  await expectRowsBeside(table);
+});
+
+it('opens a pin saved wide as an ordinary panel on a phone, and keeps it', async ({
+  page,
+}) => {
+  const table = await openGrid(page);
+  await openSettingsOf(table);
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().includes('persist-cookie') &&
+      (response.request().postData() ?? '').includes('Pinned'),
+  );
+  await page.getByRole('button', { name: 'Pin drawer' }).click();
+  await saved;
+
+  await page.setViewportSize(PHONE);
+  await reloadGrid(page);
+  await expect(dialogOf(page)).toBeVisible();
+  await expect(pinOf(page)).toHaveCount(0);
+  await closePanel(page);
+
+  await page.setViewportSize({ height: 900, width: 1440 });
+  await reloadGrid(page);
+  await openSettingsOf(table);
+  await expectRowsBeside(table);
+});
+
+it('draws the focus ring around the table and not around its pinned panel', async ({
   page,
 }) => {
   await openTableCards({ page });
 
-  const table = tableOf(page, AS_TALL_AS_ITS_ROWS);
-
+  const table = tableOf(page, FILLING);
   await pinSettings(table);
-  await page.setViewportSize({ height: 900, width: 390 });
-  await expect
-    .poll(async () => {
-      const rows = await readBox(boxOf(table));
-      const panel = await readBox(panelOf(page));
+  await boxOf(table).focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
 
-      return panel.y >= rows.y + rows.height && rows.width > 300;
-    })
-    .toBe(true);
+  const ringed = await boxOf(table).evaluate((region) => {
+    const elements: { readonly holdsPanel: boolean }[] = [];
+    for (
+      let element: Element | null = region;
+      element !== null;
+      element = element.parentElement
+    ) {
+      if (getComputedStyle(element).outlineStyle === 'solid') {
+        elements.push({ holdsPanel: element.querySelector('aside') !== null });
+      }
+    }
+
+    return elements;
+  });
+
+  expect(ringed).toStrictEqual([{ holdsPanel: false }]);
+});
+
+it('ends the border of a short table under its last row beside a pinned panel', async ({
+  page,
+}) => {
+  await openTableCards({ page, width: 1900 });
+
+  const table = tableOf(page, AS_TALL_AS_ITS_ROWS);
+  await openSettingsOf(table);
+  await page.getByRole('button', { name: 'Pin drawer' }).click();
+  await expectRowsBeside(table);
+  await leaveOneRow(table);
+
+  const frame = await readBox(boxOf(table).locator('..'));
+  const rows = await readBox(table);
+  const panel = await readBox(panelOf(page));
+
+  expect(panel.height).toBeGreaterThan(rows.height + 50);
+  expect(frame.y + frame.height - (rows.y + rows.height)).toBeLessThan(4);
 });

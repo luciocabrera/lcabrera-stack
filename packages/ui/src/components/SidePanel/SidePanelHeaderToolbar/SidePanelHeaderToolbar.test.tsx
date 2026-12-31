@@ -34,6 +34,16 @@ describe('SidePanelHeaderToolbar', () => {
     expect(screen.getByRole('button', { name: 'Close drawer' })).not.toBeNull();
   });
 
+  it('shows only the close button without onTogglePin', () => {
+    render(<SidePanelHeaderToolbar isPinned={false} onClose={() => void 0} />);
+
+    expect(
+      screen
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toStrictEqual(['Close drawer']);
+  });
+
   it('calls onTogglePin when pin button is clicked', () => {
     const onTogglePin = vi.fn();
     render(

@@ -120,15 +120,21 @@ it there, so neither prop is drilled and neither is written to a store.
   scroll box and the page end in it, and beside it a pinned settings panel. The
   frame has the border and is what the cards are measured by, so a pinned panel can
   turn a table into cards. With `shouldFillHeight` both have the height of the
-  parent, and the frame gives up its width to the panel, as in the virtual layout.
-  Without it the row wraps, so in a narrow place the panel stands under the rows.
+  parent, as in the virtual layout. Without it the frame is as tall as its rows.
+- In both layouts a settings panel is pinned only where the table has room for it.
+  `useMeasurePinnedPanelRoom`, in `TableDrawersSection`, measures the wrapper, whose
+  width a pin does not change, and puts `pinnedPanelRoom` in the meta store. Read a
+  pin through the `useGetTableIs…SettingsPinned` selectors or `isPanelPinned`, never
+  from the saved flag alone. Until the first measurement `unmeasuredPanelStyles` lets
+  a panel that does not fit wrap away from the rows
+  ([ADR-217](../../../../../docs/decisions/ADR-217-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md)).
 - `shouldFillHeight` is read by the static layout only. `TableStaticContent`
   then gives its frame the parent's height and makes the box around the table
   the scroll container on both axes, so the sticky header sticks to it. That box
   becomes a named `region` with `tabIndex={0}`, through `getScrollRegionProps`,
   and its `scroll-padding-top` is the header height `useTableHeaderHeight`
   measures, so a focused cell clears the header. The footer stays in the flow
-  and scrolls with the rows. The focus ring sits on the wrapper, because the
+  and scrolls with the rows. The focus ring sits on the frame, because the
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).

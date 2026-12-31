@@ -282,6 +282,8 @@ export type TableChromeState = {
   readonly measureHeadings?: TableMeasureHeadings;
   readonly overscan: number;
   readonly persistenceKey: string;
+  /** Set only by the table, in px and never saved: the widest a pinned settings panel may be beside its rows, `0` where it does not fit and unset until measured. */
+  readonly pinnedPanelRoom?: number;
   readonly placeholderRowCount: number;
   readonly preferredGroupingMode?: TableGroupingMode;
   /** Unset takes the density's row height; a number set here wins over it. */

@@ -36,7 +36,7 @@ export const TableSettingsDrawer = () => {
       : TableChoicesFooter;
   const isBusy = isLoading || isLoadingMore;
   const cancelTableSettings = useCancelTableSettings({ isBusy });
-  const panelWidth = useGetTableSettingsPanelWidth();
+  const panelWidth = useGetTableSettingsPanelWidth({ isPinned });
   const resetPanelWidth = useResetTableSettingsPanelWidth();
   const setPanelWidth = useSetTableSettingsPanelWidth();
   const syncPanelWidth = useSyncTableSettingsPanelWidth();
