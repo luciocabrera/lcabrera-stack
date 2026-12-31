@@ -10,5 +10,5 @@ export const hasHeldColumns = <TData>({
   columns,
   columnSizing,
 }: HasHeldColumnsArgs<TData>) =>
-  columns.length > 0 &&
+  columns[0] !== undefined &&
   columns.every(({ key }) => columnSizing[key] !== undefined);
