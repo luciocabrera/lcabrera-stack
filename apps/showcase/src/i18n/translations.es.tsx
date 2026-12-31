@@ -493,6 +493,7 @@ export const translationsEs: TranslationOverrides = {
   sortDirections: { asc: 'asc.', desc: 'desc.' },
   table: {
     actions: 'Acciones',
+    addSort: 'Añadir otro orden',
     allSettings: 'Toda la configuración',
     backToStartingSort: ({ column, others }) =>
       others === 0
@@ -540,6 +541,7 @@ export const translationsEs: TranslationOverrides = {
     notSorted: 'Sin ordenar',
     quickFilters: 'Filtros rápidos',
     record: 'Registro',
+    removeSort: (column) => `Quitar el orden por ${column}`,
     resizeColumn: (column) => `Cambiar el ancho de ${column}`,
     retry: 'Reintentar',
     row: 'Fila',
@@ -553,6 +555,8 @@ export const translationsEs: TranslationOverrides = {
     shownRowsShort: ({ shown, total }) => `${shown} de ${total}`,
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
+    sortDirectionOf: ({ column, direction }) =>
+      `Dirección del orden de ${column}: ${direction}`,
     sortedBy: ({ column, others }) =>
       others === 0
         ? `Ordenado por ${column}`
@@ -560,6 +564,7 @@ export const translationsEs: TranslationOverrides = {
     sortPlace: ({ count, place }) => `Orden: ${place} de ${count}`,
     sortSigns: 'Signos de orden en los encabezados',
     sortSignsInCards: 'Las tarjetas no tienen encabezados',
+    sortThenBy: 'Después por',
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',
     stateTooLarge:

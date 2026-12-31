@@ -272,7 +272,7 @@ describe.each(['virtual', 'static'] as const)(
 );
 
 describe('the initial sorting of a table', () => {
-  it('is replaced by Sort by above the cards, which replaces any sort', async () => {
+  it('keeps its other columns when Sort by above the cards changes one', async () => {
     render(
       <Table
         columns={COLUMNS}
@@ -288,11 +288,15 @@ describe('the initial sorting of a table', () => {
       target: { value: 'reference' },
     });
     await settle();
-    expect(sortedColumns()).toStrictEqual(['Reference ascending']);
+    expect(sortedColumns()).toStrictEqual([
+      'Placed On descending',
+      'Reference ascending',
+    ]);
 
     await press('City');
     expect(sortedColumns()).toStrictEqual([
       'City ascending',
+      'Placed On descending',
       'Reference ascending',
     ]);
   });

@@ -141,6 +141,7 @@
   "src/components/Table/TableBodyCell/TableBodyCellCard.stylex.ts",
   "src/components/Table/TableBodyRows/TableBodyRows.stylex.ts",
   "src/components/Table/TableCardsSort/TableCardsSort.stylex.ts",
+  "src/components/Table/TableCardsSort/TableCardsSortLine/TableCardsSortLine.stylex.ts",
   "src/components/Table/TableCellBadge/TableCellBadge.stylex.ts",
   "src/components/Table/TableCellText/TableCellText.stylex.ts",
   "src/components/Table/TableContent/TableContent.stylex.ts",
