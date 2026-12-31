@@ -17,6 +17,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
   props: TableProps<TData, TResponse>,
 ) => {
   const {
+    activeFilterChips,
     columns,
     columnWidthsKey,
     dataSelector,
@@ -42,6 +43,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
         columnWidthsKey={columnWidthsKey}
         hasChrome={
           viewSwitchKey !== undefined ||
+          activeFilterChips !== undefined ||
           quickFilters !== undefined ||
           hasTableChrome(
             resolveTablePresentation({ features, layout }).features,

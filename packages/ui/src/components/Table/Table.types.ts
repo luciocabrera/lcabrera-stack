@@ -133,6 +133,9 @@ export type StaticFilterOptionsDescriptor = {
 
 export type StorageType = 'cookie' | 'localStorage';
 
+/** `'hidden-in-bar'` names the filters `quickFilters` has no control for, `'all'` every filter, `'none'` only the number of rows. */
+export type TableActiveFilterChips = 'all' | 'hidden-in-bar' | 'none';
+
 export type TableAggregateFn =
   | 'avg'
   | 'boolAnd'
@@ -458,6 +461,7 @@ export type TableDataState<TData> = {
   readonly isLoadingMore: boolean;
   readonly totalLoadedRows: number;
   readonly totalRows: number;
+  readonly unfilteredRows?: number;
 };
 
 export type TableDensity = 'comfortable' | 'compact' | 'dense' | 'spacious';
@@ -675,6 +679,8 @@ export type TableProps<
     | TableRowsSource<TData>
     | TableSelectedSource<TData, TResponse, Promise<TResponse> | TResponse>
   ) & {
+    /** Which filters the line above the rows names. Defaults to `'hidden-in-bar'` with `quickFilters`; without them there is no line until this is set. */
+    readonly activeFilterChips?: TableActiveFilterChips;
     /** Seeds the providers the Table mounts when none are above it. */
     readonly columns: readonly TableColumn<TData>[];
     /** Keeps the column widths a reader sets, in a cookie, under this name. Tables with the same name share them. Needs `AppProviders`, and the root loader to read them before the first paint. Not read under a `TableLayout`, which keeps its widths under its `persistenceKey`. */

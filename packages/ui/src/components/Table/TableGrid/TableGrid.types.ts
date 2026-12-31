@@ -6,7 +6,7 @@ export type TableGridContentProps<
 > = Omit<TableGridProps<TData, TResponse>, 'response'> & {
   readonly dataState: Pick<
     TableDataState<TData>,
-    'data' | 'error' | 'isLoading' | 'totalRows'
+    'data' | 'error' | 'isLoading' | 'totalRows' | 'unfilteredRows'
   >;
 };
 

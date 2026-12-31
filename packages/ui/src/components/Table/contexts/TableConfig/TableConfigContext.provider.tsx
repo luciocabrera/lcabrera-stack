@@ -18,6 +18,7 @@ import type {
 } from './TableConfigContext.types';
 
 import { DeclaredColumnsContext } from './DeclaredColumnsContext.context';
+import { InitialSortingContext } from './InitialSortingContext.context';
 import { TableConfigContext } from './TableConfigContext.context';
 import {
   getInitialColumnsState,
@@ -147,7 +148,12 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
         context={DeclaredColumnsContext}
         value={columnsState?.columns}
       >
-        {children}
+        <ProvideStoreContext
+          context={InitialSortingContext}
+          value={initialSorting}
+        >
+          {children}
+        </ProvideStoreContext>
       </ProvideStoreContext>
     </ProvideStoreContext>
   );

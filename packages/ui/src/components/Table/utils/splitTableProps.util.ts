@@ -17,6 +17,7 @@ type SplitTablePropsArgs<
 
 const OWN_TABLE_PROP_KEYS = {
   actions: true,
+  activeFilterChips: true,
   cardFields: true,
   cellPalette: true,
   cellRenderers: true,

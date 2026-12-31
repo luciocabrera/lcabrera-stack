@@ -5,6 +5,7 @@ import { resolveTablePresentation } from './resolveTablePresentation.util';
 describe('resolveTablePresentation', () => {
   it('defaults to the virtual layout with every feature on', () => {
     expect(resolveTablePresentation({})).toStrictEqual({
+      activeFilterChips: undefined,
       compactBelow: '40rem',
       compactLayout: 'none',
       emptySearch: {},
@@ -35,6 +36,7 @@ describe('resolveTablePresentation', () => {
 
   it('turns every feature off by default in the static layout', () => {
     expect(resolveTablePresentation({ layout: 'static' })).toStrictEqual({
+      activeFilterChips: undefined,
       compactBelow: '40rem',
       compactLayout: 'none',
       emptySearch: {},
@@ -218,5 +220,20 @@ describe('resolveTablePresentation', () => {
       sortSign: true,
       toolbar: true,
     });
+  });
+
+  it('names the filters beside the bar once a table has quick filters', () => {
+    const quickFilters = [{ columnKey: 'name' }];
+
+    expect(resolveTablePresentation({ quickFilters }).activeFilterChips).toBe(
+      'hidden-in-bar',
+    );
+    expect(
+      resolveTablePresentation({ activeFilterChips: 'none', quickFilters })
+        .activeFilterChips,
+    ).toBe('none');
+    expect(
+      resolveTablePresentation({ activeFilterChips: 'all' }).activeFilterChips,
+    ).toBe('all');
   });
 });

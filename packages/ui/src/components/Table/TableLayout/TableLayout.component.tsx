@@ -25,6 +25,7 @@ export const TableLayout = <
 ) => {
   const {
     actions,
+    activeFilterChips,
     cellPalette,
     cellRenderers,
     columnsState,
@@ -44,6 +45,7 @@ export const TableLayout = <
     props.dataSelector === undefined ? (
       <TableSuspenseBoundary<TData, readonly TData[]>
         actions={actions}
+        activeFilterChips={activeFilterChips}
         dataPromise={props.dataPromise}
         features={features}
         {...layoutChoice}
@@ -53,6 +55,7 @@ export const TableLayout = <
         {(rows) => (
           <Table<TData, TResponse>
             actions={actions}
+            activeFilterChips={activeFilterChips}
             columns={columns}
             emptySearch={emptySearch}
             features={features}
@@ -67,6 +70,7 @@ export const TableLayout = <
     ) : (
       <TableSuspenseBoundary<TData, TResponse>
         actions={actions}
+        activeFilterChips={activeFilterChips}
         dataPromise={props.dataPromise}
         features={features}
         {...layoutChoice}
@@ -76,6 +80,7 @@ export const TableLayout = <
         {(response) => (
           <Table<TData, TResponse>
             actions={actions}
+            activeFilterChips={activeFilterChips}
             columns={columns}
             emptySearch={emptySearch}
             features={features}

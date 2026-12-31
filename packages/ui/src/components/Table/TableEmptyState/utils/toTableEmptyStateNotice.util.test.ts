@@ -7,6 +7,7 @@ import { toTableEmptyStateNotice } from './toTableEmptyStateNotice.util';
 const NO_FILTERS = {
   emptySearchMessage: undefined,
   hasFilters: false,
+  hasReversedRange: false,
   searchText: '',
 };
 
@@ -19,6 +20,20 @@ const EMPTY = {
 };
 
 describe('toTableEmptyStateNotice', () => {
+  it('names a range that ends before it starts, also beside a search', () => {
+    expect(
+      toTableEmptyStateNotice({
+        ...EMPTY,
+        hasFilters: true,
+        hasReversedRange: true,
+        searchText: 'ana',
+      }),
+    ).toStrictEqual({
+      message: DEFAULT_TRANSLATIONS.table.datesReversed,
+      title: DEFAULT_TRANSLATIONS.table.emptyFilters,
+    });
+  });
+
   it('names the search before the filters that are on as well', () => {
     expect(
       toTableEmptyStateNotice({

@@ -16,7 +16,7 @@ export const TableEmptyStateMessage = () => {
   const error = useGetTableDataError();
   const titleSingular = useGetTableTitleSingular();
   const { emptySearch } = use(TablePresentationContext);
-  const { hasFilters, searchText } = useActiveFilters();
+  const { hasFilters, hasReversedRange, searchText } = useActiveFilters();
 
   const refusedColumnKey =
     error?.kind === 'grouping-refused' ? error.column : undefined;
@@ -29,6 +29,7 @@ export const TableEmptyStateMessage = () => {
     emptySearchMessage: emptySearch.message,
     error,
     hasFilters,
+    hasReversedRange,
     searchText,
     titleSingular,
     translations: translations.table,

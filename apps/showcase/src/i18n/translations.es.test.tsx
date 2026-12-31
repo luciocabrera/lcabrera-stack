@@ -56,6 +56,20 @@ describe('translationsEs', () => {
     expect(table?.dateTo?.('Fecha')).toBe('Fecha hasta');
   });
 
+  it('counts the filters and the rows of the line above a table', () => {
+    expect([1, 2].map((count) => table?.moreFilters?.(count))).toStrictEqual([
+      '1 filtro más',
+      '2 filtros más',
+    ]);
+    expect(
+      [1, 3].map((total) => table?.shownRows?.({ shown: 1, total })),
+    ).toStrictEqual(['1 de 1 fila', '1 de 3 filas']);
+    expect(table?.shownRowsShort?.({ shown: 1, total: 3 })).toBe('1 de 3');
+    expect(
+      [0, 2].map((others) => table?.sortedBy?.({ column: 'Precio', others })),
+    ).toStrictEqual(['Ordenado por Precio', 'Ordenado por Precio +2']);
+  });
+
   it('counts one row in the singular', () => {
     expect([0, 1, 2].map((count) => table?.rowCount?.(count))).toStrictEqual([
       '0 filas',

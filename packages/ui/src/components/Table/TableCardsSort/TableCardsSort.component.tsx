@@ -1,9 +1,12 @@
 import type { ChangeEvent } from 'react';
 
 import * as stylex from '@stylexjs/stylex';
+import { useRef } from 'react';
 
 import { Button } from '#ui/components/Button';
+import { MenuCloseIcon } from '#ui/components/Icons';
 import { Select } from '#ui/components/Select';
+import { ICON_SIZE_MD } from '#ui/design-system/constants';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
@@ -19,6 +22,7 @@ import {
   useGetTableLocale,
   useGetTableMeasureHeadings,
 } from '../contexts/TableConfig/meta/selectors';
+import { useReaderSort } from '../hooks/useReaderSort.hook';
 import { TABLE_DENSITY_SCALE } from '../Table.constants';
 import { TableOwnControls } from '../TableOwnControls/TableOwnControls.component';
 import { hasColumnHeadings } from '../utils/hasColumnHeadings.util';
@@ -27,6 +31,7 @@ import { styles } from './TableCardsSort.stylex';
 import { toCardsSortOptions } from './utils/toCardsSortOptions.util';
 
 export const TableCardsSort = () => {
+  const listRef = useRef<HTMLSelectElement>(null);
   const translations = useTranslations();
   const { commands, common, table } = translations;
   const locale = useGetTableLocale();
@@ -35,6 +40,7 @@ export const TableCardsSort = () => {
   const { centerCols, leftPinnedCols, rightPinnedCols } =
     useGetPinnedColumnPartition();
   const [sort] = useGetColumnsSorting();
+  const { labels, restore } = useReaderSort();
   const setSorting = useSetColumnSorting<Record<string, unknown>>();
   const columns = [...leftPinnedCols, ...centerCols, ...rightPinnedCols];
   const hasColumnHeading = hasColumnHeadings({ columns, measureHeadings });
@@ -78,6 +84,11 @@ export const TableCardsSort = () => {
     });
   };
 
+  const handleClear = () => {
+    restore();
+    listRef.current?.focus();
+  };
+
   return (
     <TableOwnControls>
       <div
@@ -86,9 +97,11 @@ export const TableCardsSort = () => {
       >
         <div {...stylex.props(styles.column)}>
           <Select
+            customStylex={styles.list}
             label={table.sortBy}
             onChange={handleColumnChange}
             options={options}
+            ref={listRef}
             value={sort?.columnKey ?? ''}
           />
         </div>
@@ -100,8 +113,16 @@ export const TableCardsSort = () => {
           onClick={handleDirectionClick}
           orientation='horizontal'
         >
-          {directionText}
+          <span {...stylex.props(styles.directionText)}>{directionText}</span>
         </Button>
+        <Button
+          aria-label={table.clearSort}
+          customStylex={styles.clear}
+          icon={<MenuCloseIcon size={ICON_SIZE_MD} />}
+          isDisabled={labels.length === 0}
+          isIconOnly
+          onClick={handleClear}
+        />
       </div>
     </TableOwnControls>
   );
