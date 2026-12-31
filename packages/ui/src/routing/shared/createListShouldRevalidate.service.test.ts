@@ -139,6 +139,18 @@ const setUp = async ({
   return { finishWrite, loadList, loadRow, post, router, save };
 };
 
+const setUpSaveWithSlowLoad = async () => {
+  const list = await setUp({ entry: `${LIST}/edit/5` });
+
+  list.loadRow.mockReturnValueOnce(new Promise(() => {}));
+  void list.save(`${LIST}/edit/5`);
+  await vi.waitFor(() => {
+    expect(list.loadRow).toHaveBeenCalledOnce();
+  });
+
+  return list;
+};
+
 const KEPT = [
   { from: LIST, name: 'a row opens', to: `${LIST}/view/5` },
   { from: `${LIST}/view/5`, name: 'the panel closes', to: LIST },
@@ -230,16 +242,8 @@ describe('createListShouldRevalidate', () => {
   });
 
   it('loads the list when the panel closes before the load after a save is done', async () => {
-    const { loadRow, router } = await setUp({ entry: `${LIST}/edit/5` });
+    const { router } = await setUpSaveWithSlowLoad();
 
-    loadRow.mockReturnValueOnce(new Promise(() => {}));
-    void router.navigate(`${LIST}/edit/5`, {
-      formData: new FormData(),
-      formMethod: 'POST',
-    });
-    await vi.waitFor(() => {
-      expect(loadRow).toHaveBeenCalledOnce();
-    });
     await router.navigate(LIST);
 
     expect(router.state.loaderData.list).toBe(1);
@@ -312,15 +316,8 @@ describe('createListShouldRevalidate', () => {
   });
 
   it('keeps the list again after a save whose load was cut off', async () => {
-    const { loadList, loadRow, router, save } = await setUp({
-      entry: `${LIST}/edit/5`,
-    });
+    const { loadList, router } = await setUpSaveWithSlowLoad();
 
-    loadRow.mockReturnValueOnce(new Promise(() => {}));
-    void save(`${LIST}/edit/5`);
-    await vi.waitFor(() => {
-      expect(loadRow).toHaveBeenCalledOnce();
-    });
     await router.navigate(LIST);
     loadList.mockClear();
     await router.navigate(`${LIST}/view/5`);
@@ -362,15 +359,8 @@ describe('createListShouldRevalidate', () => {
   );
 
   it('keeps the list again when the load after a save was cut off twice', async () => {
-    const { loadList, loadRow, router, save } = await setUp({
-      entry: `${LIST}/edit/5`,
-    });
+    const { loadList, loadRow, router } = await setUpSaveWithSlowLoad();
 
-    loadRow.mockReturnValueOnce(new Promise(() => {}));
-    void save(`${LIST}/edit/5`);
-    await vi.waitFor(() => {
-      expect(loadRow).toHaveBeenCalledOnce();
-    });
     loadRow.mockReturnValueOnce(new Promise(() => {}));
     void router.navigate(`${LIST}/view/6`);
     await vi.waitFor(() => {
