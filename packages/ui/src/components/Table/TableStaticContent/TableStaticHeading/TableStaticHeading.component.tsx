@@ -1,3 +1,7 @@
+/**
+ * The line of chips is drawn anew when the limit for cards changes: Chromium keeps the answer of a container query while its container keeps its size.
+ */
+
 import * as stylex from '@stylexjs/stylex';
 import { use } from 'react';
 
@@ -11,7 +15,6 @@ import { TableQuickFilters } from '../../TableQuickFilters/TableQuickFilters.com
 import { TableTitle } from '../../TableTitle';
 import { useCardsLayout } from '../useCardsLayout.hook';
 
-/** The line of chips is drawn anew when the limit for cards changes: Chromium keeps the answer of a container query while its container keeps its size. */
 export const TableStaticHeading = ({
   actions,
   icon,
