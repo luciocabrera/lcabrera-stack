@@ -6,6 +6,8 @@ status: active
 branch: fix/2441-list-kept-behind-panel
 area:
   - packages/ui/src/routing/shared/**
+  - packages/ui/src/components/AppProviders/**
+  - packages/ui/src/utils/tests/createListRouter*
   - packages/ui/src/components/Table/TableRowActionsMenu/**
   - packages/ui/src/components/Table/TableCreateLink/**
   - packages/ui/src/components/Table/utils/toNestedLink*

@@ -30,14 +30,13 @@ type WriteTracker = {
   readonly router: DataRouter;
 };
 
+const SUBMISSION_FIELDS = ['formAction', 'formData', 'json', 'text'] as const;
+
 const isActiveWrite = (submission: Submission) =>
   submission.state !== 'idle' && isWriteSubmission(submission);
 
 const isSameSubmission = ({ next, previous }: SubmissionPair) =>
-  next.formAction === previous.formAction &&
-  next.formData === previous.formData &&
-  next.json === previous.json &&
-  next.text === previous.text;
+  SUBMISSION_FIELDS.every((field) => next[field] === previous[field]);
 
 const copyState = (state: RouterState): RouterState => ({
   ...state,
@@ -53,7 +52,7 @@ const isNavigationAnswered = ({ next, previous }: StateChange) => {
   }
 
   if (next.navigation.location === previous.navigation.location) {
-    return Boolean(next.actionData) && next.actionData !== previous.actionData;
+    return next.actionData !== previous.actionData;
   }
 
   return [...previous.fetchers].every(([, { state }]) => state !== 'loading');
@@ -72,10 +71,7 @@ const hasLostFetcher = ({ next, previous }: StateChange) =>
     if (current === fetcher || !isActiveWrite(fetcher)) return false;
 
     if (fetcher.state === 'loading') {
-      return (
-        (current !== undefined && current.state !== 'idle') ||
-        next.loaderData === previous.loaderData
-      );
+      return next.loaderData === previous.loaderData;
     }
 
     return (
@@ -93,15 +89,11 @@ const hasUnfinishedLoad = (state: RouterState) =>
 const createWriteTracker = (router: DataRouter): WriteTracker => {
   let previous = copyState(router.state);
   let hasLostWrite = false;
-  let isLoadDue = false;
 
   router.subscribe((next) => {
     hasLostWrite ||=
       hasLostNavigation({ next, previous }) ||
       hasLostFetcher({ next, previous });
-    isLoadDue =
-      hasUnfinishedLoad(next) ||
-      (isLoadDue && next.navigation.state !== 'idle');
     previous = copyState(next);
   });
 
@@ -109,7 +101,7 @@ const createWriteTracker = (router: DataRouter): WriteTracker => {
     readStatus: () => {
       if (hasLostWrite) return 'lost';
 
-      return isLoadDue ? 'pending' : 'settled';
+      return hasUnfinishedLoad(previous) ? 'pending' : 'settled';
     },
     router,
   };

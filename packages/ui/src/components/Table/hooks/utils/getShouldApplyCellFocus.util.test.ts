@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { getShouldApplyCellFocus } from './getShouldApplyCellFocus.util';
 
@@ -51,16 +51,19 @@ describe('getShouldApplyCellFocus', () => {
     );
   });
 
-  it('refuses while an open menu of the cell holds focus', () => {
+  it('refuses while a menu of the cell is open, wherever the focus is', () => {
     const { cell } = buildGrid();
-    const menu = document.createElement('div');
-    const item = document.createElement('button');
+    const trigger = document.createElement('button');
+    const query = vi
+      .spyOn(cell, 'querySelector')
+      .mockImplementation(() => document.createElement('div'));
 
-    menu.setAttribute('popover', 'auto');
-    menu.append(item);
-    cell.append(menu);
+    cell.append(trigger);
 
-    expect(getShouldApplyCellFocus({ activeElement: item, cell })).toBe(false);
+    expect(getShouldApplyCellFocus({ activeElement: trigger, cell })).toBe(
+      false,
+    );
+    expect(query).toHaveBeenCalledExactlyOnceWith('[popover]:popover-open');
   });
 
   it('refuses when focus has moved somewhere else on the page', () => {

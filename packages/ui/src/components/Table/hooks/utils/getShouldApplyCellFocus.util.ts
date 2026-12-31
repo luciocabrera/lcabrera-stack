@@ -11,7 +11,7 @@ export const getShouldApplyCellFocus = ({
     return true;
   }
 
-  if (cell.contains(activeElement.closest('[popover]'))) return false;
+  if (cell.querySelector('[popover]:popover-open')) return false;
 
   return (
     cell.closest('[role="grid"],[role="treegrid"]')?.contains(activeElement) ??

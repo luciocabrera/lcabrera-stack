@@ -154,7 +154,7 @@ for (const { name, search } of [
   });
 }
 
-it('shows an added, an edited and a deleted row in the list behind the panel', async ({
+it('shows an added, an edited and a deleted row, and keeps the list in place after', async ({
   page,
 }) => {
   await openOrders(page, NEWEST_FIRST);
@@ -190,6 +190,17 @@ it('shows an added, an edited and a deleted row in the list behind the panel', a
   await chooseRowAction(page, added, 'Delete Order');
   await expect(rowOf(page, added)).toHaveCount(0);
   await expect(newest).toHaveText(before ?? '');
+
+  await scrollPastThirdPage(page);
+
+  const later = await findRowInView(page);
+  const top = await readTop(page);
+
+  await chooseRowAction(page, later, 'View Order');
+  await expect(page.getByRole('dialog', { name: later })).toBeVisible();
+  await closePanel(page);
+  await expect(rowOf(page, later)).toBeInViewport();
+  expect(await readTop(page)).toBe(top);
 });
 
 for (const { leave, name } of [

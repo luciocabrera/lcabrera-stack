@@ -465,6 +465,42 @@ describe('createListShouldRevalidate', () => {
     },
   );
 
+  it('shows the later end of a save that failed after an earlier one answered', async () => {
+    const list = await setUp({ entries: [EDIT] });
+
+    list.saveRow.mockImplementationOnce(async () => ({ ok: true }));
+    await list.save();
+    list.saveRow.mockImplementationOnce(fail);
+    await list.save();
+    await list.openAndClosePanel();
+    list.write();
+    await list.openAndClosePanel();
+
+    expect(list.readList()).toBe(1);
+  });
+
+  it('shows a save that the same text sent again took the place of', async () => {
+    const list = await setUp({ entries: [EDIT] });
+    const saveText = () =>
+      list.router.navigate(EDIT, {
+        body: 'paid',
+        formEncType: 'text/plain',
+        formMethod: 'POST',
+      });
+    const finishWrite = list.holdNextWrite({ action: list.saveRow });
+
+    void saveText();
+    await vi.waitFor(() => {
+      expect(list.saveRow).toHaveBeenCalledOnce();
+    });
+    await saveText();
+    await list.openAndClosePanel();
+    await finishWrite();
+    await list.openAndClosePanel();
+
+    expect(list.readList()).toBe(2);
+  });
+
   it('keeps the list after a save whose load was cut off twice', async () => {
     const list = await setUp({ entries: [EDIT] });
 
