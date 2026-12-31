@@ -1,10 +1,10 @@
 /**
- * Runs the route's `shouldRevalidate` in a real router with the data strategy
- * of framework mode, which asks it a second time with a default of `true`.
+ * Runs the route's `shouldRevalidate` in a real router, asked twice as in
+ * framework mode, where the second question has a default of `true`.
  */
 // @vitest-environment jsdom
 
-import type { DataStrategyFunction } from 'react-router';
+import type { ShouldRevalidateFunctionArgs } from 'react-router';
 
 import { createMemoryRouter, redirect } from 'react-router';
 import { describe, expect, it, vi } from 'vite-plus/test';
@@ -15,14 +15,10 @@ import { shouldRevalidate } from './root';
 const VIEW = `${ENTERPRISE_ORDERS_PATH}/view/5`;
 const EDIT = `${ENTERPRISE_ORDERS_PATH}/edit/5`;
 
-const loadLikeFrameworkMode: DataStrategyFunction = async ({ matches }) => {
-  const results = await Promise.all(
-    matches
-      .filter((match) => match.shouldCallHandler(true))
-      .map(async (match) => [match.route.id, await match.resolve()] as const),
-  );
+const askLikeFrameworkMode = (args: ShouldRevalidateFunctionArgs) => {
+  shouldRevalidate(args);
 
-  return Object.fromEntries(results);
+  return shouldRevalidate({ ...args, defaultShouldRevalidate: true });
 };
 
 const openAt = async (entry: string) => {
@@ -36,10 +32,10 @@ const openAt = async (entry: string) => {
         ],
         loader: loadList,
         path: ENTERPRISE_ORDERS_PATH,
-        shouldRevalidate,
+        shouldRevalidate: askLikeFrameworkMode,
       },
     ],
-    { dataStrategy: loadLikeFrameworkMode, initialEntries: [entry] },
+    { initialEntries: [entry] },
   );
 
   await vi.waitFor(() => {
