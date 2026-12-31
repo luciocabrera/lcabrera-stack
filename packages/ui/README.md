@@ -1020,7 +1020,8 @@ Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
 the first key applies. The prop is read once, when the table mounts its own
 providers. Changing it later does not reset a sort the reader picked, and
 clearing the sort returns the rows to the order they were given in, not to the
-initial sort.
+initial sort. The sort chip above the rows and "Reset Sorting" in the table settings
+bring the initial sort back.
 
 `initialSorting` is your choice, not the reader's, so it gives way. The first
 column a reader picks on a header, in the column menu or in that column's settings

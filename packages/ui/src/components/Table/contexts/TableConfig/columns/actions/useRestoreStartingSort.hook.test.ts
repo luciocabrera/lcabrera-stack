@@ -4,8 +4,6 @@ import { act, renderHook } from '@testing-library/react';
 import { createElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
-import type { SortingState } from '#ui/components/Table/Table.types';
-
 import { InitialSortingContext } from '#ui/components/Table/contexts/TableConfig/InitialSortingContext.context';
 import { createMockStore } from '#ui/utils/tests/createMockStore.util';
 
