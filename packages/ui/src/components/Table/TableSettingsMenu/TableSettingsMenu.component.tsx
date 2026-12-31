@@ -60,6 +60,7 @@ export const TableSettingsMenu = ({ customStylex }: TableSettingsMenuProps) => {
       aria-expanded={isPlain ? undefined : isExpanded}
       aria-haspopup='dialog'
       data-menu-id={menuId}
+      data-table-settings
       id={triggerId}
       onClick={(event) => {
         const skipsMenu =

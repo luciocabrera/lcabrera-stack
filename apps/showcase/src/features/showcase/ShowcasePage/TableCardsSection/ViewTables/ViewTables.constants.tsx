@@ -31,6 +31,10 @@ export const REPAIRS: readonly Repair[] = [
   },
 ];
 
+export const BY_PROMISED_DAY = [
+  { columnKey: 'promisedOn', direction: 'asc' },
+] as const;
+
 export const REPAIR_COLUMNS: readonly TableColumn<Repair>[] = [
   { compact: 'title', isPrimaryKey: true, key: 'item', label: 'Item' },
   { key: 'customer', label: 'Customer' },

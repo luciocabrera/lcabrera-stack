@@ -189,9 +189,11 @@ describe('resolveBatchSettingsPlan', () => {
     const planWith = ({
       isDefaultSortingActive = true,
       sorting,
+      startingSorting,
     }: {
       readonly isDefaultSortingActive?: boolean;
       readonly sorting: (typeof settings)['sorting'];
+      readonly startingSorting?: (typeof settings)['sorting'];
     }) => {
       const plan = planFor({
         columnsState: startingOrder,
@@ -201,12 +203,13 @@ describe('resolveBatchSettingsPlan', () => {
           isDefaultSortingActive,
         },
         settings: { ...settings, sorting },
+        startingSorting,
       });
       const request = plan.persistRequest;
       const entries = 'cookieEntries' in request ? request.entries : request;
 
       return {
-        isEnded: plan.isDefaultSortingEnded,
+        isActive: plan.isDefaultSortingActive,
         sorting: entries
           .filter((entry) => entry.searchParamKey === 'sorting')
           .map((entry) => entry.searchParamValue),
@@ -215,7 +218,7 @@ describe('resolveBatchSettingsPlan', () => {
 
     it('writes no sort and keeps it when the drawer did not change the sort', () => {
       expect(planWith({ sorting: startingOrder.sorting })).toStrictEqual({
-        isEnded: false,
+        isActive: undefined,
         sorting: [],
       });
     });
@@ -223,23 +226,40 @@ describe('resolveBatchSettingsPlan', () => {
     it('writes the whole list and ends it when the drawer changed or cleared the sort', () => {
       expect(
         planWith({ sorting: [{ columnKey: 'name', direction: 'asc' }] }),
-      ).toStrictEqual({ isEnded: true, sorting: ['{"name":"asc"}'] });
+      ).toStrictEqual({ isActive: false, sorting: ['{"name":"asc"}'] });
       expect(planWith({ sorting: [] })).toStrictEqual({
-        isEnded: true,
+        isActive: false,
         sorting: ['{}'],
       });
     });
 
-    it("writes the reader's own sort again, also when it equals the starting order", () => {
+    it("writes the reader's own sort again when it is not the starting order", () => {
       expect(
         planWith({
           isDefaultSortingActive: false,
           sorting: startingOrder.sorting,
         }),
-      ).toStrictEqual({
-        isEnded: false,
-        sorting: ['{"name":"desc"}'],
-      });
+      ).toStrictEqual({ isActive: undefined, sorting: ['{"name":"desc"}'] });
+    });
+
+    it('takes the sort out of the address and back in use when it is the starting order', () => {
+      expect(
+        planWith({
+          isDefaultSortingActive: false,
+          sorting: startingOrder.sorting,
+          startingSorting: startingOrder.sorting,
+        }),
+      ).toStrictEqual({ isActive: true, sorting: [undefined] });
+    });
+
+    it('does not take a cleared sort for the starting order of a list without one', () => {
+      expect(
+        planWith({
+          isDefaultSortingActive: false,
+          sorting: [],
+          startingSorting: [],
+        }),
+      ).toStrictEqual({ isActive: undefined, sorting: ['{}'] });
     });
   });
 });

@@ -7,19 +7,27 @@ import type { SortingState } from '#ui/components/Table/Table.types';
 
 import { useResetSorting } from './useResetSorting.hook';
 
-const { configColumnsStore, drawerColumnsStore, setConfigState } = vi.hoisted(
-  () => {
-    let configState: undefined | { readonly sorting?: unknown };
+const {
+  configColumnsStore,
+  drawerColumnsStore,
+  setConfigState,
+  startingSorting,
+} = vi.hoisted(() => {
+  let configState: undefined | { readonly sorting?: unknown };
 
-    return {
-      configColumnsStore: { get: vi.fn(() => configState) },
-      drawerColumnsStore: { set: vi.fn() },
-      setConfigState: (next: typeof configState) => {
-        configState = next;
-      },
-    };
-  },
-);
+  return {
+    configColumnsStore: { get: vi.fn(() => configState) },
+    drawerColumnsStore: { set: vi.fn() },
+    setConfigState: (next: typeof configState) => {
+      configState = next;
+    },
+    startingSorting: { current: [] as SortingState },
+  };
+});
+
+vi.mock('#ui/components/Table/hooks/useStartingSorting.hook', () => ({
+  useStartingSorting: () => startingSorting.current,
+}));
 
 vi.mock(
   '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook',
@@ -34,6 +42,7 @@ vi.mock('../useTableDrawerContextValue.hook', () => ({
 
 beforeEach(() => {
   setConfigState(undefined);
+  startingSorting.current = [];
 });
 
 describe('useResetSorting', () => {
@@ -59,6 +68,21 @@ describe('useResetSorting', () => {
 
     expect(drawerColumnsStore.set).toHaveBeenCalledExactlyOnceWith({
       sorting: [],
+    });
+  });
+
+  it('goes back to the starting order of a list that has one', () => {
+    setConfigState({ sorting: [{ columnKey: 'name', direction: 'asc' }] });
+    startingSorting.current = [{ columnKey: 'day', direction: 'desc' }];
+
+    const { result } = renderHook(() => useResetSorting());
+
+    act(() => {
+      result.current();
+    });
+
+    expect(drawerColumnsStore.set).toHaveBeenLastCalledWith({
+      sorting: [{ columnKey: 'day', direction: 'desc' }],
     });
   });
 });

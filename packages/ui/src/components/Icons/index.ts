@@ -47,6 +47,7 @@ export { PlusIcon } from './PlusIcon';
 export { PriceTagIcon } from './PriceTagIcon';
 export { ReceiptIcon } from './ReceiptIcon';
 export { RefreshIcon } from './RefreshIcon';
+export { RestoreIcon } from './RestoreIcon';
 export { SettingsIcon } from './SettingsIcon';
 export { SortAscIcon } from './SortAscIcon';
 export { SortClearIcon } from './SortClearIcon';

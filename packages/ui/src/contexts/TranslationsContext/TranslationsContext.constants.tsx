@@ -652,6 +652,10 @@ export const DEFAULT_TRANSLATIONS = {
   table: {
     actions: 'Actions',
     allSettings: 'All settings',
+    backToStartingSort: ({ column, others }: SortedByArgs) =>
+      others === 0
+        ? `Back to the starting order: ${column}`
+        : `Back to the starting order: ${column} +${others}`,
     cannotGroup: (reason: string) => `Cannot group by this column: ${reason}.`,
     cannotHide: (reason: string) => `Cannot hide this column: ${reason}.`,
     cannotPin: (reason: string) => `Cannot pin this column: ${reason}.`,
@@ -693,6 +697,7 @@ export const DEFAULT_TRANSLATIONS = {
       'these functions are the measures of the column this one measures',
     moreFilters: (count: number) =>
       count === 1 ? '1 more filter' : `${count} more filters`,
+    notSorted: 'Not sorted',
     quickFilters: 'Quick filters',
     record: 'Record',
     resizeColumn: (column: string) => `Resize ${column} column`,
