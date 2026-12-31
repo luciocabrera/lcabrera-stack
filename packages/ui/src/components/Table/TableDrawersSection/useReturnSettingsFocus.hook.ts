@@ -23,6 +23,14 @@ import { focusButtonNamed } from '../utils/focusButtonNamed.service';
 import { isRendered } from '../utils/isRendered.service';
 import { withLocalizedLabel } from '../utils/withLocalizedLabel.util';
 
+type PanelState = {
+  readonly columnKey: string;
+  readonly hasRoom: boolean;
+  readonly isColumnOpen: boolean;
+  readonly isOpen: boolean;
+  readonly isPinned: boolean;
+};
+
 export const useReturnSettingsFocus = () => {
   const { columnsStore } = useTableConfigContextValue();
   const columnKey = useGetTableColumnSelectedKey<Record<string, unknown>>();
@@ -34,47 +42,49 @@ export const useReturnSettingsFocus = () => {
   const locale = useGetTableLocale();
   const translations = useTranslations();
   const wrapperRef = useTableWrapperRef();
-  const openedColumnKey = isColumnOpen ? columnKey : '';
   const isPinned = isColumnOpen ? isColumnPinned : isTablePinned;
-  const panel =
-    isColumnOpen || isTableOpen ? [isPinned, hasRoom].join(' ') : undefined;
+  const isOpen = isColumnOpen || isTableOpen;
 
-  const keepFocus = useEffectEvent(
-    (before: { readonly columnKey: string; readonly panel?: string }) => {
-      if (panel === before.panel) return;
+  const keepFocus = useEffectEvent((before: PanelState) => {
+    const hasNewShape =
+      isPinned !== before.isPinned || hasRoom !== before.hasRoom;
+    const hasChanged = isOpen !== before.isOpen || (isOpen && hasNewShape);
 
-      const { activeElement } = document;
-      const hasFocus =
-        activeElement !== null &&
-        activeElement !== document.body &&
-        isRendered(activeElement);
+    if (!hasChanged) return;
 
-      if (hasFocus) return;
+    const { activeElement } = document;
+    const hasFocus =
+      activeElement !== null &&
+      activeElement !== document.body &&
+      isRendered(activeElement);
 
-      const { normalizedColumns } = columnsStore.get();
-      const column = withLocalizedLabel({
-        column: normalizedColumns[before.columnKey],
-        locale,
-        translations,
-      });
-      const { sidePanel, table } = translations;
+    if (hasFocus) return;
 
-      focusButtonNamed({
-        container: wrapperRef.current,
-        names: [
-          ...(column === undefined ? [] : [table.columnActions(column.label)]),
-          table.settings,
-          sidePanel.unpin,
-          sidePanel.close,
-        ],
-      });
-    },
-  );
+    const { normalizedColumns } = columnsStore.get();
+    const column = before.isColumnOpen
+      ? withLocalizedLabel({
+          column: normalizedColumns[before.columnKey],
+          locale,
+          translations,
+        })
+      : undefined;
+    const { sidePanel, table } = translations;
+
+    focusButtonNamed({
+      container: wrapperRef.current,
+      names: [
+        ...(column === undefined ? [] : [table.columnActions(column.label)]),
+        table.settings,
+        sidePanel.unpin,
+        sidePanel.close,
+      ],
+    });
+  });
 
   useEffect(
     () => () => {
-      keepFocus({ columnKey: openedColumnKey, panel });
+      keepFocus({ columnKey, hasRoom, isColumnOpen, isOpen, isPinned });
     },
-    [openedColumnKey, panel],
+    [columnKey, hasRoom, isColumnOpen, isOpen, isPinned],
   );
 };

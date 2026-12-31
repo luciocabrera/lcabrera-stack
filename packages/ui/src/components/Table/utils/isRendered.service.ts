@@ -4,4 +4,4 @@
  * come back.
  */
 export const isRendered = (element: Element) =>
-  element.getClientRects().length > 0;
+  element.getClientRects()[0] !== undefined;
