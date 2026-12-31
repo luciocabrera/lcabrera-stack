@@ -43,7 +43,12 @@ const FOOTER_PADDING = read({
   style: sidePanelFooterStyles.footer,
 });
 
-const BODY_PADDING = read({ property: 'padding', style: styles.bodyContent });
+const readInset = (style: StyleXStyles) =>
+  /^max\(0px,calc\((var\([^)]+\))/u.exec(
+    read({ property: 'padding-inline', style }) ?? '',
+  )?.[1];
+
+const BODY_PADDING = readInset(styles.bodyContent);
 
 describe('AppNavigation footer alignment', () => {
   it('reads the paddings it compares against', () => {
@@ -68,7 +73,7 @@ describe('AppNavigation footer alignment', () => {
     'moves the footer content onto the body content edge at the $size density',
     ({ body, footer }) => {
       expect(read({ property: 'margin-inline', style: footer })).toBe(
-        `calc(${read({ property: 'padding', style: body }) ?? ''} - ${FOOTER_PADDING ?? ''})`,
+        `calc(${readInset(body) ?? ''} - ${FOOTER_PADDING ?? ''})`,
       );
     },
   );

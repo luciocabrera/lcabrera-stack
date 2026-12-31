@@ -9,6 +9,7 @@ governs:
 
 - **Date:** 2026-12-25
 - **Issues:** #2020, the start edge of a form whose only node is a tab group; #2023, the scroll bar gutter of a tab panel that does not scroll
+- **Changed by:** [ADR-220](./ADR-220-every-scroll-area-keeps-the-bar-s-room-on-both-edges-a-table-at-its-end.md), which keeps the bar's room on both edges, outside the strip's edge
 - **Follows:** #2005, which put a tab group beside other root nodes on the strip's edge
 
 ## Context

@@ -2,7 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 import { use, useRef } from 'react';
 
 import { FormField } from '#ui/components/Form/FormField/FormField.component';
-import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
+import { useScrollBarWidth } from '#ui/hooks/useScrollBarWidth.hook';
 
 import type { RenderFieldsFn } from '../contexts/FormFieldsRendererContext/FormFieldsRendererContext.types';
 import type { FormFieldsListProps } from './FormFieldsList.types';
@@ -26,7 +27,7 @@ export const FormFieldsList = <TValues extends Record<string, unknown>>({
   const isRoot = !isNested;
   const isScrollRegion = isRoot && !hasScrollOwningChild(fields);
   const ref = useRef<HTMLDivElement>(null);
-  const hasOverflowed = useHasOverflowed({ ref });
+  const barWidth = useScrollBarWidth({ isEnabled: isScrollRegion, ref });
 
   return (
     <FormFieldsRendererContext value={renderNestedFields}>
@@ -36,7 +37,8 @@ export const FormFieldsList = <TValues extends Record<string, unknown>>({
           styles.stack,
           isRoot && styles.region,
           isScrollRegion && styles.scroll,
-          hasOverflowed && styles.gutter,
+          barWidth !== undefined && scrollRoom.bothEdges,
+          barWidth !== undefined && styles.room(barWidth),
         )}
       >
         {fields.map((field) => {

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 
+import * as stylex from '@stylexjs/stylex';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
@@ -16,13 +18,14 @@ vi.mock('../hooks/useActionsExtraWidth.hook', () => ({
   useActionsExtraWidth: () => extraWidth.current,
 }));
 
-const renderTable = () =>
+const renderTable = (shouldFillHeight = false) =>
   renderToStaticMarkup(
     <Table<{ id: string }, readonly { id: string }[]>
       columns={[{ key: 'id', label: 'Id' }]}
       dataSelector={(response) => response}
       layout='static'
       response={[{ id: 'A-1' }]}
+      shouldFillHeight={shouldFillHeight}
     />,
   );
 
@@ -32,6 +35,16 @@ afterEach(() => {
 });
 
 describe('TableStaticContent', () => {
+  it('keeps the room of the bar at its end only, and only where it scrolls itself', () => {
+    const endEdge = stylex.props(scrollRoom.endEdge).className ?? '';
+    const bothEdges = stylex.props(scrollRoom.bothEdges).className ?? '';
+
+    expect(endEdge).not.toBe('');
+    expect(renderTable(true)).toContain(endEdge);
+    expect(renderTable(true)).not.toContain(bothEdges);
+    expect(renderTable()).not.toContain(endEdge);
+  });
+
   it('passes on the width an actions column grew by, and nothing without it', () => {
     const plain = renderTable();
     extraWidth.current = 118;

@@ -255,5 +255,6 @@
   "src/components/Table/TableActiveFilters/activeFiltersLine.stylex.ts",
   "src/components/Table/TableSettingsDrawer/DisplaySettingsSection/TableChoicesSection/TableChoicesSection.stylex.ts",
   "src/components/Table/TableSettingsMenu/TableSettingsMenu.stylex.ts",
-  "src/components/Table/TableStaticContent/TableCornerBar/TableCornerBar.stylex.ts"
+  "src/components/Table/TableStaticContent/TableCornerBar/TableCornerBar.stylex.ts",
+  "src/design-system/tokens/scrollRoom.stylex.ts"
 ]

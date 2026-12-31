@@ -30,6 +30,7 @@ import {
   TranslationsProvider,
 } from '#ui/contexts/TranslationsContext';
 import { accessibility } from '#ui/design-system/tokens/commons.stylex';
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { hydrateServerMarkup } from '#ui/utils/tests/hydrateServerMarkup.util';
 import { renderServerMarkup } from '#ui/utils/tests/renderServerMarkup.util';
 
@@ -1627,7 +1628,7 @@ describe('Agenda', () => {
       expect(details.textContent).toBe('Details of Booking a');
       expect(details.getAttribute('popover')).toBe('manual');
       expect(details.getAttribute('class')).toBe(
-        stylex.props(agendaStyles.details).className,
+        stylex.props(agendaStyles.details, scrollRoom.bothEdges).className,
       );
       expect(showPopover).toHaveBeenCalledExactlyOnceWith({ source: block });
       expect(showPopover.mock.contexts).toEqual([details]);
