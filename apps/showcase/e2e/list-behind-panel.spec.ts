@@ -263,3 +263,46 @@ for (const { leave, name } of [
     }
   });
 }
+
+it('shows a save whose action answers 500 after it wrote', async ({ page }) => {
+  await openOrders(page);
+
+  const orderNumber = await findRowInView(page);
+  const nameBefore = (await readCustomerName(orderNumber)) ?? '';
+  const nameAfter = 'Saved, then failed';
+
+  await page.route(/\/edit\/\d+\.data/u, async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+
+    await route.fetch({ maxRedirects: 0 });
+
+    const withoutName = new URLSearchParams(route.request().postData() ?? '');
+
+    withoutName.set('customer_name', '');
+
+    const refusal = await route.fetch({ postData: withoutName.toString() });
+
+    return route.fulfill({ response: refusal, status: 500 });
+  });
+
+  try {
+    await chooseRowAction(page, orderNumber, 'Edit Order');
+
+    const panel = page.getByRole('dialog').first();
+    const answer = page.waitForResponse(
+      (response) => response.request().method() === 'POST',
+    );
+
+    await panel.getByRole('tab', { exact: true, name: 'Customer' }).click();
+    await panel.locator('[name="customer_name"]').fill(nameAfter);
+    await panel.getByRole('button', { name: 'Save Changes' }).click();
+
+    const response = await answer;
+
+    expect(response.status()).toBe(500);
+    expect(await readCustomerName(orderNumber)).toBe(nameAfter);
+    await expect(rowOf(page, orderNumber)).toContainText(nameAfter);
+  } finally {
+    await writeCustomerName(orderNumber, nameBefore);
+  }
+});

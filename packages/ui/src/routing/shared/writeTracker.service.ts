@@ -32,9 +32,6 @@ type WriteTracker = {
 
 const SUBMISSION_FIELDS = ['formAction', 'formData', 'json', 'text'] as const;
 
-const isActiveWrite = (submission: Submission) =>
-  submission.state !== 'idle' && isWriteSubmission(submission);
-
 const isSameSubmission = ({ next, previous }: SubmissionPair) =>
   SUBMISSION_FIELDS.every((field) => next[field] === previous[field]);
 
@@ -68,7 +65,7 @@ const hasLostFetcher = ({ next, previous }: StateChange) =>
   [...previous.fetchers].some(([key, fetcher]) => {
     const current = next.fetchers.get(key);
 
-    if (current === fetcher || !isActiveWrite(fetcher)) return false;
+    if (current === fetcher || !isWriteSubmission(fetcher)) return false;
 
     if (fetcher.state === 'loading') {
       return next.loaderData === previous.loaderData;
@@ -81,8 +78,8 @@ const hasLostFetcher = ({ next, previous }: StateChange) =>
   });
 
 const hasUnfinishedLoad = (state: RouterState) =>
-  isActiveWrite(state.navigation) ||
-  [...state.fetchers].some(([, fetcher]) => isActiveWrite(fetcher)) ||
+  isWriteSubmission(state.navigation) ||
+  [...state.fetchers].some(([, fetcher]) => isWriteSubmission(fetcher)) ||
   state.revalidation === 'loading' ||
   Boolean(state.errors);
 

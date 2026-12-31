@@ -405,6 +405,50 @@ describe('createListShouldRevalidate', () => {
     expect(list.readList()).toBe(2);
   });
 
+  it('shows the later end of a save that failed after a fetcher load redirected', async () => {
+    const list = await setUp({ entries: [EDIT] });
+    const finishWrite = list.holdNextWrite({
+      action: list.saveRow,
+      answer: fail,
+    });
+    const load = Promise.withResolvers<Response>();
+
+    list.loadRow.mockImplementationOnce(() => load.promise);
+    await startSave(list);
+    void list.router.fetch('row', 'list', VIEW);
+    load.resolve(redirect(LIST));
+    await vi.waitFor(() => {
+      expect(list.router.state.location.pathname).toBe(LIST);
+    });
+    await list.settle();
+    await finishWrite();
+    await vi.waitFor(() => {
+      expect(list.router.state.errors).toBeTruthy();
+    });
+    await list.openAndClosePanel();
+    list.write();
+    await list.openAndClosePanel();
+
+    expect(list.readList()).toBe(2);
+  });
+
+  it('keeps the list after a save during which a setting was saved', async () => {
+    const list = await setUp({ entries: [EDIT] });
+    const finishWrite = list.holdNextWrite({ action: list.saveRow });
+    const saving = list.save();
+
+    await vi.waitFor(() => {
+      expect(list.saveRow).toHaveBeenCalledOnce();
+    });
+    await list.post({ action: PERSIST_COOKIE_ACTION, key: 'setting' });
+    await finishWrite();
+    await saving;
+
+    expect(list.readList()).toBe(1);
+    await list.router.navigate(LIST);
+    await list.expectListKept();
+  });
+
   it('shows a save that a redirect of another load dropped', async () => {
     const list = await setUp({ entries: [VIEW] });
     const finishWrite = list.holdNextWrite({ action: list.saveRow });
