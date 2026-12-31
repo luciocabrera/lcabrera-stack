@@ -3,7 +3,7 @@ governs:
   - ui
 ---
 
-# ADR-221 — A resize in a static table holds every column at its drawn width
+# ADR-223 — A resize in a static table holds every column at its drawn width
 
 **Status:** Accepted
 

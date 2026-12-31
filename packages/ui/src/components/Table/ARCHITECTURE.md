@@ -100,7 +100,7 @@ it there, so neither prop is drilled and neither is written to a store.
   room that is left. `useResetColumnSizing` measures a first width in a layout effect,
   after a draw without stored widths. The last handle stands inside the table, or before
   the settings button in the corner (`resolveHandlePlace`)
-  ([ADR-221](../../../../../docs/decisions/ADR-221-a-resize-in-a-static-table-holds-every-column-at-its-drawn-width.md)).
+  ([ADR-223](../../../../../docs/decisions/ADR-223-a-resize-in-a-static-table-holds-every-column-at-its-drawn-width.md)).
 - A header with a sort sign needs room for it, so `withSortSignRoom` raises the
   column's minimum where the table is drawn, in both layouts. A static column takes
   its width from its cells, so `resolveCellSignRoomStyles` gives them the same room as
