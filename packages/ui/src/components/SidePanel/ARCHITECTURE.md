@@ -32,7 +32,7 @@ SidePanel/
 ├── SidePanelHeaderToolbar/           → Reusable pin + close buttons for drawer headers
 │   ├── index.ts
 │   ├── SidePanelHeaderToolbar.component.tsx
-│   └── SidePanelHeaderToolbar.types.ts → isPinned, onClose, onTogglePin
+│   └── SidePanelHeaderToolbar.types.ts → isPinned, onClose, onTogglePin?
 │
 ├── SidePanelResizeHandle/            → ARIA window splitter on the panel's inner edge
 │   ├── index.ts
@@ -335,7 +335,7 @@ path does too. A pinned panel takes no light dismiss. Why a boolean and not
 | Component                 | HTML Element | Extra Props                            | Key Styles                                                      |
 | ------------------------- | ------------ | -------------------------------------- | --------------------------------------------------------------- |
 | `SidePanelHeader`         | `div`        | `actions?: ReactNode`                  | `padding: lg`, bottom border, flex row with actions             |
-| `SidePanelHeaderToolbar`  | fragment     | `isPinned`, `onClose`, `onTogglePin`   | No styles — composes Button + Icons                             |
+| `SidePanelHeaderToolbar`  | fragment     | `isPinned`, `onClose`, `onTogglePin?`  | No styles — composes Button + Icons                             |
 | `SidePanelTitle`          | `h1`–`h6`    | `icon?`, `level?`, `customStylex?`     | `fontSize: xl`, `fontWeight: semibold`, flex with icon          |
 | `SidePanelBody`           | `div`        | —                                      | `flex: 1`, `overflowY: auto`, thin scrollbar                    |
 | `SidePanelFooter`         | `div`        | —                                      | `padding: sm`, top border, flex row                             |

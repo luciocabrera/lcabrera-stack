@@ -2,8 +2,12 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { TableStaticFrameProps } from './TableStaticFrame.types';
 
-import { useGetTableIsRounded } from '../../contexts/TableConfig/meta/selectors';
+import {
+  useGetTableIsPinnedPanelUnmeasured,
+  useGetTableIsRounded,
+} from '../../contexts/TableConfig/meta/selectors';
 import { TableDrawersSection } from '../../TableDrawersSection';
+import { unmeasuredPanelStyles } from '../../TableDrawersSection/unmeasuredPanel.stylex';
 import { tableStaticContentStyles as styles } from '../TableStaticContent.stylex';
 
 export const TableStaticFrame = ({
@@ -12,6 +16,7 @@ export const TableStaticFrame = ({
   shouldFillHeight,
   wrapperRef,
 }: TableStaticFrameProps) => {
+  const isPanelUnmeasured = useGetTableIsPinnedPanelUnmeasured();
   const isRounded = useGetTableIsRounded();
 
   return (
@@ -20,8 +25,8 @@ export const TableStaticFrame = ({
       ref={wrapperRef}
       {...stylex.props(
         styles.wrapper,
-        shouldFillHeight ? styles.wrapperFill : styles.wrapperAuto,
-        isRounded && styles.roundedRing,
+        shouldFillHeight && styles.wrapperFill,
+        isPanelUnmeasured && unmeasuredPanelStyles.wrapper,
       )}
     >
       <div
@@ -30,6 +35,7 @@ export const TableStaticFrame = ({
           shouldFillHeight ? styles.frameFill : styles.frameAuto,
           hasCards && styles.box,
           isRounded && styles.rounded,
+          isPanelUnmeasured && unmeasuredPanelStyles.frame,
         )}
       >
         {children}

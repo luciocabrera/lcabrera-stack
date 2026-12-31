@@ -211,7 +211,12 @@ vi.mock('../contexts/TableConfig/meta/actions', () => ({
   useSyncTableSettingsPanelWidth: () => syncPanelWidthMock,
 }));
 
+vi.mock('#ui/components/Table/contexts/TableWrapper', () => ({
+  useTableWrapperRef: () => ({ current: null }),
+}));
+
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
+  useGetTableHasPinnedPanelRoom: () => true,
   useGetTableIsGroupingEnabled: () => false,
   useGetTableIsTableSettingsPinned: () => isTableSettingsPinnedMock(),
   useGetTableSettingsPanelWidth: () => panelWidthMock(),

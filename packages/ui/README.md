@@ -683,6 +683,10 @@ by" list while cards show. With `features.settings` off, "Display" is the only t
 The width that counts is the table's own, not the screen's. Under 30rem there is no
 view to pick. The button is hidden there in a table with `features.settings` off.
 
+The reader can pin the settings panel beside the rows, in either layout, while the table
+is at least 46rem wide. A narrower table offers no pin and opens the panel
+over the page. A pin saved earlier is kept, and applies again when the table is wide.
+
 ```tsx
 <Table
   columns={columns}

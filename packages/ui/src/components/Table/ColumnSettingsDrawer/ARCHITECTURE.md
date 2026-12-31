@@ -21,7 +21,8 @@ ColumnSettingsDrawer/
 │   └── ColumnSettingsDrawerFooter.test.tsx
 │
 ├── hooks/                                → Handlers shared across the drawer shell
-│   └── useCancelColumnSettings.hook.ts    → Busy-guarded reset-from-table + close-unless-pinned
+│   ├── useCancelColumnSettings.hook.ts    → Busy-guarded reset-from-table + close-unless-pinned
+│   └── useCloseColumnSettings.hook.ts     → Busy-guarded reset-from-table + close, pinned or not
 │
 ├── ColumnDrawerContext/                   → Store-based context for drawer state
 │   ├── ColumnDrawerContext.context.ts     → createContext
@@ -98,21 +99,23 @@ graph LR
   CSD --> CSDHeader["ColumnSettingsDrawerHeader"]
   CSD --> CSDBody["ColumnSettingsDrawerBody"]
   CSD --> CSDFooter["ColumnSettingsDrawerFooter"]
-  CSD --> CancelHook["useCancelColumnSettings"]
+  CSD --> CloseHook["useCloseColumnSettings"]
 
   CSDHeader --> SidePanelHeaderToolbar
-  CSDHeader --> CancelHook
+  CSDHeader --> CloseHook
   CSDHeader --> TableConfigContext
 
   CSDBody --> Tabs
   CSDBody --> TableConfigContext
 
   CSDFooter --> ActionButtons
-  CSDFooter --> CancelHook
+  CSDFooter --> CancelHook["useCancelColumnSettings"]
   CSDFooter --> ColumnDrawerContext
 
   CancelHook --> ColumnDrawerContext
   CancelHook --> TableConfigContext
+  CloseHook --> ColumnDrawerContext
+  CloseHook --> TableConfigContext
 
   ColumnDrawerContext --> useStore["useStore (custom hook)"]
   ColumnDrawerContext --> TableConfigContext
@@ -163,7 +166,7 @@ graph TD
   Q --> T{Cancel?}
   T -- Yes --> U["useCancelColumnSettings: resetAllColumnDrawerSettings(!isPinned)"]
   A --> T3{Panel close?}
-  T3 -- Yes --> U
+  T3 -- Yes --> U3["useCloseColumnSettings: resetAllColumnDrawerSettings(true)"]
 ```
 
 ## State Management: ColumnDrawerContext
@@ -177,8 +180,12 @@ See [ColumnDrawerContext/ARCHITECTURE.md](ColumnDrawerContext/ARCHITECTURE.md) f
 
 - **Accept**: `useBatchSetColumnDrawerSettings` reads all drawer state and pushes it to
   `TableConfigContext` via `useBatchSetColumnSettings`
-- **Cancel**: `hooks/useCancelColumnSettings` (shared by the panel close, the
-  header toolbar close, and the footer Cancel button) calls
+- **Close**: `hooks/useCloseColumnSettings` (the header toolbar close and the
+  panel's own `onClose`) reads table state back and closes, pinned or not. The
+  pin stays saved. `useReturnSettingsFocus` in `TableDrawersSection` gives the
+  focus back to the column's actions button, or to the settings button where that
+  one cannot take it, whichever way the panel closed
+- **Cancel**: `hooks/useCancelColumnSettings` (the footer Cancel button) calls
   `useResetAllColumnDrawerSettings(!isPinned)` — it reads current table state
   back into the drawer store and, when unpinned, closes the drawer while
   restoring table-settings visibility from

@@ -95,18 +95,23 @@ export const tableStaticContentStyles = stylex.create({
   },
   frameAuto: {
     flex: '1 1 20rem',
+    alignSelf: {
+      default: null,
+      ':has(~ aside, ~ * > aside)': 'flex-start',
+    },
   },
   frameFill: {
     flex: '1',
+    outlineColor: colors.borderFocus,
+    outlineOffset: '-1px',
+    outlineStyle: {
+      default: 'none',
+      ':has(> [role="region"]:focus-visible)': 'solid',
+    },
+    outlineWidth: '2px',
   },
   rounded: {
     borderRadius: borderRadius.lg,
-  },
-  roundedRing: {
-    borderRadius: {
-      default: 0,
-      ':has(> * > [role="region"]:focus-visible)': borderRadius.lg,
-    },
   },
   tableFill: {
     boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
@@ -118,18 +123,10 @@ export const tableStaticContentStyles = stylex.create({
     minWidth: 0,
     width: '100%',
   },
-  wrapperAuto: {
-    flexWrap: 'wrap',
-  },
   wrapperFill: {
     flex: '1',
-    outlineColor: colors.borderFocus,
-    outlineOffset: '-1px',
-    outlineStyle: {
-      default: 'none',
-      ':has(> * > [role="region"]:focus-visible)': 'solid',
-    },
-    outlineWidth: '2px',
+    overflow: 'visible',
+    clipPath: 'inset(-1px)',
     height: '100%',
     minHeight: 0,
   },
