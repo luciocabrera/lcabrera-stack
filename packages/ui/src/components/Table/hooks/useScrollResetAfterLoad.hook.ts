@@ -1,6 +1,4 @@
-import type { RefObject } from 'react';
-
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import {
   useGetTableIsLoading,
@@ -8,27 +6,27 @@ import {
 } from '../contexts/TableData/data/selectors';
 
 type UseScrollResetAfterLoadArgs = {
-  readonly scrollContainerRef?: RefObject<HTMLDivElement | null>;
+  readonly isEnabled: boolean;
+  readonly startAtTop: () => void;
 };
 
 export const useScrollResetAfterLoad = ({
-  scrollContainerRef,
+  isEnabled,
+  startAtTop,
 }: UseScrollResetAfterLoadArgs) => {
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const wasLoadingRef = useRef(isLoading);
 
+  const onLoadEnd = useEffectEvent(() => {
+    if (isEnabled) startAtTop();
+  });
+
   useEffect(() => {
     const wasLoading = wasLoadingRef.current;
 
-    if (wasLoading && !isLoading && !isLoadingMore) {
-      scrollContainerRef?.current?.scrollTo({
-        behavior: 'auto',
-        left: 0,
-        top: 0,
-      });
-    }
+    if (wasLoading && !isLoading && !isLoadingMore) onLoadEnd();
 
     wasLoadingRef.current = isLoading;
-  }, [isLoading, isLoadingMore, scrollContainerRef]);
+  }, [isLoading, isLoadingMore]);
 };
