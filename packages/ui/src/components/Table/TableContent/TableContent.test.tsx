@@ -165,6 +165,7 @@ const mockElementScrollTo = (element: HTMLElement) => {
 
 describe('TableContent', () => {
   beforeEach(() => {
+    useGetTableCrudMock.mockReset();
     useGetTableThresholdMock.mockReturnValue(200);
     useGetTableTitleSingularMock.mockReturnValue('Order');
     useGetTableHasMoreMock.mockReturnValue(true);
@@ -223,7 +224,7 @@ describe('TableContent', () => {
     { href: '/orders/new?sorting=a', isNested: true },
     { href: '/orders/new', isNested: false },
   ])('links to $href when isNested is $isNested', ({ href, isNested }) => {
-    useGetTableCrudMock.mockReturnValueOnce({ create: true, isNested });
+    useGetTableCrudMock.mockReturnValue({ create: true, isNested });
 
     render(
       <RouterProvider
