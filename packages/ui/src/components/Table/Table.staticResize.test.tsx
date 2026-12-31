@@ -120,7 +120,10 @@ it.each(['static', 'virtual'] as const)(
   'a double click and Enter bring back the first width in the %s layout',
   async (layout) => {
     const handle = await renderParcels({ layout });
+    fireEvent.focus(handle);
     const firstWidth = widthOf(handle);
+
+    expect(firstWidth).toBe(layout === 'static' ? '164' : '80');
 
     fireEvent.keyDown(handle, { key: 'ArrowRight' });
     expect(widthOf(handle)).not.toBe(firstWidth);

@@ -33,6 +33,7 @@ export const tableStaticContentStyles = stylex.create({
     overflowY: 'hidden',
   },
   cornerScroll: {
+    containerType: 'inline-size',
     scrollPaddingInlineEnd: '2.75rem',
   },
   resizable: {

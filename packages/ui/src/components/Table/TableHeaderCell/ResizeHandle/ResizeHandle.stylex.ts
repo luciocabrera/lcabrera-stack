@@ -3,6 +3,8 @@ import * as stylex from '@stylexjs/stylex';
 import { zIndex } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
+import { tableCornerVars } from '../tableCorner.stylex';
+
 export const resizeHandleStyles = stylex.create({
   resizeHandle: {
     '--resize-handle-line-color': {
@@ -31,11 +33,14 @@ export const resizeHandleStyles = stylex.create({
     },
   },
   corner: {
-    right: '2.75rem',
+    right: `calc(2.75rem - ${tableCornerVars.free})`,
     '::before': {
       left: 6,
     },
   },
+  atPointer: (right: string) => ({
+    right,
+  }),
   end: {
     right: 0,
     '::before': {

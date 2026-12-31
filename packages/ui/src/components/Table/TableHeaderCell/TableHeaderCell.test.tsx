@@ -25,6 +25,11 @@ vi.mock('../contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnInfo: useGetPinnedColumnInfoMock,
 }));
 
+vi.mock(
+  '../contexts/TableConfig/columns/selectors/useGetHeldTableWidth.hook',
+  () => ({ useGetHeldTableWidth: () => undefined }),
+);
+
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableLocale: () => 'en-US',
 }));

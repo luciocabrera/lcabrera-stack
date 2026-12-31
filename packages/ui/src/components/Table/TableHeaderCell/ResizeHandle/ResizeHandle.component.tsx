@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { use } from 'react';
+import { use, useState } from 'react';
 
 import {
   useGetColumnWidth,
@@ -33,33 +33,53 @@ export const ResizeHandle = <TData,>({
     sizedWidth: storedWidth,
   });
 
-  const { bounds, isResizing, onDoubleClick, onKeyDown, onMouseDown, width } =
-    useColumnResize<TData>({
-      columnKey,
-      currentWidth,
-      isContentSized: isStatic,
-      maxWidth,
-      minWidth: effectiveMinWidth,
-      shouldFitHeading: isStatic && column.minWidth === undefined,
-    });
+  const {
+    bounds,
+    drawnWidth,
+    isResizing,
+    onDoubleClick,
+    onFocus,
+    onKeyDown,
+    onMouseDown,
+    width,
+  } = useColumnResize<TData>({
+    columnKey,
+    currentWidth,
+    isContentSized: isStatic,
+    maxWidth,
+    minWidth: effectiveMinWidth,
+    shouldFitHeading: isStatic && column.minWidth === undefined,
+  });
+
+  const shownWidth = Math.round(storedWidth ?? drawnWidth ?? width);
+  const [cornerOffset, setCornerOffset] = useState('0');
+
+  const handleMouseDown = (event: React.MouseEvent<HTMLElement>) => {
+    setCornerOffset(getComputedStyle(event.currentTarget).right);
+    onMouseDown(event);
+  };
 
   return (
     <div
       aria-label={translations.table.resizeColumn(columnLabel)}
       aria-orientation='vertical'
       aria-valuemax={bounds.maxWidth}
-      aria-valuemin={bounds.minWidth}
-      aria-valuenow={Math.round(width)}
-      aria-valuetext={translations.common.pixels(Math.round(width))}
+      aria-valuemin={Math.round(bounds.minWidth)}
+      aria-valuenow={shownWidth}
+      aria-valuetext={translations.common.pixels(shownWidth)}
       onDoubleClick={onDoubleClick}
+      onFocus={onFocus}
       onKeyDown={onKeyDown}
-      onMouseDown={onMouseDown}
+      onMouseDown={handleMouseDown}
       role='separator'
       tabIndex={isStatic ? 0 : -1}
       {...stylex.props(
         resizeHandleStyles.resizeHandle,
         place !== 'between' && resizeHandleStyles[place],
         isResizing && resizeHandleStyles.resizeHandleActive,
+        isResizing &&
+          place === 'corner' &&
+          resizeHandleStyles.atPointer(cornerOffset),
       )}
     />
   );

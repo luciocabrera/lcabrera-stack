@@ -58,6 +58,14 @@ measured, and painted only after that. When no other column was resized, nothing
 stays stored and the columns share the table again. A double click and Enter on the
 handle reset one column; "Reset Column Widths" in the column menu resets all of them.
 
+**The last column gives the room of the settings button back as far as the button
+stands beside it.** The stored widths and the width of the box say how far that is, so
+the style sheet works it out (`100cqi`), and the first page of the server has it right.
+The scroll box is a size container for this. While the pointer pulls the last column,
+its handle stays under the pointer; it goes to the end of the column after that.
+
+**A key that moves a handle scrolls the box to it.**
+
 **With `resize` on, a static table always keeps the room of its sideways scroll
 bar.** Otherwise the page below would jump during the pull that makes it appear.
 
@@ -82,6 +90,6 @@ When it is full, the table changed longest ago is dropped first.
 - A column that is added later has no stored width, and takes the spare room.
 - Two keys can have the same hash. Two columns of one table would then share a width:
   about one table of ten columns in 37,000.
-- A handle announces the declared or default minimum, not the heading's, because the
-  heading is only measured when a resize starts.
+- A handle announces the drawn width and the heading's minimum from the moment it has
+  the focus. Before that it announces the declared ones, which a server knows too.
 - In the static layout every handle is a tab stop. The virtual layout keeps its one.

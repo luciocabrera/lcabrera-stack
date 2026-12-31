@@ -11,6 +11,8 @@ import {
 } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 
+import { tableCornerVars } from './tableCorner.stylex';
+
 export const tableHeaderCellStyles = stylex.create({
   base: (minWidth?: number | string, width?: number | string) => ({
     paddingInline: tableDensityVars.headerPaddingInline,
@@ -103,11 +105,14 @@ export const tableHeaderCellStyles = stylex.create({
   staticLabel: {
     contain: 'inline-size',
   },
+  cornerFree: (heldWidth: number) => ({
+    [tableCornerVars.free]: `clamp(0px, calc(100cqi - ${heldWidth}px), 2.75rem)`,
+  }),
   cornerRoom: {
     paddingInlineEnd: '2.75rem',
   },
   cornerHandleRoom: {
-    paddingInlineEnd: '3.25rem',
+    paddingInlineEnd: `max(${tableDensityVars.headerPaddingInline}, calc(3.25rem - ${tableCornerVars.free}))`,
   },
   row: {
     flex: '1',

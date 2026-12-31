@@ -242,3 +242,59 @@ for (const name of TABLES) {
     }
   });
 }
+
+const readGap = (handle: Locator) =>
+  handle.evaluate((element) => {
+    const line = element.closest('th')?.getBoundingClientRect().right ?? 0;
+
+    return Math.abs(line - element.getBoundingClientRect().right);
+  });
+
+it('puts the last handle on its line once the settings button is beside the columns', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  const table = tableOf(page, 'Borrowers with a wide name');
+  const handle = handleOf(table, 'Joined');
+
+  expect(await readGap(handle)).toBeGreaterThan(40);
+  await drag({ by: -60, handle: handleOf(table, 'Name'), page });
+  await expect.poll(() => readGap(handle)).toBeLessThanOrEqual(1.5);
+  await drag({ by: 30, handle, page });
+  await expect.poll(() => readGap(handle)).toBeGreaterThanOrEqual(10);
+});
+
+for (const name of TABLES) {
+  it(`keeps the last edge in view while the arrows widen the column, in ${name}`, async ({
+    page,
+  }) => {
+    await openTableCards({ page });
+    const table = tableOf(page, name);
+    const handle = handleOf(table, 'Joined');
+
+    await handle.focus();
+    for (let press = 0; press < 8; press += 1) {
+      await page.keyboard.press('Shift+ArrowRight');
+    }
+
+    expect(await readOverflow(table)).toBeGreaterThan(250);
+    await expect
+      .poll(async () => {
+        const cover = name === 'Borrowers' ? boxOf(table) : settingsOf(table);
+        const [edge, end] = await Promise.all([
+          handle.boundingBox(),
+          cover.boundingBox(),
+        ]);
+        const limit =
+          name === 'Borrowers'
+            ? (end?.x ?? 0) + (end?.width ?? 0)
+            : (end?.x ?? 0);
+
+        return (
+          (edge?.x ?? Number.POSITIVE_INFINITY) + (edge?.width ?? 0) <=
+          limit + 1
+        );
+      })
+      .toBe(true);
+  });
+}

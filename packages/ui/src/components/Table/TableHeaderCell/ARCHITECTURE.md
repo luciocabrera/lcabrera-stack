@@ -164,6 +164,8 @@ inside the end of the last column of a static table (`end`), where a handle acro
 the border would make the table scroll, or clear of the settings button in the
 corner (`corner`)
 ([ADR-221](../../../../../../docs/decisions/ADR-221-a-resize-in-a-static-table-holds-every-column-at-its-drawn-width.md)).
+`tableCornerVars.free` moves a `corner` handle to the end of its column as far as the
+button stands beside the columns and not over them.
 
 ## Actions Menu
 

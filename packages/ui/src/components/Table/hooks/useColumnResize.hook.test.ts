@@ -6,12 +6,14 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 
 const {
+  mockKeepHandleInView,
   mockMeasureWidths,
   mockOnMouseDown,
   mockResetColumnSizing,
   mockSetColumnSizing,
   mockUseColumnDragSession,
 } = vi.hoisted(() => ({
+  mockKeepHandleInView: vi.fn(),
   mockMeasureWidths: vi.fn(),
   mockOnMouseDown: vi.fn(),
   mockResetColumnSizing: vi.fn(),
@@ -32,6 +34,10 @@ vi.mock('./useColumnWidthsMeasure.hook', () => ({
   useColumnWidthsMeasure: () => mockMeasureWidths,
 }));
 
+vi.mock('./utils/keepHandleInView.util', () => ({
+  keepHandleInView: mockKeepHandleInView,
+}));
+
 vi.mock('./useColumnDragSession.hook', () => ({
   useColumnDragSession: mockUseColumnDragSession,
 }));
@@ -47,6 +53,7 @@ type Row = { readonly name: string };
 
 const createKeyEvent = ({ key, shiftKey = false }: CreateKeyEventArgs) =>
   ({
+    currentTarget: document.createElement('div'),
     key,
     preventDefault: vi.fn(),
     shiftKey,
@@ -236,4 +243,51 @@ describe('useColumnResize', () => {
     });
     expect(mockSetColumnSizing).not.toHaveBeenCalled();
   });
+
+  it('announces the drawn width of a static column once its handle has the focus', () => {
+    mockMeasureWidths.mockReturnValue({ name: 200 });
+    const { result } = renderResize({ isContentSized: true });
+
+    expect(result.current.drawnWidth).toBeUndefined();
+    act(() => {
+      result.current.onFocus({
+        currentTarget: document.createElement('div'),
+      } as unknown as React.FocusEvent<HTMLElement>);
+    });
+
+    expect(result.current.drawnWidth).toBe(200);
+    expect(result.current.bounds).toEqual({ maxWidth: 400, minWidth: 80 });
+  });
+
+  it('measures nothing in the virtual layout', () => {
+    mockMeasureWidths.mockClear();
+    const { result } = renderResize();
+
+    act(() => {
+      result.current.onFocus({} as React.FocusEvent<HTMLElement>);
+    });
+
+    expect(mockMeasureWidths).not.toHaveBeenCalled();
+    expect(result.current.drawnWidth).toBeUndefined();
+  });
+
+  it.each([
+    { calls: 1, isContentSized: true, key: 'ArrowRight' },
+    { calls: 1, isContentSized: true, key: 'Enter' },
+    { calls: 0, isContentSized: true, key: 'ArrowDown' },
+    { calls: 0, isContentSized: false, key: 'ArrowRight' },
+  ])(
+    'keeps the handle in view $calls times after $key with isContentSized $isContentSized',
+    ({ calls, isContentSized, key }) => {
+      mockKeepHandleInView.mockClear();
+      mockMeasureWidths.mockReturnValue({ name: 200 });
+      const { result } = renderResize({ isContentSized });
+
+      act(() => {
+        result.current.onKeyDown(createKeyEvent({ key }));
+      });
+
+      expect(mockKeepHandleInView).toHaveBeenCalledTimes(calls);
+    },
+  );
 });

@@ -122,4 +122,47 @@ describe('ResizeHandle', () => {
     fireEvent.keyDown(getSplitter(), { key: 'ArrowRight' });
     expect(mockOnKeyDown).toHaveBeenCalledTimes(1);
   });
+
+  it('announces the drawn width of a column without a stored one', () => {
+    mockUseGetColumnWidth.mockReturnValue(undefined);
+    mockUseColumnResize.mockReturnValue({
+      bounds: { maxWidth: 400, minWidth: 103.4 },
+      drawnWidth: 150.6,
+      isResizing: false,
+      width: 80,
+    });
+
+    renderHandle();
+
+    expect(getSplitter().getAttribute('aria-valuenow')).toBe('151');
+    expect(getSplitter().getAttribute('aria-valuemin')).toBe('103');
+  });
+
+  it.each([
+    { isResizing: true, place: 'corner', right: '--x-right: 23.5px;' },
+    { isResizing: false, place: 'corner', right: '' },
+    { isResizing: true, place: 'between', right: '' },
+  ] as const)(
+    'stays where the pointer took it: "$right" with $place and isResizing $isResizing',
+    ({ isResizing, place, right }) => {
+      const computed = vi
+        .spyOn(globalThis, 'getComputedStyle')
+        .mockReturnValue({ right: '23.5px' } as CSSStyleDeclaration);
+      mockUseColumnResize.mockReturnValue({
+        bounds: { maxWidth: 400, minWidth: 80 },
+        isResizing,
+        onMouseDown: mockOnMouseDown,
+        width: 120,
+      });
+      const { container } = render(
+        <ResizeHandle columnKey='name' columnLabel='Name' place={place} />,
+      );
+      const splitter = container.firstElementChild as HTMLElement;
+
+      fireEvent.mouseDown(splitter);
+      computed.mockRestore();
+
+      expect(splitter.getAttribute('style') ?? '').toBe(right);
+    },
+  );
 });

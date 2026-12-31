@@ -32,6 +32,7 @@ hooks/
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
 │   ├── measureColumnWidths.util.ts      → Drawn width of every column, from its header cells (+ .test)
+│   ├── keepHandleInView.util.ts         → Scrolls a handle back into view after a key moved it (+ .test)
 │   ├── measureHeadingWidth.util.ts      → Width a header cell needs to show its heading in full (+ .test)
 │   ├── resolveResizeMinWidth.util.ts    → Where a resize stops: the declared minimum, or the heading (+ .test)
 │   ├── resolveKeyboardResizeAction.util.ts → Key → step/jump/reset/ignore policy (+ .test)
@@ -113,7 +114,8 @@ than its stored width. There a drag and an arrow key start from the measured wid
 of the header cell (`measureColumnWidths`): from the stored one, a pull to the
 right would first make the column narrower. Every other column is held at its own
 width. A column that declares no minimum stops at its heading
-(`resolveResizeMinWidth`).
+(`resolveResizeMinWidth`). On focus the handle reads the same numbers, so it announces
+what is on screen.
 
 ### useColumnDragSession
 
