@@ -40,7 +40,11 @@ export const TableActiveFilters = () => {
     activeFilterChips === 'none' || isStartingSort ? undefined : sort.sortText;
   const fitting = useFittingChips({
     lineRef,
-    names: String(chips.map(({ text }) => [sortText, activeKeys.length, text])),
+    names: String(
+      chips.map(({ text }) =>
+        JSON.stringify([sortText, activeKeys.length, text]),
+      ),
+    ),
   });
   const hiddenTexts = chips.slice(fitting).map(({ text }) => text);
   const hiddenCount = hiddenTexts.length;

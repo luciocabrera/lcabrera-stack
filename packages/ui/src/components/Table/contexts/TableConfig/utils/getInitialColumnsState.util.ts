@@ -6,6 +6,7 @@ import type {
   TableColumnAggregate,
   TableColumnsState,
   TableCrudConfig,
+  TableLayoutMode,
 } from '#ui/components/Table/Table.types';
 import type { ColumnAxisEmittedAggregate } from '#ui/components/Table/utils/columnAxisEmitted.types';
 
@@ -23,6 +24,7 @@ type GetInitialTableStateArgs<TData extends Record<string, unknown>> = Partial<
   readonly columnAxisEmitted?: readonly ColumnAxisEmittedAggregate[];
   readonly crud?: TableCrudConfig;
   readonly groupingKeys?: readonly string[];
+  readonly layout?: TableLayoutMode;
 };
 
 export const getInitialColumnsState = <TData extends Record<string, unknown>>({
@@ -37,10 +39,17 @@ export const getInitialColumnsState = <TData extends Record<string, unknown>>({
   columnVisibility = new Set<DataKey<TData>>(),
   crud,
   groupingKeys = [],
+  layout,
   sorting = [],
 }: GetInitialTableStateArgs<TData>) => {
   const { columns: resolvedColumns, hasActionsColumn } =
-    resolveTableActionsColumn<TData>({ columns, crud });
+    resolveTableActionsColumn<TData>({
+      columns:
+        layout === 'static'
+          ? columns.map((column) => ({ ...column, isContentSized: true }))
+          : columns,
+      crud,
+    });
 
   const rawColumnPinning: Partial<ColumnPinningState<TData>> = columnPinning;
   const pinnedLeft = (rawColumnPinning.left ?? []).filter(

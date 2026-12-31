@@ -98,14 +98,15 @@ const fetchPage = vi.fn(
 
 const searchAllDates = vi.fn();
 
+const ALL_DATES = {
+  id: 'dates',
+  label: 'Search all dates',
+  onSelect: searchAllDates,
+};
+
 const EMPTY_SEARCH = {
   actions: [
-    {
-      icon: <svg data-testid='dates-icon' />,
-      id: 'dates',
-      label: 'Search all dates',
-      onSelect: searchAllDates,
-    },
+    { ...ALL_DATES, icon: <svg data-testid='dates-icon' /> },
     { id: 'add', label: 'Add a guest', to: '/start' },
   ],
   message: 'This list shows this week only.',
@@ -738,6 +739,66 @@ describe('a table whose search finds nothing', () => {
     expect(savedMessage()).toBeNull();
     expect(shownCities()).toStrictEqual(['Lugo', 'Vigo']);
     expect(box().value).toBe('ana');
+  });
+
+  it.each([
+    {
+      actions: [{ ...ALL_DATES, clears: ['city'] }],
+      expected: ['Search all dates', 'Clear search'],
+      filters: '{"city":["ct","vigo"],"search":["ct","zzz"]}',
+      name: 'one action names the only other filter',
+    },
+    {
+      actions: [
+        { ...ALL_DATES, clears: ['city'] },
+        { ...ALL_DATES, clears: ['id'], id: 'keys', label: 'Any key' },
+      ],
+      expected: ['Search all dates', 'Any key', 'Clear search'],
+      filters: '{"city":["ct","vigo"],"id":["gt",1],"search":["ct","zzz"]}',
+      name: 'the actions together name every other filter',
+    },
+    {
+      actions: [{ ...ALL_DATES, clears: ['city'] }],
+      expected: ['Search all dates', 'Clear search', 'Clear other filters'],
+      filters: '{"city":["ct","vigo"],"id":["gt",1],"search":["ct","zzz"]}',
+      name: 'one more filter is on',
+    },
+    {
+      actions: [ALL_DATES],
+      expected: ['Search all dates', 'Clear search', 'Clear other filters'],
+      filters: '{"city":["ct","vigo"],"search":["ct","zzz"]}',
+      name: 'the action names no column',
+    },
+  ])('offers $expected when $name', async ({ actions, expected, filters }) => {
+    await renderRoute({
+      route: (
+        <TableRouteView<Guest, { readonly data: readonly Guest[] }>
+          emptySearch={{ actions }}
+          layout='static'
+          quickFilters={QUICK_FILTERS}
+        />
+      ),
+      search: withFilters(filters),
+    });
+
+    expect(emptyActions('No results for “zzz”')).toStrictEqual(expected);
+  });
+
+  it('still clears a named filter when no search is on', async () => {
+    await renderRoute({
+      route: (
+        <TableRouteView<Guest, { readonly data: readonly Guest[] }>
+          emptySearch={{ actions: [{ ...ALL_DATES, clears: ['city'] }] }}
+          layout='static'
+          quickFilters={QUICK_FILTERS}
+        />
+      ),
+      search: withFilters('{"city":["ct","nowhere"]}'),
+    });
+
+    expect(emptyActions('No rows match these filters')).toStrictEqual([
+      'Clear filters',
+    ]);
   });
 
   it('keeps the message in place until the next answer arrives', async () => {

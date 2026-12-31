@@ -282,7 +282,9 @@ describe('Static table over a paged source', () => {
     async ({ isAsTallAsRows, shouldFillHeight }) => {
       await renderList({ shouldFillHeight });
 
-      const layout = scrollArea().parentElement?.parentElement;
+      const layout = scrollArea().closest<HTMLElement>(
+        '[data-layout="static"]',
+      )?.parentElement;
 
       if (!layout) throw new Error('the table has no layout around it');
 

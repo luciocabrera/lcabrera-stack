@@ -172,4 +172,17 @@ describe('expandAxisAggregateColumns', () => {
     });
     expect(derived[1]).not.toHaveProperty('axisDateFormat');
   });
+
+  it('starts each value from the least width of its column where columns grow with their cells', () => {
+    const [north] = expandAxisValues({
+      sourceColumns: columns.map((column) => ({
+        ...column,
+        isContentSized: true,
+        minWidth: 90,
+      })),
+      values: ['North'],
+    });
+
+    expect([north?.minWidth, north?.shouldFitLabel]).toStrictEqual([90, true]);
+  });
 });

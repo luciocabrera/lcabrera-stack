@@ -98,7 +98,7 @@ export type FormHandle<TValues extends Record<string, unknown>> = {
   readonly reset: (values?: Partial<TValues>) => void;
   /** Replaces the given fields' values and drops their errors; the baseline stays, so the form is dirty where they differ from it. */
   readonly setValues: (values: Partial<TValues>) => void;
-  /** Checks the fields as a submit does, also when nothing changed, and sends nothing. The first field with an error takes the focus, and the tab or group it is in opens. */
+  /** Checks the fields as a submit does, also when nothing changed, and sends nothing. A field that passes keeps an error the server gave it. The first field with an error takes the focus, and the tab or group it is in opens. */
   readonly showErrors: () => void;
 };
 

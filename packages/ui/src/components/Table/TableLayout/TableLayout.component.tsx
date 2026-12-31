@@ -118,6 +118,7 @@ export const TableLayout = <
           <TableConfigProvider<TData>
             columnsState={columnsState}
             groupingState={groupingState}
+            layout={layoutChoice.layout}
             metaState={metaState}
             sortMode={sortMode}
           >

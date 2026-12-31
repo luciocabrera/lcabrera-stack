@@ -10,7 +10,7 @@ no sort composition and no table JSX.
 ```
 TableRouteView/
 ├── TableRouteView.component.tsx  → Thin shell: useTableRoutePage + TableLayout
-├── TableRouteView.types.ts       → TableRouteViewProps
+├── TableRouteView.types.ts       → TableRouteDisplayProps, and TableRouteViewProps on top of it
 ├── TableRouteView.test.tsx       → Wiring + selector defaults
 └── TableRouteView.cellRenderers.test.tsx → Renderers and palettes, rendered
 ```
@@ -55,8 +55,10 @@ off, the hook builds a `createPaginatedFetcher` for the `pagePath` the loader's
 
 ## Props
 
-`TableRouteViewProps` is a `Pick` of `TableLayoutProps` plus `fetchPage`, so a
-prop the two share cannot drift between them. The picked props are forwarded to
+`TableRouteDisplayProps` is a `Pick` of `TableLayoutProps` plus the layout choice, so a
+prop the two share cannot drift between them. `TableRouteViewProps` adds `fetchPage`.
+`TableGroupDetailsView` takes the same display props and passes them to the
+`TableRouteView` in its dialog, so a prop added to the type reaches both. The picked props are forwarded to
 `TableLayout` unchanged; only the three selectors get defaults.
 
 A prop is something the client supplies and the loader cannot: a function, a

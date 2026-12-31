@@ -969,7 +969,10 @@ in more rows than the list shows:
 An action has `onSelect` or `to`. On a route the search is in the address, so a `to`
 that should keep it has to carry the `filters` parameter along. Your actions come first and the first one is the
 main button. "Clear search" leaves the other filters on; with some on, "Clear
-other filters" stands beside it. "Retry" shows only after a load that failed.
+other filters" stands beside it. When an action of yours removes some of those
+filters, name their columns in its `clears`, for example `clears: ['createdAt']`. "Clear
+other filters" is then left out while your actions name every other filter that is on.
+`clears` only describes the action: its `onSelect` or `to` still removes the filters. "Retry" shows only after a load that failed.
 
 ### Sorting by one column at a time
 
@@ -1003,9 +1006,10 @@ table that has one of the two names, and not where the app left the signs out. T
 are `table.sortSigns`, and `table.sortSignsInCards` for why it is off while cards show.
 
 A table sorts by several columns: sorting a second column adds it as the next
-sort key, and the first stays in charge. A
-[starting order set with `defaultSorting`](#a-grid-on-a-postgres-table-by-name) gives way
-to the first column a reader picks. Set `sortMode='single'` and
+sort key, and the first stays in charge. A starting order, set with
+[`initialSorting`](#starting-with-a-sort-selected) or with
+[`defaultSorting`](#a-grid-on-a-postgres-table-by-name), gives way to the first
+column a reader picks. Set `sortMode='single'` and
 the column picked last replaces the sort instead, so only one header carries
 `aria-sort`. Clearing that column leaves the rows unsorted.
 
@@ -1044,7 +1048,21 @@ Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
 the first key applies. The prop is read once, when the table mounts its own
 providers. Changing it later does not reset a sort the reader picked, and
 clearing the sort returns the rows to the order they were given in, not to the
-initial sort. Under `TableLayout` the prop is not read: the layout's
+initial sort. The sort chip above the rows and "Reset Sorting" in the table settings
+bring the initial sort back.
+
+`initialSorting` is your choice, not the reader's, so it gives way. The first
+column a reader picks on a header, in the column menu or in that column's settings
+replaces it, and the next picks are added behind that one. "Sort by" above the
+cards replaces any sort, so also this one. A starting order with several columns gives way as a whole, unless the
+reader picks one of them on a header, in the menu or in its settings: then only
+that column turns its direction and the others stay. In the table settings, where
+the sorted columns are listed, changing or adding one keeps the others. If you
+want no starting order at all, leave `initialSorting` out and pass the rows
+already in the order you want. The first pick then sorts alone, but no header
+shows how the rows are ordered.
+
+Under `TableLayout` the prop is not read: the layout's
 `columnsState.sorting`, from the loader, the URL or a cookie, is the sort, and
 `TableRouteView` gets it the same way.
 
@@ -1257,8 +1275,8 @@ table settings, where the sorted columns are listed, changing or adding one keep
 the others. After any of these the whole sort is the reader's own, and so is a sort
 in the URL, also when it is the same as `defaultSorting`. Accepting table settings
 whose sort is the starting order puts that order in use, and the URL has no
-`sorting` param. The `initialSorting` of a `Table` is not a starting order in this
-sense: a picked column is added behind it.
+`sorting` param. The [`initialSorting`](#starting-with-a-sort-selected) of a `Table`
+gives way by the same rules.
 
 To open the grid with some columns out of view, pass `defaultColumnVisibility`,
 the keys of the columns to hide, for example `defaultColumnVisibility: ['id']`.
@@ -1320,21 +1338,6 @@ export const Orders = () => (
 );
 ```
 
-`TableGroupDetailsView`, the dialog with the rows of one group, takes the same props as
-`TableRouteView`. Pass it the `cellRenderers` and the `cellPalette` of the grid, so a row
-shows the same cells in both:
-
-```tsx
-export const OrdersGroup = () => (
-  <TableGroupDetailsView<Order, OrdersPage>
-    cellPalette={PALETTE}
-    cellRenderers={[link]}
-    closePath='/orders'
-    fetchPage={fetchOrdersPage}
-  />
-);
-```
-
 A renderer whose `kind` matches a built-in one (`badge`, `delta`, `text`)
 replaces it. `params` takes any Standard Schema, so a Zod schema works.
 
@@ -1343,6 +1346,28 @@ What `render` returns goes into the cell as it is, and in the virtual layout
 returns side by side becomes its own flex item, and the space between two of
 them is dropped, so `<a>…</a> <small>…</small>` draws the two with no gap.
 Return one `<span>` around the parts and the space stays.
+
+`TableGroupDetailsView`, the dialog with the rows of one group, takes the same props as
+`TableRouteView`. Pass it the `cellRenderers` and the `cellPalette` of the grid, so a row
+shows the same cells in both. Here `link` is the renderer above:
+
+```tsx
+import { TableGroupDetailsView } from '@lcabrera/ui';
+
+export const OrdersGroup = () => (
+  <TableGroupDetailsView<Order, OrdersPage>
+    cellPalette={{
+      held: {
+        dark: { background: '#5a3a00', text: '#fff4d6' },
+        light: { background: '#ffe9b3', text: '#3d2700' },
+      },
+    }}
+    cellRenderers={[link]}
+    closePath='/orders'
+    fetchPage={fetchOrdersPage}
+  />
+);
+```
 
 A grouped table draws a group key through the same renderer, so a column whose
 renderer turns a stored code into a label shows the label on its group rows
@@ -1441,6 +1466,25 @@ A subtotal with two or more groups under it stays, and so does the grand total.
 Shares do not change. A group without its subtotal has no fold control, and it stays
 in view in a table that starts folded. On `TableLayout` the setting is
 `metaState.hasSingleRowSubtotals`.
+
+#### How wide the columns of a grouped table are
+
+In the static layout a sum or count is as wide as its values and its heading, and
+never narrower than the `minWidth` of the column it measures. Raise that
+`minWidth` for wider sums. A group column stays in view while the table scrolls and
+does not grow with its text: it is 200px wide, or the number its column gives as
+`width`. In the virtual layout every column of a grouped table starts at 200px.
+
+```tsx
+const columns: readonly TableColumn<Order>[] = [
+  { key: 'state', label: 'State', width: 145 },
+  { dataType: 'currency', key: 'paid', label: 'Paid', minWidth: 90 },
+];
+```
+
+An app can set the 200px for all its tables when it is built, with
+`VITE_TABLE_AGGREGATE_MIN_WIDTH`; a sum in the static layout then starts from that
+width too, unless its column has a `minWidth`.
 
 ### Labels for a filter's options
 
@@ -1724,8 +1768,8 @@ form.current?.showErrors();
   dirty afterwards, and the fields you leave out get their empty value.
   `reset()` with nothing goes back to the starting point. Both clear every error.
 - `showErrors()` checks the fields as a submit does, also when nothing changed, and
-  sends nothing. The first field with an error takes the focus, and the tab or the
-  group it is in opens.
+  sends nothing. A field that passes keeps an error the server gave it. The first
+  field with an error takes the focus, and the tab or the group it is in opens.
 - None of them calls `onValuesChange`. Call the handle from an event or an effect:
   it is empty during the server render.
 
@@ -2202,6 +2246,29 @@ export const Root = () => (
     getNavigationItems={getNavigationItems}
   />
 );
+```
+
+The root loader wins, so **change a setting there, not in the loader of a nested
+layout**. `getRootLoaderData` always returns `globalSettings` and `language`, and a
+layout that returns its own is ignored, without a warning. Until 0.34.0 the layout's
+values were the ones used, so an app that changed them there has to move that code.
+In the root loader the change applies to every route of the app, also outside the
+section it was written for: there is no setting for one section only. For example, a menu that starts small for a reader who has not chosen its size:
+
+```ts
+// app/root.loader.ts
+export const loader = ({ request }: LoaderFunctionArgs) => {
+  const data = getRootLoaderData({ appId: 'my-app', request });
+  const { navigation } = data.globalSettings;
+
+  return {
+    ...data,
+    globalSettings: {
+      ...data.globalSettings,
+      navigation: { ...navigation, size: navigation.size ?? 'small' },
+    },
+  };
+};
 ```
 
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
