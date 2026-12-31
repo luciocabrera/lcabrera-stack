@@ -6,6 +6,7 @@ import type { DeclaredQuickFilter } from './TableQuickFilters.types';
 import { resolveQuickFilterBar } from './resolveQuickFilterBar.util';
 
 type ReadArgs = {
+  readonly canChoose?: boolean;
   readonly quickFilters?: readonly DeclaredQuickFilter[];
   readonly saved?: readonly string[];
 };
@@ -32,8 +33,17 @@ const DECLARED = [
   { columnKey: 'paid' },
 ];
 
-const read = ({ quickFilters = DECLARED, saved }: ReadArgs = {}) => {
-  const bar = resolveQuickFilterBar({ columns: COLUMNS, quickFilters, saved });
+const read = ({
+  canChoose = true,
+  quickFilters = DECLARED,
+  saved,
+}: ReadArgs = {}) => {
+  const bar = resolveQuickFilterBar({
+    canChoose,
+    columns: COLUMNS,
+    quickFilters,
+    saved,
+  });
 
   return {
     ...bar,
@@ -48,8 +58,17 @@ const shown = (columnKey: string) => ({ columnKey, isShown: true });
 const hidden = (columnKey: string) => ({ columnKey, isShown: false });
 
 describe('resolveQuickFilterBar', () => {
-  it('leaves the bar as declared until the reader chooses', () => {
+  it('starts from the declared bar, with the search box in first place', () => {
     expect(read()).toStrictEqual({
+      choices: [shown('day'), shown('paid'), hidden('city')],
+      controls: ['GuestAny name', 'Day', 'Paid'],
+      defaultChoices: [shown('day'), shown('paid'), hidden('city')],
+      fixedKeys: ['guest'],
+    });
+  });
+
+  it('leaves the bar as declared where the reader cannot choose', () => {
+    expect(read({ canChoose: false, saved: ['city'] })).toStrictEqual({
       choices: [shown('day'), shown('paid'), hidden('city')],
       controls: ['Day', 'GuestAny name', 'Paid'],
       defaultChoices: [shown('day'), shown('paid'), hidden('city')],

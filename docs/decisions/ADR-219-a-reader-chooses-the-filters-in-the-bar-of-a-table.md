@@ -38,7 +38,9 @@ nothing, or chose what the app declares, has no entry, so it follows the app whe
 the app changes its bar. A filter the app adds later is off for a reader who has a
 choice of their own.
 
-**2. The first search box stays, in first place.** `isAlwaysShown` keeps others.
+**2. The first search box stays, in first place.** That holds before the reader
+chooses too, so the bar and the list in the settings have one order. Where the
+reader cannot choose, the bar keeps the app's order. `isAlwaysShown` keeps others.
 They are not in the saved list, so an app can change them later. The settings show
 them with a lock. The API does not say "locked", because `lockedFilters` already
 means a filter the reader cannot remove from the query.

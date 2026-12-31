@@ -5,10 +5,13 @@ import { TablePresentationContext } from '../contexts/TableConfig/TablePresentat
 import { resolveQuickFilterBar } from '../TableQuickFilters/resolveQuickFilterBar.util';
 
 export const useQuickFilterBar = () => {
-  const { quickFilters, savedQuickFilters } = use(TablePresentationContext);
+  const { quickFilters, quickFiltersKey, savedQuickFilters } = use(
+    TablePresentationContext,
+  );
   const columns = useGetColumns<Record<string, unknown>>();
 
   return resolveQuickFilterBar({
+    canChoose: quickFiltersKey !== undefined,
     columns,
     quickFilters,
     saved: savedQuickFilters,
