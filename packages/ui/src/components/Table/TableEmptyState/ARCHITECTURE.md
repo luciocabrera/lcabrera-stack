@@ -23,9 +23,11 @@ recovery follow from it.
 - Offer the recovery that outcome allows — delegated to
   `TableEmptyStateAction`.
 
-The one thing an app sets is `TableProps.emptySearch`, the sentence and the
-actions for a search that finds nothing. It arrives through
-`TablePresentationContext`; every heading stays the table's.
+An app sets two things. `TableProps.emptySearch` is the sentence and the actions
+for a search that finds nothing, under a heading that stays the table's.
+`TableProps.emptyNotice` is the heading, the sentence and the actions for rows the
+app filtered itself, and counts only while the table has no error and no active
+filter of its own. Both arrive through `TablePresentationContext`.
 
 ## State Ownership Rule
 
@@ -42,15 +44,15 @@ actions for a search that finds nothing. It arrives through
 
 `toTableEmptyStateNotice` maps the read's outcome to `{ message, title }`:
 
-| Outcome                                     | Heading                            | Sentence                                   |
-| ------------------------------------------- | ---------------------------------- | ------------------------------------------ |
-| no error, a quick search is on              | `No results for “<search>”`        | the app's, or a hint to check the spelling |
-| no error, only other filters are on         | `No rows match these filters`      | change or clear them                       |
-| no error, no filter                         | the table's singular title         | there are no records to show               |
-| `grouping-refused` + `column-not-groupable` | `Grouping by <column> was refused` | the endpoint's own                         |
-| `grouping-refused` + any other reason       | `This grouping was refused`        | the endpoint's own                         |
-| `db-canceled`                               | `This query took too long`         | the endpoint's own                         |
-| `db-failed` / `unexpected`                  | `This table could not be loaded`   | the endpoint's own                         |
+| Outcome                                     | Heading                                                | Sentence                                   |
+| ------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| no error, a quick search is on              | `No results for “<search>”`                            | the app's, or a hint to check the spelling |
+| no error, only other filters are on         | `No rows match these filters`                          | change or clear them                       |
+| no error, no filter                         | the app's `emptyNotice`, or the table's singular title | the app's, or there are no records to show |
+| `grouping-refused` + `column-not-groupable` | `Grouping by <column> was refused`                     | the endpoint's own                         |
+| `grouping-refused` + any other reason       | `This grouping was refused`                            | the endpoint's own                         |
+| `db-canceled`                               | `This query took too long`                             | the endpoint's own                         |
+| `db-failed` / `unexpected`                  | `This table could not be loaded`                       | the endpoint's own                         |
 
 **The heading is the table's, the sentence is the endpoint's**, and neither can
 be written by the other. Only the endpoint knows why it refused, and it has
@@ -90,7 +92,7 @@ was no rows, so repeating it cannot help. `TableEmptyStateFilterActions` offers 
 app's `emptySearch.actions`, then "Clear search", which leaves the other filters,
 then "Clear other filters", which leaves the search and is left out when the
 `clears` of the app's actions name every other filter that is on. With no filter on there is nothing to
-clear and no button. Pressing one takes the button away with the empty body, so the
+clear, and the only buttons are the app's `emptyNotice.actions`. Pressing one takes the button away with the empty body, so the
 focus moves to the search box, or to the `<table>` when there is none. A virtual table then
 passes it on to its first cell.
 

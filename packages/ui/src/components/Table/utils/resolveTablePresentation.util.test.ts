@@ -8,6 +8,7 @@ describe('resolveTablePresentation', () => {
       activeFilterChips: undefined,
       compactBelow: '40rem',
       compactLayout: 'none',
+      emptyNotice: {},
       emptySearch: {},
       features: {
         columnMenu: true,
@@ -39,6 +40,7 @@ describe('resolveTablePresentation', () => {
       activeFilterChips: undefined,
       compactBelow: '40rem',
       compactLayout: 'none',
+      emptyNotice: {},
       emptySearch: {},
       features: {
         columnMenu: false,
