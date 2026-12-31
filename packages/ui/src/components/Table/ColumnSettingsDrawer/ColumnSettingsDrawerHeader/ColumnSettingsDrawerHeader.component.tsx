@@ -29,10 +29,7 @@ export const ColumnSettingsDrawerHeader = <
   const columnKey = useGetTableColumnSelectedKey<TData>();
   const isBusy = isLoading || isLoadingMore;
   const column = useGetNormalizedColumn<TData>(columnKey);
-  const closeColumnSettings = useCloseColumnSettings({
-    columnLabel: column.label,
-    isBusy,
-  });
+  const closeColumnSettings = useCloseColumnSettings({ isBusy });
 
   const setIsPinned = useSetTableIsColumnSettingsPinned();
 

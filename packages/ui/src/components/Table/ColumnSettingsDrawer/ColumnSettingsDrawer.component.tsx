@@ -30,10 +30,7 @@ export const ColumnSettingsDrawer = () => {
   const columnKey = useGetTableColumnSelectedKey<Record<string, unknown>>();
   const column = useGetNormalizedColumn<Record<string, unknown>>(columnKey);
   const isBusy = isLoading || isLoadingMore;
-  const closeColumnSettings = useCloseColumnSettings({
-    columnLabel: column.label,
-    isBusy,
-  });
+  const closeColumnSettings = useCloseColumnSettings({ isBusy });
   const wrapperRef = useTableWrapperRef();
   const panelWidth = useGetTableSettingsPanelWidth({ isPinned });
   const resetPanelWidth = useResetTableSettingsPanelWidth();

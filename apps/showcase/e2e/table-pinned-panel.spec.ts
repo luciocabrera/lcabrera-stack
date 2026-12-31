@@ -239,6 +239,61 @@ it('closes the pinned settings of a column, and opens them pinned again', async 
   await expect(panel).toBeVisible();
 });
 
+const OPENED_FROM = [
+  {
+    openerOf: (page: Page) => settingsOf(tableOf(page, AS_TALL_AS_ITS_ROWS)),
+    openFrom: async (page: Page) =>
+      settingsOf(tableOf(page, AS_TALL_AS_ITS_ROWS)).click(),
+    openPage: async (page: Page) => openTableCards({ page }),
+    panel: 'a table',
+  },
+  {
+    openerOf: (page: Page) => buttonOf(page, `${COLUMN} column actions`),
+    openFrom: async (page: Page) => {
+      await openColumnMenu(page, COLUMN);
+      await clickMenuAction(page, 'Manage Column');
+    },
+    openPage: async (page: Page) => {
+      await openGrid(page);
+    },
+    panel: 'a column',
+  },
+];
+
+const CLOSINGS = [
+  { close: async (page: Page) => page.keyboard.press('Escape'), key: 'Escape' },
+  ...['Close drawer', 'Accept', 'Cancel'].map((key) => ({
+    close: async (page: Page) =>
+      page.getByRole('button', { exact: true, name: key }).click(),
+    key,
+  })),
+];
+
+for (const { openerOf, openFrom, openPage, panel } of OPENED_FROM)
+  for (const { close, key } of CLOSINGS)
+    it(`gives the focus back when ${key} closes the settings of ${panel}, pinned in between or not`, async ({
+      page,
+    }) => {
+      const closeButton = page.getByRole('button', { name: 'Close drawer' });
+      await openPage(page);
+
+      await openFrom(page);
+      await expect(closeButton).toBeVisible();
+      await close(page);
+      await expect(closeButton).toHaveCount(0);
+      await expect(openerOf(page)).toBeFocused();
+
+      await openFrom(page);
+      await page.getByRole('button', { name: 'Pin drawer' }).click();
+      await page.getByRole('button', { name: 'Unpin drawer' }).click();
+      await expect(
+        page.getByRole('button', { name: 'Pin drawer' }),
+      ).toBeVisible();
+      await close(page);
+      await expect(closeButton).toHaveCount(0);
+      await expect(openerOf(page)).toBeFocused();
+    });
+
 it('keeps a width of rows beside a panel dragged as wide as it goes', async ({
   page,
 }) => {

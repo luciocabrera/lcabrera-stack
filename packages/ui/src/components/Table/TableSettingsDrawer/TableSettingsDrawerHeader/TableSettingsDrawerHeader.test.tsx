@@ -84,10 +84,6 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
   useGetTableIsTableSettingsPinned: () => isTableSettingsPinnedMock(),
 }));
 
-vi.mock('#ui/components/Table/contexts/TableWrapper', () => ({
-  useTableWrapperRef: () => ({ current: null }),
-}));
-
 vi.mock('../TableDrawerContext/actions', () => ({
   useResetTableSettings: () => resetTableDrawerSettingsMock,
 }));

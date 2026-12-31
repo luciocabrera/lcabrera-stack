@@ -182,9 +182,9 @@ See [ColumnDrawerContext/ARCHITECTURE.md](ColumnDrawerContext/ARCHITECTURE.md) f
   `TableConfigContext` via `useBatchSetColumnSettings`
 - **Close**: `hooks/useCloseColumnSettings` (the header toolbar close and the
   panel's own `onClose`) reads table state back and closes, pinned or not. The
-  pin stays saved. A pinned panel is no dialog, so the hook moves the focus to
-  the column's actions button, or to the settings button where that one cannot
-  take it
+  pin stays saved. `useReturnSettingsFocus` in `TableDrawersSection` gives the
+  focus back to the column's actions button, or to the settings button where that
+  one cannot take it, whichever way the panel closed
 - **Cancel**: `hooks/useCancelColumnSettings` (the footer Cancel button) calls
   `useResetAllColumnDrawerSettings(!isPinned)` — it reads current table state
   back into the drawer store and, when unpinned, closes the drawer while

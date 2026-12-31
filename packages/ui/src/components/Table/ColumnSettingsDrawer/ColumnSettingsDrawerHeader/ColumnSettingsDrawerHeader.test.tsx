@@ -97,10 +97,6 @@ vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
   useGetTableIsLoadingMore: () => useGetTableIsLoadingMoreMock(),
 }));
 
-vi.mock('#ui/components/Table/contexts/TableWrapper', () => ({
-  useTableWrapperRef: () => ({ current: null }),
-}));
-
 vi.mock('../ColumnDrawerContext/actions', () => ({
   useResetAllColumnDrawerSettings: () => resetAllColumnDrawerSettingsMock,
 }));

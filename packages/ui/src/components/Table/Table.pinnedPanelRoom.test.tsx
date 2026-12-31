@@ -199,6 +199,41 @@ describe('a settings panel in a table with no room to pin it', () => {
   );
 
   it.each(PANELS)(
+    'gives the focus back after a pin and an unpin: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
+    async ({ opened, ...args }) => {
+      renderTable(args);
+      await openPanel(opened);
+      await press(screen.getByRole('button', { name: 'Pin drawer' }));
+      await press(screen.getByRole('button', { name: 'Unpin drawer' }));
+      expect(panelTag()).toBe('DIALOG');
+
+      await press(screen.getByRole('button', { name: 'Accept' }));
+
+      expect(screen.queryByTestId('side-panel')).toBeNull();
+      expect(document.activeElement).toBe(
+        button(
+          opened === 'table' ? 'Table settings' : 'Reference column actions',
+        ),
+      );
+    },
+  );
+
+  it('leaves the focus where it is when a panel closes and something has it', async () => {
+    renderTable({ layout: 'static', shouldFillHeight: false });
+    await openPanel('table');
+    await press(screen.getByRole('button', { name: 'Pin drawer' }));
+    const elsewhere = screen.getByRole('button', {
+      name: 'Reference column actions',
+    });
+    elsewhere.focus();
+
+    await press(screen.getByRole('button', { name: 'Close drawer' }));
+
+    expect(screen.queryByTestId('side-panel')).toBeNull();
+    expect(document.activeElement).toBe(elsewhere);
+  });
+
+  it.each(PANELS)(
     'closes on Accept: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
     async ({ opened, ...args }) => {
       renderTable(args);

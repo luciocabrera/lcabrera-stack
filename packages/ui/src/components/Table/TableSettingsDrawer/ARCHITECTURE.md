@@ -293,8 +293,8 @@ See [TableDrawerContext/ARCHITECTURE.md](TableDrawerContext/ARCHITECTURE.md) for
   pinned panel is drawn no wider than `pinnedPanelRoom`
 - **Close**: `hooks/useCloseTableSettings` (the header toolbar close and the
   panel's own `onClose`) drops the draft and closes, pinned or not. The pin stays
-  saved. A pinned panel is no dialog, so the hook moves the focus to the settings
-  button
+  saved. `useReturnSettingsFocus` in `TableDrawersSection` gives the focus back,
+  whichever way the panel closed
 - **Cancel**: `hooks/useCancelTableSettings` (the footer Cancel button) calls
   `useResetTableSettings()` to read current table state back into the drawer
   store, then `hooks/useCloseTableSettingsIfUnpinned` closes only when

@@ -97,6 +97,10 @@ vi.mock('./useMeasurePinnedPanelRoom.hook', () => ({
   useMeasurePinnedPanelRoom: vi.fn(),
 }));
 
+vi.mock('./useReturnSettingsFocus.hook', () => ({
+  useReturnSettingsFocus: vi.fn(),
+}));
+
 afterEach(() => {
   cleanup();
 });
