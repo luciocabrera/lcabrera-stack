@@ -497,6 +497,8 @@ export type TableEmptySearch = {
 };
 
 export type TableEmptySearchAction = TableRowActionTarget & {
+  /** The keys of the columns whose filters this action removes. With every other active filter named, "Clear other filters" is left out. */
+  readonly clears?: readonly string[];
   readonly icon?: ReactNode;
   readonly id: string;
   readonly label: string;

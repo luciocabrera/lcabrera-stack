@@ -918,7 +918,10 @@ in more rows than the list shows:
 An action has `onSelect` or `to`. On a route the search is in the address, so a `to`
 that should keep it has to carry the `filters` parameter along. Your actions come first and the first one is the
 main button. "Clear search" leaves the other filters on; with some on, "Clear
-other filters" stands beside it. "Retry" shows only after a load that failed.
+other filters" stands beside it. When an action of yours removes some of those
+filters, name their columns in its `clears`, for example `clears: ['createdAt']`. "Clear
+other filters" is then left out while your actions name every other filter that is on.
+`clears` only describes the action: its `onSelect` or `to` still removes the filters. "Retry" shows only after a load that failed.
 
 ### Sorting by one column at a time
 
@@ -1281,21 +1284,6 @@ export const Orders = () => (
 );
 ```
 
-`TableGroupDetailsView`, the dialog with the rows of one group, takes the same props as
-`TableRouteView`. Pass it the `cellRenderers` and the `cellPalette` of the grid, so a row
-shows the same cells in both:
-
-```tsx
-export const OrdersGroup = () => (
-  <TableGroupDetailsView<Order, OrdersPage>
-    cellPalette={PALETTE}
-    cellRenderers={[link]}
-    closePath='/orders'
-    fetchPage={fetchOrdersPage}
-  />
-);
-```
-
 A renderer whose `kind` matches a built-in one (`badge`, `delta`, `text`)
 replaces it. `params` takes any Standard Schema, so a Zod schema works.
 
@@ -1304,6 +1292,28 @@ What `render` returns goes into the cell as it is, and in the virtual layout
 returns side by side becomes its own flex item, and the space between two of
 them is dropped, so `<a>…</a> <small>…</small>` draws the two with no gap.
 Return one `<span>` around the parts and the space stays.
+
+`TableGroupDetailsView`, the dialog with the rows of one group, takes the same props as
+`TableRouteView`. Pass it the `cellRenderers` and the `cellPalette` of the grid, so a row
+shows the same cells in both. Here `link` is the renderer above:
+
+```tsx
+import { TableGroupDetailsView } from '@lcabrera/ui';
+
+export const OrdersGroup = () => (
+  <TableGroupDetailsView<Order, OrdersPage>
+    cellPalette={{
+      held: {
+        dark: { background: '#5a3a00', text: '#fff4d6' },
+        light: { background: '#ffe9b3', text: '#3d2700' },
+      },
+    }}
+    cellRenderers={[link]}
+    closePath='/orders'
+    fetchPage={fetchOrdersPage}
+  />
+);
+```
 
 A grouped table draws a group key through the same renderer, so a column whose
 renderer turns a stored code into a label shows the label on its group rows
@@ -1704,8 +1714,8 @@ form.current?.showErrors();
   dirty afterwards, and the fields you leave out get their empty value.
   `reset()` with nothing goes back to the starting point. Both clear every error.
 - `showErrors()` checks the fields as a submit does, also when nothing changed, and
-  sends nothing. The first field with an error takes the focus, and the tab or the
-  group it is in opens.
+  sends nothing. A field that passes keeps an error the server gave it. The first
+  field with an error takes the focus, and the tab or the group it is in opens.
 - None of them calls `onValuesChange`. Call the handle from an event or an effect:
   it is empty during the server render.
 
@@ -2182,6 +2192,29 @@ export const Root = () => (
     getNavigationItems={getNavigationItems}
   />
 );
+```
+
+The root loader wins, so **change a setting there, not in the loader of a nested
+layout**. `getRootLoaderData` always returns `globalSettings` and `language`, and a
+layout that returns its own is ignored, without a warning. Until 0.34.0 the layout's
+values were the ones used, so an app that changed them there has to move that code.
+In the root loader the change applies to every route of the app, also outside the
+section it was written for: there is no setting for one section only. For example, a menu that starts small for a reader who has not chosen its size:
+
+```ts
+// app/root.loader.ts
+export const loader = ({ request }: LoaderFunctionArgs) => {
+  const data = getRootLoaderData({ appId: 'my-app', request });
+  const { navigation } = data.globalSettings;
+
+  return {
+    ...data,
+    globalSettings: {
+      ...data.globalSettings,
+      navigation: { ...navigation, size: navigation.size ?? 'small' },
+    },
+  };
+};
 ```
 
 `defaultTheme` is the theme of a reader who has not picked one, and is `light`
