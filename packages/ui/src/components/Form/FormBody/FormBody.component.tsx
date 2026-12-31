@@ -25,6 +25,8 @@ import { useTakeSavedValues } from './useTakeSavedValues.hook';
 
 const FLOATING_LAYER = '[popover], dialog';
 
+const TAB_PANEL = '[role="tabpanel"]';
+
 export const FormBody = ({
   action,
   children,
@@ -55,7 +57,7 @@ export const FormBody = ({
     currentTarget,
     target,
   }: FocusEvent<HTMLFormElement>) => {
-    if (!isPinned) return;
+    if (!isPinned || target.matches(TAB_PANEL)) return;
 
     const floatingLayer = target.closest(FLOATING_LAYER);
 

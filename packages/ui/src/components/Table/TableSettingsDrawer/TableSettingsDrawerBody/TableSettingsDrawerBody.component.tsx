@@ -95,7 +95,7 @@ export const TableSettingsDrawerBody = ({
   const tabs = features.settings ? allTabs : [displayTab];
 
   return (
-    <SidePanelBody>
+    <SidePanelBody hasScrollRoom={false}>
       <ColumnOrderSectionProvider>
         <TabsPanelEdgesContext value={true}>
           <Tabs

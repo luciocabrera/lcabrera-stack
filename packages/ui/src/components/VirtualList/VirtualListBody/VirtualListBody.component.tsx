@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
+
 import { useGetLoadedCount } from '../contexts/data/selectors';
 import {
   useGetHasSelectAll,
@@ -42,6 +44,8 @@ export const VirtualListBody = () => {
         ref={scrollContainerRef}
         tabIndex={-1}
         {...stylex.props(
+          scrollRoom.bothEdges,
+          scrollRoom.measured,
           shouldFillHeight
             ? styles.virtualContainerFill
             : styles.virtualContainer(

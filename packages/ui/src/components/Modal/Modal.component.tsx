@@ -9,6 +9,7 @@ import { Button } from '#ui/components/Button';
 import { MenuCloseIcon } from '#ui/components/Icons';
 import { Title } from '#ui/components/Title';
 import { ICON_SIZE_MD } from '#ui/design-system/constants/iconSizes.constants';
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
 import { useCloseDialogOnUnmount } from '#ui/hooks/useCloseDialogOnUnmount.hook';
 import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
@@ -108,7 +109,11 @@ export const Modal = ({
               role: 'group',
               tabIndex: 0,
             })}
-            {...stylex.props(modalStyles.body, bodyStylex)}
+            {...stylex.props(
+              modalStyles.body,
+              scrollRoom.bothEdges,
+              bodyStylex,
+            )}
           >
             {children}
           </div>
