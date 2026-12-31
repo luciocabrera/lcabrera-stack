@@ -60,7 +60,7 @@ export const ResizeHandle = <TData,>({
   };
 
   return (
-    <div
+    <button
       aria-label={translations.table.resizeColumn(columnLabel)}
       aria-orientation='vertical'
       aria-valuemax={bounds.maxWidth}
@@ -73,6 +73,7 @@ export const ResizeHandle = <TData,>({
       onMouseDown={handleMouseDown}
       role='separator'
       tabIndex={isStatic ? 0 : -1}
+      type='button'
       {...stylex.props(
         resizeHandleStyles.resizeHandle,
         place !== 'between' && resizeHandleStyles[place],

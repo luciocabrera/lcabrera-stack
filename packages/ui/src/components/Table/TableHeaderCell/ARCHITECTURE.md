@@ -16,7 +16,7 @@ TableHeaderCell/
 ├── index.ts                             → Barrel export
 │
 ├── ResizeHandle/
-│   ├── ResizeHandle.component.tsx       → Resize splitter; spreads useColumnResize's handlers, owns no actions
+│   ├── ResizeHandle.component.tsx       → Resize splitter, a `<button>` with the separator role; spreads useColumnResize's handlers, owns no actions
 │   ├── ResizeHandle.types.ts            → ResizeHandleProps<TData>
 │   ├── ResizeHandle.stylex.ts           → Grab zone, ::before line, hover/focus/active states
 │   └── index.ts
