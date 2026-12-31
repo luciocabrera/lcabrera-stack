@@ -203,4 +203,18 @@ it('the button beside Sort by brings the starting order of the cards back', asyn
   await expect(firstCard).toContainText('Oak chair');
   await expect(list).toBeFocused();
   await expect(back).toBeHidden();
+
+  await own.getByRole('button', { name: 'Add another sort' }).click();
+  const second = own.getByRole('combobox', { name: 'Then by' });
+  await expect(second).toBeFocused();
+  await expect(back).toBeVisible();
+  await expect(
+    own.getByRole('button', { name: /^Remove the sort/u }),
+  ).toHaveCount(1);
+
+  await back.click();
+  await expect(second).toHaveCount(0);
+  await expect(list).toHaveValue('promisedOn');
+  await expect(list).toBeFocused();
+  await expect(back).toBeHidden();
 });

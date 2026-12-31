@@ -39,6 +39,11 @@ type ShownRowsArgs = {
   readonly total: number;
 };
 
+type SortDirectionOfArgs = {
+  readonly column: string;
+  readonly direction: string;
+};
+
 type SortedByArgs = {
   readonly column: string;
   readonly others: number;
@@ -662,6 +667,7 @@ export const DEFAULT_TRANSLATIONS = {
   },
   table: {
     actions: 'Actions',
+    addSort: 'Add another sort',
     allSettings: 'All settings',
     backToStartingSort: ({ column, others }: SortedByArgs) =>
       others === 0
@@ -711,6 +717,7 @@ export const DEFAULT_TRANSLATIONS = {
     notSorted: 'Not sorted',
     quickFilters: 'Quick filters',
     record: 'Record',
+    removeSort: (column: string) => `Remove the sort by ${column}`,
     resizeColumn: (column: string) => `Resize ${column} column`,
     retry: 'Retry',
     row: 'Row',
@@ -724,12 +731,15 @@ export const DEFAULT_TRANSLATIONS = {
     shownRowsShort: ({ shown, total }: ShownRowsArgs) => `${shown} of ${total}`,
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
+    sortDirectionOf: ({ column, direction }: SortDirectionOfArgs) =>
+      `Sort direction of ${column}: ${direction}`,
     sortedBy: ({ column, others }: SortedByArgs) =>
       others === 0 ? `Sorted by ${column}` : `Sorted by ${column} +${others}`,
     sortPlace: ({ count, place }: SortPlaceArgs) =>
       `Sort order: ${place} of ${count}`,
     sortSigns: 'Sort signs in the headers',
     sortSignsInCards: 'Cards have no headers',
+    sortThenBy: 'Then by',
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',
     stateTooLarge:

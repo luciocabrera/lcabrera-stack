@@ -844,11 +844,16 @@ describe('the sort of a table with cards', () => {
   });
 
   it.each([
-    { left: ['Name'], picked: 'name', title: 'replaces' },
-    { left: [], picked: '', title: 'clears' },
+    {
+      first: 'name',
+      left: ['Amount', 'Name'],
+      picked: 'name',
+      title: 'replaces',
+    },
+    { first: 'amount', left: ['Amount'], picked: '', title: 'removes' },
   ])(
-    '$title every key of a longer sort when "$picked" is picked',
-    async ({ left, picked }) => {
+    '$title only the first key of a longer sort when "$picked" is picked',
+    async ({ first, left, picked }) => {
       const { promise, resolve } = Promise.withResolvers<readonly Order[]>();
       const sorting: SortingState<Order> = [
         { columnKey: 'state', direction: 'asc' },
@@ -882,7 +887,7 @@ describe('the sort of a table with cards', () => {
         await Promise.resolve();
       });
 
-      expect(sortSelect().value).toBe(picked);
+      expect(sortSelect().value).toBe(first);
       expect(sortedLabels()).toStrictEqual(left);
     },
   );
@@ -903,7 +908,7 @@ describe('the sort of a table with cards', () => {
     expect(names()).toStrictEqual(['Gamma', 'Beta', 'Alpha']);
   });
 
-  it('clears a longer sort with one submission and one notification', () => {
+  it('saves each change of the sort once and shows no message', () => {
     const persistence = {
       columnSizing: vi.fn(),
       tableSearch: vi.fn(),
@@ -918,10 +923,7 @@ describe('the sort of a table with cards', () => {
           <TableConfigProvider<Order>
             columnsState={{
               ...createEmptyColumnsState({ columns: [...COLUMNS] }),
-              sorting: [
-                { columnKey: 'state', direction: 'asc' },
-                { columnKey: 'amount', direction: 'desc' },
-              ],
+              sorting: [{ columnKey: 'state', direction: 'asc' }],
             }}
             metaState={{ persistenceKey: 'orders' }}
           >
@@ -934,23 +936,30 @@ describe('the sort of a table with cards', () => {
       </NotificationProvider>,
     );
 
+    pick('amount');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sort direction: Ascending' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Add another sort' }));
     pick('');
 
-    expect(persistence.tableState.mock.calls).toStrictEqual([
-      [
-        [
-          expect.objectContaining({
-            searchParamKey: 'sorting',
-            searchParamValue: '',
-          }),
-        ],
+    const saved = persistence.tableState.mock.calls.map(
+      ([[{ searchParamKey, searchParamValue }]]) => [
+        searchParamKey,
+        searchParamValue,
       ],
-    ]);
-    expect(screen.getByRole('status').textContent).toBe(
-      DEFAULT_TRANSLATIONS.table.stateSaved,
     );
-    expect(sortedLabels()).toStrictEqual([]);
-    expect(sortSelect().value).toBe('');
+
+    expect(saved).toStrictEqual([
+      ['sorting', '{"amount":"asc"}'],
+      ['sorting', '{"amount":"desc"}'],
+      ['sorting', '{"amount":"desc","id":"asc"}'],
+      ['sorting', '{"id":"asc"}'],
+    ]);
+    expect(
+      screen.queryByText(DEFAULT_TRANSLATIONS.table.stateSaved),
+    ).toBeNull();
+    expect(sortSelect().value).toBe('id');
   });
 
   it('does nothing when the empty choice is picked with no sort to clear', () => {

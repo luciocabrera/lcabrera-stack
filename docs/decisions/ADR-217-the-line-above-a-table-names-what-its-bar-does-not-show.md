@@ -42,7 +42,9 @@ header already changes one column.
 sort brings it back. A chip for it could not be removed: the order would return.
 
 **Cards clear the sort beside "Sort by".** That control already names the sort, and a
-chip would take the line of a phone.
+chip would take the line of a phone. Since #2352 it has a line for each sorted column:
+the × of a line removes that line. On a table with a starting order the first line has
+the round arrow of #2379 instead, which brings the whole starting order back.
 
 **A paged table shows only the number of rows that match.** The server answers with
 the total of the filtered query. The total without filters would be a second query

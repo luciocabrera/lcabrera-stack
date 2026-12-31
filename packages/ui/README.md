@@ -492,10 +492,14 @@ under the label.
   `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
   stand above the cards. That feature is also what lets a reader sort the wide
   static table from its headers, and a card offers no more than the table does. The list has every
-  sortable column, also one the card hides, and picking from it replaces the
-  sort. The direction button changes only the first key of a longer sort and
-  keeps the others. Without a column menu or a sortable column there is no
-  control. Its texts are `table.sortBy` and `table.sortDirection`.
+  sortable column, also one the card hides. Once a column is picked, "Add another
+  sort" adds a "Then by" line, and each line has its own direction and a ×
+  that removes it. On a table with a starting order the first line has a round arrow
+  instead, which brings that order back. A change to one line keeps the others. `sortMode='single'` leaves one
+  line. Without a column menu or a sortable column there is no control. A change is
+  saved like any other sort and shows no message. The texts are `table.sortBy`,
+  `table.sortThenBy`, `table.addSort`, `table.removeSort`, `table.sortDirection` and
+  `table.sortDirectionOf`.
 - **What a card leaves out.** Column widths, pinned columns, stripes and the
   lines between columns apply to the wide table only. Text wraps in a card.
 - **Empty values.** A field, a `'full'` value or a second title with nothing to
@@ -1105,7 +1109,8 @@ bring the initial sort back.
 `initialSorting` is your choice, not the reader's, so it gives way. The first
 column a reader picks on a header, in the column menu or in that column's settings
 replaces it, and the next picks are added behind that one. "Sort by" above the
-cards replaces any sort, so also this one. A starting order with several columns gives way as a whole, unless the
+cards shows a line for each of its columns, and a change to one line keeps the
+others. A starting order with several columns gives way as a whole, unless the
 reader picks one of them on a header, in the menu or in its settings: then only
 that column turns its direction and the others stay. In the table settings, where
 the sorted columns are listed, changing or adding one keeps the others. If you
