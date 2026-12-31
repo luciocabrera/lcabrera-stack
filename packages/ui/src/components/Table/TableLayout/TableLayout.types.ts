@@ -28,6 +28,7 @@ export type TableLayoutProps<
     | 'canChooseQuickFilters'
     | 'cellPalette'
     | 'cellRenderers'
+    | 'emptyNotice'
     | 'emptySearch'
     | 'features'
     | 'quickFilters'

@@ -21,6 +21,7 @@ export const TableRouteView = <
     dataErrorSelector = (response) => response.error,
     dataSelector = (response) => response.data,
     dataTotalSelector = (response) => response.total,
+    emptyNotice,
     emptySearch,
     features,
     fetchPage,
@@ -44,6 +45,7 @@ export const TableRouteView = <
       dataPromise={dataPromise}
       dataSelector={dataSelector}
       dataTotalSelector={dataTotalSelector}
+      emptyNotice={emptyNotice}
       emptySearch={emptySearch}
       features={features}
       groupingState={groupingState}

@@ -5,6 +5,7 @@ import { DEFAULT_TRANSLATIONS } from '#ui/contexts/TranslationsContext';
 import { toTableEmptyStateNotice } from './toTableEmptyStateNotice.util';
 
 const NO_FILTERS = {
+  emptyNotice: {},
   emptySearchMessage: undefined,
   hasFilters: false,
   hasReversedRange: false,
@@ -77,6 +78,25 @@ describe('toTableEmptyStateNotice', () => {
 
     expect(notice.title).toBe('Order');
     expect(notice.message).toMatch(/There are no records to show/);
+  });
+
+  it("shows the app's own heading and sentence, but never over a filter or an error", () => {
+    const emptyNotice = { message: 'No boat sails today.', title: 'No boats' };
+
+    expect(toTableEmptyStateNotice({ ...EMPTY, emptyNotice })).toStrictEqual(
+      emptyNotice,
+    );
+    expect(
+      toTableEmptyStateNotice({ ...EMPTY, emptyNotice, hasFilters: true })
+        .title,
+    ).toBe('No rows match these filters');
+    expect(
+      toTableEmptyStateNotice({
+        ...EMPTY,
+        emptyNotice,
+        error: { kind: 'db-canceled', message: 'It took too long.' },
+      }).message,
+    ).toBe('It took too long.');
   });
 
   it('names the refused column in the heading and keeps the endpoint sentence', () => {

@@ -493,6 +493,21 @@ export type TableDensityStep = {
   readonly rowHeight: number;
 };
 
+export type TableEmptyNotice = {
+  /** In this order; the first one is the main button. */
+  readonly actions?: readonly TableEmptyNoticeAction[];
+  /** The sentence under the heading; defaults to the one of a table without rows. */
+  readonly message?: string;
+  /** The heading; defaults to the table's title. */
+  readonly title?: string;
+};
+
+export type TableEmptyNoticeAction = TableRowActionTarget & {
+  readonly icon?: ReactNode;
+  readonly id: string;
+  readonly label: string;
+};
+
 export type TableEmptySearch = {
   /** In this order; the first one is the main button. */
   readonly actions?: readonly TableEmptySearchAction[];
@@ -500,12 +515,9 @@ export type TableEmptySearch = {
   readonly message?: string;
 };
 
-export type TableEmptySearchAction = TableRowActionTarget & {
+export type TableEmptySearchAction = TableEmptyNoticeAction & {
   /** The keys of the columns whose filters this action removes. With every other active filter named, "Clear other filters" is left out. */
   readonly clears?: readonly string[];
-  readonly icon?: ReactNode;
-  readonly id: string;
-  readonly label: string;
 };
 
 export type TableFeatures = {
@@ -689,6 +701,8 @@ export type TableProps<
     readonly columns: readonly TableColumn<TData>[];
     /** The level when the meta state holds none; outranks the global default. */
     readonly density?: TableDensity;
+    /** What the table says and offers when it has no rows, no error and no active filter of its own, for rows the app filtered itself. */
+    readonly emptyNotice?: TableEmptyNotice;
     /** What the table offers when a search of `quickFilters` finds nothing, beside "Clear search". */
     readonly emptySearch?: TableEmptySearch;
     /** Each one unset is on in the virtual layout and off in the static one. */
