@@ -8,6 +8,7 @@ import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { TableDefaultsContext } from '#ui/contexts/TableDefaultsContext/TableDefaultsContext.context';
 import { NamedThemeProvider, ThemeProvider } from '#ui/contexts/ThemeContext';
 import { TranslationsProvider } from '#ui/contexts/TranslationsContext';
+import { useWriteTracker } from '#ui/routing/shared/useWriteTracker.hook';
 import { DEFAULT_LANGUAGE } from '#ui/utils/language/language.constants';
 import { isThemePreference } from '#ui/utils/theme/isThemePreference.util';
 
@@ -30,6 +31,8 @@ export const AppProviders = ({
   themes,
   translations,
 }: AppProvidersProps) => {
+  useWriteTracker();
+
   const rootRouteData = useRouteLoaderData<AppProvidersLoaderData>('root');
   const routeData = useLoaderData<AppProvidersLoaderData | undefined>();
   const globalSettings =

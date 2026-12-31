@@ -1,12 +1,16 @@
 /**
- * Runs the route's `shouldRevalidate` in a real router, asked twice as in
- * framework mode, where the second question has a default of `true`.
+ * Runs the route's `shouldRevalidate` in a real router under `AppProviders`,
+ * asked twice as in framework mode, where the second default is `true`.
  */
 // @vitest-environment jsdom
 
+import type { ReactElement } from 'react';
 import type { ShouldRevalidateFunctionArgs } from 'react-router';
 
-import { createMemoryRouter, redirect } from 'react-router';
+import { AppProviders } from '@lcabrera/ui';
+import { render } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { createMemoryRouter, redirect, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import { ENTERPRISE_ORDERS_PATH } from './config';
@@ -21,6 +25,14 @@ const askLikeFrameworkMode = (args: ShouldRevalidateFunctionArgs) => {
   return shouldRevalidate({ ...args, defaultShouldRevalidate: true });
 };
 
+const hydrate = (page: ReactElement) => {
+  const container = document.createElement('div');
+
+  document.body.append(container);
+  container.innerHTML = renderToString(page);
+  render(page, { container, hydrate: true });
+};
+
 const openAt = async (entry: string) => {
   const loadList = vi.fn(() => 'orders');
   const router = createMemoryRouter(
@@ -30,6 +42,7 @@ const openAt = async (entry: string) => {
           { loader: () => 'order', path: 'view/:orderId' },
           { action: () => redirect(VIEW), path: 'edit/:orderId' },
         ],
+        element: <AppProviders>Orders</AppProviders>,
         loader: loadList,
         path: ENTERPRISE_ORDERS_PATH,
         shouldRevalidate: askLikeFrameworkMode,
@@ -41,6 +54,7 @@ const openAt = async (entry: string) => {
   await vi.waitFor(() => {
     expect(router.state.initialized).toBe(true);
   });
+  hydrate(<RouterProvider router={router} />);
   loadList.mockClear();
 
   return { loadList, router };
