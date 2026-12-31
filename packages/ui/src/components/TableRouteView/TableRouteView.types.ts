@@ -10,6 +10,7 @@ export type TableRouteDisplayProps<
 > = Pick<
   TableLayoutProps<TData, TResponse>,
   | 'actions'
+  | 'activeFilterChips'
   | 'cellPalette'
   | 'cellRenderers'
   | 'dataErrorSelector'

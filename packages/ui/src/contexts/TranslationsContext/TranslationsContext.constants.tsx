@@ -34,6 +34,16 @@ type PermissionLabelArgs = {
 
 type PinnedSide = 'left' | 'right';
 
+type ShownRowsArgs = {
+  readonly shown: number;
+  readonly total: number;
+};
+
+type SortedByArgs = {
+  readonly column: string;
+  readonly others: number;
+};
+
 type SortPlaceArgs = {
   readonly count: number;
   readonly place: number;
@@ -650,11 +660,13 @@ export const DEFAULT_TRANSLATIONS = {
     clearGrouping: 'Clear grouping',
     clearOtherFilters: 'Clear other filters',
     clearSearch: 'Clear search',
+    clearSort: 'Clear sorting',
     clearsWholeBand: (reason: string) =>
       `Clears every measure in the band: ${reason}.`,
     columnActions: (column: string) => `${column} column actions`,
     create: (record: string) => `Create ${record}`,
     dateFrom: (column: string) => `${column} from`,
+    datesReversed: 'The first day is later than the last one.',
     dateTo: (column: string) => `${column} to`,
     delete: (record: string) => `Delete ${record}`,
     deleteConfirm: (record: string) =>
@@ -679,6 +691,8 @@ export const DEFAULT_TRANSLATIONS = {
     loadMoreFailed: 'Failed to load more data',
     measureScope:
       'these functions are the measures of the column this one measures',
+    moreFilters: (count: number) =>
+      count === 1 ? '1 more filter' : `${count} more filters`,
     quickFilters: 'Quick filters',
     record: 'Record',
     resizeColumn: (column: string) => `Resize ${column} column`,
@@ -689,8 +703,13 @@ export const DEFAULT_TRANSLATIONS = {
     rowCount: (count: number) => (count === 1 ? '1 row' : `${count} rows`),
     scrollArea: 'Table rows',
     settings: 'Table settings',
+    shownRows: ({ shown, total }: ShownRowsArgs) =>
+      total === 1 ? `${shown} of 1 row` : `${shown} of ${total} rows`,
+    shownRowsShort: ({ shown, total }: ShownRowsArgs) => `${shown} of ${total}`,
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
+    sortedBy: ({ column, others }: SortedByArgs) =>
+      others === 0 ? `Sorted by ${column}` : `Sorted by ${column} +${others}`,
     sortPlace: ({ count, place }: SortPlaceArgs) =>
       `Sort order: ${place} of ${count}`,
     sortSigns: 'Sort signs in the headers',

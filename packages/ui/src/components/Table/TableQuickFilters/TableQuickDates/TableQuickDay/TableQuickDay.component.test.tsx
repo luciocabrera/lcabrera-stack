@@ -19,6 +19,7 @@ const toDay = ({ day, isHeld }: ShownDay) => (
     descriptionId={undefined}
     isDisabled={false}
     isHeld={isHeld}
+    isInvalid={false}
     label='Counted from'
     onSettle={onSettle}
     onTake={vi.fn()}

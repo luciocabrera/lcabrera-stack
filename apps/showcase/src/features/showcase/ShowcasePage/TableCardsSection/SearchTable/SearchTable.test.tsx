@@ -8,7 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import { createRoutesStub } from 'react-router';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 
 import { SearchTable } from './SearchTable.component';
 
@@ -25,6 +25,13 @@ const readItems = () =>
   within(screen.getByRole('table', { name: 'Items to search' }))
     .queryAllByRole('button', { name: /^Open / })
     .map((button) => button.getAttribute('aria-label'));
+
+beforeAll(() => {
+  Object.assign(HTMLElement.prototype, {
+    hidePopover: vi.fn(),
+    showPopover: vi.fn(),
+  });
+});
 
 afterEach(cleanup);
 
@@ -57,6 +64,17 @@ describe('SearchTable', () => {
     expect(
       screen.queryByRole('button', { name: 'Include sold-out items' }),
     ).toBeNull();
+  });
+
+  it('opens the settings of a column from its menu', () => {
+    const Stub = createRoutesStub([{ Component: SearchTable, path: '/' }]);
+
+    render(<Stub />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Item column actions' }),
+    );
+
+    expect(screen.getByText('Manage Column')).not.toBeNull();
   });
 
   it('filters by status and by the day of the last count', () => {

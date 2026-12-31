@@ -502,11 +502,13 @@ export const translationsEs: TranslationOverrides = {
     clearGrouping: 'Quitar la agrupación',
     clearOtherFilters: 'Borrar los otros filtros',
     clearSearch: 'Borrar la búsqueda',
+    clearSort: 'Quitar el orden',
     clearsWholeBand: (reason) =>
       `Quita todas las medidas del grupo de columnas: ${reason}.`,
     columnActions: (c) => `Acciones de la columna ${c}`,
     create: (r) => `Crear ${r.toLowerCase()}`,
     dateFrom: (column) => `${column} desde`,
+    datesReversed: 'El primer día es posterior al último.',
     dateTo: (column) => `${column} hasta`,
     delete: (record) => `Eliminar ${record.toLowerCase()}`,
     deleteConfirm: (record) =>
@@ -529,6 +531,8 @@ export const translationsEs: TranslationOverrides = {
     loadingMore: 'Cargando más...',
     loadMoreFailed: 'No se pudieron cargar más datos',
     measureScope: 'estas funciones son las medidas de la columna que esta mide',
+    moreFilters: (count) =>
+      count === 1 ? '1 filtro más' : `${count} filtros más`,
     quickFilters: 'Filtros rápidos',
     record: 'Registro',
     resizeColumn: (column) => `Cambiar el ancho de ${column}`,
@@ -539,8 +543,15 @@ export const translationsEs: TranslationOverrides = {
     rowCount: (count) => (count === 1 ? '1 fila' : `${count} filas`),
     scrollArea: 'Filas de la tabla',
     settings: 'Configuración de la tabla',
+    shownRows: ({ shown, total }) =>
+      total === 1 ? `${shown} de 1 fila` : `${shown} de ${total} filas`,
+    shownRowsShort: ({ shown, total }) => `${shown} de ${total}`,
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
+    sortedBy: ({ column, others }) =>
+      others === 0
+        ? `Ordenado por ${column}`
+        : `Ordenado por ${column} +${others}`,
     sortPlace: ({ count, place }) => `Orden: ${place} de ${count}`,
     sortSigns: 'Signos de orden en los encabezados',
     sortSignsInCards: 'Las tarjetas no tienen encabezados',
