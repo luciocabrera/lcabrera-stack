@@ -134,6 +134,9 @@ describe('createTableRouteLoader defaultSorting', () => {
     expect(withStale.result.metaState.startingSorting).toStrictEqual(
       DEFAULT_SORTING,
     );
+  });
+
+  it('sends no starting order without a default', async () => {
     const { result } = await load();
     expect(result.metaState.startingSorting).toBeUndefined();
   });

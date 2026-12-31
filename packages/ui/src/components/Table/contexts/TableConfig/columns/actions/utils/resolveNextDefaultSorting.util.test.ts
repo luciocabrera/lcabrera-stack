@@ -20,6 +20,11 @@ describe('resolveNextDefaultSorting', () => {
       name: 'changes nothing while the starting order stays',
     },
     {
+      args: { isDefaultKept: true, isStartRestored: true, wasActive: true },
+      expected: undefined,
+      name: 'writes nothing when the starting order is accepted unchanged',
+    },
+    {
       args: { isDefaultKept: false, isStartRestored: false, wasActive: false },
       expected: undefined,
       name: 'changes nothing for one sort of the reader after another',
