@@ -8,6 +8,7 @@ import { useGetNormalizedColumn } from '#ui/components/Table/contexts/TableConfi
 import { useSetTableIsColumnSettingsPinned } from '#ui/components/Table/contexts/TableConfig/meta/actions';
 import {
   useGetTableColumnSelectedKey,
+  useGetTableHasPinnedPanelRoom,
   useGetTableIsColumnSettingsPinned,
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { ICON_SIZE_LG } from '#ui/design-system/constants';
@@ -16,18 +17,19 @@ import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
 } from '../../contexts/TableData/data/selectors';
-import { useCancelColumnSettings } from '../hooks/useCancelColumnSettings.hook';
+import { useCloseColumnSettings } from '../hooks/useCloseColumnSettings.hook';
 
 export const ColumnSettingsDrawerHeader = <
   TData extends Record<string, unknown>,
 >() => {
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
+  const hasPinnedPanelRoom = useGetTableHasPinnedPanelRoom();
   const isPinned = useGetTableIsColumnSettingsPinned();
   const columnKey = useGetTableColumnSelectedKey<TData>();
   const isBusy = isLoading || isLoadingMore;
-  const cancelColumnSettings = useCancelColumnSettings({ isBusy });
   const column = useGetNormalizedColumn<TData>(columnKey);
+  const closeColumnSettings = useCloseColumnSettings({ isBusy });
 
   const setIsPinned = useSetTableIsColumnSettingsPinned();
 
@@ -45,8 +47,8 @@ export const ColumnSettingsDrawerHeader = <
         <SidePanelHeaderToolbar
           isBusy={isBusy}
           isPinned={isPinned}
-          onClose={cancelColumnSettings}
-          onTogglePin={handleTogglePin}
+          onClose={closeColumnSettings}
+          {...(hasPinnedPanelRoom && { onTogglePin: handleTogglePin })}
         />
       }
     >

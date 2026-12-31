@@ -120,15 +120,21 @@ it there, so neither prop is drilled and neither is written to a store.
   scroll box and the page end in it, and beside it a pinned settings panel. The
   frame has the border and is what the cards are measured by, so a pinned panel can
   turn a table into cards. With `shouldFillHeight` both have the height of the
-  parent, and the frame gives up its width to the panel, as in the virtual layout.
-  Without it the row wraps, so in a narrow place the panel stands under the rows.
+  parent, as in the virtual layout. Without it the frame is as tall as its rows.
+- In both layouts a settings panel is pinned only where the table has room for it.
+  `useMeasurePinnedPanelRoom`, in `TableDrawersSection`, measures the wrapper, whose
+  width a pin does not change, and puts `pinnedPanelRoom` in the meta store. Read a
+  pin through the `useGetTableIs…SettingsPinned` selectors or `isPanelPinned`, never
+  from the saved flag alone. Until the first measurement `unmeasuredPanelStyles` lets
+  a panel that does not fit wrap away from the rows
+  ([ADR-221](../../../../../docs/decisions/ADR-221-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md)).
 - `shouldFillHeight` is read by the static layout only. `TableStaticContent`
   then gives its frame the parent's height and makes the box around the table
   the scroll container on both axes, so the sticky header sticks to it. That box
   becomes a named `region` with `tabIndex={0}`, through `getScrollRegionProps`,
   and its `scroll-padding-top` is the header height `useTableHeaderHeight`
   measures, so a focused cell clears the header. The footer stays in the flow
-  and scrolls with the rows. The focus ring sits on the wrapper, because the
+  and scrolls with the rows. The focus ring sits on the frame, because the
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
@@ -186,6 +192,7 @@ it there, so neither prop is drilled and neither is written to a store.
   a bar with no height over the header row, and a normal row beside `TableCardsSort`
   in cards. The bar is a `table-cards` container of its own with the font size of
   the scroll box, so both change at the same width and an open menu stays open.
+  Under `phone` it is hidden while its button is hidden and its sort slot is empty.
   `hasTableCorner` also gives the last header cell the room for it.
 - `TableActionsPopover` gives its button `popovertarget` and takes the press itself. `dialogLabel` makes the popover itself a `<dialog>`: one with `open` inside it would take Escape from the menu.
   Without it the browser closes the menu on the press, as one outside, and the click

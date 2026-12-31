@@ -16,7 +16,13 @@ export const TableCornerBar = ({
 
   return (
     <div {...stylex.props(customStylex)}>
-      <div data-testid='table-corner-bar' {...stylex.props(styles.bar)}>
+      <div
+        data-testid='table-corner-bar'
+        {...stylex.props(
+          styles.bar,
+          !features.settings && styles.onlySortOnPhone,
+        )}
+      >
         <div {...stylex.props(styles.sort)}>
           {Boolean(features.columnMenu) && <TableCardsSort />}
         </div>
