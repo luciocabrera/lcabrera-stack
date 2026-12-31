@@ -201,11 +201,14 @@ it('has the widths after a reload in the first page the server sends, until they
   await expectWidths(table, resized);
 
   const cleared = waitForSave(page);
-  await table
+  const menuButton = table
     .getByRole('columnheader', { name: /^Loans/u })
     .getByRole('button')
-    .last()
-    .press('Enter');
+    .last();
+
+  await menuButton.scrollIntoViewIfNeeded();
+  await expect(menuButton).toBeInViewport();
+  await menuButton.press('Enter');
   await page
     .getByRole('button', { name: 'Reset Column Widths' })
     .press('Enter');
@@ -264,13 +267,31 @@ it('puts the last handle on its line once the settings button is beside the colu
   await expect.poll(() => readGap(handle)).toBeGreaterThanOrEqual(10);
 });
 
-for (const name of TABLES) {
+const readLeft = (target: Locator) =>
+  target.evaluate((element) => element.getBoundingClientRect().left);
+
+const readRight = (target: Locator) =>
+  target.evaluate((element) => element.getBoundingClientRect().right);
+
+const COVERS = [
+  {
+    name: 'Borrowers',
+    readLimit: (table: Locator) => readRight(boxOf(table)),
+  },
+  {
+    name: 'Borrowers with a wide name',
+    readLimit: (table: Locator) => readLeft(settingsOf(table)),
+  },
+] as const;
+
+for (const { name, readLimit } of COVERS) {
   it(`keeps the last edge in view while the arrows widen the column, in ${name}`, async ({
     page,
   }) => {
     await openTableCards({ page });
     const table = tableOf(page, name);
     const handle = handleOf(table, 'Joined');
+    const limit = await readLimit(table);
 
     await handle.focus();
     for (let press = 0; press < 8; press += 1) {
@@ -278,23 +299,6 @@ for (const name of TABLES) {
     }
 
     expect(await readOverflow(table)).toBeGreaterThan(250);
-    await expect
-      .poll(async () => {
-        const cover = name === 'Borrowers' ? boxOf(table) : settingsOf(table);
-        const [edge, end] = await Promise.all([
-          handle.boundingBox(),
-          cover.boundingBox(),
-        ]);
-        const limit =
-          name === 'Borrowers'
-            ? (end?.x ?? 0) + (end?.width ?? 0)
-            : (end?.x ?? 0);
-
-        return (
-          (edge?.x ?? Number.POSITIVE_INFINITY) + (edge?.width ?? 0) <=
-          limit + 1
-        );
-      })
-      .toBe(true);
+    await expect.poll(() => readRight(handle)).toBeLessThanOrEqual(limit + 1);
   });
 }
