@@ -11,7 +11,10 @@ import {
   vi,
 } from 'vite-plus/test';
 
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+
 import { TableContent } from './TableContent.component';
+import { styles } from './TableContent.stylex';
 
 const {
   useFetchMoreDataMock,
@@ -222,12 +225,13 @@ describe('TableContent', () => {
   it('renders square corners by default', () => {
     render(<TableContent />);
 
-    expect(
-      readClosestElement({
-        selector: '[data-rounded]',
-        testId: 'table-body',
-      }).dataset.rounded,
-    ).toBe('false');
+    const element = readClosestElement({
+      selector: '[data-rounded]',
+      testId: 'table-body',
+    });
+
+    expect(element.dataset.rounded).toBe('false');
+    expect(hasStylexStyle({ element, style: styles.rounded })).toBe(false);
   });
 
   it('rounds the table card when isRounded is enabled', () => {
@@ -241,6 +245,9 @@ describe('TableContent', () => {
     });
 
     expect(outerContainer.dataset.rounded).toBe('true');
+    expect(
+      hasStylexStyle({ element: outerContainer, style: styles.rounded }),
+    ).toBe(true);
     expect(
       screen.getByTestId('table-body').closest('[data-scroll-locked]'),
     ).not.toBe(outerContainer);

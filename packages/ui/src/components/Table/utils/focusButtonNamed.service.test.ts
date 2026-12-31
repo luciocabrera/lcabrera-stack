@@ -1,6 +1,15 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vite-plus/test';
+
+import { stubElementBoxes } from '#ui/utils/tests/stubElementBoxes.util';
 
 import { focusButtonNamed } from './focusButtonNamed.service';
 
@@ -16,7 +25,12 @@ const focused = () => {
   return activeElement?.id;
 };
 
+beforeEach(() => {
+  stubElementBoxes();
+});
+
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.replaceChildren();
 });
 
@@ -39,6 +53,18 @@ describe('focusButtonNamed', () => {
     focusButtonNamed({ container, names: ['A'] });
 
     expect(focused()).toBe('first');
+  });
+
+  it('passes over a button that does not show', () => {
+    stubElementBoxes(({ id }) => id === 'hidden');
+    const container = render(
+      '<button id="hidden" aria-label="A"></button><button id="b" aria-label="B"></button>',
+    );
+    container.querySelector('button')?.focus();
+
+    focusButtonNamed({ container, names: ['A', 'B'] });
+
+    expect(focused()).toBe('b');
   });
 
   it('takes the next name when no button of the first is there', () => {

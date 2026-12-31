@@ -7,6 +7,7 @@ import {
   render,
   screen,
 } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   afterEach,
@@ -19,6 +20,7 @@ import {
 
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
+import { stubElementBoxes } from '#ui/utils/tests/stubElementBoxes.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 import { stubResizeObserver } from '#ui/utils/tests/stubResizeObserver.util';
 
@@ -39,6 +41,7 @@ const DEVICE = { width: WIDE };
 
 const COLUMNS = [
   { dataType: 'string', key: 'reference', label: 'Reference' },
+  { dataType: 'string', key: 'status', label: 'Status' },
 ] as const;
 
 const LAYOUTS = [
@@ -55,6 +58,7 @@ const PANELS = LAYOUTS.flatMap((layout) => [
 const observer = { resize: () => {} };
 
 beforeEach(() => {
+  stubElementBoxes();
   stubPopoverAndDialog();
   observer.resize = stubResizeObserver().resize;
   DEVICE.width = WIDE;
@@ -97,7 +101,7 @@ const renderTable = (args: (typeof LAYOUTS)[number]) =>
       {...args}
       columns={COLUMNS}
       features={{ columnMenu: true, settings: true, toolbar: true }}
-      response={[{ reference: 'A-1' }]}
+      response={[{ reference: 'A-1', status: 'Open' }]}
       title='Orders'
     />,
   );
@@ -218,6 +222,75 @@ describe('a settings panel in a table with no room to pin it', () => {
     },
   );
 
+  it.each(['column', 'table'] as const)(
+    'gives the focus to the pin button while the %s panel hides what opened it',
+    async (opened) => {
+      stubElementBoxes(
+        (element) =>
+          element.matches(
+            '[aria-label="Table settings"], [aria-label="Reference column actions"]',
+          ) && document.querySelector('aside') !== null,
+      );
+      await renderPinned({ layout: 'static', opened, shouldFillHeight: true });
+      expect(document.activeElement).toBe(button('Unpin drawer'));
+
+      await press(screen.getByRole('button', { name: 'Close drawer' }));
+      expect(document.activeElement).toBe(
+        button(
+          opened === 'table' ? 'Table settings' : 'Reference column actions',
+        ),
+      );
+    },
+  );
+
+  it('gives the focus to the settings button after a column was open before', async () => {
+    renderTable({ layout: 'static', shouldFillHeight: false });
+    await openPanel('column');
+    await press(screen.getByRole('button', { name: 'Close drawer' }));
+    button('Reference column actions')?.blur();
+    await openPanel('table');
+    await press(screen.getByRole('button', { name: 'Pin drawer' }));
+    await press(screen.getByRole('button', { name: 'Close drawer' }));
+
+    expect(document.activeElement).toBe(button('Table settings'));
+  });
+
+  it('follows a pinned panel from one column to another', async () => {
+    const openColumn = async (label: string) => {
+      (document.activeElement as HTMLElement).blur();
+      await press(
+        screen.getByRole('button', { name: `${label} column actions` }),
+      );
+      await press(screen.getByText('Manage Column'));
+    };
+    await renderPinned({
+      layout: 'static',
+      opened: 'column',
+      shouldFillHeight: false,
+    });
+    await press(screen.getByRole('button', { name: 'Close drawer' }));
+    (document.activeElement as HTMLElement).blur();
+    await openColumn('Status');
+    expect(panelTag()).toBe('ASIDE');
+    expect(document.activeElement).toBe(button('Status column actions'));
+
+    await openColumn('Reference');
+    (document.activeElement as HTMLElement).blur();
+    await press(screen.getByRole('button', { name: 'Close drawer' }));
+    expect(document.activeElement).toBe(button('Reference column actions'));
+  });
+
+  it('gives the focus to the close button when the pin button goes', async () => {
+    stubElementBoxes((element) => !element.closest('dialog, aside'));
+    renderTable({ layout: 'static', shouldFillHeight: false });
+    await openPanel('table');
+    screen.getByRole('button', { name: 'Pin drawer' }).focus();
+
+    resizeTo(NARROW);
+
+    expect(document.activeElement).toBe(button('Close drawer'));
+  });
+
   it('leaves the focus where it is when a panel closes and something has it', async () => {
     renderTable({ layout: 'static', shouldFillHeight: false });
     await openPanel('table');
@@ -285,7 +358,7 @@ const SavedTable = ({
                 columns={COLUMNS}
                 features={{ settings: true, toolbar: true }}
                 layout={layout}
-                response={[{ reference: 'A-1' }]}
+                response={[{ reference: 'A-1', status: 'Open' }]}
               />
             </TableOwnStackContext>
           </FiltersDataProvider>
@@ -313,6 +386,34 @@ const partsOf = (container: HTMLElement) => {
 };
 
 describe('a pin saved on an earlier visit', () => {
+  it('takes no focus when the page opens with its panel', async () => {
+    render(
+      <StrictMode>
+        <SavedTable layout='static' />
+      </StrictMode>,
+    );
+    await settle();
+
+    expect(panelTag()).toBe('ASIDE');
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it.each([NARROW, WIDE])(
+    'takes no focus when the page opens %spx wide with its panel closed',
+    async (width) => {
+      DEVICE.width = width;
+      render(
+        <SavedTable
+          layout='static'
+          metaState={{ isTableSettingsOpen: false }}
+        />,
+      );
+      await settle();
+
+      expect(document.activeElement).toBe(document.body);
+    },
+  );
+
   it.each(['static', 'virtual'] as const)(
     'lets the panel wrap away from the rows until the %s table is measured',
     async (layout) => {

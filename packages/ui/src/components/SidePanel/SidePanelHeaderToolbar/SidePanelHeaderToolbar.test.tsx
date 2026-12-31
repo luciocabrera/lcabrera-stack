@@ -3,6 +3,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { PinIcon, PinOffIcon } from '#ui/components/Icons';
+import { ICON_SIZE_MD } from '#ui/design-system/constants';
+
 import { SidePanelHeaderToolbar } from './SidePanelHeaderToolbar.component';
 
 afterEach(() => {
@@ -32,6 +35,26 @@ describe('SidePanelHeaderToolbar', () => {
     );
     expect(screen.getByRole('button', { name: 'Unpin drawer' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Close drawer' })).not.toBeNull();
+  });
+
+  it.each([
+    { icon: <PinIcon size={ICON_SIZE_MD} />, isPinned: true, name: 'Unpin' },
+    { icon: <PinOffIcon size={ICON_SIZE_MD} />, isPinned: false, name: 'Pin' },
+  ])('draws the icon of "$name drawer"', ({ icon, isPinned, name }) => {
+    const { container } = render(icon);
+    render(
+      <SidePanelHeaderToolbar
+        isPinned={isPinned}
+        onClose={() => void 0}
+        onTogglePin={() => void 0}
+      />,
+    );
+
+    const drawn = screen
+      .getByRole('button', { name: `${name} drawer` })
+      .querySelector('svg');
+
+    expect(drawn?.isEqualNode(container.querySelector('svg'))).toBe(true);
   });
 
   it('shows only the close button without onTogglePin', () => {

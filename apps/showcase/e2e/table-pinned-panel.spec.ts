@@ -294,6 +294,40 @@ for (const { openerOf, openFrom, openPage, panel } of OPENED_FROM)
       await expect(openerOf(page)).toBeFocused();
     });
 
+for (const name of [FILLING, AS_TALL_AS_ITS_ROWS])
+  it(`keeps the focus on a button that shows while ${name} turns into cards beside its panel`, async ({
+    page,
+  }) => {
+    await openTableCards({ page, width: 1280 });
+    const table = tableOf(page, name);
+    await settingsOf(table).click();
+    await page.getByRole('button', { name: 'Pin drawer' }).click();
+    await expect(panelOf(page)).toBeVisible();
+    await expect(settingsOf(table)).toHaveCount(0);
+    await expect(buttonOf(page, 'Unpin drawer')).toBeFocused();
+
+    await buttonOf(page, 'Close drawer').click();
+    await expect(panelOf(page)).toHaveCount(0);
+    await expect(settingsOf(table)).toBeFocused();
+
+    await settingsOf(table).click();
+    await expect(panelOf(page)).toBeVisible();
+    await expect(buttonOf(page, 'Unpin drawer')).toBeFocused();
+  });
+
+it('moves the focus to the close button when the pin button goes', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  await settingsOf(tableOf(page, AS_TALL_AS_ITS_ROWS)).click();
+  await buttonOf(page, 'Pin drawer').focus();
+
+  await page.setViewportSize(PHONE);
+
+  await expect(pinOf(page)).toHaveCount(0);
+  await expect(buttonOf(page, 'Close drawer')).toBeFocused();
+});
+
 it('keeps a width of rows beside a panel dragged as wide as it goes', async ({
   page,
 }) => {
@@ -308,24 +342,29 @@ it('keeps a width of rows beside a panel dragged as wide as it goes', async ({
   await expectRowsBeside(table);
 });
 
+const waitForSaved = (page: Page, choice: string) =>
+  page.waitForResponse(
+    (response) =>
+      response.url().includes('persist-cookie') &&
+      (response.request().postData() ?? '').includes(choice),
+  );
+
 it('opens a pin saved wide as an ordinary panel on a phone, and keeps it', async ({
   page,
 }) => {
   const table = await openGrid(page);
   await openSettingsOf(table);
-  const saved = page.waitForResponse(
-    (response) =>
-      response.url().includes('persist-cookie') &&
-      (response.request().postData() ?? '').includes('Pinned'),
-  );
+  const pinSaved = waitForSaved(page, 'Pinned');
   await page.getByRole('button', { name: 'Pin drawer' }).click();
-  await saved;
+  await pinSaved;
 
   await page.setViewportSize(PHONE);
   await reloadGrid(page);
   await expect(dialogOf(page)).toBeVisible();
   await expect(pinOf(page)).toHaveCount(0);
+  const closeSaved = waitForSaved(page, 'isTableSettingsOpen');
   await closePanel(page);
+  await closeSaved;
 
   await page.setViewportSize({ height: 900, width: 1440 });
   await reloadGrid(page);

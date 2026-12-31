@@ -1,7 +1,8 @@
 /**
- * Gives the focus back when a settings panel closes and nothing on the page has
- * it. A dialog gives it back to what had it when the dialog opened, which after
- * a pin and an unpin is a button that is gone, and a pinned panel is no dialog.
+ * Keeps the focus on a button that shows when a settings panel opens, closes,
+ * changes shape or loses its pin button. A dialog gives the focus back to what
+ * had it when the dialog opened, which may be gone or hidden by then, and a
+ * pinned panel is no dialog.
  */
 import { useEffect, useEffectEvent } from 'react';
 
@@ -9,51 +10,71 @@ import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import {
   useGetTableColumnSelectedKey,
+  useGetTableHasPinnedPanelRoom,
   useGetTableIsColumnSettingsOpen,
+  useGetTableIsColumnSettingsPinned,
   useGetTableIsTableSettingsOpen,
+  useGetTableIsTableSettingsPinned,
   useGetTableLocale,
 } from '../contexts/TableConfig/meta/selectors';
 import { useTableConfigContextValue } from '../contexts/TableConfig/useTableConfigContextValue.hook';
 import { useTableWrapperRef } from '../contexts/TableWrapper';
 import { focusButtonNamed } from '../utils/focusButtonNamed.service';
+import { isRendered } from '../utils/isRendered.service';
 import { withLocalizedLabel } from '../utils/withLocalizedLabel.util';
 
 export const useReturnSettingsFocus = () => {
   const { columnsStore } = useTableConfigContextValue();
   const columnKey = useGetTableColumnSelectedKey<Record<string, unknown>>();
+  const hasRoom = useGetTableHasPinnedPanelRoom();
   const isColumnOpen = useGetTableIsColumnSettingsOpen();
+  const isColumnPinned = useGetTableIsColumnSettingsPinned();
   const isTableOpen = useGetTableIsTableSettingsOpen();
+  const isTablePinned = useGetTableIsTableSettingsPinned();
   const locale = useGetTableLocale();
   const translations = useTranslations();
   const wrapperRef = useTableWrapperRef();
-  const openedColumnKey = isColumnOpen ? columnKey : undefined;
-  const isOpen = isColumnOpen || isTableOpen;
+  const openedColumnKey = isColumnOpen ? columnKey : '';
+  const isPinned = isColumnOpen ? isColumnPinned : isTablePinned;
+  const panel =
+    isColumnOpen || isTableOpen ? [isPinned, hasRoom].join(' ') : undefined;
 
-  const returnFocus = useEffectEvent((closedColumnKey = '') => {
-    if (isOpen || document.activeElement !== document.body) return;
+  const keepFocus = useEffectEvent(
+    (before: { readonly columnKey: string; readonly panel?: string }) => {
+      if (panel === before.panel) return;
 
-    const { normalizedColumns } = columnsStore.get();
-    const column = withLocalizedLabel({
-      column: normalizedColumns[closedColumnKey],
-      locale,
-      translations,
-    });
-    const { table } = translations;
+      const { activeElement } = document;
+      const hasFocus =
+        activeElement !== null &&
+        activeElement !== document.body &&
+        isRendered(activeElement);
 
-    focusButtonNamed({
-      container: wrapperRef.current,
-      names:
-        column === undefined
-          ? [table.settings]
-          : [table.columnActions(column.label), table.settings],
-    });
-  });
+      if (hasFocus) return;
 
-  useEffect(() => {
-    if (!isOpen) return;
+      const { normalizedColumns } = columnsStore.get();
+      const column = withLocalizedLabel({
+        column: normalizedColumns[before.columnKey],
+        locale,
+        translations,
+      });
+      const { sidePanel, table } = translations;
 
-    return () => {
-      returnFocus(openedColumnKey);
-    };
-  }, [isOpen, openedColumnKey]);
+      focusButtonNamed({
+        container: wrapperRef.current,
+        names: [
+          ...(column === undefined ? [] : [table.columnActions(column.label)]),
+          table.settings,
+          sidePanel.unpin,
+          sidePanel.close,
+        ],
+      });
+    },
+  );
+
+  useEffect(
+    () => () => {
+      keepFocus({ columnKey: openedColumnKey, panel });
+    },
+    [openedColumnKey, panel],
+  );
 };
