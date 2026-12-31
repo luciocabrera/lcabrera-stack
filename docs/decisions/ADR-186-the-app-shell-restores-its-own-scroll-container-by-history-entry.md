@@ -105,6 +105,10 @@ are not persisted, so a reload starts at the top.
   offset is not overwritten by the clamped one. With more than a screen of
   content below the list, its end is out of view and the pages do not load.
 
+- A table that scrolls in a box of its own is not the shell's container.
+  [ADR-215](ADR-215-a-table-keeps-the-positions-of-its-own-box-in-memory-by-router.md)
+  restores it, with the same `holdContainerOffset`.
+
 ## References
 
 - Issue [#2066](https://github.com/luciocabrera/lcabrera-stack/issues/2066)
