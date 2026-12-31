@@ -156,7 +156,7 @@ describe('emptyNotice', () => {
       rerender(<Boats emptyNotice={NOTICE} look={look} />);
 
       expect(
-        screen.queryByRole('heading', { name: 'No boats for “Sunday”' }),
+        screen.getByRole('heading', { name: 'No boats for “Sunday”' }),
       ).not.toBeNull();
       expect(screen.getByRole('complementary')).toBe(panel);
       expect(

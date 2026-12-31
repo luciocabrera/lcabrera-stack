@@ -7,6 +7,10 @@ branch: feat/2439-ui-empty-notice
 area:
   - packages/ui/src/components/Table/TableEmptyState/**
   - packages/ui/src/components/Table/Table.types.ts
+  - packages/ui/src/components/Table/TableGrid/TableGridContent.component.tsx
+  - packages/ui/src/components/Table/TableLayout/**
+  - packages/ui/src/components/Table/utils/**
+  - packages/ui/src/components/TableRouteView/**
   - packages/ui/src/components/Table/Table.emptyNotice.test.tsx
 started: 2026-12-31
 updated: 2026-12-31
