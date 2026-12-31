@@ -447,7 +447,8 @@ it does without the option.
 A table with many columns scrolls sideways well above 40rem. Set
 `compactBelow` to `'48rem'`, `'56rem'` or `'64rem'` beside `compactLayout='cards'`
 and it shows cards up to that width. Pick the first width at which all the
-columns fit.
+columns fit. The width is that of the table's own box, without the room it keeps
+for its scroll bar.
 
 ```tsx
 const columns: readonly TableColumn<Delivery>[] = [

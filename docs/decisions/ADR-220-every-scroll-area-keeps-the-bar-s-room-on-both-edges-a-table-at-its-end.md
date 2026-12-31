@@ -57,6 +57,15 @@ therefore kept no room until the fields overflowed, and moved them once then.
 - At the compact density, a menu whose bar is wider than its 8px of padding
   starts its links up to 3px (thin bar) after the footer.
 - Areas that scroll sideways only keep no room.
+- A table changes to cards at a slightly wider box where bars take room. Its box
+  is the container that `compactBelow` and the 30rem of the view switch
+  measure, and a gutter is not part of what a container query measures. With
+  `shouldFillHeight` the box is a bar smaller from the start; before, only
+  once its rows overflowed, so the layout could change with the number of
+  rows. Inside `AppShell` every table has a bar's width less on a page that
+  scrolls, and twice that on one that does not, because the page now keeps
+  room on both sides: in the showcase, which scrolls, a window of 560px gives
+  a table 476px instead of 486px.
 
 ## References
 
