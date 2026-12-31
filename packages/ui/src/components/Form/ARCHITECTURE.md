@@ -447,31 +447,25 @@ Two more consequences worth knowing before changing it:
     footer element that `useFooterBlockSize`'s callback ref records, which
     `FormFooter` passes to the sticky wrapper, so it is the element the size
     is measured from, and it skips a footer no longer in the document.
-- **The fields region reserves a gutter only once it has overflowed.** Until
-  then it reserves none, so in a page, or in a host below its height cap, the
-  fields end where the footer's rule and last button end. `useHasOverflowed`
-  watches the region with a `ResizeObserver` and reports `true` the first time
-  its content is taller than its box; the list then adds `styles.gutter`
-  (`scrollbarGutter: stable`, the inline end edge only) and keeps it for as
-  long as it is mounted. So a bar that goes away and comes back as fields or
-  messages change never resizes the fields. A list that already overflows when
-  it mounts has its bar from the first layout, so its fields never change
-  width. One resize is left: a list that first fits and
-  then grows past the cap narrows by a bar's width once, when the bar first
-  appears. CSS cannot tell a host that will scroll from one that will not, so
-  no reservation can avoid both that resize and the gap in a page. The server
-  renders no gutter, which is the layout of a list that fits. A form whose
-  only root node is a tab scrolls at `TabsContent`, and the same rule holds
-  there: `FormFieldTabs` wraps that tab's `Tabs` in `TabsSharedEdgesContext`,
-  so `TabsContent` adds its own `styles.gutter` from `useHasOverflowed` too,
-  and a tab whose fields fit ends where the strip and the last button end. The
-  context reaches that one scroll area and no further: `TabsContent` resets it
-  for the panels' children, so a `Tabs` rendered inside a field keeps the
-  gutter a standalone `Tabs` reserves from its first layout, which is what
-  keeps a fixed-height `Tabs` from shifting sideways when a panel starts to
-  overflow. `Modal`'s body keeps `stable both-edges`, which centres plain
-  content, and a host drops it under a Form (below), so no field sits behind a
-  both-edges gutter.
+- **The fields region keeps the bar's room on both edges, once it has
+  overflowed, and takes it from the host.** `useScrollBarWidth` watches the
+  region and gives the width of its bar the first time the content is taller
+  than the box. The list then adds `scrollRoom.bothEdges` and widens its
+  negative inline margin by that width (`styles.room`), so the gutters lie
+  outside the edge the footer and the strip start on, and the fields keep their
+  place and width. The room stays for as long as the list is mounted. Until
+  then, on a page or on the server, there is no room and nothing sticks out.
+  The host needs `spacing.xxs` plus a bar's width of inline padding where the
+  form has a fixed height. The first bar shows for one frame before the measure
+  is applied. A form whose only root node is a tab scrolls at `TabsContent`,
+  which does the same under `TabsSharedEdgesContext`. `TabsContent` resets that
+  context for the panels' children, so a `Tabs` rendered inside a field keeps
+  its room on both edges from the first layout, as a standalone one does
+  ([ADR-220](../../../../../docs/decisions/ADR-220-every-scroll-area-keeps-the-bar-s-room-on-both-edges-a-table-at-its-end.md)).
+- **A tab panel that takes the focus is not a covered field.** `FormBody`
+  brings a field under the pinned footer to the middle of its scroll container.
+  A panel takes the focus from a press on any empty part of it, and may be
+  taller than the view, so the handler leaves it alone (#2405).
 - **Exactly one container in the chain should scroll**, because a reservation
   costs its inline space whether or not the bar ever appears — and they stack.
   A form whose only root node is a tab scrolls at `TabsContent`; every other

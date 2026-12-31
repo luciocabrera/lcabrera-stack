@@ -8,6 +8,7 @@ import {
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { skeleton } from '#ui/design-system/tokens/commons.stylex';
 import { filterBaseStyles } from '#ui/design-system/tokens/filters.stylex';
+import { scrollRoomVars } from '#ui/design-system/tokens/scrollRoom.stylex';
 
 import { ITEM_HEIGHT } from './VirtualList.constants';
 
@@ -43,7 +44,7 @@ const localStyles = stylex.create({
     gap: spacing.sm,
     overflow: 'hidden',
     paddingBlock: 0,
-    paddingInline: spacing.sm,
+    paddingInline: `max(2px, calc(${spacing.sm} - (${scrollRoomVars.outerWidth} - 100%) / 2))`,
     alignItems: 'center',
     backgroundColor: {
       default: 'transparent',

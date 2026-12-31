@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef } from 'react';
 
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableStaticContentProps } from './TableStaticContent.types';
@@ -10,6 +11,7 @@ import { useGetTableTitlePlural } from '../contexts/TableConfig/meta/selectors';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
 import { useActionsExtraWidth } from '../hooks/useActionsExtraWidth.hook';
 import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
+import { useTableScrollRestoration } from '../hooks/useTableScrollRestoration.hook';
 import { TableBase } from '../TableBase';
 import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
 import { TableHeader } from '../TableHeader';
@@ -56,6 +58,11 @@ export const TableStaticContent = <
     />
   );
 
+  useTableScrollRestoration({
+    containerRef,
+    isEnabled: shouldFillHeight,
+    isResetAfterLoad: onLoadMore !== undefined,
+  });
   useSyncColumnAxisColumns();
 
   return (
@@ -86,7 +93,10 @@ export const TableStaticContent = <
             actionsExtraWidth !== 0 &&
               styles.actionsExtraWidth(actionsExtraWidth),
             cardsStylex,
-            shouldFillHeight && styles.containerFill(headerHeight),
+            shouldFillHeight && [
+              styles.containerFill(headerHeight),
+              scrollRoom.endEdge,
+            ],
           )}
         >
           {Boolean(hasSortAbove) && <TableCardsSort />}

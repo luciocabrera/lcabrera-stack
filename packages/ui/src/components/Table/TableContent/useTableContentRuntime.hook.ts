@@ -1,4 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+
+import type { RestoredScroll } from '#ui/hooks/useRestorableVirtualization.hook';
 
 import type { TableContentProps } from './TableContent.types';
 
@@ -13,7 +15,8 @@ import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
 } from '../contexts/TableData/data/selectors';
-import { useInfiniteScroll, useScrollResetAfterLoad } from '../hooks';
+import { useInfiniteScroll } from '../hooks';
+import { useTableScrollRestoration } from '../hooks/useTableScrollRestoration.hook';
 
 type UseTableContentRuntimeArgs<
   TData extends Record<string, unknown>,
@@ -42,7 +45,13 @@ export const useTableContentRuntime = <
   const sentinelRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  useScrollResetAfterLoad({ scrollContainerRef: containerRef });
+  const [restoredScroll, setRestoredScroll] = useState<RestoredScroll>();
+
+  useTableScrollRestoration({
+    containerRef,
+    onRestore: setRestoredScroll,
+  });
+
   useInfiniteScroll({
     dataSelector,
     dataTotalSelector,
@@ -55,5 +64,12 @@ export const useTableContentRuntime = <
     threshold,
   });
 
-  return { containerRef, isLoading, isRounded, sentinelRef, wrapperRef };
+  return {
+    containerRef,
+    isLoading,
+    isRounded,
+    restoredScroll,
+    sentinelRef,
+    wrapperRef,
+  };
 };

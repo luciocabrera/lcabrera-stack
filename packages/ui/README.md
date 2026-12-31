@@ -408,8 +408,34 @@ no height of its own gives a table as tall as its rows, as without the option.
 - A row that grows while it is open pushes the rows below it down. The header
   stays where it is.
 - Pinned columns stay put when the rows scroll sideways.
+- Back and forward return the rows to where they were. See
+  [Back to a table that scrolls in its own box](#back-to-a-table-that-scrolls-in-its-own-box).
 - The option does nothing in the virtual layout, which always scrolls inside
   itself.
+
+### Back to a table that scrolls in its own box
+
+The virtual layout and a static table with `shouldFillHeight` scroll their rows inside
+the table. On back and forward such a table returns to the position it had on that
+history entry, as a table and as cards. You set nothing for it, and it works with and
+without `AppShell`.
+
+- A list that loads by pages starts again with its first page. The table moves down as
+  the pages load, until it is back at the row. It stops as soon as the reader scrolls
+  or touches the table, or presses a key.
+- A changed filter or sort starts at the top in the virtual layout and in a static table
+  with `onLoadMore`. A static table that has all its rows stays where it is. Back
+  returns to the position the list had before.
+- Two tables on one page each keep their own position. Equal tables are told apart by
+  their order on the page. If they can mount in another order on the next visit, give
+  each `TableLayout` its own `persistenceKey` in `metaState`.
+- The positions live in memory, one number for each table and history entry. A full
+  reload starts at the top.
+- It needs a React Router router around the table. Without one the table starts at the
+  top.
+- The position is a number of pixels. A static table that comes back with another width,
+  as cards instead of rows for example, shows other rows there.
+- The sideways position is not kept.
 
 ### A static table as cards on a narrow screen
 
@@ -421,7 +447,8 @@ it does without the option.
 A table with many columns scrolls sideways well above 40rem. Set
 `compactBelow` to `'48rem'`, `'56rem'` or `'64rem'` beside `compactLayout='cards'`
 and it shows cards up to that width. Pick the first width at which all the
-columns fit.
+columns fit. The width is that of the table's own box, without the room it keeps
+for its scroll bar.
 
 ```tsx
 const columns: readonly TableColumn<Delivery>[] = [
@@ -1627,14 +1654,16 @@ form when the action's result says it was sent.
 the content of the element around the form starts, and a focused field's ring
 reaches `spacing.xxs` past that edge. Give that element at least that much
 inline padding. Until the fields scroll, they end where the last button ends.
-Once they have scrolled, the list keeps a scroll bar's width free at its end
-edge, so the bar does not resize them when it comes and goes. In a `Modal`,
+The scroll bar changes neither their place nor their width: once they overflow,
+the list keeps a bar's width free on both sides, outside that edge, in the
+inline padding of the element around the form. Give that element `spacing.xxs`
+plus a bar's width, 1.25rem in all, where the form has a fixed height. In a `Modal`,
 keep the body's padding and turn off only its scrollbar gutter through
 `bodyStylex`. A tab group in the root, alone or beside other nodes, does not
 inset its fields either: its strip, its fields and the first button start on
 the same edge, so keep the body's padding for it too. When the tab group is the
-only node, its panels scroll below the strip in a host with a fixed height, and they keep a scroll bar's width free
-at their end edge once their content overflows, as the list does.
+only node, its panels scroll below the strip in a host with a fixed height, and
+keep the bar's width free in the same way.
 
 **The buttons stay in view.** In Chromium-based browsers the footer sticks to
 the bottom edge of the nearest element that scrolls: the page, the `AppShell`
@@ -2330,7 +2359,8 @@ position itself, keyed by each history entry:
   scrolls the page once it is there. A modifier alone or a shortcut such as Alt and an arrow does not count. This
   needs the end of the list near the end of the page: with more than a screen
   of content under it, the next page does not load by itself. A table that
-  scrolls in its own box is not covered.
+  scrolls in its own box
+  [does this itself](#back-to-a-table-that-scrolls-in-its-own-box).
 - A navigation that changes only the search string of the current pathname,
   such as a filter written to the URL, keeps the position.
 - A navigation with `preventScrollReset`, on a `<Link>`, a `<Form>` or
@@ -3975,9 +4005,8 @@ The buttons of a `Form` follow the same rule while it is sent.
 ### Tabs as tall as their content
 
 `Tabs` fills the height of its parent, and a panel that is taller scrolls inside
-it. That scroll area keeps a scroll bar's width free at its end edge only, so the
-bar does not resize the panel and the panel starts where the tab strip starts. On
-a page that scrolls by itself, set `shouldFillHeight` to `false`:
+it. That scroll area keeps a scroll bar's width free on both sides, so the bar
+neither resizes the panel nor puts it off centre. On a page that scrolls by itself, set `shouldFillHeight` to `false`:
 
 ```tsx
 import { Tabs } from '@lcabrera/ui';

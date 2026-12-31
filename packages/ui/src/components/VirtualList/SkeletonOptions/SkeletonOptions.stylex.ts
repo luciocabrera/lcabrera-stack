@@ -3,12 +3,14 @@ import * as stylex from '@stylexjs/stylex';
 import { spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { skeleton } from '#ui/design-system/tokens/commons.stylex';
+import { scrollRoomVars } from '#ui/design-system/tokens/scrollRoom.stylex';
 
 export const styles = stylex.create({
   option: {
-    padding: `${spacing.xxs} ${spacing.sm}`,
     gap: spacing.sm,
     overflow: 'hidden',
+    paddingBlock: spacing.xxs,
+    paddingInline: `max(2px, calc(${spacing.sm} - (${scrollRoomVars.outerWidth} - 100%) / 2))`,
     alignItems: 'center',
     backgroundColor: {
       default: colors.surfacePrimary,

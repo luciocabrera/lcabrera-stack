@@ -1,7 +1,4 @@
 import * as stylex from '@stylexjs/stylex';
-import { use, useRef } from 'react';
-
-import { useHasOverflowed } from '#ui/hooks/useHasOverflowed.hook';
 
 import type { TabsContentProps } from './TabsContent.types';
 
@@ -9,31 +6,22 @@ import { TabsPanelEdgesContext } from '../contexts/TabsPanelEdgesContext/TabsPan
 import { TabsSharedEdgesContext } from '../contexts/TabsSharedEdgesContext/TabsSharedEdgesContext.context';
 import { styles } from './TabsContent.stylex';
 import { TabsPanelActivity } from './TabsPanelActivity/TabsPanelActivity.component';
+import { useTabsScrollArea } from './useTabsScrollArea.hook';
 
 export const TabsContent = ({
   activeTab,
   shouldFillHeight,
   tabs,
 }: TabsContentProps) => {
-  const hasSharedEdges = use(TabsSharedEdgesContext) && shouldFillHeight;
-  const hasPanelEdges = use(TabsPanelEdgesContext) && shouldFillHeight;
   const isActiveFlush =
     tabs.find((tab) => tab.key === activeTab)?.hasPadding === false;
-  const ref = useRef<HTMLDivElement>(null);
-  const hasOverflowed = useHasOverflowed({ ref });
-  const hasGutter =
-    shouldFillHeight && !hasPanelEdges && (!hasSharedEdges || hasOverflowed);
+  const { areaStyles, hasPanelEdges, ref } = useTabsScrollArea({
+    isActiveFlush,
+    shouldFillHeight,
+  });
 
   return (
-    <div
-      ref={hasSharedEdges ? ref : undefined}
-      {...stylex.props(
-        shouldFillHeight && styles.tabContent,
-        hasSharedEdges && styles.sharedEdges,
-        hasPanelEdges && !isActiveFlush && styles.panelEdges,
-        hasGutter && styles.gutter,
-      )}
-    >
+    <div ref={ref} {...stylex.props(areaStyles)}>
       <TabsSharedEdgesContext value={false}>
         {tabs.map((tab) => (
           <TabsPanelActivity isActive={activeTab === tab.key} key={tab.key}>

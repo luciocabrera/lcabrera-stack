@@ -15,7 +15,7 @@ import {
   useGetTableIsLoadingMore,
   useGetTableTotalLoadedRows,
 } from '../contexts/TableData/data/selectors';
-import { useInfiniteScroll, useScrollResetAfterLoad } from '../hooks';
+import { useInfiniteScroll } from '../hooks';
 import { styles } from './TablePageEnd.stylex';
 
 export const TablePageEnd = <TData extends Record<string, unknown>, TResponse>({
@@ -39,7 +39,6 @@ export const TablePageEnd = <TData extends Record<string, unknown>, TResponse>({
     void fetchMoreData({ dataSelector, dataTotalSelector, onLoadMore });
   };
 
-  useScrollResetAfterLoad({ scrollContainerRef });
   useInfiniteScroll<TData, TResponse>({
     dataSelector,
     dataTotalSelector,

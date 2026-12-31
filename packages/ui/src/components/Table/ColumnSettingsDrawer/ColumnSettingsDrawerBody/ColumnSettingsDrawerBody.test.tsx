@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 
-import type { ReactNode } from 'react';
-
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   afterEach,
@@ -26,11 +24,12 @@ const {
   useGetTableIsLoadingMoreMock: vi.fn(() => false),
 }));
 
-vi.mock('#ui/components/SidePanel', () => ({
-  SidePanelBody: ({ children }: { readonly children: ReactNode }) => (
-    <div>{children}</div>
-  ),
-}));
+vi.mock('#ui/components/SidePanel', async () => {
+  const { MockSidePanelBody } =
+    await import('#ui/utils/tests/createMockSidePanelBody.util');
+
+  return { SidePanelBody: MockSidePanelBody };
+});
 
 vi.mock('#ui/components/Table/contexts/TableConfig/columns/selectors', () => ({
   useGetNormalizedColumn: useGetNormalizedColumnMock,
@@ -105,6 +104,12 @@ beforeEach(() => {
 });
 
 describe('ColumnSettingsDrawerBody', () => {
+  it("leaves the scroll bar's room to its tabs", () => {
+    render(<ColumnSettingsDrawerBody />);
+
+    expect(screen.getByTestId('panel-body').dataset.room).toBe('false');
+  });
+
   it('includes all conditional tabs for filterable, sortable, non-static columns', () => {
     render(<ColumnSettingsDrawerBody />);
 
