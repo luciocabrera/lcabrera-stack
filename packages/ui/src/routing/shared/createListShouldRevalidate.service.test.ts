@@ -131,12 +131,19 @@ const setUp = async ({
   const save = (path: string) =>
     router.navigate(path, { formData: new FormData(), formMethod: 'POST' });
 
+  const startSave = async (path: string) => {
+    void save(path);
+    await vi.waitFor(() => {
+      expect(router.state.navigation.state).toBe('submitting');
+    });
+  };
+
   const finishWrite = async () => {
     slowWrite.resolve(undefined);
     await slowWriteEnd.promise;
   };
 
-  return { finishWrite, loadList, loadRow, post, router, save };
+  return { finishWrite, loadList, loadRow, post, router, save, startSave };
 };
 
 const setUpSaveWithSlowLoad = async () => {
@@ -272,10 +279,7 @@ describe('createListShouldRevalidate', () => {
         history: [LIST],
       });
 
-      void list.save(`${LIST}/slow/5`);
-      await vi.waitFor(() => {
-        expect(list.router.state.navigation.state).toBe('submitting');
-      });
+      await list.startSave(`${LIST}/slow/5`);
       await (typeof leave === 'number'
         ? list.router.navigate(leave)
         : list.router.navigate(leave));
@@ -313,6 +317,51 @@ describe('createListShouldRevalidate', () => {
 
       expect(router.state.loaderData.list).toBe(2);
     });
+  });
+
+  it('shows the saved row when the save cut off a panel that was opening', async () => {
+    const { finishWrite, loadRow, router, startSave } = await setUp({
+      entry: LIST,
+    });
+
+    loadRow.mockReturnValueOnce(new Promise(() => {}));
+    void router.navigate(`${LIST}/view/5`);
+    await vi.waitFor(() => {
+      expect(loadRow).toHaveBeenCalledOnce();
+    });
+    await startSave(`${LIST}/slow/5`);
+    await router.navigate(`${LIST}/view/6`);
+    await finishWrite();
+    await router.navigate(LIST);
+
+    expect(router.state.loaderData.list).toBe(1);
+  });
+
+  it('shows the saved row when the reader left the list during the load after an earlier save', async () => {
+    const { finishWrite, router, startSave } = await setUpSaveWithSlowLoad();
+
+    await router.navigate('/home');
+    await router.navigate(`${LIST}/slow/6`);
+    await startSave(`${LIST}/slow/6`);
+    await router.navigate(LIST);
+    await finishWrite();
+    await router.navigate(`${LIST}/view/6`);
+
+    expect(router.state.loaderData.list).toBe(2);
+  });
+
+  it('shows the saved row in a list that names its own params', async () => {
+    const { finishWrite, router, startSave } = await setUp({
+      entry: `${LIST}/slow/5`,
+      shouldRevalidate: createListShouldRevalidate({ listParams: ['shopId'] }),
+    });
+
+    await startSave(`${LIST}/slow/5`);
+    await router.navigate(LIST);
+    await finishWrite();
+    await router.navigate(`${LIST}/view/5`);
+
+    expect(router.state.loaderData.list).toBe(1);
   });
 
   it('keeps the list again after a save whose load was cut off', async () => {
