@@ -247,6 +247,20 @@ it there, so neither prop is drilled and neither is written to a store.
   told React about it. Each quick control reads itself once with the `useAdoptEarlyInput`
   of `Form` and writes a difference like any other change. A date box therefore writes
   its day only after that day changed, or its first effect would wipe the early one.
+- `TableActiveFilters` is the line under that bar, mounted by `TableContent` and
+  `TableStaticHeading` only when `activeFilterChips` resolves to a value. Its hooks need the
+  chrome providers, so a plain table must not mount it. The filters come from the
+  columns store and the required ones from the locked filters of the meta store.
+  `useReaderSort` decides whether the sort is the reader's: it is not while
+  `isDefaultSortingActive` is set or the sort equals `initialSorting`. The `×` of
+  `TableCardsSort` uses the same hook.
+- All chips are in the document, and `useFittingChips` hides the ones that do not fit
+  with `visibility`, so that it can still measure them. The line has a fixed height, so
+  neither a chip nor a resize moves the rows.
+- The line of a static table stands outside the scroll container, which is the
+  container the cards are measured against. `TableStaticHeading` gives it a container of the same
+  name and font size (`useCardsLayout`), so the sort chip goes at the width where
+  the cards and their `×` come.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
@@ -277,7 +291,7 @@ it there, so neither prop is drilled and neither is written to a store.
 hides: `toolbar` gates `TableTitle`, `settings` gates the button in
 `TableSettingsMenu`, every tab but "Display", and the column menu's manage action, `columnMenu` gates `TableHeaderActionsMenu` and the sort button and neutral sign of `TableHeaderLabel`, `sortSign` gates every sign in a header with its number and its room, and
 `resize` gates `ResizeHandle`. `details` gates the "Details" tab. `Table` passes `hasTableChrome` to `TableOwnStack`:
-with every switch but `sortSign` and `details` off and no `quickFilters`, the own stack mounts no `FiltersDataProvider`,
+with every switch but `sortSign` and `details` off and neither `quickFilters` nor `activeFilterChips`, the own stack mounts no `FiltersDataProvider`,
 `GlobalSettingsProvider` or `NotificationProvider`, because only the menus,
 drawers and resize write paths read them.
 

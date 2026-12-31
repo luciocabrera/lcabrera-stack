@@ -16,6 +16,7 @@ export const TableQuickDay = ({
   descriptionId,
   isDisabled,
   isHeld,
+  isInvalid,
   label,
   onSettle,
   onTake,
@@ -35,6 +36,7 @@ export const TableQuickDay = ({
   return (
     <TextInput
       aria-describedby={descriptionId}
+      aria-invalid={isInvalid ? true : undefined}
       autoComplete='off'
       customStylex={quickControlStyles.control}
       defaultValue={appliedDay}
