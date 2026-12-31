@@ -4,7 +4,7 @@ import type { ResizeHandlePlace } from '../ResizeHandle/ResizeHandle.types';
 
 type ResolveHandlePlaceArgs = {
   readonly hasCornerRoom?: boolean;
-  readonly isLastColumn: boolean;
+  readonly isLastColumn: boolean | undefined;
   readonly layout: TableLayoutMode;
 };
 

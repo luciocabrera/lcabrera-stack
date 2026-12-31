@@ -36,21 +36,13 @@ export const TableHeaderActionsMenu = <TData,>({
   const { features, layout } = use(TablePresentationContext);
   const hasWidths = Boolean(layout === 'static' && features.resize);
 
-  if (
-    !hasSorting &&
-    !isGroupingEnabled &&
-    !hasPinAndHide &&
-    !hasWidths &&
-    !hasManage
-  )
-    return;
-
-  const isManageTheOnlySection =
-    isStatic && !isSortable && !isGroupingEnabled && !hasWidths;
   const hasSectionAbovePinAndHide = Boolean(hasSorting || isGroupingEnabled);
   const hasSectionAboveWidths = Boolean(
     hasSectionAbovePinAndHide || hasPinAndHide,
   );
+  const hasSectionAboveManage = hasSectionAboveWidths || hasWidths;
+
+  if (!hasSectionAboveManage && !hasManage) return;
 
   return (
     <TableActionsPopover
@@ -91,7 +83,9 @@ export const TableHeaderActionsMenu = <TData,>({
           )}
           {hasManage && (
             <>
-              {!isManageTheOnlySection && <TableActionsPopoverSeparator />}
+              {Boolean(hasSectionAboveManage) && (
+                <TableActionsPopoverSeparator />
+              )}
               <ManageColumnAction<TData>
                 columnKey={columnKey}
                 onClose={closeMenu}

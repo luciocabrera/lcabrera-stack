@@ -38,7 +38,7 @@ export const resizeHandleStyles = stylex.create({
       left: 6,
     },
   },
-  atPointer: (right: string) => ({
+  atPointer: (right: string | undefined) => ({
     right,
   }),
   end: {

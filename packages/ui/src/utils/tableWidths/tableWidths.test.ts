@@ -103,6 +103,25 @@ describe('saved table widths', () => {
     expect(readTable({ saved, tableKey: 'table-0' })).toStrictEqual({});
   });
 
+  it('keeps a value that is exactly as long as the cookie may be', () => {
+    const [first = '', ...others] = [62, 62, 62, 61].map(
+      (count, index) => `${index}`.repeat(5) + 'bbbbcccc'.repeat(count),
+    );
+    const value = serializeTableWidths([first, ...others]);
+    const saved = withTableWidths({
+      saved: others,
+      tableKey: 'orders',
+      widths: Object.fromEntries(
+        Array.from({ length: 62 }, (_, index) => [`column${index}`, 100]),
+      ),
+    });
+
+    expect(value).toHaveLength(MAX_TABLE_WIDTHS_LENGTH);
+    expect(parseTableWidths(value)).toStrictEqual([first, ...others]);
+    expect(saved).toHaveLength(4);
+    expect(serializeTableWidths(saved)).toHaveLength(MAX_TABLE_WIDTHS_LENGTH);
+  });
+
   it('reads its cookie under the name of the app', () => {
     const saved = saveTables(2);
     const value = serializeTableWidths(saved);
@@ -129,6 +148,8 @@ describe('saved table widths', () => {
     'aaaaabbbbcccc.aaaaa',
     'aaaaabbbbcccc.',
     'aaaaabbbbcccC',
+    'aaaaabbbbccccddddeeeE',
+    'Aaaaabbbbccccddddeeee',
     `aaaaa${'b'.repeat(MAX_TABLE_WIDTHS_LENGTH + 3)}`,
   ])('refuses the value %s', (value) => {
     expect(parseTableWidths(value)).toBeUndefined();

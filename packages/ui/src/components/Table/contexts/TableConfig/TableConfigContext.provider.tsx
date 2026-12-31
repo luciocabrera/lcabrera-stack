@@ -52,9 +52,7 @@ export const TableConfigProvider = <TData extends Record<string, unknown>>({
     ...groupingState,
   });
   const normalizedColumnsState = getInitialColumnsState<TData>({
-    ...(initialColumnSizing !== undefined && {
-      columnSizing: initialColumnSizing,
-    }),
+    columnSizing: initialColumnSizing,
     ...columnsState,
     ...(seededSorting !== undefined && {
       sorting: limitSortingToSortMode({

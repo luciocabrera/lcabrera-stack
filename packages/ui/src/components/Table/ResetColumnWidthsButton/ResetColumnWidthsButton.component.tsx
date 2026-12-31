@@ -14,13 +14,13 @@ export const ResetColumnWidthsButton = ({
 }: ResetColumnWidthsButtonProps) => {
   const { commands } = useTranslations();
   const clearColumnSizing = useClearColumnSizing();
-  const isAnyResized = Object.keys(useGetColumnSizing()).length > 0;
+  const isUntouched = Object.keys(useGetColumnSizing()).length === 0;
 
   return (
     <Button
       customStylex={customStylex}
       icon={<EraserIcon size={16} />}
-      isDisabled={isDisabled || !isAnyResized}
+      isDisabled={isDisabled || isUntouched}
       onClick={() => {
         clearColumnSizing();
         onReset?.();

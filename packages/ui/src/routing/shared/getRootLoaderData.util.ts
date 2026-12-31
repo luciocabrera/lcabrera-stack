@@ -43,7 +43,6 @@ const readSharedData = ({
   request,
 }: RootLoaderArgs) => {
   const cookieHeader = readCookieHeader(request);
-  const tableWidths = getTableWidthsFromCookie({ appId, cookieHeader });
 
   const globalSettings: GlobalSettingsState = {
     ...getGlobalSettingsFromCookie({
@@ -51,7 +50,7 @@ const readSharedData = ({
       cookieString: cookieHeader,
       fallback: INITIAL_GLOBAL_SETTINGS,
     }),
-    ...(tableWidths !== undefined && { tableWidths }),
+    tableWidths: getTableWidthsFromCookie({ appId, cookieHeader }),
   };
 
   return {

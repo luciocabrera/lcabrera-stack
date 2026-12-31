@@ -4,9 +4,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import { Table } from '../Table.component';
+import { tableStaticContentStyles } from './TableStaticContent.stylex';
 
 const { extraWidth } = vi.hoisted(() => ({ extraWidth: { current: 0 } }));
 
@@ -39,6 +41,35 @@ describe('TableStaticContent', () => {
     expect(grown).toContain(':118px');
     expect(grown.length).toBeGreaterThan(plain.length);
   });
+
+  it.each([
+    { isKept: true, resize: true, viewSwitchKey: 'parts' },
+    { isKept: false, resize: true, viewSwitchKey: undefined },
+    { isKept: false, resize: false, viewSwitchKey: 'parts' },
+  ])(
+    'keeps room for the settings button in the scroll: $isKept with resize $resize and the view key $viewSwitchKey',
+    ({ isKept, resize, viewSwitchKey }) => {
+      stubPopoverAndDialog();
+      render(
+        <Table<{ id: string }, readonly { id: string }[]>
+          columns={[{ key: 'id', label: 'Id' }]}
+          compactLayout='cards'
+          dataSelector={(response) => response}
+          features={{ resize }}
+          layout='static'
+          response={[{ id: 'A-1' }]}
+          viewSwitchKey={viewSwitchKey}
+        />,
+      );
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByTestId('table-scroll-container'),
+          style: tableStaticContentStyles.cornerScroll,
+        }),
+      ).toBe(isKept);
+    },
+  );
 
   it.each([{ shouldFillHeight: false }, { shouldFillHeight: true }])(
     'puts a pinned panel beside one box with the title and the rows, with shouldFillHeight $shouldFillHeight',

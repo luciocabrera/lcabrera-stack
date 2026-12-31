@@ -52,7 +52,7 @@ export const ResizeHandle = <TData,>({
   });
 
   const shownWidth = Math.round(storedWidth ?? drawnWidth ?? width);
-  const [cornerOffset, setCornerOffset] = useState('0');
+  const [cornerOffset, setCornerOffset] = useState<string>();
 
   const handleMouseDown = (event: React.MouseEvent<HTMLElement>) => {
     setCornerOffset(getComputedStyle(event.currentTarget).right);

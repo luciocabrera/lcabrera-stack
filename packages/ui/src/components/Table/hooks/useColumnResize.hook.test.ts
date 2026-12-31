@@ -244,6 +244,20 @@ describe('useColumnResize', () => {
     expect(mockSetColumnSizing).not.toHaveBeenCalled();
   });
 
+  it('announces the first width of a static column after a reset', () => {
+    mockMeasureWidths.mockReturnValue({ name: 260 });
+    const { result } = renderResize({ isContentSized: true });
+
+    act(() => {
+      result.current.onDoubleClick(createMouseEvent());
+    });
+    act(() => {
+      mockResetColumnSizing.mock.lastCall?.[0].measureWidths();
+    });
+
+    expect(result.current.drawnWidth).toBe(260);
+  });
+
   it('announces the drawn width of a static column once its handle has the focus', () => {
     mockMeasureWidths.mockReturnValue({ name: 200 });
     const { result } = renderResize({ isContentSized: true });

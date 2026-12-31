@@ -1,5 +1,4 @@
-import { getAppScopedCookieKey } from '#ui/utils/storage';
-import { parseCookies } from '#ui/utils/storage/parseCookies.util';
+import { getAppScopedCookieKey, readFromCookie } from '#ui/utils/storage';
 
 import { parseTableWidths } from './parseTableWidths.util';
 import { TABLE_WIDTHS_COOKIE_KEY } from './tableWidths.constants';
@@ -11,10 +10,11 @@ type GetTableWidthsFromCookieArgs = {
 
 export const getTableWidthsFromCookie = ({
   appId,
-  cookieHeader = '',
+  cookieHeader,
 }: GetTableWidthsFromCookieArgs) =>
   parseTableWidths(
-    parseCookies(cookieHeader)[
-      getAppScopedCookieKey({ appId, key: TABLE_WIDTHS_COOKIE_KEY })
-    ],
+    readFromCookie({
+      cookieString: cookieHeader,
+      key: getAppScopedCookieKey({ appId, key: TABLE_WIDTHS_COOKIE_KEY }),
+    }),
   );

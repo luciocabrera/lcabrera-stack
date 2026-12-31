@@ -33,6 +33,7 @@ vi.mock('#ui/hooks/usePersistCookieAction.hook', () => ({
   usePersistCookieAction: () => persistCookie,
 }));
 
+import { TableWidthsSaveContext } from './contexts/TableConfig/TableWidthsSaveContext.context';
 import { Table } from './Table.component';
 
 type Parcel = { readonly city: string; readonly weight: number };
@@ -132,6 +133,29 @@ it('starts from the saved widths, and clears them from the column menu', async (
 
   expect(readSaved()).toStrictEqual({ key: 'table-widths', widths: {} });
   expect(handleOf('City').getAttribute('aria-valuenow')).toBe('76');
+});
+
+it('resizes without saving where the app has no global settings', async () => {
+  await act(async () => {
+    renderGroupedTableRoute(
+      <Table
+        columns={COLUMNS}
+        columnWidthsKey='parcels'
+        features={{ resize: true }}
+        layout='static'
+        response={[{ city: 'Delft', weight: 4 }]}
+      />,
+    );
+  });
+
+  fireEvent.keyDown(handleOf('City'), { key: 'ArrowRight' });
+
+  expect(handleOf('City').getAttribute('aria-valuenow')).toBe('168');
+  expect(persistCookie).not.toHaveBeenCalled();
+});
+
+it('names its context for the React tools', () => {
+  expect(TableWidthsSaveContext.displayName).toBe('TableWidthsSaveContext');
 });
 
 it('has nothing to reset before a column is resized', async () => {

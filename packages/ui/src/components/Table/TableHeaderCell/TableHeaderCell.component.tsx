@@ -39,7 +39,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   hasColumnHeading,
   hasCornerRoom,
   hasSettings = false,
-  isLastColumn = false,
+  isLastColumn,
   isLoadingState = false,
   ...rest
 }: TableHeaderCellProps<TData>) => {
