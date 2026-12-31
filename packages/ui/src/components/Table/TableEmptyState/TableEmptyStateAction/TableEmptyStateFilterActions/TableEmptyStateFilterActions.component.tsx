@@ -17,7 +17,7 @@ import { useReturnFocusToSearch } from './useReturnFocusToSearch.hook';
 export const TableEmptyStateFilterActions = () => {
   const { table } = useTranslations();
   const { emptySearch } = use(TablePresentationContext);
-  const { filterKeys, hasFilters, hasSearch, searchKeys } = useActiveFilters();
+  const { filterKeys, hasSearch, searchKeys } = useActiveFilters();
   const clearColumnFilters = useClearColumnFilters<Record<string, unknown>>();
   const wrapperRef = useTableWrapperRef();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -26,8 +26,12 @@ export const TableEmptyStateFilterActions = () => {
     ? table.clearOtherFilters
     : table.clearFilters;
 
+  const appActions = hasSearch ? (emptySearch.actions ?? []) : [];
+  const clearedKeys = new Set(appActions.flatMap(({ clears = [] }) => clears));
+  const hasFiltersLeft = filterKeys.some((key) => !clearedKeys.has(key));
+
   const actions: readonly TableEmptySearchAction[] = [
-    ...(hasSearch ? (emptySearch.actions ?? []) : []),
+    ...appActions,
     ...(hasSearch
       ? [
           {
@@ -40,7 +44,7 @@ export const TableEmptyStateFilterActions = () => {
           },
         ]
       : []),
-    ...(hasFilters
+    ...(hasFiltersLeft
       ? [
           {
             id: clearFiltersLabel,
