@@ -186,6 +186,22 @@ vi.mock('./utils/resolveBatchTableSettingsUpdate.util', () => ({
   resolveBatchTableSettingsUpdate: mockResolveBatchTableSettingsUpdate,
 }));
 
+const acceptSorting = (sorting: SortingState<Row>) => {
+  mockResolveBatchTableSettingsUpdate.mockReturnValueOnce({
+    ...UNPINNED_EMPTY_SETTINGS,
+    sorting,
+  } as unknown as ReturnType<typeof mockResolveBatchTableSettingsUpdate>);
+  const { result } = renderHook(() => useBatchSetTableSettings<Row>());
+
+  act(() => {
+    result.current({
+      grouping: NO_GROUPING,
+      settings: { ...UNPINNED_EMPTY_SETTINGS, sorting },
+      totalsPlacement: 'last',
+    });
+  });
+};
+
 describe('useBatchSetTableSettings', () => {
   beforeEach(() => {
     mockLiveGroupingStore.get.mockReturnValue(NO_GROUPING);
@@ -488,20 +504,7 @@ describe('useBatchSetTableSettings', () => {
       mockMetaStore.set.mockClear();
       mockMetaStore.get.mockReturnValue(meta);
       mockPersistTableState.mockReturnValue(isPersisted);
-      mockResolveBatchTableSettingsUpdate.mockReturnValueOnce({
-        ...UNPINNED_EMPTY_SETTINGS,
-        sorting,
-      } as unknown as ReturnType<typeof mockResolveBatchTableSettingsUpdate>);
-
-      const { result } = renderHook(() => useBatchSetTableSettings<Row>());
-
-      act(() => {
-        result.current({
-          grouping: NO_GROUPING,
-          settings: { ...UNPINNED_EMPTY_SETTINGS, sorting },
-          totalsPlacement: 'last',
-        });
-      });
+      acceptSorting(sorting);
 
       expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual(writes);
     },
@@ -518,19 +521,7 @@ describe('useBatchSetTableSettings', () => {
       persistenceKey: 'orders-table',
     });
     mockPersistTableState.mockReturnValue(true);
-    mockResolveBatchTableSettingsUpdate.mockReturnValueOnce({
-      ...UNPINNED_EMPTY_SETTINGS,
-      sorting,
-    } as unknown as ReturnType<typeof mockResolveBatchTableSettingsUpdate>);
-
-    const { result } = renderHook(() => useBatchSetTableSettings<Row>());
-    act(() => {
-      result.current({
-        grouping: NO_GROUPING,
-        settings: { ...UNPINNED_EMPTY_SETTINGS, sorting },
-        totalsPlacement: 'last',
-      });
-    });
+    acceptSorting(sorting);
     startingSorting.current = [];
 
     expect(mockMetaStore.set.mock.calls.flat()).toStrictEqual([

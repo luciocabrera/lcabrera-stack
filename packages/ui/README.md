@@ -408,8 +408,34 @@ no height of its own gives a table as tall as its rows, as without the option.
 - A row that grows while it is open pushes the rows below it down. The header
   stays where it is.
 - Pinned columns stay put when the rows scroll sideways.
+- Back and forward return the rows to where they were. See
+  [Back to a table that scrolls in its own box](#back-to-a-table-that-scrolls-in-its-own-box).
 - The option does nothing in the virtual layout, which always scrolls inside
   itself.
+
+### Back to a table that scrolls in its own box
+
+The virtual layout and a static table with `shouldFillHeight` scroll their rows inside
+the table. On back and forward such a table returns to the position it had on that
+history entry, as a table and as cards. You set nothing for it, and it works with and
+without `AppShell`.
+
+- A list that loads by pages starts again with its first page. The table moves down as
+  the pages load, until it is back at the row. It stops as soon as the reader scrolls
+  or touches the table, or presses a key.
+- A changed filter or sort starts at the top in the virtual layout and in a static table
+  with `onLoadMore`. A static table that has all its rows stays where it is. Back
+  returns to the position the list had before.
+- Two tables on one page each keep their own position. Equal tables are told apart by
+  their order on the page. If they can mount in another order on the next visit, give
+  each `TableLayout` its own `persistenceKey` in `metaState`.
+- The positions live in memory, one number for each table and history entry. A full
+  reload starts at the top.
+- It needs a React Router router around the table. Without one the table starts at the
+  top.
+- The position is a number of pixels. A static table that comes back with another width,
+  as cards instead of rows for example, shows other rows there.
+- The sideways position is not kept.
 
 ### A static table as cards on a narrow screen
 
@@ -2339,7 +2365,8 @@ position itself, keyed by each history entry:
   scrolls the page once it is there. A modifier alone or a shortcut such as Alt and an arrow does not count. This
   needs the end of the list near the end of the page: with more than a screen
   of content under it, the next page does not load by itself. A table that
-  scrolls in its own box is not covered.
+  scrolls in its own box
+  [does this itself](#back-to-a-table-that-scrolls-in-its-own-box).
 - A navigation that changes only the search string of the current pathname,
   such as a filter written to the URL, keeps the position.
 - A navigation with `preventScrollReset`, on a `<Link>`, a `<Form>` or

@@ -2,7 +2,6 @@ export { useColumnResize } from './useColumnResize.hook';
 export { useHasTableCards } from './useHasTableCards.hook';
 export { useHasTableRowLines } from './useHasTableRowLines.hook';
 export { useInfiniteScroll } from './useInfiniteScroll.hook';
-export { useScrollResetAfterLoad } from './useScrollResetAfterLoad.hook';
 export { useSortSignRoom } from './useSortSignRoom.hook';
 export { useSyncTableGroupExpansion } from './useSyncTableGroupExpansion.hook';
 export { useTableCardFields } from './useTableCardFields.hook';

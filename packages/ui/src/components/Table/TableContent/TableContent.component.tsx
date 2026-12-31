@@ -27,12 +27,18 @@ export const TableContent = <TData extends Record<string, unknown>, TResponse>({
   tableProps,
 }: TableContentProps<TData, TResponse>) => {
   const { activeFilterChips } = use(TablePresentationContext);
-  const { containerRef, isLoading, isRounded, sentinelRef, wrapperRef } =
-    useTableContentRuntime<TData, TResponse>({
-      dataSelector,
-      dataTotalSelector,
-      onLoadMore,
-    });
+  const {
+    containerRef,
+    isLoading,
+    isRounded,
+    restoredScroll,
+    sentinelRef,
+    wrapperRef,
+  } = useTableContentRuntime<TData, TResponse>({
+    dataSelector,
+    dataTotalSelector,
+    onLoadMore,
+  });
   const wrapperContextValue = { containerRef, wrapperRef };
 
   return (
@@ -63,7 +69,10 @@ export const TableContent = <TData extends Record<string, unknown>, TResponse>({
               footer={footer}
             >
               <TableHeader />
-              <TableBody tableContainerRef={containerRef} />
+              <TableBody
+                restoredScroll={restoredScroll}
+                tableContainerRef={containerRef}
+              />
             </TableBase>
             <div
               aria-hidden
