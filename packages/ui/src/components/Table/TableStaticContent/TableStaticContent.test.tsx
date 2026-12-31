@@ -10,7 +10,11 @@ import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 import { stubPopoverAndDialog } from '#ui/utils/tests/stubPopoverAndDialog.util';
 
 import { Table } from '../Table.component';
-import { tableStaticContentStyles } from './TableStaticContent.stylex';
+import {
+  resizableFrom,
+  resizableView,
+  tableStaticContentStyles,
+} from './TableStaticContent.stylex';
 
 const { extraWidth } = vi.hoisted(() => ({ extraWidth: { current: 0 } }));
 
@@ -81,6 +85,55 @@ describe('TableStaticContent', () => {
           style: tableStaticContentStyles.cornerScroll,
         }),
       ).toBe(isKept);
+    },
+  );
+
+  it.each([
+    { props: {}, style: tableStaticContentStyles.resizable, view: 'no cards' },
+    {
+      props: { compactLayout: 'cards' },
+      style: resizableFrom['40rem'],
+      view: 'cards below 40rem',
+    },
+    {
+      props: { compactBelow: '56rem', compactLayout: 'cards' },
+      style: resizableFrom['56rem'],
+      view: 'cards below 56rem',
+    },
+    {
+      props: { compactLayout: 'cards', viewMode: 'cards' },
+      style: resizableView.cards,
+      view: 'cards always',
+    },
+    {
+      props: { compactLayout: 'cards', viewMode: 'table' },
+      style: resizableView.table,
+      view: 'a table from a phone on',
+    },
+  ] as const)(
+    'keeps room for the sideways scroll bar only where it draws a table: $view',
+    ({ props, style }) => {
+      const hasRoom = (isResizable: boolean) => {
+        cleanup();
+        render(
+          <Table<{ id: string }, readonly { id: string }[]>
+            {...props}
+            columns={[{ key: 'id', label: 'Id' }]}
+            dataSelector={(response) => response}
+            features={{ resize: isResizable }}
+            layout='static'
+            response={[{ id: 'A-1' }]}
+          />,
+        );
+
+        return hasStylexStyle({
+          element: screen.getByTestId('table-scroll-container'),
+          style,
+        });
+      };
+
+      expect(hasRoom(true)).toBe(true);
+      expect(hasRoom(false)).toBe(style === resizableView.cards);
     },
   );
 

@@ -17,6 +17,39 @@ export const cardsAlways = stylex.create({
   table: { fontSize: '1.875rem' },
 });
 
+/** The room of the sideways scroll bar in a table that can be resized, from the width on where it is drawn as a table. */
+export const resizableFrom = stylex.create({
+  '40rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 40rem)': 'auto',
+    },
+  },
+  '48rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 48rem)': 'auto',
+    },
+  },
+  '56rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 56rem)': 'auto',
+    },
+  },
+  '64rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 64rem)': 'auto',
+    },
+  },
+});
+
+export const resizableView = stylex.create({
+  cards: { overflowX: 'auto' },
+  table: { overflowX: { default: 'scroll', [tableCards.phone]: 'auto' } },
+});
+
 export const tableStaticContentStyles = stylex.create({
   actionsExtraWidth: (width: number) => ({
     [tablePinVars.actionsExtraWidth]: `${width}px`,

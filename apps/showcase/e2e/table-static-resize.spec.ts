@@ -302,3 +302,16 @@ for (const { name, readLimit } of COVERS) {
     await expect.poll(() => readRight(handle)).toBeLessThanOrEqual(limit + 1);
   });
 }
+
+it('keeps room for a sideways scroll bar only where it draws a table', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  const box = boxOf(tableOf(page, 'Borrowers with a wide name'));
+
+  await expect(box).toHaveCSS('overflow-x', 'scroll');
+
+  await page.setViewportSize({ height: 900, width: 390 });
+
+  await expect(box).toHaveCSS('overflow-x', 'auto');
+});

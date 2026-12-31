@@ -41,7 +41,8 @@ export const TableStaticContent = <
 }: TableStaticContentProps<TData, TResponse>) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const { cardsStylex, hasCards, hasCorner, hasSortAbove } = useCardsLayout();
+  const { cardsStylex, hasCards, hasCorner, hasSortAbove, scrollBarStylex } =
+    useCardsLayout();
   const isResizable = use(TablePresentationContext).features.resize;
   const title = useGetTableTitlePlural();
   const { table } = useTranslations();
@@ -94,7 +95,7 @@ export const TableStaticContent = <
             styles.container,
             actionsExtraWidth !== 0 &&
               styles.actionsExtraWidth(actionsExtraWidth),
-            isResizable && styles.resizable,
+            scrollBarStylex,
             hasCorner && isResizable && styles.cornerScroll,
             cardsStylex,
             shouldFillHeight && [

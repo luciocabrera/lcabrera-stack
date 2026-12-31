@@ -70,7 +70,9 @@ its handle stays under the pointer; it goes to the end of the column after that.
 **A key that moves a handle scrolls the box to it.**
 
 **With `resize` on, a static table always keeps the room of its sideways scroll
-bar.** Otherwise the page below would jump during the pull that makes it appear.
+bar.** Otherwise the page below would jump during the pull that makes it appear. Where
+it shows its rows as cards there is nothing to pull, so it keeps no such room there.
+The scroll box cannot ask for its own width, so it asks for that of the box around it.
 
 **A column that declares no `minWidth` stops at its heading.** When a resize starts,
 an unseen copy of the heading, its sort sign and its buttons is measured. A column

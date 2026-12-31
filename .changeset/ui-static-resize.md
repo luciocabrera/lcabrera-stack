@@ -11,6 +11,6 @@ Every column of a static `Table` with `features={{ resize: true }}` can be resiz
 - `isStatic: true` with `isResizable: true` now shows a handle. Before, `isStatic` always won. Remove `isResizable` where you do not want one.
 - "Reset Column Widths" in the column menu gives every column its first width back.
 - `columnWidthsKey` keeps the widths of a table that holds its own rows after a reload, in a cookie of at most 2,000 characters for all tables.
-- With `resize` on, a static table keeps the room of its sideways scroll bar.
+- With `resize` on, a static table keeps the room of its sideways scroll bar, but not where it shows cards.
 
 `commands.resetColumnWidths` is a new text to translate.
