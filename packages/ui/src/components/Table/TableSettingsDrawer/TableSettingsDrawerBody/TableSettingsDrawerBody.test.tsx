@@ -24,11 +24,12 @@ const {
   tabOrderRef: { current: undefined as readonly string[] | undefined },
 }));
 
-vi.mock('#ui/components/SidePanel', () => ({
-  SidePanelBody: ({ children }: { readonly children: ReactNode }) => (
-    <div>{children}</div>
-  ),
-}));
+vi.mock('#ui/components/SidePanel', async () => {
+  const { MockSidePanelBody } =
+    await import('#ui/utils/tests/createMockSidePanelBody.util');
+
+  return { SidePanelBody: MockSidePanelBody };
+});
 
 vi.mock('#ui/components/Tabs', async () => {
   const { MockTabs } = await import('#ui/utils/tests/createMockTabs.util');
@@ -102,6 +103,12 @@ beforeEach(() => {
 });
 
 describe('TableSettingsDrawerBody', () => {
+  it("leaves the scroll bar's room to its tabs", () => {
+    render(<TableSettingsDrawerBody />);
+
+    expect(screen.getByTestId('panel-body').dataset.room).toBe('false');
+  });
+
   it('renders the expected section tabs', () => {
     render(<TableSettingsDrawerBody />);
 

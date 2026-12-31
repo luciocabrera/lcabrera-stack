@@ -2,10 +2,12 @@ import * as stylex from '@stylexjs/stylex';
 
 import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
+import { scrollRoomVars } from '#ui/design-system/tokens/scrollRoom.stylex';
 
 export const styles = stylex.create({
   bodyContent: {
-    padding: spacing.sm,
+    paddingBlock: spacing.sm,
+    paddingInline: `max(0px, calc(${spacing.sm} - (${scrollRoomVars.outerWidth} - 100%) / 2))`,
   },
   brandText: {
     overflow: 'hidden',
@@ -17,10 +19,12 @@ export const styles = stylex.create({
     minWidth: 0,
   },
   bodyDensityCompact: {
-    padding: spacing.xs,
+    paddingBlock: spacing.xs,
+    paddingInline: `max(0px, calc(${spacing.xs} - (${scrollRoomVars.outerWidth} - 100%) / 2))`,
   },
   bodyDensityLarge: {
-    padding: spacing.md,
+    paddingBlock: spacing.md,
+    paddingInline: `max(0px, calc(${spacing.md} - (${scrollRoomVars.outerWidth} - 100%) / 2))`,
   },
   footer: {
     flex: '1 1 auto',

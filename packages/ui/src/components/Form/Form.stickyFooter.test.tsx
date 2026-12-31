@@ -96,6 +96,14 @@ const FloatingFormPage = () => (
   <Form<Values> cancelTo='/' fields={FLOATING_FIELDS} mode='create' />
 );
 
+const TabbedFormPage = () => (
+  <Form<Values>
+    cancelTo='/'
+    fields={[{ tabs: [{ fields: FIELDS, label: 'Details' }], type: 'tab' }]}
+    mode='create'
+  />
+);
+
 const FormInDialogPage = () => (
   <dialog open>
     <FormPage />
@@ -154,7 +162,7 @@ const renderForm = (Component = FormPage) => {
 const stubLayout = ({ fieldBottom, footerTop, regionBottom }: Layout) => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: Element) {
-      const isField = this.tagName === 'INPUT';
+      const isField = this.matches('input, [role="tabpanel"]');
       const isRegion =
         regionBottom !== undefined &&
         this.parentElement?.tagName === 'FORM' &&
@@ -375,6 +383,21 @@ describe('Form footer and the focused field', () => {
     expect(scrollIntoView.mock.contexts[0]).toBe(
       screen.getByRole('textbox', { name: 'Name' }),
     );
+  });
+
+  it('leaves the scroll position alone when a tab panel takes focus, whose end the footer covers', () => {
+    renderForm(TabbedFormPage);
+    stubLayout({ fieldBottom: FOOTER_TOP + 3000, footerTop: FOOTER_TOP });
+
+    fireEvent.focusIn(screen.getByRole('tabpanel'));
+    runFrames();
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    focusField();
+    runFrames();
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
   it('reads the layout a frame later, after the browser has scrolled the field into view', () => {
