@@ -89,6 +89,7 @@ export const STOCK_COLUMNS: readonly TableColumn<StockItem>[] = [
   },
   {
     compact: 'full',
+    isFilterable: false,
     key: 'changes',
     label: 'Changes',
     render: ({ changes, name }) => (

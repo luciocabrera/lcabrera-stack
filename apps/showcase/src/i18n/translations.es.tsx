@@ -607,7 +607,7 @@ export const translationsEs: TranslationOverrides = {
     displayTab: 'Presentación',
     filterBar: (args) => `Filtros en la barra ${toCount(args)}`,
     filterBarHint:
-      'Elige los filtros sobre las filas y su orden. Un filtro apagado se puede seguir usando en esta pestaña.',
+      'Elija los filtros sobre las filas y su orden. Un filtro apagado se puede seguir usando en esta pestaña.',
     filterBarReset: 'Restablecer la barra de filtros',
     filtersClear: 'Borrar los filtros',
     filtersCollapseAll: 'Contraer todos los filtros',
