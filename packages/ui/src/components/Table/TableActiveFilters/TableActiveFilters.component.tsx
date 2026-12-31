@@ -42,9 +42,11 @@ export const TableActiveFilters = () => {
       : table.sortedBy({ column: sortLabel, others: otherSortLabels.length });
   const fitting = useFittingChips({
     lineRef,
-    names: chips
-      .map(({ text }) => JSON.stringify([sortText, activeKeys.length, text]))
-      .join(''),
+    names: String(
+      chips.map(({ text }) =>
+        JSON.stringify([sortText, activeKeys.length, text]),
+      ),
+    ),
   });
   const hiddenTexts = chips.slice(fitting).map(({ text }) => text);
   const hiddenCount = hiddenTexts.length;
