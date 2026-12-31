@@ -24,6 +24,7 @@ export type TableLayoutProps<
   Pick<
     TableProps<TData, TResponse>,
     | 'actions'
+    | 'activeFilterChips'
     | 'cellPalette'
     | 'cellRenderers'
     | 'emptySearch'

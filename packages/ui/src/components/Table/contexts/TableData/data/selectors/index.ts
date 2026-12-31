@@ -6,3 +6,4 @@ export { useGetTableIsLoading } from './useGetTableIsLoading.hook';
 export { useGetTableIsLoadingMore } from './useGetTableIsLoadingMore.hook';
 export { useGetTableTotalLoadedRows } from './useGetTableTotalLoadedRows.hook';
 export { useGetTableTotalRows } from './useGetTableTotalRows.hook';
+export { useGetTableUnfilteredRows } from './useGetTableUnfilteredRows.hook';

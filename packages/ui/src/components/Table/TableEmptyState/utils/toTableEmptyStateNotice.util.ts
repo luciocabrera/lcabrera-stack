@@ -6,6 +6,7 @@ type ToTableEmptyStateNoticeArgs = {
   readonly emptySearchMessage: string | undefined;
   readonly error: TableResponseError | undefined;
   readonly hasFilters: boolean;
+  readonly hasReversedRange: boolean;
   readonly searchText: string;
   readonly titleSingular: string | undefined;
   readonly translations: Translations['table'];
@@ -16,11 +17,18 @@ export const toTableEmptyStateNotice = ({
   emptySearchMessage,
   error,
   hasFilters,
+  hasReversedRange,
   searchText,
   titleSingular,
   translations,
 }: ToTableEmptyStateNoticeArgs) => {
   if (error === undefined) {
+    if (hasReversedRange)
+      return {
+        message: translations.datesReversed,
+        title: translations.emptyFilters,
+      };
+
     if (searchText !== '')
       return {
         message: emptySearchMessage ?? translations.emptySearchHint,

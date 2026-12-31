@@ -1,5 +1,6 @@
 import type { ColumnFiltersState } from '#ui/components/Table/Table.types';
 
+import { hasReversedDates } from '#ui/components/Table/filters/utils/hasReversedDates.util';
 import { readSearchText } from '#ui/components/Table/TableQuickFilters/TableQuickSearch/readSearchText.util';
 
 type SplitActiveFiltersArgs = {
@@ -23,6 +24,9 @@ export const splitActiveFilters = ({
   return {
     filterKeys,
     hasFilters: filterKeys[0] !== undefined,
+    hasReversedRange: filterKeys.some((key) =>
+      hasReversedDates(columnFilters[key]),
+    ),
     hasSearch: activeSearchKeys[0] !== undefined,
     searchKeys: activeSearchKeys,
     searchText: activeSearchKeys

@@ -83,6 +83,7 @@ vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableIsPinnedPanelUnmeasured: () => false,
   useGetTableIsRounded: useGetTableIsRoundedMock,
   useGetTableIsTableSettingsOpen: () => false,
+  useGetTablePersistenceKey: () => 'orders',
   useGetTableThreshold: useGetTableThresholdMock,
   useGetTableTitleSingular: useGetTableTitleSingularMock,
 }));

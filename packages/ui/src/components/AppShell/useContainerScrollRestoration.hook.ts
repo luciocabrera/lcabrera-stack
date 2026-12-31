@@ -7,8 +7,9 @@ import {
   useNavigationType,
 } from 'react-router';
 
+import { holdContainerOffset } from '#ui/utils/scroll/holdContainerOffset.util';
+
 import { decodeHashTargetId } from './utils/decodeHashTargetId.util';
-import { holdContainerOffset } from './utils/holdContainerOffset.util';
 import { planContainerScroll } from './utils/planContainerScroll.util';
 
 export const useContainerScrollRestoration = () => {

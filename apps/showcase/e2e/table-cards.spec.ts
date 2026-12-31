@@ -196,12 +196,13 @@ it('sorts from the keyboard, then moves through the cards from top to bottom', a
 
   const visited: (null | string)[] = [];
 
-  for (let step = 0; step < 4; step += 1) {
+  for (let step = 0; step < 5; step += 1) {
     await page.keyboard.press('Tab');
     visited.push(await readFocus(page));
   }
 
   expect(visited).toStrictEqual([
+    'Clear sorting',
     'Parcel 107',
     'Open Parcel 107',
     'Parcel 104',
@@ -243,7 +244,13 @@ for (const density of ['dense', 'compact', 'comfortable', 'spacious']) {
     await openTableCards({ page });
     await page.getByLabel('Card density').selectOption(density);
 
-    const edges = await boxOf(tableOf(page, NARROW)).evaluate((box) => {
+    const cards = boxOf(tableOf(page, NARROW));
+    await cards.getByLabel('Sort by').selectOption('total');
+    await expect(
+      cards.getByRole('button', { name: 'Clear sorting' }),
+    ).toBeVisible();
+
+    const edges = await cards.evaluate((box) => {
       const boundsOf = (selector: string) => {
         const element = box.querySelector(selector);
 
@@ -257,8 +264,9 @@ for (const density of ['dense', 'compact', 'comfortable', 'spacious']) {
         cardRight: boundsOf(':scope tbody [data-column-key="actions"]').right,
         sortLeft: boundsOf(':scope [data-testid="table-cards-sort"] select')
           .left,
-        sortRight: boundsOf(':scope [data-testid="table-cards-sort"] > button')
-          .right,
+        sortRight: boundsOf(
+          ':scope [data-testid="table-cards-sort"] > button:last-of-type',
+        ).right,
       };
     });
 

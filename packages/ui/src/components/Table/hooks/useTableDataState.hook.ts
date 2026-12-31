@@ -32,5 +32,6 @@ export const useTableDataState = <TData extends Record<string, unknown>>({
     data: localRows,
     error,
     totalRows: localRows.length === data.length ? totalRows : localRows.length,
+    unfilteredRows: totalRows,
   };
 };
