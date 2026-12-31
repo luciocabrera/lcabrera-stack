@@ -53,14 +53,14 @@ export const DraggableList = ({
           />
         ))}
       </ul>
-      <span role='status' {...stylex.props(accessibility.visuallyHidden)}>
+      <output {...stylex.props(accessibility.visuallyHidden)}>
         {movedLabel !== undefined &&
           common.movedTo({
             count: items.length,
             name: movedLabel,
             position: movedIndex + 1,
           })}
-      </span>
+      </output>
     </>
   );
 };
