@@ -128,26 +128,20 @@ describe('TableSettingsDrawerHeader', () => {
     expect(setTableIsTableSettingsPinnedMock).toHaveBeenCalledWith(false);
   });
 
-  it('cancels drawer changes and closes when unpinned on toolbar close', () => {
-    render(<TableSettingsDrawerHeader />);
+  it.each([false, true])(
+    'cancels drawer changes and closes on toolbar close, pinned %s',
+    (isPinned) => {
+      isTableSettingsPinnedMock.mockReturnValue(isPinned);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
+      render(<TableSettingsDrawerHeader />);
 
-    expect(resetTableDrawerSettingsMock).toHaveBeenCalledTimes(1);
-    expect(setTableIsTableSettingsOpenMock).toHaveBeenCalledWith(false);
-  });
+      fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
 
-  it('cancels drawer changes and closes when pinned on toolbar close', () => {
-    isTableSettingsPinnedMock.mockReturnValue(true);
-
-    render(<TableSettingsDrawerHeader />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
-
-    expect(resetTableDrawerSettingsMock).toHaveBeenCalledTimes(1);
-    expect(setTableIsTableSettingsOpenMock).toHaveBeenCalledWith(false);
-    expect(setTableIsTableSettingsPinnedMock).not.toHaveBeenCalled();
-  });
+      expect(resetTableDrawerSettingsMock).toHaveBeenCalledTimes(1);
+      expect(setTableIsTableSettingsOpenMock).toHaveBeenCalledWith(false);
+      expect(setTableIsTableSettingsPinnedMock).not.toHaveBeenCalled();
+    },
+  );
 
   it('ignores pin toggling and closing while busy', () => {
     render(<TableSettingsDrawerHeader isBusy />);

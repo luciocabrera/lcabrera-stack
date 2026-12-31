@@ -106,6 +106,12 @@ const button = (name: string) => screen.queryByRole('button', { name });
 
 const panelTag = () => screen.getByTestId('side-panel').tagName;
 
+const renderPinned = async ({ opened, ...args }: (typeof PANELS)[number]) => {
+  renderTable(args);
+  await openPanel(opened);
+  await press(screen.getByRole('button', { name: 'Pin drawer' }));
+};
+
 describe('a settings panel in a table with no room to pin it', () => {
   it.each(PANELS)(
     'offers no pin and closes: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
@@ -126,9 +132,7 @@ describe('a settings panel in a table with no room to pin it', () => {
   it.each(PANELS)(
     'leaves a pin aside and takes it up again: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
     async ({ opened, ...args }) => {
-      renderTable(args);
-      await openPanel(opened);
-      await press(screen.getByRole('button', { name: 'Pin drawer' }));
+      await renderPinned({ ...args, opened });
       expect(panelTag()).toBe('ASIDE');
 
       resizeTo(NARROW);
@@ -145,9 +149,7 @@ describe('a settings panel in a table with no room to pin it', () => {
   it.each(PANELS)(
     'closes a pinned panel with its close button, and keeps the pin: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
     async ({ opened, ...args }) => {
-      renderTable(args);
-      await openPanel(opened);
-      await press(screen.getByRole('button', { name: 'Pin drawer' }));
+      await renderPinned({ ...args, opened });
       await press(screen.getByRole('button', { name: 'Cancel' }));
       expect(panelTag()).toBe('ASIDE');
 
@@ -201,9 +203,7 @@ describe('a settings panel in a table with no room to pin it', () => {
   it.each(PANELS)(
     'gives the focus back after a pin and an unpin: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
     async ({ opened, ...args }) => {
-      renderTable(args);
-      await openPanel(opened);
-      await press(screen.getByRole('button', { name: 'Pin drawer' }));
+      await renderPinned({ ...args, opened });
       await press(screen.getByRole('button', { name: 'Unpin drawer' }));
       expect(panelTag()).toBe('DIALOG');
 
@@ -236,9 +236,7 @@ describe('a settings panel in a table with no room to pin it', () => {
   it.each(PANELS)(
     'closes on Accept: $opened settings, $layout, shouldFillHeight $shouldFillHeight',
     async ({ opened, ...args }) => {
-      renderTable(args);
-      await openPanel(opened);
-      await press(screen.getByRole('button', { name: 'Pin drawer' }));
+      await renderPinned({ ...args, opened });
       await press(screen.getByRole('button', { name: 'Accept' }));
       expect(panelTag()).toBe('ASIDE');
 

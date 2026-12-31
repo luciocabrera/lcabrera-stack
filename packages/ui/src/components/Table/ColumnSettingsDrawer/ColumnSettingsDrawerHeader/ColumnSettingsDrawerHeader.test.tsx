@@ -148,24 +148,19 @@ describe('ColumnSettingsDrawerHeader', () => {
     expect(setIsColumnSettingsPinnedMock).toHaveBeenCalledWith(false);
   });
 
-  it('cancels drawer changes and requests close when unpinned on toolbar close', () => {
-    render(<ColumnSettingsDrawerHeader />);
+  it.each([false, true])(
+    'cancels drawer changes and closes on toolbar close, pinned %s',
+    (isPinned) => {
+      isColumnSettingsPinnedMock.mockReturnValue(isPinned);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
+      render(<ColumnSettingsDrawerHeader />);
 
-    expect(resetAllColumnDrawerSettingsMock).toHaveBeenCalledWith(true);
-  });
+      fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
 
-  it('cancels drawer changes and closes when pinned on toolbar close', () => {
-    isColumnSettingsPinnedMock.mockReturnValue(true);
-
-    render(<ColumnSettingsDrawerHeader />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Toolbar close' }));
-
-    expect(resetAllColumnDrawerSettingsMock).toHaveBeenCalledWith(true);
-    expect(setIsColumnSettingsPinnedMock).not.toHaveBeenCalled();
-  });
+      expect(resetAllColumnDrawerSettingsMock).toHaveBeenCalledWith(true);
+      expect(setIsColumnSettingsPinnedMock).not.toHaveBeenCalled();
+    },
+  );
 
   it('ignores pin toggling and closing while busy', () => {
     useGetTableIsLoadingMock.mockReturnValue(true);
