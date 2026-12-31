@@ -1,15 +1,6 @@
 import type { RefObject } from 'react';
 
-import { useEffect, useState } from 'react';
-
-import {
-  DEFAULT_CONTAINER_HEIGHT,
-  DEFAULT_ROW_OVERSCAN,
-} from '#ui/constants/virtualization.constants';
-import {
-  getVerticalVirtualizationWindow,
-  setupObservedContainer,
-} from '#ui/hooks/utils';
+import { useRestorableVirtualization } from './useRestorableVirtualization.hook';
 
 type UseVirtualizationArgs = {
   readonly containerRef: RefObject<HTMLElement | null | undefined>;
@@ -21,56 +12,15 @@ type UseVirtualizationArgs = {
 
 export const useVirtualization = ({
   containerRef,
-  defaultContainerHeight = DEFAULT_CONTAINER_HEIGHT,
+  defaultContainerHeight,
   itemHeight,
-  overscan = DEFAULT_ROW_OVERSCAN,
+  overscan,
   totalItems,
-}: UseVirtualizationArgs) => {
-  const [scrollTop, setScrollTop] = useState(0);
-  const [containerHeight, setContainerHeight] = useState(
+}: UseVirtualizationArgs) =>
+  useRestorableVirtualization({
+    containerRef,
     defaultContainerHeight,
-  );
-
-  const {
-    bottomSpacerHeight,
-    endIndex,
-    offsetY,
-    startIndex,
-    totalHeight,
-    visibleCount,
-  } = getVerticalVirtualizationWindow({
-    containerHeight,
     itemHeight,
     overscan,
-    scrollTop,
     totalItems,
   });
-
-  useEffect(() => {
-    const container = containerRef.current;
-
-    const updateHeight = () => {
-      const measured = container?.offsetHeight ?? 0;
-      if (measured > 0) {
-        setContainerHeight(measured);
-      }
-    };
-
-    return setupObservedContainer({
-      container,
-      onMeasure: updateHeight,
-      readScroll: () => container?.scrollTop ?? 0,
-      setScroll: setScrollTop,
-    });
-  }, [containerRef]);
-
-  return {
-    bottomSpacerHeight,
-    containerHeight,
-    endIndex,
-    offsetY,
-    startIndex,
-    totalHeight,
-    visibleCount,
-  };
-};

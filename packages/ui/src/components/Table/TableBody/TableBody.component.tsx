@@ -9,7 +9,7 @@ import { useIsTableEmpty } from '#ui/components/Table/hooks/useIsTableEmpty.hook
 import { SpacerRow } from '#ui/components/Table/SpacerRow';
 import { TableBodyRows } from '#ui/components/Table/TableBodyRows';
 import { TableEmptyState } from '#ui/components/Table/TableEmptyState';
-import { useVirtualization } from '#ui/hooks';
+import { useRestorableVirtualization } from '#ui/hooks/useRestorableVirtualization.hook';
 
 import type { TableBodyProps } from './TableBody.types';
 
@@ -20,7 +20,10 @@ import {
 } from '../contexts/TableData/data/selectors';
 import { styles } from './TableBody.stylex';
 
-export const TableBody = ({ tableContainerRef }: TableBodyProps) => {
+export const TableBody = ({
+  restoredScroll,
+  tableContainerRef,
+}: TableBodyProps) => {
   const totalLoadedRows = useGetTableTotalLoadedRows();
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
@@ -35,10 +38,11 @@ export const TableBody = ({ tableContainerRef }: TableBodyProps) => {
   });
 
   const { bottomSpacerHeight, endIndex, offsetY, startIndex, totalHeight } =
-    useVirtualization({
+    useRestorableVirtualization({
       containerRef: tableContainerRef,
       itemHeight: rowHeight,
       overscan,
+      restoredScroll,
       totalItems: rows.length,
     });
 

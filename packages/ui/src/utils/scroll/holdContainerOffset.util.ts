@@ -5,16 +5,18 @@ import { isAtOffset } from './isAtOffset.util';
 type HoldContainerOffsetArgs = {
   readonly container: HTMLElement;
   readonly onRelease: () => void;
+  readonly pointerTarget?: EventTarget;
   readonly top: number;
 };
 
 /** What a reader does before they scroll or act; a scroll event also fires for the browser's own clamping. */
-const READER_EVENTS = ['keydown', 'pointerdown', 'touchstart', 'wheel'];
+const POINTER_EVENTS = ['pointerdown', 'touchstart', 'wheel'];
 
 /** Sets the offset again each time the content changes, also after it was reached, because rows that replace placeholders can take it away. Ends when the reader acts, or when something else scrolls the container off an offset it had reached. Gives back a function that stops it. */
 export const holdContainerOffset = ({
   container,
   onRelease,
+  pointerTarget = globalThis,
   top,
 }: HoldContainerOffsetArgs) => {
   const readerActs = new AbortController();
@@ -57,11 +59,12 @@ export const holdContainerOffset = ({
     signal: readerActs.signal,
   });
 
-  for (const type of READER_EVENTS) {
-    globalThis.addEventListener(type, handleReaderEvent, {
-      capture: true,
-      signal: readerActs.signal,
-    });
+  const listening = { capture: true, signal: readerActs.signal };
+
+  globalThis.addEventListener('keydown', handleReaderEvent, listening);
+
+  for (const type of POINTER_EVENTS) {
+    pointerTarget.addEventListener(type, handleReaderEvent, listening);
   }
 
   return stop;
