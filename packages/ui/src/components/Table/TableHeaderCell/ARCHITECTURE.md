@@ -16,7 +16,7 @@ TableHeaderCell/
 ├── index.ts                             → Barrel export
 │
 ├── ResizeHandle/
-│   ├── ResizeHandle.component.tsx       → Resize splitter; spreads useColumnResize's handlers, owns no actions
+│   ├── ResizeHandle.component.tsx       → Resize splitter, a `<button>` with the separator role; spreads useColumnResize's handlers, owns no actions
 │   ├── ResizeHandle.types.ts            → ResizeHandleProps<TData>
 │   ├── ResizeHandle.stylex.ts           → Grab zone, ::before line, hover/focus/active states
 │   └── index.ts
@@ -69,11 +69,12 @@ advertise something that is not there.
 
 The header row is not part of the roving tab stop. `role="grid"` roves over the
 body's cells; the header's own controls stay in the page tab order, reachable
-where they are. `ResizeHandle` is the exception and is now `tabIndex={-1}`: it
+where they are. `ResizeHandle` in a grid is the exception and is `tabIndex={-1}`: it
 was the grid's only tab stop before this model existed, and one splitter per
 column is precisely what a single roving stop replaces. Keyboard access to width
 comes from the actions menu instead — the choice ADR-011 recorded when it made
-the splitter's focusability a progressive enhancement.
+the splitter's focusability a progressive enhancement. A static table has no
+roving stop, so there the handle is `tabIndex={0}`.
 
 ## Props
 
@@ -109,8 +110,8 @@ way, so `TableHeaderCell` drills nothing into it (see below).
 
 `TableHeaderCell` resolves the column's capabilities once through
 `resolveColumnCapabilities` (`Table/utils/`) and renders from the result: the
-`ResizeHandle` appears when `isResizable` — which already accounts for `isStatic`
-locking a column against resizing — and `isSortable`/`isStatic` are forwarded to
+`ResizeHandle` appears when `isResizable` — which defaults to off for an `isStatic`
+column, unless the column says otherwise — and `isSortable`/`isStatic` are forwarded to
 `TableHeaderActionsMenu` to gate its sections.
 
 Each menu delegate then resolves the same capability for itself and passes it to
@@ -155,7 +156,16 @@ minimum height because Firefox shrinks the row without it. The focus ring is dra
 inside the button, where the edge of the cell cannot cut it.
 
 `ResizeHandle` gets that minimum as `minWidth`, so a drag stops where the column
-does.
+does. In a static table a column without a `minWidth` of its own stops at its heading
+before that.
+
+`resolveHandlePlace` says where the handle sits: across the border (`between`),
+inside the end of the last column of a static table (`end`), where a handle across
+the border would make the table scroll, or clear of the settings button in the
+corner (`corner`)
+([ADR-223](../../../../../../docs/decisions/ADR-223-a-resize-in-a-static-table-holds-every-column-at-its-drawn-width.md)).
+`tableCornerVars.free` moves a `corner` handle to the end of its column as far as the
+button stands beside the columns and not over them.
 
 ## Actions Menu
 
@@ -245,6 +255,9 @@ trigger) when the column has no sortable/pinnable/settings affordance at all.
 
 ### Resize
 
+In a static table with `resize` on, the menu also has **Reset Column Widths**
+(`WidthActions`, around `ResetColumnWidthsButton`), disabled until a column has a stored width.
+
 **`useColumnResize` is the single owner of resize interaction and store wiring.**
 `ResizeHandle` calls it once and spreads what it returns (`onMouseDown`,
 `onKeyDown`, `onDoubleClick`, plus the `width`/`bounds` the splitter announces)
@@ -262,7 +275,7 @@ Internally `useColumnResize` delegates the pointer gesture to the private
 keeps the discrete interactions itself. The split is about size, not ownership:
 one hook still fronts the whole domain.
 
-The handle is an ARIA **window splitter** (`role="separator"`, `tabIndex=0`,
+The handle is an ARIA **window splitter** (`role="separator"`,
 `aria-orientation="vertical"`, `aria-valuenow`/`valuemin`/`valuemax`), not a
 button: it adjusts a value rather than invoking a command, and a `<button>` put
 one dead tab stop per column in the keyboard path. `resolveKeyboardResizeAction`

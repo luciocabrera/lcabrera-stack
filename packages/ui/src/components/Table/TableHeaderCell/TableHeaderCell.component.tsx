@@ -19,6 +19,7 @@ import {
   useGetNormalizedColumn,
   useGetPinnedColumnInfo,
 } from '../contexts/TableConfig/columns/selectors';
+import { useGetHeldTableWidth } from '../contexts/TableConfig/columns/selectors/useGetHeldTableWidth.hook';
 import { useGetTableLocale } from '../contexts/TableConfig/meta/selectors';
 import { tableHeaderCellStyles } from './TableHeaderCell.stylex';
 import { TableHeaderCellControls } from './TableHeaderCellControls.component';
@@ -29,6 +30,7 @@ import {
   getShadowStyle,
   resolveAriaSort,
 } from './utils';
+import { resolveHandlePlace } from './utils/resolveHandlePlace.util';
 import { resolveHeaderNames } from './utils/resolveHeaderNames.util';
 
 export const TableHeaderCell = <TData extends Record<string, unknown>>({
@@ -37,6 +39,7 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   hasColumnHeading,
   hasCornerRoom,
   hasSettings = false,
+  isLastColumn,
   isLoadingState = false,
   ...rest
 }: TableHeaderCellProps<TData>) => {
@@ -47,6 +50,9 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
   const width = useGetColumnWidth<TData>(columnKey);
   const pinInfo = useGetPinnedColumnInfo<TData>(columnKey);
   const { features, layout } = use(TablePresentationContext);
+  const heldTableWidth = useGetHeldTableWidth({
+    isEnabled: Boolean(hasCornerRoom && features.resize),
+  });
 
   const { isHeaderHidden } = column;
   const locale = useGetTableLocale();
@@ -95,7 +101,13 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
         shadowStylex,
         cellLayoutStylex,
         isStaticFill && tableHeaderCellStyles.staticFill,
+        heldTableWidth !== undefined &&
+          tableHeaderCellStyles.cornerFree(heldTableWidth),
         hasCornerRoom && tableHeaderCellStyles.cornerRoom,
+        hasCornerRoom &&
+          features.resize &&
+          isResizable &&
+          tableHeaderCellStyles.cornerHandleRoom,
         customStylex,
       )}
     >
@@ -118,6 +130,11 @@ export const TableHeaderCell = <TData extends Record<string, unknown>>({
           <TableHeaderCellControls<TData>
             columnKey={columnKey}
             columnLabel={controlsLabel}
+            handlePlace={resolveHandlePlace({
+              hasCornerRoom,
+              isLastColumn,
+              layout,
+            })}
             hasSettings={hasSettings}
             isResizable={Boolean(isResizable)}
             isSortable={isSortable}

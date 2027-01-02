@@ -48,6 +48,8 @@ export type GlobalSettingsState = {
   readonly pinning: GlobalPinningPreferences;
   readonly tableDisplay: GlobalTableDisplayPreferences;
   readonly tablePanel: GlobalTablePanelPreferences;
+  /** Saved in a cookie of its own, so widths can never push out the other settings. */
+  readonly tableWidths?: SavedTableWidths;
 };
 
 export type GlobalTableDisplayPreferences = {
@@ -67,6 +69,9 @@ export type GlobalTableDisplayPreferences = {
 export type GlobalTablePanelPreferences = {
   readonly settingsTabOrder?: readonly TableSettingsTabRole[];
 };
+
+/** One text per table, the one changed last first: a short name for the table, then one for each column with its width. */
+export type SavedTableWidths = readonly string[];
 
 type GlobalNavigationGroupFolds = Readonly<
   Record<string, GlobalNavigationCollapsedPreference>

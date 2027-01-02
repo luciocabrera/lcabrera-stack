@@ -1,6 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
+import { use } from 'react';
 
 import { useGetTableIsGroupingEnabled } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
 import {
   TableActionsPopover,
   TableActionsPopoverSeparator,
@@ -15,6 +17,7 @@ import { ManageColumnAction } from './ManageColumnAction/ManageColumnAction.comp
 import { PinAndHideActions } from './PinAndHideActions/PinAndHideActions.component';
 import { SortActions } from './SortActions/SortActions.component';
 import { tableHeaderActionsMenuStyles } from './TableHeaderActionsMenu.stylex';
+import { WidthActions } from './WidthActions/WidthActions.component';
 
 export const TableHeaderActionsMenu = <TData,>({
   columnKey,
@@ -30,11 +33,16 @@ export const TableHeaderActionsMenu = <TData,>({
   const hasSorting = Boolean(isSortable);
   const hasPinAndHide = !isStatic;
   const hasManage = Boolean(hasSettings);
+  const { features, layout } = use(TablePresentationContext);
+  const hasWidths = Boolean(layout === 'static' && features.resize);
 
-  if (!hasSorting && !isGroupingEnabled && !hasPinAndHide && !hasManage) return;
-
-  const isManageTheOnlySection = isStatic && !isSortable && !isGroupingEnabled;
   const hasSectionAbovePinAndHide = Boolean(hasSorting || isGroupingEnabled);
+  const hasSectionAboveWidths = Boolean(
+    hasSectionAbovePinAndHide || hasPinAndHide,
+  );
+  const hasSectionAboveManage = hasSectionAboveWidths || hasWidths;
+
+  if (!hasSectionAboveManage && !hasManage) return;
 
   return (
     <TableActionsPopover
@@ -67,9 +75,17 @@ export const TableHeaderActionsMenu = <TData,>({
               />
             </>
           )}
+          {hasWidths && (
+            <WidthActions
+              hasSeparator={hasSectionAboveWidths}
+              onClose={closeMenu}
+            />
+          )}
           {hasManage && (
             <>
-              {!isManageTheOnlySection && <TableActionsPopoverSeparator />}
+              {Boolean(hasSectionAboveManage) && (
+                <TableActionsPopoverSeparator />
+              )}
               <ManageColumnAction<TData>
                 columnKey={columnKey}
                 onClose={closeMenu}

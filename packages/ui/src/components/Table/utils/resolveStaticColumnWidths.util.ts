@@ -19,23 +19,23 @@ export const resolveStaticColumnWidths = <TData>({
   sizedWidth,
   width,
 }: ResolveStaticColumnWidthsArgs<TData>) => {
-  if (isPinned) {
-    const pinnedWidth = resolveColumnWidth({
+  if (isPinned || sizedWidth !== undefined) {
+    const exactWidth = resolveColumnWidth({
       column: { maxWidth, minWidth, width },
       sizedWidth,
     });
 
     return {
-      maxWidth: rowActions === undefined ? pinnedWidth : undefined,
-      minWidth: pinnedWidth,
-      width: pinnedWidth,
+      maxWidth: rowActions === undefined ? exactWidth : undefined,
+      minWidth: exactWidth,
+      width: exactWidth,
     };
   }
 
   return {
     maxWidth,
     minWidth: resolveColumnMinWidth({ maxWidth, minWidth }),
-    width: sizedWidth ?? (width === 'fill' ? '100%' : width),
+    width: width === 'fill' ? '100%' : width,
   };
 };
 

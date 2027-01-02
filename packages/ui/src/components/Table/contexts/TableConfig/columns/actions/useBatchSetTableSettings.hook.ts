@@ -13,6 +13,7 @@ import { useStartingSorting } from '#ui/components/Table/hooks/useStartingSortin
 import type { BatchTableSettingsUpdate } from './utils/resolveBatchTableSettingsUpdate.util';
 
 import { usePersistTableStateAction } from './hooks/usePersistTableStateAction.hook';
+import { useSaveColumnWidths } from './hooks/useSaveColumnWidths.hook';
 import { resolveBatchSettingsPlan } from './utils';
 
 type BatchSetTableSettingsArgs<TData> = {
@@ -29,6 +30,7 @@ export const useBatchSetTableSettings = <TData = Record<string, unknown>>() => {
   const persistTableState = usePersistTableStateAction();
   const startingSorting = useStartingSorting();
   const persistUiFlags = usePersistTableUiFlagsAction();
+  const saveColumnWidths = useSaveColumnWidths<TData>();
 
   return ({
     densityPatch,
@@ -58,6 +60,7 @@ export const useBatchSetTableSettings = <TData = Record<string, unknown>>() => {
     }
 
     columnsStore.set(plan.resolvedUpdate);
+    saveColumnWidths();
 
     if (plan.committedGrouping !== undefined) {
       groupingStore.set(plan.committedGrouping);

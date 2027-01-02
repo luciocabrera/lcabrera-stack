@@ -1,4 +1,5 @@
 import type {
+  ColumnSizingState,
   SortingState,
   TableColumnsState,
   TableGroupExpansionState,
@@ -23,6 +24,8 @@ export type TableConfigProviderProps<TData extends Record<string, unknown>> = {
   readonly columnAxisEmitted?: readonly ColumnAxisEmittedAggregate[];
   readonly columnsState?: Partial<TableColumnsState<TData>>;
   readonly groupingState?: Partial<TableGroupingState>;
+  /** Seeds the columns store's first widths when `columnsState` carries none; never resynced. */
+  readonly initialColumnSizing?: ColumnSizingState<TData>;
   /** The starting order when `columnsState` carries no sort: read once, and it gives way to the reader's first pick. */
   readonly initialSorting?: Readonly<SortingState<TData>>;
   readonly layout?: TableLayoutMode;

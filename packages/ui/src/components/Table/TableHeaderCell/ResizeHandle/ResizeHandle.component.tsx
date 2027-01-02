@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { use } from 'react';
+import { use, useState } from 'react';
 
 import {
   useGetColumnWidth,
@@ -19,9 +19,11 @@ export const ResizeHandle = <TData,>({
   columnKey,
   columnLabel,
   minWidth,
+  place = 'between',
 }: ResizeHandleProps<TData>) => {
   const translations = useTranslations();
   const { layout } = use(TablePresentationContext);
+  const isStatic = layout === 'static';
   const column = useGetNormalizedColumn<TData>(columnKey);
   const storedWidth = useGetColumnWidth<TData>(columnKey);
   const { maxWidth } = column;
@@ -31,31 +33,54 @@ export const ResizeHandle = <TData,>({
     sizedWidth: storedWidth,
   });
 
-  const { bounds, isResizing, onDoubleClick, onKeyDown, onMouseDown, width } =
-    useColumnResize<TData>({
-      columnKey,
-      currentWidth,
-      isContentSized: layout === 'static',
-      maxWidth,
-      minWidth: effectiveMinWidth,
-    });
+  const {
+    bounds,
+    drawnWidth,
+    isResizing,
+    onDoubleClick,
+    onFocus,
+    onKeyDown,
+    onMouseDown,
+    width,
+  } = useColumnResize<TData>({
+    columnKey,
+    currentWidth,
+    isContentSized: isStatic,
+    maxWidth,
+    minWidth: effectiveMinWidth,
+    shouldFitHeading: isStatic && column.minWidth === undefined,
+  });
+
+  const shownWidth = Math.round(storedWidth ?? drawnWidth ?? width);
+  const [cornerOffset, setCornerOffset] = useState<string>();
+
+  const handleMouseDown = (event: React.MouseEvent<HTMLElement>) => {
+    setCornerOffset(getComputedStyle(event.currentTarget).right);
+    onMouseDown(event);
+  };
 
   return (
-    <div
+    <button
       aria-label={translations.table.resizeColumn(columnLabel)}
       aria-orientation='vertical'
       aria-valuemax={bounds.maxWidth}
-      aria-valuemin={bounds.minWidth}
-      aria-valuenow={width}
-      aria-valuetext={translations.common.pixels(width)}
+      aria-valuemin={Math.round(bounds.minWidth)}
+      aria-valuenow={shownWidth}
+      aria-valuetext={translations.common.pixels(shownWidth)}
       onDoubleClick={onDoubleClick}
+      onFocus={onFocus}
       onKeyDown={onKeyDown}
-      onMouseDown={onMouseDown}
+      onMouseDown={handleMouseDown}
       role='separator'
-      tabIndex={-1}
+      tabIndex={isStatic ? 0 : -1}
+      type='button'
       {...stylex.props(
         resizeHandleStyles.resizeHandle,
+        place !== 'between' && resizeHandleStyles[place],
         isResizing && resizeHandleStyles.resizeHandleActive,
+        isResizing &&
+          place === 'corner' &&
+          resizeHandleStyles.atPointer(cornerOffset),
       )}
     />
   );

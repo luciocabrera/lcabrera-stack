@@ -3,14 +3,7 @@
 import type React from 'react';
 
 import { act, cleanup, renderHook } from '@testing-library/react';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 const { setColumnSizingWithoutSyncMock, syncColumnsSizingMock } = vi.hoisted(
   () => ({
@@ -23,6 +16,16 @@ vi.mock('#ui/components/Table/contexts/TableConfig/columns/actions', () => ({
   useSetColumnSizingWithoutSync: () => setColumnSizingWithoutSyncMock,
   useSyncColumnsSizing: () => syncColumnsSizingMock,
 }));
+
+const { measureWidthsMock } = vi.hoisted(() => ({
+  measureWidthsMock: vi.fn(),
+}));
+
+vi.mock('./useColumnWidthsMeasure.hook', () => ({
+  useColumnWidthsMeasure: () => measureWidthsMock,
+}));
+
+import { setUpSyncFrames } from '#ui/utils/tests/setUpSyncFrames.util';
 
 import { useColumnDragSession } from './useColumnDragSession.hook';
 
@@ -56,19 +59,12 @@ const renderBoundedSession = () =>
   );
 
 describe('useColumnDragSession', () => {
-  beforeEach(() => {
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      callback(0);
-      return 1;
-    });
-  });
+  setUpSyncFrames();
 
   afterEach(() => {
     cleanup();
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
-    vi.unstubAllGlobals();
   });
 
   it('starts resizing on mouse down and writes clamped widths on mouse move', () => {
@@ -240,6 +236,29 @@ describe('useColumnDragSession', () => {
     expect(setColumnSizingWithoutSyncMock).toHaveBeenCalledWith({
       columnKey: 'name',
       width: 150,
+    });
+  });
+
+  it('starts from the drawn width in a static table and holds the other columns', () => {
+    const heldWidths = { day: 90, name: 240 };
+    measureWidthsMock.mockReturnValue(heldWidths);
+    const { result } = renderHook(() =>
+      useColumnDragSession<Row>({
+        columnKey: 'name',
+        currentWidth: 200,
+        isContentSized: true,
+      }),
+    );
+
+    act(() => {
+      result.current.onMouseDown(createMouseDownEvent({ clientX: 10 }));
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50 }));
+    });
+
+    expect(setColumnSizingWithoutSyncMock).toHaveBeenLastCalledWith({
+      columnKey: 'name',
+      heldWidths,
+      width: 280,
     });
   });
 });

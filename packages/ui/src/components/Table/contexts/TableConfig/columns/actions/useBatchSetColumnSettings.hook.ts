@@ -13,6 +13,7 @@ import { toColumnAxisDerivationArgs } from '#ui/components/Table/utils/toColumnA
 import type { BatchColumnSettingsUpdate } from './utils/resolveBatchColumnSettingsUpdate.util';
 
 import { usePersistTableStateAction } from './hooks/usePersistTableStateAction.hook';
+import { useSaveColumnWidths } from './hooks/useSaveColumnWidths.hook';
 import {
   buildPersistencePayload,
   isDefaultSortingKept,
@@ -25,6 +26,7 @@ export const useBatchSetColumnSettings = <TData>() => {
   const { dataStore } = useTableDataContextValue<TData>();
   const persistTableState = usePersistTableStateAction();
   const persistUiFlags = usePersistTableUiFlagsAction();
+  const saveColumnWidths = useSaveColumnWidths<TData>();
   const { sortMode } = use(TablePresentationContext);
 
   return (settings: BatchColumnSettingsUpdate<TData>) => {
@@ -83,6 +85,7 @@ export const useBatchSetColumnSettings = <TData>() => {
     }
 
     columnsStore.set(resolvedUpdate);
+    saveColumnWidths();
     const nextStatePatch = getColumnSettingsNextStatePatch({ metaState });
 
     persistUiFlags({

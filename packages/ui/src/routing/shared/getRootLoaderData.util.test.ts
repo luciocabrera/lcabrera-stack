@@ -112,6 +112,22 @@ describe('getRootLoaderData', () => {
     expect(language).toBe(expected);
   });
 
+  it('adds the saved table widths to the global settings', () => {
+    getGlobalSettingsFromCookieMock.mockReturnValue({ navigation: {} });
+
+    const { globalSettings } = getRootLoaderData({
+      appId: 'shop',
+      request: new Request('https://example.test/', {
+        headers: { Cookie: 'shop-table-widths=aaaaabbbbcccc' },
+      }),
+    });
+
+    expect(globalSettings).toStrictEqual({
+      navigation: {},
+      tableWidths: ['aaaaabbbbcccc'],
+    });
+  });
+
   it('scopes the cookie reads with the provided appId', () => {
     getRequestCspNonceMock.mockReturnValue(undefined);
     getThemeFromCookieMock.mockReturnValue(undefined);
