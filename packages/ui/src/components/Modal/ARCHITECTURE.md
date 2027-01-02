@@ -97,7 +97,7 @@ footer lives inside its `<form>` element, so it can only stay pinned if the
 scrolling happens _below_ the modal body rather than at it.
 
 Its scrollbar gutter is reserved on **both** edges
-(`scrollbarGutter: stable both-edges`), so content keeps its width whether or
+(`scrollRoom.bothEdges`), so content keeps its width whether or
 not the bar is showing _and_ stays centred — reserving one edge only trades a
 reflow for permanently off-centre content.
 

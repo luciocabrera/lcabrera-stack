@@ -105,6 +105,7 @@ describe('createTableRouteLoader defaultSorting', () => {
     expect(result.columnsState.sorting).toStrictEqual([
       { columnKey: 'name', direction: 'asc' },
     ]);
+    expect(result.metaState.startingSorting).toStrictEqual(DEFAULT_SORTING);
   });
 
   it('does not append the primary key twice when the default already sorts by it', async () => {
@@ -130,6 +131,14 @@ describe('createTableRouteLoader defaultSorting', () => {
     expect(withStale.result.columnsState.sorting).toStrictEqual(
       DEFAULT_SORTING,
     );
+    expect(withStale.result.metaState.startingSorting).toStrictEqual(
+      DEFAULT_SORTING,
+    );
+  });
+
+  it('sends no starting order without a default', async () => {
+    const { result } = await load();
+    expect(result.metaState.startingSorting).toBeUndefined();
   });
 
   it('drops a default entry the same way it drops the same entry from the URL', async () => {

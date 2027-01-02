@@ -6,11 +6,14 @@ import type {
   TableTotalsPlacement,
   TableViewMode,
 } from '#ui/components/Table/Table.types';
+import type { QuickFilterChoice } from '#ui/components/Table/TableQuickFilters/TableQuickFilters.types';
 import type { TStore } from '#ui/hooks/useStore.hook';
 
 export type TableDrawerChoicesState = {
   readonly areSortSignsShown: boolean;
   readonly quickActions: readonly TableQuickAction[];
+  /** Those that never leave the bar are not in it. */
+  readonly quickFilters: readonly QuickFilterChoice[];
   readonly view: TableViewMode;
 };
 

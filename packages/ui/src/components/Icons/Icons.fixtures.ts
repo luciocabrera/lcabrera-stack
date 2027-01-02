@@ -4,6 +4,12 @@
  * sorted by name, so the comparison ignores the order they were written in.
  */
 export const capturedIconMarkup = {
+  ArrowDownIcon: {
+    default:
+      '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14"></path><path d="M19 12l-7 7-7-7"></path></svg>',
+    overridden:
+      '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="32" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14"></path><path d="M19 12l-7 7-7-7"></path></svg>',
+  },
   ArrowUpIcon: {
     default:
       '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>',
@@ -273,6 +279,12 @@ export const capturedIconMarkup = {
       '<svg aria-hidden="true" fill="none" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M2 8C2 4.69 4.69 2 8 2C10.21 2 12.1 3.26 13.08 5.08M14 8C14 11.31 11.31 14 8 14C5.79 14 3.9 12.74 2.92 10.92" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M13 2V5.08H9.92" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M3 14V10.92H6.08" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg>',
     overridden:
       '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-width="3" viewBox="0 0 16 16" width="32" xmlns="http://www.w3.org/2000/svg"><path d="M2 8C2 4.69 4.69 2 8 2C10.21 2 12.1 3.26 13.08 5.08M14 8C14 11.31 11.31 14 8 14C5.79 14 3.9 12.74 2.92 10.92" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M13 2V5.08H9.92" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><path d="M3 14V10.92H6.08" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg>',
+  },
+  RestoreIcon: {
+    default:
+      '<svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M4 5v5h5"></path><path d="M4.6 10A8 8 0 1 1 4 14"></path></svg>',
+    overridden:
+      '<svg aria-hidden="true" class="icon-probe" fill="none" height="32" stroke="red" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24" width="32" xmlns="http://www.w3.org/2000/svg"><path d="M4 5v5h5"></path><path d="M4.6 10A8 8 0 1 1 4 14"></path></svg>',
   },
   SettingsIcon: {
     default:

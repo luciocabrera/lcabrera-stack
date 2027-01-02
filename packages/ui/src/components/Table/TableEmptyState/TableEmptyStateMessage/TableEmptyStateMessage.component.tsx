@@ -15,7 +15,7 @@ export const TableEmptyStateMessage = () => {
   const translations = useTranslations();
   const error = useGetTableDataError();
   const titleSingular = useGetTableTitleSingular();
-  const { emptySearch } = use(TablePresentationContext);
+  const { emptyNotice, emptySearch } = use(TablePresentationContext);
   const { hasFilters, hasReversedRange, searchText } = useActiveFilters();
 
   const refusedColumnKey =
@@ -26,6 +26,7 @@ export const TableEmptyStateMessage = () => {
 
   const { message, title } = toTableEmptyStateNotice({
     columnName: refusedColumn?.label ?? refusedColumnKey,
+    emptyNotice,
     emptySearchMessage: emptySearch.message,
     error,
     hasFilters,

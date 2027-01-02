@@ -1,15 +1,18 @@
 import * as stylex from '@stylexjs/stylex';
-import { useRef } from 'react';
+import { use, useRef } from 'react';
 
+import { scrollRoom } from '#ui/design-system/tokens/scrollRoom.stylex';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
 
 import type { TableStaticContentProps } from './TableStaticContent.types';
 
 import { useSyncColumnAxisColumns } from '../contexts/TableConfig/grouping/actions';
 import { useGetTableTitlePlural } from '../contexts/TableConfig/meta/selectors';
+import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableWrapperContext } from '../contexts/TableWrapper/TableWrapperContext.context';
 import { useActionsExtraWidth } from '../hooks/useActionsExtraWidth.hook';
 import { useTableHeaderHeight } from '../hooks/useTableHeaderHeight.hook';
+import { useTableScrollRestoration } from '../hooks/useTableScrollRestoration.hook';
 import { TableBase } from '../TableBase';
 import { TableCardsSort } from '../TableCardsSort/TableCardsSort.component';
 import { TableHeader } from '../TableHeader';
@@ -38,7 +41,9 @@ export const TableStaticContent = <
 }: TableStaticContentProps<TData, TResponse>) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const { cardsStylex, hasCards, hasCorner, hasSortAbove } = useCardsLayout();
+  const { cardsStylex, hasCards, hasCorner, hasSortAbove, scrollBarStylex } =
+    useCardsLayout();
+  const isResizable = use(TablePresentationContext).features.resize;
   const title = useGetTableTitlePlural();
   const { table } = useTranslations();
   const actionsExtraWidth = useActionsExtraWidth({ containerRef });
@@ -56,6 +61,11 @@ export const TableStaticContent = <
     />
   );
 
+  useTableScrollRestoration({
+    containerRef,
+    isEnabled: shouldFillHeight,
+    isResetAfterLoad: onLoadMore !== undefined,
+  });
   useSyncColumnAxisColumns();
 
   return (
@@ -85,8 +95,13 @@ export const TableStaticContent = <
             styles.container,
             actionsExtraWidth !== 0 &&
               styles.actionsExtraWidth(actionsExtraWidth),
+            scrollBarStylex,
+            hasCorner && isResizable && styles.cornerScroll,
             cardsStylex,
-            shouldFillHeight && styles.containerFill(headerHeight),
+            shouldFillHeight && [
+              styles.containerFill(headerHeight),
+              scrollRoom.endEdge,
+            ],
           )}
         >
           {Boolean(hasSortAbove) && <TableCardsSort />}

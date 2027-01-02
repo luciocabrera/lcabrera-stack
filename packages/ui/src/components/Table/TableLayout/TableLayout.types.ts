@@ -25,8 +25,10 @@ export type TableLayoutProps<
     TableProps<TData, TResponse>,
     | 'actions'
     | 'activeFilterChips'
+    | 'canChooseQuickFilters'
     | 'cellPalette'
     | 'cellRenderers'
+    | 'emptyNotice'
     | 'emptySearch'
     | 'features'
     | 'quickFilters'

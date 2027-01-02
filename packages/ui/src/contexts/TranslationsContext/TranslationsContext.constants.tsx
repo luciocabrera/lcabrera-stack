@@ -39,6 +39,11 @@ type ShownRowsArgs = {
   readonly total: number;
 };
 
+type SortDirectionOfArgs = {
+  readonly column: string;
+  readonly direction: string;
+};
+
 type SortedByArgs = {
   readonly column: string;
   readonly others: number;
@@ -201,6 +206,7 @@ export const DEFAULT_TRANSLATIONS = {
     pinLeft: 'Pin Left',
     pinRight: 'Pin Right',
     removeGroupKey: 'Remove This Group',
+    resetColumnWidths: 'Reset Column Widths',
     sortAscending: 'Ascending',
     sortDescending: 'Descending',
   },
@@ -213,6 +219,17 @@ export const DEFAULT_TRANSLATIONS = {
     close: 'Close',
     confirm: 'Confirm',
     dismissNotification: 'Dismiss notification',
+    moveDown: (name: string) => `Move ${name} down`,
+    movedTo: ({
+      count,
+      name,
+      position,
+    }: {
+      readonly count: number;
+      readonly name: string;
+      readonly position: number;
+    }) => `${name}, ${position} of ${count}`,
+    moveUp: (name: string) => `Move ${name} up`,
     no: 'No',
     none: 'None',
     pixels: (count: number) => `${count} pixels`,
@@ -651,7 +668,12 @@ export const DEFAULT_TRANSLATIONS = {
   },
   table: {
     actions: 'Actions',
+    addSort: 'Add another sort',
     allSettings: 'All settings',
+    backToStartingSort: ({ column, others }: SortedByArgs) =>
+      others === 0
+        ? `Back to the starting order: ${column}`
+        : `Back to the starting order: ${column} +${others}`,
     cannotGroup: (reason: string) => `Cannot group by this column: ${reason}.`,
     cannotHide: (reason: string) => `Cannot hide this column: ${reason}.`,
     cannotPin: (reason: string) => `Cannot pin this column: ${reason}.`,
@@ -693,8 +715,10 @@ export const DEFAULT_TRANSLATIONS = {
       'these functions are the measures of the column this one measures',
     moreFilters: (count: number) =>
       count === 1 ? '1 more filter' : `${count} more filters`,
+    notSorted: 'Not sorted',
     quickFilters: 'Quick filters',
     record: 'Record',
+    removeSort: (column: string) => `Remove the sort by ${column}`,
     resizeColumn: (column: string) => `Resize ${column} column`,
     retry: 'Retry',
     row: 'Row',
@@ -708,12 +732,15 @@ export const DEFAULT_TRANSLATIONS = {
     shownRowsShort: ({ shown, total }: ShownRowsArgs) => `${shown} of ${total}`,
     sortBy: 'Sort by',
     sortDirection: (direction: string) => `Sort direction: ${direction}`,
+    sortDirectionOf: ({ column, direction }: SortDirectionOfArgs) =>
+      `Sort direction of ${column}: ${direction}`,
     sortedBy: ({ column, others }: SortedByArgs) =>
       others === 0 ? `Sorted by ${column}` : `Sorted by ${column} +${others}`,
     sortPlace: ({ count, place }: SortPlaceArgs) =>
       `Sort order: ${place} of ${count}`,
     sortSigns: 'Sort signs in the headers',
     sortSignsInCards: 'Cards have no headers',
+    sortThenBy: 'Then by',
     stateSaved: 'This table state has been updated successfully.',
     stateSavedTitle: 'Table updated',
     stateTooLarge:
@@ -762,6 +789,10 @@ export const DEFAULT_TRANSLATIONS = {
     details: 'Table Details',
     detailsTab: 'Details',
     displayTab: 'Display',
+    filterBar: (args: ToCountArgs) => `Filters in the Bar ${toCount(args)}`,
+    filterBarHint:
+      'Choose the filters above the rows, and their order. A filter that is off can still be set in this tab.',
+    filterBarReset: 'Reset Filter Bar',
     filtersClear: 'Clear Filters',
     filtersCollapseAll: 'Collapse All Filters',
     filtersEmpty: 'No filters applied. Add a filter above to start filtering.',

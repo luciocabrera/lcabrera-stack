@@ -19,6 +19,8 @@ import { styles } from '../Table.stylex';
 import { TableContent } from '../TableContent';
 import { TableStaticContent } from '../TableStaticContent/TableStaticContent.component';
 import { isTableQuickActions } from '../utils/isTableQuickActions.util';
+import { isTableQuickFilterKeys } from '../utils/isTableQuickFilterKeys.util';
+import { readSavedTableChoice } from '../utils/readSavedTableChoice.util';
 import { resolveTableChoicesKey } from '../utils/resolveTableChoicesKey.util';
 import { resolveTablePresentation } from '../utils/resolveTablePresentation.util';
 import { splitTableProps } from '../utils/splitTableProps.util';
@@ -34,6 +36,7 @@ export const TableGridContent = <
   const {
     actions,
     activeFilterChips,
+    canChooseQuickFilters,
     cardFields,
     cellPalette,
     cellRenderers,
@@ -43,6 +46,7 @@ export const TableGridContent = <
     dataSelector,
     dataTotalSelector,
     density,
+    emptyNotice,
     emptySearch,
     features,
     footer,
@@ -72,14 +76,19 @@ export const TableGridContent = <
     persistenceKey,
     viewSwitchKey,
   });
-  const savedActions =
-    choicesKey === undefined
-      ? undefined
-      : globalDisplay.quickActions?.[choicesKey];
+  const savedActions = readSavedTableChoice({
+    choices: globalDisplay.quickActions,
+    choicesKey,
+  });
+  const savedFilters = readSavedTableChoice({
+    choices: globalDisplay.quickFilters,
+    choicesKey,
+  });
   const presentation = resolveTablePresentation({
     activeFilterChips,
     compactBelow,
     compactLayout,
+    emptyNotice,
     emptySearch,
     features,
     hasColumnLines,
@@ -89,6 +98,11 @@ export const TableGridContent = <
       defaults: quickActions ?? appDefaults.quickActions,
       key: choicesKey,
       saved: isTableQuickActions(savedActions) ? savedActions : undefined,
+    },
+    quickFilterChoice: {
+      canChoose: canChooseQuickFilters ?? appDefaults.canChooseQuickFilters,
+      key: choicesKey,
+      saved: isTableQuickFilterKeys(savedFilters) ? savedFilters : undefined,
     },
     quickFilters,
     sortMode,

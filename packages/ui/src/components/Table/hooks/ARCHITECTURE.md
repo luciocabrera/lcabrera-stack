@@ -14,9 +14,12 @@ the column actions; it now sits in `contexts/TableConfig/columns/actions/hooks/`
 ```
 hooks/
 ├── useColumnResize.hook.ts              → Single entry point for resizing a column: every handler + width/bounds
+├── useColumnWidthsMeasure.hook.ts      → Reads the drawn widths from the header row of a handle
 ├── useColumnDragSession.hook.ts         → Private to useColumnResize: pointer state around a drag session
 ├── useInfiniteScroll.hook.ts            → Sentinel intersection detection (wraps shared useInfiniteScrollObserver)
 ├── useScrollResetAfterLoad.hook.ts      → Self-connected scroll-to-origin after full (non-load-more) loads
+├── useTableScrollRestoration.hook.ts    → Returns the table's own scroll box to its position on back and forward
+├── useRouterEntry.hook.ts               → The history entry and the router's navigator, or neither outside a router
 ├── useTableGridFocus.hook.ts            → The grid element's tabIndex + focus/blur/keydown handlers
 ├── useTableCellFocus.hook.ts            → One cell's tabIndex, focus ref and pointer-focus handler
 ├── useTableGroupTree.hook.ts            → The rows a collapse leaves standing plus their ARIA tree metadata
@@ -27,11 +30,17 @@ hooks/
 ├── useTableColumnLayoutLock.hook.ts     → Whether a grouped column refuses pinning, and hiding with it — asked once by `PinAndHideActions`, drilled to its four delegates
 ├── utils/
 │   ├── createResizeStartData.util.ts    → Drag-start snapshot: origin + effective width/bounds (+ .test)
+│   ├── createTableScrollMemory.util.ts  → One router's saved positions, by history entry and table (+ .test)
+│   ├── getTableScrollMemory.util.ts     → The memory of a router, by its navigator
+│   ├── startTableScrollSession.service.ts → Restores, holds and saves one box's position on one history entry
 │   ├── isKeyboardEntry.util.ts          → Is this focus the keyboard arriving on the entry cell (+ .test)
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
+│   ├── measureColumnWidths.util.ts      → Drawn width of every column, from its header cells (+ .test)
+│   ├── keepHandleInView.util.ts         → Scrolls a handle back into view after a key moved it (+ .test)
+│   ├── measureHeadingWidth.util.ts      → Width a header cell needs to show its heading in full (+ .test)
+│   ├── resolveResizeMinWidth.util.ts    → Where a resize stops: the declared minimum, or the heading (+ .test)
 │   ├── resolveKeyboardResizeAction.util.ts → Key → step/jump/reset/ignore policy (+ .test)
-│   ├── resolveResizeStartWidth.util.ts  → Drawn width in the static layout, else the given one (+ .test)
 │   ├── resolveResizeWidth.util.ts       → Pointer delta → clamped column width (+ .test)
 │   └── startColumnResizeSession.service.ts → Opens a drag session: listeners, RAF, body styles (+ .test)
 └── index.ts                             → Barrel export
@@ -107,8 +116,11 @@ and `resolveKeyboardResizeAction` maps a keypress to a step/jump/reset/ignore.
 
 In the static layout a column grows with its content, so it can be drawn wider
 than its stored width. There a drag and an arrow key start from the measured width
-of the header cell (`resolveResizeStartWidth`): from the stored one, a pull to the
-right would first make the column narrower.
+of the header cell (`measureColumnWidths`): from the stored one, a pull to the
+right would first make the column narrower. Every other column is held at its own
+width. A column that declares no minimum stops at its heading
+(`resolveResizeMinWidth`). On focus the handle reads the same numbers, so it announces
+what is on screen.
 
 ### useColumnDragSession
 
@@ -188,8 +200,20 @@ TableConfig utils layer rather than adding post-mount effects back into hooks.
 
 ## useScrollResetAfterLoad
 
-Scrolls the table container back to the origin when a full (non-load-more)
-load finishes, so filter/sort refreshes always show the first rows. Owns its
-store wiring (subscribes to `useGetTableIsLoading`/`useGetTableIsLoadingMore`
-itself); callers only pass the scroll container ref. Extracted from
-`TableContent` (WP6) so the layout shell holds no loading-transition logic.
+Calls `startAtTop` when a full (non-load-more) load finishes, so filter/sort
+refreshes always show the first rows. It subscribes to
+`useGetTableIsLoading`/`useGetTableIsLoadingMore` itself. Its caller is
+`useTableScrollRestoration`.
+
+## useTableScrollRestoration
+
+Owns the position of the table's own scroll box
+([ADR-215](../../../../../../docs/decisions/ADR-215-a-table-keeps-the-positions-of-its-own-box-in-memory-by-router.md)).
+A layout effect opens a session per history entry, which restores the saved
+position, holds it while rows arrive and saves each scroll. `startAtTop` ends the
+hold, scrolls to the origin and saves that, except after a load that was already
+running when the position was restored.
+
+The placeholders and the rows can be two boxes on one entry, so what is saved
+during the first load is still restored in the second box. What is saved after it
+is not, so a table the page mounts again starts at the top.

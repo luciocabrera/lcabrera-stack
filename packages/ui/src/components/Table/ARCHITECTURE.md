@@ -93,6 +93,14 @@ it there, so neither prop is drilled and neither is written to a store.
   is fixed at its stored size or its start width, the numbers
   `getPinnedColumnOffsets` computes the sticky offsets from, so the offsets
   match the widths the browser renders.
+- A static column with a stored width is fixed at it. The first pull or key press
+  stores the drawn width of every column (`useColumnWidthsMeasure`), so the browser has
+  no room to share again. `useHasHeldColumns` then tells `TableBase`, which sets
+  `tableFillerVars.display`, and an empty `::after` cell of every `TableRow` takes the
+  room that is left. `useResetColumnSizing` measures a first width in a layout effect,
+  after a draw without stored widths. The last handle stands inside the table, or before
+  the settings button in the corner (`resolveHandlePlace`)
+  ([ADR-223](../../../../../docs/decisions/ADR-223-a-resize-in-a-static-table-holds-every-column-at-its-drawn-width.md)).
 - A header with a sort sign needs room for it, so `withSortSignRoom` raises the
   column's minimum where the table is drawn, in both layouts. A static column takes
   its width from its cells, so `resolveCellSignRoomStyles` gives them the same room as
@@ -120,15 +128,21 @@ it there, so neither prop is drilled and neither is written to a store.
   scroll box and the page end in it, and beside it a pinned settings panel. The
   frame has the border and is what the cards are measured by, so a pinned panel can
   turn a table into cards. With `shouldFillHeight` both have the height of the
-  parent, and the frame gives up its width to the panel, as in the virtual layout.
-  Without it the row wraps, so in a narrow place the panel stands under the rows.
+  parent, as in the virtual layout. Without it the frame is as tall as its rows.
+- In both layouts a settings panel is pinned only where the table has room for it.
+  `useMeasurePinnedPanelRoom`, in `TableDrawersSection`, measures the wrapper, whose
+  width a pin does not change, and puts `pinnedPanelRoom` in the meta store. Read a
+  pin through the `useGetTableIs…SettingsPinned` selectors or `isPanelPinned`, never
+  from the saved flag alone. Until the first measurement `unmeasuredPanelStyles` lets
+  a panel that does not fit wrap away from the rows
+  ([ADR-221](../../../../../docs/decisions/ADR-221-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md)).
 - `shouldFillHeight` is read by the static layout only. `TableStaticContent`
   then gives its frame the parent's height and makes the box around the table
   the scroll container on both axes, so the sticky header sticks to it. That box
   becomes a named `region` with `tabIndex={0}`, through `getScrollRegionProps`,
   and its `scroll-padding-top` is the header height `useTableHeaderHeight`
   measures, so a focused cell clears the header. The footer stays in the flow
-  and scrolls with the rows. The focus ring sits on the wrapper, because the
+  and scrolls with the rows. The focus ring sits on the frame, because the
   header would cover a ring on the scroll container. Without the option none of
   this renders
   ([ADR-160](../../../../../docs/decisions/ADR-160-a-static-table-may-fill-its-parent-and-scroll-under-its-header.md)).
@@ -139,6 +153,12 @@ it there, so neither prop is drilled and neither is written to a store.
   the old query, and after an error until the reader retries. `TableLayout` drops its
   full height for a static table that does not fill its parent
   ([ADR-208](../../../../../docs/decisions/ADR-208-page-a-static-table-by-whatever-scrolls-around-it.md)).
+- With `shouldFillHeight`, `TableStaticContent` calls `useTableScrollRestoration`, as
+  `useTableContentRuntime` does for the virtual layout. It returns the scroll area to
+  its position on back and forward, and calls `useScrollResetAfterLoad` with the
+  `startAtTop` that ends a restore. The virtual layout also passes the restored
+  position down to `useRestorableVirtualization`, so its rows are drawn in the same commit
+  ([ADR-215](../../../../../docs/decisions/ADR-215-a-table-keeps-the-positions-of-its-own-box-in-memory-by-router.md)).
 - `compactLayout='cards'` resolves into `TablePresentationContext`, always
   `'none'` in the virtual layout, and `useHasTableCards` reads it. The rows are
   in the document once: `TableStaticContent` makes its scroll box the size
@@ -180,6 +200,7 @@ it there, so neither prop is drilled and neither is written to a store.
   a bar with no height over the header row, and a normal row beside `TableCardsSort`
   in cards. The bar is a `table-cards` container of its own with the font size of
   the scroll box, so both change at the same width and an open menu stays open.
+  Under `phone` it is hidden while its button is hidden and its sort slot is empty.
   `hasTableCorner` also gives the last header cell the room for it.
 - `TableActionsPopover` gives its button `popovertarget` and takes the press itself. `dialogLabel` makes the popover itself a `<dialog>`: one with `open` inside it would take Escape from the menu.
   Without it the browser closes the menu on the press, as one outside, and the click
@@ -218,6 +239,11 @@ it there, so neither prop is drilled and neither is written to a store.
   `data-pin-side`, so it follows a resize and does nothing without a pinned column
   or in a card. `scroll-padding` would also scroll the rows for a control inside the
   pinned column.
+- What is in the bar is one answer, `resolveQuickFilterBar`, read through
+  `useQuickFilterBar` by the bar, the chips and the empty state. `quickFilters` is only
+  the app's part of it. The reader's part is `tableDisplay.quickFilters`, a choice like
+  the sort signs: drafted in `choicesStore`, and saved on Accept by
+  `toQuickFiltersPatch`. `quickFiltersKey` says whether there is a choice to offer.
 - `TableQuickFilters` stands between the title bar and the rows in both layouts,
   outside the scroll container, and renders nothing without `quickFilters`. It has
   no filter state of its own beyond what is being typed: `useQuickDraft` reads and writes
@@ -246,15 +272,23 @@ it there, so neither prop is drilled and neither is written to a store.
   chrome providers, so a plain table must not mount it. The filters come from the
   columns store and the required ones from the locked filters of the meta store.
   `useReaderSort` decides whether the sort is the reader's: it is not while
-  `isDefaultSortingActive` is set or the sort equals `initialSorting`. The `×` of
-  `TableCardsSort` uses the same hook.
+  `isDefaultSortingActive` is set or the sort equals the starting order, which
+  `useStartingSorting` takes from the route (`metaState.startingSorting`) or from
+  `initialSorting`. On a list with a starting order the chip and the button of
+  `TableCardsSort` show a round arrow and bring that order back, also from an
+  unsorted list, where the chip says "Not sorted". Without one they keep the `×`.
+- A pressed chip gives the focus to the chip that takes its place, else to the search
+  box. A grid with neither gives it to its settings button (`focusGridSettings`): the
+  grid itself would hand it to a cell, which moves away with its row when the order
+  changes.
 - All chips are in the document, and `useFittingChips` hides the ones that do not fit
   with `visibility`, so that it can still measure them. The line has a fixed height, so
   neither a chip nor a resize moves the rows.
 - The line of a static table stands outside the scroll container, which is the
   container the cards are measured against. `TableStaticHeading` gives it a container of the same
   name and font size (`useCardsLayout`), so the sort chip goes at the width where
-  the cards and their `×` come.
+  the cards and their `×` come. A new font size alone does not make Chromium ask that
+  container again, so its `key` follows the view and `compactBelow`.
 - An open settings drawer keeps its draft while a quick filter changes.
   `useAppliedFiltersChange` tells it, and it takes over the filters of the columns
   its draft had not changed (`rebaseColumnFilters`), so Accept does not undo the
@@ -308,10 +342,14 @@ static layout. `className` and `style` are replaced by the table's own styles;
 `'multiple'`. Every action that writes a sort reads it there rather than from a
 store: `useSetColumnSorting` and `useBatchSetColumnSettings` pass it to
 `getNewSortingBasedOnColumnKey`, which in `'single'` returns the picked column
-alone and which `TableCardsSort` asks for per call when a column is picked (a
-clear drops only its own column in either mode, and a call without a column,
-which its empty choice makes, clears the whole sort in one write), and the table drawer's `useSetColumnsSortings` and `useSortByColumnOrder`
-keep one key of the list they write.
+alone (a clear drops only its own column in either mode, and a call without a
+column clears the whole sort in one write), and the table drawer's
+`useSetColumnsSortings` and `useSortByColumnOrder` keep one key of the list they
+write. `TableCardsSort` draws one line per sorted column. A pick passes
+`replacesColumnKey`, so the line keeps its place, and a new line passes
+`shouldKeepDefaultSorting`, so it joins the starting order instead of replacing it.
+In `'single'` it draws one line. Every write from there is silent, because the message would cover the first
+card on a phone.
 
 The same function holds the rule for a starting order. While
 `metaStore.isDefaultSortingActive` is on, a picked column that is not in the sort
@@ -324,6 +362,12 @@ accepted. `isDefaultSortingKept` is true for a settings write that leaves the
 starting order as it is, and `buildPersistencePayload` then leaves the `sorting`
 entry out
 ([ADR-177](../../../../../docs/decisions/ADR-177-a-route-default-sort-makes-unsorted-a-state-the-url-must-carry.md)).
+
+"Reset Sorting" and "Reset All Settings" put the starting order in the draft of the
+table settings. Accept compares: a sort that equals the starting order takes the
+`sorting` param out of the address and turns the flag on again. Cancel only reads the
+applied settings back, so it does not go through those two
+([ADR-218](../../../../../docs/decisions/ADR-218-the-loader-sends-the-starting-order-so-a-reader-can-go-back-to-it.md)).
 
 `TableLayout` passes the same prop to
 `TableConfigProvider`, which keeps only the first key of a seeded or resynced
@@ -410,7 +454,7 @@ Table/
 ├── ColumnSettingsDrawer/          → Per-column settings panel
 ├── TableSettingsDrawer/           → Table-wide settings panel (filters, sort, columns)
 ├── filters/                       → Filter input components (boolean, text, number, date, select)
-├── hooks/                         → useColumnResize, useColumnDragSession, useInfiniteScroll, useScrollResetAfterLoad
+├── hooks/                         → useColumnResize, useColumnDragSession, useInfiniteScroll, useScrollResetAfterLoad, useTableScrollRestoration
 ├── utils/                         → Column processing + persistence utilities
 └── docs/                          → Supplementary architecture docs
 ```
@@ -1024,6 +1068,12 @@ state in memory with or without a router.
   so tables in different apps that share a `persistenceKey` never collide
 - Query revalidation is conditional: only effective filter/sort URL changes trigger
   redirect and loader rerun.
+
+`columnWidthsKey` is the exception: `TableOwnStack` seeds the widths from the global
+settings store (`initialColumnSizing`) and provides `TableWidthsSaveContext`, and
+`useSaveColumnWidths` writes them after a resize, a reset or an accepted settings panel.
+They are in the cookie `table-widths` (`utils/tableWidths/`), which `getRootLoaderData`
+reads.
 
 ```mermaid
 graph LR

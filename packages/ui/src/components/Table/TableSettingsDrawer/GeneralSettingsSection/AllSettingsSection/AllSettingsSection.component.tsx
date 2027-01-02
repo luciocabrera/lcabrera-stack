@@ -10,6 +10,7 @@ import type { AllSettingsSectionProps } from './AllSettingsSection.types';
 
 import {
   useClearAllSettings,
+  useResetSorting,
   useResetTableSettings,
 } from '../../TableDrawerContext/actions';
 import { styles } from './AllSettingsSection.stylex';
@@ -19,7 +20,13 @@ export const AllSettingsSection = ({
 }: AllSettingsSectionProps) => {
   const translations = useTranslations();
   const clearAllSettings = useClearAllSettings();
+  const resetSorting = useResetSorting();
   const resetTableSettings = useResetTableSettings();
+
+  const handleReset = () => {
+    resetTableSettings();
+    resetSorting();
+  };
 
   return (
     <SidePanelSection>
@@ -27,7 +34,7 @@ export const AllSettingsSection = ({
       <ActionButtons
         actions={getAllSettingsActions({
           onClear: clearAllSettings,
-          onReset: resetTableSettings,
+          onReset: handleReset,
           translations: translations.common,
         })}
         customStylex={[styles.buttonGroup, styles.generalSection]}

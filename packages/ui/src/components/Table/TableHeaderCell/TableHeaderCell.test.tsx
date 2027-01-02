@@ -25,6 +25,11 @@ vi.mock('../contexts/TableConfig/columns/selectors', () => ({
   useGetPinnedColumnInfo: useGetPinnedColumnInfoMock,
 }));
 
+vi.mock(
+  '../contexts/TableConfig/columns/selectors/useGetHeldTableWidth.hook',
+  () => ({ useGetHeldTableWidth: () => undefined }),
+);
+
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
   useGetTableLocale: () => 'en-US',
 }));
@@ -135,13 +140,21 @@ describe('TableHeaderCell', () => {
     expect(MockResizeHandle).not.toHaveBeenCalled();
   });
 
-  it('omits ResizeHandle for a static column even when isResizable is true', () => {
+  it('draws ResizeHandle for a static column only when isResizable is true', () => {
     useGetColumnWidthMock.mockReturnValue(undefined);
     useGetPinnedColumnInfoMock.mockReturnValue(undefined);
     useGetNormalizedColumnMock.mockReturnValue(
       createColumn({ isResizable: true, isStatic: true }),
     );
 
+    renderCell();
+
+    expect(MockResizeHandle).toHaveBeenCalledTimes(1);
+
+    MockResizeHandle.mockClear();
+    useGetNormalizedColumnMock.mockReturnValue(
+      createColumn({ isResizable: undefined, isStatic: true }),
+    );
     renderCell();
 
     expect(MockResizeHandle).not.toHaveBeenCalled();

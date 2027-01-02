@@ -108,6 +108,11 @@ export const createTableRouteLoader = <
   const isColumnLayoutTransient = meta.isColumnLayoutTransient === true;
   const groupDetailsPath = meta.groupDetailsPath;
   const declaredLockedFilters = meta.lockedFilters;
+  const startingSorting =
+    defaultSorting &&
+    sanitizeSorting<TData>(defaultSorting).filter(({ columnKey }) =>
+      columns.some(({ key }) => key === columnKey),
+    );
 
   return async ({ context, request }: LoaderFunctionArgs) => {
     const {
@@ -207,6 +212,7 @@ export const createTableRouteLoader = <
         lockedFilters,
         preferredGroupingMode: groupingPreferences.mode,
         settingsTabOrder,
+        startingSorting,
         ...capabilityMeta,
       },
     };

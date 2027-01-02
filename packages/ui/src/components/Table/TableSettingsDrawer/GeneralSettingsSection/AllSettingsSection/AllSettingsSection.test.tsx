@@ -12,13 +12,16 @@ import {
 
 import '#ui/utils/tests/registerSectionFooterMocks';
 
-const { clearAllSettingsMock, resetTableSettingsMock } = vi.hoisted(() => ({
-  clearAllSettingsMock: vi.fn(),
-  resetTableSettingsMock: vi.fn(),
-}));
+const { clearAllSettingsMock, resetSortingMock, resetTableSettingsMock } =
+  vi.hoisted(() => ({
+    clearAllSettingsMock: vi.fn(),
+    resetSortingMock: vi.fn(),
+    resetTableSettingsMock: vi.fn(),
+  }));
 
 vi.mock('../../TableDrawerContext/actions', () => ({
   useClearAllSettings: () => clearAllSettingsMock,
+  useResetSorting: () => resetSortingMock,
   useResetTableSettings: () => resetTableSettingsMock,
 }));
 
@@ -51,12 +54,13 @@ describe('AllSettingsSection', () => {
     expect(resetTableSettingsMock).not.toHaveBeenCalled();
   });
 
-  it('resets all settings through the drawer action', () => {
+  it('resets all settings, and the sort after them', () => {
     render(<AllSettingsSection />);
 
     fireEvent.click(screen.getByRole('button', { name: /Reset All Settings/ }));
 
     expect(resetTableSettingsMock).toHaveBeenCalledTimes(1);
+    expect(resetSortingMock).toHaveBeenCalledAfter(resetTableSettingsMock);
     expect(clearAllSettingsMock).not.toHaveBeenCalled();
   });
 

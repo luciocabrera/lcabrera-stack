@@ -97,6 +97,12 @@ vi.mock(
   }),
 );
 
+vi.mock('#ui/components/Table/hooks/useQuickFilterBar.hook', () => ({
+  useQuickFilterBar: () => ({
+    choices: [{ columnKey: 'status', isShown: true }],
+  }),
+}));
+
 vi.mock('../useTableDrawerContextValue.hook', () => ({
   useTableDrawerContextValue: () => ({
     choicesStore: drawerChoicesStore,
@@ -184,7 +190,7 @@ describe('useResetTableSettings', () => {
     expect(drawerGroupingStore.set).toHaveBeenCalledWith(grouping);
   });
 
-  it('drops the staged view, sort signs and quick actions', () => {
+  it('drops the staged view, sort signs, quick actions and bar', () => {
     const { result } = renderHook(() => useResetTableSettings());
 
     act(() => {
@@ -194,6 +200,7 @@ describe('useResetTableSettings', () => {
     expect(drawerChoicesStore.set).toHaveBeenCalledWith({
       areSortSignsShown: true,
       quickActions: [],
+      quickFilters: [{ columnKey: 'status', isShown: true }],
       view: 'adaptive',
     });
   });

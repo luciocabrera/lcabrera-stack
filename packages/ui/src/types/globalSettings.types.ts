@@ -48,6 +48,8 @@ export type GlobalSettingsState = {
   readonly pinning: GlobalPinningPreferences;
   readonly tableDisplay: GlobalTableDisplayPreferences;
   readonly tablePanel: GlobalTablePanelPreferences;
+  /** Saved in a cookie of its own, so widths can never push out the other settings. */
+  readonly tableWidths?: SavedTableWidths;
 };
 
 export type GlobalTableDisplayPreferences = {
@@ -55,6 +57,8 @@ export type GlobalTableDisplayPreferences = {
   readonly headerDensity?: TableDensity;
   /** Keyed like `sortSigns`; an empty list turns them off, and a table that follows the app is absent. */
   readonly quickActions?: GlobalTableQuickActions;
+  /** Keyed like `quickActions`: the columns the reader put in the bar, in order, without those that never leave it. */
+  readonly quickFilters?: GlobalTableQuickFilters;
   /** Keyed like `views`, or by a table's `persistenceKey`; a table that shows its sort signs is absent. */
   readonly sortSigns?: GlobalTableSortSigns;
   readonly titleDensity?: TableDensity;
@@ -66,6 +70,9 @@ export type GlobalTablePanelPreferences = {
   readonly settingsTabOrder?: readonly TableSettingsTabRole[];
 };
 
+/** One text per table, the one changed last first: a short name for the table, then one for each column with its width. */
+export type SavedTableWidths = readonly string[];
+
 type GlobalNavigationGroupFolds = Readonly<
   Record<string, GlobalNavigationCollapsedPreference>
 >;
@@ -73,6 +80,8 @@ type GlobalNavigationGroupFolds = Readonly<
 type GlobalTableQuickActions = Readonly<
   Record<string, readonly TableQuickAction[]>
 >;
+
+type GlobalTableQuickFilters = Readonly<Record<string, readonly string[]>>;
 
 type GlobalTableSortSigns = Readonly<Record<string, 'hidden'>>;
 

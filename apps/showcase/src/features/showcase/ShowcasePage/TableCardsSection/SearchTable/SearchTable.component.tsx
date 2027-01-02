@@ -64,6 +64,7 @@ export const SearchTable = () => {
       quickFilters={QUICK_FILTERS}
       response={hasSoldOut ? STOCK : IN_STOCK}
       title='Items to search'
+      viewSwitchKey='search-items'
     />
   );
 };

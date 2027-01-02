@@ -371,6 +371,40 @@ A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
 default row height, and it has an edge in the colour of its text, because its fill
 can match the row's. Neither needs a prop.
 
+#### Resizing the columns of a static table
+
+`features={{ resize: true }}` gives every column a handle, for the mouse and for the
+keyboard: Tab reaches it, the arrow keys change the width by 8px and with Shift by
+40px, and Enter or a double click brings the first width back. "Reset Column Widths" in the
+column menu does that for all columns.
+
+The first pull holds every column at the width it has on screen, so only the pulled
+one changes. A `width: 'fill'` column then no longer follows the window until the
+widths are reset. The box scrolls sideways when the columns need more room.
+
+A column without a `minWidth` stops where its heading, with the sort sign and the menu
+button, would be cut off. A `minWidth` of your own wins, also when it is smaller.
+
+An `isStatic` column has no handle unless it says `isResizable: true`. It still cannot be
+pinned, hidden or moved.
+
+Give the table a `columnWidthsKey` to keep the widths after a reload:
+
+```tsx
+<Table
+  columns={columns}
+  columnWidthsKey='orders'
+  features={{ columnMenu: true, resize: true }}
+  layout='static'
+  response={orders}
+/>
+```
+
+They are in one cookie for all tables. When it is full, after about twenty resized
+tables of ten columns, the table changed longest ago is dropped. This needs
+`AppProviders`, `getRootLoaderData` in the root loader and the route of the
+persist-cookie action.
+
 ### A static table in a box of fixed height
 
 Set `shouldFillHeight` and a static table takes the height of its parent. The
@@ -408,8 +442,34 @@ no height of its own gives a table as tall as its rows, as without the option.
 - A row that grows while it is open pushes the rows below it down. The header
   stays where it is.
 - Pinned columns stay put when the rows scroll sideways.
+- Back and forward return the rows to where they were. See
+  [Back to a table that scrolls in its own box](#back-to-a-table-that-scrolls-in-its-own-box).
 - The option does nothing in the virtual layout, which always scrolls inside
   itself.
+
+### Back to a table that scrolls in its own box
+
+The virtual layout and a static table with `shouldFillHeight` scroll their rows inside
+the table. On back and forward such a table returns to the position it had on that
+history entry, as a table and as cards. You set nothing for it, and it works with and
+without `AppShell`.
+
+- A list that loads by pages starts again with its first page. The table moves down as
+  the pages load, until it is back at the row. It stops as soon as the reader scrolls
+  or touches the table, or presses a key.
+- A changed filter or sort starts at the top in the virtual layout and in a static table
+  with `onLoadMore`. A static table that has all its rows stays where it is. Back
+  returns to the position the list had before.
+- Two tables on one page each keep their own position. Equal tables are told apart by
+  their order on the page. If they can mount in another order on the next visit, give
+  each `TableLayout` its own `persistenceKey` in `metaState`.
+- The positions live in memory, one number for each table and history entry. A full
+  reload starts at the top.
+- It needs a React Router router around the table. Without one the table starts at the
+  top.
+- The position is a number of pixels. A static table that comes back with another width,
+  as cards instead of rows for example, shows other rows there.
+- The sideways position is not kept.
 
 ### A static table as cards on a narrow screen
 
@@ -421,7 +481,8 @@ it does without the option.
 A table with many columns scrolls sideways well above 40rem. Set
 `compactBelow` to `'48rem'`, `'56rem'` or `'64rem'` beside `compactLayout='cards'`
 and it shows cards up to that width. Pick the first width at which all the
-columns fit.
+columns fit. The width is that of the table's own box, without the room it keeps
+for its scroll bar.
 
 ```tsx
 const columns: readonly TableColumn<Delivery>[] = [
@@ -465,10 +526,14 @@ under the label.
   `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
   stand above the cards. That feature is also what lets a reader sort the wide
   static table from its headers, and a card offers no more than the table does. The list has every
-  sortable column, also one the card hides, and picking from it replaces the
-  sort. The direction button changes only the first key of a longer sort and
-  keeps the others. Without a column menu or a sortable column there is no
-  control. Its texts are `table.sortBy` and `table.sortDirection`.
+  sortable column, also one the card hides. Once a column is picked, "Add another
+  sort" adds a "Then by" line, and each line has its own direction and a ×
+  that removes it. On a table with a starting order the first line has a round arrow
+  instead, which brings that order back. A change to one line keeps the others. `sortMode='single'` leaves one
+  line. Without a column menu or a sortable column there is no control. A change is
+  saved like any other sort and shows no message. The texts are `table.sortBy`,
+  `table.sortThenBy`, `table.addSort`, `table.removeSort`, `table.sortDirection` and
+  `table.sortDirectionOf`.
 - **What a card leaves out.** Column widths, pinned columns, stripes and the
   lines between columns apply to the wide table only. Text wraps in a card.
 - **Empty values.** A field, a `'full'` value or a second title with nothing to
@@ -617,6 +682,10 @@ by" list while cards show. With `features.settings` off, "Display" is the only t
 
 The width that counts is the table's own, not the screen's. Under 30rem there is no
 view to pick. The button is hidden there in a table with `features.settings` off.
+
+The reader can pin the settings panel beside the rows, in either layout, while the table
+is at least 46rem wide. A narrower table offers no pin and opens the panel
+over the page. A pin saved earlier is kept, and applies again when the table is wide.
 
 ```tsx
 <Table
@@ -897,6 +966,34 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
 
+**The reader can choose what is in the bar**, and in what order, in the tab
+"Filters" of the table settings. The bar changes after Accept, and "Reset Filter Bar"
+goes back to your list, which stays the starting point.
+
+```tsx
+<TableRouteView
+  quickFilters={[
+    { columnKey: 'search' },
+    { columnKey: 'status', isAlwaysShown: true },
+    { columnKey: 'createdAt' },
+  ]}
+/>
+```
+
+- The first search box always stays, in first place. `isAlwaysShown` keeps another
+  filter in the bar as well, after the search box.
+- Every column that gets a control can be added, also one that `quickFilters` does not
+  name.
+- A filter that leaves the bar while it is on keeps filtering and gets a chip.
+- `canChooseQuickFilters={false}` keeps the bar as you declare it. For every table of
+  an app, set `tableDefaults={{ canChooseQuickFilters: false }}` on `AppProviders`; the
+  table's own prop goes first.
+- The choice is saved in the global settings under the table's `viewSwitchKey`, or its
+  `persistenceKey`. Without either, without `AppProviders`, or with the settings off,
+  the reader has no choice.
+- The words are `tableSettings.filterBar`, `tableSettings.filterBarHint` and
+  `tableSettings.filterBarReset`.
+
 **A line under the bar** says how many rows are shown and names what else is on: a
 chip per active filter the bar has no control for, and one for a sort the reader
 chose. Pressing a chip removes it. "Clear filters" removes every filter, those of
@@ -913,14 +1010,40 @@ the bar too, and leaves the sort. A filter the loader declares as locked, with
 - The line keeps its height with and without chips, so the rows do not move. Chips
   that do not fit are counted: "+2" opens the filters in the table settings. With
   `features={{ settings: false }}` it only shows the count.
-- Removing the sort chip brings back the order the table started with: the
-  loader's `defaultSorting` or the `initialSorting` of a `Table`. That order has no
-  chip. Above cards a × beside "Sort by" does this instead of a chip.
+- Pressing the sort chip brings back the order the table started with: the
+  loader's `defaultSorting` or the `initialSorting` of a `Table`. The chip then has a
+  round arrow, and says "Not sorted" after the reader cleared the sort. The starting
+  order itself has no chip. On a table without a starting order the chip has a × and
+  clears the sort. Above cards a round button beside "Sort by" does the same.
 - On a narrow line "6 of 14 rows" is "6 of 14". It needs all the rows, so a table that loads them in pages shows the
   number that match: "6 rows".
 - The words are `table.sortedBy`, `table.shownRows`, `table.shownRowsShort`, `table.moreFilters`,
-  `table.clearSort` and, for a range whose first day is later than its last,
+  `table.clearSort`, `table.notSorted`, `table.backToStartingSort` and, for a range whose first day is later than its last,
   `table.datesReversed`.
+
+**When your app filters the rows itself**, the table cannot know why it got none.
+Keep the table on the page and tell it with `emptyNotice`, so its header and a pinned
+settings panel stay where they are:
+
+```tsx
+<Table
+  columns={columns}
+  emptyNotice={{
+    actions: [
+      { id: 'clear', label: 'Clear the search', onSelect: clearSearch },
+    ],
+    message: 'Check the spelling, or clear the search.',
+    title: `No results for “${search}”`,
+  }}
+  response={visibleRows}
+/>
+```
+
+It shows only when the table has no rows, no failed load and no active filter of its
+own; otherwise the table's own text and buttons stay. Each part is optional, and what
+you leave out is the text of an empty table. The first action is the main button. Leave
+`emptyNotice` out while your own filters are off, or an empty list is called a search
+without results.
 
 **When a search finds nothing**, the table names the search and offers "Clear
 search". `emptySearch` adds your own sentence and actions, for example to search
@@ -942,7 +1065,7 @@ main button. "Clear search" leaves the other filters on; with some on, "Clear
 other filters" stands beside it. When an action of yours removes some of those
 filters, name their columns in its `clears`, for example `clears: ['createdAt']`. "Clear
 other filters" is then left out while your actions name every other filter that is on.
-`clears` only describes the action: its `onSelect` or `to` still removes the filters. "Retry" shows only after a load that failed.
+The searched column needs no entry: "Clear search" is always there. `clears` only describes the action: its `onSelect` or `to` still removes the filters. "Retry" shows only after a load that failed.
 
 ### Sorting by one column at a time
 
@@ -1018,12 +1141,14 @@ Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
 the first key applies. The prop is read once, when the table mounts its own
 providers. Changing it later does not reset a sort the reader picked, and
 clearing the sort returns the rows to the order they were given in, not to the
-initial sort.
+initial sort. The sort chip above the rows and "Reset Sorting" in the table settings
+bring the initial sort back.
 
 `initialSorting` is your choice, not the reader's, so it gives way. The first
 column a reader picks on a header, in the column menu or in that column's settings
 replaces it, and the next picks are added behind that one. "Sort by" above the
-cards replaces any sort, so also this one. A starting order with several columns gives way as a whole, unless the
+cards shows a line for each of its columns, and a change to one line keeps the
+others. A starting order with several columns gives way as a whole, unless the
 reader picks one of them on a header, in the menu or in its settings: then only
 that column turns its direction and the others stay. In the table settings, where
 the sorted columns are listed, changing or adding one keeps the others. If you
@@ -1231,7 +1356,9 @@ when the URL has no `sorting` param, the primary key is still appended as the
 tiebreak, and an entry naming a column that is not in `columns` is dropped, as
 it would be from the URL. A sort in the URL overrides it. Clearing the sort in
 the grid writes `sorting={}` to the URL, so the rows go back to primary-key
-order and stay there until the `sorting` param is removed.
+order and stay there until the reader goes back to the starting order. The sort chip
+above the rows does that, and so does "Reset Sorting" or "Reset All Settings" in the
+table settings, after Accept. The URL then has no `sorting` param.
 
 `defaultSorting` is your choice, not the reader's, so it gives way. While it is in
 use, the first column a reader picks on a header, in the column menu or in that
@@ -1240,8 +1367,8 @@ starting order with several columns gives way as a whole, unless the reader pick
 one of them: then only that column turns its direction and the others stay. In the
 table settings, where the sorted columns are listed, changing or adding one keeps
 the others. After any of these the whole sort is the reader's own, and so is a sort
-in the URL, also when it is the same as `defaultSorting`. Accepting settings
-without changing the sort leaves the starting order in use and the URL without a
+in the URL, also when it is the same as `defaultSorting`. Accepting table settings
+whose sort is the starting order puts that order in use, and the URL has no
 `sorting` param. The [`initialSorting`](#starting-with-a-sort-selected) of a `Table`
 gives way by the same rules.
 
@@ -1603,14 +1730,16 @@ form when the action's result says it was sent.
 the content of the element around the form starts, and a focused field's ring
 reaches `spacing.xxs` past that edge. Give that element at least that much
 inline padding. Until the fields scroll, they end where the last button ends.
-Once they have scrolled, the list keeps a scroll bar's width free at its end
-edge, so the bar does not resize them when it comes and goes. In a `Modal`,
+The scroll bar changes neither their place nor their width: once they overflow,
+the list keeps a bar's width free on both sides, outside that edge, in the
+inline padding of the element around the form. Give that element `spacing.xxs`
+plus a bar's width, 1.25rem in all, where the form has a fixed height. In a `Modal`,
 keep the body's padding and turn off only its scrollbar gutter through
 `bodyStylex`. A tab group in the root, alone or beside other nodes, does not
 inset its fields either: its strip, its fields and the first button start on
 the same edge, so keep the body's padding for it too. When the tab group is the
-only node, its panels scroll below the strip in a host with a fixed height, and they keep a scroll bar's width free
-at their end edge once their content overflows, as the list does.
+only node, its panels scroll below the strip in a host with a fixed height, and
+keep the bar's width free in the same way.
 
 **The buttons stay in view.** In Chromium-based browsers the footer sticks to
 the bottom edge of the nearest element that scrolls: the page, the `AppShell`
@@ -2306,7 +2435,8 @@ position itself, keyed by each history entry:
   scrolls the page once it is there. A modifier alone or a shortcut such as Alt and an arrow does not count. This
   needs the end of the list near the end of the page: with more than a screen
   of content under it, the next page does not load by itself. A table that
-  scrolls in its own box is not covered.
+  scrolls in its own box
+  [does this itself](#back-to-a-table-that-scrolls-in-its-own-box).
 - A navigation that changes only the search string of the current pathname,
   such as a filter written to the URL, keeps the position.
 - A navigation with `preventScrollReset`, on a `<Link>`, a `<Form>` or
@@ -3951,9 +4081,8 @@ The buttons of a `Form` follow the same rule while it is sent.
 ### Tabs as tall as their content
 
 `Tabs` fills the height of its parent, and a panel that is taller scrolls inside
-it. That scroll area keeps a scroll bar's width free at its end edge only, so the
-bar does not resize the panel and the panel starts where the tab strip starts. On
-a page that scrolls by itself, set `shouldFillHeight` to `false`:
+it. That scroll area keeps a scroll bar's width free on both sides, so the bar
+neither resizes the panel nor puts it off centre. On a page that scrolls by itself, set `shouldFillHeight` to `false`:
 
 ```tsx
 import { Tabs } from '@lcabrera/ui';

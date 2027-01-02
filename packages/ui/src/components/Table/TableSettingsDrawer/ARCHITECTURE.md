@@ -45,7 +45,7 @@ TableSettingsDrawer/
 │   │   ├── useResetColumnOrderAndVisibility → Reset order + visibility from table
 │   │   ├── useResetFilters                → Reset filters from table
 │   │   ├── useResetGrouping               → Reset grouping from table
-│   │   ├── useResetSorting                → Reset sorting from table
+│   │   ├── useResetSorting                → Starting order, or sorting from table
 │   │   ├── useResetTableSettings          → Re-seed both drafts from the table
 │   │   ├── useAddColumnAggregate          → Stage one more aggregate for a column
 │   │   ├── useRemoveColumnAggregate       → Un-stage one of a column's aggregates, or all
@@ -289,9 +289,13 @@ See [TableDrawerContext/ARCHITECTURE.md](TableDrawerContext/ARCHITECTURE.md) for
   [ADR-115](../../../../../../docs/decisions/ADR-115-the-settings-panel-separates-what-the-table-asks-from-how-the-panel-is-shaped.md)
   moved it out of the table)
 - **Panel width**: `settingsPanelWidth` is owned by `TableConfig.metaStore`, written
-  per frame while the splitter is dragged and persisted once the gesture ends
-- **Cancel**: `hooks/useCancelTableSettings` (shared by the panel close, the
-  header toolbar close, and the footer Cancel button) calls
+  per frame while the splitter is dragged and persisted once the gesture ends. A
+  pinned panel is drawn no wider than `pinnedPanelRoom`
+- **Close**: `hooks/useCloseTableSettings` (the header toolbar close and the
+  panel's own `onClose`) drops the draft and closes, pinned or not. The pin stays
+  saved. `useReturnSettingsFocus` in `TableDrawersSection` gives the focus back,
+  whichever way the panel closed
+- **Cancel**: `hooks/useCancelTableSettings` (the footer Cancel button) calls
   `useResetTableSettings()` to read current table state back into the drawer
   store, then `hooks/useCloseTableSettingsIfUnpinned` closes only when
   unpinned; the whole flow no-ops while busy. It re-seeds the grouping draft
@@ -319,7 +323,7 @@ The content of every tab, sub-tabs included, has the same space on both sides,
 and keeps its place and width when a scroll bar appears.
 `TableSettingsDrawerBody` provides `TabsPanelEdgesContext` around its `Tabs`, and
 `TabsContent` then reserves the bar's room on both edges
-(`scrollbarGutter: stable both-edges`) and takes that room out of the padding:
+(`scrollRoom.bothEdges`; its `SidePanelBody` has `hasScrollRoom={false}`) and takes that room out of the padding:
 `100cqi` is the width of `SidePanelBody`, `100%` the width between the two
 gutters, so half the difference is one bar. The total is `spacing.sm`, as in the
 panel's footer, so the content ends where Accept and Cancel end. The panel asks

@@ -12,6 +12,7 @@ export { useGetTableGroupingCapabilities } from './useGetTableGroupingCapabiliti
 export { useGetTableHasColumnLines } from './useGetTableHasColumnLines.hook';
 export { useGetTableHasDefaultFilters } from './useGetTableHasDefaultFilters.hook';
 export { useGetTableHasExplicitRowHeight } from './useGetTableHasExplicitRowHeight.hook';
+export { useGetTableHasPinnedPanelRoom } from './useGetTableHasPinnedPanelRoom.hook';
 export { useGetTableHeaderDensity } from './useGetTableHeaderDensity.hook';
 export { useGetTableHeaderRowHeight } from './useGetTableHeaderRowHeight.hook';
 export { useGetTableInitialPageSize } from './useGetTableInitialPageSize.hook';
@@ -20,6 +21,7 @@ export { useGetTableIsColumnSettingsOpen } from './useGetTableIsColumnSettingsOp
 export { useGetTableIsColumnSettingsPinned } from './useGetTableIsColumnSettingsPinned.hook';
 export { useGetTableIsGroupingEnabled } from './useGetTableIsGroupingEnabled.hook';
 export { useGetTableIsGroupingLocked } from './useGetTableIsGroupingLocked.hook';
+export { useGetTableIsPinnedPanelUnmeasured } from './useGetTableIsPinnedPanelUnmeasured.hook';
 export { useGetTableIsRounded } from './useGetTableIsRounded.hook';
 export { useGetTableIsStriped } from './useGetTableIsStriped.hook';
 export { useGetTableIsTableSettingsOpen } from './useGetTableIsTableSettingsOpen.hook';

@@ -5,6 +5,7 @@ export { useGetColumnsSorting } from './useGetColumnsSorting.hook';
 export { useGetColumnVisibility } from './useGetColumnVisibility.hook';
 export { useGetDensity } from './useGetDensity.hook';
 export { useGetDraftQuickActions } from './useGetDraftQuickActions.hook';
+export { useGetDraftQuickFilters } from './useGetDraftQuickFilters.hook';
 export { useGetDraftSortSignsShown } from './useGetDraftSortSignsShown.hook';
 export { useGetDraftView } from './useGetDraftView.hook';
 export { useGetGroupingAggregates } from './useGetGroupingAggregates.hook';

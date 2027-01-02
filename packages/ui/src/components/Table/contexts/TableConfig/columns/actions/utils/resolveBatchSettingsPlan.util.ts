@@ -1,4 +1,5 @@
 import type {
+  SortingState,
   TableColumnsState,
   TableDensityPatch,
   TableGroupingState,
@@ -8,6 +9,7 @@ import type {
 
 import { resolveTableGroupingUpdate } from '#ui/components/Table/contexts/TableConfig/grouping/actions/utils';
 import { getHasQueryChanged } from '#ui/components/Table/utils';
+import { hasSameSorting } from '#ui/components/Table/utils/hasSameSorting.util';
 import { toColumnAxisDerivationArgs } from '#ui/components/Table/utils/toColumnAxisDerivationArgs.util';
 
 import type { BatchTableSettingsUpdate } from './resolveBatchTableSettingsUpdate.util';
@@ -17,6 +19,7 @@ import { buildPersistencePayload } from './buildPersistencePayload.util';
 import { isDefaultSortingKept } from './isDefaultSortingKept.util';
 import { resolveBatchSettingsWrite } from './resolveBatchSettingsWrite.util';
 import { resolveBatchTableSettingsUpdate } from './resolveBatchTableSettingsUpdate.util';
+import { resolveNextDefaultSorting } from './resolveNextDefaultSorting.util';
 
 type ResolveBatchSettingsPlanArgs<TData> = {
   readonly columnsState: Partial<TableColumnsState<TData>> | undefined;
@@ -26,6 +29,7 @@ type ResolveBatchSettingsPlanArgs<TData> = {
   readonly grouping: TableGroupingState;
   readonly metaState: Partial<TableMetaState> | undefined;
   readonly settings: BatchTableSettingsUpdate<TData>;
+  readonly startingSorting?: SortingState<TData>;
   readonly totalsPlacement: TableTotalsPlacement;
 };
 
@@ -37,6 +41,7 @@ export const resolveBatchSettingsPlan = <TData>({
   grouping,
   metaState,
   settings,
+  startingSorting = [],
   totalsPlacement,
 }: ResolveBatchSettingsPlanArgs<TData>) => {
   const groupingUpdate = resolveTableGroupingUpdate({
@@ -69,6 +74,10 @@ export const resolveBatchSettingsPlan = <TData>({
     metaState,
     nextSorting: resolvedUpdate.sorting,
   });
+  const [firstStartingSort] = startingSorting;
+  const isStartRestored =
+    firstStartingSort !== undefined &&
+    hasSameSorting({ left: startingSorting, right: resolvedUpdate.sorting });
   const hasPlacementChanged =
     totalsPlacement !== (currentGrouping.totalsPlacement ?? 'last');
   const hasLiveQueryChanged =
@@ -83,6 +92,7 @@ export const resolveBatchSettingsPlan = <TData>({
       ...(metaState?.hasDefaultFilters === true && { hasDefaultFilters: true }),
       ...(metaState?.hasDefaultSorting === true && { hasDefaultSorting: true }),
       ...(isDefaultKept && { isDefaultSortingKept: true }),
+      ...(isStartRestored && { isStartingSortingRestored: true }),
       persistenceKey: metaState?.persistenceKey ?? '',
       sorting: resolvedUpdate.sorting,
     }),
@@ -92,8 +102,11 @@ export const resolveBatchSettingsPlan = <TData>({
   });
   return {
     hasLiveQueryChanged,
-    isDefaultSortingEnded:
-      metaState?.isDefaultSortingActive === true && !isDefaultKept,
+    isDefaultSortingActive: resolveNextDefaultSorting({
+      isDefaultKept,
+      isStartRestored,
+      wasActive: metaState?.isDefaultSortingActive === true,
+    }),
     resolvedUpdate,
     ...resolveBatchSettingsWrite({
       currentGrouping,

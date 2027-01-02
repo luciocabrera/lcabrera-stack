@@ -42,6 +42,7 @@ export const ActiveAggregateList = ({
     content: <AggregateItemContent isBusy={isBusy} item={item} />,
     groupId: item.columnKey,
     id: item.id,
+    label: item.label,
   }));
 
   return (

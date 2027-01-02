@@ -30,7 +30,7 @@ export const SortDescendingButton = <TData,>({
   });
 
   const handleDescending = () => {
-    setSorting({ columnKey, direction: isActive ? undefined : 'desc' });
+    if (!isActive) setSorting({ columnKey, direction: 'desc' });
     onClose();
   };
 

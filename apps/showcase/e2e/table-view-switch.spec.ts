@@ -35,7 +35,7 @@ const waitForSave = (page: Page) =>
 it('keeps a table in a narrow box and scrolls it there, not the page', async ({
   page,
 }) => {
-  await openTableCards({ page, width: 560 });
+  await openTableCards({ page, width: 580 });
 
   const table = tableOf(page, WIDE);
 
@@ -352,4 +352,29 @@ it('opens the settings at once without quick actions, and picks the view there',
   await accept.click();
   await expect(headersOf(table)).toHaveCount(0);
   await expect(settingsOf(table)).toBeFocused();
+});
+
+it('shows how the rows are sorted once cards become a table, and not above cards', async ({
+  page,
+}) => {
+  await openTableCards({ page, width: 580 });
+
+  const table = tableOf(page, WIDE);
+  const chip = boxOf(table)
+    .locator('..')
+    .getByRole('button', { name: /^Sorted by Customer/u });
+
+  await pick({ table, view: 'Table' });
+  await headersOf(table)
+    .filter({ hasText: 'Customer' })
+    .getByRole('button')
+    .first()
+    .click();
+  await expect(chip).toBeVisible();
+
+  await pick({ table, view: 'Cards' });
+  await expect(chip).toBeHidden();
+
+  await pick({ table, view: 'Table' });
+  await expect(chip).toBeVisible();
 });

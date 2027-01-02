@@ -17,6 +17,39 @@ export const cardsAlways = stylex.create({
   table: { fontSize: '1.875rem' },
 });
 
+/** The room of the sideways scroll bar in a table that can be resized, from the width on where it is drawn as a table. */
+export const resizableFrom = stylex.create({
+  '40rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 40rem)': 'auto',
+    },
+  },
+  '48rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 48rem)': 'auto',
+    },
+  },
+  '56rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 56rem)': 'auto',
+    },
+  },
+  '64rem': {
+    overflowX: {
+      default: 'scroll',
+      '@container table-box (width < 64rem)': 'auto',
+    },
+  },
+});
+
+export const resizableView = stylex.create({
+  cards: { overflowX: 'auto' },
+  table: { overflowX: { default: 'scroll', [tableCards.phone]: 'auto' } },
+});
+
 export const tableStaticContentStyles = stylex.create({
   actionsExtraWidth: (width: number) => ({
     [tablePinVars.actionsExtraWidth]: `${width}px`,
@@ -31,6 +64,13 @@ export const tableStaticContentStyles = stylex.create({
     maxWidth: '100%',
     overflowX: 'auto',
     overflowY: 'hidden',
+  },
+  cornerScroll: {
+    containerType: 'inline-size',
+    scrollPaddingInlineEnd: '2.75rem',
+  },
+  resizable: {
+    overflowX: 'scroll',
   },
   containerFill: (headerHeight: number) => ({
     flex: '1',
@@ -55,18 +95,23 @@ export const tableStaticContentStyles = stylex.create({
   },
   frameAuto: {
     flex: '1 1 20rem',
+    alignSelf: {
+      default: null,
+      ':has(~ aside, ~ * > aside)': 'flex-start',
+    },
   },
   frameFill: {
     flex: '1',
+    outlineColor: colors.borderFocus,
+    outlineOffset: '-1px',
+    outlineStyle: {
+      default: 'none',
+      ':has(> [role="region"]:focus-visible)': 'solid',
+    },
+    outlineWidth: '2px',
   },
   rounded: {
     borderRadius: borderRadius.lg,
-  },
-  roundedRing: {
-    borderRadius: {
-      default: 0,
-      ':has(> * > [role="region"]:focus-visible)': borderRadius.lg,
-    },
   },
   tableFill: {
     boxShadow: `0 1px 0 0 ${colors.borderPrimary}`,
@@ -78,18 +123,10 @@ export const tableStaticContentStyles = stylex.create({
     minWidth: 0,
     width: '100%',
   },
-  wrapperAuto: {
-    flexWrap: 'wrap',
-  },
   wrapperFill: {
     flex: '1',
-    outlineColor: colors.borderFocus,
-    outlineOffset: '-1px',
-    outlineStyle: {
-      default: 'none',
-      ':has(> * > [role="region"]:focus-visible)': 'solid',
-    },
-    outlineWidth: '2px',
+    overflow: 'visible',
+    clipPath: 'inset(-1px)',
     height: '100%',
     minHeight: 0,
   },

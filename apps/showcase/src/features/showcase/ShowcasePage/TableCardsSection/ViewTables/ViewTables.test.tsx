@@ -131,6 +131,13 @@ describe('ViewTables', () => {
     expect(screen.queryAllByText('Repairs in a narrow box')).toHaveLength(0);
   });
 
+  it('starts the first table in the order of the promised days', () => {
+    expect(
+      screen.getByRole<HTMLSelectElement>('combobox', { name: 'Sort by' })
+        .value,
+    ).toBe('promisedOn');
+  });
+
   it('changes the view of one table and not of the other', () => {
     openMenu(0);
     expect(readView()).toBe('adaptive');

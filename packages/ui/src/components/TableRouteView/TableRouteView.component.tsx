@@ -15,11 +15,13 @@ export const TableRouteView = <
   const {
     actions,
     activeFilterChips,
+    canChooseQuickFilters,
     cellPalette,
     cellRenderers,
     dataErrorSelector = (response) => response.error,
     dataSelector = (response) => response.data,
     dataTotalSelector = (response) => response.total,
+    emptyNotice,
     emptySearch,
     features,
     fetchPage,
@@ -35,6 +37,7 @@ export const TableRouteView = <
       {...toTableLayoutChoice(props)}
       actions={actions}
       activeFilterChips={activeFilterChips}
+      canChooseQuickFilters={canChooseQuickFilters}
       cellPalette={cellPalette}
       cellRenderers={cellRenderers}
       columnsState={columnsState}
@@ -42,6 +45,7 @@ export const TableRouteView = <
       dataPromise={dataPromise}
       dataSelector={dataSelector}
       dataTotalSelector={dataTotalSelector}
+      emptyNotice={emptyNotice}
       emptySearch={emptySearch}
       features={features}
       groupingState={groupingState}

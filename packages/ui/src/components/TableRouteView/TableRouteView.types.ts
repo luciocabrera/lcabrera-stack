@@ -11,11 +11,13 @@ export type TableRouteDisplayProps<
   TableLayoutProps<TData, TResponse>,
   | 'actions'
   | 'activeFilterChips'
+  | 'canChooseQuickFilters'
   | 'cellPalette'
   | 'cellRenderers'
   | 'dataErrorSelector'
   | 'dataSelector'
   | 'dataTotalSelector'
+  | 'emptyNotice'
   | 'emptySearch'
   | 'features'
   | 'quickFilters'

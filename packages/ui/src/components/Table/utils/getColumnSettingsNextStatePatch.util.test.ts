@@ -19,6 +19,18 @@ describe('getColumnSettingsNextStatePatch', () => {
     });
   });
 
+  it('closes the column drawer whose saved pin has no room', () => {
+    expect(
+      getColumnSettingsNextStatePatch({
+        metaState: { isColumnSettingsPinned: true, pinnedPanelRoom: 0 },
+      }),
+    ).toStrictEqual({
+      isColumnSettingsOpen: false,
+      isTableSettingsOpen: false,
+      wasTableSettingsOpenBeforeColumnSettings: false,
+    });
+  });
+
   it('closes the column drawer and restores table settings when needed', () => {
     const metaState = {
       isColumnSettingsPinned: false,

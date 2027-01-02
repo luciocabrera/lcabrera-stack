@@ -4,6 +4,7 @@ import { borderRadius, spacing } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
 import { skeleton } from '#ui/design-system/tokens/commons.stylex';
 import { surfaceStyles } from '#ui/design-system/tokens/surfaces.stylex';
+import { touchText } from '#ui/design-system/tokens/touchText.stylex';
 
 const localStyles = stylex.create({
   // Layout and interaction only — the fill, border and hover come from
@@ -23,7 +24,6 @@ const localStyles = stylex.create({
       ':focus-visible': `2px solid ${colors.brandPrimaryCardText}`,
     },
     paddingBlock: spacing.xxs,
-    paddingInline: spacing.md,
     alignItems: 'center',
     cursor: {
       default: 'grab',
@@ -34,9 +34,11 @@ const localStyles = stylex.create({
       default: '0px',
       ':focus-visible': '2px',
     },
+    paddingInlineEnd: spacing.md,
+    paddingInlineStart: spacing.md,
     position: 'relative',
     userSelect: 'none',
-    height: '34px',
+    height: { default: '34px', [touchText.coarsePointer]: '2.75rem' },
   },
   itemDragging: {
     cursor: 'grabbing',
@@ -44,6 +46,9 @@ const localStyles = stylex.create({
   },
   itemNotDraggable: {
     cursor: 'default',
+  },
+  itemWithMoveButtons: {
+    paddingInlineEnd: spacing.xxs,
   },
   itemDragOver: {
     borderColor: colors.brandPrimaryCardText,
@@ -67,6 +72,12 @@ const localStyles = stylex.create({
     minWidth: 0,
     overflowX: 'clip',
     overflowY: 'visible',
+  },
+  moveButtons: {
+    display: 'flex',
+    flexShrink: 0,
+    height: '100%',
+    width: { default: '3rem', [touchText.coarsePointer]: '4rem' },
   },
   busyOverlay: {
     borderRadius: borderRadius.md,
