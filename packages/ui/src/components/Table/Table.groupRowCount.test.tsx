@@ -176,7 +176,10 @@ describe('the number of rows beside the name of a group', () => {
         },
       });
 
-      expect(names()[0]?.shown).toBe(shown);
+      const [first] = names();
+
+      expect(first?.name).toBe('Ana');
+      expect(first?.shown).toBe(shown);
     },
   );
 });
