@@ -162,7 +162,7 @@ shouldConfirm [const] ({ kind, setting }: ShouldConfirmArgs) => boolean
 SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 StatusBadge [const] ({ label, tone }: StatusBadgeProps) => JSX.Element
 StatusBadgeTone [type] | 'error' | 'info' | 'neutral' | 'success' | 'warning'
-SystemThemeOption [type] { /** The key of the option `theme` and `isDarkMode` follow on a dark device. */ readonly dark: string; readonly label: ThemeLabel; /** The key of the option `theme` and `isDarkMode` follow on a light device. */ readonly light: string; /** Holds both cases, with `prefers-color-scheme: dark` in its values. */ readonly styles?: ThemeStyles; }
+SystemThemeOption [type] { /** The key of the option `theme` and `isDarkMode` follow on a dark device. */ readonly dark: string; /** Drawn by an icon-only `ThemePicker`, in the text colour when it uses `currentColor`. Without it, a sun, a moon or a screen. */ readonly icon?: ReactNode; readonly label: ThemeLabel; /** The key of the option `theme` and `isDarkMode` follow on a light device. */ readonly light: string; /** Holds both cases, with `prefers-color-scheme: dark` in its values. */ readonly styles?: ThemeStyles; }
 Table [const] <TData extends Record<string, unknown>, TResponse>(props: TableProps<TData, TResponse>) => JSX.Element
 TableGroupDetailsView [const] <TData extends Record<string, unknown>, TResponse extends TablePageResponse<TData>>({ closePath, fallbackTitle, fetchPage, ...displayProps }: TableGroupDetailsViewProps<TData, TResponse>) => JSX.Element
 TableLayout [const] <TData extends Record<string, unknown>, TResponse = Record<string, unknown>>(props: TableLayoutProps<TData, TResponse>) => JSX.Element
@@ -181,10 +181,10 @@ TextProps [type] Omit< ComponentPropsWithoutRef<TElement>, 'children' | 'classNa
 TextSize [type] 'lg' | 'md' | 'sm' | 'xs'
 TextTone [type] | 'error' | 'info' | 'primary' | 'secondary' | 'success' | 'tertiary' | 'warning'
 TextWeight [type] 'bold' | 'medium' | 'normal' | 'semibold'
-ThemeChoice [type] { readonly key: string; readonly label: ThemeLabel; /** The option's `colorScheme`, or `system`. */ readonly preference: ThemePreference; readonly styles?: ThemeStyles; }
+ThemeChoice [type] { readonly icon?: ReactNode; readonly key: string; readonly label: ThemeLabel; /** The option's `colorScheme`, or `system`. */ readonly preference: ThemePreference; readonly styles?: ThemeStyles; }
 ThemeLabel [type] Readonly<Record<string, string>> | string
 ThemeMode [type] 'dark' | 'light'
-ThemeOption [type] { readonly colorScheme: ThemeMode; /** Saved in the theme cookie. An option with the key `system` is ignored: that key is the device's. */ readonly key: string; readonly label: ThemeLabel; /** A `stylex.createTheme` result, or a list of them. A token left out keeps the built-in value of `colorScheme`. */ readonly styles?: ThemeStyles; }
+ThemeOption [type] { readonly colorScheme: ThemeMode; /** Drawn by an icon-only `ThemePicker`, in the text colour when it uses `currentColor`. Without it, a sun, a moon or a screen. */ readonly icon?: ReactNode; /** Saved in the theme cookie. An option with the key `system` is ignored: that key is the device's. */ readonly key: string; readonly label: ThemeLabel; /** A `stylex.createTheme` result, or a list of them. A token left out keeps the built-in value of `colorScheme`. */ readonly styles?: ThemeStyles; }
 ThemeOverrides [type] Readonly< Partial<Record<ThemePreference, ThemeStyles>> >
 ThemePicker [const] ({ customStylex, isIconOnly, label, language, size, }: ThemePickerProps) => JSX.Element | undefined
 ThemePickerProps [type] Pick<SelectProps, 'customStylex' | 'size'> & { /** Draws an icon in a 44px square. The name stays for assistive technology. */ readonly isIconOnly?: boolean; /** The picker's text name. Defaults to `navigation.theme` in the translations, `Theme` in English. */ readonly label?: string; /** BCP 47 tag the theme labels are read in. Defaults to the language of `AppProviders`. */ readonly language?: string; }
@@ -418,6 +418,8 @@ MaximizeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MenuCloseIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MenuIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MinimizeIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+MonitorIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+MoonIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 MoreVerticalIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 NoDataDescriptive [const] () => JSX.Element
 PaidIcon [const] ({ size, ...props }: IconProps) => JSX.Element
@@ -438,6 +440,7 @@ SortClearIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SortDescIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SortNeutralIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 SuccessIcon [const] ({ size, ...props }: IconProps) => JSX.Element
+SunIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UngroupRowsIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UserIcon [const] ({ size, ...props }: IconProps) => JSX.Element
 UsersIcon [const] ({ size, ...props }: IconProps) => JSX.Element
