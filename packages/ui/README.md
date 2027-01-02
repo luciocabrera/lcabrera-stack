@@ -3432,6 +3432,15 @@ keeps the built-in light or dark value, by the theme's `colorScheme`. `label` is
 text, or one per language tag: a reader in `es-MX` gets `es`, and a language with no
 text gets `en`, or else the first one.
 
+`icon` is what the closed sidebar and an icon-only `ThemePicker` draw for the theme.
+Without one they draw a sun, a moon or, for `system`, a screen. Two dark themes need an
+`icon` to look different there. Draw it 20px wide with `currentColor`, so it follows the
+text, and keep the `themes` in a `.tsx` file:
+
+```tsx
+{ colorScheme: 'dark', icon: <TreeIcon />, key: 'forest', label: 'Forest' }
+```
+
 `system` adds the choice that follows the device, under the key `system`. An option of
 your own with that key is ignored. A media
 query cannot switch between two themes, so its `styles` hold both cases, as in
@@ -3482,8 +3491,8 @@ import { ThemePicker } from '@lcabrera/ui';
 ```
 
 It is a native select, and works inside `AppProviders` or inside an `AppDocument`
-that has `themes`. `isIconOnly` draws an icon in a 44px square; a screen reader still
-gets the name. Inside `AppProviders` the name is `navigation.theme` in your
+that has `themes`. `isIconOnly` draws the icon of the chosen theme in a 44px square; a
+screen reader still gets the name. Inside `AppProviders` the name is `navigation.theme` in your
 `translations` and the labels are in the reader's language. Elsewhere pass `label` and
 `language`, or it says `Theme` and lists the labels in English. In an app without
 `themes` it renders nothing.

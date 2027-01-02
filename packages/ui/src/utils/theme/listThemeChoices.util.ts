@@ -8,7 +8,8 @@ export const listThemeChoices = ({
 }: AppThemes): readonly ThemeChoice[] => [
   ...options
     .filter(({ key }) => key !== SYSTEM_THEME_KEY)
-    .map(({ colorScheme, key, label, styles }) => ({
+    .map(({ colorScheme, icon, key, label, styles }) => ({
+      icon,
       key,
       label,
       preference: colorScheme,
@@ -18,6 +19,7 @@ export const listThemeChoices = ({
     ? []
     : [
         {
+          icon: system.icon,
           key: SYSTEM_THEME_KEY,
           label: system.label,
           preference: SYSTEM_THEME_KEY,

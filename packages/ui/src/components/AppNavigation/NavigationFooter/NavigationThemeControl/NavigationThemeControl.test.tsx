@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
   afterEach,
   beforeEach,
@@ -22,7 +23,7 @@ const { collapsedPreferenceMock, sizePreferenceMock, useThemeMock } =
 type MockButtonProps = {
   readonly children: ReactNode;
   readonly customStylex?: object;
-  readonly icon?: string;
+  readonly icon?: ReactNode;
   readonly isIconOnly?: boolean;
   readonly onClick?: () => void;
   readonly size?: string;
@@ -44,7 +45,7 @@ vi.mock('#ui/components/Button', () => ({
       data-has-link-box={String(
         customStylex === getCompactControlStyle('mini'),
       )}
-      data-icon={icon}
+      data-icon={renderToStaticMarkup(icon)}
       data-icon-only={String(isIconOnly)}
       data-size={size}
       data-tooltip={tooltipContent}
@@ -66,6 +67,7 @@ vi.mock('#ui/hooks/useTheme.hook', () => ({
 }));
 
 import { getCompactControlStyle } from '#ui/components/Navbar/utils/getCompactControlStyle.util';
+import { THEME_ICONS } from '#ui/components/ThemePicker/ThemePicker.constants';
 
 import { styles } from '../../AppNavigation.stylex';
 import { NavigationThemeControl } from './NavigationThemeControl.component';
@@ -112,12 +114,12 @@ describe('NavigationThemeControl', () => {
   });
 
   it.each([
-    { icon: '☀️', label: 'Light Mode', next: 'light', preference: 'system' },
-    { icon: '🌙', label: 'Dark Mode', next: 'dark', preference: 'light' },
-    { icon: '🖥️', label: 'System Mode', next: 'system', preference: 'dark' },
+    { label: 'Light Mode', next: 'light', preference: 'system' },
+    { label: 'Dark Mode', next: 'dark', preference: 'light' },
+    { label: 'System Mode', next: 'system', preference: 'dark' },
   ] as const)(
     'offers $label from $preference when the app follows the device',
-    ({ icon, label, next, preference }) => {
+    ({ label, next, preference }) => {
       useThemeMock.mockReturnValue({
         isDarkMode: true,
         isSystemThemeOffered: true,
@@ -129,7 +131,7 @@ describe('NavigationThemeControl', () => {
       const button = screen.getByRole('button', { name: label });
       fireEvent.click(button);
 
-      expect(button.dataset.icon).toBe(icon);
+      expect(button.dataset.icon).toBe(renderToStaticMarkup(THEME_ICONS[next]));
 
       expect(setPreferenceMock).toHaveBeenCalledExactlyOnceWith(next);
     },

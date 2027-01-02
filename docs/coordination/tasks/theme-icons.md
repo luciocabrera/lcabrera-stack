@@ -12,7 +12,7 @@ area:
 started: 2026-12-31
 updated: 2026-12-31
 plan: (none)
-pr: (none)
+pr: #2461
 issue: #2168
 ---
 
@@ -22,6 +22,6 @@ feat(ui): let each named theme bring its own icon
 
 ## Status / next
 
-- Current step: just claimed
+- Current step: built; the repository owner approved the drawing
 - Blockers: none
-- Next:
+- Next: merge after release 35

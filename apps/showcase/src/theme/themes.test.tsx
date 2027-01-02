@@ -3,6 +3,7 @@
 import { ThemePicker } from '@lcabrera/ui/components/ThemePicker';
 import { NamedThemeProvider } from '@lcabrera/ui/contexts/ThemeContext';
 import { cleanup, render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import { THEMES } from './themes';
@@ -50,5 +51,16 @@ describe('THEMES', () => {
       defaultKey: 'light',
       system: { dark: 'dark', light: 'light' },
     });
+  });
+
+  it('draws an icon of its own for the two themes the app adds', () => {
+    const drawn = THEMES.options.map(({ icon = '' }) =>
+      renderToStaticMarkup(icon),
+    );
+
+    expect(drawn.slice(0, 2)).toEqual(['', '']);
+    expect(drawn[2]).toContain('<svg');
+    expect(drawn[3]).toContain('<svg');
+    expect(drawn[2]).not.toBe(drawn[3]);
   });
 });

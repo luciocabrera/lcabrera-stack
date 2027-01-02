@@ -1,7 +1,6 @@
 export { ArrowDownIcon } from './ArrowDownIcon';
 export { ArrowUpIcon } from './ArrowUpIcon';
 export { BarChartIcon } from './BarChartIcon';
-
 export { CalendarIcon } from './CalendarIcon';
 export { CameraIcon } from './CameraIcon';
 export { CheckIcon } from './CheckIcon';
@@ -35,6 +34,8 @@ export { MaximizeIcon } from './MaximizeIcon';
 export { MenuCloseIcon } from './MenuCloseIcon';
 export { MenuIcon } from './MenuIcon';
 export { MinimizeIcon } from './MinimizeIcon';
+export { MonitorIcon } from './MonitorIcon';
+export { MoonIcon } from './MoonIcon';
 export { MoreVerticalIcon } from './MoreVerticalIcon';
 export { NoDataDescriptive } from './NoDataDescriptive';
 export { PaidIcon } from './PaidIcon';
@@ -55,6 +56,7 @@ export { SortClearIcon } from './SortClearIcon';
 export { SortDescIcon } from './SortDescIcon';
 export { SortNeutralIcon } from './SortNeutralIcon';
 export { SuccessIcon } from './SuccessIcon';
+export { SunIcon } from './SunIcon';
 export { UngroupRowsIcon } from './UngroupRowsIcon';
 export { UserIcon } from './UserIcon';
 export { UsersIcon } from './UsersIcon';

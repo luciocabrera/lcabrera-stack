@@ -73,7 +73,7 @@ describe('NavigationFooter with named themes', () => {
     ]);
     expect(picker.value).toBe('forest');
     expect(screen.queryByRole('button', { name: /Mode/u })).toBeNull();
-    expect(screen.queryByText('🌙')).toBeNull();
+    expect(picker.parentElement?.querySelector('svg')).toBeNull();
     expect(
       hasStylexStyle({ element: picker, style: controlSizeVariants.mini }),
     ).toBe(true);
@@ -98,7 +98,7 @@ describe('NavigationFooter with named themes', () => {
 
     if (frame === null) throw new Error('The picker has no frame.');
 
-    expect(screen.getByText('🌙').getAttribute('aria-hidden')).toBe('true');
+    expect(frame.querySelector(':scope > [aria-hidden] svg')).toBeTruthy();
     expect(
       hasStylexStyle({
         element: frame,

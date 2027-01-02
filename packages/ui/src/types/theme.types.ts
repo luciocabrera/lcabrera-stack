@@ -1,4 +1,5 @@
 import type { CompiledStyles, StyleXArray } from '@stylexjs/stylex';
+import type { ReactNode } from 'react';
 
 /** An app's named themes: the ones a reader can pick, and the one they start with. */
 export type AppThemes = {
@@ -22,6 +23,8 @@ export type NamedThemes = {
 export type SystemThemeOption = {
   /** The key of the option `theme` and `isDarkMode` follow on a dark device. */
   readonly dark: string;
+  /** Drawn by an icon-only `ThemePicker`, in the text colour when it uses `currentColor`. Without it, a sun, a moon or a screen. */
+  readonly icon?: ReactNode;
   readonly label: ThemeLabel;
   /** The key of the option `theme` and `isDarkMode` follow on a light device. */
   readonly light: string;
@@ -30,6 +33,7 @@ export type SystemThemeOption = {
 };
 
 export type ThemeChoice = {
+  readonly icon?: ReactNode;
   readonly key: string;
   readonly label: ThemeLabel;
   /** The option's `colorScheme`, or `system`. */
@@ -63,6 +67,8 @@ export type ThemeMode = 'dark' | 'light';
 
 export type ThemeOption = {
   readonly colorScheme: ThemeMode;
+  /** Drawn by an icon-only `ThemePicker`, in the text colour when it uses `currentColor`. Without it, a sun, a moon or a screen. */
+  readonly icon?: ReactNode;
   /** Saved in the theme cookie. An option with the key `system` is ignored: that key is the device's. */
   readonly key: string;
   readonly label: ThemeLabel;
