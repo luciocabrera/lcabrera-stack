@@ -52,11 +52,14 @@ describe('resolveColumnCapabilities', () => {
     ).toStrictEqual(resolveColumnCapabilities({}));
   });
 
-  it('locks resizing on a static column even when isResizable is true', () => {
+  it('lets a static column be resized only when it says so', () => {
     expect(
       resolveColumnCapabilities({ isResizable: true, isStatic: true })
         .isResizable,
-    ).toBe(false);
+    ).toBe(true);
+    expect(resolveColumnCapabilities({ isStatic: true }).isResizable).toBe(
+      false,
+    );
   });
 
   it('leaves sorting, filtering and grouping available on a static column', () => {

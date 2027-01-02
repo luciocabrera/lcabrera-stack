@@ -102,6 +102,15 @@ vi.mock('#ui/components/Table/contexts/TableData/data/selectors', () => ({
   useGetTableData: () => NO_ROWS,
 }));
 
+vi.mock(
+  '#ui/components/Table/ResetColumnWidthsButton/ResetColumnWidthsButton.component',
+  () => ({
+    ResetColumnWidthsButton: () => (
+      <button type='button'>Reset Column Widths</button>
+    ),
+  }),
+);
+
 vi.mock('#ui/components/Table/TableActionsPopover', () => ({
   TableActionsPopover: MockTableActionsPopover,
   TableActionsPopoverSeparator: () => <hr />,
@@ -111,6 +120,9 @@ vi.mock('#ui/components/Table/TableActionsPopover', () => ({
     menuItem: {},
   },
 }));
+
+import { TablePresentationContext } from '#ui/components/Table/contexts/TableConfig/TablePresentationContext.context';
+import { resolveTablePresentation } from '#ui/components/Table/utils/resolveTablePresentation.util';
 
 import { TableHeaderActionsMenu } from './TableHeaderActionsMenu.component';
 
@@ -262,6 +274,48 @@ describe('TableHeaderActionsMenu', () => {
 
     expect(screen.getByText('Manage Column')).not.toBeNull();
   });
+
+  it.each([
+    { rules: 0, shown: ['Reset Column Widths'] },
+    { isSortable: true, rules: 1, shown: ['Ascending', 'Reset Column Widths'] },
+    { isStatic: false, rules: 2, shown: ['Pin Left', 'Reset Column Widths'] },
+    {
+      hasSettings: true,
+      rules: 1,
+      shown: ['Reset Column Widths', 'Manage Column'],
+    },
+  ])(
+    'draws $rules lines in the menu of a resizable static table with $shown',
+    ({
+      hasSettings = false,
+      isSortable = false,
+      isStatic = true,
+      rules,
+      shown,
+    }) => {
+      const { container } = render(
+        <TablePresentationContext
+          value={resolveTablePresentation({
+            features: { resize: true },
+            layout: 'static',
+          })}
+        >
+          <TableHeaderActionsMenu
+            columnKey='name'
+            columnLabel='Name'
+            hasSettings={hasSettings}
+            isSortable={isSortable}
+            isStatic={isStatic}
+          />
+        </TablePresentationContext>,
+      );
+
+      for (const label of shown) {
+        expect(screen.getByText(label)).not.toBeNull();
+      }
+      expect(container.querySelectorAll('hr')).toHaveLength(rules);
+    },
+  );
 
   it('forwards closeMenu to the section subcomponents', () => {
     render(

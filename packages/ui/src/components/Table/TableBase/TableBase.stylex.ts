@@ -7,6 +7,7 @@ import { colors } from '#ui/design-system/tokens/colors.stylex';
 
 import { tableCards } from './tableCards.stylex';
 import { tableDensityVars } from './tableDensity.stylex';
+import { tableFillerVars } from './tableFiller.stylex';
 import { tableLineVars } from './tableLines.stylex';
 
 const baseStyles = stylex.create({
@@ -19,6 +20,9 @@ const baseStyles = stylex.create({
     flexDirection: 'column',
     minWidth: 0,
     width: '100%',
+  },
+  heldColumns: {
+    [tableFillerVars.display]: 'table-cell',
   },
 });
 
@@ -95,6 +99,7 @@ export const tableStyles = {
   base: baseStyles.table,
   cards: cardStyles,
   density: resolveDensityVariables,
+  heldColumns: baseStyles.heldColumns,
   lines: columnLineStyles,
   variants: tableVariants,
 };

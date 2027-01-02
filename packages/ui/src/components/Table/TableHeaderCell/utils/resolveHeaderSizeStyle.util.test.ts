@@ -54,8 +54,8 @@ describe('resolveHeaderSizeStyle', () => {
       }),
     ).toStrictEqual(
       tableHeaderCellStyles.staticLayout({
-        maxWidth: undefined,
-        minWidth: DEFAULT_MIN_COLUMN_WIDTH,
+        maxWidth: 180,
+        minWidth: 180,
         width: 180,
       }),
     );

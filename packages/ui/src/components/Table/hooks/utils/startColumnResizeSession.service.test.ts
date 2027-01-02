@@ -1,13 +1,8 @@
 // @vitest-environment jsdom
 
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+
+import { setUpSyncFrames } from '#ui/utils/tests/setUpSyncFrames.util';
 
 import { startColumnResizeSession } from './startColumnResizeSession.service';
 
@@ -39,18 +34,11 @@ const moveTo = (clientX: number) => {
 };
 
 describe('startColumnResizeSession', () => {
-  beforeEach(() => {
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      callback(0);
-      return 1;
-    });
-  });
+  setUpSyncFrames();
 
   afterEach(() => {
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
-    vi.unstubAllGlobals();
   });
 
   it('suppresses text selection while the gesture is in flight', () => {

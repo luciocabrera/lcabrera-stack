@@ -1,4 +1,5 @@
 import type {
+  ColumnSizingState,
   DataKey,
   TableColumnsState,
 } from '#ui/components/Table/Table.types';
@@ -11,27 +12,26 @@ import { resolveColumnSizingUpdate } from './resolveColumnSizingUpdate.util';
 type WriteColumnSizingArgs<TData> = {
   readonly columnKey: DataKey<TData>;
   readonly columnsStore: TStore<TableColumnsState<TData>>;
+  readonly heldWidths?: ColumnSizingState<TData>;
   readonly width: number | undefined;
 };
 
 export const writeColumnSizing = <TData>({
   columnKey,
   columnsStore,
+  heldWidths,
   width,
 }: WriteColumnSizingArgs<TData>) => {
-  const {
-    columnSizing: columnSizingState,
-    effectiveColumns,
-    pinnedColumnPartition,
-  } = columnsStore.get();
-  const { columnSizing, pinnedColumnOffsets } =
+  const { columnSizing, effectiveColumns, pinnedColumnPartition } =
+    columnsStore.get();
+
+  columnsStore.set(
     resolveColumnSizingUpdate<TData>({
       columnKey,
       columnPinning: toPartitionPinning(pinnedColumnPartition),
-      columnSizingState,
+      columnSizingState: { ...columnSizing, ...heldWidths },
       effectiveColumns,
       width,
-    });
-
-  columnsStore.set({ columnSizing, pinnedColumnOffsets });
+    }),
+  );
 };

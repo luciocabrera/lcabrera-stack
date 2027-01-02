@@ -701,6 +701,8 @@ export type TableProps<
     readonly canChooseQuickFilters?: boolean;
     /** Seeds the providers the Table mounts when none are above it. */
     readonly columns: readonly TableColumn<TData>[];
+    /** Keeps the column widths a reader sets, in a cookie, under this name. Tables with the same name share them. Needs `AppProviders`, and the root loader to read them before the first paint. Not read under a `TableLayout`, which keeps its widths under its `persistenceKey`. */
+    readonly columnWidthsKey?: string;
     /** The level when the meta state holds none; outranks the global default. */
     readonly density?: TableDensity;
     /** What the table says and offers when it has no rows, no error and no active filter of its own, for rows the app filtered itself. */

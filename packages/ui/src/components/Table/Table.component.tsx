@@ -19,6 +19,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
   const {
     activeFilterChips,
     columns,
+    columnWidthsKey,
     dataSelector,
     features,
     initialSorting,
@@ -39,6 +40,7 @@ export const Table = <TData extends Record<string, unknown>, TResponse>(
     return (
       <TableOwnStack<TData>
         columns={columns}
+        columnWidthsKey={columnWidthsKey}
         hasChrome={
           viewSwitchKey !== undefined ||
           activeFilterChips !== undefined ||
