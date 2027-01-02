@@ -196,18 +196,42 @@ it('sorts from the keyboard, then moves through the cards from top to bottom', a
 
   const visited: (null | string)[] = [];
 
-  for (let step = 0; step < 5; step += 1) {
+  for (let step = 0; step < 6; step += 1) {
     await page.keyboard.press('Tab');
     visited.push(await readFocus(page));
   }
 
   expect(visited).toStrictEqual([
     'Clear sorting',
+    'Add another sort',
     'Parcel 107',
     'Open Parcel 107',
     'Parcel 104',
     'Open Parcel 104',
   ]);
+});
+
+it('adds and removes a second sort from the keyboard', async ({ page }) => {
+  await openTableCards({ page });
+
+  const table = tableOf(page, NARROW);
+  const box = boxOf(table);
+
+  await box.getByLabel('Sort by').selectOption('total');
+
+  const add = box.getByRole('button', { name: 'Add another sort' });
+
+  await expect(add.getByText('Add another sort')).toBeVisible();
+  await add.focus();
+  await page.keyboard.press('Enter');
+  await expect(box.getByLabel('Then by')).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  expect(await readFocus(page)).toMatch(/^Remove the sort by /u);
+  await page.keyboard.press('Enter');
+  await expect(box.getByLabel('Then by')).toHaveCount(0);
+  expect(await readFocus(page)).toBe('Add another sort');
 });
 
 for (const { below, width } of [
@@ -265,7 +289,7 @@ for (const density of ['dense', 'compact', 'comfortable', 'spacious']) {
         sortLeft: boundsOf(':scope [data-testid="table-cards-sort"] select')
           .left,
         sortRight: boundsOf(
-          ':scope [data-testid="table-cards-sort"] > button:last-of-type',
+          ':scope [data-testid="table-cards-sort"] > div button:last-of-type',
         ).right,
       };
     });
@@ -476,3 +500,26 @@ for (const width of [390, 1440]) {
     ]);
   });
 }
+
+it('has no bar over the cards when the settings button and the sort are not there', async ({
+  page,
+}) => {
+  await openTableCards({ page });
+  const table = tableOf(page, 'Repairs in a narrow box');
+  const frame = boxOf(table).locator('..');
+  const bar = frame.getByTestId('table-corner-bar');
+
+  await expect(bar.getByRole('button')).toBeVisible();
+
+  await page.setViewportSize({ height: 900, width: 390 });
+  await expect(bar.getByRole('button')).toHaveCount(0);
+  await expect(bar).toBeHidden();
+  await expect(async () => {
+    const box = await boxOf(table).boundingBox();
+    const outside = await frame.boundingBox();
+
+    expect(
+      (box?.y ?? Number.POSITIVE_INFINITY) - (outside?.y ?? 0),
+    ).toBeLessThan(2);
+  }).toPass({ timeout: 10_000 });
+});

@@ -10,6 +10,8 @@ import {
 } from '#ui/utils/globalSettings/globalSettings.constants';
 import { LANGUAGE_COOKIE_NAME } from '#ui/utils/language/language.constants';
 import { isAppScopedCookieKey } from '#ui/utils/storage/isAppScopedCookieKey.util';
+import { parseTableWidths } from '#ui/utils/tableWidths/parseTableWidths.util';
+import { TABLE_WIDTHS_COOKIE_KEY } from '#ui/utils/tableWidths/tableWidths.constants';
 import {
   THEME_COOKIE_NAME,
   THEME_MODES,
@@ -66,6 +68,11 @@ const PACKAGE_COOKIES: readonly PackageCookie[] = [
       isAppScopedCookieKey({ key: GLOBAL_SETTINGS_COOKIE_KEY, name }),
     isValue: ({ value }) =>
       isVersionedPayload({ value, version: GLOBAL_SETTINGS_COOKIE_VERSION }),
+  },
+  {
+    isName: (name) =>
+      isAppScopedCookieKey({ key: TABLE_WIDTHS_COOKIE_KEY, name }),
+    isValue: ({ value }) => parseTableWidths(value) !== undefined,
   },
   {
     isName: isTableStateCookieKey,

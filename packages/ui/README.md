@@ -371,6 +371,40 @@ A `StatusBadge` in a cell or a group key is lower than elsewhere, so it fits the
 default row height, and it has an edge in the colour of its text, because its fill
 can match the row's. Neither needs a prop.
 
+#### Resizing the columns of a static table
+
+`features={{ resize: true }}` gives every column a handle, for the mouse and for the
+keyboard: Tab reaches it, the arrow keys change the width by 8px and with Shift by
+40px, and Enter or a double click brings the first width back. "Reset Column Widths" in the
+column menu does that for all columns.
+
+The first pull holds every column at the width it has on screen, so only the pulled
+one changes. A `width: 'fill'` column then no longer follows the window until the
+widths are reset. The box scrolls sideways when the columns need more room.
+
+A column without a `minWidth` stops where its heading, with the sort sign and the menu
+button, would be cut off. A `minWidth` of your own wins, also when it is smaller.
+
+An `isStatic` column has no handle unless it says `isResizable: true`. It still cannot be
+pinned, hidden or moved.
+
+Give the table a `columnWidthsKey` to keep the widths after a reload:
+
+```tsx
+<Table
+  columns={columns}
+  columnWidthsKey='orders'
+  features={{ columnMenu: true, resize: true }}
+  layout='static'
+  response={orders}
+/>
+```
+
+They are in one cookie for all tables. When it is full, after about twenty resized
+tables of ten columns, the table changed longest ago is dropped. This needs
+`AppProviders`, `getRootLoaderData` in the root loader and the route of the
+persist-cookie action.
+
 ### A static table in a box of fixed height
 
 Set `shouldFillHeight` and a static table takes the height of its parent. The
@@ -492,10 +526,14 @@ under the label.
   `features={{ columnMenu: true }}`, a "Sort by" list and a direction button
   stand above the cards. That feature is also what lets a reader sort the wide
   static table from its headers, and a card offers no more than the table does. The list has every
-  sortable column, also one the card hides, and picking from it replaces the
-  sort. The direction button changes only the first key of a longer sort and
-  keeps the others. Without a column menu or a sortable column there is no
-  control. Its texts are `table.sortBy` and `table.sortDirection`.
+  sortable column, also one the card hides. Once a column is picked, "Add another
+  sort" adds a "Then by" line, and each line has its own direction and a ×
+  that removes it. On a table with a starting order the first line has a round arrow
+  instead, which brings that order back. A change to one line keeps the others. `sortMode='single'` leaves one
+  line. Without a column menu or a sortable column there is no control. A change is
+  saved like any other sort and shows no message. The texts are `table.sortBy`,
+  `table.sortThenBy`, `table.addSort`, `table.removeSort`, `table.sortDirection` and
+  `table.sortDirectionOf`.
 - **What a card leaves out.** Column widths, pinned columns, stripes and the
   lines between columns apply to the wide table only. Text wraps in a card.
 - **Empty values.** A field, a `'full'` value or a second title with nothing to
@@ -644,6 +682,10 @@ by" list while cards show. With `features.settings` off, "Display" is the only t
 
 The width that counts is the table's own, not the screen's. Under 30rem there is no
 view to pick. The button is hidden there in a table with `features.settings` off.
+
+The reader can pin the settings panel beside the rows, in either layout, while the table
+is at least 46rem wide. A narrower table offers no pin and opens the panel
+over the page. A pin saved earlier is kept, and applies again when the table is wide.
 
 ```tsx
 <Table
@@ -924,6 +966,34 @@ and hide it with the loader's `defaultColumnVisibility: ['search']`.
 `Table`, `TableLayout` and `TableRouteView` take the prop. Without it nothing is
 drawn.
 
+**The reader can choose what is in the bar**, and in what order, in the tab
+"Filters" of the table settings. The bar changes after Accept, and "Reset Filter Bar"
+goes back to your list, which stays the starting point.
+
+```tsx
+<TableRouteView
+  quickFilters={[
+    { columnKey: 'search' },
+    { columnKey: 'status', isAlwaysShown: true },
+    { columnKey: 'createdAt' },
+  ]}
+/>
+```
+
+- The first search box always stays, in first place. `isAlwaysShown` keeps another
+  filter in the bar as well, after the search box.
+- Every column that gets a control can be added, also one that `quickFilters` does not
+  name.
+- A filter that leaves the bar while it is on keeps filtering and gets a chip.
+- `canChooseQuickFilters={false}` keeps the bar as you declare it. For every table of
+  an app, set `tableDefaults={{ canChooseQuickFilters: false }}` on `AppProviders`; the
+  table's own prop goes first.
+- The choice is saved in the global settings under the table's `viewSwitchKey`, or its
+  `persistenceKey`. Without either, without `AppProviders`, or with the settings off,
+  the reader has no choice.
+- The words are `tableSettings.filterBar`, `tableSettings.filterBarHint` and
+  `tableSettings.filterBarReset`.
+
 **A line under the bar** says how many rows are shown and names what else is on: a
 chip per active filter the bar has no control for, and one for a sort the reader
 chose. Pressing a chip removes it. "Clear filters" removes every filter, those of
@@ -940,13 +1010,15 @@ the bar too, and leaves the sort. A filter the loader declares as locked, with
 - The line keeps its height with and without chips, so the rows do not move. Chips
   that do not fit are counted: "+2" opens the filters in the table settings. With
   `features={{ settings: false }}` it only shows the count.
-- Removing the sort chip brings back the order the table started with: the
-  loader's `defaultSorting` or the `initialSorting` of a `Table`. That order has no
-  chip. Above cards a × beside "Sort by" does this instead of a chip.
+- Pressing the sort chip brings back the order the table started with: the
+  loader's `defaultSorting` or the `initialSorting` of a `Table`. The chip then has a
+  round arrow, and says "Not sorted" after the reader cleared the sort. The starting
+  order itself has no chip. On a table without a starting order the chip has a × and
+  clears the sort. Above cards a round button beside "Sort by" does the same.
 - On a narrow line "6 of 14 rows" is "6 of 14". It needs all the rows, so a table that loads them in pages shows the
   number that match: "6 rows".
 - The words are `table.sortedBy`, `table.shownRows`, `table.shownRowsShort`, `table.moreFilters`,
-  `table.clearSort` and, for a range whose first day is later than its last,
+  `table.clearSort`, `table.notSorted`, `table.backToStartingSort` and, for a range whose first day is later than its last,
   `table.datesReversed`.
 
 **When your app filters the rows itself**, the table cannot know why it got none.
@@ -1069,12 +1141,14 @@ Each `columnKey` is typed against the row's keys. In `sortMode='single'` only
 the first key applies. The prop is read once, when the table mounts its own
 providers. Changing it later does not reset a sort the reader picked, and
 clearing the sort returns the rows to the order they were given in, not to the
-initial sort.
+initial sort. The sort chip above the rows and "Reset Sorting" in the table settings
+bring the initial sort back.
 
 `initialSorting` is your choice, not the reader's, so it gives way. The first
 column a reader picks on a header, in the column menu or in that column's settings
 replaces it, and the next picks are added behind that one. "Sort by" above the
-cards replaces any sort, so also this one. A starting order with several columns gives way as a whole, unless the
+cards shows a line for each of its columns, and a change to one line keeps the
+others. A starting order with several columns gives way as a whole, unless the
 reader picks one of them on a header, in the menu or in its settings: then only
 that column turns its direction and the others stay. In the table settings, where
 the sorted columns are listed, changing or adding one keeps the others. If you
@@ -1282,7 +1356,9 @@ when the URL has no `sorting` param, the primary key is still appended as the
 tiebreak, and an entry naming a column that is not in `columns` is dropped, as
 it would be from the URL. A sort in the URL overrides it. Clearing the sort in
 the grid writes `sorting={}` to the URL, so the rows go back to primary-key
-order and stay there until the `sorting` param is removed.
+order and stay there until the reader goes back to the starting order. The sort chip
+above the rows does that, and so does "Reset Sorting" or "Reset All Settings" in the
+table settings, after Accept. The URL then has no `sorting` param.
 
 `defaultSorting` is your choice, not the reader's, so it gives way. While it is in
 use, the first column a reader picks on a header, in the column menu or in that
@@ -1291,8 +1367,8 @@ starting order with several columns gives way as a whole, unless the reader pick
 one of them: then only that column turns its direction and the others stay. In the
 table settings, where the sorted columns are listed, changing or adding one keeps
 the others. After any of these the whole sort is the reader's own, and so is a sort
-in the URL, also when it is the same as `defaultSorting`. Accepting settings
-without changing the sort leaves the starting order in use and the URL without a
+in the URL, also when it is the same as `defaultSorting`. Accepting table settings
+whose sort is the starting order puts that order in use, and the URL has no
 `sorting` param. The [`initialSorting`](#starting-with-a-sort-selected) of a `Table`
 gives way by the same rules.
 

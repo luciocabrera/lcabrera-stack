@@ -29,6 +29,19 @@ describe('resolveSettingsStatePatch', () => {
     });
   });
 
+  it('closes a panel whose saved pin has no room', () => {
+    expect(
+      resolveSettingsStatePatch({
+        densityPatch: undefined,
+        metaState: { isTableSettingsPinned: true, pinnedPanelRoom: 0 },
+      }),
+    ).toStrictEqual({
+      closesSettings: true,
+      hasDensityChanged: false,
+      nextStatePatch: { isTableSettingsOpen: false },
+    });
+  });
+
   it('closes an unpinned panel and carries both levels in one patch', () => {
     expect(
       resolveSettingsStatePatch({

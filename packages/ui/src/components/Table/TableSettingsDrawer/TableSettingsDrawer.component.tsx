@@ -17,7 +17,7 @@ import {
   useGetTableIsLoading,
   useGetTableIsLoadingMore,
 } from '../contexts/TableData/data/selectors';
-import { useCancelTableSettings } from './hooks/useCancelTableSettings.hook';
+import { useCloseTableSettings } from './hooks/useCloseTableSettings.hook';
 import { TableChoicesFooter } from './TableChoicesFooter/TableChoicesFooter.component';
 import { TableSettingsDrawerBody } from './TableSettingsDrawerBody/TableSettingsDrawerBody.component';
 import { TableSettingsDrawerFooter } from './TableSettingsDrawerFooter/TableSettingsDrawerFooter.component';
@@ -25,18 +25,18 @@ import { TableSettingsDrawerHeader } from './TableSettingsDrawerHeader/TableSett
 
 export const TableSettingsDrawer = () => {
   const translations = useTranslations();
-  const { offeredActions } = use(TablePresentationContext);
+  const { offeredActions, quickFiltersKey } = use(TablePresentationContext);
   const isLoading = useGetTableIsLoading();
   const isLoadingMore = useGetTableIsLoadingMore();
   const isPinned = useGetTableIsTableSettingsPinned();
 
   const Footer =
-    offeredActions.length === 0
+    quickFiltersKey === undefined && offeredActions.length === 0
       ? TableSettingsDrawerFooter
       : TableChoicesFooter;
   const isBusy = isLoading || isLoadingMore;
-  const cancelTableSettings = useCancelTableSettings({ isBusy });
-  const panelWidth = useGetTableSettingsPanelWidth();
+  const closeTableSettings = useCloseTableSettings({ isBusy });
+  const panelWidth = useGetTableSettingsPanelWidth({ isPinned });
   const resetPanelWidth = useResetTableSettingsPanelWidth();
   const setPanelWidth = useSetTableSettingsPanelWidth();
   const syncPanelWidth = useSyncTableSettingsPanelWidth();
@@ -47,7 +47,7 @@ export const TableSettingsDrawer = () => {
       isOpen={true}
       isPinned={isPinned}
       isResizable
-      onClose={cancelTableSettings}
+      onClose={closeTableSettings}
       onWidthChange={setPanelWidth}
       onWidthCommit={syncPanelWidth}
       onWidthReset={resetPanelWidth}

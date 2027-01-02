@@ -12,13 +12,12 @@ type ColumnCapabilities = {
 
 type ColumnCapabilityFlags = Partial<ColumnCapabilities>;
 
-const COLUMN_CAPABILITY_DEFAULTS: ColumnCapabilities = {
+const COLUMN_CAPABILITY_DEFAULTS = {
   isFilterable: true,
   isGroupable: true,
-  isResizable: true,
   isSortable: true,
   isStatic: false,
-};
+} as const;
 
 export const resolveColumnCapabilities = (
   column: ColumnCapabilityFlags | undefined,
@@ -29,9 +28,7 @@ export const resolveColumnCapabilities = (
     isFilterable:
       column?.isFilterable ?? COLUMN_CAPABILITY_DEFAULTS.isFilterable,
     isGroupable: column?.isGroupable ?? COLUMN_CAPABILITY_DEFAULTS.isGroupable,
-    isResizable:
-      !isStatic &&
-      (column?.isResizable ?? COLUMN_CAPABILITY_DEFAULTS.isResizable),
+    isResizable: column?.isResizable ?? !isStatic,
     isSortable: column?.isSortable ?? COLUMN_CAPABILITY_DEFAULTS.isSortable,
     isStatic,
   };

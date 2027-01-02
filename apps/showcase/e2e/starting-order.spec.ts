@@ -14,7 +14,8 @@ import {
   selectTab,
 } from './grid';
 import { waitForHydration } from './hydration';
-import { addColumn } from './settings';
+import { addColumn, clickToolbar } from './settings';
+import { boxOf, openTableCards, tableOf } from './table-cards';
 
 const BY_OVERALL = ['epic', 'code-smell-checker', 'linter-checker'];
 
@@ -118,4 +119,102 @@ it('the table settings keep the starting order in front of an added column', asy
   await expect
     .poll(() => readSorting(page))
     .toBe('{"overall":"desc","clarity":"asc"}');
+});
+
+it('the sort chip goes back to the starting order, also from no sort', async ({
+  page,
+}) => {
+  await openScores(page);
+  const line = page.getByTestId('table-active-filters');
+  await expect(line.locator('[data-chip]')).toHaveCount(0);
+
+  await pressHeader(page, 'Clarity');
+  await expectOrder(page, { rows: BY_CLARITY, sorting: '{"clarity":"asc"}' });
+  const readTop = () =>
+    page
+      .locator('table tbody')
+      .evaluate((body) => body.getBoundingClientRect().top);
+  const top = await readTop();
+  await line
+    .getByRole('button', {
+      name: 'Sorted by Clarity. Back to the starting order: Overall',
+    })
+    .click();
+  await expectOrder(page, { rows: BY_OVERALL });
+  await expect(line.locator('[data-chip]')).toHaveCount(0);
+  expect(await readTop()).toBe(top);
+  await expect(page.locator('button[data-table-settings]')).toBeFocused();
+
+  await openColumnMenu(page, 'Overall');
+  await clickMenuAction(page, 'Clear Sorting');
+  await expect.poll(() => readSorting(page)).toBe('{}');
+  await line.getByRole('button', { name: /^Not sorted\. / }).click();
+  await expectOrder(page, { rows: BY_OVERALL });
+});
+
+it('Reset Sorting goes back to the starting order once accepted', async ({
+  page,
+}) => {
+  await openScores(page);
+  await pressHeader(page, 'Clarity');
+  await expectOrder(page, { rows: BY_CLARITY, sorting: '{"clarity":"asc"}' });
+
+  await openSettings(page);
+  await selectTab(page, 'Sorting');
+  await clickToolbar(page, 'Reset Sorting');
+  await expect(
+    page.getByRole('button', { name: 'Sort Overall descending' }),
+  ).toBeVisible();
+  await expectOrder(page, { rows: BY_CLARITY, sorting: '{"clarity":"asc"}' });
+
+  await acceptSettings(page);
+  await expectOrder(page, { rows: BY_OVERALL });
+});
+
+it('the direction a column already has keeps the sort', async ({ page }) => {
+  await openScores(page);
+  await openColumnMenu(page, 'Overall');
+  await clickMenuAction(page, 'Descending');
+  await expectOrder(page, { rows: BY_OVERALL });
+  await expect(columnHeader(page, 'Overall')).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+});
+
+it('the button beside Sort by brings the starting order of the cards back', async ({
+  page,
+}) => {
+  await openTableCards({ page, width: 390 });
+  const table = tableOf(page, 'Repairs');
+  const own = boxOf(table).locator('..');
+  const list = own.getByRole('combobox', { name: 'Sort by' });
+  const back = own.getByRole('button', {
+    name: 'Back to the starting order: Promised on',
+  });
+  const firstCard = table.locator('tbody tr').first();
+
+  await expect(list).toHaveValue('promisedOn');
+  await expect(back).toBeHidden();
+  await list.selectOption({ label: 'Customer' });
+  await expect(firstCard).toContainText('Sailcloth');
+
+  await back.click();
+  await expect(firstCard).toContainText('Oak chair');
+  await expect(list).toBeFocused();
+  await expect(back).toBeHidden();
+
+  await own.getByRole('button', { name: 'Add another sort' }).click();
+  const second = own.getByRole('combobox', { name: 'Then by' });
+  await expect(second).toBeFocused();
+  await expect(back).toBeVisible();
+  await expect(
+    own.getByRole('button', { name: /^Remove the sort/u }),
+  ).toHaveCount(1);
+
+  await back.click();
+  await expect(second).toHaveCount(0);
+  await expect(list).toHaveValue('promisedOn');
+  await expect(list).toBeFocused();
+  await expect(back).toBeHidden();
 });

@@ -52,7 +52,7 @@ TableDrawerContext/
 │   ├── useResetGroupKeys                   → Reset group keys from table, keeping the staged aggregates
 │   ├── useResetGrouping                    → Reset the whole grouping from table
 │   ├── useResetFilters                     → Reset filters from table
-│   ├── useResetSorting                     → Reset sorting from table
+│   ├── useResetSorting                     → Starting order, or sorting from table
 │   ├── useResetTableSettings               → Re-seed both drafts from the table
 │   ├── useAddColumnAggregate               → Stage one more aggregate for a column
 │   ├── useRemoveColumnAggregate            → Un-stage one of a column's aggregates, or all
@@ -184,7 +184,7 @@ and calls `set(partial)` on it — `columnsStore` for the column draft,
 | `useClearColumnOrderSection`       | —                    | `columnsStore`         | Clears order + visibility + pinning                                                                                                        |
 | `useClearAllSettings`              | —                    | `columnsStore`         | Clears all fields                                                                                                                          |
 | `useResetFilters`                  | `TableConfigContext` | `columnsStore`         | Restores filters from table                                                                                                                |
-| `useResetSorting`                  | `TableConfigContext` | `columnsStore`         | Restores sorting from table                                                                                                                |
+| `useResetSorting`                  | `TableConfigContext` | `columnsStore`         | Puts the starting order in the draft; without one, the sorting from table                                                                  |
 | `useResetColumnOrderAndVisibility` | `TableConfigContext` | `columnsStore`         | Restores order + visibility from table                                                                                                     |
 | `useResetTableSettings`            | `TableConfigContext` | both drawer stores     | Restores all fields, grouping included, from the table                                                                                     |
 | `useOrderColumnsBySorting`         | `columnsStore`       | `columnsStore`         | Reorders columns by current sorting                                                                                                        |

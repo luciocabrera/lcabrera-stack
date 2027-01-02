@@ -216,6 +216,7 @@ vi.mock('#ui/components/Table/contexts/TableConfig/meta/actions', () => ({
 vi.mock('#ui/components/Table/contexts/TableConfig/meta/selectors', () => ({
   useGetTableColumnSelectedKey: () => 'customer',
   useGetTableColumnSettingsSelectedTab: () => 'general',
+  useGetTableHasPinnedPanelRoom: () => true,
   useGetTableIsColumnSettingsPinned: () => false,
   useGetTableSettingsPanelWidth: vi.fn(),
   useGetTableSettingsTabOrder: vi.fn(),

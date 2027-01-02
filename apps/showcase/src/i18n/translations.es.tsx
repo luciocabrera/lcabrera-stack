@@ -140,6 +140,7 @@ export const translationsEs: TranslationOverrides = {
     pinLeft: 'Fijar a la izquierda',
     pinRight: 'Fijar a la derecha',
     removeGroupKey: 'Quitar esta agrupación',
+    resetColumnWidths: 'Restablecer los anchos de las columnas',
     sortAscending: 'Ascendente',
     sortDescending: 'Descendente',
   },
@@ -152,6 +153,9 @@ export const translationsEs: TranslationOverrides = {
     close: 'Cerrar',
     confirm: 'Confirmar',
     dismissNotification: 'Descartar la notificación',
+    moveDown: (x) => `Bajar ${x}`,
+    movedTo: ({ count, name, position }) => `${name}, ${position} de ${count}`,
+    moveUp: (x) => `Subir ${x}`,
     no: 'No',
     none: 'Ninguno',
     pixels: (c) => `${c} píxeles`,
@@ -493,7 +497,12 @@ export const translationsEs: TranslationOverrides = {
   sortDirections: { asc: 'asc.', desc: 'desc.' },
   table: {
     actions: 'Acciones',
+    addSort: 'Añadir otro orden',
     allSettings: 'Toda la configuración',
+    backToStartingSort: ({ column, others }) =>
+      others === 0
+        ? `Volver al orden inicial: ${column}`
+        : `Volver al orden inicial: ${column} +${others}`,
     cannotGroup: (reason) => `No se puede agrupar por esta columna: ${reason}.`,
     cannotHide: (reason) => `No se puede ocultar esta columna: ${reason}.`,
     cannotPin: (reason) => `No se puede fijar esta columna: ${reason}.`,
@@ -533,8 +542,10 @@ export const translationsEs: TranslationOverrides = {
     measureScope: 'estas funciones son las medidas de la columna que esta mide',
     moreFilters: (count) =>
       count === 1 ? '1 filtro más' : `${count} filtros más`,
+    notSorted: 'Sin ordenar',
     quickFilters: 'Filtros rápidos',
     record: 'Registro',
+    removeSort: (column) => `Quitar el orden por ${column}`,
     resizeColumn: (column) => `Cambiar el ancho de ${column}`,
     retry: 'Reintentar',
     row: 'Fila',
@@ -548,6 +559,8 @@ export const translationsEs: TranslationOverrides = {
     shownRowsShort: ({ shown, total }) => `${shown} de ${total}`,
     sortBy: 'Ordenar por',
     sortDirection: (direction) => `Dirección del orden: ${direction}`,
+    sortDirectionOf: ({ column, direction }) =>
+      `Dirección del orden de ${column}: ${direction}`,
     sortedBy: ({ column, others }) =>
       others === 0
         ? `Ordenado por ${column}`
@@ -555,6 +568,7 @@ export const translationsEs: TranslationOverrides = {
     sortPlace: ({ count, place }) => `Orden: ${place} de ${count}`,
     sortSigns: 'Signos de orden en los encabezados',
     sortSignsInCards: 'Las tarjetas no tienen encabezados',
+    sortThenBy: 'Después por',
     stateSaved: 'La configuración de la tabla se guardó.',
     stateSavedTitle: 'Tabla actualizada',
     stateTooLarge:
@@ -597,6 +611,10 @@ export const translationsEs: TranslationOverrides = {
     details: 'Detalles de la tabla',
     detailsTab: 'Detalles',
     displayTab: 'Presentación',
+    filterBar: (args) => `Filtros en la barra ${toCount(args)}`,
+    filterBarHint:
+      'Elija los filtros sobre las filas y su orden. Un filtro apagado se puede seguir usando en esta pestaña.',
+    filterBarReset: 'Restablecer la barra de filtros',
     filtersClear: 'Borrar los filtros',
     filtersCollapseAll: 'Contraer todos los filtros',
     filtersEmpty: 'No hay filtros. Agregue uno arriba para empezar a filtrar.',

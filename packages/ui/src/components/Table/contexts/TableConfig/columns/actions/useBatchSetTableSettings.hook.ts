@@ -1,4 +1,5 @@
 import type {
+  SortingState,
   TableDensityPatch,
   TableGroupingState,
   TableTotalsPlacement,
@@ -7,10 +8,12 @@ import type {
 import { usePersistTableUiFlagsAction } from '#ui/components/Table/contexts/TableConfig/meta/actions/usePersistTableUiFlagsAction.hook';
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
 import { useTableDataContextValue } from '#ui/components/Table/contexts/TableData/data/useTableDataContextValue.hook';
+import { useStartingSorting } from '#ui/components/Table/hooks/useStartingSorting.hook';
 
 import type { BatchTableSettingsUpdate } from './utils/resolveBatchTableSettingsUpdate.util';
 
 import { usePersistTableStateAction } from './hooks/usePersistTableStateAction.hook';
+import { useSaveColumnWidths } from './hooks/useSaveColumnWidths.hook';
 import { resolveBatchSettingsPlan } from './utils';
 
 type BatchSetTableSettingsArgs<TData> = {
@@ -25,7 +28,9 @@ export const useBatchSetTableSettings = <TData = Record<string, unknown>>() => {
     useTableConfigContextValue<TData>();
   const { dataStore } = useTableDataContextValue();
   const persistTableState = usePersistTableStateAction();
+  const startingSorting = useStartingSorting();
   const persistUiFlags = usePersistTableUiFlagsAction();
+  const saveColumnWidths = useSaveColumnWidths<TData>();
 
   return ({
     densityPatch,
@@ -41,6 +46,7 @@ export const useBatchSetTableSettings = <TData = Record<string, unknown>>() => {
       grouping,
       metaState: metaStore.get(),
       settings,
+      startingSorting: startingSorting as SortingState<TData>,
       totalsPlacement,
     });
     const didPersist = persistTableState(plan.persistRequest);
@@ -54,6 +60,7 @@ export const useBatchSetTableSettings = <TData = Record<string, unknown>>() => {
     }
 
     columnsStore.set(plan.resolvedUpdate);
+    saveColumnWidths();
 
     if (plan.committedGrouping !== undefined) {
       groupingStore.set(plan.committedGrouping);
@@ -64,13 +71,15 @@ export const useBatchSetTableSettings = <TData = Record<string, unknown>>() => {
     }
 
     if (
-      plan.isDefaultSortingEnded ||
+      plan.isDefaultSortingActive !== undefined ||
       plan.closesSettings ||
       plan.hasDensityChanged
     ) {
       metaStore.set({
         ...plan.nextStatePatch,
-        ...(plan.isDefaultSortingEnded && { isDefaultSortingActive: false }),
+        ...(plan.isDefaultSortingActive !== undefined && {
+          isDefaultSortingActive: plan.isDefaultSortingActive,
+        }),
       });
     }
   };

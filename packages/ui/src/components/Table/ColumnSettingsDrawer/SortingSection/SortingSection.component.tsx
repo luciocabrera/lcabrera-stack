@@ -48,11 +48,11 @@ export const SortingSection = ({ isBusy = false }: SortingSectionProps) => {
     });
 
   const handleAsc = () => {
-    setColumnSorting(isAscending ? undefined : 'asc');
+    setColumnSorting('asc');
   };
 
   const handleDesc = () => {
-    setColumnSorting(isDescending ? undefined : 'desc');
+    setColumnSorting('desc');
   };
 
   return (

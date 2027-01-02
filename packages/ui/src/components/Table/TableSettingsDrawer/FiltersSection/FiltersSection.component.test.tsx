@@ -51,6 +51,12 @@ vi.mock('./AddFilterSection', () => ({
   ),
 }));
 
+vi.mock('./FilterBarSection/FilterBarSection.component', () => ({
+  FilterBarSection: ({ isBusy }: { readonly isBusy: boolean }) => (
+    <div data-testid='filter-bar-section'>{String(isBusy)}</div>
+  ),
+}));
+
 vi.mock('./LockedFiltersList', () => ({
   LockedFiltersList: () => <div data-testid='locked-filters-list' />,
 }));

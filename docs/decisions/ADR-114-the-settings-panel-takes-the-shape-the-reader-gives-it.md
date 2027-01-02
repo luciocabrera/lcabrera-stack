@@ -7,6 +7,8 @@ governs:
 
 **Status:** Accepted
 
+**Amended by:** [ADR-221](./ADR-221-pin-a-settings-panel-only-in-a-table-with-room-for-its-rows.md) — a pinned panel leaves the rows a width of their own, so its ceiling is no longer the viewport alone.
+
 ## Context
 
 Both settings drawers are one `SidePanel` at a fixed `size='md'` (26rem) with a

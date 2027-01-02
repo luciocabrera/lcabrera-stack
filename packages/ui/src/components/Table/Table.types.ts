@@ -173,6 +173,8 @@ export type TableCapabilityState = {
   /** Endpoint that answers a next-page query; used when the route view is given no `fetchPage`. */
   readonly pagePath?: string;
   readonly schemaName?: string;
+  /** The order the route's `defaultSorting` opens the table in. */
+  readonly startingSorting?: SortingState<Record<string, unknown>>;
   readonly tableName?: string;
   readonly title?: TableTitle;
 };
@@ -285,6 +287,8 @@ export type TableChromeState = {
   readonly measureHeadings?: TableMeasureHeadings;
   readonly overscan: number;
   readonly persistenceKey: string;
+  /** Set only by the table, in px and never saved: the widest a pinned settings panel may be beside its rows, `0` where it does not fit and unset until measured. */
+  readonly pinnedPanelRoom?: number;
   readonly placeholderRowCount: number;
   readonly preferredGroupingMode?: TableGroupingMode;
   /** Unset takes the density's row height; a number set here wins over it. */
@@ -693,8 +697,12 @@ export type TableProps<
   ) & {
     /** Which filters the line above the rows names. Defaults to `'hidden-in-bar'` with `quickFilters`; without them there is no line until this is set. */
     readonly activeFilterChips?: TableActiveFilterChips;
+    /** `false` keeps the bar of `quickFilters` as declared: the settings offer no choice, and a saved one is not read. Goes before the app's `tableDefaults`; on by default. */
+    readonly canChooseQuickFilters?: boolean;
     /** Seeds the providers the Table mounts when none are above it. */
     readonly columns: readonly TableColumn<TData>[];
+    /** Keeps the column widths a reader sets, in a cookie, under this name. Tables with the same name share them. Needs `AppProviders`, and the root loader to read them before the first paint. Not read under a `TableLayout`, which keeps its widths under its `persistenceKey`. */
+    readonly columnWidthsKey?: string;
     /** The level when the meta state holds none; outranks the global default. */
     readonly density?: TableDensity;
     /** What the table says and offers when it has no rows, no error and no active filter of its own, for rows the app filtered itself. */
@@ -718,7 +726,7 @@ export type TableProps<
     readonly isStriped?: boolean;
     /** What the settings button offers in a small menu, in place of opening the full settings at once. Goes before the app's `tableDefaults`; the reader's own choice goes first. */
     readonly quickActions?: readonly TableQuickAction[];
-    /** Controls above the rows, each writing the filter of its column. */
+    /** Controls above the rows, each writing the filter of its column. The reader's own choice of them goes first. */
     readonly quickFilters?: readonly TableQuickFilter<TData>[];
     /** Static layout only: content under the lines of a row, as wide as the columns with `renderLines` when those stand next to each other. A row for which it returns nothing has no such line. */
     readonly renderLinesFooter?: (row: TData) => ReactNode;
@@ -762,6 +770,8 @@ export type TableQuickAction = 'sortSigns' | 'view';
 export type TableQuickFilter<TData = Record<string, unknown>> = {
   /** Text gets a search box, `static` filter options and yes/no a list, a date two dates; any other column gets nothing. The column may be hidden. */
   readonly columnKey: keyof TData & string;
+  /** The reader cannot take it out of the bar or move it; the first search box never leaves it. */
+  readonly isAlwaysShown?: boolean;
   readonly placeholder?: string;
 };
 

@@ -10,7 +10,7 @@ export const serializeGlobalSettingsForCookie = ({
   settings,
 }: SerializeGlobalSettingsForCookieArgs) => {
   return JSON.stringify({
-    value: settings,
+    value: { ...settings, tableWidths: undefined },
     version: GLOBAL_SETTINGS_COOKIE_VERSION,
   });
 };

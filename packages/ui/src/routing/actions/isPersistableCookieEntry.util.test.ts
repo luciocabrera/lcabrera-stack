@@ -25,6 +25,7 @@ describe('isPersistableCookieEntry', () => {
     { key: 'my-app-theme', value: '' },
     { key: 'my-app-language', value: 'nl' },
     { key: 'global-settings', value: VERSIONED },
+    { key: 'my-app-table-widths', value: 'aaaaabbbbcccc' },
     { key: 'table-state-grid-columnOrder', value: VERSIONED },
     { key: 'table-state-my-app-grid-uiFlags', value: VERSIONED },
   ])('accepts $key=$value', (cookieCase) => {
@@ -44,6 +45,7 @@ describe('isPersistableCookieEntry', () => {
     { key: 'session', value: '' },
     { key: 'my-app-theme', value: 'system' },
     { key: 'global-settings', value: '{"version":2}' },
+    { key: 'my-app-table-widths', value: 'plain' },
     { key: 'table-state-grid-sorting', value: 'plain' },
     { key: 'a;b-theme', value: 'dark' },
   ])('refuses $key=$value', (cookieCase) => {

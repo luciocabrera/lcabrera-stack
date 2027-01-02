@@ -4,11 +4,17 @@ import { buildColumnSizingCookieEntry } from '#ui/components/Table/contexts/Tabl
 import { TablePersistenceContext } from '#ui/components/Table/contexts/TableConfig/TablePersistenceContext.context';
 import { useTableConfigContextValue } from '#ui/components/Table/contexts/TableConfig/useTableConfigContextValue.hook';
 
+import { useSaveColumnWidths } from './useSaveColumnWidths.hook';
+
 export const usePersistColumnSizingAction = <TData>() => {
   const { columnsStore, metaStore } = useTableConfigContextValue<TData>();
   const persistence = use(TablePersistenceContext);
 
+  const saveWidths = useSaveColumnWidths<TData>();
+
   return () => {
+    saveWidths();
+
     if (persistence === undefined) return;
 
     const metaState = metaStore.get();

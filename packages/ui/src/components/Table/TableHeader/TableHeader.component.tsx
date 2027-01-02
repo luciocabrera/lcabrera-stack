@@ -86,6 +86,7 @@ export const TableHeader = <TData extends Record<string, unknown>, TResponse>({
             hasColumnHeading={hasColumnHeading}
             hasCornerRoom={hasCorner && col.key === lastKey}
             hasSettings={hasHeaderSettings(col)}
+            isLastColumn={col.key === lastKey}
             isLoadingState={isLoadingState}
             key={col.key}
           />
