@@ -6,6 +6,7 @@ import {
 } from '#ui/components/Table/contexts/TableConfig/meta/selectors';
 import { useTableGroupTree } from '#ui/components/Table/hooks';
 import { useIsTableEmpty } from '#ui/components/Table/hooks/useIsTableEmpty.hook';
+import { holdCellControls } from '#ui/components/Table/hooks/utils/holdCellControls.service';
 import { SpacerRow } from '#ui/components/Table/SpacerRow';
 import { TableBodyRows } from '#ui/components/Table/TableBodyRows';
 import { TableEmptyState } from '#ui/components/Table/TableEmptyState';
@@ -56,6 +57,7 @@ export const TableBody = ({
   return (
     <tbody
       data-testid='table-body'
+      ref={holdCellControls}
       role='rowgroup'
       {...stylex.props(styles.body(totalHeight))}
     >

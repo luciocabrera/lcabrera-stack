@@ -1233,6 +1233,19 @@ handlers, yours first. A few props do not pass through:
 - `className` and `style`, in either layout: the table's own styles replace them.
   Use `customStylex` instead.
 
+**Links, buttons and fields in a cell.** In the virtual layout the rows are one Tab
+stop, whatever `render` puts in the cells, and you set no `tabIndex`:
+
+- The arrow keys go from cell to cell. Enter opens the only link of a cell.
+- In a cell with another control, or with several, Enter goes to the first one. F2
+  does that in every cell. Tab goes on to the next control of the cell, and after the
+  last one it leaves the table. Escape goes back to the cell.
+- A control with an open list or menu closes that first on Escape. A control of your
+  own that uses Escape calls `preventDefault()`, and then the focus stays in it.
+- A mouse click works as everywhere else.
+
+In the static layout every link and control is a Tab stop, in the normal order.
+
 ### A full data table
 
 `TableLayout` is the assembled table: header, virtualized body, settings and

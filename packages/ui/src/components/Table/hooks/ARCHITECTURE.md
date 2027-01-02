@@ -35,6 +35,9 @@ hooks/
 │   ├── startTableScrollSession.service.ts → Restores, holds and saves one box's position on one history entry
 │   ├── isKeyboardEntry.util.ts          → Is this focus the keyboard arriving on the entry cell (+ .test)
 │   ├── getIsGridNavigationTarget.util.ts → Is this key event the grid's to interpret (+ .test)
+│   ├── holdCellControls.service.ts      → Keeps an app's controls in the cells out of the tab order; the ref of the `<tbody>` (+ .test)
+│   ├── enterGridCell.service.ts         → Enter / F2 on a cell: open its only link, or focus its first control (+ .test)
+│   ├── leaveGridCell.service.ts         → Escape on a control: back to its cell (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
 │   ├── measureColumnWidths.util.ts      → Drawn width of every column, from its header cells (+ .test)
 │   ├── keepHandleInView.util.ts         → Scrolls a handle back into view after a key moved it (+ .test)

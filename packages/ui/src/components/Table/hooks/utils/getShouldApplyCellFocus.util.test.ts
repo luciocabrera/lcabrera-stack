@@ -70,4 +70,16 @@ describe('getShouldApplyCellFocus', () => {
       getShouldApplyCellFocus({ activeElement: outside, cell: orphan }),
     ).toBe(false);
   });
+
+  it('leaves the focus on a control in the cell itself', () => {
+    const { cell, otherCell } = buildGrid();
+    const field = document.createElement('input');
+    cell.append(field);
+
+    expect(getShouldApplyCellFocus({ activeElement: field, cell })).toBe(false);
+    expect(getShouldApplyCellFocus({ activeElement: cell, cell })).toBe(true);
+    expect(
+      getShouldApplyCellFocus({ activeElement: field, cell: otherCell }),
+    ).toBe(true);
+  });
 });

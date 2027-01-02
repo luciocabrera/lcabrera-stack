@@ -11,6 +11,8 @@ export const getShouldApplyCellFocus = ({
     return true;
   }
 
+  if (cell !== activeElement && cell.contains(activeElement)) return false;
+
   return (
     cell.closest('[role="grid"],[role="treegrid"]')?.contains(activeElement) ??
     false

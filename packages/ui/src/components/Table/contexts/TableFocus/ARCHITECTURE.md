@@ -116,6 +116,12 @@ the cell's unmount cleanup calls `useReleaseTableGridFocus`, which clears
 an ordinary move between two mounted cells from revoking the tab stop the
 neighbour was just granted.
 
+A control that an app renders in a cell is never a stop of its own while focus is
+outside that cell: `holdCellControls`, the ref of the `<tbody>`, sets its `tabIndex`
+to `-1` and gives it back when focus goes in. That is DOM work and writes nothing to
+the store. A control that takes focus does make its cell the target, and
+`getShouldApplyCellFocus` then keeps the cell from taking the focus away from it.
+
 ## Focus flow
 
 ```mermaid

@@ -7,9 +7,10 @@ import {
 } from '#ui/components/Table/contexts/TableFocus/focus/actions';
 import { useGetIsTableGridTabStop } from '#ui/components/Table/contexts/TableFocus/focus/selectors';
 
-import { activateGridCellLink } from './utils/activateGridCellLink.util';
+import { enterGridCell } from './utils/enterGridCell.service';
 import { getIsGridNavigationTarget } from './utils/getIsGridNavigationTarget.util';
 import { isKeyboardEntry } from './utils/isKeyboardEntry.util';
+import { leaveGridCell } from './utils/leaveGridCell.service';
 
 type UseTableGridFocusArgs = {
   readonly hasRows: boolean;
@@ -41,6 +42,12 @@ export const useTableGridFocus = <TData extends Record<string, unknown>>({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
+    if (!event.defaultPrevented && leaveGridCell(event)) {
+      event.preventDefault();
+
+      return;
+    }
+
     const isOwnEvent = getIsGridNavigationTarget({
       grid: event.currentTarget,
       target: event.target,
@@ -48,7 +55,7 @@ export const useTableGridFocus = <TData extends Record<string, unknown>>({
 
     if (!isOwnEvent) return;
 
-    if (event.key === 'Enter' && activateGridCellLink(event.target)) {
+    if (enterGridCell(event)) {
       event.preventDefault();
 
       return;
