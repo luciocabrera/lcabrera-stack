@@ -14,9 +14,11 @@ import {
 } from 'vite-plus/test';
 
 import { spacing, typography } from '#ui/design-system/tokens/base.stylex';
+import { hasStylexStyle } from '#ui/utils/tests/hasStylexStyle.util';
 
 import { TablePresentationContext } from '../contexts/TableConfig/TablePresentationContext.context';
 import { TableBase } from './TableBase.component';
+import { tableStyles } from './TableBase.stylex';
 import { tableDensityVars } from './tableDensity.stylex';
 
 const {
@@ -28,6 +30,7 @@ const {
   useGetTableIsLoadingMock,
   useGetTableIsStripedMock,
   useGetTableTotalRowsMock,
+  useHasHeldColumnsMock,
   useHasTableRowLinesMock,
   useSyncTableGroupExpansionMock,
   useTableGridFocusMock,
@@ -41,10 +44,15 @@ const {
   useGetTableIsLoadingMock: vi.fn(),
   useGetTableIsStripedMock: vi.fn(),
   useGetTableTotalRowsMock: vi.fn(),
+  useHasHeldColumnsMock: vi.fn(),
   useHasTableRowLinesMock: vi.fn(),
   useSyncTableGroupExpansionMock: vi.fn(),
   useTableGridFocusMock: vi.fn(),
   useTableGroupTreeMock: vi.fn(),
+}));
+
+vi.mock('../contexts/TableConfig/columns/selectors', () => ({
+  useHasHeldColumns: useHasHeldColumnsMock,
 }));
 
 vi.mock('../contexts/TableConfig/meta/selectors', () => ({
@@ -140,6 +148,7 @@ describe('TableBase', () => {
     useGetTableIsLoadingMock.mockReturnValue(false);
     useGetTableTotalRowsMock.mockReturnValue(0);
     useGetTableHasMoreMock.mockReturnValue(false);
+    useHasHeldColumnsMock.mockReturnValue(false);
     useHasTableRowLinesMock.mockReturnValue(false);
     useTableGridFocusMock.mockReturnValue({ tabIndex: 0 });
     useTableGroupTreeMock.mockReturnValue({
@@ -156,6 +165,30 @@ describe('TableBase', () => {
     expect(table.tagName).toBe('TABLE');
     expect(screen.getByText('Orders').textContent).toBe('Orders');
   });
+
+  it.each([
+    { hasFiller: true, isHeld: true, layout: 'static' },
+    { hasFiller: false, isHeld: false, layout: 'static' },
+    { hasFiller: false, isHeld: true, layout: 'virtual' },
+  ] as const)(
+    'has a filler cell: $hasFiller in the $layout layout with every column held: $isHeld',
+    ({ hasFiller, isHeld, layout }) => {
+      useHasHeldColumnsMock.mockReturnValue(isHeld);
+
+      render(
+        <PresentationIn layout={layout}>
+          <TableBase />
+        </PresentationIn>,
+      );
+
+      expect(
+        hasStylexStyle({
+          element: screen.getByTestId('table'),
+          style: tableStyles.heldColumns,
+        }),
+      ).toBe(hasFiller);
+    },
+  );
 
   it('reflects striped state via data attribute', () => {
     useGetTableIsStripedMock.mockReturnValue(true);

@@ -9,8 +9,8 @@ export const useSetColumnSizing = <TData>() => {
   const { columnsStore } = useTableConfigContextValue<TData>();
   const persistColumnSizing = usePersistColumnSizingAction<TData>();
 
-  return ({ columnKey, width }: ColumnSizingArgs<TData>) => {
-    writeColumnSizing<TData>({ columnKey, columnsStore, width });
+  return ({ columnKey, heldWidths, width }: ColumnSizingArgs<TData>) => {
+    writeColumnSizing<TData>({ columnKey, columnsStore, heldWidths, width });
     persistColumnSizing();
   };
 };

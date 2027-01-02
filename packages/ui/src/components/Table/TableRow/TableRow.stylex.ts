@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 import { tableCards } from '#ui/components/Table/TableBase/tableCards.stylex';
+import { tableFillerVars } from '#ui/components/Table/TableBase/tableFiller.stylex';
 import { tableLineVars } from '#ui/components/Table/TableBase/tableLines.stylex';
 import { borderRadius } from '#ui/design-system/tokens/base.stylex';
 import { colors } from '#ui/design-system/tokens/colors.stylex';
@@ -57,6 +58,23 @@ export const tableRowStyles = stylex.create({
     maxHeight: null,
     minHeight: null,
   }),
+  staticFiller: {
+    '::after': {
+      padding: 0,
+      content: '""',
+      display: {
+        default: tableFillerVars.display,
+        [tableCards.narrow]: 'none',
+      },
+      borderBottomColor: colors.borderSecondary,
+      borderBottomStyle: 'solid',
+      borderBottomWidth: tableLineVars.rowLineWidth,
+      borderTopColor: colors.borderPrimary,
+      borderTopStyle: 'solid',
+      borderTopWidth: tableLineVars.rowRuleWidth,
+      width: '100%',
+    },
+  },
   header: {
     padding: 0,
     borderRadius: borderRadius.lg,

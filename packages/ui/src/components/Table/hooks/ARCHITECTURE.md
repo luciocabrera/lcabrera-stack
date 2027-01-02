@@ -14,6 +14,7 @@ the column actions; it now sits in `contexts/TableConfig/columns/actions/hooks/`
 ```
 hooks/
 ├── useColumnResize.hook.ts              → Single entry point for resizing a column: every handler + width/bounds
+├── useColumnWidthsMeasure.hook.ts      → Reads the drawn widths from the header row of a handle
 ├── useColumnDragSession.hook.ts         → Private to useColumnResize: pointer state around a drag session
 ├── useInfiniteScroll.hook.ts            → Sentinel intersection detection (wraps shared useInfiniteScrollObserver)
 ├── useScrollResetAfterLoad.hook.ts      → Self-connected scroll-to-origin after full (non-load-more) loads
@@ -38,8 +39,11 @@ hooks/
 │   ├── enterGridCell.service.ts         → Enter / F2 on a cell: open its only link, or focus its first control (+ .test)
 │   ├── leaveGridCell.service.ts         → Escape on a control: back to its cell (+ .test)
 │   ├── getShouldApplyCellFocus.util.ts  → May an outstanding focus request move DOM focus (+ .test)
+│   ├── measureColumnWidths.util.ts      → Drawn width of every column, from its header cells (+ .test)
+│   ├── keepHandleInView.util.ts         → Scrolls a handle back into view after a key moved it (+ .test)
+│   ├── measureHeadingWidth.util.ts      → Width a header cell needs to show its heading in full (+ .test)
+│   ├── resolveResizeMinWidth.util.ts    → Where a resize stops: the declared minimum, or the heading (+ .test)
 │   ├── resolveKeyboardResizeAction.util.ts → Key → step/jump/reset/ignore policy (+ .test)
-│   ├── resolveResizeStartWidth.util.ts  → Drawn width in the static layout, else the given one (+ .test)
 │   ├── resolveResizeWidth.util.ts       → Pointer delta → clamped column width (+ .test)
 │   └── startColumnResizeSession.service.ts → Opens a drag session: listeners, RAF, body styles (+ .test)
 └── index.ts                             → Barrel export
@@ -115,8 +119,11 @@ and `resolveKeyboardResizeAction` maps a keypress to a step/jump/reset/ignore.
 
 In the static layout a column grows with its content, so it can be drawn wider
 than its stored width. There a drag and an arrow key start from the measured width
-of the header cell (`resolveResizeStartWidth`): from the stored one, a pull to the
-right would first make the column narrower.
+of the header cell (`measureColumnWidths`): from the stored one, a pull to the
+right would first make the column narrower. Every other column is held at its own
+width. A column that declares no minimum stops at its heading
+(`resolveResizeMinWidth`). On focus the handle reads the same numbers, so it announces
+what is on screen.
 
 ### useColumnDragSession
 

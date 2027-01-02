@@ -11,8 +11,13 @@ export type TableOwnStackChromeProvidersProps<
 
 export type TableOwnStackProps<TData extends Record<string, unknown>> = Pick<
   TableProps<TData, readonly TData[]>,
-  'initialSorting' | 'layout' | 'sortMode' | 'title'
+  'columnWidthsKey' | 'initialSorting' | 'layout' | 'sortMode' | 'title'
 > &
   TableOwnStackChromeProvidersProps<TData> & {
     readonly hasChrome: boolean;
   };
+
+export type TableWidthsSaveProviderProps = {
+  readonly children: ReactNode;
+  readonly tableKey: string;
+};
