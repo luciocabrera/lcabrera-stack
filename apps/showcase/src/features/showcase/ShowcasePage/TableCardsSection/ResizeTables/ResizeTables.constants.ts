@@ -23,6 +23,8 @@ export const BORROWERS: readonly Borrower[] = [
   },
 ];
 
+export const NOBODY: readonly Borrower[] = [];
+
 export const SHARED_COLUMNS: readonly TableColumn<Borrower>[] = [
   { key: 'name', label: 'Name', minWidth: 132 },
   { key: 'email', label: 'Email', minWidth: 166 },

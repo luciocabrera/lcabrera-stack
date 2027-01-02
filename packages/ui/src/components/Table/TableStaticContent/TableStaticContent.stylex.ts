@@ -59,6 +59,14 @@ export const tableStaticContentStyles = stylex.create({
     containerType: 'inline-size',
   },
   container: {
+    containIntrinsicInlineSize: {
+      default: null,
+      ':has([data-empty-state])': '20rem',
+    },
+    containerType: {
+      default: null,
+      ':has([data-empty-state])': 'inline-size',
+    },
     scrollbarColor: `${colors.borderSecondary} transparent`,
     scrollbarWidth: 'thin',
     maxWidth: '100%',

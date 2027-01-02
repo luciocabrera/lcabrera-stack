@@ -312,7 +312,7 @@ it there, so neither prop is drilled and neither is written to a store.
   an `aria-rowindex` there, the header and the footer included
   ([ADR-202](../../../../../docs/decisions/ADR-202-draw-a-row-with-several-lines-as-its-own-tbody.md)).
 - An empty static body renders `TableStaticEmptyState`, whose height comes from
-  its content. The virtual `TableEmptyState` measures the scroll container
+  its content and whose width is the visible part of the scroll container. The virtual `TableEmptyState` measures the scroll container
   instead, which an auto-height container would feed back into.
 
 `features` also governs the virtual layout. Each gate sits in the component it

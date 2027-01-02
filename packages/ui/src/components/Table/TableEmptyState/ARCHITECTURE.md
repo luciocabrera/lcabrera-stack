@@ -140,6 +140,13 @@ container scrolls horizontally). A naive centered cell would center against the
   or body width. Until measured (SSR/first paint) it falls back to
   `width: 100%` / `height: auto`.
 
+`TableStaticEmptyState` centres across the width only, and measures nothing, so its
+message does not move after the first paint. Its `data-empty-state` box makes the
+scroll container an inline-size container (`:has()` in `TableStaticContent.stylex.ts`),
+is `100cqi` wide and sticks to the inline start. A size container takes no width from
+what it holds, so in a parent that shrinks to its content the empty table is as wide as
+the `contain-intrinsic-inline-size` set beside it.
+
 ## File Structure
 
 ```

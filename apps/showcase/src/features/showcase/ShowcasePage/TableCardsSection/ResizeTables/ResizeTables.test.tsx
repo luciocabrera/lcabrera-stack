@@ -79,6 +79,15 @@ describe('ResizeTables', () => {
     expect(others).toStrictEqual(SHARED_COLUMNS.slice(1));
   });
 
+  it('says in the third table that nobody is late', () => {
+    const table = tableOf('Overdue borrowers');
+
+    expect(table.getByRole('heading').textContent).toBe('No overdue loans');
+    expect(
+      table.getByText('Everyone who borrowed a book has brought it back.'),
+    ).toBeDefined();
+  });
+
   it('keeps the heading of the numbers on one line', () => {
     expect(
       SHARED_COLUMNS.filter(({ shouldFitLabel }) => shouldFitLabel).map(

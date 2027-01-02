@@ -39,7 +39,10 @@ export const styles = stylex.create({
     alignItems: 'center',
     boxSizing: 'border-box',
     display: 'flex',
+    insetInlineStart: 0,
     justifyContent: 'center',
+    position: 'sticky',
+    width: '100cqi',
   },
   viewport: (height: number, width: number) => ({
     padding: spacing.md,

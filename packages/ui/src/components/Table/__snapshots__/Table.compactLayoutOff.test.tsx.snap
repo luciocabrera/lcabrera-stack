@@ -3,7 +3,7 @@
 exports[`a table with no compact layout > renders the same markup for no rows 1`] = `
 "<div data-layout="static" class="xb3r6kr x78zum5 x1n2onr6 xeuugli xh8yej3">
 <div class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf xeuugli x1ol2t1i xjabke0">
-<div data-testid="table-scroll-container" class="xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
+<div data-testid="table-scroll-container" class="x1ftyc5e xhhe0iq xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
 <table data-striped="true" data-testid="table" role="table" class="x1rea2x4 x13ncem3 x1vathgz x1gukg7c x11r6d5e xdt5ytf xeuugli xh8yej3 x8y04co x8imtto x1lt06fx x88cvj0 x1f8ni5 xcfv6zd xax3uh2" style="--x---x144is3o:var(--xcf1u3c);--x---x12o3om4:var(--x1q8kam1);--x---x1281lsz:var(--x1aubgty);--x---x1litysn:var(--xcf1u3c);--x---xla27ga:var(--x1q8kam1)">
 <thead data-testid="table-header" class="x1ee2qf8 x1usd8yt xphfyxy x7wzq59 x1ah107m xu96u03 x3m8u43 x13vifvy xh8yej3">
 <tr aria-rowindex="1" role="row" class="x5lecoc x1q0q8m5 xso031l xh8yej3 x1717udv x1ee2qf8 x1usd8yt xf5m44m   x16ye13r xq7o2wl x1s928wv xtoej9s x1g4t4jf x1m8qx3x x1r9ni5o x1iz7zxq x1pa3z21 xynf4tj x1qzfydo x4eaejv x1q5gytg" style="--x-maxHeight:32px;--x-minHeight:32px;--x-height:32px">
@@ -30,7 +30,7 @@ exports[`a table with no compact layout > renders the same markup for no rows 1`
 <tbody data-testid="table-body" class="x5yl94v">
 <tr class="xf5m44m">
 <td colSpan="4" class="x1717udv xng3xce xc342km">
-<div data-testid="table-empty-state-viewport" class="x1klpsag x6s0dn4 x9f619 x78zum5 xl56j7k">
+<div data-empty-state="" data-testid="table-empty-state-viewport" class="x1klpsag x6s0dn4 x9f619 x78zum5 x1o0tod xl56j7k x7wzq59 xzfn7dr">
 <div aria-busy="false" class="x1tkxup5 x107t428 x6s0dn4 x78zum5 xdt5ytf xl56j7k x2b8uid xh8yej3">
 <div class="xjsx7s2 xchz896 xh8yej3">
 </div>
@@ -56,7 +56,7 @@ exports[`a table with no compact layout > renders the same markup for no rows 1`
 exports[`a table with no compact layout > renders the same markup for rows 1`] = `
 "<div data-layout="static" class="xb3r6kr x78zum5 x1n2onr6 xeuugli xh8yej3">
 <div class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf xeuugli x1ol2t1i xjabke0">
-<div data-testid="table-scroll-container" class="xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
+<div data-testid="table-scroll-container" class="x1ftyc5e xhhe0iq xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
 <table data-striped="true" data-testid="table" role="table" class="x1rea2x4 x13ncem3 x1vathgz x1gukg7c x11r6d5e xdt5ytf xeuugli xh8yej3 x8y04co x8imtto x1lt06fx x88cvj0 x1f8ni5 xcfv6zd xax3uh2" style="--x---x144is3o:var(--xcf1u3c);--x---x12o3om4:var(--x1q8kam1);--x---x1281lsz:var(--x1aubgty);--x---x1litysn:var(--xcf1u3c);--x---xla27ga:var(--x1q8kam1)">
 <thead data-testid="table-header" class="x1ee2qf8 x1usd8yt xphfyxy x7wzq59 x1ah107m xu96u03 x3m8u43 x13vifvy xh8yej3">
 <tr aria-rowindex="1" role="row" class="x5lecoc x1q0q8m5 xso031l xh8yej3 x1717udv x1ee2qf8 x1usd8yt xf5m44m   x16ye13r xq7o2wl x1s928wv xtoej9s x1g4t4jf x1m8qx3x x1r9ni5o x1iz7zxq x1pa3z21 xynf4tj x1qzfydo x4eaejv x1q5gytg" style="--x-maxHeight:32px;--x-minHeight:32px;--x-height:32px">
@@ -138,7 +138,7 @@ exports[`a table with no compact layout > renders the same markup for rows 1`] =
 exports[`a table with no compact layout > renders the same markup for rows on their way 1`] = `
 "<div data-layout="static" class="xb3r6kr x78zum5 x1n2onr6 xeuugli xh8yej3">
 <div class="x87n9y1 x1y0btm7 xmkeg23 xb3r6kr x78zum5 xdt5ytf xeuugli x1ol2t1i xjabke0">
-<div data-testid="table-scroll-container" class="xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
+<div data-testid="table-scroll-container" class="x1ftyc5e xhhe0iq xkcm761 x1597r2g x193iq5w xw2csxc x10wlt62">
 <table data-striped="true" data-testid="table" role="table" class="x1rea2x4 x13ncem3 x1vathgz x1gukg7c x11r6d5e xdt5ytf xeuugli xh8yej3 x8y04co x8imtto x1lt06fx x88cvj0 x1f8ni5 xcfv6zd xax3uh2" style="--x---x144is3o:var(--xcf1u3c);--x---x12o3om4:var(--x1q8kam1);--x---x1281lsz:var(--x1aubgty);--x---x1litysn:var(--xcf1u3c);--x---xla27ga:var(--x1q8kam1)">
 <thead data-testid="table-header" class="x1ee2qf8 x1usd8yt xphfyxy x7wzq59 x1ah107m xu96u03 x3m8u43 x13vifvy xh8yej3">
 <tr aria-rowindex="1" role="row" class="x5lecoc x1q0q8m5 xso031l xh8yej3 x1717udv x1ee2qf8 x1usd8yt xf5m44m   x16ye13r xq7o2wl x1s928wv xtoej9s x1g4t4jf x1m8qx3x x1r9ni5o x1iz7zxq x1pa3z21 xynf4tj x1qzfydo x4eaejv x1q5gytg" style="--x-maxHeight:32px;--x-minHeight:32px;--x-height:32px">
