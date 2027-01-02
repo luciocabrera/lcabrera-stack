@@ -23,4 +23,4 @@ fix(ui): keep a table one tab stop when its cells hold links
 
 - Current step: built and tested; checks and pull request text
 - Blockers: none
-- Next: take #2429 in when it is on main; merge after release 35
+- Next: merge after release 35
