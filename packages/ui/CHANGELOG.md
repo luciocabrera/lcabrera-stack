@@ -1,5 +1,82 @@
 # @lcabrera/ui
 
+## 0.55.0
+
+### Minor Changes
+
+- c69adba: A `Table` shown as cards can sort by several columns: "Add another sort" adds a "Then by" line, and each line has its own direction and a × that removes it. On a table with a starting order the first line has a round arrow instead, which brings that order back. Choosing another column in "Sort by" now changes that line and keeps the others, also in a table with `initialSorting`. A table with `sortMode='single'` keeps one line. Changes made there no longer show the "saved" message, which covered the first card on a phone.
+
+  New texts in `table`: `addSort`, `removeSort`, `sortDirectionOf` and `sortThenBy`. They are in English until you translate them.
+
+- 620a5b9: A reader can choose which filters stand in the bar above a table, and in what order.
+
+  - The tab "Filters" of the table settings has a new part with every filter that can stand in the bar: a switch for each, and a place in the order. The bar changes after Accept. "Reset Filter Bar" goes back to what the app declared.
+  - It is on for every table with `quickFilters` that shows its settings and has a `viewSwitchKey` or a `persistenceKey` to save the choice under. The bar starts as you declare it, with the first search box moved to the front if it was not there. `canChooseQuickFilters={false}` turns it off for a table and keeps your order, and `tableDefaults={{ canChooseQuickFilters: false }}` on `AppProviders` for every table of an app.
+  - The first search box always stays in the bar. `isAlwaysShown` on an entry of `quickFilters` keeps others in the bar too.
+  - A filter that leaves the bar while it is on keeps filtering, and gets a chip in the line under the bar.
+  - Every list a reader can order by dragging now has a button up and a button down on each row, so it works from a keyboard and on a touch screen: the columns, the sort, the groups, the aggregates and the tabs of the settings panel. On a touch screen its rows are 44 pixels high.
+
+  `TableRouteView` and `TableLayout` take `canChooseQuickFilters` too. The choice is saved in the global settings as `tableDisplay.quickFilters`. The new translations are `common.moveUp`, `common.moveDown`, `common.movedTo`, `tableSettings.filterBar`, `tableSettings.filterBarHint` and `tableSettings.filterBarReset`. An app that types its texts as the complete `Translations` has to add them.
+
+- e4060db: `emptyNotice` lets an app say why a table is empty when the app filtered the rows itself: `emptyNotice={{ title, message, actions }}` on `Table`, `TableLayout` and `TableRouteView`. The table stays on the page, so its header and a pinned settings panel no longer go away with the last row. It shows only while the table has no failed load and no active filter of its own. Without it nothing changes.
+- 3040620: An action of a table's `emptySearch` can say which columns' filters it removes, with `clears: ['createdAt']`. When your actions name every other filter that is on, the table leaves out "Clear other filters", so a search that finds nothing no longer shows two buttons that do the same. An action without `clears` changes nothing.
+- 2d4a34c: A table with `quickFilters` gets a line under the bar. It says how many rows are shown and has a chip for each active filter the bar has no control for, one for a sort the reader chose, and "Clear filters". Pressing a chip removes that filter, or brings back the order the table started with. Above cards a × beside "Sort by" clears the sort.
+
+  `activeFilterChips` on `Table`, `TableLayout` and `TableRouteView` sets what the line names: `'hidden-in-bar'`, `'all'` or `'none'`. A table without `quickFilters` shows the line only when it is set.
+
+  Two dates in the bar whose first day is later than the last one are marked, and the empty table says why it is empty.
+
+  The new translations are `table.clearSort`, `table.datesReversed`, `table.moreFilters`, `table.shownRows`, `table.shownRowsShort` and `table.sortedBy`. An app that types its texts as the complete `Translations` has to add them.
+
+- 378a74b: Content no longer moves or sits off centre because of a scroll bar. Tabs, forms, side panels, the navigation menu, the app shell and lists of options keep the bar's width free on both sides; `Agenda` and a `Table` that scrolls itself keep it on the right only. A `Form` with a fixed height keeps that room in the padding around it, so give its container at least 1.25rem of inline padding. New prop: `hasScrollRoom` on `SidePanelBody`, on by default; turn it off when the content scrolls itself.
+
+  Where a scroll bar takes room, a `Table` can change to cards a little earlier. `compactBelow` and the 30rem of the view switch count the width inside the table's box. With `shouldFillHeight` that width is now always a bar smaller, not only while the bar shows, and everything in `AppShell` has a bar's width less on a page that scrolls, and twice that on one that does not. Nothing changes where bars lie over the content, as on phones.
+
+  Pressing an empty part of a tab in a `Form` with a pinned footer no longer scrolls the page.
+
+- 3fe97a9: Every column of a static `Table` with `features={{ resize: true }}` can be resized by what is on screen.
+
+  - The end of a column follows the pointer, also beside a `width: 'fill'` column. The first pull holds every column at the width it is drawn at.
+  - A column without a `minWidth` can be made as narrow as its heading, and no narrower.
+  - The handle of the last column no longer makes the table scroll sideways, and it stands before the settings button in the corner.
+  - The handles are reached with the Tab key in the static layout.
+  - `isStatic: true` with `isResizable: true` now shows a handle. Before, `isStatic` always won. Remove `isResizable` where you do not want one.
+  - "Reset Column Widths" in the column menu gives every column its first width back.
+  - `columnWidthsKey` keeps the widths of a table that holds its own rows after a reload, in a cookie of at most 2,000 characters for all tables.
+  - With `resize` on, a static table keeps the room of its sideways scroll bar, but not where it shows cards.
+
+  `commands.resetColumnWidths` is a new text to translate.
+
+- d7c7590: A reader can go back to the order a list opened in, the loader's `defaultSorting` or the `initialSorting` of a `Table`.
+
+  - On such a list the sort chip above the rows, and the button beside "Sort by" above cards, have a round arrow that brings that order back. After the reader clears the sort the chip says "Not sorted" and still goes back. A list without a starting order keeps the × that clears the sort.
+  - "Reset Sorting" and "Reset All Settings" in the table settings now go back to the starting order, after Accept. Before, they only undid what was not accepted yet, which Cancel does too. On a list without a starting order they work as before.
+  - After going back, the address has no `sorting` parameter, and the next column the reader picks replaces the starting order again.
+  - Choosing the direction a column is already sorted in, in the column menu or the column settings, now keeps the sort. "Clear Sorting" removes it.
+  - In a virtual table without a search box, removing the last chip or clearing the filters gives the focus to the settings button. Before, it went to a cell, which could move out of view with its row.
+
+  `createTableRouteLoader` returns the order as `metaState.startingSorting`. The new translations are `table.backToStartingSort` and `table.notSorted`. An app that types its texts as the complete `Translations` has to add them. `RestoreIcon` is new.
+
+### Patch Changes
+
+- 53f86ef: "Close drawer" (×) closes a pinned settings panel of a `Table`, of the table or of a column. It did nothing before. Choices that were not accepted are dropped, and the pin is kept, so the panel opens pinned the next time. The focus goes to the button that opens the panel. "Accept" and "Cancel" still leave a pinned panel open.
+- 53f86ef: A static `Table` shown as cards no longer has an empty strip with a line above the first card on a phone. It was there in a table with a `viewSwitchKey` and without a title bar and "Sort by", where the settings button is hidden.
+- 53f86ef: A settings panel of a `Table`, of the table or of a column, can be pinned only while the table is at least 46rem wide, which leaves its rows 20rem. In a narrower table a pinned panel covered the rows and its close button was cut off. There the panel now has no pin button and opens as an ordinary one, also when a pin is saved. The saved pin is kept, and applies again when the table is wide. The width that counts is the table's, not the window's.
+
+  A pinned panel is also never drawn so wide that less than 20rem is left for the rows.
+
+  In the static layout, the focus ring of a table with `shouldFillHeight` goes around the table and no longer around its pinned panel. A table without `shouldFillHeight` keeps its border around its rows when the pinned panel is taller.
+
+  `SidePanelHeaderToolbar` shows no pin button when `onTogglePin` is left out.
+
+- 53f86ef: The keyboard focus is no longer lost to the page around a settings panel of a `Table`, of the table or of a column. When the panel closes, the focus goes back to the button that opens it, also after the panel was pinned and unpinned. When a pinned panel leaves the table so narrow that it hides that button, the focus goes to "Unpin drawer". When the table gets too narrow for a pin while "Pin drawer" has the focus, it goes to "Close drawer". The focus stays where it is when something else that shows has it.
+- 84180d6: The README says where to change a global setting or the language for a section since 0.34.0: in the root loader. The loader of a nested layout is not read for them when the root loader returns them, so an app that changed them in a layout has to move that code. In the root loader the change applies to the whole app, not to one section. It has an example with a default menu size.
+
+  The note on `showErrors()` of a form's `ref` says that a field that passes keeps an error the server gave it.
+
+- 88096ac: `Table`: in Chromium, the "Sorted by" chip shows at once after a reader switches a table with `activeFilterChips` from cards to the "Table" view. It stayed hidden until the window changed its size.
+- 03edad5: On back and forward, a table that scrolls in its own box returns to the position it had. That is the virtual layout, and a static table with `shouldFillHeight`, as a table and as cards. A list that loads by pages moves down as its pages load, until the reader scrolls, touches the table or presses a key. Two tables on one page each keep their own position. A changed filter or sort still starts at the top in the virtual layout and in a static table with `onLoadMore`, and a full reload starts at the top. There is nothing to set.
+
 ## 0.54.0
 
 ### Minor Changes
