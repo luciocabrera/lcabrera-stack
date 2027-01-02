@@ -2,9 +2,9 @@ import * as stylex from '@stylexjs/stylex';
 
 import { Button } from '#ui/components/Button';
 import { getCompactControlStyle } from '#ui/components/Navbar/utils/getCompactControlStyle.util';
+import { THEME_ICONS } from '#ui/components/ThemePicker/ThemePicker.constants';
 import { useTheme } from '#ui/hooks/useTheme.hook';
 import { useTranslations } from '#ui/hooks/useTranslations.hook';
-import { THEME_ICONS } from '#ui/utils/theme/theme.constants';
 
 import { styles } from '../../AppNavigation.stylex';
 import { useNavigationLayout } from '../../hooks/useNavigationLayout.hook';

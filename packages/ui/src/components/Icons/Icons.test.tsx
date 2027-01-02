@@ -44,6 +44,8 @@ import { MaximizeIcon } from './MaximizeIcon';
 import { MenuCloseIcon } from './MenuCloseIcon';
 import { MenuIcon } from './MenuIcon';
 import { MinimizeIcon } from './MinimizeIcon';
+import { MonitorIcon } from './MonitorIcon';
+import { MoonIcon } from './MoonIcon';
 import { MoreVerticalIcon } from './MoreVerticalIcon';
 import { PaidIcon } from './PaidIcon';
 import { PanelLeftCloseIcon } from './PanelLeftCloseIcon';
@@ -63,6 +65,7 @@ import { SortClearIcon } from './SortClearIcon';
 import { SortDescIcon } from './SortDescIcon';
 import { SortNeutralIcon } from './SortNeutralIcon';
 import { SuccessIcon } from './SuccessIcon';
+import { SunIcon } from './SunIcon';
 import { UngroupRowsIcon } from './UngroupRowsIcon';
 import { UserIcon } from './UserIcon';
 import { UsersIcon } from './UsersIcon';
@@ -95,6 +98,8 @@ const iconComponents = [
   { Component: MenuCloseIcon, defaultSize: 24, name: 'MenuCloseIcon' },
   { Component: MenuIcon, defaultSize: 24, name: 'MenuIcon' },
   { Component: MinimizeIcon, defaultSize: 16, name: 'MinimizeIcon' },
+  { Component: MonitorIcon, defaultSize: 24, name: 'MonitorIcon' },
+  { Component: MoonIcon, defaultSize: 24, name: 'MoonIcon' },
   { Component: MoreVerticalIcon, defaultSize: 12, name: 'MoreVerticalIcon' },
   {
     Component: PanelLeftCloseIcon,
@@ -118,6 +123,7 @@ const iconComponents = [
   { Component: CopyIcon, defaultSize: 24, name: 'CopyIcon' },
   { Component: ExpandAllIcon, defaultSize: 16, name: 'ExpandAllIcon' },
   { Component: PlusIcon, defaultSize: 24, name: 'PlusIcon' },
+  { Component: SunIcon, defaultSize: 24, name: 'SunIcon' },
   { Component: UngroupRowsIcon, defaultSize: 16, name: 'UngroupRowsIcon' },
   { Component: UserIcon, defaultSize: 24, name: 'UserIcon' },
   { Component: WarningIcon, defaultSize: 24, name: 'WarningIcon' },

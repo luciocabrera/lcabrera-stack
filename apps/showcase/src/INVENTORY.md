@@ -247,8 +247,9 @@ Self-contained, server-only auth for the secured-routes showcase.
 | -------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Root`                     | `root/Root.component.tsx`          | This app's root route: `@lcabrera/ui`'s `RootComponent` with this app's id, route links and logout route (ADR-053) — the shell assembly itself lives in the package                         |
 | `getNavigationItems`       | `root/getNavigationItems.util.tsx` | This app's own sidebar route links, sized to the navigation density it is called with. The dashboard flag it takes decides whether `/evals` is in the list                                  |
-| `THEMES`                   | `theme/themes.ts`                  | The named themes a reader picks from, for the loader, the document and the shell: built-in light and dark, `sand` and `dusk`, and the device; `e2e/themes.spec.ts` drives them in a browser |
+| `THEMES`                   | `theme/themes.tsx`                 | The named themes a reader picks from, for the loader, the document and the shell: built-in light and dark, `sand` and `dusk`, and the device; `e2e/themes.spec.ts` drives them in a browser |
 | `sandColors`, `duskColors` | `theme/themes.stylex.ts`           | The colours of the two themes the app adds; each leaves most tokens to the built-in light or dark value                                                                                     |
+| `ThemeIcon`                | `theme/ThemeIcon/`                 | The drawn icon of a theme the app adds, in the text colour                                                                                                                                  |
 
 ---
 
