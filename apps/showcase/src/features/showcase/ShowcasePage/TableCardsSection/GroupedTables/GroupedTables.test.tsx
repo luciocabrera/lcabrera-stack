@@ -97,9 +97,9 @@ describe('GroupedTables, costs-one-heading', () => {
 
   it('shows the sums of each workshop', () => {
     expect(rowsOf('costs-one-heading')).toStrictEqual([
-      ['WorkshopHarbour', 'Paid€ 4,408.00', 'Deposit€ 500.00'],
-      ['WorkshopStation', 'Paid€ 12.50', 'Deposit€ 12.50'],
-      ['WorkshopGrand total', 'Paid€ 4,420.50', 'Deposit€ 512.50'],
+      ['WorkshopHarbour(3)3 rows', 'Paid€ 4,408.00', 'Deposit€ 500.00'],
+      ['WorkshopStation(1)1 row', 'Paid€ 12.50', 'Deposit€ 12.50'],
+      ['WorkshopGrand total(4)4 rows', 'Paid€ 4,420.50', 'Deposit€ 512.50'],
     ]);
   });
 });
@@ -117,16 +117,36 @@ describe('GroupedTables, costs-by-state', () => {
 
   it('leaves out the subtotal of a workshop with one state', () => {
     expect(rowsOf('costs-by-state')).toStrictEqual([
-      ['WorkshopHarbour', 'StateRepaired', 'Paid€ 4,008.00', 'Deposit€ 500.00'],
       [
         'WorkshopHarbour',
-        'StateWaiting for parts',
+        'StateRepaired(2)2 rows',
+        'Paid€ 4,008.00',
+        'Deposit€ 500.00',
+      ],
+      [
+        'WorkshopHarbour',
+        'StateWaiting for parts(1)1 row',
         'Paid€ 400.00',
         'Deposit€ 0.00',
       ],
-      ['WorkshopHarbour total', 'State', 'Paid€ 4,408.00', 'Deposit€ 500.00'],
-      ['WorkshopStation', 'StateRepaired', 'Paid€ 12.50', 'Deposit€ 12.50'],
-      ['WorkshopGrand total', 'State', 'Paid€ 4,420.50', 'Deposit€ 512.50'],
+      [
+        'WorkshopHarbour total(3)3 rows',
+        'State',
+        'Paid€ 4,408.00',
+        'Deposit€ 500.00',
+      ],
+      [
+        'WorkshopStation',
+        'StateRepaired(1)1 row',
+        'Paid€ 12.50',
+        'Deposit€ 12.50',
+      ],
+      [
+        'WorkshopGrand total(4)4 rows',
+        'State',
+        'Paid€ 4,420.50',
+        'Deposit€ 512.50',
+      ],
     ]);
   });
 });
