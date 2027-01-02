@@ -80,9 +80,12 @@ describe('ResizeTables', () => {
   });
 
   it('says in the third table that nobody is late', () => {
-    expect(tableOf('Overdue borrowers').getByRole('heading').textContent).toBe(
-      'No overdue loans',
-    );
+    const table = tableOf('Overdue borrowers');
+
+    expect(table.getByRole('heading').textContent).toBe('No overdue loans');
+    expect(
+      table.getByText('Everyone who borrowed a book has brought it back.'),
+    ).toBeDefined();
   });
 
   it('keeps the heading of the numbers on one line', () => {
