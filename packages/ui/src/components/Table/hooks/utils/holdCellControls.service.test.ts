@@ -86,13 +86,28 @@ describe('holdCellControls', () => {
     expect(readTabIndex('link')).toBe('-1');
   });
 
-  it('holds the rows that mount later and a control that asks for a stop again', async () => {
+  it('holds the rows that mount later', async () => {
     const { body } = mount(row('<a id="link" href="/a">A</a>'));
     body?.insertAdjacentHTML('beforeend', row('<button id="late">B</button>'));
+    await settle();
+
+    expect(readTabIndex('late')).toBe('-1');
+  });
+
+  it('holds a control that asks for a stop again', async () => {
+    mount(row('<a id="link" href="/a">A</a>'));
     byId('link').setAttribute('tabindex', '0');
     await settle();
 
-    expect(readTabIndexes(['link', 'late'])).toEqual(['-1', '-1']);
+    expect(readTabIndex('link')).toBe('-1');
+  });
+
+  it('holds a control with a place of its own in the tab order, and gives that back', () => {
+    mount(row('<input id="field" tabindex="2">'));
+    expect(readTabIndex('field')).toBe('-1');
+
+    byId('field').focus();
+    expect(byId('field').outerHTML).toBe('<input id="field" tabindex="2">');
   });
 
   it.each(['<div popover="auto">', '<dialog open>'])(

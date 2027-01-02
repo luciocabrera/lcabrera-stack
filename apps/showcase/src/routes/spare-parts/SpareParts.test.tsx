@@ -5,6 +5,7 @@ import { createRoutesStub } from 'react-router';
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
 import * as spareParts from './root';
+import { SPARE_PART_COLUMNS, SPARE_PARTS } from './SpareParts.constants';
 
 const Stub = createRoutesStub([
   { Component: spareParts.default, path: '/spare-parts' },
@@ -32,8 +33,19 @@ describe('spare parts route', () => {
         .value,
     ).toBe('7');
     expect(screen.getByRole('button', { name: 'Save Part 2' })).toBeTruthy();
+    expect(
+      screen.getAllByRole('columnheader').map((header) => header.textContent),
+    ).toEqual(['Number', 'Part', 'Supplier', 'Count']);
     expect(spareParts.meta()).toEqual([
       { title: 'Spare parts - Data Dashboard' },
     ]);
+  });
+
+  it('has parts of nine suppliers, each with a number of its own', () => {
+    expect(new Set(SPARE_PARTS.map(({ supplier }) => supplier)).size).toBe(9);
+    expect(SPARE_PARTS[9]?.supplier).toBe('Supplier 1');
+    expect(SPARE_PART_COLUMNS.find((column) => column.isPrimaryKey)?.key).toBe(
+      'id',
+    );
   });
 });

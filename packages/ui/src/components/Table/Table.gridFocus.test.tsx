@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { useRef } from 'react';
 import { describe, expect, it } from 'vite-plus/test';
 
@@ -30,6 +36,15 @@ const columns: TableColumn<TestRow>[] = [
   { key: 'status', label: 'Status' },
 ];
 
+const columnsWithField: TableColumn<TestRow>[] = [
+  { isPrimaryKey: true, key: 'id', label: 'Id' },
+  {
+    key: 'city',
+    label: 'City',
+    render: ({ id }) => <input aria-label={`City of ${String(id)}`} />,
+  },
+];
+
 const rows: readonly TestRow[] = Array.from(
   { length: TOTAL_ROWS },
   (_unused, index) => ({
@@ -50,7 +65,11 @@ const attachScrollMetrics = (container: HTMLDivElement | null) => {
   });
 };
 
-const Harness = () => {
+type HarnessProps = {
+  readonly tableColumns?: TableColumn<TestRow>[];
+};
+
+const Harness = ({ tableColumns = columns }: HarnessProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -61,7 +80,7 @@ const Harness = () => {
 
   return (
     <TableConfigProvider<TestRow>
-      columnsState={{ columns }}
+      columnsState={{ columns: tableColumns }}
       metaState={{ overscan: OVERSCAN, rowHeight: ROW_HEIGHT }}
     >
       <TableFocusProvider>
@@ -358,5 +377,31 @@ describe('grid focus model', () => {
 
     expect(getAllTabStops()).toEqual([cell]);
     expect(readFocusedCell()).toEqual({ ariaRowIndex: '3', text: 'City 1' });
+  });
+
+  it.each([
+    { isHandled: false, name: 'goes back to the cell on Escape in a field' },
+    { isHandled: true, name: 'stays in a field that uses Escape itself' },
+  ])('$name', async ({ isHandled }) => {
+    render(<Harness tableColumns={columnsWithField} />);
+    const field = screen.getByRole('textbox', { name: 'City of 0' });
+    if (isHandled) {
+      field.addEventListener('keydown', (event) => {
+        event.preventDefault();
+      });
+    }
+
+    await act(async () => {
+      field.focus();
+    });
+    const keyDown = createEvent.keyDown(field, { key: 'Escape' });
+    await act(async () => {
+      fireEvent(field, keyDown);
+    });
+
+    expect(keyDown.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(
+      isHandled ? field : field.closest('td'),
+    );
   });
 });
