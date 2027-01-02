@@ -6,6 +6,8 @@ status: active
 branch: fix/2451-ui-empty-state-centre
 area:
   - packages/ui/src/components/Table/TableEmptyState/**
+  - packages/ui/src/components/Table/TableStaticContent/TableStaticContent.stylex.ts
+  - apps/showcase/src/features/showcase/ShowcasePage/TableCardsSection/ResizeTables/**
 started: 2026-12-31
 updated: 2026-12-31
 plan: (none)

@@ -16,6 +16,7 @@ export const TableStaticEmptyState = () => {
     >
       <TableSpanningCell customStylex={styles.cell}>
         <div
+          data-empty-state=''
           data-testid='table-empty-state-viewport'
           {...stylex.props(styles.staticViewport)}
         >
