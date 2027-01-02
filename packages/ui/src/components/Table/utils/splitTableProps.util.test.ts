@@ -20,6 +20,7 @@ const OWN_KEYS = [
   'canChooseQuickFilters',
   'cellPalette',
   'cellRenderers',
+  'columnWidthsKey',
   'columns',
   'compactBelow',
   'compactLayout',

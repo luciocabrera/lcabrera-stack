@@ -140,6 +140,7 @@ export const translationsEs: TranslationOverrides = {
     pinLeft: 'Fijar a la izquierda',
     pinRight: 'Fijar a la derecha',
     removeGroupKey: 'Quitar esta agrupación',
+    resetColumnWidths: 'Restablecer los anchos de las columnas',
     sortAscending: 'Ascendente',
     sortDescending: 'Descendente',
   },

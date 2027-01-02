@@ -7,6 +7,8 @@ import { hasTableCorner } from '../utils/hasTableCorner.util';
 import {
   cardsAlways,
   cardsBelow,
+  resizableFrom,
+  resizableView,
   tableStaticContentStyles as styles,
 } from './TableStaticContent.stylex';
 
@@ -16,6 +18,10 @@ export const useCardsLayout = () => {
   const hasCards = useHasTableCards();
   const view = useTableView();
   const hasCorner = hasTableCorner(presentation);
+  const resizableStylex =
+    view === 'adaptive' ? resizableFrom[compactBelow] : resizableView[view];
+
+  const tableBarStylex = hasCards ? resizableStylex : styles.resizable;
 
   return {
     cardsStylex: hasCards && [
@@ -25,5 +31,6 @@ export const useCardsLayout = () => {
     hasCards,
     hasCorner,
     hasSortAbove: hasCards && !hasCorner && features.columnMenu,
+    scrollBarStylex: features.resize && tableBarStylex,
   };
 };

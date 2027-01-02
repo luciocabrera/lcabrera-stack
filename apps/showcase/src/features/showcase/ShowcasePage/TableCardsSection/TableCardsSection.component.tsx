@@ -9,6 +9,7 @@ import { ShowcaseSection } from '../ShowcaseSection';
 import { CardFieldsTables } from './CardFieldsTables';
 import { GroupedTables } from './GroupedTables';
 import { PagedTables } from './PagedTables';
+import { ResizeTables } from './ResizeTables';
 import { RowActionsTables } from './RowActionsTables';
 import { SearchTable } from './SearchTable';
 import { StockTable } from './StockTable';
@@ -64,6 +65,7 @@ export const TableCardsSection = () => {
         <StockTable />
         <SearchTable />
         <ViewTables />
+        <ResizeTables />
         <RowActionsTables />
         <CardFieldsTables />
         <PagedTables />

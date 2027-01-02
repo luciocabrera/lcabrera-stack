@@ -13,7 +13,12 @@ const {
   useGetTableIsLoadingMoreMock,
 } = vi.hoisted(() => ({
   MockTableHeaderCell: vi.fn(
-    ({ columnKey }: { readonly columnKey: string }) => <th>Col:{columnKey}</th>,
+    ({
+      columnKey,
+    }: {
+      readonly columnKey: string;
+      readonly isLastColumn: boolean;
+    }) => <th>Col:{columnKey}</th>,
   ),
   MockTableRow: vi.fn(({ children }: { readonly children: ReactNode }) => (
     <tr>{children}</tr>
@@ -90,6 +95,34 @@ describe('TableHeader', () => {
     );
 
     expect(screen.getByText('Col:name').textContent).toBe('Col:name');
+  });
+
+  it('tells only the last column on screen that it is the last', () => {
+    useGetTableIsLoadingMock.mockReturnValue(false);
+    useGetTableIsLoadingMoreMock.mockReturnValue(false);
+    useGetPinnedColumnPartitionMock.mockReturnValue({
+      centerCols: [{ key: 'name', label: 'Name' }],
+      leftPinnedCols: [{ key: 'id', label: 'Id' }],
+      rightPinnedCols: [{ key: 'age', label: 'Age' }],
+    });
+    MockTableHeaderCell.mockClear();
+
+    render(
+      <table>
+        <TableHeader />
+      </table>,
+    );
+
+    expect(
+      MockTableHeaderCell.mock.calls.map(([{ columnKey, isLastColumn }]) => [
+        columnKey,
+        isLastColumn,
+      ]),
+    ).toStrictEqual([
+      ['id', false],
+      ['name', false],
+      ['age', true],
+    ]);
   });
 
   it('renders pinned columns', () => {

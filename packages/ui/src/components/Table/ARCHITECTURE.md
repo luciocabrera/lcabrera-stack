@@ -93,6 +93,14 @@ it there, so neither prop is drilled and neither is written to a store.
   is fixed at its stored size or its start width, the numbers
   `getPinnedColumnOffsets` computes the sticky offsets from, so the offsets
   match the widths the browser renders.
+- A static column with a stored width is fixed at it. The first pull or key press
+  stores the drawn width of every column (`useColumnWidthsMeasure`), so the browser has
+  no room to share again. `useHasHeldColumns` then tells `TableBase`, which sets
+  `tableFillerVars.display`, and an empty `::after` cell of every `TableRow` takes the
+  room that is left. `useResetColumnSizing` measures a first width in a layout effect,
+  after a draw without stored widths. The last handle stands inside the table, or before
+  the settings button in the corner (`resolveHandlePlace`)
+  ([ADR-223](../../../../../docs/decisions/ADR-223-a-resize-in-a-static-table-holds-every-column-at-its-drawn-width.md)).
 - A header with a sort sign needs room for it, so `withSortSignRoom` raises the
   column's minimum where the table is drawn, in both layouts. A static column takes
   its width from its cells, so `resolveCellSignRoomStyles` gives them the same room as
@@ -1060,6 +1068,12 @@ state in memory with or without a router.
   so tables in different apps that share a `persistenceKey` never collide
 - Query revalidation is conditional: only effective filter/sort URL changes trigger
   redirect and loader rerun.
+
+`columnWidthsKey` is the exception: `TableOwnStack` seeds the widths from the global
+settings store (`initialColumnSizing`) and provides `TableWidthsSaveContext`, and
+`useSaveColumnWidths` writes them after a resize, a reset or an accepted settings panel.
+They are in the cookie `table-widths` (`utils/tableWidths/`), which `getRootLoaderData`
+reads.
 
 ```mermaid
 graph LR
