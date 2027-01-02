@@ -2,7 +2,7 @@
 id: theme-icons
 title: feat(ui): let each named theme bring its own icon
 owner: agent:claude
-status: active
+status: review
 branch: chore/2168-theme-icons
 area:
   - packages/ui/src/components/ThemePicker/**
@@ -10,7 +10,7 @@ area:
   - packages/ui/src/utils/theme/**
   - packages/ui/src/components/AppNavigation/NavigationFooter/**
 started: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-02
 plan: (none)
 pr: #2461
 issue: #2168
