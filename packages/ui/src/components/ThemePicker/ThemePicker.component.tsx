@@ -29,6 +29,8 @@ export const ThemePicker = ({
     ({ key }) => key === namedThemes.chosenKey,
   );
 
+  const icon = chosen?.icon || THEME_ICONS[preference];
+
   const handleChange = ({ target }: ChangeEvent<HTMLSelectElement>) => {
     namedThemes.chooseTheme(target.value);
   };
@@ -37,7 +39,7 @@ export const ThemePicker = ({
     <Select
       aria-label={label ?? navigation.theme}
       customStylex={customStylex}
-      icon={isIconOnly ? (chosen?.icon ?? THEME_ICONS[preference]) : undefined}
+      icon={isIconOnly ? icon : undefined}
       onChange={handleChange}
       options={namedThemes.options.map(({ key, label: optionLabel }) => ({
         label: getThemeLabel({

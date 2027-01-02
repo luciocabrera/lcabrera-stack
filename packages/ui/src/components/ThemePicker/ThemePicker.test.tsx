@@ -132,6 +132,25 @@ describe('ThemePicker', () => {
     expect(screen.queryByText('phone')).toBeNull();
   });
 
+  it('draws the built-in icon when an app turns its own off with a condition', () => {
+    const themes = {
+      ...NAMED_THEMES,
+      options: NAMED_THEMES.options.map((option) => ({
+        ...option,
+        icon: false,
+      })),
+    };
+    const { container } = render(
+      <NamedThemeProvider savedKey='ink' themes={themes}>
+        <ThemePicker isIconOnly />
+      </NamedThemeProvider>,
+    );
+
+    expect(
+      container.querySelector(':scope span[aria-hidden] > svg')?.outerHTML,
+    ).toBe(renderToStaticMarkup(THEME_ICONS.dark));
+  });
+
   it('takes a size and styles, and draws no icon by default', () => {
     const { container } = renderPicker({
       customStylex: overrideStyles.wide,
