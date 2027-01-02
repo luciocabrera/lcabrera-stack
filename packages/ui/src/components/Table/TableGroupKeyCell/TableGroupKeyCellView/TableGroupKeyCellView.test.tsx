@@ -20,6 +20,12 @@ vi.mock('../TableGroupKeyLink', () => ({
   ),
 }));
 
+vi.mock('../TableGroupRowCount/TableGroupRowCount.component', () => ({
+  TableGroupRowCount: ({ count }: { readonly count: number }) => (
+    <span data-testid='row-count'>{count}</span>
+  ),
+}));
+
 const SUBTOTAL_CLASS =
   stylex.props(tableGroupKeyCellStyles.subtotalText).className ?? '';
 
@@ -81,6 +87,24 @@ describe('TableGroupKeyCellView', () => {
     expect(screen.queryByTestId('link')).toBeNull();
     expect(screen.getByTestId('drawn').parentElement).toBe(titled());
   });
+
+  it('puts the number of rows after the name, outside its link and its cut', () => {
+    renderView({});
+
+    const count = screen.getByTestId('row-count');
+
+    expect(count.textContent).toBe('2');
+    expect(count.previousElementSibling).toBe(titled());
+  });
+
+  it.each([{ isCarried: true }, { isInnermost: false }])(
+    'leaves the number out of a cell that names an outer group: %o',
+    (cell) => {
+      renderView(cell);
+
+      expect(screen.queryByTestId('row-count')).toBeNull();
+    },
+  );
 
   it('sets a subtotal in the subtotal weight', () => {
     renderView({ isSubtotal: true });

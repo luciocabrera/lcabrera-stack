@@ -7,6 +7,7 @@ import type { TableColumn } from '#ui/components/Table/Table.types';
 
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { readTextWithoutRowCount } from '#ui/utils/tests/readTextWithoutRowCount.util';
 
 type TestRow = Record<string, unknown>;
 
@@ -162,7 +163,7 @@ describe('a grouped table under the grid ARIA model', () => {
 
     const cells = screen
       .getAllByTestId('table-group-key-cell')
-      .map((cell) => cell.textContent);
+      .map((cell) => readTextWithoutRowCount(cell));
 
     expect(cells).toStrictEqual(['Paris', 'Berlin', 'Mitte']);
     expect(
@@ -231,7 +232,9 @@ describe('a grouped table under the grid ARIA model', () => {
       'table-group-header-row',
     );
     expect(focused?.getAttribute('role')).toBe('gridcell');
-    expect(focused?.previousElementSibling?.textContent).toBe('Paris');
+    expect(readTextWithoutRowCount(focused?.previousElementSibling)).toBe(
+      'Paris',
+    );
 
     await pressKey('ArrowRight');
 

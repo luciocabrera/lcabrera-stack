@@ -33,6 +33,10 @@ vi.mock('./TableGroupKeyLink', () => ({
   TableGroupKeyLink: ({ text }: { readonly text: string }) => text,
 }));
 
+vi.mock('./TableGroupRowCount/TableGroupRowCount.component', () => ({
+  TableGroupRowCount: () => <></>,
+}));
+
 const GROUPING_KEYS = ['city', 'district'];
 
 const summaryOf = (

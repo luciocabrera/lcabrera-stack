@@ -13,6 +13,7 @@ import { useFocusStore } from '#ui/components/Table/contexts/TableFocus/focus/us
 import { useTableGroupFoldAll } from '#ui/components/Table/hooks';
 import { TABLE_GROUP_ROW_FIELD } from '#ui/components/Table/Table.constants';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { readTextWithoutRowCount } from '#ui/utils/tests/readTextWithoutRowCount.util';
 import { setUpMicrotaskFrames } from '#ui/utils/tests/setUpMicrotaskFrames.util';
 
 type TestRow = Record<string, unknown>;
@@ -155,7 +156,7 @@ const enterGrid = async () => {
 const drawnLabels = () =>
   getRows().map((row) =>
     [...row.querySelectorAll('[data-testid="table-group-key-cell"]')]
-      .map((cell) => cell.textContent?.trim() ?? '')
+      .map((cell) => readTextWithoutRowCount(cell)?.trim() ?? '')
       .join(' | '),
   );
 

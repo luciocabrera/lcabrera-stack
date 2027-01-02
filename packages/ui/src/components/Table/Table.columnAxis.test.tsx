@@ -7,6 +7,7 @@ import { TableHeader } from '#ui/components/Table/TableHeader';
 import { NotificationProvider } from '#ui/contexts/NotificationContext';
 import { groupedColumnAxisFixture } from '#ui/utils/tests/groupedColumnAxisFixture.util';
 import { GroupedTableTestShell } from '#ui/utils/tests/groupedTableTestShell.util';
+import { readTextWithoutRowCount } from '#ui/utils/tests/readTextWithoutRowCount.util';
 import { renderGroupedTableRoute } from '#ui/utils/tests/renderGroupedTableRoute.util';
 
 const Harness = () => (
@@ -41,8 +42,8 @@ describe('a grouped grid with a column axis', () => {
       ]);
     });
 
-    expect(screen.getByTestId('table-group-header-row').textContent).toBe(
-      'Business100250',
-    );
+    expect(
+      readTextWithoutRowCount(screen.getByTestId('table-group-header-row')),
+    ).toBe('Business100250');
   });
 });
